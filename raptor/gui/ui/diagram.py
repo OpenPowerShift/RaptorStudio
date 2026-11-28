@@ -1965,6 +1965,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         or event is Raptor 7's left click (fail / restore / cycle)."""
         self._fev_view_open = bool(open_)
         self.set_fev_armed("click" if open_ else None)
+        self._sync_state_legend()
 
     def set_fev_armed(self, mode: str | None):
         """Failure Effects action-first order: clicking Fail/Repair with

@@ -467,10 +467,11 @@ class LiveOverlayMixin:
 
     def _sync_state_legend(self: DiagramView) -> None:  # type: ignore[misc]
         """Show the legend while a Debug session or animated run is
-        colouring blocks (the live-state cache exists), unless the user
-        turned it off or Failure Effects View (which is not a run) is open."""
-        want = (getattr(self, "_live_state_cache", None) is not None
-                and not getattr(self, "_fev_view_open", False)
+        colouring blocks (the live-state cache exists) or Failure Effects
+        View is open (it colours blocks with the same states), unless the
+        user turned it off."""
+        want = ((getattr(self, "_live_state_cache", None) is not None
+                 or getattr(self, "_fev_view_open", False))
                 and self.state_legend_enabled())
         legend = getattr(self, "_state_legend", None)
         if want and legend is None:

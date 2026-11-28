@@ -83,12 +83,15 @@ def test_hidden_when_the_model_closes(win):
     assert not _shown(view)
 
 
-def test_not_shown_for_failure_effects_view(win):
+def test_shown_for_failure_effects_view(win):
     view = win._diagram_dock.view
     view.set_fev_view_open(True)
+    assert _shown(view)
     view.update_live_states(view.blocks)
-    assert not _shown(view)
+    assert _shown(view)
     view.set_fev_view_open(False)
+    view.clear_live_states()
+    assert not _shown(view)
 
 
 def test_view_toggle_hides_shows_and_persists(qapp, win):

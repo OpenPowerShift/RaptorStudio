@@ -1625,7 +1625,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "State Legend",
-   "tooltip": "Show or hide the state colour key at the bottom right of the canvas while a Debug session or an animated run colours the blocks"
+   "tooltip": "Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks"
   },
   "_step_action": {
    "checkable": false,
@@ -3258,11 +3258,6 @@
        "kind": "action",
        "large": false,
        "text": "Comments"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "State Legend"
       }
      ],
      "title": "Zoom and Show"
