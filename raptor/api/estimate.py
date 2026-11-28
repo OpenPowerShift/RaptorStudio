@@ -14,10 +14,10 @@ whose per-run cost is non-uniform (capacity/events/growth) can make a
 short pilot look cheap.
 
 ``run_simulation_with_reports`` also does real work *after* the last
-replication (it builds the per-run End_Of_Run blocks and the
-Final_Results report).  That work is proportional to the replication
-count, so a pilot that only timed the engine loop would systematically
-under-estimate a larger batch.  A tiny ``num_runs=0`` call measures the
+replication (the Final_Results report; each run's End_Of_Run block is
+built as the run finishes, so it falls inside the fitted per-run slope).
+That work is proportional to the replication count, so a pilot that only
+timed the engine loop would systematically under-estimate a larger batch.  A tiny ``num_runs=0`` call measures the
 fixed call overhead, and the pilot batch's own post-loop time is used to
 add a per-run report cost on top of the fitted engine slope.
 """
