@@ -82,6 +82,8 @@ def layer_availability(layer_id: str, report_data: Iterable[Any] | None, *,
         return None if has_element_findings else tr(
             "The Advisor has no finding that names an element in this "
             "model.")
+    if layer_id == "importance" and has_importance:
+        return None     # the measures are all it reads, run rows or not
     if not runs:
         return tr("Run the simulation first: this layer shows results.")
     # (satisfied, reason-function) pairs, checked in order
