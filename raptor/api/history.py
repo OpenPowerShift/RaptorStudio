@@ -23,6 +23,11 @@ def copy_history(src: str | Path, dst: str | Path) -> int:
     return default_store().copy_history(src, dst)
 
 
+def shares_history(a: str | Path, b: str | Path) -> bool:
+    """True when *a* and *b* name one history (the same file, resolved)."""
+    return HistoryStore._key(a) == HistoryStore._key(b)
+
+
 def snapshots(path: str | Path) -> list[Snapshot]:
     return default_store().snapshots(path)
 

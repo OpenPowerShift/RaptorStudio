@@ -4297,6 +4297,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivo já aberto</translation>
     </message>
     <message>
+      <source>Save cancelled</source>
+      <translation>Salvamento cancelado</translation>
+    </message>
+    <message>
       <source>New Model Failed</source>
       <translation>Falha ao criar novo modelo</translation>
     </message>
@@ -4329,12 +4333,12 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Resultados salvos não lidos</translation>
     </message>
     <message>
-      <source>Save cancelled</source>
-      <translation>Salvamento cancelado</translation>
-    </message>
-    <message>
       <source>Save Failed</source>
       <translation>Falha ao salvar</translation>
+    </message>
+    <message>
+      <source>Versions not copied</source>
+      <translation>Versões não copiadas</translation>
     </message>
     <message>
       <source>Open Version Failed</source>
@@ -4357,12 +4361,28 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Salvo: {name}</translation>
     </message>
     <message>
+      <source>Saved archive: {name} (model only — results left out)</source>
+      <translation>Arquivo salvo: {name} (só o modelo — resultados deixados de fora)</translation>
+    </message>
+    <message>
       <source>Saved archive: {name} ({runs:,} run of results included)</source>
       <translation>Arquivo salvo: {name} ({runs:,} execução de resultados incluída)</translation>
     </message>
     <message>
       <source>Saved archive: {name} ({runs:,} runs of results included)</source>
       <translation>Arquivo salvo: {name} ({runs:,} execuções de resultados incluídas)</translation>
+    </message>
+    <message>
+      <source>{message} — {n} version brought along</source>
+      <translation>{message} — {n} versão trazida junto</translation>
+    </message>
+    <message>
+      <source>{message} — {n} versions brought along</source>
+      <translation>{message} — {n} versões trazidas junto</translation>
+    </message>
+    <message>
+      <source>{new} was saved, but its versions could not be copied ({exc}). They are still listed under {old}.</source>
+      <translation>{new} foi salvo, mas suas versões não puderam ser copiadas ({exc}). Elas continuam listadas em {old}.</translation>
     </message>
     <message>
       <source>Select one or more elements first, then Zoom to Selection</source>
@@ -7269,6 +7289,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Preparing importance measures…</source>
       <translation>Preparando medidas de importância…</translation>
+    </message>
+    <message>
+      <source>Bring the {n} saved version of {old} to {new}</source>
+      <translation>Trazer a {n} versão salva de {old} para {new}</translation>
+    </message>
+    <message>
+      <source>Bring the {n} saved versions of {old} to {new}</source>
+      <translation>Trazer as {n} versões salvas de {old} para {new}</translation>
+    </message>
+    <message>
+      <source>Include the results on screen ({runs:,} run)</source>
+      <translation>Incluir os resultados na tela ({runs:,} execução)</translation>
+    </message>
+    <message>
+      <source>Include the results on screen ({runs:,} runs)</source>
+      <translation>Incluir os resultados na tela ({runs:,} execuções)</translation>
+    </message>
+    <message>
+      <source>The archive will hold the model only.</source>
+      <translation>O arquivo conterá apenas o modelo.</translation>
+    </message>
+    <message>
+      <source>Save As — {name}</source>
+      <translation>Salvar como — {name}</translation>
+    </message>
+    <message>
+      <source>{new} will start with no versions. The version stays with {old} and appears again when you open it.</source>
+      <translation>{new} começará sem versões. A versão fica com {old} e aparece de novo quando você o abrir.</translation>
+    </message>
+    <message>
+      <source>{new} will start with no versions. The {n} versions stay with {old} and appear again when you open it.</source>
+      <translation>{new} começará sem versões. As {n} versões ficam com {old} e aparecem de novo quando você o abrir.</translation>
     </message>
     <message>
       <source>Saving {name}… {percent} %</source>

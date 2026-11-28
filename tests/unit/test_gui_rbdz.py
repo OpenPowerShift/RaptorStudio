@@ -407,3 +407,54 @@ def test_results_on_a_restored_archive_make_it_unsaved(archive_window):
     win._results.clear()
     _new_run(win, rbd)
     assert win._dirty is True
+
+
+def test_save_as_an_archive_without_its_results(archive_window, tmp_path,
+                                               monkeypatch):
+    """Save As can leave the results out; a plain Save of that archive then
+    does the same, and the message says so."""
+    from raptor.gui.ui import save_options
+    win, archive, _store, _rbd = archive_window
+    assert win._results.has_results()
+    asked = []
+
+    def fake_ask(parent, **kwargs):
+        asked.append(kwargs)
+        return save_options.SaveOptions(include_results=False)
+
+    class _Dialog:
+        def selectFile(self, *_a):  # noqa: N802
+            pass
+
+        def exec(self):
+            return 1
+
+        def selectedFiles(self):  # noqa: N802
+            return [str(tmp_path / "bare.rbdz")]
+
+        def selectedNameFilter(self):  # noqa: N802
+            return ""
+    monkeypatch.setattr(save_options, "ask_save_options", fake_ask)
+    monkeypatch.setattr(win, "_make_file_dialog", lambda *a, **k: _Dialog())
+    assert win._save_file_as()
+    assert asked and asked[0]["results_runs"] == 2
+    assert asked[0]["versions"] == 0
+    bare = rbdz.read_archive(tmp_path / "bare.rbdz")
+    assert not bare.results
+    assert "results" not in (bare.manifest or {})
+    assert "model only" in win._statusbar.currentMessage()
+    assert "results left out" in win._statusbar.currentMessage()
+    # Plain Save repeats the choice.
+    win._dirty = True
+    assert win._save_file()
+    assert not rbdz.read_archive(tmp_path / "bare.rbdz").results
+    # The original archive keeps its results.
+    assert rbdz.read_archive(archive).results
+
+
+def test_opening_a_model_includes_results_again(archive_window):
+    win, archive, _store, _rbd = archive_window
+    win._archive_include_results = False
+    win._close_current_file()
+    win._open_path(str(archive))
+    assert win._archive_include_results is True
