@@ -367,3 +367,53 @@ def test_save_version_now_command_opens_the_dialog_in_save_mode(
     seen.clear()
     window._open_history_dialog()
     assert seen["start_save"] is False
+
+
+def test_the_dialog_says_where_versions_are_kept(qapp, store, tmp_path):
+    plain = tmp_path / "plant.rbds"
+    plain.write_bytes(DC1.read_bytes())
+    dialog = HistoryDialog(None, plain, store)
+    try:
+        text = dialog._where.text()
+        assert "Versions of plant.rbds are kept on this computer" in text
+        assert "Save As offers to bring them" in text
+        assert "not its versions" not in text
+        assert not dialog._where.isHidden()
+    finally:
+        dialog.deleteLater()
+    archive = tmp_path / "plant.rbdz"
+    archive.write_bytes(b"zip")
+    dialog = HistoryDialog(None, archive, store)
+    try:
+        assert "Versions of plant.rbdz" in dialog._where.text()
+        assert "An .rbdz archive holds the model and its results, not its " \
+            "versions." in dialog._where.text()
+    finally:
+        dialog.deleteLater()
+
+
+def test_restore_is_refused_for_a_version_in_another_format(qapp, store,
+                                                            tmp_path):
+    archive = tmp_path / "plant.rbdz"
+    archive.write_bytes(b"zip bytes")
+    store.record(archive, data=DC1.read_bytes(), suffix=".rbds",
+                 reason="manual", label="model text")
+    store.record(archive, data=b"other zip bytes", reason="manual",
+                 label="archive")
+    dialog = HistoryDialog(None, archive, store)
+    try:
+        labels = [s.label for s in dialog._snapshots]
+        assert labels == ["archive", "model text"]
+        dialog._list.setCurrentRow(1)              # the .rbdz version
+        assert dialog._restore_btn.isEnabled()
+        dialog._list.setCurrentRow(2)              # the .rbds version
+        assert not dialog._restore_btn.isEnabled()
+        assert dialog._open_btn.isEnabled()
+        assert "saved as a .rbds file" in dialog._restore_btn.toolTip()
+        dialog._restore()
+        assert dialog.action is None
+        dialog._list.setCurrentRow(1)
+        assert dialog._restore_btn.isEnabled()
+        assert "Write this version" in dialog._restore_btn.toolTip()
+    finally:
+        dialog.deleteLater()

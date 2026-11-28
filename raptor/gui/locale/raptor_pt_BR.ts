@@ -4533,8 +4533,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>As versões são instantâneos que você mesmo salva; salvar o modelo não adiciona uma.</translation>
     </message>
     <message>
-      <source>Versions live in your private application folder, not beside the model.</source>
-      <translation>As versões ficam na sua pasta privada do aplicativo, não ao lado do modelo.</translation>
+      <source>Where versions are kept</source>
+      <translation>Onde as versões são guardadas</translation>
     </message>
     <message>
       <source>Select a version.</source>
@@ -4749,6 +4749,14 @@ Salvá-las?</translation>
       <translation>Arquivo: não foi possível ler os resultados salvos.</translation>
     </message>
     <message>
+      <source>Versions of {name} are kept on this computer in your private RAPTOR Studio folder, tied to where the file is. They are not inside the file: copying or emailing it does not take them along, and Save As offers to bring them to the new file.</source>
+      <translation>As versões de {name} são guardadas neste computador, na sua pasta particular do RAPTOR Studio, ligadas ao local do arquivo. Elas não ficam dentro do arquivo: copiá-lo ou enviá-lo por e-mail não as leva junto, e Salvar como oferece trazê-las para o novo arquivo.</translation>
+    </message>
+    <message>
+      <source>An .rbdz archive holds the model and its results, not its versions.</source>
+      <translation>Um arquivo .rbdz contém o modelo e seus resultados, não suas versões.</translation>
+    </message>
+    <message>
       <source>unsaved changes</source>
       <translation>alterações não salvas</translation>
     </message>
@@ -4855,6 +4863,10 @@ Salvá-las?</translation>
     <message>
       <source>Changes from the newest version to the current model (%1):</source>
       <translation>Alterações da versão mais recente para o modelo atual (%1):</translation>
+    </message>
+    <message>
+      <source>This version was saved as a {ext} file; use Open as copy, then Save As.</source>
+      <translation>Esta versão foi salva como um arquivo {ext}; use Abrir como cópia e depois Salvar como.</translation>
     </message>
     <message>
       <source>It is kept unchanged; Open as copy or Restore will report the same problem.</source>
