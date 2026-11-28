@@ -1885,10 +1885,6 @@
       <translation>Retomar</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — results appear when ready</source>
-      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
-    </message>
-    <message>
       <source>Jump — abandoning current run, starting next</source>
       <translation>Saltar — abandonando a execução atual e iniciando a próxima</translation>
     </message>
@@ -1911,6 +1907,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>AVISO: a execução parou no limite de segurança t=10.000.000 — a condição de término nunca foi satisfeita</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — results appear when ready</source>
+      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -5891,10 +5891,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvando — aguarde o salvamento terminar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded — model changed</source>
-      <translation>Resultados de encerramento antecipado descartados — modelo alterado</translation>
-    </message>
-    <message>
       <source>Jump Through History</source>
       <translation>Navegar pelo histórico</translation>
     </message>
@@ -7333,24 +7329,24 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Execução passo a passo reiniciada — t = 0</translation>
     </message>
     <message>
-      <source>Terminate Failed</source>
-      <translation>Falha ao encerrar</translation>
+      <source>Stop requested — ending Finish after the current event…</source>
+      <translation>Parada solicitada — encerrando Concluir após o evento atual…</translation>
     </message>
     <message>
-      <source>Early terminate failed</source>
-      <translation>Falha no encerramento antecipado</translation>
+      <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
+      <translation>Concluir parou antes de qualquer execução terminar — sem resultados; a sessão passo a passo foi encerrada</translation>
     </message>
     <message>
       <source>Results Failed</source>
       <translation>Falha nos resultados</translation>
     </message>
     <message>
-      <source>Early terminate results failed</source>
-      <translation>Falha nos resultados do encerramento antecipado</translation>
+      <source>Terminate Failed</source>
+      <translation>Falha ao encerrar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded</source>
-      <translation>Resultados de encerramento antecipado descartados</translation>
+      <source>Early terminate failed</source>
+      <translation>Falha no encerramento antecipado</translation>
     </message>
     <message>
       <source>Run the model to see its story.</source>
