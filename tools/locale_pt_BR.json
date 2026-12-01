@@ -486,7 +486,7 @@
   "Close %1": "Fechar %1",
   "Close Interactive Log": "Fechar registro interativo",
   "Close the File view": "Fechar a visualização de arquivo",
-  "Close the current model (with save prompt)": "Fechar o modelo atual (com aviso para salvar)",
+  "Close the current model (with save prompt); with other models open, close this window and switch to another": "Fechar o modelo atual (com aviso para salvar); com outros modelos abertos, fecha esta janela e passa para outra",
   "Close the explainer": "Fechar a explicação",
   "Codes: A=Active stress / L=Linked / C=Cut / K=k paths (nodes). Applies to ALL selected elements.": "Códigos: A=Estresse ativo / L=Vinculado / C=Cortado / K=k caminhos (nós). Aplica-se a TODOS os elementos selecionados.",
   "Cold-standby paths are normally refused. Choose to treat them as fully in service, or as if they did not exist. Switching time and switch failures are ignored either way.": "Caminhos de espera fria normalmente são recusados. Escolha tratá-los como totalmente em serviço ou como se não existissem. O tempo de comutação e as falhas de comutação são ignorados de qualquer forma.",

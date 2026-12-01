@@ -104,7 +104,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_close_file_action",
         text="Close",
         icon="close_file_icon:text",
-        tooltip="Close the current model (with save prompt)",
+        tooltip=("Close the current model (with save prompt); with other "
+                 "models open, close this window and switch to another"),
         handler="_close_current_file",
         enabled_when="can_close"),
     CommandSpec(
