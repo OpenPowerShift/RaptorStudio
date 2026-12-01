@@ -29,6 +29,7 @@ from raptor.gui.ui.overlay_mixin import OverlayMixin
 from raptor.gui.ui.status_summary_mixin import StatusSummaryMixin
 from raptor.gui.ui.autosave_mixin import AutosaveMixin
 from raptor.gui.ui.own_streams_mixin import OwnStreamsMixin
+from raptor.gui.ui.results_file_mixin import ResultsFileMixin
 from raptor.gui.ui.advisor_mixin import AdvisorMixin
 from raptor.gui.ui.run_progress_mixin import RunProgressMixin
 from raptor.gui.ui.file_io_mixin import FileIoMixin
@@ -201,7 +202,8 @@ def ensure_fusion(app: QApplication) -> None:
 class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixin, SelectionMixin, FindZoomMixin, RecentFilesMixin, ExportMixin, HelpMixin, RibbonBuilders, RunExperimentMixin, FevMixin, IsolateMixin,
                  ValidationMixin, DockLayoutMixin, StepMixin, FileIoMixin,
                  RunProgressMixin, AutosaveMixin, StatusSummaryMixin, OverlayMixin,
-                 BackgroundRunMixin, AdvisorMixin, OwnStreamsMixin, QMainWindow):
+                 BackgroundRunMixin, AdvisorMixin, OwnStreamsMixin,
+                 ResultsFileMixin, QMainWindow):
     """The application shell.
 
     `RunExperimentMixin` supplies every read and write of the run
@@ -808,6 +810,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             stepping=getattr(self, "_step_session", None) is not None,
             has_results=bool(getattr(self, "_results", None)
                              and self._results.has_results()),
+            file_format=(Path(self._current_file).suffix.lower()
+                         if self._current_file else ""),
+            file_has_results=self._file_holds_results(),
             run_page=bool(getattr(self, "_ribbon", None)
                           and getattr(self, "_simulate_page_index", -1) >= 0
                           and self._ribbon.tab_bar.currentIndex()
@@ -2122,6 +2127,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._units_chip.setStyleSheet(
             "QLabel { color: #EAF2FB; padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._units_chip)
+        # "Results: saved in file (12 MB)" and the setting's menu.
+        self._build_results_indicator()
         # How many cores the next run uses, always on screen (the ribbon's
         # Cores box sets it; `_sync_cores_box` keeps this in step).
         self._cores_chip = QLabel("")

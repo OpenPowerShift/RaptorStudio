@@ -46,6 +46,9 @@ class RecentFilesMixin(_Base):
         _current_file: str | None
         _dirty: bool
         _archive_baseline_file: str | None
+        def _arm_archive_baseline(self, path: str | None) -> None: ...
+        def _file_holds_results(self) -> bool: ...
+        def _restore_archive_results(self, path: str) -> bool: ...
         def _doc_candidates(self, name: str) -> Any: ...
         _inspector: raptor.gui.ui.inspector.InspectorDock
         def _load_into_app(self, rbd: Any, path: str | None) -> Any: ...
@@ -196,7 +199,9 @@ class RecentFilesMixin(_Base):
                 self, "Open Failed", f"Could not open {path}:\n\n{e}")
             return
         self._load_into_app(rbd, path)
-        if str(path).lower().endswith(".rbdz"):
+        # An .rbdz always says what it holds; an .rbds only when it has
+        # saved results (most do not).
+        if str(path).lower().endswith(".rbdz") or self._file_holds_results():
             self._restore_archive_results(path)
-            self._archive_baseline_file = path
+        self._arm_archive_baseline(path)
         self._remember_recent(path)

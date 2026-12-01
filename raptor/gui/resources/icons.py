@@ -1602,6 +1602,37 @@ def clear_results_icon(colour: str) -> QIcon:
     return _icon("clearresults", colour, draw)
 
 
+def save_results_icon(colour: str) -> QIcon:
+    """Save Results in File: the floppy outline holding a small bar chart
+    (the results go into the file)."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c)
+        p.drawPolygon(QPolygonF([QPointF(6, 6), QPointF(34, 6),
+                                 QPointF(42, 14), QPointF(42, 42),
+                                 QPointF(6, 42)]))
+        p.drawRect(14, 6, 14, 9)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        for x, top in ((14, 30), (21, 24), (28, 27), (35, 20)):
+            p.drawRect(x, top, 4, 37 - top)
+    return _icon("saveresults", colour, draw)
+
+
+def remove_results_icon(colour: str) -> QIcon:
+    """Remove Results from File: the floppy outline with a red minus (the
+    file keeps the model and drops its saved results)."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c)
+        p.drawPolygon(QPolygonF([QPointF(6, 6), QPointF(28, 6),
+                                 QPointF(34, 12), QPointF(34, 24),
+                                 QPointF(24, 34), QPointF(6, 34)]))
+        p.drawRect(13, 6, 12, 9)
+        p.setPen(QPen(QColor("#CC4545"), 5, Qt.PenStyle.SolidLine,
+                      Qt.PenCapStyle.RoundCap))
+        p.drawLine(26, 38, 42, 38)
+    return _icon("removeresults", colour, draw)
+
+
 def finish_flag_icon(colour: str) -> QIcon:
     """Checkered Finish flag (stepped run completion)."""
     def draw(p: QPainter, c: QColor):

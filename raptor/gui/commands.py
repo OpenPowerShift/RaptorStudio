@@ -94,6 +94,10 @@ class AppState:
     #: The Results dock currently holds a result set (Clear Results acts
     #: only on those).
     has_results: bool = False
+    #: The open file's format: ".rbds", ".rbdz", ".rbd", or "" (no file).
+    file_format: str = ""
+    #: The open file holds saved results (Remove Results from File).
+    file_has_results: bool = False
     #: The Simulate ribbon page is the one being shown; its Run panel is
     #: already on screen, so "Run Settings…" has nothing to open.
     run_page: bool = False
@@ -162,6 +166,10 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
                                and _room_to_nest(s)),
     "can_mass_edit": lambda s: s.model_open and s.selected_elements >= 2,
     "has_results": lambda s: s.has_results,
+    # "Save results in this file": the file must be one that can hold them.
+    "can_save_results_in_file": lambda s: (
+        s.model_open and s.file_format in (".rbds", ".rbdz")),
+    "file_has_results": lambda s: s.model_open and s.file_has_results,
     "run_settings_available": lambda s: s.model_open and not s.run_page,
     # Zoom to Hierarchy enters a selected oval.
     "can_zoom_hierarchy": lambda s: (s.model_open
@@ -189,6 +197,14 @@ def _why_cannot_simulate(s: AppState) -> str:
     if s.run != "idle":
         return "a run is in progress — stop it first"
     return "the model has errors — see the ✗ badge in the status bar"
+
+
+def _why_no_results_in_file(s: AppState) -> str:
+    if not s.model_open:
+        return "open or create a model first"
+    if not s.file_format:
+        return "save the model first — use Save As (.rbds or .rbdz)"
+    return "an .rbd file cannot hold results — use Save As (.rbds or .rbdz)"
 
 
 def _why_cannot_fev(s: AppState) -> str:
@@ -269,6 +285,8 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "there are no hierarchies at this level" if not s.hierarchies_here
         else "select one hierarchy oval first"),
     "has_results": "there are no results to clear — run the model first",
+    "can_save_results_in_file": _why_no_results_in_file,
+    "file_has_results": "the file holds no saved results",
     "run_settings_available": (
         "the Run panel is already open on the Simulate tab"),
 }

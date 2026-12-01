@@ -89,6 +89,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_open_history_dialog",
         enabled_when="has_file"),
     CommandSpec(
+        id="file.remove_results",
+        attr="_remove_results_action",
+        text="Remove Results from File…",
+        icon="remove_results_icon:text",
+        tooltip=("Delete the results saved in this file; the model and the "
+                 "results on screen are not changed"),
+        handler="_remove_results_from_file",
+        enabled_when="file_has_results"),
+    CommandSpec(
         id="file.save_version",
         attr="_save_version_action",
         text="Save Version Now…",
@@ -1187,6 +1196,18 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_clear_results_clicked",
         enabled_when="has_results"),
     CommandSpec(
+        id="results.save_in_file",
+        attr="_save_results_action",
+        text="Save Results in File",
+        icon="save_results_icon:text",
+        tooltip=("Save results in this file: each Save writes the results "
+                 "on screen into the .rbds or .rbdz, so opening it shows "
+                 "them again. The file remembers the setting"),
+        handler="_set_save_results",
+        on="toggled",
+        checkable=True,
+        enabled_when="can_save_results_in_file"),
+    CommandSpec(
         id="results.spof",
         attr="_spof_action",
         text="Single-Point Failures",
@@ -1621,7 +1642,8 @@ def _p(title: str, index_attr: str, *groups: Group) -> Page:
 #: here are placed as surely as those on a ribbon page.
 BACKSTAGE: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("File", ("file.new", "file.open", "file.save",
-              "file.save_as", "file.save_version", "file.history",
+              "file.save_as", "results.save_in_file", "file.remove_results",
+              "file.save_version", "file.history",
               "file.close_file",
               "file.quit", "home.diff")),
     # Other tools' files: one tile per format, so a new importer is one
@@ -1757,7 +1779,8 @@ LAYOUT: tuple[Page, ...] = (
        Group("Show", (Btn("results.results_show", True),
                       Btn("results.results_float", True),
                       Btn("results.clear_results"),
-                      Btn("results.spof"), Btn("results.domains"))),
+                      Btn("results.spof"), Btn("results.domains"),
+                      Btn("results.save_in_file"))),
        Group("Show on Canvas", (Custom("_build_overlay_control"),)),
        # Spread belongs with the band controls: it changes the active
        # overlay's bands (Weak Links or Cost), not the overlay itself.

@@ -132,6 +132,19 @@ class FileIoMixin(_Base):
         _validation_badge: PySide6.QtWidgets.QPushButton
         def _window_for_open(self, path: str | None = ...) -> Any: ...
         def show_start_page(self) -> None: ...
+        # `results_file_mixin.ResultsFileMixin`
+        _file_results_generation: int | None
+        def _can_hold_results(self, path: str | None = ...) -> bool: ...
+        def _saves_results(self, path: str | None = ...) -> bool: ...
+        def _reset_results_setting(self) -> None: ...
+        def _load_results_setting(self, path: str | None) -> None: ...
+        def _update_results_indicator(self) -> None: ...
+        def _result_sources(self, path: str) -> dict[str, Any] | None: ...
+        def _rbds_results_texts(self, path: str, sources: dict[str, Any]
+                                ) -> dict[str, str] | None: ...
+        def _note_results_saved(self, size: int) -> None: ...
+        def _take_pending_rbdz_save_as(self) -> bool: ...
+        def _file_holds_results(self) -> bool: ...
 
     def _make_file_dialog(self, caption: str, mode: QFileDialog.AcceptMode) -> QFileDialog:
         """A pre-configured non-native file dialog. The native/stock one
@@ -192,6 +205,7 @@ class FileIoMixin(_Base):
         self._bump_model_revision()      # no model: nothing to reuse
         self._rbd = None
         self._current_file = None
+        self._reset_results_setting()
         # The history goes with the model: its commands hold rows that no
         # longer exist, so the browser must not offer a jump into them.
         self._undo_stack.clear()
@@ -204,6 +218,7 @@ class FileIoMixin(_Base):
         self._dirty = False
         self._results.clear()
         self._results.forget_previous_run()
+        self._update_results_indicator()
         self._results_show_action.setEnabled(False)
         self._results_float_action.setEnabled(False)
         self._sync_overlay_actions([])
@@ -316,10 +331,9 @@ class FileIoMixin(_Base):
         a click that lands during the rebuild cannot start a second Open.
         """
         self._dock_extents_at_load_start = self._current_dock_extents()
-        #: Whether saving this window's .rbdz carries the results on screen.
-        #: Save As can leave them out; a plain Save of that archive then
-        #: does the same. A new or opened model starts with results in.
-        self._archive_include_results = True
+        #: The file's "Save results in this file" setting (see
+        #: `results_file_mixin`): off until the file says otherwise.
+        self._reset_results_setting()
         # The previous archive's extracted result files belong to the old
         # model; keep them until the new load is about to replace it.
         self._clear_archive_results_temp()
@@ -335,6 +349,8 @@ class FileIoMixin(_Base):
         finally:
             self._loading_model = False
             self._end_busy(busy)
+        # The setting, and the results the file holds, come from the file.
+        self._load_results_setting(path)
 
     def _apply_loaded_model(self, rbd: RbdFile, path: str | None):
         # Give the canvas dock priority height once the docks have real
@@ -639,32 +655,18 @@ class FileIoMixin(_Base):
             from datetime import datetime
             rbd = req(self._rbd)
             rbd.file_name = Path(path).with_suffix(".rbds").name
-            include = getattr(self, "_archive_include_results", True)
-            sources = (self._results.archive_payload() or {}) if include \
-                else {}
-            # Preserve entries from the opened archive that the dock does
-            # not regenerate (ids, data files, future entries) -- but only
-            # while the results on screen ARE that archive's. After a new
-            # run they belong to another run: merging them put the old
-            # run's event log or drivers beside the new run's figures.
-            showing_archive = bool(getattr(self._results, "_archive_source", ""))
-            old_files = (getattr(self, "_archive_files", None) or {}
-                         if showing_archive and include else {})
-            for name, source in old_files.items():
-                sources.setdefault(name, source)
-            if include and not sources and showing_archive and \
-                    getattr(self, "_archive_had_results", False):
-                msgbox.warning(
-                    self, "Archive Results Not Replaced",
-                    "This archive's saved results could not be restored, so "
-                    "saving here would discard them. Use Save As to a new "
-                    "file, or re-open the archive to recover them.")
+            include = self._saves_results(path)
+            found = self._result_sources(path)
+            if found is None:
                 return False
+            sources = found
             created = datetime.now().isoformat(timespec="seconds")
             manifest: dict[str, Any] = {
                 "model": {"file_name": Path(path).name},
             }
             if include:
+                # The file's setting; stored only when on.
+                manifest["save_results"] = True
                 summary = {}
                 text = sources.get("summary.json")
                 if isinstance(text, str):
@@ -688,10 +690,26 @@ class FileIoMixin(_Base):
             # Like an .rbds save: the archive is a version, and the
             # results it carries are now saved with it.
             self._archive_had_results = bool(sources)
+            from raptor.core.fileio.rbdz import results_size
+            self._note_results_saved(results_size(path) if sources else 0)
             return True
         if str(path).lower().endswith(".rbds"):
-            # Saving can re-lay out a crammed model, on the UI thread.
-            rbds_io.save_rbds(req(self._rbd), path)
+            texts: dict[str, str] = {}
+            if self._saves_results(path):
+                found = self._result_sources(path)
+                got = (None if found is None
+                       else self._rbds_results_texts(path, found))
+                if got is None:
+                    return False
+                texts = got
+            text = rbds_io.with_results(
+                rbds_io.render_for_save(req(self._rbd)), texts,
+                save_results=self._saves_results(path))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            self._archive_had_results = bool(texts)
+            from raptor.core.fileio.result_entries import payload_bytes
+            self._note_results_saved(payload_bytes(texts))
             # The open model is now THIS file: reports and the run
             # manifest title themselves with `RbdFile.file_name`, so a
             # Save As has to move it with the file instead of leaving
@@ -802,6 +820,7 @@ class FileIoMixin(_Base):
                 "Reopening the .rbd gives the defaults. Save as .rbds to "
                 "keep them.")
         save_rbd(req(self._rbd), path)
+        self._note_results_saved(0)       # an .rbd cannot hold results
         # The layout is exported as it is (the same note the CLI and MCP
         # export give): say so when Raptor 7 would draw it overlapping, or
         # could not show it at all.
@@ -926,11 +945,18 @@ class FileIoMixin(_Base):
                         "you can recover them from this list.\n\nContinue?",
                         yes_text="Continue", no_text="Cancel"):
                     return
+            # Versions keep the model only: results the file holds now are
+            # not recorded, so say they go.
+            results_note = ("\n\n" + i18n.tr(
+                "The results saved in the file are not kept in History; "
+                "restoring removes them.")) if self._file_holds_results() \
+                else ""
             if not question_box(
                     self, "Restore Version",
                     f"Replace {Path(self._current_file).name} with the version "
                     f"from {snapshot.time_text()}?\n\nThe current file is "
-                    "recorded in History first, so this is reversible.",
+                    "recorded in History first, so this is reversible."
+                    + results_note,
                     yes_text="Restore version", no_text="Cancel"):
                 return
             try:
@@ -981,19 +1007,23 @@ class FileIoMixin(_Base):
         unsaved. Armed after every load of an archive (open, restore of a
         version), not only the Open command."""
         self._archive_baseline_file = (
-            path if path and str(path).lower().endswith(".rbdz") else None)
+            path if path and str(path).lower().endswith((".rbdz", ".rbds"))
+            else None)
+        self._update_results_indicator()
 
     def _archive_results_diverged(self) -> None:
-        """Results are part of an `.rbdz` document: when the ones on screen
-        stop being the archive's own (a new run, or cleared), the document
-        has unsaved changes, so Save, the close prompt and Save version now
-        write the archive with the current results first. Plain .rbds never
-        stores results and is untouched. Runs from the Results dock's
+        """Results are part of a document that saves them (an .rbdz or
+        .rbds with "Save results in this file" on): when the ones on screen
+        stop being the file's own (a new run, or cleared), the document has
+        unsaved changes, so Save, the close prompt and Save version now
+        write the file with the current results first. A file that does not
+        save results is untouched. Runs from the Results dock's
         `contents_changed`; ignored while a file is being opened.
         """
         self._content_generation = getattr(self, "_content_generation", 0) + 1
+        self._update_results_indicator()
         current = getattr(self, "_current_file", None)
-        if (not current or not str(current).lower().endswith(".rbdz")
+        if (not current or not self._saves_results()
                 or getattr(self, "_archive_baseline_file", None) != current
                 or getattr(self, "_loading_model", False)):
             return
@@ -1019,19 +1049,25 @@ class FileIoMixin(_Base):
                 pass
 
     def _restore_archive_results(self, path: str) -> bool:
-        """Put an `.rbdz`'s saved result set back on the Results dock.
+        """Put a file's saved result set back on the Results dock.
 
-        The result entries are extracted to a temporary directory and
-        passed as lazy line sources, so a 475 MB plot is never read into
-        memory just to reopen the archive.
+        The result entries (an `.rbdz`'s `results/`, an `.rbds`'s `results`
+        key) are written to a temporary directory and passed as lazy line
+        sources, so a 475 MB plot is never read into memory just to reopen
+        the archive.
         """
-        from raptor.core.fileio.rbdz import extract_results
         import json
         import tempfile
         self._clear_archive_results_temp()
         temp = tempfile.TemporaryDirectory(prefix="raptor_rbdz_")
         try:
-            files, _ = extract_results(path, temp.name)
+            if str(path).lower().endswith(".rbds"):
+                from raptor.core.fileio.result_entries import write_entries
+                files = write_entries(
+                    rbds_io.read_saved_results(path)[1], temp.name)
+            else:
+                from raptor.core.fileio.rbdz import extract_results
+                files, _ = extract_results(path, temp.name)
         except Exception as exc:  # noqa: BLE001 - show the file, don't crash
             temp.cleanup()
             msgbox.warning(
@@ -1041,8 +1077,10 @@ class FileIoMixin(_Base):
             return False
         if not files:
             temp.cleanup()
-            self._statusbar.showMessage(
-                f"{Path(path).name}: no saved results in this archive", 6000)
+            if str(path).lower().endswith(".rbdz"):
+                self._statusbar.showMessage(
+                    f"{Path(path).name}: no saved results in this archive",
+                    6000)
             return False
         summary = {}
         summary_path = files.get("summary.json")
@@ -1070,18 +1108,33 @@ class FileIoMixin(_Base):
             self._statusbar.showMessage(
                 f"Opened saved results from {Path(path).name}"
                 + (f" ({runs:,} runs)" if isinstance(runs, int) else ""), 8000)
+            self._file_results_generation = getattr(
+                self, "_content_generation", 0)
         else:
             self._clear_archive_results_temp()
+        self._update_results_indicator()
         return shown
 
 
     def _save_message(self, path: str) -> tuple[str, int]:
         """The status-bar text after a successful save, and how long to show it."""
         name = Path(path).name
-        if not str(path).lower().endswith(".rbdz"):
+        suffix = Path(path).suffix.lower()
+        saves = (suffix in (".rbds", ".rbdz")
+                 and bool(getattr(self, "_save_results", False)))
+        if suffix == ".rbds":
+            runs = self._results.run_count() if saves else 0
+            if runs == 1:
+                return i18n.tr(
+                    "Saved: {name} ({runs:,} run of results included)"
+                ).format(name=name, runs=runs), 8000
+            if runs:
+                return i18n.tr(
+                    "Saved: {name} ({runs:,} runs of results included)"
+                ).format(name=name, runs=runs), 8000
+        if suffix != ".rbdz":
             return i18n.tr("Saved: {name}").format(name=name), 4000
-        if not getattr(self, "_archive_include_results", True) and \
-                self._results.has_results():
+        if not saves and self._results.has_results():
             return i18n.tr(
                 "Saved archive: {name} (model only — results left out)"
             ).format(name=name), 8000
@@ -1108,10 +1161,13 @@ class FileIoMixin(_Base):
         try:
             stamp = self._content_stamp()
             if not self._write_model(self._current_file):
+                if self._take_pending_rbdz_save_as():
+                    return bool(self._save_file_as(suffix=".rbdz"))
                 self._statusbar.showMessage("Save cancelled")
                 return False
             self._mark_saved(stamp)
             self._update_title()
+            self._update_results_indicator()
             message, timeout = self._save_message(self._current_file)
             self._statusbar.showMessage(message, timeout)
             return True
@@ -1133,8 +1189,11 @@ class FileIoMixin(_Base):
             folder = os.path.expanduser("~")
         return os.path.join(folder, name + ".rbds")
 
-    def _save_file_as(self) -> bool:
-        """Save under a new name. True when the file was written."""
+    def _save_file_as(self, suffix: str | None = None) -> bool:
+        """Save under a new name. True when the file was written.
+
+        `suffix` (".rbdz") is the format to suggest; by default the open
+        file's own archive format, else .rbds."""
         if self._rbd is None or getattr(self, "_save_in_progress", False):
             return False
         dlg = self._make_file_dialog("Save RBD File As", QFileDialog.AcceptMode.AcceptSave)
@@ -1142,7 +1201,8 @@ class FileIoMixin(_Base):
         # the native format; plain Save keeps the file's own format
         # unchanged.
         suggested = self._current_file or self._untitled_save_path()
-        suffix = ".rbdz" if str(suggested).lower().endswith(".rbdz") else ".rbds"
+        suffix = suffix or (".rbdz" if str(suggested).lower().endswith(".rbdz")
+                            else ".rbds")
         stem = suggested.rsplit(".", 1)[0] if "." in suggested \
             else suggested
         suggested = stem + suffix
@@ -1170,17 +1230,22 @@ class FileIoMixin(_Base):
         if options is None:
             self._statusbar.showMessage("Save cancelled")
             return False
-        was_including = getattr(self, "_archive_include_results", True)
-        if str(path).lower().endswith(".rbdz"):
-            self._archive_include_results = options.include_results
+        was_saving = getattr(self, "_save_results", False)
+        was_bytes = getattr(self, "_file_results_bytes", 0)
+        if str(path).lower().endswith((".rbdz", ".rbds")):
+            self._save_results = options.include_results
         try:
             stamp = self._content_stamp()
             if not self._write_model(path):
-                self._archive_include_results = was_including
+                self._save_results = was_saving
+                self._file_results_bytes = was_bytes
+                if self._take_pending_rbdz_save_as():
+                    return self._save_file_as(suffix=".rbdz")
                 self._statusbar.showMessage("Save cancelled")
                 return False
         except Exception as e:
-            self._archive_include_results = was_including
+            self._save_results = was_saving
+            self._file_results_bytes = was_bytes
             msgbox.critical(self, "Save Failed",
                             self._save_failed_text(e, path))
             return False
@@ -1219,13 +1284,16 @@ class FileIoMixin(_Base):
                 versions = len(history.snapshots(old_file))
             except Exception:  # noqa: BLE001 - an unreadable history asks nothing
                 versions = 0
-        runs = (self._results.run_count()
-                if str(path).lower().endswith(".rbdz")
-                and self._results.has_results() else None)
+        # The file's "Save results in this file" setting, asked when the new
+        # file can hold results and there are results (or the setting is on).
+        on = bool(getattr(self, "_save_results", False))
+        shown = self._results.has_results()
+        runs = ((self._results.run_count() if shown else 0)
+                if self._can_hold_results(path) and (shown or on) else None)
         return save_options.ask_save_options(
             self, new_name=Path(path).name,
             old_name=Path(old_file).name if old_file else "",
-            versions=versions, results_runs=runs)
+            versions=versions, results_runs=runs, results_on=on)
 
     def _copy_versions(self, old_file: str, path: str) -> int:
         """Copy *old_file*'s versions to *path*; how many were added."""

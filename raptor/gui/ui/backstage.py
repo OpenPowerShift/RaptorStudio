@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from raptor.gui import i18n
 from raptor.gui.command_table import BACKSTAGE, BACKSTAGE_ACTIONS
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import (
@@ -166,6 +167,19 @@ class Backstage(QWidget):
         btn.setEnabled(action.isEnabled())
         action.changed.connect(
             lambda b=btn, a=action: b.setEnabled(a.isEnabled()))
+        if action.isCheckable():
+            # A setting, not a command: the button says whether it is on,
+            # and toggling it keeps the File view open so that shows.
+            def show(_on: bool = False, b=btn, a=action) -> None:
+                b.setText(a.text() + ": " + (i18n.tr("On") if a.isChecked()
+                                             else i18n.tr("Off")))
+                b.setToolTip(a.toolTip())
+            action.toggled.connect(show)
+            action.changed.connect(show)
+            show()
+            btn.clicked.connect(
+                lambda _c=False, a=action: a.isEnabled() and a.trigger())
+            return btn
         btn.clicked.connect(lambda _c=False, a=action: self._run(a))
         return btn
 

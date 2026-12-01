@@ -222,6 +222,14 @@
       <translation>Veja as versões que você salvou com Salvar versão agora; abra uma como cópia ou restaure-a no arquivo</translation>
     </message>
     <message>
+      <source>Remove Results from File…</source>
+      <translation>Remover resultados do arquivo…</translation>
+    </message>
+    <message>
+      <source>Delete the results saved in this file; the model and the results on screen are not changed</source>
+      <translation>Apagar os resultados salvos neste arquivo; o modelo e os resultados na tela não mudam</translation>
+    </message>
+    <message>
       <source>Save Version Now…</source>
       <translation>Salvar versão agora…</translation>
     </message>
@@ -1072,6 +1080,14 @@
     <message>
       <source>Empty every results tab and return to the placeholder</source>
       <translation>Esvaziar todas as abas de resultados e voltar ao espaço reservado</translation>
+    </message>
+    <message>
+      <source>Save Results in File</source>
+      <translation>Salvar resultados no arquivo</translation>
+    </message>
+    <message>
+      <source>Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting</source>
+      <translation>Salvar resultados neste arquivo: cada Salvar grava os resultados da tela no .rbds ou .rbdz, e abri-lo os mostra de novo. O arquivo guarda esta opção</translation>
     </message>
     <message>
       <source>Single-Point Failures</source>
@@ -2051,6 +2067,14 @@
     <message>
       <source>No recent files yet. Files you open or save appear here; use Browse… to open one.</source>
       <translation>Ainda não há arquivos recentes. Os arquivos que você abrir ou salvar aparecem aqui; use Procurar… para abrir um.</translation>
+    </message>
+    <message>
+      <source>On</source>
+      <translation>Ligado</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desligado</translation>
     </message>
     <message>
       <source>Trials (replications) at every point</source>
@@ -4317,14 +4341,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha na importação</translation>
     </message>
     <message>
-      <source>Archive Results Not Replaced</source>
-      <translation>Resultados do arquivo não substituídos</translation>
-    </message>
-    <message>
-      <source>This archive's saved results could not be restored, so saving here would discard them. Use Save As to a new file, or re-open the archive to recover them.</source>
-      <translation>Os resultados salvos deste arquivo não puderam ser restaurados, então salvar aqui os descartaria. Use Salvar como para um novo arquivo ou reabra o arquivo para recuperá-los.</translation>
-    </message>
-    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>Fórmulas não suportadas no formato .rbd</translation>
     </message>
@@ -4357,6 +4373,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivo alterado fora do RAPTOR Studio</translation>
     </message>
     <message>
+      <source>The results saved in the file are not kept in History; restoring removes them.</source>
+      <translation>Os resultados salvos no arquivo não ficam no Histórico; restaurar os remove.</translation>
+    </message>
+    <message>
       <source>Restore Failed</source>
       <translation>Falha ao restaurar</translation>
     </message>
@@ -4387,6 +4407,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>{message} — {n} versions brought along</source>
       <translation>{message} — {n} versões trazidas junto</translation>
+    </message>
+    <message>
+      <source>Saved: {name} ({runs:,} run of results included)</source>
+      <translation>Salvo: {name} ({runs:,} execução de resultados incluída)</translation>
+    </message>
+    <message>
+      <source>Saved: {name} ({runs:,} runs of results included)</source>
+      <translation>Salvo: {name} ({runs:,} execuções de resultados incluídas)</translation>
     </message>
     <message>
       <source>{new} was saved, but its versions could not be copied ({exc}). They are still listed under {old}.</source>
@@ -6567,6 +6595,114 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Menor e maior valor observados entre as execuções individuais.</translation>
     </message>
     <message>
+      <source>Results in the model file</source>
+      <translation>Resultados no arquivo do modelo</translation>
+    </message>
+    <message>
+      <source>Save the model as .rbds or .rbdz with "Save results in this file" to keep these results.</source>
+      <translation>Salve o modelo como .rbds ou .rbdz com "Salvar resultados neste arquivo" para guardar estes resultados.</translation>
+    </message>
+    <message>
+      <source>Results: not saved in file</source>
+      <translation>Resultados: não salvos no arquivo</translation>
+    </message>
+    <message>
+      <source>Saved Results Not Replaced</source>
+      <translation>Resultados salvos não substituídos</translation>
+    </message>
+    <message>
+      <source>This file's saved results could not be restored, so saving here would discard them. Use Save As to a new file, or re-open the file to recover them.</source>
+      <translation>Não foi possível restaurar os resultados salvos deste arquivo, então salvar aqui os descartaria. Use Salvar como para um novo arquivo, ou reabra o arquivo para recuperá-los.</translation>
+    </message>
+    <message>
+      <source>Large File</source>
+      <translation>Arquivo grande</translation>
+    </message>
+    <message>
+      <source>{name} holds results that are no longer on screen; the next Save writes it without them.</source>
+      <translation>{name} contém resultados que não estão mais na tela; o próximo Salvar o grava sem eles.</translation>
+    </message>
+    <message>
+      <source>The results on screen are not in {name} yet; the next Save writes them.</source>
+      <translation>Os resultados na tela ainda não estão em {name}; o próximo Salvar os grava.</translation>
+    </message>
+    <message>
+      <source>Results: not yet saved</source>
+      <translation>Resultados: ainda não salvos</translation>
+    </message>
+    <message>
+      <source>An .rbd file cannot hold results. Save As .rbds or .rbdz to keep them.</source>
+      <translation>Um arquivo .rbd não pode conter resultados. Use Salvar como .rbds ou .rbdz para guardá-los.</translation>
+    </message>
+    <message>
+      <source>The file still holds its saved results; the next Save writes it without them.</source>
+      <translation>O arquivo ainda contém os resultados salvos; o próximo Salvar o grava sem eles.</translation>
+    </message>
+    <message>
+      <source>The file still holds its saved results until you save it.</source>
+      <translation>O arquivo contém os resultados salvos até você salvá-lo.</translation>
+    </message>
+    <message>
+      <source>Save as .rbdz…</source>
+      <translation>Salvar como .rbdz…</translation>
+    </message>
+    <message>
+      <source>Save without results</source>
+      <translation>Salvar sem resultados</translation>
+    </message>
+    <message>
+      <source>Save anyway</source>
+      <translation>Salvar mesmo assim</translation>
+    </message>
+    <message>
+      <source>Remove Results from File</source>
+      <translation>Remover resultados do arquivo</translation>
+    </message>
+    <message>
+      <source>Saving the results makes this .rbds about {size}. An .rbdz stores the same results in about {zsize} (compressed).</source>
+      <translation>Salvar os resultados deixa este .rbds com cerca de {size}. Um .rbdz guarda os mesmos resultados em cerca de {zsize} (comprimido).</translation>
+    </message>
+    <message>
+      <source>Remove results</source>
+      <translation>Remover resultados</translation>
+    </message>
+    <message>
+      <source>Removed the saved results from {name}; the results on screen are unchanged</source>
+      <translation>Resultados salvos removidos de {name}; os resultados na tela não mudaram</translation>
+    </message>
+    <message>
+      <source>{name} will save the results on screen when you save</source>
+      <translation>{name} salvará os resultados da tela quando você salvar</translation>
+    </message>
+    <message>
+      <source>{name} will not save results; the next Save writes the model only</source>
+      <translation>{name} não salvará resultados; o próximo Salvar grava só o modelo</translation>
+    </message>
+    <message>
+      <source>Results: saved in file ({size})</source>
+      <translation>Resultados: salvos no arquivo ({size})</translation>
+    </message>
+    <message>
+      <source>The results on screen are saved in {name}.</source>
+      <translation>Os resultados na tela estão salvos em {name}.</translation>
+    </message>
+    <message>
+      <source>Remove the saved results from {name}? The model is not changed.</source>
+      <translation>Remover os resultados salvos de {name}? O modelo não muda.</translation>
+    </message>
+    <message>
+      <source>The next Save removes the saved results from {name}</source>
+      <translation>O próximo Salvar remove os resultados salvos de {name}</translation>
+    </message>
+    <message>
+      <source>{name} still holds saved results; the next Save removes them.</source>
+      <translation>{name} ainda contém resultados salvos; o próximo Salvar os remove.</translation>
+    </message>
+    <message>
+      <source>{name} does not save results. Turn on "Save results in this file" to keep them.</source>
+      <translation>{name} não salva resultados. Ative "Salvar resultados neste arquivo" para guardá-los.</translation>
+    </message>
+    <message>
       <source>Export Plot Data</source>
       <translation>Exportar dados do gráfico</translation>
     </message>
@@ -7291,6 +7427,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Preparando medidas de importância…</translation>
     </message>
     <message>
+      <source>Save results in this file ({runs:,} run on screen)</source>
+      <translation>Salvar resultados neste arquivo ({runs:,} execução na tela)</translation>
+    </message>
+    <message>
+      <source>The file will hold the model only.</source>
+      <translation>O arquivo conterá só o modelo.</translation>
+    </message>
+    <message>
       <source>Bring the {n} saved version of {old} to {new}</source>
       <translation>Trazer a {n} versão salva de {old} para {new}</translation>
     </message>
@@ -7299,16 +7443,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Trazer as {n} versões salvas de {old} para {new}</translation>
     </message>
     <message>
-      <source>Include the results on screen ({runs:,} run)</source>
-      <translation>Incluir os resultados na tela ({runs:,} execução)</translation>
+      <source>Save results in this file ({runs:,} runs on screen)</source>
+      <translation>Salvar resultados neste arquivo ({runs:,} execuções na tela)</translation>
     </message>
     <message>
-      <source>Include the results on screen ({runs:,} runs)</source>
-      <translation>Incluir os resultados na tela ({runs:,} execuções)</translation>
-    </message>
-    <message>
-      <source>The archive will hold the model only.</source>
-      <translation>O arquivo conterá apenas o modelo.</translation>
+      <source>Save results in this file (none on screen yet)</source>
+      <translation>Salvar resultados neste arquivo (nenhum na tela ainda)</translation>
     </message>
     <message>
       <source>Save As — {name}</source>

@@ -1,11 +1,12 @@
-"""Save As options: bring the versions along, keep the results in an archive.
+"""Save As options: bring the versions along, save the results in the file.
 
 Versions live in the per-user history store, keyed on where the file is
 (`raptor.core.history`), so a file saved under a new name or format starts
-with none unless they are copied. An .rbdz can carry the results on screen
-or only the model. This small dialog asks both questions, and only when one
-applies; otherwise Save As goes ahead with the defaults (versions copied,
-results included).
+with none unless they are copied. An .rbds or .rbdz can carry the results on
+screen or only the model: the file's "Save results in this file" setting
+(`results_file_mixin`), which the checkbox shows and changes. This small
+dialog asks both questions, and only when one applies; otherwise Save As
+goes ahead with the defaults (versions copied, the setting unchanged).
 """
 from __future__ import annotations
 
@@ -23,15 +24,17 @@ from raptor.gui import i18n
 class SaveOptions:
     #: Copy the old file's versions into the new file's history.
     copy_versions: bool = True
-    #: An .rbdz carries the results on screen (False: the model only).
-    include_results: bool = True
+    #: The new file saves the results on screen ("Save results in this
+    #: file"); False: the model only. Only read when the question was asked.
+    include_results: bool = False
 
 
 class SaveOptionsDialog(QDialog):
     """The questions Save As asks before writing; see `ask_save_options`."""
 
     def __init__(self, parent: Any, *, new_name: str, old_name: str,
-                 versions: int, results_runs: int | None):
+                 versions: int, results_runs: int | None,
+                 results_on: bool = False):
         super().__init__(parent)
         self.setObjectName("SaveOptionsDialog")
         self.setWindowTitle(i18n.tr("Save As — {name}").format(name=new_name))
@@ -67,22 +70,7 @@ class SaveOptionsDialog(QDialog):
             lay.addWidget(warning)
             self.versions_box, self.versions_warning = box, warning
         if results_runs is not None:
-            text = (i18n.tr("Include the results on screen ({runs:,} run)")
-                    if results_runs == 1 else
-                    i18n.tr("Include the results on screen ({runs:,} runs)"))
-            box = QCheckBox(text.format(runs=results_runs))
-            box.setChecked(True)
-            hint = QLabel(i18n.tr("The archive will hold the model only."))
-            hint.setWordWrap(True)
-            hint.setObjectName("SaveOptionsResultsHint")
-            from raptor.gui.resources.design_tokens import active_colour
-            hint.setStyleSheet(f"color: {active_colour()['muted']};")
-            hint.setContentsMargins(22, 0, 0, 0)
-            hint.setVisible(False)
-            box.toggled.connect(lambda on: hint.setVisible(not on))
-            lay.addWidget(box)
-            lay.addWidget(hint)
-            self.results_box, self.results_hint = box, hint
+            self._add_results_box(lay, results_runs, results_on)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel)
@@ -95,28 +83,59 @@ class SaveOptionsDialog(QDialog):
         lay.addWidget(buttons)
         self.setMinimumWidth(460)
 
+    def _add_results_box(self, lay: QVBoxLayout, results_runs: int,
+                         results_on: bool) -> None:
+        """The file's "Save results in this file" setting."""
+        if results_runs == 1:
+            text = i18n.tr("Save results in this file ({runs:,} run on "
+                           "screen)")
+        elif results_runs:
+            text = i18n.tr("Save results in this file ({runs:,} runs on "
+                           "screen)")
+        else:
+            text = i18n.tr("Save results in this file (none on screen "
+                           "yet)")
+        box = QCheckBox(text.format(runs=results_runs))
+        box.setObjectName("SaveOptionsResultsBox")
+        box.setChecked(results_on)
+        hint = QLabel(i18n.tr("The file will hold the model only."))
+        hint.setWordWrap(True)
+        hint.setObjectName("SaveOptionsResultsHint")
+        from raptor.gui.resources.design_tokens import active_colour
+        hint.setStyleSheet(f"color: {active_colour()['muted']};")
+        hint.setContentsMargins(22, 0, 0, 0)
+        box.toggled.connect(lambda on: hint.setVisible(not on))
+        lay.addWidget(box)
+        lay.addWidget(hint)
+        # After it has a parent: a parentless widget shown is a window.
+        hint.setVisible(not results_on)
+        self.results_box, self.results_hint = box, hint
+
     def options(self) -> SaveOptions:
         return SaveOptions(
             copy_versions=(self.versions_box is None
                            or self.versions_box.isChecked()),
-            include_results=(self.results_box is None
-                             or self.results_box.isChecked()))
+            include_results=(self.results_box is not None
+                             and self.results_box.isChecked()))
 
 
 def ask_save_options(parent: Any, *, new_name: str, old_name: str,
-                     versions: int, results_runs: int | None
-                     ) -> SaveOptions | None:
+                     versions: int, results_runs: int | None,
+                     results_on: bool = False) -> SaveOptions | None:
     """Ask what Save As takes along; None when the user cancels.
 
     `versions` is how many versions the old file has that the new one would
     not (0: nothing to ask). `results_runs` is the run count of the results
-    on screen when the target is an .rbdz (None: nothing to ask). With
-    neither question the defaults come back without a dialog.
+    on screen (0: none) when the target can hold results (None: nothing to
+    ask); `results_on` is the current setting, the box's starting state.
+    With neither question the defaults come back without a dialog, keeping
+    the setting as it is.
     """
     if versions <= 0 and results_runs is None:
-        return SaveOptions()
+        return SaveOptions(include_results=results_on)
     dialog = SaveOptionsDialog(parent, new_name=new_name, old_name=old_name,
-                               versions=versions, results_runs=results_runs)
+                               versions=versions, results_runs=results_runs,
+                               results_on=results_on)
     try:
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None
