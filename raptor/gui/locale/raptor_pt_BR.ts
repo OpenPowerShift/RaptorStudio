@@ -2153,8 +2153,16 @@
       <translation>Não comparável: a análise de capacidade difere entre os modelos (o Total geral inclui custo de fluxo perdido somente quando a análise de capacidade está ativada).</translation>
     </message>
     <message>
+      <source>Saved version of {name}</source>
+      <translation>Versão salva de {name}</translation>
+    </message>
+    <message>
       <source>Stopped part-way: fewer trials than asked</source>
       <translation>Parou no meio: menos ensaios do que o solicitado</translation>
+    </message>
+    <message>
+      <source>(no label)</source>
+      <translation>(sem rótulo)</translation>
     </message>
     <message>
       <source>error</source>
@@ -3845,8 +3853,8 @@
       <translation>Comparar com</translation>
     </message>
     <message>
-      <source>Raptor models (*.rbds *.rbd)</source>
-      <translation>Modelos Raptor (*.rbds *.rbd)</translation>
+      <source>Raptor models (*.rbds *.rbdz *.rbd)</source>
+      <translation>Modelos Raptor (*.rbds *.rbdz *.rbd)</translation>
     </message>
     <message>
       <source>Export differences</source>
@@ -4647,10 +4655,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>present</source>
       <translation>presente</translation>
-    </message>
-    <message>
-      <source>(no label)</source>
-      <translation>(sem rótulo)</translation>
     </message>
     <message>
       <source>auto</source>
@@ -12059,10 +12063,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Add models to compare</source>
       <translation>Adicionar modelos para comparar</translation>
-    </message>
-    <message>
-      <source>Raptor models (*.rbd *.rbds)</source>
-      <translation>Modelos Raptor (*.rbd *.rbds)</translation>
     </message>
     <message>
       <source>Save Diagram as PNG</source>

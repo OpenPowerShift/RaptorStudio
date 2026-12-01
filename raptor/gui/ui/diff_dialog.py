@@ -172,7 +172,7 @@ class DiffDialog(QDialog):
         from raptor.gui.ui.filedialogs import getOpenFileName
         start = os.path.dirname(self._win._current_file or "") or os.getcwd()
         path, _ = getOpenFileName(self, "Compare with", start,
-                                  "Raptor models (*.rbds *.rbd)")
+                                  "Raptor models (*.rbds *.rbdz *.rbd)")
         if path:
             self.set_other(path)
 
