@@ -2805,8 +2805,12 @@ setting off; with other unsaved changes it waits for the next Save.
 </li>
 <li>
 <p><strong>File ▸ Save Version Now…</strong> and <strong>File ▸ Version History…</strong> — a <strong>version</strong>
-is a checkpoint you save on purpose; an ordinary Save records none. See
-<code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the MCP
+is a checkpoint you save on purpose; an ordinary Save records none. An
+<code>.rbdz</code> keeps its versions inside the file, each with its model and,
+if you choose, its results; you can delete a version or only its
+results, and <strong>Remove Results from File…</strong> can also remove the versions'
+results. Other formats keep their versions on this computer, models
+only. See <code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the MCP
 <code>snapshot_version</code> tool are the scripted equivalents.</p>
 </li>
 <li>
