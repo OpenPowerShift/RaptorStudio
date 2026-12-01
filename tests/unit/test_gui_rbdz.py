@@ -292,25 +292,32 @@ def test_clearing_the_results_of_an_open_archive_makes_it_unsaved(
 def test_save_version_now_after_a_new_run_saves_the_new_results_in_the_file(
         archive_window, monkeypatch):
     """open -> Save version now "A" -> run again -> "B": the new results are
-    saved in the archive itself first. Versions keep the model only, so
-    neither version carries results (they live only in the file)."""
-    from raptor.gui.ui import history_dialog as history_ui
+    saved in the archive itself first, and the versions are kept inside
+    it (model only unless asked; "B" keeps the new run's results)."""
+    from raptor.core.fileio import rbdz_versions as rv
+    from raptor.gui.ui import save_version_dialog
+    from raptor.gui.ui.save_version_dialog import SaveVersionChoice
     win, archive, store, rbd = archive_window
-    dialog = history_ui.HistoryDialog(
-        win, str(archive), store, current_model=win._rbd,
-        save_current=win._save_for_history)
-    answers = iter(["A", "B"])
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: (next(answers), True)))
-    dialog._snapshot_now()
-    dialog._desc.cancel()
-    _new_run(win, rbd, runs=1)
-    dialog._snapshot_now()
-    shots = store.snapshots(archive)
-    assert shots and shots[-1].label == "A"
-    assert all(not rbdz.read_results(s.path).results for s in shots)
+    answers = iter([SaveVersionChoice("A", "", False),
+                    SaveVersionChoice("B", "", True)])
+    monkeypatch.setattr(save_version_dialog, "ask_save_version",
+                        lambda *a, **k: next(answers))
+    dialog = win._history_dialog()
+    try:
+        dialog._snapshot_now()
+        _new_run(win, rbd, runs=1)
+        dialog._snapshot_now()
+    finally:
+        dialog.deleteLater()
+    versions = rv.list_versions(archive)
+    assert [(v.label, v.has_results) for v in versions] == [
+        ("B", True), ("A", False)]
+    assert store.snapshots(archive) == []           # nothing on the side
     saved = json.loads(rbdz.read_results(archive).results["summary.json"])
     assert saved["num_runs"] == 1
+    files = rv.extract_version_results(archive, versions[0].id,
+                                       archive.parent / "b")
+    assert json.loads(files["summary.json"].read_text())["num_runs"] == 1
     assert win._dirty is False
 
 

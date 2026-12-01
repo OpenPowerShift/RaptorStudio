@@ -682,11 +682,25 @@ class FileIoMixin(_Base):
                      "model_name")
                     if summary.get(key) is not None
                 }
+            # The versions inside the file: a save of the open file keeps
+            # them (plus any queued changes, and versions still kept on
+            # this computer for it); a Save As to another file starts it
+            # with none (Save As copies them afterwards, if asked).
+            same = self._is_current_file(path)
+            edits = self._version_edits_for_save(path) if same else None
             # Snapshot on this thread (model text: ~20 ms); compress and
             # write on a worker. Returns when the file is complete.
+            from raptor.core.fileio import rbdz as rbdz_mod
             from raptor.gui.ui.save_progress import save_archive_blocking
             save_archive_blocking(self, path, rbds_io.render_for_save(rbd),
-                                  sources, manifest, created)
+                                  sources, manifest, created,
+                                  # The file itself, when it is already
+                                  # an archive (a new file has none).
+                                  versions_from=(rbdz_mod.SAME_FILE
+                                                 if same else None),
+                                  version_edits=edits)
+            if same:
+                self._after_versions_saved(path)
             # Like an .rbds save: the archive is a version, and the
             # results it carries are now saved with it.
             self._archive_had_results = bool(sources)
@@ -832,6 +846,226 @@ class FileIoMixin(_Base):
                            + crowded)
         return True
 
+    # -- versions inside an .rbdz ------------------------------------------
+    def _is_current_file(self, path: str | None) -> bool:
+        current = getattr(self, "_current_file", None)
+        if not current or not path:
+            return False
+        return (os.path.normcase(os.path.abspath(current))
+                == os.path.normcase(os.path.abspath(path)))
+
+    def _queue_version_edits(self, edits: Any) -> None:
+        """Version changes the next save of this .rbdz writes."""
+        pending = getattr(self, "_pending_version_edits", None)
+        self._pending_version_edits = (edits if pending is None
+                                       else pending.merged(edits))
+
+    def _version_edits_for_save(self, path: str) -> Any:
+        """The queued version changes, plus the versions an older release
+        kept for this .rbdz on this computer (moved into the file by this
+        save; see `_after_versions_saved`)."""
+        from raptor.api import history
+        from raptor.core.fileio import rbdz_versions as rv
+        edits = getattr(self, "_pending_version_edits", None)
+        self._migrating_ids: list[str] = []
+        try:
+            outside = history.default_store().snapshots(path)
+        except Exception:  # noqa: BLE001 - an unreadable history moves nothing
+            outside = []
+        if not outside:
+            return edits
+        try:
+            inside = {v.id for v in rv.list_versions(path)} \
+                if Path(path).is_file() else set()
+        except Exception:  # noqa: BLE001 - the save reports a bad archive
+            inside = set()
+        add = []
+        for shot in reversed(outside):              # oldest first
+            if shot.id in inside:
+                continue
+            try:
+                add.append(rv.new_version_from_snapshot(shot))
+            except Exception:  # noqa: BLE001 - kept where it is
+                continue
+        self._migrating_ids = [s.id for s in outside]
+        moved = rv.VersionEdits(add=add)
+        return moved if edits is None else edits.merged(moved)
+
+    def _after_versions_saved(self, path: str) -> None:
+        """The save wrote the queued changes: forget them, and remove from
+        this computer the versions now inside the file (only those the file
+        really holds; any other stays where it was)."""
+        self._pending_version_edits = None
+        ids = list(getattr(self, "_migrating_ids", []) or [])
+        self._migrating_ids = []
+        self._versions_moved = 0
+        if not ids:
+            return
+        from raptor.api import history
+        from raptor.core.fileio import rbdz_versions as rv
+        try:
+            inside = {v.id for v in rv.list_versions(path)}
+        except Exception:  # noqa: BLE001 - keep them all on this computer
+            return
+        store = history.default_store()
+        for sid in ids:
+            if sid not in inside:
+                continue
+            try:
+                if store.discard(path, sid):
+                    self._versions_moved += 1
+            except Exception:  # noqa: BLE001 - retried by the next save
+                continue
+
+    def _screen_result_sources(self) -> dict[str, Any]:
+        """The result entries on screen, as a save would write them,
+        whatever the file's "Save results in this file" setting."""
+        sources = dict(self._results.archive_payload() or {})
+        if getattr(self._results, "_archive_source", ""):
+            for name, source in (getattr(self, "_archive_files", None)
+                                 or {}).items():
+                sources.setdefault(name, source)
+        return sources
+
+    def _version_dialog_info(self) -> dict[str, Any]:
+        """What the Save Version dialog shows."""
+        from raptor.core.history import format_bytes
+        shown = self._results.has_results()
+        runs = self._results.run_count() if shown else 0
+        size = 0
+        if runs:
+            own = (getattr(self, "_file_results_generation", None)
+                   == getattr(self, "_content_generation", 0))
+            if own and self._file_holds_results():
+                size = int(getattr(self, "_file_results_bytes", 0))
+            else:
+                from raptor.core.fileio.result_entries import (
+                    estimate_compressed_sources)
+                size = estimate_compressed_sources(
+                    self._screen_result_sources())
+        return {"runs": runs, "size_text": format_bytes(size),
+                "default_include": bool(getattr(self, "_save_results",
+                                                False)),
+                "dirty": bool(getattr(self, "_dirty", False))}
+
+    def _save_version_in_file(self, label: str, description: str,
+                              include_results: bool) -> str | None:
+        """Save Version on an .rbdz: save the file (the model on screen)
+        with a new version inside it; the new version's id, or None when
+        the save was cancelled or failed."""
+        from raptor.core.fileio import rbdz_versions as rv
+        path = self._current_file
+        if not path:
+            return None
+        results = (self._screen_result_sources()
+                   if include_results and self._results.has_results()
+                   else None)
+        try:
+            before = {v.id for v in rv.list_versions(path)}
+        except Exception:  # noqa: BLE001 - the save reports it
+            before = set()
+        new = rv.NewVersion(label=label, description=description,
+                            results=results or None)
+        saved_edits = getattr(self, "_pending_version_edits", None)
+        self._queue_version_edits(rv.VersionEdits(add=[new]))
+        if not self._save_file():
+            self._pending_version_edits = saved_edits
+            return None
+        try:
+            after = rv.list_versions(path)
+        except Exception:  # noqa: BLE001
+            return None
+        added = [v.id for v in after if v.id not in before]
+        return added[0] if added else None
+
+    def _edit_versions_in_file(self, edits: Any, title: str) -> bool:
+        """Delete a version (or its results) inside the open .rbdz.
+
+        A document with no unsaved changes: the file's versions are
+        rewritten now (its model and results copied as they are). With
+        unsaved changes the file can only be written with them, so ask:
+        Save and delete, or Cancel. Never half: a failed write leaves the
+        file as it was.
+        """
+        from raptor.gui.ui.dialogs import question_box
+        path = self._current_file
+        if not path:
+            return False
+        if getattr(self, "_dirty", False):
+            if not question_box(
+                    self, title,
+                    i18n.tr("{name} has unsaved changes. Deleting from the "
+                            "file writes it, so your changes are saved "
+                            "too.").format(name=Path(path).name),
+                    yes_text=i18n.tr("Save and delete"),
+                    no_text=i18n.tr("Cancel")):
+                return False
+            saved_edits = getattr(self, "_pending_version_edits", None)
+            self._queue_version_edits(edits)
+            if not self._save_file():
+                self._pending_version_edits = saved_edits
+                return False
+            return True
+        from raptor.core.fileio.rbdz_versions import rewrite_versions
+        try:
+            rewrite_versions(path, edits)
+        except Exception as exc:  # noqa: BLE001 - say why; the file is intact
+            msgbox.critical(self, "Versions Not Changed",
+                            i18n.tr("{name} was not changed:\n\n{exc}")
+                            .format(name=Path(path).name, exc=exc))
+            return False
+        self._load_results_setting(path)
+        return True
+
+    def _restore_in_file_version(self, snapshot: Any) -> None:
+        """Restore a version kept inside the open .rbdz: its model, and its
+        results if it kept them, come into the window as unsaved changes.
+        The file is written by the next Save, which first keeps the file as
+        it is now as a "Before restore" version (its model, and its results
+        when it holds any)."""
+        from raptor.core.fileio import rbdz_versions as rv
+        from raptor.gui.ui.dialogs import question_box
+        path = self._current_file
+        if not path:
+            return
+        if not self._confirm_discard_unsaved(closing=True):
+            return
+        with_results = bool(getattr(snapshot, "has_results", False))
+        text = (i18n.tr("Load the version from {when} and its results into "
+                        "the window?") if with_results else
+                i18n.tr("Load the version from {when} into the window?"))
+        text = text.format(when=snapshot.time_text()) + "\n\n" + i18n.tr(
+            "{name} is not changed until you save. When you do, the file as "
+            "it is now is kept first as a \"Before restore\" version, so "
+            "this is reversible.").format(name=Path(path).name)
+        if not question_box(self, "Restore Version", text,
+                            yes_text="Restore version", no_text="Cancel"):
+            return
+        holds = self._file_holds_results()
+        try:
+            restored = self._open_model_any(str(snapshot.path))
+        except Exception as exc:  # noqa: BLE001
+            msgbox.critical(self, "Restore Failed",
+                            f"Could not restore the version:\n\n{exc}")
+            return
+        self._load_into_app(restored, path)
+        if with_results:
+            self._restore_archive_results(path, version_id=snapshot.id)
+            # The restored state holds results: the next Save keeps them.
+            self._save_results = True
+            self._file_results_generation = None
+        self._arm_archive_baseline(path)
+        self._queue_version_edits(rv.VersionEdits(add=[rv.NewVersion(
+            kind=rv.KIND_BEFORE_RESTORE, from_disk=True,
+            disk_results=holds)]))
+        self._dirty = True
+        self._update_title()
+        self._update_results_indicator()
+        self._statusbar.showMessage(
+            i18n.tr("Restored the version from {when}; save to write it to "
+                    "{name}").format(when=snapshot.time_text(),
+                                     name=Path(path).name), 10000)
+
     def _history_changed_on_disk(self, path: str) -> bool:
         """True when the file no longer matches its newest recorded version.
 
@@ -841,12 +1075,11 @@ class FileIoMixin(_Base):
         even though the replaced bytes are recorded.
         """
         from raptor.api import history
-        from raptor.core.history import content_digest
         shots = history.snapshots(path)
         if not shots or not shots[0].sha256:
             return False
         # An .rbdz version is its model only, so compare it that way.
-        disk = content_digest(path)
+        disk = history.digest(path)
         return bool(disk) and disk != shots[0].sha256
 
     def _open_model_any(self, path: str):
@@ -889,18 +1122,33 @@ class FileIoMixin(_Base):
         """File ▸ Save Version Now: the history dialog, straight to the save."""
         self._open_history_dialog(save_now=True)
 
+    def _history_dialog(self, *, save_now: bool = False) -> Any:
+        """The Version History dialog for the open file (not yet shown):
+        an .rbdz's versions are the ones inside it."""
+        from raptor.gui.ui.history_dialog import HistoryDialog
+        from raptor.api import history
+        assert self._current_file
+        in_file = history.in_file(self._current_file)
+        return HistoryDialog(self, self._current_file,
+                             history.store_for(self._current_file),
+                             current_model=self._rbd,
+                             save_current=self._save_for_history,
+                             current_state=self._history_current_state,
+                             start_save=save_now,
+                             save_version=(self._save_version_in_file
+                                           if in_file else None),
+                             version_info=self._version_dialog_info,
+                             edit_versions=(self._edit_versions_in_file
+                                            if in_file else None))
+
     def _open_history_dialog(self, *_checked, save_now: bool = False):
         """File ▸ Version History: browse or restore saved versions."""
         if not self._current_file:
             return
         from PySide6.QtWidgets import QDialog
-        from raptor.gui.ui.history_dialog import HistoryDialog
         from raptor.api import history
-        dialog = HistoryDialog(self, self._current_file,
-                               current_model=self._rbd,
-                               save_current=self._save_for_history,
-                               current_state=self._history_current_state,
-                               start_save=save_now)
+        in_file = history.in_file(self._current_file)
+        dialog = self._history_dialog(save_now=save_now)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         snapshot = dialog.snapshot
@@ -928,6 +1176,9 @@ class FileIoMixin(_Base):
                     self, "Protected File",
                     "This model is marked as overwrite-protected: it cannot "
                     "be restored. Save a copy instead.")
+                return
+            if in_file:
+                self._restore_in_file_version(snapshot)
                 return
             from raptor.gui.ui.dialogs import question_box
             # Ask about the unsaved work FIRST: saving it must not write
@@ -1048,8 +1299,10 @@ class FileIoMixin(_Base):
             except OSError:
                 pass
 
-    def _restore_archive_results(self, path: str) -> bool:
-        """Put a file's saved result set back on the Results dock.
+    def _restore_archive_results(self, path: str,
+                                 version_id: str | None = None) -> bool:
+        """Put a file's saved result set back on the Results dock (with
+        *version_id*: the results kept with that version inside an .rbdz).
 
         The result entries (an `.rbdz`'s `results/`, an `.rbds`'s `results`
         key) are written to a temporary directory and passed as lazy line
@@ -1061,7 +1314,11 @@ class FileIoMixin(_Base):
         self._clear_archive_results_temp()
         temp = tempfile.TemporaryDirectory(prefix="raptor_rbdz_")
         try:
-            if str(path).lower().endswith(".rbds"):
+            if version_id is not None:
+                from raptor.core.fileio.rbdz_versions import (
+                    extract_version_results)
+                files = extract_version_results(path, version_id, temp.name)
+            elif str(path).lower().endswith(".rbds"):
                 from raptor.core.fileio.result_entries import write_entries
                 files = write_entries(
                     rbds_io.read_saved_results(path)[1], temp.name)
@@ -1105,9 +1362,11 @@ class FileIoMixin(_Base):
             self._sync_overlay_actions(self._results._report_data)
             self._apply_hier_status(self._results._report_data)
             runs = summary.get("num_runs") if isinstance(summary, dict) else None
-            self._statusbar.showMessage(
-                f"Opened saved results from {Path(path).name}"
-                + (f" ({runs:,} runs)" if isinstance(runs, int) else ""), 8000)
+            if version_id is None:
+                self._statusbar.showMessage(
+                    f"Opened saved results from {Path(path).name}"
+                    + (f" ({runs:,} runs)" if isinstance(runs, int) else ""),
+                    8000)
             self._file_results_generation = getattr(
                 self, "_content_generation", 0)
         else:
@@ -1169,6 +1428,16 @@ class FileIoMixin(_Base):
             self._update_title()
             self._update_results_indicator()
             message, timeout = self._save_message(self._current_file)
+            moved = int(getattr(self, "_versions_moved", 0) or 0)
+            self._versions_moved = 0
+            if moved:
+                message = (i18n.tr("{message} — moved {n} version from this "
+                                   "computer into the file")
+                           if moved == 1 else
+                           i18n.tr("{message} — moved {n} versions from "
+                                   "this computer into the file")
+                           ).format(message=message, n=moved)
+                timeout = max(timeout, 10000)
             self._statusbar.showMessage(message, timeout)
             return True
         except Exception as e:
@@ -1252,6 +1521,10 @@ class FileIoMixin(_Base):
         copied = 0
         if options.copy_versions and old_file:
             copied = self._copy_versions(old_file, path)
+        # Queued version changes were for the old file, which this did not
+        # write; the new file starts from what was just saved.
+        self._pending_version_edits = None
+        self._migrating_ids = []
         self._current_file = path
         self._arm_archive_baseline(path)
         self._mark_saved(stamp)
@@ -1279,11 +1552,16 @@ class FileIoMixin(_Base):
         from raptor.api import history
         from raptor.gui.ui import save_options
         versions = 0
+        results_dropped = False
         if old_file and not history.shares_history(old_file, path):
             try:
-                versions = len(history.snapshots(old_file))
+                shots = history.snapshots(old_file)
             except Exception:  # noqa: BLE001 - an unreadable history asks nothing
-                versions = 0
+                shots = []
+            versions = len(shots)
+            # Only an .rbdz keeps results with its versions.
+            results_dropped = (not history.in_file(path) and any(
+                getattr(s, "has_results", False) for s in shots))
         # The file's "Save results in this file" setting, asked when the new
         # file can hold results and there are results (or the setting is on).
         on = bool(getattr(self, "_save_results", False))
@@ -1293,7 +1571,9 @@ class FileIoMixin(_Base):
         return save_options.ask_save_options(
             self, new_name=Path(path).name,
             old_name=Path(old_file).name if old_file else "",
-            versions=versions, results_runs=runs, results_on=on)
+            versions=versions, results_runs=runs, results_on=on,
+            **({"versions_results_dropped": True} if results_dropped
+               else {}))
 
     def _copy_versions(self, old_file: str, path: str) -> int:
         """Copy *old_file*'s versions to *path*; how many were added."""

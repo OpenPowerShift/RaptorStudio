@@ -24,7 +24,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from PySide6.QtWidgets import QMenu, QMessageBox, QToolButton
+from PySide6.QtWidgets import QCheckBox, QMenu, QMessageBox, QToolButton
 
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
@@ -89,6 +89,7 @@ class ResultsFileMixin(_Base):
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         def _save_failed_text(self, exc: BaseException, path: str) -> str: ...
         def _save_file_as(self, suffix: str | None = ...) -> bool: ...
+        def _queue_version_edits(self, edits: Any) -> None: ...
 
     # -- the setting ---------------------------------------------------
     def _can_hold_results(self, path: str | None = None) -> bool:
@@ -112,6 +113,11 @@ class ResultsFileMixin(_Base):
         self._file_results_bytes = 0
         self._rbds_size_ok_file: str | None = None
         self._pending_rbdz_save_as = False
+        #: Version changes the next save of this .rbdz writes
+        #: (`rbdz_versions.VersionEdits`), and the ids of versions kept on
+        #: this computer that the save moves into it.
+        self._pending_version_edits: Any = None
+        self._migrating_ids: list[str] = []
         #: `_content_generation` when the results on screen were last read
         #: from or written to the file: they are the file's own until the
         #: results change again.
@@ -357,6 +363,56 @@ class ResultsFileMixin(_Base):
         return pending
 
     # -- Remove Results from File -----------------------------------------
+    def _version_results_in_file(self, path: str) -> tuple[int, int]:
+        """``(versions with results, their bytes in the file)`` of an
+        .rbdz; (0, 0) for any other file."""
+        if _suffix(path) != ".rbdz":
+            return 0, 0
+        from raptor.core.fileio.rbdz_versions import usage
+        use = usage(path)
+        return use.with_results, use.version_results_bytes
+
+    def _ask_remove_results(self, name: str, versions: int, size: int
+                            ) -> bool | None:
+        """Remove Results with the versions' results offered too: None
+        (cancelled), else whether to remove those as well. A method of its
+        own so tests answer it without a dialog."""
+        box = self._remove_results_box(name, versions, size)
+        i18n.exec_translated(box)
+        answer = box.property("answer")
+        check = box.findChild(QCheckBox, "RemoveResultsVersionsBox")
+        also = bool(check is not None and check.isChecked())
+        box.deleteLater()
+        return also if answer == "remove" else None
+
+    def _remove_results_box(self, name: str, versions: int, size: int
+                            ) -> QMessageBox:
+        from raptor.core.history import format_bytes
+        box = QMessageBox(self)
+        box.setObjectName("RemoveResultsBox")
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(i18n.tr("Remove Results from File"))
+        box.setText(i18n.tr("Remove the saved results from {name}? The model "
+                            "is not changed.").format(name=name))
+        text = (i18n.tr("Also remove the results kept with saved versions "
+                        "({n} version, {size})") if versions == 1 else
+                i18n.tr("Also remove the results kept with saved versions "
+                        "({n} versions, {size})"))
+        # Parented to the box: `setCheckBox` does not take it over from
+        # Python, and an unowned check box was destroyed under the dialog.
+        check = QCheckBox(text.format(n=versions, size=format_bytes(size)),
+                          box)
+        check.setObjectName("RemoveResultsVersionsBox")
+        check.setChecked(False)
+        box.setCheckBox(check)
+        remove = box.addButton(i18n.tr("Remove results"),
+                               QMessageBox.ButtonRole.AcceptRole)
+        remove.clicked.connect(lambda: box.setProperty("answer", "remove"))
+        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(cancel)
+        box.setEscapeButton(cancel)
+        return box
+
     def _remove_results_from_file(self) -> bool:
         """File ▸ Remove Results from File…: the file stops saving results
         and loses the ones it holds; the results on screen stay."""
@@ -365,12 +421,24 @@ class ResultsFileMixin(_Base):
             return False
         from raptor.gui.ui.dialogs import question_box
         name = Path(path).name
-        if not question_box(
+        versions_with, versions_size = self._version_results_in_file(path)
+        also_versions = False
+        if versions_with:
+            # An .rbdz whose versions keep results too: offer those.
+            answer = self._ask_remove_results(name, versions_with,
+                                              versions_size)
+            if answer is None:
+                return False
+            also_versions = answer
+        elif not question_box(
                 self, i18n.tr("Remove Results from File"),
                 i18n.tr("Remove the saved results from {name}? The model is "
                         "not changed.").format(name=name),
                 yes_text=i18n.tr("Remove results"), no_text=i18n.tr("Cancel")):
             return False
+        if also_versions:
+            from raptor.core.fileio.rbdz_versions import VersionEdits
+            self._queue_version_edits(VersionEdits(drop_all_results=True))
         self._save_results = False
         if getattr(self, "_dirty", False):
             # Other unsaved changes: writing now would save them too.

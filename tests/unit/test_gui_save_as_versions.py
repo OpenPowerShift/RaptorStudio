@@ -109,9 +109,14 @@ def test_save_as_rbdz_brings_the_versions_along(window, store, tmp_path,
     assert asked == [{"new_name": "plant.rbdz", "old_name": "plant.rbds",
                       "versions": 1, "results_runs": None,
                       "results_on": False}]
-    shots = store.snapshots(new)
-    assert [(s.label, s.description) for s in shots] == [("base", "why")]
-    assert store.read(shots[0]) == DC1.read_bytes()
+    # An .rbdz keeps its versions inside the file.
+    from raptor.core.fileio import rbdz_versions as rv
+    assert store.snapshots(new) == []
+    inside = rv.list_versions(new)
+    assert [(v.label, v.description, v.has_results) for v in inside] == [
+        ("base", "why", False)]
+    assert rv.read_version_model(new, inside[0].id) == DC1.read_text(
+        encoding="utf-8")
     assert [s.label for s in store.snapshots(source)] == ["base"]
     assert "1 version brought along" in window._statusbar.currentMessage()
 
@@ -186,6 +191,9 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
     def broken(*_a, **_k):
         raise OSError("disk full")
     monkeypatch.setattr(store, "copy_history", broken)
+    # Into an .rbdz the versions are written into the new file.
+    from raptor.core.fileio import rbdz_versions as rv
+    monkeypatch.setattr(rv, "rewrite_versions", broken)
     new = tmp_path / "plant.rbdz"
     saved, _asked = _save_as(window, monkeypatch, new, SaveOptions())
     assert saved and new.is_file()

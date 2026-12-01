@@ -79,6 +79,31 @@ def estimate_compressed(texts: dict[str, str]) -> int:
     return max(1, int(total * ratio))
 
 
+def estimate_compressed_sources(sources: dict[str, Any] | None) -> int:
+    """`estimate_compressed` for the Results dock's sources (paths,
+    streams, line lists) without reading them all into memory: the size is
+    each source's own where it is cheap to know, and the ratio comes from
+    the first `ESTIMATE_SAMPLE` bytes."""
+    from raptor.core.fileio.rbdz import _expected_bytes, _iter_source
+    total = 0
+    sample = bytearray()
+    for name in sorted(sources or {}):
+        source = (sources or {})[name]
+        size = _expected_bytes(source)
+        taken = 0
+        for chunk in _iter_source(source):
+            if len(sample) < ESTIMATE_SAMPLE:
+                sample += chunk[:ESTIMATE_SAMPLE - len(sample)]
+            taken += len(chunk)
+            if size is not None and len(sample) >= ESTIMATE_SAMPLE:
+                break
+        total += size if size is not None else taken
+    if not total or not sample:
+        return 0
+    ratio = len(bz2.compress(bytes(sample), 9)) / len(sample)
+    return max(1, int(total * ratio))
+
+
 def to_rbds_section(texts: dict[str, str]) -> dict[str, Any]:
     """The `.rbds` ``results`` value: ``.json`` entries as JSON values (a
     file whose text is not valid JSON stays a string), the rest as text."""

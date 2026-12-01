@@ -334,3 +334,34 @@ def test_the_add_menu_offers_the_files_saved_versions(two, monkeypatch):
 def test_no_saved_version_menu_without_versions(two):
     dlg = two.w1._open_compare_dialog()
     assert "Saved version of Hospital.rbds" not in _menu_texts(dlg)
+
+
+def test_compare_offers_the_versions_inside_an_rbdz(two, monkeypatch):
+    """An .rbdz's versions are the ones inside it: the Compare menu lists
+    them, runs them and hands one to Differences as a model file."""
+    from raptor.core.fileio import rbdz
+    from raptor.core.fileio import rbdz_versions as rv
+    from raptor.core.fileio.rbds import load_rbds
+    archive = two.tmp / "Plant.rbdz"
+    rbdz.write_archive(archive, open(two.paths[0], encoding="utf-8").read())
+    shot = rv.ArchiveHistory().record(archive, label="inside")
+    assert shot is not None
+    two.w1._load_into_app(load_rbds(two.paths[0]), str(archive))
+    dlg = two.w1._open_compare_dialog()
+    texts = _menu_texts(dlg)
+    assert "Saved version of Plant.rbdz" in texts
+    assert two.store.snapshots(archive) == []
+    sub = next(a for a in dlg._add_menu.actions()
+               if a.text() == "Saved version of Plant.rbdz").menu()
+    sub.actions()[0].trigger()
+    variants = dlg._variants()
+    assert [v[0] for v in variants] == ["This model", "Plant.rbdz · inside"]
+    assert variants[1][1] is not None
+    opened = []
+    monkeypatch.setattr(two.w1, "_open_diff_dialog",
+                        lambda path, open_model=None: opened.append(path))
+    dlg._list.item(1).setSelected(True)
+    dlg._open_differences()
+    assert opened and opened[0].endswith(".rbds")
+    assert open(opened[0], encoding="utf-8").read() == \
+        rv.read_version_model(archive, shot.id)
