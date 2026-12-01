@@ -84,6 +84,10 @@ _READ_ERRORS = (zipfile.BadZipFile, RuntimeError, NotImplementedError,
                 EOFError, OSError, zlib.error, lzma.LZMAError)
 
 
+#: `write_archive`'s default ``versions_from``: the file being written over.
+SAME_FILE: Any = object()
+
+
 class RbdzError(Exception):
     """An `.rbdz` archive is missing a required part or is malformed."""
 
@@ -288,11 +292,12 @@ def _expected_bytes(source: Any) -> int | None:
     return None
 
 
-def _make_tracker(model_size: int, sources: dict[str, Any], progress, abort
-                  ) -> _Progress:
+def _make_tracker(model_size: int, sources: dict[str, Any], progress, abort,
+                  extra: list[int | None] | None = None) -> _Progress:
     if progress is None:
         return _Progress(None, abort, None)
     expected = [model_size] + [_expected_bytes(v) for v in sources.values()]
+    expected += list(extra or [])
     known = [n for n in expected if n is not None]
     return _Progress(progress, abort,
                      sum(known) if len(known) == len(expected) else None)
@@ -315,7 +320,9 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
                   created: str | None = None,
                   generator: str | None = None,
                   progress: Callable[[int, int | None], None] | None = None,
-                  abort: Callable[[], bool] | None = None) -> dict[str, Any]:
+                  abort: Callable[[], bool] | None = None,
+                  versions_from: Any = SAME_FILE,
+                  version_edits: Any = None) -> dict[str, Any]:
     """Write *model_text* (and optional *results*) as an `.rbdz`.
 
     Returns the manifest that was written.  A result source may be a
@@ -329,7 +336,17 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
     monotonic and ends equal to ``total``).  ``abort()`` is polled per chunk;
     returning True raises :class:`RbdzCancelled`.  Both are called on the
     writing thread, so a GUI must hop threads itself.
+
+    Versions (``versions/``, see `rbdz_versions`): the archive's versions
+    are carried over from *versions_from*, an existing archive, unchanged
+    (their compressed bytes are copied raw); the default, ``SAME_FILE``,
+    is *path* itself when it is already an archive, so saving over a file
+    keeps its versions. Pass None to write none (a Save As over another
+    file replaces that file, versions and all). *version_edits*
+    (`rbdz_versions.VersionEdits`) adds, deletes or slims versions in the
+    same write. An archive with no versions is written exactly as before.
     """
+    from raptor.core.fileio import rbdz_versions as _versions
     if compression not in COMPRESSION_PROFILES:
         raise ValueError(f"unknown compression {compression!r}; choose from "
                          f"{', '.join(sorted(COMPRESSION_PROFILES))}")
@@ -362,11 +379,13 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
         "sha256": hashlib.sha256(model_bytes).hexdigest(),
     }
 
+    target = Path(path)
+    plan = _versions.plan_for_write(target, versions_from, version_edits,
+                                    model_bytes)
     tracker = _make_tracker(len(model_bytes), result_sources, progress,
-                            abort)
+                            abort, plan.expected() if plan else [])
 
     result_entries: dict[str, dict[str, Any]] = {}
-    target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     # A unique temp name means two saves in the same window/folder cannot
     # empty each other's half-written archive. Unlike `mkstemp`, an ordinary
@@ -383,6 +402,9 @@ def write_archive(path: str | os.PathLike, model_text: str, *,
             if result_entries:
                 doc["results"] = {**(doc.get("results") or {}),
                                   "files": result_entries}
+            if plan is not None:
+                _versions.emit_versions(zf, plan, profile, tracker)
+                _versions.check_caps(zf)
             doc["files"] = {
                 MODEL_NAME: {"bytes": len(model_bytes)},
                 **{RESULTS_DIR + k: v for k, v in result_entries.items()},
