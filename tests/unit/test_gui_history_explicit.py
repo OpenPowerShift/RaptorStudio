@@ -386,8 +386,9 @@ def test_the_dialog_says_where_versions_are_kept(qapp, store, tmp_path):
     dialog = HistoryDialog(None, archive, store)
     try:
         assert "Versions of plant.rbdz" in dialog._where.text()
-        assert "An .rbdz archive holds the model and its results, not its " \
-            "versions." in dialog._where.text()
+        # Versions keep the model only, whatever the format.
+        assert "A version keeps the model only, not its results." \
+            in dialog._where.text()
     finally:
         dialog.deleteLater()
 

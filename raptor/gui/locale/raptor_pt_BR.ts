@@ -4545,6 +4545,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Onde as versões são guardadas</translation>
     </message>
     <message>
+      <source>Versions keep no results</source>
+      <translation>As versões não guardam resultados</translation>
+    </message>
+    <message>
       <source>Select a version.</source>
       <translation>Selecione uma versão.</translation>
     </message>
@@ -4605,10 +4609,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Excluir versão</translation>
     </message>
     <message>
-      <source>Archive with saved results</source>
-      <translation>Arquivo com resultados salvos</translation>
-    </message>
-    <message>
       <source>same wiring</source>
       <translation>mesmas ligações</translation>
     </message>
@@ -4659,6 +4659,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>auto</source>
       <translation>auto</translation>
+    </message>
+    <message>
+      <source>A version keeps the model only, not its results.</source>
+      <translation>Uma versão guarda só o modelo, não os seus resultados.</translation>
+    </message>
+    <message>
+      <source>Saved versions no longer keep results; results are kept only in your model files.</source>
+      <translation>As versões salvas não guardam mais resultados; os resultados ficam só nos seus arquivos de modelo.</translation>
     </message>
     <message>
       <source>The model file is missing; there is nothing to record</source>
@@ -4749,16 +4757,8 @@ Salvá-las?</translation>
       <translation>Modelo:</translation>
     </message>
     <message>
-      <source>Archive: the saved results could not be read.</source>
-      <translation>Arquivo: não foi possível ler os resultados salvos.</translation>
-    </message>
-    <message>
       <source>Versions of {name} are kept on this computer in your private RAPTOR Studio folder, tied to where the file is. They are not inside the file: copying or emailing it does not take them along, and Save As offers to bring them to the new file.</source>
       <translation>As versões de {name} são guardadas neste computador, na sua pasta particular do RAPTOR Studio, ligadas ao local do arquivo. Elas não ficam dentro do arquivo: copiá-lo ou enviá-lo por e-mail não as leva junto, e Salvar como oferece trazê-las para o novo arquivo.</translation>
-    </message>
-    <message>
-      <source>An .rbdz archive holds the model and its results, not its versions.</source>
-      <translation>Um arquivo .rbdz contém o modelo e seus resultados, não suas versões.</translation>
     </message>
     <message>
       <source>unsaved changes</source>
@@ -4809,10 +4809,6 @@ Salvá-las?</translation>
       <translation>Excluir versão</translation>
     </message>
     <message>
-      <source>Archive without saved results.</source>
-      <translation>Arquivo sem resultados salvos.</translation>
-    </message>
-    <message>
       <source>Version History — {name}</source>
       <translation>Histórico de versões — {name}</translation>
     </message>
@@ -4825,8 +4821,8 @@ Salvá-las?</translation>
       <translation>Atual — não salvo como versão</translation>
     </message>
     <message>
-      <source>Only the layout or the saved results differ.</source>
-      <translation>Só o layout ou os resultados salvos diferem.</translation>
+      <source>Only the layout differs.</source>
+      <translation>Só o layout difere.</translation>
     </message>
     <message>
       <source>The model has not changed; no version was added.</source>
@@ -4835,10 +4831,6 @@ Salvá-las?</translation>
     <message>
       <source>Keep</source>
       <translation>Manter</translation>
-    </message>
-    <message>
-      <source>run {when}</source>
-      <translation>execução em {when}</translation>
     </message>
     <message>
       <source>Field</source>
@@ -4891,14 +4883,6 @@ The model file is not changed.</source>
       <translation>Excluir a versão de %1?
 
 O arquivo do modelo não é alterado.</translation>
-    </message>
-    <message>
-      <source>{n} run</source>
-      <translation>{n} execução</translation>
-    </message>
-    <message>
-      <source>{n} runs</source>
-      <translation>{n} execuções</translation>
     </message>
     <message>
       <source>This version could not be read as a model:</source>

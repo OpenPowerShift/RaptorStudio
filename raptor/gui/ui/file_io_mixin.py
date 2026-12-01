@@ -822,11 +822,12 @@ class FileIoMixin(_Base):
         even though the replaced bytes are recorded.
         """
         from raptor.api import history
-        from raptor.core.history import file_digest
+        from raptor.core.history import content_digest
         shots = history.snapshots(path)
         if not shots or not shots[0].sha256:
             return False
-        disk = file_digest(path)
+        # An .rbdz version is its model only, so compare it that way.
+        disk = content_digest(path)
         return bool(disk) and disk != shots[0].sha256
 
     def _open_model_any(self, path: str):

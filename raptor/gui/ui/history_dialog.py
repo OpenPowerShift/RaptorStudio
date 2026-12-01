@@ -128,8 +128,9 @@ class CurrentState:
     """The working state the Current row stands for.
 
     `model` is the open model as Save would write it. `run_id` identifies
-    the result set an `.rbdz` would carry (None: no results); it matters only
-    for archives. `dirty` is the window's unsaved-changes flag.
+    the result set on screen (None: no results); versions keep the model
+    only, so it is not compared. `dirty` is the window's unsaved-changes
+    flag.
     """
     model: Any
     dirty: bool = False
@@ -204,15 +205,27 @@ class HistoryDialog(QDialog):
             "inside the file: copying or emailing it does not take them "
             "along, and Save As offers to bring them to the new file."
         ).format(name=Path(self.file).name)
-        if Path(self.file).suffix.lower() == ".rbdz":
-            where += " " + i18n.tr("An .rbdz archive holds the model and its "
-                                   "results, not its versions.")
+        # Versions keep the model only; results live in the model files.
+        where += " " + i18n.tr("A version keeps the model only, not its "
+                               "results.")
         self._where = QLabel(where)
         self._where.setObjectName("SectionNote")
         self._where.setAccessibleName("Where versions are kept")
         self._where.setTextFormat(Qt.TextFormat.PlainText)
         self._where.setWordWrap(True)
         lay.addWidget(self._where)
+        # Shown once, after older versions had their results removed.
+        self._results_note = QLabel(i18n.tr(
+            "Saved versions no longer keep results; results are kept only "
+            "in your model files."))
+        self._results_note.setObjectName("HistoryResultsNote")
+        self._results_note.setAccessibleName("Versions keep no results")
+        self._results_note.setWordWrap(True)
+        from raptor.gui.resources.design_tokens import active_colour
+        self._results_note.setStyleSheet(
+            f"color: {active_colour()['warn']}; font-weight: bold;")
+        self._results_note.hide()
+        lay.addWidget(self._results_note)
 
         body = QHBoxLayout()
         body.setSpacing(10)
@@ -369,6 +382,9 @@ class HistoryDialog(QDialog):
         self._index_error = ""
         try:
             self._snapshots = self._store.snapshots(self.file)
+            if self._store.results_note_pending(self.file):
+                self._results_note.show()
+                self._store.clear_results_note(self.file)
         except HistoryError as exc:
             self._snapshots = []
             self._index_error = str(exc)
@@ -450,9 +466,7 @@ class HistoryDialog(QDialog):
                 state = CurrentState(self._current_model)
             elif Path(self.file).is_file():
                 from raptor.core.fileio.model_file import load_model_file
-                state = CurrentState(
-                    load_model_file(self.file),
-                    run_id=_archive_run_id(Path(self.file)))
+                state = CurrentState(load_model_file(self.file))
         except Exception:  # noqa: BLE001 - the row then says it cannot compare
             state = None
         self._state = state
@@ -464,20 +478,15 @@ class HistoryDialog(QDialog):
 
         Both sides go through the one writer, so formatting never counts as
         a difference but layout does; the zoom and pan the canvas happens to
-        have are not part of the model and are ignored. An archive's results matter
-        too: they are compared by run identity (the digest of the run's
-        manifest), so no archive is built just to be compared.
+        have are not part of the model and are ignored. Results are not part
+        of a version (versions keep the model only), so they never count.
         """
         try:
             mine = _comparable(state.model)
             theirs = _comparable(self._load_snapshot(newest))
         except Exception:  # noqa: BLE001
             return False
-        if mine != theirs:
-            return False
-        if newest.path.suffix.lower() == ".rbdz":
-            return state.run_id == _archive_run_id(newest.path)
-        return True
+        return mine == theirs
 
     def _current_text(self) -> str:
         if self._index_error:
@@ -532,8 +541,7 @@ class HistoryDialog(QDialog):
                 "The model content is the same as the newest version "
                 "(layout aside)."))
             if not self._current_matches:
-                lines.append(i18n.tr(
-                    "Only the layout or the saved results differ."))
+                lines.append(i18n.tr("Only the layout differs."))
         else:
             lines.append(i18n.tr("Changes from the newest version to the "
                                  "current model (%1):").replace(
@@ -667,9 +675,6 @@ class HistoryDialog(QDialog):
                               "Restore will report the same problem."))
         stats = _contents_line(model)
         lines: list[str] = []
-        results = _archive_results_line(shot.path)
-        if results:
-            lines.append(results)
         current = (self._state.model if self._state is not None
                    else self._current_model)
         if current is None:
@@ -903,56 +908,6 @@ def _comparable(model: Any) -> dict[str, Any]:
     for key in ("view", "view_transform", "meta"):
         doc.pop(key, None)
     return doc
-
-
-def _archive_run_id(path: Path) -> str | None:
-    """The run identity an `.rbdz` carries (None: no results, or not one).
-
-    Read from the archive's summary (a few KB), never its result files.
-    """
-    if Path(path).suffix.lower() != ".rbdz":
-        return None
-    import json
-    import zipfile
-    try:
-        with zipfile.ZipFile(path) as zf:
-            names = [n for n in zf.namelist() if n.endswith("summary.json")]
-            if not names:
-                return None
-            with zf.open(names[0]) as handle:
-                summary = json.loads(handle.read(1_000_000))
-    except (OSError, ValueError, zipfile.BadZipFile):
-        return None
-    run_id = summary.get("run_id") if isinstance(summary, dict) else None
-    return str(run_id) if run_id else None
-
-
-def _archive_results_line(path: Path) -> str:
-    """For an `.rbdz` version, the saved results it carries; "" otherwise."""
-    if Path(path).suffix.lower() != ".rbdz":
-        return ""
-    import json
-    import zipfile
-    try:
-        with zipfile.ZipFile(path) as zf:
-            names = [n for n in zf.namelist() if n.endswith("summary.json")]
-            if not names:
-                return i18n.tr("Archive without saved results.")
-            with zf.open(names[0]) as handle:
-                summary = json.loads(handle.read(1_000_000))
-    except (OSError, ValueError, zipfile.BadZipFile):
-        return i18n.tr("Archive: the saved results could not be read.")
-    runs = summary.get("num_runs") if isinstance(summary, dict) else None
-    when = summary.get("run_at") if isinstance(summary, dict) else None
-    bits = [i18n.tr("Archive with saved results")]
-    if isinstance(runs, int):
-        bits.append((i18n.tr("{n} run") if runs == 1
-                     else i18n.tr("{n} runs")).format(n=f"{runs:,}"))
-    if isinstance(when, str) and when:
-        bits.append(i18n.tr("run {when}").format(
-            when=when.replace("T", " ")[:16]))
-    return ": ".join([bits[0], ", ".join(bits[1:])]) if len(bits) > 1 \
-        else bits[0] + "."
 
 
 def _connectivity_text(text: Any) -> str:
