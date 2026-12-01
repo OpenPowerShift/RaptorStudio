@@ -12,6 +12,16 @@ archive holds the model and its results, not its versions: copying,
 emailing or moving any model file does not take its versions along. They
 are tied to where the file is, and the Version History window says so.
 
+Versions keep the **model only**. Results are stored only in the model files
+you save (an `.rbdz`, or an `.rbds` set to *Save results in this file*), never
+on the computer beside them: a version of an `.rbdz` is its model and
+manifest without the `results/` entries. Versions an older release stored
+with results are slimmed the first time their history is read, keeping their
+ids, times, labels and descriptions; the Version History window says so once.
+Restoring a version into a file that holds results removes them (the restore
+question says so), because the copy recorded before the restore keeps the
+model only too.
+
 (The command line and the MCP server call the same thing a snapshot:
 `raptor history --snapshot` and `snapshot_version` are the scripted
 equivalents of **File ▸ Save Version Now…**. The application says "version"
@@ -63,28 +73,27 @@ Open **File ▸ Version History…**:
 - **Delete version** removes one version; the model file is untouched.
 
 The list starts with **Current**, which is not a version but the working
-state: the open model as Save would write it (for an `.rbdz`, with the
-results on screen). Its text says where it stands against the versions:
+state: the open model as Save would write it. Its text says where it stands against the versions:
 *not saved as a version* when it differs from the newest one, *same as the
 version saved <time>* when it matches it, and *no versions yet* when there
 are none; it ends with *unsaved changes* while the window has unsaved edits.
 If the model file itself has been moved or deleted, it says that instead.
 Selecting it shows the model statistics and what changed since the newest
 version; Open as copy, Restore, Label and Delete are off for it. Layout
-counts as a difference; the zoom and pan of the canvas do not; for an
-archive the results count (compared by the run's identity).
+counts as a difference; the zoom and pan of the canvas do not; results
+never count (versions do not keep them).
 
 Below it come the versions, newest first, each with time, reason (`manual`,
 `snapshot`, `before restore` marked **auto**, and for older histories
 `save`), size and an optional label. The dialog also shows the history's
 total size on disk. The preview shows the model's statistics, the
-description, the saved results of an archive and how the version differs
-from the open model.
+description and how the version differs from the open model.
 
-For an `.rbdz` archive the saved results are part of the document: a new run
-(or clearing the results) marks the open archive as having unsaved changes,
-so Save and **Save Version Now…** write the archive with the current results
-first. Saving an `.rbdz` runs in the background with a progress bar (see
+For a file that saves results (*Save results in this file*), the saved results
+are part of the document: a new run (or clearing the results) marks it as
+having unsaved changes, so Save and **Save Version Now…** write the file with
+the current results first; the version recorded after that keeps the model
+only. Saving an `.rbdz` runs in the background with a progress bar (see
 the manual's file formats section); a version waits for it to finish.
 
 The command line has the same store:
@@ -143,9 +152,9 @@ moving a model outside the application starts a new history.
 asks before writing, when it applies: *Bring the N saved versions of
 old to new* (checked; unchecked, the new file starts with none and the
 versions stay with the old file, listed again when you open it), and for an
-`.rbdz` with results on screen *Include the results on screen* (unchecked,
-the archive holds the model only, and a plain Save of that archive keeps
-leaving them out until another model is loaded). The copied versions keep
+`.rbds` or `.rbdz` with results on screen (or the setting on) *Save results
+in this file*, starting from the open file's setting; the choice becomes the
+new file's setting, which it remembers. The copied versions keep
 their ids, times, labels and descriptions. A plain Save never asks.
 
 The MCP server records versions under the file that was opened, before and
