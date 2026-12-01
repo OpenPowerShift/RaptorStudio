@@ -143,6 +143,10 @@
       <translation>Mostrar</translation>
     </message>
     <message>
+      <source>Keep</source>
+      <translation>Guardar</translation>
+    </message>
+    <message>
       <source>Show on Canvas</source>
       <translation>Mostrar no diagrama</translation>
     </message>

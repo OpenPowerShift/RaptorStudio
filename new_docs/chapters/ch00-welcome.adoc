@@ -130,8 +130,8 @@ Terminate); Failure Effects (fail / repair a component and watch the
 consequences) and phase stepping
 
 |Results
-|Show Results, Float Window, Clear Results, Single-Point Failures, Domains;
-Show on Canvas (Weak Links, Capacity, Cost, Spares and Importance
+|Show Results, Float Window, Single-Point Failures, Domains; Keep (Save
+Results in File, Remove Results from File, Clear Results); Show on Canvas (Weak Links, Capacity, Cost, Spares and Importance
 colourings) and their Bands
 
 |View

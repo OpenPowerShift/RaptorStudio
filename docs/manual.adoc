@@ -1956,7 +1956,7 @@ the Help window stays usable, and can be closed, while a dialog is open.
   window during a save waits, then closes. The archive is written to a
   temporary file in the same folder and then replaced over the target, so a
   failed save never leaves a half-written archive.
-* **Save Results in File** (Results tab, the File view, and the
+* **Save Results in File** (Results ▸ Keep, the File view, and the
   *Results:* indicator in the status bar) — whether this file saves the
   results on screen. Results are stored only in model files you save,
   never on the computer beside them. An `.rbdz` keeps them compressed; an

@@ -287,10 +287,18 @@ current value).
 |Control |What it does |Shortcut / value
 |Show Results |Bring the Results panel to the front, full height (Ctrl+Shift+R) |Ctrl+Shift+R
 |Float Window |Open the Results panel as its own resizable window |
-|Clear Results |Empty every results tab and return to the placeholder |
 |Single-Point Failures |List every component that alone can fail the system — series elements; export as a text file |
 |Domains… |Domain of each node — which elements' failures can propagate to it |
+|===
+
+==== Keep
+
+[cols="2,4,1",options="header"]
+|===
+|Control |What it does |Shortcut / value
 |Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
+|Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed |
+|Clear Results |Empty every results tab and return to the placeholder |
 |===
 
 ==== Show on Canvas

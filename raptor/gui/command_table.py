@@ -1778,9 +1778,12 @@ LAYOUT: tuple[Page, ...] = (
     _p("Results", "_results_page_index",
        Group("Show", (Btn("results.results_show", True),
                       Btn("results.results_float", True),
-                      Btn("results.clear_results"),
-                      Btn("results.spof"), Btn("results.domains"),
-                      Btn("results.save_in_file"))),
+                      Btn("results.spof"), Btn("results.domains"))),
+       # What stays with the model: results saved in the .rbdz, taken
+       # out of it, or cleared from the screen.
+       Group("Keep", (Btn("results.save_in_file"),
+                      Btn("file.remove_results"),
+                      Btn("results.clear_results"))),
        Group("Show on Canvas", (Custom("_build_overlay_control"),)),
        # Spread belongs with the band controls: it changes the active
        # overlay's bands (Weak Links or Cost), not the overlay itself.

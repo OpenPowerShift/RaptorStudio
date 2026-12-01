@@ -3147,25 +3147,35 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Clear Results"
-      },
-      {
-       "kind": "action",
-       "large": false,
        "text": "Single-Point Failures"
       },
       {
        "kind": "action",
        "large": false,
        "text": "Domains\u2026"
-      },
+      }
+     ],
+     "title": "Show"
+    },
+    {
+     "items": [
       {
        "kind": "action",
        "large": false,
        "text": "Save Results in File"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Remove Results from File\u2026"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Clear Results"
       }
      ],
-     "title": "Show"
+     "title": "Keep"
     },
     {
      "items": [
