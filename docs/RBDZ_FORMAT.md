@@ -60,9 +60,20 @@ read by the same schema-checked reader; nothing in the archive is executable.
     "model_name": "ProjectX_BESS_Availability_v2.rbds",
     "files": {"final_results.txt": {"bytes": 140782}}
   },
-  "files": {"model.rbds": {"bytes": 15294}, "…": {}}
+  "files": {"model.rbds": {"bytes": 15294}, "…": {}},
+  "save_results": true
 }
 ```
+
+`save_results` is the file's **Save results in this file** setting. Off is
+the default and is not written; an archive that holds results is on even
+without the key (archives written before the setting existed). An `.rbds`
+can hold the same results under its `results` key
+([`RBDS_FORMAT.md`](RBDS_FORMAT.md#saved-results-rbds-only)).
+
+Version history (`raptor.core.history`) keeps models only: an `.rbdz`
+version is stored as `model.rbds` and the manifest without `results` and
+the `results/` entries, so results live only in the files the user saves.
 
 `run_id` is the short digest of the run manifest and `model_hash` is the
 hash of the model **as it was run**; the archive's own `model.sha256` is the
@@ -109,6 +120,14 @@ Each entry is copied through a fixed-size buffer in both directions, so
 saving or reopening an archive with a 475 MB plot does not need 475 MB of
 RAM. Archives use a fixed 1980-01-01 entry timestamp, so two saves of the
 same content differ only in the manifest's `created` field.
+
+**Estimating an archive's size.** When saving results into an `.rbds`
+would write more than 5 MB, RAPTOR Studio estimates what an `.rbdz` would
+take: it compresses the first 1 MB of the result entries with bzip2 (the
+default profile) and applies that ratio to the whole payload
+(`result_entries.estimate_compressed`). The result files repeat the same
+columns throughout, so the start is a fair sample, and the estimate costs
+well under a second however large the results are.
 
 ## Results restore
 

@@ -48,7 +48,8 @@ As `.rbds`.
   "tags": {"block:3": ["pumps"]}, "tag_info": {"pumps": {...}},
   "display_unit": "...", "view_transform": {...}, "project_meta": {...},
   "targets": {"availability": 0.995, "capacity": 0.98},
-  "currency": "€"
+  "currency": "€",
+  "results": {"summary.json": {...}, "final_results.txt": "..."}
 }
 ```
 
@@ -761,6 +762,52 @@ reads it, so changing it does not make a result look out of date. The
 default `"$"` is not written; a file without the key, or with an empty or
 unusable value, shows `$`. Legacy `.rbd` has no representation and drops it
 with a warning.
+
+## Saved results (.rbds only)
+
+An `.rbds` can carry the results that were on screen when it was saved,
+the same entries an `.rbdz` keeps in its `results/` folder
+([`RBDZ_FORMAT.md`](RBDZ_FORMAT.md)): `summary.json`, `per_run.json`,
+`final_results.txt`, `events.txt`, the plot files and so on. Each entry is
+one key of the top-level `results` object. An entry whose name ends in
+`.json` is stored as the JSON value it holds; every other entry is one
+string, the file's text.
+
+```json
+"results": {
+  "summary.json": {"format": "raptor-studio-results", "version": 2,
+                   "run_id": "a1b2c3d4e5f6", "num_runs": 400, "...": "..."},
+  "per_run.json": [{"availability": 0.9931, "...": "..."}],
+  "final_results.txt": "...Raptor 7's Final_Results text...",
+  "events.txt": "Begin_Run_1\n..."
+}
+```
+
+Opening the file puts those results back on screen exactly as opening an
+`.rbdz` does; they are never part of the model (a reader that only wants
+the model ignores them). Both formats are written from, and read back to,
+the same entries (`raptor.core.fileio.result_entries`). Entry names follow
+the archive's rules: a name with `..`, an absolute path or a `:` is
+skipped.
+
+Whether a file saves results is the file's own setting, **Save results in
+this file**. Off is the default and is not stored. On is stored only when
+it cannot be inferred: a file with a `results` key saves results by
+definition, so `"save_results": true` appears only in a file that is set
+to save results but holds none yet. The results are written compactly
+after the rest of the document, so the model part of the file diffs
+exactly as it did without them.
+
+Results make a file large: an event log or availability plot can run to
+hundreds of megabytes of text, which an `.rbdz` compresses 5–20 times.
+RAPTOR Studio asks before writing more than 5 MB of results into an
+`.rbds` and offers the `.rbdz` instead. Legacy `.rbd` cannot hold results.
+
+Adding `results` and `save_results` did not change `version`: they are
+additive. A reader older than them reports both as unknown keys and keeps
+them verbatim when it saves, so results it carried over can describe an
+older model; this reader recognises them and never mixes them into the
+model.
 
 ## Frozen canvas transform (.rbds only)
 
