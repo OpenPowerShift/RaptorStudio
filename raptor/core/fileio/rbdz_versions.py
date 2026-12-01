@@ -125,9 +125,9 @@ class NewVersion:
 
     The model is, in order: `model_text` when given; else, with `from_disk`,
     the model of the archive being replaced (``versions_from``); else the
-    model this write saves. Results: with `from_disk` and `disk_results`,
-    the replaced archive's ``results/`` (copied raw); otherwise `results`
-    (the same sources `write_archive` takes), or none.
+    model this write saves. Results: with `disk_results`, the replaced
+    archive's ``results/`` (copied raw); otherwise `results` (the same
+    sources `write_archive` takes), or none.
     """
     label: str = ""
     description: str = ""
@@ -620,7 +620,7 @@ def _plan_new(new: NewVersion, used: set[str], own_model: _Item,
                       if isinstance(own_model.source, bytes) else
                       hashlib.sha256(_read_text_raw(*own_model.raw)).hexdigest()
                       if own_model.raw is not None else "")
-    if new.from_disk and new.disk_results and disk is not None:
+    if new.disk_results and disk is not None:
         results = {name[len(_z.RESULTS_DIR):]: _Item("", raw=_raw(disk, info))
                    for name, info in disk.top.items()
                    if name.startswith(_z.RESULTS_DIR)

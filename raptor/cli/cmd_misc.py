@@ -210,13 +210,12 @@ def _history_restore(model: Path, args: Any) -> int:
 
 def _history_list(model: Path, fmt: str) -> int:
     from raptor.api import history
-    from raptor.core.history import content_digest
     if not model.is_file():
         raise CliError(f"file not found: {model}", X.USAGE)
     from raptor.core.history import format_bytes
     shots = history.snapshots(model)
-    total, limit = history.usage(model), history.soft_limit()
-    digest = content_digest(model)
+    total, limit = history.usage(model), history.soft_limit(model)
+    digest = history.digest(model)
     current = [s.id for s in shots if s.sha256 and s.sha256 == digest]
     if fmt == "json":
         emit_json({"schema": "raptor-history/1", "model": str(model),

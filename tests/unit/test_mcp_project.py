@@ -310,31 +310,66 @@ def test_an_rbd_version_restores_as_rbd_and_an_edit_as_rbds(workspace):
     load_model_file(str(workspace / out["path"]))
 
 
-def test_an_rbdz_version_is_stored_and_restored_as_an_archive(workspace):
+def test_an_rbdz_keeps_its_versions_inside_the_file(workspace):
+    """An .rbdz's versions live in the archive: recorded there (the model
+    and, on request, the results it holds), listed, labelled and written
+    out from there, never in the state folder."""
     from raptor.core.fileio import rbdz
+    from raptor.core.fileio import rbdz_versions as rv
     from raptor.core.fileio import rbds as rbds_io
     from raptor.core.fileio.model_file import load_model_file
+    from raptor.core.history import HistoryStore
     from raptor.mcp import context
     from raptor.mcp.tools_model import open_model, update_element
-    from raptor.mcp.tools_project import restore_version, snapshot_version
+    from raptor.mcp.tools_project import (
+        label_version, list_versions, restore_version, snapshot_version)
     archive = workspace / "plant.rbdz"
-    rbdz.write_archive(archive, rbds_io.render_for_save(load_model_file(
-        str(GOLDEN / "TwoBlockRedundancy" / "input.rbd"))))
+    model_text = rbds_io.render_for_save(load_model_file(
+        str(GOLDEN / "TwoBlockRedundancy" / "input.rbd")))
+    results = {"summary.json": '{"num_runs": 3}', "events.txt": "e\n" * 500}
+    rbdz.write_archive(archive, model_text, results=results)
     model_id = _sc(open_model("plant.rbdz"))["model_id"]
     ws = context.workspace()
     assert not ws.edited_since_open(ws.get(model_id))
-    first = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
-    from raptor.api import history as api_history
-    assert api_history.snapshots(archive)[0].path.suffix == ".rbdz"
-    out = _sc(restore_version(model_id, first, "copy.rbds"))
+    first = _sc(snapshot_version(model_id, label="with",
+                                 include_results=True))["version"]
+    assert first["has_results"] is True and first["results_bytes"] > 0
+    versions = rv.list_versions(archive)
+    assert [(v.id, v.has_results) for v in versions] == [
+        (first["snapshot_id"], True)]
+    assert HistoryStore().snapshots(archive) == []        # not on the side
+    # The file's own model and results are untouched.
+    again = rbdz.read_archive(archive)
+    assert again.model_text == model_text and again.results.keys() == \
+        results.keys()
+    listed = _sc(list_versions(model_id))
+    assert listed["versions"][0]["has_results"] is True
+    assert listed["total_bytes"] == rv.usage(archive).versions_bytes
+    assert "in the file" in _text(list_versions(model_id))
+    _sc(label_version(model_id, first["snapshot_id"], "released"))
+    assert rv.list_versions(archive)[0].label == "released"
+    # A version with results is written out as an .rbdz with them.
+    out = _sc(restore_version(model_id, first["snapshot_id"], "copy.rbds"))
     assert out["path"].endswith(".rbdz")
-    assert (workspace / out["path"]).read_bytes() == archive.read_bytes()
+    copy = rbdz.read_archive(workspace / out["path"])
+    assert copy.model_text == model_text and copy.results.keys() == \
+        results.keys()
     assert not update_element(model_id, "Block:3",
                               {"fail_params": [1.5, 99.0, 0.0]}).is_error
     assert ws.edited_since_open(ws.get(model_id))
-    second = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
-    shots = api_history.snapshots(archive)
-    assert [s.path.suffix for s in shots] == [".rbds", ".rbdz"]
-    out = _sc(restore_version(model_id, second, "edited.rbdz"))
+    # The edited model's version is model only: the file's results belong
+    # to the model as saved.
+    assert snapshot_version(model_id, include_results=True).is_error
+    second = _sc(snapshot_version(model_id))["version"]
+    assert second["has_results"] is False
+    out = _sc(restore_version(model_id, second["snapshot_id"], "edited.rbdz"))
     assert out["path"].endswith(".rbds")
     load_model_file(str(workspace / out["path"]))
+    assert len(rv.list_versions(archive)) == 2
+
+
+def test_include_results_needs_an_rbdz(workspace):
+    from raptor.mcp.tools_project import snapshot_version
+    model_id = _open(workspace)
+    assert snapshot_version(model_id, include_results=True).is_error
+    assert not snapshot_version(model_id).is_error
