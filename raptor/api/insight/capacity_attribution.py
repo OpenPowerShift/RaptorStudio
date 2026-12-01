@@ -815,6 +815,58 @@ def capacity_runs(
     return out
 
 
+class CapacityFold:
+    """`capacity_runs`, one run at a time: each run's flow track as the run
+    finishes, from that run's own capacity-sink rows (no header, no
+    End_of_Run marker).
+
+    The plan (the rule in force, the standalone weights, the marginal
+    evaluator) is worked out once, at the first run with a track, exactly
+    as `capacity_runs` works it out once for the whole sink, so every run
+    gets the same `CapacityRun` it would have had from the batch.
+    """
+
+    def __init__(self, rbd: Any, *, rule: str = DEFAULT_RULE, abort: Any = None,
+                 standalone: Mapping[Key, float] | None = None) -> None:
+        self.rbd = rbd
+        self.rule = normalise_rule(rule)
+        self.abort = abort
+        self._standalone_in = standalone
+        self.enabled = capacity_analysis_on(rbd)
+        self.generated = flow_generated_of(rbd) if self.enabled else 0.0
+        if self.generated <= 0:
+            self.enabled = False
+        self._plan: tuple | None = None
+
+    def track(self, run_lines: Iterable[str] | None) -> CapacityRun | None:
+        """The run's `CapacityRun`, or None when it has no flow rows."""
+        parsed = self.parse(run_lines)
+        return None if parsed is None else self.build(parsed)
+
+    def parse(self, run_lines: Iterable[str] | None) -> dict[str, Any] | None:
+        """The run's flow rows (`parse_capacity_runs`), or None without any."""
+        if not self.enabled or not run_lines:
+            return None
+        from raptor.api.series import parse_capacity_runs
+        parsed = parse_capacity_runs("\n".join(run_lines))
+        return parsed[0] if parsed else None
+
+    def build(self, run: dict[str, Any]) -> CapacityRun:
+        """A parsed run's `CapacityRun`; the first call works out the plan."""
+        if self._plan is None:
+            rule, standalone, standalone_of, marginal, notes = _capacity_plan(
+                self.rbd, self.rule, self.abort, self._standalone_in)
+            self._plan = (rule, standalone, standalone_of, marginal, notes,
+                          dependencies_of(self.rbd))
+        rule, standalone, standalone_of, marginal, notes, dependencies = self._plan
+        return CapacityRun(
+            flow_points=tuple(zip(run["t"], run["flow"], strict=False)),
+            generated=self.generated,
+            standalone=dict(standalone), dependencies=dependencies,
+            rule=rule, marginal=marginal, standalone_of=standalone_of,
+            notes=tuple(notes))
+
+
 def _capacity_plan(
     rbd: Any,
     rule: str,

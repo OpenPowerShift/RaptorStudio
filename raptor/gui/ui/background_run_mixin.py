@@ -175,8 +175,14 @@ class BackgroundRunMixin(_Base):
         self._bg_last_progress = None
         self._bg_last_bar = None
         self._bg_last_report_count = -1
+        self._bg_live_lines_count = -1
         self._bg_baseline_presented = False
         self._bg_baseline_presenting = False
+        # Partial charts (#388): the last snapshot drawn, and when the next
+        # may be drawn.
+        from raptor.gui.ui.partial_results import ApplyThrottle
+        self._bg_partial_shown = None
+        self._bg_partial_throttle = ApplyThrottle()
         self._bg_state = state
 
         units = self._current_units()
@@ -326,6 +332,50 @@ class BackgroundRunMixin(_Base):
                     # Plain data only: the poll (main thread) renders it.
                     state["stage"] = (label, done, total)
 
+                class _BatchStop:
+                    """Stop *and Pause* land during the replay.
+
+                    `stop_check` is the same check the runs use: it
+                    blocks while the run is paused and returns True
+                    once Stop is pressed.
+                    """
+
+                    def is_set(inner) -> bool:
+                        return stop_check()
+
+                # The downtime drivers are part of the result, not a later
+                # tab action: each run's event log is replayed here, in the
+                # worker, as the run finishes (while the log and model are
+                # hot), so only the reduction across runs is left at the
+                # end. The GUI receives a finished attribution and never
+                # replays the same data.
+                fold = None
+                if report_choices.get("event_log", True):
+                    try:
+                        from raptor.api.insight.attribution import batch_fold
+                        experiment = (run_metadata.get("manifest") or {}) \
+                            .get("experiment") or {}
+                        fold = batch_fold(
+                            bg_model,
+                            start_stats=float(
+                                experiment.get("start_stats") or 0.0),
+                            capacity=streams.get("capacity") is not None)
+                        # No abort: Stop ends the batch, and the runs it
+                        # kept (an interrupted one's log included) are
+                        # still folded, so their drivers are not lost.
+                    except Exception as exc:      # noqa: BLE001
+                        report_notes.append(
+                            "downtime attribution was not calculated: "
+                            f"{exc}")
+                        fold = None
+
+                # The runs finished so far, for the Charts page: the worker
+                # publishes a frozen snapshot now and then, the poll draws it.
+                from raptor.gui.ui.partial_results import PartialPublisher
+                publisher = PartialPublisher(
+                    lambda snap: state.__setitem__("partial", snap),
+                    total=num_runs, fold=fold, units=units, rbd=bg_model)
+
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
                     report_sink=report_data, notes_sink=report_notes,
@@ -349,11 +399,8 @@ class BackgroundRunMixin(_Base):
                     cost_plot_interval=self._effective_run_interval(
                         "cost_interval"),
                     seed=run_seed or None,
-                    keep_partial_logs=True)
-                # The downtime drivers are part of the result, not a later
-                # tab action: replay the event log here, in the worker,
-                # while the log and model are hot. The GUI receives a
-                # finished attribution and never replays the same data.
+                    keep_partial_logs=True,
+                    on_run=publisher.on_run)
                 attribution = None
                 if any(logs):
                     try:
@@ -367,22 +414,11 @@ class BackgroundRunMixin(_Base):
                             state["stage"] = ("downtime drivers", p.done,
                                              p.total)
 
-                        class _BatchStop:
-                            """Stop *and Pause* land during the replay.
-
-                            `stop_check` is the same check the runs use: it
-                            blocks while the run is paused and returns True
-                            once Stop is pressed.
-                            """
-
-                            def is_set(inner) -> bool:
-                                return stop_check()
-
                         attribution = attribute_batch(
                             bg_model, logs, start_stats=start,
                             capacity_lines=streams.get("capacity"),
                             units=units, progress=drivers_progress,
-                            abort=_BatchStop())
+                            abort=_BatchStop(), folded=fold)
                     except Cancelled:
                         attribution = None
                     except Exception as exc:      # noqa: BLE001
@@ -681,6 +717,25 @@ class BackgroundRunMixin(_Base):
                 getattr(self, "_bg_last_report_count", -1)):
             self._bg_last_report_count = len(report_data)
             self._update_status_summary(report_data, self._current_units())
+        snap = state.get("partial")
+        partial_drawn = False
+        if (snap is not None and snap is not self._bg_partial_shown
+                and not importance_phase and not state.get("done")
+                and self._bg_partial_throttle.due()):
+            # The runs finished so far, with the recorded Ao and capacity
+            # rows: one chart-list rebuild for all of it.
+            started = time.monotonic()
+            self._bg_partial_shown = snap
+            self._results.show_partial(snap, ao_lines=state.get("ao_lines"),
+                                       cap_lines=state.get("cap_lines"))
+            if not self._results_dock.isVisible():
+                self._results_dock.show()
+            self._bg_partial_throttle.done(started)
+            partial_drawn = True
+        if (report_data and not importance_phase and not partial_drawn
+                and len(report_data) !=
+                getattr(self, "_bg_live_lines_count", -1)):
+            self._bg_live_lines_count = len(report_data)
             cap_lines = state.get("cap_lines")
             if cap_lines:
                 # Live capacity in the background path too. Gated on
@@ -714,6 +769,7 @@ class BackgroundRunMixin(_Base):
         try:
             err = state.get("error")
             if err:
+                self._results.end_partial()
                 if state.get("error_is_disk_full"):
                     msgbox.critical(self, "Out of Disk Space", err)
                     self._statusbar.showMessage("Run failed — out of disk space")
