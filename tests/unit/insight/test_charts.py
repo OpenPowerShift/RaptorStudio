@@ -490,6 +490,58 @@ def test_fold_small_can_keep_top_n_or_the_last_share():
     assert sum(row["value"] for row in quartile.series) == pytest.approx(1.0)
 
 
+def _dominant():
+    names = ["Chlorine", "RawPumpA", "RawPumpB", "FilterB", "FilterA"]
+    shares = [0.98, 0.0104, 0.004, 0.003, 0.0026]
+    return {"runs": 2, "causes": {"repair": 1.0},
+            "elements": [{"name": n, "dtci": {"mean": s, "sem": 0.001},
+                          "deci": {"mean": 0.1}, "red_time": {"mean": 1.0},
+                          "causes": {"repair": 1.0}, "main_cause": "repair"}
+                         for n, s in zip(names, shares, strict=True)]}
+
+
+def _caption_names_are_drawn(spec, names):
+    """Every element the caption names is drawn: a bar, or a member of the
+    "N others" bar the caption lists; the "largest" one is a bar."""
+    bars = {row["name"] for row in spec.series}
+    folded = {name for row in spec.series for name in row.get("folded") or ()}
+    named = {name for name in names if name in spec.caption}
+    assert named <= bars | folded
+    lead = spec.caption.split(" causes the largest share")[0]
+    if lead in names:
+        assert lead in bars
+
+
+def test_the_tail_fold_never_takes_an_item_larger_than_the_tail():
+    """S2: tail:0.05 folded the 98 % leader into "the last 5 %" while the
+    caption still named it as the largest."""
+    from raptor.api.insight import charts
+    attribution = _dominant()
+    names = [row["name"] for row in attribution["elements"]]
+    spec = charts.fold_small(charts.downtime_pareto(attribution),
+                             **charts.parse_fold("tail:0.05"))
+    assert [row["name"] for row in spec.series][0] == "Chlorine"
+    assert "Chlorine" not in spec.series[-1]["folded"]
+    _caption_names_are_drawn(spec, names)
+    for mode in ("top:2", "share:0.01", "fraction:0.25"):
+        _caption_names_are_drawn(charts.fold_small(
+            charts.downtime_pareto(attribution), **charts.parse_fold(mode)), names)
+
+
+def test_a_fold_that_would_gather_everything_is_refused_and_said():
+    from raptor.api.insight import charts
+    base = charts.downtime_pareto(_many(20))
+    # every item is below 95 %: folding would leave one "others" bar
+    spec = charts.fold_small(base, 0.95)
+    assert spec.series == base.series
+    assert spec.caption.endswith(charts.FOLD_NOTE_ALL)
+    # one item and the leader: the tail rule has nothing to fold
+    lone = charts.downtime_pareto(_dominant())
+    spec = charts.fold_small(lone, tail_share=0.001)
+    assert spec.series == lone.series
+    assert spec.caption.endswith(charts.FOLD_NOTE_NONE)
+
+
 def test_fold_small_relays_a_treemap_and_keeps_the_total():
     from raptor.api.insight import charts
     base = charts.downtime_treemap(_many())

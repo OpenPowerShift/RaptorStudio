@@ -3179,6 +3179,19 @@ def parse_fold(mode: str | float | None) -> dict[str, Any]:
     raise ValueError(f"fold {mode!r}: expected top:N, fraction:F, tail:S or share:S")
 
 
+#: Said instead of folding when a fold would gather every item, or when
+#: the tail rule finds fewer than two items smaller than the tail (S2).
+FOLD_NOTE_ALL = "Not folded: the fold would have gathered every item."
+FOLD_NOTE_NONE = "Not folded: fewer than two items are small enough to fold."
+
+
+def _fold_refused(spec: ChartSpec, note: str) -> ChartSpec:
+    """`spec` unfolded, its caption saying why."""
+    caption = f"{spec.caption} {note}" if spec.caption else note
+    return replace(spec, caption=caption,
+                   provenance={**spec.provenance, "fold_note": note})
+
+
 #: How many folded names a caption lists before "and N more".
 _CAPTION_NAMES = 12
 
@@ -3231,10 +3244,13 @@ def _fold_small(spec: ChartSpec, min_share: float = 0.0, *,  # noqa: C901, PLR09
         taken: set[int] = set()
         reached = 0.0
         for index in range(len(ordered) - 1, -1, -1):
-            if reached >= target - 1e-12:
+            value = abs(float(ordered[index].get("value") or 0.0))
+            # an item larger than the whole tail is never part of it: the
+            # 98 % leader was folded into "the last 5 %" (S2)
+            if reached >= target - 1e-12 or value > target + 1e-12:
                 break
             taken.add(index)
-            reached += abs(float(ordered[index].get("value") or 0.0))
+            reached += value
         keep = [row for index, row in enumerate(ordered) if index not in taken]
         small = [row for index, row in enumerate(ordered) if index in taken]
         label = f"{_member_count(small)} others (last {pct(tail_share)} of the total)"
@@ -3243,8 +3259,12 @@ def _fold_small(spec: ChartSpec, min_share: float = 0.0, *,  # noqa: C901, PLR09
             share = _share_of(spec, row)
             (small if share is not None and share < min_share else keep).append(row)
         label = f"{_member_count(small)} others below {pct(min_share)}"
+    if not keep:
+        # one "N others" bar and nothing else draws no ranking at all
+        return _fold_refused(spec, FOLD_NOTE_ALL)
     if len(small) < 2:
-        return spec
+        return (_fold_refused(spec, FOLD_NOTE_NONE) if tail_share is not None
+                else spec)
     total = sum(float(r.get("value") or 0.0) for r in small)
     # an earlier "N others" cell is named by its members, never by its label
     names = [str(item.get("name")) for r in small
