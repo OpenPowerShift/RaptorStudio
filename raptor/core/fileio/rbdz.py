@@ -613,6 +613,20 @@ def results_size(path: str | os.PathLike) -> int:
         return 0
 
 
+def results_stored_size(path: str | os.PathLike) -> int:
+    """Bytes the archive's result entries take in the file (compressed):
+    the figure that matters for the file's size on disk. At least 1 when
+    there are any result entries, so "holds results" stays true."""
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            infos = [info for info in zf.infolist()
+                     if not info.is_dir()
+                     and _safe_name(info.filename).startswith(RESULTS_DIR)]
+    except (OSError, zipfile.BadZipFile, RbdzError):
+        return 0
+    return max(1, sum(i.compress_size for i in infos)) if infos else 0
+
+
 def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
     """The archive's bytes without its results: ``model.rbds`` and a
     manifest with the result metadata removed.

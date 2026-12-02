@@ -79,6 +79,18 @@ def estimate_compressed(texts: dict[str, str]) -> int:
     return max(1, int(total * ratio))
 
 
+def sources_payload_bytes(sources: dict[str, Any] | None) -> int:
+    """Uncompressed size of the Results dock's sources (what an `.rbds`
+    grows by), without holding them all in memory."""
+    from raptor.core.fileio.rbdz import _expected_bytes, _iter_source
+    total = 0
+    for source in (sources or {}).values():
+        size = _expected_bytes(source)
+        total += size if size is not None else sum(
+            len(chunk) for chunk in _iter_source(source))
+    return total
+
+
 def estimate_compressed_sources(sources: dict[str, Any] | None) -> int:
     """`estimate_compressed` for the Results dock's sources (paths,
     streams, line lists) without reading them all into memory: the size is

@@ -199,7 +199,8 @@ def test_save_follows_the_setting_for_an_rbds(make_window, tmp_path):
     # A new run there makes it unsaved, and the chip says so.
     _new_run(other, runs=2)
     assert other._dirty is True
-    assert _chip(other) == "Results: not yet saved"
+    assert _chip(other).startswith("Results: not yet saved (about ")
+    assert _chip(other).endswith(" when saved)")
 
 
 def test_clear_results_keeps_today_s_behaviour_and_says_so(
@@ -209,7 +210,7 @@ def test_clear_results_keeps_today_s_behaviour_and_says_so(
     assert "still holds" in win._clear_results_action.toolTip()
     win._results.clear()
     assert win._dirty is True
-    assert _chip(win) == "Results: not yet saved"
+    assert _chip(win) == "Results: removed on next Save"
     assert "no longer on screen" in win._results_chip.toolTip()
 
 
@@ -435,13 +436,13 @@ def test_the_file_view_shows_the_setting(make_window, tmp_path, two_runs):
     from PySide6.QtWidgets import QPushButton
     buttons = win._backstage.findChildren(QPushButton, "BackstageNavItem")
     button = next(b for b in buttons
-                  if b.text().startswith("Save Results in File"))
-    assert button.text() == "Save Results in File: On"
+                  if "Save Results in File" in b.text())
+    assert button.text() == "\u2611  Save Results in File: On"
     assert any(b.text() == "Remove Results from File…" and b.isEnabled()
                for b in buttons)
     button.click()
     assert win._save_results is False
-    assert button.text() == "Save Results in File: Off"
+    assert button.text() == "\u2610  Save Results in File: Off"
     assert not win._save_results_action.isChecked()
 
 

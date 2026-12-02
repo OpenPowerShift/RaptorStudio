@@ -200,7 +200,7 @@ the Results dock:
 
 A saved result set is read-only in the sense that it carries the model and
 run settings it was made with; editing the model does not rewrite the
-archive's results. Save As a new `.rbdz` to attach a new run.
+archive's results. Run again and Save to replace them (when the file saves its results).
 
 ## CLI, API and MCP
 

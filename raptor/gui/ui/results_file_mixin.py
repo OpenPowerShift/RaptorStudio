@@ -49,13 +49,13 @@ def _suffix(path: str | None) -> str:
 def file_results_state(path: str) -> tuple[bool, int]:
     """``(save results setting, bytes of results on disk)`` of a file.
 
-    An `.rbdz` reports its result entries' compressed size; an `.rbds` the
-    size of its result text. A file that cannot be read reports nothing.
+    The size is what the results take in the file: an `.rbdz`'s result
+    entries compressed, an `.rbds`'s result text. A file that cannot be read reports nothing.
     """
     suffix = _suffix(path)
     if suffix == ".rbdz":
         from raptor.core.fileio import rbdz
-        size = rbdz.results_size(path)
+        size = rbdz.results_stored_size(path)
         try:
             manifest = rbdz.read_archive(path, with_results=False).manifest
         except Exception:  # noqa: BLE001 - opening it reports the problem
@@ -89,6 +89,7 @@ class ResultsFileMixin(_Base):
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         def _save_failed_text(self, exc: BaseException, path: str) -> str: ...
         def _save_file_as(self, suffix: str | None = ...) -> bool: ...
+        def _screen_result_sources(self) -> dict[str, Any]: ...
         def _queue_version_edits(self, edits: Any) -> None: ...
 
     # -- the setting ---------------------------------------------------
@@ -106,6 +107,47 @@ class ResultsFileMixin(_Base):
     def _file_holds_results(self) -> bool:
         return bool(self._current_file) and \
             getattr(self, "_file_results_bytes", 0) > 0
+
+    def _results_removal_pending(self) -> bool:
+        """The file holds results that its next Save removes: the setting
+        is off (Remove Results from File, or turned off), or the results
+        were cleared from the screen while it is on."""
+        if not self._file_holds_results():
+            return False
+        return not self._saves_results() or not self._results.has_results()
+
+    def _screen_results_size(self, suffix: str | None = None
+                             ) -> tuple[int, bool]:
+        """``(bytes, exact)`` of the results on screen as a file keeps them.
+
+        The one size every place shows (status chip, Save Version dialog).
+        Results that are the file's own report what the file holds (an
+        `.rbdz`'s compressed entries, an `.rbds`'s text), exactly. Others
+        are estimated the way the size warning does: `.rbds` text bytes, or
+        the compressed size an `.rbdz` would take.
+        """
+        suffix = (suffix or _suffix(self._current_file)).lower()
+        own = (getattr(self, "_file_results_generation", None)
+               == getattr(self, "_content_generation", 0))
+        if (own and self._file_holds_results()
+                and suffix == _suffix(self._current_file)):
+            return int(self._file_results_bytes), True
+        if not self._results.has_results():
+            return 0, False
+        key = (getattr(self, "_content_generation", 0), suffix,
+               self._results.run_id())
+        cached = getattr(self, "_screen_size_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1], False
+        from raptor.core.fileio import result_entries as re_
+        sources = self._screen_result_sources()
+        try:
+            size = (re_.sources_payload_bytes(sources) if suffix == ".rbds"
+                    else re_.estimate_compressed_sources(sources))
+        except Exception:  # noqa: BLE001 - a size is a hint, never an error
+            size = 0
+        self._screen_size_cache = (key, size)
+        return size, False
 
     def _reset_results_setting(self) -> None:
         """A new or just-opened model: off, nothing in a file (yet)."""
@@ -197,27 +239,35 @@ class ResultsFileMixin(_Base):
         own = (getattr(self, "_file_results_generation", None)
                == getattr(self, "_content_generation", 0))
         name = Path(self._current_file or "").name
+        if in_file and (not saves or not shown):
+            tip = (i18n.tr("{name} still holds saved results; the next Save "
+                           "removes them. Remove Results from File and "
+                           "turning off Save Results in File do the same.")
+                   if not saves else
+                   i18n.tr("{name} holds results that are no longer on "
+                           "screen; the next Save removes them."))
+            return (i18n.tr("Results: removed on next Save"),
+                    tip.format(name=name))
         if saves and shown and own and in_file:
             return (i18n.tr("Results: saved in file ({size})").format(
                         size=format_bytes(self._file_results_bytes)),
-                    i18n.tr("The results on screen are saved in {name}.")
-                    .format(name=name))
+                    i18n.tr("The results on screen are saved in {name}, "
+                            "where they take {size}.")
+                    .format(name=name,
+                            size=format_bytes(self._file_results_bytes)))
         if saves:
-            tip = (i18n.tr("{name} holds results that are no longer on "
-                           "screen; the next Save writes it without them.")
-                   if not shown else
-                   i18n.tr("The results on screen are not in {name} yet; "
-                           "the next Save writes them."))
-            return i18n.tr("Results: not yet saved"), tip.format(name=name)
+            size = format_bytes(self._screen_results_size()[0])
+            return (i18n.tr("Results: not yet saved (about {size} when "
+                            "saved)").format(size=size),
+                    i18n.tr("The results on screen are not in {name} yet; "
+                            "the next Save writes them, about {size}.")
+                    .format(name=name, size=size))
         if not self._current_file:
             tip = i18n.tr("Save the model as .rbds or .rbdz with \"Save "
                           "results in this file\" to keep these results.")
         elif not self._can_hold_results():
             tip = i18n.tr("An .rbd file cannot hold results. Save As .rbds "
                           "or .rbdz to keep them.")
-        elif in_file:
-            tip = i18n.tr("{name} still holds saved results; the next Save "
-                          "removes them.").format(name=name)
         else:
             tip = i18n.tr("{name} does not save results. Turn on \"Save "
                           "results in this file\" to keep them.").format(
@@ -239,6 +289,8 @@ class ResultsFileMixin(_Base):
             chip.setText(text)
             chip.setToolTip(tip)
             chip.setVisible(bool(text))
+        if getattr(self, "_results", None) is not None:
+            self._results.set_replace_hint(self._saves_results())
         self._sync_clear_results_tip()
         if getattr(self, "_commands", None) is not None:
             self._refresh_commands(
@@ -337,22 +389,27 @@ class ResultsFileMixin(_Base):
         box.setIcon(QMessageBox.Icon.Warning)
         box.setWindowTitle(i18n.tr("Large File"))
         box.setText(i18n.tr(
-            "Saving the results makes this .rbds about {size}. An .rbdz "
-            "stores the same results in about {zsize} (compressed).")
-            .format(size=format_bytes(size), zsize=format_bytes(zsize)))
-        box.setInformativeText(Path(path).name)
-        role = QMessageBox.ButtonRole
-        choices = (("rbdz", i18n.tr("Save as .rbdz…"), role.AcceptRole),
-                   ("without", i18n.tr("Save without results"),
-                    role.DestructiveRole),
-                   ("anyway", i18n.tr("Save anyway"), role.ApplyRole))
-        for key, text, button_role in choices:
-            button = box.addButton(text, button_role)
+            "Saving the results makes {name} about {size}. An .rbdz stores "
+            "the same results in about {zsize} (compressed).")
+            .format(name=Path(path).name, size=format_bytes(size),
+                    zsize=format_bytes(zsize)))
+        box.setInformativeText(i18n.tr(
+            "A large .rbds is slow to open and to compare in version "
+            "control."))
+        # One role for every button keeps them in the order added on every
+        # platform (the roles would otherwise reorder them, and move
+        # Cancel); Cancel is last.
+        role = QMessageBox.ButtonRole.ActionRole
+        choices = (("rbdz", i18n.tr("Save as .rbdz…")),
+                   ("without", i18n.tr("Save without results")),
+                   ("anyway", i18n.tr("Save anyway")))
+        for key, text in choices:
+            button = box.addButton(text, role)
             button.clicked.connect(
                 lambda _c=False, k=key: box.setProperty("answer", k))
             if key == "rbdz":
                 box.setDefaultButton(button)
-        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        cancel = box.addButton(i18n.tr("Cancel"), role)
         box.setEscapeButton(cancel)
         return box
 
@@ -372,12 +429,12 @@ class ResultsFileMixin(_Base):
         use = usage(path)
         return use.with_results, use.version_results_bytes
 
-    def _ask_remove_results(self, name: str, versions: int, size: int
-                            ) -> bool | None:
+    def _ask_remove_results(self, name: str, versions: int, size: int,
+                            deferred: bool = False) -> bool | None:
         """Remove Results with the versions' results offered too: None
         (cancelled), else whether to remove those as well. A method of its
         own so tests answer it without a dialog."""
-        box = self._remove_results_box(name, versions, size)
+        box = self._remove_results_box(name, versions, size, deferred)
         i18n.exec_translated(box)
         answer = box.property("answer")
         check = box.findChild(QCheckBox, "RemoveResultsVersionsBox")
@@ -385,15 +442,26 @@ class ResultsFileMixin(_Base):
         box.deleteLater()
         return also if answer == "remove" else None
 
-    def _remove_results_box(self, name: str, versions: int, size: int
-                            ) -> QMessageBox:
+    @staticmethod
+    def _remove_results_text(name: str, deferred: bool) -> str:
+        if deferred:
+            return i18n.tr(
+                "Remove the saved results from {name} when you next save? "
+                "{name} has unsaved changes, so the file keeps its results "
+                "until then. The model is not changed.").format(name=name)
+        return i18n.tr("Remove the saved results from {name}? The model "
+                       "is not changed.").format(name=name)
+
+    def _remove_results_box(self, name: str, versions: int, size: int,
+                            deferred: bool = False) -> QMessageBox:
         from raptor.core.history import format_bytes
         box = QMessageBox(self)
         box.setObjectName("RemoveResultsBox")
+        # Plain buttons, no standard icons: the green tick and red cross
+        # made Cancel look like the dangerous choice.
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(i18n.tr("Remove Results from File"))
-        box.setText(i18n.tr("Remove the saved results from {name}? The model "
-                            "is not changed.").format(name=name))
+        box.setText(self._remove_results_text(name, deferred))
         text = (i18n.tr("Also remove the results kept with saved versions "
                         "({n} version, {size})") if versions == 1 else
                 i18n.tr("Also remove the results kept with saved versions "
@@ -408,44 +476,79 @@ class ResultsFileMixin(_Base):
         remove = box.addButton(i18n.tr("Remove results"),
                                QMessageBox.ButtonRole.AcceptRole)
         remove.clicked.connect(lambda: box.setProperty("answer", "remove"))
-        cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+        cancel = box.addButton(i18n.tr("Cancel"),
+                               QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(cancel)
         box.setEscapeButton(cancel)
         return box
 
-    def _remove_results_from_file(self) -> bool:
-        """File ▸ Remove Results from File…: the file stops saving results
-        and loses the ones it holds; the results on screen stay."""
-        path = self._current_file
-        if not path or not self._file_holds_results():
-            return False
+    @staticmethod
+    def _removal_message(name: str, n: int, *, deferred: bool) -> str:
+        """The status-bar line after Remove Results from File; *n* is how
+        many saved versions lost their results too (0: none)."""
+        if deferred:
+            text = (i18n.tr("The next Save removes the saved results from "
+                            "{name}.") if n == 0 else
+                    i18n.tr("The next Save removes the saved results from "
+                            "{name} and from {n} saved version.") if n == 1
+                    else i18n.tr("The next Save removes the saved results "
+                                 "from {name} and from {n} saved "
+                                 "versions."))
+        else:
+            text = (i18n.tr("Removed the saved results from {name}; the "
+                            "results on screen are unchanged") if n == 0 else
+                    i18n.tr("Removed the saved results from {name} and from "
+                            "{n} saved version; the results on screen are "
+                            "unchanged") if n == 1 else
+                    i18n.tr("Removed the saved results from {name} and from "
+                            "{n} saved versions; the results on screen are "
+                            "unchanged"))
+        return text.format(name=name, n=n)
+
+    def _confirm_remove_results(self, path: str, deferred: bool
+                                ) -> tuple[bool, int]:
+        """Ask, then ``(go ahead, versions whose results go too)``."""
         from raptor.gui.ui.dialogs import question_box
         name = Path(path).name
         versions_with, versions_size = self._version_results_in_file(path)
-        also_versions = False
-        if versions_with:
-            # An .rbdz whose versions keep results too: offer those.
-            answer = self._ask_remove_results(name, versions_with,
-                                              versions_size)
-            if answer is None:
-                return False
-            also_versions = answer
-        elif not question_box(
+        if not versions_with:
+            ok = question_box(
                 self, i18n.tr("Remove Results from File"),
-                i18n.tr("Remove the saved results from {name}? The model is "
-                        "not changed.").format(name=name),
-                yes_text=i18n.tr("Remove results"), no_text=i18n.tr("Cancel")):
+                self._remove_results_text(name, deferred),
+                yes_text=i18n.tr("Remove results"), no_text=i18n.tr("Cancel"),
+                icons=False)
+            return bool(ok), 0
+        # An .rbdz whose versions keep results too: offer those.
+        args = (name, versions_with, versions_size)
+        answer = (self._ask_remove_results(*args, True) if deferred
+                  else self._ask_remove_results(*args))
+        if answer is None:
+            return False, 0
+        return True, versions_with if answer else 0
+
+    def _remove_results_from_file(self) -> bool:
+        """File ▸ Remove Results from File…: the file stops saving results
+        and loses the ones it holds; the results on screen stay. With
+        unsaved changes the removal waits for the next Save (the box and
+        the status-bar chip say so)."""
+        path = self._current_file
+        if not path or not self._file_holds_results() or \
+                not self._saves_results():
             return False
-        if also_versions:
+        name = Path(path).name
+        deferred = bool(getattr(self, "_dirty", False))
+        go, n = self._confirm_remove_results(path, deferred)
+        if not go:
+            return False
+        if n:
             from raptor.core.fileio.rbdz_versions import VersionEdits
             self._queue_version_edits(VersionEdits(drop_all_results=True))
         self._save_results = False
-        if getattr(self, "_dirty", False):
+        if deferred:
             # Other unsaved changes: writing now would save them too.
             self._update_title()
-            self._statusbar.showMessage(i18n.tr(
-                "The next Save removes the saved results from {name}")
-                .format(name=name), 8000)
+            self._statusbar.showMessage(
+                self._removal_message(name, n, deferred=True), 8000)
             self._update_results_indicator()
             return True
         try:
@@ -465,7 +568,6 @@ class ResultsFileMixin(_Base):
         self._mark_saved(stamp)
         self._update_title()
         self._load_results_setting(path)
-        self._statusbar.showMessage(i18n.tr(
-            "Removed the saved results from {name}; the results on screen "
-            "are unchanged").format(name=name), 8000)
+        self._statusbar.showMessage(
+            self._removal_message(name, n, deferred=False), 8000)
         return True

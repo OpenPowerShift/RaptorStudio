@@ -2194,6 +2194,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         run (`_populate_overview` exits early with no `_report_data`)."""
         self._populate_overview()
 
+    def set_replace_hint(self, on: bool) -> None:
+        """The open file saves its results (its "Save results in this file"
+        setting is on): the saved-results banner then says a new run and a
+        Save replace them."""
+        on = bool(on)
+        if on != getattr(self, "_replace_hint", False):
+            self._replace_hint = on
+            self._refresh_scope_banner()
+
     def _refresh_scope_banner(self) -> None:
         """State, in the dock itself, when the numbers are an isolated
         hierarchy run or a saved result set rather than a live run."""
@@ -2205,11 +2214,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if not iso:
             if archive:
                 from html import escape
-                banner.setText(
-                    f"<b>Saved results from "
-                    f"{escape(str(archive))}.</b> Read-only snapshot: edits "
-                    "to the model do not update these numbers. Save As a new "
-                    ".rbdz to attach a new run.")
+                text = (f"<b>Saved results from "
+                        f"{escape(str(archive))}.</b> Read-only snapshot: "
+                        "edits to the model do not update these numbers.")
+                if getattr(self, "_replace_hint", False):
+                    text += " Run again and Save to replace them."
+                banner.setText(text)
                 banner.setToolTip(
                     "The archive carries the model and run settings it was "
                     "made with.")

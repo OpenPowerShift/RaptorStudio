@@ -580,7 +580,8 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         """Show the status-bar run readouts only when there is room."""
         ro = getattr(self, "_readouts", None)
         if ro is not None:
-            ro.setVisible(self.width() >= 1200)
+            temporary = bool(getattr(self._statusbar, "_temporary", False))
+            ro.setVisible(self.width() >= 1200 and not temporary)
 
     def resizeDocks(self, docks, sizes, orientation) -> None:
         """Mark a size choice made outside this window's own layout code.
