@@ -993,10 +993,15 @@ async def compare_models(
     Returns per-metric values (`metrics`, in `models`/`labels` order),
     deltas against the first entry, and which entry is best per metric,
     plus a Markdown comparison table. `labels` gives each entry's model
-    name (a run's cached `model_name`), parallel to `models` -- `deltas`
-    keys and `best` values use the label, not the raw id, unless two
-    entries share a name, in which case that label gets its id appended
-    to stay unique.
+    name (a run's cached `model_name`), parallel to `models`; `best` values
+    use the label (two entries that share a name get their id appended).
+    `deltas` keys are `<metric>_delta_<run_id>`, the run each entry used
+    (a fresh run's id for a model).  A metric gets a `best` only when the
+    leader is at least 2 combined standard errors clear of the runner-up
+    and the two print differently; otherwise it is listed in
+    `no_clear_best` with the entries it cannot separate, and `warnings`
+    says so.  `warnings` also notes entries made from different numbers of
+    runs.
     """
     ws = context.workspace()
     from raptor.api.analyse import compare

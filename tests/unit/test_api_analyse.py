@@ -231,6 +231,35 @@ class TestCompare:
                      "System_Lost_Flow_Cost"):
             assert result["best"][name] == "better", name
 
+    def test_a_lead_within_noise_is_no_best_and_unequal_runs_warn(self, workspace):
+        """S4: two runs of one model differ only by noise, from 120 and 60
+        runs: no "best", a warning for each, deltas keyed by run id."""
+        import json
+
+        def cached(run_id, runs, means):
+            path = workspace.root / "runs" / run_id
+            path.mkdir(parents=True)
+            (path / "summary.json").write_text(json.dumps({
+                "run_id": run_id, "model_id": run_id, "model_name": "UT_Water",
+                "num_runs": runs,
+                "metrics": {name: {"name": name, "mean": mean, "sem": sem}
+                            for name, (mean, sem) in means.items()}}))
+
+        cached("r_a", 120, {"Availability": (0.9961, 0.0004),
+                            "MDT": (7.13, 0.3), "MTBDE": (1869.9, 10.0)})
+        cached("r_b", 60, {"Availability": (0.9960, 0.0006),
+                           "MDT": (7.29, 0.4), "MTBDE": (1990.0, 10.0)})
+        result = compare(workspace, ["r_a", "r_b"])
+        assert "Availability" not in result["best"]
+        assert "MDT" not in result["best"]
+        assert set(result["no_clear_best"]) == {"Availability", "MDT"}
+        assert result["best"]["MTBDE"] == result["labels"][1]
+        assert any("no clear best for" in w for w in result["warnings"])
+        assert any("different numbers of runs" in w and "120" in w and "60" in w
+                   for w in result["warnings"])
+        assert set(result["deltas"]) == {
+            "Availability_delta_r_b", "MDT_delta_r_b", "MTBDE_delta_r_b"}
+
     def test_a_sole_candidate_is_not_best(self, workspace):
         """A metric present in only one entry has no contest, so naming it
         "best" is misleading (issue #209 review)."""
