@@ -179,7 +179,7 @@ def test_bg_poll_status_text_stays_consistent_across_snapshot_jitter(window):
     """`_bg_poll_tick`'s status message keeps the same format across ticks
     when Live Sim is on, using the last known snapshot time when no
     fresh snapshot arrived on a particular tick, rather than switching
-    between the "run N of M, t = X" and "N of M run(s) complete"
+    between the "run N of M, t = X" and "N of M runs complete"
     formats."""
     import threading
     resume_ev = threading.Event()
@@ -225,7 +225,7 @@ def test_bg_poll_status_text_omits_time_when_live_sim_is_off(window):
     window._bg_poll_tick()
     msg = window._statusbar.currentMessage()
     assert "t =" not in msg
-    assert "3 of 10 run(s) complete" in msg
+    assert "3 of 10 runs complete" in msg
 
 
 def test_bg_poll_shows_processing_results_before_the_final_summary(window):
