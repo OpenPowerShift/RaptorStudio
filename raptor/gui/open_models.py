@@ -25,6 +25,9 @@ _WINDOWS: list[weakref.ref] = []
 #: held here until closed. The first window is held by `app.main`.
 _KEPT: list[Any] = []
 _SERIAL = [0]
+#: Activation counter: `note_activated` stamps a window with the next
+#: value, so the most recently used window is the one with the highest.
+_ACTIVATED = [0]
 
 
 def register(win: Any) -> int:
@@ -52,6 +55,29 @@ def windows() -> list[Any]:
     from shiboken6 import isValid
     return [w for w in (r() for r in _WINDOWS)
             if w is not None and isValid(w)]
+
+
+def note_activated(win: Any) -> None:
+    """Record that `win` was just activated (made the active window)."""
+    _ACTIVATED[0] += 1
+    try:
+        win._open_models_activated = _ACTIVATED[0]
+    except (AttributeError, TypeError):
+        pass
+
+
+def most_recent_other(win: Any) -> Any | None:
+    """The most recently activated open window other than `win`.
+
+    Windows never activated (stamp 0) rank by age, newest last, so with no
+    activation history this is the newest other window.
+    """
+    rest = [w for w in windows() if w is not win]
+    if not rest:
+        return None
+    return max(enumerate(rest),
+               key=lambda iw: (getattr(iw[1], "_open_models_activated", 0),
+                               iw[0]))[1]
 
 
 def window_for_file(path: str | None) -> Any | None:

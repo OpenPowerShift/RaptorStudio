@@ -634,6 +634,23 @@ class RunMixin(_Base):
         run_seed = self._resolve_run_seed()
         run_metadata["manifest"] = self._build_run_manifest(
             run_model, isolation, seed=run_seed)
+        # Each run's event log is replayed for the downtime drivers as the
+        # run finishes, so only the reduction is left after the batch.
+        fold = None
+        if self._report_stream_actions["event_log"].isChecked():
+            try:
+                from raptor.api.insight.attribution import batch_fold
+                experiment = run_metadata["manifest"].get("experiment") or {}
+                fold = batch_fold(
+                    run_model,
+                    start_stats=float(experiment.get("start_stats") or 0.0),
+                    capacity=cap_lines is not None)
+                # No abort: Stop ends the batch; the runs it kept are
+                # still folded, so their drivers are not lost.
+            except Exception as exc:  # noqa: BLE001 - never lose the run for this
+                report_notes.append(
+                    f"downtime attribution was not calculated: {exc}")
+                fold = None
         hooks = ForegroundRun(
             self, num_runs=num_runs, units=units,
             live_view=self._live_sim_action.isChecked(),
@@ -669,6 +686,7 @@ class RunMixin(_Base):
                 cumulative_time_mesh=self._dev_options().cumulative_by_time,
                 seed=run_seed or None,
                 keep_partial_logs=True,
+                on_run=fold.add if fold is not None else None,
             )
         except RunAborted:
             # Stop pressed (between runs via progress, or now mid-run via the
@@ -697,20 +715,22 @@ class RunMixin(_Base):
         QApplication.restoreOverrideCursor()
         attribution = self._compute_drivers_now(
             run_model, event_logs, run_metadata, units,
-            streams.get("capacity"), report_notes)
+            streams.get("capacity"), report_notes, folded=fold)
         self._present_foreground_run(
             run_model, event_logs, end_of_run_lines, final_results_lines,
             streams=streams, report_data=report_data, report_notes=report_notes,
             run_metadata=run_metadata, attribution=attribution)
 
     def _compute_drivers_now(self, rbd, logs, run_metadata, units,
-                             cap_lines=None, notes=None):
+                             cap_lines=None, notes=None, folded=None):
         """The end-of-run attribution pass, with the run's own progress bar.
 
         Runs before the results are presented, so the Story, Drivers, Charts
         and the canvas all read one finished attribution instead of each
         one replaying the log later. A missing event log simply returns
-        None and leaves the lazy Drivers path in place.
+        None and leaves the lazy Drivers path in place. `folded` is the
+        `BatchAttribution` the batch fed run by run (only its reduction is
+        left to do); without it the logs are replayed here.
 
         The event loop is pumped while the pass runs -- as the batch's own
         progress hook does -- so the window keeps painting and Stop still
@@ -751,7 +771,8 @@ class RunMixin(_Base):
         try:
             return attribute_batch(
                 rbd, logs, start_stats=start, capacity_lines=cap_lines,
-                units=units, progress=show, abort=_WindowStop(self))
+                units=units, progress=show, abort=_WindowStop(self),
+                folded=folded)
         except Cancelled:
             return None
         except Exception as exc:  # noqa: BLE001 - never lose the results for this

@@ -3,13 +3,14 @@
 `run_simulation` ports `StartEngine`'s main run loop: it loads the model once and
 drives one `driver.SingleRunDriver` per run, or splits the batch
 across worker processes (`_run_chunk_worker`). `run_simulation_with_reports`
-runs it and builds the Final Results and End-of-Run reports.
+runs it and builds the End-of-Run report as each run finishes and the Final
+Results report at the end.
 """
 from __future__ import annotations
 
 import os as _os
 import time
-from typing import Any
+from typing import Any, NamedTuple
 
 from raptor.core.engine.load import load_model, resolve_defer_trigger
 from raptor.core.engine.driver import (
@@ -42,6 +43,79 @@ AO_HEADER = "SimulationTime        Ao        Green     Yellow    Red       Inter
 
 _PARALLEL_CHUNKS = max(1, int(
     _os.environ.get("RAPTOR_PARALLEL_CHUNKS", "64")))
+
+
+class RunDone(NamedTuple):
+    """One finished run, handed to `run_simulation`'s private `_on_run` hook
+    in run order (a parallel batch hands them over as each chunk is merged,
+    which is chunk order, so the order never depends on which worker
+    finished first).
+
+    `position` is the run's place among the runs kept (sequential: the
+    engine's run index, which a skipped run leaves a gap in). `row` is the
+    run's `RunReportData` (None for `interrupted`: a run Stop
+    abandoned part-way, whose event log `keep_partial_logs` kept). `logs` is
+    the run's event log (empty when `collect_logs` is off); `cap_lines` its
+    capacity-file rows without the header or the End_of_Run marker (None for
+    a model with no capacity).
+    """
+    position: int
+    row: RunReportData | None
+    logs: list[str]
+    cap_lines: list[str] | None
+    interrupted: bool = False
+
+
+class _RunFold:
+    """The End-of-Run report, built one run at a time as each run finishes.
+
+    It used to be built in a loop over every run after the batch, which was
+    most of the wait at the end of a big batch. Each run's block needs only
+    that run's `RunReportData` and the model's (static) block names, so
+    emitting it as the run lands gives the same text. The Final Results
+    report still reads every run at the end (`finish`): its statistics are
+    reduced once, by the unchanged code.
+
+    The block names come from a fresh `load_model`, as the end-of-batch loop
+    did, loaded at the first run so a big model's set-up is not delayed.
+    """
+
+    def __init__(self, rbd_file: RbdFile, report_date: str, emit) -> None:
+        self._rbd_file = rbd_file
+        self._emit = emit
+        self._model: Any = None
+        self.report_date = report_date
+        # Port of Raptor 7's own "End_Of_Run Report for "+header+
+        # "  "+Date header line, written once before the per-run blocks (unlike
+        # Final_Results, which gets its own header from
+        # `build_final_results_report`).
+        emit([f"End_Of_Run Report for {rbd_file.file_name}  {report_date}", ""])
+
+    @property
+    def model(self):
+        if self._model is None:
+            self._model = load_model(self._rbd_file)
+        return self._model
+
+    def add(self, done: RunDone) -> None:
+        if done.row is not None:
+            self._emit(build_end_of_run_report(done.row, self.model.blocks_by_id))
+
+    def finish(self, report_data: list[RunReportData], *, notes_sink=None,
+               random_draws=None) -> list[str]:
+        model = self.model
+        return build_final_results_report(
+            report_data, model.blocks_by_id, self._rbd_file.file_name, model.run_length,
+            self.report_date,
+            termination_type=model.termination_type, notes_sink=notes_sink,
+            # Source's `StatsReset` global (Raptor 7, sticky once
+            # ResetAllStatistics ever fired): a run whose StatsStartTime is
+            # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
+            # footer.
+            stats_reset=any(rd.stats_start_time > 0.0 for rd in report_data),
+            start_stats=model.stats_start_time,
+            random_draws=random_draws,
+        )
 
 
 def check_chunk_draw_budget(max_draws: int, stride: int) -> None:
@@ -365,6 +439,7 @@ def run_simulation(
     cumulative_time_mesh: float = 0.0,
     keep_partial_logs: bool = False,
     setup_progress=None,
+    _on_run=None,
 ) -> list[list[str]]:
     """Loads `rbd_file` (via `load_model`) and runs it for `num_runs`
     (defaulting to the file's own `SYSTEM_DATA.NumRuns`), returning one
@@ -391,6 +466,11 @@ def run_simulation(
     `_report_sink`: private, additive hook -- when given a list, one
     `RunReportData` snapshot (see `reporting.py`) is appended per run, right
     after that run's event log is finalized. `None` is a complete no-op.
+
+    `_on_run`: private hook, called with a `RunDone` for every run kept, in
+    run order, as soon as it is kept (sequential: right after the run; a
+    parallel batch: as each chunk is merged). A run Stop abandoned part-way
+    whose log `keep_partial_logs` kept is handed over too, as `interrupted`.
 
     `sim_details_path`: this project's own `/sd` equivalent (see
     `sim_details.py`) -- when given a path, every RNG draw across every run
@@ -491,7 +571,12 @@ def run_simulation(
         def _merge(res):
             nonlocal done_runs
             check_chunk_draw_budget(res["max_draws"], stride)
+            first = len(all_logs_p)
             all_logs_p.extend(res["logs"])
+            # chunks each number their runs from 1 -- number them in batch
+            # order as they are merged
+            for k, row in enumerate(res["reports"]):
+                row.run_number = first + k + 1
             if _report_sink is not None:
                 _report_sink.extend(res["reports"])
             if _capacity_sink is not None:
@@ -525,6 +610,11 @@ def run_simulation(
             done_runs += res["done"]
             neg_all.extend(res["negative_draws"])
             runaway_total[0] += res.get("runaway", 0)
+            if _on_run is not None:
+                caps = res["cap"]
+                for k, (row, logs) in enumerate(zip(res["reports"], res["logs"])):
+                    _on_run(RunDone(first + k, row, logs,
+                                    caps[k] if k < len(caps) else None))
             return done_runs
 
         _run_chunks_in_pool(
@@ -533,7 +623,8 @@ def run_simulation(
             pause_check=pause_check, metadata_sink=metadata_sink,
             worker_limit=worker_limit)
         if _report_sink is not None:
-            # chunks each numbered from 1 -- renumber sequentially
+            # already numbered by `_merge`; kept (idempotent) for a sink
+            # that held rows before the batch
             for i, row in enumerate(_report_sink):
                 row.run_number = i + 1
         _write_cumulative_by_trial()
@@ -673,7 +764,7 @@ def run_simulation(
                         pause_check()
                 driver.scheduler.block_hook = _block_hook
             driver.advance_to_end()
-            driver.finalize()
+            row = driver.finalize()
         except SkipRun:
             # GUI Jump: abandon this run, keep going with the next one.
             if metadata_sink is not None:
@@ -686,6 +777,8 @@ def run_simulation(
             # stop after a few events still shows what happened.
             if keep_partial_logs and collect_logs and driver.logs:
                 all_logs.append(list(driver.logs))
+                if _on_run is not None:
+                    _on_run(RunDone(run_index, None, all_logs[-1], None, True))
             if metadata_sink is not None:
                 metadata_sink["stopped"] = True
             break
@@ -715,6 +808,11 @@ def run_simulation(
             # marker, WriteLn, WriteLn (one blank line either side).
             all_capacity_lines.extend([
                 "", "*" * 30 + f"End_of_Run_{run_index + 1}" + "*" * 30, ""])
+        if _on_run is not None:
+            _on_run(RunDone(
+                run_index, row, logs,
+                list(driver.capacity_state.cap_file_lines)
+                if driver.capacity_state is not None else None))
         # Additive progress hook: called after each completed run with
         # (completed, total). Purely observational.
         if driver.hit_safety_bound and metadata_sink is not None:
@@ -789,6 +887,7 @@ def run_simulation_with_reports(
     setup_progress=None,
     end_of_run_sink=None,
     report_progress=None,
+    on_run=None,
 ) -> tuple[list[list[str]], list[str], list[str]]:
     """Public entry point: same event logs as `run_simulation`, plus
     the `End_Of_Run`/`Final_Results_Report` text (`reports.
@@ -810,17 +909,47 @@ def run_simulation_with_reports(
     the sink owns the data; this is how the GUI keeps an O(runs x elements)
     report off the heap.
 
+    `end_of_run_sink` (or the returned list) is written as the batch goes:
+    the header when it starts, then each run's block as the run finishes
+    (see `_RunFold`), so `date` is read at the start of the batch.
+
     `report_progress(done, total, label)`: optional progress hook for the
-    report-building phase, which runs after all replications and used to
-    give the GUI no feedback at all. `done` counts completed runs (it is
-    1/1 for a zero-run batch), plus a final `Final results report` call.
-    Called on the caller's thread, so a GUI that runs this in a worker
-    must only record plain data (as its own poll renders it)."""
+    report-building phase after all replications: one `Final results
+    report` call, `done == total ==` the completed runs (1/1 for a zero-run
+    batch). Called on the caller's thread, so a GUI that runs this in a
+    worker must only record plain data (as its own poll renders it).
+
+    `on_run(RunDone)`: optional hook called on the caller's thread for every
+    run kept, in run order, as it lands (see `run_simulation`'s `_on_run`)."""
     if count_draws and metadata_sink is None:
         metadata_sink = {}
     report_data: list[RunReportData] = report_sink if report_sink is not None else []
     capacity_lines: list[str] = []
     live_logs: list[list[str]] = []
+    # Taken when the batch starts: the End-of-Run header is written then.
+    report_date = date if date is not None else time.ctime()
+    # `end_of_run_sink` lets a GUI write the per-run report straight to a
+    # disk-backed stream. The report is O(runs x elements); keeping every
+    # line in a Python list and then joining it into one string is what
+    # crashed the Results dock on a large batch.
+    end_of_run_lines: list[str] = []
+    sink = end_of_run_sink
+
+    def _emit(lines) -> None:
+        if not lines:
+            return
+        if sink is not None and hasattr(sink, "extend"):
+            sink.extend(lines)
+        else:
+            end_of_run_lines.extend(lines)
+
+    fold = _RunFold(rbd_file, report_date, _emit)
+
+    def _run_done(done: RunDone) -> None:
+        fold.add(done)
+        if on_run is not None:
+            on_run(done)
+
     all_logs = run_simulation(rbd_file, num_runs, _report_sink=report_data,
                               num_workers=num_workers, worker_limit=worker_limit,
                               _capacity_sink=capacity_lines, progress=progress,
@@ -841,54 +970,19 @@ def run_simulation_with_reports(
                               cumulative_trial_interval=cumulative_trial_interval,
                               cumulative_time_path=cumulative_time_path,
                               cumulative_time_mesh=cumulative_time_mesh,
-                              keep_partial_logs=keep_partial_logs)
+                              keep_partial_logs=keep_partial_logs,
+                              _on_run=_run_done)
     if capacity_sink is not None:
         capacity_sink.extend(capacity_lines)
 
-    model = load_model(rbd_file)
-    report_date = date if date is not None else time.ctime()
-    # Port of Raptor 7's own "End_Of_Run Report for "+header+
-    # "  "+Date header line, written once before the per-run blocks (unlike
-    # Final_Results, which gets its own header from
-    # `build_final_results_report`).
-    #
-    # `end_of_run_sink` lets a GUI write the per-run report straight to a
-    # disk-backed stream. The report is O(runs x elements); keeping every
-    # line in a Python list and then joining it into one string is what
-    # crashed the Results dock on a large batch.
-    end_of_run_lines: list[str] = []
-    sink = end_of_run_sink
-
-    def _emit(lines) -> None:
-        if not lines:
-            return
-        if sink is not None and hasattr(sink, "extend"):
-            sink.extend(lines)
-        else:
-            end_of_run_lines.extend(lines)
-
-    _emit([f"End_Of_Run Report for {rbd_file.file_name}  {report_date}", ""])
+    # The End-of-Run blocks were written as each run finished; only the
+    # Final Results report is left, and it reads every run.
     total_steps = max(len(report_data), 1)
-    # The per-run progress is for completed runs only: a zero-run batch
-    # (stopped before the first run, or num_runs=0) has nothing to count,
-    # so it reports only the final-results step.
-    for step, run_data in enumerate(report_data, 1):
-        _emit(build_end_of_run_report(run_data, model.blocks_by_id))
-        if report_progress is not None:
-            report_progress(step, total_steps, "End-of-Run report")
     if report_progress is not None:
         report_progress(total_steps, total_steps, "Final results report")
-    final_results_lines = build_final_results_report(
-        report_data, model.blocks_by_id, rbd_file.file_name, model.run_length, report_date,
-        termination_type=model.termination_type, notes_sink=notes_sink,
-        # Source's `StatsReset` global (Raptor 7, sticky once
-        # ResetAllStatistics ever fired): a run whose StatsStartTime is
-        # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
-        # footer.
-        stats_reset=any(rd.stats_start_time > 0.0 for rd in report_data),
-        start_stats=model.stats_start_time,
-        random_draws=(metadata_sink or {}).get("random_draws") if count_draws else None,
-    )
+    final_results_lines = fold.finish(
+        report_data, notes_sink=notes_sink,
+        random_draws=(metadata_sink or {}).get("random_draws") if count_draws else None)
     # No `report_sink.extend(report_data)` here -- `report_data` IS
     # `report_sink` itself (see the assignment above), already populated
     # incrementally by the inner `run_simulation` call.
