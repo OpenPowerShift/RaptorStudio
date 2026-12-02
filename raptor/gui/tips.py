@@ -25,6 +25,8 @@ TIPS: tuple[Tip, ...] = (
     Tip("Press {shortcut} and type what you want to do: every command in the "
         "ribbon, found by name, with the arrow keys to pick one.", "view.command_search",
         needs_model=False),
+    Tip("An .rbds keeps the model only. Save as .rbdz to keep results, and "
+        "results with every saved version.", "file.save_as"),
     Tip("Right-click a block, event or hierarchy ▸ Out of Service to cut it "
         "(down all run) or link it (never fails) for a what-if, without "
         "touching its data. Every result then says so."),
@@ -55,8 +57,6 @@ TIPS: tuple[Tip, ...] = (
         "check that part on its own.", "sim.extract_hierarchy"),
     Tip("Compare two result sets side by side, or two models with Diff, to see "
         "exactly what a change did.", "sim.compare"),
-    Tip("An .rbds keeps the model only. Save as .rbdz to keep results, and "
-        "results with every saved version.", "file.save_as"),
     Tip("Press Alt to see a key for every ribbon button, and {shortcut} for "
         "the full list of shortcuts.", "help.shortcuts", needs_model=False),
 )

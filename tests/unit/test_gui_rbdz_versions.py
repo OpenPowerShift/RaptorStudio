@@ -774,7 +774,7 @@ def test_restore_asks_first_and_folds_in_the_unsaved_changes(
     win._restore_in_file_version(shot)
     _title, text, _keys, labels, _k = asked[0]
     assert text.startswith("Restore Baseline 10 runs (")
-    assert "Your unsaved changes are discarded." in text
+    assert "Save them first, or discard them and restore?" in text
     assert labels == ["Save first and restore", "Restore and discard changes"]
     assert win._dirty is True and win._pending_version_edits is None
     assert win._rbd.project_meta["name"] == "Edited"    # untouched
@@ -894,7 +894,7 @@ def test_the_title_names_the_version_after_save_version_and_restore(
     _edit(win)
     assert win.windowTitle().endswith(f"{name}* — Home")
     assert win._save_file()
-    assert f"— {name}" in win.windowTitle()
+    assert f"— based on {name}" in win.windowTitle()
     # A second version moves the title; restoring the first moves it back.
     vid2 = win._save_version_in_file("Second", "", False)
     assert "Second (" in win.windowTitle()
@@ -906,6 +906,7 @@ def test_the_title_names_the_version_after_save_version_and_restore(
     assert win._save_file()                 # writes a "Before restore" too
     assert f"— {name}" in win.windowTitle() and "Before restore" not in \
         win.windowTitle()
+    assert "based on" not in win.windowTitle()
 
 
 def test_the_title_shows_the_matching_version_on_open_and_none_otherwise(
@@ -959,3 +960,162 @@ def test_the_title_names_an_rbds_version_after_save_version_and_restore(
     again = make_window()
     again._open_path(str(path))
     assert "plant.rbds — Base (" in again.windowTitle()
+
+
+def _row_of(dialog, vid):
+    return next(i + 1 for i, s in enumerate(dialog._snapshots)
+                if s.id == vid)
+
+
+def test_editing_after_a_version_says_based_on_until_reopened(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    name = _name_of(path, vid)
+    assert win.windowTitle().endswith(f"plant.rbdz — {name} — Home")
+    _edit(win)
+    assert f"plant.rbdz — based on {name}*" in win.windowTitle()
+    assert win._save_file()         # no version matches the new model
+    assert f"plant.rbdz — based on {name} — Home" in win.windowTitle()
+    win._close_current_file()
+    again = make_window()
+    again._open_path(str(path))
+    assert again._version_basis is None
+    assert "based on" not in again.windowTitle()
+
+
+def test_renaming_the_basis_version_updates_the_title_at_once(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    monkeypatch.setattr(QInputDialog, "getText",
+                        staticmethod(lambda *a, **k: ("Renamed", True)))
+    dialog = win._history_dialog()
+    try:
+        dialog._list.setCurrentRow(_row_of(dialog, vid))
+        dialog._label_selected()
+    finally:
+        dialog.deleteLater()
+    assert "plant.rbdz — Renamed (" in win.windowTitle()
+    assert "Baseline" not in win.windowTitle()
+
+
+def test_deleting_the_basis_version_clears_the_title(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.gui.ui import dialogs
+    asked: list = []
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: asked.append(k) or True)
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    assert "Baseline (" in win.windowTitle()
+    dialog = win._history_dialog()
+    try:
+        dialog._list.setCurrentRow(_row_of(dialog, vid))
+        dialog._delete()
+    finally:
+        dialog.deleteLater()
+    assert asked[0]["no_text"] == "Cancel"
+    assert win._version_basis is None
+    assert "Baseline" not in win.windowTitle()
+
+
+def test_a_dirty_delete_also_says_cancel(make_window, tmp_path, two_runs,
+                                         monkeypatch):
+    from raptor.gui.ui import dialogs
+    asked: list = []
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: asked.append(k) or False)
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    _edit(win)
+    dialog = win._history_dialog()
+    try:
+        dialog._list.setCurrentRow(_row_of(dialog, vid))
+        dialog._delete()
+    finally:
+        dialog.deleteLater()
+    assert asked[0]["no_text"] == "Cancel"
+    assert asked[0]["yes_text"] == "Save and delete"
+
+
+def test_the_current_basis_wins_over_a_newer_version_of_the_same_model(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    first = win._save_version_in_file("First", "", False)
+    second = win._save_version_in_file("Second", "", False)
+    assert "Second (" in win.windowTitle()
+    win._set_version_basis_by_id(first)
+    win._rescan_version_basis(str(path), keep=True)
+    assert "First (" in win._version_basis and second
+    # Reopened, with no basis yet: the newest match.
+    win._rescan_version_basis(str(path), keep=False)
+    assert "Second (" in win._version_basis
+
+
+def test_a_version_opened_as_a_copy_names_its_source_in_the_title(
+        make_window, tmp_path, two_runs, monkeypatch):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    name = _name_of(path, vid)
+    dialog = win._history_dialog()
+    shot = dialog._snapshots[_row_of(dialog, vid) - 1]
+    dialog.deleteLater()
+    from raptor.gui.ui import history_dialog
+    fake = type("D", (), {"exec": lambda self: 1, "snapshot": shot,
+                          "action": "open"})()
+    monkeypatch.setattr(win, "_history_dialog", lambda **k: fake)
+    other = make_window()
+    monkeypatch.setattr(win, "_spawn_window", lambda: other)
+    win._open_history_dialog()
+    assert f"plant (copy of {name}, not saved)" in other.windowTitle()
+    assert history_dialog.version_name(shot) == name
+
+
+def test_save_version_of_an_rbds_without_results_uses_the_same_dialog(
+        make_window, tmp_path, monkeypatch):
+    from raptor.gui.ui import save_version_dialog
+    path = tmp_path / "plant.rbds"
+    path.write_text(_model_text(), encoding="utf-8")
+    win = make_window()
+    win._open_path(str(path))
+    seen = _ask(monkeypatch, SaveVersionChoice("Base"))
+    from PySide6.QtWidgets import QInputDialog
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(
+        lambda *a, **k: pytest.fail("bare input dialog")))
+    dialog = win._history_dialog()
+    try:
+        dialog._snapshot_now()
+    finally:
+        dialog.deleteLater()
+    assert seen and seen[0]["model_only"] is True
+    assert save_version_dialog and "plant.rbds — Base (" in win.windowTitle()
+
+
+def test_the_history_note_has_single_brackets(make_window, tmp_path,
+                                              two_runs, monkeypatch):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    _ask(monkeypatch, SaveVersionChoice("WithRes", "", True))
+    dialog = win._history_dialog()
+    try:
+        dialog._snapshot_in_file()
+        text = dialog._note.text()
+        assert "with results," in text and "((" not in text
+        assert text.count("(") == text.count(")")
+    finally:
+        dialog.deleteLater()

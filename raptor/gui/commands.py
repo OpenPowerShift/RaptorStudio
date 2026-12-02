@@ -209,6 +209,10 @@ def _why_no_results_in_file(s: AppState) -> str:
     if not s.file_format:
         return "save the model first — use Save As (.rbdz)"
     if s.file_format == ".rbds":
+        if s.file_has_results:
+            return ("an .rbds keeps the model only. This one still holds "
+                    "earlier results; Remove Results from File cleans it, "
+                    "or Save As .rbdz to keep results")
         return ("an .rbds keeps the model only. Save As .rbdz to keep "
                 "results")
     return "an .rbd file cannot hold results — use Save As (.rbdz)"
@@ -620,6 +624,9 @@ class CommandRegistry:
         if prev and tip.endswith(prev):
             tip = tip[:-len(prev)]
         suffix = "" if available else f"{_UNMET_MARK}{unmet}"
+        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…":
+            # The tooltip's own sentence ends before the reason starts.
+            suffix = "." + suffix
         obj.setProperty("unmetSuffix", suffix)
         obj.setToolTip(tip + suffix)
 

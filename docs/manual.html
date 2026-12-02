@@ -2800,13 +2800,19 @@ already holds results, and the file remembers it; Save As shows it as
 <strong>Save results in this file</strong>. While it is on, a new run (or clearing the
 results) marks the file as having unsaved changes. The indicator reads
 <strong>Results: saved in file (size)</strong>, <strong>Results: not yet saved</strong> or <strong>Results:
-not saved in file</strong>. <strong>File ▸ Remove Results from File…</strong> deletes the
+not saved in file</strong>; an old <code>.rbds</code> that holds earlier results reads
+<strong>Results: file keeps its earlier results</strong> after a new run (Save As
+<code>.rbdz</code> keeps the new ones, and Save As from an <code>.rbds</code> ticks the
+setting by default). <strong>File ▸ Remove Results from File…</strong> deletes the
 saved results (the model and the results on screen stay) and turns the
 setting off; with other unsaved changes it waits for the next Save.
 <strong>Clear Results</strong> only empties the screen. Versions of an <code>.rbds</code>
 keep the model only, while an <code>.rbdz</code> keeps results with each version.
 The window title names the version the model on screen is based on,
-such as <strong>plant.rbdz — Baseline (2026-12-02 14:03:21)</strong>.</p>
+such as <strong>plant.rbdz — Baseline (2026-12-02 14:03:21)</strong>. Once you edit it,
+or save a model that matches no version, it reads <strong>plant.rbdz — based on
+Baseline (…)</strong> until you reopen the file. A version opened as a copy is
+titled <strong>plant (copy of Baseline (…), not saved)</strong>.</p>
 </li>
 <li>
 <p><strong>File ▸ Save Version Now…</strong> and <strong>File ▸ Version History…</strong> — a <strong>version</strong>
@@ -4160,12 +4166,12 @@ current value).</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save Results in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Remove Results from File…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -4542,7 +4548,7 @@ documentation.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Remove Results from File…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>

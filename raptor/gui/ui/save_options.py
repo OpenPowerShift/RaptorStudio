@@ -40,7 +40,8 @@ class SaveOptionsDialog(QDialog):
                  results_on: bool = False,
                  versions_results_dropped: bool = False,
                  versions_results_count: int = 0,
-                 versions_results_bytes: int = 0):
+                 versions_results_bytes: int = 0,
+                 screen_results_dropped: bool = False):
         super().__init__(parent)
         self.setObjectName("SaveOptionsDialog")
         self.setWindowTitle(i18n.tr("Save Options"))
@@ -90,6 +91,8 @@ class SaveOptionsDialog(QDialog):
                 self.versions_results_note = note
         if results_runs is not None:
             self._add_results_box(lay, results_runs, results_on)
+        self.screen_results_note = (self._add_screen_results_note(lay)
+                                    if screen_results_dropped else None)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel)
@@ -101,6 +104,19 @@ class SaveOptionsDialog(QDialog):
         lay.addSpacing(6)
         lay.addWidget(buttons)
         self.setMinimumWidth(460)
+
+    @staticmethod
+    def _add_screen_results_note(lay: QVBoxLayout) -> QLabel:
+        """Up front: the results on screen do not go into an .rbds."""
+        from raptor.gui.resources.design_tokens import active_colour
+        note = QLabel(i18n.tr(
+            "An .rbds keeps the model only: the results on screen are "
+            "not saved in it."))
+        note.setObjectName("SaveOptionsScreenResultsNote")
+        note.setWordWrap(True)
+        note.setStyleSheet(f"color: {active_colour()['muted']};")
+        lay.addWidget(note)
+        return note
 
     @staticmethod
     def _heading(new_name: str) -> QLabel:
@@ -178,7 +194,8 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                      results_on: bool = False,
                      versions_results_dropped: bool = False,
                      versions_results_count: int = 0,
-                     versions_results_bytes: int = 0
+                     versions_results_bytes: int = 0,
+                     screen_results_dropped: bool = False
                      ) -> SaveOptions | None:
     """Ask what Save As takes along; None when the user cancels.
 
@@ -192,7 +209,7 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
     With neither question the defaults come back without a dialog, keeping
     the setting as it is.
     """
-    if versions <= 0 and results_runs is None:
+    if versions <= 0 and results_runs is None and not screen_results_dropped:
         return SaveOptions(include_results=results_on)
     dialog = SaveOptionsDialog(parent, new_name=new_name, old_name=old_name,
                                versions=versions, results_runs=results_runs,
@@ -200,7 +217,8 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                                versions_results_dropped=(
                                    versions_results_dropped),
                                versions_results_count=versions_results_count,
-                               versions_results_bytes=versions_results_bytes)
+                               versions_results_bytes=versions_results_bytes,
+                               screen_results_dropped=screen_results_dropped)
     try:
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None

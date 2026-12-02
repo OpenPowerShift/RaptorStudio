@@ -145,7 +145,6 @@ def test_current_row_matches_or_differs_from_the_newest_checkpoint(
 
 def test_save_version_now_turns_current_into_a_checkpoint(
         qapp, tmp_path, monkeypatch):
-    from raptor.gui.ui import history_dialog as ui
     store = HistoryStore(tmp_path / "history")
     model, _ = _model_file(tmp_path, store)
     from raptor.core.fileio.rbds import load_rbds
@@ -160,8 +159,9 @@ def test_save_version_now_turns_current_into_a_checkpoint(
     dialog = HistoryDialog(None, model, store, current_model=rbd,
                            save_current=save)
     assert "not saved as a version" in dialog._list.item(0).text()
-    monkeypatch.setattr(ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("second", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("second"))
     dialog._snapshot_now()
     assert len(store.snapshots(model)) == 2
     assert dialog._list.count() == 3

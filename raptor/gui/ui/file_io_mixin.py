@@ -221,6 +221,7 @@ class FileIoMixin(_Base):
             close_history()
         self._dirty = False
         self._version_basis = None
+        self._version_basis_id = None
         self._results.clear()
         self._results.forget_previous_run()
         self._update_results_indicator()
@@ -395,6 +396,8 @@ class FileIoMixin(_Base):
         self._dirty = False
         # Which saved version the file on screen is (none for a new model).
         self._version_basis = None
+        self._version_basis_id = None
+        self._copy_of = None
         self._rescan_version_basis(path, keep=False)
         # units chip
         cap_on = False
@@ -1066,7 +1069,7 @@ class FileIoMixin(_Base):
         self._queue_version_edits(rv.VersionEdits(add=[rv.NewVersion(
             kind=rv.KIND_BEFORE_RESTORE, from_disk=True,
             disk_results=holds)]))
-        self._version_basis = version_name(snapshot)
+        self._set_version_basis(snapshot)
         self._dirty = True
         self._update_title()
         self._update_results_indicator()
@@ -1087,7 +1090,8 @@ class FileIoMixin(_Base):
                 no_text=i18n.tr("Cancel"))
         first = text.split("\n\n", 1)
         text = first[0] + " " + i18n.tr(
-            "Your unsaved changes are discarded.") + (
+            "You have unsaved changes. Save them first, or discard them "
+            "and restore?") + (
             "\n\n" + first[1] if len(first) > 1 else "")
         answer = dialogs.choice_box(
             self, title, text,
@@ -1171,6 +1175,7 @@ class FileIoMixin(_Base):
                              current_state=self._history_current_state,
                              start_save=save_now,
                              version_saved=self._set_version_basis_by_id,
+                             versions_changed=self._versions_changed,
                              save_version=(self._save_version_in_file
                                            if in_file else None),
                              version_info=self._version_dialog_info,
@@ -1201,6 +1206,9 @@ class FileIoMixin(_Base):
             target = self._spawn_window()
             target._load_into_app(rbd, None)
             from raptor.gui.ui.history_dialog import version_name
+            target._copy_of = (Path(self._current_file).stem,
+                               version_name(snapshot))
+            target._update_title()
             with_results = bool(
                 in_file and getattr(snapshot, "has_results", False)
                 and target._restore_archive_results(
@@ -1264,7 +1272,7 @@ class FileIoMixin(_Base):
                 self._arm_archive_baseline(self._current_file)
                 self._undo_stack.setClean()
                 self._dirty = False
-                self._version_basis = version_name(snapshot)
+                self._set_version_basis(snapshot)
                 self._update_title()
             except Exception as exc:  # noqa: BLE001
                 msgbox.critical(self, "Restore Failed",
@@ -1296,29 +1304,82 @@ class FileIoMixin(_Base):
 
     # -- which version the model on screen is based on ------------------
     _version_basis: str | None = None
+    #: ``(file stem, version name)`` of a version opened as a copy, for the
+    #: title of its unsaved window.
+    _copy_of: tuple[str, str] | None = None
+    #: The status-bar text of the last "Opened saved results" message.
+    _opened_results_message: str | None = None
+    #: The basis version's id, and the model revision at which the model on
+    #: screen equals it (None: it no longer does, so the title says "based
+    #: on").
+    _version_basis_id: str | None = None
+    _version_basis_index: int | None = None
+
+    def _undo_index(self) -> int:
+        """Counts model edits (`_mark_dirty`) and loads: the stamp that
+        says whether the model on screen is still the basis version's."""
+        return int(getattr(self, "_model_revision", 0))
+
+    def _set_version_basis(self, shot: Any, *, exact: bool = True) -> None:
+        from raptor.gui.ui.history_dialog import version_name
+        self._version_basis = version_name(shot)
+        self._version_basis_id = shot.id
+        self._version_basis_index = self._undo_index() if exact else None
+
+    def _version_basis_title(self) -> str:
+        """The basis for the title bar: the version's name when the model on
+        screen is that version, "based on <name>" once it has moved on."""
+        basis = getattr(self, "_version_basis", None)
+        if not basis:
+            return ""
+        index = getattr(self, "_version_basis_index", None)
+        if index is not None and index == self._undo_index():
+            return basis
+        return i18n.tr("based on {version}").format(version=basis)
 
     def _rescan_version_basis(self, path: str | None, *, keep: bool) -> None:
-        """Name the newest version whose model is the file's. With *keep*, a
-        file that matches none (edited since) keeps the name it had."""
+        """Name the version the file on disk is. The current basis stays when
+        it still matches (a newer version may hold the same model); else
+        the newest match. With *keep*, a file that matches none (edited
+        since) keeps its basis, shown as "based on"; a basis that no longer
+        exists is cleared."""
         from raptor.api import history
-        from raptor.gui.ui.history_dialog import version_name
-        found = None
+        snaps: list[Any] = []
+        digest = None
         if path:
             try:
                 digest = history.digest(path)
-                matches = [s for s in history.snapshots(path)
-                           if digest and s.sha256 == digest]
-                found = max(matches, key=lambda s: s.created, default=None)
+                snaps = list(history.snapshots(path))
             except Exception:  # noqa: BLE001 - no version shown
-                found = None
-        if found is not None:
-            self._version_basis = version_name(found)
-        elif not keep:
+                snaps = []
+        current_id = self._version_basis_id if keep else None
+        cur = next((s for s in snaps if s.id == current_id), None)
+        matches = [s for s in snaps if digest and s.sha256 == digest]
+        was_exact = (cur is not None
+                     and self._version_basis_index == self._undo_index())
+        if cur is not None and any(s.id == cur.id for s in matches):
+            self._set_version_basis(cur, exact=True)
+            if not was_exact and self._has_unsaved_changes():
+                self._version_basis_index = None
+        elif matches:
+            self._set_version_basis(
+                max(matches, key=lambda s: s.created), exact=True)
+        elif cur is not None:
+            self._set_version_basis(cur, exact=False)
+        else:
             self._version_basis = None
+            self._version_basis_id = None
+            self._version_basis_index = None
+
+    def _versions_changed(self) -> None:
+        """A version was renamed or deleted in the History dialog: the title
+        follows (a deleted basis is cleared)."""
+        if self._current_file:
+            self._rescan_version_basis(self._current_file, keep=True)
+            self._update_title()
 
     def _set_version_basis_by_id(self, version_id: str) -> None:
         from raptor.api import history
-        from raptor.gui.ui.history_dialog import version_name
         if not self._current_file:
             return
         try:
@@ -1327,7 +1388,7 @@ class FileIoMixin(_Base):
         except Exception:  # noqa: BLE001
             return
         if shot is not None:
-            self._version_basis = version_name(shot)
+            self._set_version_basis(shot)
             self._update_title()
 
     def _save_failed_text(self, exc: BaseException, path: str) -> str:
@@ -1355,6 +1416,13 @@ class FileIoMixin(_Base):
         """
         self._content_generation = getattr(self, "_content_generation", 0) + 1
         self._update_results_indicator()
+        # "Opened saved results from ..." no longer describes the screen
+        # once the results change (a run, or cleared).
+        opened = getattr(self, "_opened_results_message", None)
+        if opened and not getattr(self, "_loading_model", False):
+            if self._statusbar.currentMessage() == opened:
+                self._statusbar.clearMessage()
+            self._opened_results_message = None
         current = getattr(self, "_current_file", None)
         if (not current or not self._can_hold_results()
                 or not self._saves_results()
@@ -1446,10 +1514,17 @@ class FileIoMixin(_Base):
             self._apply_hier_status(self._results._report_data)
             runs = summary.get("num_runs") if isinstance(summary, dict) else None
             if version_id is None:
-                self._statusbar.showMessage(
-                    f"Opened saved results from {Path(path).name}"
-                    + (f" ({runs:,} runs)" if isinstance(runs, int) else ""),
-                    8000)
+                name = Path(path).name
+                if isinstance(runs, int):
+                    text = (i18n.tr("Opened saved results from {name} "
+                                    "({runs:,} run)") if runs == 1 else
+                            i18n.tr("Opened saved results from {name} "
+                                    "({runs:,} runs)"))
+                else:
+                    text = i18n.tr("Opened saved results from {name}")
+                opened = text.format(name=name, runs=runs or 0)
+                self._opened_results_message = opened
+                self._statusbar.showMessage(opened, 8000)
             self._file_results_generation = getattr(
                 self, "_content_generation", 0)
         else:
@@ -1652,13 +1727,26 @@ class FileIoMixin(_Base):
         # file can hold results and there are results (or the setting is on).
         on = bool(getattr(self, "_save_results", False))
         shown = self._results.has_results()
+        if (shown and self._can_hold_results(path)
+                and not self._can_hold_results(old_file or "")):
+            # The source (an .rbds, .rbd or a new model) could not save
+            # results, so its setting says nothing: offer to keep them.
+            on = True
         runs = ((self._results.run_count() if shown else 0)
                 if self._can_hold_results(path) and (shown or on) else None)
+        # An .rbdz saved as an .rbds: its results on screen are not kept.
+        drops_screen = bool(
+            shown and not self._can_hold_results(path)
+            and _suffix_of(path) == ".rbds"
+            and (self._can_hold_results(old_file or "")
+                 or self._file_holds_results()))
         extra: dict[str, Any] = (
             {"versions_results_dropped": True,
              "versions_results_count": lost_n,
              "versions_results_bytes": lost_bytes} if results_dropped
             else {})
+        if drops_screen:
+            extra["screen_results_dropped"] = True
         return save_options.ask_save_options(
             self, new_name=Path(path).name,
             old_name=Path(old_file).name if old_file else "",
@@ -1678,3 +1766,7 @@ class FileIoMixin(_Base):
                         ).format(new=Path(path).name, exc=exc,
                                  old=Path(old_file).name))
             return 0
+
+
+def _suffix_of(path: str | None) -> str:
+    return Path(path).suffix.lower() if path else ""

@@ -230,8 +230,8 @@
       <translation>Remover resultados do arquivo…</translation>
     </message>
     <message>
-      <source>Delete the results saved in this file; the model and the results on screen are not changed</source>
-      <translation>Apagar os resultados salvos neste arquivo; o modelo e os resultados na tela não mudam</translation>
+      <source>Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</source>
+      <translation>Apagar os resultados salvos neste arquivo; o modelo e os resultados na tela não mudam. Um .rbds antigo que ainda guarda resultados anteriores é limpo da mesma forma.</translation>
     </message>
     <message>
       <source>Save Version Now…</source>
@@ -1090,8 +1090,8 @@
       <translation>Salvar resultados no arquivo</translation>
     </message>
     <message>
-      <source>Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only</source>
-      <translation>Salvar resultados neste arquivo: cada salvamento grava os resultados exibidos no .rbdz, de modo que, ao abri-lo, eles aparecem de novo. O arquivo lembra a configuração. Um .rbds guarda apenas o modelo</translation>
+      <source>Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</source>
+      <translation>Salvar resultados neste arquivo: cada salvamento grava os resultados exibidos no .rbdz, de modo que, ao abri-lo, eles aparecem de novo. O arquivo lembra a configuração. Um .rbds guarda apenas o modelo.</translation>
     </message>
     <message>
       <source>Single-Point Failures</source>
@@ -4353,12 +4353,16 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha ao restaurar</translation>
     </message>
     <message>
-      <source>Your unsaved changes are discarded.</source>
-      <translation>Suas alterações não salvas são descartadas.</translation>
+      <source>You have unsaved changes. Save them first, or discard them and restore?</source>
+      <translation>Você tem alterações não salvas. Salvá-las primeiro, ou descartá-las e restaurar?</translation>
     </message>
     <message>
       <source>This model is marked as overwrite-protected: it cannot be restored. Save a copy instead.</source>
       <translation>Este modelo está marcado como protegido contra sobrescrita: ele não pode ser restaurado. Salve uma cópia em vez disso.</translation>
+    </message>
+    <message>
+      <source>based on {version}</source>
+      <translation>baseado em {version}</translation>
     </message>
     <message>
       <source>Saved Results Not Read</source>
@@ -4409,12 +4413,24 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Os resultados salvos no arquivo não ficam no Histórico; restaurar os remove.</translation>
     </message>
     <message>
+      <source>Opened saved results from {name}</source>
+      <translation>Resultados salvos de {name} abertos</translation>
+    </message>
+    <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>Arquivo salvo: {name} (somente o modelo — execute o modelo para incluir resultados)</translation>
     </message>
     <message>
       <source>Restored {which}</source>
       <translation>Restaurou {which}</translation>
+    </message>
+    <message>
+      <source>Opened saved results from {name} ({runs:,} run)</source>
+      <translation>Resultados salvos de {name} abertos ({runs:,} execução)</translation>
+    </message>
+    <message>
+      <source>Opened saved results from {name} ({runs:,} runs)</source>
+      <translation>Resultados salvos de {name} abertos ({runs:,} execuções)</translation>
     </message>
     <message>
       <source>Saved: {name}</source>
@@ -4813,14 +4829,6 @@ Salvá-las?</translation>
       <translation>Descrição salva.</translation>
     </message>
     <message>
-      <source>Save Version</source>
-      <translation>Salvar versão</translation>
-    </message>
-    <message>
-      <source>Label for the new version (optional):</source>
-      <translation>Rótulo da nova versão (opcional):</translation>
-    </message>
-    <message>
       <source>Label Version</source>
       <translation>Rotular versão</translation>
     </message>
@@ -4981,10 +4989,6 @@ Salvá-las?</translation>
       <translation>O modelo não foi alterado; nenhuma versão foi adicionada.</translation>
     </message>
     <message>
-      <source>Keep</source>
-      <translation>Manter</translation>
-    </message>
-    <message>
       <source>Results deleted.</source>
       <translation>Resultados excluídos.</translation>
     </message>
@@ -5041,10 +5045,6 @@ Salvá-las?</translation>
       <translation>Alterações desta versão para o modelo aberto agora (%1):</translation>
     </message>
     <message>
-      <source>Saved {when} ({size}).</source>
-      <translation>Salva em {when} ({size}).</translation>
-    </message>
-    <message>
       <source>Delete the version %1?
 
 The model file is not changed.</source>
@@ -5079,6 +5079,14 @@ O arquivo do modelo não é alterado.</translation>
     <message>
       <source>Could not save the version: %1</source>
       <translation>Não foi possível salvar a versão: %1</translation>
+    </message>
+    <message>
+      <source>Saved {when} — with results, {size}.</source>
+      <translation>Salva em {when} — com resultados, {size}.</translation>
+    </message>
+    <message>
+      <source>Saved {when} — model only.</source>
+      <translation>Salva em {when} — somente o modelo.</translation>
     </message>
     <message>
       <source>Could not change the versions: %1</source>
@@ -6147,6 +6155,10 @@ Continuar?</translation>
       <translation>Escape — pausado (Esc novamente para parar, ou Pausar/Retomar para continuar)</translation>
     </message>
     <message>
+      <source>{stem} (copy of {version}, not saved)</source>
+      <translation>{stem} (cópia de {version}, não salvo)</translation>
+    </message>
+    <message>
       <source>Close the explainer</source>
       <translation>Fechar a explicação</translation>
     </message>
@@ -6811,6 +6823,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Resultados: removidos no próximo Salvar</translation>
     </message>
     <message>
+      <source>Results: file keeps its earlier results</source>
+      <translation>Resultados: o arquivo mantém os anteriores</translation>
+    </message>
+    <message>
       <source>The file still holds its saved results; the next Save writes it without them.</source>
       <translation>O arquivo ainda contém os resultados salvos; o próximo Salvar o grava sem eles.</translation>
     </message>
@@ -6877,6 +6893,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>The results on screen are saved in {name}, where they take {size}.</source>
       <translation>Os resultados na tela estão salvos em {name}, onde ocupam {size}.</translation>
+    </message>
+    <message>
+      <source>The results on screen are not kept in an .rbds, which holds the model only; {name} keeps the earlier results it already holds. Remove Results from File cleans the file. Save As .rbdz keeps the new results.</source>
+      <translation>Os resultados na tela não são mantidos em um .rbds, que guarda apenas o modelo; {name} mantém os resultados anteriores que já contém. Remover resultados do arquivo limpa o arquivo. Salvar como .rbdz mantém os novos resultados.</translation>
     </message>
     <message>
       <source>Results: not yet saved (about {size} when saved)</source>
@@ -7619,6 +7639,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Opções de salvamento</translation>
     </message>
     <message>
+      <source>An .rbds keeps the model only: the results on screen are not saved in it.</source>
+      <translation>Um .rbds guarda apenas o modelo: os resultados na tela não são salvos nele.</translation>
+    </message>
+    <message>
       <source>Save results in this file ({runs:,} run on screen)</source>
       <translation>Salvar resultados neste arquivo ({runs:,} execução na tela)</translation>
     </message>
@@ -7697,6 +7721,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Optional: why this version matters (Markdown)</source>
       <translation>Opcional: por que esta versão importa (Markdown)</translation>
+    </message>
+    <message>
+      <source>Save Version</source>
+      <translation>Salvar versão</translation>
     </message>
     <message>
       <source>Versions of an .rbds keep the model only. An .rbdz keeps results with each version.</source>

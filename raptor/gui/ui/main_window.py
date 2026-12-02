@@ -3181,15 +3181,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # to show plain "RAPTOR Studio", the one model state with no
             # cue that Save As is needed.
             stem = Path(str(getattr(self._rbd, "file_name", "") or "")).stem
-            name = (f"{stem} (not saved)"
-                    if stem and stem not in ("NewModel", "Untitled")
-                    else "Untitled")
+            copy_of = getattr(self, "_copy_of", None)
+            if copy_of:
+                name = i18n.tr("{stem} (copy of {version}, not saved)"
+                               ).format(stem=copy_of[0], version=copy_of[1])
+            else:
+                name = (f"{stem} (not saved)"
+                        if stem and stem not in ("NewModel", "Untitled")
+                        else "Untitled")
             self.setWindowTitle(f"RAPTOR Studio — {name}{star}{level}")
         else:
             filename = Path(self._current_file).name
-            basis = getattr(self, "_version_basis", None)
+            basis = self._version_basis_title()
             if basis:
-                # The version the model on screen is based on.
+                # The version the model on screen is (or is based on).
                 filename = f"{filename} — {basis}"
             self.setWindowTitle(f"RAPTOR Studio — {filename}{star}{level}")
         results = getattr(self, "_results_dock", None)

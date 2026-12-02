@@ -185,8 +185,12 @@ class HistoryDialog(QDialog):
                  | None = None,
                  version_info: Callable[[], dict[str, Any]] | None = None,
                  edit_versions: Callable[..., bool] | None = None,
-                 version_saved: Callable[[str], None] | None = None):
+                 version_saved: Callable[[str], None] | None = None,
+                 versions_changed: Callable[[], None] | None = None):
         super().__init__(parent)
+        #: Told when a version was renamed or deleted, so the window can
+        #: refresh the title.
+        self._versions_changed = versions_changed
         #: Told the id of the version a Save Version here made (or named),
         #: so the window can show which version its model is based on.
         self._version_saved = version_saved
@@ -881,16 +885,13 @@ class HistoryDialog(QDialog):
         screen the Save Version dialog says up front that a version keeps
         the model only."""
         info = self._version_info() if self._version_info is not None else {}
-        if int(info.get("runs") or 0) > 0:
-            from raptor.gui.ui import save_version_dialog
-            choice = save_version_dialog.ask_save_version(
-                self, file_name=Path(self.file).name, runs=0,
-                dirty=bool(info.get("dirty")), model_only=True)
-            return None if choice is None else (choice.label, True)
-        label, ok = QInputDialog.getText(
-            self, i18n.tr("Save Version"),
-            i18n.tr("Label for the new version (optional):"))
-        return (label, False) if ok else None
+        from raptor.gui.ui import save_version_dialog
+        choice = save_version_dialog.ask_save_version(
+            self, file_name=Path(self.file).name, runs=0,
+            dirty=bool(info.get("dirty")), model_only=True)
+        if choice is None:
+            return None
+        return choice.label, int(info.get("runs") or 0) > 0
 
     def _note_snapshot(self, shot: Any, newest: list[Snapshot],
                        results_on_screen: bool) -> Any:
@@ -1016,8 +1017,15 @@ class HistoryDialog(QDialog):
         if row >= 0:
             self._list.setCurrentRow(row)
             shot = self._snapshots[row - 1]
-            self._note.setText(i18n.tr("Saved {when} ({size}).").format(
-                when=shot.time_text(), size=self._size_text(shot)))
+            if getattr(shot, "has_results", False):
+                self._note.setText(
+                    i18n.tr("Saved {when} — with results, {size}.").format(
+                        when=shot.time_text(), size=format_bytes(int(getattr(
+                            shot, "results_stored_bytes", 0)))))
+            else:
+                self._note.setText(i18n.tr(
+                    "Saved {when} — model only.").format(
+                        when=shot.time_text()))
 
     def _label_selected(self) -> None:
         shot = self._selected_snapshot()
@@ -1032,6 +1040,8 @@ class HistoryDialog(QDialog):
         if self._store.set_label(self.file, shot.id, label):
             self._note.setText(i18n.tr("Label updated."))
             self.reload()
+            if self._versions_changed is not None:
+                self._versions_changed()
 
     def _open(self) -> None:
         shot = self._selected_snapshot()
@@ -1059,10 +1069,12 @@ class HistoryDialog(QDialog):
                 i18n.tr("Delete the version %1?\n\nThe model file is "
                         "not changed.").replace("%1", version_name(shot)),
                 yes_text=i18n.tr("Delete Version"),
-                no_text=i18n.tr("Keep")):
+                no_text=i18n.tr("Cancel")):
             return
         self._store.discard(self.file, shot.id)
         self.reload()
+        if self._versions_changed is not None:
+            self._versions_changed()
 
     def _delete_results(self) -> None:
         shot = self._selected_snapshot()
@@ -1107,7 +1119,7 @@ class HistoryDialog(QDialog):
                     name_file=Path(self.file).name)
             yes = i18n.tr("Save and delete")
         if not question_box(self, title, text, yes_text=yes,
-                            no_text=i18n.tr("Cancel" if dirty else "Keep")):
+                            no_text=i18n.tr("Cancel")):
             return
         try:
             if self._edit_versions is not None:
@@ -1122,6 +1134,8 @@ class HistoryDialog(QDialog):
             self._note.setText(i18n.tr("Results deleted.") if results_only
                                else i18n.tr("Version deleted."))
         self.reload()
+        if done and self._versions_changed is not None:
+            self._versions_changed()
 
     def _selected_snapshot(self) -> Snapshot | None:
         row = self._list.currentRow() - 1        # row 0 is Current

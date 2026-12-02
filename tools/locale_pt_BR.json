@@ -3192,5 +3192,18 @@
   "An .rbds keeps the model only. Use Save As to save an .rbdz, which keeps results, and results with every saved version.": "Um .rbds guarda apenas o modelo. Use Salvar como para gravar um .rbdz, que guarda os resultados e os resultados de cada versão salva.",
   "An .rbd file cannot hold results. Save As .rbdz to keep them.": "Um arquivo .rbd não pode guardar resultados. Use Salvar como .rbdz para mantê-los.",
   "Versions of an .rbds keep the model only. An .rbdz keeps results with each version.": "As versões de um .rbds guardam apenas o modelo. Um .rbdz guarda os resultados com cada versão.",
-  "The version is kept on this computer, not in the file.": "A versão fica guardada neste computador, não no arquivo."
+  "The version is kept on this computer, not in the file.": "A versão fica guardada neste computador, não no arquivo.",
+  "An .rbds keeps the model only: the results on screen are not saved in it.": "Um .rbds guarda apenas o modelo: os resultados na tela não são salvos nele.",
+  "Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.": "Apagar os resultados salvos neste arquivo; o modelo e os resultados na tela não mudam. Um .rbds antigo que ainda guarda resultados anteriores é limpo da mesma forma.",
+  "Opened saved results from {name}": "Resultados salvos de {name} abertos",
+  "Opened saved results from {name} ({runs:,} run)": "Resultados salvos de {name} abertos ({runs:,} execução)",
+  "Opened saved results from {name} ({runs:,} runs)": "Resultados salvos de {name} abertos ({runs:,} execuções)",
+  "Results: file keeps its earlier results": "Resultados: o arquivo mantém os anteriores",
+  "Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.": "Salvar resultados neste arquivo: cada salvamento grava os resultados exibidos no .rbdz, de modo que, ao abri-lo, eles aparecem de novo. O arquivo lembra a configuração. Um .rbds guarda apenas o modelo.",
+  "Saved {when} — model only.": "Salva em {when} — somente o modelo.",
+  "Saved {when} — with results, {size}.": "Salva em {when} — com resultados, {size}.",
+  "The results on screen are not kept in an .rbds, which holds the model only; {name} keeps the earlier results it already holds. Remove Results from File cleans the file. Save As .rbdz keeps the new results.": "Os resultados na tela não são mantidos em um .rbds, que guarda apenas o modelo; {name} mantém os resultados anteriores que já contém. Remover resultados do arquivo limpa o arquivo. Salvar como .rbdz mantém os novos resultados.",
+  "You have unsaved changes. Save them first, or discard them and restore?": "Você tem alterações não salvas. Salvá-las primeiro, ou descartá-las e restaurar?",
+  "based on {version}": "baseado em {version}",
+  "{stem} (copy of {version}, not saved)": "{stem} (cópia de {version}, não salvo)"
 }

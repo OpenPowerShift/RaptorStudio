@@ -1970,13 +1970,19 @@ the Help window stays usable, and can be closed, while a dialog is open.
   *Save results in this file*. While it is on, a new run (or clearing the
   results) marks the file as having unsaved changes. The indicator reads
   *Results: saved in file (size)*, *Results: not yet saved* or *Results:
-  not saved in file*. **File ▸ Remove Results from File…** deletes the
+  not saved in file*; an old `.rbds` that holds earlier results reads
+  *Results: file keeps its earlier results* after a new run (Save As
+  `.rbdz` keeps the new ones, and Save As from an `.rbds` ticks the
+  setting by default). **File ▸ Remove Results from File…** deletes the
   saved results (the model and the results on screen stay) and turns the
   setting off; with other unsaved changes it waits for the next Save.
   *Clear Results* only empties the screen. Versions of an `.rbds`
   keep the model only, while an `.rbdz` keeps results with each version.
   The window title names the version the model on screen is based on,
-  such as *plant.rbdz — Baseline (2026-12-02 14:03:21)*.
+  such as *plant.rbdz — Baseline (2026-12-02 14:03:21)*. Once you edit it,
+  or save a model that matches no version, it reads *plant.rbdz — based on
+  Baseline (…)* until you reopen the file. A version opened as a copy is
+  titled *plant (copy of Baseline (…), not saved)*.
 * **File ▸ Save Version Now…** and **File ▸ Version History…** — a *version*
   is a checkpoint you save on purpose; an ordinary Save records none. An
   `.rbdz` keeps its versions inside the file, each with its model and,

@@ -264,6 +264,16 @@ class ResultsFileMixin(_Base):
                             "where they take {size}.")
                     .format(name=name,
                             size=format_bytes(self._file_results_bytes)))
+        if saves and in_file and not self._can_hold_results():
+            # An old .rbds holding results: a Save writes ITS results back,
+            # never the ones from a newer run.
+            return (i18n.tr("Results: file keeps its earlier results"),
+                    i18n.tr("The results on screen are not kept in an "
+                            ".rbds, which holds the model only; {name} "
+                            "keeps the earlier results it already holds. "
+                            "Remove Results from File cleans the file. "
+                            "Save As .rbdz keeps the new results.")
+                    .format(name=name))
         if saves:
             size = format_bytes(self._screen_results_size()[0])
             return (i18n.tr("Results: not yet saved (about {size} when "

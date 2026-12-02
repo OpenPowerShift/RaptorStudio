@@ -94,7 +94,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Remove Results from File…",
         icon="remove_results_icon:text",
         tooltip=("Delete the results saved in this file; the model and the "
-                 "results on screen are not changed"),
+                 "results on screen are not changed. An old .rbds that "
+                 "still holds earlier results is cleaned the same way."),
         handler="_remove_results_from_file",
         enabled_when="file_has_results"),
     CommandSpec(
@@ -1203,7 +1204,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip=("Save results in this file: each Save writes the results "
                  "on screen into the .rbdz, so opening it shows them "
                  "again. The file remembers the setting. An .rbds keeps "
-                 "the model only"),
+                 "the model only."),
         handler="_set_save_results",
         on="toggled",
         checkable=True,

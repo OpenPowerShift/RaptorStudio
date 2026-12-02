@@ -566,3 +566,127 @@ def test_the_save_version_dialog_note_for_an_rbds(qapp):
         assert not dialog.choice().include_results
     finally:
         dialog.deleteLater()
+
+
+# -- wording and defaults ----------------------------------------------------
+
+def test_an_old_rbds_chip_says_the_file_keeps_its_earlier_results(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    win._open_path(str(_legacy_rbds(tmp_path, two_runs[1])))
+    _new_run(win, runs=1)
+    assert _chip(win) == "Results: file keeps its earlier results"
+    tip = win._results_chip.toolTip()
+    assert "not kept in an .rbds" in tip and "Remove Results from File" in tip
+    assert "Save As .rbdz keeps the new results" in tip
+    assert "not yet saved" not in _chip(win)
+
+
+def test_save_as_rbdz_from_an_rbds_offers_results_on_by_default(
+        make_window, tmp_path, monkeypatch):
+    from raptor.gui.ui import save_options
+    win = make_window()
+    win._open_path(str(_plain(tmp_path)))
+    _new_run(win, runs=1)
+    asked: list = []
+    monkeypatch.setattr(
+        save_options, "ask_save_options",
+        lambda parent, **k: asked.append(k) or save_options.SaveOptions(
+            include_results=k["results_on"]))
+    monkeypatch.setattr(win, "_make_file_dialog", lambda *a, **k:
+                        _FakeFileDialog(tmp_path / "new.rbdz"))
+    assert win._save_file_as()
+    assert asked[0]["results_on"] is True
+    assert rbdz.read_archive(tmp_path / "new.rbdz").results
+
+
+def test_save_as_keeps_an_rbdz_s_own_off_setting(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.gui.ui import save_options
+    win = make_window()
+    win._open_path(str(_archive(tmp_path, two_runs[1])))
+    win._set_save_results(False)
+    asked: list = []
+    monkeypatch.setattr(
+        save_options, "ask_save_options",
+        lambda parent, **k: asked.append(k) or save_options.SaveOptions())
+    monkeypatch.setattr(win, "_make_file_dialog", lambda *a, **k:
+                        _FakeFileDialog(tmp_path / "again.rbdz"))
+    assert win._save_file_as()
+    assert asked[0]["results_on"] is False
+
+
+def test_save_as_rbdz_to_rbds_says_the_results_are_dropped(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.gui.ui import save_options
+    win = make_window()
+    win._open_path(str(_archive(tmp_path, two_runs[1])))
+    asked: list = []
+    monkeypatch.setattr(
+        save_options, "ask_save_options",
+        lambda parent, **k: asked.append(k) or save_options.SaveOptions())
+    monkeypatch.setattr(win, "_make_file_dialog", lambda *a, **k:
+                        _FakeFileDialog(tmp_path / "plain.rbds"))
+    assert win._save_file_as()
+    assert asked and asked[0].get("screen_results_dropped") is True
+
+
+def test_the_save_options_dialog_has_the_screen_results_note(qapp):
+    from raptor.gui.ui.save_options import SaveOptionsDialog
+    dialog = SaveOptionsDialog(None, new_name="plant.rbds", old_name="x.rbdz",
+                               versions=0, results_runs=None,
+                               screen_results_dropped=True)
+    try:
+        assert dialog.screen_results_note.text() == (
+            "An .rbds keeps the model only: the results on screen are not "
+            "saved in it.")
+    finally:
+        dialog.deleteLater()
+    plain = SaveOptionsDialog(None, new_name="plant.rbds", old_name="",
+                              versions=0, results_runs=None)
+    try:
+        assert plain.screen_results_note is None
+    finally:
+        plain.deleteLater()
+
+
+def test_opened_results_message_is_plural_aware_and_cleared_by_a_new_run(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    win._open_path(str(_archive(tmp_path, two_runs[1])))
+    assert win._statusbar.currentMessage().endswith("(2 runs)")
+    _new_run(win, runs=1)
+    assert "Opened saved results" not in win._statusbar.currentMessage()
+    from raptor.core.fileio import rbdz as rz
+    one = ResultsDock()
+    rbd = load_rbd(FIXTURE)
+    report_data: list = []
+    logs, eor, fin = run_simulation_with_reports(
+        rbd, num_runs=1, date="fixed", report_sink=report_data)
+    one.set_results(logs, eor, fin, report_data=report_data, units="hours",
+                    rbd=rbd)
+    path = tmp_path / "one.rbdz"
+    rz.write_archive(path, _model_text(), results=one.archive_payload())
+    win2 = make_window()
+    win2._open_path(str(path))
+    assert win2._statusbar.currentMessage().endswith("(1 run)")
+
+
+def test_save_results_tooltips_are_full_sentences(make_window, tmp_path,
+                                                  two_runs):
+    win = make_window()
+    win._open_path(str(_plain(tmp_path)))
+    tip = win._save_results_action.toolTip()
+    assert "keeps the model only.\n\nUnavailable:" in tip
+    old = make_window()
+    old._open_path(str(_legacy_rbds(tmp_path, two_runs[1])))
+    assert "still holds earlier results" in \
+        old._save_results_action.toolTip()
+    assert "still holds earlier results" in \
+        old._remove_results_action.toolTip()
+
+
+def test_the_rbds_tip_is_near_the_front():
+    from raptor.gui.tips import TIPS
+    index = next(i for i, t in enumerate(TIPS) if ".rbds" in t.text)
+    assert index <= 1
