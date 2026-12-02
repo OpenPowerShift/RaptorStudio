@@ -100,7 +100,6 @@ def test_save_version_now_saves_unsaved_edits_first(
         qapp, tmp_path, monkeypatch):
     """The button recorded the file on disk only: right after a save (which
     already recorded it) or with unsaved edits, nothing was added."""
-    from raptor.gui.ui import history_dialog as history_ui
     model = tmp_path / "plant.rbds"
     text = DC1.read_text(encoding="utf-8")
     model.write_text(text, encoding="utf-8")
@@ -117,16 +116,18 @@ def test_save_version_now_saves_unsaved_edits_first(
         return True
 
     dialog = HistoryDialog(None, model, store, save_current=save_current)
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("checkpoint", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("checkpoint"))
     dialog._snapshot_now()
     assert saved
     shots = store.snapshots(model)
     assert len(shots) == 2 and shots[0].label == "checkpoint"
     assert "Saved " in dialog._note.text()
 
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice(""))
     dialog = HistoryDialog(None, model, store, save_current=lambda: True)
     dialog._snapshot_now()
     assert len(store.snapshots(model)) == 2
@@ -167,12 +168,13 @@ def test_dialog_empty_state_snapshot_label_and_current_row(
     assert "No version to compare" in dialog._preview.toPlainText()
     assert not dialog._open_btn.isEnabled()
 
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("baseline", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("baseline"))
     dialog._snapshot_now()
     assert dialog._list.count() == 2
     assert "baseline" in dialog._list.item(1).text()
-    assert "same as the version saved" in dialog._list.item(0).text()
+    assert "Current — same as " in dialog._list.item(0).text()
     assert dialog.current_id() == store.snapshots(model)[0].id
 
     model.write_text(_renamed_copy(text, _first_block_name(model), "Changed"),
@@ -359,6 +361,10 @@ def test_restore_reloads_the_window_and_clears_the_dirty_flag(
             lambda *a, **k: True)
         from raptor.gui.ui import dialogs
         monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+        # Unsaved changes: one box asks the restore question and what to do
+        # with them.
+        monkeypatch.setattr(dialogs, "choice_box",
+                            lambda *a, **k: "discard")
         win._open_history_dialog()
         row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
                    if r.get("ID") not in ("", "0"))
@@ -510,10 +516,10 @@ def test_description_view_is_inert_and_only_opens_web_links(qapp, tmp_path, monk
 
 def test_save_version_now_opens_the_description_editor(
         qapp, tmp_path, monkeypatch):
-    from raptor.gui.ui import history_dialog as history_ui
     dialog, store, model, _older, newer = _described_dialog(tmp_path)
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("named", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("named"))
     dialog._snapshot_now()                  # unchanged: labels the newest
     assert dialog._desc.editing and dialog._desc.snapshot_id == newer.id
     dialog._desc.editor.setPlainText("why I saved this")
@@ -541,15 +547,15 @@ def test_description_strings_are_translated_in_pt_br(qapp, tmp_path):
 
 def test_save_version_now_never_overwrites_an_existing_label(
         qapp, tmp_path, monkeypatch):
-    from raptor.gui.ui import history_dialog as history_ui
     model = tmp_path / "plant.rbds"
     model.write_text(DC1.read_text(encoding="utf-8"), encoding="utf-8")
     store = HistoryStore(tmp_path / "history")
     store.record(model, reason="save")
     dialog = HistoryDialog(None, model, store, save_current=lambda: True)
     answers = iter(["A", "B"])
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: (next(answers), True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice(next(answers)))
     dialog._snapshot_now()
     assert "Named the newest version" in dialog._note.text()
     dialog._desc.cancel()

@@ -2786,27 +2786,42 @@ temporary file in the same folder and then replaced over the target, so a
 failed save never leaves a half-written archive.</p>
 </li>
 <li>
-<p><strong>Save Results in File</strong> (Results tab, the File view, and the
+<p><strong>Save Results in File</strong> (Results ▸ Keep, and the
 <strong>Results:</strong> indicator in the status bar) — whether this file saves the
 results on screen. Results are stored only in model files you save,
-never on the computer beside them. An <code>.rbdz</code> keeps them compressed; an
-<code>.rbds</code> can keep them too, under its <code>results</code> key, and asks first when
-that would add more than 5 MB, offering <strong>Save as .rbdz…</strong>, <strong>Save without
-results</strong> or <strong>Save anyway</strong>. A <code>.rbd</code> cannot hold results. The setting is
+never on the computer beside them. An <code>.rbdz</code> keeps them compressed. An
+<code>.rbds</code> keeps the model only: the setting is greyed for it (its tooltip
+says to Save As <code>.rbdz</code>), the status bar reads <strong>Results: not kept in
+.rbds</strong>, and a save says "model only". An old <code>.rbds</code> that already holds
+results still opens with them and keeps them when saved until <strong>Remove
+Results from File</strong>. A <code>.rbd</code> cannot hold results. The setting is
 off for a new model and for a file without results, on for a file that
 already holds results, and the file remembers it; Save As shows it as
 <strong>Save results in this file</strong>. While it is on, a new run (or clearing the
 results) marks the file as having unsaved changes. The indicator reads
 <strong>Results: saved in file (size)</strong>, <strong>Results: not yet saved</strong> or <strong>Results:
-not saved in file</strong>. <strong>File ▸ Remove Results from File…</strong> deletes the
+not saved in file</strong>; an old <code>.rbds</code> that holds earlier results reads
+<strong>Results: file keeps its earlier results</strong> after a new run (Save As
+<code>.rbdz</code> keeps the new ones, and Save As from an <code>.rbds</code> ticks the
+setting by default). <strong>File ▸ Remove Results from File…</strong> deletes the
 saved results (the model and the results on screen stay) and turns the
 setting off; with other unsaved changes it waits for the next Save.
-<strong>Clear Results</strong> only empties the screen.</p>
+<strong>Clear Results</strong> only empties the screen. Versions of an <code>.rbds</code>
+keep the model only, while an <code>.rbdz</code> keeps results with each version.
+The window title names the version the model on screen is based on,
+such as <strong>plant.rbdz — Baseline (2026-12-02 14:03:21)</strong>. Once you edit it,
+or save a model that matches no version, it reads <strong>plant.rbdz — based on
+Baseline (…)</strong> until you reopen the file. A version opened as a copy is
+titled <strong>plant (copy of Baseline (…), not saved)</strong>.</p>
 </li>
 <li>
 <p><strong>File ▸ Save Version Now…</strong> and <strong>File ▸ Version History…</strong> — a <strong>version</strong>
-is a checkpoint you save on purpose; an ordinary Save records none. See
-<code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the MCP
+is a checkpoint you save on purpose; an ordinary Save records none. An
+<code>.rbdz</code> keeps its versions inside the file, each with its model and,
+if you choose, its results; you can delete a version or only its
+results, and <strong>Remove Results from File…</strong> can also remove the versions'
+results. Other formats keep their versions on this computer, models
+only. See <code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the MCP
 <code>snapshot_version</code> tool are the scripted equivalents.</p>
 </li>
 <li>
@@ -4121,11 +4136,6 @@ current value).</p>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Clear Results</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Empty every results tab and return to the placeholder</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Single-Point Failures</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">List every component that alone can fail the system — series elements; export as a text file</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -4135,9 +4145,38 @@ current value).</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Domain of each node — which elements' failures can propagate to it</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_keep">Keep</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 57.1428%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Control</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+<th class="tableblock halign-left valign-top">Shortcut / value</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save Results in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove Results from File…</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Clear Results</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Empty every results tab and return to the placeholder</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
@@ -4508,13 +4547,8 @@ documentation.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ctrl+Shift+S</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save Results in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting</p></td>
-<td class="tableblock halign-left valign-top"></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Remove Results from File…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -4524,7 +4558,7 @@ documentation.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Version History…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Browse the versions you saved with Save version now; open one as a copy or restore it to the file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>

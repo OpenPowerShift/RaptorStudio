@@ -1,4 +1,10 @@
-"""Version History: browse, preview, open, restore or delete snapshots."""
+"""Version History: browse, preview, open, restore or delete snapshots.
+
+Two stores back it. An `.rbdz` keeps its versions inside the file
+(`raptor.core.fileio.rbdz_versions.ArchiveHistory`): a version may keep its
+results, and the file's size and what its versions take are shown. Every
+other format keeps them in the per-user history folder (`HistoryStore`).
+"""
 from __future__ import annotations
 
 import html
@@ -24,6 +30,25 @@ from raptor.gui.ui.history_description import DescriptionPanel
 
 
 _CANCELLED: Any = object()
+
+
+def version_label(shot: Any) -> str:
+    """A version's label, or the default name of one the program took
+    ("Before restore"); "" for an unlabelled version of your own."""
+    if shot.label:
+        return str(shot.label)
+    return i18n.tr("Before restore") if shot.reason == "before restore" \
+        else ""
+
+
+def version_name(shot: Any) -> str:
+    """How everything names a version: ``Baseline 10 runs (2026-12-02
+    14:25:42)``, or just the time when it has no label. The one time format
+    (with seconds) is the one the History rows use."""
+    when = shot.time_text()
+    label = version_label(shot)
+    return f"{label} ({when})" if label else when
+
 #: Item data for a version row: what the delegate paints.
 _ROW_ROLE = Qt.ItemDataRole.UserRole + 1
 
@@ -146,7 +171,7 @@ class HistoryDialog(QDialog):
 
     The first row, Current, is not a version: it is the working state (the
     open model as Save would write it), compared with the newest version.
-    Save version now turns it into one. The dialog is modal, so the state
+    Save Version Now turns it into one. The dialog is modal, so the state
     cannot change under it except through that button.
     """
 
@@ -155,8 +180,32 @@ class HistoryDialog(QDialog):
                  current_model: Any = None,
                  save_current: Callable[[], bool] | None = None,
                  current_state: Callable[[], CurrentState | None] | None = None,
-                 start_save: bool = False):
+                 start_save: bool = False,
+                 save_version: Callable[[str, str, bool], str | None]
+                 | None = None,
+                 version_info: Callable[[], dict[str, Any]] | None = None,
+                 edit_versions: Callable[..., bool] | None = None,
+                 version_saved: Callable[[str], None] | None = None,
+                 versions_changed: Callable[[], None] | None = None):
         super().__init__(parent)
+        #: Told when a version was renamed or deleted, so the window can
+        #: refresh the title.
+        self._versions_changed = versions_changed
+        #: Told the id of the version a Save Version here made (or named),
+        #: so the window can show which version its model is based on.
+        self._version_saved = version_saved
+        #: The versions are inside the file (an .rbdz): they may keep
+        #: results, and changing them rewrites the file.
+        self._in_file = bool(getattr(store, "keeps_results", False))
+        #: In-file: the window saves the file with a new version
+        #: (label, description, include results) -> its id, or None.
+        self._save_version = save_version
+        #: In-file: what the Save Version dialog shows (runs, size, the
+        #: file's results setting, unsaved changes).
+        self._version_info = version_info
+        #: In-file: apply a `VersionEdits` (delete a version or its
+        #: results); the window decides how to write the file.
+        self._edit_versions = edit_versions
         #: The error from reading the history index, shown in the dialog.
         self._index_error = ""
         self._start_save = start_save
@@ -164,11 +213,11 @@ class HistoryDialog(QDialog):
         self._state: CurrentState | None = None
         self._current_matches = False
         self.file = str(file)
-        self._store = store or history_store()
+        self._store: Any = store or history_store()
         #: The model as it is open now (with any unsaved edits): what a
         #: version is compared with in the preview.
         self._current_model = current_model
-        #: Saves unsaved edits before "Save version now" records the file;
+        #: Saves unsaved edits before "Save Version Now" records the file;
         #: returns False when the user cancelled the save.
         self._save_current = save_current
         #: Loaded snapshots by id: a version is read once per dialog.
@@ -192,28 +241,45 @@ class HistoryDialog(QDialog):
     def _build(self) -> None:
         lay = QVBoxLayout(self)
         lay.setSpacing(8)
-        intro = QLabel(
+        intro = QLabel(i18n.tr(
             "Versions are snapshots you save yourself; saving the model "
-            "does not add one.")
+            "does not add one, except an automatic Before restore version "
+            "when you restore."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
-        # Where they are: users took the versions to travel with the file
-        # (an .rbdz in particular). They do not; say so where it matters.
-        where = i18n.tr(
-            "Versions of {name} are kept on this computer in your private "
-            "RAPTOR Studio folder, tied to where the file is. They are not "
-            "inside the file: copying or emailing it does not take them "
-            "along, and Save As offers to bring them to the new file."
-        ).format(name=Path(self.file).name)
-        # Versions keep the model only; results live in the model files.
-        where += " " + i18n.tr("A version keeps the model only, not its "
-                               "results.")
-        self._where = QLabel(where)
+        self._where = QLabel(self._where_text())
         self._where.setObjectName("SectionNote")
         self._where.setAccessibleName("Where versions are kept")
         self._where.setTextFormat(Qt.TextFormat.PlainText)
         self._where.setWordWrap(True)
         lay.addWidget(self._where)
+        self._build_results_note(lay)
+        self._build_body(lay)
+
+    def _where_text(self) -> str:
+        # Where they are: users took the versions to travel with the file.
+        # Only an .rbdz's do; say so where it matters.
+        if self._in_file:
+            where = i18n.tr(
+                "Versions of {name} are kept inside the file: copying or "
+                "emailing it takes them along. A version keeps the model, "
+                "and its results when you choose; delete a version's "
+                "results to make the file smaller."
+            ).format(name=Path(self.file).name)
+        else:
+            where = i18n.tr(
+                "Versions of {name} are kept on this computer in your "
+                "private RAPTOR Studio folder, tied to where the file is. "
+                "They are not inside the file: copying or emailing it does "
+                "not take them along, and Save As offers to bring them to "
+                "the new file."
+            ).format(name=Path(self.file).name)
+            # Versions keep the model only; results live in the model files.
+            where += " " + i18n.tr("A version keeps the model only, not its "
+                                   "results.")
+        return where
+
+    def _build_results_note(self, lay: QVBoxLayout) -> None:
         # Shown once, after older versions had their results removed.
         self._results_note = QLabel(i18n.tr(
             "Saved versions no longer keep results; results are kept only "
@@ -227,6 +293,7 @@ class HistoryDialog(QDialog):
         self._results_note.hide()
         lay.addWidget(self._results_note)
 
+    def _build_body(self, lay: QVBoxLayout) -> None:
         body = QHBoxLayout()
         body.setSpacing(10)
         self._list = QListWidget()
@@ -237,7 +304,7 @@ class HistoryDialog(QDialog):
         self._list.setTextElideMode(Qt.TextElideMode.ElideNone)
         self._list.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._list.currentRowChanged.connect(self._show_selected)
+        self._list.currentRowChanged.connect(self._row_changed)
         body.addLayout(self._build_list_column(), 2)
 
         body.addLayout(self._build_right_column(), 3)
@@ -313,7 +380,7 @@ class HistoryDialog(QDialog):
         self._empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty_hint.setObjectName("SectionNote")
         self._empty_hint.setText(i18n.tr(
-            "No versions yet. Save version now keeps the current state."))
+            "No versions yet. Save Version Now keeps the current state."))
         self._empty_hint.hide()
         self._list.viewport().installEventFilter(self)
         self._total = QLabel("")
@@ -329,31 +396,43 @@ class HistoryDialog(QDialog):
 
     def _build_actions(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        self._open_btn = QPushButton("Open as copy")
-        self._open_btn.setToolTip(
-            "Open this version in a new window as an unsaved model")
+        self._open_btn = QPushButton(i18n.tr("Open as Copy"))
+        self._open_btn.setToolTip(i18n.tr(
+            "Open this version in a new window as an unsaved model") + (
+            " (" + i18n.tr("with its results, if it kept them") + ")"
+            if self._in_file else ""))
         self._open_btn.clicked.connect(self._open)
-        self._restore_btn = QPushButton("Restore to file")
+        self._restore_btn = QPushButton(i18n.tr("Restore…"))
         self._restore_btn.setToolTip(
             "Write this version over the model file (asks first)")
         self._restore_btn.clicked.connect(self._restore)
-        self._label_btn = QPushButton("Label…")
+        self._label_btn = QPushButton(i18n.tr("Label…"))
         self._label_btn.setToolTip("Name this version to find it again")
         self._label_btn.clicked.connect(self._label_selected)
-        self._snapshot_btn = QPushButton("Save version now…")
+        self._snapshot_btn = QPushButton(i18n.tr("Save Version Now…"))
         self._snapshot_btn.setToolTip(
             "Save the current state as a version (saves unsaved edits first)")
         self._snapshot_btn.clicked.connect(self._snapshot_now)
-        self._delete_btn = QPushButton("Delete version")
+        self._delete_btn = QPushButton(i18n.tr("Delete Version…"))
         self._delete_btn.clicked.connect(self._delete)
+        self._delete_results_btn = QPushButton(
+            i18n.tr("Delete Version's Results…"))
+        self._delete_results_btn.setToolTip(i18n.tr(
+            "Remove this version's results from the file; its model stays"))
+        self._delete_results_btn.clicked.connect(self._delete_results)
+        self._delete_results_btn.setVisible(self._in_file)
+        if self._in_file:
+            self._snapshot_btn.setToolTip(i18n.tr(
+                "Save the file and keep this state as a version inside it"))
         row.addWidget(self._open_btn)
         row.addWidget(self._restore_btn)
         row.addWidget(self._label_btn)
         row.addStretch(1)
         row.addWidget(self._snapshot_btn)
+        row.addWidget(self._delete_results_btn)
         row.addWidget(self._delete_btn)
         for button in (self._open_btn, self._restore_btn, self._label_btn,
-                       self._delete_btn):
+                       self._delete_btn, self._delete_results_btn):
             button.setEnabled(False)
         return row
 
@@ -397,28 +476,23 @@ class HistoryDialog(QDialog):
         head.setData(Qt.ItemDataRole.UserRole, None)
         head.setFont(bold)
         self._list.addItem(head)
-        # Seconds only where two versions would otherwise look identical.
-        minutes: dict[str, int] = {}
         for shot in self._snapshots:
-            key = shot.time_text(seconds=False)
-            minutes[key] = minutes.get(key, 0) + 1
-        for shot in self._snapshots:
-            when = shot.time_text(seconds=minutes[
-                shot.time_text(seconds=False)] > 1)
+            when = shot.time_text()
+            size = self._size_text(shot)
+            label = version_label(shot)
             item = QListWidgetItem(
-                f"{shot.label or i18n.tr('(no label)')} · {when} · "
-                f"{shot.size_text()}")
+                f"{label or i18n.tr('(no label)')} · {when} · {size}")
             item.setData(Qt.ItemDataRole.UserRole, shot.id)
             item.setData(_ROW_ROLE, {
-                "label": shot.label, "when": when, "size": shot.size_text(),
+                "label": label, "when": when, "size": size,
                 "auto": shot.is_automatic(),
                 "has_description": bool(shot.description)})
-            tip = f"{shot.time_text()} · {shot.size_text()} · " \
-                  f"{shot.sha256[:16]}"
+            tip = f"{shot.time_text()} · {size} · {shot.sha256[:16]}"
             if shot.description:
                 first = next((ln.strip() for ln in
                               shot.description.splitlines() if ln.strip()), "")
-                tip += "\n¶ " + first[:120]
+                tip += ("\n¶ " + i18n.tr("Has a description") + ": "
+                        + first[:120])
             item.setToolTip(tip)
             self._list.addItem(item)
         self._show_usage()
@@ -431,7 +505,20 @@ class HistoryDialog(QDialog):
         self._place_empty_hint()
         self._show_selected(row)
 
+    def _size_text(self, shot: Snapshot) -> str:
+        """A row's size: in the file, whether the version keeps results."""
+        if not self._in_file:
+            return shot.size_text()
+        if getattr(shot, "has_results", False):
+            return i18n.tr("with results ({size})").format(
+                size=format_bytes(int(getattr(shot, "results_stored_bytes",
+                                              0))))
+        return i18n.tr("model only")
+
     def _show_usage(self) -> None:
+        if self._in_file:
+            self._show_file_usage()
+            return
         try:
             total = self._store.usage(self.file)
         except HistoryError:
@@ -454,6 +541,25 @@ class HistoryDialog(QDialog):
             from raptor.gui.resources.design_tokens import active_colour
             self._warning.setStyleSheet(
                 f"color: {active_colour()['warn']}; font-weight: bold;")
+
+    def _show_file_usage(self) -> None:
+        """An .rbdz: the file's size and what its versions take of it."""
+        from raptor.core.fileio.rbdz_versions import usage
+        use = usage(self.file)
+        if not self._snapshots:
+            self._total.setText(i18n.tr(
+                "File size: {total}. No saved versions.").format(
+                    total=format_bytes(use.file_bytes)))
+            self._warning.setVisible(False)
+            return
+        self._total.setText(i18n.tr(
+            "File size: {total}. Versions: {versions} ({n}), of which "
+            "results: {results}.").format(
+                total=format_bytes(use.file_bytes),
+                versions=format_bytes(use.versions_bytes),
+                n=len(self._snapshots),
+                results=format_bytes(use.version_results_bytes)))
+        self._warning.setVisible(False)
 
     # -- the Current row -----------------------------------------------
     def _refresh_state(self) -> None:
@@ -492,13 +598,10 @@ class HistoryDialog(QDialog):
         if self._index_error:
             text = i18n.tr("Current — the version list could not be read")
         elif self._current_matches:
-            newest = self._snapshots[0]
-            text = i18n.tr("Current — same as the version saved %1").replace(
-                "%1", newest.time_text())
-            if newest.label:
-                text += f" ({newest.label})"
+            text = i18n.tr("Current — same as %1").replace(
+                "%1", version_name(self._snapshots[0]))
         elif not self._snapshots:
-            text = i18n.tr("Current — no versions yet. Use Save version now "
+            text = i18n.tr("Current — no versions yet. Use Save Version Now "
                            "to keep this state.")
         else:
             text = i18n.tr("Current — not saved as a version")
@@ -523,7 +626,7 @@ class HistoryDialog(QDialog):
             return
         if not self._snapshots:
             self._preview.setPlainText(i18n.tr(
-                "No version to compare with yet. Save version now makes "
+                "No version to compare with yet. Save Version Now makes "
                 "this the first one."))
             return
         newest = self._snapshots[0]
@@ -596,6 +699,12 @@ class HistoryDialog(QDialog):
         self._settle_description(None)
         super().done(result)
 
+    def _row_changed(self, row: int) -> None:
+        """The user chose another row: the note about the last action
+        (saved, deleted, ...) is about the old one, so it goes."""
+        self._note.setText("")
+        self._show_selected(row)
+
     def _show_selected(self, row: int) -> None:
         is_current = row == 0
         index = row - 1
@@ -605,6 +714,9 @@ class HistoryDialog(QDialog):
         for button in (self._open_btn, self._restore_btn, self._label_btn,
                        self._delete_btn):
             button.setEnabled(exists)
+        self._delete_results_btn.setEnabled(
+            exists and bool(getattr(self._snapshots[index], "has_results",
+                                    False)))
         self._gate_restore(self._snapshots[index] if exists else None)
         self._current_hint.setVisible(is_current)
         self._desc.setVisible(not is_current)
@@ -620,9 +732,12 @@ class HistoryDialog(QDialog):
         shot = self._snapshots[index]
         auto = f" · {html.escape(i18n.tr('auto'))}" if shot.is_automatic() \
             else ""
+        shown_label = version_label(shot)
         self._details.setText(
-            (f"<b>{html.escape(shot.label)}</b><br>" if shot.label else "")
-            + f"{shot.time_text()} · {shot.size_text()}{auto}")
+            (f"<b>{html.escape(shown_label)}</b><br>" if shown_label
+             else "")
+            + f"{shot.time_text()} · {html.escape(self._size_text(shot))}"
+            f"{auto}")
         stats, rest = self._describe_parts(shot)
         self._stats.setText(stats)
         self._preview.setPlainText(rest)
@@ -634,7 +749,8 @@ class HistoryDialog(QDialog):
     def _gate_restore(self, shot: Snapshot | None) -> None:
         """Restore writes the version's bytes over the file, so a version in
         another format (an .rbds under an .rbdz's history) is refused."""
-        other = (shot is not None and shot.path.suffix.lower()
+        other = (shot is not None and not self._in_file
+                 and shot.path.suffix.lower()
                  != Path(self.file).suffix.lower())
         if other:
             assert shot is not None
@@ -642,6 +758,10 @@ class HistoryDialog(QDialog):
             self._restore_btn.setToolTip(i18n.tr(
                 "This version was saved as a {ext} file; use Open as copy, "
                 "then Save As.").format(ext=shot.path.suffix.lower()))
+        elif self._in_file:
+            self._restore_btn.setToolTip(i18n.tr(
+                "Load this version, and its results if it kept them, into "
+                "the window; Save writes it to the file (asks first)"))
         else:
             self._restore_btn.setToolTip(i18n.tr(
                 "Write this version over the model file (asks first)"))
@@ -712,7 +832,8 @@ class HistoryDialog(QDialog):
         """Lock the buttons while a save/copy runs; restore them after."""
         self._working = working
         for button in (self._snapshot_btn, self._open_btn, self._restore_btn,
-                       self._label_btn, self._delete_btn):
+                       self._label_btn, self._delete_btn,
+                       self._delete_results_btn):
             button.setEnabled(False)
         self._list.setEnabled(not working)
         self._close_box.setEnabled(not working)
@@ -758,33 +879,24 @@ class HistoryDialog(QDialog):
                 self._phase_bar.deleteLater()
                 self._phase_bar = None
 
-    def _snapshot_now(self) -> None:
-        """Turn the Current state into a version, with an optional label.
+    def _ask_rbds_label(self) -> tuple[str, bool] | None:
+        """The label for a version of an .rbds, and whether results are on
+        screen (they stay out of it); None when cancelled. With results on
+        screen the Save Version dialog says up front that a version keeps
+        the model only."""
+        info = self._version_info() if self._version_info is not None else {}
+        from raptor.gui.ui import save_version_dialog
+        choice = save_version_dialog.ask_save_version(
+            self, file_name=Path(self.file).name, runs=0,
+            dirty=bool(info.get("dirty")), model_only=True)
+        if choice is None:
+            return None
+        return choice.label, int(info.get("runs") or 0) > 0
 
-        Unsaved edits are saved first (a save writes the file and records
-        nothing), then the file is checkpointed. When the newest version
-        has the same bytes and no name yet, the label names it; otherwise a
-        new entry is added (sharing the stored bytes).
-        """
-        label, ok = QInputDialog.getText(
-            self, i18n.tr("Save Version"),
-            i18n.tr("Label for the new version (optional):"))
-        if not ok:
-            return
-        self._set_working(True)
-        try:
-            shot, newest = self._save_and_record(label)
-        except Exception as exc:  # noqa: BLE001 - say so in the dialog
-            self._set_working(False)
-            self._note.setText(
-                i18n.tr("Could not save the version: %1").replace(
-                    "%1", str(exc)))
-            return
-        self._set_working(False)
-        if shot is _CANCELLED:
-            self._note.setText(
-                i18n.tr("Saving was cancelled; no version recorded."))
-            return
+    def _note_snapshot(self, shot: Any, newest: list[Snapshot],
+                       results_on_screen: bool) -> Any:
+        """Say in the note what a Save Version of an .rbds did; the version
+        concerned (the newest one when the model had not changed)."""
         if shot is None:
             shot = newest[0] if newest else None
             when = shot.time_text() if shot is not None else ""
@@ -805,13 +917,51 @@ class HistoryDialog(QDialog):
                 .replace("%2", newest[0].time_text()))
         else:
             self._note.setText(
-                i18n.tr("Saved %1 (%2).").replace("%1", shot.time_text())
+                (i18n.tr("Saved %1 (%2, model only).") if results_on_screen
+                 else i18n.tr("Saved %1 (%2).")
+                 ).replace("%1", shot.time_text())
                 .replace("%2", shot.size_text()))
+        return shot
+
+    def _snapshot_now(self) -> None:
+        """Turn the Current state into a version, with an optional label.
+
+        Unsaved edits are saved first (a save writes the file and records
+        nothing), then the file is checkpointed. When the newest version
+        has the same bytes and no name yet, the label names it; otherwise a
+        new entry is added (sharing the stored bytes).
+        """
+        if self._in_file:
+            self._snapshot_in_file()
+            return
+        asked = self._ask_rbds_label()
+        if asked is None:
+            return
+        label, results_on_screen = asked
+        self._set_working(True)
+        try:
+            shot, newest = self._save_and_record(label)
+        except Exception as exc:  # noqa: BLE001 - say so in the dialog
+            self._set_working(False)
+            self._note.setText(
+                i18n.tr("Could not save the version: %1").replace(
+                    "%1", str(exc)))
+            return
+        self._set_working(False)
+        if shot is _CANCELLED:
+            self._note.setText(
+                i18n.tr("Saving was cancelled; no version recorded."))
+            return
+        shot = self._note_snapshot(shot, newest, results_on_screen)
+        if shot is not None and self._version_saved is not None:
+            self._version_saved(shot.id)
+        note = self._note.text()
         self.reload()
         row = next((i + 1 for i, s in enumerate(self._snapshots)
                     if shot is not None and s.id == shot.id), -1)
         if row >= 0:
             self._list.setCurrentRow(row)
+            self._note.setText(note)      # about this save, not the old row
             # Offer the description right away: the person who just
             # recorded a version usually has a reason to note why.
             if shot is not None and not shot.description:
@@ -831,6 +981,52 @@ class HistoryDialog(QDialog):
             kind="version", flag="_busy")
         return shot, newest
 
+    def _snapshot_in_file(self) -> None:
+        """An .rbdz: label, description and results in one dialog, then the
+        window saves the file with the version inside it."""
+        if self._save_version is None:
+            return
+        from raptor.gui.ui import save_version_dialog
+        info = self._version_info() if self._version_info is not None else {}
+        choice = save_version_dialog.ask_save_version(
+            self, file_name=Path(self.file).name,
+            runs=int(info.get("runs") or 0),
+            size_text=str(info.get("size_text") or ""),
+            default_include=bool(info.get("default_include")),
+            dirty=bool(info.get("dirty")),
+            results_stale=bool(info.get("results_stale")))
+        if choice is None:
+            return
+        self._set_working(True)
+        try:
+            new_id = self._save_version(choice.label, choice.description,
+                                        choice.include_results)
+        except Exception as exc:  # noqa: BLE001 - say so in the dialog
+            self._set_working(False)
+            self._note.setText(i18n.tr("Could not save the version: %1")
+                               .replace("%1", str(exc)))
+            return
+        self._set_working(False)
+        if not new_id:
+            self._note.setText(i18n.tr(
+                "Saving was cancelled; no version recorded."))
+            return
+        self.reload()
+        row = next((i + 1 for i, s in enumerate(self._snapshots)
+                    if s.id == new_id), -1)
+        if row >= 0:
+            self._list.setCurrentRow(row)
+            shot = self._snapshots[row - 1]
+            if getattr(shot, "has_results", False):
+                self._note.setText(
+                    i18n.tr("Saved {when} — with results, {size}.").format(
+                        when=shot.time_text(), size=format_bytes(int(getattr(
+                            shot, "results_stored_bytes", 0)))))
+            else:
+                self._note.setText(i18n.tr(
+                    "Saved {when} — model only.").format(
+                        when=shot.time_text()))
+
     def _label_selected(self) -> None:
         shot = self._selected_snapshot()
         if shot is None:
@@ -844,6 +1040,8 @@ class HistoryDialog(QDialog):
         if self._store.set_label(self.file, shot.id, label):
             self._note.setText(i18n.tr("Label updated."))
             self.reload()
+            if self._versions_changed is not None:
+                self._versions_changed()
 
     def _open(self) -> None:
         shot = self._selected_snapshot()
@@ -853,8 +1051,8 @@ class HistoryDialog(QDialog):
 
     def _restore(self) -> None:
         shot = self._selected_snapshot()
-        if shot is not None and shot.path.suffix.lower() == \
-                Path(self.file).suffix.lower():
+        if shot is not None and (self._in_file or shot.path.suffix.lower()
+                                 == Path(self.file).suffix.lower()):
             self.action, self.snapshot = "restore", shot
             self.accept()
 
@@ -862,16 +1060,82 @@ class HistoryDialog(QDialog):
         shot = self._selected_snapshot()
         if shot is None:
             return
+        if self._in_file:
+            self._delete_in_file(shot, results_only=False)
+            return
         from raptor.gui.ui.dialogs import question_box
         if not question_box(
                 self, i18n.tr("Delete Version"),
-                i18n.tr("Delete the version from %1?\n\nThe model file is "
-                        "not changed.").replace("%1", shot.time_text()),
-                yes_text=i18n.tr("Delete version"),
-                no_text=i18n.tr("Keep")):
+                i18n.tr("Delete the version %1?\n\nThe model file is "
+                        "not changed.").replace("%1", version_name(shot)),
+                yes_text=i18n.tr("Delete Version"),
+                no_text=i18n.tr("Cancel")):
             return
         self._store.discard(self.file, shot.id)
         self.reload()
+        if self._versions_changed is not None:
+            self._versions_changed()
+
+    def _delete_results(self) -> None:
+        shot = self._selected_snapshot()
+        if shot is not None and self._in_file and \
+                getattr(shot, "has_results", False):
+            self._delete_in_file(shot, results_only=True)
+
+    def _delete_in_file(self, shot: Snapshot, *, results_only: bool) -> None:
+        """Delete a version kept in the file, or only its results: asks,
+        then the window rewrites the file (see `edit_versions`)."""
+        from raptor.core.fileio.rbdz_versions import VersionEdits
+        from raptor.gui.ui.dialogs import question_box
+        name = version_name(shot)
+        size = format_bytes(int(getattr(shot, "results_stored_bytes", 0)
+                                if results_only else shot.bytes))
+        info = self._version_info() if self._version_info is not None else {}
+        dirty = bool(info.get("dirty"))
+        if results_only:
+            title = i18n.tr("Delete Version's Results")
+            text = i18n.tr(
+                "Delete the results kept with the version {name}? The "
+                "version keeps its model. {name_file} gets about {size} "
+                "smaller.")
+            yes = i18n.tr("Delete results")
+            edits = VersionEdits(drop_results={shot.id})
+        else:
+            title = i18n.tr("Delete Version")
+            text = i18n.tr(
+                "Delete the version {name} from {name_file}? Its model "
+                "and any results kept with it are removed; the file gets "
+                "about {size} smaller.")
+            yes = i18n.tr("Delete Version")
+            edits = VersionEdits(delete={shot.id})
+        text = text.format(name=name, name_file=Path(self.file).name,
+                           size=size)
+        if dirty:
+            # One question, not two: deleting writes the file, with the
+            # edits.
+            text += "\n\n" + i18n.tr(
+                "{name_file} has unsaved changes. Deleting saves the "
+                "file, including your unsaved changes.").format(
+                    name_file=Path(self.file).name)
+            yes = i18n.tr("Save and delete")
+        if not question_box(self, title, text, yes_text=yes,
+                            no_text=i18n.tr("Cancel")):
+            return
+        try:
+            if self._edit_versions is not None:
+                done = self._edit_versions(edits, title, True)
+            else:
+                done = bool(self._store._apply(self.file, edits))
+        except Exception as exc:  # noqa: BLE001 - say so in the dialog
+            self._note.setText(i18n.tr("Could not change the versions: %1")
+                               .replace("%1", str(exc)))
+            return
+        if done:
+            self._note.setText(i18n.tr("Results deleted.") if results_only
+                               else i18n.tr("Version deleted."))
+        self.reload()
+        if done and self._versions_changed is not None:
+            self._versions_changed()
 
     def _selected_snapshot(self) -> Snapshot | None:
         row = self._list.currentRow() - 1        # row 0 is Current

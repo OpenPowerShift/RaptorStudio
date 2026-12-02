@@ -180,7 +180,7 @@ def test_close_flushes_pending_draft_before_the_discard_prompt(
     v = _pending_block_draft(win, "close draft")
     seen = []
 
-    def confirm(closing=False):
+    def confirm(closing=False, on_close=False):
         seen.append(v.current_comment_stored("block", 5))
         return True
 

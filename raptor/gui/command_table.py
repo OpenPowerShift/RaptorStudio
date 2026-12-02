@@ -84,7 +84,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Version History…",
         icon="history_clock_icon:text",
         tooltip=(
-            "Browse the versions you saved with Save version now; open one "
+            "Browse the versions you saved with Save Version Now; open one "
             "as a copy or restore it to the file"),
         handler="_open_history_dialog",
         enabled_when="has_file"),
@@ -94,7 +94,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Remove Results from File…",
         icon="remove_results_icon:text",
         tooltip=("Delete the results saved in this file; the model and the "
-                 "results on screen are not changed"),
+                 "results on screen are not changed. An old .rbds that "
+                 "still holds earlier results is cleaned the same way."),
         handler="_remove_results_from_file",
         enabled_when="file_has_results"),
     CommandSpec(
@@ -1214,8 +1215,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Save Results in File",
         icon="save_results_icon:text",
         tooltip=("Save results in this file: each Save writes the results "
-                 "on screen into the .rbds or .rbdz, so opening it shows "
-                 "them again. The file remembers the setting"),
+                 "on screen into the .rbdz, so opening it shows them "
+                 "again. The file remembers the setting. An .rbds keeps "
+                 "the model only."),
         handler="_set_save_results",
         on="toggled",
         checkable=True,
@@ -1457,7 +1459,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         id="view.undo_history",
         shortcut="Ctrl+Shift+H",
         attr="_undo_history_action",
-        text="Model History",
+        text="Undo History",
         icon="model_history_icon:text",
         tooltip=(
             "Browse the model's retained undo steps and jump to one "
@@ -1655,7 +1657,7 @@ def _p(title: str, index_attr: str, *groups: Group) -> Page:
 #: here are placed as surely as those on a ribbon page.
 BACKSTAGE: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("File", ("file.new", "file.open", "file.save",
-              "file.save_as", "results.save_in_file", "file.remove_results",
+              "file.save_as", "file.remove_results",
               "file.save_version", "file.history",
               "file.close_file",
               "file.quit", "home.diff")),
@@ -1791,9 +1793,12 @@ LAYOUT: tuple[Page, ...] = (
     _p("Results", "_results_page_index",
        Group("Show", (Btn("results.results_show", True),
                       Btn("results.results_float", True),
-                      Btn("results.clear_results"),
-                      Btn("results.spof"), Btn("results.domains"),
-                      Btn("results.save_in_file"))),
+                      Btn("results.spof"), Btn("results.domains"))),
+       # What stays with the model: results saved in the .rbdz, taken
+       # out of it, or cleared from the screen.
+       Group("Keep", (Btn("results.save_in_file"),
+                      Btn("file.remove_results"),
+                      Btn("results.clear_results"))),
        Group("Show on Canvas", (Custom("_build_overlay_control"),)),
        # Spread belongs with the band controls: it changes the active
        # overlay's bands (Weak Links or Cost), not the overlay itself.

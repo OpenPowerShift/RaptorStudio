@@ -99,9 +99,9 @@ def test_archive_summary_names_the_run_and_keeps_its_time(
 
 def test_save_dialog_filter_chooses_its_own_extension():
     assert _suffix_for_filter(
-        "RAPTOR Studio archives (*.rbdz)", ".rbds") == ".rbdz"
+        "RAPTOR Studio Models and Results (*.rbdz)", ".rbds") == ".rbdz"
     assert _suffix_for_filter(
-        "RAPTOR Studio models (*.rbds)", ".rbdz") == ".rbds"
+        "RAPTOR Studio Models (*.rbds)", ".rbdz") == ".rbds"
     assert _suffix_for_filter("Classic RAPTOR (*.rbd)", ".rbds") == ".rbd"
     assert _suffix_for_filter("", ".rbds") == ".rbds"
 
@@ -113,15 +113,16 @@ def test_save_message_says_what_the_archive_contains(qapp, two_runs):
         _results = live
         _save_results = True        # the file's "Save results in this file"
 
+        def _file_holds_results(self) -> bool:
+            return False
+
     message, timeout = FileIoMixin._save_message(_Host(), "plant.rbdz")
     assert "2 runs of results included" in message
     assert timeout > 0
-    # An .rbds saves results too when the setting is on, and says so.
+    # An .rbds keeps the model only, and says so when results are on screen.
     assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
-        "Saved: plant.rbds (2 runs of results included)"
+        "Saved: plant.rbds (model only — save as .rbdz to keep results)"
     _Host._save_results = False
-    assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
-        "Saved: plant.rbds"
     assert "results left out" in \
         FileIoMixin._save_message(_Host(), "plant.rbdz")[0]
     _Host._save_results = True
@@ -249,6 +250,7 @@ def archive_window(qapp, two_runs, tmp_path, monkeypatch):
     win._open_path(str(archive))
     yield win, archive, store, rbd
     win._dirty = False
+    win._file_results_bytes = 0     # no pending removal to ask about
     win.close()
 
 
@@ -292,25 +294,32 @@ def test_clearing_the_results_of_an_open_archive_makes_it_unsaved(
 def test_save_version_now_after_a_new_run_saves_the_new_results_in_the_file(
         archive_window, monkeypatch):
     """open -> Save version now "A" -> run again -> "B": the new results are
-    saved in the archive itself first. Versions keep the model only, so
-    neither version carries results (they live only in the file)."""
-    from raptor.gui.ui import history_dialog as history_ui
+    saved in the archive itself first, and the versions are kept inside
+    it (model only unless asked; "B" keeps the new run's results)."""
+    from raptor.core.fileio import rbdz_versions as rv
+    from raptor.gui.ui import save_version_dialog
+    from raptor.gui.ui.save_version_dialog import SaveVersionChoice
     win, archive, store, rbd = archive_window
-    dialog = history_ui.HistoryDialog(
-        win, str(archive), store, current_model=win._rbd,
-        save_current=win._save_for_history)
-    answers = iter(["A", "B"])
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: (next(answers), True)))
-    dialog._snapshot_now()
-    dialog._desc.cancel()
-    _new_run(win, rbd, runs=1)
-    dialog._snapshot_now()
-    shots = store.snapshots(archive)
-    assert shots and shots[-1].label == "A"
-    assert all(not rbdz.read_results(s.path).results for s in shots)
+    answers = iter([SaveVersionChoice("A", "", False),
+                    SaveVersionChoice("B", "", True)])
+    monkeypatch.setattr(save_version_dialog, "ask_save_version",
+                        lambda *a, **k: next(answers))
+    dialog = win._history_dialog()
+    try:
+        dialog._snapshot_now()
+        _new_run(win, rbd, runs=1)
+        dialog._snapshot_now()
+    finally:
+        dialog.deleteLater()
+    versions = rv.list_versions(archive)
+    assert [(v.label, v.has_results) for v in versions] == [
+        ("B", True), ("A", False)]
+    assert store.snapshots(archive) == []           # nothing on the side
     saved = json.loads(rbdz.read_results(archive).results["summary.json"])
     assert saved["num_runs"] == 1
+    files = rv.extract_version_results(archive, versions[0].id,
+                                       archive.parent / "b")
+    assert json.loads(files["summary.json"].read_text())["num_runs"] == 1
     assert win._dirty is False
 
 
@@ -343,10 +352,10 @@ def test_current_row_of_an_archive_ignores_the_results_on_screen(
             current_state=win._history_current_state)
 
     first = dialog()._list.item(0).text()
-    assert "same as the version saved" in first and "unsaved" not in first
+    assert "same as " in first and "unsaved" not in first
     _new_run(win, rbd, runs=1)
     text = dialog()._list.item(0).text()
-    assert "same as the version saved" in text and "unsaved changes" in text
+    assert "same as " in text and "unsaved changes" in text
 
 
 def test_a_run_finishing_during_a_save_leaves_the_window_unsaved(
@@ -465,6 +474,7 @@ def test_opening_a_file_with_results_turns_the_setting_on(archive_window):
     win, archive, _store, _rbd = archive_window
     assert win._save_results is True
     win._save_results = False
+    win._file_results_bytes = 0
     win._close_current_file()
     assert win._save_results is False
     win._open_path(str(archive))

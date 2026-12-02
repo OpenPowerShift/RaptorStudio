@@ -24,10 +24,11 @@ import weakref
 from functools import lru_cache
 from pathlib import Path
 from collections.abc import Iterable
-from typing import cast
+from typing import Any, cast
 
 from PySide6.QtCore import (
     QCoreApplication, QLibraryInfo, QLocale, QModelIndex, QTranslator, Qt,
+    Signal,
 )
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
@@ -970,5 +971,29 @@ class TranslatingStatusBar(QStatusBar):
     which is the honest fallback rather than a half-substituted sentence.
     """
 
+    #: True while a message with a timeout (one that goes away by itself)
+    #: is showing: the window gives it the bar's full width.
+    temporaryMessageChanged = Signal(bool)  # noqa: N815
+    _temporary: bool = False
+
     def showMessage(self, message: str, timeout: int | None = 0) -> None:  # noqa: N802
+        was = self._temporary
+        self._temporary = bool(timeout) and bool(message)
         super().showMessage(tr(message, WIDGET_CONTEXT), timeout or 0)
+        if self._temporary != was:
+            self.temporaryMessageChanged.emit(self._temporary)
+
+    def clearMessage(self) -> None:  # noqa: N802
+        super().clearMessage()
+        self._clear_temporary()
+
+    def _clear_temporary(self, text: str = "") -> None:
+        if not text and self._temporary:
+            self._temporary = False
+            self.temporaryMessageChanged.emit(False)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._temporary = False
+        # A message that times out clears itself: say so.
+        self.messageChanged.connect(self._clear_temporary)

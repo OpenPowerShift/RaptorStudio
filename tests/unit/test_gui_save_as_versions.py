@@ -109,9 +109,14 @@ def test_save_as_rbdz_brings_the_versions_along(window, store, tmp_path,
     assert asked == [{"new_name": "plant.rbdz", "old_name": "plant.rbds",
                       "versions": 1, "results_runs": None,
                       "results_on": False}]
-    shots = store.snapshots(new)
-    assert [(s.label, s.description) for s in shots] == [("base", "why")]
-    assert store.read(shots[0]) == DC1.read_bytes()
+    # An .rbdz keeps its versions inside the file.
+    from raptor.core.fileio import rbdz_versions as rv
+    assert store.snapshots(new) == []
+    inside = rv.list_versions(new)
+    assert [(v.label, v.description, v.has_results) for v in inside] == [
+        ("base", "why", False)]
+    assert rv.read_version_model(new, inside[0].id) == DC1.read_text(
+        encoding="utf-8")
     assert [s.label for s in store.snapshots(source)] == ["base"]
     assert "1 version brought along" in window._statusbar.currentMessage()
 
@@ -186,6 +191,9 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
     def broken(*_a, **_k):
         raise OSError("disk full")
     monkeypatch.setattr(store, "copy_history", broken)
+    # Into an .rbdz the versions are written into the new file.
+    from raptor.core.fileio import rbdz_versions as rv
+    monkeypatch.setattr(rv, "rewrite_versions", broken)
     new = tmp_path / "plant.rbdz"
     saved, _asked = _save_as(window, monkeypatch, new, SaveOptions())
     assert saved and new.is_file()
@@ -194,12 +202,15 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
 
 
 def test_the_options_dialog_warns_when_versions_are_left(qapp, tmp_path):
+    from PySide6.QtWidgets import QLabel
     from raptor.gui.ui.save_options import SaveOptions, SaveOptionsDialog
     dialog = SaveOptionsDialog(None, new_name="plant.rbdz",
                                old_name="plant.rbds", versions=3,
                                results_runs=1200, results_on=True)
     try:
-        assert dialog.windowTitle() == "Save As — plant.rbdz"
+        assert dialog.windowTitle() == "Save Options"
+        assert dialog.findChild(QLabel, "SaveOptionsHeading").text() == (
+            "Options for saving plant.rbdz")
         assert dialog.versions_box.text() == (
             "Bring the 3 saved versions of plant.rbds to plant.rbdz")
         # The file's setting; it starts as the open file has it.
@@ -228,3 +239,34 @@ def test_the_options_dialog_uses_the_singular(qapp):
         assert dialog.results_box is None
     finally:
         dialog.deleteLater()
+
+
+def test_save_as_between_archives_lists_each_version_once(
+        window, store, tmp_path, monkeypatch):
+    """rbds -> rbdz (state-dir versions) and rbdz -> rbdz (in-file
+    versions): every version appears exactly once, bytes unchanged."""
+    from raptor.core.fileio import rbdz_versions as rv
+    from raptor.gui.ui.save_options import SaveOptions
+    source = _opened(window, tmp_path)
+    store.record(source, reason="manual", label="one")
+    store.record(source, reason="manual", label="two",
+                 data=DC1.read_bytes() + b"\n")
+    first = tmp_path / "first.rbdz"
+    saved, _ = _save_as(window, monkeypatch, first, SaveOptions())
+    assert saved
+    versions = rv.list_versions(first)
+    assert sorted(v.label for v in versions) == ["one", "two"]
+    original = {v.id: rv.read_version_model(first, v.id) for v in versions}
+    assert len({v.id for v in versions}) == 2
+
+    second = tmp_path / "second.rbdz"
+    saved, _ = _save_as(window, monkeypatch, second, SaveOptions())
+    assert saved and window._current_file == str(second)
+    copied = rv.list_versions(second)
+    assert sorted(v.label for v in copied) == ["one", "two"]
+    assert {v.id for v in copied} == set(original)
+    assert len(copied) == 2
+    for v in copied:
+        assert rv.read_version_model(second, v.id) == original[v.id]
+        assert (v.saved_at, v.label) == next(
+            (o.saved_at, o.label) for o in versions if o.id == v.id)

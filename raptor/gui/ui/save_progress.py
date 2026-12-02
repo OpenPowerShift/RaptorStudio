@@ -329,13 +329,19 @@ def save_progress_sinks(window: Any) -> list[Callable[[int, int | None], None]]:
 
 def save_archive_blocking(window: Any, path: str, model_text: str,
                           sources: dict[str, Any],
-                          manifest: dict[str, Any], created: str) -> None:
+                          manifest: dict[str, Any], created: str, *,
+                          versions_from: Any = None,
+                          version_edits: Any = None) -> None:
     """Write the archive on a worker thread and return when it is done.
 
     Raises whatever the write raised (so the caller's usual "Save Failed"
     handling applies).  The window stays painted and scrollable meanwhile;
     see :class:`InputLock` for what is held back.  Progress is also passed to
     ``window._save_progress_sinks`` (the History dialog shows it itself).
+
+    *versions_from* is the archive whose versions are carried over (the
+    file itself on a Save; None writes none) and *version_edits* the
+    versions to add or change in the same write (`rbdz_versions`).
     """
     # Lists are shallow-copied here, on the GUI thread, so the worker reads a
     # fixed snapshot even if the dock rebinds its own lists meanwhile.
@@ -346,7 +352,9 @@ def save_archive_blocking(window: Any, path: str, model_text: str,
     def work(progress: Callable[[int, int | None], None]) -> None:
         from raptor.core.fileio.rbdz import write_archive
         write_archive(path, model_text, results=snap, manifest=manifest,
-                      created=created, progress=progress)
+                      created=created, progress=progress,
+                      versions_from=versions_from,
+                      version_edits=version_edits)
 
     try:
         run_blocking(window, _WindowHost(window), work, name=Path(path).name,

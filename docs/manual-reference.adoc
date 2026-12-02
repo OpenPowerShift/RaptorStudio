@@ -287,10 +287,18 @@ current value).
 |Control |What it does |Shortcut / value
 |Show Results |Bring the Results panel to the front, full height (Ctrl+Shift+R) |Ctrl+Shift+R
 |Float Window |Open the Results panel as its own resizable window |
-|Clear Results |Empty every results tab and return to the placeholder |
 |Single-Point Failures |List every component that alone can fail the system — series elements; export as a text file |
 |Domains… |Domain of each node — which elements' failures can propagate to it |
-|Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
+|===
+
+==== Keep
+
+[cols="2,4,1",options="header"]
+|===
+|Control |What it does |Shortcut / value
+|Save Results in File |Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only. |
+|Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way. |
+|Clear Results |Empty every results tab and return to the placeholder |
 |===
 
 ==== Show on Canvas
@@ -398,10 +406,9 @@ documentation.
 |Open |Open an .rbd or .rbds file (Ctrl+O) |Ctrl+O
 |Save |Save (Ctrl+S) |Ctrl+S
 |Save As |Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S) |Ctrl+Shift+S
-|Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
-|Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed |
+|Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way. |
 |Save Version Now… |Save the current state as a named version you can come back to |
-|Version History… |Browse the versions you saved with Save version now; open one as a copy or restore it to the file |
+|Version History… |Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file |
 |Close |Close the current model (with save prompt); with other models open, close this window and switch to another (Ctrl+W) |Ctrl+W
 |Quit |Quit RAPTOR Studio (Ctrl+Q) |Ctrl+Q
 |Differences… |What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run. |

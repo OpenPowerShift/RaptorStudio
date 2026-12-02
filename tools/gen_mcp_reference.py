@@ -628,7 +628,9 @@ RETURN_NOTES: dict[str, str] = {
                        "advisor, rates}, residual_risk}`.",
     "list_versions": "`{file, total, total_bytes, soft_limit_bytes, "
                      "over_soft_limit, versions: [{snapshot_id, created, "
-                     "reason, label, bytes}]}`, newest first.",
+                     "reason, label, bytes}]}`, newest first; a version "
+                     "inside an .rbdz also has `has_results` and "
+                     "`results_bytes`.",
     "snapshot_version": "`{created, file, version: {snapshot_id, created, "
                         "reason, label, bytes}}`; `created` is false when "
                         "the file was unchanged.",

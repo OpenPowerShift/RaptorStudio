@@ -26,6 +26,11 @@ plant.rbdz
 │   ├── down_times.txt
 │   ├── end_times.txt
 │   └── importance.txt
+├── versions/                      optional: versions kept in the file
+│   ├── index.json                 the list of versions (metadata)
+│   └── <id>/
+│       ├── model.rbds             the version's model
+│       └── results/…              its results, if kept (same names as results/)
 └── manifest.json                  format, version, entries, sizes, hashes
 ```
 
@@ -71,9 +76,54 @@ without the key (archives written before the setting existed). An `.rbds`
 can hold the same results under its `results` key
 ([`RBDS_FORMAT.md`](RBDS_FORMAT.md#saved-results-rbds-only)).
 
-Version history (`raptor.core.history`) keeps models only: an `.rbdz`
-version is stored as `model.rbds` and the manifest without `results` and
-the `results/` entries, so results live only in the files the user saves.
+## Versions inside the archive
+
+An `.rbdz` keeps its own versions under `versions/`, so they travel with
+the file (`raptor.core.fileio.rbdz_versions`). Every other format keeps its
+versions on the user's computer (`raptor.core.history`), as models only.
+
+```json
+{
+  "format": "raptor-studio-versions",
+  "version": 1,
+  "versions": [
+    {"id": "20261202T084517123456-bed7d0", "label": "Baseline for review",
+     "description": "Sent to **J. Smith**", "saved_at": "2026-12-02T08:45:17+00:00",
+     "kind": "manual", "model_hash": "bed7d0…", "has_results": true,
+     "results_bytes": 10015}
+  ]
+}
+```
+
+- `kind` is `manual` (saved on purpose) or `before_restore` (the file as it
+  was before a version was restored over it). At most 10 unlabelled,
+  undescribed `before_restore` versions are kept; the oldest is dropped.
+- `model_hash` is the SHA-256 of `versions/<id>/model.rbds`;
+  `results_bytes` is the uncompressed size of `versions/<id>/results/`,
+  whose entries use the same names and payload as the top-level
+  `results/` (`result_entries`).
+- The index is the list. A reader ignores an entry whose `model.rbds` is
+  missing, a repeated id and an id that is not a plain name
+  (`[A-Za-z0-9][A-Za-z0-9_.-]*`, no `..`); `has_results` and the sizes are
+  read from the entries themselves. `versions/<id>/` entries the index
+  does not name are dropped by the next write.
+- Every write over an existing archive copies the `versions/` entries'
+  compressed bytes unchanged (CRC and data are the original's), so saving
+  a file with large version results costs no recompression. A Save As
+  over a *different* file replaces it, versions and all; versions follow
+  a Save As only when the user brings them.
+- Readers that do not know `versions/` ignore it: `read_archive`,
+  `load_model` and `extract_results` only look at `model.rbds`,
+  `manifest.json` and `results/`. The `versions/` entries count toward the
+  10,000-entry and 4 GiB limits (a full read checks the whole archive), and
+  a write that would pass either is refused, leaving the file as it was.
+- A version's results can be deleted on their own (the version keeps its
+  model), and so can a whole version. Saving to `.rbds` or `.rbd` brings the
+  versions to the computer's history as models only.
+
+Version history on the computer (`raptor.core.history`) keeps models
+only: an `.rbdz` stored there (by older releases) is `model.rbds` and the
+manifest without `results` and the `results/` entries.
 
 `run_id` is the short digest of the run manifest and `model_hash` is the
 hash of the model **as it was run**; the archive's own `model.sha256` is the
@@ -121,9 +171,9 @@ saving or reopening an archive with a 475 MB plot does not need 475 MB of
 RAM. Archives use a fixed 1980-01-01 entry timestamp, so two saves of the
 same content differ only in the manifest's `created` field.
 
-**Estimating an archive's size.** When saving results into an `.rbds`
-would write more than 5 MB, RAPTOR Studio estimates what an `.rbdz` would
-take: it compresses the first 1 MB of the result entries with bzip2 (the
+**Estimating an archive's size.** The status bar and the Save Version
+dialog show what an `.rbdz` would take for the results on screen: it
+compresses the first 1 MB of the result entries with bzip2 (the
 default profile) and applies that ratio to the whole payload
 (`result_entries.estimate_compressed`). The result files repeat the same
 columns throughout, so the start is a fair sample, and the estimate costs
@@ -150,7 +200,7 @@ the Results dock:
 
 A saved result set is read-only in the sense that it carries the model and
 run settings it was made with; editing the model does not rewrite the
-archive's results. Save As a new `.rbdz` to attach a new run.
+archive's results. Run again and Save to replace them (when the file saves its results).
 
 ## CLI, API and MCP
 

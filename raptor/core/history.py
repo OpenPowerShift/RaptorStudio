@@ -215,6 +215,14 @@ class Snapshot:
     def size_text(self) -> str:
         return format_bytes(self.bytes)
 
+    def display_label(self) -> str:
+        """The label, or the default name for a version the program took
+        (an automatic "Before restore" one); "" for an unlabelled manual
+        version."""
+        if self.label:
+            return self.label
+        return "Before restore" if self.reason == "before restore" else ""
+
     def is_automatic(self) -> bool:
         """Taken by the program and not named by the user: prunable."""
         return _is_automatic({"reason": self.reason, "label": self.label,
@@ -792,6 +800,59 @@ class HistoryStore:
             new_doc, removed = self._prune(target, entries)
             if doc.get(MODEL_ONLY_KEY):
                 new_doc[MODEL_ONLY_KEY] = True
+            if pending:
+                new_doc["deleted"] = pending
+            self._write_index(target, new_doc)
+            self._unlink(target, removed, new_doc["snapshots"], new_doc)
+        return added
+
+    def add_copies(self, dst: str | Path, items: list[dict[str, Any]], *,
+                   copied_from: str = "") -> int:
+        """Add versions brought from elsewhere (an `.rbdz`'s in-file
+        versions on Save As to another format) to *dst*'s history.
+
+        Each item has ``id``, ``created``, ``reason``, ``label``,
+        ``description``, ``data`` (the bytes to store) and ``suffix``. Like
+        `copy_history`, each keeps its id and time, an id *dst* already has
+        is skipped, and identical bytes are stored once. How many were added.
+        """
+        target = Path(dst)
+        folder = self._folder(target)
+        added = 0
+        with self._lock, _file_lock(folder / "index.lock"):
+            doc = self._read_index(target)
+            entries = [e for e in doc.get("snapshots", [])
+                       if isinstance(e, dict)]
+            have = {str(e.get("id") or "") for e in entries}
+            for item in items:
+                sid = str(item.get("id") or "")
+                if not sid or sid in have:
+                    continue
+                payload = bytes(item["data"])
+                digest = hashlib.sha256(payload).hexdigest()
+                name = digest + str(item.get("suffix") or ".rbds")
+                stored = folder / name
+                if not (stored.is_file() and file_digest(stored) == digest):
+                    _atomic_write(stored, payload)
+                description = clean_description(item.get("description"))
+                entries.append({
+                    "id": sid, "file": str(target),
+                    "created": str(item.get("created") or ""),
+                    "reason": str(item.get("reason") or "manual"),
+                    "label": clean_label(item.get("label")),
+                    "bytes": len(payload), "sha256": digest, "stored": name,
+                    **({"copied_from": copied_from} if copied_from else {}),
+                    **({"description": description} if description else {}),
+                })
+                have.add(sid)
+                added += 1
+            if not added:
+                return 0
+            pending = self._pending_deletions(doc)
+            in_use = {str(e.get("stored") or "") for e in entries}
+            pending = [n for n in pending if n not in in_use]
+            new_doc, removed = self._prune(target, entries)
+            new_doc[MODEL_ONLY_KEY] = True
             if pending:
                 new_doc["deleted"] = pending
             self._write_index(target, new_doc)

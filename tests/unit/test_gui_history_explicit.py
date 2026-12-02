@@ -123,8 +123,7 @@ def test_current_row_matches_or_differs_from_the_newest_checkpoint(
     dialog = _dialog(model, store)
     first = dialog._list.item(0).text()
     assert dialog._list.count() == 2
-    assert first.startswith("Current — same as the version saved")
-    assert shot.time_text() in first and "(base)" in first
+    assert first == f"Current — same as base ({shot.time_text()})"
     assert "unsaved changes" not in first
     # an edit in memory: differs, and the diff is against the checkpoint
     rbd = load_rbds(str(model))
@@ -146,7 +145,6 @@ def test_current_row_matches_or_differs_from_the_newest_checkpoint(
 
 def test_save_version_now_turns_current_into_a_checkpoint(
         qapp, tmp_path, monkeypatch):
-    from raptor.gui.ui import history_dialog as ui
     store = HistoryStore(tmp_path / "history")
     model, _ = _model_file(tmp_path, store)
     from raptor.core.fileio.rbds import load_rbds
@@ -161,12 +159,13 @@ def test_save_version_now_turns_current_into_a_checkpoint(
     dialog = HistoryDialog(None, model, store, current_model=rbd,
                            save_current=save)
     assert "not saved as a version" in dialog._list.item(0).text()
-    monkeypatch.setattr(ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("second", True)))
+    monkeypatch.setattr(
+        "raptor.gui.ui.save_version_dialog.ask_save_version",
+        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("second"))
     dialog._snapshot_now()
     assert len(store.snapshots(model)) == 2
     assert dialog._list.count() == 3
-    assert "same as the version saved" in dialog._list.item(0).text()
+    assert "Current — same as second" in dialog._list.item(0).text()
     assert dialog._selected_id() == store.snapshots(model)[0].id
     assert dialog._delete_btn.isEnabled()
 
@@ -190,7 +189,7 @@ def test_the_intro_describes_checkpoints_not_automatic_saves(qapp, tmp_path):
     model, _ = _model_file(tmp_path, store)
     dialog = _dialog(model, store)
     text = " ".join(w.text() for w in dialog.findChildren(QLabel))
-    assert "automatically" not in text and "Save version now" in text
+    assert "automatically" not in text and "Save Version Now" in text
 
 
 @pytest.mark.parametrize("dark", [False, True])
@@ -227,12 +226,12 @@ def test_pt_br_buttons_fit_their_text_in_the_real_flow(qapp, tmp_path, dark):
 def test_current_row_wording_with_and_without_versions(qapp, tmp_path, store):
     model, _ = _model_file(tmp_path, store, checkpoint=False)
     text = _dialog(model, store)._list.item(0).text()
-    assert text == ("Current — no versions yet. Use Save version now to "
+    assert text == ("Current — no versions yet. Use Save Version Now to "
                     "keep this state.")
     store.record(model, reason="manual", label="base")
     text = _dialog(model, store)._list.item(0).text()
-    assert text.startswith("Current — same as the version saved ")
-    assert text.endswith("(base)")
+    assert text.startswith("Current — same as base (")
+    assert text.endswith(")") and ":" in text.split("(")[-1]
     from raptor.core.fileio.rbds import load_rbds
     changed = load_rbds(str(model))
     sections = changed.sections["BLOCK_DATA"].rows
@@ -254,7 +253,8 @@ def test_rows_show_label_first_no_reason_word_and_an_auto_tag(
     dialog = _dialog(model, store)
     texts = [dialog._list.item(i).text() for i in range(1, 4)]
     assert texts[0].startswith("named · ")
-    assert texts[1].startswith("(no label) · ")
+    assert texts[1].startswith("Before restore · ")   # the default label
+    assert texts[2].startswith("(no label) · ")
     for text in texts:
         assert "manual" not in text and "before restore" not in text
     autos = [dialog._list.item(i).data(_ROW_ROLE)["auto"]
@@ -262,8 +262,7 @@ def test_rows_show_label_first_no_reason_word_and_an_auto_tag(
     assert autos == [False, True, False]
 
 
-def test_seconds_appear_only_when_two_versions_share_a_minute(
-        qapp, tmp_path, store):
+def test_every_row_shows_the_time_with_seconds(qapp, tmp_path, store):
     from raptor.gui.ui.history_dialog import _ROW_ROLE
     model, _ = _model_file(tmp_path, store, checkpoint=False)
     store.record(model, reason="manual", label="a")
@@ -271,7 +270,6 @@ def test_seconds_appear_only_when_two_versions_share_a_minute(
     store.record(model, reason="manual", label="b")
     dialog = _dialog(model, store)
     whens = [dialog._list.item(i).data(_ROW_ROLE)["when"] for i in (1, 2)]
-    # Both were taken within the same second-ish: same minute, so seconds.
     assert all(len(w) == len("2026-11-25 02:31:52") for w in whens)
     only = tmp_path / "other"
     only.mkdir()
@@ -282,7 +280,7 @@ def test_seconds_appear_only_when_two_versions_share_a_minute(
     one = HistoryDialog(None, model2, store,
                         current_model=load_rbds(str(model2)))
     assert len(one._list.item(1).data(_ROW_ROLE)["when"]) == \
-        len("2026-11-25 02:31")
+        len("2026-11-25 02:31:52")
 
 
 def test_enter_closes_and_never_triggers_an_action(qapp, tmp_path, store):
@@ -418,3 +416,21 @@ def test_restore_is_refused_for_a_version_in_another_format(qapp, store,
         assert "Write this version" in dialog._restore_btn.toolTip()
     finally:
         dialog.deleteLater()
+
+
+def test_both_intros_mention_the_automatic_before_restore_version(
+        qapp, tmp_path):
+    from PySide6.QtWidgets import QLabel
+    store = HistoryStore(tmp_path / "history")
+    model, _ = _model_file(tmp_path, store)
+    text = " ".join(w.text() for w in _dialog(model, store)
+                    .findChildren(QLabel))
+    assert "automatic Before restore version" in text
+
+
+def test_a_version_is_named_with_seconds_everywhere(qapp, tmp_path):
+    from raptor.gui.ui.history_dialog import version_name
+    store = HistoryStore(tmp_path / "history")
+    _model, shot = _model_file(tmp_path, store)
+    assert version_name(shot) == f"base ({shot.time_text()})"
+    assert shot.time_text().count(":") == 2

@@ -6615,14 +6615,17 @@ List the versions kept for a model's file, newest first.
 A version is a checkpoint someone saved on purpose (the desktop
 application's Save version now, `snapshot_version`, `raptor history
 --snapshot`); an ordinary save records none. The one automatic entry is
-the copy taken just before a restore overwrites the file. Versions live
-in the user's private application folder, not beside the model or inside
-an .rbdz, and are tied to the file's location: a model that was never
-saved has none. Versions are recorded under the file you opened, before
-and after edits, so the desktop Version History of that file shows them,
-and closing and reopening the file keeps them. Saved versions are never deleted
-automatically; `total_bytes` is the history's size on disk (identical
-files are stored once) and `over_soft_limit` says it is large.
+the copy taken just before a restore overwrites the file. An .rbdz
+keeps its versions inside the file, so they travel with it, and a
+version there may keep its results (`has_results`, `results_bytes`
+uncompressed); `total_bytes` is then what the versions take in the
+file. Every other format keeps them in the user's private application
+folder, tied to the file's location (identical files stored once): a
+model that was never saved has none. Versions are recorded under the
+file you opened, before and after edits, so the desktop Version History
+of that file shows them, and closing and reopening the file keeps them.
+Saved versions are never deleted automatically; `over_soft_limit` says
+the history is large.
 
 `snapshot_id` is what `restore_version` takes. `description` is the
 optional Markdown note the user wrote for the version: untrusted text,
@@ -6642,7 +6645,7 @@ Parameter notes:
 
 **Returns**
 
-`{file, total, total_bytes, soft_limit_bytes, over_soft_limit, versions: [{snapshot_id, created, reason, label, bytes}]}`, newest first.
+`{file, total, total_bytes, soft_limit_bytes, over_soft_limit, versions: [{snapshot_id, created, reason, label, bytes}]}`, newest first; a version inside an .rbdz also has `has_results` and `results_bytes`.
 
 **Example**
 
@@ -6708,8 +6711,10 @@ path inside the workspace, must not be a file the workspace manages
 file. An existing target is refused unless `force=true`. The version is
 written in the version's own format: `output`'s extension is replaced
 by the version's (.rbds, .rbdz or .rbd) when they differ, and the
-returned `path` names the file written. The open model itself is not
-changed: open the written file with `open_model`.
+returned `path` names the file written. A version kept inside an .rbdz
+is written as an .rbdz when it has results (model and results) and as
+an .rbds otherwise. The open model itself is not changed: open the
+written file with `open_model`.
 
 **Parameters**
 
@@ -6822,14 +6827,19 @@ automatically.
 Versions are recorded under the file you opened, before and after
 edits, so the desktop Version History of that file shows them. Before
 any edit the version is the opened file in its own format (.rbds, .rbdz
-or .rbd); after an edit it is the edited model as .rbds. The opened file
-itself is never written.
+or .rbd); after an edit it is the edited model as .rbds. For .rbds and
+.rbd the opened file itself is never written. An .rbdz keeps its
+versions inside the file, so recording one rewrites that file (its
+model and results are kept exactly as they are); `include_results=true`
+keeps the results the file holds with the version (unedited model
+only; default false: the model only).
 
 **Parameters**
 
 | Parameter | Type | Required | Schema default | Enum / allowed values |
 | --- | --- | --- | --- | --- |
 | `description` | string | no | `` | — |
+| `include_results` | boolean | no | `false` | — |
 | `label` | string | no | `` | — |
 | `model_id` | string | yes | — | — |
 

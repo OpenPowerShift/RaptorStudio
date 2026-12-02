@@ -98,6 +98,9 @@ class AppState:
     file_format: str = ""
     #: The open file holds saved results (Remove Results from File).
     file_has_results: bool = False
+    #: The file holds results but its next Save already removes them
+    #: (Clear Results, or Remove Results from File on unsaved changes).
+    file_results_removal_pending: bool = False
     #: The Simulate ribbon page is the one being shown; its Run panel is
     #: already on screen, so "Run Settings…" has nothing to open.
     run_page: bool = False
@@ -166,9 +169,10 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
                                and _room_to_nest(s)),
     "can_mass_edit": lambda s: s.model_open and s.selected_elements >= 2,
     "has_results": lambda s: s.has_results,
-    # "Save results in this file": the file must be one that can hold them.
+    # "Save results in this file": only an .rbdz takes results (an .rbds
+    # keeps the model only).
     "can_save_results_in_file": lambda s: (
-        s.model_open and s.file_format in (".rbds", ".rbdz")),
+        s.model_open and s.file_format == ".rbdz"),
     "file_has_results": lambda s: s.model_open and s.file_has_results,
     "run_settings_available": lambda s: s.model_open and not s.run_page,
     # Zoom to Hierarchy enters a selected oval.
@@ -203,8 +207,24 @@ def _why_no_results_in_file(s: AppState) -> str:
     if not s.model_open:
         return "open or create a model first"
     if not s.file_format:
-        return "save the model first — use Save As (.rbds or .rbdz)"
-    return "an .rbd file cannot hold results — use Save As (.rbds or .rbdz)"
+        return "save the model first — use Save As (.rbdz)"
+    if s.file_format == ".rbds":
+        if s.file_has_results:
+            return ("an .rbds keeps the model only. This one still holds "
+                    "earlier results; Remove Results from File cleans it, "
+                    "or Save As .rbdz to keep results")
+        return ("an .rbds keeps the model only. Save As .rbdz to keep "
+                "results")
+    return "an .rbd file cannot hold results — use Save As (.rbdz)"
+
+
+def _why_no_file_results(s: AppState) -> str:
+    if s.file_results_removal_pending:
+        return "the results are already removed when you next save"
+    if s.file_format == ".rbds":
+        return ("an .rbds keeps the model only, so it holds no saved "
+                "results. Save As .rbdz to keep results")
+    return "the file holds no saved results"
 
 
 def _why_cannot_fev(s: AppState) -> str:
@@ -286,7 +306,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         else "select one hierarchy oval first"),
     "has_results": "there are no results to clear — run the model first",
     "can_save_results_in_file": _why_no_results_in_file,
-    "file_has_results": "the file holds no saved results",
+    "file_has_results": _why_no_file_results,
     "run_settings_available": (
         "the Run panel is already open on the Simulate tab"),
 }
@@ -298,6 +318,13 @@ def unmet_reason(predicate: str, state: AppState) -> str:
 
 
 _UNMET_MARK = "\n\nUnavailable: "
+
+
+def _sentence(text: str) -> str:
+    """*text* ending in a full stop (or its own ? ! or …)."""
+    text = str(text).rstrip()
+    return text if not text or text[-1] in ".?!…" else text + "."
+
 
 def base_tooltip(obj: Any) -> str:
     """The tooltip without the "Unavailable: ..." reason the registry adds
@@ -603,7 +630,10 @@ class CommandRegistry:
         prev = obj.property("unmetSuffix") or ""
         if prev and tip.endswith(prev):
             tip = tip[:-len(prev)]
-        suffix = "" if available else f"{_UNMET_MARK}{unmet}"
+        suffix = "" if available else f"{_UNMET_MARK}{_sentence(unmet)}"
+        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…":
+            # The tooltip's own sentence ends before the reason starts.
+            suffix = "." + suffix
         obj.setProperty("unmetSuffix", suffix)
         obj.setToolTip(tip + suffix)
 

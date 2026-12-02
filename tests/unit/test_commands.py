@@ -184,7 +184,7 @@ class TestEnablement:
                                   enabled_when="model_open",
                                   unmet="select two blocks"))
         reg.refresh(AppState())
-        assert w._p.toolTip() == "Do P\n\nUnavailable: select two blocks"
+        assert w._p.toolTip() == "Do P.\n\nUnavailable: select two blocks."
         assert UNMET["model_open"] not in w._p.toolTip()
 
     def test_tracking_a_widget_built_elsewhere(self, qapp):

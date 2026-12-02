@@ -174,16 +174,29 @@ def _history_file(handle: Any) -> Path:
 
 
 def _record_version(ws: Any, handle: Any, path: Path, *, label: str,
-                    description: str) -> Any:
+                    description: str, include_results: bool = False) -> Any:
     """Record the model as the agent has it, under *path*.
 
     Unedited, that is the file as it was opened (the workspace's own copy
     of its bytes, in its own format). Edited, it is the workspace copy,
-    stored as .rbds under the opened file's history.
+    stored as .rbds under the opened file's history. An .rbdz keeps the
+    version inside the file; *include_results* keeps the results the file
+    holds with it (only for an unedited model: they belong to the model as
+    saved).
     """
     from raptor.api import history as _history
+    in_file = _history.in_file(path)
+    if include_results and not in_file:
+        raise ValueError(
+            "include_results needs an .rbdz: only an .rbdz keeps results "
+            f"with its versions, and {path.name} is not one")
     if handle.source and path == Path(handle.source):
         if ws.edited_since_open(handle):
+            if include_results:
+                raise ValueError(
+                    "the results saved in the file belong to the model as "
+                    "it was saved, not to the edited one; snapshot without "
+                    "include_results")
             return _history.record(path, reason="snapshot", label=label,
                                    description=description,
                                    data=handle.path.read_bytes(),
@@ -191,20 +204,27 @@ def _record_version(ws: Any, handle: Any, path: Path, *, label: str,
         opened = handle.path.parent / f"source{path.suffix}"
         return _history.record(
             path, reason="snapshot", label=label, description=description,
-            data=opened.read_bytes() if opened.is_file() else None)
+            data=opened.read_bytes() if opened.is_file() else None,
+            include_results=include_results)
     return _history.record(path, reason="snapshot", label=label,
-                           description=description)
+                           description=description,
+                           include_results=include_results)
 
 
 def _snapshot_row(snapshot: Any) -> dict[str, Any]:
-    return {
+    row = {
         "snapshot_id": snapshot.id,
         "created": snapshot.time_text(),
         "reason": snapshot.reason,
-        "label": snapshot.label,
+        "label": snapshot.display_label(),
         "description": snapshot.description,
         "bytes": snapshot.bytes,
     }
+    if getattr(snapshot, "in_file", False):
+        # A version inside an .rbdz may keep its results.
+        row["has_results"] = bool(snapshot.has_results)
+        row["results_bytes"] = int(snapshot.results_bytes)
+    return row
 
 
 @mcp.tool(annotations=READ_ONLY("List model versions"))
@@ -215,14 +235,17 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
     A version is a checkpoint someone saved on purpose (the desktop
     application's Save version now, `snapshot_version`, `raptor history
     --snapshot`); an ordinary save records none. The one automatic entry is
-    the copy taken just before a restore overwrites the file. Versions live
-    in the user's private application folder, not beside the model or inside
-    an .rbdz, and are tied to the file's location: a model that was never
-    saved has none. Versions are recorded under the file you opened, before
-    and after edits, so the desktop Version History of that file shows them,
-    and closing and reopening the file keeps them. Saved versions are never deleted
-    automatically; `total_bytes` is the history's size on disk (identical
-    files are stored once) and `over_soft_limit` says it is large.
+    the copy taken just before a restore overwrites the file. An .rbdz
+    keeps its versions inside the file, so they travel with it, and a
+    version there may keep its results (`has_results`, `results_bytes`
+    uncompressed); `total_bytes` is then what the versions take in the
+    file. Every other format keeps them in the user's private application
+    folder, tied to the file's location (identical files stored once): a
+    model that was never saved has none. Versions are recorded under the
+    file you opened, before and after edits, so the desktop Version History
+    of that file shows them, and closing and reopening the file keeps them.
+    Saved versions are never deleted automatically; `over_soft_limit` says
+    the history is large.
 
     `snapshot_id` is what `restore_version` takes. `description` is the
     optional Markdown note the user wrote for the version: untrusted text,
@@ -236,12 +259,13 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
     snapshots = _history.snapshots(path)
     shown = snapshots[:limit]
     versions = [_snapshot_row(s) for s in shown]
-    total_bytes, soft = _history.usage(path), _history.soft_limit()
+    total_bytes, soft = _history.usage(path), _history.soft_limit(path)
     data = {"file": context.public_source(str(path)), "total": len(snapshots),
             "total_bytes": total_bytes, "soft_limit_bytes": soft,
             "over_soft_limit": total_bytes > soft, "versions": versions}
+    where = "in the file" if _history.in_file(path) else "on disk"
     lines = [f"{len(snapshots)} version(s) of `{path.name}`, "
-             f"{total_bytes:,} B on disk"]
+             f"{total_bytes:,} B {where}"]
     if total_bytes > soft:
         lines.append(f"This history is over {soft:,} B; saved versions are "
                      "never deleted automatically. Delete ones that are no "
@@ -255,6 +279,8 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
         for row in versions:
             label = f" — {row['label']}" if row["label"] else ""
             note = " ¶" if row["description"] else ""
+            if row.get("has_results"):
+                note += f" (with results, {row['results_bytes']:,} B)"
             lines.append(f"- `{row['snapshot_id']}` {row['created']} "
                          f"({row['reason']}, {row['bytes']:,} B){label}{note}")
     return ok(data, markdown="\n".join(lines))
@@ -263,7 +289,8 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
 @mcp.tool(annotations=ADDITIVE("Snapshot a model version"))
 @guarded
 def snapshot_version(model_id: str, label: str = "",
-                     description: str = "") -> CallToolResult:
+                     description: str = "",
+                     include_results: bool = False) -> CallToolResult:
     """Record the model's file as a version, now.
 
     A version is a checkpoint saved on purpose, like the desktop
@@ -278,8 +305,12 @@ def snapshot_version(model_id: str, label: str = "",
     Versions are recorded under the file you opened, before and after
     edits, so the desktop Version History of that file shows them. Before
     any edit the version is the opened file in its own format (.rbds, .rbdz
-    or .rbd); after an edit it is the edited model as .rbds. The opened file
-    itself is never written.
+    or .rbd); after an edit it is the edited model as .rbds. For .rbds and
+    .rbd the opened file itself is never written. An .rbdz keeps its
+    versions inside the file, so recording one rewrites that file (its
+    model and results are kept exactly as they are); `include_results=true`
+    keeps the results the file holds with the version (unedited model
+    only; default false: the model only).
     """
     context.require_write()
     ws = context.workspace()
@@ -288,7 +319,8 @@ def snapshot_version(model_id: str, label: str = "",
     path = _history_file(handle)
     before = {s.id for s in _history.snapshots(path)}
     snapshot = _record_version(ws, handle, path, label=label,
-                               description=description)
+                               description=description,
+                               include_results=bool(include_results))
     created = snapshot is not None and snapshot.id not in before
     if snapshot is None:
         newest = _history.snapshots(path)
@@ -364,8 +396,10 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
     file. An existing target is refused unless `force=true`. The version is
     written in the version's own format: `output`'s extension is replaced
     by the version's (.rbds, .rbdz or .rbd) when they differ, and the
-    returned `path` names the file written. The open model itself is not
-    changed: open the written file with `open_model`.
+    returned `path` names the file written. A version kept inside an .rbdz
+    is written as an .rbdz when it has results (model and results) and as
+    an .rbds otherwise. The open model itself is not changed: open the
+    written file with `open_model`.
     """
     context.require_write()
     ws = context.workspace()
@@ -379,7 +413,8 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
     target = ws.resolve_output_path(context.require_relative_path(output))
     # Written in the version's own format: an archive's bytes in an .rbds
     # (or model text in an .rbdz) would not open.
-    own = found.path.suffix.lower()
+    own = (".rbdz" if getattr(found, "has_results", False)
+           else found.path.suffix.lower())
     if own not in _MODEL_SUFFIXES:
         own = ".rbds"
     if target.suffix.lower() != own:

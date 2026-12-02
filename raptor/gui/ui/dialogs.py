@@ -48,7 +48,7 @@ def ask_apply_to_rows(parent, n: int) -> tuple[bool, bool]:
 
 def question_box(parent, title: str, text: str, *,
                  yes_text: str = "Yes", no_text: str = "No",
-                 default_yes: bool = False) -> bool:
+                 default_yes: bool = False, icons: bool = True) -> bool:
     """The standard Yes/No confirmation.
 
     - The buttons are labelled with the action each affirms ("Discard
@@ -64,15 +64,21 @@ def question_box(parent, title: str, text: str, *,
       and no real modal can hang the run. Do not call
       `QMessageBox.question` or `.exec()` on a fresh box elsewhere.
 
+    `icons=False` gives plain buttons (no green tick / red cross): for a
+    question whose Cancel must not look like the dangerous choice.
+
     Returns True only when the user took the affirming action."""
     from PySide6.QtWidgets import QStyle
     box = QMessageBox(QMessageBox.Icon.Question, title, text,
                       QMessageBox.StandardButton.NoButton, parent)
     style = box.style()
     yes = box.addButton(yes_text, QMessageBox.ButtonRole.YesRole)
-    yes.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogYesButton))
     no = box.addButton(no_text, QMessageBox.ButtonRole.NoRole)
-    no.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogNoButton))
+    if icons:
+        yes.setIcon(
+            style.standardIcon(QStyle.StandardPixmap.SP_DialogYesButton))
+        no.setIcon(
+            style.standardIcon(QStyle.StandardPixmap.SP_DialogNoButton))
     box.setDefaultButton(no if not default_yes else yes)
     from raptor.gui import i18n
     i18n.translate_widgets(box)
@@ -80,6 +86,32 @@ def question_box(parent, title: str, text: str, *,
     return box.clickedButton() is yes
 
 
+
+
+def choice_box(parent, title: str, text: str,
+               choices: list[tuple[str, str]], *, cancel_text: str,
+               default: str | None = None, icon: Any = None) -> str | None:
+    """A question with several answers: the key of the clicked choice, or
+    None for Cancel (or closing the box).
+
+    Buttons appear in the order given, Cancel last, whatever the platform's
+    role ordering (every button has the same role). Callers import this
+    from this module at call time, so a test stubs one thing."""
+    box = QMessageBox(icon or QMessageBox.Icon.Question, title, text,
+                      QMessageBox.StandardButton.NoButton, parent)
+    role = QMessageBox.ButtonRole.ActionRole
+    buttons = {key: box.addButton(label, role) for key, label in choices}
+    cancel = box.addButton(cancel_text, role)
+    box.setEscapeButton(cancel)
+    box.setDefaultButton(buttons.get(default or "", cancel))
+    from raptor.gui import i18n
+    i18n.translate_widgets(box)
+    box.exec()
+    clicked = box.clickedButton()
+    for key, button in buttons.items():
+        if clicked is button:
+            return key
+    return None
 
 
 def _add_help_button(dlg, win, buttons_lay):

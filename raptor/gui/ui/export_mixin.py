@@ -168,7 +168,7 @@ class ExportMixin(_Base):
         stem = Path(self._current_file).stem if self._current_file else "model"
         path, _ = fdg.getSaveFileName(
             self, "Save Reduced RAPTOR Model", stem + ".awb.rbds",
-            "RAPTOR Studio models (*.rbds)")
+            "RAPTOR Studio Models (*.rbds)")
         if not path:
             return
         norm = Path(path if str(path).lower().endswith(".rbds")

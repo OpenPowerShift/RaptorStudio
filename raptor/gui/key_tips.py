@@ -73,7 +73,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "results.results_show": "S", "results.results_float": "W",
         "results.clear_results": "C", "results.spof": "P",
         "results.domains": "D", "results.weak_spread": "T",
-        "results.save_in_file": "F",
+        "results.save_in_file": "F", "file.remove_results": "E",
     },
     "View": {
         "arrange.fit": "F", "arrange.zoom_selection": "S",

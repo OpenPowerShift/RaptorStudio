@@ -552,7 +552,11 @@ class SavedVersion:
     @property
     def label(self) -> str:
         name = os.path.basename(self.file)
-        return f"{name} · {self.snapshot.label or self.snapshot.time_text(seconds=False)}"
+        from raptor.gui.ui.history_dialog import version_label
+        return (f"{name} · {version_label(self.snapshot)}"
+                if self.snapshot.label or self.snapshot.reason
+                == "before restore"
+                else f"{name} · {self.snapshot.time_text()}")
 
     @property
     def path(self) -> str:
@@ -1115,8 +1119,9 @@ class CompareDialog(_BatchDialog):
         menu.addMenu(sub)
         self._versions_menu = sub
         for shot in shots:
-            text = (f"{shot.label or i18n.tr('(no label)')} · "
-                    f"{shot.time_text(seconds=False)}")
+            from raptor.gui.ui.history_dialog import version_label
+            text = (f"{version_label(shot) or i18n.tr('(no label)')} · "
+                    f"{shot.time_text()}")
             sub.addAction(text, lambda s=shot: self.add_saved_versions(
                 [SavedVersion(current, s)]))
 

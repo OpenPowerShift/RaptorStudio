@@ -30,6 +30,11 @@ _SERIAL = [0]
 _ACTIVATED = [0]
 
 
+def _unsaved(w: Any) -> bool:
+    check = getattr(w, "_has_unsaved_changes", None)
+    return bool(check() if callable(check) else getattr(w, "_dirty", False))
+
+
 def register(win: Any) -> int:
     """Add a window; returns its serial number (1 for the first)."""
     if win not in windows():
@@ -121,6 +126,6 @@ def others(win: Any) -> list[OpenModel]:
         path = getattr(w, "_current_file", None)
         label = (os.path.basename(path) if path
                  else f"Untitled (window {i})")
-        out.append(OpenModel(label, path, bool(getattr(w, "_dirty", False)),
+        out.append(OpenModel(label, path, _unsaved(w),
                              w))
     return out

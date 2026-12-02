@@ -49,7 +49,7 @@ class UndoHistoryDialog(QDialog):
         self._texts: list[str] | None = None
         self._shown_index = -1
         self._shown_clean = -1
-        self.setWindowTitle("Model History")
+        self.setWindowTitle("Undo History")
         self.setModal(False)
         self.setMinimumSize(620, 440)
         self._build()

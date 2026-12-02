@@ -817,7 +817,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                              and self._results.has_results()),
             file_format=(Path(self._current_file).suffix.lower()
                          if self._current_file else ""),
-            file_has_results=self._file_holds_results(),
+            # Remove Results from File: the file holds results and its next
+            # Save does not already remove them.
+            file_has_results=(self._file_holds_results()
+                              and self._saves_results()
+                              and not self._results_removal_pending()),
+            file_results_removal_pending=self._results_removal_pending(),
             run_page=bool(getattr(self, "_ribbon", None)
                           and getattr(self, "_simulate_page_index", -1) >= 0
                           and self._ribbon.tab_bar.currentIndex()
@@ -947,7 +952,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         from raptor.gui.ui import printing
         printing.open_print_dialog(self)
 
+    def _confirm_clear_results(self) -> bool:
+        """Clear Results on a file that holds saved results and saves them:
+        the next Save would remove them from the file, so ask first. Other
+        files clear at once."""
+        if not (self._current_file and self._file_holds_results()
+                and self._saves_results()):
+            return True
+        from raptor.gui.ui import dialogs
+        return dialogs.question_box(
+            self, i18n.tr("Clear Results"),
+            i18n.tr("Clear the results on screen? {name} holds saved "
+                    "results; they are removed from the file when you next "
+                    "save.").format(name=Path(self._current_file).name),
+            yes_text=i18n.tr("Clear"), no_text=i18n.tr("Cancel"),
+            icons=False)
+
     def _clear_results_clicked(self) -> None:
+        if not self._confirm_clear_results():
+            return
         self._discard_results()
         self._sync_results_notice()
         self._statusbar.showMessage("Results cleared: the model can be edited", 4000)
@@ -2075,6 +2098,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # other path overcommits.
         self._statusbar.setMinimumHeight(
             self._statusbar.sizeHint().height())
+        # A message that goes away by itself gets the bar's full width: the
+        # live readouts step aside while it shows.
+        self._statusbar.temporaryMessageChanged.connect(
+            lambda _on: self._fit_status_readouts())
         # Run progress: a thin Material-style bar tracking
         # completed/total runs, alongside the "run N of M (X%)" text --
         # hidden at idle, shown for the run's duration.
@@ -3199,7 +3226,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 f"{label} results discarded — model changed", 6000)
 
     def _update_title(self):
-        star = "*" if self._dirty else ""
+        star = "*" if self._has_unsaved_changes() else ""
         level = self._level_title()
         if self._rbd is None:
             self.setWindowTitle("RAPTOR Studio")
@@ -3208,12 +3235,21 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # to show plain "RAPTOR Studio", the one model state with no
             # cue that Save As is needed.
             stem = Path(str(getattr(self._rbd, "file_name", "") or "")).stem
-            name = (f"{stem} (not saved)"
-                    if stem and stem not in ("NewModel", "Untitled")
-                    else "Untitled")
+            copy_of = getattr(self, "_copy_of", None)
+            if copy_of:
+                name = i18n.tr("{stem} (copy of {version}, not saved)"
+                               ).format(stem=copy_of[0], version=copy_of[1])
+            else:
+                name = (f"{stem} (not saved)"
+                        if stem and stem not in ("NewModel", "Untitled")
+                        else "Untitled")
             self.setWindowTitle(f"RAPTOR Studio — {name}{star}{level}")
         else:
             filename = Path(self._current_file).name
+            basis = self._version_basis_title()
+            if basis:
+                # The version the model on screen is (or is based on).
+                filename = f"{filename} — {basis}"
             self.setWindowTitle(f"RAPTOR Studio — {filename}{star}{level}")
         results = getattr(self, "_results_dock", None)
         if results is not None and results.isFloating():
@@ -3246,7 +3282,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             name = name[:self._TITLE_LEVEL_CHARS - 1] + "…"
         return f" — {name} (id {parent})" if name else f" — hierarchy {parent}"
 
-    def _confirm_discard_unsaved(self, *, closing: bool = False) -> bool:
+    def _confirm_discard_unsaved(self, *, closing: bool = False,
+                                 on_close: bool = False) -> bool:
         """Returns True if it's OK to proceed (no unsaved changes, or the
         user chose to Save/proceed anyway); False if the caller should
         abort (user chose Cancel, or a requested Save itself failed/was
@@ -3257,8 +3294,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         Discard/Cancel wording. The default (`closing=False`, e.g. before
         a Run) uses "Save"/"Run Without Saving"/"Cancel" instead: running
         doesn't touch the in-memory model or close anything, so "Discard"
-        would be misleading there."""
-        if not self._dirty:
+        would be misleading there. `on_close` (the window's close path)
+        asks "Save before closing?" where other callers ask "continuing"."""
+        if not self._has_unsaved_changes():
             return True
         # This text is a sentence's own opening word, so it needs a
         # capital regardless of any surrounding context.
@@ -3267,7 +3305,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         box.setWindowTitle("Unsaved Changes")
         box.setIcon(QMessageBox.Icon.Question)
         if closing:
-            box.setText(f"{name} has unsaved changes. Save before continuing?")
+            box.setText(
+                f"{name} has unsaved changes. Save before closing?"
+                if on_close else
+                f"{name} has unsaved changes. Save before continuing?")
             save_btn = box.addButton(QMessageBox.StandardButton.Save)
             _proceed_btn = box.addButton(QMessageBox.StandardButton.Discard)
         else:
@@ -3619,7 +3660,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         return True
 
     def _show_undo_history(self):
-        """View ▸ Panels ▸ Model History: a modeless undo browser."""
+        """View ▸ Panels ▸ Undo History: a modeless undo browser."""
         if self._rbd is None:
             self._statusbar.showMessage(
                 "Open or create a model before using history", 4000)
@@ -3643,7 +3684,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dialog.activateWindow()
 
     def _close_undo_history(self) -> None:
-        """Close the Model History panel: the model it lists is gone."""
+        """Close the Undo History panel: the model it lists is gone."""
         dialog = getattr(self, "_undo_history_dialog", None)
         if dialog is None:
             return
@@ -4254,7 +4295,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 not self._stop_run_for_close():
             event.ignore()
             return
-        if self._confirm_discard_unsaved(closing=True):
+        if self._confirm_discard_unsaved(closing=True, on_close=True):
             # `_tooltip_keeper` is a plain QTimer poller (no app-wide
             # event filter, see its docstring), parented to this window:
             # it dies with it, so no teardown is needed here.
