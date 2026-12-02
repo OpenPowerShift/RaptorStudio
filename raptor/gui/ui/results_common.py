@@ -167,9 +167,19 @@ def _fmt_si(v: float | None) -> str:
     if v is None:
         return "N/A"
     av = abs(v)
-    for scale, prefix in _SI_PREFIXES:
-        if av >= scale:
-            return f"{v / scale:,.4g}{prefix}"
+    ladder = [(1.0, "")] + sorted(_SI_PREFIXES)        # 1, k, M, G, T
+    for i, (scale, prefix) in enumerate(ladder):
+        bigger = ladder[i + 1] if i + 1 < len(ladder) else None
+        if bigger is not None and av >= bigger[0]:
+            continue
+        # Rounding to four significant figures can carry into the next
+        # prefix: 999,960 is "1,000k" (a thousands separator AND a k on
+        # one number, read as a million thousand) -- it is "1M".
+        if bigger is not None and abs(float(f"{v / scale:.4g}")) >= 1000:
+            scale, prefix = bigger
+        if not prefix:
+            return _fmt(v)
+        return f"{v / scale:,.4g}{prefix}"
     return _fmt(v)
 
 

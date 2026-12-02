@@ -1295,3 +1295,53 @@ def test_the_tag_box_lists_tags_and_emits_the_choice(qapp):
     assert chosen == ["wet"]
     dock.show_tag_filter("pumps")                  # mirrored, not emitted
     assert combo.currentText() == "pumps" and chosen == ["wet"]
+
+
+def test_status_bar_ao_and_the_overview_card_agree(real_results):
+    """G10 reported the card at 0.9999947062 and the status bar at Ao
+    0.999947062 for one run. Both are the mean of each run's
+    availability; the card prints at most nine decimals, so a ten-decimal
+    card value cannot come from this code (a misread screenshot). This
+    pins the agreement so it cannot drift."""
+    from raptor.gui.ui.main_window import MainWindow
+    dock, report_data = real_results
+    win = MainWindow()
+    win._update_status_summary(report_data, "hours")
+    status = win._summary_labels["Ao"].text()
+    card = dock._cards["Availability"]._value.text()
+    assert status.startswith("Ao ")
+    assert float(status[3:]) == pytest.approx(float(card), abs=5e-10)
+    assert "Overview's Availability card" in \
+        win._summary_labels["Ao"].toolTip()
+
+
+@pytest.mark.parametrize("value, text", [
+    (8732.0, "8.732k"),
+    (999.96, "1k"),
+    (999_960.0, "1M"),
+    (-999_960.0, "-1M"),
+    (999.94, "999.9"),
+])
+def test_card_time_values_never_carry_a_separator_and_a_prefix(value, text):
+    """G11: a value printed as "8,732k" reads as 8.7 million. Four
+    significant figures could round 999,960 up to "1,000k"; it is "1M"."""
+    from raptor.gui.ui.results_common import _fmt_si
+    out = _fmt_si(value)
+    assert out == text
+    assert not ("," in out and out[-1].isalpha())
+
+
+def test_probability_card_ranges_drop_padding_zeros(qapp):
+    """G12: the range read "max 1.000000000" beside a headline that
+    already trims its zeros; both now use the same formatter."""
+    from raptor.core.engine.runner import run_simulation_with_reports
+    rbd = load_rbd(FIXTURE)
+    data: list = []
+    logs, eor, fin = run_simulation_with_reports(rbd, num_runs=2,
+                                                 date="fixed",
+                                                 report_sink=data)
+    data[1].availability = 1.0
+    dock = ResultsDock()
+    dock.set_results(logs, eor, fin, report_data=data)
+    rng = dock._cards["Availability"]._range.text()
+    assert "max 1.0000" in rng and "1.000000000" not in rng

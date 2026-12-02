@@ -103,7 +103,9 @@ class StatusSummaryMixin(_Base):
         for key in ("Ao", "MTBDE", "MDT", "R", "G/Y/R"):
             lbl = QLabel("—")
             lbl.setToolTip(
-                {"Ao": "Availability — fraction of time at least partially working",
+                {"Ao": "Availability — fraction of time at least partially "
+                       "working, averaged over the completed runs: the "
+                       "same figure as the Overview's Availability card",
                  "MTBDE": "Mean Time Between Downing Events",
                  "MDT": "Mean Down Time per downing event",
                  "R": "Tracked average Reliability — missions completed "
