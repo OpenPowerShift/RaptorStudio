@@ -560,13 +560,8 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
                    else {"min_share": min_share})
     except ValueError as exc:
         raise CliError(f"--chart-fold: {exc}", X.USAGE) from exc
-    if target is None or capacity_target is None:
-        from raptor.api.run_tables import run_targets
-        saved = run_targets(ws, run_id)
-        if target is None:
-            target = saved.get("availability")
-        if capacity_target is None:
-            capacity_target = saved.get("capacity")
+    from raptor.api.run_tables import resolve_targets
+    target, capacity_target = resolve_targets(ws, run_id, target, capacity_target)
     periods = None
     from raptor.api.insight import drivers
     if name in ("ensemble-ribbon", "hierarchy-overlay", "hierarchy-ribbon"):

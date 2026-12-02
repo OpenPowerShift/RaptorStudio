@@ -3709,7 +3709,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "component-failures": lambda: component_failure_pareto(per_run or []),
         "downtime-pareto": lambda: downtime_pareto(need_attribution()),
         "availability-ladder": lambda: availability_ladder(
-            measures.availability_ladder(per_run or [])),
+            measures.availability_ladder(per_run or []),
+            target),
         "outage-histogram": lambda: outage_histogram(need_attribution()),
         "frequency-duration": lambda: frequency_duration(need_attribution()),
         "downtime-treemap": lambda: downtime_treemap(need_attribution()),
@@ -3725,8 +3726,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
             need_attribution()),
         "capacity-waterfall": lambda: capacity_waterfall(
             need_attribution(), capacity_target if row is None else None),
-        "annual-fan": lambda: annual_fan(need_years()),
-        "annual-dots": lambda: annual_dots(need_years()),
+        "annual-fan": lambda: annual_fan(need_years(), target),
+        "annual-dots": lambda: annual_dots(need_years(), target),
         "annual-capacity-fan": lambda: annual_capacity_fan(
             need_years(), capacity_target),
     }

@@ -325,16 +325,12 @@ def run_story(run_id: str,
     from raptor.api.insight.story import from_run, text_lines
 
     from raptor.api.advisor.context import REQUIREMENT_FIELDS
-    from raptor.api.run_tables import run_targets
     check_requirements(targets)
     capacity_target = next(
         (float(t["value"]) for t in targets or []
          if REQUIREMENT_FIELDS.get(str(t.get("metric")))
          == "capacity_weighted_availability"), None)
-    if not targets:
-        saved = run_targets(context.workspace(), run_id).get("availability")
-        if saved is not None:
-            targets = [{"metric": "availability", "op": ">=", "value": saved}]
+    # without `targets`, `from_run` uses the model's saved target
     story = from_run(context.workspace(), run_id, requirements=targets,
                      capacity_target=capacity_target)
     data = {**story.to_dict(), "run_id": run_id}
@@ -497,13 +493,8 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     if capacity_target is not None and not 0.0 < capacity_target <= 1.0:
         raise ValueError("capacity_target is a fraction: give it as 0 to 1 "
                          f"(0.95), not {capacity_target:g}")
-    if target is None or capacity_target is None:
-        from raptor.api.run_tables import run_targets
-        saved = run_targets(ws, run_id)
-        if target is None:
-            target = saved.get("availability")
-        if capacity_target is None:
-            capacity_target = saved.get("capacity")
+    from raptor.api.run_tables import resolve_targets
+    target, capacity_target = resolve_targets(ws, run_id, target, capacity_target)
     if fold is not None and min_share:
         raise ValueError("pass fold or min_share, not both")
     folding = charts.parse_fold(fold) if fold is not None else {"min_share": min_share}
