@@ -115,6 +115,22 @@ def test_recommend_finds_the_repair_and_proves_it_on_paired_runs(tmp_path):
     assert result.to_dict()["schema"] == "raptor-recommend/1"
 
 
+def test_the_base_says_it_was_run_again_from_the_given_run(tmp_path):
+    """User testing G53: `base.run_id` differed from the run passed in with
+    no word why. Base is always run again beside the changes (pairing);
+    the payload now says so, with its trials and seed."""
+    from raptor.api.run import run as run_model
+    ws, mid = _workspace(tmp_path)
+    given = run_model(ws, mid, num_runs=10, seed=3, attribution=True).run_id
+    result = recommend(ws, mid, run_id=given, top=1, trials=10, seed=3)
+    base = result.base
+    assert base["run_id"] != given
+    assert base["rerun"] is True and base["drivers_from"] == given
+    assert base["trials"] == 10 and base["seed"] == 3
+    assert f"the given run {given}" in base["note"]
+    assert base["note"] in "\n".join(text_lines(result))
+
+
 def test_an_extra_null_change_is_no_measurable_gain(tmp_path):
     ws, mid = _workspace(tmp_path)
     result = recommend(ws, mid, top=1, trials=10, seed=1, extra=[

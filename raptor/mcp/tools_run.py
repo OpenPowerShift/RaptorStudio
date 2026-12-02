@@ -1282,8 +1282,12 @@ async def recommend_changes(
     downtime or `min_gain` availability, a fraction), "helps a little" (real
     but smaller), "may help; run more trials", "no measurable gain" or
     "makes it worse". No verdict weighs cost: never present one as advice to
-    spend money. `bars` gives the confidence and minimum gain used. The open
-    model is never modified. Long runs report progress and can be cancelled.
+    spend money. `bars` gives the confidence and minimum gain used. `base`
+    is always a fresh run made beside the changes, so `base.run_id` is not
+    `run_id`: `base.rerun`, `base.trials`, `base.seed` and `base.note` say
+    so, and `base.drivers_from` names the run the drivers came from. The
+    open model is never modified. Long runs report progress and can be
+    cancelled.
     """
     ws = context.workspace()
     context.check_study(model_id, trials, timeout_s, workers=workers)
