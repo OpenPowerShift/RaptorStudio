@@ -205,6 +205,19 @@ class RatesDialog(QDialog):
         self.form.addRow("Description:", self.desc_edit)
         self.value_label = QLabel("—")
         self.form.addRow("Value:", self.value_label)
+        #: A rate is a bare number; say which unit it is read in, since a
+        #: time typed in days into an hours model is a silent 24x error.
+        from raptor.api.run import model_units
+        units = model_units(rbd) if getattr(rbd, "sections", None) else ""
+        self.unit_note = QLabel(
+            "A plain number with no unit of its own: a field that links to "
+            "it takes it as written"
+            + (f", so a time is in {units} (the model's time unit)."
+               if units else "."))
+        self.unit_note.setWordWrap(True)
+        self.unit_note.setStyleSheet(
+            f"color: {active_colour()['muted']}; font-style: italic;")
+        self.form.addRow("", self.unit_note)
         #: Which fields and rates link to this rate -- the blast radius of
         #: editing or deleting it, which was visible nowhere.
         self.usage_label = QLabel("—")
@@ -228,6 +241,10 @@ class RatesDialog(QDialog):
         del_b = QPushButton("Delete")
         add_b.clicked.connect(self._add_rate)
         del_b.clicked.connect(self._delete_rate)
+        from raptor.gui.ui.dialog_help import help_button
+        self.help_b = help_button(self)
+        bottom.addWidget(self.help_b)
+        bottom.addSpacing(SPACING["md"])
         bottom.addWidget(add_b)
         bottom.addWidget(del_b)
         bottom.addStretch(1)

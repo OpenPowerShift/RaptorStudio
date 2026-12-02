@@ -23,6 +23,7 @@ from raptor.gui.ui.main_window import _TERMINATION_CHOICES
 from raptor.gui.ui.modality import exec_dialog
 from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
+from raptor.gui.plural import plural
 
 
 def ask_apply_to_rows(parent, n: int) -> tuple[bool, bool]:
@@ -115,12 +116,11 @@ def choice_box(parent, title: str, text: str,
 
 
 def _add_help_button(dlg, win, buttons_lay):
-    """'?' button: opens the reference manual at the section covering
-    this dialog (same anchors as F1 context help)."""
-    def open_help():
-        win._open_context_help()
-    b = QPushButton("Help")
-    b.clicked.connect(lambda: (dlg.setFocus(), open_help()))
+    """Help button: opens the documentation at the section covering this
+    dialog (`dialog_help.DIALOG_HELP`; F1 context help otherwise)."""
+    del win     # the dialog's own parent chain finds the window
+    from raptor.gui.ui.dialog_help import help_button
+    b = help_button(dlg)
     buttons_lay.addWidget(b)
     return b
 
@@ -171,7 +171,7 @@ def import_block_library(win):
     dlg = QDialog(win)
     dlg.setWindowTitle("Import Block Library")
     lay = QVBoxLayout(dlg)
-    lay.addWidget(QLabel(f"{len(templates)} template(s) in "
+    lay.addWidget(QLabel(f"{plural(len(templates), 'template')} in "
                          f"{Path(path).name}"))
     items = QListWidget()
     items.setAccessibleName("Library templates")
@@ -196,7 +196,8 @@ def import_block_library(win):
     dupes = sorted({n for n in names if names.count(n) > 1})
     if dupes:
         warn = QLabel(
-            f"{len(dupes)} name(s) appear more than once "
+            f"{plural(len(dupes), 'name')} "
+            f"{'appears' if len(dupes) == 1 else 'appear'} more than once "
             f"({', '.join(dupes[:3])}{'...' if len(dupes) > 3 else ''}); "
             "Update Matching uses the last of each.")
         warn.setWordWrap(True)
@@ -258,7 +259,7 @@ def import_block_library(win):
         what = (chosen[0].get("name") if len(chosen) == 1
                 else f"{len(chosen)} templates")
         win._statusbar.showMessage(
-            f"Updated {n} same-named block(s) from {what}", 6000)
+            f"Updated {plural(n, 'same-named block')} from {what}", 6000)
 
     add_btn.clicked.connect(do_add)
     upd_btn.clicked.connect(do_update)
@@ -302,7 +303,9 @@ def show_spof_dialog(win):
     dlg.setWindowTitle("Single Point Failure File")
     lay = QVBoxLayout(dlg)
     head = QLabel(
-        f"{len(rows)} failure(s) take the system down on their own "
+        f"{plural(len(rows), 'failure')} "
+        f"{'takes' if len(rows) == 1 else 'take'} the system down on "
+        f"{'its' if len(rows) == 1 else 'their'} own "
         f"(found by failing each component in Failure Effects View, so "
         f"dependencies and standby count).")
     head.setWordWrap(True)
@@ -1268,6 +1271,15 @@ def show_system_config(win):
     stream_anti = []
     stream_box = QGroupBox("System streams")
     sform = QFormLayout(stream_box)
+    streams_hint = QLabel(
+        "Shared random-number streams. Each letter's number picks which of "
+        "Raptor 7's seeded streams it uses; every element set to that "
+        "letter draws from it in turn, so they share one sequence (not "
+        "the same values). Antithetic draws 1 − u in place of u (the "
+        "mirror of each draw), for pairing runs to reduce variance.")
+    streams_hint.setWordWrap(True)
+    streams_hint.setObjectName("SectionNote")
+    sform.addRow(streams_hint)
     letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
                "Anc"]
     for i, letter in enumerate(letters):
@@ -1285,8 +1297,9 @@ def show_system_config(win):
         anti = QCheckBox("antithetic")
         anti.setChecked(raw_i < 0)
         anti.setToolTip(
-            "Antithetic variates for this stream (paired draws). Stored "
-            "as a negative stream number.")
+            "Antithetic: draw 1 − u in place of each u (the mirror of the "
+            "normal draw), for pairing runs to reduce variance. Stored as a "
+            "negative stream number.")
         row_w = QWidget()
         rl = QHBoxLayout(row_w)
         rl.setContentsMargins(0, 0, 0, 0)
@@ -1751,8 +1764,9 @@ def on_mass_edit(win):
     from raptor.core.model import SparingType
     dlg = QDialog(win)
     dlg.setWindowTitle(
-        f"Mass Edit — {len(sel_b)} block(s), {len(sel_n)} node(s), "
-        f"{len(sel_e)} event(s), {len(sel_h)} hierarchy(ies)")
+        f"Mass Edit — {plural(len(sel_b), 'block')}, {plural(len(sel_n), 'node')}, "
+        f"{plural(len(sel_e), 'event')}, "
+        f"{plural(len(sel_h), 'hierarchy', 'hierarchies')}")
     outer = QVBoxLayout(dlg)
     tabs = QTabWidget()
 
@@ -2096,7 +2110,7 @@ def on_mass_edit(win):
                 new = mass_rename(v.blocks[bid].name, b_name, b_mode)
                 if new != v.blocks[bid].name:
                     v.rename_block(bid, new)
-            applied.append(f"{len(sel_b)} block(s)")
+            applied.append(plural(len(sel_b), "block"))
         if sel_e and (change_event_param.isChecked() or change_event_stream.isChecked()
                       or e_name_edit.text().strip()):
             e_stream = e_stream_get()
@@ -2110,7 +2124,7 @@ def on_mass_edit(win):
                 new = mass_rename(v.events[eid].name, e_name, e_mode)
                 if new != v.events[eid].name:
                     v.rename_event(eid, new)
-            applied.append(f"{len(sel_e)} event(s)")
+            applied.append(plural(len(sel_e), "event"))
         if sel_n and (change_k.isChecked() or change_dependency.isChecked()
                       or n_name_edit.text().strip()):
             if r_indep.isChecked():
@@ -2133,7 +2147,7 @@ def on_mass_edit(win):
                 new = mass_rename(v.nodes[nid].node_name, n_name, n_mode)
                 if new != v.nodes[nid].node_name:
                     v.rename_node(nid, new)
-            applied.append(f"{len(sel_n)} node(s)")
+            applied.append(plural(len(sel_n), "node"))
         if sel_h:
             h_name = h_name_edit.text().strip()
             h_mode = h_rename_mode.currentData()
@@ -2142,7 +2156,7 @@ def on_mass_edit(win):
                     new = mass_rename(v.hiers[hid].name, h_name, h_mode)
                     if new != v.hiers[hid].name:
                         v.rename_hier(hid, new)
-                applied.append(f"{len(sel_h)} hierarchy(ies)")
+                applied.append(plural(len(sel_h), "hierarchy", "hierarchies"))
         if ph_page is not None and req(ph_check).isChecked():
             entries = [(combo.currentData(), spin.value())
                        for combo, spin in ph_editors]
@@ -2167,7 +2181,7 @@ def on_mass_edit(win):
                 if v.set_element_phasing("hier", hid, True, []):
                     count += 1
             if count:
-                applied.append(f"phasing on {count} element(s)")
+                applied.append(f"phasing on {plural(count, 'element')}")
     finally:
         v._stack.endMacro()
     win._statusbar.showMessage(

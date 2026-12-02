@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.health import HealthReport
+from raptor.gui.plural import plural
 from raptor.gui.ui import filedialogs
 from raptor.core.redact import RedactOptions, write_share_copy
 
@@ -38,11 +39,10 @@ class ProjectHealthDialog(QDialog):
         head.setWordWrap(True)
         lay.addWidget(head)
         counts = QLabel(
-            f"{self._report.annotations} annotation(s) "
-            f"({self._report.text_annotations} text) · "
-            f"{self._report.comments} comment(s) · "
-            f"{self._report.formulas} formula(s) · "
-            f"{self._report.rates} rate(s)")
+            f"{plural(self._report.annotations, 'annotation')} · "
+            f"{plural(self._report.comments, 'comment')} · "
+            f"{plural(self._report.formulas, 'formula')} · "
+            f"{plural(self._report.rates, 'rate')}")
         counts.setObjectName("SectionNote")
         counts.setWordWrap(True)
         lay.addWidget(counts)
@@ -58,14 +58,7 @@ class ProjectHealthDialog(QDialog):
             item = QListWidgetItem(f"{issue.severity.upper():<7} {issue.text()}")
             item.setData(Qt.ItemDataRole.UserRole, issue.element)
             self._list.addItem(item)
-        lay.addWidget(self._list, 1)
-        self._empty = QLabel(
-            "No issues found. The model is ready to run and share; check the "
-            "counts above before sending it outside the project.")
-        self._empty.setObjectName("SectionNote")
-        self._empty.setWordWrap(True)
-        self._empty.setVisible(not self._report.issues)
-        lay.addWidget(self._empty)
+        lay.addWidget(self._build_empty_state(), 1)
         self._hint = QLabel("")
         self._hint.setObjectName("SectionNote")
         self._hint.setWordWrap(True)
@@ -92,9 +85,29 @@ class ProjectHealthDialog(QDialog):
         lay.addLayout(row)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         box.rejected.connect(self.reject)
+        from raptor.gui.ui.dialog_help import help_button
+        self.help_b = help_button(self)
+        box.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
         lay.addWidget(box)
         self._list.currentRowChanged.connect(self._sync_buttons)
         self._sync_buttons()
+
+    def _build_empty_state(self) -> QListWidget:
+        """The issue list; with nothing to list, the answer is written
+        inside the list's own box (as Resource Pools does with "(no entries
+        — press Add)"): an empty box with the sentence underneath read as
+        "not loaded yet"."""
+        self._empty = QLabel(
+            "No issues found. The model is ready to run and share; check the "
+            "counts above before sending it outside the project.")
+        self._empty.setObjectName("SectionNote")
+        self._empty.setWordWrap(True)
+        self._empty.setMargin(6)
+        inside = QVBoxLayout(self._list.viewport())
+        inside.addWidget(self._empty)
+        inside.addStretch(1)
+        self._empty.setVisible(not self._report.issues)
+        return self._list
 
     def _selected_element(self) -> str:
         item = self._list.currentItem()
