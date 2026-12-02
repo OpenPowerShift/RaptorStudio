@@ -398,6 +398,14 @@
       <translation>Colorir por etiqueta: uma faixa acima de cada elemento etiquetado, uma cor por etiqueta (até três). Apenas visualização; aparece junto com qualquer sobreposição de resultados</translation>
     </message>
     <message>
+      <source>State Legend</source>
+      <translation>Legenda de estados</translation>
+    </message>
+    <message>
+      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
+      <translation>Mostra ou oculta a legenda de estados (código de cor) no canto inferior direito do quadro enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos</translation>
+    </message>
+    <message>
       <source>Annotations</source>
       <translation>Anotações</translation>
     </message>
@@ -1373,6 +1381,34 @@
       <translation>Erro inesperado</translation>
     </message>
     <message>
+      <source>No weak link data in these results: enable Weak Link in the Run panel's Analysis section and run again.</source>
+      <translation>Não há dados de elo fraco nestes resultados: ative Elo fraco na seção Análise do painel de execução e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No costs in these results: switch on Cost Analysis and run again.</source>
+      <translation>Não há custos nestes resultados: ative a análise de custos e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No importance measures in these results: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
+      <translation>Não há medidas de importância nestes resultados: ative Executar ▸ Análise ▸ Medidas de importância e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No capacity data in these results: switch on Capacity analysis and run again.</source>
+      <translation>Não há dados de capacidade nestes resultados: ative a análise de capacidade e execute novamente.</translation>
+    </message>
+    <message>
+      <source>Needs the event log: tick Event log under Run panel ▸ Recording and run again.</source>
+      <translation>Requer o registro de eventos: marque Registro de eventos em Painel de execução ▸ Gravação e execute novamente.</translation>
+    </message>
+    <message>
+      <source>Run the simulation first: this layer shows results.</source>
+      <translation>Execute a simulação primeiro: esta camada mostra resultados.</translation>
+    </message>
+    <message>
+      <source>The Advisor has no finding that names an element in this model.</source>
+      <translation>O Consultor não tem nenhum achado que cite um elemento neste modelo.</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>Por quê?</translation>
     </message>
@@ -1885,10 +1921,6 @@
       <translation>Retomar</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — results appear when ready</source>
-      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
-    </message>
-    <message>
       <source>Jump — abandoning current run, starting next</source>
       <translation>Saltar — abandonando a execução atual e iniciando a próxima</translation>
     </message>
@@ -1911,6 +1943,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>AVISO: a execução parou no limite de segurança t=10.000.000 — a condição de término nunca foi satisfeita</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — results appear when ready</source>
+      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -3243,6 +3279,18 @@
     <message>
       <source>Charts that can animate (the run-by-run hierarchy plot) never play while this is on; the static summary is shown instead. Animation is always opt-in.</source>
       <translation>Os gráficos que podem ser animados (o gráfico de hierarquias execução a execução) nunca são reproduzidos enquanto esta opção estiver ativa; o resumo estático é exibido no lugar. A animação é sempre opcional.</translation>
+    </message>
+    <message>
+      <source>Show the state colour legend</source>
+      <translation>Mostrar a legenda de cores de estado</translation>
+    </message>
+    <message>
+      <source>Canvas legend:</source>
+      <translation>Legenda do quadro:</translation>
+    </message>
+    <message>
+      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
+      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos, uma legenda das cores fica no canto inferior direito do quadro.</translation>
     </message>
     <message>
       <source>System language</source>
@@ -5927,10 +5975,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvando — aguarde o salvamento terminar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded — model changed</source>
-      <translation>Resultados de encerramento antecipado descartados — modelo alterado</translation>
-    </message>
-    <message>
       <source>Jump Through History</source>
       <translation>Navegar pelo histórico</translation>
     </message>
@@ -5961,6 +6005,10 @@ Continuar?</translation>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
       <translation>Escape — pausado (Esc novamente para parar, ou Pausar/Retomar para continuar)</translation>
+    </message>
+    <message>
+      <source>Not available for the results on screen.</source>
+      <translation>Não disponível para os resultados exibidos.</translation>
     </message>
     <message>
       <source>Close the explainer</source>
@@ -7367,6 +7415,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Atalhos de teclado</translation>
     </message>
     <message>
+      <source>Running</source>
+      <translation>Em operação</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>Em espera</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>Ocioso</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>Falhou, em reparo</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>Retenção de reparo</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>Manutenção</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>Manutenção em espera</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Concluído</translation>
+    </message>
+    <message>
       <source>Current system status (live):
 Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>Status atual do sistema (ao vivo):
@@ -7401,24 +7481,24 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Execução passo a passo reiniciada — t = 0</translation>
     </message>
     <message>
-      <source>Terminate Failed</source>
-      <translation>Falha ao encerrar</translation>
+      <source>Stop requested — ending Finish after the current event…</source>
+      <translation>Parada solicitada — encerrando Concluir após o evento atual…</translation>
     </message>
     <message>
-      <source>Early terminate failed</source>
-      <translation>Falha no encerramento antecipado</translation>
+      <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
+      <translation>Concluir parou antes de qualquer execução terminar — sem resultados; a sessão passo a passo foi encerrada</translation>
     </message>
     <message>
       <source>Results Failed</source>
       <translation>Falha nos resultados</translation>
     </message>
     <message>
-      <source>Early terminate results failed</source>
-      <translation>Falha nos resultados do encerramento antecipado</translation>
+      <source>Terminate Failed</source>
+      <translation>Falha ao encerrar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded</source>
-      <translation>Resultados de encerramento antecipado descartados</translation>
+      <source>Early terminate failed</source>
+      <translation>Falha no encerramento antecipado</translation>
     </message>
     <message>
       <source>Run the model to see its story.</source>
@@ -11869,10 +11949,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Atrasos</translation>
     </message>
     <message>
-      <source>Done</source>
-      <translation>Concluído</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>Concluído %</translation>
     </message>
@@ -11907,10 +11983,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>Ocioso</translation>
     </message>
     <message>
       <source>Initial spares</source>
@@ -12017,10 +12089,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Vermelho %</translation>
     </message>
     <message>
-      <source>Repair hold</source>
-      <translation>Retenção de reparo</translation>
-    </message>
-    <message>
       <source>Repair hold %</source>
       <translation>Retenção de reparo %</translation>
     </message>
@@ -12039,10 +12107,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>St. dev.</source>
       <translation>Desvio padrão</translation>
-    </message>
-    <message>
-      <source>Standby</source>
-      <translation>Em espera</translation>
     </message>
     <message>
       <source>Standby %</source>
