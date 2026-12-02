@@ -151,3 +151,41 @@ def test_asking_for_more_inputs_than_the_model_has_is_said(tmp_path):
     result = tornado(ws, mid, inputs[:2], trials=4, asked=11)
     assert "only 2 inputs that can be varied, not 11" in result["note"]
     assert "only" not in tornado(ws, mid, inputs[:2], trials=4, asked=2)["note"]
+
+
+def _fake_tornado(monkeypatch, low_shift, high_shift, noise=1.0, runs=200):
+    """A tornado over made-up paired runs: Base is 0, the low and high
+    variants are `shift` plus alternating +/-`noise` (a known standard
+    error of noise / sqrt(runs))."""
+    import raptor.api.batch as batch
+    from raptor.api.scenarios import sensitivity
+    values = {"base": [0.0] * runs,
+              "low": [low_shift + (noise if i % 2 else -noise) for i in range(runs)],
+              "high": [high_shift + (noise if i % 2 else -noise) for i in range(runs)]}
+    monkeypatch.setattr(batch, "run_variants", lambda *a, **k: [
+        {"run_id": key} for key in ("base", "low", "high")])
+    monkeypatch.setattr(batch, "discard_runs", lambda *a, **k: None)
+    monkeypatch.setattr(sensitivity, "_rows", lambda _ws, row: [
+        {"mdt": v} for v in values.get(row.get("run_id"), [])])
+    return tornado(None, "m", [Input("x", "repair", "a", "b")], trials=runs,
+                   metric="mdt")
+
+
+def test_distinguishable_uses_the_two_standard_error_rule_and_says_so(monkeypatch):
+    """G50: a swing of about 1.3 combined standard errors is not
+    distinguishable, 2.5 is; the payload states the rule and the swing's
+    standard error, so a client can check the flag."""
+    from raptor.api.insight.leaders import LEAD_SE
+    # each side's effect has standard error 1 / sqrt(199) (alternating +/-1
+    # over 200 runs); the swing's is the two combined
+    combined = (2 / 199) ** 0.5
+    weak = _fake_tornado(monkeypatch, 0.0, 1.3 * combined)["inputs"][0]
+    assert weak["swing_sem"] == pytest.approx(combined, rel=1e-6)
+    assert weak["swing"] / weak["swing_sem"] == pytest.approx(1.3, rel=1e-6)
+    assert weak["distinguishable"] is False
+    strong_result = _fake_tornado(monkeypatch, 0.0, 2.5 * combined)
+    strong = strong_result["inputs"][0]
+    assert strong["distinguishable"] is True
+    assert strong["swing"] >= LEAD_SE * strong["swing_sem"]
+    assert "2 combined standard errors" in strong_result["rule"]
+    assert "swing" in strong_result["rule"]

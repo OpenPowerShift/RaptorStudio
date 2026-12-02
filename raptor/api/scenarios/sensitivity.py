@@ -304,6 +304,7 @@ def tornado(
     of paired trial differences against Base, with their SEM.
     """
     from raptor.api.batch import cut_short, require_measured, run_variants
+    from raptor.api.insight.leaders import clear_of_noise, combined_se
 
     variants = [{"label": "Base", "assignments": []}]
     for item in inputs:
@@ -335,13 +336,17 @@ def tornado(
         high = _effect(base_values, _values(_rows(workspace, high_row), metric))
         swing = (abs(high[0] - low[0])
                  if high[0] is not None and low[0] is not None else None)
-        spread = math.sqrt((low[1] or 0.0) ** 2 + (high[1] or 0.0) ** 2)
-        distinguishable = (swing is not None and swing > 2 * spread)
+        # the swing's standard error: the two sides' errors combined, the
+        # same rule every "largest" caption uses (`leaders.LEAD_RULE`)
+        spread = combined_se(low[1] or 0.0, high[1] or 0.0)
+        distinguishable = (swing is not None and swing > 0
+                           and clear_of_noise(swing, spread))
         rows.append({
             "input": item.to_dict(),
             "low": {"effect": low[0], "sem": low[1]},
             "high": {"effect": high[0], "sem": high[1]},
             "swing": swing,
+            "swing_sem": spread,
             "elasticity": _elasticity(item, low[0], high[0], base_mean),
             "distinguishable": distinguishable,
             "error": low_row.get("error") or high_row.get("error"),
@@ -360,6 +365,12 @@ def tornado(
         "base": {"mean": base_mean, "sem": base_sem,
                  "runs": len(base_values)},
         "inputs": rows,
+        #: what `distinguishable` means, said in the payload (G50: a reader
+        #: took it to judge each side's effect, not the swing)
+        "rule": ("distinguishable: the swing (|high effect - low effect|) is "
+                 "at least 2 combined standard errors, sqrt(se_low² + "
+                 "se_high²) = swing_sem, as everywhere else in RAPTOR Studio; "
+                 "each side's own effect is not tested"),
         "batches": len(results),
         "caption": ((short + " " if short else "")
                     + _caption(rows, metric, base_mean)),
