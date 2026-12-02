@@ -398,6 +398,14 @@
       <translation>Colorir por etiqueta: uma faixa acima de cada elemento etiquetado, uma cor por etiqueta (até três). Apenas visualização; aparece junto com qualquer sobreposição de resultados</translation>
     </message>
     <message>
+      <source>State Legend</source>
+      <translation>Legenda de estados</translation>
+    </message>
+    <message>
+      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
+      <translation>Mostra ou oculta a legenda de estados (código de cor) no canto inferior direito do quadro enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos</translation>
+    </message>
+    <message>
       <source>Annotations</source>
       <translation>Anotações</translation>
     </message>
@@ -3263,6 +3271,18 @@
     <message>
       <source>Charts that can animate (the run-by-run hierarchy plot) never play while this is on; the static summary is shown instead. Animation is always opt-in.</source>
       <translation>Os gráficos que podem ser animados (o gráfico de hierarquias execução a execução) nunca são reproduzidos enquanto esta opção estiver ativa; o resumo estático é exibido no lugar. A animação é sempre opcional.</translation>
+    </message>
+    <message>
+      <source>Show the state colour legend</source>
+      <translation>Mostrar a legenda de cores de estado</translation>
+    </message>
+    <message>
+      <source>Canvas legend:</source>
+      <translation>Legenda do quadro:</translation>
+    </message>
+    <message>
+      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
+      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos, uma legenda das cores fica no canto inferior direito do quadro.</translation>
     </message>
     <message>
       <source>System language</source>
@@ -7329,6 +7349,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Keyboard Shortcuts</source>
       <translation>Atalhos de teclado</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>Em operação</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>Em espera</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>Ocioso</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>Falhou, em reparo</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>Retenção de reparo</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>Manutenção</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>Manutenção em espera</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Concluído</translation>
     </message>
     <message>
       <source>Current system status (live):
@@ -11833,10 +11885,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Atrasos</translation>
     </message>
     <message>
-      <source>Done</source>
-      <translation>Concluído</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>Concluído %</translation>
     </message>
@@ -11871,10 +11919,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>Ocioso</translation>
     </message>
     <message>
       <source>Initial spares</source>
@@ -11981,10 +12025,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Vermelho %</translation>
     </message>
     <message>
-      <source>Repair hold</source>
-      <translation>Retenção de reparo</translation>
-    </message>
-    <message>
       <source>Repair hold %</source>
       <translation>Retenção de reparo %</translation>
     </message>
@@ -12003,10 +12043,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>St. dev.</source>
       <translation>Desvio padrão</translation>
-    </message>
-    <message>
-      <source>Standby</source>
-      <translation>Em espera</translation>
     </message>
     <message>
       <source>Standby %</source>
