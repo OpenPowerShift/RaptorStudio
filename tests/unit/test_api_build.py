@@ -1042,3 +1042,36 @@ class TestExperimentAnalysisNames:
         rbd = build_from_spec(self._spec([]))
         assert rbd.experiment["analyses"] == []
         assert rbd.section("SYSTEM_DATA").rows[0]["capacityAnalysis"] == "0"
+
+
+_TWO_NODE = {
+    "nodes": [{"id": 1, "name": "S", "type": "start"},
+              {"id": 2, "name": "E", "type": "end"}],
+    "blocks": [{"name": "A"}],
+    "links": [{"from": "S", "to": "A"}, {"from": "A", "to": "E"}],
+}
+
+
+def test_experiment_without_a_run_length_keeps_the_system_one():
+    """Graphics Finding 2: `system.run_length: 8760` with an experiment
+    giving only `trials` silently became a 1000-hour study."""
+    from raptor.api.build import build_from_spec
+    rbd = build_from_spec({**_TWO_NODE, "system": {"run_length": 8760},
+                           "experiment": {"trials": 5}})
+    row = rbd.section("SYSTEM_DATA").rows[0]
+    assert float(row["TermCondition"]) == 8760.0
+    assert float(row["NumRuns"]) == 5.0
+    assert rbd.experiment["term_condition"] == 8760.0
+    assert rbd.experiment["trials"] == 5
+
+
+def test_system_and_experiment_disagreeing_is_refused_by_name():
+    from raptor.api.build import BuildError, build_from_spec
+    with pytest.raises(BuildError, match=r"run_length twice: system\.run_"
+                       r"length is 8760\.0 but experiment\.term_condition"):
+        build_from_spec({**_TWO_NODE, "system": {"run_length": 8760},
+                         "experiment": {"term_condition": 1000}})
+    # The same value in both places is not a conflict.
+    rbd = build_from_spec({**_TWO_NODE, "system": {"run_length": 8760},
+                           "experiment": {"term_condition": 8760}})
+    assert rbd.experiment["term_condition"] == 8760.0
