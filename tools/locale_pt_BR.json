@@ -3216,5 +3216,14 @@
   "The results on screen are not kept in an .rbds, which holds the model only; {name} keeps the earlier results it already holds. Remove Results from File cleans the file. Save As .rbdz keeps the new results.": "Os resultados na tela não são mantidos em um .rbds, que guarda apenas o modelo; {name} mantém os resultados anteriores que já contém. Remover resultados do arquivo limpa o arquivo. Salvar como .rbdz mantém os novos resultados.",
   "You have unsaved changes. Save them first, or discard them and restore?": "Você tem alterações não salvas. Salvá-las primeiro, ou descartá-las e restaurar?",
   "based on {version}": "baseado em {version}",
-  "{stem} (copy of {version}, not saved)": "{stem} (cópia de {version}, não salvo)"
+  "{stem} (copy of {version}, not saved)": "{stem} (cópia de {version}, não salvo)",
+  "%1 are indistinguishable (about %2 each).": "%1 são indistinguíveis (cerca de %2 cada).",
+  "%1 are indistinguishable (about %2 failures a run each).": "%1 são indistinguíveis (cerca de %2 falhas por execução cada).",
+  "%1 carry the same share (%2 each).": "%1 têm a mesma parcela (%2 cada).",
+  "%1 fail equally often (%2 failures a run each).": "%1 falham com a mesma frequência (%2 falhas por execução cada).",
+  "All %1 are indistinguishable (about %2 each).": "Todos os %1 são indistinguíveis (cerca de %2 cada).",
+  "All %1 are indistinguishable (about %2 failures a run each).": "Todos os %1 são indistinguíveis (cerca de %2 falhas por execução cada).",
+  "All %1 carry the same share (%2 each).": "Todos os %1 têm a mesma parcela (%2 cada).",
+  "All %1 fail equally often (%2 failures a run each).": "Todos os %1 falham com a mesma frequência (%2 falhas por execução cada).",
+  "first PM": "primeira MP"
 }

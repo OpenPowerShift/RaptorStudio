@@ -66,12 +66,63 @@ class ChartSpec:
 _NOT_A_CAUSE = ("(no single element)", "(non-mission phase)", "other", "others")
 
 
-def _pareto_caption(rows: list[dict], attribution: dict) -> str:
+def _sem(values: Sequence[float]) -> float | None:
+    """Standard error of the mean of `values`; None under two values or
+    with no spread at all (a zero error draws no whisker, and the leader
+    rule treats it exactly as no error)."""
+    n = len(values)
+    if n < 2:
+        return None
+    mean = sum(values) / n
+    sem = math.sqrt(sum((v - mean) ** 2 for v in values) / (n - 1) / n)
+    return sem or None
+
+
+def _about_count(value: float) -> str:
+    """A count rounded for "about N each": 4.9, 12, 1,230."""
+    return f"{value:,.0f}" if abs(value) >= 100 else f"{value:,.2g}"
+
+
+def _lead(items: Sequence[tuple[str, float, float | None]],
+          single: Callable[[str, float], str], *,
+          printed: Callable[[float], str] = pct, complete: bool = True,
+          failures: bool = False) -> str:
+    """The "largest" sentence: `single(name, value)` when the first of
+    `items` (name, value, sem; largest first) may be named as the leader
+    under `leaders.tied_with_top`, otherwise a sentence naming every item
+    that cannot be told apart from it.  `complete`: `items` is every item,
+    so a tie of all (three or more) of them reads "All 5"."""
+    from raptor.api.insight.leaders import join_names, tied_with_top
+    group = tied_with_top([(value, sem) for _name, value, sem in items], printed)
+    if len(group) <= 1:
+        name, value, _sem = items[0]
+        return single(name, value)
+    values = [float(items[i][1]) for i in group]
+    # "All 5" once every item ties; two are named ("All 2" read oddly)
+    who = (f"All {len(group)}" if complete and len(group) == len(items) > 2
+           else join_names([str(items[i][0]) for i in group]))
+    same = len({printed(value) for value in values}) == 1
+    mean = sum(values) / len(values)
+    if failures:
+        return (f"{who} fail equally often ({printed(values[0])} failures a "
+                "run each)." if same else
+                f"{who} are indistinguishable (about {_about_count(mean)} "
+                "failures a run each).")
+    return (f"{who} carry the same share ({printed(values[0])} each)."
+            if same else
+            f"{who} are indistinguishable (about {pct(mean, 2)} each).")
+
+
+def _pareto_caption(rows: list[dict], attribution: dict,
+                    complete: bool = True) -> str:
     if not rows:
         return nothing_down(attribution)
     named = [r for r in rows if r.get("name") not in _NOT_A_CAUSE]
-    lead = (f"{named[0]['name']} causes the largest share "
-            f"({pct(named[0]['dtci']['mean'] or 0)})." if named else
+    lead = (_lead([(r["name"], float(r["dtci"]["mean"] or 0),
+                    r["dtci"].get("sem")) for r in named],
+                  lambda name, value: f"{name} causes the largest share "
+                                      f"({pct(value)}).",
+                  complete=complete) if named else
             "No single element is behind the downtime.")
     if named and named[0] is not rows[0]:
         lead = (f"{pct(rows[0]['dtci']['mean'] or 0)} of the downtime was started "
@@ -79,16 +130,19 @@ def _pareto_caption(rows: list[dict], attribution: dict) -> str:
     return lead
 
 
-def _capacity_caption(rows: list[dict], attribution: dict) -> str:
+def _capacity_caption(rows: list[dict], attribution: dict,
+                      complete: bool = True) -> str:
     if not rows:
         return _no_capacity(attribution)
     named = [r for r in rows if r.get("name") not in _NOT_A_CAUSE]
     if not named:
         return ("No single element is behind the lost capacity: it comes from "
                 "changes no one element started.")
-    top = named[0]
-    caption = (f"{top['name']} loses the largest share of capacity "
-               f"({pct(top['share']['mean'] or 0)}).")
+    caption = _lead([(r["name"], float(r["share"]["mean"] or 0),
+                      r["share"].get("sem")) for r in named],
+                    lambda name, value: f"{name} loses the largest share of "
+                                        f"capacity ({pct(value)}).",
+                    complete=complete)
     if (attribution.get("capacity") or {}).get("rule") == "marginal":
         caption += (" These are overlapping marginal contributions, so they "
                     "need not add to 100 %.")
@@ -694,13 +748,16 @@ def component_failure_pareto(per_run: list[dict], top: int | None = 10) -> Chart
     runs = [row for row in per_run
             if _number_value(row.get("num_component_failures"))]
     totals: dict[str, float] = {}
-    for row in runs:
+    #: each component's failures in each run, for the leader's standard error
+    each: dict[str, list[float]] = {}
+    for index, row in enumerate(runs):
         count = float(row["num_component_failures"])
         for item in (row.get("criticality") or {}).values():
             name = str(item.get("name") or "")
             share = item.get("failure")
             if name and _number_value(share):
                 totals[name] = totals.get(name, 0.0) + float(share) * count
+                each.setdefault(name, [0.0] * len(runs))[index] += float(share) * count
     ranked = sorted(((name, total / len(runs)) for name, total in totals.items()
                      if total > 0), key=lambda pair: -pair[1])
     if not runs or not ranked:
@@ -716,6 +773,13 @@ def component_failure_pareto(per_run: list[dict], top: int | None = 10) -> Chart
     all_failures = sum(float(row["num_component_failures"]) for row in runs) / len(runs)
     name, value = shown[0]
     share = value / all_failures if all_failures else 0.0
+    lead = _lead([(item, amount, _sem(each.get(item) or []))
+                  for item, amount in shown],
+                 lambda _n, _v: (f"{name} fails most often: {value:,.3g} failures "
+                                 f"a run on average ({pct(share)} of all "
+                                 "component failures)."),
+                 printed=lambda v: f"{v:,.3g}", complete=len(shown) == len(ranked),
+                 failures=True)
     rest = total - sum(amount for _item, amount in shown)
     note = (f"top {len(shown)} of {len(ranked)}; the other "
             f"{len(ranked) - len(shown):,} together {rest:,.3g} failures a run"
@@ -725,10 +789,10 @@ def component_failure_pareto(per_run: list[dict], top: int | None = 10) -> Chart
         _with_note("all component failures, including those that did not "
                    "down the system", note),
         "element", "component failures a run",
-        series=[{"name": item, "value": amount} for item, amount in shown],
-        caption=(f"{name} fails most often: {value:,.3g} failures a run "
-                 f"on average ({pct(share)} of all component failures). "
-                 f"The runs average {all_failures:,.3g} component failures each."),
+        series=[{"name": item, "value": amount,
+                 "sem": _sem(each.get(item) or [])} for item, amount in shown],
+        caption=(f"{lead} The runs average {all_failures:,.3g} component "
+                 "failures each."),
         provenance={"runs": len(runs), "format": "count",
                     "measure": "component failures per run",
                     "items": len(ranked),
@@ -758,7 +822,8 @@ def downtime_pareto(attribution: dict[str, Any], top: int | None = 10) -> ChartS
                  "outages": r.get("deci", {}).get("mean") or 0.0,
                  "red_time": r.get("red_time", {}).get("mean") or 0.0}
                 for r in rows],
-        caption=_pareto_caption(rows, attribution),
+        caption=_pareto_caption(rows, attribution,
+                                complete=len(rows) == len(ranked)),
         provenance={"items": len(ranked), "runs": attribution.get("runs", 0), "format": "percent",
                     # the rows past `top`, so a fold counts them too (it
                     # said "7 others" where the treemap said "15 others")
@@ -1091,6 +1156,8 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
     `spare_pool`), from the engine's per-run cost reports.  Runs without
     cost analysis are skipped; [] when none has it."""
     totals: dict[str, dict[str, float]] = {}
+    #: each name's total in each run, for the standard error of its mean
+    each: dict[str, dict[int, float]] = {}
     runs = 0
     for report in report_data:
         cost = getattr(report, "cost", None)
@@ -1098,18 +1165,26 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
             continue
         runs += 1
         for block_id, row in (getattr(cost, "blocks", {}) or {}).items():
-            parts = totals.setdefault(str(getattr(row, "name", block_id)), {})
+            name = str(getattr(row, "name", block_id))
+            parts = totals.setdefault(name, {})
             split = {k: float(getattr(row, k, 0.0) or 0.0) for k in _COST_PARTS}
             if not any(split.values()):          # only a total is known
                 split["other"] = float(getattr(row, "total", 0.0) or 0.0)
             for key, value in split.items():
                 parts[key] = parts.get(key, 0.0) + value
+            per = each.setdefault(name, {})
+            per[runs] = per.get(runs, 0.0) + sum(split.values())
         for pool_id, row in (getattr(cost, "spare_pools", {}) or {}).items():
-            parts = totals.setdefault(str(getattr(row, "name", pool_id)), {})
-            parts["spare_pool"] = (parts.get("spare_pool", 0.0)
-                                   + float(getattr(row, "total", 0.0) or 0.0))
+            name = str(getattr(row, "name", pool_id))
+            parts = totals.setdefault(name, {})
+            amount = float(getattr(row, "total", 0.0) or 0.0)
+            parts["spare_pool"] = parts.get("spare_pool", 0.0) + amount
+            per = each.setdefault(name, {})
+            per[runs] = per.get(runs, 0.0) + amount
     return [{"name": name, **{k: v / runs for k, v in parts.items()},
-             "total": sum(parts.values()) / runs}
+             "total": sum(parts.values()) / runs,
+             "total_sem": _sem([each.get(name, {}).get(i, 0.0)
+                                for i in range(1, runs + 1)])}
             for name, parts in totals.items()] if runs else []
 
 
@@ -1311,6 +1386,9 @@ def cost_pareto(costs: list[dict[str, Any]], top: int | None = 10) -> ChartSpec:
     """C12: where the money goes: mean cost per run by element, from
     `element_costs` or `element_costs_from_tables`."""
     totals = {row["name"]: float(row.get("total") or 0.0) for row in costs}
+    # `element_costs` knows each mean's standard error; the stored tables
+    # (`element_costs_from_tables`) hold means only
+    sems = {row["name"]: row.get("total_sem") for row in costs}
     ranked = sorted(((n, v) for n, v in totals.items() if v > 0),
                     key=lambda kv: -kv[1])
     top = len(ranked) if top is None else top
@@ -1323,10 +1401,15 @@ def cost_pareto(costs: list[dict[str, Any]], top: int | None = 10) -> ChartSpec:
         _with_note("mean cost per run, by element, largest first", note),
         "element", "cost",
         series=[{"name": name, "value": value,
-                 "share": value / grand if grand else 0.0}
+                 "share": value / grand if grand else 0.0,
+                 "sem": sems.get(name)}
                 for name, value in rows],
-        caption=(f"{rows[0][0]} carries the largest cost "
-                 f"({pct(rows[0][1] / grand)})."
+        caption=(_lead([(name, value / grand,
+                         sems[name] / grand if sems.get(name) is not None
+                         else None) for name, value in rows],
+                       lambda name, share: f"{name} carries the largest cost "
+                                           f"({pct(share)}).",
+                       complete=len(rows) == len(ranked))
                  if rows and grand else
                  "No element has a cost in this run." if costs else _needs("cost")),
         provenance={"items": len(ranked), "grand_total": grand, "format": "money",
@@ -1351,6 +1434,7 @@ def lost_capacity_pareto(attribution: dict[str, Any], top: int | None = 10) -> C
                     or 0.0)
         series.append({"name": row["name"],
                        "value": row["share"]["mean"] or 0.0,
+                       "sem": row["share"].get("sem"),
                        "downtime": downtime,
                        "lost_energy": row.get("lost_energy", {}).get("mean"),
                        "through_dependents":
@@ -1360,7 +1444,8 @@ def lost_capacity_pareto(attribution: dict[str, Any], top: int | None = 10) -> C
         _with_note("capacity share against downtime share, same element order",
                    note),
         "element", "share of the total", series=series,
-        caption=_capacity_caption(rows, attribution),
+        caption=_capacity_caption(rows, attribution,
+                                  complete=len(rows) == len(ranked)),
         provenance={"items": len(ranked), "runs": attribution.get("runs", 0), "format": "percent",
                     "rule": capacity.get("rule", ""),
                     "cut": [{"name": r["name"], "value": r["share"]["mean"] or 0.0,
@@ -1666,8 +1751,12 @@ def hierarchy_scorecard(attribution: dict[str, Any], top: int | None = 8,  # noq
                  "delta": entry["value"] - float((was.get("dtci") or {}).get("mean") or 0.0)})
     zeros = [row["name"] for row in series if not row["value"]]
     if series and any(row["value"] for row in series):
-        caption = (f"{series[0]['name']} holds the largest share of system "
-                   f"downtime ({pct(series[0]['value'])}).")
+        caption = _lead(
+            [(row["name"], row["value"], row.get("sem")) for row in series
+             if row["value"]],
+            lambda name, value: f"{name} holds the largest share of system "
+                                f"downtime ({pct(value)}).",
+            complete=len(shown) == len(found) and not zeros)
     elif series:
         caption = "No hierarchy has downtime in these runs."
     else:
@@ -1723,8 +1812,11 @@ def hierarchy_pareto(attribution: dict[str, Any],
                    "members": int(item.get("member_count") or 0),
                    "starters": int(item.get("starter_count") or 0)}
                   for item in rows]
-        caption = (f"{series[0]['name']} causes the largest share "
-                   f"({pct(series[0]['value'])} of system downtime)."
+        caption = (_lead([(item["name"], item["value"], item.get("sem"))
+                          for item in series],
+                         lambda name, value: f"{name} causes the largest share "
+                                             f"({pct(value)} of system downtime).",
+                         complete=len(rows) == len(ranked))
                    if series else "No hierarchy has downtime in these runs.")
         zeros = [item for item in hier.rows_at_depth(source, depth or 1)
                  if not float((item.get("dtci") or {}).get("mean") or 0.0)]
@@ -1754,8 +1846,11 @@ def hierarchy_pareto(attribution: dict[str, Any],
                    "members": int((part.get("row") or {}).get("member_count") or 1),
                    "starters": int((part.get("row") or {}).get("starter_count") or 1)}
                   for part in parts]
-        caption = (f"{series[0]['name']} causes the largest share "
-                   f"({pct(series[0]['value'])} of {row['name']}'s downtime)."
+        caption = (_lead([(item["name"], item["value"], None) for item in series],
+                         lambda name, value: f"{name} causes the largest share "
+                                             f"({pct(value)} of {row['name']}'s "
+                                             "downtime).",
+                         complete=total_parts == len(series))
                    if series else f"No element inside {row['name']} caused downtime.")
         if total_parts > len(series):
             caption += f" Showing {len(series)} of {total_parts} parts."
@@ -2375,8 +2470,10 @@ def hierarchy_anatomy(attribution: dict[str, Any],
         "icicle", "Outage paths across hierarchies",
         "each block is a hierarchy; colour = what started its outages",
         "hierarchy", "share of downtime", series=series,
-        caption=(f"{max(totals, key=lambda name: totals[name])} starts the "
-                 f"largest share ({pct(max(totals.values()))} of downtime)."
+        caption=(_lead([(name, value, None) for name, value in
+                        sorted(totals.items(), key=lambda kv: -kv[1])],
+                       lambda name, value: f"{name} starts the largest share "
+                                           f"({pct(value)} of downtime).")
                  if totals else "No outage was recorded."),
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
                     "single_column": True, "row_kind": "hierarchy"},
@@ -2649,10 +2746,14 @@ def _treemap(items: list[dict[str, Any]], *, title: str, subtitle: str,
     if series:
         first = series[0]
         amount = format_value(float(first["value"]), fmt, 3)
-        caption = (f"{first['name']} occupies the largest area ({amount}"
-                   + (f", {pct(first['share'])} of {what}" if fmt != "percent"
-                      else f" of {what}")
-                   + ").")
+        caption = _lead(
+            [(cell["name"], float(cell["share"]), None) for cell in series
+             if not (rest and cell is series[-1])],
+            lambda _n, _v: (f"{first['name']} occupies the largest area ({amount}"
+                            + (f", {pct(first['share'])} of {what}"
+                               if fmt != "percent" else f" of {what}")
+                            + ")."),
+            complete=not rest)
     provenance: dict[str, Any] = {"runs": runs, "format": fmt, "measure": what,
                                   "elements": len(rows), "shown": len(cells)}
     if group_labels:
