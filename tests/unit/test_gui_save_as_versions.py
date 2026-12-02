@@ -107,7 +107,8 @@ def test_save_as_rbdz_brings_the_versions_along(window, store, tmp_path,
     saved, asked = _save_as(window, monkeypatch, new, SaveOptions())
     assert saved and new.is_file()
     assert asked == [{"new_name": "plant.rbdz", "old_name": "plant.rbds",
-                      "versions": 1, "results_runs": None}]
+                      "versions": 1, "results_runs": None,
+                      "results_on": False}]
     shots = store.snapshots(new)
     assert [(s.label, s.description) for s in shots] == [("base", "why")]
     assert store.read(shots[0]) == DC1.read_bytes()
@@ -196,13 +197,14 @@ def test_the_options_dialog_warns_when_versions_are_left(qapp, tmp_path):
     from raptor.gui.ui.save_options import SaveOptions, SaveOptionsDialog
     dialog = SaveOptionsDialog(None, new_name="plant.rbdz",
                                old_name="plant.rbds", versions=3,
-                               results_runs=1200)
+                               results_runs=1200, results_on=True)
     try:
         assert dialog.windowTitle() == "Save As — plant.rbdz"
         assert dialog.versions_box.text() == (
             "Bring the 3 saved versions of plant.rbds to plant.rbdz")
+        # The file's setting; it starts as the open file has it.
         assert dialog.results_box.text() == (
-            "Include the results on screen (1,200 runs)")
+            "Save results in this file (1,200 runs on screen)")
         assert dialog.options() == SaveOptions(True, True)
         assert dialog.versions_warning.isHidden()
         dialog.versions_box.setChecked(False)

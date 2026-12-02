@@ -11,6 +11,12 @@ name them. The index and each snapshot are written atomically; a crash
 mid-save leaves either the old version or the new one, never a truncated
 entry.
 
+Versions keep the model only. An `.rbdz` version is its model and manifest
+without the `results/` entries: results are stored only in the model files
+the user saves, never on the computer beside them. Versions an older
+release stored with results are slimmed the first time their history is
+read (`HistoryStore.migrate_model_only`).
+
 The store is deliberately file-based and dependency-free: the GUI, the
 command line and any future server can share it without importing Qt.
 """
@@ -76,6 +82,27 @@ def file_digest(path: str | Path) -> str:
     except OSError:
         return ""
     return digest.hexdigest()
+
+
+def content_digest(path: str | Path) -> str:
+    """The digest a version of *path* is stored under: `file_digest`, except
+    an `.rbdz` is hashed as its model-only form (versions keep no results),
+    so a file and the version saved from it match. "" when unreadable."""
+    if Path(path).suffix.lower() != ".rbdz":
+        return file_digest(path)
+    from raptor.core.fileio.rbdz import RbdzError, model_only_archive
+    try:
+        return hashlib.sha256(model_only_archive(str(path))).hexdigest()
+    except (OSError, RbdzError):
+        return file_digest(path)
+
+
+#: Index keys that say the history keeps models only (`MODEL_ONLY_KEY`) and
+#: that older versions had their results removed, a note the History dialog
+#: shows once (`RESULTS_NOTE_KEY`).
+MODEL_ONLY_KEY = "model_only"
+RESULTS_NOTE_KEY = "results_removed_note"
+_INDEX_FLAGS = (MODEL_ONLY_KEY, RESULTS_NOTE_KEY)
 
 
 def format_bytes(size: int) -> str:
@@ -296,6 +323,16 @@ def _discard(path: Path) -> None:
         pass
 
 
+def _is_zip(source: bytes | Path) -> bool:
+    import io
+    import zipfile
+    try:
+        return zipfile.is_zipfile(io.BytesIO(source) if isinstance(source, bytes)
+                                  else source)
+    except OSError:
+        return False
+
+
 def _is_automatic(entry: dict[str, Any]) -> bool:
     return (str(entry.get("reason") or "") in AUTOMATIC_REASONS
             and not clean_label(entry.get("label"))
@@ -427,7 +464,12 @@ class HistoryStore:
                       (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode())
 
     def snapshots(self, file: str | Path) -> list[Snapshot]:
-        """Newest first."""
+        """Newest first. The first call for a file also slims any version
+        an older release stored with results (`migrate_model_only`)."""
+        self.migrate_model_only(file)
+        return self._snapshots(file)
+
+    def _snapshots(self, file: str | Path) -> list[Snapshot]:
         folder = self._folder(file)
         doc = self._read_index(file)
         if not doc.get("snapshots") and any(folder.glob("*.rb*")):
@@ -495,6 +537,15 @@ class HistoryStore:
         """
         path = Path(file)
         staged: Path | None = None
+        self.migrate_model_only(path)
+        if (suffix or path.suffix or "").lower() == ".rbdz" and \
+                _is_zip(data if data is not None else path):
+            # Versions keep the model only: results are stored only in the
+            # model files the user saves. (Bytes that are not a ZIP at all
+            # hold no results and are kept as they are.)
+            data = self._model_only(data if data is not None else path)
+            if progress is not None:
+                progress(len(data), len(data))
         if data is not None:
             payload = data
             digest = hashlib.sha256(payload).hexdigest()
@@ -517,7 +568,7 @@ class HistoryStore:
         label = clean_label(label)
         description = clean_description(description)
         with self._lock, _file_lock(self._folder(path) / "index.lock"):
-            existing = self.snapshots(path)
+            existing = self._snapshots(path)
             latest = existing[0] if existing else None
             if latest is not None and latest.sha256 == digest:
                 clash = ((label and latest.label and latest.label != label)
@@ -568,7 +619,12 @@ class HistoryStore:
             })
             pending = [n for n in self._pending_deletions(doc)
                        if n != stored]
+            flags = {k: doc[k] for k in _INDEX_FLAGS if k in doc}
+            # `record` slimmed the older versions first, and this one holds
+            # no results either.
+            flags[MODEL_ONLY_KEY] = True
             doc, removed = self._prune(path, entries)
+            doc.update(flags)
             if pending:
                 doc["deleted"] = pending
             # The index is the truth: commit it first, then delete the
@@ -583,6 +639,103 @@ class HistoryStore:
                 reason=str(reason or "save"), label=label,
                 bytes=size, sha256=digest, path=target,
                 description=description)
+
+    @staticmethod
+    def _model_only(source: bytes | Path) -> bytes:
+        from raptor.core.fileio.rbdz import RbdzError, model_only_archive
+        what = "the archive" if isinstance(source, bytes) else str(source)
+        try:
+            return model_only_archive(
+                source if isinstance(source, bytes) else str(source))
+        except OSError as exc:
+            raise HistoryError(f"cannot read {what}: {exc}") from exc
+        except RbdzError as exc:
+            raise HistoryError(f"cannot record {what}: {exc}") from exc
+
+    def migrate_model_only(self, file: str | Path) -> int:
+        """Remove the results from versions an older release stored with
+        them; how many versions were slimmed.
+
+        Each such `.rbdz` version is replaced by its model-only form; its id,
+        time, reason, label and description are kept. The new copy is
+        written before the index names it and the old one is deleted only
+        after, so a failure leaves the version as it was. A version that
+        cannot be read is left alone. Runs once per history: the index is
+        then marked, and later calls return at once.
+        """
+        if self._marked_model_only(file):
+            return 0
+        folder = self._folder(file)
+        slimmed = 0
+        with self._lock, _file_lock(folder / "index.lock"):
+            doc = self._read_index(file)
+            if doc.get(MODEL_ONLY_KEY):
+                return 0
+            replaced: dict[str, tuple[str, str, int] | None] = {}
+            for entry in doc.get("snapshots", []):
+                name = str(entry.get("stored") or "")
+                if not name.lower().endswith(".rbdz"):
+                    continue
+                if name not in replaced:
+                    replaced[name] = self._slim_stored(folder, name)
+                new = replaced[name]
+                if new is None:
+                    continue
+                entry.update({"stored": new[0], "sha256": new[1],
+                              "bytes": new[2]})
+                slimmed += 1
+            doc[MODEL_ONLY_KEY] = True
+            if slimmed:
+                doc[RESULTS_NOTE_KEY] = True
+            self._write_index(file, doc)
+            gone = [name for name, new in replaced.items() if new is not None]
+            if gone:
+                self._unlink(file, gone, doc["snapshots"], doc)
+        return slimmed
+
+    def _marked_model_only(self, file: str | Path) -> bool:
+        """True when there is nothing to migrate (no history, or done)."""
+        index = self._index_path(file)
+        if not index.is_file():
+            return True
+        try:
+            return bool(json.loads(index.read_text(encoding="utf-8")).get(
+                MODEL_ONLY_KEY))
+        except (OSError, ValueError, AttributeError):
+            return False            # `_read_index` deals with it
+
+    def _slim_stored(self, folder: Path, name: str
+                     ) -> tuple[str, str, int] | None:
+        """Write the model-only copy of one stored archive beside it;
+        ``(stored name, sha256, size)``, or None to leave it as it is (no
+        results in it, or it cannot be read)."""
+        from raptor.core.fileio.rbdz import has_result_entries
+        old = folder / name
+        if not old.is_file() or not has_result_entries(old):
+            return None
+        try:
+            payload = self._model_only(old)
+        except HistoryError:
+            return None
+        digest = hashlib.sha256(payload).hexdigest()
+        target = folder / (digest + ".rbdz")
+        if not (target.is_file() and file_digest(target) == digest):
+            _atomic_write(target, payload)
+        return target.name, digest, len(payload)
+
+    def results_note_pending(self, file: str | Path) -> bool:
+        """True until `clear_results_note`: this history had versions whose
+        results were removed, and the user has not been told yet."""
+        try:
+            return bool(self._read_index(file).get(RESULTS_NOTE_KEY))
+        except HistoryError:
+            return False
+
+    def clear_results_note(self, file: str | Path) -> None:
+        with self._lock, _file_lock(self._folder(file) / "index.lock"):
+            doc = self._read_index(file)
+            if doc.pop(RESULTS_NOTE_KEY, None) is not None:
+                self._write_index(file, doc)
 
     def copy_history(self, src: str | Path, dst: str | Path) -> int:
         """Copy every version of *src* into the history of *dst*.
@@ -637,6 +790,8 @@ class HistoryStore:
             in_use = {str(e.get("stored") or "") for e in entries}
             pending = [n for n in pending if n not in in_use]
             new_doc, removed = self._prune(target, entries)
+            if doc.get(MODEL_ONLY_KEY):
+                new_doc[MODEL_ONLY_KEY] = True
             if pending:
                 new_doc["deleted"] = pending
             self._write_index(target, new_doc)

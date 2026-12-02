@@ -80,7 +80,8 @@ def test_an_archive_version_is_summarised_not_dumped(qapp, tmp_path):
     dialog._list.setCurrentRow(1)
     assert dialog._stats.text().startswith("Model: ")
     shown = dialog._preview.toPlainText()
-    assert "250 runs" in shown and "2026-11-23 10:15" in shown
+    # Versions keep the model only: no results line (they were removed).
+    assert "250 runs" not in shown and "saved results" not in shown
     assert "PK" not in shown and "\ufffd" not in shown
     assert not any(0x0700 <= ord(ch) < 0x0800 for ch in shown)
 

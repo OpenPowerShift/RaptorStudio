@@ -290,6 +290,7 @@ current value).
 |Clear Results |Empty every results tab and return to the placeholder |
 |Single-Point Failures |List every component that alone can fail the system — series elements; export as a text file |
 |Domains… |Domain of each node — which elements' failures can propagate to it |
+|Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
 |===
 
 ==== Show on Canvas
@@ -397,6 +398,8 @@ documentation.
 |Open |Open an .rbd or .rbds file (Ctrl+O) |Ctrl+O
 |Save |Save (Ctrl+S) |Ctrl+S
 |Save As |Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S) |Ctrl+Shift+S
+|Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
+|Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed |
 |Save Version Now… |Save the current state as a named version you can come back to |
 |Version History… |Browse the versions you saved with Save version now; open one as a copy or restore it to the file |
 |Close |Close the current model (with save prompt); with other models open, close this window and switch to another (Ctrl+W) |Ctrl+W

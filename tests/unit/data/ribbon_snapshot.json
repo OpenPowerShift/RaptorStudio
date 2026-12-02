@@ -1282,6 +1282,16 @@
    "text": "Redo",
    "tooltip": "Redo an undone edit (Ctrl+Shift+Z / Ctrl+Y)"
   },
+  "_remove_results_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Remove Results from File\u2026",
+   "tooltip": "Delete the results saved in this file; the model and the results on screen are not changed\n\nUnavailable: the file holds no saved results"
+  },
   "_report_issue_action": {
    "checkable": false,
    "checked": false,
@@ -1451,6 +1461,16 @@
    ],
    "text": "Save As",
    "tooltip": "Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)\n\nUnavailable: open or create a model first"
+  },
+  "_save_results_action": {
+   "checkable": true,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Save Results in File",
+   "tooltip": "Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting\n\nUnavailable: open or create a model first"
   },
   "_save_version_action": {
    "checkable": false,
@@ -2025,6 +2045,7 @@
    "_rates_action": false,
    "_recommend_action": false,
    "_redo_action": false,
+   "_remove_results_action": false,
    "_report_issue_action": true,
    "_report_stream_actions[ao_plot]": true,
    "_report_stream_actions[capacity_plot]": true,
@@ -2041,6 +2062,7 @@
    "_run_toggle_action": true,
    "_save_action": false,
    "_save_as_action": false,
+   "_save_results_action": false,
    "_save_version_action": false,
    "_select_action": true,
    "_select_all_action": false,
@@ -2206,6 +2228,7 @@
    "_rates_action": true,
    "_recommend_action": true,
    "_redo_action": false,
+   "_remove_results_action": false,
    "_report_issue_action": true,
    "_report_stream_actions[ao_plot]": true,
    "_report_stream_actions[capacity_plot]": true,
@@ -2222,6 +2245,7 @@
    "_run_toggle_action": true,
    "_save_action": true,
    "_save_as_action": true,
+   "_save_results_action": false,
    "_save_version_action": true,
    "_select_action": true,
    "_select_all_action": true,
@@ -2387,6 +2411,7 @@
    "_rates_action": false,
    "_recommend_action": false,
    "_redo_action": false,
+   "_remove_results_action": false,
    "_report_issue_action": true,
    "_report_stream_actions[ao_plot]": true,
    "_report_stream_actions[capacity_plot]": true,
@@ -2403,6 +2428,7 @@
    "_run_toggle_action": true,
    "_save_action": false,
    "_save_as_action": false,
+   "_save_results_action": false,
    "_save_version_action": false,
    "_select_action": true,
    "_select_all_action": false,
@@ -3145,6 +3171,11 @@
        "kind": "action",
        "large": false,
        "text": "Domains\u2026"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Save Results in File"
       }
      ],
      "title": "Show"

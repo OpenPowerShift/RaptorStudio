@@ -556,6 +556,80 @@ def read_results(path: str | os.PathLike) -> RbdzArchive:
     return read_archive(path, with_results=True)
 
 
+def saves_results(manifest: dict[str, Any] | None, *,
+                  has_results: bool = False) -> bool:
+    """The file's "Save results in this file" setting.
+
+    Stored in the manifest as ``"save_results": true`` only when on (off is
+    the default and is not written); an archive that holds results is on
+    even without the key (one written before the setting existed).
+    """
+    flag = (manifest or {}).get("save_results")
+    return flag is True or bool(has_results)
+
+
+def has_result_entries(path: str | os.PathLike) -> bool:
+    """True when the archive has any ``results/`` entry (reads the ZIP
+    directory only)."""
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            return any(_safe_name(info.filename).startswith(RESULTS_DIR)
+                       for info in zf.infolist() if not info.is_dir())
+    except (OSError, zipfile.BadZipFile, RbdzError):
+        return False
+
+
+def results_size(path: str | os.PathLike) -> int:
+    """Uncompressed bytes of the archive's result entries; the file's own
+    size on disk is what the status bar reports, see the GUI."""
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            return sum(info.file_size for info in zf.infolist()
+                       if not info.is_dir()
+                       and _safe_name(info.filename).startswith(RESULTS_DIR))
+    except (OSError, zipfile.BadZipFile, RbdzError):
+        return 0
+
+
+def model_only_archive(source: str | os.PathLike | bytes) -> bytes:
+    """The archive's bytes without its results: ``model.rbds`` and a
+    manifest with the result metadata removed.
+
+    Version history keeps models only (results live in the files the user
+    saves), so an `.rbdz` version is stored this way. The output is
+    deterministic: the same archive always gives the same bytes, so
+    recording an unchanged file twice stores it once. Raises `RbdzError`
+    when the source is not a readable archive.
+    """
+    import io
+    handle: Any = io.BytesIO(source) if isinstance(source, bytes) else source
+    try:
+        with zipfile.ZipFile(handle, "r") as zf:
+            entries = _entries(zf)
+            if MODEL_NAME not in entries:
+                raise RbdzError(
+                    f"not a RAPTOR Studio archive: no {MODEL_NAME}")
+            info = entries[MODEL_NAME]
+            if info.file_size > MAX_MODEL_BYTES:
+                raise RbdzError(f"{MODEL_NAME} is too large")
+            manifest = _read_manifest(zf, entries)
+            model_raw = _read_entry(zf, info, what=MODEL_NAME)
+    except zipfile.BadZipFile as exc:
+        raise RbdzError("not a ZIP archive") from exc
+    doc = dict(manifest)
+    doc.pop("results", None)
+    files = doc.get("files")
+    if isinstance(files, dict):
+        doc["files"] = {k: v for k, v in files.items()
+                        if not str(k).startswith(RESULTS_DIR)}
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as zf:
+        zf.writestr(_entry_info(MODEL_NAME, zipfile.ZIP_DEFLATED), model_raw)
+        zf.writestr(_entry_info(MANIFEST_NAME, zipfile.ZIP_DEFLATED),
+                    json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    return out.getvalue()
+
+
 class ArchivedLines:
     """A list-like view of one extracted result file.
 

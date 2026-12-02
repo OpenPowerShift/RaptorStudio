@@ -111,12 +111,20 @@ def test_save_message_says_what_the_archive_contains(qapp, two_runs):
 
     class _Host:
         _results = live
+        _save_results = True        # the file's "Save results in this file"
 
     message, timeout = FileIoMixin._save_message(_Host(), "plant.rbdz")
     assert "2 runs of results included" in message
     assert timeout > 0
+    # An .rbds saves results too when the setting is on, and says so.
+    assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
+        "Saved: plant.rbds (2 runs of results included)"
+    _Host._save_results = False
     assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
         "Saved: plant.rbds"
+    assert "results left out" in \
+        FileIoMixin._save_message(_Host(), "plant.rbdz")[0]
+    _Host._save_results = True
 
     empty = ResultsDock()
     _Host._results = empty
@@ -197,6 +205,7 @@ def test_saving_after_a_new_run_does_not_keep_the_old_runs_files(
         win._load_into_app(load_rbd(FIXTURE), None)
         assert win._restore_archive_results(str(archive))
         assert "events.txt" in win._archive_files
+        win._save_results = True       # "Save results in this file"
         resaved = tmp_path / "resaved.rbdz"
         assert win._write_model(str(resaved))
         assert "events.txt" in rbdz.read_results(resaved).results
@@ -280,10 +289,11 @@ def test_clearing_the_results_of_an_open_archive_makes_it_unsaved(
     assert win._dirty is True
 
 
-def test_save_version_now_after_a_new_run_captures_the_new_results(
+def test_save_version_now_after_a_new_run_saves_the_new_results_in_the_file(
         archive_window, monkeypatch):
-    """open -> Save version now "A" -> run again -> "B" used to rename A and
-    record nothing; the new results never reached the history."""
+    """open -> Save version now "A" -> run again -> "B": the new results are
+    saved in the archive itself first. Versions keep the model only, so
+    neither version carries results (they live only in the file)."""
     from raptor.gui.ui import history_dialog as history_ui
     win, archive, store, rbd = archive_window
     dialog = history_ui.HistoryDialog(
@@ -297,11 +307,10 @@ def test_save_version_now_after_a_new_run_captures_the_new_results(
     _new_run(win, rbd, runs=1)
     dialog._snapshot_now()
     shots = store.snapshots(archive)
-    labels = [s.label for s in shots]
-    assert labels[:2] == ["B", "A"], labels
-    old = json.loads(rbdz.read_results(shots[1].path).results["summary.json"])
-    new = json.loads(rbdz.read_results(shots[0].path).results["summary.json"])
-    assert old["num_runs"] == 2 and new["num_runs"] == 1
+    assert shots and shots[-1].label == "A"
+    assert all(not rbdz.read_results(s.path).results for s in shots)
+    saved = json.loads(rbdz.read_results(archive).results["summary.json"])
+    assert saved["num_runs"] == 1
     assert win._dirty is False
 
 
@@ -320,10 +329,10 @@ def test_plain_models_are_unaffected_by_results(qapp, tmp_path, two_runs):
         win.close()
 
 
-def test_current_row_of_an_archive_tracks_the_results_on_screen(
+def test_current_row_of_an_archive_ignores_the_results_on_screen(
         archive_window):
-    """The archive's results are part of its state: a new run makes Current
-    differ from the checkpoint even though the model is unchanged."""
+    """Versions keep the model only, so a new run leaves Current the same
+    as the version; the window is unsaved (the file saves results)."""
     from raptor.gui.ui import history_dialog as history_ui
     win, archive, store, rbd = archive_window
     store.record(archive, reason="manual")
@@ -337,7 +346,7 @@ def test_current_row_of_an_archive_tracks_the_results_on_screen(
     assert "same as the version saved" in first and "unsaved" not in first
     _new_run(win, rbd, runs=1)
     text = dialog()._list.item(0).text()
-    assert "not saved as a version" in text and "unsaved changes" in text
+    assert "same as the version saved" in text and "unsaved changes" in text
 
 
 def test_a_run_finishing_during_a_save_leaves_the_window_unsaved(
@@ -452,9 +461,11 @@ def test_save_as_an_archive_without_its_results(archive_window, tmp_path,
     assert rbdz.read_archive(archive).results
 
 
-def test_opening_a_model_includes_results_again(archive_window):
+def test_opening_a_file_with_results_turns_the_setting_on(archive_window):
     win, archive, _store, _rbd = archive_window
-    win._archive_include_results = False
+    assert win._save_results is True
+    win._save_results = False
     win._close_current_file()
+    assert win._save_results is False
     win._open_path(str(archive))
-    assert win._archive_include_results is True
+    assert win._save_results is True

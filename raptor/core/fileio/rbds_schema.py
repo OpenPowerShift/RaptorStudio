@@ -304,6 +304,19 @@ def build_schema() -> dict[str, Any]:
                              "additionalProperties": {"type": "string"}},
             "view_transform": {"type": ["object", "null"],
                                "additionalProperties": {"type": "number"}},
+            "save_results": {
+                "type": "boolean",
+                "description": "Save the results on screen in this file. "
+                               "Written only as true, and only when the "
+                               "file holds no results yet."},
+            "results": {
+                "type": "object",
+                "description": "Saved results: the same entries as an "
+                               ".rbdz's results/ folder. A .json entry is "
+                               "its JSON value, any other entry its text.",
+                "additionalProperties": {
+                    "type": ["string", "object", "array", "number",
+                             "boolean", "null"]}},
             "comments": {"type": "array", "items": {"type": "object", "properties": {
                 "type": {"type": "string"}, "id": {"type": ["string", "integer"]},
                 "name": {"type": "string"}, "text": {"type": "string"}}}},

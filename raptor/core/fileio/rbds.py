@@ -172,6 +172,9 @@ TOP_LEVEL_KEYS = frozenset({
     "tags", "tag_info",
     "display_unit", "advisor", "out_of_service", "targets", "currency",
     "project_meta", "view_transform", "comments",
+    # the saved results and the setting that keeps them (read by
+    # `read_saved_results`, never part of the model)
+    "results", "save_results",
     # an early layout put the element lists at the top level; still read
     "blocks", "nodes", "events", "hierarchies"})
 
@@ -784,6 +787,57 @@ def render_for_save(rbd: RbdFile, meta: dict | None = None) -> str:
     # layout is now a validation warning, and only an explicit Auto Layout
     # changes positions (`raptor.api.validate.layout_warning`).
     return render_rbds(rbd, meta)
+
+
+def with_results(model_text: str, texts: dict[str, str] | None, *,
+                 save_results: bool) -> str:
+    """*model_text* (from `render_for_save`) with the saved results added.
+
+    The setting is stored only when it is on and cannot be inferred: a file
+    with a ``results`` key saves results by definition, so it carries just
+    that key; a file set to save results that has none yet carries
+    ``"save_results": true``. Off is the default and adds nothing, so the
+    text comes back unchanged. The results are written compactly, after the
+    model, so the model part of the file diffs exactly as it did before.
+    """
+    if not save_results:
+        return model_text
+    body = model_text.rstrip()
+    if not body.endswith("}"):
+        raise ValueError("not an .rbds document")
+    from raptor.core.fileio.result_entries import to_rbds_section
+    if texts:
+        tail = ',\n "results": ' + json.dumps(
+            to_rbds_section(texts), ensure_ascii=False,
+            separators=(",", ":"))
+    else:
+        tail = ',\n "save_results": true'
+    return body[:-1].rstrip() + tail + "\n}"
+
+
+def read_saved_results(path: str) -> tuple[bool, dict[str, str]]:
+    """``(save_results, {name: text})`` stored in an `.rbds` file.
+
+    Cheap for the usual file: the JSON is parsed again only when its text
+    names one of the two keys. An unreadable file reads as nothing saved
+    (opening it reports the real problem).
+    """
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError):
+        return False, {}
+    if '"results"' not in text and '"save_results"' not in text:
+        return False, {}
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return False, {}
+    if not isinstance(doc, dict):
+        return False, {}
+    from raptor.core.fileio.result_entries import from_rbds_section
+    texts = from_rbds_section(doc.get("results"))
+    return (doc.get("save_results") is True or bool(texts)), texts
 
 
 def save_rbds(rbd: RbdFile, path: str, meta: dict | None = None) -> None:
