@@ -163,7 +163,7 @@ def test_the_background_poll_puts_the_estimate_in_the_status_bar(qapp):
     win._bg_poll_tick()
     message = win._statusbar.currentMessage()
     # Depending on whether a worker tick landed between arming the state
-    # and the poll, the progress half reads "10 of 20 run(s) complete" or
+    # and the poll, the progress half reads "10 of 20 runs complete" or
     # the in-flight "run 11 of 20". Both are the same 10/20 point; the
     # estimate must ride the same message.
     assert "of 20" in message, message

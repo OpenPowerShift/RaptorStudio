@@ -119,11 +119,11 @@ def test_completion_status_says_successfully(w, qapp, monkeypatch):
     import raptor.gui.ui.main_window as mw
     from raptor.gui import run_text
     sync_src = inspect.getsource(run_text.run_outcome_text)
-    assert "Completed {logs} run(s) successfully" in sync_src
+    assert "Completed {plural(logs, 'run')} successfully" in sync_src
     step_src = inspect.getsource(mw.MainWindow._present_run_results)
-    assert "run(s) successfully" in step_src
+    assert "'run')} successfully" in step_src
     bg_src = inspect.getsource(mw.MainWindow._bg_poll_tick)
-    assert "run(s) successfully" in bg_src
+    assert "'run')} successfully" in bg_src
     # and the "Stopped after" wording survives for aborted runs
     assert "Stopped after" in sync_src and "Stopped after" in bg_src
 

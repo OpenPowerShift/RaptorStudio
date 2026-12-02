@@ -10,6 +10,7 @@ from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui.ui import msgbox
+from raptor.gui.plural import plural
 import threading
 import time
 from PySide6.QtCore import (QEventLoop)
@@ -502,7 +503,7 @@ class BackgroundRunMixin(_Base):
         self._run_progress_label.setText("0%")
         self._run_progress_label.setVisible(True)
         self._statusbar.showMessage(
-            f"Background run started — {num_runs} run(s). Partial results "
+            f"Background run started — {plural(num_runs, 'run')}. Partial results "
             f"appear as runs complete; full results when the batch finishes.",
             10000)
 
@@ -521,7 +522,7 @@ class BackgroundRunMixin(_Base):
         # around it are merged, so "run 0 of 40" is all `done` can say.
         which = (f"Run {done} of {total}" if done >= 1
                  else f"A run (of {total})")
-        rest = (f"the other {total - done} run(s)" if done >= 1
+        rest = (f"the other {plural(total - done, 'run')}" if done >= 1
                 else "the remaining runs")
         return question_box(
             self, "Run did not finish normally",
@@ -688,7 +689,7 @@ class BackgroundRunMixin(_Base):
             elif key != getattr(self, "_bg_last_progress", None):
                 self._bg_last_progress = key
                 self._statusbar.showMessage(self._run_status_text(
-                    f"Background ({threads}) — {done} of {total} run(s) "
+                    f"Background ({threads}) — {done:,} of {plural(total, 'run')} "
                     f"complete"
                     + (" (PAUSED)" if paused else ""), done, total))
             if (done, total) != getattr(self, "_bg_last_bar", None):
@@ -866,10 +867,10 @@ class BackgroundRunMixin(_Base):
                         "run", 10000)
                 else:
                     self._statusbar.showMessage(
-                        f"Stopped after {len(logs)} run(s) — results ready")
+                        f"Stopped after {plural(len(logs), 'run')} — results ready")
             else:
                 self._statusbar.showMessage(
-                    f"Completed {len(logs)} run(s) successfully — results "
+                    f"Completed {plural(len(logs), 'run')} successfully — results "
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))
         finally:
