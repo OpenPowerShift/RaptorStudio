@@ -316,6 +316,10 @@ class FileIoMixin(_Base):
         a click that lands during the rebuild cannot start a second Open.
         """
         self._dock_extents_at_load_start = self._current_dock_extents()
+        #: Whether saving this window's .rbdz carries the results on screen.
+        #: Save As can leave them out; a plain Save of that archive then
+        #: does the same. A new or opened model starts with results in.
+        self._archive_include_results = True
         # The previous archive's extracted result files belong to the old
         # model; keep them until the new load is about to replace it.
         self._clear_archive_results_temp()
@@ -635,7 +639,9 @@ class FileIoMixin(_Base):
             from datetime import datetime
             rbd = req(self._rbd)
             rbd.file_name = Path(path).with_suffix(".rbds").name
-            sources = self._results.archive_payload() or {}
+            include = getattr(self, "_archive_include_results", True)
+            sources = (self._results.archive_payload() or {}) if include \
+                else {}
             # Preserve entries from the opened archive that the dock does
             # not regenerate (ids, data files, future entries) -- but only
             # while the results on screen ARE that archive's. After a new
@@ -643,10 +649,10 @@ class FileIoMixin(_Base):
             # run's event log or drivers beside the new run's figures.
             showing_archive = bool(getattr(self._results, "_archive_source", ""))
             old_files = (getattr(self, "_archive_files", None) or {}
-                         if showing_archive else {})
+                         if showing_archive and include else {})
             for name, source in old_files.items():
                 sources.setdefault(name, source)
-            if not sources and showing_archive and \
+            if include and not sources and showing_archive and \
                     getattr(self, "_archive_had_results", False):
                 msgbox.warning(
                     self, "Archive Results Not Replaced",
@@ -658,7 +664,7 @@ class FileIoMixin(_Base):
             manifest: dict[str, Any] = {
                 "model": {"file_name": Path(path).name},
             }
-            if sources is not None:
+            if include:
                 summary = {}
                 text = sources.get("summary.json")
                 if isinstance(text, str):
@@ -1073,6 +1079,11 @@ class FileIoMixin(_Base):
         name = Path(path).name
         if not str(path).lower().endswith(".rbdz"):
             return i18n.tr("Saved: {name}").format(name=name), 4000
+        if not getattr(self, "_archive_include_results", True) and \
+                self._results.has_results():
+            return i18n.tr(
+                "Saved archive: {name} (model only — results left out)"
+            ).format(name=name), 8000
         runs = self._results.run_count()
         if runs == 1:
             return i18n.tr(
@@ -1153,15 +1164,28 @@ class FileIoMixin(_Base):
                 f"{Path(path).name} is open in another RAPTOR Studio "
                 "window. Close that window or save to a different file.")
             return False
+        old_file = self._current_file
+        options = self._ask_save_as_options(old_file, path)
+        if options is None:
+            self._statusbar.showMessage("Save cancelled")
+            return False
+        was_including = getattr(self, "_archive_include_results", True)
+        if str(path).lower().endswith(".rbdz"):
+            self._archive_include_results = options.include_results
         try:
             stamp = self._content_stamp()
             if not self._write_model(path):
+                self._archive_include_results = was_including
                 self._statusbar.showMessage("Save cancelled")
                 return False
         except Exception as e:
+            self._archive_include_results = was_including
             msgbox.critical(self, "Save Failed",
                             self._save_failed_text(e, path))
             return False
+        copied = 0
+        if options.copy_versions and old_file:
+            copied = self._copy_versions(old_file, path)
         self._current_file = path
         self._arm_archive_baseline(path)
         self._mark_saved(stamp)
@@ -1171,5 +1195,47 @@ class FileIoMixin(_Base):
         self._update_title()
         self._remember_recent(path)
         message, timeout = self._save_message(path)
+        if copied:
+            message = (i18n.tr("{message} — {n} version brought along")
+                       if copied == 1 else
+                       i18n.tr("{message} — {n} versions brought along")
+                       ).format(message=message, n=copied)
+            timeout = max(timeout, 8000)
         self._statusbar.showMessage(message, timeout)
         return True
+
+    def _ask_save_as_options(self, old_file: str | None, path: str):
+        """What Save As takes along (see `save_options`); None = cancel.
+
+        Asks only when the old file has versions the new one would not
+        share (another name or format) or an archive could carry results.
+        """
+        from raptor.api import history
+        from raptor.gui.ui import save_options
+        versions = 0
+        if old_file and not history.shares_history(old_file, path):
+            try:
+                versions = len(history.snapshots(old_file))
+            except Exception:  # noqa: BLE001 - an unreadable history asks nothing
+                versions = 0
+        runs = (self._results.run_count()
+                if str(path).lower().endswith(".rbdz")
+                and self._results.has_results() else None)
+        return save_options.ask_save_options(
+            self, new_name=Path(path).name,
+            old_name=Path(old_file).name if old_file else "",
+            versions=versions, results_runs=runs)
+
+    def _copy_versions(self, old_file: str, path: str) -> int:
+        """Copy *old_file*'s versions to *path*; how many were added."""
+        from raptor.api import history
+        try:
+            return history.copy_history(old_file, path)
+        except Exception as exc:  # noqa: BLE001 - OSError, HistoryError
+            msgbox.warning(
+                self, "Versions not copied",
+                i18n.tr("{new} was saved, but its versions could not be "
+                        "copied ({exc}). They are still listed under {old}."
+                        ).format(new=Path(path).name, exc=exc,
+                                 old=Path(old_file).name))
+            return 0

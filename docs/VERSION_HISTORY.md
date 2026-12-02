@@ -7,6 +7,11 @@ version's label and description can be edited. The history lives in the
 user's private application folder, not beside the model, so a project folder
 stays clean and a read-only network share still gets history.
 
+Versions are **not inside the file**, whatever its format. An `.rbdz`
+archive holds the model and its results, not its versions: copying,
+emailing or moving any model file does not take its versions along. They
+are tied to where the file is, and the Version History window says so.
+
 (The command line and the MCP server call the same thing a snapshot:
 `raptor history --snapshot` and `snapshot_version` are the scripted
 equivalents of **File ▸ Save Version Now…**. The application says "version"
@@ -130,5 +135,28 @@ History is not a replacement for the crash-recovery copy (unsaved work) or
 for a project backup on a different disk. It records only the checkpoints you save (above); edits made through the
 CLI/MCP workspace have their own undo backups, and saving from the CLI or MCP
 records nothing either. History is local to this account and machine; renaming or
-moving a model starts a new history. The index and snapshots live under the
+moving a model outside the application starts a new history.
+
+## Save As, other formats and Compare
+
+**Save As** to another name or format (`.rbds` to `.rbdz`, a rename, `.rbd`)
+asks before writing, when it applies: *Bring the N saved versions of
+old to new* (checked; unchecked, the new file starts with none and the
+versions stay with the old file, listed again when you open it), and for an
+`.rbdz` with results on screen *Include the results on screen* (unchecked,
+the archive holds the model only, and a plain Save of that archive keeps
+leaving them out until another model is loaded). The copied versions keep
+their ids, times, labels and descriptions. A plain Save never asks.
+
+The MCP server records versions under the file that was opened, before and
+after edits, so they survive closing and reopening it and appear in the
+desktop Version History of that file. A version taken after an MCP edit of
+an `.rbdz` is stored as model text (`.rbds`); the desktop's **Restore to
+file** is off for a version whose format differs from the open file's (use
+**Open as copy**, then Save As), and `restore_version` writes each version
+in its own format.
+
+**Analyse ▸ Compare ▸ Add models** offers *Saved version of <file>* (the 20
+newest versions of the open file) beside *From a file…*, which accepts
+`.rbds`, `.rbdz` and `.rbd`; Model ▸ Differences accepts the same. The index and snapshots live under the
 user's private state folder and are not shared with colleagues.

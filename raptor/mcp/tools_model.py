@@ -67,12 +67,15 @@ def list_models(include_examples: bool = True, limit: int = 100,
 def open_model(path: str) -> CallToolResult:
     """Copy a model file into the workspace and return its handle.
 
-    The original file is never mutated.  Accepts a .rbds or .rbd path
+    The original file is never mutated.  Accepts a .rbds, .rbdz or .rbd path
     **relative to the workspace** (or an `--allow-read` directory), or a
     bundled example name like 'MotorDemo'.  Absolute paths are refused,
     as are paths outside those roots, so the MCP boundary cannot read
     arbitrary files.  Returns {model_id, summary}.
     Allowed under --read-only (it never changes the source file).
+    Versions are recorded under the file you opened, before and after
+    edits, so the desktop Version History of that file shows them
+    (`list_versions`, `snapshot_version`).
     """
     path = context.require_relative_path(path)
     ws = context.workspace()

@@ -149,14 +149,51 @@ def share_safe_copy(
     return ok(data, markdown="\n".join(lines))
 
 
-def _history_file(handle: Any):
-    """The file whose versions are listed: the source when it still exists."""
+_MODEL_SUFFIXES = (".rbds", ".rbdz", ".rbd")
+
+
+def _history_file(handle: Any) -> Path:
+    """The file whose versions are listed and recorded.
+
+    The file that was opened, whenever it still exists, so the versions an
+    agent saves are the ones the desktop Version History shows for that
+    file, and they survive closing and reopening it (a new model_id). The
+    workspace copy (`models/<id>/model.rbds`) is used only for a model with
+    no file of its own: a template, `build_model`, an AWB import.
+    """
+    source = Path(handle.source) if handle.source else None
+    if (source is not None and source.suffix.lower() in _MODEL_SUFFIXES
+            and source.is_file()):
+        return source
     path = handle.effective_path
     if not path.is_file():
         raise FileNotFoundError(
             "this model has no file on disk yet; save it with save_model_as "
             "or call snapshot_version after saving")
     return path
+
+
+def _record_version(ws: Any, handle: Any, path: Path, *, label: str,
+                    description: str) -> Any:
+    """Record the model as the agent has it, under *path*.
+
+    Unedited, that is the file as it was opened (the workspace's own copy
+    of its bytes, in its own format). Edited, it is the workspace copy,
+    stored as .rbds under the opened file's history.
+    """
+    from raptor.api import history as _history
+    if handle.source and path == Path(handle.source):
+        if ws.edited_since_open(handle):
+            return _history.record(path, reason="snapshot", label=label,
+                                   description=description,
+                                   data=handle.path.read_bytes(),
+                                   suffix=".rbds")
+        opened = handle.path.parent / f"source{path.suffix}"
+        return _history.record(
+            path, reason="snapshot", label=label, description=description,
+            data=opened.read_bytes() if opened.is_file() else None)
+    return _history.record(path, reason="snapshot", label=label,
+                           description=description)
 
 
 def _snapshot_row(snapshot: Any) -> dict[str, Any]:
@@ -179,9 +216,11 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
     application's Save version now, `snapshot_version`, `raptor history
     --snapshot`); an ordinary save records none. The one automatic entry is
     the copy taken just before a restore overwrites the file. Versions live
-    in the user's private application folder, not beside the model, and are
-    tied to the file's location: a model that was never saved has none, and
-    moving the file starts a new history. Saved versions are never deleted
+    in the user's private application folder, not beside the model or inside
+    an .rbdz, and are tied to the file's location: a model that was never
+    saved has none. Versions are recorded under the file you opened, before
+    and after edits, so the desktop Version History of that file shows them,
+    and closing and reopening the file keeps them. Saved versions are never deleted
     automatically; `total_bytes` is the history's size on disk (identical
     files are stored once) and `over_soft_limit` says it is large.
 
@@ -235,6 +274,12 @@ def snapshot_version(model_id: str, label: str = "",
     different one, a new version is added (sharing the same stored bytes)
     and the earlier one keeps its own. Versions you save are never deleted
     automatically.
+
+    Versions are recorded under the file you opened, before and after
+    edits, so the desktop Version History of that file shows them. Before
+    any edit the version is the opened file in its own format (.rbds, .rbdz
+    or .rbd); after an edit it is the edited model as .rbds. The opened file
+    itself is never written.
     """
     context.require_write()
     ws = context.workspace()
@@ -242,8 +287,8 @@ def snapshot_version(model_id: str, label: str = "",
     from raptor.api import history as _history
     path = _history_file(handle)
     before = {s.id for s in _history.snapshots(path)}
-    snapshot = _history.record(path, reason="snapshot", label=label,
-                              description=description)
+    snapshot = _record_version(ws, handle, path, label=label,
+                               description=description)
     created = snapshot is not None and snapshot.id not in before
     if snapshot is None:
         newest = _history.snapshots(path)
@@ -316,8 +361,11 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
     a damaged one is refused and nothing is written. `output` must be a
     path inside the workspace, must not be a file the workspace manages
     (`models/`, `runs/`, `renders/`), and must not be the open model's own
-    file. An existing target is refused unless `force=true`. The open model
-    itself is not changed: open the written file with `open_model`.
+    file. An existing target is refused unless `force=true`. The version is
+    written in the version's own format: `output`'s extension is replaced
+    by the version's (.rbds, .rbdz or .rbd) when they differ, and the
+    returned `path` names the file written. The open model itself is not
+    changed: open the written file with `open_model`.
     """
     context.require_write()
     ws = context.workspace()
@@ -329,6 +377,13 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
     if found is None:
         raise ValueError(f"no version {snapshot_id!r} for {path.name}")
     target = ws.resolve_output_path(context.require_relative_path(output))
+    # Written in the version's own format: an archive's bytes in an .rbds
+    # (or model text in an .rbdz) would not open.
+    own = found.path.suffix.lower()
+    if own not in _MODEL_SUFFIXES:
+        own = ".rbds"
+    if target.suffix.lower() != own:
+        target = target.with_suffix(own)
     ws.refuse_managed(target)
     protected = {Path(handle.source).resolve()} if handle.source else set()
     if handle.effective_path.exists():
@@ -337,8 +392,6 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
         raise ValueError(
             "restoring over the open model's own file is refused; write the "
             "version to a new path and open that")
-    if target.suffix.lower() not in (".rbds", ".rbd"):
-        target = target.with_suffix(".rbds")
     if target.exists() and not force:
         raise ValueError(
             f"{target.name} already exists; pass force=true to replace it")

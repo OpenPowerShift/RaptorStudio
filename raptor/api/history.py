@@ -12,9 +12,20 @@ def store() -> HistoryStore:
 
 def record(path: str | Path, *, reason: str = "save", label: str = "",
            data: bytes | None = None,
-           description: str = "") -> Snapshot | None:
+           description: str = "",
+           suffix: str | None = None) -> Snapshot | None:
     return default_store().record(path, reason=reason, label=label, data=data,
-                                  description=description)
+                                  description=description, suffix=suffix)
+
+
+def copy_history(src: str | Path, dst: str | Path) -> int:
+    """Copy *src*'s versions to *dst* (Save As to a new name or format)."""
+    return default_store().copy_history(src, dst)
+
+
+def shares_history(a: str | Path, b: str | Path) -> bool:
+    """True when *a* and *b* name one history (the same file, resolved)."""
+    return HistoryStore._key(a) == HistoryStore._key(b)
 
 
 def snapshots(path: str | Path) -> list[Snapshot]:
