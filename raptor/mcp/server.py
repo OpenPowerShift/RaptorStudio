@@ -240,7 +240,47 @@ async def _guard_call_tool(name, arguments, context=None):
         raise ToolError(
             "arguments are nested too deeply (limit "
             f"{_MAX_ARGUMENT_DEPTH}); send a flatter argument object")
+    unknown = _unknown_arguments(name, arguments)
+    if unknown is not None:
+        return unknown
     return await _original_call_tool(name, arguments, context)
+
+
+def _unknown_arguments(name, arguments):
+    """A structured error naming argument names the tool does not take.
+
+    The SDK drops them: ``tag_elements(..., action="add")`` ran a
+    replace (the parameter is ``mode``), ``analytical_analysis(time=100)``
+    analysed at the default horizon (it is ``at``) and
+    ``create_model(blocks=3)`` built two blocks (it is ``n``) -- each a
+    plausible wrong result with nothing to say why. Every tool's schema
+    already declares ``additionalProperties: false``; this enforces it.
+    """
+    import difflib
+
+    if not isinstance(arguments, dict):
+        return None
+    tool = mcp._tool_manager._tools.get(name)
+    if tool is None:
+        return None              # the SDK reports an unknown tool itself
+    schema = tool.parameters or {}
+    if schema.get("additionalProperties", False) is not False:
+        return None
+    valid = sorted(schema.get("properties", {}))
+    bad = sorted(k for k in arguments if k not in valid)
+    if not bad:
+        return None
+    from raptor.mcp.result import fail
+
+    parts = []
+    for key in bad:
+        close = difflib.get_close_matches(key, valid, n=1, cutoff=0.6)
+        parts.append(f"`{key}`" + (f" (did you mean `{close[0]}`?)"
+                                   if close else ""))
+    noun = "argument" if len(bad) == 1 else "arguments"
+    return fail(
+        f"{name} does not take the {noun} {', '.join(parts)}; nothing was "
+        f"changed. Valid arguments: {', '.join(valid)}.")
 
 
 mcp.call_tool = _guard_call_tool      # type: ignore[method-assign]
