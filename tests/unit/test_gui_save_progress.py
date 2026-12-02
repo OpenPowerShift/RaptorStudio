@@ -202,10 +202,11 @@ def _history_dialog(window, qapp):
 
 def test_save_version_now_shows_progress_in_the_dialog_for_both_phases(
         window, qapp, monkeypatch):
-    from PySide6.QtWidgets import QInputDialog
     dialog = _history_dialog(window, qapp)
-    monkeypatch.setattr(QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("v1", True)))
+    from raptor.gui.ui import save_version_dialog
+    monkeypatch.setattr(
+        save_version_dialog, "ask_save_version",
+        lambda *a, **k: save_version_dialog.SaveVersionChoice(label="v1"))
     window._mark_dirty()
     probes: dict = {}
 
@@ -272,10 +273,11 @@ def test_save_version_now_shows_progress_in_the_dialog_for_both_phases(
 
 def test_save_version_now_failure_reenables_the_dialog(
         window, qapp, monkeypatch):
-    from PySide6.QtWidgets import QInputDialog
     dialog = _history_dialog(window, qapp)
-    monkeypatch.setattr(QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("v", True)))
+    from raptor.gui.ui import save_version_dialog
+    monkeypatch.setattr(
+        save_version_dialog, "ask_save_version",
+        lambda *a, **k: save_version_dialog.SaveVersionChoice(label="v"))
 
     def boom(*a, **k):
         raise OSError("history disk full")
