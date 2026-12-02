@@ -98,6 +98,9 @@ class AppState:
     file_format: str = ""
     #: The open file holds saved results (Remove Results from File).
     file_has_results: bool = False
+    #: The file holds results but its next Save already removes them
+    #: (Clear Results, or Remove Results from File on unsaved changes).
+    file_results_removal_pending: bool = False
     #: The Simulate ribbon page is the one being shown; its Run panel is
     #: already on screen, so "Run Settings…" has nothing to open.
     run_page: bool = False
@@ -207,6 +210,12 @@ def _why_no_results_in_file(s: AppState) -> str:
     return "an .rbd file cannot hold results — use Save As (.rbds or .rbdz)"
 
 
+def _why_no_file_results(s: AppState) -> str:
+    if s.file_results_removal_pending:
+        return "the results are already removed when you next save"
+    return "the file holds no saved results"
+
+
 def _why_cannot_fev(s: AppState) -> str:
     if not s.model_open:
         return "open or create a model first"
@@ -286,7 +295,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         else "select one hierarchy oval first"),
     "has_results": "there are no results to clear — run the model first",
     "can_save_results_in_file": _why_no_results_in_file,
-    "file_has_results": "the file holds no saved results",
+    "file_has_results": _why_no_file_results,
     "run_settings_available": (
         "the Run panel is already open on the Simulate tab"),
 }

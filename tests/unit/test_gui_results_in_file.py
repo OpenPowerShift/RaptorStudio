@@ -219,6 +219,10 @@ def test_clear_results_keeps_today_s_behaviour_and_says_so(
     assert not win._remove_results_action.isEnabled()
     tip = win._clear_results_action.toolTip()
     assert tip.count("Unavailable") == 1 and "still holds" not in tip
+    rtip = win._remove_results_action.toolTip()
+    assert ("Unavailable: the results are already removed when you next "
+            "save") in rtip
+    assert "holds no saved results" not in rtip
 
 
 # -- Save As shows and changes the same setting -----------------------------
@@ -413,8 +417,13 @@ def test_remove_results_from_a_dirty_file_waits_for_save(
     assert win._dirty is True
     assert "next Save removes" in win._statusbar.currentMessage()
     assert "removed when you next save" in win._results_chip.toolTip()
+    assert ("Unavailable: the results are already removed when you next "
+            "save") in win._remove_results_action.toolTip()
     assert win._save_file()
     assert not rbdz.read_archive(path).results
+    # Once saved the file really holds none.
+    assert "Unavailable: the file holds no saved results" in \
+        win._remove_results_action.toolTip()
 
 
 def test_declining_the_question_changes_nothing(
