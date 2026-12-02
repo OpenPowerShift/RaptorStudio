@@ -409,7 +409,7 @@ documentation.
 |Save Results in File |Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting |
 |Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed |
 |Save Version Now… |Save the current state as a named version you can come back to |
-|Version History… |Browse the versions you saved with Save version now; open one as a copy or restore it to the file |
+|Version History… |Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file |
 |Close |Close the current model (with save prompt) (Ctrl+W) |Ctrl+W
 |Quit |Quit RAPTOR Studio (Ctrl+Q) |Ctrl+Q
 |Differences… |What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run. |

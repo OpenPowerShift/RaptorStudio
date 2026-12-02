@@ -1153,7 +1153,7 @@ def save_version_icon(colour: str) -> QIcon:
 
 
 def model_history_icon(colour: str) -> QIcon:
-    """Model History: editing steps in a list, with a jump-to marker."""
+    """Undo History: editing steps in a list, with a jump-to marker."""
     def draw(p: QPainter, c: QColor):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(_outline_pen(c))

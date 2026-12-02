@@ -84,7 +84,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Version History…",
         icon="history_clock_icon:text",
         tooltip=(
-            "Browse the versions you saved with Save version now; open one "
+            "Browse the versions you saved with Save Version Now; open one "
             "as a copy or restore it to the file"),
         handler="_open_history_dialog",
         enabled_when="has_file"),
@@ -1444,7 +1444,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         id="view.undo_history",
         shortcut="Ctrl+Shift+H",
         attr="_undo_history_action",
-        text="Model History",
+        text="Undo History",
         icon="model_history_icon:text",
         tooltip=(
             "Browse the model's retained undo steps and jump to one "

@@ -889,7 +889,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Version History\u2026",
-   "tooltip": "Browse the versions you saved with Save version now; open one as a copy or restore it to the file\n\nUnavailable: this model has not been saved yet \u2014 use Save As"
+   "tooltip": "Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file\n\nUnavailable: this model has not been saved yet \u2014 use Save As"
   },
   "_import_awb_action": {
    "checkable": false,
@@ -1810,7 +1810,7 @@
    "shortcuts": [
     "Ctrl+Shift+H"
    ],
-   "text": "Model History",
+   "text": "Undo History",
    "tooltip": "Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences\n\nUnavailable: open or create a model first"
   },
   "_validate_action": {

@@ -171,8 +171,13 @@ class Backstage(QWidget):
             # A setting, not a command: the button says whether it is on,
             # and toggling it keeps the File view open so that shows.
             def show(_on: bool = False, b=btn, a=action) -> None:
-                b.setText(a.text() + ": " + (i18n.tr("On") if a.isChecked()
-                                             else i18n.tr("Off")))
+                # A tick box in front, and the word after it (the glyph
+                # alone is not read out by a screen reader).
+                b.setText(("\u2611  " if a.isChecked() else "\u2610  ")
+                          + a.text() + ": "
+                          + (i18n.tr("On") if a.isChecked()
+                             else i18n.tr("Off")))
+                b.setAccessibleName(a.text())
                 b.setToolTip(a.toolTip())
             action.toggled.connect(show)
             action.changed.connect(show)

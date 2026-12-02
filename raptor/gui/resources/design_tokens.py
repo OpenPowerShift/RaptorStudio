@@ -952,19 +952,22 @@ def _build_stylesheet(c: dict) -> str:
     }}
     /* Draw checkbox/radio indicators from tokens: on the light theme's pale
        surface the platform default all but vanishes. Both themes then show
-       a clear bordered box with an accent fill when checked. */
+       a clear bordered box with an accent fill when checked. The unticked
+       outline is the muted text colour: the hairline `border` token is only
+       about 1.4:1 on the dark surface, and an unticked box all but vanished
+       in dark message boxes. */
     QCheckBox::indicator, QGroupBox::indicator,
     QMenu::indicator:non-exclusive {{
         width: 15px;
         height: 15px;
-        border: 1px solid {c['border']};
+        border: 1px solid {c['muted']};
         border-radius: 3px;
         background: {c['input_bg']};
     }}
     QRadioButton::indicator, QMenu::indicator:exclusive {{
         width: 15px;
         height: 15px;
-        border: 1px solid {c['border']};
+        border: 1px solid {c['muted']};
         border-radius: 8px;
         background: {c['input_bg']};
     }}

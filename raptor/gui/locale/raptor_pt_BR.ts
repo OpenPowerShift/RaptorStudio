@@ -222,8 +222,8 @@
       <translation>Histórico de versões…</translation>
     </message>
     <message>
-      <source>Browse the versions you saved with Save version now; open one as a copy or restore it to the file</source>
-      <translation>Veja as versões que você salvou com Salvar versão agora; abra uma como cópia ou restaure-a no arquivo</translation>
+      <source>Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file</source>
+      <translation>Veja as versões salvas com Salvar versão agora; abra uma como cópia ou restaure-a no arquivo</translation>
     </message>
     <message>
       <source>Remove Results from File…</source>
@@ -1246,8 +1246,8 @@
       <translation>Mostrar o painel Tabelas de dados — cada bloco/nó em uma grade editável</translation>
     </message>
     <message>
-      <source>Model History</source>
-      <translation>Histórico do modelo</translation>
+      <source>Undo History</source>
+      <translation>Histórico de desfazer</translation>
     </message>
     <message>
       <source>Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences</source>
@@ -4261,6 +4261,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Projetos Availability Workbench (*.awb);;Todos os arquivos (*)</translation>
     </message>
     <message>
+      <source>Restore Version</source>
+      <translation>Restaurar versão</translation>
+    </message>
+    <message>
       <source>Save RBD File As</source>
       <translation>Salvar arquivo RBD como</translation>
     </message>
@@ -4329,18 +4333,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Layout exportado como está</translation>
     </message>
     <message>
-      <source>Load the version from {when} and its results into the window?</source>
-      <translation>Carregar a versão de {when} e seus resultados na janela?</translation>
-    </message>
-    <message>
-      <source>Load the version from {when} into the window?</source>
-      <translation>Carregar a versão de {when} na janela?</translation>
-    </message>
-    <message>
-      <source>Restore Version</source>
-      <translation>Restaurar versão</translation>
-    </message>
-    <message>
       <source>File Already Open</source>
       <translation>Arquivo já aberto</translation>
     </message>
@@ -4369,6 +4361,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha ao restaurar</translation>
     </message>
     <message>
+      <source>Your unsaved changes are discarded.</source>
+      <translation>Suas alterações não salvas são descartadas.</translation>
+    </message>
+    <message>
       <source>This model is marked as overwrite-protected: it cannot be restored. Save a copy instead.</source>
       <translation>Este modelo está marcado como protegido contra sobrescrita: ele não pode ser restaurado. Salve uma cópia em vez disso.</translation>
     </message>
@@ -4385,12 +4381,28 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Versões não copiadas</translation>
     </message>
     <message>
+      <source>Restore {which} and its results?</source>
+      <translation>Restaurar {which} e seus resultados?</translation>
+    </message>
+    <message>
+      <source>Restore {which}?</source>
+      <translation>Restaurar {which}?</translation>
+    </message>
+    <message>
       <source>{name} is not changed until you save. When you do, the file as it is now is kept first as a "Before restore" version, so this is reversible.</source>
       <translation>{name} não é alterado até você salvar. Ao salvar, o arquivo como está agora é guardado antes como uma versão "Antes de restaurar", então isto é reversível.</translation>
     </message>
     <message>
-      <source>Restored the version from {when}; save to write it to {name}</source>
-      <translation>Versão de {when} restaurada; salve para gravá-la em {name}</translation>
+      <source>Restored {which}; save to write it to {name}</source>
+      <translation>Restaurou {which}; salve para gravá-la em {name}</translation>
+    </message>
+    <message>
+      <source>Save first and restore</source>
+      <translation>Salvar primeiro e restaurar</translation>
+    </message>
+    <message>
+      <source>Restore and discard changes</source>
+      <translation>Restaurar e descartar alterações</translation>
     </message>
     <message>
       <source>Open Version Failed</source>
@@ -4409,8 +4421,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivo salvo: {name} (somente o modelo — execute o modelo para incluir resultados)</translation>
     </message>
     <message>
-      <source>Save and delete</source>
-      <translation>Salvar e excluir</translation>
+      <source>Restored {which}</source>
+      <translation>Restaurou {which}</translation>
     </message>
     <message>
       <source>Saved: {name}</source>
@@ -4437,8 +4449,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>{message} — {n} versões trazidas junto</translation>
     </message>
     <message>
-      <source>{name} has unsaved changes. Deleting from the file writes it, so your changes are saved too.</source>
-      <translation>{name} tem alterações não salvas. Excluir do arquivo o grava, então suas alterações também são salvas.</translation>
+      <source>Save and delete</source>
+      <translation>Salvar e excluir</translation>
     </message>
     <message>
       <source>{name} was not changed:
@@ -4447,6 +4459,18 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>{name} não foi alterado:
 
 {exc}</translation>
+    </message>
+    <message>
+      <source>Opened {which} and its results as an unsaved model — Save As to keep it</source>
+      <translation>Abriu {which} e seus resultados como um modelo não salvo — use Salvar como para guardá-lo</translation>
+    </message>
+    <message>
+      <source>Opened {which} as an unsaved model — Save As to keep it</source>
+      <translation>Abriu {which} como um modelo não salvo — use Salvar como para guardá-lo</translation>
+    </message>
+    <message>
+      <source>The current file is recorded in History first, so this is reversible.</source>
+      <translation>O arquivo atual é registrado primeiro no Histórico, então isto é reversível.</translation>
     </message>
     <message>
       <source>Saved: {name} ({runs:,} run of results included)</source>
@@ -4467,6 +4491,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>{new} was saved, but its versions could not be copied ({exc}). They are still listed under {old}.</source>
       <translation>{new} foi salvo, mas suas versões não puderam ser copiadas ({exc}). Elas continuam listadas em {old}.</translation>
+    </message>
+    <message>
+      <source>{name} has unsaved changes. Deleting from the file writes it, so your changes are saved too.</source>
+      <translation>{name} tem alterações não salvas. Excluir do arquivo o grava, então suas alterações também são salvas.</translation>
+    </message>
+    <message>
+      <source>Replace {name} with {which}?</source>
+      <translation>Substituir {name} por {which}?</translation>
     </message>
     <message>
       <source>Select one or more elements first, then Zoom to Selection</source>
@@ -4613,8 +4645,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Nenhuma descrição. Pressione Editar para adicionar uma (Markdown compatível).</translation>
     </message>
     <message>
-      <source>Versions are snapshots you save yourself; saving the model does not add one.</source>
-      <translation>As versões são instantâneos que você mesmo salva; salvar o modelo não adiciona uma.</translation>
+      <source>Before restore</source>
+      <translation>Antes de restaurar</translation>
     </message>
     <message>
       <source>Where versions are kept</source>
@@ -4649,40 +4681,16 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Aviso sobre o tamanho do histórico</translation>
     </message>
     <message>
-      <source>Open as copy</source>
-      <translation>Abrir como cópia</translation>
-    </message>
-    <message>
-      <source>Open this version in a new window as an unsaved model</source>
-      <translation>Abrir esta versão em uma nova janela como um modelo não salvo</translation>
-    </message>
-    <message>
-      <source>Restore to file</source>
-      <translation>Restaurar no arquivo</translation>
-    </message>
-    <message>
       <source>Write this version over the model file (asks first)</source>
       <translation>Gravar esta versão sobre o arquivo do modelo (pergunta antes)</translation>
-    </message>
-    <message>
-      <source>Label…</source>
-      <translation>Rótulo…</translation>
     </message>
     <message>
       <source>Name this version to find it again</source>
       <translation>Nomear esta versão para encontrá-la depois</translation>
     </message>
     <message>
-      <source>Save version now…</source>
-      <translation>Salvar versão agora…</translation>
-    </message>
-    <message>
       <source>Save the current state as a version (saves unsaved edits first)</source>
       <translation>Salvar o estado atual como uma versão (salva antes as edições não salvas)</translation>
-    </message>
-    <message>
-      <source>Delete version</source>
-      <translation>Excluir versão</translation>
     </message>
     <message>
       <source>model only</source>
@@ -4741,6 +4749,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>auto</translation>
     </message>
     <message>
+      <source>Versions are snapshots you save yourself; saving the model does not add one, except an automatic Before restore version when you restore.</source>
+      <translation>As versões são instantâneos que você mesmo salva; salvar o modelo não adiciona uma, exceto uma versão automática Antes de restaurar quando você restaura.</translation>
+    </message>
+    <message>
       <source>Saved versions no longer keep results; results are kept only in your model files.</source>
       <translation>As versões salvas não guardam mais resultados; os resultados ficam só nos seus arquivos de modelo.</translation>
     </message>
@@ -4749,11 +4761,31 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>O arquivo do modelo está ausente; não há nada para registrar</translation>
     </message>
     <message>
-      <source>No versions yet. Save version now keeps the current state.</source>
+      <source>No versions yet. Save Version Now keeps the current state.</source>
       <translation>Ainda não há versões. Salvar versão agora guarda o estado atual.</translation>
     </message>
     <message>
-      <source>Delete version's results…</source>
+      <source>Open as Copy</source>
+      <translation>Abrir como cópia</translation>
+    </message>
+    <message>
+      <source>Restore…</source>
+      <translation>Restaurar…</translation>
+    </message>
+    <message>
+      <source>Label…</source>
+      <translation>Rótulo…</translation>
+    </message>
+    <message>
+      <source>Save Version Now…</source>
+      <translation>Salvar versão agora…</translation>
+    </message>
+    <message>
+      <source>Delete Version…</source>
+      <translation>Excluir versão…</translation>
+    </message>
+    <message>
+      <source>Delete Version's Results…</source>
       <translation>Excluir resultados da versão…</translation>
     </message>
     <message>
@@ -4809,8 +4841,8 @@ Salvá-las?</translation>
       <translation>Excluir resultados da versão</translation>
     </message>
     <message>
-      <source>Delete the results kept with the version "{name}"? The version keeps its model. {name_file} gets about {size} smaller.</source>
-      <translation>Excluir os resultados guardados com a versão "{name}"? A versão mantém seu modelo. {name_file} fica cerca de {size} menor.</translation>
+      <source>Delete the results kept with the version {name}? The version keeps its model. {name_file} gets about {size} smaller.</source>
+      <translation>Excluir os resultados guardados com a versão {name}? A versão mantém o modelo. {name_file} fica cerca de {size} menor.</translation>
     </message>
     <message>
       <source>Delete results</source>
@@ -4821,8 +4853,8 @@ Salvá-las?</translation>
       <translation>Excluir versão</translation>
     </message>
     <message>
-      <source>Delete the version "{name}" from {name_file}? Its model and any results kept with it are removed; the file gets about {size} smaller.</source>
-      <translation>Excluir a versão "{name}" de {name_file}? Seu modelo e os resultados guardados com ela são removidos; o arquivo fica cerca de {size} menor.</translation>
+      <source>Delete the version {name} from {name_file}? Its model and any results kept with it are removed; the file gets about {size} smaller.</source>
+      <translation>Excluir a versão {name} de {name_file}? O modelo e os resultados guardados com ela são removidos; o arquivo fica cerca de {size} menor.</translation>
     </message>
     <message>
       <source>block</source>
@@ -4865,12 +4897,8 @@ Salvá-las?</translation>
       <translation>Uma versão guarda só o modelo, não os seus resultados.</translation>
     </message>
     <message>
-      <source>Restore…</source>
-      <translation>Restaurar…</translation>
-    </message>
-    <message>
-      <source>Delete version…</source>
-      <translation>Excluir versão…</translation>
+      <source>Open this version in a new window as an unsaved model</source>
+      <translation>Abrir esta versão em uma nova janela como um modelo não salvo</translation>
     </message>
     <message>
       <source>Save the file and keep this state as a version inside it</source>
@@ -4885,7 +4913,7 @@ Salvá-las?</translation>
       <translation>Não foi possível ler o modelo aberto para comparação.</translation>
     </message>
     <message>
-      <source>No version to compare with yet. Save version now makes this the first one.</source>
+      <source>No version to compare with yet. Save Version Now makes this the first one.</source>
       <translation>Ainda não há versão para comparar. Salvar versão agora cria a primeira.</translation>
     </message>
     <message>
@@ -4941,7 +4969,7 @@ Salvá-las?</translation>
       <translation>Tamanho do arquivo: {total}. Versões: {versions} ({n}), dos quais resultados: {results}.</translation>
     </message>
     <message>
-      <source>Current — no versions yet. Use Save version now to keep this state.</source>
+      <source>Current — no versions yet. Use Save Version Now to keep this state.</source>
       <translation>Atual — ainda não há versões. Use Salvar versão agora para guardar este estado.</translation>
     </message>
     <message>
@@ -4989,6 +5017,10 @@ Salvá-las?</translation>
       <translation>Este histórico passou de %1. As versões que você salva nunca são apagadas automaticamente; remova as que não precisa mais com Excluir versão.</translation>
     </message>
     <message>
+      <source>File size: {total}. No saved versions.</source>
+      <translation>Tamanho do arquivo: {total}. Nenhuma versão salva.</translation>
+    </message>
+    <message>
       <source>Current — same as the version saved %1</source>
       <translation>Atual — igual à versão salva em %1</translation>
     </message>
@@ -5021,12 +5053,24 @@ Salvá-las?</translation>
       <translation>Salva em {when} ({size}).</translation>
     </message>
     <message>
-      <source>Delete the version from %1?
+      <source>Delete the version %1?
 
 The model file is not changed.</source>
-      <translation>Excluir a versão de %1?
+      <translation>Excluir a versão %1?
 
 O arquivo do modelo não é alterado.</translation>
+    </message>
+    <message>
+      <source>{name_file} has unsaved changes. Deleting saves the file, including your unsaved changes.</source>
+      <translation>{name_file} tem alterações não salvas. Excluir salva o arquivo, incluindo suas alterações não salvas.</translation>
+    </message>
+    <message>
+      <source>with its results, if it kept them</source>
+      <translation>com seus resultados, se os guardou</translation>
+    </message>
+    <message>
+      <source>Has a description</source>
+      <translation>Tem uma descrição</translation>
     </message>
     <message>
       <source>This version could not be read as a model:</source>
@@ -5975,6 +6019,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Tema escuro</translation>
     </message>
     <message>
+      <source>Clear Results</source>
+      <translation>Limpar resultados</translation>
+    </message>
+    <message>
       <source>Copy an element, then select the elements to paste onto</source>
       <translation>Copie um elemento e selecione os elementos onde colar</translation>
     </message>
@@ -6051,6 +6099,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Erros no modelo precisam ser corrigidos antes de simular — veja o ícone ✗ (aba Modelo)</translation>
     </message>
     <message>
+      <source>Clear</source>
+      <translation>Limpar</translation>
+    </message>
+    <message>
       <source>Escape — stop requested</source>
       <translation>Escape — parada solicitada</translation>
     </message>
@@ -6089,6 +6141,10 @@ Continuar?</translation>
     <message>
       <source>Finishing the save, then closing</source>
       <translation>Concluindo o salvamento e depois fechando</translation>
+    </message>
+    <message>
+      <source>Clear the results on screen? {name} holds saved results; they are removed from the file when you next save.</source>
+      <translation>Limpar os resultados na tela? {name} contém resultados salvos; eles são removidos do arquivo na próxima vez que você salvar.</translation>
     </message>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
@@ -6739,6 +6795,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Arquivo grande</translation>
     </message>
     <message>
+      <source>A large .rbds is slow to open and to compare in version control.</source>
+      <translation>Um .rbds grande demora para abrir e para comparar no controle de versão.</translation>
+    </message>
+    <message>
       <source>Remove Results from File</source>
       <translation>Remover resultados do arquivo</translation>
     </message>
@@ -6755,16 +6815,16 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Remover resultados</translation>
     </message>
     <message>
-      <source>{name} holds results that are no longer on screen; the next Save writes it without them.</source>
-      <translation>{name} contém resultados que não estão mais na tela; o próximo Salvar o grava sem eles.</translation>
+      <source>{name} still holds saved results; the next Save removes them. Remove Results from File and turning off Save Results in File do the same.</source>
+      <translation>{name} ainda contém resultados salvos; o próximo Salvar os remove. Remover resultados do arquivo e desativar Salvar resultados no arquivo fazem o mesmo.</translation>
     </message>
     <message>
-      <source>The results on screen are not in {name} yet; the next Save writes them.</source>
-      <translation>Os resultados na tela ainda não estão em {name}; o próximo Salvar os grava.</translation>
+      <source>{name} holds results that are no longer on screen; the next Save removes them.</source>
+      <translation>{name} contém resultados que não estão mais na tela; o próximo Salvar os remove.</translation>
     </message>
     <message>
-      <source>Results: not yet saved</source>
-      <translation>Resultados: ainda não salvos</translation>
+      <source>Results: removed on next Save</source>
+      <translation>Resultados: removidos no próximo Salvar</translation>
     </message>
     <message>
       <source>An .rbd file cannot hold results. Save As .rbds or .rbdz to keep them.</source>
@@ -6791,16 +6851,40 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Salvar mesmo assim</translation>
     </message>
     <message>
-      <source>Saving the results makes this .rbds about {size}. An .rbdz stores the same results in about {zsize} (compressed).</source>
-      <translation>Salvar os resultados deixa este .rbds com cerca de {size}. Um .rbdz guarda os mesmos resultados em cerca de {zsize} (comprimido).</translation>
-    </message>
-    <message>
       <source>Remove the saved results from {name}? The model is not changed.</source>
       <translation>Remover os resultados salvos de {name}? O modelo não muda.</translation>
     </message>
     <message>
+      <source>The next Save removes the saved results from {name}.</source>
+      <translation>O próximo Salvar remove os resultados salvos de {name}.</translation>
+    </message>
+    <message>
       <source>Removed the saved results from {name}; the results on screen are unchanged</source>
       <translation>Resultados salvos removidos de {name}; os resultados na tela não mudaram</translation>
+    </message>
+    <message>
+      <source>Saving the results makes {name} about {size}. An .rbdz stores the same results in about {zsize} (compressed).</source>
+      <translation>Salvar os resultados deixa {name} com cerca de {size}. Um .rbdz guarda os mesmos resultados em cerca de {zsize} (compactado).</translation>
+    </message>
+    <message>
+      <source>Remove the saved results from {name} when you next save? {name} has unsaved changes, so the file keeps its results until then. The model is not changed.</source>
+      <translation>Remover os resultados salvos de {name} na próxima vez que você salvar? {name} tem alterações não salvas, então o arquivo mantém seus resultados até lá. O modelo não é alterado.</translation>
+    </message>
+    <message>
+      <source>The next Save removes the saved results from {name} and from {n} saved version.</source>
+      <translation>O próximo Salvar remove os resultados salvos de {name} e de {n} versão salva.</translation>
+    </message>
+    <message>
+      <source>The next Save removes the saved results from {name} and from {n} saved versions.</source>
+      <translation>O próximo Salvar remove os resultados salvos de {name} e de {n} versões salvas.</translation>
+    </message>
+    <message>
+      <source>Removed the saved results from {name} and from {n} saved version; the results on screen are unchanged</source>
+      <translation>Removeu os resultados salvos de {name} e de {n} versão salva; os resultados na tela não foram alterados</translation>
+    </message>
+    <message>
+      <source>Removed the saved results from {name} and from {n} saved versions; the results on screen are unchanged</source>
+      <translation>Removeu os resultados salvos de {name} e de {n} versões salvas; os resultados na tela não foram alterados</translation>
     </message>
     <message>
       <source>{name} will save the results on screen when you save</source>
@@ -6815,16 +6899,16 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Resultados: salvos no arquivo ({size})</translation>
     </message>
     <message>
-      <source>The results on screen are saved in {name}.</source>
-      <translation>Os resultados na tela estão salvos em {name}.</translation>
+      <source>The results on screen are saved in {name}, where they take {size}.</source>
+      <translation>Os resultados na tela estão salvos em {name}, onde ocupam {size}.</translation>
     </message>
     <message>
-      <source>The next Save removes the saved results from {name}</source>
-      <translation>O próximo Salvar remove os resultados salvos de {name}</translation>
+      <source>Results: not yet saved (about {size} when saved)</source>
+      <translation>Resultados: ainda não salvos (cerca de {size} ao salvar)</translation>
     </message>
     <message>
-      <source>{name} still holds saved results; the next Save removes them.</source>
-      <translation>{name} ainda contém resultados salvos; o próximo Salvar os remove.</translation>
+      <source>The results on screen are not in {name} yet; the next Save writes them, about {size}.</source>
+      <translation>Os resultados na tela ainda não estão em {name}; o próximo Salvar os grava, cerca de {size}.</translation>
     </message>
     <message>
       <source>{name} does not save results. Turn on "Save results in this file" to keep them.</source>
@@ -7555,6 +7639,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Preparando medidas de importância…</translation>
     </message>
     <message>
+      <source>Save Options</source>
+      <translation>Opções de salvamento</translation>
+    </message>
+    <message>
       <source>Save results in this file ({runs:,} run on screen)</source>
       <translation>Salvar resultados neste arquivo ({runs:,} execução na tela)</translation>
     </message>
@@ -7579,8 +7667,20 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Salvar resultados neste arquivo (nenhum na tela ainda)</translation>
     </message>
     <message>
-      <source>Save As — {name}</source>
-      <translation>Salvar como — {name}</translation>
+      <source>Options for saving {name}</source>
+      <translation>Opções para salvar {name}</translation>
+    </message>
+    <message>
+      <source>{new} cannot keep the results saved with versions: the versions are brought along as models only.</source>
+      <translation>{new} não pode guardar os resultados salvos com versões: as versões são trazidas somente como modelos.</translation>
+    </message>
+    <message>
+      <source>{n} version keeps results ({size}). {new} cannot keep them: it is brought along as a model only, and the results are lost.</source>
+      <translation>{n} versão guarda resultados ({size}). {new} não pode guardá-los: ela vem apenas como modelo e os resultados são perdidos.</translation>
+    </message>
+    <message>
+      <source>{n} versions keep results ({size}). {new} cannot keep them: they are brought along as models only, and the results are lost.</source>
+      <translation>{n} versões guardam resultados ({size}). {new} não pode guardá-los: elas vêm apenas como modelos e os resultados são perdidos.</translation>
     </message>
     <message>
       <source>{new} will start with no versions. The version stays with {old} and appears again when you open it.</source>
@@ -7589,10 +7689,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>{new} will start with no versions. The {n} versions stay with {old} and appear again when you open it.</source>
       <translation>{new} começará sem versões. As {n} versões ficam com {old} e aparecem de novo quando você o abrir.</translation>
-    </message>
-    <message>
-      <source>{new} cannot keep the results saved with versions: the versions are brought along as models only.</source>
-      <translation>{new} não pode guardar os resultados salvos com versões: as versões são trazidas somente como modelos.</translation>
     </message>
     <message>
       <source>Saving {name}… {percent} %</source>
@@ -7637,6 +7733,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>There are no results on screen to keep. Run the model first to keep its results with the version.</source>
       <translation>Não há resultados na tela para guardar. Execute o modelo primeiro para guardar seus resultados com a versão.</translation>
+    </message>
+    <message>
+      <source>The results on screen were produced before your unsaved edits, so they may not match the model saved with this version.</source>
+      <translation>Os resultados na tela foram produzidos antes das suas edições não salvas, então podem não corresponder ao modelo salvo com esta versão.</translation>
     </message>
     <message>
       <source>Include the results on screen</source>
@@ -7723,10 +7823,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>O Advisor não tem constatações para esta execução.</translation>
-    </message>
-    <message>
-      <source>Clear</source>
-      <translation>Limpar</translation>
     </message>
     <message>
       <source>Filter rows</source>
@@ -7997,8 +8093,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>A variação desta entrada não pode ser distinguida do ruído com esta contagem de ensaios; execute mais ensaios antes de aplicar qualquer extremo</translation>
     </message>
     <message>
-      <source>Model History</source>
-      <translation>Histórico do modelo</translation>
+      <source>Undo History</source>
+      <translation>Histórico de desfazer</translation>
     </message>
     <message>
       <source>Model history steps</source>
