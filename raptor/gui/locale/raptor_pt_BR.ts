@@ -234,8 +234,8 @@
       <translation>Fechar</translation>
     </message>
     <message>
-      <source>Close the current model (with save prompt)</source>
-      <translation>Fechar o modelo atual (com aviso para salvar)</translation>
+      <source>Close the current model (with save prompt); with other models open, close this window and switch to another</source>
+      <translation>Fechar o modelo atual (com aviso para salvar); com outros modelos abertos, fecha esta janela e passa para outra</translation>
     </message>
     <message>
       <source>Quit</source>

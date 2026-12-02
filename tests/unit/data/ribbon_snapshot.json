@@ -326,7 +326,7 @@
     "Ctrl+W"
    ],
    "text": "Close",
-   "tooltip": "Close the current model (with save prompt) (Ctrl+W)\n\nUnavailable: open or create a model first"
+   "tooltip": "Close the current model (with save prompt); with other models open, close this window and switch to another (Ctrl+W)\n\nUnavailable: open or create a model first"
   },
   "_collapse_action": {
    "checkable": false,

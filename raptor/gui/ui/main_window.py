@@ -1954,6 +1954,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # Help follows the model window the user is working in.
             from raptor.gui.ui.help_service import note_window_activated
             note_window_activated(self)
+            # File > Close in another window brings this one forward
+            # when it was the last one used.
+            from raptor.gui import open_models
+            open_models.note_activated(self)
         super().changeEvent(event)
 
     def keyReleaseEvent(self, event):
