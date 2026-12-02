@@ -212,8 +212,8 @@ def _meets(value: float | None, op: str | None, target: float | None) -> bool | 
 
 def _capacity_verdict(per_run: list[dict], units: str,
                       target: float | None) -> str:
-    """"Capacity delivered 97.8 % against the capacity target 95 %: met
-    (every run met the capacity target)", or "" with no target or no
+    """"Capacity delivered 97.8 % against the capacity target 95 %: met;
+    every run met the capacity target", or "" with no target or no
     capacity-weighted availability in the runs."""
     if target is None:
         return ""
@@ -227,9 +227,9 @@ def _capacity_verdict(per_run: list[dict], units: str,
            f"missed by {100.0 * (target - value):.3g} points")
     done, total = split_at(values, target, ">=")
     return (f"Capacity delivered {_fmt(value, field_name, units)} against the "
-            f"capacity target {_fmt(target, field_name, units)}: {gap} ("
+            f"capacity target {_fmt(target, field_name, units)}: {gap}; "
             + proportion_text(done, total).replace(
-                "met the target", "met the capacity target") + ").")
+                "met the target", "met the capacity target") + ".")
 
 
 def _headline(per_run: list[dict], units: str, requirements: list[dict],

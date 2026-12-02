@@ -69,7 +69,7 @@ def test_a_target_is_judged_by_its_own_comparison(op, met):
     assert meets(4.0, 5.0, "<=") and not meets(4.0, 5.0, ">=")
     story = build([{"mdt": v, "availability": 0.9} for v in (4.0, 9.0, 9.0)],
                   units="hours", requirements=[{"metric": "mdt", "op": "<=", "value": 5}])
-    assert story.met == 1 and story.proportion == "1 of 3 runs met the target"
+    assert story.met == 1 and story.proportion == "1 of 3 runs (33.3 %) met the target"
 
 
 def test_a_reliability_gap_is_not_turned_into_hours():
