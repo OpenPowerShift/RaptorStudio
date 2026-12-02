@@ -419,6 +419,9 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     straight from the lost flow to its causes (no hierarchy roll-up
     needed), and `show_delivered=False` leaves out the delivered branch so
     a small loss fills the figure.
+
+    When the run's model has been edited since the run, the result says so
+    (`stale: true` and a `stale_warning`).
     """
     from raptor.api.insight import charts, drivers
     from raptor.api.run import run_dir
@@ -513,4 +516,13 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
         from raptor.render.charts_svg import render
         data["svg"] = render(spec, page=page)
     lines = charts.text_lines(spec)
-    return ok(data, "\n".join([f"**{spec.title}** — {spec.caption}", *lines[1:]]))
+    md = "\n".join([f"**{spec.title}** — {spec.caption}", *lines[1:]])
+    from raptor.api.run import run_staleness
+    from raptor.api.run_tables import read_summary
+    staleness = run_staleness(ws, read_summary(run_dir(ws, run_id), run_id))
+    if staleness is not None:
+        data["stale"] = staleness["stale"]
+        if staleness["warning"]:
+            data["stale_warning"] = staleness["warning"]
+            md = f"**{staleness['warning']}**\n\n" + md
+    return ok(data, md)

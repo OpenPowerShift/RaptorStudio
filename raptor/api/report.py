@@ -51,6 +51,11 @@ def report_content(workspace: Any, run_id: str, *, title: str | None = None,
     rbd = workspace.get(model_id).rbd if model_id else None
     name = str(summary.get("model_name") or "model")
     content = ReportContent(title=title or name)
+    from raptor.api.run import run_staleness
+    staleness = run_staleness(workspace, summary, rbd=rbd) if rbd is not None else None
+    if staleness is not None and staleness["warning"]:
+        # the diagram and inputs below are the model as it is now
+        content.warnings.append(staleness["warning"])
     if rbd is not None:
         content.info = run_info(rbd, model=name, runs=int(summary.get("num_runs") or 0),
                                 units=str(summary.get("units") or ""),

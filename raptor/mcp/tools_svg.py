@@ -59,7 +59,9 @@ def render_diagram_svg(
     filled by its worst severity (red error, yellow warning, blue advice or
     note) with the number of findings under it and the findings in its
     title, and each hierarchy counts what is flagged inside it; it needs no
-    run, and `run_id` adds the run's findings.
+    run, and `run_id` adds the run's findings. When the model has been
+    edited since that run, the result says so (`stale: true` and a
+    `stale_warning`): the layer shows the old run on the new model.
 
     `level` is 0 for the top level or a **hierarchy id** (not a depth).
     `zoom_to` frames the named elements on that level, padded by `margin`
@@ -89,6 +91,12 @@ def render_diagram_svg(
     elif run_id:
         raise ValueError("run_id is only used with layer='downtime-share', "
                          "'lost-capacity' or 'advisor'")
+    staleness = None
+    if run_id:
+        from raptor.api.run import run_dir, run_staleness
+        from raptor.api.run_tables import read_summary
+        staleness = run_staleness(
+            ws, read_summary(run_dir(ws, run_id), run_id), rbd=handle.rbd)
     svg, meta = render_svg(handle.rbd, level=level, highlight=highlight or [],
                            zoom_to=zoom_to or [], margin=margin, theme=theme,
                            include_annotations=include_annotations,
@@ -115,6 +123,11 @@ def render_diagram_svg(
     elif layer_data is not None:
         md += (f" Layer: {layer_data['measure']} from run `{run_id}`, "
                f"{meta['layer']['elements_marked']} element(s) marked on this level.")
+    if staleness is not None:
+        data["stale"] = staleness["stale"]
+        if staleness["warning"]:
+            data["stale_warning"] = staleness["warning"]
+            md = f"**{staleness['warning']}**\n\n" + md
     if inline:
         md += "\n\n```svg\n" + svg + "```"
     else:

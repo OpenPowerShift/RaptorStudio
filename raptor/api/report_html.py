@@ -112,6 +112,9 @@ class ReportContent:
     #: Outages and working time over all runs: the cover's "time between
     #: outages" (Raptor's MTBDE is a floor when outages are rare).
     outage_rate: OutageRate | None = None
+    #: Printed boxed on the cover, before anything else: what makes the
+    #: whole report suspect (the model was edited after the run).
+    warnings: list[str] = field(default_factory=list)
 
 
 # --------------------------------------------------------------------------
@@ -292,6 +295,7 @@ def _cover(content: ReportContent) -> str:
              f'<h1 id="top">{_e(content.title)}</h1>',
              '<p class="subtitle">Reliability block diagram report</p>',
              f'<p class="meta">{_e(meta)}</p>' if meta else ""]
+    parts += [f'<p class="warning">{_e(w)}</p>' for w in content.warnings]
     if content.info is not None:
         rows = "".join(f"<tr><th>{_e(k)}</th><td>{_e(v)}</td></tr>"
                        for k, v in content.info.rows())
@@ -609,6 +613,8 @@ table.checks th, table.checks td { border-bottom: 1px solid #e5e7eb;
 .note { font-size: 8pt; color: #6f7c8a; margin: 1mm 0 2mm 0; }
 
 .cover { padding-top: 30mm; }
+.warning { border: 1pt solid #b3261e; color: #b3261e; font-weight: 600;
+  padding: 2mm 3mm; margin: 0 0 6mm 0; }
 .subtitle { font-size: 13pt; color: #535e68; margin: 0 0 6mm 0; }
 .meta { color: #6f7c8a; margin-bottom: 10mm; }
 table.info { border-collapse: collapse; margin: 0 0 10mm 0; width: auto; }

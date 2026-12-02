@@ -687,6 +687,11 @@ def get_run_results(run_id: str, top: int = 10,
     replication's system figures; `per_run_detail=True` adds the nested
     per-element data, which on a large model is megabytes (use `get_table`
     with `results.per_run` to page it instead).
+
+    `model_hash` is the one `simulate` returned. `stale` is true, with a
+    one-line `stale_warning`, when the model has been edited since the run
+    (moving elements or changing the run settings does not count); it is
+    left out when that cannot be told (the model is closed).
     """
     from raptor.api.run import get_report as _report, run_dir
     from raptor.api.run_tables import read_per_run, read_summary
@@ -736,6 +741,7 @@ def get_run_results(run_id: str, top: int = 10,
         "run_id": run_id,
         "model_id": summary.get("model_id"),
         "model_name": summary.get("model_name"),
+        "model_hash": summary.get("model_hash"),
         "runs": summary.get("num_runs"),
         "units": summary.get("units"),
         "metrics": metrics,
@@ -752,6 +758,13 @@ def get_run_results(run_id: str, top: int = 10,
           f"{data['model_name']}.\n\n")
     if partial:
         md = f"**{partial}**\n\n" + md
+    from raptor.api.run import run_staleness
+    staleness = run_staleness(ws, summary)
+    if staleness is not None:
+        data["stale"] = staleness["stale"]
+        if staleness["warning"]:
+            data["stale_warning"] = staleness["warning"]
+            md = f"**{staleness['warning']}**\n\n" + md
     if metrics:
         md += "| metric | mean |\n|---|---|\n"
         for name, value in metrics.items():

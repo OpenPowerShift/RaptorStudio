@@ -201,6 +201,46 @@ def model_hash(rbd: RbdFile) -> str:
     return hashlib.sha256(render_rbds(content).encode("utf-8")).hexdigest()[:16]
 
 
+def model_results_hash(rbd: RbdFile) -> str:
+    """The hash that says whether a run still describes `rbd`: the GUI's
+    results guard (`raptor.core.run_manifest.model_results_hash`), which
+    leaves out positions and run settings (trial count, run length)."""
+    from raptor.core.run_manifest import model_results_hash as _hash
+    return _hash(rbd)
+
+
+#: The one line every surface shows over a run drawn on a changed model.
+STALE_WARNING = ("The model has changed since this run: these results "
+                 "describe the model as it was when it ran, not as it is "
+                 "now. Run it again for current results.")
+
+
+def run_staleness(workspace: Workspace, summary: dict[str, Any],
+                  rbd: RbdFile | None = None) -> dict[str, Any] | None:
+    """Whether the model has changed since the run `summary` describes.
+
+    Compares the run's stored `results_hash` with the current model's
+    (`rbd`, or else the run's own model when it is still open). Returns
+    ``{"stale": bool, "warning": str | None}``, or None when it cannot be
+    told: a run from before the hash was stored, or a model no longer open.
+    Only engineering content counts; moving a block or changing the trial
+    count does not make a run stale.
+    """
+    stored = summary.get("results_hash")
+    if not stored:
+        return None
+    if rbd is None:
+        model_id = summary.get("model_id")
+        if not model_id:
+            return None
+        try:
+            rbd = workspace.get(str(model_id)).rbd
+        except Exception:  # noqa: BLE001 - closed or unknown: cannot tell
+            return None
+    stale = model_results_hash(rbd) != stored
+    return {"stale": stale, "warning": STALE_WARNING if stale else None}
+
+
 def _rd_to_dict(rd: RunReportData) -> dict[str, object]:
     """Single RunReportData → flat dict (one per run), with the capacity
     and cost figures when the model has those analyses."""
@@ -889,6 +929,9 @@ def run(
         "model_id": model_id,
         "model_name": handle.name,
         "model_hash": mhash,
+        # what `run_staleness` compares: the GUI's "do these results still
+        # describe this model?" hash (layout and run settings left out)
+        "results_hash": model_results_hash(sim_rbd),
         "num_runs": len(report_data),
         "requested_runs": effective_runs,
         "units": model_units(sim_rbd),
@@ -1099,6 +1142,9 @@ def run_isolated(
         summary["isolation"] = record.to_dict()
         summary["model_name"] = result.model_name
         summary["model_id"] = model_id
+        # staleness is judged against the source model, which is the one
+        # the run is drawn on and reported against
+        summary["results_hash"] = model_results_hash(handle.rbd)
         summary_path.write_text(json.dumps(summary, indent=2, default=str))
     return result
 
