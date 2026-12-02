@@ -114,7 +114,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_close_file_action",
         text="Close",
         icon="close_file_icon:text",
-        tooltip="Close the current model (with save prompt)",
+        tooltip=("Close the current model (with save prompt); with other "
+                 "models open, close this window and switch to another"),
         handler="_close_current_file",
         enabled_when="can_close"),
     CommandSpec(
@@ -310,6 +311,18 @@ COMMANDS: tuple[CommandSpec, ...] = (
         on="toggled",
         enabled_when="model_open",
         checkable=True),
+    CommandSpec(
+        id="view.state_legend",
+        attr="_state_legend_action",
+        text="State Legend",
+        icon="state_legend_icon:text",
+        tooltip=("Show or hide the state colour key at the bottom right of "
+                 "the canvas while a Debug session, an animated run or "
+                 "Failure Effects View colours the blocks"),
+        handler="_set_state_legend_shown",
+        on="toggled",
+        checkable=True,
+        checked=True),
     CommandSpec(
         id="view.show_annotations",
         attr="_show_annotations_action",
@@ -1801,6 +1814,10 @@ LAYOUT: tuple[Page, ...] = (
                       # no longer fitted 1280 px
                       Btn("arrange.zoom_hierarchy"),
                       Btn("view.show_annotations"),
+                      # State Legend has no button: a fourth toggle in
+                      # this column added one and shrank View ▸ Appearance
+                      # at 1280 px on CI fonts. Preferences and
+                      # command search turn it on and off.
                       Btn("view.show_comment_notes")), priority=4),
        Group("Panels", (Btn("view.explorer_toggle"),
                         Btn("view.inspector_toggle"),

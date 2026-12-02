@@ -18,10 +18,11 @@ the command line and the MCP server.
 """
 from __future__ import annotations
 
+import contextlib
 import copy
 import itertools
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -144,6 +145,13 @@ class ChartsPage(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:  # noqa: PLR0915
         super().__init__(parent)
         self._entries: dict[str, _Entry] = {}
+        #: `deferred_rebuild` depth, and whether a rebuild was asked for
+        #: inside it
+        self._defer_depth = 0
+        self._rebuild_wanted = False
+        #: (runs merged, runs asked for) while a batch is still running:
+        #: the charts are partial and only the one on screen is built
+        self._partial: tuple[int, int] | None = None
         #: built charts by title (what the report and the old picker used)
         self._specs: dict[str, charts.ChartSpec] = {}
         self._build_errors: dict[str, str] = {}
@@ -273,6 +281,12 @@ class ChartsPage(QWidget):
         self.overview.chart_chosen.connect(self._open_chart)
         self.stack.addWidget(self.overview)
         rlay.addWidget(self.stack, 1)
+        #: "Partial: 120 of 500 runs" while a batch is still running
+        self.partial_label = QLabel("")
+        self.partial_label.setObjectName("SectionNote")
+        self.partial_label.setWordWrap(True)
+        self.partial_label.hide()
+        rlay.addWidget(self.partial_label)
         self.note = QLabel("")
         self.note.setObjectName("SectionNote")
         self.note.setWordWrap(True)
@@ -1021,9 +1035,16 @@ class ChartsPage(QWidget):
                    model_hierarchies: bool | None = None,
                    model_phases: bool | None = None,
                    currency: str | None = None,
-                   tags_changed: bool = False) -> None:
+                   tags_changed: bool = False,
+                   partial: tuple[int, int] | None = None) -> None:
         """Rebuild the list from whatever this result set has, money in
         `currency` (the model's; "$" when not given).
+
+        `partial` is (runs finished, runs asked for) while the batch is still
+        running: the page says so, marks each chart's subtitle (so an export
+        says so too) and builds only the chart on screen, as this is called
+        again and again as runs land. Results without it are final and clear
+        the mark.
 
         `drivers` says where the downtime attribution stands: ``ready``
         (given here, or none possible yet), ``pending`` (it can be worked
@@ -1037,6 +1058,7 @@ class ChartsPage(QWidget):
                         "model_hierarchies": model_hierarchies,
                         "model_phases": model_phases,
                         "currency": currency, "tags_changed": tags_changed}
+        self._set_partial(partial)
         self._sankey_auto = True
         if self._follow_canvas:
             self._scope = int(hierarchy) if hierarchy else None
@@ -1063,6 +1085,28 @@ class ChartsPage(QWidget):
         self._update_depth_menu()
         self._time_cache.clear()
         self._rebuild()
+
+    def _set_partial(self, partial: tuple[int, int] | None) -> None:
+        self._partial = (int(partial[0]), int(partial[1])) if partial else None
+        self.partial_label.setText(self.partial_text())
+        self.partial_label.setVisible(self._partial is not None)
+
+    @property
+    def partial(self) -> tuple[int, int] | None:
+        """(runs finished, runs asked for) while the charts are partial."""
+        return self._partial
+
+    def partial_text(self) -> str:
+        if self._partial is None:
+            return ""
+        done, total = self._partial
+        return i18n.tr("Partial: {done} of {total} runs, updating as runs "
+                       "finish").format(done=f"{done:,}", total=f"{total:,}")
+
+    def end_partial(self) -> None:
+        """The batch ended without new results (it failed): drop the mark."""
+        if self._partial is not None:
+            self._set_partial(None)
 
     def set_series(self, ao_runs: list[dict[str, Any]] | None,
                    cap_runs: list[dict[str, Any]] | None) -> None:
@@ -1107,7 +1151,32 @@ class ChartsPage(QWidget):
 
     # -- the list -------------------------------------------------------
 
-    def _rebuild(self) -> None:  # noqa: C901 - one list rebuild
+    @contextlib.contextmanager
+    def deferred_rebuild(self) -> Iterator[None]:
+        """Hold the chart list's rebuilds until the block ends, then rebuild
+        once if anything asked for one.
+
+        A result set reaches this page through several setters (the inputs,
+        the recorded plots, the cost series, the attribution when it lands),
+        and each rebuilt the whole list, building every chart: four times
+        per result set, most of the wait for the results on a big batch.
+        """
+        self._defer_depth += 1
+        try:
+            yield
+        finally:
+            self._defer_depth -= 1
+            if self._defer_depth == 0 and self._rebuild_wanted:
+                self._rebuild_wanted = False
+                self._rebuild()
+
+    def _rebuild(self) -> None:
+        if self._defer_depth:
+            self._rebuild_wanted = True
+            return
+        self._rebuild_now()
+
+    def _rebuild_now(self) -> None:  # noqa: C901, PLR0912 - one list rebuild
         self.stop_hops(reset=True, redraw=False)
         current = self.selected_key() or self._wanted
         heading_shown = self.selected_group()
@@ -1118,6 +1187,8 @@ class ChartsPage(QWidget):
         self._build_errors = {}
         self._specs = {}
         for entry in self._entries.values():
+            if self._partial is not None and entry.key != current:
+                continue            # built when shown (`_static_spec`)
             if not entry.missing and entry.key not in timecharts.TIME_CHARTS:
                 spec = self._safe(entry)
                 if spec is not None:
@@ -1853,7 +1924,7 @@ class ChartsPage(QWidget):
         elif entry.key == "capacity-sankey":
             spec = self._capacity_sankey_spec()
         elif entry.key == "hierarchy-hops":
-            static_spec = self._specs.get(entry.title)
+            static_spec = self._static_spec(entry)
             spec = (charts.hops_frame(static_spec, self._hops_frame)
                     if static_spec is not None else None)
         elif entry.key == "hierarchy-ribbon":
@@ -1866,7 +1937,7 @@ class ChartsPage(QWidget):
                 spec = None
         else:
             spec = (self._time_spec(entry.key) if entry.key in timecharts.TIME_CHARTS
-                    else self._specs.get(entry.title))
+                    else self._static_spec(entry))
         if spec is None:
             self._show_missing(
                 i18n.tr(entry.title),
@@ -1895,9 +1966,31 @@ class ChartsPage(QWidget):
         if entry.key in ("capacity-through-run", "capacity-band"):
             spec = self._apply_capacity_axis(spec)
         self.chart.setMinimumHeight(self._chart_height(spec))
-        self.chart.set_spec(chart_i18n.translate_spec(spec))
+        self.chart.set_spec(self._marked(chart_i18n.translate_spec(spec)))
         self.chart.setToolTip(spec.caption)
         self.stack.setCurrentWidget(self.chart_scroll)
+
+    def _marked(self, spec: charts.ChartSpec) -> charts.ChartSpec:
+        """`spec` with the partial-results mark in its subtitle, if partial
+        (a copy: the cached spec stays as built)."""
+        text = self.partial_text()
+        if not text or text in (spec.subtitle or ""):
+            return spec
+        spec = copy.copy(spec)
+        spec.subtitle = f"{spec.subtitle} · {text}" if spec.subtitle else text
+        return spec
+
+    def _static_spec(self, entry: _Entry) -> charts.ChartSpec | None:
+        """A chart that is not a chart over time, built on first need while
+        the results are partial (the list builds only the one on screen)."""
+        spec = self._specs.get(entry.title)
+        if (spec is None and self._partial is not None and not entry.missing
+                and entry.key not in timecharts.TIME_CHARTS
+                and entry.key not in self._build_errors):
+            spec = self._safe(entry)
+            if spec is not None:
+                self._specs[entry.title] = spec
+        return spec
 
     @staticmethod
     def _chart_height(spec: charts.ChartSpec) -> int:
@@ -2055,7 +2148,7 @@ class ChartsPage(QWidget):
                 return self._time_spec(key, quiet=True)
             run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
             return self._time_cache.get((key, run, self._y_floor))
-        return self._specs.get(entry.title)
+        return self._static_spec(entry) if build else self._specs.get(entry.title)
 
     def _thumb_cached(self, key: str, width: int) -> QPixmap | None:
         """The picture already drawn from the chart as it stands, if any."""

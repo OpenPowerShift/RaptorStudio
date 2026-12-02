@@ -499,6 +499,7 @@ def test_live_plot_catchup_is_skipped_during_importance(qapp):
 
     win._results.update_live_capacity = must_not_run
     win._results.update_live_ao = must_not_run
+    win._results.show_partial = must_not_run
     win._bg_poll_tick()
     assert win._results.has_results()
     assert win._bg_last_report_count == 1

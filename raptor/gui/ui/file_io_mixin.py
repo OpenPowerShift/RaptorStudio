@@ -186,13 +186,38 @@ class FileIoMixin(_Base):
         return dlg
 
     def _close_current_file(self):
-        """File ▸ Close: back to the no-model state (save prompt)."""
+        """File ▸ Close (save prompt). With another model window open,
+        this window closes and the most recently used other one comes
+        forward; the last window instead goes back to the no-model state
+        (the start page)."""
         if self._refuse_during_run("close the model"):
             return
         # The discard prompt must see the comment draft as part of the
         # model; otherwise Cancel/Don't Save loses/writes it too late.
         self._inspector.flush_pending_comment()
         if not self._confirm_discard_unsaved(closing=True, on_close=True):
+            return
+        from raptor.gui import open_models
+        target = open_models.most_recent_other(self)
+        if target is not None:
+            # The prompt is answered: Save left the model clean, Discard
+            # means its edits go. Clean, the window's own close (which
+            # unregisters it and tidies up) does not ask a second time.
+            was_dirty = self._dirty
+            self._dirty = False
+            if self.close():
+                self._clear_archive_results_temp()
+                if target.isMinimized():
+                    target.showNormal()
+                target.raise_()
+                target.activateWindow()
+                # Offscreen and some window managers deliver no activation
+                # event: record the choice here as well.
+                open_models.note_activated(target)
+                return
+            # Something refused the close (a save still finishing): keep
+            # this window as it was.
+            self._dirty = was_dirty
             return
         self._invalidate_step_session()
         # Closing the model is not an edit: always return the right-hand

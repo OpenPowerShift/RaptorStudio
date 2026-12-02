@@ -72,7 +72,7 @@ def test_result_stream_preview_is_bounded_and_exports_full(tmp_path):
         stream.close()
 
 
-def test_report_stage_progress_reports_each_run(qapp):
+def test_report_stage_progress_reports_the_final_results_step(qapp):
     rbd = load_model_file(FIXTURE)
     sink: list[str] = []
     stages: list[tuple[int, int, str]] = []
@@ -86,8 +86,9 @@ def test_report_stage_progress_reports_each_run(qapp):
     assert len(logs) == 2
     assert returned == []
     assert sink and sink[0].startswith("End_Of_Run Report for")
-    assert [s[0] for s in stages] == [1, 2, 2]
-    assert stages[-1][2] == "Final results report"
+    # Each run's End-of-Run block is written as the run finishes, so only
+    # the Final Results report is left to announce.
+    assert stages == [(2, 2, "Final results report")]
     assert final and final[0].startswith("Final_Results_Report for")
 
 
@@ -341,7 +342,7 @@ def test_an_aborted_batch_streams_only_completed_runs():
     assert len(data) == 1
     assert returned == []
     assert sink == _expected_end_of_run(rbd, data, "fixed")
-    assert [s[0] for s in stages] == [1, 1]
+    assert stages == [(1, 1, "Final results report")]
 
 
 # ----------------------------------------------------------------------

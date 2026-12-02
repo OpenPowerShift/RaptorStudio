@@ -738,6 +738,15 @@ def show_preferences(win):
         "while this is on; the static summary is shown instead. Animation "
         "is always opt-in.", "app")
 
+    state_legend = QCheckBox("Show the state colour legend")
+    state_legend.setChecked(_settings.get_bool(
+        "appearance/state_legend", True))
+    _pref_row(
+        app_form, "Canvas legend:", state_legend,
+        "While a Debug session, an animated run or Failure Effects View "
+        "colours the blocks, a key to the colours sits at the bottom right "
+        "of the canvas.", "app")
+
     from raptor.gui import i18n as _i18n
     language = QComboBox()
     language.addItem("System language", "system")
@@ -1096,6 +1105,11 @@ def show_preferences(win):
     _settings.set_value("appearance/ui_scale", scale.currentData())
     _settings.set_value("appearance/high_contrast", contrast.isChecked())
     _settings.set_value("appearance/reduce_motion", reduce_motion.isChecked())
+    legend_action = getattr(win, "_state_legend_action", None)
+    if legend_action is not None:   # runs the handler: shows/hides at once
+        legend_action.setChecked(state_legend.isChecked())
+    else:
+        _settings.set_value("appearance/state_legend", state_legend.isChecked())
     results_dock = getattr(win, "_results", None)
     if results_dock is not None and hasattr(results_dock, "_charts_page"):
         results_dock._charts_page.sync_motion_setting()
