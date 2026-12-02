@@ -63,10 +63,34 @@ class TestGetElementBlock:
         assert d["sparing"]["stock"] == 2
         assert d["maintenance"] == {"enabled": False}
 
-    def test_full_adds_costs(self, motor):
-        assert "costs" not in _get(motor, "Armature")
-        full = _get(motor, "Armature", "full")
-        assert full["costs"]["repair_fixed"] if False else full["costs"]["rep_fixed"] == 3.5
+    def test_costs_are_always_given(self, motor):
+        """User testing G51: the Inspector and Data Tables show a block's
+        Costs group, and get_element left it out unless detail='full'."""
+        summary = _get(motor, "Armature")["costs"]
+        assert summary == _get(motor, "Armature", "full")["costs"]
+        assert summary["rep_fixed"] == 3.5 and summary["all_default"] is False
+        from raptor.api.inspect import BLOCK_COSTS
+        assert set(summary) == {key for key, _c, _l in BLOCK_COSTS} | {"all_default"}
+
+    def test_cost_labels_match_the_data_tables(self):
+        pytest.importorskip("PySide6")
+        from raptor.api.inspect import BLOCK_COSTS
+        from raptor.gui.ui.data_tables import DataTablesDock
+        assert {col: label for _k, col, label in BLOCK_COSTS} == \
+            DataTablesDock._COST_LABELS
+
+    def test_costs_say_when_they_are_all_default(self, tmp_path):
+        _use_workspace(tmp_path)
+        from raptor.mcp.tools_model import build_model
+        r = build_model(name="m", spec={
+            "blocks": [{"name": "B"}],
+            "nodes": [{"name": "S", "type": 1}, {"name": "E", "type": 3}],
+            "links": [{"from": "S", "to": "B"}, {"from": "B", "to": "E"}]})
+        assert not r.is_error, r.content
+        from raptor.mcp.tools_model import get_element
+        out = get_element(r.structured_content["model_id"], "B")
+        assert out.structured_content["costs"]["all_default"] is True
+        assert "costs: all at Raptor's default (1)" in out.content[0].text
 
     def test_infinite_sparing_has_no_extra_fields(self, motor):
         # PowerSupply etc. are Custom; Infinite is the template default

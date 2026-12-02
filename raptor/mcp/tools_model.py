@@ -1040,8 +1040,13 @@ def get_element(model_id: str, selector: str,
     `dependency` and `phasing`.  `dependency` says what the block follows
     (a block, node, event, hierarchy, its own node, or the whole system),
     the % split of what happens when that goes down (nothing / idle / pm /
-    failure) and a plain-English `meaning`.  detail='full' adds costs,
-    growth/decay and standby stress.
+    failure) and a plain-English `meaning`.  `costs` holds the Costs group
+    the Inspector and Data Tables show (initial, running, standby, idle,
+    rep_fixed, rep_per_time, rep_hold, pm_fixed_cost, pm_cost, pm_hold_cost,
+    done_fixed, done_per_time, per_spare, emer_shipping: the "per time"
+    ones per unit of model time), with `all_default` true when every one is
+    still Raptor's template default (1, i.e. never entered).  detail='full'
+    adds growth/decay and standby stress.
 
     A distribution's mean/stdev is null (with a note) when it has no finite
     value for those parameters, e.g. a Pearson 5 with shape <= 2.
@@ -1155,6 +1160,14 @@ def _element_markdown(d: dict[str, Any]) -> str:
                      + (f", stock {sp['stock']}" if sp.get("stock") is not None else ""))
         lines.append("- maintenance: "
                      + ("on" if d["maintenance"]["enabled"] else "off"))
+        costs = d.get("costs") or {}
+        if costs:
+            from raptor.api.inspect import BLOCK_COSTS
+            set_ = [f"{label} {costs[key]:g}" for key, _col, label in BLOCK_COSTS
+                    if costs.get(key) is not None]
+            lines.append("- costs: " + ("all at Raptor's default (1)"
+                                        if costs.get("all_default")
+                                        else "; ".join(set_)))
     elif d["kind"] == "Node":
         lines.append(f"- type {d['node_type']}, k={d['k']}, n={d['n']}, "
                      f"full_flow={d['full_flow']}, div_flow={d['div_flow']}")
