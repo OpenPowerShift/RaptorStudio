@@ -634,6 +634,80 @@ def ecdf(per_run: list[dict], field_name: str = "availability", *,
                     "higher_is_better": higher_is_better})
 
 
+def _field(row: Any, name: str) -> Any:
+    """A per-run value from a dict row or a `RunReportData`."""
+    return row.get(name) if isinstance(row, dict) else getattr(row, name, None)
+
+
+def _first_down_events(per_run: Sequence[Any]) -> list[tuple[float, bool]]:
+    """(time, failed) per run: the first time the system went down for any
+    reason, or the run's end when it never did (censored)."""
+    events: list[tuple[float, bool]] = []
+    for row in per_run:
+        failed = not bool(_field(row, "mttff_censored"))
+        raw = _field(row, "mttff")
+        if not _number_value(raw):
+            raw = _field(row, "ending_sim_time") or _field(row, "total_time")
+            failed = False
+        time = float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else 0.0
+        if time > 0:
+            events.append((time, failed))
+    return events
+
+
+def scheduled_first_outage(per_run: Sequence[Any]
+                           ) -> tuple[int, int, float] | None:
+    """(runs, of runs, time) when many runs first went down at the very same
+    instant (at least 3 and a fifth of them): a scheduled outage such as
+    planned maintenance, not a random failure.  None otherwise."""
+    events = _first_down_events(per_run)
+    counts: dict[float, int] = {}
+    for time_value, failed in events:
+        if failed:
+            counts[time_value] = counts.get(time_value, 0) + 1
+    if not counts:
+        return None
+    when, same = max(counts.items(), key=lambda item: item[1])
+    if same >= max(3, math.ceil(0.2 * len(events))):
+        return same, len(events), when
+    return None
+
+
+def runs_did_pm(per_run: Sequence[Any]) -> bool:
+    """Whether any run did planned maintenance (a component PM)."""
+    return any(_number_value(_field(row, "num_component_pms"))
+               and float(_field(row, "num_component_pms")) > 0 for row in per_run)
+
+
+def first_pm_outage(per_run: Sequence[Any]) -> tuple[int, int, float] | None:
+    """`scheduled_first_outage`, only when the runs did planned maintenance:
+    the many runs that first went down at one instant went down for PM.
+
+    A heuristic: the engine does not record *why* a run first went down,
+    so a phase boundary that coincides with PM would be read as PM too."""
+    return scheduled_first_outage(per_run) if runs_did_pm(per_run) else None
+
+
+#: What Reliability counts, said wherever it is shown alone (C2).
+RELIABILITY_QUALIFIER = ("chance of no outage of any kind, planned "
+                         "maintenance included")
+
+
+def reliability_note(per_run: Sequence[Any], units: str = "") -> str:
+    """The qualifier for a standalone Reliability figure, with the reason
+    when planned maintenance took most of it: "...; 102 of 200 runs first
+    went down at exactly 4,000 hours, a scheduled outage such as planned
+    maintenance"."""
+    found = first_pm_outage(per_run)
+    if found is None:
+        return RELIABILITY_QUALIFIER
+    same, total, when = found
+    unit = f" {units}" if units else ""
+    return (f"{RELIABILITY_QUALIFIER}; {same:,} of {total:,} runs first went "
+            f"down at exactly {_quantity(when, unit)}, a scheduled outage "
+            "such as planned maintenance")
+
+
 def reliability_curve(per_run: list[dict], *, units: str = "") -> ChartSpec:  # noqa: C901, PLR0912, PLR0915 - one estimate, one caption
     """The chance the system has not yet gone down by each time (Kaplan–Meier).
 
@@ -645,19 +719,8 @@ def reliability_curve(per_run: list[dict], *, units: str = "") -> ChartSpec:  # 
     ``reliability`` value per run (0 or 1) cannot show *when* the failures
     happen; this curve can.
     """
-    events: list[tuple[float, bool]] = []
-    censored = 0
-    for row in per_run:
-        failed = not bool(row.get("mttff_censored"))
-        raw = row.get("mttff")
-        if not _number_value(raw):
-            raw = row.get("ending_sim_time") or row.get("total_time")
-            failed = False
-        time = float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else 0.0
-        if time <= 0:
-            continue
-        events.append((time, failed))
-        censored += 0 if failed else 1
+    events = _first_down_events(per_run)
+    censored = sum(1 for _time, failed in events if not failed)
     if not events:
         return ChartSpec(
             "timeline", "Reliability over time",
@@ -710,17 +773,19 @@ def reliability_curve(per_run: list[dict], *, units: str = "") -> ChartSpec:  # 
         # `mttff` is the first time the system went down for ANY reason:
         # many runs going down at the very same instant is a scheduled
         # outage (planned maintenance, a phase), not random failures
-        counts: dict[float, int] = {}
-        for time_value, failed in events:
-            if failed:
-                counts[time_value] = counts.get(time_value, 0) + 1
-        when, same = max(counts.items(), key=lambda item: item[1])
-        if same >= max(3, math.ceil(0.2 * total)):
+        scheduled = scheduled_first_outage(per_run)
+        if scheduled is not None:
+            same, _of, when = scheduled
             caption += (f" {same:,} runs first went down at exactly "
                         f"{_quantity(when, unit)}: a scheduled outage such as "
                         "planned maintenance, not a random failure.")
     else:
         caption += " No run failed."
+    # the cliff, marked where the runs did PM (C2); a heuristic, see
+    # `first_pm_outage`
+    first_pm = first_pm_outage(per_run) if failures else None
+    marks = ([{"kind": "event", "axis": "x", "value": first_pm[2],
+               "label": "first PM"}] if first_pm is not None else [])
     return ChartSpec(
         "timeline", "Reliability over time",
         "the chance the system has not yet gone down by each time; any "
@@ -729,7 +794,7 @@ def reliability_curve(per_run: list[dict], *, units: str = "") -> ChartSpec:  # 
         f"time ({units})" if units else "time", "reliability",
         series=[{"name": "reliability", "role": "line", "tone": "accent",
                  "t": xs, "y": ys, "width": 2.0}],
-        caption=caption,
+        marks=marks, caption=caption,
         provenance={"runs": total, "format": "percent", "time_units": units,
                     "measure": "reliability", "failures": failures,
                     "censored": censored, "y_range": [0.0, 1.0]})
@@ -1405,8 +1470,8 @@ def cost_pareto(costs: list[dict[str, Any]], top: int | None = 10) -> ChartSpec:
                  "sem": sems.get(name)}
                 for name, value in rows],
         caption=(_lead([(name, value / grand,
-                         sems[name] / grand if sems.get(name) is not None
-                         else None) for name, value in rows],
+                         None if (sem := sems.get(name)) is None
+                         else float(sem) / grand) for name, value in rows],
                        lambda name, share: f"{name} carries the largest cost "
                                            f"({pct(share)}).",
                        complete=len(rows) == len(ranked))

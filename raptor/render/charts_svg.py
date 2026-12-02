@@ -954,6 +954,27 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
     return out
 
 
+def _event_marks(out: list[str], spec: ChartSpec, frame: _Frame,
+                 t_start: float, t_end: float) -> None:
+    """A labelled vertical line at a moment on the time axis (the
+    reliability curve's "first PM")."""
+    box = frame.box
+    for mark in spec.marks:
+        if mark.get("kind") != "event" or not _number(mark.get("value")):
+            continue
+        value = float(mark["value"])
+        if not t_start <= value <= t_end:
+            continue
+        x = frame.x(value)
+        out.append(_line(x, box.top, x, box.bottom, MUTED, width=1.2, dash="4,3"))
+        label = str(mark.get("label") or "")
+        if label:
+            w = _width(label) + 8
+            left = x + 4 if x + 4 + w <= box.right else x - 4 - w
+            out.append(_rect(left, box.top + 2, w, LINE_H, "#ffffff"))
+            out.append(_text(left + 4, box.top + 13, label, size=9))
+
+
 def _curve(spec: ChartSpec, area: _Box) -> list[str]:
     for series in spec.series:
         points = [p for p in series.get("points") or []
@@ -1143,6 +1164,7 @@ def _timeline(spec: ChartSpec, area: _Box) -> list[str]:  # noqa: C901 - one pas
                          width=1.2, dash="4,3"))
         label = f"median {format_value(median, fmt, 5)}"
         out.append(_text(frame.box.left + 4, y - 4, label, size=9))
+    _event_marks(out, spec, frame, t_start, t_end)
     return out
 
 

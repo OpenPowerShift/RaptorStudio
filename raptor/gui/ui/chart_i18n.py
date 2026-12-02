@@ -414,7 +414,8 @@ def _translate_marks(spec: Any) -> tuple[list[dict[str, Any]], bool]:
     for mark in marks:
         new = mark
         label = mark.get("label")
-        if (mark.get("kind") in ("quartile", "median", "target", "quantile")
+        if (mark.get("kind") in ("quartile", "median", "target", "quantile",
+                                 "event")
                 and isinstance(label, str)):
             got = word(label)
             longer = _LONGER.match(label)

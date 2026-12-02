@@ -31,6 +31,7 @@ import weakref
 
 from raptor.api import run_needs
 from raptor.api.presentation import probability_text
+from raptor.api.insight.charts import RELIABILITY_QUALIFIER, reliability_note
 from raptor.gui import i18n
 from raptor.gui.ui.drivers_page import CANCELLED_TEXT
 from raptor.gui.ui.qtcompat import req
@@ -309,7 +310,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # plain words: a model with no phases has no "missions", and
             # "downings" was jargon; MTBDE is each run's own figure averaged
             # (the summary line below gives the pooled rate)
-            ("Reliability", "share of runs with no system failure"),
+            # planned maintenance counts as an outage: said on the card, or
+            # "Reliability 0 %" beside 99.8 % availability reads as a bug
+            ("Reliability", RELIABILITY_QUALIFIER),
             ("MTBDE", "average of each run's time between outages"),
             ("MDT", "avg. time fully down"),
             ("MTBM", "avg. time between maintenance"),
@@ -2596,6 +2599,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 probability_text(rel_m),
                 f"min {probability_text(rel_lo)} · "
                 f"max {probability_text(rel_hi)}")
+        # the qualifier, and why when planned maintenance took most of it
+        self._cards["Reliability"].set_title(
+            "Reliability", reliability_note(data, u))
         # SI/engineering notation for these headline time values:
         # MTBDE/MDT/MTBM/MMT can span anywhere from fractions of an hour
         # to hundreds of thousands, where "1.235M" reads more naturally
