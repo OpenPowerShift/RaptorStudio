@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from raptor.gui import cores
+from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
 
 #: Metrics offered, in the order the Results dock shows them, with whether
@@ -543,15 +543,35 @@ class _BatchDialog(QDialog):
         super().done(r)
 
 
+@dataclass(frozen=True)
+class SavedVersion:
+    """A saved version of a file (Version History), as a model to compare."""
+    file: str
+    snapshot: Any        # raptor.core.history.Snapshot
+
+    @property
+    def label(self) -> str:
+        name = os.path.basename(self.file)
+        return f"{name} · {self.snapshot.label or self.snapshot.time_text(seconds=False)}"
+
+    @property
+    def path(self) -> str:
+        return str(self.snapshot.path)
+
+
 def model_labels(paths: list) -> list[str]:
     """Short names for the models to compare: the file name, with its
     folder added where two files share a name. An entry may also be a
     model open in another window (`open_models.OpenModel`), named
-    "<name> (open)"."""
+    "<name> (open)", or a saved version (`SavedVersion`), named
+    "<file> · <label or time>"."""
     names = [os.path.basename(p) if isinstance(p, str) else None
              for p in paths]
     out = []
     for p, n in zip(paths, names):
+        if isinstance(p, SavedVersion):
+            out.append(p.label)
+            continue
         if n is None:
             out.append(f"{p.label} (open)")
             continue
@@ -1058,6 +1078,7 @@ class CompareDialog(_BatchDialog):
         menu = self._add_menu
         menu.clear()
         menu.addAction("From a file…", self._add_files)
+        self._fill_versions_menu(menu)
         others = open_models.others(self._win)
         if others:
             menu.addSeparator()
@@ -1068,11 +1089,57 @@ class CompareDialog(_BatchDialog):
                 menu.addAction("All open models",
                                lambda: self.add_open_models(others))
 
+    def _fill_versions_menu(self, menu) -> None:
+        """"Saved version of <file>": the newest versions of this model's
+        file, when it has any."""
+        old = getattr(self, "_versions_menu", None)
+        if old is not None:
+            # `clear()` drops the action, not the submenu it showed.
+            old.deleteLater()
+            self._versions_menu = None
+        current = self._win._current_file
+        if not current:
+            return
+        from raptor.api import history
+        try:
+            shots = history.snapshots(current)[:20]
+        except Exception:  # noqa: BLE001 - an unreadable history offers none
+            return
+        if not shots:
+            return
+        from PySide6.QtWidgets import QMenu
+        # Parented to the menu (cleared with it) and kept on the dialog:
+        # `addMenu(title)` left the submenu's wrapper to be collected.
+        sub = QMenu(i18n.tr("Saved version of {name}").format(
+            name=os.path.basename(current)), menu)
+        menu.addMenu(sub)
+        self._versions_menu = sub
+        for shot in shots:
+            text = (f"{shot.label or i18n.tr('(no label)')} · "
+                    f"{shot.time_text(seconds=False)}")
+            sub.addAction(text, lambda s=shot: self.add_saved_versions(
+                [SavedVersion(current, s)]))
+
+    def add_saved_versions(self, versions: list) -> None:
+        """Add saved versions of this model's file; one already listed is
+        skipped."""
+        for sv in versions:
+            if any(isinstance(e, SavedVersion) and e.snapshot.id
+                   == sv.snapshot.id and e.file == sv.file
+                   for e in self._files):
+                continue
+            self._files.append(sv)
+            it = QListWidgetItem("")
+            it.setToolTip(f"{sv.file} — {sv.snapshot.time_text()}")
+            self._list.addItem(it)
+        self._relabel()
+
     def add_open_models(self, models: list) -> None:
         """Add models open in other windows, as they are now. One whose
         file is already in the list replaces nothing and is skipped."""
         for om in models:
-            if any(e is om or (not isinstance(e, str) and e.window is om.window)
+            if any(e is om or (not isinstance(e, (str, SavedVersion))
+                               and e.window is om.window)
                    or (isinstance(e, str) and om.path and
                        os.path.abspath(e) == os.path.abspath(om.path))
                    for e in self._files):
@@ -1094,7 +1161,7 @@ class CompareDialog(_BatchDialog):
         start = os.path.dirname(self._win._current_file or "") or os.getcwd()
         from raptor.gui.i18n import tr
         dlg = QFileDialog(self, tr("Add models to compare", "Gui"), start,
-                          tr("Raptor models (*.rbd *.rbds)", "Gui"))
+                          tr("Raptor models (*.rbds *.rbdz *.rbd)", "Gui"))
         dlg.setOption(QFileDialog.Option.DontUseNativeDialog, True)
         theme_file_dialog(dlg)
         dlg.setFileMode(QFileDialog.FileMode.ExistingFiles)
@@ -1110,6 +1177,9 @@ class CompareDialog(_BatchDialog):
         rows = [self._list.row(it) for it in self._list.selectedItems()]
         if rows and rows[0] > 0:
             entry = self._files[rows[0] - 1]
+            if isinstance(entry, SavedVersion):
+                self._win._open_diff_dialog(entry.path, open_model=None)
+                return
             self._win._open_diff_dialog(entry if isinstance(entry, str)
                                         else None, open_model=None
                                         if isinstance(entry, str) else entry)
@@ -1142,6 +1212,15 @@ class CompareDialog(_BatchDialog):
         out: list[tuple[str, Any, list]] = [
             ("This model", _model_copy(self._win), [])]
         for p, label in zip(self._files, model_labels(self._files)):
+            if isinstance(p, SavedVersion):
+                try:
+                    from raptor.core.fileio.model_file import load_model_file
+                    out.append((label, load_model_file(p.path), []))
+                except Exception as exc:                  # noqa: BLE001
+                    return (f"Couldn't open the version {label}: "
+                            f"{type(exc).__name__}. Remove it from the list "
+                            f"to compare the others.")
+                continue
             if not isinstance(p, str):           # open in another window
                 try:
                     out.append((label, p.model(), []))

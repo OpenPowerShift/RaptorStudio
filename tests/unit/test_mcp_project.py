@@ -240,13 +240,14 @@ def test_restore_refuses_an_existing_target_unless_forced(workspace):
     from raptor.mcp.tools_project import restore_version, snapshot_version
     mid = _open(workspace)
     version = _sc(snapshot_version(mid))["version"]["snapshot_id"]
-    out = workspace / "copy.rbds"
+    # The opened file is an .rbd, so its version is written as one.
+    out = workspace / "copy.rbd"
     out.write_bytes(b"already here")
     result = restore_version(mid, version, "copy.rbds")
     assert result.is_error
     assert "already exists" in _text(result)
     assert out.read_bytes() == b"already here"
-    forced = restore_version(mid, version, "copy.rbds", force=True)
+    forced = restore_version(mid, version, "copy.rbd", force=True)
     assert not forced.is_error
     assert out.read_bytes() != b"already here"
 
@@ -268,3 +269,72 @@ def test_saving_through_mcp_records_no_version_and_listing_reports_size(
     assert len(listed["versions"]) == 2 and size > 0
     assert listed["total_bytes"] == size                # stored once
     assert listed["soft_limit_bytes"] > 0
+
+
+def test_versions_survive_an_edit_and_a_reopen(workspace):
+    """Versions are kept under the opened file, before and after edits, so a
+    new model_id for the same file lists them again."""
+    from raptor.mcp.tools_model import close_model, open_model, update_element
+    from raptor.mcp.tools_project import list_versions, snapshot_version
+    model_id = _open(workspace)
+    _sc(snapshot_version(model_id, label="before"))
+    assert not update_element(model_id, "Block:3",
+                              {"fail_params": [1.5, 99.0, 0.0]}).is_error
+    _sc(snapshot_version(model_id, label="after"))
+    listed = _sc(list_versions(model_id))
+    assert [v["label"] for v in listed["versions"]] == ["after", "before"]
+    assert listed["file"].endswith("block.rbd")
+    assert "models/" not in listed["file"]
+    _sc(close_model(model_id))
+    reopened = _sc(open_model("block.rbd"))["model_id"]
+    assert reopened != model_id
+    again = _sc(list_versions(reopened))
+    assert [v["label"] for v in again["versions"]] == ["after", "before"]
+
+
+def test_an_rbd_version_restores_as_rbd_and_an_edit_as_rbds(workspace):
+    from raptor.mcp.tools_model import update_element
+    from raptor.mcp.tools_project import restore_version, snapshot_version
+    model_id = _open(workspace)
+    plain = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
+    out = _sc(restore_version(model_id, plain, "plain.rbds"))
+    assert out["path"].endswith(".rbd")
+    assert (workspace / out["path"]).read_bytes() == \
+        (workspace / "block.rbd").read_bytes()
+    assert not update_element(model_id, "Block:3",
+                              {"fail_params": [1.5, 99.0, 0.0]}).is_error
+    edited = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
+    out = _sc(restore_version(model_id, edited, "edited.rbd"))
+    assert out["path"].endswith(".rbds")
+    from raptor.core.fileio.model_file import load_model_file
+    load_model_file(str(workspace / out["path"]))
+
+
+def test_an_rbdz_version_is_stored_and_restored_as_an_archive(workspace):
+    from raptor.core.fileio import rbdz
+    from raptor.core.fileio import rbds as rbds_io
+    from raptor.core.fileio.model_file import load_model_file
+    from raptor.mcp import context
+    from raptor.mcp.tools_model import open_model, update_element
+    from raptor.mcp.tools_project import restore_version, snapshot_version
+    archive = workspace / "plant.rbdz"
+    rbdz.write_archive(archive, rbds_io.render_for_save(load_model_file(
+        str(GOLDEN / "TwoBlockRedundancy" / "input.rbd"))))
+    model_id = _sc(open_model("plant.rbdz"))["model_id"]
+    ws = context.workspace()
+    assert not ws.edited_since_open(ws.get(model_id))
+    first = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
+    from raptor.api import history as api_history
+    assert api_history.snapshots(archive)[0].path.suffix == ".rbdz"
+    out = _sc(restore_version(model_id, first, "copy.rbds"))
+    assert out["path"].endswith(".rbdz")
+    assert (workspace / out["path"]).read_bytes() == archive.read_bytes()
+    assert not update_element(model_id, "Block:3",
+                              {"fail_params": [1.5, 99.0, 0.0]}).is_error
+    assert ws.edited_since_open(ws.get(model_id))
+    second = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
+    shots = api_history.snapshots(archive)
+    assert [s.path.suffix for s in shots] == [".rbds", ".rbdz"]
+    out = _sc(restore_version(model_id, second, "edited.rbdz"))
+    assert out["path"].endswith(".rbds")
+    load_model_file(str(workspace / out["path"]))

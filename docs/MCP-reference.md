@@ -414,12 +414,15 @@ Parameter notes:
 
 Copy a model file into the workspace and return its handle.
 
-The original file is never mutated.  Accepts a .rbds or .rbd path
+The original file is never mutated.  Accepts a .rbds, .rbdz or .rbd path
 **relative to the workspace** (or an `--allow-read` directory), or a
 bundled example name like 'MotorDemo'.  Absolute paths are refused,
 as are paths outside those roots, so the MCP boundary cannot read
 arbitrary files.  Returns {model_id, summary}.
 Allowed under --read-only (it never changes the source file).
+Versions are recorded under the file you opened, before and after
+edits, so the desktop Version History of that file shows them
+(`list_versions`, `snapshot_version`).
 
 **Parameters**
 
@@ -6613,9 +6616,11 @@ A version is a checkpoint someone saved on purpose (the desktop
 application's Save version now, `snapshot_version`, `raptor history
 --snapshot`); an ordinary save records none. The one automatic entry is
 the copy taken just before a restore overwrites the file. Versions live
-in the user's private application folder, not beside the model, and are
-tied to the file's location: a model that was never saved has none, and
-moving the file starts a new history. Saved versions are never deleted
+in the user's private application folder, not beside the model or inside
+an .rbdz, and are tied to the file's location: a model that was never
+saved has none. Versions are recorded under the file you opened, before
+and after edits, so the desktop Version History of that file shows them,
+and closing and reopening the file keeps them. Saved versions are never deleted
 automatically; `total_bytes` is the history's size on disk (identical
 files are stored once) and `over_soft_limit` says it is large.
 
@@ -6700,8 +6705,11 @@ The version is checked against the checksum taken when it was recorded;
 a damaged one is refused and nothing is written. `output` must be a
 path inside the workspace, must not be a file the workspace manages
 (`models/`, `runs/`, `renders/`), and must not be the open model's own
-file. An existing target is refused unless `force=true`. The open model
-itself is not changed: open the written file with `open_model`.
+file. An existing target is refused unless `force=true`. The version is
+written in the version's own format: `output`'s extension is replaced
+by the version's (.rbds, .rbdz or .rbd) when they differ, and the
+returned `path` names the file written. The open model itself is not
+changed: open the written file with `open_model`.
 
 **Parameters**
 
@@ -6719,7 +6727,7 @@ Parameter notes:
 
 **Returns**
 
-`{path, snapshot_id, created, bytes}` for the written copy.
+`{path, snapshot_id, created, bytes}` for the written copy; `path` has the version's own extension (.rbds, .rbdz or .rbd).
 
 **Example**
 
@@ -6810,6 +6818,12 @@ when that has no label (or description) yet; if it already has a
 different one, a new version is added (sharing the same stored bytes)
 and the earlier one keeps its own. Versions you save are never deleted
 automatically.
+
+Versions are recorded under the file you opened, before and after
+edits, so the desktop Version History of that file shows them. Before
+any edit the version is the opened file in its own format (.rbds, .rbdz
+or .rbd); after an edit it is the edited model as .rbds. The opened file
+itself is never written.
 
 **Parameters**
 

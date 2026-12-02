@@ -1265,6 +1265,19 @@ class Workspace:
             if p.exists():
                 p.unlink()
 
+    def edited_since_open(self, handle: ModelHandle) -> bool:
+        """True when the workspace copy holds an edit the opened file lacks.
+
+        Every edit pushes the file as it was onto the undo chain before
+        writing, so an edited model has ``model.rbds.1.bak``; undoing back
+        to the opened state pops it again. (``model.rbds`` alone is not
+        enough: an archive's is written at open time, and an undo leaves an
+        .rbds or .rbd source's in place.)
+        """
+        model_dir = handle.path.parent
+        return (handle.path.is_file()
+                and self._chain_path(model_dir, self._UNDO_STEM, 1).is_file())
+
     def _backup(self, handle: ModelHandle) -> None:
         """Create a numbered backup before saving, and drop the redo
         chain: a fresh edit invalidates whatever `undo` you could have

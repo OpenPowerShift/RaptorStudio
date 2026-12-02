@@ -694,3 +694,57 @@ def test_old_orphan_part_files_are_swept_on_open(tmp_path):
     os.utime(old, (stale, stale))
     HistoryStore(root)
     assert not old.exists() and new.exists()
+
+
+def test_copy_history_carries_ids_labels_descriptions_and_bytes(tmp_path):
+    src = _model(tmp_path)
+    store = HistoryStore(tmp_path / "history")
+    first = store.record(src, reason="manual", label="base",
+                         description="first *note*")
+    src.write_text("model-v2", encoding="utf-8")
+    second = store.record(src, reason="manual", label="")
+    dst = tmp_path / "plant.rbdz"
+    assert store.copy_history(src, dst) == 2
+    copied = store.snapshots(dst)
+    assert [s.id for s in copied] == [second.id, first.id]
+    assert copied[1].label == "base"
+    assert copied[1].description == "first *note*"
+    assert copied[1].created == first.created
+    assert store.read(copied[1]) == b"model-v1"
+    assert store.read(copied[0]) == b"model-v2"
+    assert all(Path(s.file) == dst for s in copied)
+    index = json.loads(store._index_path(dst).read_text())
+    assert {e["copied_from"] for e in index["snapshots"]} == {str(src)}
+    # The source history is untouched.
+    assert [s.id for s in store.snapshots(src)] == [second.id, first.id]
+    assert store.read(store.snapshots(src)[1]) == b"model-v1"
+
+
+def test_copy_history_skips_versions_the_target_already_has(tmp_path):
+    src = _model(tmp_path)
+    store = HistoryStore(tmp_path / "history")
+    store.record(src, reason="manual", label="base")
+    dst = tmp_path / "other.rbds"
+    assert store.copy_history(src, dst) == 1
+    assert store.copy_history(src, dst) == 0
+    assert len(store.snapshots(dst)) == 1
+    # Copying a file onto itself adds nothing.
+    assert store.copy_history(src, src) == 0
+    assert len(store.snapshots(src)) == 1
+
+
+def test_copy_history_of_a_file_with_no_versions_adds_nothing(tmp_path):
+    store = HistoryStore(tmp_path / "history")
+    assert store.copy_history(tmp_path / "a.rbds", tmp_path / "b.rbds") == 0
+    assert store.snapshots(tmp_path / "b.rbds") == []
+
+
+def test_record_suffix_overrides_the_files_own(tmp_path):
+    archive = tmp_path / "plant.rbdz"
+    store = HistoryStore(tmp_path / "history")
+    shot = store.record(archive, data=b"model text", suffix=".rbds",
+                        reason="manual")
+    assert shot is not None and shot.path.suffix == ".rbds"
+    assert store.snapshots(archive)[0].path.suffix == ".rbds"
+    plain = store.record(archive, data=b"zip bytes", reason="manual")
+    assert plain is not None and plain.path.suffix == ".rbdz"

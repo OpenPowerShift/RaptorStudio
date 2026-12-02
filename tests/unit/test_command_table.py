@@ -35,6 +35,9 @@ OFF_RIBBON = {
     # Data ▸ Tags opens the Tags panel; a tenth View ▸ Panels toggle added
     # a column and shrank View ▸ Appearance at 1280 px.
     "view.tags_toggle",
+    # Preferences and command search; a fourth toggle under Zoom and Show
+    # added a column and shrank View ▸ Appearance at 1280 px on CI fonts.
+    "view.state_legend",
     # The canvas menu's Duplicate submenu and shortcuts (Ctrl+Alt+D,
     # Ctrl+Shift+V); on the ribbon they pushed Build off a 1280 px window.
     "home.duplicate_parallel", "home.array", "home.paste_data",

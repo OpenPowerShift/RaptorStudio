@@ -24,6 +24,11 @@ def two(monkeypatch, tmp_path):
     monkeypatch.setattr(open_models, "_WINDOWS", [])
     monkeypatch.setattr(open_models, "_KEPT", [])
     monkeypatch.setattr(open_models, "_SERIAL", [0])
+    # Compare's menu reads the version history: never the user's own.
+    from raptor.api import history as api_history
+    from raptor.core.history import HistoryStore
+    store = HistoryStore(tmp_path / "history")
+    monkeypatch.setattr(api_history, "default_store", lambda: store)
     from raptor.core.fileio.rbds import load_rbds
     from raptor.gui.ui.main_window import MainWindow
     QApplication.instance() or QApplication([])
@@ -39,7 +44,8 @@ def two(monkeypatch, tmp_path):
     w2._diagram_dock.view.rename_block(7, "ATS_Renamed")
     w2._dirty = True
     monkeypatch.setattr(w1, "_recent_list", lambda: [])
-    yield SimpleNamespace(w1=w1, w2=w2, paths=paths, tmp=tmp_path)
+    yield SimpleNamespace(w1=w1, w2=w2, paths=paths, tmp=tmp_path,
+                          store=store)
     for w in list(open_models.windows()):
         for attr in ("_compare_dialog", "_diff_dialog"):
             d = getattr(w, attr, None)
@@ -300,3 +306,31 @@ def test_reopening_refills_the_list_as_windows_come_and_go(two):
     d2 = open_diff(two.w1)
     assert d2 is d and d._recent_combo.count() == 0
     assert not d._recent.isEnabled()
+
+
+def test_the_add_menu_offers_the_files_saved_versions(two, monkeypatch):
+    shot = two.store.record(two.paths[0], reason="manual", label="base")
+    dlg = two.w1._open_compare_dialog()
+    texts = _menu_texts(dlg)
+    assert texts[:2] == ["From a file…", "Saved version of Hospital.rbds"]
+    sub = dlg._add_menu.actions()[1].menu()
+    entries = [a.text() for a in sub.actions()]
+    assert entries == [f"base · {shot.time_text(seconds=False)}"]
+    sub.actions()[0].trigger()
+    assert dlg._list.item(1).text() == "Hospital.rbds · base"
+    sub.actions()[0].trigger()                 # the same version once only
+    assert dlg._list.count() == 2
+    variants = dlg._variants()
+    assert [v[0] for v in variants] == ["This model", "Hospital.rbds · base"]
+    assert variants[1][1] is not None
+    opened = []
+    monkeypatch.setattr(two.w1, "_open_diff_dialog",
+                        lambda path, open_model=None: opened.append(path))
+    dlg._list.item(1).setSelected(True)
+    dlg._open_differences()
+    assert opened == [str(shot.path)]
+
+
+def test_no_saved_version_menu_without_versions(two):
+    dlg = two.w1._open_compare_dialog()
+    assert "Saved version of Hospital.rbds" not in _menu_texts(dlg)
