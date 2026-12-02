@@ -63,7 +63,9 @@ def test_component_failures_count_every_block_not_only_downing_ones():
     assert [(row["name"], row["value"]) for row in spec.series] == [
         ("Pump", 9.0), ("Valve", 6.0)]
     assert spec.provenance["format"] == "count"
-    assert "Pump fails most often: 9 failures a run" in spec.caption
+    # two runs cannot tell 9 from 6 apart (the gap is under 2 standard errors)
+    assert spec.caption.startswith(
+        "Pump and Valve are indistinguishable (about 7.5 failures a run each).")
     assert "did not down the system" in spec.subtitle
     assert charts.component_failure_pareto([]).series == []
 
@@ -193,7 +195,8 @@ def test_cost_pareto_is_the_mean_per_run():
         2: SimpleNamespace(name="Valve", total=40.0)})
     report_data = [SimpleNamespace(cost=cost), SimpleNamespace(cost=cost)]
     spec = charts.cost_pareto(charts.element_costs(report_data))
-    assert spec.series[0] == {"name": "Pump", "value": 60.0, "share": 0.6}
+    assert spec.series[0] == {"name": "Pump", "value": 60.0, "share": 0.6,
+                              "sem": None}   # the same 60 in both runs
     assert spec.provenance["grand_total"] == 100.0
 
 

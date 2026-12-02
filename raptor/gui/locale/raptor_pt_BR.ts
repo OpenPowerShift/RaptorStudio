@@ -10165,6 +10165,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Kaplan–Meier</translation>
     </message>
     <message>
+      <source>first PM</source>
+      <translation>primeira MP</translation>
+    </message>
+    <message>
       <source>a run still up at its end is censored</source>
       <translation>uma execução ainda em operação no fim é censurada</translation>
     </message>
@@ -11251,6 +11255,38 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Low right, frequent short outages: improve reliability. High left, rare long ones: repair and logistics.</source>
       <translation>Embaixo à direita, interrupções curtas e frequentes: melhore a confiabilidade. No alto à esquerda, as raras e longas: reparo e logística.</translation>
+    </message>
+    <message>
+      <source>All %1 carry the same share (%2 each).</source>
+      <translation>Todos os %1 têm a mesma parcela (%2 cada).</translation>
+    </message>
+    <message>
+      <source>%1 carry the same share (%2 each).</source>
+      <translation>%1 têm a mesma parcela (%2 cada).</translation>
+    </message>
+    <message>
+      <source>All %1 are indistinguishable (about %2 each).</source>
+      <translation>Todos os %1 são indistinguíveis (cerca de %2 cada).</translation>
+    </message>
+    <message>
+      <source>%1 are indistinguishable (about %2 each).</source>
+      <translation>%1 são indistinguíveis (cerca de %2 cada).</translation>
+    </message>
+    <message>
+      <source>All %1 fail equally often (%2 failures a run each).</source>
+      <translation>Todos os %1 falham com a mesma frequência (%2 falhas por execução cada).</translation>
+    </message>
+    <message>
+      <source>%1 fail equally often (%2 failures a run each).</source>
+      <translation>%1 falham com a mesma frequência (%2 falhas por execução cada).</translation>
+    </message>
+    <message>
+      <source>All %1 are indistinguishable (about %2 failures a run each).</source>
+      <translation>Todos os %1 são indistinguíveis (cerca de %2 falhas por execução cada).</translation>
+    </message>
+    <message>
+      <source>%1 are indistinguishable (about %2 failures a run each).</source>
+      <translation>%1 são indistinguíveis (cerca de %2 falhas por execução cada).</translation>
     </message>
     <message>
       <source>%1 carries the largest cost (%2).</source>

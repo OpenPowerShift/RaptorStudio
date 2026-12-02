@@ -131,7 +131,9 @@ def describe_metrics(run_id: str | None = None,
             censored = bool(row.get("censored"))
             samples = row.get("samples")
             rows.append([
-                row["metric"],
+                # "Reliability 0 %" beside "Availability 99.8 %" needs its
+                # qualifier on the row (planned maintenance counts)
+                row["metric"] + (f" ({row['note']})" if row.get("note") else ""),
                 "—" if samples is None else str(samples),
                 show(row["min"], unit),
                 show(row["mean"], unit, censored),

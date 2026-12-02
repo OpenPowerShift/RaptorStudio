@@ -93,10 +93,46 @@ METRICS: tuple[dict[str, str], ...] = (
 )
 
 
+#: A short qualifier shown beside a metric wherever it stands alone.
+#: Reliability counts planned maintenance as an outage (C2): a plant with
+#: 99.8 % availability can report Reliability 0 %.
+NOTES: dict[str, str] = {
+    "reliability": "any outage counts, planned maintenance included",
+}
+
+
+def kind_of(key: str) -> str:
+    """What a metric's number is: ``fraction`` (0-1, shown as a
+    percentage), ``duration`` (in the model's time unit), ``money`` (in the
+    model's currency), ``count``, ``percent`` (already 0-100) or
+    ``quantity`` (flow); "" for an unknown key."""
+    spec = next((row for row in METRICS if row["key"] == key), None)
+    if spec is None:
+        return ""
+    units = spec["units"]
+    if units == "time":
+        return "duration"
+    if units == "cost":
+        return "money"
+    if units == "%":
+        return "percent"
+    if units:
+        return "quantity"
+    return "count" if key.startswith("num_") else "fraction"
+
+
+def _described(spec: Mapping[str, str]) -> dict[str, str]:
+    row = {**spec, "kind": kind_of(spec["key"])}
+    if spec["key"] in NOTES:
+        row["note"] = NOTES[spec["key"]]
+    return row
+
+
 def definitions() -> list[dict[str, str]]:
-    """Metric names and units. See the module docstring for where the
-    definitions themselves live."""
-    return [dict(row) for row in METRICS]
+    """Metric names, units, kind (`kind_of`) and, where one is needed, a
+    short `note`. See the module docstring for where the definitions
+    themselves live."""
+    return [_described(row) for row in METRICS]
 
 
 def _finite(value: Any) -> float | None:
@@ -127,7 +163,7 @@ def _metric_row(spec: Mapping[str, str], entry: Any, units: str,
                 samples: Mapping[str, int] | None) -> dict[str, Any]:
     """One metric's row of `from_summary`."""
     row: dict[str, Any] = {
-        **spec,
+        **_described(spec),
         "samples": (samples.get(spec["key"]) if samples is not None
                     else None),
         "units": units if spec["units"] == "time" else spec["units"],

@@ -2787,6 +2787,9 @@
    "note": {
     "type": "string"
    },
+   "rule": {
+    "type": "string"
+   },
    "screened": {
     "type": "string"
    },
@@ -2808,6 +2811,7 @@
    "inputs",
    "metric",
    "note",
+   "rule",
    "screened",
    "seed",
    "trials"

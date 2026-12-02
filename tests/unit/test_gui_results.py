@@ -1345,3 +1345,37 @@ def test_probability_card_ranges_drop_padding_zeros(qapp):
     dock.set_results(logs, eor, fin, report_data=data)
     rng = dock._cards["Availability"]._range.text()
     assert "max 1.0000" in rng and "1.000000000" not in rng
+
+
+def test_reliability_card_says_planned_maintenance_counts(qapp):
+    """C2: "Reliability 0 %" beside 99.8 % availability needs its
+    qualifier on the card, and the reason when planned maintenance took it."""
+    from raptor.api.insight.charts import RELIABILITY_QUALIFIER
+    from raptor.core.engine.reporting import RunReportData
+    from raptor.core.engine.stats import RunningStat
+
+    def mk(run, mttff, pms):
+        return RunReportData(
+            rcond_assigned=False, stats_start_time=0.0,
+            run_number=run, ending_sim_time=8760.0, availability=0.998,
+            mtbde=4000.0, mdt=5.9, reliability=0.0,
+            conditional_reliability=0.0, num_system_failures=2,
+            num_component_failures=4, mtbm=None, mtbmu=None, mtbms=None,
+            mmt=None, mmtu=None, mmts=None, dependability=None, has_phases=False,
+            green_percent=99.8, yellow_percent=0.0, red_percent=0.2,
+            mission_green_percent=None, mission_yellow_percent=None,
+            mission_red_percent=None, sys_fail_stat=RunningStat(),
+            red_stat=RunningStat(), comp_fail_stat=RunningStat(),
+            comp_repair_stat=RunningStat(), block_spares={},
+            mttff=mttff, num_component_pms=pms)
+
+    dock = ResultsDock()
+    plain = [mk(i, 1000.0 + 50 * i, 0) for i in range(1, 6)]
+    dock.set_results([[]] * 5, ["eor"], ["fin"], report_data=plain, units="hours")
+    card = dock._cards["Reliability"]
+    assert card._caption.text() == RELIABILITY_QUALIFIER
+    with_pm = [mk(i, 4000.0 if i <= 4 else 2500.0, 2) for i in range(1, 6)]
+    dock.set_results([[]] * 5, ["eor"], ["fin"], report_data=with_pm, units="hours")
+    assert card._caption.text() == (
+        RELIABILITY_QUALIFIER + "; 4 of 5 runs first went down at exactly "
+        "4,000 hours, a scheduled outage such as planned maintenance")

@@ -4971,6 +4971,7 @@ Parameter notes:
 | `inputs` | array<any> | yes |
 | `metric` | string | yes |
 | `note` | string | yes |
+| `rule` | string | yes |
 | `screened` | string | yes |
 | `seed` | integer \| null | yes |
 | `trials` | integer | yes |

@@ -1498,8 +1498,34 @@ class ChartWidget(QWidget):
                                     format_value(target, fmt, 5)))
             self._target_line(painter, palette, frame, target, horizontal=True,
                               label=label)
+        self._event_marks(painter, spec, palette, frame, t_start, t_end)
         self._probe = (frame, _timeline_reader(
             layers, fmt, str(spec.provenance.get("time_units") or ""), frame, pt))
+
+    def _event_marks(self, painter: QPainter, spec, palette: dict[str, str],
+                     frame: _Frame, t_start: float, t_end: float) -> None:
+        """A labelled vertical line at a moment on the time axis (the
+        reliability curve's "first PM")."""
+        fm = QFontMetrics(self.font())
+        r = frame.rect
+        for mark in spec.marks:
+            if mark.get("kind") != "event" or not _number(mark.get("value")):
+                continue
+            value = float(mark["value"])
+            if not t_start <= value <= t_end:
+                continue
+            x = frame.x(value)
+            painter.setPen(QPen(QColor(palette["muted"]), 1.2, Qt.PenStyle.DashLine))
+            painter.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+            label = str(mark.get("label") or "")
+            if not label:
+                continue
+            w = fm.horizontalAdvance(label) + 8
+            left = x + 4 if x + 4 + w <= r.right() else x - 4 - w
+            plate = QRectF(left, r.top() + 2, w, fm.height())
+            painter.fillRect(plate, QColor(palette["surface"]))
+            painter.setPen(QColor(palette["muted"]))
+            painter.drawText(plate, Qt.AlignmentFlag.AlignCenter, label)
 
     def _timeline_end_labels(self, painter: QPainter, palette: dict[str, str],
                              frame: _Frame, layers: list[dict],

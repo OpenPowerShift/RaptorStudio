@@ -61,6 +61,8 @@ SOURCES: tuple[str, ...] = (
     "read across from a share of runs to the value they reached",
     "the chance the system has not yet gone down by each time",
     "any outage counts, planned maintenance included", "Kaplan–Meier",
+    # the reliability curve's marker at the scheduled outage
+    "first PM",
     "a run still up at its end is censored",
     "all component failures, including those that did not down the system",
     "each outage charged to the element that started it, stacked by what "
@@ -370,6 +372,16 @@ CAPTIONS: dict[str, str] = {
     "There was one outage in %1 runs; it lasted %2.": "dq",
     "Low right, frequent short outages: improve reliability. High left, rare "
     "long ones: repair and logistics.": "",
+    # no single leader: the top items are within the 2-standard-error rule
+    # or print the same (`raptor.api.insight.leaders`)
+    "All %1 carry the same share (%2 each).": "dd",
+    "%1 carry the same share (%2 each).": "dd",
+    "All %1 are indistinguishable (about %2 each).": "dd",
+    "%1 are indistinguishable (about %2 each).": "dd",
+    "All %1 fail equally often (%2 failures a run each).": "dd",
+    "%1 fail equally often (%2 failures a run each).": "dd",
+    "All %1 are indistinguishable (about %2 failures a run each).": "dd",
+    "%1 are indistinguishable (about %2 failures a run each).": "dd",
     "%1 carries the largest cost (%2).": "dd",
     "No element has a cost in this run.": "",
     "%1 fails most often: %2 failures a run on average (%3 of all component "

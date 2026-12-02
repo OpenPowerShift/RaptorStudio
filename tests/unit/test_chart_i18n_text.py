@@ -414,6 +414,31 @@ SAMPLES = {
     '%1 of the %2 dots are at %3.': (
         '20 run-years; no target was set. 17 of the 20 dots are at 100 %.',
         '20 execuções-ano; nenhuma meta foi definida. 17 dos 20 pontos estão em 100 %.'),
+    # no single leader (raptor.api.insight.leaders)
+    'All %1 carry the same share (%2 each).': (
+        'All 5 carry the same share (20 % each).',
+        'Todos os 5 têm a mesma parcela (20 % cada).'),
+    '%1 carry the same share (%2 each).': (
+        'Pump_A and Pump_B carry the same share (20 % each).',
+        'Pump_A and Pump_B têm a mesma parcela (20 % cada).'),
+    'All %1 are indistinguishable (about %2 each).': (
+        'All 3 are indistinguishable (about 32 % each).',
+        'Todos os 3 são indistinguíveis (cerca de 32 % cada).'),
+    '%1 are indistinguishable (about %2 each).': (
+        'Pump3, Pump2 and Pump1 are indistinguishable (about 32 % each).',
+        'Pump3, Pump2 and Pump1 são indistinguíveis (cerca de 32 % cada).'),
+    'All %1 fail equally often (%2 failures a run each).': (
+        'All 4 fail equally often (5 failures a run each).',
+        'Todos os 4 falham com a mesma frequência (5 falhas por execução cada).'),
+    '%1 fail equally often (%2 failures a run each).': (
+        'Pump_A and Pump_B fail equally often (5 failures a run each).',
+        'Pump_A and Pump_B falham com a mesma frequência (5 falhas por execução cada).'),
+    'All %1 are indistinguishable (about %2 failures a run each).': (
+        'All 4 are indistinguishable (about 4.9 failures a run each).',
+        'Todos os 4 são indistinguíveis (cerca de 4.9 falhas por execução cada).'),
+    '%1 are indistinguishable (about %2 failures a run each).': (
+        'Block3 and Block1 are indistinguishable (about 4.9 failures a run each).',
+        'Block3 and Block1 são indistinguíveis (cerca de 4.9 falhas por execução cada).'),
     '%1 occupies the largest area (%2 of %3).': (
         'Pump_A occupies the largest area (81.4 % of system downtime).',
         'Pump_A ocupa a maior área (81.4 % de tempo de inatividade do sistema).'),

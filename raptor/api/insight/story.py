@@ -10,7 +10,7 @@ then the key numbers and provenance.  A section appears only when the model
 uses that feature (complexity rule C1).
 """
 from __future__ import annotations
-from raptor.api.insight.axes import pct
+from raptor.api.insight.axes import current_currency, pct
 
 import math
 from dataclasses import asdict, dataclass, field
@@ -19,6 +19,7 @@ from typing import Any
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.dots import quantile_dots, proportion_text, split_at
 from raptor.api.insight.drivers import top as top_drivers
+from raptor.api.metric_definitions import kind_of
 
 #: A share of the drivers left over below this is rounding, not "others"
 #: ("others 1.11e-14 %").
@@ -97,11 +98,19 @@ class PhaseLine:
 class NumberChip:
     label: str
     value: float | None
+    #: as `describe_metrics` gives them: "" for a fraction or a count, the
+    #: model's time unit for a duration, the model's currency for money
     units: str
     field: str
     #: the value as words when a number would mislead ("none in 20 runs
     #: (each 100 hours)"); empty: format `value`
     text: str = ""
+    #: "fraction", "duration", "money" or "count"
+    #: (`metric_definitions.kind_of`)
+    kind: str = ""
+    #: a qualifier the number needs beside it (Reliability counts planned
+    #: maintenance as an outage)
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -439,9 +448,27 @@ def _chips(per_run: list[dict], units: str, has_capacity: bool,
             text = _fmt(value, field_name, units)   # now, in the model's currency
         if value is None and not text:
             continue
-        out.append(NumberChip(label=label, value=value, units=units,
-                              field=field_name, text=text))
+        kind, chip_units, note = _chip_meta(field_name, per_run, units)
+        out.append(NumberChip(label=label, value=value, units=chip_units,
+                              field=field_name, text=text, kind=kind,
+                              note=note))
     return out[:6]
+
+
+def _chip_meta(field_name: str, per_run: list[dict], units: str
+               ) -> tuple[str, str, str]:
+    """(kind, units, note) of one chip.  The units are `describe_metrics`'s
+    (C3: every chip said "hours", Availability and money included); a
+    standalone Reliability says what it counts (C2)."""
+    kind = kind_of(field_name)
+    chip_units = (units if kind == "duration" else
+                  current_currency() if kind == "money" else "")
+    note = ""
+    if field_name == "reliability":
+        from raptor.api.insight.charts import reliability_note
+        note = reliability_note(per_run, units)
+        note = note[:1].upper() + note[1:] + "."
+    return kind, chip_units, note
 
 
 def _time_chip(field_name: str, label: str, outages: int, up: float, down: float,
@@ -758,6 +785,8 @@ def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
         width = max(26, *(len(chip.label) + 2 for chip in story.numbers))
         for chip in story.numbers:
             lines.append(f"  {chip.label:<{width}}{chip_text(chip)}")
+            if chip.note:
+                lines.append(f"  {'':<{width}}({chip.note})")
     prov = story.provenance
     runs = prov["runs"]
     lines += ["", f"{runs:,} run{'s' if runs != 1 else ''}"

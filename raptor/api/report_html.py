@@ -228,6 +228,8 @@ def _key_figures(content: ReportContent) -> str:
             under += f" ({prefix})"
         if prefix == "MTBDE" and content.outage_rate is not None:
             shown, under = _between_outages(content.outage_rate, label, unit, shown)
+        if prefix == "Reliability":
+            under += "; " + _reliability_note(content)
         cards.append(
             f'<div class="card"><div class="k">{_e(title)}</div>'
             f'<div class="v">{_e(shown)}</div>'
@@ -238,6 +240,19 @@ def _key_figures(content: ReportContent) -> str:
             "outage, so the true average is longer than the figure shown.</p>"
             if censored else "")
     return '<div class="cards">' + "".join(cards) + "</div>" + note
+
+
+def _reliability_note(content: ReportContent) -> str:
+    """What the cover's Reliability counts (C2: "Reliability 0 %" beside
+    99.8 % availability, with no word that planned maintenance counts):
+    the Story's note for it, with the reason, else the qualifier alone."""
+    from raptor.api.insight.charts import RELIABILITY_QUALIFIER
+    story = getattr(content.insight, "story", None) or {}
+    for chip in story.get("numbers") or ():
+        if chip.get("field") == "reliability" and chip.get("note"):
+            note = str(chip["note"]).rstrip(".")
+            return note[:1].lower() + note[1:]
+    return RELIABILITY_QUALIFIER
 
 
 def _between_outages(rate: OutageRate, label: str, unit: str,
