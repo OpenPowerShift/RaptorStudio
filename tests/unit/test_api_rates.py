@@ -200,3 +200,53 @@ def test_a_rate_edit_reaches_the_fields_linked_to_it():
     assert float(row["FParam1"]) == 100.0       # @Derived = @Base * 2
     assert float(row["RParam1"]) == 5.0         # @Base / 10
     assert propagate_rates(rbd) == 0            # idempotent
+
+
+class TestDeleteLinkedRate:
+    """G35: deleting a rate that fields still link to used to drop every
+    link silently -- each field kept the last number and nothing said so."""
+
+    def _linked(self, workspace, motor_model):
+        add_rate(workspace, motor_model, "Highway", "0.5")
+        add_rate(workspace, motor_model, "Derived", "@Highway * 4")
+        row = update_element(workspace, motor_model, "Armature",
+                             {"repair_params[0]": "@Highway",
+                              "fail_params[0]": "@Highway * 1.4"})
+        return row
+
+    def test_in_use_delete_is_refused_naming_the_users(self, workspace,
+                                                        motor_model):
+        self._linked(workspace, motor_model)
+        with pytest.raises(BuildError) as err:
+            delete_rate(workspace, motor_model, "Highway")
+        msg = str(err.value)
+        assert "still used by 3 link(s)" in msg
+        assert "Armature (RParam1)" in msg and "rate Derived" in msg
+        assert "replace_links" in msg
+        assert [r["name"] for r in workspace.get(motor_model).rbd.rates] \
+            == ["Highway", "Derived"]
+
+    def test_replace_links_keeps_values_and_reports_them(self, workspace,
+                                                         motor_model):
+        row = self._linked(workspace, motor_model)
+        result = delete_rate(workspace, motor_model, "highway",
+                             replace_links=True)
+        assert result["deleted"] == "Highway"
+        assert result["links_replaced"] == 3
+        assert "Armature (FParam1)" in result["replaced"]
+        rbd = workspace.get(motor_model).rbd
+        assert not any(k.startswith(f"block:{row['ID']}:")
+                       for k in rbd.formulas), rbd.formulas
+        block = next(r for r in rbd.section("BLOCK_DATA").rows
+                     if r["ID"] == row["ID"])
+        assert float(block["RParam1"]) == 0.5
+        assert float(block["FParam1"]) == pytest.approx(0.7)
+        derived = rbd.rates[0]
+        assert derived["name"] == "Derived" and derived["expr"] == "2"
+        assert derived["value"] == 2.0
+
+    def test_unused_rate_deletes_without_the_flag(self, workspace,
+                                                  motor_model):
+        add_rate(workspace, motor_model, "Free", "1")
+        assert delete_rate(workspace, motor_model, "Free")["links_replaced"] \
+            == 0

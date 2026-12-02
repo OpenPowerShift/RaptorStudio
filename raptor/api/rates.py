@@ -206,9 +206,121 @@ def update_rate(
     return rbd.rates[idx]
 
 
-def delete_rate(workspace: Workspace, model_id: str, name: str) -> dict:
-    """Delete a rate definition (and any formula provenance that linked
-    to it, so a stale ``@Name`` reference can't resurface)."""
+def _mentions_rate(text: Any, name: str) -> bool:
+    """True if *text* holds an ``@name`` token (case-insensitive, the
+    comment after ``#`` ignored, like the resolver)."""
+    if not isinstance(text, str):
+        return False
+    import re
+    code = text.split("#", 1)[0]
+    target = name.strip().lower()
+    return any(m.group(1).lower() == target
+               for m in re.finditer(r"@(\w+)", code))
+
+
+def _formula_label(rbd: Any, key: str) -> str:
+    """``"block:3:FailParam1"`` -> ``"Main_Switchboard (FailParam1)"``."""
+    try:
+        kind, elem, col = key.split(":", 2)
+    except ValueError:
+        return key
+    if kind == "system":
+        return f"System ({col})"
+    section = _KIND_SECTION.get(kind)
+    sec = rbd.sections.get(section) if section else None
+    name = ""
+    if sec is not None:
+        from raptor.api.build import _NAME_COLS
+        row = next((r for r in sec.rows if str(r.get("ID")) == elem), None)
+        if row is not None:
+            for c in _NAME_COLS.get(section or "", ()):
+                if row.get(c):
+                    name = str(row[c])
+                    break
+    return f"{name or f'{kind.title()} {elem}'} ({col})"
+
+
+def rate_users(rbd: Any, name: str,
+               rates: list[dict] | None = None) -> list[dict[str, str]]:
+    """Every field and every other rate linked to the rate *name*.
+
+    Each entry is ``{"kind": "field"|"rate", "key": ..., "label": ...}``:
+    a formula record (``{"rate": name}`` or an ``{"expr": ...}`` naming
+    ``@name``) or another rate whose expression names it. *rates* is the
+    library to search for dependent rates (defaults to ``rbd.rates``; the
+    dialog passes its unsaved buffer). Matching is case-insensitive, as
+    :func:`find_rate` is, so it over-reports rather than misses.
+    """
+    target = name.strip().lower()
+    users: list[dict[str, str]] = []
+    for key, rec in (getattr(rbd, "formulas", None) or {}).items():
+        if not isinstance(rec, dict):
+            continue
+        if (rec.get("rate") is not None
+                and str(rec["rate"]).strip().lower() == target) \
+                or _mentions_rate(rec.get("expr"), name):
+            users.append({"kind": "field", "key": key,
+                          "label": _formula_label(rbd, key)})
+    library = rates if rates is not None else (
+        getattr(rbd, "rates", None) or [])
+    for r in library:
+        rname = str(r.get("name", ""))
+        if rname.strip().lower() != target and \
+                _mentions_rate(r.get("expr"), name):
+            users.append({"kind": "rate", "key": rname,
+                          "label": f"rate {rname}"})
+    return users
+
+
+def describe_users(users: list[dict[str, str]], limit: int = 5) -> str:
+    """``"A, B, C and 4 more"`` for a confirmation or an error."""
+    labels = [u["label"] for u in users]
+    head = ", ".join(labels[:limit])
+    rest = len(labels) - limit
+    return f"{head} and {rest} more" if rest > 0 else head
+
+
+def _number_text(value: float) -> str:
+    text = repr(float(value))
+    return text[:-2] if text.endswith(".0") else text
+
+
+def detach_rate_users(rbd: Any, name: str,
+                      rates: list[dict] | None = None,
+                      formulas: dict | None = None) -> tuple[dict, int]:
+    """Turn every link to the rate *name* into its current value.
+
+    Field links: the formula record is dropped, so the stored float (which
+    is already the rate's current value) stays as a plain number. Other
+    rates defined from it: their expression becomes their current value.
+    *rates* is edited in place; returns ``(new formulas, links replaced)``.
+    """
+    library = rates if rates is not None else (
+        getattr(rbd, "rates", None) or [])
+    source = dict(formulas if formulas is not None
+                  else (getattr(rbd, "formulas", None) or {}))
+    count = 0
+    for user in rate_users(rbd, name, library):
+        if user["kind"] == "field":
+            source.pop(user["key"], None)
+        else:
+            for r in library:
+                if str(r.get("name", "")) == user["key"]:
+                    r["expr"] = _number_text(r.get("value", 0.0))
+        count += 1
+    return source, count
+
+
+def delete_rate(workspace: Workspace, model_id: str, name: str, *,
+                replace_links: bool = False) -> dict:
+    """Delete a rate definition.
+
+    A rate still linked from a field or another rate is REFUSED, naming
+    the users, unless *replace_links* is true: then each link becomes its
+    current value (the number already stored), and the result lists them.
+    It used to drop the links silently -- a model-wide change nobody was
+    told about. A delete also prunes any formula provenance pointing at
+    the rate, so a stale ``@Name`` reference can't resurface."""
     handle = workspace.get(model_id)
     rbd = handle.rbd
     if not rbd.rates:
@@ -217,6 +329,17 @@ def delete_rate(workspace: Workspace, model_id: str, name: str) -> dict:
     idx = find_rate(rbd.rates, name)
     if idx is None:
         raise BuildError(f"Rate {name!r} not found")
+    stored = rbd.rates[idx]["name"]
+    users = rate_users(rbd, stored)
+    if users and not replace_links:
+        raise BuildError(
+            f"rate {stored!r} is still used by {len(users)} link(s) "
+            f"({describe_users(users)}); pass replace_links=true to replace "
+            f"them with their current values, or relink them first")
+    replaced: list[str] = []
+    if users:
+        rbd.formulas, _ = detach_rate_users(rbd, stored)
+        replaced = [u["label"] for u in users]
     rbd.rates.pop(idx)
 
     # DELEGATED to `prune_formulas`, which is also what the GUI's delete
@@ -227,7 +350,8 @@ def delete_rate(workspace: Workspace, model_id: str, name: str) -> dict:
     rbd.formulas = prune_formulas(rbd.rates, rbd.formulas)
 
     workspace.save(model_id)
-    return {"deleted": name}
+    return {"deleted": stored, "links_replaced": len(replaced),
+            "replaced": replaced}
 
 
 # ---------------------------------------------------------------------------

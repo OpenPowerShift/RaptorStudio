@@ -285,10 +285,12 @@ def test_the_auto_namer_does_not_generate_a_collision(w):
         f"the generated name is not addressable: {names}")
 
 
-def test_deleting_a_rate_purges_its_formula_provenance(w):
+def test_deleting_a_rate_purges_its_formula_provenance(w, monkeypatch):
     """The API's delete always purged the `{"rate": name}` entries; the
     dialog's just did `del self.rates[i]`, leaving the stale `@Name`
     reference that main_window's own legacy-save warning complains about."""
+    monkeypatch.setattr("raptor.gui.ui.dialogs.choice_box",
+                        lambda *a, **k: "replace")
     w._rbd.rates = [_mk("Highway"), _mk("Rail")]
     w._rbd.formulas = {
         "Block:1:FParam1": {"rate": "Highway", "value": 3.0},
@@ -315,10 +317,12 @@ def test_deleting_a_rate_purges_its_formula_provenance(w):
     assert "Block:1:FParam3" in w._rbd.formulas, "an expr entry was dropped"
 
 
-def test_undoing_a_rate_delete_restores_the_provenance(w):
+def test_undoing_a_rate_delete_restores_the_provenance(w, monkeypatch):
     """If the purge happened outside the undo command, Undo would restore
     the rate while leaving its provenance purged -- reintroducing the very
     dangling `@Name` the prune removed."""
+    monkeypatch.setattr("raptor.gui.ui.dialogs.choice_box",
+                        lambda *a, **k: "replace")
     w._rbd.rates = [_mk("Highway"), _mk("Rail")]
     w._rbd.formulas = {"Block:1:FParam1": {"rate": "Highway", "value": 3.0}}
     view = w._diagram_dock.view
@@ -351,3 +355,72 @@ def test_the_two_doors_agree_on_which_rate_a_name_means(w):
     from raptor.api.rates import find_rate
     assert find_rate(w._rbd.rates, "highway") == 0
     assert find_rate(w._rbd.rates, "HIGHWAY") == 0
+
+
+def _linked_dialog(w):
+    """Highway linked from two block fields (one bare, one in arithmetic)
+    and from the rate Derived."""
+    w._rbd.rates = [_mk("Highway", "2", 2.0), _mk("Derived", "@Highway * 3",
+                                                 6.0), _mk("Free")]
+    w._rbd.formulas = {
+        "block:1:FParam1": {"rate": "Highway", "value": 2.0},
+        "block:1:RParam1": {"expr": "@Highway / 4", "value": 0.5},
+    }
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False,
+                      view=w._diagram_dock.view)
+    dlg.listw.setCurrentRow(0)
+    QApplication.processEvents()
+    return dlg
+
+
+def test_detail_pane_says_what_links_to_a_rate(w):
+    """G35: the blast radius of a rate was visible nowhere."""
+    dlg = _linked_dialog(w)
+    text = dlg.usage_label.text()
+    assert text.startswith("3 links:"), text
+    assert "(FParam1)" in text and "rate Derived" in text
+    dlg.listw.setCurrentRow(2)
+    QApplication.processEvents()
+    assert dlg.usage_label.text() == "Nothing links to this rate."
+
+
+def test_deleting_a_linked_rate_asks_and_cancel_keeps_it(w, monkeypatch):
+    asked = []
+
+    def fake(parent, title, text, choices, **kw):
+        asked.append(text)
+        return None                       # Cancel
+
+    monkeypatch.setattr("raptor.gui.ui.dialogs.choice_box", fake)
+    dlg = _linked_dialog(w)
+    dlg._delete_rate()
+    assert len(asked) == 1 and "used by 3 links" in asked[0]
+    assert "rate Derived" in asked[0]
+    assert [r["name"] for r in dlg.rates] == ["Highway", "Derived", "Free"]
+
+
+def test_unlinked_rate_deletes_without_asking(w, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("asked about an unused rate")
+
+    monkeypatch.setattr("raptor.gui.ui.dialogs.choice_box", boom)
+    dlg = _linked_dialog(w)
+    dlg.listw.setCurrentRow(2)
+    dlg._delete_rate()
+    assert [r["name"] for r in dlg.rates] == ["Highway", "Derived"]
+
+
+def test_replacing_links_says_how_many_became_values(w, monkeypatch):
+    monkeypatch.setattr("raptor.gui.ui.dialogs.choice_box",
+                        lambda *a, **k: "replace")
+    dlg = _linked_dialog(w)
+    dlg._delete_rate()
+    dlg._apply_edits()
+    QApplication.processEvents()
+    assert w._rbd.formulas == {}, (
+        f"links to the deleted rate survived: {w._rbd.formulas}")
+    derived = w._rbd.rates[0]
+    assert derived["name"] == "Derived" and derived["expr"] == "6"
+    msg = "Deleted rate Highway: 3 links replaced with their current values."
+    assert w.statusBar().currentMessage() == msg
+    assert dlg.notice_label.text() == msg

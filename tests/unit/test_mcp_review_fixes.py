@@ -542,3 +542,26 @@ class TestPackagedDocs:
         assert "new_docs/chapters/*.adoc" in text
         assert "docs/RBDS_FORMAT.md" in text
         assert "new_docs/book.adoc" in text
+
+
+def test_manage_rates_delete_of_a_linked_rate_is_never_silent(tmp_path):
+    """G35: deleting a rate a field links to used to drop the link
+    without a word. Now it is refused, naming the users, unless
+    replace_links=true -- and then the result lists what became a value."""
+    from raptor.mcp import server, tools_model  # noqa: F401
+    _use_workspace(tmp_path)
+    call = lambda n, a: asyncio.run(server.mcp.call_tool(n, a))  # noqa: E731
+    mid = _open_motor()
+    call("manage_rates", {"model_id": mid, "action": "add",
+                          "name": "Base", "expr": "500"})
+    call("update_element", {"model_id": mid, "selector": "Armature",
+                            "patch": {"fail_params[0]": "@Base"}})
+    refused = call("manage_rates", {"model_id": mid, "action": "delete",
+                                    "name": "Base"})
+    assert refused.is_error
+    assert "still used by 1 link(s) (Armature (FParam1))" in _text(refused)
+    done = call("manage_rates", {"model_id": mid, "action": "delete",
+                                 "name": "Base", "replace_links": True})
+    assert not done.is_error, _text(done)
+    assert done.structured_content["replaced"] == ["Armature (FParam1)"]
+    assert "1 link now holds its current value" in _text(done)

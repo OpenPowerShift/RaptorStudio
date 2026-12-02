@@ -778,7 +778,8 @@
    "description",
    "expr",
    "model_id",
-   "name"
+   "name",
+   "replace_links"
   ],
   "required": [
    "model_id"
