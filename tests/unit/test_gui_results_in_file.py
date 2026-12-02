@@ -211,7 +211,14 @@ def test_clear_results_keeps_today_s_behaviour_and_says_so(
     win._results.clear()
     assert win._dirty is True
     assert _chip(win) == "Results: removed on next Save"
-    assert "no longer on screen" in win._results_chip.toolTip()
+    assert win._results_chip.toolTip() == (
+        "The file still holds results; they are removed when you next "
+        "save.")
+    # Removal is already pending: Remove Results from File has nothing
+    # left to do, and Clear Results (nothing to clear) carries one reason.
+    assert not win._remove_results_action.isEnabled()
+    tip = win._clear_results_action.toolTip()
+    assert tip.count("Unavailable") == 1 and "still holds" not in tip
 
 
 # -- Save As shows and changes the same setting -----------------------------
@@ -405,7 +412,7 @@ def test_remove_results_from_a_dirty_file_waits_for_save(
     assert rbdz.read_archive(path).results          # not written yet
     assert win._dirty is True
     assert "next Save removes" in win._statusbar.currentMessage()
-    assert "still holds saved results" in win._results_chip.toolTip()
+    assert "removed when you next save" in win._results_chip.toolTip()
     assert win._save_file()
     assert not rbdz.read_archive(path).results
 
@@ -478,3 +485,91 @@ def test_the_history_dialog_notes_once_that_results_were_removed(
         assert second._results_note.isHidden()
     finally:
         second.deleteLater()
+
+
+# -- sizes after saving, close wording, pending removal ---------------------
+
+def test_the_size_after_saving_an_rbdz_is_the_stored_size(
+        make_window, tmp_path, two_runs):
+    from raptor.core.history import format_bytes
+    win = make_window()
+    win._open_path(str(_plain(tmp_path)))
+    win._mark_dirty()
+    _new_run(win, runs=2)
+    win._save_results = True
+    target = tmp_path / "saved.rbdz"
+    win._current_file = str(target)
+    assert win._write_model(str(target))
+    stored = rbdz.results_stored_size(target)
+    assert stored < rbdz.results_size(target)        # it does compress
+    assert win._file_results_bytes == stored
+    assert abs(win._screen_results_size()[0] - stored) <= 1024
+    win._current_file = str(target)
+    win._mark_saved(win._content_stamp())
+    win._update_results_indicator()
+    assert _chip(win) == f"Results: saved in file ({format_bytes(stored)})"
+    # what History reports for the file is the same figure
+    assert results_file_mixin.file_results_state(str(target))[1] == stored
+
+
+def test_closing_asks_save_before_closing(make_window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    win = make_window()
+    win._open_path(str(FIXTURE))
+    win._mark_dirty()
+    texts: list = []
+
+    def fake_exec(box):
+        texts.append(box.text())
+        return 0
+    monkeypatch.setattr(QMessageBox, "exec", fake_exec)
+    monkeypatch.setattr(
+        QMessageBox, "clickedButton",
+        lambda self: self.button(QMessageBox.StandardButton.Cancel))
+    assert win._confirm_discard_unsaved(closing=True, on_close=True) is False
+    win._close_current_file()
+    assert texts and all("Save before closing?" in t for t in texts)
+    assert len(texts) == 2
+    # opening something else still says "continuing"
+    assert win._confirm_discard_unsaved(closing=True) is False
+    assert "Save before continuing?" in texts[-1]
+
+
+def test_save_as_rbdz_says_the_rbds_is_unchanged_only_if_it_holds_results(
+        make_window, tmp_path, monkeypatch):
+    win = make_window()
+    plain = _plain(tmp_path, "Plain.rbds")
+    win._open_path(str(plain))
+    _new_run(win)
+    win._save_results_action.setChecked(True)
+    assert win._save_file()                         # now holds results
+    holding = plain
+    win._statusbar.showMessage("Saved archive: Hospital.rbdz")
+    win._current_file = str(tmp_path / "Hospital.rbdz")
+    win._note_original_unchanged(str(holding))
+    msg = win._statusbar.currentMessage()
+    assert msg == ("Saved archive: Hospital.rbdz — Plain.rbds is unchanged "
+                   "and still holds its earlier results.")
+    empty = _plain(tmp_path, "Empty.rbds")
+    win._statusbar.showMessage("Saved archive: Hospital.rbdz")
+    win._note_original_unchanged(str(empty))
+    assert win._statusbar.currentMessage() == "Saved archive: Hospital.rbdz"
+
+
+def test_unticked_checkbox_border_has_contrast_in_both_themes():
+    from raptor.gui.resources.design_tokens import DARK_COLOUR, LIGHT_COLOUR
+    from raptor.gui.ui.contrast import contrast_ratio
+    for colours in (DARK_COLOUR, LIGHT_COLOUR):
+        assert contrast_ratio(colours["muted"], colours["surface"]) >= 3
+        assert contrast_ratio(colours["muted"], colours["input_bg"]) >= 3
+
+
+def test_save_options_checkbox_hugs_its_label(qapp):
+    from raptor.gui.ui.save_options import SaveOptionsDialog
+    dlg = SaveOptionsDialog(None, new_name="B.rbdz", old_name="A.rbds",
+                            versions=3, results_runs=4)
+    dlg.show()
+    qapp.processEvents()
+    box = dlg.versions_box
+    assert box.width() <= box.sizeHint().width() + 4
+    dlg.close()

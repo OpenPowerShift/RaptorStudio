@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout,
 )
@@ -73,7 +74,8 @@ class SaveOptionsDialog(QDialog):
             warning.setContentsMargins(22, 0, 0, 0)
             warning.setVisible(False)
             box.toggled.connect(lambda on: warning.setVisible(not on))
-            lay.addWidget(box)
+            # Left-aligned, not stretched: the focus frame hugs the label.
+            lay.addWidget(box, 0, Qt.AlignmentFlag.AlignLeft)
             lay.addWidget(warning)
             self.versions_box, self.versions_warning = box, warning
             if versions_results_dropped:
@@ -157,7 +159,7 @@ class SaveOptionsDialog(QDialog):
         hint.setStyleSheet(f"color: {active_colour()['muted']};")
         hint.setContentsMargins(22, 0, 0, 0)
         box.toggled.connect(lambda on: hint.setVisible(not on))
-        lay.addWidget(box)
+        lay.addWidget(box, 0, Qt.AlignmentFlag.AlignLeft)
         lay.addWidget(hint)
         # After it has a parent: a parentless widget shown is a window.
         hint.setVisible(not results_on)

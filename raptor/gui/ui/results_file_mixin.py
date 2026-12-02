@@ -240,12 +240,8 @@ class ResultsFileMixin(_Base):
                == getattr(self, "_content_generation", 0))
         name = Path(self._current_file or "").name
         if in_file and (not saves or not shown):
-            tip = (i18n.tr("{name} still holds saved results; the next Save "
-                           "removes them. Remove Results from File and "
-                           "turning off Save Results in File do the same.")
-                   if not saves else
-                   i18n.tr("{name} holds results that are no longer on "
-                           "screen; the next Save removes them."))
+            tip = i18n.tr("The file still holds results; they are removed "
+                          "when you next save.")
             return (i18n.tr("Results: removed on next Save"),
                     tip.format(name=name))
         if saves and shown and own and in_file:
@@ -316,8 +312,12 @@ class ResultsFileMixin(_Base):
                     if self._saves_results() else
                     i18n.tr("The file still holds its saved results until "
                             "you save it."))
-        action.setToolTip(base + (f"\n{note}" if note else "")
-                          + (action.property("unmetSuffix") or ""))
+        # While the command is unavailable the registry's reason follows;
+        # the file note only makes sense when there is something to clear.
+        suffix = action.property("unmetSuffix") or ""
+        if suffix:
+            note = ""
+        action.setToolTip(base + (f"\n{note}" if note else "") + suffix)
 
     # -- writing ---------------------------------------------------------
     def _result_sources(self, path: str) -> dict[str, Any] | None:

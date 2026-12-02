@@ -73,7 +73,8 @@ class FileIoMixin(_Base):
         def _bump_model_revision(self) -> None: ...
         _busy_dialog: Any  # really PySide6.QtWidgets.QProgressDialog | None
         def _cancel_pending_block_selection(self) -> None: ...
-        def _confirm_discard_unsaved(self, *, closing: bool = ...) -> bool: ...
+        def _confirm_discard_unsaved(self, *, closing: bool = ...,
+                                     on_close: bool = ...) -> bool: ...
         def _screen_results_size(self, suffix: str | None = ...
                                  ) -> tuple[int, bool]: ...
         def _results_are_stale(self) -> bool: ...
@@ -191,7 +192,7 @@ class FileIoMixin(_Base):
         # The discard prompt must see the comment draft as part of the
         # model; otherwise Cancel/Don't Save loses/writes it too late.
         self._inspector.flush_pending_comment()
-        if not self._confirm_discard_unsaved(closing=True):
+        if not self._confirm_discard_unsaved(closing=True, on_close=True):
             return
         self._invalidate_step_session()
         # Closing the model is not an edit: always return the right-hand
@@ -707,8 +708,11 @@ class FileIoMixin(_Base):
             # Like an .rbds save: the archive is a version, and the
             # results it carries are now saved with it.
             self._archive_had_results = bool(sources)
-            from raptor.core.fileio.rbdz import results_size
-            self._note_results_saved(results_size(path) if sources else 0)
+            # The size the results take IN the file (compressed): the one
+            # `file_results_state` and History report.
+            from raptor.core.fileio.rbdz import results_stored_size
+            self._note_results_saved(
+                results_stored_size(path) if sources else 0)
             return True
         if str(path).lower().endswith(".rbds"):
             texts: dict[str, str] = {}
@@ -1442,6 +1446,23 @@ class FileIoMixin(_Base):
             "Saved archive: {name} (model only — run the model to include "
             "results)").format(name=name), 8000
 
+    def _note_original_unchanged(self, original: str | None) -> None:
+        """After the size warning's "Save as .rbdz…": say the .rbds that
+        was being saved was not changed, and still holds its earlier
+        results (only when it does)."""
+        from raptor.gui.ui.results_file_mixin import file_results_state
+        if not original or not str(original).lower().endswith(".rbds") \
+                or not os.path.isfile(original) \
+                or str(original) == str(self._current_file):
+            return
+        if file_results_state(original)[1] <= 0:
+            return
+        self._statusbar.showMessage(
+            i18n.tr("{message} — {old} is unchanged and still holds its "
+                    "earlier results.").format(
+                message=self._statusbar.currentMessage(),
+                old=Path(original).name), 10000)
+
     def _save_file(self) -> bool:
         """Save to the current file. True when the file was written."""
         if self._rbd is None or getattr(self, "_save_in_progress", False):
@@ -1453,7 +1474,11 @@ class FileIoMixin(_Base):
             stamp = self._content_stamp()
             if not self._write_model(self._current_file):
                 if self._take_pending_rbdz_save_as():
-                    return bool(self._save_file_as(suffix=".rbdz"))
+                    original = self._current_file
+                    done = bool(self._save_file_as(suffix=".rbdz"))
+                    if done:
+                        self._note_original_unchanged(original)
+                    return done
                 self._statusbar.showMessage("Save cancelled")
                 return False
             self._mark_saved(stamp)
@@ -1541,7 +1566,10 @@ class FileIoMixin(_Base):
                 self._save_results = was_saving
                 self._file_results_bytes = was_bytes
                 if self._take_pending_rbdz_save_as():
-                    return self._save_file_as(suffix=".rbdz")
+                    done = self._save_file_as(suffix=".rbdz")
+                    if done:
+                        self._note_original_unchanged(path)
+                    return done
                 self._statusbar.showMessage("Save cancelled")
                 return False
         except Exception as e:

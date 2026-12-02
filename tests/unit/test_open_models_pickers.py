@@ -315,7 +315,7 @@ def test_the_add_menu_offers_the_files_saved_versions(two, monkeypatch):
     assert texts[:2] == ["From a file…", "Saved version of Hospital.rbds"]
     sub = dlg._add_menu.actions()[1].menu()
     entries = [a.text() for a in sub.actions()]
-    assert entries == [f"base · {shot.time_text(seconds=False)}"]
+    assert entries == [f"base · {shot.time_text()}"]
     sub.actions()[0].trigger()
     assert dlg._list.item(1).text() == "Hospital.rbds · base"
     sub.actions()[0].trigger()                 # the same version once only

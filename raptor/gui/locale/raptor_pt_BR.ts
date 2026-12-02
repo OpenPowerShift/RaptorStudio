@@ -4421,6 +4421,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivo salvo: {name} (somente o modelo — execute o modelo para incluir resultados)</translation>
     </message>
     <message>
+      <source>{message} — {old} is unchanged and still holds its earlier results.</source>
+      <translation>{message} — {old} não foi alterado e ainda contém os resultados anteriores.</translation>
+    </message>
+    <message>
       <source>Restored {which}</source>
       <translation>Restaurou {which}</translation>
     </message>
@@ -5021,8 +5025,8 @@ Salvá-las?</translation>
       <translation>Tamanho do arquivo: {total}. Nenhuma versão salva.</translation>
     </message>
     <message>
-      <source>Current — same as the version saved %1</source>
-      <translation>Atual — igual à versão salva em %1</translation>
+      <source>Current — same as %1</source>
+      <translation>Atual — igual a %1</translation>
     </message>
     <message>
       <source>Could not compare with the newest version:</source>
@@ -6775,6 +6779,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Resultados no arquivo do modelo</translation>
     </message>
     <message>
+      <source>The file still holds results; they are removed when you next save.</source>
+      <translation>O arquivo ainda contém resultados; eles são removidos na próxima vez que você salvar.</translation>
+    </message>
+    <message>
       <source>Save the model as .rbds or .rbdz with "Save results in this file" to keep these results.</source>
       <translation>Salve o modelo como .rbds ou .rbdz com "Salvar resultados neste arquivo" para guardar estes resultados.</translation>
     </message>
@@ -6813,14 +6821,6 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Remove results</source>
       <translation>Remover resultados</translation>
-    </message>
-    <message>
-      <source>{name} still holds saved results; the next Save removes them. Remove Results from File and turning off Save Results in File do the same.</source>
-      <translation>{name} ainda contém resultados salvos; o próximo Salvar os remove. Remover resultados do arquivo e desativar Salvar resultados no arquivo fazem o mesmo.</translation>
-    </message>
-    <message>
-      <source>{name} holds results that are no longer on screen; the next Save removes them.</source>
-      <translation>{name} contém resultados que não estão mais na tela; o próximo Salvar os remove.</translation>
     </message>
     <message>
       <source>Results: removed on next Save</source>

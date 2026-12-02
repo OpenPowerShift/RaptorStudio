@@ -42,9 +42,10 @@ def version_label(shot: Any) -> str:
 
 
 def version_name(shot: Any) -> str:
-    """How messages name a version: ``Baseline 10 runs (2026-12-02 09:53)``,
-    or just the time when it has no label."""
-    when = shot.time_text(seconds=False)
+    """How everything names a version: ``Baseline 10 runs (2026-12-02
+    14:25:42)``, or just the time when it has no label. The one time format
+    (with seconds) is the one the History rows use."""
+    when = shot.time_text()
     label = version_label(shot)
     return f"{label} ({when})" if label else when
 
@@ -589,11 +590,8 @@ class HistoryDialog(QDialog):
         if self._index_error:
             text = i18n.tr("Current — the version list could not be read")
         elif self._current_matches:
-            newest = self._snapshots[0]
-            text = i18n.tr("Current — same as the version saved %1").replace(
-                "%1", newest.time_text())
-            if newest.label:
-                text += f" ({newest.label})"
+            text = i18n.tr("Current — same as %1").replace(
+                "%1", version_name(self._snapshots[0]))
         elif not self._snapshots:
             text = i18n.tr("Current — no versions yet. Use Save Version Now "
                            "to keep this state.")

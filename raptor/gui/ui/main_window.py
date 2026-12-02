@@ -815,7 +815,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # Remove Results from File: the file holds results and its next
             # Save does not already remove them.
             file_has_results=(self._file_holds_results()
-                              and self._saves_results()),
+                              and self._saves_results()
+                              and not self._results_removal_pending()),
             run_page=bool(getattr(self, "_ribbon", None)
                           and getattr(self, "_simulate_page_index", -1) >= 0
                           and self._ribbon.tab_bar.currentIndex()

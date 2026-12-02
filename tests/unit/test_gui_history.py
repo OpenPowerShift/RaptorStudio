@@ -172,7 +172,7 @@ def test_dialog_empty_state_snapshot_label_and_current_row(
     dialog._snapshot_now()
     assert dialog._list.count() == 2
     assert "baseline" in dialog._list.item(1).text()
-    assert "same as the version saved" in dialog._list.item(0).text()
+    assert "Current — same as " in dialog._list.item(0).text()
     assert dialog.current_id() == store.snapshots(model)[0].id
 
     model.write_text(_renamed_copy(text, _first_block_name(model), "Changed"),
