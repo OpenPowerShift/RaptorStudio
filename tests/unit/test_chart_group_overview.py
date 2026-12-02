@@ -344,3 +344,21 @@ def test_a_narrow_page_stacks_cards_without_overlap(page):
     for above, below in itertools.pairwise(cards):
         if above.parent() is below.parent():
             assert below.geometry().top() >= above.geometry().bottom()
+
+
+def test_overview_headings_are_larger_than_the_text_under_them(page):
+    """All charts (and each group's page): the page title and each section
+    title read as headings, larger than the card titles and blurbs. Sized
+    in px, since the app stylesheet's px text size beats a point size."""
+    from raptor.gui.ui.chart_group_overview import (
+        GROUP_TITLE_PX, SECTION_TITLE_PX)
+    page.nav.setCurrentItem(page.nav.topLevelItem(0))      # All charts
+    QApplication.processEvents()
+    overview = page.overview
+    overview.restyle()
+    assert f"font-size: {GROUP_TITLE_PX}px" in overview.heading.styleSheet()
+    sections = [v.heading for v in overview._sections if v.heading]
+    assert sections
+    for label in sections:
+        assert f"font-size: {SECTION_TITLE_PX}px" in label.styleSheet()
+    assert GROUP_TITLE_PX > SECTION_TITLE_PX > 13

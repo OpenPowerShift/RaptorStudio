@@ -12,7 +12,6 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
-from raptor.gui.resources.design_tokens import TYPE
 from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.charts_page import ChartsPage
 
@@ -77,24 +76,6 @@ def _series():
 
 def _all_titles(page):
     return page.titles(available=False)
-
-
-def test_group_headings_are_larger_than_the_chart_rows(qapp):
-    page = ChartsPage()
-    per_run, attribution, importance = _deep_hierarchy_inputs()
-    page.set_inputs(per_run=per_run, attribution=attribution,
-                    importance=importance, units="hours", run_id="r_1")
-    body = TYPE["caption"]  # the stylesheet's size for the list's rows
-    for i in range(page.nav.topLevelItemCount()):
-        head = page.nav.topLevelItem(i)
-        assert head.font(0).pixelSize() >= body * 1.25
-        assert head.font(0).weight() >= head.font(0).Weight.DemiBold
-        for j in range(head.childCount()):
-            assert head.child(j).font(0).pixelSize() in (-1, body)
-    # the narrow drop-down mirrors the same heading font
-    page._sync_nav_combo()
-    role = Qt.ItemDataRole.FontRole
-    assert page.nav_combo.itemData(0, role).pixelSize() >= body * 1.25
 
 
 def test_the_list_offers_every_chart_and_greys_what_the_run_lacks(qapp):

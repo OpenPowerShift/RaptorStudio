@@ -26,7 +26,21 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui import i18n
-from raptor.gui.resources.design_tokens import RADIUS, SPACING, active_colour
+from raptor.gui.resources.design_tokens import (
+    RADIUS, SPACING, TYPE, active_colour,
+)
+
+#: Text sizes (px) of the overview's headings: the group's title (ALL
+#: CHARTS, LOST CAPACITY, ...) and each section's title inside it. Set in a
+#: widget stylesheet, since the app stylesheet fixes label text in px and
+#: wins over a font's point size.
+GROUP_TITLE_PX = TYPE["title"]
+SECTION_TITLE_PX = TYPE["body"] + 3
+
+
+def _title_css(colour: str, size: int) -> str:
+    return f"color: {colour}; font-size: {size}px; font-weight: 600;"
+
 
 #: the thumbnail's shape (height over width)
 ASPECT = 0.625
@@ -229,10 +243,8 @@ class ChartGroupOverview(QScrollArea):
         self._body_lay.setSpacing(SPACING["xs"])
         self.heading = QLabel("")
         self.heading.setObjectName("ChartGroupTitle")
-        font = QFont(self.font())
-        font.setPointSizeF(font.pointSizeF() + 4)
-        font.setBold(True)
-        self.heading.setFont(font)
+        self.heading.setStyleSheet(
+            _title_css(active_colour()["text"], GROUP_TITLE_PX))
         self.heading.setWordWrap(True)
         self.blurb = QLabel("")
         self.blurb.setObjectName("ChartGroupBlurb")
@@ -316,15 +328,13 @@ class ChartGroupOverview(QScrollArea):
         self.cards = []
 
     def _label(self, text: str, name: str, at: int, *,
-               grow: float = 0.0) -> QLabel:
+               title: bool = False) -> QLabel:
         label = QLabel(text)
         label.setObjectName(name)
         label.setWordWrap(True)
-        if grow:
-            font = QFont(self.font())
-            font.setPointSizeF(font.pointSizeF() + grow)
-            font.setBold(True)
-            label.setFont(font)
+        if title:
+            label.setStyleSheet(
+                _title_css(active_colour()["text"], SECTION_TITLE_PX))
             label.setContentsMargins(0, SPACING["md"], 0, 0)
         self._body_lay.insertWidget(at, label)
         return label
@@ -335,7 +345,7 @@ class ChartGroupOverview(QScrollArea):
         and the last widget in the tab order."""
         heading = blurb = None
         if section.title:
-            heading = self._label(section.title, "ChartSectionTitle", at, grow=1.5)
+            heading = self._label(section.title, "ChartSectionTitle", at, title=True)
             at += 1
             if section.blurb:
                 blurb = self._label(section.blurb, "ChartSectionBlurb", at)
@@ -418,11 +428,12 @@ class ChartGroupOverview(QScrollArea):
 
     def restyle(self) -> None:
         colour = active_colour()
-        self.heading.setStyleSheet(f"color: {colour['text']};")
+        self.heading.setStyleSheet(_title_css(colour["text"], GROUP_TITLE_PX))
         self.blurb.setStyleSheet(f"color: {colour['muted']};")
         for view in self._sections:
             if view.heading is not None:
-                view.heading.setStyleSheet(f"color: {colour['text']};")
+                view.heading.setStyleSheet(
+                    _title_css(colour["text"], SECTION_TITLE_PX))
             if view.blurb is not None:
                 view.blurb.setStyleSheet(f"color: {colour['muted']};")
         for card in self.cards:

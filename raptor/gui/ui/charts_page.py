@@ -40,7 +40,7 @@ from raptor.gui import i18n
 from raptor.api import run_needs
 from raptor.api.insight import charts, hierarchy as hier, ranking, timecharts
 from raptor.api.insight.axes import pct
-from raptor.gui.resources.design_tokens import SPACING, TYPE, active_colour
+from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
 from raptor.gui.ui.chart_group_overview import (
     ASPECT, CardData, ChartGroupOverview, Section,
@@ -64,9 +64,6 @@ class _Entry:
     action: str = ""           # a button that fixes it, when there is one
     needs: tuple[str, ...] = ()  # run options the button turns on (run_needs keys)
 
-
-#: How much larger a group heading is than the chart rows under it.
-HEADING_SCALE = 1.3
 
 #: The heading above the groups that shows every group's cards on one page.
 ALL_CHARTS = "All charts"
@@ -222,8 +219,7 @@ class ChartsPage(QWidget):
         self.nav.setHeaderHidden(True)
         self.nav.setRootIsDecorated(False)
         self.nav.setIndentation(10)
-        # group headings are larger than the chart rows (HEADING_SCALE)
-        self.nav.setUniformRowHeights(False)
+        self.nav.setUniformRowHeights(True)
         self.nav.setMinimumWidth(150)
         self.nav.setExpandsOnDoubleClick(False)
         self.nav.currentItemChanged.connect(self._on_current)
@@ -1111,15 +1107,6 @@ class ChartsPage(QWidget):
 
     # -- the list -------------------------------------------------------
 
-    def _heading_font(self) -> QFont:
-        """The font of a group heading in the chart list."""
-        heading = QFont(self.nav.font())
-        # The app stylesheet fixes the list's text size in px, which wins over
-        # a point size set on the item: scale the same token in px.
-        heading.setPixelSize(round(TYPE["caption"] * HEADING_SCALE))
-        heading.setWeight(QFont.Weight.DemiBold)
-        return heading
-
     def _rebuild(self) -> None:  # noqa: C901 - one list rebuild
         self.stop_hops(reset=True, redraw=False)
         current = self.selected_key() or self._wanted
@@ -1138,7 +1125,8 @@ class ChartsPage(QWidget):
         palette = active_colour()
         self.nav.blockSignals(True)
         self.nav.clear()
-        heading = self._heading_font()
+        heading = QFont(self.nav.font())
+        heading.setBold(True)
         muted = QColor(palette["muted"])
         chosen: QTreeWidgetItem | None = None
         self._add_all_item(heading, muted)
