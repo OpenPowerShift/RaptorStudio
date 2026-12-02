@@ -737,7 +737,12 @@ class FileIoMixin(_Base):
                 f.write(text)
             self._archive_had_results = bool(texts)
             from raptor.core.fileio.result_entries import payload_bytes
+            # The file's earlier results were written back: they are the
+            # ones on screen only if they already were (not after a new run).
+            own = getattr(self, "_file_results_generation", None)
             self._note_results_saved(payload_bytes(texts))
+            if texts:
+                self._file_results_generation = own
             # The open model is now THIS file: reports and the run
             # manifest title themselves with `RbdFile.file_name`, so a
             # Save As has to move it with the file instead of leaving

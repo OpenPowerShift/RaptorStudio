@@ -20,7 +20,7 @@
     "Ctrl+2"
    ],
    "text": "Add Block",
-   "tooltip": "Click the canvas to place a new block. Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+2)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click the canvas to place a new block. Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+2)\n\nUnavailable: open or create a model first."
   },
   "_add_event_tool": {
    "checkable": true,
@@ -32,7 +32,7 @@
     "Ctrl+4"
    ],
    "text": "Add Event",
-   "tooltip": "Click the canvas to place a new Bernoulli event (P=0.5 \u2014 edit it in the Inspector or Data Tables). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+4)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click the canvas to place a new Bernoulli event (P=0.5 \u2014 edit it in the Inspector or Data Tables). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+4)\n\nUnavailable: open or create a model first."
   },
   "_add_hier_tool": {
    "checkable": true,
@@ -44,7 +44,7 @@
     "Ctrl+5"
    ],
    "text": "Add Hierarchy",
-   "tooltip": "Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+5)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click the canvas to place a new hierarchy (with its In/Out markers). Click a link to insert it in series, or a block, event or hierarchy to add it in parallel (Ctrl+5)\n\nUnavailable: open or create a model first."
   },
   "_add_node_tool": {
    "checkable": true,
@@ -56,7 +56,7 @@
     "Ctrl+3"
    ],
    "text": "Add Node",
-   "tooltip": "Click the canvas to place a new Regular node, or click a link to insert it in series (Ctrl+3)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click the canvas to place a new Regular node, or click a link to insert it in series (Ctrl+3)\n\nUnavailable: open or create a model first."
   },
   "_advisor_overlay_action": {
    "checkable": true,
@@ -86,7 +86,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "Align",
-   "tooltip": "Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)\n\nUnavailable: open or create a model first"
+   "tooltip": "Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)\n\nUnavailable: open or create a model first."
   },
   "_analysis_actions[capacityAnalysis]": {
    "checkable": true,
@@ -126,7 +126,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Analytical\u2026",
-   "tooltip": "Exact reliability or steady-state availability for the static subset of this model \u2014 series, parallel, k-of-n and hierarchies. No sampling, no model changes.\n\nUnavailable: open or create a model first"
+   "tooltip": "Exact reliability or steady-state availability for the static subset of this model \u2014 series, parallel, k-of-n and hierarchies. No sampling, no model changes.\n\nUnavailable: open or create a model first."
   },
   "_anno_arrow_tool": {
    "checkable": true,
@@ -136,7 +136,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Arrow",
-   "tooltip": "Click to place the tail, click again to place the head\n\nUnavailable: open or create a model first"
+   "tooltip": "Click to place the tail, click again to place the head.\n\nUnavailable: open or create a model first."
   },
   "_anno_ellipse_tool": {
    "checkable": true,
@@ -146,7 +146,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Ellipse",
-   "tooltip": "Drag an ellipse annotation\n\nUnavailable: open or create a model first"
+   "tooltip": "Drag an ellipse annotation.\n\nUnavailable: open or create a model first."
   },
   "_anno_order_actions[back]": {
    "checkable": false,
@@ -252,7 +252,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Rectangle",
-   "tooltip": "Drag a rectangle annotation\n\nUnavailable: open or create a model first"
+   "tooltip": "Drag a rectangle annotation.\n\nUnavailable: open or create a model first."
   },
   "_anno_text_tool": {
    "checkable": true,
@@ -262,7 +262,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Text",
-   "tooltip": "Click to place a text annotation (double-click to edit)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click to place a text annotation (double-click to edit)\n\nUnavailable: open or create a model first."
   },
   "_array_action": {
    "checkable": false,
@@ -272,7 +272,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Array\u2026",
-   "tooltip": "Duplicate the selection in a row or column\n\nUnavailable: open or create a model first"
+   "tooltip": "Duplicate the selection in a row or column.\n\nUnavailable: open or create a model first."
   },
   "_auto_layout_action": {
    "checkable": false,
@@ -284,7 +284,7 @@
     "Ctrl+L"
    ],
    "text": "Auto Layout",
-   "tooltip": "Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)\n\nUnavailable: open or create a model first"
+   "tooltip": "Rearrange the current hierarchy by graph flow. Direction and column wrap are in the Layout group. (Ctrl+L)\n\nUnavailable: open or create a model first."
   },
   "_block_defaults_action": {
    "checkable": false,
@@ -294,7 +294,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Block Defaults\u2026",
-   "tooltip": "Set the default failure/repair distribution for NEW blocks\n\nUnavailable: open or create a model first"
+   "tooltip": "Set the default failure/repair distribution for NEW blocks.\n\nUnavailable: open or create a model first."
   },
   "_capacity_overlay_action": {
    "checkable": true,
@@ -314,7 +314,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Clear Results",
-   "tooltip": "Empty every results tab and return to the placeholder\n\nUnavailable: there are no results to clear \u2014 run the model first"
+   "tooltip": "Empty every results tab and return to the placeholder.\n\nUnavailable: there are no results to clear \u2014 run the model first."
   },
   "_close_file_action": {
    "checkable": false,
@@ -326,7 +326,7 @@
     "Ctrl+W"
    ],
    "text": "Close",
-   "tooltip": "Close the current model (with save prompt) (Ctrl+W)\n\nUnavailable: open or create a model first"
+   "tooltip": "Close the current model (with save prompt) (Ctrl+W)\n\nUnavailable: open or create a model first."
   },
   "_collapse_action": {
    "checkable": false,
@@ -338,7 +338,7 @@
     "Ctrl+G"
    ],
    "text": "Collapse Selection",
-   "tooltip": "Move the selected elements into a NEW hierarchy; boundary links are rewired to the hierarchy oval (Ctrl+G)\n\nUnavailable: open or create a model first"
+   "tooltip": "Move the selected elements into a NEW hierarchy; boundary links are rewired to the hierarchy oval (Ctrl+G)\n\nUnavailable: open or create a model first."
   },
   "_command_search_action": {
    "checkable": false,
@@ -361,7 +361,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Compare\u2026",
-   "tooltip": "Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.\n\nUnavailable: open or create a model first"
+   "tooltip": "Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed.\n\nUnavailable: open or create a model first."
   },
   "_connect_tool": {
    "checkable": true,
@@ -373,7 +373,7 @@
     "Ctrl+6"
    ],
    "text": "Connect",
-   "tooltip": "Click the source element, then the target (Ctrl+6)\n\nUnavailable: open or create a model first"
+   "tooltip": "Click the source element, then the target (Ctrl+6)\n\nUnavailable: open or create a model first."
   },
   "_copy_action": {
    "checkable": false,
@@ -383,7 +383,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Copy",
-   "tooltip": "Copy the selected elements\n\nUnavailable: open or create a model first"
+   "tooltip": "Copy the selected elements.\n\nUnavailable: open or create a model first."
   },
   "_copy_view_action": {
    "checkable": false,
@@ -393,7 +393,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Copy View",
-   "tooltip": "Copy the current view to the clipboard as a high-resolution PNG\n\nUnavailable: open or create a model first"
+   "tooltip": "Copy the current view to the clipboard as a high-resolution PNG.\n\nUnavailable: open or create a model first."
   },
   "_cost_overlay_action": {
    "checkable": true,
@@ -413,7 +413,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Cut",
-   "tooltip": "Copy and delete the selected elements\n\nUnavailable: open or create a model first"
+   "tooltip": "Copy and delete the selected elements.\n\nUnavailable: open or create a model first."
   },
   "_data_tables_action": {
    "checkable": true,
@@ -437,7 +437,7 @@
     "Del"
    ],
    "text": "Delete Selected",
-   "tooltip": "Delete selected blocks/nodes (Del)\n\nUnavailable: open or create a model first"
+   "tooltip": "Delete selected blocks/nodes (Del)\n\nUnavailable: open or create a model first."
   },
   "_diff_action": {
    "checkable": false,
@@ -447,7 +447,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Differences\u2026",
-   "tooltip": "What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run.\n\nUnavailable: open or create a model first"
+   "tooltip": "What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run.\n\nUnavailable: open or create a model first."
   },
   "_domains_action": {
    "checkable": false,
@@ -457,7 +457,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Domains\u2026",
-   "tooltip": "Domain of each node \u2014 which elements' failures can propagate to it\n\nUnavailable: open or create a model first"
+   "tooltip": "Domain of each node \u2014 which elements' failures can propagate to it.\n\nUnavailable: open or create a model first."
   },
   "_downtime_overlay_action": {
    "checkable": true,
@@ -479,7 +479,7 @@
     "Ctrl+D"
    ],
    "text": "Duplicate",
-   "tooltip": "Duplicate the selected elements in place (Ctrl+D)\n\nUnavailable: open or create a model first"
+   "tooltip": "Duplicate the selected elements in place (Ctrl+D)\n\nUnavailable: open or create a model first."
   },
   "_duplicate_parallel_action": {
    "checkable": false,
@@ -491,7 +491,7 @@
     "Ctrl+Alt+D"
    ],
    "text": "Duplicate in Parallel",
-   "tooltip": "Copy the selected block in parallel between its neighbours (Ctrl+Alt+D)\n\nUnavailable: open or create a model first"
+   "tooltip": "Copy the selected block in parallel between its neighbours (Ctrl+Alt+D)\n\nUnavailable: open or create a model first."
   },
   "_explorer_toggle_action": {
    "checkable": true,
@@ -515,7 +515,7 @@
     "Ctrl+E"
    ],
    "text": "Export\u2026",
-   "tooltip": "Save the report, the tables or the diagram: one window, pick the file type (PDF, Excel, OpenDocument, SVG or PNG) (Ctrl+E)\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the report, the tables or the diagram: one window, pick the file type (PDF, Excel, OpenDocument, SVG or PNG) (Ctrl+E)\n\nUnavailable: open or create a model first."
   },
   "_export_awb_action": {
    "checkable": false,
@@ -525,7 +525,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export to Availability Workbench\u2026",
-   "tooltip": "Save this model as an Isograph Availability Workbench 5.0 .awb project; the summary lists what RAPTOR features AWB cannot represent\n\nUnavailable: open or create a model first"
+   "tooltip": "Save this model as an Isograph Availability Workbench 5.0 .awb project; the summary lists what RAPTOR features AWB cannot represent.\n\nUnavailable: open or create a model first."
   },
   "_export_awb_normalized_action": {
    "checkable": false,
@@ -535,7 +535,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export Reduced AWB Model\u2026",
-   "tooltip": "Save a matched pair: a reduced RAPTOR model and the .awb it represents, for a fair engine-to-engine comparison\n\nUnavailable: open or create a model first"
+   "tooltip": "Save a matched pair: a reduced RAPTOR model and the .awb it represents, for a fair engine-to-engine comparison.\n\nUnavailable: open or create a model first."
   },
   "_export_library_action": {
    "checkable": false,
@@ -545,7 +545,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export Library",
-   "tooltip": "Save every block of this model as reusable templates\n\nUnavailable: open or create a model first"
+   "tooltip": "Save every block of this model as reusable templates.\n\nUnavailable: open or create a model first."
   },
   "_export_ods_action": {
    "checkable": false,
@@ -555,7 +555,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export OpenDocument Spreadsheet\u2026",
-   "tooltip": "Save the model's tables and the latest run's results as one OpenDocument spreadsheet (.ods) for LibreOffice and other OpenDocument applications\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the model's tables and the latest run's results as one OpenDocument spreadsheet (.ods) for LibreOffice and other OpenDocument applications.\n\nUnavailable: open or create a model first."
   },
   "_export_pdf_action": {
    "checkable": false,
@@ -565,7 +565,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export PDF\u2026",
-   "tooltip": "Save the printable report (diagram + results + weak link) as a PDF file\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the printable report (diagram + results + weak link) as a PDF file.\n\nUnavailable: open or create a model first."
   },
   "_export_png_action": {
    "checkable": false,
@@ -575,7 +575,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Save Bitmap",
-   "tooltip": "Save the diagram view as a PNG image\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the diagram view as a PNG image.\n\nUnavailable: open or create a model first."
   },
   "_export_svg_action": {
    "checkable": false,
@@ -585,7 +585,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export Diagram SVG\u2026",
-   "tooltip": "Save the currently displayed hierarchy level as a scalable vector (.svg) file, for editing or embedding elsewhere at any resolution\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the currently displayed hierarchy level as a scalable vector (.svg) file, for editing or embedding elsewhere at any resolution.\n\nUnavailable: open or create a model first."
   },
   "_export_tables_action": {
    "checkable": false,
@@ -595,7 +595,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export Tables\u2026",
-   "tooltip": "Choose which tables to write, the model's and a run's results, as CSV files, text or one spreadsheet with a tab per table\n\nUnavailable: open or create a model first"
+   "tooltip": "Choose which tables to write, the model's and a run's results, as CSV files, text or one spreadsheet with a tab per table.\n\nUnavailable: open or create a model first."
   },
   "_export_xlsx_action": {
    "checkable": false,
@@ -605,7 +605,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Export Excel Workbook\u2026",
-   "tooltip": "Save the model's tables and the latest run's results as one Excel workbook (.xlsx), set up to read, filter and print\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the model's tables and the latest run's results as one Excel workbook (.xlsx), set up to read, filter and print.\n\nUnavailable: open or create a model first."
   },
   "_extract_hierarchy_action": {
    "checkable": false,
@@ -615,7 +615,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Extract Hierarchy\u2026",
-   "tooltip": "Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the selected hierarchy as a standalone model (its input always available) and open it to run on its own. Shows what crosses the hierarchy's boundary and how each crossing is treated.\n\nUnavailable: open or create a model first."
   },
   "_fev_erase_all_action": {
    "checkable": false,
@@ -625,7 +625,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Reset All",
-   "tooltip": "Large eraser: everything operating again, back to phase 1.\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Large eraser: everything operating again, back to phase 1.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_erase_phase_action": {
    "checkable": false,
@@ -635,7 +635,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Clear Failures",
-   "tooltip": "Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle.\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_fail_action": {
    "checkable": false,
@@ -645,7 +645,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Fail",
-   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.\n\nUnavailable: open or create a model first"
+   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.\n\nUnavailable: open or create a model first."
   },
   "_fev_goto_phase_action": {
    "checkable": false,
@@ -655,7 +655,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Go To Phase\u2026",
-   "tooltip": "Failure Effects View: choose a phase from the list and go straight to it.\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Failure Effects View: choose a phase from the list and go straight to it.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_inspector_toggle_action": {
    "checkable": true,
@@ -665,7 +665,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Failure Effects",
-   "tooltip": "Show the Failure Effects panel \u2014 the live system state, failures, effects and capacity while Failure Effects View is open\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Show the Failure Effects panel \u2014 the live system state, failures, effects and capacity while Failure Effects View is open.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_log_action": {
    "checkable": false,
@@ -675,7 +675,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "Log",
-   "tooltip": "Interactive Log: write this session's system status summary to a text file\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Interactive Log: write this session's system status summary to a text file.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_log_close_action": {
    "checkable": false,
@@ -715,7 +715,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Next Phase",
-   "tooltip": "Failure Effects View: go to the next phase (wraps to the first).\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Failure Effects View: go to the next phase (wraps to the first).\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_phase_prev_action": {
    "checkable": false,
@@ -725,7 +725,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Prev Phase",
-   "tooltip": "Failure Effects View: go to the previous phase (wraps to the last).\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Failure Effects View: go to the previous phase (wraps to the last).\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_repair_action": {
    "checkable": false,
@@ -735,7 +735,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Repair",
-   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.\n\nUnavailable: open or create a model first"
+   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.\n\nUnavailable: open or create a model first."
   },
   "_fev_status_action": {
    "checkable": false,
@@ -745,7 +745,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Status",
-   "tooltip": "Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status\n\nUnavailable: open Failure Effects View first"
+   "tooltip": "Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_view_action": {
    "checkable": true,
@@ -755,7 +755,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Failure Effects",
-   "tooltip": "Failure Effects View: fail and repair blocks by clicking them and see what happens to the system, with nothing simulated. Click again to leave.\n\nUnavailable: open or create a model first"
+   "tooltip": "Failure Effects View: fail and repair blocks by clicking them and see what happens to the system, with nothing simulated. Click again to leave.\n\nUnavailable: open or create a model first."
   },
   "_find_replace_action": {
    "checkable": false,
@@ -789,7 +789,7 @@
     "Ctrl+0"
    ],
    "text": "Fit",
-   "tooltip": "Fit all: fit the whole diagram to the window (Ctrl+0)\n\nUnavailable: open or create a model first"
+   "tooltip": "Fit all: fit the whole diagram to the window (Ctrl+0)\n\nUnavailable: open or create a model first."
   },
   "_flip_h_action": {
    "checkable": false,
@@ -799,7 +799,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Flip Horizontal",
-   "tooltip": "Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.\n\nUnavailable: open or create a model first"
+   "tooltip": "Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.\n\nUnavailable: open or create a model first."
   },
   "_flip_v_action": {
    "checkable": false,
@@ -809,7 +809,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Flip Vertical",
-   "tooltip": "Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect.\n\nUnavailable: open or create a model first"
+   "tooltip": "Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect.\n\nUnavailable: open or create a model first."
   },
   "_focus_action": {
    "checkable": true,
@@ -859,7 +859,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Project Health",
-   "tooltip": "Project statistics and housekeeping issues: unnamed elements, duplicate names, unused pools and validation findings\n\nUnavailable: open or create a model first"
+   "tooltip": "Project statistics and housekeeping issues: unnamed elements, duplicate names, unused pools and validation findings.\n\nUnavailable: open or create a model first."
   },
   "_hier_home_action": {
    "checkable": false,
@@ -889,7 +889,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Version History\u2026",
-   "tooltip": "Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file\n\nUnavailable: this model has not been saved yet \u2014 use Save As"
+   "tooltip": "Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file.\n\nUnavailable: this model has not been saved yet \u2014 use Save As."
   },
   "_import_awb_action": {
    "checkable": false,
@@ -909,7 +909,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Import Library",
-   "tooltip": "Add a block template from a library file, or update same-named blocks' failure/repair data\n\nUnavailable: open or create a model first"
+   "tooltip": "Add a block template from a library file, or update same-named blocks' failure/repair data.\n\nUnavailable: open or create a model first."
   },
   "_import_rbd_action": {
    "checkable": false,
@@ -919,7 +919,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Import RBD",
-   "tooltip": "Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out\n\nUnavailable: open or create a model first"
+   "tooltip": "Merge an existing model file in as one hierarchy: its Start/End markers become the new level's In/Out.\n\nUnavailable: open or create a model first."
   },
   "_import_table_action": {
    "checkable": false,
@@ -929,7 +929,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Import Table\u2026",
-   "tooltip": "Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value\n\nUnavailable: open or create a model first"
+   "tooltip": "Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value.\n\nUnavailable: open or create a model first."
   },
   "_import_template_action": {
    "checkable": false,
@@ -939,7 +939,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Data Table Template\u2026",
-   "tooltip": "Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back\n\nUnavailable: open or create a model first"
+   "tooltip": "Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back.\n\nUnavailable: open or create a model first."
   },
   "_importance_overlay_action": {
    "checkable": true,
@@ -971,7 +971,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Jump",
-   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch"
+   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
   "_live_log_toggle_action": {
    "checkable": true,
@@ -981,7 +981,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Live Log",
-   "tooltip": "Show the Live Log \u2014 the stepped simulation's event list, tabbed beside the Inspector\n\nUnavailable: start a stepped simulation (Debug \u25b8 Step) to use the Live Log"
+   "tooltip": "Show the Live Log \u2014 the stepped simulation's event list, tabbed beside the Inspector.\n\nUnavailable: start a stepped simulation (Debug \u25b8 Step) to use the Live Log."
   },
   "_live_sim_action": {
    "checkable": true,
@@ -1001,7 +1001,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Lock Positions",
-   "tooltip": "Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model.\n\nUnavailable: open or create a model first"
+   "tooltip": "Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model.\n\nUnavailable: open or create a model first."
   },
   "_lost_capacity_overlay_action": {
    "checkable": true,
@@ -1031,7 +1031,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Mass Edit\u2026",
-   "tooltip": "Apply a failure/repair distribution to all selected elements at once (select 2+ elements)\n\nUnavailable: open or create a model first"
+   "tooltip": "Apply a failure/repair distribution to all selected elements at once (select 2+ elements)\n\nUnavailable: open or create a model first."
   },
   "_mcp_docs_action": {
    "checkable": false,
@@ -1075,7 +1075,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Crews\u2026",
-   "tooltip": "How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.\n\nUnavailable: open or create a model first"
+   "tooltip": "How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in.\n\nUnavailable: open or create a model first."
   },
   "_optimise_pm_action": {
    "checkable": false,
@@ -1085,7 +1085,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Maintenance\u2026",
-   "tooltip": "Is planned maintenance worthwhile on each block, and how often? A formula screens each block, then no PM and several intervals are run with paired runs. Runs on copies; Apply writes the best interval in.\n\nUnavailable: open or create a model first"
+   "tooltip": "Is planned maintenance worthwhile on each block, and how often? A formula screens each block, then no PM and several intervals are run with paired runs. Runs on copies; Apply writes the best interval in.\n\nUnavailable: open or create a model first."
   },
   "_optimise_spares_action": {
    "checkable": false,
@@ -1095,7 +1095,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Spares\u2026",
-   "tooltip": "The cheapest spare stock that meets an availability target with 95 % confidence, or the whole cost/availability trade-off, found with paired runs. Runs on copies; Apply writes the stock in.\n\nUnavailable: open or create a model first"
+   "tooltip": "The cheapest spare stock that meets an availability target with 95 % confidence, or the whole cost/availability trade-off, found with paired runs. Runs on copies; Apply writes the stock in.\n\nUnavailable: open or create a model first."
   },
   "_own_streams_action": {
    "checkable": false,
@@ -1105,7 +1105,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Separate Streams",
-   "tooltip": "Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable\n\nUnavailable: open or create a model first"
+   "tooltip": "Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. After 49 blocks the streams are reused. Results then no longer match Raptor 7's. To try it without editing the model, use the Run panel's Streams option. Undoable.\n\nUnavailable: open or create a model first."
   },
   "_paste_action": {
    "checkable": false,
@@ -1115,7 +1115,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Paste",
-   "tooltip": "Paste previously copied elements with fresh ids\n\nUnavailable: open or create a model first"
+   "tooltip": "Paste previously copied elements with fresh ids.\n\nUnavailable: open or create a model first."
   },
   "_paste_data_action": {
    "checkable": false,
@@ -1127,7 +1127,7 @@
     "Ctrl+Shift+V"
    ],
    "text": "Paste Special\u2026",
-   "tooltip": "Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)\n\nUnavailable: open or create a model first"
+   "tooltip": "Copy chosen parts of the copied element (failure, repair, spares, PM, costs, tags, comment...) onto the selected elements (Ctrl+Shift+V)\n\nUnavailable: open or create a model first."
   },
   "_pause_action": {
    "checkable": false,
@@ -1139,7 +1139,7 @@
     "F9"
    ],
    "text": "Pause",
-   "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)"
+   "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
   },
   "_phases_action": {
    "checkable": false,
@@ -1149,7 +1149,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Phases\u2026",
-   "tooltip": "Phases \u2014 mission phase durations and per-element Active/Link/Cut assignment\n\nUnavailable: open or create a model first"
+   "tooltip": "Phases \u2014 mission phase durations and per-element Active/Link/Cut assignment.\n\nUnavailable: open or create a model first."
   },
   "_pool_actions[RESOURCE_DATA]": {
    "checkable": false,
@@ -1159,7 +1159,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Resources\u2026",
-   "tooltip": "Resource Pools \u2014 shared crew/equipment, cost per use\n\nUnavailable: open or create a model first"
+   "tooltip": "Resource Pools \u2014 shared crew/equipment, cost per use.\n\nUnavailable: open or create a model first."
   },
   "_pool_actions[SPARE_POOL_DATA]": {
    "checkable": false,
@@ -1169,7 +1169,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Spare Pools\u2026",
-   "tooltip": "Spare Pools \u2014 stock levels, arrival cadence, emergency shipping\n\nUnavailable: open or create a model first"
+   "tooltip": "Spare Pools \u2014 stock levels, arrival cadence, emergency shipping.\n\nUnavailable: open or create a model first."
   },
   "_pool_actions[TRIGGERS]": {
    "checkable": false,
@@ -1179,7 +1179,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Triggers\u2026",
-   "tooltip": "Triggers \u2014 schedules Preventive Maintenance (PM)\n\nUnavailable: open or create a model first"
+   "tooltip": "Triggers \u2014 schedules Preventive Maintenance (PM)\n\nUnavailable: open or create a model first."
   },
   "_precision_action": {
    "checkable": false,
@@ -1189,7 +1189,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Trials to Precision\u2026",
-   "tooltip": "How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run.\n\nUnavailable: open or create a model first"
+   "tooltip": "How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run.\n\nUnavailable: open or create a model first."
   },
   "_prefs_action": {
    "checkable": false,
@@ -1211,7 +1211,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Check Availability Workbench Export\u2026",
-   "tooltip": "Report what an Availability Workbench export would substitute, partially map or drop, without writing a file\n\nUnavailable: open or create a model first"
+   "tooltip": "Report what an Availability Workbench export would substitute, partially map or drop, without writing a file.\n\nUnavailable: open or create a model first."
   },
   "_print_action": {
    "checkable": false,
@@ -1223,7 +1223,7 @@
     "Ctrl+P"
    ],
    "text": "Print\u2026",
-   "tooltip": "Print diagrams, simulation results and the Weak Link analysis with a project title block (Ctrl+P)\n\nUnavailable: open or create a model first"
+   "tooltip": "Print diagrams, simulation results and the Weak Link analysis with a project title block (Ctrl+P)\n\nUnavailable: open or create a model first."
   },
   "_quick_add_action": {
    "checkable": false,
@@ -1255,7 +1255,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Rates\u2026",
-   "tooltip": "Rates library \u2014 named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block\n\nUnavailable: open or create a model first"
+   "tooltip": "Rates library \u2014 named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block.\n\nUnavailable: open or create a model first."
   },
   "_recommend_action": {
    "checkable": false,
@@ -1265,7 +1265,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Recommend\u2026",
-   "tooltip": "Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.\n\nUnavailable: open or create a model first"
+   "tooltip": "Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step.\n\nUnavailable: open or create a model first."
   },
   "_redo_action": {
    "checkable": false,
@@ -1290,7 +1290,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Remove Results from File\u2026",
-   "tooltip": "Delete the results saved in this file; the model and the results on screen are not changed\n\nUnavailable: the file holds no saved results"
+   "tooltip": "Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way.\n\nUnavailable: the file holds no saved results."
   },
   "_report_issue_action": {
    "checkable": false,
@@ -1362,7 +1362,7 @@
     "Ctrl+Shift+F5"
    ],
    "text": "Restart",
-   "tooltip": "Restart: discard this stepped run and begin a fresh one \u2014 all state reset to kickoff values (Ctrl+Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first"
+   "tooltip": "Restart: discard this stepped run and begin a fresh one \u2014 all state reset to kickoff values (Ctrl+Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_results_float_action": {
    "checkable": true,
@@ -1406,7 +1406,7 @@
     "F5"
    ],
    "text": "Run",
-   "tooltip": "Run the simulation (F5): at full speed on the cores shown beside it, or animated on one core when Animate is on\n\nUnavailable: open or create a model first"
+   "tooltip": "Run the simulation (F5): at full speed on the cores shown beside it, or animated on one core when Animate is on.\n\nUnavailable: open or create a model first."
   },
   "_run_settings_action": {
    "checkable": false,
@@ -1416,7 +1416,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Run Settings\u2026",
-   "tooltip": "Open the Run panel \u2014 the single editor for trials, termination, analyses and recording\n\nUnavailable: the Run panel is already open on the Simulate tab"
+   "tooltip": "Open the Run panel \u2014 the single editor for trials, termination, analyses and recording.\n\nUnavailable: the Run panel is already open on the Simulate tab."
   },
   "_run_to_action": {
    "checkable": false,
@@ -1426,7 +1426,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Run to time 100\u2026",
-   "tooltip": "Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)\n\nUnavailable: open or create a model first"
+   "tooltip": "Advance until the sim time set in Step Settings (Debug tab) is reached (or the run ends)\n\nUnavailable: open or create a model first."
   },
   "_run_toggle_action": {
    "checkable": true,
@@ -1448,7 +1448,7 @@
     "Ctrl+S"
    ],
    "text": "Save",
-   "tooltip": "Save (Ctrl+S)\n\nUnavailable: open or create a model first"
+   "tooltip": "Save (Ctrl+S)\n\nUnavailable: open or create a model first."
   },
   "_save_as_action": {
    "checkable": false,
@@ -1460,7 +1460,7 @@
     "Ctrl+Shift+S"
    ],
    "text": "Save As",
-   "tooltip": "Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)\n\nUnavailable: open or create a model first"
+   "tooltip": "Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)\n\nUnavailable: open or create a model first."
   },
   "_save_results_action": {
    "checkable": true,
@@ -1470,7 +1470,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Save Results in File",
-   "tooltip": "Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only\n\nUnavailable: open or create a model first"
+   "tooltip": "Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only.\n\nUnavailable: open or create a model first."
   },
   "_save_version_action": {
    "checkable": false,
@@ -1480,7 +1480,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Save Version Now\u2026",
-   "tooltip": "Save the current state as a named version you can come back to\n\nUnavailable: this model has not been saved yet \u2014 use Save As"
+   "tooltip": "Save the current state as a named version you can come back to.\n\nUnavailable: this model has not been saved yet \u2014 use Save As."
   },
   "_select_action": {
    "checkable": true,
@@ -1505,7 +1505,7 @@
     "Ctrl+A"
    ],
    "text": "Select All",
-   "tooltip": "Select all blocks/nodes/events/hierarchies (Ctrl+A)\n\nUnavailable: open or create a model first"
+   "tooltip": "Select all blocks/nodes/events/hierarchies (Ctrl+A)\n\nUnavailable: open or create a model first."
   },
   "_sensitivity_action": {
    "checkable": false,
@@ -1515,7 +1515,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Sensitivity\u2026",
-   "tooltip": "Which inputs the result is most sensitive to: each block's life and repair, PM intervals, spare stock and crews moved low and high one at a time with paired runs, drawn as a tornado, widest swing first. Runs on copies.\n\nUnavailable: open or create a model first"
+   "tooltip": "Which inputs the result is most sensitive to: each block's life and repair, PM intervals, spare stock and crews moved low and high one at a time with paired runs, drawn as a tornado, widest swing first. Runs on copies.\n\nUnavailable: open or create a model first."
   },
   "_share_safe_action": {
    "checkable": false,
@@ -1525,7 +1525,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Share-safe Copy\u2026",
-   "tooltip": "Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept\n\nUnavailable: open or create a model first"
+   "tooltip": "Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept.\n\nUnavailable: open or create a model first."
   },
   "_shortcuts_action": {
    "checkable": false,
@@ -1565,7 +1565,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Snap to Grid",
-   "tooltip": "Align dragged/placed items to the grid (new work only \u2014 opened files are never reshuffled)\n\nUnavailable: open or create a model first"
+   "tooltip": "Align dragged/placed items to the grid (new work only \u2014 opened files are never reshuffled)\n\nUnavailable: open or create a model first."
   },
   "_spares_overlay_action": {
    "checkable": true,
@@ -1635,7 +1635,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Single-Point Failures",
-   "tooltip": "List every component that alone can fail the system \u2014 series elements; export as a text file\n\nUnavailable: open or create a model first"
+   "tooltip": "List every component that alone can fail the system \u2014 series elements; export as a text file.\n\nUnavailable: open or create a model first."
   },
   "_step_action": {
    "checkable": false,
@@ -1647,7 +1647,7 @@
     "F6"
    ],
    "text": "Step",
-   "tooltip": "Advance the simulation ONE event (F6) \u2014 watch states change event-by-event\n\nUnavailable: open or create a model first"
+   "tooltip": "Advance the simulation ONE event (F6) \u2014 watch states change event-by-event.\n\nUnavailable: open or create a model first."
   },
   "_step_change_action": {
    "checkable": false,
@@ -1659,7 +1659,7 @@
     "F10"
    ],
    "text": "Step to next change",
-   "tooltip": "Step to the next change (F10): run on until an instant in which something changed state has been analysed, then pause (Step itself advances one calendar entry)\n\nUnavailable: open or create a model first"
+   "tooltip": "Step to the next change (F10): run on until an instant in which something changed state has been analysed, then pause (Step itself advances one calendar entry)\n\nUnavailable: open or create a model first."
   },
   "_step_finish_action": {
    "checkable": false,
@@ -1671,7 +1671,7 @@
     "F8"
    ],
    "text": "Finish",
-   "tooltip": "Run the stepped simulation to completion and produce reports (F8)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first"
+   "tooltip": "Run the stepped simulation to completion and produce reports (F8)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_step_menu_action": {
    "checkable": false,
@@ -1691,7 +1691,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Multi (10 events)\u2026",
-   "tooltip": "Advance the number of events set in Step Settings (stops early at the breakpoint)\n\nUnavailable: open or create a model first"
+   "tooltip": "Advance the number of events set in Step Settings (stops early at the breakpoint)\n\nUnavailable: open or create a model first."
   },
   "_step_next_time_action": {
    "checkable": false,
@@ -1703,7 +1703,7 @@
     "Shift+F6"
    ],
    "text": "Next Time",
-   "tooltip": "Advance to the next DISTINCT simulation time (Shift+F6) \u2014 steps through every event at the current time in one click\n\nUnavailable: open or create a model first"
+   "tooltip": "Advance to the next DISTINCT simulation time (Shift+F6) \u2014 steps through every event at the current time in one click.\n\nUnavailable: open or create a model first."
   },
   "_stop_run_action": {
    "checkable": false,
@@ -1713,7 +1713,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Stop",
-   "tooltip": "Stop\n\nUnavailable: no run is in progress"
+   "tooltip": "Stop.\n\nUnavailable: no run is in progress."
   },
   "_sweep_action": {
    "checkable": false,
@@ -1723,7 +1723,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Sweep\u2026",
-   "tooltip": "Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.\n\nUnavailable: open or create a model first"
+   "tooltip": "Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.\n\nUnavailable: open or create a model first."
   },
   "_syscfg_action": {
    "checkable": false,
@@ -1733,7 +1733,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Project Settings",
-   "tooltip": "Project Settings \u2014 simulation-wide configuration for this model\n\nUnavailable: open or create a model first"
+   "tooltip": "Project Settings \u2014 simulation-wide configuration for this model.\n\nUnavailable: open or create a model first."
   },
   "_tag_colours_action": {
    "checkable": true,
@@ -1743,7 +1743,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Tag Colours",
-   "tooltip": "Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay\n\nUnavailable: open or create a model first"
+   "tooltip": "Colour by tag: a stripe above each tagged element, one colour per tag (up to three). View only; shows beside any result overlay.\n\nUnavailable: open or create a model first."
   },
   "_tags_action": {
    "checkable": false,
@@ -1753,7 +1753,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Tags\u2026",
-   "tooltip": "Component tags \u2014 coloured labels on elements that may span hierarchies. Opens the Tags panel beside the canvas; filter the Explorer or a chart by one. They never change the simulation\n\nUnavailable: open or create a model first"
+   "tooltip": "Component tags \u2014 coloured labels on elements that may span hierarchies. Opens the Tags panel beside the canvas; filter the Explorer or a chart by one. They never change the simulation.\n\nUnavailable: open or create a model first."
   },
   "_tags_toggle_action": {
    "checkable": true,
@@ -1775,7 +1775,7 @@
     "Shift+F5"
    ],
    "text": "Terminate",
-   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first"
+   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_theme_action": {
    "checkable": true,
@@ -1811,7 +1811,7 @@
     "Ctrl+Shift+H"
    ],
    "text": "Undo History",
-   "tooltip": "Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences\n\nUnavailable: open or create a model first"
+   "tooltip": "Browse the model's retained undo steps and jump to one (Ctrl+Shift+H); the maximum number kept is set in Preferences.\n\nUnavailable: open or create a model first."
   },
   "_validate_action": {
    "checkable": false,
@@ -1823,7 +1823,7 @@
     "F7"
    ],
    "text": "Issues",
-   "tooltip": "No problems stop a run. Click for the list (F7)\n\nUnavailable: open or create a model first"
+   "tooltip": "No problems stop a run. Click for the list (F7)\n\nUnavailable: open or create a model first."
   },
   "_weak_color_action": {
    "checkable": true,
@@ -1853,7 +1853,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "What If\u2026",
-   "tooltip": "Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.\n\nUnavailable: open or create a model first"
+   "tooltip": "Compare changes with this model: half a block's repair time, one more spare, no PM, or any PATH=VALUE change. Base and each scenario run with the same seed, so the gain is measured pair by pair. Runs on copies; Apply writes a scenario in as one undo step.\n\nUnavailable: open or create a model first."
   },
   "_zoom_hierarchy_action": {
    "checkable": false,
@@ -1863,7 +1863,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Hierarchy",
-   "tooltip": "Zoom to hierarchy: enter the selected hierarchy oval (like double-clicking it)\n\nUnavailable: open or create a model first"
+   "tooltip": "Zoom to hierarchy: enter the selected hierarchy oval (like double-clicking it)\n\nUnavailable: open or create a model first."
   },
   "_zoom_in_action": {
    "checkable": false,
@@ -1897,7 +1897,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Zoom %",
-   "tooltip": "Zoom percent: set an exact zoom percentage\n\nUnavailable: open or create a model first"
+   "tooltip": "Zoom percent: set an exact zoom percentage.\n\nUnavailable: open or create a model first."
   },
   "_zoom_selection_action": {
    "checkable": false,
@@ -1909,7 +1909,7 @@
     "Ctrl+Shift+0"
    ],
    "text": "Selection",
-   "tooltip": "Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)\n\nUnavailable: open or create a model first"
+   "tooltip": "Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)\n\nUnavailable: open or create a model first."
   }
  },
  "enabled": {

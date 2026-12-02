@@ -319,6 +319,13 @@ def unmet_reason(predicate: str, state: AppState) -> str:
 
 _UNMET_MARK = "\n\nUnavailable: "
 
+
+def _sentence(text: str) -> str:
+    """*text* ending in a full stop (or its own ? ! or …)."""
+    text = str(text).rstrip()
+    return text if not text or text[-1] in ".?!…" else text + "."
+
+
 def base_tooltip(obj: Any) -> str:
     """The tooltip without the "Unavailable: ..." reason the registry adds
     while a command is disabled. What documentation should print: the
@@ -623,7 +630,7 @@ class CommandRegistry:
         prev = obj.property("unmetSuffix") or ""
         if prev and tip.endswith(prev):
             tip = tip[:-len(prev)]
-        suffix = "" if available else f"{_UNMET_MARK}{unmet}"
+        suffix = "" if available else f"{_UNMET_MARK}{_sentence(unmet)}"
         if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…":
             # The tooltip's own sentence ends before the reason starts.
             suffix = "." + suffix

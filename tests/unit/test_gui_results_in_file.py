@@ -580,6 +580,11 @@ def test_an_old_rbds_chip_says_the_file_keeps_its_earlier_results(
     assert "not kept in an .rbds" in tip and "Remove Results from File" in tip
     assert "Save As .rbdz keeps the new results" in tip
     assert "not yet saved" not in _chip(win)
+    # Saving writes the file's earlier results back, not the new run: the
+    # chip must not claim the results on screen are now in the file.
+    win._mark_dirty()
+    assert win._save_file()
+    assert _chip(win) == "Results: file keeps its earlier results"
 
 
 def test_save_as_rbdz_from_an_rbds_offers_results_on_by_default(
