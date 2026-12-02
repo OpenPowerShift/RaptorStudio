@@ -22,6 +22,7 @@ checked-in models under `tests/data/models/` exercise the result shapes.
 """
 from __future__ import annotations
 
+import contextlib
 import html
 import itertools
 import json
@@ -1993,6 +1994,31 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     progress=None,
                     attribution: dict | None = None,
                     run_at=None):
+        # The Charts page hears of this result set several times below (the
+        # attribution, the overview, the recorded plots): its chart list is
+        # rebuilt once, at the end, not once per setter.
+        page = getattr(self, "_charts_page", None)
+        deferred = (page.deferred_rebuild() if page is not None
+                    else contextlib.nullcontext())
+        with deferred:
+            self._set_results(
+                event_logs, end_of_run_lines, final_results_lines,
+                report_data=report_data, units=units, notes=notes,
+                ao_lines=ao_lines, cap_lines=cap_lines, cost_lines=cost_lines,
+                manifest=manifest, importance=importance, rbd=rbd,
+                progress=progress, attribution=attribution, run_at=run_at)
+
+    def _set_results(self, event_logs, end_of_run_lines, final_results_lines,
+                     report_data=None, units: str | None = None, notes=None,
+                     ao_lines: list[str] | None = None,
+                     cap_lines: list[str] | None = None,
+                     cost_lines: list[str] | None = None,
+                     manifest: dict | None = None,
+                     importance: dict | None = None,
+                     rbd=None,
+                     progress=None,
+                     attribution: dict | None = None,
+                     run_at=None):
         # The run manifest travels WITH the results, so a result set can
         # say what it is without trusting a model file that may since
         # have been edited. It also means changing a run setting (trial
@@ -2050,6 +2076,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # update_live_capacity) -- the next run may autoswitch again.
         self._live_cap_autoswitch = False
         self._live_ao_autoswitch = False
+        self._live_partial_autoswitch = False
         # Interim Cost Report rows, present when the
         # caller requested cost sampling and the model has cost analysis.
         # May be a disk-backed ResultStream (Files & Reports opt-in): the
@@ -2307,60 +2334,76 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             tip.append(streams_note(m))
         lbl.setToolTip("\n".join(tip))
 
-    def _refresh_charts(self) -> None:
-        """Rebuild the Charts tab from the held results (WP-2.5)."""
+    def _refresh_charts(self, partial=None) -> None:
+        """Rebuild the Charts tab from the held results (WP-2.5), or from
+        `partial` (a `PartialResults`: the runs of a batch still running)."""
         page = getattr(self, "_charts_page", None)
         if page is None:
             return
         try:
-            from raptor.api.run import _rd_to_dict
-            per_run = [_rd_to_dict(rd) for rd in self._report_data]
-            attribution = (self._drivers_page.attribution()
+            if partial is not None:
+                per_run = list(partial.per_run)
+                report_data = list(partial.report_data)
+                attribution = partial.attribution
+                periods = importance = None
+                rbd = partial.rbd
+                units = partial.units
+                manifest: dict = {}
+                drivers = "ready"
+            else:
+                from raptor.api.run import _rd_to_dict
+                per_run = [_rd_to_dict(rd) for rd in self._report_data]
+                report_data = list(self._report_data)
+                attribution = (self._drivers_page.attribution()
+                               if hasattr(self, "_drivers_page") else None)
+                if attribution is not None and getattr(self, "_outages", None):
+                    attribution = {**attribution, "outages": self._outages}
+                manifest = self._manifest or {}
+                periods = (self._drivers_page.periods()
                            if hasattr(self, "_drivers_page") else None)
-            if attribution is not None and getattr(self, "_outages", None):
-                attribution = {**attribution, "outages": self._outages}
-            manifest = self._manifest or {}
-            periods = (self._drivers_page.periods()
-                       if hasattr(self, "_drivers_page") else None)
-            logs = [log for log in (self._event_logs or []) if log]
-            drivers = ("ready" if attribution is not None
-                       else "pending" if self._drivers_stale
-                       else "ready" if logs else "unavailable")
+                importance = getattr(self, "_importance", None)
+                rbd = getattr(self, "_rbd", None)
+                units = self._units
+                logs = [log for log in (self._event_logs or []) if log]
+                drivers = ("ready" if attribution is not None
+                           else "pending" if self._drivers_stale
+                           else "ready" if logs else "unavailable")
             from raptor.core.engine import weak_metric
             dependability = (
                 weak_metric.canonical(getattr(self, "_weak_anal_type", ""))
                 == weak_metric.DEPENDABILITY
                 and any(row.get("dependability") is not None for row in per_run))
             generated = None
-            if getattr(self, "_rbd", None) is not None:
+            if rbd is not None:
                 try:
                     from raptor.api.insight.capacity_attribution import flow_generated_of
-                    generated = flow_generated_of(self._rbd) or None
+                    generated = flow_generated_of(rbd) or None
                 except Exception:  # noqa: BLE001 - only a reference line
                     generated = None
             model_hier = model_phases = None
             tags_changed = False
-            if getattr(self, "_rbd", None) is not None:
+            if rbd is not None:
                 from raptor.api.insight.hierarchy import tags_changed as _changed
-                tags_changed = _changed(attribution, self._rbd)
+                tags_changed = _changed(attribution, rbd)
                 from raptor.api.insight.attribution import (
                     model_hierarchies, model_phases as phases_of,
                 )
-                model_hier = bool(model_hierarchies(self._rbd))
-                model_phases = bool(phases_of(self._rbd))
+                model_hier = bool(model_hierarchies(rbd))
+                model_phases = bool(phases_of(rbd))
             page.set_inputs(
                 per_run=per_run, attribution=attribution,
-                importance=getattr(self, "_importance", None),
-                report_data=list(self._report_data), periods=periods,
-                units=self._units,
+                importance=importance,
+                report_data=report_data, periods=periods,
+                units=units,
                 run_id=str(manifest.get("run_id") or ""),
                 drivers=drivers,
                 measure="dependability" if dependability else "availability",
                 generated=generated, target=self._target,
                 hierarchy=self._chart_hierarchy or None,
                 model_hierarchies=model_hier, model_phases=model_phases,
-                currency=getattr(self._rbd, "currency", None),
-                tags_changed=tags_changed)
+                currency=getattr(rbd, "currency", None),
+                tags_changed=tags_changed,
+                partial=(partial.done, partial.total) if partial is not None else None)
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
             import logging
@@ -2882,22 +2925,68 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         `_LIVE_CAP_REFRESH_ROWS` rows, since re-parsing a huge file on
         every progress tick is the memory/CPU blow-up this opt-in design
         avoids; the final `set_results` parse still covers everything."""
-        if not cap_lines or len(cap_lines) == 0:
+        self.show_partial(None, cap_lines=cap_lines)
+
+    def show_partial(self, snap, *, ao_lines=None, cap_lines=None) -> None:
+        """Draw the Charts page from the runs a running batch has finished
+        (`raptor.gui.ui.partial_results.PartialResults`), with the recorded
+        Ao and capacity rows so far: one chart-list rebuild for all of it.
+
+        Only the Charts page changes: the Details tables, the raw report,
+        the Event Log and Importance wait for the final results, which
+        replace these (and clear the "Partial" mark) when the batch ends."""
+        page = getattr(self, "_charts_page", None)
+        if page is None:
             return
-        self._cap_lines = cap_lines
-        row_count = getattr(cap_lines, "count", len(cap_lines))
+        drawn = snap is not None and bool(snap.per_run)
+        with page.deferred_rebuild():
+            if drawn:
+                self._refresh_charts(partial=snap)
+            cap = self._take_live_lines("_cap_lines", cap_lines)
+            ao = self._take_live_lines("_ao_lines", ao_lines)
+            if cap or ao:
+                self._update_graphs()
+        if drawn or cap or ao:
+            self._placeholder.hide()
+            self._tabs.show()
+        self._live_autoswitch(cap=cap, ao=ao)
+        if drawn and not getattr(self, "_live_partial_autoswitch", False):
+            # The first partial result of a batch brings the Charts page
+            # to the front, once: the user's own tab choice wins after.
+            self._live_partial_autoswitch = True
+            self._tabs.setCurrentWidget(page)
+
+    def _take_live_lines(self, attr: str, lines) -> bool:
+        """Hold a running batch's recorded rows; False when there are none
+        or too many to redraw live (the page then says so)."""
+        if not lines or len(lines) == 0:
+            return False
+        setattr(self, attr, lines)
+        row_count = getattr(lines, "count", len(lines))
         if row_count > self._LIVE_CAP_REFRESH_ROWS:
             if not self._charts_page.note.isVisible():
                 self._charts_page.set_note(
                     "Live charts paused — the data is large; the full set "
                     "appears when the batch completes", time_charts_only=True)
-            return
-        self._update_graphs()
-        self._placeholder.hide()
-        self._tabs.show()
-        if not getattr(self, "_live_cap_autoswitch", False):
+            return False
+        return True
+
+    def _live_autoswitch(self, *, cap: bool, ao: bool) -> None:
+        """The first live update of a batch brings its chart to the front:
+        capacity claims the view once it starts; Ao only if neither has."""
+        if cap and not getattr(self, "_live_cap_autoswitch", False):
             self._live_cap_autoswitch = True
             self._show_live_chart("capacity")
+        if ao and not getattr(self, "_live_ao_autoswitch", False) and \
+                not getattr(self, "_live_cap_autoswitch", False):
+            self._live_ao_autoswitch = True
+            self._show_live_chart("availability")
+
+    def end_partial(self) -> None:
+        """A batch ended without results to show: drop the "Partial" mark."""
+        page = getattr(self, "_charts_page", None)
+        if page is not None:
+            page.end_partial()
 
     def update_live_ao(self, ao_lines) -> None:
         """Availability-plot rows received so far during a batch run.
@@ -2905,25 +2994,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         run's Ao rows to its sink, and MainWindow forwards them here so
         the Charts tab's availability charts fill in run-by-run rather than only at
         batch end."""
-        if not ao_lines or len(ao_lines) == 0:
-            return
-        self._ao_lines = ao_lines
-        row_count = getattr(ao_lines, "count", len(ao_lines))
-        if row_count > self._LIVE_CAP_REFRESH_ROWS:
-            if not self._charts_page.note.isVisible():
-                self._charts_page.set_note(
-                    "Live charts paused — the data is large; the full set "
-                    "appears when the batch completes", time_charts_only=True)
-            return
-        self._update_graphs()
-        self._placeholder.hide()
-        self._tabs.show()
-        # Capacity's own live update claims the view once it starts; only
-        # autoswitch to Ao if neither has claimed it this batch.
-        if not getattr(self, "_live_ao_autoswitch", False) and \
-                not getattr(self, "_live_cap_autoswitch", False):
-            self._live_ao_autoswitch = True
-            self._show_live_chart("availability")
+        self.show_partial(None, ao_lines=ao_lines)
 
     def _show_live_chart(self, kind: str) -> None:
         """Bring the chart a running batch is filling in to the front: the

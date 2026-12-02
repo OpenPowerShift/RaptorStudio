@@ -1717,6 +1717,7 @@
   "Part libraries (*.rbdlib *.json)": "Bibliotecas de peças (*.rbdlib *.json)",
   "Part library (*.rbdlib)": "Biblioteca de peças (*.rbdlib)",
   "Part type — this block's values; the block follows it": "Tipo de peça — os valores deste bloco; o bloco o segue",
+  "Partial: {done} of {total} runs, updating as runs finish": "Parcial: {done} de {total} execuções, atualizando conforme as execuções terminam",
   "Paste": "Colar",
   "Paste Comment": "Colar comentário",
   "Paste Failure and Repair": "Colar falha e reparo",

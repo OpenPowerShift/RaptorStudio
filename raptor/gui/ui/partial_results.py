@@ -1,0 +1,111 @@
+"""Partial results while a batch runs: what the Charts page can draw from the
+runs finished so far.
+
+`PartialPublisher.on_run` is the runner's `on_run` hook (it runs on the
+engine's thread: the background worker, or the GUI thread for a foreground
+run). It feeds the downtime fold, keeps each run's figures, and now and then
+publishes a `PartialResults`: a frozen snapshot that the GUI thread only
+reads. The snapshot's lists are tuples and its attribution is a fresh
+reduction (`BatchAttribution.partial`), so it shares nothing mutable with the
+fold or the engine, and publishing it is one assignment.
+"""
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class PartialResults:
+    """The runs finished so far, for the Charts page."""
+
+    done: int
+    total: int
+    #: one `raptor.api.run._rd_to_dict` row per run, in run order
+    per_run: tuple
+    #: the runs' `RunReportData`, in run order (read only)
+    report_data: tuple
+    #: the downtime attribution of these runs, or None without an event log
+    attribution: dict | None
+    units: str = ""
+    #: the model as it is being run (the run's own copy; read only)
+    rbd: Any = None
+
+
+class PartialPublisher:
+    """Builds `PartialResults` as runs finish, at most so often.
+
+    A snapshot costs a reduction across the runs so far, which grows with
+    the batch, so the next one is built no sooner than `MIN_INTERVAL`
+    seconds, or `COST_FACTOR` times what the last one cost, after it: the
+    batch spends at most about a tenth of its time on them.
+    """
+
+    #: seconds between snapshots, at least
+    MIN_INTERVAL = 1.0
+    #: and at least this many times the last snapshot's cost
+    COST_FACTOR = 9.0
+
+    def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
+                 fold: Any = None, units: str = "", rbd: Any = None) -> None:
+        self._publish = publish
+        self.total = int(total or 0)
+        self.fold = fold
+        self.units = units
+        self.rbd = rbd
+        self._rows: list[Any] = []
+        self._per_run: list[dict] = []
+        self._next = 0.0          # monotonic time the next snapshot may be built
+
+    def on_run(self, done: Any) -> None:
+        """One finished run (`raptor.core.engine.runner.RunDone`)."""
+        if self.fold is not None:
+            self.fold.add(done)
+        if done.row is None:
+            return                  # an interrupted run: no figures
+        from raptor.api.run import _rd_to_dict
+        self._rows.append(done.row)
+        self._per_run.append(_rd_to_dict(done.row))
+        now = time.monotonic()
+        if now < self._next:
+            return
+        snap = self.snapshot()
+        cost = time.monotonic() - now
+        self._next = time.monotonic() + max(self.MIN_INTERVAL,
+                                            self.COST_FACTOR * cost)
+        self._publish(snap)
+
+    def snapshot(self) -> PartialResults:
+        attribution = None
+        if self.fold is not None:
+            try:
+                attribution = self.fold.partial(units=self.units)
+            except Exception:      # noqa: BLE001 - the charts go without it
+                attribution = None
+        return PartialResults(
+            done=len(self._rows), total=max(self.total, len(self._rows)),
+            per_run=tuple(self._per_run), report_data=tuple(self._rows),
+            attribution=attribution, units=self.units, rbd=self.rbd)
+
+
+class ApplyThrottle:
+    """When the GUI thread may draw the next partial result: no sooner than
+    `MIN_INTERVAL` seconds, or `COST_FACTOR` times what the last drawing
+    cost, after the last one."""
+
+    MIN_INTERVAL = 1.0
+    COST_FACTOR = 4.0
+
+    def __init__(self) -> None:
+        self._next = 0.0
+
+    def due(self) -> bool:
+        return time.monotonic() >= self._next
+
+    def done(self, started: float) -> None:
+        """Record a drawing that began at monotonic time `started`."""
+        now = time.monotonic()
+        self._next = now + max(self.MIN_INTERVAL,
+                               self.COST_FACTOR * (now - started))

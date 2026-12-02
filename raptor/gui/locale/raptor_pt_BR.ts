@@ -2513,6 +2513,10 @@
       <translation>Os gráficos de todos os grupos em uma página, com um título por grupo</translation>
     </message>
     <message>
+      <source>Partial: {done} of {total} runs, updating as runs finish</source>
+      <translation>Parcial: {done} de {total} execuções, atualizando conforme as execuções terminam</translation>
+    </message>
+    <message>
       <source>Click to see this group's charts; click the arrow to fold or unfold it</source>
       <translation>Clique para ver os gráficos deste grupo; clique na seta para recolher ou expandir</translation>
     </message>
