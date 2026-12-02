@@ -216,7 +216,7 @@ def _snapshot_row(snapshot: Any) -> dict[str, Any]:
         "snapshot_id": snapshot.id,
         "created": snapshot.time_text(),
         "reason": snapshot.reason,
-        "label": snapshot.label,
+        "label": snapshot.display_label(),
         "description": snapshot.description,
         "bytes": snapshot.bytes,
     }

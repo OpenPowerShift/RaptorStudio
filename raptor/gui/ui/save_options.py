@@ -37,12 +37,15 @@ class SaveOptionsDialog(QDialog):
     def __init__(self, parent: Any, *, new_name: str, old_name: str,
                  versions: int, results_runs: int | None,
                  results_on: bool = False,
-                 versions_results_dropped: bool = False):
+                 versions_results_dropped: bool = False,
+                 versions_results_count: int = 0,
+                 versions_results_bytes: int = 0):
         super().__init__(parent)
         self.setObjectName("SaveOptionsDialog")
-        self.setWindowTitle(i18n.tr("Save As — {name}").format(name=new_name))
+        self.setWindowTitle(i18n.tr("Save Options"))
         lay = QVBoxLayout(self)
         lay.setSpacing(6)
+        lay.addWidget(self._heading(new_name))
         self.versions_box: QCheckBox | None = None
         self.versions_warning: QLabel | None = None
         self.versions_results_note: QLabel | None = None
@@ -75,11 +78,8 @@ class SaveOptionsDialog(QDialog):
             self.versions_box, self.versions_warning = box, warning
             if versions_results_dropped:
                 # Only an .rbdz keeps results with its versions.
-                note = QLabel(i18n.tr(
-                    "{new} cannot keep the results saved with versions: "
-                    "the versions are brought along as models only.")
-                    .format(new=new_name))
-                note.setWordWrap(True)
+                note = self._versions_results_note(
+                    new_name, versions_results_count, versions_results_bytes)
                 note.setObjectName("SaveOptionsVersionsResultsNote")
                 note.setStyleSheet(f"color: {active_colour()['muted']};")
                 note.setContentsMargins(22, 0, 0, 0)
@@ -99,6 +99,41 @@ class SaveOptionsDialog(QDialog):
         lay.addSpacing(6)
         lay.addWidget(buttons)
         self.setMinimumWidth(460)
+
+    @staticmethod
+    def _heading(new_name: str) -> QLabel:
+        heading = QLabel(i18n.tr("Options for saving {name}").format(
+            name=new_name))
+        heading.setObjectName("SaveOptionsHeading")
+        heading.setWordWrap(True)
+        font = heading.font()
+        font.setBold(True)
+        heading.setFont(font)
+        return heading
+
+    @staticmethod
+    def _versions_results_note(new_name: str, count: int, size: int
+                               ) -> QLabel:
+        """Which versions lose their results in the new format, and how
+        much."""
+        from raptor.core.history import format_bytes
+        if count:
+            text = (i18n.tr(
+                "{n} version keeps results ({size}). {new} cannot keep "
+                "them: it is brought along as a model only, and the "
+                "results are lost.") if count == 1 else i18n.tr(
+                "{n} versions keep results ({size}). {new} cannot keep "
+                "them: they are brought along as models only, and the "
+                "results are lost.")).format(
+                    n=count, size=format_bytes(size), new=new_name)
+        else:
+            text = i18n.tr(
+                "{new} cannot keep the results saved with versions: the "
+                "versions are brought along as models only.").format(
+                    new=new_name)
+        note = QLabel(text)
+        note.setWordWrap(True)
+        return note
 
     def _add_results_box(self, lay: QVBoxLayout, results_runs: int,
                          results_on: bool) -> None:
@@ -139,7 +174,9 @@ class SaveOptionsDialog(QDialog):
 def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                      versions: int, results_runs: int | None,
                      results_on: bool = False,
-                     versions_results_dropped: bool = False
+                     versions_results_dropped: bool = False,
+                     versions_results_count: int = 0,
+                     versions_results_bytes: int = 0
                      ) -> SaveOptions | None:
     """Ask what Save As takes along; None when the user cancels.
 
@@ -159,7 +196,9 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                                versions=versions, results_runs=results_runs,
                                results_on=results_on,
                                versions_results_dropped=(
-                                   versions_results_dropped))
+                                   versions_results_dropped),
+                               versions_results_count=versions_results_count,
+                               versions_results_bytes=versions_results_bytes)
     try:
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None

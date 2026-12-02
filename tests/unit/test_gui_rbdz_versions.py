@@ -147,7 +147,8 @@ def test_save_version_with_the_results_on_screen(make_window, tmp_path,
         dialog._snapshot_now()
         assert seen == [{"file_name": "plant.rbdz", "runs": 2,
                          "size_text": seen[0]["size_text"],
-                         "default_include": True, "dirty": False}]
+                         "default_include": True, "dirty": False,
+                         "results_stale": False}]
         assert seen[0]["size_text"].endswith(("KB", "MB"))
         versions = _versions(path)
         assert [(v.label, v.description, v.has_results)
@@ -380,7 +381,7 @@ def test_cancelling_a_delete_on_a_dirty_document_keeps_everything(
     _edit(win)
     before = path.read_bytes()
     queue, asked = answers
-    queue.extend([True, False])        # confirm the delete, then Cancel
+    queue.append(False)                # one question: Cancel
     dialog = win._history_dialog()
     try:
         _select(dialog, "a")
@@ -614,3 +615,264 @@ def test_cancelling_remove_results_changes_nothing(
     win._remove_results_action.trigger()
     assert path.read_bytes() == before
     assert win._pending_version_edits is None
+
+
+# -- usability-test fixes ------------------------------------------------------
+
+def _chip_text(win) -> str:
+    return win._results_chip.text()
+
+
+def test_sizes_are_what_the_file_stores_not_the_uncompressed_text(
+        make_window, tmp_path, two_runs):
+    from raptor.core.history import format_bytes
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    stored = rbdz.results_stored_size(path)
+    assert 0 < stored < rbdz.results_size(path)
+    assert _chip_text(win) == f"Results: saved in file ({format_bytes(stored)})"
+    assert win._version_dialog_info()["size_text"] == format_bytes(stored)
+    # Results not yet saved: an estimate, said so.
+    _new_run(win, runs=1)
+    assert "about" in _chip_text(win) and "when saved" in _chip_text(win)
+    assert "about" in win._results_chip.toolTip()
+
+
+def test_the_history_dialog_uses_the_same_stored_size(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.core.history import format_bytes
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    _ask(monkeypatch, SaveVersionChoice("with", "", True))
+    assert win._save_version_in_file("with", "", True)
+    (shot,) = _versions(path)
+    dialog = win._history_dialog()
+    try:
+        assert format_bytes(shot.results_stored_bytes) in dialog._list.item(
+            1).text()
+    finally:
+        dialog.deleteLater()
+
+
+def test_clear_results_asks_when_the_file_holds_them(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.gui.ui import dialogs
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    asked: list = []
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: asked.append((a[2], k)) or False)
+    win._clear_results_clicked()
+    assert asked and "holds saved results" in asked[0][0]
+    assert "removed from the file when you next save" in asked[0][0]
+    assert asked[0][1]["yes_text"] == "Clear"
+    assert win._results.has_results()                 # Cancel: untouched
+    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+    win._clear_results_clicked()
+    assert not win._results.has_results()
+    assert _chip_text(win) == "Results: removed on next Save"
+    assert win._save_file()
+    assert not rbdz.read_archive(path).results
+
+
+def test_clear_results_does_not_ask_without_saved_results(
+        make_window, tmp_path, monkeypatch):
+    from raptor.gui.ui import dialogs
+    win = make_window()
+    win._open_path(str(_archive(tmp_path)))
+    _new_run(win)
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: pytest.fail("asked"))
+    win._clear_results_clicked()
+    assert not win._results.has_results()
+
+
+def test_remove_results_on_a_dirty_file_says_it_waits_for_save(
+        make_window, tmp_path, two_runs, monkeypatch):
+    from raptor.gui.ui import dialogs
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    _edit(win)
+    asked: list = []
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: asked.append((a[2], k)) or True)
+    assert win._remove_results_action.isEnabled()
+    win._remove_results_action.trigger()
+    assert "when you next save" in asked[0][0]
+    assert asked[0][1]["yes_text"] == "Remove results"
+    assert asked[0][1]["icons"] is False
+    assert _chip_text(win) == "Results: removed on next Save"
+    assert not win._remove_results_action.isEnabled()  # already pending
+    assert rbdz.read_archive(path).results
+    assert win._save_file()
+    assert not rbdz.read_archive(path).results
+
+
+def test_remove_results_says_when_versions_lost_theirs_too(
+        make_window, tmp_path, two_runs, monkeypatch):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    assert win._save_version_in_file("with", "", True)
+    monkeypatch.setattr(win, "_ask_remove_results", lambda *a, **k: True)
+    win._remove_results_action.trigger()
+    assert "and from 1 saved version" in win._statusbar.currentMessage()
+
+
+def test_the_remove_box_has_plain_buttons_and_cancel_is_the_default(
+        make_window):
+    from PySide6.QtWidgets import QMessageBox
+    win = make_window()
+    box = win._remove_results_box("plant.rbdz", 2, 4096)
+    try:
+        texts = [b.text() for b in box.buttons()]
+        assert texts == ["Remove results", "Cancel"]
+        assert all(b.icon().isNull() for b in box.buttons())
+        assert box.defaultButton().text() == "Cancel"
+        assert box.icon() == QMessageBox.Icon.Question
+    finally:
+        box.deleteLater()
+
+
+def test_the_size_warning_orders_its_buttons_with_cancel_last(
+        make_window, tmp_path):
+    win = make_window()
+    box = win._rbds_size_box(str(tmp_path / "Hospital.rbds"),
+                             12 * 1024 * 1024, 900 * 1024)
+    try:
+        assert [b.text() for b in box.buttons()] == [
+            "Save as .rbdz…", "Save without results", "Save anyway", "Cancel"]
+        assert box.text().startswith("Saving the results makes Hospital.rbds")
+        assert "slow to open and to compare in version control" in \
+            box.informativeText()
+    finally:
+        box.deleteLater()
+
+
+@pytest.fixture
+def choices(monkeypatch):
+    """`choice_box` answers popped in order; the boxes asked are recorded."""
+    from raptor.gui.ui import dialogs
+    queue: list = []
+    asked: list = []
+
+    def answer(parent, title, text, options, **k):
+        asked.append((title, text, [key for key, _ in options],
+                      [label for _, label in options], k))
+        return queue.pop(0) if queue else None
+    monkeypatch.setattr(dialogs, "choice_box", answer)
+    return queue, asked
+
+
+def _restore_target(win, path):
+    assert win._save_version_in_file("Baseline 10 runs", "", False)
+    _edit(win)
+    assert win._save_file()
+    return next(s for s in win._history_dialog()._snapshots
+                if s.label == "Baseline 10 runs")
+
+
+def test_restore_asks_first_and_folds_in_the_unsaved_changes(
+        make_window, tmp_path, choices, answers):
+    win = make_window()
+    path = _archive(tmp_path)
+    win._open_path(str(path))
+    shot = _restore_target(win, path)
+    _edit(win)
+    queue, asked = choices
+    queue.append(None)                                  # Cancel
+    win._restore_in_file_version(shot)
+    _title, text, _keys, labels, _k = asked[0]
+    assert text.startswith("Restore Baseline 10 runs (")
+    assert "Your unsaved changes are discarded." in text
+    assert labels == ["Save first and restore", "Restore and discard changes"]
+    assert win._dirty is True and win._pending_version_edits is None
+    assert win._rbd.project_meta["name"] == "Edited"    # untouched
+    # Restore and discard: no save, the version comes back.
+    queue.append("discard")
+    win._restore_in_file_version(shot)
+    assert win._dirty is True
+    assert '"Edited"' not in rbds_io.render_for_save(win._rbd)
+
+
+def test_restore_save_first_writes_the_edits_then_restores(
+        make_window, tmp_path, choices, answers):
+    win = make_window()
+    path = _archive(tmp_path)
+    win._open_path(str(path))
+    shot = _restore_target(win, path)
+    _edit(win)
+    win._rbd.project_meta = {**win._rbd.project_meta, "name": "Latest"}
+    queue, _asked = choices
+    queue.append("save")
+    win._restore_in_file_version(shot)
+    assert '"Latest"' in rbdz.read_archive(path).model_text   # saved first
+    assert '"Latest"' not in rbds_io.render_for_save(win._rbd)
+
+
+def test_restore_on_a_clean_document_is_a_plain_question(
+        make_window, tmp_path, choices, answers):
+    win = make_window()
+    path = _archive(tmp_path)
+    win._open_path(str(path))
+    shot = _restore_target(win, path)
+    _queue, asked = answers
+    win._restore_in_file_version(shot)
+    assert not choices[1]
+    assert asked[-1][1].startswith("Restore Baseline 10 runs (")
+    assert "Restored Baseline 10 runs (" in win._statusbar.currentMessage()
+
+
+def test_before_restore_versions_have_a_default_label(
+        make_window, tmp_path, answers, monkeypatch):
+    path = _archive(tmp_path)
+    rv.rewrite_versions(path, rv.VersionEdits(add=[
+        rv.NewVersion(kind=rv.KIND_BEFORE_RESTORE, from_disk=True)]))
+    win = make_window()
+    win._open_path(str(path))
+    dialog = win._history_dialog()
+    try:
+        (shot,) = dialog._snapshots
+        assert shot.label == "" and shot.display_label() == "Before restore"
+        assert "Before restore" in dialog._list.item(1).text()
+        dialog._list.setCurrentRow(1)
+        assert "Before restore" in dialog._details.text()
+    finally:
+        dialog.deleteLater()
+
+
+def test_deleting_on_a_dirty_document_asks_once(
+        make_window, tmp_path, two_runs, answers):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    _two_versions(win, path)
+    _edit(win)
+    dialog = win._history_dialog()
+    try:
+        _select(dialog, "a")
+        dialog._delete()
+    finally:
+        dialog.deleteLater()
+    _queue, asked = answers
+    assert len(asked) == 1
+    assert asked[0][1].startswith("Delete the version a (")
+    assert "Deleting saves the file, including your unsaved changes." in \
+        asked[0][1]
+    assert asked[0][2] == "Save and delete"
+
+
+def test_the_saved_results_banner_says_how_to_replace_them(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    win._open_path(str(_archive(tmp_path, two_runs)))
+    banner = win._results._scope_banner
+    assert "Run again and Save to replace them." in banner.text()
+    assert "Save As a new" not in banner.text()
+    win._save_results_action.setChecked(False)
+    assert "replace them" not in banner.text()
+    assert "Read-only snapshot" in banner.text()

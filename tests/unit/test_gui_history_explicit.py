@@ -190,7 +190,7 @@ def test_the_intro_describes_checkpoints_not_automatic_saves(qapp, tmp_path):
     model, _ = _model_file(tmp_path, store)
     dialog = _dialog(model, store)
     text = " ".join(w.text() for w in dialog.findChildren(QLabel))
-    assert "automatically" not in text and "Save version now" in text
+    assert "automatically" not in text and "Save Version Now" in text
 
 
 @pytest.mark.parametrize("dark", [False, True])
@@ -227,7 +227,7 @@ def test_pt_br_buttons_fit_their_text_in_the_real_flow(qapp, tmp_path, dark):
 def test_current_row_wording_with_and_without_versions(qapp, tmp_path, store):
     model, _ = _model_file(tmp_path, store, checkpoint=False)
     text = _dialog(model, store)._list.item(0).text()
-    assert text == ("Current — no versions yet. Use Save version now to "
+    assert text == ("Current — no versions yet. Use Save Version Now to "
                     "keep this state.")
     store.record(model, reason="manual", label="base")
     text = _dialog(model, store)._list.item(0).text()
@@ -254,7 +254,8 @@ def test_rows_show_label_first_no_reason_word_and_an_auto_tag(
     dialog = _dialog(model, store)
     texts = [dialog._list.item(i).text() for i in range(1, 4)]
     assert texts[0].startswith("named · ")
-    assert texts[1].startswith("(no label) · ")
+    assert texts[1].startswith("Before restore · ")   # the default label
+    assert texts[2].startswith("(no label) · ")
     for text in texts:
         assert "manual" not in text and "before restore" not in text
     autos = [dialog._list.item(i).data(_ROW_ROLE)["auto"]
@@ -262,8 +263,7 @@ def test_rows_show_label_first_no_reason_word_and_an_auto_tag(
     assert autos == [False, True, False]
 
 
-def test_seconds_appear_only_when_two_versions_share_a_minute(
-        qapp, tmp_path, store):
+def test_every_row_shows_the_time_with_seconds(qapp, tmp_path, store):
     from raptor.gui.ui.history_dialog import _ROW_ROLE
     model, _ = _model_file(tmp_path, store, checkpoint=False)
     store.record(model, reason="manual", label="a")
@@ -271,7 +271,6 @@ def test_seconds_appear_only_when_two_versions_share_a_minute(
     store.record(model, reason="manual", label="b")
     dialog = _dialog(model, store)
     whens = [dialog._list.item(i).data(_ROW_ROLE)["when"] for i in (1, 2)]
-    # Both were taken within the same second-ish: same minute, so seconds.
     assert all(len(w) == len("2026-11-25 02:31:52") for w in whens)
     only = tmp_path / "other"
     only.mkdir()
@@ -282,7 +281,7 @@ def test_seconds_appear_only_when_two_versions_share_a_minute(
     one = HistoryDialog(None, model2, store,
                         current_model=load_rbds(str(model2)))
     assert len(one._list.item(1).data(_ROW_ROLE)["when"]) == \
-        len("2026-11-25 02:31")
+        len("2026-11-25 02:31:52")
 
 
 def test_enter_closes_and_never_triggers_an_action(qapp, tmp_path, store):

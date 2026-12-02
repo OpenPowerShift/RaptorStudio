@@ -32,7 +32,7 @@ class SaveVersionDialog(QDialog):
 
     def __init__(self, parent: Any, *, file_name: str, runs: int,
                  size_text: str = "", default_include: bool = False,
-                 dirty: bool = False):
+                 dirty: bool = False, results_stale: bool = False):
         super().__init__(parent)
         self.setObjectName("SaveVersionDialog")
         self.setWindowTitle(i18n.tr("Save Version — {name}").format(
@@ -59,6 +59,8 @@ class SaveVersionDialog(QDialog):
         form.addRow(i18n.tr("Description:"), self.description_edit)
         lay.addLayout(form)
         self._add_results(lay, runs, size_text, default_include)
+        self._stale = bool(results_stale)
+        self._sync_stale()
         from raptor.gui.resources.design_tokens import active_colour
         self.dirty_note = QLabel(i18n.tr(
             "{name} has unsaved changes. Saving the version also saves the "
@@ -107,6 +109,23 @@ class SaveVersionDialog(QDialog):
         self.results_reason.setContentsMargins(22, 0, 0, 0)
         lay.addWidget(self.results_reason)
         self.results_reason.setVisible(not runs)
+        self.stale_note = QLabel(i18n.tr(
+            "The results on screen were produced before your unsaved "
+            "edits, so they may not match the model saved with this "
+            "version."))
+        self.stale_note.setObjectName("SaveVersionStaleNote")
+        self.stale_note.setWordWrap(True)
+        self.stale_note.setStyleSheet(f"color: {colours['warn']};")
+        self.stale_note.setContentsMargins(22, 0, 0, 0)
+        lay.addWidget(self.stale_note)
+        self._stale = False
+        self.results_box.toggled.connect(self._sync_stale)
+
+    def _sync_stale(self, *_args: Any) -> None:
+        """The warning shows only while the results are to be included."""
+        self.stale_note.setVisible(
+            self._stale and self.results_box.isChecked()
+            and self.results_box.isEnabled())
 
     def choice(self) -> SaveVersionChoice:
         return SaveVersionChoice(

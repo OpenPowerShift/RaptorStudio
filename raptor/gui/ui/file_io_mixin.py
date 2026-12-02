@@ -74,6 +74,9 @@ class FileIoMixin(_Base):
         _busy_dialog: Any  # really PySide6.QtWidgets.QProgressDialog | None
         def _cancel_pending_block_selection(self) -> None: ...
         def _confirm_discard_unsaved(self, *, closing: bool = ...) -> bool: ...
+        def _screen_results_size(self, suffix: str | None = ...
+                                 ) -> tuple[int, bool]: ...
+        def _results_are_stale(self) -> bool: ...
         def _current_dock_extents(self) -> dict | None: ...
         _current_file: str | None
         _data_tables: raptor.gui.ui.data_tables.DataTablesDock
@@ -932,21 +935,18 @@ class FileIoMixin(_Base):
         from raptor.core.history import format_bytes
         shown = self._results.has_results()
         runs = self._results.run_count() if shown else 0
-        size = 0
-        if runs:
-            own = (getattr(self, "_file_results_generation", None)
-                   == getattr(self, "_content_generation", 0))
-            if own and self._file_holds_results():
-                size = int(getattr(self, "_file_results_bytes", 0))
-            else:
-                from raptor.core.fileio.result_entries import (
-                    estimate_compressed_sources)
-                size = estimate_compressed_sources(
-                    self._screen_result_sources())
+        # The size the file would keep: what the status chip shows too.
+        size = self._screen_results_size(".rbdz")[0] if runs else 0
+        dirty = bool(getattr(self, "_dirty", False))
         return {"runs": runs, "size_text": format_bytes(size),
                 "default_include": bool(getattr(self, "_save_results",
                                                 False)),
-                "dirty": bool(getattr(self, "_dirty", False))}
+                "dirty": dirty,
+                # Results older than the unsaved edits: the model may have
+                # changed since the run (any edit while results show).
+                "results_stale": dirty and runs > 0 and (
+                    getattr(self, "_results_basis", None) is None
+                    or bool(self._results_are_stale()))}
 
     def _save_version_in_file(self, label: str, description: str,
                               include_results: bool) -> str | None:
@@ -978,7 +978,8 @@ class FileIoMixin(_Base):
         added = [v.id for v in after if v.id not in before]
         return added[0] if added else None
 
-    def _edit_versions_in_file(self, edits: Any, title: str) -> bool:
+    def _edit_versions_in_file(self, edits: Any, title: str,
+                               confirmed: bool = False) -> bool:
         """Delete a version (or its results) inside the open .rbdz.
 
         A document with no unsaved changes: the file's versions are
@@ -992,7 +993,7 @@ class FileIoMixin(_Base):
         if not path:
             return False
         if getattr(self, "_dirty", False):
-            if not question_box(
+            if not confirmed and not question_box(
                     self, title,
                     i18n.tr("{name} has unsaved changes. Deleting from the "
                             "file writes it, so your changes are saved "
@@ -1024,22 +1025,19 @@ class FileIoMixin(_Base):
         it is now as a "Before restore" version (its model, and its results
         when it holds any)."""
         from raptor.core.fileio import rbdz_versions as rv
-        from raptor.gui.ui.dialogs import question_box
         path = self._current_file
         if not path:
             return
-        if not self._confirm_discard_unsaved(closing=True):
-            return
+        from raptor.gui.ui.history_dialog import version_name
         with_results = bool(getattr(snapshot, "has_results", False))
-        text = (i18n.tr("Load the version from {when} and its results into "
-                        "the window?") if with_results else
-                i18n.tr("Load the version from {when} into the window?"))
-        text = text.format(when=snapshot.time_text()) + "\n\n" + i18n.tr(
+        which = version_name(snapshot)
+        text = (i18n.tr("Restore {which} and its results?") if with_results
+                else i18n.tr("Restore {which}?")).format(which=which)
+        text += "\n\n" + i18n.tr(
             "{name} is not changed until you save. When you do, the file as "
             "it is now is kept first as a \"Before restore\" version, so "
             "this is reversible.").format(name=Path(path).name)
-        if not question_box(self, "Restore Version", text,
-                            yes_text="Restore version", no_text="Cancel"):
+        if not self._ask_restore(text):
             return
         holds = self._file_holds_results()
         try:
@@ -1062,9 +1060,35 @@ class FileIoMixin(_Base):
         self._update_title()
         self._update_results_indicator()
         self._statusbar.showMessage(
-            i18n.tr("Restored the version from {when}; save to write it to "
-                    "{name}").format(when=snapshot.time_text(),
-                                     name=Path(path).name), 10000)
+            i18n.tr("Restored {which}; save to write it to {name}").format(
+                which=version_name(snapshot), name=Path(path).name), 10000)
+
+    def _ask_restore(self, text: str) -> bool:
+        """The one restore question, asked before anything else. With
+        unsaved changes it carries their fate too: Save first and restore,
+        Restore and discard them, or Cancel (which touches nothing). True
+        to go ahead (the changes already saved when that was chosen)."""
+        from raptor.gui.ui import dialogs
+        title = i18n.tr("Restore Version")
+        if not getattr(self, "_dirty", False):
+            return dialogs.question_box(
+                self, title, text, yes_text=i18n.tr("Restore"),
+                no_text=i18n.tr("Cancel"))
+        first = text.split("\n\n", 1)
+        text = first[0] + " " + i18n.tr(
+            "Your unsaved changes are discarded.") + (
+            "\n\n" + first[1] if len(first) > 1 else "")
+        answer = dialogs.choice_box(
+            self, title, text,
+            [("save", i18n.tr("Save first and restore")),
+             ("discard", i18n.tr("Restore and discard changes"))],
+            cancel_text=i18n.tr("Cancel"), default="save")
+        if answer is None:
+            return False
+        if answer == "save":
+            self._save_file()
+            return not self._dirty      # a failed or cancelled save stops it
+        return True
 
     def _history_changed_on_disk(self, path: str) -> bool:
         """True when the file no longer matches its newest recorded version.
@@ -1164,9 +1188,17 @@ class FileIoMixin(_Base):
                 return
             target = self._spawn_window()
             target._load_into_app(rbd, None)
+            from raptor.gui.ui.history_dialog import version_name
+            with_results = bool(
+                in_file and getattr(snapshot, "has_results", False)
+                and target._restore_archive_results(
+                    self._current_file, version_id=snapshot.id))
             target._statusbar.showMessage(
-                f"Opened version from {snapshot.time_text()} as an unsaved "
-                "model — Save As to keep it", 10000)
+                (i18n.tr("Opened {which} and its results as an unsaved "
+                         "model — Save As to keep it") if with_results else
+                 i18n.tr("Opened {which} as an unsaved model — Save As to "
+                         "keep it")).format(which=version_name(snapshot)),
+                10000)
             return
         if dialog.action == "restore":
             if self._refuse_during_run("restore a version"):
@@ -1181,10 +1213,7 @@ class FileIoMixin(_Base):
                 self._restore_in_file_version(snapshot)
                 return
             from raptor.gui.ui.dialogs import question_box
-            # Ask about the unsaved work FIRST: saving it must not write
-            # the model a second later overwrites.
-            if not self._confirm_discard_unsaved(closing=True):
-                return
+            from raptor.gui.ui.history_dialog import version_name
             if self._history_changed_on_disk(self._current_file):
                 if not question_box(
                         self, "File Changed Outside RAPTOR Studio",
@@ -1202,13 +1231,15 @@ class FileIoMixin(_Base):
                 "The results saved in the file are not kept in History; "
                 "restoring removes them.")) if self._file_holds_results() \
                 else ""
-            if not question_box(
-                    self, "Restore Version",
-                    f"Replace {Path(self._current_file).name} with the version "
-                    f"from {snapshot.time_text()}?\n\nThe current file is "
-                    "recorded in History first, so this is reversible."
-                    + results_note,
-                    yes_text="Restore version", no_text="Cancel"):
+            # The restore question comes first, with the unsaved-changes
+            # choice folded into it: Cancel leaves the edits untouched.
+            if not self._ask_restore(
+                    i18n.tr("Replace {name} with {which}?").format(
+                        name=Path(self._current_file).name,
+                        which=version_name(snapshot))
+                    + "\n\n" + i18n.tr(
+                        "The current file is recorded in History first, so "
+                        "this is reversible.") + results_note):
                 return
             try:
                 # Keep the state being replaced, even if it was never saved
@@ -1226,7 +1257,8 @@ class FileIoMixin(_Base):
                                 f"Could not restore the version:\n\n{exc}")
                 return
             self._statusbar.showMessage(
-                f"Restored version from {snapshot.time_text()}", 8000)
+                i18n.tr("Restored {which}").format(
+                    which=version_name(snapshot)), 8000)
 
     def _content_stamp(self) -> tuple[int, str | None, int]:
         """What "the document as it is now" is: undo position, the result
@@ -1553,6 +1585,7 @@ class FileIoMixin(_Base):
         from raptor.gui.ui import save_options
         versions = 0
         results_dropped = False
+        lost_n = lost_bytes = 0
         if old_file and not history.shares_history(old_file, path):
             try:
                 shots = history.snapshots(old_file)
@@ -1560,20 +1593,28 @@ class FileIoMixin(_Base):
                 shots = []
             versions = len(shots)
             # Only an .rbdz keeps results with its versions.
-            results_dropped = (not history.in_file(path) and any(
-                getattr(s, "has_results", False) for s in shots))
+            if not history.in_file(path):
+                kept = [s for s in shots if getattr(s, "has_results", False)]
+                results_dropped = bool(kept)
+                lost_n = len(kept)
+                lost_bytes = sum(int(getattr(s, "results_stored_bytes", 0))
+                                 for s in kept)
         # The file's "Save results in this file" setting, asked when the new
         # file can hold results and there are results (or the setting is on).
         on = bool(getattr(self, "_save_results", False))
         shown = self._results.has_results()
         runs = ((self._results.run_count() if shown else 0)
                 if self._can_hold_results(path) and (shown or on) else None)
+        extra: dict[str, Any] = (
+            {"versions_results_dropped": True,
+             "versions_results_count": lost_n,
+             "versions_results_bytes": lost_bytes} if results_dropped
+            else {})
         return save_options.ask_save_options(
             self, new_name=Path(path).name,
             old_name=Path(old_file).name if old_file else "",
             versions=versions, results_runs=runs, results_on=on,
-            **({"versions_results_dropped": True} if results_dropped
-               else {}))
+            **extra)
 
     def _copy_versions(self, old_file: str, path: str) -> int:
         """Copy *old_file*'s versions to *path*; how many were added."""

@@ -359,6 +359,10 @@ def test_restore_reloads_the_window_and_clears_the_dirty_flag(
             lambda *a, **k: True)
         from raptor.gui.ui import dialogs
         monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+        # Unsaved changes: one box asks the restore question and what to do
+        # with them.
+        monkeypatch.setattr(dialogs, "choice_box",
+                            lambda *a, **k: "discard")
         win._open_history_dialog()
         row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
                    if r.get("ID") not in ("", "0"))

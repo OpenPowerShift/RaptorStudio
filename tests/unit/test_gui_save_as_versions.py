@@ -202,12 +202,15 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
 
 
 def test_the_options_dialog_warns_when_versions_are_left(qapp, tmp_path):
+    from PySide6.QtWidgets import QLabel
     from raptor.gui.ui.save_options import SaveOptions, SaveOptionsDialog
     dialog = SaveOptionsDialog(None, new_name="plant.rbdz",
                                old_name="plant.rbds", versions=3,
                                results_runs=1200, results_on=True)
     try:
-        assert dialog.windowTitle() == "Save As — plant.rbdz"
+        assert dialog.windowTitle() == "Save Options"
+        assert dialog.findChild(QLabel, "SaveOptionsHeading").text() == (
+            "Options for saving plant.rbdz")
         assert dialog.versions_box.text() == (
             "Bring the 3 saved versions of plant.rbds to plant.rbdz")
         # The file's setting; it starts as the open file has it.

@@ -215,6 +215,14 @@ class Snapshot:
     def size_text(self) -> str:
         return format_bytes(self.bytes)
 
+    def display_label(self) -> str:
+        """The label, or the default name for a version the program took
+        (an automatic "Before restore" one); "" for an unlabelled manual
+        version."""
+        if self.label:
+            return self.label
+        return "Before restore" if self.reason == "before restore" else ""
+
     def is_automatic(self) -> bool:
         """Taken by the program and not named by the user: prunable."""
         return _is_automatic({"reason": self.reason, "label": self.label,
