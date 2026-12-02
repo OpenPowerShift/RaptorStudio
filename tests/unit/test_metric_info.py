@@ -31,9 +31,11 @@ def test_metric_definitions_cover_the_reported_fields():
     # reappearing `definition`/`formula` key here is a regression, not a
     # feature.
     # `analysis` marks the capacity-analysis metrics, shown only for a run
-    # that has them.
+    # that has them; `note` is a short qualifier (Reliability counts planned
+    # maintenance), not a definition.  `kind` says what the number is.
     for row in rows:
-        assert set(row) - {"analysis"} == {"key", "metric", "aggregate", "units"}, row
+        assert set(row) - {"analysis", "note"} == {
+            "key", "metric", "aggregate", "units", "kind"}, row
     assert {row["aggregate"] for row in rows if row.get("analysis") == "capacity"} == {
         "Units_Produced", "Mean_Flow", "Mean_Capacity",
         "Capacity_Weighted_Availability", "Lost_Flow"}
