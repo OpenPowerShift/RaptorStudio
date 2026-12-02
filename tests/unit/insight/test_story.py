@@ -47,8 +47,10 @@ def test_split_counts_at_least_and_says_it_in_words():
     met, total = split_at([0.9, 0.95, 0.99], 0.95)
     assert (met, total) == (2, 3)
     # under 100 runs the real counts, not "67 runs in 100"
-    assert proportion_text(2, 3) == "2 of 3 runs met the target"
-    assert proportion_text(67, 100) == "67 runs in 100 met the target"
+    assert proportion_text(2, 3) == "2 of 3 runs (66.7 %) met the target"
+    assert proportion_text(67, 100) == "67 of 100 runs (67 %) met the target"
+    # S1: 100 of 120 used to read "83 runs in 100 met the target".
+    assert proportion_text(100, 120) == "100 of 120 runs (83.3 %) met the target"
     assert proportion_text(3, 3) == "every run met the target"
     assert proportion_text(0, 3) == "no run met the target"
 
@@ -211,8 +213,8 @@ def test_a_capacity_target_gets_its_own_verdict_beside_the_headline():
     story = build(rows, capacity_target=0.95)
     assert story.capacity_target == 0.95
     assert story.capacity_verdict == (
-        "Capacity delivered 95.5 % against the capacity target 95 %: met "
-        "(3 of 4 runs met the capacity target).")
+        "Capacity delivered 95.5 % against the capacity target 95 %: met; "
+        "3 of 4 runs (75 %) met the capacity target.")
     from raptor.api.insight.story import text_lines
     assert story.capacity_verdict in text_lines(story)
     missed = build(rows, capacity_target=0.99).capacity_verdict

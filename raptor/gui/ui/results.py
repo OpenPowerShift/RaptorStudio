@@ -2587,13 +2587,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # would hide the digits reliability work turns on.
         self._cards["Availability"].set_value(
             probability_text(avail_m),
-            f"min {avail_lo:.9f} · max {avail_hi:.9f}")
+            f"min {probability_text(avail_lo)} · "
+            f"max {probability_text(avail_hi)}")
         # Reliability card: same full-precision treatment as the
         # Availability card.
         if rel_m is not None:
             self._cards["Reliability"].set_value(
                 probability_text(rel_m),
-                f"min {rel_lo:.9f} · max {rel_hi:.9f}")
+                f"min {probability_text(rel_lo)} · "
+                f"max {probability_text(rel_hi)}")
         # SI/engineering notation for these headline time values:
         # MTBDE/MDT/MTBM/MMT can span anywhere from fractions of an hour
         # to hundreds of thousands, where "1.235M" reads more naturally

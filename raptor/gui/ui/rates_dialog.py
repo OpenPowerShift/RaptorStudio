@@ -29,7 +29,10 @@ from PySide6.QtWidgets import (
     QCompleter,
 )
 
-from raptor.api.rates import find_rate, prune_formulas, rate_name_conflict
+from raptor.api.rates import (
+    describe_users, detach_rate_users, find_rate, prune_formulas,
+    rate_name_conflict, rate_users,
+)
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.core.expr_eval import resolve, ExpressionError
 
@@ -202,11 +205,22 @@ class RatesDialog(QDialog):
         self.form.addRow("Description:", self.desc_edit)
         self.value_label = QLabel("—")
         self.form.addRow("Value:", self.value_label)
+        #: Which fields and rates link to this rate -- the blast radius of
+        #: editing or deleting it, which was visible nowhere.
+        self.usage_label = QLabel("—")
+        self.usage_label.setWordWrap(True)
+        self.form.addRow("Used by:", self.usage_label)
         self.error_label = QLabel("")
         self.error_label.setWordWrap(True)
         self.error_label.setStyleSheet(
             f"color: {active_colour()['failed']};")
         self.form.addRow("", self.error_label)
+
+        #: What the last Apply changed beyond the library itself.
+        self.notice_label = QLabel("")
+        self.notice_label.setWordWrap(True)
+        self.notice_label.setVisible(False)
+        outer.addWidget(self.notice_label)
 
         bottom = QHBoxLayout()
         bottom.setSpacing(SPACING["sm"])
@@ -232,6 +246,10 @@ class RatesDialog(QDialog):
 
         self._building = False
         self._dirty = False
+        #: Rates deleted in the buffer whose links the user agreed to
+        #: replace with their current values (applied on Apply).
+        self._detached: list[str] = []
+        self._links_replaced = 0
         self.listw.currentRowChanged.connect(self._on_row_changed)
         self._reload_list(0)
 
@@ -264,6 +282,7 @@ class RatesDialog(QDialog):
             self.expr_edit.setText(r.get("expr", "") if r else "")
             self.desc_edit.setText(r.get("description", "") if r else "")
             self._refresh_value_display(r)
+            self._refresh_usage(r)
         finally:
             self._building = False
 
@@ -287,6 +306,22 @@ class RatesDialog(QDialog):
         except ExpressionError as e:
             self.value_label.setText("—")
             self.error_label.setText(str(e))
+
+    def _users(self, r: dict) -> list[dict[str, str]]:
+        """Links to *r* in the model, plus buffered rates defined from it."""
+        return rate_users(self._rbd, str(r.get("name", "")), self.rates)
+
+    def _refresh_usage(self, r: dict | None):
+        if r is None:
+            self.usage_label.setText("—")
+            return
+        users = self._users(r)
+        if not users:
+            self.usage_label.setText("Nothing links to this rate.")
+            return
+        n = len(users)
+        self.usage_label.setText(
+            f"{n} {'link' if n == 1 else 'links'}: {describe_users(users)}")
 
     def _commit_current(self):
         """Buffer the visible editors into the current rate (Apply-gated:
@@ -342,7 +377,15 @@ class RatesDialog(QDialog):
             return
         old = [dict(r) for r in getattr(self._rbd, "rates", []) or []]
         old_formulas = dict(getattr(self._rbd, "formulas", None) or {})
-        new_formulas = prune_formulas(self.rates, old_formulas)
+        new_formulas = old_formulas
+        for name in self._detached:
+            # The user chose "replace links with their current values":
+            # drop each link's record (the stored number already is the
+            # value). Expression links naming the rate go too, which the
+            # rate-only prune below would leave dangling.
+            new_formulas, _ = detach_rate_users(self._rbd, name, [],
+                                                new_formulas)
+        new_formulas = prune_formulas(self.rates, new_formulas)
         if self._view is not None:
             self._view._stack.push(RatesCmd(self._view, self._rbd,
                                             old, self.rates,
@@ -350,6 +393,25 @@ class RatesDialog(QDialog):
         else:
             self._save_to_model(new_formulas)
         self._dirty = False
+        if self._detached:
+            self._report_detached()
+        self._detached = []
+        self._links_replaced = 0
+
+    def _report_detached(self) -> None:
+        """Say what the delete changed: the links are now plain numbers."""
+        n = self._links_replaced
+        names = ", ".join(self._detached)
+        msg = (f"Deleted rate {names}: {n} "
+               f"{'link' if n == 1 else 'links'} replaced with "
+               f"{'its' if n == 1 else 'their'} current "
+               f"{'value' if n == 1 else 'values'}.")
+        self.notice_label.setText(msg)
+        self.notice_label.setVisible(True)
+        win = self.parent()
+        status = getattr(win, "statusBar", None)
+        if callable(status):
+            status().showMessage(msg, 15000)
 
     def _save_to_model(self, formulas=None):
         self._rbd.rates = [dict(r) for r in self.rates]
@@ -388,6 +450,30 @@ class RatesDialog(QDialog):
         i = self.listw.currentRow()
         if not (0 <= i < len(self.rates)):
             return
+        rate = self.rates[i]
+        name = str(rate.get("name", ""))
+        users = self._users(rate)
+        if users:
+            # Deleting a linked rate used to detach every user silently:
+            # each field kept the last number and nothing said so.
+            from raptor.gui.ui import dialogs
+            n = len(users)
+            answer = dialogs.choice_box(
+                self, "Delete Rate",
+                f"Rate {name!r} is used by {n} "
+                f"{'link' if n == 1 else 'links'}: "
+                f"{describe_users(users, limit=8)}.\n\n"
+                f"Deleting it replaces each link with its current value; "
+                f"the fields keep their numbers but no longer follow a "
+                f"rate.",
+                [("replace", "Replace links with their current values")],
+                cancel_text="Cancel")
+            if answer != "replace":
+                return
+            others = [x for x in self.rates if x is not rate]
+            detach_rate_users(self._rbd, name, others)
+            self._detached.append(name)
+            self._links_replaced += n
         del self.rates[i]
         self._dirty = True
         self._reload_list(max(0, i - 1))

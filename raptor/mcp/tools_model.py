@@ -2065,6 +2065,7 @@ def manage_rates(
     name: str | None = None,
     expr: str | None = None,
     description: str | None = None,
+    replace_links: bool = False,
 ) -> CallToolResult:
     """Manage the model's named Rates library.
 
@@ -2072,6 +2073,9 @@ def manage_rates(
     `expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
     Rates can then be referenced in any numeric field as `@RateName * k`,
     which keeps the derivation in the model's `formulas`.
+    'delete' refuses a rate that fields or other rates still link to,
+    naming them; pass `replace_links=true` to delete it anyway, turning
+    each link into its current value (listed in `replaced`).
     Returns {rates} for 'list', else the affected entry.
     """
     if action != "list":
@@ -2101,9 +2105,15 @@ def manage_rates(
         entry = update_rate(ws, model_id, rate_name, rate_expr,
                             description=description)
     else:
-        entry = delete_rate(ws, model_id, name)
+        entry = delete_rate(ws, model_id, name, replace_links=replace_links)
     verb = {"add": "added", "update": "updated", "delete": "deleted"}[action]
-    return ok(entry, markdown=f"Rate `{name}` {verb}.")
+    md = f"Rate `{name}` {verb}."
+    if action == "delete" and entry.get("links_replaced"):
+        n = entry["links_replaced"]
+        md += (f" {n} link{'s now hold their' if n != 1 else ' now holds its'}"
+               f" current value: "
+               + ", ".join(entry["replaced"]) + ".")
+    return ok(entry, markdown=md)
 
 
 @mcp.tool(annotations=EDIT("Configure block defaults"))

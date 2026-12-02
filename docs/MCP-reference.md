@@ -2220,6 +2220,9 @@ action: 'list', 'add', 'update' or 'delete'.
 `expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
 Rates can then be referenced in any numeric field as `@RateName * k`,
 which keeps the derivation in the model's `formulas`.
+'delete' refuses a rate that fields or other rates still link to,
+naming them; pass `replace_links=true` to delete it anyway, turning
+each link into its current value (listed in `replaced`).
 Returns {rates} for 'list', else the affected entry.
 
 **Parameters**
@@ -2231,6 +2234,7 @@ Returns {rates} for 'list', else the affected entry.
 | `expr` | string \| null | no | `null` | — |
 | `model_id` | string | yes | — | — |
 | `name` | string \| null | no | `null` | — |
+| `replace_links` | boolean | no | `false` | — |
 
 Parameter notes:
 

@@ -6627,8 +6627,16 @@ Continuar?</translation>
       <translation>Descrição:</translation>
     </message>
     <message>
+      <source>Used by:</source>
+      <translation>Usado por:</translation>
+    </message>
+    <message>
       <source>Use this rate</source>
       <translation>Usar esta taxa</translation>
+    </message>
+    <message>
+      <source>Nothing links to this rate.</source>
+      <translation>Nada está vinculado a esta taxa.</translation>
     </message>
     <message>
       <source>Opening a new window…</source>

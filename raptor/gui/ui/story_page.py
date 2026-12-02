@@ -4,7 +4,7 @@ The cards above it already show availability, reliability and the other
 averages, so this section adds only:
 
 * the verdict against a stated target, and a run-to-run dot plot showing how
-  many runs in 100 met it (shown only when there is a target: without one the
+  many runs met it (shown only when there is a target: without one the
   dots answer no question);
 * one line naming what drives the downtime, linking to the Drivers tab where
   the detail lives (no second copy of the Drivers bars here);

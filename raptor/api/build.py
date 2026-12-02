@@ -885,6 +885,29 @@ def _ref_to_id(ref: Any, name_map: dict) -> int:
         raise BuildError(f"cannot resolve element reference {ref!r}") from None
 
 
+#: Experiment field -> the `system` spec key that sets the same cell.
+_RUN_SETTING_KEYS = {"trials": "num_runs", "term_condition": "run_length",
+                     "start_stats": "start_stats",
+                     "termination_type": "termination"}
+
+
+def _refuse_run_setting_conflict(sys_spec: dict[str, Any], base: dict,
+                                 exp_spec: dict[str, Any]) -> None:
+    """Refuse a spec whose `system` and `experiment` sections set one run
+    setting to two different values; one of them would be dropped."""
+    from raptor.core.fileio.rbdlib import make_system_row
+    fresh = run_experiment.from_system_row(make_system_row())
+    for field, sys_key in _RUN_SETTING_KEYS.items():
+        if field not in exp_spec or base[field] == fresh[field]:
+            continue            # the system section left it at its default
+        wanted = run_experiment.normalise({**base, field: exp_spec[field]})
+        if wanted[field] != base[field]:
+            raise BuildError(
+                f"spec sets {sys_key} twice: system.{sys_key} is "
+                f"{base[field]!r} but experiment.{field} is "
+                f"{exp_spec[field]!r}; give it in one place")
+
+
 def _apply_system_patch(rbd: RbdFile, row: dict,
                         spec: dict[str, Any]) -> dict[str, Any]:
     patch = {k: v for k, v in spec.items()
@@ -1273,13 +1296,13 @@ def build_from_spec(spec: dict[str, Any],
             problem = run_experiment.analyses_problem(given)
             if problem:
                 raise BuildError(f"spec['experiment']['analyses']: {problem}")
-        experiment = run_experiment.normalise(exp_spec)
-        if "analyses" not in exp_spec:
-            # The system dict's weak/cost/capacity flags are the defaults.
-            # An experiment that does not choose analyses must not reset them
-            # to empty (that silently disabled capacity analysis).
-            experiment["analyses"] = run_experiment.from_system_row(
-                source_row)["analyses"]
+        # The system section's run settings are the experiment's defaults:
+        # an experiment giving only `trials` used to reset the run length
+        # that `system.run_length` set to the built-in 1000 hours, without a
+        # word (and its analyses to none, which disabled capacity analysis).
+        base = run_experiment.from_system_row(source_row)
+        _refuse_run_setting_conflict(sys_spec, base, exp_spec)
+        experiment = run_experiment.normalise({**base, **exp_spec})
         for column, value in run_experiment.to_system_row(experiment):
             source_row[column] = value
         rbd.experiment = experiment

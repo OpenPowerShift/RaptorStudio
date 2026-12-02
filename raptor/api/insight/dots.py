@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 
+from raptor.api.insight.axes import pct
+
 
 def quantile_dots(values: Iterable[float], n_dots: int = 40) -> list[dict]:
     """`[{value, count}, ...]` in ascending value, at most `n_dots` dots.
@@ -63,17 +65,14 @@ def split_at(values: Sequence[float], target: float | None,
 
 
 def proportion_text(met: int, total: int) -> str:
-    """`7 runs in 100 met the target` (or "all runs", "no runs"); with
-    fewer than 100 runs the real counts, "1 of 20 runs" (it said "5 runs in
-    100" for 1 of 20)."""
+    """`100 of 120 runs (83.3 %) met the target` (or "every run", "no
+    run"): the counts and the share, worded as the trial-outcome chart
+    words it. It used to print the share as a count per hundred, "83 runs
+    in 100", which read as 83 of an unrelated 100 runs."""
     if total <= 0:
         return "no runs to compare"
     if met == total:
         return "every run met the target"
     if met == 0:
         return "no run met the target"
-    if total < 100:
-        return f"{met} of {total} runs met the target"
-    per_100 = 100.0 * met / total
-    shown = f"{per_100:.0f}" if per_100 >= 1 else f"{per_100:.2g}"
-    return f"{shown} runs in 100 met the target"
+    return f"{met} of {total} runs ({pct(met / total)}) met the target"
