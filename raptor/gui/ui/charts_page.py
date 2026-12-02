@@ -1111,6 +1111,15 @@ class ChartsPage(QWidget):
 
     # -- the list -------------------------------------------------------
 
+    def _heading_font(self) -> QFont:
+        """The font of a group heading in the chart list."""
+        heading = QFont(self.nav.font())
+        # The app stylesheet fixes the list's text size in px, which wins over
+        # a point size set on the item: scale the same token in px.
+        heading.setPixelSize(round(TYPE["caption"] * HEADING_SCALE))
+        heading.setWeight(QFont.Weight.DemiBold)
+        return heading
+
     def _rebuild(self) -> None:  # noqa: C901 - one list rebuild
         self.stop_hops(reset=True, redraw=False)
         current = self.selected_key() or self._wanted
@@ -1129,11 +1138,7 @@ class ChartsPage(QWidget):
         palette = active_colour()
         self.nav.blockSignals(True)
         self.nav.clear()
-        heading = QFont(self.nav.font())
-        # The app stylesheet fixes the list's text size in px, which wins over
-        # a point size set on the item: scale the same token in px.
-        heading.setPixelSize(round(TYPE["caption"] * HEADING_SCALE))
-        heading.setWeight(QFont.Weight.DemiBold)
+        heading = self._heading_font()
         muted = QColor(palette["muted"])
         chosen: QTreeWidgetItem | None = None
         self._add_all_item(heading, muted)
