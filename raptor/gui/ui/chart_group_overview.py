@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
-    RADIUS, SPACING, TYPE, active_colour,
+    RADIUS, SPACING, TYPE, active_colour, px,
 )
 
 #: Text sizes (px) of the overview's headings: the group's title (ALL
@@ -39,7 +39,7 @@ SECTION_TITLE_PX = TYPE["body"] + 3
 
 
 def _title_css(colour: str, size: int) -> str:
-    return f"color: {colour}; font-size: {size}px; font-weight: 600;"
+    return f"color: {colour}; font-size: {px(size)}px; font-weight: 600;"
 
 
 #: the thumbnail's shape (height over width)
