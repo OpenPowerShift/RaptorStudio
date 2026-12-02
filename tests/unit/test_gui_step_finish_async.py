@@ -147,7 +147,7 @@ def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
     assert not window._run_progress.isVisible()
     assert window._step_action.isEnabled()
     assert not window._stop_run_action.isEnabled()
-    assert "Completed 3 run(s)" in window._statusbar.currentMessage()
+    assert "Completed 3 runs" in window._statusbar.currentMessage()
 
 
 def test_progress_reaches_the_status_bar(window, qapp, monkeypatch):
@@ -191,7 +191,7 @@ def test_stop_between_runs_presents_the_finished_runs(window, qapp,
     assert window._results._manifest["trials"] == 1
     assert window._results._requested_runs == (RUNS, "cancelled")
     message = window._statusbar.currentMessage()
-    assert message.startswith(f"Stopped after 1 of {RUNS} run(s)")
+    assert message.startswith(f"Stopped after 1 of {RUNS} runs")
     assert "session has ended" in message
     assert window._step_session is None
     assert window._run_in_progress is False

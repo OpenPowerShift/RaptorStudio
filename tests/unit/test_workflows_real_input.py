@@ -247,10 +247,10 @@ def test_auto_layout_tooltip_and_status_name_what_it_arranges(win):
         item.setSelected(True)
     QApplication.processEvents()
     assert win._auto_layout_action.toolTip().startswith(
-        "Auto Layout the 2 selected items only")
+        "Auto Layout the 2 selected elements only")
     win._auto_layout()
     assert win._statusbar.currentMessage() == \
-        "Auto Layout done: 2 selected items on Home"
+        "Auto Layout arranged 2 selected elements on the top level"
 
     v._scene.clearSelection()
     QApplication.processEvents()
@@ -258,7 +258,7 @@ def test_auto_layout_tooltip_and_status_name_what_it_arranges(win):
     total = v.layout_selection_count()[1]
     win._auto_layout()
     assert win._statusbar.currentMessage() == \
-        f"Auto Layout done: {total} items on Home"
+        f"Auto Layout arranged {total} elements on the top level"
 
 
 def test_the_level_label_names_home_or_the_hierarchy(win):

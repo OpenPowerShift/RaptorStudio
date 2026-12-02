@@ -10,6 +10,7 @@ from raptor.gui.ui.foreground_run import ForegroundRun
 from raptor.gui.ui.qtcompat import req
 
 from raptor.gui.ui import msgbox
+from raptor.gui.plural import plural
 from raptor.gui import i18n
 import time
 from typing import TYPE_CHECKING, Any
@@ -482,7 +483,7 @@ class RunMixin(_Base):
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
         box.setWindowTitle("Long simulation")
-        size = (f"{num_runs:,} trial(s) × {horizon:,.0f} "
+        size = (f"{plural(num_runs, 'trial')} × {horizon:,.0f} "
                 f"{self._current_units() or 'time units'}")
         if measured is not None:
             about = (f"about {measured:.0f} seconds" if measured < 90
@@ -490,7 +491,7 @@ class RunMixin(_Base):
                      if measured < 5400
                      else f"about {measured / 3600:.1f} hours")
             lead = (f"This run ({size}) should take {about}, going by this "
-                    f"model's last run ({pn:,} trial(s) × {ph:,.0f} took "
+                    f"model's last run ({plural(pn, 'trial')} × {ph:,.0f} took "
                     f"{pwall:.0f} s).")
         else:
             lead = (f"This run ({size}) is likely to take several minutes "
@@ -607,7 +608,7 @@ class RunMixin(_Base):
             return
         if not self._confirm_long_batch(num_runs):
             return
-        self._statusbar.showMessage(f"Running {num_runs} run(s)...")
+        self._statusbar.showMessage(f"Running {plural(num_runs, 'run')}...")
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         # Units are needed by the per-run status refresh, so parse them
         # before the batch starts.
@@ -1174,5 +1175,5 @@ class RunMixin(_Base):
         self._update_status_summary(report_data, units)
         total_lines = sum(len(lines) for lines in event_logs)
         self._statusbar.showMessage(
-            f"Completed {len(event_logs)} run(s) successfully, "
+            f"Completed {plural(len(event_logs), 'run')} successfully, "
             f"{total_lines} event-log lines")

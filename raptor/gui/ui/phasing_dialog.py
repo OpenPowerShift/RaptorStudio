@@ -191,6 +191,18 @@ class PhasingDialog(QDialog):
                               ("Add at end", self._add_phase),
                               ("Delete", self._delete_phase),
                               ("Clear all", self._clear_phases)])
+        # With no phases yet the list is empty and nothing said how to
+        # begin, or what the new row's Mission "Yes" means.
+        self._first_hint = QLabel(
+            "No phases yet: use Add at end to create the first one. Mission "
+            "Yes means time in the phase counts as mission time (for "
+            "dependability and mission failures); No makes it non-mission "
+            "time.")
+        self._first_hint.setWordWrap(True)
+        self._first_hint.setStyleSheet(
+            f"color: {active_colour()['muted']}; font-style: italic;")
+        define_side.layout().insertWidget(1, self._first_hint)
+        self._first_hint.setVisible(not self._phases)
         self._split.addWidget(define_side)
 
         # ---- Assign tabs (right) --------------------------------
@@ -262,6 +274,9 @@ class PhasingDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self._apply)
         buttons.rejected.connect(self.reject)
+        from raptor.gui.ui.dialog_help import help_button
+        self.help_b = help_button(self)
+        buttons.addButton(self.help_b, QDialogButtonBox.ButtonRole.HelpRole)
         root.addWidget(buttons)
 
     # --------------------------------------------------------------
@@ -308,6 +323,7 @@ class PhasingDialog(QDialog):
         self._phases = self._read_phases()
         self._populate_define()
         self._rebuild_assign()
+        self._first_hint.setVisible(not self._phases)
         return True
 
     def _new_phase_name(self) -> str:
@@ -746,7 +762,7 @@ class PhasingDialog(QDialog):
         hint = ("Pick a mode, then CLICK cells to stamp it — or "
                 "RIGHT-CLICK a cell to change its type, and "
                 "DOUBLE-CLICK to enter its stress/probability/k (all "
-                "values are validated). Then Apply.")
+                "values are validated). Then press OK.")
         hint_lbl = QLabel(hint)
         hint_lbl.setWordWrap(True)
         hint_lbl.setStyleSheet(

@@ -17,6 +17,8 @@ they are not gated.
 """
 from __future__ import annotations
 
+import re
+
 from typing import Any
 
 
@@ -282,6 +284,34 @@ def preflight_issues(rbd, view, elem_name, api_issues=None) -> list[str]:
     return issues
 
 
+#: The library's header-count check (`builder.validate`) tells a script to
+#: call `sync_counts(rbd)` or pass `sync_counts_first=True` to `save()`;
+#: neither exists for someone using the window, and Save already syncs the
+#: counts. The window says what that means instead.
+_COUNT_DRIFT = re.compile(r"^(?:ERROR|WARN): header \S+=\S* but \S+ actually has \d+ row\(s\)")
+COUNT_DRIFT_TEXT = ("The model's element count is out of step with its "
+                    "contents. Saving corrects it.")
+
+
+def for_user(issues: list) -> list:
+    """`api.validate` issues as the window shows them: a finding written
+    for library callers (the header-count drift) gets the sentence a
+    modeller can act on, and no element prefix ("model:")."""
+    from dataclasses import replace
+    out = []
+    for issue in issues:
+        if _COUNT_DRIFT.match(issue.message or ""):
+            issue = replace(issue, element="", message=COUNT_DRIFT_TEXT)
+        out.append(issue)
+    return out
+
+
+def issue_line(element: str, message: str) -> str:
+    """"<element>: <message>", or the message alone when it names no
+    element."""
+    return f"{element}: {message}" if element else message
+
+
 def preflight_warnings(rbd) -> list[str]:
     """Non-blocking model warnings, for the Run panel's readiness line.
 
@@ -302,8 +332,8 @@ def preflight_warnings(rbd) -> list[str]:
         """
         return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
-    return [f"{i.element}: {user_text(i.message)}" for i in issues(rbd)
-            if i.severity == "warning"]
+    return [issue_line(i.element, user_text(i.message))
+            for i in for_user(issues(rbd)) if i.severity == "warning"]
 
 
 def run_dialog_text(issues: list[str], shown: int = 5) -> str:

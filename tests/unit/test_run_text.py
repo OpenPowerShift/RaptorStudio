@@ -4,12 +4,24 @@ from raptor.gui.run_text import run_outcome_text
 
 def test_a_finished_batch_says_it_succeeded():
     assert run_outcome_text(stopped=False, completed=3, logs=3, event_log_lines=40) \
-        == ("Completed 3 run(s) successfully, 40 event-log lines", 0)
+        == ("Completed 3 runs successfully, 40 event-log lines", 0)
+
+
+def test_one_run_is_singular_and_the_count_is_never_written_run_s():
+    """G9: "1 run", "1,000 runs" -- never "run(s)"."""
+    one, _ = run_outcome_text(stopped=False, completed=1, logs=1, event_log_lines=4)
+    assert one == "Completed 1 run successfully, 4 event-log lines"
+    many, _ = run_outcome_text(stopped=True, completed=1000, logs=1000, event_log_lines=4)
+    assert many == "Stopped after 1,000 runs, 4 event-log lines"
+    from raptor.gui.plural import plural
+    assert plural(0, "spare") == "0 spares"
+    assert plural(1, "hierarchy", "hierarchies") == "1 hierarchy"
+    assert plural(2, "hierarchy", "hierarchies") == "2 hierarchies"
 
 
 def test_a_stop_between_runs_reports_how_many_finished():
     assert run_outcome_text(stopped=True, completed=2, logs=2, event_log_lines=9) \
-        == ("Stopped after 2 run(s), 9 event-log lines", 0)
+        == ("Stopped after 2 runs, 9 event-log lines", 0)
 
 
 def test_a_stop_mid_run_says_the_partial_log_was_kept_and_lingers():

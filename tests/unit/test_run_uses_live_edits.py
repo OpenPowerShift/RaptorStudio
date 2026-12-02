@@ -125,7 +125,7 @@ def test_running_straight_after_a_move_is_not_an_edit_during_the_run(win, monkey
     win._set_exp_field("trials", 5)
     win._run_simulation()
     assert not armed
-    assert "Completed 5 run(s)" in win._statusbar.currentMessage()
+    assert "Completed 5 runs" in win._statusbar.currentMessage()
 
 
 def test_an_inspector_edit_survives_changing_hierarchy_level(tmp_path):

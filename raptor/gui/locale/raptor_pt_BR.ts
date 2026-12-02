@@ -838,8 +838,8 @@
       <translation>Concluir</translation>
     </message>
     <message>
-      <source>Run the stepped simulation to completion and produce reports (F8)</source>
-      <translation>Executar a simulação passo a passo até o fim e gerar relatórios (F8)</translation>
+      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</source>
+      <translation>Conclui a execução passo a passo e todas as execuções restantes do lote em velocidade máxima, depois mostra os resultados como após uma execução normal (F8). Próximo instante apenas avança até o próximo instante de evento</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -1242,8 +1242,8 @@
       <translation>Evento em foco</translation>
     </message>
     <message>
-      <source>Centre the view on the element that changed at each step</source>
-      <translation>Centralizar a visualização no elemento que mudou a cada passo</translation>
+      <source>Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</source>
+      <translation>Acompanhar cada passo: abre o nível do elemento que mudou, centraliza-o no diagrama e mantém o Registro ao vivo na linha mais recente. Desligado: a visualização e o registro ficam onde você os deixou</translation>
     </message>
     <message>
       <source>Data Tables</source>
@@ -3137,16 +3137,20 @@
       <translation>Recolher seleção</translation>
     </message>
     <message>
+      <source>Help</source>
+      <translation>Ajuda</translation>
+    </message>
+    <message>
+      <source>Open the help for this dialog</source>
+      <translation>Abrir a ajuda deste diálogo</translation>
+    </message>
+    <message>
       <source>Edit several rows</source>
       <translation>Editar várias linhas</translation>
     </message>
     <message>
       <source>Don't ask again</source>
       <translation>Não perguntar novamente</translation>
-    </message>
-    <message>
-      <source>Help</source>
-      <translation>Ajuda</translation>
     </message>
     <message>
       <source>Save Block Library</source>
@@ -3637,6 +3641,10 @@
       <translation>Fluxos do sistema</translation>
     </message>
     <message>
+      <source>Shared random-number streams. Each letter's number picks which of Raptor 7's seeded streams it uses; every element set to that letter draws from it in turn, so they share one sequence (not the same values). Antithetic draws 1 − u in place of u (the mirror of each draw), for pairing runs to reduce variance.</source>
+      <translation>Fluxos aleatórios compartilhados. O número de cada letra escolhe qual dos fluxos semeados do Raptor 7 ela usa; todo elemento ligado a essa letra sorteia dele em sequência, de modo que compartilham uma sequência (não os mesmos valores). Antitético sorteia 1 − u no lugar de u (o espelho de cada sorteio), para parear execuções e reduzir a variância.</translation>
+    </message>
+    <message>
       <source>Apply</source>
       <translation>Aplicar</translation>
     </message>
@@ -3809,8 +3817,8 @@
       <translation>antitético</translation>
     </message>
     <message>
-      <source>Antithetic variates for this stream (paired draws). Stored as a negative stream number.</source>
-      <translation>Variáveis antitéticas para este fluxo (amostras emparelhadas). Armazenadas como um número de fluxo negativo.</translation>
+      <source>Antithetic: draw 1 − u in place of each u (the mirror of the normal draw), for pairing runs to reduce variance. Stored as a negative stream number.</source>
+      <translation>Antitético: sorteia 1 − u no lugar de cada u (o espelho do sorteio normal), para parear execuções e reduzir a variância. Armazenado como número de fluxo negativo.</translation>
     </message>
     <message>
       <source>Invalid thresholds</source>
@@ -5281,10 +5289,6 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Modo</translation>
     </message>
     <message>
-      <source>Antithetic variates for this stream (paired draws); stored as a negative stream number.</source>
-      <translation>Variáveis antitéticas para este fluxo (amostras emparelhadas); armazenadas como um número de fluxo negativo.</translation>
-    </message>
-    <message>
       <source> px</source>
       <translation> px</translation>
     </message>
@@ -6367,6 +6371,10 @@ Continuar?</translation>
       <translation>Fases (duração e missão)</translation>
     </message>
     <message>
+      <source>No phases yet: use Add at end to create the first one. Mission Yes means time in the phase counts as mission time (for dependability and mission failures); No makes it non-mission time.</source>
+      <translation>Ainda não há fases: use Adicionar no fim para criar a primeira. Missão Sim significa que o tempo na fase conta como tempo de missão (para a dependabilidade e as falhas de missão); Não o torna tempo fora de missão.</translation>
+    </message>
+    <message>
       <source>Fill Row</source>
       <translation>Preencher linha</translation>
     </message>
@@ -6511,10 +6519,6 @@ Continuar?</translation>
       <translation>Saúde do projeto</translation>
     </message>
     <message>
-      <source>No issues found. The model is ready to run and share; check the counts above before sending it outside the project.</source>
-      <translation>Nenhum problema encontrado. O modelo está pronto para executar e compartilhar; confira as contagens acima antes de enviá-lo para fora do projeto.</translation>
-    </message>
-    <message>
       <source>Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.</source>
       <translation>Clique duas vezes em um problema para localizar seu elemento. Os erros de validação precisam ser corrigidos antes de uma execução; os avisos são julgamentos para o revisor.</translation>
     </message>
@@ -6529,6 +6533,10 @@ Continuar?</translation>
     <message>
       <source>Locate</source>
       <translation>Localizar</translation>
+    </message>
+    <message>
+      <source>No issues found. The model is ready to run and share; check the counts above before sending it outside the project.</source>
+      <translation>Nenhum problema encontrado. O modelo está pronto para executar e compartilhar; confira as contagens acima antes de enviá-lo para fora do projeto.</translation>
     </message>
     <message>
       <source>A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed.</source>
@@ -7279,8 +7287,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mais passos — outras formas de avançar</translation>
     </message>
     <message>
-      <source>How many events More Steps ▸ Multi advances</source>
-      <translation>Quantos eventos o item Mais passos ▸ Múltiplos avança</translation>
+      <source>Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</source>
+      <translation>Eventos de passo múltiplo: quantos eventos Mais passos ▸ Múltiplos avança de uma vez (para antes no ponto de interrupção). Avançar sempre avança um evento</translation>
     </message>
     <message>
       <source>Events per multi-step</source>
@@ -7303,8 +7311,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Sem ponto de interrupção</translation>
     </message>
     <message>
-      <source>Stop stepping when the chosen block fails (enters Repairing)</source>
-      <translation>Parar o passo a passo quando o bloco escolhido falhar (entra em Repairing)</translation>
+      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>Ponto de interrupção: Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
     </message>
     <message>
       <source>Pause when block fails</source>
@@ -7351,16 +7359,16 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Máximo de elementos em série por faixa no layout</translation>
     </message>
     <message>
-      <source>Maximum number of series elements per band (elements one after another; parallel branches share a position). 0 = fit Raptor's canvas width.</source>
-      <translation>Número máximo de elementos em série por faixa (elementos um após o outro; ramos paralelos compartilham uma posição). 0 = ajustar à largura do diagrama do Raptor.</translation>
+      <source>Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: wrap at Raptor's canvas width.</source>
+      <translation>Faixa máxima: o maior número de elementos, um após o outro ao longo do fluxo, que o Layout automático coloca em uma faixa antes de iniciar outra. Ramos paralelos compartilham uma posição; os marcadores de Início e Fim não contam. Auto: quebra na largura do diagrama do Raptor.</translation>
     </message>
     <message>
       <source>Auto Layout spacing</source>
       <translation>Espaçamento do Layout automático</translation>
     </message>
     <message>
-      <source>Gap scale for Auto Layout: 1 = nominal, lower = more compact, higher = more open.</source>
-      <translation>Escala de espaçamento do Layout automático: 1 = nominal, menor = mais compacto, maior = mais aberto.</translation>
+      <source>Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the normal drawing; lower is tighter, higher more open.</source>
+      <translation>Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o desenho normal; menor é mais compacto, maior é mais aberto.</translation>
     </message>
     <message>
       <source>Auto Layout label side</source>
@@ -7383,16 +7391,16 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mostrar fase nos rótulos de bloco</translation>
     </message>
     <message>
-      <source>Which phase's law the block labels describe. 'Model' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut.</source>
-      <translation>Qual lei de fase os rótulos de bloco descrevem. "Modelo" mostra os dados não faseados do próprio modelo; uma fase mostra o instante de falha ajustado por estresse daquela fase, ou que o bloco está cortado.</translation>
+      <source>Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut.</source>
+      <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado.</translation>
     </message>
     <message>
-      <source>Model</source>
-      <translation>Modelo</translation>
+      <source>Model (no phase)</source>
+      <translation>Modelo (sem fase)</translation>
     </message>
     <message>
-      <source>Which phase's law the block labels describe. 'Model' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.</source>
-      <translation>Qual lei de fase os rótulos de bloco descrevem. "Modelo" mostra os dados não faseados do próprio modelo; uma fase mostra o instante de falha ajustado por estresse daquela fase, ou que o bloco está cortado. Desativado quando o modelo não tem fases.</translation>
+      <source>Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.</source>
+      <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado. Desabilitado quando o modelo não tem fases.</translation>
     </message>
     <message>
       <source>Weak Link metric</source>

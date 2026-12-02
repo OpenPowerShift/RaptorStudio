@@ -14,6 +14,7 @@ from raptor.gui.ui.modality import exec_dialog
 from typing import Any
 
 from raptor.gui.ui.qtcompat import req
+from raptor.gui.plural import plural
 
 from PySide6.QtWidgets import QFrame
 
@@ -40,7 +41,7 @@ _SPECS: dict[str, dict[str, Any]] = {
         "list_key": "PoolName",
         "fields": [
             ("Pool name", "PoolName", "str"),
-            ("Requisition order? (RSO)", "RSO", "bool"),
+            ("Routine ordering (RSO)", "RSO", "bool"),
             ("Initial stock", "Stock", "int"),
             ("New spares arrive every", "ArriveEvery", "float"),
             # Boolean strategy toggle, not a quantity: the underlying
@@ -66,14 +67,16 @@ _SPECS: dict[str, dict[str, Any]] = {
         "dependents": {"RSO": ["ArriveEvery"], "ESO": ["EmerTime", "emerShipCost"],
                        "SLO": ["Level", "Quan", "SLOTime"]},
         "tips": {
-            "RSO": "Routine Spare Ordering (RSO): reorder a spare on a "
-                   "fixed schedule, before stock actually runs out.",
+            "RSO": "Routine spare ordering (RSO): new spares arrive on a "
+                   "fixed schedule, every \"New spares arrive every\", "
+                   "whether or not the stock has run out.",
             "ESO": "Emergency Spare Ordering (ESO): rush-order a spare "
                    "(usually faster but costlier) when the pool runs out.",
             "EmerTime": "How long an emergency (ESO) spare takes to "
                         "arrive.",
-            "SLO": "Stock-Level Ordering (SLO): automatically reorder "
-                   "once the pool's stock drops to a threshold level.",
+            "SLO": "Stock-level ordering (SLO): order more when the stock "
+                   "falls to the order level, in batches of the order "
+                   "quantity.",
             "Level": "Stock level that triggers an SLO reorder.",
             "Quan": "How many spares an SLO reorder brings in.",
             "SLOTime": "How long an SLO reorder takes to arrive.",
@@ -90,7 +93,7 @@ _SPECS: dict[str, dict[str, Any]] = {
         "fields": [
             ("Resource pool name", "PoolName", "str"),
             ("Number in pool", "NumIn", "int"),
-            ("Spare cost", "SpareCost", "float"),
+            ("Cost to acquire each", "SpareCost", "float"),
             ("Fixed cost per use", "FixedPerUse", "float"),
             ("Cost per time unit", "PerTimeUnit", "float"),
             # No "Phases": Raptor 7's resource dialog always saved FALSE
@@ -157,8 +160,8 @@ def plain_english_summary(section: str, row: dict, units: str,
     u = f" {units}" if units else ""
     if section == "SPARE_POOL_DATA":
         name = row.get("PoolName") or "This pool"
-        stock = row.get("Stock", "0")
-        parts = [f"{name} starts with {stock} spare(s) on hand."]
+        stock = int(_row_num(row, "Stock"))
+        parts = [f"{name} starts with {plural(stock, 'spare')} on hand."]
         if _row_bool(row, "RSO"):
             parts.append("New spares are routinely reordered every "
                          f"{_row_num(row, 'ArriveEvery'):g}{u}.")
@@ -177,7 +180,7 @@ def plain_english_summary(section: str, row: dict, units: str,
         return " ".join(parts)
     if section == "RESOURCE_DATA":
         name = row.get("PoolName") or "This resource pool"
-        n = row.get("NumIn", "0")
+        n = int(_row_num(row, "NumIn"))
         # "per hours" reads wrong -- the model's own units string is
         # always the plural label used elsewhere as a spinbox suffix
         # ("hours", "days", ...), never the singular a "per X" phrase
@@ -188,7 +191,7 @@ def plain_english_summary(section: str, row: dict, units: str,
         def cost(col: str) -> str:
             text = f"{_row_num(row, col):g}"
             return with_currency(text, currency) if currency else text
-        return (f"{name} provides {n} resource(s): "
+        return (f"{name} provides {plural(n, 'resource')}: "
                f"{cost('SpareCost')} to acquire each, "
                f"{cost('FixedPerUse')} per use, plus "
                f"{cost('PerTimeUnit')} per "
@@ -266,6 +269,10 @@ class _EntityDialog(QDialog):
         del_b = QPushButton("Delete")
         apply_b = QPushButton("Apply")
         close_b = QPushButton("Close")
+        from raptor.gui.ui.dialog_help import help_button
+        self.help_b = help_button(self)
+        bottom.addWidget(self.help_b)
+        bottom.addSpacing(SPACING["md"])
         bottom.addWidget(add_b)
         bottom.addWidget(del_b)
         bottom.addStretch(1)

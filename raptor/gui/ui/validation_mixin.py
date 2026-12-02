@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 from raptor.gui.ui.modality import exec_dialog
+from raptor.gui.plural import plural
 
 
 import re
@@ -89,7 +90,8 @@ class ValidationMixin(_Base):
         if cached is not None and cached[0] == rev:
             return list(cached[1])
         from raptor.api.validate import issues as api_validate
-        api_issues = api_validate(self._rbd)
+        from raptor.gui.ui.preflight import for_user
+        api_issues = for_user(api_validate(self._rbd))
         # kept for the Advisor, which shows the same issues: one pass, not two
         self._api_issues = (rev, api_issues)
         issues = self._compute_validation_issues(api_issues)
@@ -150,7 +152,7 @@ class ValidationMixin(_Base):
         # The view-based preflight rules are NOT in the API validator, so
         # they still run; the delegated ones are skipped because the
         # caller already holds their answer (see `preflight_issues`).
-        from raptor.gui.ui.preflight import preflight_issues
+        from raptor.gui.ui.preflight import issue_line, preflight_issues
         issues.extend(preflight_issues(
             rbd, self._diagram_dock.view,
             self._preflight_elem_name, api_issues=api_issues))
@@ -162,7 +164,7 @@ class ValidationMixin(_Base):
             if issue.severity != "error":
                 continue
             msg = issue.message.split(" [RAPTOR Studio, ", 1)[0].rstrip()
-            text = f"{issue.element}: {msg}"
+            text = issue_line(issue.element, msg)
             if text not in issues:
                 issues.append(text)
         return issues
@@ -178,7 +180,8 @@ class ValidationMixin(_Base):
             """
             return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
-        return [f"{i.element}: {user_text(i.message)}" for i in api_issues
+        from raptor.gui.ui.preflight import issue_line
+        return [issue_line(i.element, user_text(i.message)) for i in api_issues
                 if i.severity == "warning"]
 
     def _validate_model(self, quiet: bool = False):
@@ -249,7 +252,7 @@ class ValidationMixin(_Base):
             return
         if issues:
             self._statusbar.showMessage(
-                f"Model has {len(issues)} issue(s) — click Issues for the list")
+                f"Model has {plural(len(issues), 'issue')} — click Issues for the list")
         elif announce:
             self._statusbar.showMessage(
                 f"Model checked — {len(warnings)} warning"
@@ -343,8 +346,8 @@ class ValidationMixin(_Base):
         warnings = warnings or []
         from PySide6.QtWidgets import (QListWidget)
         dlg = QDialog(self)
-        dlg.setWindowTitle(f"Issues — {len(issues)} problem(s), "
-                           f"{len(warnings)} warning(s)")
+        dlg.setWindowTitle(f"Issues — {plural(len(issues), 'problem')}, "
+                           f"{plural(len(warnings), 'warning')}")
         lay = QVBoxLayout(dlg)
         head = QLabel("Click an issue to locate the element "
                       "(when named).")
@@ -452,6 +455,6 @@ class ValidationMixin(_Base):
             self._commands.set_tooltip(
                 act,
                 ("No problems stop a run" if ok else
-                 f"{len(issues or [])} problem(s) stop a run")
-                + (f", {n_warn} warning(s)" if n_warn else "")
+                 f"{plural(len(issues or []), 'problem')} stop a run")
+                + (f", {plural(n_warn, 'warning')}" if n_warn else "")
                 + ". Click for the list (F7)")

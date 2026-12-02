@@ -1,6 +1,8 @@
 """Status-bar wording for a finished or stopped run (pure: no Qt, no state)."""
 from __future__ import annotations
 
+from raptor.gui.plural import plural
+
 
 def run_outcome_text(*, stopped: bool, completed: int, logs: int,
                      event_log_lines: int) -> tuple[str, int]:
@@ -12,14 +14,14 @@ def run_outcome_text(*, stopped: bool, completed: int, logs: int,
     """
     if not stopped:
         # State success explicitly so a finished run is never mistaken for an aborted one.
-        return (f"Completed {logs} run(s) successfully, "
+        return (f"Completed {plural(logs, 'run')} successfully, "
                 f"{event_log_lines} event-log lines"), 0
     if completed == 0:
         return "Stopped before any run completed — no results", 10000
     if completed < logs:
         return ("Stopped — partial event log kept for the interrupted "
                 f"run, {event_log_lines} event-log lines"), 10000
-    return (f"Stopped after {completed} run(s), "
+    return (f"Stopped after {plural(completed, 'run')}, "
             f"{event_log_lines} event-log lines"), 0
 
 

@@ -99,6 +99,13 @@ class AdvisorMixin:
             cached = getattr(self, "_api_issues", None)
             validation = (cached[1] if cached is not None
                           and cached[0] == getattr(self, "_model_revision", 0) else None)
+            if validation is None:
+                # The pass the advisor would run itself, worded for the
+                # window (`preflight.for_user`) as the cached one is, not
+                # for a library caller.
+                from raptor.api.validate import issues as api_validate
+                from raptor.gui.ui.preflight import for_user
+                validation = for_user(api_validate(self._rbd))
             run_findings = self._run_findings()
             findings = sort_findings(advise_model(self._rbd, validation=validation)
                                      + run_findings)

@@ -157,12 +157,12 @@ def test_a_stop_after_the_last_run_still_reports_completion(win):
         win._show_run_outcome([["a", "b"], ["c"]], 2, stopped=False)
     finally:
         win._sync_stop = False
-    assert _status(win).startswith("Completed 2 run(s) successfully")
+    assert _status(win).startswith("Completed 2 runs successfully")
 
 
 def test_a_batch_cut_short_still_reports_the_stop(win):
     win._show_run_outcome([["a"], ["b"]], 2, stopped=True)
-    assert _status(win).startswith("Stopped after 2 run(s)")
+    assert _status(win).startswith("Stopped after 2 runs")
 
 
 def test_an_unsupported_feature_error_unlocks_everything_and_says_so(win, monkeypatch):

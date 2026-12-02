@@ -3450,12 +3450,12 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Layout max series elements per band</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of series elements per band (elements one after another; parallel branches share a position). 0 = fit Raptor&#8217;s canvas width.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: wrap at Raptor&#8217;s canvas width.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">number, now 0</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Auto Layout spacing</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Gap scale for Auto Layout: 1 = nominal, lower = more compact, higher = more open.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the normal drawing; lower is tighter, higher more open.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">number, now 1</p></td>
 </tr>
 <tr>
@@ -3953,7 +3953,7 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Finish</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Run the stepped simulation to completion and produce reports (F8)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">F8</p></td>
 </tr>
 <tr>
@@ -3973,7 +3973,7 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Focus Event</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Centre the view on the element that changed at each step</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
@@ -4002,7 +4002,7 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Events per multi-step</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">How many events More Steps ▸ Multi advances</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">number, now 10</p></td>
 </tr>
 <tr>
@@ -4012,7 +4012,7 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Pause when block fails</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stop stepping when the chosen block fails (enters Repairing)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">choice, now No breakpoint</p></td>
 </tr>
 </tbody>
@@ -4419,8 +4419,8 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Show phase on block labels</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Which phase&#8217;s law the block labels describe. 'Model' shows the model&#8217;s own unphased data; a phase shows that phase&#8217;s stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show Phase: which phase&#8217;s data the block labels describe. 'Model (no phase)' shows the model&#8217;s own unphased data; a phase shows that phase&#8217;s stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Model (no phase)</p></td>
 </tr>
 </tbody>
 </table>

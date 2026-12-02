@@ -8,6 +8,7 @@ from __future__ import annotations
 from raptor.gui.ui.modality import exec_dialog
 
 from raptor.gui.ui.qtcompat import req
+from raptor.gui.plural import plural
 
 from raptor.gui.ui import msgbox
 from raptor.gui import i18n, text_editing
@@ -81,9 +82,9 @@ _AUTO_LAYOUT_TIP = next(c.tooltip for c in COMMANDS
 
 
 def _items_phrase(count: int, *, selected: bool = False) -> str:
-    """'1 item', '3 selected items'."""
-    noun = "item" if count == 1 else "items"
-    return f"{count} selected {noun}" if selected else f"{count} {noun}"
+    """'1 element', '3 selected elements': the blocks, nodes, events and
+    hierarchy ovals Auto Layout arranges on one level."""
+    return plural(count, "selected element" if selected else "element")
 
 
 def _engine_version() -> str:
@@ -1166,7 +1167,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         n = self._diagram_dock.view.duplicate_selection()
         if n:
-            self._statusbar.showMessage(f"Duplicated {n} element(s)", 4000)
+            self._statusbar.showMessage(f"Duplicated {plural(n, 'element')}", 4000)
 
     def _edit_duplicate_parallel(self) -> None:
         from raptor.gui.ui.count_form import ask_redundancy
@@ -1185,7 +1186,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         n = self._diagram_dock.view.duplicate_parallel(*answer)
         if n:
             self._statusbar.showMessage(
-                f"Added {n} block(s) in parallel", 4000)
+                f"Added {plural(len(n), 'block')} in parallel", 4000)
 
     def _edit_array(self) -> None:
         from raptor.gui.ui.count_form import ask_array
@@ -1196,7 +1197,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         n = self._diagram_dock.view.array_selection(*answer)
         if n:
-            self._statusbar.showMessage(f"Added {n} element(s)", 4000)
+            self._statusbar.showMessage(f"Added {plural(n, 'element')}", 4000)
 
     def _edit_paste_data(self) -> None:
         """Paste Special: the dialog, then the paste as one undo step."""
@@ -1235,7 +1236,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         n = view.paste_data(tuple(groups), tag_mode, comment_mode)
         if n:
             self._statusbar.showMessage(
-                f"Pasted {', '.join(groups).lower()} onto {n} element(s)",
+                f"Pasted {', '.join(groups).lower()} onto {plural(n, 'element')}",
                 5000)
         else:
             self._statusbar.showMessage("Nothing to change", 5000)
@@ -2017,10 +2018,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 self._statusbar.showMessage(
                     "Finalizing the stepped run — results appear when ready", 4000)
             return True
-        if getattr(self, "_run_action", None) is not None and \
+        bg_state = getattr(self, "_bg_state", None)
+        bg_running = bool(bg_state and not bg_state.get("done"))
+        # Run is also disabled with no model open or an invalid one: only a
+        # run that is really going has anything to pause or stop (Esc used
+        # to say "stop requested" with nothing running, and it stayed).
+        running = bg_running or getattr(self, "_run_in_progress", False)
+        if running and getattr(self, "_run_action", None) is not None and \
                 not self._run_action.isEnabled():
-            bg_state = getattr(self, "_bg_state", None)
-            bg_running = bool(bg_state and not bg_state.get("done"))
             if bg_running:
                 resume_ev = req(bg_state).get("resume_ev")
                 already_paused = (resume_ev is not None
@@ -2028,7 +2033,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 if already_paused:
                     self._stop_bg_run()
                     self._statusbar.showMessage(
-                        "Escape — stop requested")
+                        "Escape — stop requested", 6000)
                 else:
                     self._toggle_bg_pause()
                     self._statusbar.showMessage(
@@ -2036,7 +2041,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                         "Pause/Resume to continue)")
             else:
                 self._stop_bg_run()
-                self._statusbar.showMessage("Escape — stop requested")
+                self._statusbar.showMessage("Escape — stop requested", 6000)
             return True
         # A stepped session is NOT ended by Esc: it is also the key that
         # cancels an armed tool, Fail or Repair, so one press threw away a
@@ -3522,8 +3527,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             info = self._results._domains_data[nid]
             role = "End" if info.get("end") else "Regular"
             root = QTreeWidgetItem(
-                [f"{info['name']} ({role}) — {len(info['sources'])} "
-                 f"source(s), path via: {', '.join(info['paths'])}"])
+                [f"{info['name']} ({role}) — "
+                 f"{plural(len(info['sources']), 'source')}, path via: {', '.join(info['paths'])}"])
             for kind, name in info["sources"]:
                 QTreeWidgetItem(root, [f"{name}  ({kind})"])
             tree.addTopLevelItem(root)
@@ -3795,7 +3800,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                       for column, value in row.items()
                       if before[oid].get(column) != value)
         self._statusbar.showMessage(
-            f"Imported {changed} change(s) on {len(before)} block(s) from "
+            f"Imported {plural(changed, 'change')} on {plural(len(before), 'block')} from "
             f"{Path(path).name} — Ctrl+Z to undo", 8000)
 
     def _export_import_template(self):
@@ -3856,7 +3861,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if on:
             self._refresh_tag_legend()
             self._statusbar.showMessage(
-                f"Tag colours on — {drawn} tagged element(s) on this level", 6000)
+                f"Tag colours on — {plural(drawn, 'tagged element')} on this level", 6000)
         else:
             self._statusbar.showMessage("Tag colours off", 4000)
 
@@ -3981,7 +3986,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._undo_stack.push(
             TagsCommand(self._diagram_dock.view, before, after, text))
         self._statusbar.showMessage(
-            f"{text}: {len(after[0])} tagged element(s) — Ctrl+Z to undo",
+            f"{text}: {plural(len(after[0]), 'tagged element')} — Ctrl+Z to undo",
             6000)
         return True
 
@@ -4684,8 +4689,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # laid out on its own, otherwise the whole level.
         count = selected if 0 < selected < total else total
         what = _items_phrase(count, selected=0 < selected < total)
-        place = "on Home" if label == "Home" else f"in {label}"
-        self._statusbar.showMessage(f"Auto Layout — {what} {place}…")
+        place = "on the top level" if label == "Home" else f"in {label}"
+        self._statusbar.showMessage(f"Auto Layout — arranging {what} {place}…")
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         QApplication.processEvents(
             QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
@@ -4697,7 +4702,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             QApplication.restoreOverrideCursor()
             if done:
                 self._statusbar.showMessage(
-                    f"Auto Layout done: {what} {place}", 6000)
+                    f"Auto Layout arranged {what} {place}", 6000)
 
     def _sync_auto_layout_tooltip(self) -> None:
         """Auto Layout's tooltip says what it will arrange: the selection

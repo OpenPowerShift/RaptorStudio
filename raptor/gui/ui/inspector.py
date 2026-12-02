@@ -1289,6 +1289,16 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         # an antithetic checkbox stored as a NEGATIVE number. This replaces
         # the old modal's only editor for these values.
         if cfg.sys_streams:
+            streams_hint = QLabel(
+                "Shared random-number streams. Each letter's number picks "
+                "which of Raptor 7's seeded streams it uses; every element "
+                "set to that "
+                "letter draws from it in turn, so they share one sequence (not "
+                "the same values). Antithetic draws 1 − u in place of u (the "
+                "mirror of each draw), for pairing runs to reduce variance.")
+            streams_hint.setWordWrap(True)
+            streams_hint.setObjectName("SectionNote")
+            fl.addRow(streams_hint)
             labels = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
                       "Anc"]
             stream_spins: list[QSpinBox] = []
@@ -1307,8 +1317,9 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 anti.setAccessibleName(f"Stream {label} antithetic")
                 anti.setChecked(raw_i < 0)
                 anti.setToolTip(
-                    "Antithetic variates for this stream (paired draws); "
-                    "stored as a negative stream number.")
+                    "Antithetic: draw 1 − u in place of each u (the mirror of the "
+                    "normal draw), for pairing runs to reduce variance. Stored as a "
+                    "negative stream number.")
                 stream_spins.append(sp)
                 stream_anti.append(anti)
                 row = QWidget()

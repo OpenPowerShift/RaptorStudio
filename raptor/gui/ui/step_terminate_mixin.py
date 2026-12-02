@@ -5,6 +5,7 @@ from __future__ import annotations
 
 
 from raptor.gui.ui import msgbox
+from raptor.gui.plural import plural
 import threading
 import time
 from typing import TYPE_CHECKING, Any
@@ -436,5 +437,5 @@ class StepTerminateMixin(_Base):
                                   cap_lines=cap_lines, manifest=manifest)
         if stopped:
             self._statusbar.showMessage(
-                f"Stopped after {len(report_data)} of {total} run(s) — "
+                f"Stopped after {len(report_data):,} of {plural(total, 'run')} — "
                 "results ready; the stepped session has ended", 10000)
