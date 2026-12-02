@@ -879,8 +879,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_step_finish_action",
         text="Finish",
         icon="finish_flag_icon:go",
-        tooltip=("Run the stepped simulation to completion and produce "
-                 "reports (F8)"),
+        tooltip=("Finish the stepped run and every remaining run of the "
+                 "batch at full speed, then show the results as after a "
+                 "normal run (F8). Next Time only moves on to the next "
+                 "event time"),
         handler="_on_step_finish",
         shortcut="F8",
         enabled_when="stepping"),
@@ -1443,7 +1445,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_focus_event_action",
         text="Focus Event",
         icon="crosshair_icon:accent",
-        tooltip="Centre the view on the element that changed at each step",
+        tooltip=("Follow each step: open the level of the element that "
+                 "changed, centre it on the canvas and keep the Live Log on "
+                 "the newest row. Off: the view and the log stay where you "
+                 "put them"),
         checkable=True,
         checked=True),
     CommandSpec(

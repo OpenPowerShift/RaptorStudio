@@ -829,7 +829,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Focus Event",
-   "tooltip": "Centre the view on the element that changed at each step"
+   "tooltip": "Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them"
   },
   "_formulas_action": {
    "checkable": false,
@@ -1681,7 +1681,7 @@
     "F8"
    ],
    "text": "Finish",
-   "tooltip": "Run the stepped simulation to completion and produce reports (F8)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
+   "tooltip": "Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_step_menu_action": {
    "checkable": false,

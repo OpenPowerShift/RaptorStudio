@@ -42,6 +42,9 @@ def _labeled_box(text: str, widget: QWidget, label_width: int = 0) -> QWidget:
     lay.setSpacing(4)
     lbl = QLabel(text)
     lbl.setObjectName("RibbonFieldLabel")
+    # The control's explanation on its label as well: "Max band" and
+    # "Spacing" were hovered, found silent, and read as unexplained.
+    lbl.setToolTip(widget.toolTip())
     if label_width:
         lbl.setFixedWidth(label_width)
     lay.addWidget(lbl)
@@ -404,7 +407,9 @@ class RibbonBuilders(_Base):
         self._step_count_spin.setValue(10)
         self._step_count_spin.setFixedWidth(width)
         self._step_count_spin.setToolTip(
-            "How many events More Steps ▸ Multi advances")
+            "Multi-step events: how many events More Steps ▸ Multi "
+            "advances in one go (it stops early at the breakpoint). Step "
+            "itself always advances one event")
         self._step_count_spin.setAccessibleName("Events per multi-step")
         group.add_widget(_labeled_box("Multi-step events",
                                       self._step_count_spin, 116))
@@ -434,13 +439,18 @@ class RibbonBuilders(_Base):
         # Model names, not chrome: never run them through the catalogue.
         self._breakpoint_combo.setProperty("raptor_i18n_data_items", True)
         self._breakpoint_combo.addItem("No breakpoint", None)
-        self._breakpoint_combo.setMinimumWidth(width)
+        # Wide enough for "No breakpoint" beside the clear button: at the
+        # spin boxes' width the line edit scrolled to its end and showed
+        # "reakpoint".
+        self._breakpoint_combo.setMinimumWidth(_scaled(150))
         self._breakpoint_combo.setMaximumWidth(220)
         self._breakpoint_combo.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self._breakpoint_combo.setMinimumContentsLength(10)
         self._breakpoint_combo.setToolTip(
-            "Stop stepping when the chosen block fails (enters Repairing)")
+            "Breakpoint: Step, Next Time and More Steps stop as soon as the "
+            "chosen block fails (enters Repairing). No breakpoint: they "
+            "never stop early")
         self._breakpoint_combo.setAccessibleName("Pause when block fails")
         group.add_widget(_labeled_box("Pause when fails",
                                       self._breakpoint_combo, 116))
@@ -678,9 +688,10 @@ class RibbonBuilders(_Base):
         self._layout_columns_spin = QSpinBox()
         self._layout_columns_spin.setAccessibleName("Layout max series elements per band")
         self._layout_columns_spin.setToolTip(
-            "Maximum number of series elements per band (elements one "
-            "after another; parallel branches share a position). "
-            "0 = fit Raptor's canvas width.")
+            "Max band: the most elements, one after another along the "
+            "flow, that Auto Layout puts in one band before it starts a new "
+            "band. Parallel branches share a place; Start and End markers "
+            "do not count. Auto: wrap at Raptor's canvas width.")
         self._layout_columns_spin.setRange(0, 64)
         self._layout_columns_spin.setSpecialValueText("Auto")
         self._layout_columns_spin.setValue(int(
@@ -698,8 +709,10 @@ class RibbonBuilders(_Base):
         self._layout_spacing_spin = QDoubleSpinBox()
         self._layout_spacing_spin.setAccessibleName("Auto Layout spacing")
         self._layout_spacing_spin.setToolTip(
-            "Gap scale for Auto Layout: 1 = nominal, lower = more compact, "
-            "higher = more open.")
+            "Spacing: a multiplier on every gap Auto Layout leaves, between "
+            "elements and between bands (no unit). 1.00 × is the normal "
+            "drawing; lower is tighter, higher more open.")
+        self._layout_spacing_spin.setSuffix(" ×")
         self._layout_spacing_spin.setRange(0.25, 3.0)
         self._layout_spacing_spin.setSingleStep(0.05)
         self._layout_spacing_spin.setDecimals(2)
@@ -757,9 +770,10 @@ class RibbonBuilders(_Base):
         self._block_phase_combo = QComboBox()
         self._block_phase_combo.setAccessibleName("Show phase on block labels")
         self._block_phase_combo.setToolTip(
-            "Which phase's law the block labels describe. 'Model' shows "
-            "the model's own unphased data; a phase shows that phase's "
-            "stress-adjusted failure time, or that the block is cut.")
+            "Show Phase: which phase's data the block labels describe. "
+            "'Model (no phase)' shows the model's own unphased data; a "
+            "phase shows that phase's stress-adjusted failure time, or "
+            "that the block is cut.")
         self._block_phase_combo.setFixedWidth(_scaled(190))
         self._block_phase_combo.currentIndexChanged.connect(
             lambda _i: self._on_block_label_phase_changed())
@@ -787,7 +801,7 @@ class RibbonBuilders(_Base):
         combo = self._block_phase_combo
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("Model", -1)
+        combo.addItem("Model (no phase)", -1)
         rbd = getattr(self, "_rbd", None)
         sec = rbd.sections.get("PHASES") if rbd is not None else None
         phase_rows = list(getattr(sec, "rows", []) or [])
@@ -796,10 +810,10 @@ class RibbonBuilders(_Base):
             combo.addItem(f"P{i + 1} {name}", i)
         combo.setEnabled(bool(phase_rows))
         combo.setToolTip(
-            "Which phase's law the block labels describe. 'Model' shows "
-            "the model's own unphased data; a phase shows that phase's "
-            "stress-adjusted failure time, or that the block is cut. "
-            "Disabled when the model has no phases.")
+            "Show Phase: which phase's data the block labels describe. "
+            "'Model (no phase)' shows the model's own unphased data; a "
+            "phase shows that phase's stress-adjusted failure time, or "
+            "that the block is cut. Disabled when the model has no phases.")
         view = getattr(getattr(self, "_diagram_dock", None), "view", None)
         phase = getattr(view, "_label_phase", -1)
         idx = combo.findData(phase)
