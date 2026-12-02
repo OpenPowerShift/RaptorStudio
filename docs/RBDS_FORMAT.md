@@ -763,9 +763,13 @@ default `"$"` is not written; a file without the key, or with an empty or
 unusable value, shows `$`. Legacy `.rbd` has no representation and drops it
 with a warning.
 
-## Saved results (.rbds only)
+## Saved results (old files only)
 
-An `.rbds` can carry the results that were on screen when it was saved,
+RAPTOR Studio no longer writes results into an `.rbds`: it keeps the model
+only, and an `.rbdz` keeps results. The key is still read, and an old file
+that holds results keeps them when saved until they are removed (File ▸
+Remove Results from File). An `.rbds` could carry the results that were on
+screen when it was saved,
 the same entries an `.rbdz` keeps in its `results/` folder
 ([`RBDZ_FORMAT.md`](RBDZ_FORMAT.md)): `summary.json`, `per_run.json`,
 `final_results.txt`, `events.txt`, the plot files and so on. Each entry is
@@ -799,9 +803,8 @@ after the rest of the document, so the model part of the file diffs
 exactly as it did without them.
 
 Results make a file large: an event log or availability plot can run to
-hundreds of megabytes of text, which an `.rbdz` compresses 5–20 times.
-RAPTOR Studio asks before writing more than 5 MB of results into an
-`.rbds` and offers the `.rbdz` instead. Legacy `.rbd` cannot hold results.
+hundreds of megabytes of text, which an `.rbdz` compresses 5–20 times, so
+only the `.rbdz` takes new ones. Legacy `.rbd` cannot hold results.
 
 Adding `results` and `save_results` did not change `version`: they are
 additive. A reader older than them reports both as unknown keys and keeps

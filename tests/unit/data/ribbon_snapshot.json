@@ -1470,7 +1470,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Save Results in File",
-   "tooltip": "Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting\n\nUnavailable: open or create a model first"
+   "tooltip": "Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only\n\nUnavailable: open or create a model first"
   },
   "_save_version_action": {
    "checkable": false,

@@ -184,8 +184,12 @@ class HistoryDialog(QDialog):
                  save_version: Callable[[str, str, bool], str | None]
                  | None = None,
                  version_info: Callable[[], dict[str, Any]] | None = None,
-                 edit_versions: Callable[..., bool] | None = None):
+                 edit_versions: Callable[..., bool] | None = None,
+                 version_saved: Callable[[str], None] | None = None):
         super().__init__(parent)
+        #: Told the id of the version a Save Version here made (or named),
+        #: so the window can show which version its model is based on.
+        self._version_saved = version_saved
         #: The versions are inside the file (an .rbdz): they may keep
         #: results, and changing them rewrites the file.
         self._in_file = bool(getattr(store, "keeps_results", False))
@@ -871,36 +875,27 @@ class HistoryDialog(QDialog):
                 self._phase_bar.deleteLater()
                 self._phase_bar = None
 
-    def _snapshot_now(self) -> None:
-        """Turn the Current state into a version, with an optional label.
-
-        Unsaved edits are saved first (a save writes the file and records
-        nothing), then the file is checkpointed. When the newest version
-        has the same bytes and no name yet, the label names it; otherwise a
-        new entry is added (sharing the stored bytes).
-        """
-        if self._in_file:
-            self._snapshot_in_file()
-            return
+    def _ask_rbds_label(self) -> tuple[str, bool] | None:
+        """The label for a version of an .rbds, and whether results are on
+        screen (they stay out of it); None when cancelled. With results on
+        screen the Save Version dialog says up front that a version keeps
+        the model only."""
+        info = self._version_info() if self._version_info is not None else {}
+        if int(info.get("runs") or 0) > 0:
+            from raptor.gui.ui import save_version_dialog
+            choice = save_version_dialog.ask_save_version(
+                self, file_name=Path(self.file).name, runs=0,
+                dirty=bool(info.get("dirty")), model_only=True)
+            return None if choice is None else (choice.label, True)
         label, ok = QInputDialog.getText(
             self, i18n.tr("Save Version"),
             i18n.tr("Label for the new version (optional):"))
-        if not ok:
-            return
-        self._set_working(True)
-        try:
-            shot, newest = self._save_and_record(label)
-        except Exception as exc:  # noqa: BLE001 - say so in the dialog
-            self._set_working(False)
-            self._note.setText(
-                i18n.tr("Could not save the version: %1").replace(
-                    "%1", str(exc)))
-            return
-        self._set_working(False)
-        if shot is _CANCELLED:
-            self._note.setText(
-                i18n.tr("Saving was cancelled; no version recorded."))
-            return
+        return (label, False) if ok else None
+
+    def _note_snapshot(self, shot: Any, newest: list[Snapshot],
+                       results_on_screen: bool) -> Any:
+        """Say in the note what a Save Version of an .rbds did; the version
+        concerned (the newest one when the model had not changed)."""
         if shot is None:
             shot = newest[0] if newest else None
             when = shot.time_text() if shot is not None else ""
@@ -921,8 +916,44 @@ class HistoryDialog(QDialog):
                 .replace("%2", newest[0].time_text()))
         else:
             self._note.setText(
-                i18n.tr("Saved %1 (%2).").replace("%1", shot.time_text())
+                (i18n.tr("Saved %1 (%2, model only).") if results_on_screen
+                 else i18n.tr("Saved %1 (%2).")
+                 ).replace("%1", shot.time_text())
                 .replace("%2", shot.size_text()))
+        return shot
+
+    def _snapshot_now(self) -> None:
+        """Turn the Current state into a version, with an optional label.
+
+        Unsaved edits are saved first (a save writes the file and records
+        nothing), then the file is checkpointed. When the newest version
+        has the same bytes and no name yet, the label names it; otherwise a
+        new entry is added (sharing the stored bytes).
+        """
+        if self._in_file:
+            self._snapshot_in_file()
+            return
+        asked = self._ask_rbds_label()
+        if asked is None:
+            return
+        label, results_on_screen = asked
+        self._set_working(True)
+        try:
+            shot, newest = self._save_and_record(label)
+        except Exception as exc:  # noqa: BLE001 - say so in the dialog
+            self._set_working(False)
+            self._note.setText(
+                i18n.tr("Could not save the version: %1").replace(
+                    "%1", str(exc)))
+            return
+        self._set_working(False)
+        if shot is _CANCELLED:
+            self._note.setText(
+                i18n.tr("Saving was cancelled; no version recorded."))
+            return
+        shot = self._note_snapshot(shot, newest, results_on_screen)
+        if shot is not None and self._version_saved is not None:
+            self._version_saved(shot.id)
         note = self._note.text()
         self.reload()
         row = next((i + 1 for i, s in enumerate(self._snapshots)

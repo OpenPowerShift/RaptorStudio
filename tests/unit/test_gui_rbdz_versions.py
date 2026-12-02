@@ -76,6 +76,7 @@ def make_window(qapp, store, monkeypatch):
     yield make
     for win in made:
         win._dirty = False
+        win._file_results_bytes = 0     # no pending removal to ask about
         win.close()
 
 
@@ -738,21 +739,6 @@ def test_the_remove_box_has_plain_buttons_and_cancel_is_the_default(
         box.deleteLater()
 
 
-def test_the_size_warning_orders_its_buttons_with_cancel_last(
-        make_window, tmp_path):
-    win = make_window()
-    box = win._rbds_size_box(str(tmp_path / "Hospital.rbds"),
-                             12 * 1024 * 1024, 900 * 1024)
-    try:
-        assert [b.text() for b in box.buttons()] == [
-            "Save as .rbdz…", "Save without results", "Save anyway", "Cancel"]
-        assert box.text().startswith("Saving the results makes Hospital.rbds")
-        assert "slow to open and to compare in version control" in \
-            box.informativeText()
-    finally:
-        box.deleteLater()
-
-
 @pytest.fixture
 def choices(monkeypatch):
     """`choice_box` answers popped in order; the boxes asked are recorded."""
@@ -876,3 +862,100 @@ def test_the_saved_results_banner_says_how_to_replace_them(
     win._save_results_action.setChecked(False)
     assert "replace them" not in banner.text()
     assert "Read-only snapshot" in banner.text()
+
+
+# -- the title names the version the model is based on ---------------------------
+
+def _title_version(win) -> str:
+    """What the title says between the file name and the unsaved mark."""
+    title = win.windowTitle()
+    return title.split(" — ", 2)[2].rstrip("*") if title.count(" — ") >= 2 \
+        and "plant" in title.split(" — ", 2)[1] else ""
+
+
+def _name_of(path, vid) -> str:
+    from raptor.api import history
+    from raptor.gui.ui.history_dialog import version_name
+    return version_name(next(s for s in history.snapshots(path)
+                             if s.id == vid))
+
+
+def test_the_title_names_the_version_after_save_version_and_restore(
+        make_window, tmp_path, two_runs, answers, monkeypatch):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    assert win.windowTitle() == "RAPTOR Studio — plant.rbdz — Home"
+    vid = win._save_version_in_file("Baseline", "", True)
+    name = _name_of(path, vid)
+    assert name.startswith("Baseline (")
+    assert win.windowTitle() == f"RAPTOR Studio — plant.rbdz — {name} — Home"
+    # An edit marks it unsaved; the version stays named.
+    _edit(win)
+    assert win.windowTitle().endswith(f"{name}* — Home")
+    assert win._save_file()
+    assert f"— {name}" in win.windowTitle()
+    # A second version moves the title; restoring the first moves it back.
+    vid2 = win._save_version_in_file("Second", "", False)
+    assert "Second (" in win.windowTitle()
+    monkeypatch.setattr(win, "_confirm_discard_unsaved", lambda **k: True)
+    shot = next(s for s in win._history_dialog()._snapshots if s.id == vid)
+    win._restore_in_file_version(shot)
+    assert f"— {name}*" in win.windowTitle()
+    assert vid2
+    assert win._save_file()                 # writes a "Before restore" too
+    assert f"— {name}" in win.windowTitle() and "Before restore" not in \
+        win.windowTitle()
+
+
+def test_the_title_shows_the_matching_version_on_open_and_none_otherwise(
+        make_window, tmp_path, two_runs):
+    win = make_window()
+    path = _archive(tmp_path, two_runs)
+    win._open_path(str(path))
+    vid = win._save_version_in_file("Baseline", "", False)
+    name = _name_of(path, vid)
+    win._close_current_file()
+    other = make_window()
+    other._open_path(str(path))
+    assert f"plant.rbdz — {name}" in other.windowTitle()
+    # A file whose model differs from every version names none.
+    _edit(other)
+    assert other._save_file()
+    other._close_current_file()
+    third = make_window()
+    third._open_path(str(path))
+    assert third._version_basis is None
+    assert third.windowTitle() == "RAPTOR Studio — plant.rbdz — Home"
+    # A file without versions, then New, show none.
+    plain = _archive(tmp_path, None, name="bare.rbdz")
+    third._open_path(str(plain))
+    assert third._version_basis is None
+    third._close_current_file()
+    assert third._version_basis is None
+
+
+def test_the_title_names_an_rbds_version_after_save_version_and_restore(
+        make_window, tmp_path, monkeypatch):
+    from raptor.gui.ui import save_version_dialog
+    path = tmp_path / "plant.rbds"
+    path.write_text(_model_text(), encoding="utf-8")
+    win = make_window()
+    win._open_path(str(path))
+    assert win._version_basis is None
+    monkeypatch.setattr(save_version_dialog, "ask_save_version",
+                        lambda *a, **k: SaveVersionChoice("Base"))
+    from PySide6.QtWidgets import QInputDialog
+    monkeypatch.setattr(QInputDialog, "getText",
+                        staticmethod(lambda *a, **k: ("Base", True)))
+    dialog = win._history_dialog()
+    try:
+        dialog._snapshot_now()
+    finally:
+        dialog.deleteLater()
+    assert "plant.rbds — Base (" in win.windowTitle()
+    # Reopened: the newest version whose model is the file's.
+    win._close_current_file()
+    again = make_window()
+    again._open_path(str(path))
+    assert "plant.rbds — Base (" in again.windowTitle()

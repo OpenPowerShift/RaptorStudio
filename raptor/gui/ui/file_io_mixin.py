@@ -48,7 +48,7 @@ def _suffix_for_filter(name_filter: str, default: str) -> str:
     """The extension a Save dialog's chosen name filter asks for.
 
     Qt does not append the filter's extension for us, so typing a bare
-    name while "RAPTOR Studio archives (*.rbdz)" is selected used to save
+    name while "RAPTOR Studio Models and Results (*.rbdz)" is selected used to save
     `plant.rbds` anyway.  Longest suffixes are checked first so `*.rbdz`
     is not mistaken for `*.rbd`.
     """
@@ -144,11 +144,11 @@ class FileIoMixin(_Base):
         def _load_results_setting(self, path: str | None) -> None: ...
         def _update_results_indicator(self) -> None: ...
         def _result_sources(self, path: str) -> dict[str, Any] | None: ...
-        def _rbds_results_texts(self, path: str, sources: dict[str, Any]
-                                ) -> dict[str, str] | None: ...
         def _note_results_saved(self, size: int) -> None: ...
-        def _take_pending_rbdz_save_as(self) -> bool: ...
+        _save_results: bool
+        _file_results_bytes: int
         def _file_holds_results(self) -> bool: ...
+        def _has_unsaved_changes(self) -> bool: ...
 
     def _make_file_dialog(self, caption: str, mode: QFileDialog.AcceptMode) -> QFileDialog:
         """A pre-configured non-native file dialog. The native/stock one
@@ -169,13 +169,13 @@ class FileIoMixin(_Base):
             # single-format filters stay available for narrowing.
             dlg.setNameFilter(
                 "All RAPTOR models (*.rbds *.rbdz *.rbd);;"
-                "RAPTOR Studio models (*.rbds);;"
-                "RAPTOR Studio archives (*.rbdz);;"
+                "RAPTOR Studio Models (*.rbds);;"
+                "RAPTOR Studio Models and Results (*.rbdz);;"
                 "Classic RAPTOR (*.rbd)")
         else:
             dlg.setNameFilter(
-                "RAPTOR Studio models (*.rbds);;"
-                "RAPTOR Studio archives (*.rbdz);;"
+                "RAPTOR Studio Models (*.rbds);;"
+                "RAPTOR Studio Models and Results (*.rbdz);;"
                 "Classic RAPTOR (*.rbd)")
             # The Save filter's active default matches the open file's
             # own extension. Plain Save keeps the open format; only
@@ -220,6 +220,7 @@ class FileIoMixin(_Base):
         if close_history is not None:
             close_history()
         self._dirty = False
+        self._version_basis = None
         self._results.clear()
         self._results.forget_previous_run()
         self._update_results_indicator()
@@ -392,6 +393,9 @@ class FileIoMixin(_Base):
         # configured cap apply (Qt only takes a limit on an empty stack).
         self._undo_stack.clear()
         self._dirty = False
+        # Which saved version the file on screen is (none for a new model).
+        self._version_basis = None
+        self._rescan_version_basis(path, keep=False)
         # units chip
         cap_on = False
         try:
@@ -715,17 +719,17 @@ class FileIoMixin(_Base):
                 results_stored_size(path) if sources else 0)
             return True
         if str(path).lower().endswith(".rbds"):
+            # An .rbds keeps the model only. An old one that holds results
+            # keeps those (not the ones on screen) until they are removed.
             texts: dict[str, str] = {}
-            if self._saves_results(path):
-                found = self._result_sources(path)
-                got = (None if found is None
-                       else self._rbds_results_texts(path, found))
-                if got is None:
-                    return False
-                texts = got
+            if (self._saves_results(path) and self._is_current_file(path)
+                    and self._file_holds_results()):
+                texts = rbds_io.read_saved_results(path)[1]
+            if not texts:
+                self._save_results = False
             text = rbds_io.with_results(
                 rbds_io.render_for_save(req(self._rbd)), texts,
-                save_results=self._saves_results(path))
+                save_results=bool(texts))
             with open(path, "w", encoding="utf-8") as f:
                 f.write(text)
             self._archive_had_results = bool(texts)
@@ -980,6 +984,8 @@ class FileIoMixin(_Base):
         except Exception:  # noqa: BLE001
             return None
         added = [v.id for v in after if v.id not in before]
+        if added:
+            self._set_version_basis_by_id(added[0])
         return added[0] if added else None
 
     def _edit_versions_in_file(self, edits: Any, title: str,
@@ -996,7 +1002,7 @@ class FileIoMixin(_Base):
         path = self._current_file
         if not path:
             return False
-        if getattr(self, "_dirty", False):
+        if self._has_unsaved_changes():
             if not confirmed and not question_box(
                     self, title,
                     i18n.tr("{name} has unsaved changes. Deleting from the "
@@ -1060,6 +1066,7 @@ class FileIoMixin(_Base):
         self._queue_version_edits(rv.VersionEdits(add=[rv.NewVersion(
             kind=rv.KIND_BEFORE_RESTORE, from_disk=True,
             disk_results=holds)]))
+        self._version_basis = version_name(snapshot)
         self._dirty = True
         self._update_title()
         self._update_results_indicator()
@@ -1074,7 +1081,7 @@ class FileIoMixin(_Base):
         to go ahead (the changes already saved when that was chosen)."""
         from raptor.gui.ui import dialogs
         title = i18n.tr("Restore Version")
-        if not getattr(self, "_dirty", False):
+        if not self._has_unsaved_changes():
             return dialogs.question_box(
                 self, title, text, yes_text=i18n.tr("Restore"),
                 no_text=i18n.tr("Cancel"))
@@ -1132,7 +1139,7 @@ class FileIoMixin(_Base):
             # same as the version". Results the archive did not supply are
             # never its own, so give them an identity no archive can match.
             run_id = f"unrecorded-{id(results._manifest)}-{self._content_stamp()}"
-        return CurrentState(self._rbd, dirty=bool(getattr(self, "_dirty", False)),
+        return CurrentState(self._rbd, dirty=self._has_unsaved_changes(),
                             run_id=run_id)
 
     def _save_for_history(self) -> bool:
@@ -1142,7 +1149,7 @@ class FileIoMixin(_Base):
         A run that finishes during the save leaves the window unsaved, but
         the save itself succeeded, so that is not a failure here.
         """
-        if not getattr(self, "_dirty", False):
+        if not self._has_unsaved_changes():
             return True
         return bool(self._save_file())
 
@@ -1163,6 +1170,7 @@ class FileIoMixin(_Base):
                              save_current=self._save_for_history,
                              current_state=self._history_current_state,
                              start_save=save_now,
+                             version_saved=self._set_version_basis_by_id,
                              save_version=(self._save_version_in_file
                                            if in_file else None),
                              version_info=self._version_dialog_info,
@@ -1256,6 +1264,8 @@ class FileIoMixin(_Base):
                 self._arm_archive_baseline(self._current_file)
                 self._undo_stack.setClean()
                 self._dirty = False
+                self._version_basis = version_name(snapshot)
+                self._update_title()
             except Exception as exc:  # noqa: BLE001
                 msgbox.critical(self, "Restore Failed",
                                 f"Could not restore the version:\n\n{exc}")
@@ -1284,6 +1294,42 @@ class FileIoMixin(_Base):
         if self._dirty:
             self._update_title()
 
+    # -- which version the model on screen is based on ------------------
+    _version_basis: str | None = None
+
+    def _rescan_version_basis(self, path: str | None, *, keep: bool) -> None:
+        """Name the newest version whose model is the file's. With *keep*, a
+        file that matches none (edited since) keeps the name it had."""
+        from raptor.api import history
+        from raptor.gui.ui.history_dialog import version_name
+        found = None
+        if path:
+            try:
+                digest = history.digest(path)
+                matches = [s for s in history.snapshots(path)
+                           if digest and s.sha256 == digest]
+                found = max(matches, key=lambda s: s.created, default=None)
+            except Exception:  # noqa: BLE001 - no version shown
+                found = None
+        if found is not None:
+            self._version_basis = version_name(found)
+        elif not keep:
+            self._version_basis = None
+
+    def _set_version_basis_by_id(self, version_id: str) -> None:
+        from raptor.api import history
+        from raptor.gui.ui.history_dialog import version_name
+        if not self._current_file:
+            return
+        try:
+            shot = next((s for s in history.snapshots(self._current_file)
+                         if s.id == version_id), None)
+        except Exception:  # noqa: BLE001
+            return
+        if shot is not None:
+            self._version_basis = version_name(shot)
+            self._update_title()
+
     def _save_failed_text(self, exc: BaseException, path: str) -> str:
         from raptor.gui.run_text import save_disk_full_text
         return (save_disk_full_text(exc, path)
@@ -1310,7 +1356,8 @@ class FileIoMixin(_Base):
         self._content_generation = getattr(self, "_content_generation", 0) + 1
         self._update_results_indicator()
         current = getattr(self, "_current_file", None)
-        if (not current or not self._saves_results()
+        if (not current or not self._can_hold_results()
+                or not self._saves_results()
                 or getattr(self, "_archive_baseline_file", None) != current
                 or getattr(self, "_loading_model", False)):
             return
@@ -1418,15 +1465,15 @@ class FileIoMixin(_Base):
         saves = (suffix in (".rbds", ".rbdz")
                  and bool(getattr(self, "_save_results", False)))
         if suffix == ".rbds":
-            runs = self._results.run_count() if saves else 0
-            if runs == 1:
+            if saves and self._file_holds_results():
                 return i18n.tr(
-                    "Saved: {name} ({runs:,} run of results included)"
-                ).format(name=name, runs=runs), 8000
-            if runs:
+                    "Saved: {name} (the results it already held are kept; "
+                    "Remove Results from File drops them)"
+                ).format(name=name), 8000
+            if self._results.has_results():
                 return i18n.tr(
-                    "Saved: {name} ({runs:,} runs of results included)"
-                ).format(name=name, runs=runs), 8000
+                    "Saved: {name} (model only — save as .rbdz to keep "
+                    "results)").format(name=name), 8000
         if suffix != ".rbdz":
             return i18n.tr("Saved: {name}").format(name=name), 4000
         if not saves and self._results.has_results():
@@ -1446,23 +1493,6 @@ class FileIoMixin(_Base):
             "Saved archive: {name} (model only — run the model to include "
             "results)").format(name=name), 8000
 
-    def _note_original_unchanged(self, original: str | None) -> None:
-        """After the size warning's "Save as .rbdz…": say the .rbds that
-        was being saved was not changed, and still holds its earlier
-        results (only when it does)."""
-        from raptor.gui.ui.results_file_mixin import file_results_state
-        if not original or not str(original).lower().endswith(".rbds") \
-                or not os.path.isfile(original) \
-                or str(original) == str(self._current_file):
-            return
-        if file_results_state(original)[1] <= 0:
-            return
-        self._statusbar.showMessage(
-            i18n.tr("{message} — {old} is unchanged and still holds its "
-                    "earlier results.").format(
-                message=self._statusbar.currentMessage(),
-                old=Path(original).name), 10000)
-
     def _save_file(self) -> bool:
         """Save to the current file. True when the file was written."""
         if self._rbd is None or getattr(self, "_save_in_progress", False):
@@ -1473,15 +1503,10 @@ class FileIoMixin(_Base):
         try:
             stamp = self._content_stamp()
             if not self._write_model(self._current_file):
-                if self._take_pending_rbdz_save_as():
-                    original = self._current_file
-                    done = bool(self._save_file_as(suffix=".rbdz"))
-                    if done:
-                        self._note_original_unchanged(original)
-                    return done
                 self._statusbar.showMessage("Save cancelled")
                 return False
             self._mark_saved(stamp)
+            self._rescan_version_basis(self._current_file, keep=True)
             self._update_title()
             self._update_results_indicator()
             message, timeout = self._save_message(self._current_file)
@@ -1540,7 +1565,7 @@ class FileIoMixin(_Base):
             return False
         if not str(path).lower().endswith((".rbds", ".rbdz", ".rbd")):
             # No extension: the filter the user chose names the format, so
-            # selecting "RAPTOR Studio archives" and typing "plant" saves
+            # selecting "RAPTOR Studio Models and Results" and typing "plant" saves
             # plant.rbdz instead of silently falling back to .rbds.
             path += _suffix_for_filter(dlg.selectedNameFilter(), suffix)
         from raptor.gui import open_models
@@ -1558,18 +1583,13 @@ class FileIoMixin(_Base):
             return False
         was_saving = getattr(self, "_save_results", False)
         was_bytes = getattr(self, "_file_results_bytes", 0)
-        if str(path).lower().endswith((".rbdz", ".rbds")):
+        if str(path).lower().endswith(".rbdz"):
             self._save_results = options.include_results
         try:
             stamp = self._content_stamp()
             if not self._write_model(path):
                 self._save_results = was_saving
                 self._file_results_bytes = was_bytes
-                if self._take_pending_rbdz_save_as():
-                    done = self._save_file_as(suffix=".rbdz")
-                    if done:
-                        self._note_original_unchanged(path)
-                    return done
                 self._statusbar.showMessage("Save cancelled")
                 return False
         except Exception as e:
@@ -1588,6 +1608,7 @@ class FileIoMixin(_Base):
         self._current_file = path
         self._arm_archive_baseline(path)
         self._mark_saved(stamp)
+        self._rescan_version_basis(path, keep=False)
         # A model saved for the first time now has a file: Save becomes
         # available.
         self._refresh_commands()

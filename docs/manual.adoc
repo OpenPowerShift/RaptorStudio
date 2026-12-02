@@ -1956,13 +1956,15 @@ the Help window stays usable, and can be closed, while a dialog is open.
   window during a save waits, then closes. The archive is written to a
   temporary file in the same folder and then replaced over the target, so a
   failed save never leaves a half-written archive.
-* **Save Results in File** (Results ▸ Keep, the File view, and the
+* **Save Results in File** (Results ▸ Keep, and the
   *Results:* indicator in the status bar) — whether this file saves the
   results on screen. Results are stored only in model files you save,
-  never on the computer beside them. An `.rbdz` keeps them compressed; an
-  `.rbds` can keep them too, under its `results` key, and asks first when
-  that would add more than 5 MB, offering *Save as .rbdz…*, *Save without
-  results* or *Save anyway*. A `.rbd` cannot hold results. The setting is
+  never on the computer beside them. An `.rbdz` keeps them compressed. An
+  `.rbds` keeps the model only: the setting is greyed for it (its tooltip
+  says to Save As `.rbdz`), the status bar reads *Results: not kept in
+  .rbds*, and a save says "model only". An old `.rbds` that already holds
+  results still opens with them and keeps them when saved until *Remove
+  Results from File*. A `.rbd` cannot hold results. The setting is
   off for a new model and for a file without results, on for a file that
   already holds results, and the file remembers it; Save As shows it as
   *Save results in this file*. While it is on, a new run (or clearing the
@@ -1971,7 +1973,10 @@ the Help window stays usable, and can be closed, while a dialog is open.
   not saved in file*. **File ▸ Remove Results from File…** deletes the
   saved results (the model and the results on screen stay) and turns the
   setting off; with other unsaved changes it waits for the next Save.
-  *Clear Results* only empties the screen.
+  *Clear Results* only empties the screen. Versions of an `.rbds`
+  keep the model only, while an `.rbdz` keeps results with each version.
+  The window title names the version the model on screen is based on,
+  such as *plant.rbdz — Baseline (2026-12-02 14:03:21)*.
 * **File ▸ Save Version Now…** and **File ▸ Version History…** — a *version*
   is a checkpoint you save on purpose; an ordinary Save records none. An
   `.rbdz` keeps its versions inside the file, each with its model and,

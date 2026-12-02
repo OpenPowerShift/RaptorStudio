@@ -18,8 +18,7 @@ Where they live depends on the format:
   history. Those versions keep the **model only**.
 
 The Version History window says which applies. Results are stored only in
-model files you save (an `.rbdz`, or an `.rbds` set to *Save results in this
-file*), never on the computer beside them.
+model files you save (an `.rbdz`; an `.rbds` keeps the model only), never on the computer beside them.
 
 An `.rbdz` that an older release gave versions on the computer moves them
 into the file at its next Save (models only; the status bar says how many);
@@ -189,7 +188,7 @@ old to new* (checked; unchecked, the new file starts with none and the
 versions stay with the old file, listed again when you open it; from an
 `.rbdz` to `.rbds` or `.rbd` they come along as models only, which the
 dialog says, and between two `.rbdz` files they keep their results), and for an
-`.rbds` or `.rbdz` with results on screen (or the setting on) *Save results
+`.rbdz` with results on screen (or the setting on) *Save results
 in this file*, starting from the open file's setting; the choice becomes the
 new file's setting, which it remembers. The copied versions keep
 their ids, times, labels and descriptions. A plain Save never asks.

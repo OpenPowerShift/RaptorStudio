@@ -3172,7 +3172,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 "Early-terminate results discarded — model changed", 6000)
 
     def _update_title(self):
-        star = "*" if self._dirty else ""
+        star = "*" if self._has_unsaved_changes() else ""
         level = self._level_title()
         if self._rbd is None:
             self.setWindowTitle("RAPTOR Studio")
@@ -3187,6 +3187,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self.setWindowTitle(f"RAPTOR Studio — {name}{star}{level}")
         else:
             filename = Path(self._current_file).name
+            basis = getattr(self, "_version_basis", None)
+            if basis:
+                # The version the model on screen is based on.
+                filename = f"{filename} — {basis}"
             self.setWindowTitle(f"RAPTOR Studio — {filename}{star}{level}")
         results = getattr(self, "_results_dock", None)
         if results is not None and results.isFloating():
@@ -3233,7 +3237,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         doesn't touch the in-memory model or close anything, so "Discard"
         would be misleading there. `on_close` (the window's close path)
         asks "Save before closing?" where other callers ask "continuing"."""
-        if not self._dirty:
+        if not self._has_unsaved_changes():
             return True
         # This text is a sentence's own opening word, so it needs a
         # capital regardless of any surrounding context.

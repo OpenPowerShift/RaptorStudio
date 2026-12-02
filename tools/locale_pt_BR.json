@@ -3179,5 +3179,18 @@
   "⚙ Advanced": "⚙ Avançado",
   "⛁ Spares": "⛁ Sobressalentes",
   "✓ Model OK": "✓ Modelo OK",
-  "✕ Failure": "✕ Falha"
+  "✕ Failure": "✕ Falha",
+  "Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only": "Salvar resultados neste arquivo: cada salvamento grava os resultados exibidos no .rbdz, de modo que, ao abri-lo, eles aparecem de novo. O arquivo lembra a configuração. Um .rbds guarda apenas o modelo",
+  "RAPTOR Studio Models (*.rbds)": "Modelos do RAPTOR Studio (*.rbds)",
+  "All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)": "Todos os modelos RAPTOR (*.rbds *.rbdz *.rbd);;Modelos do RAPTOR Studio (*.rbds);;Modelos e resultados do RAPTOR Studio (*.rbdz);;RAPTOR clássico (*.rbd)",
+  "RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)": "Modelos do RAPTOR Studio (*.rbds);;Modelos e resultados do RAPTOR Studio (*.rbdz);;RAPTOR clássico (*.rbd)",
+  "Saved: {name} (the results it already held are kept; Remove Results from File drops them)": "Salvo: {name} (os resultados que ele já continha foram mantidos; Remover resultados do arquivo os descarta)",
+  "Saved: {name} (model only — save as .rbdz to keep results)": "Salvo: {name} (somente o modelo — salve como .rbdz para manter os resultados)",
+  "Saved %1 (%2, model only).": "Versão de %1 salva (%2, somente o modelo).",
+  "Save the model as .rbdz with \"Save results in this file\" to keep these results.": "Salve o modelo como .rbdz com \"Salvar resultados neste arquivo\" para manter estes resultados.",
+  "Results: not kept in .rbds": "Resultados: não mantidos no .rbds",
+  "An .rbds keeps the model only. Use Save As to save an .rbdz, which keeps results, and results with every saved version.": "Um .rbds guarda apenas o modelo. Use Salvar como para gravar um .rbdz, que guarda os resultados e os resultados de cada versão salva.",
+  "An .rbd file cannot hold results. Save As .rbdz to keep them.": "Um arquivo .rbd não pode guardar resultados. Use Salvar como .rbdz para mantê-los.",
+  "Versions of an .rbds keep the model only. An .rbdz keeps results with each version.": "As versões de um .rbds guardam apenas o modelo. Um .rbdz guarda os resultados com cada versão.",
+  "The version is kept on this computer, not in the file.": "A versão fica guardada neste computador, não no arquivo."
 }

@@ -2786,13 +2786,15 @@ temporary file in the same folder and then replaced over the target, so a
 failed save never leaves a half-written archive.</p>
 </li>
 <li>
-<p><strong>Save Results in File</strong> (Results ▸ Keep, the File view, and the
+<p><strong>Save Results in File</strong> (Results ▸ Keep, and the
 <strong>Results:</strong> indicator in the status bar) — whether this file saves the
 results on screen. Results are stored only in model files you save,
-never on the computer beside them. An <code>.rbdz</code> keeps them compressed; an
-<code>.rbds</code> can keep them too, under its <code>results</code> key, and asks first when
-that would add more than 5 MB, offering <strong>Save as .rbdz…</strong>, <strong>Save without
-results</strong> or <strong>Save anyway</strong>. A <code>.rbd</code> cannot hold results. The setting is
+never on the computer beside them. An <code>.rbdz</code> keeps them compressed. An
+<code>.rbds</code> keeps the model only: the setting is greyed for it (its tooltip
+says to Save As <code>.rbdz</code>), the status bar reads <strong>Results: not kept in
+.rbds</strong>, and a save says "model only". An old <code>.rbds</code> that already holds
+results still opens with them and keeps them when saved until <strong>Remove
+Results from File</strong>. A <code>.rbd</code> cannot hold results. The setting is
 off for a new model and for a file without results, on for a file that
 already holds results, and the file remembers it; Save As shows it as
 <strong>Save results in this file</strong>. While it is on, a new run (or clearing the
@@ -2801,7 +2803,10 @@ results) marks the file as having unsaved changes. The indicator reads
 not saved in file</strong>. <strong>File ▸ Remove Results from File…</strong> deletes the
 saved results (the model and the results on screen stay) and turns the
 setting off; with other unsaved changes it waits for the next Save.
-<strong>Clear Results</strong> only empties the screen.</p>
+<strong>Clear Results</strong> only empties the screen. Versions of an <code>.rbds</code>
+keep the model only, while an <code>.rbdz</code> keeps results with each version.
+The window title names the version the model on screen is based on,
+such as <strong>plant.rbdz — Baseline (2026-12-02 14:03:21)</strong>.</p>
 </li>
 <li>
 <p><strong>File ▸ Save Version Now…</strong> and <strong>File ▸ Version History…</strong> — a <strong>version</strong>
@@ -4155,7 +4160,7 @@ current value).</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save Results in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbdz, so opening it shows them again. The file remembers the setting. An .rbds keeps the model only</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -4534,11 +4539,6 @@ documentation.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save As</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ctrl+Shift+S</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save Results in File</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save results in this file: each Save writes the results on screen into the .rbds or .rbdz, so opening it shows them again. The file remembers the setting</p></td>
-<td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Remove Results from File…</p></td>

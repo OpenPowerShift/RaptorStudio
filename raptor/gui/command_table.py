@@ -1201,8 +1201,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Save Results in File",
         icon="save_results_icon:text",
         tooltip=("Save results in this file: each Save writes the results "
-                 "on screen into the .rbds or .rbdz, so opening it shows "
-                 "them again. The file remembers the setting"),
+                 "on screen into the .rbdz, so opening it shows them "
+                 "again. The file remembers the setting. An .rbds keeps "
+                 "the model only"),
         handler="_set_save_results",
         on="toggled",
         checkable=True,
@@ -1642,7 +1643,7 @@ def _p(title: str, index_attr: str, *groups: Group) -> Page:
 #: here are placed as surely as those on a ribbon page.
 BACKSTAGE: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("File", ("file.new", "file.open", "file.save",
-              "file.save_as", "results.save_in_file", "file.remove_results",
+              "file.save_as", "file.remove_results",
               "file.save_version", "file.history",
               "file.close_file",
               "file.quit", "home.diff")),

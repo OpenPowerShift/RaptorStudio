@@ -55,6 +55,8 @@ TIPS: tuple[Tip, ...] = (
         "check that part on its own.", "sim.extract_hierarchy"),
     Tip("Compare two result sets side by side, or two models with Diff, to see "
         "exactly what a change did.", "sim.compare"),
+    Tip("An .rbds keeps the model only. Save as .rbdz to keep results, and "
+        "results with every saved version.", "file.save_as"),
     Tip("Press Alt to see a key for every ribbon button, and {shortcut} for "
         "the full list of shortcuts.", "help.shortcuts", needs_model=False),
 )

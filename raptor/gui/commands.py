@@ -169,9 +169,10 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
                                and _room_to_nest(s)),
     "can_mass_edit": lambda s: s.model_open and s.selected_elements >= 2,
     "has_results": lambda s: s.has_results,
-    # "Save results in this file": the file must be one that can hold them.
+    # "Save results in this file": only an .rbdz takes results (an .rbds
+    # keeps the model only).
     "can_save_results_in_file": lambda s: (
-        s.model_open and s.file_format in (".rbds", ".rbdz")),
+        s.model_open and s.file_format == ".rbdz"),
     "file_has_results": lambda s: s.model_open and s.file_has_results,
     "run_settings_available": lambda s: s.model_open and not s.run_page,
     # Zoom to Hierarchy enters a selected oval.
@@ -206,13 +207,19 @@ def _why_no_results_in_file(s: AppState) -> str:
     if not s.model_open:
         return "open or create a model first"
     if not s.file_format:
-        return "save the model first — use Save As (.rbds or .rbdz)"
-    return "an .rbd file cannot hold results — use Save As (.rbds or .rbdz)"
+        return "save the model first — use Save As (.rbdz)"
+    if s.file_format == ".rbds":
+        return ("an .rbds keeps the model only. Save As .rbdz to keep "
+                "results")
+    return "an .rbd file cannot hold results — use Save As (.rbdz)"
 
 
 def _why_no_file_results(s: AppState) -> str:
     if s.file_results_removal_pending:
         return "the results are already removed when you next save"
+    if s.file_format == ".rbds":
+        return ("an .rbds keeps the model only, so it holds no saved "
+                "results. Save As .rbdz to keep results")
     return "the file holds no saved results"
 
 

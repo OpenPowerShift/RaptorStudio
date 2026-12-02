@@ -171,9 +171,9 @@ saving or reopening an archive with a 475 MB plot does not need 475 MB of
 RAM. Archives use a fixed 1980-01-01 entry timestamp, so two saves of the
 same content differ only in the manifest's `created` field.
 
-**Estimating an archive's size.** When saving results into an `.rbds`
-would write more than 5 MB, RAPTOR Studio estimates what an `.rbdz` would
-take: it compresses the first 1 MB of the result entries with bzip2 (the
+**Estimating an archive's size.** The status bar and the Save Version
+dialog show what an `.rbdz` would take for the results on screen: it
+compresses the first 1 MB of the result entries with bzip2 (the
 default profile) and applies that ratio to the whole payload
 (`result_entries.estimate_compressed`). The result files repeat the same
 columns throughout, so the start is a fair sample, and the estimate costs

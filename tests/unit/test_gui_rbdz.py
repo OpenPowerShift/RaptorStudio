@@ -99,9 +99,9 @@ def test_archive_summary_names_the_run_and_keeps_its_time(
 
 def test_save_dialog_filter_chooses_its_own_extension():
     assert _suffix_for_filter(
-        "RAPTOR Studio archives (*.rbdz)", ".rbds") == ".rbdz"
+        "RAPTOR Studio Models and Results (*.rbdz)", ".rbds") == ".rbdz"
     assert _suffix_for_filter(
-        "RAPTOR Studio models (*.rbds)", ".rbdz") == ".rbds"
+        "RAPTOR Studio Models (*.rbds)", ".rbdz") == ".rbds"
     assert _suffix_for_filter("Classic RAPTOR (*.rbd)", ".rbds") == ".rbd"
     assert _suffix_for_filter("", ".rbds") == ".rbds"
 
@@ -113,15 +113,16 @@ def test_save_message_says_what_the_archive_contains(qapp, two_runs):
         _results = live
         _save_results = True        # the file's "Save results in this file"
 
+        def _file_holds_results(self) -> bool:
+            return False
+
     message, timeout = FileIoMixin._save_message(_Host(), "plant.rbdz")
     assert "2 runs of results included" in message
     assert timeout > 0
-    # An .rbds saves results too when the setting is on, and says so.
+    # An .rbds keeps the model only, and says so when results are on screen.
     assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
-        "Saved: plant.rbds (2 runs of results included)"
+        "Saved: plant.rbds (model only — save as .rbdz to keep results)"
     _Host._save_results = False
-    assert FileIoMixin._save_message(_Host(), "plant.rbds")[0] == \
-        "Saved: plant.rbds"
     assert "results left out" in \
         FileIoMixin._save_message(_Host(), "plant.rbdz")[0]
     _Host._save_results = True
@@ -249,6 +250,7 @@ def archive_window(qapp, two_runs, tmp_path, monkeypatch):
     win._open_path(str(archive))
     yield win, archive, store, rbd
     win._dirty = False
+    win._file_results_bytes = 0     # no pending removal to ask about
     win.close()
 
 
@@ -472,6 +474,7 @@ def test_opening_a_file_with_results_turns_the_setting_on(archive_window):
     win, archive, _store, _rbd = archive_window
     assert win._save_results is True
     win._save_results = False
+    win._file_results_bytes = 0
     win._close_current_file()
     assert win._save_results is False
     win._open_path(str(archive))
