@@ -194,11 +194,25 @@ class HistoryDialog(QDialog):
         intro = QLabel(
             "Versions are snapshots you save yourself; saving the model "
             "does not add one.")
-        intro.setToolTip(
-            "Versions live in your private application folder, not beside "
-            "the model.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
+        # Where they are: users took the versions to travel with the file
+        # (an .rbdz in particular). They do not; say so where it matters.
+        where = i18n.tr(
+            "Versions of {name} are kept on this computer in your private "
+            "RAPTOR Studio folder, tied to where the file is. They are not "
+            "inside the file: copying or emailing it does not take them "
+            "along, and Save As offers to bring them to the new file."
+        ).format(name=Path(self.file).name)
+        if Path(self.file).suffix.lower() == ".rbdz":
+            where += " " + i18n.tr("An .rbdz archive holds the model and its "
+                                   "results, not its versions.")
+        self._where = QLabel(where)
+        self._where.setObjectName("SectionNote")
+        self._where.setAccessibleName("Where versions are kept")
+        self._where.setTextFormat(Qt.TextFormat.PlainText)
+        self._where.setWordWrap(True)
+        lay.addWidget(self._where)
 
         body = QHBoxLayout()
         body.setSpacing(10)
@@ -583,6 +597,7 @@ class HistoryDialog(QDialog):
         for button in (self._open_btn, self._restore_btn, self._label_btn,
                        self._delete_btn):
             button.setEnabled(exists)
+        self._gate_restore(self._snapshots[index] if exists else None)
         self._current_hint.setVisible(is_current)
         self._desc.setVisible(not is_current)
         if is_current:
@@ -607,6 +622,21 @@ class HistoryDialog(QDialog):
             self._desc.update_text(shot.description)
         else:
             self._desc.show_version(shot.id, shot.description)
+
+    def _gate_restore(self, shot: Snapshot | None) -> None:
+        """Restore writes the version's bytes over the file, so a version in
+        another format (an .rbds under an .rbdz's history) is refused."""
+        other = (shot is not None and shot.path.suffix.lower()
+                 != Path(self.file).suffix.lower())
+        if other:
+            assert shot is not None
+            self._restore_btn.setEnabled(False)
+            self._restore_btn.setToolTip(i18n.tr(
+                "This version was saved as a {ext} file; use Open as copy, "
+                "then Save As.").format(ext=shot.path.suffix.lower()))
+        else:
+            self._restore_btn.setToolTip(i18n.tr(
+                "Write this version over the model file (asks first)"))
 
     def _load_snapshot(self, shot: Snapshot) -> Any:
         """The snapshot as a model, read once; raises on a damaged file."""
@@ -818,7 +848,8 @@ class HistoryDialog(QDialog):
 
     def _restore(self) -> None:
         shot = self._selected_snapshot()
-        if shot is not None:
+        if shot is not None and shot.path.suffix.lower() == \
+                Path(self.file).suffix.lower():
             self.action, self.snapshot = "restore", shot
             self.accept()
 

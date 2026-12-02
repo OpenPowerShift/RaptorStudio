@@ -398,6 +398,14 @@
       <translation>Colorir por etiqueta: uma faixa acima de cada elemento etiquetado, uma cor por etiqueta (até três). Apenas visualização; aparece junto com qualquer sobreposição de resultados</translation>
     </message>
     <message>
+      <source>State Legend</source>
+      <translation>Legenda de estados</translation>
+    </message>
+    <message>
+      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
+      <translation>Mostra ou oculta a legenda de estados (código de cor) no canto inferior direito do quadro enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos</translation>
+    </message>
+    <message>
       <source>Annotations</source>
       <translation>Anotações</translation>
     </message>
@@ -1373,6 +1381,34 @@
       <translation>Erro inesperado</translation>
     </message>
     <message>
+      <source>No weak link data in these results: enable Weak Link in the Run panel's Analysis section and run again.</source>
+      <translation>Não há dados de elo fraco nestes resultados: ative Elo fraco na seção Análise do painel de execução e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No costs in these results: switch on Cost Analysis and run again.</source>
+      <translation>Não há custos nestes resultados: ative a análise de custos e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No importance measures in these results: switch on Run ▸ Analysis ▸ Importance measures and run again.</source>
+      <translation>Não há medidas de importância nestes resultados: ative Executar ▸ Análise ▸ Medidas de importância e execute novamente.</translation>
+    </message>
+    <message>
+      <source>No capacity data in these results: switch on Capacity analysis and run again.</source>
+      <translation>Não há dados de capacidade nestes resultados: ative a análise de capacidade e execute novamente.</translation>
+    </message>
+    <message>
+      <source>Needs the event log: tick Event log under Run panel ▸ Recording and run again.</source>
+      <translation>Requer o registro de eventos: marque Registro de eventos em Painel de execução ▸ Gravação e execute novamente.</translation>
+    </message>
+    <message>
+      <source>Run the simulation first: this layer shows results.</source>
+      <translation>Execute a simulação primeiro: esta camada mostra resultados.</translation>
+    </message>
+    <message>
+      <source>The Advisor has no finding that names an element in this model.</source>
+      <translation>O Consultor não tem nenhum achado que cite um elemento neste modelo.</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>Por quê?</translation>
     </message>
@@ -1885,10 +1921,6 @@
       <translation>Retomar</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — results appear when ready</source>
-      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
-    </message>
-    <message>
       <source>Jump — abandoning current run, starting next</source>
       <translation>Saltar — abandonando a execução atual e iniciando a próxima</translation>
     </message>
@@ -1911,6 +1943,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>AVISO: a execução parou no limite de segurança t=10.000.000 — a condição de término nunca foi satisfeita</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — results appear when ready</source>
+      <translation>Finalizando a execução passo a passo — os resultados aparecem quando estiverem prontos</translation>
     </message>
     <message>
       <source>Animation is off — the run goes at full speed. Turn Animate on to set an animation speed.</source>
@@ -2153,8 +2189,16 @@
       <translation>Não comparável: a análise de capacidade difere entre os modelos (o Total geral inclui custo de fluxo perdido somente quando a análise de capacidade está ativada).</translation>
     </message>
     <message>
+      <source>Saved version of {name}</source>
+      <translation>Versão salva de {name}</translation>
+    </message>
+    <message>
       <source>Stopped part-way: fewer trials than asked</source>
       <translation>Parou no meio: menos ensaios do que o solicitado</translation>
+    </message>
+    <message>
+      <source>(no label)</source>
+      <translation>(sem rótulo)</translation>
     </message>
     <message>
       <source>error</source>
@@ -2467,6 +2511,10 @@
     <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>Os gráficos de todos os grupos em uma página, com um título por grupo</translation>
+    </message>
+    <message>
+      <source>Partial: {done} of {total} runs, updating as runs finish</source>
+      <translation>Parcial: {done} de {total} execuções, atualizando conforme as execuções terminam</translation>
     </message>
     <message>
       <source>Click to see this group's charts; click the arrow to fold or unfold it</source>
@@ -3237,6 +3285,18 @@
       <translation>Os gráficos que podem ser animados (o gráfico de hierarquias execução a execução) nunca são reproduzidos enquanto esta opção estiver ativa; o resumo estático é exibido no lugar. A animação é sempre opcional.</translation>
     </message>
     <message>
+      <source>Show the state colour legend</source>
+      <translation>Mostrar a legenda de cores de estado</translation>
+    </message>
+    <message>
+      <source>Canvas legend:</source>
+      <translation>Legenda do quadro:</translation>
+    </message>
+    <message>
+      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
+      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos, uma legenda das cores fica no canto inferior direito do quadro.</translation>
+    </message>
+    <message>
       <source>System language</source>
       <translation>Idioma do sistema</translation>
     </message>
@@ -3845,8 +3905,8 @@
       <translation>Comparar com</translation>
     </message>
     <message>
-      <source>Raptor models (*.rbds *.rbd)</source>
-      <translation>Modelos Raptor (*.rbds *.rbd)</translation>
+      <source>Raptor models (*.rbds *.rbdz *.rbd)</source>
+      <translation>Modelos Raptor (*.rbds *.rbdz *.rbd)</translation>
     </message>
     <message>
       <source>Export differences</source>
@@ -4297,6 +4357,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Arquivo já aberto</translation>
     </message>
     <message>
+      <source>Save cancelled</source>
+      <translation>Salvamento cancelado</translation>
+    </message>
+    <message>
       <source>New Model Failed</source>
       <translation>Falha ao criar novo modelo</translation>
     </message>
@@ -4329,12 +4393,12 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Resultados salvos não lidos</translation>
     </message>
     <message>
-      <source>Save cancelled</source>
-      <translation>Salvamento cancelado</translation>
-    </message>
-    <message>
       <source>Save Failed</source>
       <translation>Falha ao salvar</translation>
+    </message>
+    <message>
+      <source>Versions not copied</source>
+      <translation>Versões não copiadas</translation>
     </message>
     <message>
       <source>Open Version Failed</source>
@@ -4357,12 +4421,28 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Salvo: {name}</translation>
     </message>
     <message>
+      <source>Saved archive: {name} (model only — results left out)</source>
+      <translation>Arquivo salvo: {name} (só o modelo — resultados deixados de fora)</translation>
+    </message>
+    <message>
       <source>Saved archive: {name} ({runs:,} run of results included)</source>
       <translation>Arquivo salvo: {name} ({runs:,} execução de resultados incluída)</translation>
     </message>
     <message>
       <source>Saved archive: {name} ({runs:,} runs of results included)</source>
       <translation>Arquivo salvo: {name} ({runs:,} execuções de resultados incluídas)</translation>
+    </message>
+    <message>
+      <source>{message} — {n} version brought along</source>
+      <translation>{message} — {n} versão trazida junto</translation>
+    </message>
+    <message>
+      <source>{message} — {n} versions brought along</source>
+      <translation>{message} — {n} versões trazidas junto</translation>
+    </message>
+    <message>
+      <source>{new} was saved, but its versions could not be copied ({exc}). They are still listed under {old}.</source>
+      <translation>{new} foi salvo, mas suas versões não puderam ser copiadas ({exc}). Elas continuam listadas em {old}.</translation>
     </message>
     <message>
       <source>Select one or more elements first, then Zoom to Selection</source>
@@ -4513,8 +4593,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>As versões são instantâneos que você mesmo salva; salvar o modelo não adiciona uma.</translation>
     </message>
     <message>
-      <source>Versions live in your private application folder, not beside the model.</source>
-      <translation>As versões ficam na sua pasta privada do aplicativo, não ao lado do modelo.</translation>
+      <source>Where versions are kept</source>
+      <translation>Onde as versões são guardadas</translation>
     </message>
     <message>
       <source>Select a version.</source>
@@ -4629,10 +4709,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>presente</translation>
     </message>
     <message>
-      <source>(no label)</source>
-      <translation>(sem rótulo)</translation>
-    </message>
-    <message>
       <source>auto</source>
       <translation>auto</translation>
     </message>
@@ -4727,6 +4803,14 @@ Salvá-las?</translation>
     <message>
       <source>Archive: the saved results could not be read.</source>
       <translation>Arquivo: não foi possível ler os resultados salvos.</translation>
+    </message>
+    <message>
+      <source>Versions of {name} are kept on this computer in your private RAPTOR Studio folder, tied to where the file is. They are not inside the file: copying or emailing it does not take them along, and Save As offers to bring them to the new file.</source>
+      <translation>As versões de {name} são guardadas neste computador, na sua pasta particular do RAPTOR Studio, ligadas ao local do arquivo. Elas não ficam dentro do arquivo: copiá-lo ou enviá-lo por e-mail não as leva junto, e Salvar como oferece trazê-las para o novo arquivo.</translation>
+    </message>
+    <message>
+      <source>An .rbdz archive holds the model and its results, not its versions.</source>
+      <translation>Um arquivo .rbdz contém o modelo e seus resultados, não suas versões.</translation>
     </message>
     <message>
       <source>unsaved changes</source>
@@ -4835,6 +4919,10 @@ Salvá-las?</translation>
     <message>
       <source>Changes from the newest version to the current model (%1):</source>
       <translation>Alterações da versão mais recente para o modelo atual (%1):</translation>
+    </message>
+    <message>
+      <source>This version was saved as a {ext} file; use Open as copy, then Save As.</source>
+      <translation>Esta versão foi salva como um arquivo {ext}; use Abrir como cópia e depois Salvar como.</translation>
     </message>
     <message>
       <source>It is kept unchanged; Open as copy or Restore will report the same problem.</source>
@@ -5891,10 +5979,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvando — aguarde o salvamento terminar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded — model changed</source>
-      <translation>Resultados de encerramento antecipado descartados — modelo alterado</translation>
-    </message>
-    <message>
       <source>Jump Through History</source>
       <translation>Navegar pelo histórico</translation>
     </message>
@@ -5925,6 +6009,10 @@ Continuar?</translation>
     <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
       <translation>Escape — pausado (Esc novamente para parar, ou Pausar/Retomar para continuar)</translation>
+    </message>
+    <message>
+      <source>Not available for the results on screen.</source>
+      <translation>Não disponível para os resultados exibidos.</translation>
     </message>
     <message>
       <source>Close the explainer</source>
@@ -7271,6 +7359,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Preparando medidas de importância…</translation>
     </message>
     <message>
+      <source>Bring the {n} saved version of {old} to {new}</source>
+      <translation>Trazer a {n} versão salva de {old} para {new}</translation>
+    </message>
+    <message>
+      <source>Bring the {n} saved versions of {old} to {new}</source>
+      <translation>Trazer as {n} versões salvas de {old} para {new}</translation>
+    </message>
+    <message>
+      <source>Include the results on screen ({runs:,} run)</source>
+      <translation>Incluir os resultados na tela ({runs:,} execução)</translation>
+    </message>
+    <message>
+      <source>Include the results on screen ({runs:,} runs)</source>
+      <translation>Incluir os resultados na tela ({runs:,} execuções)</translation>
+    </message>
+    <message>
+      <source>The archive will hold the model only.</source>
+      <translation>O arquivo conterá apenas o modelo.</translation>
+    </message>
+    <message>
+      <source>Save As — {name}</source>
+      <translation>Salvar como — {name}</translation>
+    </message>
+    <message>
+      <source>{new} will start with no versions. The version stays with {old} and appears again when you open it.</source>
+      <translation>{new} começará sem versões. A versão fica com {old} e aparece de novo quando você o abrir.</translation>
+    </message>
+    <message>
+      <source>{new} will start with no versions. The {n} versions stay with {old} and appear again when you open it.</source>
+      <translation>{new} começará sem versões. As {n} versões ficam com {old} e aparecem de novo quando você o abrir.</translation>
+    </message>
+    <message>
       <source>Saving {name}… {percent} %</source>
       <translation>Salvando {name}… {percent} %</translation>
     </message>
@@ -7297,6 +7417,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Keyboard Shortcuts</source>
       <translation>Atalhos de teclado</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>Em operação</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>Em espera</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>Ocioso</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>Falhou, em reparo</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>Retenção de reparo</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>Manutenção</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>Manutenção em espera</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Concluído</translation>
     </message>
     <message>
       <source>Current system status (live):
@@ -7333,24 +7485,24 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Execução passo a passo reiniciada — t = 0</translation>
     </message>
     <message>
-      <source>Terminate Failed</source>
-      <translation>Falha ao encerrar</translation>
+      <source>Stop requested — ending Finish after the current event…</source>
+      <translation>Parada solicitada — encerrando Concluir após o evento atual…</translation>
     </message>
     <message>
-      <source>Early terminate failed</source>
-      <translation>Falha no encerramento antecipado</translation>
+      <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
+      <translation>Concluir parou antes de qualquer execução terminar — sem resultados; a sessão passo a passo foi encerrada</translation>
     </message>
     <message>
       <source>Results Failed</source>
       <translation>Falha nos resultados</translation>
     </message>
     <message>
-      <source>Early terminate results failed</source>
-      <translation>Falha nos resultados do encerramento antecipado</translation>
+      <source>Terminate Failed</source>
+      <translation>Falha ao encerrar</translation>
     </message>
     <message>
-      <source>Early-terminate results discarded</source>
-      <translation>Resultados de encerramento antecipado descartados</translation>
+      <source>Early terminate failed</source>
+      <translation>Falha no encerramento antecipado</translation>
     </message>
     <message>
       <source>Run the model to see its story.</source>
@@ -11801,10 +11953,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Atrasos</translation>
     </message>
     <message>
-      <source>Done</source>
-      <translation>Concluído</translation>
-    </message>
-    <message>
       <source>Done %</source>
       <translation>Concluído %</translation>
     </message>
@@ -11839,10 +11987,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Green %</source>
       <translation>Verde %</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>Ocioso</translation>
     </message>
     <message>
       <source>Initial spares</source>
@@ -11949,10 +12093,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Vermelho %</translation>
     </message>
     <message>
-      <source>Repair hold</source>
-      <translation>Retenção de reparo</translation>
-    </message>
-    <message>
       <source>Repair hold %</source>
       <translation>Retenção de reparo %</translation>
     </message>
@@ -11973,10 +12113,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Desvio padrão</translation>
     </message>
     <message>
-      <source>Standby</source>
-      <translation>Em espera</translation>
-    </message>
-    <message>
       <source>Standby %</source>
       <translation>Em espera %</translation>
     </message>
@@ -11995,10 +12131,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Add models to compare</source>
       <translation>Adicionar modelos para comparar</translation>
-    </message>
-    <message>
-      <source>Raptor models (*.rbd *.rbds)</source>
-      <translation>Modelos Raptor (*.rbd *.rbds)</translation>
     </message>
     <message>
       <source>Save Diagram as PNG</source>

@@ -634,7 +634,8 @@ RETURN_NOTES: dict[str, str] = {
                         "the file was unchanged.",
     "label_version": "`{file, snapshot_id, label}`.",
     "restore_version": "`{path, snapshot_id, created, bytes}` for the "
-                       "written copy.",
+                       "written copy; `path` has the version's own "
+                       "extension (.rbds, .rbdz or .rbd).",
     "delete_link": "`{deleted, kind, id}` for the removed link.",
     "move_element": "`{moved, parent, element}` — the selector, its new "
                     "parent and the moved element row.",

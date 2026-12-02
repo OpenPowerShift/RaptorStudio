@@ -653,6 +653,15 @@ def run(
     cumtime_tmp = (workspace.root / f".cumtime-{os.getpid()}-{time.monotonic_ns()}"
                    if developer.cumulative_by_time > 0 else None)
     run_metadata: dict = {}
+    # The downtime attribution replays each run's log as the run finishes,
+    # so only the reduction across runs is left after the batch.
+    fold = None
+    if attribution:
+        from raptor.api.insight.attribution import batch_fold
+        from raptor.core import run_experiment as _rx_fold
+        _exp = _rx_fold.normalise(getattr(sim_rbd, "experiment", None) or {})
+        fold = batch_fold(sim_rbd, start_stats=float(_exp.get("start_stats") or 0.0),
+                          capacity=True, capacity_rule=capacity_rule, abort=abort)
     try:
         event_logs, eor_lines, final_lines = _run_simulation(
             sim_rbd, num_runs, report_data, workers, collect_events or attribution,
@@ -670,6 +679,7 @@ def run(
             cumulative_time_mesh=developer.cumulative_by_time,
             defer_trigger=developer.defer_trigger,
             metadata_sink=run_metadata,
+            on_run=fold.add if fold is not None else None,
         )
     except BaseException:
         for tmp in (sd_tmp, mission_tmp, cumtrial_tmp, cumtime_tmp):
@@ -849,18 +859,15 @@ def run(
         experiment = run_experiment.normalise(getattr(sim_rbd, "experiment", None) or {})
         from raptor.api.progress import Cancelled
         try:
-            capacity_runs = _capacity_runs(sim_rbd, cap_lines, mhash,
-                                           capacity_rule, abort=abort,
-                                           progress=insight_progress)
-            # The same end-of-run pass the GUI's worker and its synchronous
-            # path use, so the capacity split, phases, hierarchies and unit
-            # label cannot differ between the surfaces.
+            # The same pass the GUI's worker and its synchronous path use,
+            # so the capacity split, phases, hierarchies and unit label
+            # cannot differ between the surfaces. Each run was replayed as
+            # it finished (`fold`); only the reduction is left.
             attributed = attribute_batch(
-                sim_rbd,
-                [log if isinstance(log, list) else [log] for log in event_logs],
+                sim_rbd, None,
                 start_stats=float(experiment.get("start_stats") or 0.0),
-                capacity=capacity_runs, units=model_units(sim_rbd),
-                abort=abort, progress=insight_progress)
+                units=model_units(sim_rbd),
+                abort=abort, progress=insight_progress, folded=fold)
         except Cancelled:
             # stopped during the replay: the simulated runs are still kept
             attributed = None
@@ -965,21 +972,6 @@ def run(
     )
 
 
-def _capacity_runs(
-    rbd: RbdFile,
-    cap_lines: list[str],
-    model_key: str,
-    rule: str,
-    *,
-    abort: threading.Event | None = None,
-    progress: Any = None,
-) -> list[Any] | None:
-    """One `CapacityRun` per run from the capacity sink, or None without one."""
-    from raptor.api.insight.capacity_attribution import capacity_runs
-    return capacity_runs(rbd, cap_lines, model_key=model_key, rule=rule,
-                         abort=abort, progress=progress)
-
-
 def _run_simulation(
     rbd: RbdFile,
     num_runs: int | None,
@@ -1007,6 +999,7 @@ def _run_simulation(
     metadata_sink: dict | None = None,
     setup_progress: Callable[[str, int, int], None] | None = None,
     worker_limit: Callable[[], int] | None = None,
+    on_run: Callable[[Any], None] | None = None,
 ) -> tuple[list[list[str]] | list[str], list[str], list[str]]:
     """Thin wrapper around the engine that honours an abort flag."""
     from raptor.core.engine.runner import run_simulation_with_reports as _run
@@ -1048,6 +1041,7 @@ def _run_simulation(
         metadata_sink=metadata_sink,
         setup_progress=setup_progress,
         worker_limit=worker_limit,
+        on_run=on_run,
     )
     return all_logs, eor_lines, final_lines
 

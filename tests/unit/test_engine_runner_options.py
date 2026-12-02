@@ -27,8 +27,9 @@ def test_count_draws_works_without_a_metadata_sink():
 
 def test_end_of_run_text_goes_to_the_sink_and_progress_is_reported():
     """With a sink, the End_Of_Run text goes there (the returned list is
-    empty: the GUI keeps it off the heap) and every report step is
-    announced, ending with the Final Results report."""
+    empty: the GUI keeps it off the heap). Each run's block is written as
+    the run finishes, so the only report step left to announce is the Final
+    Results report."""
     sink: list[str] = []
     steps: list[tuple[int, int, str]] = []
     _logs, eor, fin = run_simulation_with_reports(
@@ -37,9 +38,7 @@ def test_end_of_run_text_goes_to_the_sink_and_progress_is_reported():
         report_progress=lambda done, total, label: steps.append((done, total, label)))
     assert eor == [] and fin
     assert sink[0].startswith("End_Of_Run Report for")
-    assert [s for s in steps if s[2] == "End-of-Run report"] == [
-        (1, 3, "End-of-Run report"), (2, 3, "End-of-Run report"), (3, 3, "End-of-Run report")]
-    assert steps[-1] == (3, 3, "Final results report")
+    assert steps == [(3, 3, "Final results report")]
 
 
 def test_a_worker_spools_its_availability_rows_to_disk(tmp_path):

@@ -1104,6 +1104,157 @@ def outage_record(trials: list[TrialAttribution],
 ATTRIBUTE_LABEL = "Working out what caused the downtime"
 
 
+_UNSET: Any = object()
+
+
+class BatchAttribution:
+    """The attribution pass, one run at a time.
+
+    `add(RunDone)` replays a run's event log as the run finishes (it is
+    `runner.run_simulation_with_reports`'s `on_run` hook), so that at the end
+    of the batch only `result()` is left: the reduction across runs
+    (`aggregate`, `outage_record`), which keeps every run's figures and
+    reduces them once, by the same code, so the numbers are exactly those of
+    a replay of the whole batch afterwards (`attribute_batch` without
+    `folded`, which runs on this class too).
+
+    Runs are paired with their capacity tracks by position, as the batch
+    pairs them (an empty log still uses up its run's track); a run's log
+    waits until its track is known.
+
+    A failure while adding is kept and raised by `result()`: the batch it
+    rides on must never fail because of it. Stop (`abort`) is checked
+    before each replay; once it is set nothing more is added and
+    `result()` raises `raptor.api.progress.Cancelled`.
+
+    `progress`, when given here, hears every replay (an on-demand pass);
+    the live fold passes it to `result()` instead, which reports once.
+    """
+
+    def __init__(self, rbd: Any = None, *, start_stats: float = 0.0,
+                 capacity: bool = False, capacity_rule: str | None = None,
+                 abort: Any = None, progress: Any = None,
+                 total: int | None = None, with_outages: bool = True,
+                 phases: Any = _UNSET, hierarchies: Any = _UNSET,
+                 tags: Any = _UNSET) -> None:
+        self.start_stats = start_stats
+        self.abort = abort
+        self.progress = progress
+        self.total = total
+        self.with_outages = with_outages
+        self.phases = model_phases(rbd) if phases is _UNSET else phases
+        self.hierarchies = (model_hierarchies(rbd) if hierarchies is _UNSET
+                            else hierarchies)
+        self.tags = model_tags(rbd) if tags is _UNSET else tags
+        self.trials: list[TrialAttribution] = []
+        self.runs = 0            # runs handed to `add`, with or without a log
+        self.any_log = False
+        self.live = False
+        self.cancelled = False
+        self.error: BaseException | None = None
+        self._cap: Any = None
+        if capacity and rbd is not None:
+            try:
+                from raptor.api.insight.capacity_attribution import (
+                    DEFAULT_RULE, CapacityFold,
+                )
+                fold = CapacityFold(rbd, rule=capacity_rule or DEFAULT_RULE,
+                                    abort=abort)
+                self._cap = fold if fold.enabled else None
+            except Exception:      # noqa: BLE001 - capacity is an optional extra
+                log.exception("lost-capacity split failed")
+        self._tracks: list[Any] = []    # parsed flow rows, per run with any
+        self._waiting: list[tuple[int, list[Any]]] = []
+
+    # -- one run ---------------------------------------------------------
+    def add_trial(self, lines: Iterable[Any],
+                  capacity: CapacityRun | None = None) -> TrialAttribution:
+        """Replay one run's log with its track (raises Cancelled on Stop)."""
+        from raptor.api.progress import check, report
+        check(self.abort)
+        trial = attribute_trial(lines, self.start_stats, capacity, self.phases)
+        self.trials.append(trial)
+        report(self.progress, "attribute", ATTRIBUTE_LABEL, len(self.trials),
+               self.total)
+        return trial
+
+    def add(self, done: Any) -> None:
+        """One finished run (`raptor.core.engine.runner.RunDone`)."""
+        if self.cancelled or self.error is not None:
+            return
+        from raptor.api.progress import Cancelled
+        self.live = True
+        position = self.runs
+        self.runs += 1
+        try:
+            if self._cap is not None:
+                # parsed now (whether the run has a track decides the
+                # pairing); built when a log needs it
+                track = self._cap.parse(done.cap_lines)
+                if track is not None:
+                    self._tracks.append(track)
+            if done.logs:
+                self.any_log = True
+                self._waiting.append((position, done.logs))
+            self._drain(final=False)
+        except Cancelled:
+            self.cancelled = True
+        except Exception as exc:       # noqa: BLE001 - raised by result()
+            self.error = exc
+
+    def _drain(self, *, final: bool) -> None:
+        while self._waiting:
+            position, lines = self._waiting[0]
+            if (self._cap is not None and not final
+                    and len(self._tracks) <= position):
+                return                  # its track is still to come
+            self._waiting.pop(0)
+            track = None
+            if self._cap is not None and position < len(self._tracks):
+                parsed = self._tracks[position]
+                self._tracks[position] = None   # used once; free it
+                track = self._capacity_run(parsed)
+            self.add_trial(lines, track)
+
+    def _capacity_run(self, parsed: Any) -> CapacityRun | None:
+        from raptor.api.progress import Cancelled
+        if parsed is None or self._cap is None:
+            return None
+        try:
+            return self._cap.build(parsed)
+        except Cancelled:
+            raise
+        except Exception:      # noqa: BLE001 - capacity is an optional extra
+            # as the batch does: no capacity split for any run
+            log.exception("lost-capacity split failed")
+            self._cap = None
+            return None
+
+    # -- the batch -------------------------------------------------------
+    def result(self, *, progress: Any = None,
+               units: str | None = None) -> dict[str, Any] | None:
+        """The batch's attribution (None for a live fold that saw no log)."""
+        from raptor.api.progress import Cancelled, check, report
+        if self.cancelled:
+            raise Cancelled()
+        if self.error is not None:
+            raise self.error
+        if self.live:
+            if not self.any_log:
+                return None
+            check(self.abort)
+            self._drain(final=True)
+        result = aggregate(self.trials, self.phases, self.hierarchies, self.tags)
+        if self.with_outages:
+            result["outages"] = outage_record(self.trials, self.hierarchies)
+        if progress is not None:
+            n = len(self.trials)
+            report(progress, "attribute", ATTRIBUTE_LABEL, n, n)
+        if units is not None:
+            result["units"] = units
+        return result
+
+
 def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
                    progress: Any = None, abort: Any = None,
                    total: int | None = None, with_outages: bool = False,
@@ -1123,19 +1274,18 @@ def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
     `hierarchies` (`model_hierarchies(rbd)`) adds the hierarchy roll-up.
     `tags` (`model_tags(rbd)`) adds a roll-up per tag, fixed at run time.
     """
-    from raptor.api.progress import check, report
     if total is None and hasattr(logs, "__len__"):
         total = len(logs)                                   # type: ignore[arg-type]
+    fold = BatchAttribution(start_stats=start_stats, abort=abort,
+                            progress=progress, total=total,
+                            with_outages=with_outages, phases=phases,
+                            hierarchies=hierarchies, tags=tags)
     capacity_runs = iter(capacity) if capacity is not None else None
-    trials = []
-    for i, lines in enumerate(logs, start=1):
-        check(abort)
+    for lines in logs:
         cap_run = next(capacity_runs, None) if capacity_runs is not None else None
-        trials.append(attribute_trial(lines, start_stats, cap_run, phases))
-        report(progress, "attribute", ATTRIBUTE_LABEL, i, total)
-    result = aggregate(trials, phases, hierarchies, tags)
-    if with_outages:
-        result["outages"] = outage_record(trials, hierarchies)
+        fold.add_trial(lines, cap_run)
+    result = fold.result()
+    assert result is not None
     return result
 
 
@@ -1144,7 +1294,8 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
                     capacity_lines: Iterable[str] | None = None,
                     capacity: Iterable[CapacityRun | None] | None = None,
                     units: str = "", progress: Any = None,
-                    abort: Any = None) -> dict[str, Any] | None:
+                    abort: Any = None,
+                    folded: BatchAttribution | None = None) -> dict[str, Any] | None:
     """The whole attribution pass for one finished batch, or None.
 
     One entry point for the GUI's worker, its synchronous path and
@@ -1156,10 +1307,16 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
     build it with its own model key, rule, progress or abort. A capacity
     split that fails is logged and left out: it is an extra, not the page.
 
+    `folded` is the `BatchAttribution` that replayed each run as it
+    finished (see `batch_fold`): only its result is left to work out, and
+    `logs`, `capacity_lines`, `capacity` and `abort` are not read again.
+
     `progress` is a `raptor.api.progress.ProgressFn`; `abort` is a
     `threading.Event` (anything with `is_set()`). A cancelled pass raises
     `raptor.api.progress.Cancelled`.
     """
+    if folded is not None:
+        return folded.result(progress=progress, units=units)
     runs = list(logs or [])
     if not any(runs):
         return None
@@ -1192,3 +1349,17 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
         tags=model_tags(rbd))
     result["units"] = units
     return result
+
+
+def batch_fold(rbd: Any, *, start_stats: float = 0.0, capacity: bool = True,
+               capacity_rule: str | None = None,
+               abort: Any = None) -> BatchAttribution:
+    """The `BatchAttribution` a batch feeds as it runs: pass its `add` as
+    `run_simulation_with_reports(on_run=...)` and the fold to
+    `attribute_batch(folded=...)` afterwards.
+
+    `capacity` says whether the batch's capacity tracks are used, as passing
+    `capacity_lines` (or `capacity`) to `attribute_batch` does.
+    """
+    return BatchAttribution(rbd, start_stats=start_stats, capacity=capacity,
+                            capacity_rule=capacity_rule, abort=abort)

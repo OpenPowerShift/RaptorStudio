@@ -16,7 +16,7 @@ import weakref
 from typing import Any, cast
 from pathlib import Path
 from PySide6.QtCore import (Qt, QTimer, QObject, QPoint, QEvent, QEventLoop)
-from PySide6.QtGui import (QCursor, QKeySequence, QAction, QShortcut)
+from PySide6.QtGui import (QColor, QCursor, QKeySequence, QAction, QShortcut)
 from PySide6.QtWidgets import (
     QApplication, QToolTip, QDoubleSpinBox, QMainWindow, QDockWidget, QFileDialog, QMessageBox,
     QDialog, QFormLayout, QPushButton, QLabel, QHBoxLayout, QVBoxLayout, QToolButton, QTreeWidget, QTreeWidgetItem,
@@ -26,6 +26,7 @@ from raptor.gui.ui.fev_mixin import FevMixin
 from raptor.gui.ui.isolate_mixin import IsolateMixin
 from raptor.gui.ui.background_run_mixin import BackgroundRunMixin
 from raptor.gui.ui.overlay_mixin import OverlayMixin
+from raptor.gui.overlay_layers import LAYERS, layer_availability
 from raptor.gui.ui.status_summary_mixin import StatusSummaryMixin
 from raptor.gui.ui.autosave_mixin import AutosaveMixin
 from raptor.gui.ui.own_streams_mixin import OwnStreamsMixin
@@ -226,7 +227,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     _bg_thread: Any = None
     _bg_last_progress: Any = None
     _bg_last_bar: Any = None
-    #: A Terminate finalize running on a worker thread: plain state dict
+    #: A Terminate or Finish running on a worker thread: plain state dict
     #: shared with the thread and polled by `_step_finalize_timer` (no
     #: cross-thread Qt calls), plus the thread itself.
     _step_finalize_state: Any = None
@@ -730,6 +731,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # launch with Animate off left the dial looking usable).
         self._set_speed_state_enabled(self._live_sim_action.isChecked())
         self._sync_annotation_toggles()
+        self._state_legend_action.blockSignals(True)
+        self._state_legend_action.setChecked(
+            settings.get_bool("appearance/state_legend", True))
+        self._state_legend_action.blockSignals(False)
         # Controls that exist but are not on the ribbon.
         self._init_find_box()
         self._init_report_stream_actions()
@@ -1978,8 +1983,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         tool-cancel, annotation-edit exit) take over via the re-dispatch;
         a stepped session is left alone (Terminate ends it)."""
         if getattr(self, "_step_finalize_state", None) is not None:
-            self._statusbar.showMessage(
-                "Finalizing the stepped run — results appear when ready", 4000)
+            # Esc stops a Finish, as it stops a run; a Terminate cannot be
+            # cancelled.
+            if not self._stop_step_finalize():
+                self._statusbar.showMessage(
+                    "Finalizing the stepped run — results appear when ready", 4000)
             return True
         if getattr(self, "_run_action", None) is not None and \
                 not self._run_action.isEnabled():
@@ -2423,6 +2431,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             dock.setMinimumSize(px(340), 1)
 
     def _on_theme_changed(self, dark: bool):
+        self._refresh_overlay_combo()
         self._theme_action.blockSignals(True)
         self._theme_action.setChecked(dark)
         if dark:
@@ -2684,25 +2693,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _sync_overlay_actions(self, report_data) -> None:
         """Results > Show on Canvas: each overlay is offered when the run
         produced its data. One left on from data that is gone goes off."""
-        logs = bool(report_data) and bool(getattr(self._results, "_event_logs", None))
-        have = {
-            "_weak_color_action": any(d.weak_stats for d in report_data),
-            "_capacity_overlay_action": any(d.capacity is not None
-                                            for d in report_data),
-            "_cost_overlay_action": any(d.cost is not None
-                                        for d in report_data),
-            "_spares_overlay_action": any(d.weak_stats for d in report_data),
-            # Per run, not per model: importance only exists when the
-            # experiment asked for it, so the button appears with the run.
-            "_importance_overlay_action": bool(
-                getattr(self._results, "_importance", None)),
-            # the layers replay the event log (the Drivers tab's attribution)
-            "_downtime_overlay_action": logs,
-            "_lost_capacity_overlay_action": logs and any(
-                d.capacity is not None for d in report_data),
-            # model findings need no run; run findings come with this one
-            "_advisor_overlay_action": self._advisor_has_element_findings(),
-        }
+        have = {layer.action_attr: self._overlay_reason(layer.id, report_data)
+                is None for layer in LAYERS}
         # A new result set invalidates every previous overlay: clear the
         # canvas before re-enabling/disabling actions, never leave old
         # gauges/fills/tooltips behind.
@@ -2719,6 +2711,63 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 self._weak_color_action.isChecked()
                 or self._cost_overlay_action.isChecked())
         self._update_overlay_chip()
+        self._refresh_overlay_combo()
+
+    def _overlay_reason(self, layer_id: str, report_data=None) -> str | None:
+        """Why a Show on Canvas layer cannot be used now (None: it can)."""
+        results = getattr(self, "_results", None)  # absent while building
+        if report_data is None:
+            report_data = getattr(results, "_report_data", None)
+        return layer_availability(
+            layer_id, report_data,
+            has_event_log=bool(report_data) and bool(
+                getattr(results, "_event_logs", None)),
+            has_importance=bool(getattr(results, "_importance", None)),
+            has_element_findings=self._advisor_has_element_findings())
+
+    def _refresh_overlay_combo(self) -> None:
+        """Grey out, italicise and explain the combo's unusable layers."""
+        combo = getattr(self, "_overlay_combo", None)
+        if combo is None or getattr(self, "_refreshing_overlay_combo", False):
+            return
+        self._refreshing_overlay_combo = True
+        try:
+            model = combo.model()
+            by_attr = {layer.action_attr: layer.id for layer in LAYERS}
+            for index, (_label, attr) in enumerate(self._overlay_entries):
+                if attr is None:
+                    continue
+                action = getattr(self, attr, None)
+                enabled = action is not None and action.isEnabled()
+                reason = None
+                if not enabled:
+                    reason = (self._overlay_reason(by_attr[attr])
+                              or i18n.tr("Not available for the results on "
+                                         "screen."))
+                item = model.item(index)
+                item.setEnabled(enabled)
+                font = combo.font()
+                font.setItalic(not enabled)
+                item.setFont(font)
+                # the stylesheet overrides the palette's disabled text, so
+                # grey it explicitly; _on_theme_changed re-runs this
+                if enabled:   # the stylesheet's own text colour
+                    item.setData(None, Qt.ItemDataRole.ForegroundRole)
+                else:
+                    item.setForeground(
+                        QColor(ThemeManager.instance().colour["muted"]))
+                item.setToolTip(reason or "")
+                item.setStatusTip(reason or "")
+            # _uncheck_overlay blocks the toggled signal the combo follows,
+            # so a layer that went off with its data must reset the combo.
+            current = next((i for i, (_l, attr) in
+                            enumerate(self._overlay_entries)
+                            if attr and getattr(self, attr).isChecked()), 0)
+            combo.blockSignals(True)
+            combo.setCurrentIndex(current)
+            combo.blockSignals(False)
+        finally:
+            self._refreshing_overlay_combo = False
 
     def _uncheck_overlay(self, attr: str) -> None:
         """Untick an overlay's ribbon button without running its handler."""
@@ -3128,6 +3177,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # the session being discarded, so drop them and let the worker
         # finish on its own.
         finalizing = self._step_finalize_state is not None
+        label = self._step_finalize_label()
         self._discard_step_finalize()
         ended = self._end_step_session()
         if not ended:
@@ -3139,7 +3189,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._statusbar.showMessage("Stepped run discarded — model changed")
         elif finalizing:
             self._statusbar.showMessage(
-                "Early-terminate results discarded — model changed", 6000)
+                f"{label} results discarded — model changed", 6000)
 
     def _update_title(self):
         star = "*" if self._dirty else ""
@@ -4109,6 +4159,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             "Annotations shown" if on else
             "Annotations hidden (still in the model and saved)", 4000)
 
+    def _set_state_legend_shown(self, on: bool) -> None:
+        """View > State Legend: hides or shows the canvas colour key at
+        once, even mid-session (a view setting, saved across launches)."""
+        self._diagram_dock.view.set_state_legend_enabled(bool(on))
+
     def _set_positions_locked(self, on: bool) -> None:
         """Arrange ▸ Lock Positions: saved with the model, so a change
         marks it modified."""
@@ -4240,16 +4295,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # Closing discards the in-flight finalize: its results cannot
             # be shown after the window is gone. Keep its state until the
             # worker is actually done, then let the poll clear/unlock it.
+            # A Finish is asked to stop too, so the wait is short.
             self._discard_step_finalize()
-            thread = self._step_finalize_thread
-            deadline = time.monotonic() + 15.0
-            while thread is not None and thread.is_alive() \
-                    and time.monotonic() < deadline:
-                QApplication.processEvents()
-                thread.join(0.05)
-            state = self._step_finalize_state
-            if state is not None and state.get("done"):
-                self._step_finalize_poll_tick()
+            self._wait_step_finalize(15.0)
             return True
         bg_state = getattr(self, "_bg_state", None) or {}
         if not bg_state or bg_state.get("done"):

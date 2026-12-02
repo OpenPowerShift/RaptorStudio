@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import stat
 import tempfile
 import threading
@@ -465,7 +466,8 @@ class HistoryStore:
     def record(self, file: str | Path, *, reason: str = "save",
                label: str = "", data: bytes | None = None,
                description: str = "",
-               progress: Any = None) -> Snapshot | None:
+               progress: Any = None,
+               suffix: str | None = None) -> Snapshot | None:
         """Checkpoint the file as it is now. Returns None when unchanged.
 
         `reason` says who took it: "manual"/"snapshot" are the user's (kept
@@ -485,6 +487,11 @@ class HistoryStore:
         in the history folder while it is hashed, so a large archive is never
         held in memory; `progress(done, total)` follows those bytes and may be
         called from the calling thread only.
+
+        `suffix` is the stored copy's extension (".rbds", ".rbdz"); it
+        defaults to the file's own. A caller that records an archive's model
+        text under the archive's history passes ".rbds", so the version is
+        restored and opened as what it really is.
         """
         path = Path(file)
         staged: Path | None = None
@@ -498,15 +505,15 @@ class HistoryStore:
                                                progress)
         try:
             return self._record_bytes(path, payload, staged, digest, size,
-                                      reason, label, description)
+                                      reason, label, description, suffix)
         finally:
             if staged is not None:
                 _discard(staged)      # a no-op once it was renamed into place
 
     def _record_bytes(self, path: Path, payload: bytes | None,
                       staged: Path | None, digest: str, size: int,
-                      reason: str, label: str, description: str
-                      ) -> Snapshot | None:
+                      reason: str, label: str, description: str,
+                      suffix: str | None = None) -> Snapshot | None:
         label = clean_label(label)
         description = clean_description(description)
         with self._lock, _file_lock(self._folder(path) / "index.lock"):
@@ -539,8 +546,7 @@ class HistoryStore:
             # The id is unique per entry; the stored name is the content
             # hash, so identical bytes share one file.
             sid = now.strftime("%Y%m%dT%H%M%S%f") + "-" + digest[:6]
-            suffix = path.suffix or ".rbds"
-            stored = digest + suffix
+            stored = digest + (suffix or path.suffix or ".rbds")
             folder = self._folder(path)
             target = folder / stored
             if not (target.is_file() and target.stat().st_size == size
@@ -577,6 +583,65 @@ class HistoryStore:
                 reason=str(reason or "save"), label=label,
                 bytes=size, sha256=digest, path=target,
                 description=description)
+
+    def copy_history(self, src: str | Path, dst: str | Path) -> int:
+        """Copy every version of *src* into the history of *dst*.
+
+        Used when a model is saved under a new name or format, so its
+        versions follow it. Each entry keeps its id, time, reason, label and
+        description and gains ``copied_from``; an id *dst* already has is
+        skipped, so copying twice adds nothing. Stored files are hard-linked
+        where the file system allows it, copied otherwise. *src*'s history
+        is not changed. Returns how many versions were added.
+        """
+        if self._key(src) == self._key(dst):
+            return 0
+        source = self.snapshots(src)
+        if not source:
+            return 0
+        target = Path(dst)
+        folder = self._folder(target)
+        added = 0
+        with self._lock, _file_lock(folder / "index.lock"):
+            doc = self._read_index(target)
+            entries = [e for e in doc.get("snapshots", [])
+                       if isinstance(e, dict)]
+            have = {str(e.get("id") or "") for e in entries}
+            for shot in reversed(source):          # oldest first
+                if shot.id in have:
+                    continue
+                name = shot.path.name
+                stored = folder / name
+                if not (stored.is_file() and shot.sha256
+                        and file_digest(stored) == shot.sha256):
+                    folder.mkdir(parents=True, exist_ok=True)
+                    _discard(stored)
+                    try:
+                        os.link(shot.path, stored)
+                    except OSError:
+                        shutil.copy2(shot.path, stored)
+                entries.append({
+                    "id": shot.id, "file": str(target),
+                    "created": shot.created, "reason": shot.reason,
+                    "label": shot.label, "bytes": shot.bytes,
+                    "sha256": shot.sha256, "stored": name,
+                    "copied_from": str(src),
+                    **({"description": shot.description}
+                       if shot.description else {}),
+                })
+                have.add(shot.id)
+                added += 1
+            if not added:
+                return 0
+            pending = self._pending_deletions(doc)
+            in_use = {str(e.get("stored") or "") for e in entries}
+            pending = [n for n in pending if n not in in_use]
+            new_doc, removed = self._prune(target, entries)
+            if pending:
+                new_doc["deleted"] = pending
+            self._write_index(target, new_doc)
+            self._unlink(target, removed, new_doc["snapshots"], new_doc)
+        return added
 
     def _entry_size(self, folder: Path, entry: dict[str, Any]) -> int:
         try:
