@@ -237,7 +237,8 @@ def gather(win, opts: dict, folder: Path) -> ReportContent:
     content = ReportContent(
         title=name, revision=opts.get("revision", ""),
         date=opts.get("date", ""),
-        orientation=opts.get("orientation", "portrait"))
+        orientation=opts.get("orientation", "portrait"),
+        currency=str(getattr(win._rbd, "currency", "") or ""))
     file = getattr(win, "_current_file", "") or ""
     if opts.get("diagram"):
         content.diagrams = render_diagrams(win, folder,

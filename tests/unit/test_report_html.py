@@ -269,3 +269,22 @@ def test_raptor_run_prints_and_returns_the_pooled_rate(tmp_path, capsys):
     assert outages["outages"] == sum(r["num_system_failures"] for r in doc["runs"])
     assert main(["run", str(model)]) == 0
     assert "Time between outages, pooled:" in capsys.readouterr().out
+
+
+def test_the_cost_card_prints_the_model_currency():
+    """C20: "TOTAL COST 131,526.98" with no currency beside "$26.3k" bars."""
+    summary = Table("results.summary", "Summary", "RESULTS", ["Metric", "Mean"],
+                    [["Total cost", 131526.98]], section="Summary")
+    html = build_html(_content(results=[summary]))
+    assert '<div class="k">Total cost</div><div class="v">$131,526.98</div>' in html
+    html = build_html(_content(results=[summary], currency="€"))
+    assert '<div class="v">€131,526.98</div>' in html
+
+
+def test_the_cost_pareto_axis_names_the_currency():
+    from raptor.api.insight import charts
+    from raptor.api.insight.axes import currency
+    rows = [{"name": "Pump", "total": 10.0}]
+    assert charts.cost_pareto(rows).y_label == "cost ($)"
+    with currency("€"):
+        assert charts.cost_pareto(rows).y_label == "cost (€)"

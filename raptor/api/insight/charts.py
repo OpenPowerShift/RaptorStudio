@@ -25,7 +25,7 @@ from raptor.api.insight.attribution import CAUSES, CAUSE_LABELS
 from raptor.api.insight.ranking import COMPARE_LIMITS
 from raptor.api.insight.dots import quantile_dots
 from raptor.api.insight import measures
-from raptor.api.insight.axes import FAN_LINE_MIN, format_value, pct
+from raptor.api.insight.axes import FAN_LINE_MIN, current_currency, format_value, pct
 from raptor.api.run_needs import message
 
 
@@ -1465,7 +1465,8 @@ def cost_pareto(costs: list[dict[str, Any]], top: int | None = 10) -> ChartSpec:
     return ChartSpec(
         "pareto", "Where the money goes",
         _with_note("mean cost per run, by element, largest first", note),
-        "element", "cost",
+        # money has a unit: the axis said "cost" (C20)
+        "element", f"cost ({current_currency()})",
         series=[{"name": name, "value": value,
                  "share": value / grand if grand else 0.0,
                  "sem": sems.get(name)}

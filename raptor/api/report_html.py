@@ -115,6 +115,9 @@ class ReportContent:
     #: Printed boxed on the cover, before anything else: what makes the
     #: whole report suspect (the model was edited after the run).
     warnings: list[str] = field(default_factory=list)
+    #: The model's currency, printed on the cover's cost card ("" = "$",
+    #: the charts' default) (C20).
+    currency: str = ""
 
 
 # --------------------------------------------------------------------------
@@ -233,6 +236,10 @@ def _key_figures(content: ReportContent) -> str:
             shown, under = _between_outages(content.outage_rate, label, unit, shown)
         if prefix == "Reliability":
             under += "; " + _reliability_note(content)
+        if prefix == "Total cost" and number is not None:
+            # "TOTAL COST 131,526.98" beside "$26.3k" bars (C20)
+            from raptor.api.insight.axes import with_currency
+            shown = with_currency(shown, content.currency or "$")
         cards.append(
             f'<div class="card"><div class="k">{_e(title)}</div>'
             f'<div class="v">{_e(shown)}</div>'
