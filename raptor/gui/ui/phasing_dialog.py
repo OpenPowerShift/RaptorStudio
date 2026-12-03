@@ -186,6 +186,7 @@ class PhasingDialog(QDialog):
         # and stats as every other distribution entry point in the app.
         self._define.cellDoubleClicked.connect(
             self._on_define_double_clicked)
+        self._define.itemChanged.connect(self._on_define_item_changed)
         define_side = _panel("Phases (duration & mission)", self._define,
                              [("Insert before selected", self._insert_phase),
                               ("Add at end", self._add_phase),
@@ -289,6 +290,57 @@ class PhasingDialog(QDialog):
 
     def _populate_define(self):
         t = self._define
+        t.blockSignals(True)       # filling the cells is not a rename
+        try:
+            self._fill_define(t)
+        finally:
+            t.blockSignals(False)
+
+    def _on_define_item_changed(self, item: QTableWidgetItem) -> None:
+        """A phase renamed in the list: write the name to the model (one
+        undo step) and put it on that phase's column in every grid. The
+        name cell was editable but nothing read it back, so the rename was
+        lost and the grid kept the old name."""
+        r = item.row()
+        if item.column() != 0 or not 0 <= r < len(self._phases):
+            return
+        old = self._phases[r].get("PhaseName", "")
+        new = "_".join(item.text().split())
+        if new == old:
+            if item.text() != old:
+                self._populate_define()
+            return
+        if not new or any(p.get("PhaseName") == new for p in self._phases):
+            self._populate_define()
+            msgbox.warning(self, "Phases",
+                           f"'{new}' is already the name of another phase; names must be unique."
+                           if new else "A phase name cannot be blank.")
+            return
+        self._view.set_keyed_cell("PHASES", "PhaseName", old, "PhaseName", new)
+        # Re-read: a name the input rules refuse (over 20 characters) was
+        # taken back by the rule gate, which said why.
+        self._phases = self._read_phases()
+        self._populate_define()
+        self._refresh_phase_headers()
+
+    def _refresh_phase_headers(self) -> None:
+        """Each grid's phase columns are titled with the current names."""
+        for t in self._tables.values():
+            for i, p in enumerate(self._phases):
+                col = 2 + i
+                if col >= t.columnCount():
+                    break
+                name = p.get("PhaseName") or f"P{i + 1:03d}"
+                header = t.horizontalHeaderItem(col)
+                if header is None:
+                    t.setHorizontalHeaderItem(col, QTableWidgetItem(name))
+                else:
+                    header.setText(name)
+                need = t.fontMetrics().horizontalAdvance(name) + 18
+                if t.columnWidth(col) < need:
+                    t.setColumnWidth(col, need)
+
+    def _fill_define(self, t):
         t.setRowCount(len(self._phases))
         for r, row in enumerate(self._phases):
             from raptor.core.distro_rules import DISTRO_NAMES
@@ -1040,5 +1092,5 @@ def _panel(title: str, table, buttons: list[tuple[str, object]]):
 
 
 def open_phasing_dialog(win) -> None:
-    dlg = PhasingDialog(win)
-    exec_dialog(dlg)
+    from raptor.gui.ui.modality import exec_once
+    exec_once(win, "PHASES", lambda: PhasingDialog(win))
