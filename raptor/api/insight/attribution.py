@@ -1365,12 +1365,39 @@ class BatchAttribution:
                 return None
             check(self.abort)
             self._drain(final=True)
-        result = aggregate(self.trials, self.phases, self.hierarchies, self.tags)
-        if self.with_outages:
-            result["outages"] = outage_record(self.trials, self.hierarchies)
+        result = self._summary(self.trials, units)
         if progress is not None:
             n = len(self.trials)
             report(progress, "attribute", ATTRIBUTE_LABEL, n, n)
+        return result
+
+    def partial(self, *, units: str | None = None) -> dict[str, Any] | None:
+        """The attribution of the runs replayed so far, while the batch is
+        still running: exactly what `result()` gives for a fold fed only
+        those runs, by the same reduction (`_summary`).
+
+        It neither finishes nor changes the fold, so later `add` calls and
+        the final `result()` are as if it had never been called. A run whose
+        log still waits for its capacity track is not replayed early: it
+        shows in a later partial, or in the final result, which pairs it as
+        the batch does. It costs what the reduction in `result()` costs (over
+        the runs' replayed figures; no event is replayed again), which is why
+        `PartialPublisher` throttles it.
+
+        None while no run has been replayed yet (nothing to draw), and once
+        the fold was stopped or failed: `result()` raises that at the end of
+        the batch, so the charts go without until then."""
+        if self.cancelled or self.error is not None or not self.trials:
+            return None
+        # a copy of the list: the fold appends to its own as runs land
+        return self._summary(list(self.trials), units)
+
+    def _summary(self, trials: list[TrialAttribution],
+                 units: str | None) -> dict[str, Any]:
+        """The reduction across `trials`, for `result()` and `partial()`."""
+        result = aggregate(trials, self.phases, self.hierarchies, self.tags)
+        if self.with_outages:
+            result["outages"] = outage_record(trials, self.hierarchies)
         if units is not None:
             result["units"] = units
         return result

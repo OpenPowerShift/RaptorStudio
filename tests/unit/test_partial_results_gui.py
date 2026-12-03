@@ -36,23 +36,38 @@ def no_throttle(monkeypatch):
         monkeypatch.setattr(cls, "COST_FACTOR", 0.0)
 
 
+def _gate_at(monkeypatch, position):
+    """Hold the worker at run `position`'s replay (0-based), after the runs
+    before it landed and were published."""
+    release = threading.Event()
+    reached = threading.Event()
+    original = BatchAttribution.add
+
+    def add(self, done):
+        if done.position == position:
+            reached.set()
+            release.wait(60)
+        return original(self, done)
+
+    monkeypatch.setattr(BatchAttribution, "add", add)
+    return release, reached
+
+
 @pytest.fixture
 def gate(monkeypatch):
     """Hold the worker at the third run's replay, after two runs landed.
 
     Always released at teardown, so a failing assertion can never leave the
     worker blocked."""
-    release = threading.Event()
-    reached = threading.Event()
-    original = BatchAttribution.add
+    release, reached = _gate_at(monkeypatch, 2)
+    yield release, reached
+    release.set()
 
-    def add(self, done):
-        if done.position == 2:
-            reached.set()
-            release.wait(60)
-        return original(self, done)
 
-    monkeypatch.setattr(BatchAttribution, "add", add)
+@pytest.fixture
+def gate_after_one(monkeypatch):
+    """As `gate`, after one run landed."""
+    release, reached = _gate_at(monkeypatch, 1)
     yield release, reached
     release.set()
 
@@ -180,3 +195,128 @@ def test_a_result_set_rebuilds_the_chart_list_once(qapp, monkeypatch):
     finally:
         dock.deleteLater()
         qapp.processEvents()
+
+
+# -- the downtime drivers on partial results (#435) ------------------------
+
+DRIVERS = "Who causes the downtime"
+#: the "Why it goes down" charts, drawn from the attribution
+DRIVER_CHARTS = ("downtime-pareto", "downtime-waterfall", "downtime-treemap",
+                 "outage-anatomy", "ensemble-ribbon", "outage-histogram",
+                 "frequency-duration")
+
+
+@pytest.fixture
+def no_live_switch(monkeypatch):
+    """The first live Ao or capacity rows bring their chart to the front,
+    once per batch, whenever the poll first hands them over: a test that
+    selects a chart itself would race it, so it is off here."""
+    from raptor.gui.ui.results import ResultsDock
+    monkeypatch.setattr(ResultsDock, "_live_autoswitch",
+                        lambda self, *, cap, ao: None)
+
+
+def _partial_at(qapp, page, reached, done):
+    _wait(qapp, lambda: reached.is_set() and page.partial == (done, RUNS),
+          what=f"{done} of {RUNS} partial")
+
+
+def test_driver_charts_are_partial_mid_run_then_final(qapp, no_throttle, gate,
+                                                     no_live_switch):
+    """The partial snapshot carries the attribution of the runs so far: the
+    driver charts are listed, drawn from those runs and marked partial, and
+    the final result replaces them. On the parallel path too: the runner
+    hands runs over in run order, so the gate still holds after run 2."""
+    release, reached = gate
+    win = _window(qapp)
+    page = win._results._charts_page
+    try:
+        win._results_dock.show()
+        win._start_background_run(RUNS)
+        _partial_at(qapp, page, reached, 2)
+        attribution = page._inputs["attribution"]
+        assert attribution is not None and attribution["runs"] == 2
+        assert DRIVERS in page.titles()
+        assert page.select(DRIVERS)
+        qapp.processEvents()
+        spec = page.selected_spec()
+        assert spec is not None and spec.title == DRIVERS
+        assert "Partial: 2 of 6 runs" in (spec.subtitle or "")
+        release.set()
+        _finish(win, qapp)
+        assert page.partial is None
+        assert page._inputs["attribution"]["runs"] == RUNS
+        assert page.selected_title() == DRIVERS
+        final = page.selected_spec()
+        assert final is not None and final is not spec
+        assert "Partial" not in (final.subtitle or "")
+    finally:
+        release.set()
+        _close(win, qapp)
+
+
+def test_driver_charts_draw_from_a_one_run_partial(qapp, no_throttle,
+                                                   gate_after_one, caplog,
+                                                   no_live_switch):
+    """No driver chart may raise on one run: a builder may say why it cannot
+    draw (a ValueError, shown as the reason), but nothing is logged as a
+    failure."""
+    release, reached = gate_after_one
+    win = _window(qapp)
+    page = win._results._charts_page
+    try:
+        win._results_dock.show()
+        win._start_background_run(RUNS)
+        _partial_at(qapp, page, reached, 1)
+        assert page._inputs["attribution"]["runs"] == 1
+        with caplog.at_level("ERROR"):
+            for key in DRIVER_CHARTS:
+                assert page.select(key), key
+                qapp.processEvents()
+        failures = [r for r in caplog.records
+                    if r.getMessage().startswith("could not build")]
+        assert not failures, [r.getMessage() for r in failures]
+        drawn = [key for key in DRIVER_CHARTS
+                 if key not in page._build_errors]
+        assert "downtime-pareto" in drawn
+    finally:
+        release.set()
+        _close(win, qapp)
+
+
+def test_the_phases_control_works_on_partials_and_carries_to_the_final(
+        qapp, no_throttle, gate, no_live_switch):
+    """Phasing3 has a non-mission phase: the Phases control shows on the
+    partial charts, Mission only redraws them, and the choice holds when the
+    run's final result replaces the partial one (#436)."""
+    from raptor.core.fileio.rbd import load_rbd
+    from tests.unit.test_driver_pass import REPO
+    release, reached = gate
+    win = _window(qapp)
+    win._load_into_app(load_rbd(os.path.join(
+        REPO, "tests/golden/Phasing3/input.rbd")), None)
+    page = win._results._charts_page
+    try:
+        win._results_dock.show()
+        win._start_background_run(RUNS)
+        _partial_at(qapp, page, reached, 2)
+        assert page._inputs["attribution"].get("mission") is not None
+        assert page.select("downtime-pareto")
+        qapp.processEvents()
+        assert not page.phases_box.isHidden() and page.phases_box.isEnabled()
+        page.phases_box.setCurrentIndex(page.phases_box.findData("mission"))
+        qapp.processEvents()
+        spec = page.selected_spec()
+        assert "Mission phases only" in spec.caption
+        assert "Partial: 2 of 6 runs" in (spec.subtitle or "")
+        release.set()
+        _finish(win, qapp)
+        assert page.partial is None
+        assert page._inputs["attribution"]["runs"] == RUNS
+        assert page.phases_box.currentData() == "mission"
+        final = page.selected_spec()
+        assert "Mission phases only" in final.caption
+        assert "Partial" not in (final.subtitle or "")
+    finally:
+        release.set()
+        _close(win, qapp)

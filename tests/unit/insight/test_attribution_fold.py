@@ -135,3 +135,91 @@ def test_a_failure_while_folding_never_fails_the_batch(monkeypatch):
     assert len(logs) == RUNS and fin
     with pytest.raises(RuntimeError, match="replay broke"):
         attribute_batch(rbd, None, folded=fold)
+
+
+# -- partial results while the batch runs (#435) ---------------------------
+
+PARTIAL_MODELS = {**MODELS, "phasing3": "tests/golden/Phasing3/input.rbd"}
+
+
+@pytest.mark.parametrize("name", ["two_block", "capacity", "hierarchy",
+                                  "phasing3"])
+def test_partial_after_k_runs_is_the_result_of_a_fold_of_those_k(name):
+    """`partial()` after k runs is `result()` of a fold given only those k,
+    and asking for partials changes neither later adds nor the final
+    result."""
+    rbd = load_model_file(REPO / PARTIAL_MODELS[name])
+    fold = batch_fold(rbd, capacity=True)
+    seen: list[RunDone] = []
+    partials: list = []
+
+    def on_run(done):
+        seen.append(done)
+        fold.add(done)
+        partials.append(fold.partial(units="h"))
+        partials.append(fold.partial(units="h"))    # twice: no side effect
+
+    assert fold.partial(units="h") is None          # nothing replayed yet
+    run_simulation_with_reports(rbd, RUNS, date="fixed", capacity_sink=[],
+                                on_run=on_run)
+    assert len(seen) == RUNS
+    for k in range(1, RUNS + 1):
+        alone = batch_fold(rbd, capacity=True)
+        for done in seen[:k]:
+            alone.add(done)
+        expected = alone.result(units="h")
+        assert expected is not None and expected["runs"] == k
+        assert partials[2 * k - 2] == expected
+        assert partials[2 * k - 1] == expected
+    untouched = batch_fold(rbd, capacity=True)
+    for done in seen:
+        untouched.add(done)
+    assert fold.result(units="h") == untouched.result(units="h")
+    if name == "phasing3":
+        # the mission-only block (#422/#436) rides on the partial too
+        assert partials[0]["mission"]["excluded"] == ["D301-360_Orbit"]
+
+
+def test_partial_is_none_once_the_fold_failed_or_was_stopped(monkeypatch):
+    from raptor.api.insight import attribution
+    rbd = load_model_file(REPO / MODELS["two_block"])
+    abort = threading.Event()
+    stopped = batch_fold(rbd, abort=abort)
+    abort.set()
+    run_simulation_with_reports(rbd, 1, date="fixed", on_run=stopped.add)
+    assert stopped.cancelled and stopped.partial() is None
+
+    def boom(*_a, **_k):
+        raise RuntimeError("replay broke")
+
+    failed = batch_fold(rbd)
+    monkeypatch.setattr(attribution, "attribute_trial", boom)
+    run_simulation_with_reports(rbd, 1, date="fixed", on_run=failed.add)
+    assert failed.error is not None and failed.partial() is None
+
+
+def test_a_failing_partial_is_logged_not_silenced(caplog):
+    """The snapshot used to swallow the AttributeError of a `partial` that
+    did not exist; a failure is now logged with its traceback, once."""
+    from raptor.gui.ui.partial_results import PartialPublisher
+
+    class Broken:
+        calls = 0
+
+        def add(self, done):
+            pass
+
+        def partial(self, *, units):
+            Broken.calls += 1
+            raise AttributeError("no partial")
+
+    published: list = []
+    publisher = PartialPublisher(published.append, total=2, fold=Broken())
+    with caplog.at_level("ERROR", logger="raptor.gui.ui.partial_results"):
+        first = publisher.snapshot()
+        second = publisher.snapshot()
+    assert first.attribution is None and second.attribution is None
+    assert Broken.calls == 1
+    records = [r for r in caplog.records
+               if r.message == "partial downtime attribution failed"]
+    assert len(records) == 1 and records[0].exc_info is not None
