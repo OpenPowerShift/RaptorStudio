@@ -59,7 +59,10 @@ def test_mcp_auto_layout_spaces_an_unlaid_model_like_build_model(ws_dir):
     _assert_spaced(rbd)
     built = build_model("laid", spec=CHAIN, auto_layout=True)
     ref = context.workspace().get(built.structured_content["model_id"]).rbd
-    assert _block_scene(rbd) == pytest.approx(_block_scene(ref))
+    got, want = _block_scene(rbd), _block_scene(ref)
+    assert len(got) == len(want)
+    for g, w in zip(got, want):     # approx() refuses nested sequences
+        assert g == pytest.approx(w)
 
 
 def test_gui_auto_layout_spaces_an_unlaid_model(qapp):
