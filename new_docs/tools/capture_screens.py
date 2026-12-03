@@ -96,17 +96,6 @@ def load(name):
     # run() grows the dock again for the "-results" shots.
     w._give_canvas_room(force=True)
     app.processEvents()
-    # The minimap keeps its fit rect across a model open (only a level
-    # change resets it), so a smaller model opened after a bigger one was
-    # judged against the old extent and the minimap appeared over a
-    # diagram that fits. Reset it the way a level change does, so the
-    # app's own rule (show only when the diagram overflows) decides.
-    # Drop the three lines below once fix/minimap-reset-on-open is merged: the
-    # view then resets the minimap on every model open itself. Kept until
-    # then so this script stays correct on main.
-    _mm = w._diagram_dock._minimap
-    _mm._fit_target = None
-    _mm._last_fitted_rect = None
     try:
         w._fit_action.trigger()
     except Exception:
