@@ -1647,6 +1647,51 @@ def remove_results_icon(colour: str) -> QIcon:
     return _icon("removeresults", colour, draw)
 
 
+#: The status bar's results-in-file chip: one disk, one corner mark per state.
+RESULTS_FILE_STATES = ("saved", "pending", "removed", "keeps")
+
+
+def results_file_state_icon(state: str, colour: str) -> QIcon:
+    """The results-in-file status chip: a disk outline with a corner mark,
+    drawn heavy enough to read at 16 px.
+
+    ``saved`` a tick (the file holds the results on screen), ``pending`` a
+    filled dot (the next Save writes them), ``removed`` a minus (the next
+    Save drops the file's results), ``keeps`` an exclamation mark (the file
+    keeps older results; the ones on screen are not saved). The shapes
+    differ, so the state never rests on colour alone."""
+    if state not in RESULTS_FILE_STATES:
+        raise ValueError(f"unknown results-file state {state!r}")
+
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 5)
+        p.drawPolygon(QPolygonF([QPointF(5, 5), QPointF(27, 5),
+                                 QPointF(35, 13), QPointF(35, 22),
+                                 QPointF(22, 35), QPointF(5, 35)]))
+        p.drawLine(12, 5, 12, 13)
+        p.drawLine(12, 13, 24, 13)
+        p.drawLine(24, 13, 24, 5)
+        _clear_disc(p, 36, 36, 13)
+        if state == "saved":
+            p.setPen(_pen(c, 5.5))
+            p.drawLine(QPointF(28, 37), QPointF(34, 43))
+            p.drawLine(QPointF(34, 43), QPointF(45, 29))
+        elif state == "pending":
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c)
+            p.drawEllipse(QPointF(36, 36), 8, 8)
+        elif state == "removed":
+            p.setPen(_pen(c, 6))
+            p.drawLine(QPointF(28, 36), QPointF(44, 36))
+        else:                                   # keeps
+            p.setPen(_pen(c, 6))
+            p.drawLine(QPointF(36, 25), QPointF(36, 37))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c)
+            p.drawEllipse(QPointF(36, 44), 3.5, 3.5)
+    return _icon(f"resultsfile-{state}", colour, draw)
+
+
 def finish_flag_icon(colour: str) -> QIcon:
     """Checkered Finish flag (stepped run completion)."""
     def draw(p: QPainter, c: QColor):
