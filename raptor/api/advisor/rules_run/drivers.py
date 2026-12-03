@@ -9,7 +9,7 @@ import math
 from collections.abc import Iterable
 
 from raptor.api.advisor import text
-from raptor.api.advisor.context import NONE_DIST, RunContext
+from raptor.api.advisor.context import NONE_DIST, ModelContext, RunContext
 from raptor.api.advisor.finding import Finding, Target
 from raptor.api.advisor.registry import rule
 from raptor.api.insight.attribution import CAUSE_LABELS
@@ -85,9 +85,11 @@ def top_contributors(ctx: RunContext) -> Iterable[Finding]:
 MINOR_SHARE = 0.02
 
 
-def _lever(ctx: RunContext, row: dict, cause: str) -> str:
-    """The lever for one element's main cause, in its own terms."""
-    if cause == "done" and row["kind"] == "block":
+def still_down_reason(ctx: ModelContext, row: dict) -> str | None:
+    """Why an element whose main cause is "still down when the run ended"
+    stayed down, from the model, or None when the model does not say: the
+    sentence the Story's advice gives, shared with the drivers caption (C5)."""
+    if row.get("kind") == "block":
         block = ctx.block_by_id.get(int(row["id"])) or {}
         if str(block.get("sparing_type", "")).lower() == "pooled":
             # it had a repair: the pool ran dry ("a spare or a repair path
@@ -97,9 +99,18 @@ def _lever(ctx: RunContext, row: dict, cause: str) -> str:
         if int(block.get("repair_dist") or 0) == NONE_DIST:
             return ("It has no repair by design, so it stays down for the rest of the "
                     "run: redundancy, or a longer life, is what helps.")
-    if cause == "done" and row["kind"] == "event":
+    if row.get("kind") == "event":
         return ("It is an event: once it happens it stays that way for the rest of "
                 "the run, so its probability is the lever.")
+    return None
+
+
+def _lever(ctx: RunContext, row: dict, cause: str) -> str:
+    """The lever for one element's main cause, in its own terms."""
+    if cause == "done":
+        reason = still_down_reason(ctx, row)
+        if reason is not None:
+            return reason
     if cause == "wait_spare" and row["kind"] == "block":
         pool = (ctx.block_by_id.get(int(row["id"])) or {}).get("spare_pool")
         if pool and str(pool).lower() != "unnamed":

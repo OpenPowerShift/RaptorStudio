@@ -131,7 +131,7 @@ def test_the_ladder_drops_a_rung_the_report_did_not_compute():
               "operational": {"value": 0.90}}
     spec = charts.availability_ladder(ladder)
     assert [row["key"] for row in spec.series] == ["inherent", "operational"]
-    assert "99 %" in spec.caption and "90 %" in spec.caption
+    assert "99.0 %" in spec.caption and "90.0 %" in spec.caption
 
 
 def test_the_histogram_reads_the_log_bins_and_quantiles():
@@ -297,7 +297,7 @@ def test_two_periods_are_boxes_not_a_trend():
     are drawn and worded as separate boxes."""
     spec = charts.annual_fan(_periods())
     assert "too few to show a trend" in spec.caption
-    assert "median 97 %, 96 %" in spec.caption
+    assert "median 97.0 %, 96.0 %" in spec.caption
     assert "box" in spec.subtitle and "moves" not in spec.caption
 
 
@@ -442,7 +442,7 @@ def test_phase_downtime_keeps_phase_order_and_names_the_weakest():
          "drivers": [{"name": "Valve", "share": 0.6}]}]}
     spec = charts.phase_downtime(attribution)
     assert [r["name"] for r in spec.series] == ["Launch", "Cruise"]
-    assert spec.caption == ("Launch has the lowest availability of the mission phases (50 %) "
+    assert spec.caption == ("Launch has the lowest availability of the mission phases (50.0 %) "
                             "and 25 % of all downtime, mostly started by Pump. "
                             "Cruise holds the most downtime (75 %).")
     from raptor.render.charts_svg import render
@@ -722,7 +722,7 @@ def test_ensemble_ribbon_keeps_the_worst_run_when_it_samples():
                                   max_runs=200)
     assert len(spec.series) == 200
     assert spec.series[-1]["run"] == 205
-    assert "worst 0 % up" in spec.caption
+    assert "worst 0.0 % up" in spec.caption
 
 
 def test_annual_capacity_fan_draws_the_capacity_target():

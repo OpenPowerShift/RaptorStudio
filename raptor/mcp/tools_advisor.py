@@ -209,7 +209,8 @@ def ignore_finding(model_id: str, rule: str, target: str | None = None,
 @mcp.tool(annotations=READ_ONLY("Downtime drivers"))
 @guarded
 def downtime_drivers(run_id: str, top: int = 10,
-                     detail: Literal["summary", "full"] = "summary") -> CallToolResult:
+                     detail: Literal["summary", "full"] = "summary",
+                     scope: Literal["all", "mission"] = "all") -> CallToolResult:
     """What causes the system's downtime in a finished run.
 
     Needs a run made with `attribution=True` (`simulate` or `start_run`).
@@ -234,6 +235,17 @@ def downtime_drivers(run_id: str, top: int = 10,
     time, interval availability, share of all downtime, the top starting
     elements and the cause split of that phase's time.
 
+    `scope="mission"` (a phased model with a non-mission phase) counts the
+    mission phases only: `elements`, `causes`, `system` and the caption
+    leave out the time in non-mission phases, `phase_scope` names the
+    phases left out and their share of all downtime (`excluded_share`), and
+    `sequences`, `outage_durations`, `hierarchies` and `capacity` are
+    dropped (they are not split by phase). Default `all`.
+
+    When the top driver was mostly still down when its runs ended, the
+    caption says why when the run's model is open (its spare pool ran out,
+    it has no repair, it is an event), as the Story's advice does.
+
     `detail` is `summary` by default: each statistic is {mean, sem, n},
     numbers have six significant figures, and `sequences` and the capacity
     `elements` stop at `top` like the elements do. `full` returns the stored
@@ -247,19 +259,22 @@ def downtime_drivers(run_id: str, top: int = 10,
     from raptor.api.insight import drivers
 
     ws = context.workspace()
-    attribution = drivers.read(ws, run_id)
+    attribution = drivers.scoped(drivers.read(ws, run_id), scope)
     if isinstance(top, bool) or int(top) != top or not 1 <= int(top) <= 100:
         # was clamped to 1..100 without a word
         raise ValueError(f"top is a whole number from 1 to 100; got {top!r}")
     top = int(top)
     rows = drivers.top(attribution, top)
+    why = drivers.stored_lead_reason(ws, run_id, attribution)
     data = {**attribution, "elements": rows, "run_id": run_id,
-            "caption": drivers.caption(attribution)}
+            "caption": drivers.caption(attribution, why)}
+    data.pop("mission", None)     # the mission view is asked for with `scope`
     if detail == "summary":
         data = drivers.compact(data, top)
     elif detail != "full":
         raise ValueError("detail must be 'summary' or 'full'")
-    return ok(data, "```\n" + "\n".join(drivers.text_lines(attribution, top)) + "\n```")
+    return ok(data, "```\n" + "\n".join(drivers.text_lines(attribution, top, why))
+              + "\n```")
 
 
 @mcp.tool(annotations=READ_ONLY("Annual availability"))
@@ -353,7 +368,8 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
               depth: int | None = None,
               fold: str | None = None,
               by_hierarchy: bool = True,
-              show_delivered: bool = True) -> CallToolResult:
+              show_delivered: bool = True,
+              scope: Literal["all", "mission"] = "all") -> CallToolResult:
     """One chart of a finished run, as data and optionally as SVG.
 
     `chart` is the chart's name: one of those listed below.
@@ -431,6 +447,12 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     straight from the lost flow to its causes (no hierarchy roll-up
     needed), and `show_delivered=False` leaves out the delivered branch so
     a small loss fills the figure.
+
+    `scope="mission"` draws `downtime-pareto`, `downtime-waterfall`,
+    `frequency-duration` or `downtime-treemap` over the mission phases only
+    (a phased model with a non-mission phase); the caption names the phases
+    left out and their share of all downtime. Other charts refuse it
+    (outage paths and the hierarchy roll-up are not split by phase).
 
     When the run's model has been edited since the run, the result says so
     (`stale: true` and a `stale_warning`).
@@ -520,7 +542,8 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
                            baseline_label=(run_label(ws, compare_to)
                                            if compare_to else None),
                            depth=depth, by_hierarchy=by_hierarchy,
-                           show_delivered=show_delivered, **over_time),
+                           show_delivered=show_delivered, phase_scope=scope,
+                           **over_time),
         **folding)
     data = {**spec.to_dict(), "run_id": run_id}
     if render_svg:

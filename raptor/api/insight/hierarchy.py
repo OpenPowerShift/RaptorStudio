@@ -407,6 +407,47 @@ def unassigned_share(attribution: dict[str, Any] | None) -> float:
     return max(0.0, min(1.0, 1.0 - assigned)) if total > 0 else 0.0
 
 
+#: The one name of the downtime no hierarchy holds, in every hierarchy chart
+#: (C8: the charts called it "(no hierarchy)", "the unassigned row" and left
+#: it out). It is never ranked as a cause nor named as a leader.
+REMAINDER = "Not in a hierarchy"
+
+
+def remainder_sentence(share: float) -> str:
+    """The caption's footnote for the remainder, the same in every chart."""
+    from raptor.api.insight.axes import pct
+    return f"{pct(share)} of system downtime is not inside a hierarchy."
+
+
+def remainder_meta(attribution: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The remainder as spec data (``provenance["remainder"]``): its name
+    and share of system downtime, or None when the hierarchies hold it all."""
+    share = unassigned_share(attribution)
+    return {"name": REMAINDER, "share": share} if share > 0 else None
+
+
+def remainder_causes(attribution: dict[str, Any] | None) -> dict[str, float]:
+    """The remainder's downtime split by cause, as shares of it: the
+    system's cause time less what the top-level hierarchies hold. Empty when
+    there is no remainder."""
+    if not unassigned_share(attribution):
+        return {}
+    system = float((((attribution or {}).get("system") or {}).get("red_time")
+                    or {}).get("mean") or 0.0)
+    left = {cause: float(share) * system
+            for cause, share in ((attribution or {}).get("causes") or {}).items()}
+    for row in top_rows(attribution):
+        red = float((row.get("red_time") or {}).get("mean") or 0.0)
+        for cause, share in (row.get("causes") or {}).items():
+            left[cause] = left.get(cause, 0.0) - float(share) * red
+    from raptor.api.insight.attribution import prune_causes
+    left = {cause: value for cause, value in left.items() if value > 0}
+    total = sum(left.values())
+    # the subtraction leaves float dust: drop it as the rows do (C18)
+    return prune_causes({cause: value / total for cause, value in left.items()}
+                        ) if total else {}
+
+
 def rows_at_depth(attribution: dict[str, Any] | None,
                   depth: int | None) -> list[dict[str, Any]]:
     """Hierarchy rows at one level (1 = top level); no depth: every row."""

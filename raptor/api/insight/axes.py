@@ -193,6 +193,64 @@ def pct(fraction: float, digits: int = 3) -> str:
     return f"{value:.{digits}g} %"
 
 
+#: Most decimals chart text gives a percentage (C12)
+_MOST_DECIMALS = 6
+
+
+def _sig_decimals(value: float, digits: int) -> int:
+    """Decimals that give `value` (in percent) `digits` significant figures."""
+    if value == 0:
+        return 0
+    return max(0, digits - 1 - math.floor(math.log10(abs(value))))
+
+
+def interval_decimals(half_width: float) -> int:
+    """Decimals a percentage gets beside a ± of `half_width` points: its
+    first significant digit, so "99.7991 % ± 0.032" prints "99.80 % ±
+    0.03" and never claims more than the interval supports."""
+    if not half_width or half_width != half_width or half_width <= 0:
+        return 1
+    return min(_MOST_DECIMALS, max(0, -math.floor(math.log10(half_width))))
+
+
+def pct_sig(fraction: float, *, half_width: float | None = None,
+            among: Sequence[float] = (), digits: int = 3) -> str:
+    """A fraction as a percentage for chart text, the one precision rule
+    (C12): `digits` significant figures, with trailing zeros kept ("99.0 %",
+    not "99 %" beside "100 %"); with `half_width` (the ± in fractions, e.g.
+    2 standard errors) the decimals that interval supports instead; and with
+    `among` (the values it is printed beside) more digits until it cannot
+    read the same as a different one of them ("99.7 %, 99.7 %" for 99.71
+    and 99.66). A tiny non-zero share is "< 0.01 %" as `pct` gives it."""
+    value = 100.0 * float(fraction)
+    if value != value:  # NaN
+        return "— %"
+    if 0 < abs(value) < SMALLEST_PERCENT:
+        return pct(fraction)
+    if half_width is not None and half_width > 0:
+        places = interval_decimals(100.0 * float(half_width))
+        return f"{value:.{places}f} %"
+    places = _sig_decimals(value, digits)
+    others = [100.0 * float(v) for v in among]
+    while places < _MOST_DECIMALS and any(
+            abs(other - value) > 1e-12
+            and f"{other:.{max(places, _sig_decimals(other, digits))}f}"
+            == f"{value:.{places}f}" for other in others):
+        places += 1
+    return f"{value:.{places}f} %"
+
+
+def pct_sigs(fractions: Sequence[float], digits: int = 3) -> list[str]:
+    """`pct_sig` for values printed together: each told apart from the rest,
+    and all to the same decimals ("98.56 %, 98.70 %", not "98.56 %, 98.7 %")."""
+    values = [float(v) for v in fractions]
+    texts = [pct_sig(v, among=values, digits=digits) for v in values]
+    places = max((len(t.split(" ")[0].partition(".")[2]) for t in texts
+                  if not t.startswith(("<", "−<", "—"))), default=0)
+    return [t if t.startswith(("<", "−<", "—")) else f"{100.0 * v:.{places}f} %"
+            for v, t in zip(values, texts, strict=True)]
+
+
 def format_value(value: float, fmt: str = "", digits: int = 4) -> str:
     """One value as a chart prints it beside a mark.
 

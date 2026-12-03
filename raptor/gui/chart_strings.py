@@ -163,6 +163,8 @@ SOURCES: tuple[str, ...] = (
     "capacity target", "flow", "share of lost capacity", "share of lost energy",
     "capacity-weighted availability", "the lost flow", "the cost",
     "system downtime", "flow \u00d7 time", "failures a run",
+    # a heatmap's colour key
+    "share of the row's downtime",
     # the note under the charts over time (`results_graphs_mixin`)
     "The charts over time use all %1 recorded rows, from %2; each run is "
     "reduced to about %3 points for drawing, keeping its highs, lows and "
@@ -307,13 +309,17 @@ CAPTIONS: dict[str, str] = {
     "with phases and attribution on.": "",
     "No downtime inside %1 is split by phase.": "d",
     # outage paths and ribbon
-    "%1 starts the largest share (%2 of downtime).": "dd",
-    "The commonest start is %1 (%2 of downtime).": "dd",
+    "%1 starts the largest share (%2 of system downtime).": "dd",
+    "The commonest start is %1, %2: outages that began this way hold %3 of "
+    "system downtime.": "dwd",
+    "The commonest start is %1, %2: outages that began this way hold %3 of "
+    "%4's downtime.": "dwdd",
     "No outage was recorded.": "",
     "%1; %2 of downtime attributed to them (system down %3).": "cdq",
     "%1; %2 of downtime attributed to them.": "cd",
     "No downtime in this run is attributed to the named hierarchies; the "
-    "unassigned row is the %1 the system was down.": "q",
+    "system was down %1.": "q",
+    "%1 of this run's downtime is not inside a hierarchy.": "d",
     # the answer: run-to-run, chance of reaching, reliability, convergence
     "The one run reached %1.": "d",
     "Every run reached %1.": "d",
@@ -398,7 +404,8 @@ CAPTIONS: dict[str, str] = {
     "Only %1 years, too few to show a trend; median %2.": "dd",
     "%1 years; the median moves from %2 to %3.": "ddd",
     "%1 run-years; no target was set.": "d",
-    "%1 of the %2 dots are at %3.": "ddd",
+    "%1 of the %2 run-years are at %3.": "ddd",
+    "%1 of the run-years are at %2.": "dd",
     "%1 occupies the largest area (%2 of %3).": "ddw",
     "%1 occupies the largest area (%2, %3 of %4).": "dddw",
     "%1; best %2 up, worst %3 up.": "cdd",

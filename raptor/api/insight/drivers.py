@@ -92,6 +92,62 @@ def periods(workspace: Any, run_id: str, length: float | None = None, *,
     return summary
 
 
+#: The values `scope` takes: every phase (the default), or the mission
+#: phases alone.
+SCOPES = ("all", "mission")
+
+
+def mission_note(attribution: dict[str, Any]) -> str:
+    """What a mission-only view leaves out, as a sentence (C4): "Mission
+    phases only: excludes Winter, a non-mission phase holding 66.5 % of all
+    downtime." Empty for an attribution that is not scoped."""
+    scope = attribution.get("phase_scope") or {}
+    excluded = list(scope.get("excluded") or [])
+    if not excluded:
+        return ""
+    share = _pct(float(scope.get("excluded_share") or 0.0))
+    if len(excluded) == 1:
+        return (f"Mission phases only: excludes {excluded[0]}, a non-mission "
+                f"phase holding {share} of all downtime.")
+    return (f"Mission phases only: excludes {', '.join(excluded)}, non-mission "
+            f"phases holding {share} of all downtime.")
+
+
+def scoped(attribution: dict[str, Any], scope: str | None) -> dict[str, Any]:
+    """`attribution` for `scope`: unchanged for ``"all"`` (or None), the
+    mission phases alone for ``"mission"`` (C4): elements, causes and the
+    system totals then count mission-phase time only, and ``phase_scope``
+    says what was left out. What has no per-phase form (outage sequences
+    and durations, the hierarchy roll-up, lost capacity, the outage record)
+    is left out, so no chart can mix the two scopes. Raises ValueError for
+    a model with no non-mission phase and `NoAttribution` for a run stored
+    before the mission view existed."""
+    if scope in (None, "", "all"):
+        return attribution
+    if scope != "mission":
+        raise ValueError(f"scope must be one of {', '.join(SCOPES)}; got {scope!r}")
+    mission = attribution.get("mission")
+    if not mission:
+        if not any(row.get("mission") is False
+                   for row in attribution.get("phases") or []):
+            raise ValueError(
+                "scope='mission' needs a phased model with a non-mission phase: "
+                "every phase of this run counts toward the mission already")
+        raise NoAttribution(
+            "this run was attributed before the mission-only view existed: "
+            "run it again to get it")
+    keep = {key: value for key, value in attribution.items()
+            if key not in ("sequences", "outage_durations", "hierarchies",
+                           "tags", "tag_within", "capacity", "outages")}
+    return {**keep, "elements": mission["elements"], "system": mission["system"],
+            "causes": mission["causes"],
+            "runs_with_outage": mission["runs_with_outage"],
+            "phase_scope": {"scope": "mission", "phases": mission["phases"],
+                            "excluded": mission["excluded"],
+                            "excluded_share": mission["excluded_share"],
+                            "availability": mission["availability"]}}
+
+
 def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{pct(x)}"
 
@@ -131,8 +187,9 @@ def chain_text(seq: dict[str, Any]) -> str:
 
 def system_label(attribution: dict[str, Any]) -> str:
     """The "(no single element)" row's name in a short list."""
-    if any(row.get("mission") is False and row.get("share_of_downtime")
-           for row in attribution.get("phases") or []):
+    if not attribution.get("phase_scope") and any(
+            row.get("mission") is False and row.get("share_of_downtime")
+            for row in attribution.get("phases") or []):
         return "(non-mission phase)"
     return "(no single element)"
 
@@ -142,7 +199,8 @@ def system_sentence(attribution: dict[str, Any], share: float) -> str:
     wash spent 93 % of its downtime in a non-mission phase and the Story
     counted "(no single element)" as an element whose outages were "other"."""
     idle = [row["name"] for row in attribution.get("phases") or []
-            if row.get("mission") is False and (row.get("down") or row.get("share_of_downtime"))]
+            if row.get("mission") is False and (row.get("down") or row.get("share_of_downtime"))
+            and not attribution.get("phase_scope")]     # left out of a mission view
     if idle:
         return (f"{_pct(share)} of system downtime is time in a non-mission phase "
                 f"({', '.join(idle)}), counted as down by design, not a failure.")
@@ -159,9 +217,60 @@ def _agree(count: int, noun: str = "element") -> str:
 MATERIAL_SHARE = 0.01
 
 
-def caption(attribution: dict[str, Any]) -> str:
-    """One sentence a report can quote."""
+def lead_reason(rbd: Any, attribution: dict[str, Any]) -> str | None:
+    """Why the top driver was still down when its runs ended (its spare
+    pool ran dry, it has no repair, it is an event), from the model: the
+    Story's advice sentence (`still_down_reason`), or None when the top
+    driver's main cause is something else or the model does not say."""
+    lead = next((e for e in top(attribution, 3) if not is_system(e)), None)
+    if lead is None or lead.get("main_cause") != "done" or rbd is None:
+        return None
+    from raptor.api.advisor.context import ModelContext
+    from raptor.api.advisor.rules_run.drivers import still_down_reason
+    return still_down_reason(ModelContext(rbd), lead)
+
+
+def stored_lead_reason(workspace: Any, run_id: str,
+                       attribution: dict[str, Any]) -> str | None:
+    """`lead_reason` for a stored run, from its model while that is open."""
+    from raptor.api.run import run_dir
+    from raptor.api.run_tables import read_summary
+    try:
+        summary = read_summary(run_dir(workspace, run_id), run_id) or {}
+        rbd = workspace.get(summary["model_id"]).rbd
+    except Exception:  # noqa: BLE001 - the model is closed: no reason to give
+        return None
+    return lead_reason(rbd, attribution)
+
+
+def _lead_tail(lead: dict[str, Any], why: str | None) -> str:
+    """The sentence after the driver list: what the lead's time went on."""
+    cause = CAUSE_LABELS.get(lead["main_cause"] or "", "").lower()
+    lead_share = lead["causes"].get(lead["main_cause"], 0) if cause else 0
+    tail = ""
+    if lead["main_cause"] == "done":
+        # a noun for the sentence: "is still down when the run ended"
+        # read as the downtime itself being down
+        cause = "time " + cause
+    if cause and lead_share >= 0.995:
+        tail = f" All of {lead['name']}'s downtime is {cause}."
+    elif cause:
+        # the share's denominator is the lead's own downtime (C11)
+        tail = (f" {lead['name']}'s outages are mostly {cause} "
+                f"({_pct(lead_share)} of its own downtime).")
+    if why and lead["main_cause"] == "done" and tail:
+        # why it was still down, beside the number (C5)
+        tail += f" {why}"
+    return tail
+
+
+def caption(attribution: dict[str, Any], why: str | None = None) -> str:
+    """One sentence a report can quote. `why` (`lead_reason`) follows the
+    top driver when it was still down at the end of its runs (C5)."""
     drivers = top(attribution, 3)
+    if not drivers and attribution.get("phase_scope"):
+        return (f"No system downtime in the mission phases in "
+                f"{attribution['runs']:,} runs. {mission_note(attribution)}")
     if not drivers:
         if (attribution.get("system") or {}).get("outages", {}).get("mean"):
             # an event-only model: a failure with no down time (the Story
@@ -185,31 +294,26 @@ def caption(attribution: dict[str, Any]) -> str:
         others = 1.0 - share - unattributed
         if others > 0 and _pct(others) != _pct(0.0):
             names += f"; others {_pct(others)}"
-        lead = elements[0]
-        cause = CAUSE_LABELS.get(lead["main_cause"] or "", "").lower()
-        lead_share = lead["causes"].get(lead["main_cause"], 0) if cause else 0
-        tail = ""
-        if lead["main_cause"] == "done":
-            # a noun for the sentence: "is still down when the run ended"
-            # read as the downtime itself being down
-            cause = "time " + cause
-        if cause and lead_share >= 0.995:
-            tail = f" All of {lead['name']}'s downtime is {cause}."
-        elif cause:
-            tail = f" {lead['name']}'s outages are mostly {cause} ({_pct(lead_share)})."
-        parts.append(f"{_agree(len(elements))} {_pct(share)} of system downtime: "
+        tail = _lead_tail(elements[0], why)
+        of = ("mission-phase downtime" if attribution.get("phase_scope")
+              else "system downtime")
+        parts.append(f"{_agree(len(elements))} {_pct(share)} of {of}: "
                      f"{names}.{tail}")
     if system > 0:
         parts.insert(0 if system >= 0.5 else len(parts),
                      system_sentence(attribution, system))
+    note = mission_note(attribution)
+    if note:
+        parts.append(note)
     return " ".join(parts)
 
 
-def text_lines(attribution: dict[str, Any], n: int = 10) -> list[str]:
+def text_lines(attribution: dict[str, Any], n: int = 10,
+               why: str | None = None) -> list[str]:
     """The drivers as a plain-text table."""
     units = attribution.get("units") or ""
     system = attribution["system"]
-    lines = [caption(attribution), ""]
+    lines = [caption(attribution, why), ""]
     red, outs = system["red_time"]["mean"], system["outages"]["mean"]
     runs = attribution["runs"]
     lines.append(f"System down {red:,.4g} {units} a run in {outs:,.3g} outages "

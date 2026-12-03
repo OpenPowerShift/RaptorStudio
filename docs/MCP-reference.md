@@ -3387,6 +3387,17 @@ fractions). A phased model also gets `phases`, in phase order: time spent, syste
 time, interval availability, share of all downtime, the top starting
 elements and the cause split of that phase's time.
 
+`scope="mission"` (a phased model with a non-mission phase) counts the
+mission phases only: `elements`, `causes`, `system` and the caption
+leave out the time in non-mission phases, `phase_scope` names the
+phases left out and their share of all downtime (`excluded_share`), and
+`sequences`, `outage_durations`, `hierarchies` and `capacity` are
+dropped (they are not split by phase). Default `all`.
+
+When the top driver was mostly still down when its runs ended, the
+caption says why when the run's model is open (its spare pool ran out,
+it has no repair, it is an event), as the Story's advice does.
+
 `detail` is `summary` by default: each statistic is {mean, sem, n},
 numbers have six significant figures, and `sequences` and the capacity
 `elements` stop at `top` like the elements do. `full` returns the stored
@@ -3403,6 +3414,7 @@ replays the event log.
 | --- | --- | --- | --- | --- |
 | `detail` | string | no | `summary` | `summary`, `full` |
 | `run_id` | string | yes | — | — |
+| `scope` | string | no | `all` | `all`, `mission` |
 | `top` | integer | no | `10` | — |
 
 Parameter notes:
@@ -3744,6 +3756,12 @@ straight from the lost flow to its causes (no hierarchy roll-up
 needed), and `show_delivered=False` leaves out the delivered branch so
 a small loss fills the figure.
 
+`scope="mission"` draws `downtime-pareto`, `downtime-waterfall`,
+`frequency-duration` or `downtime-treemap` over the mission phases only
+(a phased model with a non-mission phase); the caption names the phases
+left out and their share of all downtime. Other charts refuse it
+(outage paths and the hierarchy roll-up are not split by phase).
+
 When the run's model has been edited since the run, the result says so
 (`stale: true` and a `stale_warning`).
 
@@ -3764,6 +3782,7 @@ When the run's model has been edited since the run, the result says so
 | `render_svg` | boolean | no | `false` | — |
 | `run` | integer | no | `1` | — |
 | `run_id` | string | yes | — | — |
+| `scope` | string | no | `all` | `all`, `mission` |
 | `show_delivered` | boolean | no | `true` | — |
 | `target` | number \| null | no | `null` | — |
 | `y_floor` | number \| null | no | `null` | — |

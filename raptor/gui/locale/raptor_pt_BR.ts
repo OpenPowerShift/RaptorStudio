@@ -10841,6 +10841,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>falhas por execução</translation>
     </message>
     <message>
+      <source>share of the row's downtime</source>
+      <translation>parcela da inatividade da linha</translation>
+    </message>
+    <message>
       <source>The charts over time use all %1 recorded rows, from %2; each run is reduced to about %3 points for drawing, keeping its highs, lows and ends. Export ▸ Save the recorded plot rows keeps every row.</source>
       <translation>Os gráficos ao longo do tempo usam todas as %1 linhas registradas, de %2; cada execução é reduzida a cerca de %3 pontos para o desenho, mantendo seus máximos, mínimos e extremos. Exportar ▸ Salvar as linhas gravadas do gráfico mantém todas as linhas.</translation>
     </message>
@@ -11073,12 +11077,16 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Nenhuma inatividade dentro de %1 é dividida por fase.</translation>
     </message>
     <message>
-      <source>%1 starts the largest share (%2 of downtime).</source>
-      <translation>%1 inicia a maior parcela (%2 da inatividade).</translation>
+      <source>%1 starts the largest share (%2 of system downtime).</source>
+      <translation>%1 inicia a maior parcela (%2 do tempo de inatividade do sistema).</translation>
     </message>
     <message>
-      <source>The commonest start is %1 (%2 of downtime).</source>
-      <translation>O início mais comum é %1 (%2 da inatividade).</translation>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of system downtime.</source>
+      <translation>O início mais comum é %1, %2: as interrupções que começaram assim somam %3 do tempo de inatividade do sistema.</translation>
+    </message>
+    <message>
+      <source>The commonest start is %1, %2: outages that began this way hold %3 of %4's downtime.</source>
+      <translation>O início mais comum é %1, %2: as interrupções que começaram assim somam %3 da inatividade de %4.</translation>
     </message>
     <message>
       <source>No outage was recorded.</source>
@@ -11093,8 +11101,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1; %2 de inatividade atribuída a elas.</translation>
     </message>
     <message>
-      <source>No downtime in this run is attributed to the named hierarchies; the unassigned row is the %1 the system was down.</source>
-      <translation>Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; a linha não atribuída corresponde aos %1 em que o sistema ficou parado.</translation>
+      <source>No downtime in this run is attributed to the named hierarchies; the system was down %1.</source>
+      <translation>Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; o sistema ficou parado %1.</translation>
+    </message>
+    <message>
+      <source>%1 of this run's downtime is not inside a hierarchy.</source>
+      <translation>%1 da inatividade desta execução não está dentro de uma hierarquia.</translation>
     </message>
     <message>
       <source>The one run reached %1.</source>
@@ -11357,8 +11369,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 execuções-ano; nenhuma meta foi definida.</translation>
     </message>
     <message>
-      <source>%1 of the %2 dots are at %3.</source>
-      <translation>%1 dos %2 pontos estão em %3.</translation>
+      <source>%1 of the %2 run-years are at %3.</source>
+      <translation>%1 das %2 execuções-ano estão em %3.</translation>
+    </message>
+    <message>
+      <source>%1 of the run-years are at %2.</source>
+      <translation>%1 das execuções-ano estão em %2.</translation>
     </message>
     <message>
       <source>%1 occupies the largest area (%2 of %3).</source>
