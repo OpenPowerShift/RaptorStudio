@@ -164,6 +164,7 @@ def test_ok_applies_as_one_undo_step_and_marks_dirty(win, monkeypatch):
     assert _system_comment(win) == "edited in the dialog"
     assert _row(win)["SysStreamsArray"] != before["SysStreamsArray"]
     assert win._undo_stack.index() == index + 1
+    assert win._undo_stack.undoText() == "System settings"
     assert win._dirty is True
     win._undo_stack.undo()
     QApplication.processEvents()
@@ -344,3 +345,13 @@ def test_a_switched_on_developer_option_is_never_hidden(win, monkeypatch):
         assert _prefs(win, monkeypatch, look)["shown"]
     finally:
         dev_settings.clear()
+
+
+def test_a_comment_only_change_is_one_labelled_step(win, monkeypatch):
+    index = win._undo_stack.index()
+    _run_dialog(monkeypatch, win,
+                lambda dlg: _comment_box(dlg).setText("only the comment"))
+    assert _system_comment(win) == "only the comment"
+    assert win._undo_stack.index() == index + 1
+    assert win._undo_stack.undoText() == "System settings"
+    assert win._dirty is True

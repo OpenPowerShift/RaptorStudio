@@ -20,6 +20,7 @@ from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.ui import settings
 from raptor.gui.resources.scale import SCALE_STEPS, normalise_scale
 from raptor.gui.ui.main_window import _TERMINATION_CHOICES
+from raptor.gui.ui.diagram_commands import apply_row_edits
 from raptor.gui.ui.modality import exec_dialog
 from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
@@ -1408,17 +1409,20 @@ def show_system_config(win):
     if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
         return
 
-    # Write back through the same undoable writers the rest of the window
-    # uses, as ONE undo step (a macro around the row and comment edits).
+    # Write back as ONE undo step through the row-edit helper (one owner
+    # for multi-field row edits, with the "System settings" label). The
+    # system comment lives in another section, so it rides in the same
+    # step as an extra command.
+    from raptor.gui.ui.diagram_commands import RowCellCmd, TableRowCmd
     row = section.rows[0]
-    updates = {}
+    edits = []
     new_units = units_edit.currentText().strip()
-    if new_units and new_units != cfg.units:
-        updates["units"] = new_units
+    if new_units:
+        edits.append(("units", new_units))
     for column, on in (("IgnoreStartFail", startfail_cb.isChecked()),
                        ("ShowNegErrMsg", neg_cb.isChecked())):
         if on != (str(row.get(column, "0")).strip() not in ("", "0")):
-            updates[column] = "1" if on else "0"
+            edits.append((column, "1" if on else "0"))
     new_streams = [-sp.value() if cb.isChecked() else sp.value()
                    for sp, cb in zip(stream_spins, stream_anti)]
     old_streams = []
@@ -1430,19 +1434,28 @@ def show_system_config(win):
     # Compared as numbers: the file may space or pad the list differently,
     # and an unchanged OK must not add an undo step.
     if new_streams != old_streams:
-        updates["SysStreamsArray"] = " ".join(str(n) for n in new_streams)
+        edits.append(("SysStreamsArray",
+                      " ".join(str(n) for n in new_streams)))
+    view = win._diagram_dock.view
+    also: list[Any] = []    # RowCellCmd or TableRowCmd
     new_comment = comment_edit.text().strip()
-    comment_changed = new_comment != sys_comment
-    if updates or comment_changed:
-        stack = win._diagram_dock.view._stack
-        stack.beginMacro("Project settings")
-        try:
-            if updates:
-                win._on_system_config_changed(updates)
-            if comment_changed:
-                win._on_system_comment_changed(new_comment)
-        finally:
-            stack.endMacro()
+    if new_comment != sys_comment and comment_section is not None:
+        at = next((i for i, r in enumerate(comment_section.rows)
+                   if r.get("Type") == "System"), None)
+        if at is not None:
+            also.append(RowCellCmd(view, "COMMENTS", at, "Comment",
+                                   sys_comment, new_comment))
+        else:
+            also.append(TableRowCmd(
+                view, "COMMENTS",
+                {"Type": "System", "ID": "", "Name": "",
+                 "Comment": new_comment},
+                len(comment_section.rows), True))
+    # The helper counts the cells it changed; a comment-only edit is a
+    # step too (it rides in `also`).
+    if apply_row_edits(view, "SYSTEM_DATA", 0, row, edits,
+                       "System settings", also=also) or also:
+        win._after_system_settings_edit()
         win._mark_dirty()
         win._statusbar.showMessage("Project settings updated", 4000)
     if want_run_panel:

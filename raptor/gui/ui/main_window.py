@@ -1868,8 +1868,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         v = self._diagram_dock.view
         apply_row_edits(v, "SYSTEM_DATA", 0, row, list(updates.items()),
                         "System settings")
-        # The edit came from the Inspector page itself: do not rebuild it
-        # (that would reset scroll and focus on every stream change).
+        self._after_system_settings_edit()
+        self._statusbar.showMessage("System settings updated", 4000)
+
+    def _after_system_settings_edit(self) -> None:
+        """Refresh every readout of SYSTEM_DATA after an edit to it (the
+        Inspector page, the Run panel or the Project Settings dialog)."""
+        # Do not rebuild the Inspector page here (that would reset scroll
+        # and focus on every stream change made in it).
         self._sync_settings_from_model(refresh_inspector=False)
         units = self._current_units()
         if hasattr(self, "_units_chip"):
@@ -1878,7 +1884,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Inspector's field labels and the Data Tables' time columns.
         self._inspector.set_rbd(self._rbd)
         self._data_tables.set_units(units)
-        self._statusbar.showMessage("System settings updated", 4000)
 
     def _on_system_comment_changed(self, text: str) -> None:
         """Write the system comment through the undoable row writer."""
