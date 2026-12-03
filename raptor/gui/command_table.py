@@ -782,7 +782,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_block_defaults_action",
         text="Block Defaults…",
         icon="form_defaults_icon:text",
-        tooltip="Set the default failure/repair distribution for NEW blocks",
+        tooltip=("Set the failure and repair distributions and sparing a NEW "
+                 "block starts with"),
         handler="_edit_block_defaults",
         enabled_when="model_open"),
     CommandSpec(

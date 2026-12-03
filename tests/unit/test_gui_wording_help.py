@@ -93,7 +93,7 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
 
 def test_block_defaults_and_preferences_open_their_own_sections():
     from raptor.gui.ui.dialog_help import help_target
-    assert help_target("Block Defaults") == ("manual.html", "block-defaults")
+    assert help_target("New block: failure, repair and sparing") == ("manual.html", "block-defaults")
     assert help_target("Preferences") == ("manual.html", "preferences")
     # a title with a detail after the dash is looked up by its name
     assert help_target("Rates — Use a Saved Rate") == help_target("Rates")

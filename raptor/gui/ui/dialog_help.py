@@ -1,7 +1,7 @@
 """The Help button on the model's table dialogs, and where each one opens.
 
 Every table dialog (Spare Pools, Resources, Triggers, Phases, Rates,
-Project Health, Block Defaults, Preferences, ...) carries the same Help
+Project Health, New block (Block Defaults), Preferences, ...) carries the same Help
 button. It opens the bundled documentation in the in-app help viewer at the
 section that covers the dialog; a dialog with no entry here falls back to
 F1 context help (the reference manual).
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QPushButton, QWidget
 DIALOG_HELP: dict[str, tuple[str, str]] = {
     "Preferences": ("manual.html", "preferences"),
     "Project Settings": ("manual.html", "system-settings"),
-    "Block Defaults": ("manual.html", "block-defaults"),
+    "New block: failure, repair and sparing": ("manual.html", "block-defaults"),
     "Mass Edit": ("manual.html", "mass-edit"),
     "Spare Pools": ("book.html", "ch-sparing"),
     "Resource Pools": ("manual.html", "_reliability_data"),

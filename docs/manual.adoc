@@ -229,13 +229,15 @@ N rows?” (with a Don't ask again box, which lasts until you quit).
   all selected rows. In a cell editor Ctrl+V pastes text as usual.
 
 [[block-defaults]]
-== Block Defaults
+== New block: failure, repair and sparing
 
-*Data ▸ Block Defaults* sets what a block you add to the diagram starts with: its
+*Data ▸ Block Defaults* opens *New block: failure, repair and sparing*, which sets
+what a block you add to the diagram starts with: its
 failure and repair distributions (all three parameters, labelled for the law you
 pick, with the resulting Mean and Std Dev shown) and its sparing type. *Reset
 Defaults* returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares).
+infinite spares). It covers only these: a new block's preventive maintenance,
+dependency and cost values come from the model (its template block row), not from here.
 
 **Block template** starts from a block of a library: after *Data ▸ Import Library*
 the list holds *Default* plus every block in that library, and choosing one fills
@@ -524,7 +526,7 @@ references are kept in developer/API output, not shown in the UI.
 * **A distribution change keeps the mean.** When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, Block Defaults and Mass Edit), the new one starts with valid
+spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
 parameters that give the **same mean** as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.
