@@ -165,8 +165,10 @@ class DistroEditor(QWidget):
         # Labels don't survive a layout teardown, so always make fresh ones.
         self._stats_labels = (QLabel("—"), QLabel("—"))
         mean_lbl, sd_lbl = self._stats_labels
-        form.addRow(f"Mean{self._u_suffix()}:", mean_lbl)
-        form.addRow(f"Std Dev{self._u_suffix()}:", sd_lbl)
+        # The unit is in the label (the SHOWN unit, as the numbers are), so
+        # the numbers carry none: "Mean (hours): 288", not "288 (hours)".
+        form.addRow(f"Mean{self._shown_suffix()}:", mean_lbl)
+        form.addRow(f"Std Dev{self._shown_suffix()}:", sd_lbl)
         if self._label_width:
             for r in range(form.rowCount()):
                 item = form.itemAt(r, QFormLayout.ItemRole.LabelRole)
@@ -289,15 +291,16 @@ class DistroEditor(QWidget):
         # own docstring claims parity with the Inspector's forms. The
         # Inspector's `_distribution_params_row` already converted; now both do, and both
         # label with the SHOWN unit.
-        shown_suffix = self._shown_suffix()
+        from raptor.api.advisor.text import fmt_num
         for lbl, val in ((mean_lbl, mean_v), (sd_lbl, sd_v)):
             if val is None:
                 lbl.setText("—")
             elif isinstance(val, str):
                 lbl.setText(val)
             else:
-                shown = self._to_display(val)
-                lbl.setText(f"{shown:.4g}{shown_suffix}")
+                # Thousands separated, as the tables and the report show
+                # it ("328,500", not "3.285e+05"); the unit is in the label.
+                lbl.setText(fmt_num(self._to_display(val), 4))
 
     # ---- public API ------------------------------------------------
 

@@ -515,7 +515,10 @@ class InspectorRowsMixin(_Base):
                 else:
                     shown = native_to_display(val, native_units,
                                               display_unit)
-                    lbl.setText(f"{shown:.4g}{u_stats}")
+                    # Thousands separated ("328,500", not "3.285e+05");
+                    # the unit is already in the row's label.
+                    from raptor.api.advisor.text import fmt_num
+                    lbl.setText(fmt_num(shown, 4))
         _refresh()
         original_on_commit = on_commit
 
