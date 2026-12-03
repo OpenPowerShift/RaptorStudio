@@ -1181,7 +1181,7 @@ familiar bell curve.</p>
 stays dead. There is no repair shop in the woods.</p>
 </li>
 <li>
-<p>The simulation settings (in <strong>Model Explorer → Project Settings</strong>)
+<p>The run settings (in the <strong>Run panel</strong>, <strong>Simulate → Run Settings…</strong>)
 say: stop at <strong>48 hours</strong>, do <strong>10 trials</strong>.</p>
 </li>
 </ul>
@@ -4741,7 +4741,8 @@ matter.</p>
 <div class="sect2">
 <h3 id="_find_the_steady_state">10.5. Find the steady state</h3>
 <div class="paragraph">
-<p>Open <strong>Project Settings</strong>. Stretch the mission from 200 to <strong>2200
+<p>Open the <strong>Run panel</strong> (<strong>Simulate → Run Settings…</strong>), the one place run
+length and trials are set. Stretch the run length from 200 to <strong>2200
 hours</strong> — long enough that the first 200 "new machine" hours become a
 small fraction of the whole — and run 200 trials again.</p>
 </div>
@@ -4780,8 +4781,7 @@ behaviour it actually has, most of the time, once "new" has worn off.</p>
 <div class="paragraph">
 <p>Stretching the mission and eyeballing the drift works, but it mixes
 the honeymoon back in — it is diluted, not gone. RAPTOR Studio has a
-sharper tool: <strong>Statistics start time</strong>, in the same Project Settings
-dialog. Set it to <strong>2000 hours</strong> (keep the mission at 2200) and run
+sharper tool: <strong>Statistics from</strong>, in the same Run panel. Set it to <strong>2000 hours</strong> (keep the mission at 2200) and run
 again:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -7751,8 +7751,8 @@ anywhere else buys almost nothing.</p>
 <div class="sect2">
 <h3 id="_open_the_model_5">18.5. Open the model</h3>
 <div class="paragraph">
-<p>Load <code>models/VanFlat.rbds</code>. In <strong>Model → Project Settings</strong>, tick
-<strong>Weak Link analysis</strong> and Apply. That one checkbox tells the engine
+<p>Load <code>models/VanFlat.rbds</code>. In the <strong>Run panel</strong> (<strong>Simulate → Run
+Settings…</strong>), tick <strong>Weak Link</strong> under Analysis. That one checkbox tells the engine
 to keep a per-part timesheet: hours running, hours under repair, per
 trial.</p>
 </div>
@@ -14271,7 +14271,8 @@ says need simulation or a Markov/Petri model.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>RAPTOR Studio has a handful of diagnostic features that add a file, a line or a column to the
-output. Each is an ordinary option, <strong>off by default</strong>, under <strong>Preferences &gt; Developer</strong>. On the command line, set them
+output. Each is an ordinary option, <strong>off by default</strong>, under <strong>Preferences &gt; Developer</strong>; that section is hidden until you tick <strong>Show developer options</strong> at the
+bottom of Preferences (it also shows whenever one of the options is on). On the command line, set them
 with <code>--dev-features LIST</code> (or the <code>RAPTOR_DEV_FEATURES</code> environment variable), for example
 <code>--dev-features random_draw_count,event_log_filter=block+phase</code>; <code>all</code> turns on every option
 that only adds a line or column to an existing output.</p>
