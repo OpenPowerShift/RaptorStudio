@@ -41,3 +41,28 @@ def exec_dialog(dlg: QDialog) -> int:
     i18n.name_dialog(dlg)
     dlg.setWindowModality(Qt.WindowModality.WindowModal)
     return dlg.exec()
+
+
+def exec_once(owner, key: str, make) -> int | None:
+    """Run the dialog `make()` builds unless one for `key` is already open
+    over `owner`: that one is raised and focused instead, and None is
+    returned. Two editors over one table invited lost edits, as whichever
+    applied last won (a second Resources window could be opened while the
+    first was still up)."""
+    open_now: dict = owner.__dict__.setdefault("_open_table_dialogs", {})
+    current = open_now.get(key)
+    if current is not None:
+        try:
+            if current.isVisible():
+                current.raise_()
+                current.activateWindow()
+                return None
+        except RuntimeError:          # its C++ side is already gone
+            pass
+    dlg = make()
+    open_now[key] = dlg
+    try:
+        return exec_dialog(dlg)
+    finally:
+        if open_now.get(key) is dlg:
+            del open_now[key]

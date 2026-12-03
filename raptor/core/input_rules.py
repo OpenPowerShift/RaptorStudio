@@ -891,16 +891,40 @@ def _node_phase_row(row: dict, n: int, out: list[Violation]) -> None:
 def _check_triggers(rbd, out: list[Violation]) -> None:
     """`TrigBoxObj.BeSelected`."""
     for row in _all_rows(rbd, "TRIGGERS"):
-        name = str(row.get("TriggerName", ""))
-        s = _Scope(out, "trigger", "dialog", f"Trigger '{_short(name)}'")
-        s.name(name, "The trigger name cannot be blank.",
-               "A trigger name can't have blank spaces.", "The trigger name must be at most 20 characters.")
-        s.outside("stagger", _num(row, "InitUsed"), 0.0, _BIG,
-                  "The stagger value must be between 0 and 999,999,999.999999.")
-        code = _int(row, "Dist")
-        if code == 16:     # the port's text: see _block_distributions
-            s.add("dist_offered", "Empirical is not offered for a trigger: only a "
-                  "block's failure and repair laws can hold data points.")
+        _check_trigger(row, out)
+
+
+def _check_trigger(row: dict, out: list[Violation]) -> None:
+    name = str(row.get("TriggerName", ""))
+    s = _Scope(out, "trigger", "dialog", f"Trigger '{_short(name)}'")
+    s.name(name, "The trigger name cannot be blank.",
+           "A trigger name can't have blank spaces.", "The trigger name must be at most 20 characters.")
+    s.outside("stagger", _num(row, "InitUsed"), 0.0, _BIG,
+              "The stagger value must be between 0 and 999,999,999.999999.")
+    # Repeats is a check box in Raptor 7's trigger dialog (`repChkBox`),
+    # saved as 0 or 1 and read back as `Repeats = (value = 1)`: any other
+    # number is "fire once" to the engine, however large. The port's text.
+    repeats = _num(row, "Repeats")
+    if repeats is not None and repeats not in (0.0, 1.0):
+        s.add("repeats", "Repeats must be 0 (fire once) or 1 (fire again "
+              "after every firing).")
+    code = _int(row, "Dist")
+    if code == 16:     # the port's text: see _block_distributions
+        s.add("dist_offered", "Empirical is not offered for a trigger: only a "
+              "block's failure and repair laws can hold data points.")
+
+
+def dialog_row_violations(section: str, row: dict, units: str = "") -> list[Violation]:
+    """The rules one row of a pool or trigger dialog breaks on its own
+    (SPARE_POOL_DATA, RESOURCE_DATA, TRIGGERS; [] for any other section)."""
+    out: list[Violation] = []
+    if section == "SPARE_POOL_DATA":
+        _check_spare_pool(row, out)
+    elif section == "RESOURCE_DATA":
+        _check_resource(row, units, out)
+    elif section == "TRIGGERS":
+        _check_trigger(row, out)
+    return out
 
 
 def _check_spare_pool(row: dict, out: list[Violation]) -> None:

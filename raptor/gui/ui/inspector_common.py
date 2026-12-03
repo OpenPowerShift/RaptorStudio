@@ -334,3 +334,45 @@ _ANCHOR_LOCATION_LABELS = {
 def _vbox(layout: QLayout | None) -> QVBoxLayout:
     """The page layouts the inspector tabs build are all QVBoxLayouts; the stubs return `QLayout | None`."""
     return cast(QVBoxLayout, req(layout))
+
+
+def explain_spin_refusals(root: QWidget, report: Callable[[str], None]) -> None:
+    """Make every spin box under `root` say why it put a typed number back.
+
+    A spin box refuses a number outside its range by restoring the old one
+    when editing ends, with no word to the user ("Standby stress" given -1
+    showed 0.0000 again). The text typed is remembered as it is edited; if
+    it was not a number the box accepts, `report` gets one line naming the
+    field and its range. Wired once per box."""
+    from PySide6.QtGui import QValidator
+    from PySide6.QtWidgets import QAbstractSpinBox, QDoubleSpinBox, QFormLayout
+    from raptor.api.advisor.text import fmt_num
+    for spin in root.findChildren(QAbstractSpinBox):
+        if spin.property("_explains_refusal") or not hasattr(spin, "minimum"):
+            continue
+        spin.setProperty("_explains_refusal", True)
+        name = spin.accessibleName()
+        if not name:
+            parent = spin.parentWidget()
+            form = parent.layout() if parent is not None else None
+            label = (form.labelForField(spin)
+                     if isinstance(form, QFormLayout) else None)
+            name = label.text().rstrip(":") if isinstance(label, QLabel) else ""
+        typed: dict[str, str] = {}
+        edit = spin.lineEdit()
+        edit.textEdited.connect(lambda text, t=typed: t.__setitem__("text", text))
+
+        def finished(sp: Any = spin, t: dict = typed, what: str = name) -> None:
+            text = t.pop("text", None)
+            if text is None:
+                return
+            state = sp.validate(text, len(text))[0]
+            if state == QValidator.State.Acceptable:
+                return
+            lo, hi = sp.minimum(), sp.maximum()
+            if isinstance(sp, QDoubleSpinBox):
+                bounds = f"{fmt_num(lo, 6)} and {fmt_num(hi, 6)}"
+            else:
+                bounds = f"{lo:,} and {hi:,}"
+            report(f"{what or 'This value'} must be between {bounds}")
+        spin.editingFinished.connect(finished)

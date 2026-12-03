@@ -216,6 +216,8 @@ class DataTablesEditMixin(_Base):
             for j in range(3)]
         err = validate_distro_params(distro, vals, use)
         if err is not None:
+            # Say why the cell went back (the status bar), not just revert.
+            self.validation_failed.emit(err)
             return False
         if which == "F":
             req(self._view).set_block_fail_params(bid, vals)
@@ -242,6 +244,8 @@ class DataTablesEditMixin(_Base):
         vals[index] = value
         err = validate_distro_params(distro, vals, use)
         if err is not None:
+            # Say why the cell went back (the status bar), not just revert.
+            self.validation_failed.emit(err)
             return False
         if which == "F":
             req(self._view).set_block_fail_params(bid, vals)
