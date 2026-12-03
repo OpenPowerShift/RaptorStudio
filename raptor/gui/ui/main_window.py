@@ -459,13 +459,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # piece of state that `_on_theme_changed` normally mirrors: the
         # View menu action, or a dark-mode launch left it unchecked and
         # labelled "Dark Theme" while the window was already dark.
-        self._theme_action.blockSignals(True)
-        self._theme_action.setChecked(theme.is_dark)
-        if theme.is_dark:
-            self._theme_action.setText("Light Theme")
-        else:
-            self._theme_action.setText("Dark Theme")
-        self._theme_action.blockSignals(False)
+        self._sync_theme_action(theme.is_dark)
         # The whole window tree exists now (ribbon, docks, run panel, results
         # and inspector): translate its English literals once. Data-driven
         # action text and tooltips were translated where the registry built
@@ -2469,15 +2463,23 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if dock is not None:
             dock.setMinimumSize(px(340), 1)
 
+    def _sync_theme_action(self, dark: bool) -> None:
+        """View ▸ Dark Theme is a checkable toggle named for the state it
+        turns on, like Preferences' "Dark theme" box: ticked when dark.
+        It used to rename itself "Light Theme" while dark, so the button
+        named the action and the Preferences box named the state."""
+        action = self._theme_action
+        action.blockSignals(True)
+        action.setChecked(dark)
+        action.setText(i18n.tr("Dark Theme", "Command"))
+        self._commands.set_tooltip(action, i18n.tr(
+            "Theme: Dark. Click to switch to Light." if dark else
+            "Theme: Light. Click to switch to Dark.", "Command"))
+        action.blockSignals(False)
+
     def _on_theme_changed(self, dark: bool):
         self._refresh_overlay_combo()
-        self._theme_action.blockSignals(True)
-        self._theme_action.setChecked(dark)
-        if dark:
-            self._theme_action.setText("Light Theme")
-        else:
-            self._theme_action.setText("Dark Theme")
-        self._theme_action.blockSignals(False)
+        self._sync_theme_action(dark)
         self.setStyleSheet(global_stylesheet())
         self._size_inspector_dock()
         c = active_colour()

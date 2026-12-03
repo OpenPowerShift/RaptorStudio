@@ -1795,7 +1795,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Dark Theme",
-   "tooltip": "Toggle light/dark theme"
+   "tooltip": "Theme: Light. Click to switch to Dark."
   },
   "_undo_action": {
    "checkable": false,

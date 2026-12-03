@@ -167,7 +167,5 @@ tables show them verbatim. Ribbon key tips are fixed letters in
 so its tooltip says *Alt e depois F* even though the English source still
 says *then E*.
 
-Known untranslated strings outside the catalogue: the theme action
-alternates between the catalogued *Dark Theme* and the runtime-composed
-*Light Theme*, which has no entry, and status messages built from
-f-strings keep their English fixed parts (see *Remaining gaps*).
+Known untranslated strings outside the catalogue: status messages built
+from f-strings keep their English fixed parts (see *Remaining gaps*).

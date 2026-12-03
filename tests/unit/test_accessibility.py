@@ -311,7 +311,11 @@ def test_a_dark_launch_states_the_theme_action_and_repairs_the_scale(qapp):
             assert theme.scale == D.SCALE_MAX
             assert settings.get_int("appearance/ui_scale") == D.SCALE_MAX
             assert w._theme_action.isChecked()
-            assert w._theme_action.text() == "Light Theme"
+            # G26: the toggle names the state (ticked = dark), as the
+            # Preferences box does; the tooltip says what a click does.
+            assert w._theme_action.text() == "Dark Theme"
+            assert w._theme_action.toolTip().startswith(
+                "Theme: Dark. Click to switch to Light.")
         finally:
             w._dirty = False
             w.close()
