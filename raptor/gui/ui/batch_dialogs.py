@@ -1052,11 +1052,23 @@ class CompareDialog(_BatchDialog):
         lay.addLayout(models)
         lay.addLayout(form)
         lay.addWidget(self._plan)
+        lay.addWidget(self._empty_note(), 1)
+        self._table.setVisible(False)
         lay.addWidget(self._table, 1)
         lay.addWidget(self._progress)
         lay.addLayout(self._buttons)
         self.resize(760, 560)
         self._update_plan()
+
+    def _empty_note(self) -> QLabel:
+        """Until a run there is nothing to tabulate: a sentence, not an
+        empty grid whose only cell was the column number "1"."""
+        self._empty = QLabel("The results appear here after Run, one column "
+                             "per model.")
+        self._empty.setObjectName("SectionNote")
+        self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._empty.setWordWrap(True)
+        return self._empty
 
     def add_paths(self, paths: list[str]) -> None:
         here = os.path.abspath(self._win._current_file or "")
@@ -1174,7 +1186,7 @@ class CompareDialog(_BatchDialog):
             self.add_paths(dlg.selectedFiles())
 
     def _on_selection(self) -> None:
-        picked = bool(self._list.selectedItems())
+        picked = bool(self._list.selectedItems()) and bool(self._files)
         self._remove.setEnabled(picked and self._add.isEnabled())
         self._whats_diff.setEnabled(picked)
 
@@ -1199,6 +1211,11 @@ class CompareDialog(_BatchDialog):
 
     def _update_plan(self) -> None:
         n = 1 + len(self._files)
+        running = self._job is not None and self._job.is_running()
+        # One model has nothing to be compared with: Run and What's
+        # different? wait for a second.
+        self._run_btn.setEnabled(n >= 2 and not running)
+        self._on_selection()
         if n < 2:
             self._plan.setText("Add at least one more model to compare "
                                "with this one.")
@@ -1245,6 +1262,8 @@ class CompareDialog(_BatchDialog):
     def _show_results(self) -> None:
         job = self._job
         entries = job.results if job is not None else []
+        self._empty.setVisible(False)
+        self._table.setVisible(True)
         labels = ["This model"] + model_labels(self._files)
         rows = list(METRICS) + _optional_rows(entries)
         optional = {key for key, _, _ in OPTIONAL_METRICS}

@@ -509,10 +509,13 @@ def open_rates_dialog(win) -> None:
     """Ribbon entry point -- full manage (add/edit/delete)."""
     if getattr(win, "_rbd", None) is None:
         return
-    dlg = RatesDialog(win, win._rbd, win._mark_dirty, picker=False,
-                      view=win._diagram_dock.view)
-    dlg.resize(640, 400)
-    exec_dialog(dlg)
+    def make() -> RatesDialog:
+        dlg = RatesDialog(win, win._rbd, win._mark_dirty, picker=False,
+                          view=win._diagram_dock.view)
+        dlg.resize(640, 400)
+        return dlg
+    from raptor.gui.ui.modality import exec_once
+    exec_once(win, "RATES", make)
 
 
 def pick_rate(parent, rbd, mark_dirty) -> str | None:

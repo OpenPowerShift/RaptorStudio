@@ -9,7 +9,6 @@ macro of RowCellCmds; Add/Delete push TableRowCmd. Distribution fields
 are a combo + per-label parameter boxes exactly like the Inspector.
 """
 from __future__ import annotations
-from raptor.gui.ui.modality import exec_dialog
 
 from typing import Any
 
@@ -111,9 +110,16 @@ _SPECS: dict[str, dict[str, Any]] = {
             ("Trigger name", "TriggerName", "str"),
             ("Frequency distribution", "Dist", "dist"),
             ("Offset before first firing", "InitUsed", "float"),
-            ("Repeats (0 = fire once)", "Repeats", "int"),
+            # A check box, as in Raptor 7's trigger dialog (`repChkBox`):
+            # the file holds 0 or 1 and the engine reads only "repeats or
+            # not". A count box here accepted -1 and suggested counts.
+            ("Repeats", "Repeats", "bool"),
         ],
         "time_fields": {"InitUsed"},
+        "tips": {
+            "Repeats": "On: the trigger fires again after every firing, "
+                       "for the whole run. Off: it fires once.",
+        },
     },
     "PHASES": {
         "title": "Phases",
@@ -354,10 +360,34 @@ class _EntityDialog(QDialog):
         row = getattr(self, "_form_row", None)
         if note is None or row is None:
             return
-        sentence = plain_english_summary(self.section, row, self.units,
-                                        self.currency)
+        sentence = plain_english_summary(self.section, self._summary_row(row),
+                                         self.units, self.currency)
         if sentence:
             note.setText(sentence)
+
+    def _summary_row(self, row: dict) -> dict:
+        """The row the plain-language summary describes: `row`, except that
+        a field holding a value Apply would refuse shows its last accepted
+        value ("starts with -1 spares" described an impossible pool)."""
+        from raptor.core.input_rules import dialog_row_violations
+
+        def broken(r: dict) -> set:
+            return {v.key for v in dialog_row_violations(self.section, r, self.units)}
+        if not broken(row):
+            return row
+        key_col = self.spec["key"]
+        orig = self._orig_keys.get(id(row))
+        live = next((r for r in self.win._rbd.sections[self.section].rows
+                     if r.get(key_col) == orig), None) if orig is not None else None
+        accepted = dict(live if live is not None
+                        else DataTablesDock._KEYED_TEMPLATES[self.section])
+        shown = dict(accepted)
+        for _label, col, _kind in self.spec["fields"]:
+            trial = dict(shown)
+            trial[col] = row.get(col, "")
+            if broken(trial) <= broken(shown):
+                shown = trial
+        return shown
 
     def _on_editor_changed(self):
         """Buffer an editor edit: mark dirty, collect into the buffer
@@ -390,8 +420,8 @@ class _EntityDialog(QDialog):
             self.form.addRow(QLabel("(no entries — press Add)"))
             return
         units = self.units
-        sentence = plain_english_summary(self.section, row, units,
-                                          self.currency)
+        sentence = plain_english_summary(self.section, self._summary_row(row),
+                                         units, self.currency)
         if sentence:
             note = QLabel(sentence)
             note.setWordWrap(True)
@@ -703,6 +733,9 @@ def open_pool_dialog(win, section: str) -> None:
     the Inspector's contextual "Manage…" buttons."""
     if getattr(win, "_rbd", None) is None:
         return
-    dlg = _EntityDialog(win, section)
-    dlg.resize(900, dlg.wanted_height())
-    exec_dialog(dlg)
+    def make() -> _EntityDialog:
+        dlg = _EntityDialog(win, section)
+        dlg.resize(900, dlg.wanted_height())
+        return dlg
+    from raptor.gui.ui.modality import exec_once
+    exec_once(win, section, make)

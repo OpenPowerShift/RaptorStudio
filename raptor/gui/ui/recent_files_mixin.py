@@ -8,6 +8,7 @@ from raptor.gui.ui.window_support import _OverlayKeeper
 
 from raptor.gui.ui import msgbox
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import (Qt, QPoint)
 from PySide6.QtWidgets import (
@@ -56,6 +57,7 @@ class RecentFilesMixin(_Base):
         def _open_model_any(self, path: str) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refuse_during_run(self, what: str) -> bool: ...
+        _untitled_name: str | None
         _statusbar: PySide6.QtWidgets.QStatusBar
 
     def _show_backstage(self, page: str = "Home") -> None:
@@ -103,6 +105,8 @@ class RecentFilesMixin(_Base):
             msgbox.critical(self, "Open Failed", f"Could not open {file_name}:\n\n{e}")
             return
         self._load_into_app(rbd, None)
+        # Save As proposes the example's own name, not "Untitled".
+        self._untitled_name = Path(file_name).stem
         self._statusbar.showMessage(
             f"Opened the example {file_name} as a new model — Save As to keep "
             f"your changes", 8000)

@@ -275,8 +275,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "resource is in use",
         "Phases": "Number of mission phases this resource pool spans",
         "ID": "Internal trigger id (read-only)",
-        "Repeats": "0 = fires once; otherwise how many times this "
-            "trigger repeats",
+        "Repeats": "1 = fires again after every firing; 0 = fires once",
         "First use offset": "Offset before this trigger's first firing",
         "Distribution": "Distribution for this row's frequency/length "
             "(Triggers) or duration (Phases)",

@@ -1177,8 +1177,13 @@ class TableCellCmd(_ViewCmd):
         sec = v._rbd_ref.sections.get(self.section)
         if sec is None:
             return
+        key = self.key_val
+        if self.col == self.key_col:
+            # A rename: the row is found under the name it has NOW, which
+            # is the new one when undoing.
+            key = self.old if value == self.new else self.new
         for r in sec.rows:
-            if r.get(self.key_col) == self.key_val:
+            if r.get(self.key_col) == key:
                 r[self.col] = value
                 break
         self._done()

@@ -231,6 +231,10 @@ class FileIoMixin(_Base):
         view.load_rbd(build_new_model("Closed"))
         view.clear_model()
         view.hiers.clear()
+        # The placeholder is not a model to draw on: a placing tool left
+        # armed put an orphan box on the empty canvas (G17).
+        view.has_model = False
+        view.tool_mode = "select"
         self._bump_model_revision()      # no model: nothing to reuse
         self._rbd = None
         self._current_file = None
@@ -362,6 +366,9 @@ class FileIoMixin(_Base):
         a click that lands during the rebuild cannot start a second Open.
         """
         self._dock_extents_at_load_start = self._current_dock_extents()
+        #: The name Save As proposes for a model with no file; an example
+        #: sets it (`_open_example`) after this load.
+        self._untitled_name: str | None = None
         #: The file's "Save results in this file" setting (see
         #: `results_file_mixin`): off until the file says otherwise.
         self._reset_results_setting()
@@ -1633,17 +1640,28 @@ class FileIoMixin(_Base):
             return False
 
     def _untitled_save_path(self) -> str:
-        """Where Save As starts for a model with no file: its title (or
-        "Untitled") in the folder of the most recent file, else Documents."""
+        """Where Save As starts for a model with no file: its title, else
+        the name of the example it was opened from (or "Untitled"), in the
+        folder of the most recent file, else Documents."""
         meta = getattr(self._rbd, "project_meta", None) or {}
         name = re.sub(r'[\\/:*?"<>|]+', "_", meta.get("name") or "") \
-            or "Untitled"
+            or getattr(self, "_untitled_name", None) or "Untitled"
         recent = [p for p in settings.get_list("files/recent") if p]
         folder = (os.path.dirname(recent[0]) if recent
                   else os.path.join(os.path.expanduser("~"), "Documents"))
         if not os.path.isdir(folder):
             folder = os.path.expanduser("~")
         return os.path.join(folder, name + ".rbds")
+
+    def _default_save_path(self, file_name: str) -> str:
+        """A full path for a Save/Export dialog that writes `file_name`
+        (an extension or a suffix such as "_data_table.xlsx" after the
+        model's name): the model's own name and folder; for a model with no
+        file, the name and folder Save As would propose. A bare name made
+        the dialog open in the program's working folder."""
+        base = self._current_file or self._untitled_save_path()
+        folder, stem = os.path.dirname(base), Path(base).stem
+        return os.path.join(folder, stem + file_name)
 
     def _save_file_as(self, suffix: str | None = None) -> bool:
         """Save under a new name. True when the file was written.
@@ -1652,13 +1670,14 @@ class FileIoMixin(_Base):
         file's own archive format, else .rbds."""
         if self._rbd is None or getattr(self, "_save_in_progress", False):
             return False
-        dlg = self._make_file_dialog("Save RBD File As", QFileDialog.AcceptMode.AcceptSave)
-        # Save As suggests .rbds even for legacy files, nudging users to
-        # the native format; plain Save keeps the file's own format
-        # unchanged.
+        dlg = self._make_file_dialog("Save Model As", QFileDialog.AcceptMode.AcceptSave)
+        # Save As suggests the open file's own format: docs/RBDS_FORMAT.md
+        # says a legacy .rbd "is re-saved as .rbd unless you explicitly
+        # Save As .rbds", and the dialog's filter already selects Classic
+        # RAPTOR for one. A model with no file gets .rbds.
         suggested = self._current_file or self._untitled_save_path()
-        suffix = suffix or (".rbdz" if str(suggested).lower().endswith(".rbdz")
-                            else ".rbds")
+        own = Path(str(suggested)).suffix.lower()
+        suffix = suffix or (own if own in (".rbdz", ".rbd") else ".rbds")
         stem = suggested.rsplit(".", 1)[0] if "." in suggested \
             else suggested
         suggested = stem + suffix
