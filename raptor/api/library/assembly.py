@@ -181,8 +181,23 @@ def insert_assembly(rbd: Any, part: PartType, *,
     made = {kind: [row.get("ID") for row in rows]
             for kind, rows in plan.new_rows.items() if rows}
     annotations = [dict(row) for kind, row in buffer if kind == "annotation"]
+    count = sum(len(ids) for ids in made.values())
+    links = len(plan.link_rows)
+    notes = list(notes)
+    # "inserted 3 blocks" read as "the group is back": say what arrived
+    if count > 1 and not links:
+        notes.append(
+            f"The {count} inserted elements have no links between them (the "
+            "assembly kept none: links to elements outside it, such as the "
+            "nodes that wired them, are not saved) and nothing links them to "
+            "the rest of the model: connect them before running.")
+    else:
+        notes.append(
+            "The copy is not linked to the rest of the model: connect it "
+            "before running.")
     return {"part": part.id, "name": part.name, "elements": made,
-            "count": sum(len(ids) for ids in made.values()),
+            "links": links,
+            "count": count,
             "renamed": renamed, "annotations": annotations, "notes": notes}
 
 
