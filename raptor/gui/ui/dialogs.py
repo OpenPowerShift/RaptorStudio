@@ -378,6 +378,11 @@ def _pref_row(form, label, widget, why, scope, reset=None, builtins=()):
         btn.setToolTip(f"Restore the default ({', '.join(builtins) or 'default'})")
         btn.setFixedWidth(_scaled(56))
         btn.clicked.connect(lambda _=False, w=widget, r=reset: r(w))
+        # A model setting with no model open cannot be reset either: the
+        # button stayed live and did nothing. (Other rows' widgets may be
+        # enabled later, e.g. Auto-save every, so they keep their Reset.)
+        if scope == "model":
+            btn.setEnabled(widget.isEnabled())
         lay.addWidget(btn)
     form.addRow(label, box)
     why_lbl = QLabel(why)
