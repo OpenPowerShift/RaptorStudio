@@ -69,7 +69,9 @@ def test_stored_attribution_agrees_with_the_engine(stored):
 def test_caption_and_table(stored):
     ws, mid = stored
     attribution = drivers.read(ws, run_api.run(ws, mid, seed=5, attribution=True).run_id)
-    assert drivers.caption(attribution).startswith("2 elements cause 100 % of system downtime: Pump")
+    # the 0.35 % second element is under the 1 % floor (C17): named as others
+    assert drivers.caption(attribution).startswith(
+        "1 element causes 99.6 % of system downtime: Pump 99.6 %; others ")
     lines = drivers.text_lines(attribution)
     assert any(line.startswith("Pump") and "Waiting for a spare" in line for line in lines)
     assert any("Pump (waiting for a spare) -> Pump (hands-on repair)" in line for line in lines)

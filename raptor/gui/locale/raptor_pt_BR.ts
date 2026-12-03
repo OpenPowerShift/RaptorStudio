@@ -9693,20 +9693,20 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>± %1 pts</translation>
     </message>
     <message>
-      <source>%1 members · %2 started outages</source>
-      <translation>%1 membros · %2 interrupções iniciadas</translation>
+      <source>%1 members · %2 elements started outages</source>
+      <translation>%1 membros · %2 elementos iniciaram interrupções</translation>
     </message>
     <message>
-      <source>%1 member · %2 started outages</source>
-      <translation>%1 membro · %2 interrupções iniciadas</translation>
+      <source>%1 member · %2 elements started outages</source>
+      <translation>%1 membro · %2 elementos iniciaram interrupções</translation>
     </message>
     <message>
-      <source>%1 members · %2 started outage</source>
-      <translation>%1 membros · %2 interrupção iniciada</translation>
+      <source>%1 members · %2 element started outages</source>
+      <translation>%1 membros · %2 elemento iniciou interrupções</translation>
     </message>
     <message>
-      <source>%1 member · %2 started outage</source>
-      <translation>%1 membro · %2 interrupção iniciada</translation>
+      <source>%1 member · %2 element started outages</source>
+      <translation>%1 membro · %2 elemento iniciou interrupções</translation>
     </message>
     <message>
       <source>target %1</source>
@@ -10509,8 +10509,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Retido por outro elemento</translation>
     </message>
     <message>
-      <source>Not repairable</source>
-      <translation>Não reparável</translation>
+      <source>Still down when the run ended</source>
+      <translation>Ainda parado quando a execução terminou</translation>
     </message>
     <message>
       <source>Other</source>
@@ -10625,8 +10625,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>falhas de componentes por execução</translation>
     </message>
     <message>
-      <source>outages it started a run</source>
-      <translation>interrupções iniciadas por execução</translation>
+      <source>system outages started per run</source>
+      <translation>interrupções do sistema iniciadas por execução</translation>
+    </message>
+    <message>
+      <source>kind of availability</source>
+      <translation>tipo de disponibilidade</translation>
     </message>
     <message>
       <source>mean outage length</source>
@@ -10717,8 +10721,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>sem dispersão para avaliar</translation>
     </message>
     <message>
-      <source>each dot a run</source>
-      <translation>cada ponto, uma execução</translation>
+      <source>each dot a slice of runs</source>
+      <translation>cada ponto, uma fatia das execuções</translation>
     </message>
     <message>
       <source>first</source>
@@ -10997,6 +11001,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 causa a maior inatividade em %2 de %3 execuções.</translation>
     </message>
     <message>
+      <source>%1 causes the most downtime in %2 of the %3 runs where a hierarchy caused downtime (%4 of %5 runs overall).</source>
+      <translation>%1 causa a maior inatividade em %2 das %3 execuções em que uma hierarquia causou inatividade (%4 de %5 execuções no total).</translation>
+    </message>
+    <message>
       <source>%1: mean share of system downtime %2 over %3 runs.</source>
       <translation>%1: parcela média do tempo de inatividade do sistema %2 em %3 execuções.</translation>
     </message>
@@ -11029,8 +11037,20 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 tem a mesma inatividade que %2.</translation>
     </message>
     <message>
-      <source>%1 is mostly %2.</source>
-      <translation>%1 é principalmente %2.</translation>
+      <source>%1 is about the same as %2 (within noise, ± %3).</source>
+      <translation>%1 está praticamente como %2 (dentro do ruído, ± %3).</translation>
+    </message>
+    <message>
+      <source>%1 is mostly %2 (%3 of its downtime).</source>
+      <translation>%1 é principalmente %2 (%3 da sua inatividade).</translation>
+    </message>
+    <message>
+      <source>All of %1's downtime is %2.</source>
+      <translation>Toda a inatividade de %1 é %2.</translation>
+    </message>
+    <message>
+      <source>Each cell is a share of that row's downtime.</source>
+      <translation>Cada célula é uma parcela da inatividade daquela linha.</translation>
     </message>
     <message>
       <source>%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its downtime).</source>
@@ -11303,6 +11323,14 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>No element has a cost in this run.</source>
       <translation>Nenhum elemento tem custo nesta execução.</translation>
+    </message>
+    <message>
+      <source>Not folded: the fold would have gathered every item.</source>
+      <translation>Não agrupado: o agrupamento teria reunido todos os itens.</translation>
+    </message>
+    <message>
+      <source>Not folded: fewer than two items are small enough to fold.</source>
+      <translation>Não agrupado: menos de dois itens são pequenos o bastante para agrupar.</translation>
     </message>
     <message>
       <source>%1 fails most often: %2 failures a run on average (%3 of all component failures). The runs average %4 component failures each.</source>

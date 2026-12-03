@@ -25,7 +25,7 @@ from raptor.api.insight.attribution import CAUSES, CAUSE_LABELS
 from raptor.api.insight.ranking import COMPARE_LIMITS
 from raptor.api.insight.dots import quantile_dots
 from raptor.api.insight import measures
-from raptor.api.insight.axes import FAN_LINE_MIN, format_value, pct
+from raptor.api.insight.axes import FAN_LINE_MIN, current_currency, format_value, pct
 from raptor.api.run_needs import message
 
 
@@ -901,7 +901,7 @@ _RUNG_LABELS = {
     "repair": "Hands-on repair",
     "pm": "Planned maintenance",
     "logistics": "Logistics, spares and crews",
-    "not_repairable": "Not repairable",
+    "not_repairable": "Still down when the run ended",
     "other": "Other",
 }
 
@@ -1010,7 +1010,8 @@ def availability_ladder(ladder: dict[str, Any], target: float | None = None) -> 
     return ChartSpec(
         "ladder", "What each kind of availability keeps",
         "the gap between rungs is what the next cause takes away",
-        "availability", "fraction", series=present,
+        # horizontal bars: availability along x, the rungs down y (C14)
+        "availability", "kind of availability", series=present,
         marks=([{"kind": "target", "value": target}] if target is not None else []),
         caption=caption,
         provenance={"runs": ladder.get("runs"), "format": "percent"})
@@ -1094,7 +1095,7 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
         points = [absolute_point(r) for r in rows]
         subtitle = ("x = system outages it starts a run, y = how long they last, "
                     "area = share of downtime")
-        x_label, y_label = "outages it started a run", (
+        x_label, y_label = "system outages started per run", (
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]
@@ -1464,7 +1465,8 @@ def cost_pareto(costs: list[dict[str, Any]], top: int | None = 10) -> ChartSpec:
     return ChartSpec(
         "pareto", "Where the money goes",
         _with_note("mean cost per run, by element, largest first", note),
-        "element", "cost",
+        # money has a unit: the axis said "cost" (C20)
+        "element", f"cost ({current_currency()})",
         series=[{"name": name, "value": value,
                  "share": value / grand if grand else 0.0,
                  "sem": sems.get(name)}
@@ -2240,13 +2242,20 @@ def hierarchy_hops(attribution: dict[str, Any],
         rows.append({"name": str(row["name"]), "value": _mean(runs) or 0.0,
                      "runs": runs, "dots": quantile_dots(runs), "first": 0})
     rows.sort(key=lambda r: -float(r["value"]))
+    contested = 0
     for i in range(len(keep)):
         shares = [float(r["runs"][i]) for r in rows]
         if max(shares) > 0:
+            contested += 1
             rows[shares.index(max(shares))]["first"] += 1
     n = len(keep)
     lead = rows[0]
-    if len(rows) > 1 and n:
+    if len(rows) > 1 and n and contested < n:
+        # "17 of 120 runs" hid that 103 runs had no hierarchy downtime (C10)
+        caption = (f"{lead['name']} causes the most downtime in "
+                   f"{lead['first']} of the {contested} runs where a hierarchy "
+                   f"caused downtime ({contested} of {n} runs overall).")
+    elif len(rows) > 1 and n:
         caption = (f"{lead['name']} causes the most downtime in "
                    f"{lead['first']} of {n} runs.")
     else:
@@ -2335,7 +2344,19 @@ def hierarchy_delta(attribution: dict[str, Any],
     sem = top_row.get("sem")
     baseline_name = (f"baseline {baseline_label}" if baseline_label
                      else "the baseline")
-    if top_row["value"] > 0:
+    from raptor.api.insight.leaders import clear_of_noise
+    for item in series:
+        # the caption follows the noise rule the Charts use: a change under
+        # 2 standard errors is not stated as a change (S6)
+        item["within_noise"] = bool(
+            item["status"] == "same"
+            and not clear_of_noise(float(item["value"]), item.get("sem")))
+    noisy = (top_row["within_noise"] and top_row["value"] != 0
+             and isinstance(sem, (int, float)))
+    if noisy:
+        caption = (f"{top_row['name']} is about the same as {baseline_name} "
+                   f"(within noise, ± {2 * float(sem or 0.0):,.2g}{unit})")
+    elif top_row["value"] > 0:
         caption = (f"{top_row['name']} is down "
                    f"{_quantity(top_row['value'], unit)} a run more than "
                    f"{baseline_name}")
@@ -2346,7 +2367,7 @@ def hierarchy_delta(attribution: dict[str, Any],
     else:
         caption = (f"{top_row['name']} has the same downtime as "
                    f"{baseline_name}")
-    if isinstance(sem, (int, float)):
+    if isinstance(sem, (int, float)) and not noisy:
         caption += f" (± {2 * float(sem):,.2g}{unit})"
     caption += "."
     if total_rows > len(series):
@@ -2365,6 +2386,23 @@ def hierarchy_delta(attribution: dict[str, Any],
         scope={"kind": "system", "id": 0, "name": "System",
                "path": ["System"]})
     return hier.annotate(spec, hier.scope_meta(attribution, None))
+
+
+#: What a cause heatmap's cells are, said in its caption (C13).
+HEATMAP_CELLS = "Each cell is a share of that row's downtime."
+
+
+def _mostly(name: str, cells: dict[str, float]) -> str:
+    """"X is mostly C (N % of its downtime)." for a heatmap's top row, or
+    "All of X's downtime is C." when it prints as 100 % ("mostly" beside
+    "100 %" contradicted itself, C13); then what the cells are."""
+    cause = max(cells, key=lambda key: cells[key])
+    label = CAUSE_LABELS.get(cause, cause).lower()
+    share = float(cells[cause])
+    if pct(share) == pct(1.0):
+        return f"All of {name}'s downtime is {label}. {HEATMAP_CELLS}"
+    return (f"{name} is mostly {label} ({pct(share)} of its downtime). "
+            f"{HEATMAP_CELLS}")
 
 
 def hierarchy_heatmap(attribution: dict[str, Any],
@@ -2391,9 +2429,7 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                            "total": float(part.get("share") or 0.0)})
         columns = [cause for cause in CAUSES
                    if any(row["cells"].get(cause, 0.0) > 0 for row in matrix)]
-        caption = (f"{matrix[0]['name']} is mostly "
-                   f"{CAUSE_LABELS.get(max(matrix[0]['cells'],
-                                          key=matrix[0]['cells'].get), '').lower()}."
+        caption = (_mostly(matrix[0]['name'], matrix[0]['cells'])
                    if matrix and matrix[0]["cells"] else
                    f"No element inside {row['name']} caused downtime.")
     else:
@@ -2407,9 +2443,7 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                            "total": float((item.get("dtci") or {}).get("mean") or 0.0)})
         columns = [cause for cause in CAUSES
                    if any(row["cells"].get(cause, 0.0) > 0 for row in matrix)]
-        caption = (f"{matrix[0]['name']} is mostly "
-                   f"{CAUSE_LABELS.get(max(matrix[0]['cells'],
-                                          key=matrix[0]['cells'].get), '').lower()}."
+        caption = (_mostly(matrix[0]['name'], matrix[0]['cells'])
                    if matrix and matrix[0]["cells"] else
                    "No hierarchy has downtime in these runs.")
         remainder = hier.unassigned_share(attribution)
@@ -2917,11 +2951,14 @@ def phase_cause_heatmap(attribution: dict[str, Any]) -> ChartSpec:
         biggest = max(((row, cause) for row in series for cause in columns),
                       key=lambda item: item[0]["cells"].get(item[1], 0.0))
         name = str(biggest[0]["name"]).replace(" (non-mission)", "")
-        caption = (f"{name} is mostly "
-                   f"{CAUSE_LABELS.get(biggest[1], biggest[1]).lower()} "
-                   f"({pct(biggest[0]['cells'][biggest[1]])} of its downtime)"
+        share = biggest[0]['cells'][biggest[1]]
+        label = CAUSE_LABELS.get(biggest[1], biggest[1]).lower()
+        caption = ((f"All of {name}'s downtime is {label}"
+                    if pct(share) == pct(1.0) else
+                    f"{name} is mostly {label} ({pct(share)} of its downtime)")
                    + (", a non-mission phase (by design)."
-                      if biggest[0].get("mission") is False else "."))
+                      if biggest[0].get("mission") is False else ".")
+                   + " " + HEATMAP_CELLS)
     else:
         caption = "No phase has downtime in these runs."
     return ChartSpec(
@@ -3179,6 +3216,19 @@ def parse_fold(mode: str | float | None) -> dict[str, Any]:
     raise ValueError(f"fold {mode!r}: expected top:N, fraction:F, tail:S or share:S")
 
 
+#: Said instead of folding when a fold would gather every item, or when
+#: the tail rule finds fewer than two items smaller than the tail (S2).
+FOLD_NOTE_ALL = "Not folded: the fold would have gathered every item."
+FOLD_NOTE_NONE = "Not folded: fewer than two items are small enough to fold."
+
+
+def _fold_refused(spec: ChartSpec, note: str) -> ChartSpec:
+    """`spec` unfolded, its caption saying why."""
+    caption = f"{spec.caption} {note}" if spec.caption else note
+    return replace(spec, caption=caption,
+                   provenance={**spec.provenance, "fold_note": note})
+
+
 #: How many folded names a caption lists before "and N more".
 _CAPTION_NAMES = 12
 
@@ -3231,10 +3281,13 @@ def _fold_small(spec: ChartSpec, min_share: float = 0.0, *,  # noqa: C901, PLR09
         taken: set[int] = set()
         reached = 0.0
         for index in range(len(ordered) - 1, -1, -1):
-            if reached >= target - 1e-12:
+            value = abs(float(ordered[index].get("value") or 0.0))
+            # an item larger than the whole tail is never part of it: the
+            # 98 % leader was folded into "the last 5 %" (S2)
+            if reached >= target - 1e-12 or value > target + 1e-12:
                 break
             taken.add(index)
-            reached += abs(float(ordered[index].get("value") or 0.0))
+            reached += value
         keep = [row for index, row in enumerate(ordered) if index not in taken]
         small = [row for index, row in enumerate(ordered) if index in taken]
         label = f"{_member_count(small)} others (last {pct(tail_share)} of the total)"
@@ -3243,8 +3296,12 @@ def _fold_small(spec: ChartSpec, min_share: float = 0.0, *,  # noqa: C901, PLR09
             share = _share_of(spec, row)
             (small if share is not None and share < min_share else keep).append(row)
         label = f"{_member_count(small)} others below {pct(min_share)}"
+    if not keep:
+        # one "N others" bar and nothing else draws no ranking at all
+        return _fold_refused(spec, FOLD_NOTE_ALL)
     if len(small) < 2:
-        return spec
+        return (_fold_refused(spec, FOLD_NOTE_NONE) if tail_share is not None
+                else spec)
     total = sum(float(r.get("value") or 0.0) for r in small)
     # an earlier "N others" cell is named by its members, never by its label
     names = [str(item.get("name")) for r in small
@@ -3689,7 +3746,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "component-failures": lambda: component_failure_pareto(per_run or []),
         "downtime-pareto": lambda: downtime_pareto(need_attribution()),
         "availability-ladder": lambda: availability_ladder(
-            measures.availability_ladder(per_run or [])),
+            measures.availability_ladder(per_run or []),
+            target),
         "outage-histogram": lambda: outage_histogram(need_attribution()),
         "frequency-duration": lambda: frequency_duration(need_attribution()),
         "downtime-treemap": lambda: downtime_treemap(need_attribution()),
@@ -3705,8 +3763,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
             need_attribution()),
         "capacity-waterfall": lambda: capacity_waterfall(
             need_attribution(), capacity_target if row is None else None),
-        "annual-fan": lambda: annual_fan(need_years()),
-        "annual-dots": lambda: annual_dots(need_years()),
+        "annual-fan": lambda: annual_fan(need_years(), target),
+        "annual-dots": lambda: annual_dots(need_years(), target),
         "annual-capacity-fan": lambda: annual_capacity_fan(
             need_years(), capacity_target),
     }

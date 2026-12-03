@@ -155,6 +155,10 @@ def _agree(count: int, noun: str = "element") -> str:
     return f"{count} {noun} causes" if count == 1 else f"{count} {noun}s cause"
 
 
+#: The smallest share a driver caption names beside the lead (C17).
+MATERIAL_SHARE = 0.01
+
+
 def caption(attribution: dict[str, Any]) -> str:
     """One sentence a report can quote."""
     drivers = top(attribution, 3)
@@ -166,15 +170,29 @@ def caption(attribution: dict[str, Any]) -> str:
                     "(the model has no run length, so a failure takes no time).")
         return f"No system outage occurred in {attribution['runs']:,} runs."
     elements = [e for e in drivers if not is_system(e)]
+    # a contributor under the materiality floor is noise, not a driver: the
+    # lead is always named, the rest only from 1 % (C17)
+    elements = elements[:1] + [e for e in elements[1:]
+                               if (e["dtci"]["mean"] or 0.0) >= MATERIAL_SHARE]
     system = sum(e["dtci"]["mean"] or 0.0 for e in drivers if is_system(e))
+    unattributed = sum(e["dtci"]["mean"] or 0.0
+                       for e in attribution.get("elements") or [] if is_system(e))
     parts = []
     if elements:
         share = sum(e["dtci"]["mean"] or 0.0 for e in elements)
         names = ", ".join(f"{e['name']} {_pct(e['dtci']['mean'])}" for e in elements)
+        # what the named ones leave, so the sentence adds up to 100 %
+        others = 1.0 - share - unattributed
+        if others > 0 and _pct(others) != _pct(0.0):
+            names += f"; others {_pct(others)}"
         lead = elements[0]
         cause = CAUSE_LABELS.get(lead["main_cause"] or "", "").lower()
         lead_share = lead["causes"].get(lead["main_cause"], 0) if cause else 0
         tail = ""
+        if lead["main_cause"] == "done":
+            # a noun for the sentence: "is still down when the run ended"
+            # read as the downtime itself being down
+            cause = "time " + cause
         if cause and lead_share >= 0.995:
             tail = f" All of {lead['name']}'s downtime is {cause}."
         elif cause:

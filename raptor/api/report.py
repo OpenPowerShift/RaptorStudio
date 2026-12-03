@@ -56,6 +56,8 @@ def report_content(workspace: Any, run_id: str, *, title: str | None = None,
     if staleness is not None and staleness["warning"]:
         # the diagram and inputs below are the model as it is now
         content.warnings.append(staleness["warning"])
+    from raptor.api.run_tables import run_currency
+    content.currency = run_currency(workspace, run_id)
     if rbd is not None:
         content.info = run_info(rbd, model=name, runs=int(summary.get("num_runs") or 0),
                                 units=str(summary.get("units") or ""),

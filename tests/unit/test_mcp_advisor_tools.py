@@ -324,6 +324,18 @@ def test_run_chart_and_story_use_the_saved_target(server, model):
     story = ok(call(server, "run_story", run_id=run["run_id"]))
     assert story["headline"]["target"] == pytest.approx(0.9)
     assert story["headline"]["met"] is not None
+    # S5: the exported report's Story follows the same rule (it ignored
+    # the saved target), as does the one shared helper
+    from raptor.api.insight import report_section
+    from raptor.api.run_tables import resolve_targets
+    ws = context.workspace()
+    section = report_section.from_run(ws, run["run_id"])
+    assert section.story["headline"]["target"] == pytest.approx(0.9)
+    assert resolve_targets(ws, run["run_id"]) == (0.9, None)
+    assert resolve_targets(ws, run["run_id"], 0.5, 0.7) == (0.5, 0.7)
+    # S6: a baseline run is named by its model, the id in brackets
+    from raptor.api.run_tables import run_label
+    assert run_label(ws, run["run_id"]) == f"m ({run['run_id']})"
 
 
 def test_run_chart_takes_the_charts_tabs_fold_presets(server, model):

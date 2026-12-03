@@ -116,7 +116,7 @@ def test_the_waterfall_uses_the_ladder_rungs_so_the_two_agree():
     assert spec.provenance["basis"] == "ladder"
     assert [step["name"] for step in spec.series] == [
         "Hands-on repair", "Planned maintenance",
-        "Logistics, spares and crews", "Not repairable"]
+        "Logistics, spares and crews", "Still down when the run ended"]
     assert spec.series[-1]["to"] == pytest.approx(0.90)
     assert sum(step["value"] for step in spec.series) == pytest.approx(0.10)
     assert "same Red-time split" in spec.caption
@@ -490,6 +490,58 @@ def test_fold_small_can_keep_top_n_or_the_last_share():
     assert sum(row["value"] for row in quartile.series) == pytest.approx(1.0)
 
 
+def _dominant():
+    names = ["Chlorine", "RawPumpA", "RawPumpB", "FilterB", "FilterA"]
+    shares = [0.98, 0.0104, 0.004, 0.003, 0.0026]
+    return {"runs": 2, "causes": {"repair": 1.0},
+            "elements": [{"name": n, "dtci": {"mean": s, "sem": 0.001},
+                          "deci": {"mean": 0.1}, "red_time": {"mean": 1.0},
+                          "causes": {"repair": 1.0}, "main_cause": "repair"}
+                         for n, s in zip(names, shares, strict=True)]}
+
+
+def _caption_names_are_drawn(spec, names):
+    """Every element the caption names is drawn: a bar, or a member of the
+    "N others" bar the caption lists; the "largest" one is a bar."""
+    bars = {row["name"] for row in spec.series}
+    folded = {name for row in spec.series for name in row.get("folded") or ()}
+    named = {name for name in names if name in spec.caption}
+    assert named <= bars | folded
+    lead = spec.caption.split(" causes the largest share")[0]
+    if lead in names:
+        assert lead in bars
+
+
+def test_the_tail_fold_never_takes_an_item_larger_than_the_tail():
+    """S2: tail:0.05 folded the 98 % leader into "the last 5 %" while the
+    caption still named it as the largest."""
+    from raptor.api.insight import charts
+    attribution = _dominant()
+    names = [row["name"] for row in attribution["elements"]]
+    spec = charts.fold_small(charts.downtime_pareto(attribution),
+                             **charts.parse_fold("tail:0.05"))
+    assert [row["name"] for row in spec.series][0] == "Chlorine"
+    assert "Chlorine" not in spec.series[-1]["folded"]
+    _caption_names_are_drawn(spec, names)
+    for mode in ("top:2", "share:0.01", "fraction:0.25"):
+        _caption_names_are_drawn(charts.fold_small(
+            charts.downtime_pareto(attribution), **charts.parse_fold(mode)), names)
+
+
+def test_a_fold_that_would_gather_everything_is_refused_and_said():
+    from raptor.api.insight import charts
+    base = charts.downtime_pareto(_many(20))
+    # every item is below 95 %: folding would leave one "others" bar
+    spec = charts.fold_small(base, 0.95)
+    assert spec.series == base.series
+    assert spec.caption.endswith(charts.FOLD_NOTE_ALL)
+    # one item and the leader: the tail rule has nothing to fold
+    lone = charts.downtime_pareto(_dominant())
+    spec = charts.fold_small(lone, tail_share=0.001)
+    assert spec.series == lone.series
+    assert spec.caption.endswith(charts.FOLD_NOTE_NONE)
+
+
 def test_fold_small_relays_a_treemap_and_keeps_the_total():
     from raptor.api.insight import charts
     base = charts.downtime_treemap(_many())
@@ -578,8 +630,13 @@ def test_phase_cause_heatmap_rows_add_to_one_and_names_the_peak():
     spec = charts.phase_cause_heatmap(attribution)
     assert [row["name"] for row in spec.series] == ["Launch", "Cruise"]
     assert sum(spec.series[0]["cells"].values()) == pytest.approx(1.0)
-    assert spec.caption == ("Cruise is mostly waiting for a spare "
-                            "(100 % of its downtime).")
+    # C13: never "mostly" at 100 %, and say what the cells are
+    assert spec.caption == ("All of Cruise's downtime is waiting for a spare. "
+                            "Each cell is a share of that row's downtime.")
+    attribution["phases"][1]["causes"] = {"wait_spare": 0.9, "repair": 0.1}
+    attribution["phases"][0]["causes"] = {"repair": 0.75, "pm": 0.25}
+    assert charts.phase_cause_heatmap(attribution).caption.startswith(
+        "Cruise is mostly waiting for a spare (90 % of its downtime).")
     assert spec.provenance["row_label"] == "phase"
     assert [item["label"] for item in spec.provenance["columns"]] == [
         "Hands-on repair", "Waiting for a spare", "Planned maintenance"]
@@ -733,3 +790,66 @@ def test_the_annual_capacity_fan_takes_only_the_capacity_target():
     spec = charts.chart_named("annual-capacity-fan", periods=periods, target=0.5,
                               units="hours")
     assert spec.marks == []
+
+
+def test_the_done_cause_reads_still_down_when_the_run_ended():
+    """C5: `done` (no repair before the run ended) was rendered "not
+    repairable", read as "the failure cannot be repaired"."""
+    from raptor.api.insight import drivers
+    from raptor.api.insight.attribution import CAUSE_LABELS
+    assert CAUSE_LABELS["done"] == "Still down when the run ended"
+    attribution = {"runs": 2, "causes": {"done": 1.0}, "system": {},
+                   "elements": [{"name": "Pump3", "kind": "block", "id": 1,
+                                 "dtci": {"mean": 1.0, "sem": 0.0},
+                                 "deci": {"mean": 1.0}, "fci": {"mean": 1.0},
+                                 "red_time": {"mean": 5.0},
+                                 "causes": {"done": 1.0}, "main_cause": "done"}]}
+    text = drivers.caption(attribution)
+    assert "All of Pump3's downtime is time still down when the run ended." in text
+    assert "repairable" not in text
+
+
+def test_axis_labels_read_as_words():
+    """C14: "outages it started a run", and a horizontal ladder whose y axis
+    was called "fraction"."""
+    from raptor.api.insight import charts
+    ladder = charts.availability_ladder({"inherent": {"value": 0.99}})
+    assert (ladder.x_label, ladder.y_label) == ("availability", "kind of availability")
+    attribution = _many()
+    for row in attribution["elements"]:
+        row["outages"] = {"mean": 1.0}
+    bubble = charts.frequency_duration(attribution)
+    assert bubble.x_label == "system outages started per run"
+
+
+def test_driver_captions_skip_noise_and_name_the_remainder():
+    """C17: "2 elements cause 100 %: Inverter 99.9 %, Block1 0.0978 %" named
+    noise, and "3 elements cause 99.4 %" left 0.6 % unsaid."""
+    from raptor.api.insight import drivers
+
+    def row(name, share):
+        return {"name": name, "kind": "block", "id": 1,
+                "dtci": {"mean": share, "sem": 0.0}, "deci": {"mean": 0.1},
+                "fci": {"mean": 0.1}, "red_time": {"mean": share},
+                "causes": {"repair": 1.0}, "main_cause": "repair"}
+    attribution = {"runs": 2, "causes": {"repair": 1.0}, "system": {},
+                   "elements": [row("Chlorine", 0.98), row("RawPumpA", 0.0104),
+                                row("RawPumpB", 0.00396), row("FilterA", 0.00564)]}
+    text = drivers.caption(attribution)
+    assert text.startswith("2 elements cause 99 % of system downtime: "
+                           "Chlorine 98 %, RawPumpA 1.04 %; others 0.96 %.")
+    assert "RawPumpB" not in text
+
+
+def test_cause_shares_below_the_floor_are_dropped_before_main_cause():
+    """C18: a 3.9e-12 repair share beside done was printed and could decide
+    main_cause."""
+    from raptor.api.insight.attribution import CAUSE_FLOOR, prune_causes
+    assert prune_causes({"done": 0.99999, "repair": 3.9e-12}) == {"done": 0.99999}
+    assert prune_causes({"repair": CAUSE_FLOOR}) == {"repair": CAUSE_FLOOR}
+    from types import SimpleNamespace
+
+    from raptor.api.insight.capacity_attribution import _own_causes
+    entries = [SimpleNamespace(element_causes={("block", 1): {
+        "done": 1.0, "repair": 3.87375e-12}})]
+    assert list(_own_causes(entries, ("block", 1))) == ["done"]

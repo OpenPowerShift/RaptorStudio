@@ -38,6 +38,21 @@ def test_the_year_charts_use_the_pages_target():
     assert _target(fan)[0]["value"] == 0.998
 
 
+def test_chart_named_hands_the_target_to_the_year_charts_and_the_ladder():
+    """S5: run_chart's annual-dots said "no target was set" beside a
+    trial-outcome that drew the model's saved target."""
+    periods = summarise([[0.997, 0.999, 1.0], [0.9985, 0.9995, 0.999]])
+    for name in ("annual-dots", "annual-fan"):
+        spec = charts.chart_named(name, periods=periods, target=0.998)
+        assert _target(spec)[0]["value"] == 0.998, name
+    assert "no target was set" not in charts.chart_named(
+        "annual-dots", periods=periods, target=0.998).caption
+    ladder = charts.chart_named(
+        "availability-ladder", per_run=[{"operational_availability": 0.999}],
+        target=0.998)
+    assert _target(ladder)[0]["value"] == 0.998
+
+
 def test_the_ladder_and_waterfall_carry_the_target():
     ladder = charts.availability_ladder({"inherent": {"value": 0.9995}}, 0.998)
     assert _target(ladder)[0]["value"] == 0.998

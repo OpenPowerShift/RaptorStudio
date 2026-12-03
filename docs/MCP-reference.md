@@ -3379,8 +3379,11 @@ down) with their share of downtime, and a one-sentence `caption`. A
 model with hierarchies also gets `hierarchies`: each one's `dtci` for
 everything inside it at any depth, pooled over the runs (its own
 interval, not a sum of the elements'), with `depth`, `parent`,
-`elements` (how many inside started an outage) and `main_cause`. A
-phased model also gets `phases`, in phase order: time spent, system down
+`elements` (how many inside started an outage) and `main_cause`; in a
+phased model also `phase_red` (the time down started inside it in each
+phase, a mean per run like `red_time`; a run stored before this change
+holds the total over the runs) and `phase_shares` (the same split as
+fractions). A phased model also gets `phases`, in phase order: time spent, system down
 time, interval availability, share of all downtime, the top starting
 elements and the cause split of that phase's time.
 
@@ -4373,10 +4376,15 @@ Compare 2–5 models or runs side by side.
 Returns per-metric values (`metrics`, in `models`/`labels` order),
 deltas against the first entry, and which entry is best per metric,
 plus a Markdown comparison table. `labels` gives each entry's model
-name (a run's cached `model_name`), parallel to `models` -- `deltas`
-keys and `best` values use the label, not the raw id, unless two
-entries share a name, in which case that label gets its id appended
-to stay unique.
+name (a run's cached `model_name`), parallel to `models`; `best` values
+use the label (two entries that share a name get their id appended).
+`deltas` keys are `<metric>_delta_<run_id>`, the run each entry used
+(a fresh run's id for a model).  A metric gets a `best` only when the
+leader is at least 2 combined standard errors clear of the runner-up
+and the two print differently; otherwise it is listed in
+`no_clear_best` with the entries it cannot separate, and `warnings`
+says so.  `warnings` also notes entries made from different numbers of
+runs.
 
 **Parameters**
 
@@ -4402,6 +4410,7 @@ Parameter notes:
 | `markdown` | string | yes |
 | `metrics` | object | yes |
 | `models_or_runs` | array<any> | yes |
+| `no_clear_best` | object | yes |
 | `warnings` | array<any> | yes |
 
 **Example**

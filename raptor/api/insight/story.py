@@ -709,15 +709,19 @@ def from_run(workspace: Any, run_id: str,
     attribution.  One implementation for the CLI, MCP and the report.
     `requirements` (``{metric, op, value}``) give the headline its target:
     no surface passed one, so the target headline could never show.
-    `capacity_target` (a fraction) gives the Story its capacity verdict;
-    without it the model's saved capacity target is used."""
+    `capacity_target` (a fraction) gives the Story its capacity verdict.
+    Without them the targets saved in the run's model are used
+    (`run_tables.resolve_targets`, the rule the charts use too), so the
+    exported report's Story shows the saved target as `run_story` does."""
     from raptor.api.advisor import advise_run
     from raptor.api.insight import drivers
     from raptor.api.run import run_dir
-    from raptor.api.run_tables import read_per_run, read_summary, run_targets
+    from raptor.api.run_tables import read_per_run, read_summary, resolve_targets
 
-    if capacity_target is None:
-        capacity_target = run_targets(workspace, run_id).get("capacity")
+    saved, capacity_target = resolve_targets(workspace, run_id, None,
+                                             capacity_target)
+    if not requirements and saved is not None:
+        requirements = [{"metric": "availability", "op": ">=", "value": saved}]
     runs_dir = run_dir(workspace, run_id)
     summary = read_summary(runs_dir, run_id, required=True)
     per_run = read_per_run(runs_dir, run_id) or []

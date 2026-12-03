@@ -252,6 +252,14 @@ def test_hierarchy_rows_carry_their_phase_mix():
     power = next(row for row in rows if row["name"] == "Intake")
     assert power["phase_red"] == {"Cruise": 6.0, "Launch": 4.0}
     assert power["phase_shares"] == {"Cruise": 0.6, "Launch": 0.4}
+    # C15: a mean per run, like red_time, not the total over the runs
+    rows = _hierarchy_rows([trial, trial], _tree(), [{"name": "Cruise"},
+                                                    {"name": "Launch"}])
+    power = next(row for row in rows if row["name"] == "Intake")
+    assert power["phase_red"] == {"Cruise": 6.0, "Launch": 4.0}
+    assert sum(power["phase_red"].values()) == pytest.approx(
+        power["red_time"]["mean"])
+    assert power["phase_shares"] == {"Cruise": 0.6, "Launch": 0.4}
 
 
 def test_per_run_omits_runs_with_no_system_outage():

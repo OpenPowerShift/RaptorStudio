@@ -185,9 +185,30 @@ SAMPLES = {
     "%1 has the same downtime as %2.": (
         "Intake has the same downtime as the baseline.",
         "Intake tem a mesma inatividade que a referência."),
-    "%1 is mostly %2.": (
-        "Intake is mostly planned maintenance.",
-        "Intake é principalmente manutenção planejada."),
+    "%1 is mostly %2 (%3 of its downtime).": (
+        "Intake is mostly planned maintenance (75 % of its downtime).",
+        "Intake é principalmente manutenção planejada (75 % da sua inatividade)."),
+    "All of %1's downtime is %2.": (
+        "All of Intake's downtime is planned maintenance.",
+        "Toda a inatividade de Intake é manutenção planejada."),
+    "Each cell is a share of that row's downtime.": (
+        "Each cell is a share of that row's downtime.",
+        "Cada célula é uma parcela da inatividade daquela linha."),
+    "%1 is about the same as %2 (within noise, ± %3).": (
+        "Intake is about the same as baseline UT_Water (r_1) (within noise, ± 1.4 h).",
+        "Intake está praticamente como a referência UT_Water (r_1) (dentro do ruído, ± 1.4 h)."),
+    "%1 causes the most downtime in %2 of the %3 runs where a hierarchy caused "
+    "downtime (%4 of %5 runs overall).": (
+        "Intake causes the most downtime in 17 of the 17 runs where a hierarchy "
+        "caused downtime (17 of 120 runs overall).",
+        "Intake causa a maior inatividade em 17 das 17 execuções em que uma "
+        "hierarquia causou inatividade (17 de 120 execuções no total)."),
+    "Not folded: the fold would have gathered every item.": (
+        "Not folded: the fold would have gathered every item.",
+        "Não agrupado: o agrupamento teria reunido todos os itens."),
+    "Not folded: fewer than two items are small enough to fold.": (
+        "Not folded: fewer than two items are small enough to fold.",
+        "Não agrupado: menos de dois itens são pequenos o bastante para agrupar."),
     "%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its downtime).": (
         "Intake holds the most hierarchy downtime; all of it is in Cruise (100 % of its downtime).",
         "Intake concentra a maior inatividade entre as hierarquias; toda ela está em "
@@ -592,8 +613,8 @@ def test_scorecard_widget_words_translate(pt):
     assert chart_i18n.cause_label("pm") == "Manutenção planejada"
     assert chart_i18n.cause_label("repair") == "Reparo direto"
     assert chart_i18n.cause_label("wait_spare") == "Aguardando um sobressalente"
-    assert chart_i18n.fmt("%1 members · %2 started outages", 4, 2) == "4 membros · 2 interrupções iniciadas"
-    assert chart_i18n.word("each dot a run") == "cada ponto, uma execução"
+    assert chart_i18n.fmt("%1 members · %2 elements started outages", 4, 2) == "4 membros · 2 elementos iniciaram interrupções"
+    assert chart_i18n.word("each dot a slice of runs") == "cada ponto, uma fatia das execuções"
     assert chart_i18n.word("± 2 standard errors") == "± 2 erros padrão"
     assert chart_i18n.fmt("± %1 pts", "6.6") == "± 6.6 pts"
     from raptor.gui.ui import chart_widget
@@ -620,7 +641,7 @@ def test_english_gui_leaves_specs_exactly_unchanged(qapp):
         assert chart_i18n.translate_spec(spec) is spec
         assert spec == before
     assert chart_i18n.translate_caption("Intake had no downtime.") == "Intake had no downtime."
-    assert chart_i18n.word("each dot a run") == "each dot a run"
+    assert chart_i18n.word("each dot a slice of runs") == "each dot a slice of runs"
     assert chart_i18n.fmt("target %1", "99 %") == "target 99 %"
     assert chart_i18n.cause_label("pm") == "Planned maintenance"
 
@@ -704,8 +725,8 @@ def test_the_capacity_target_line_is_labelled_in_the_gui_language(pt, qapp):
 def test_the_scorecard_footer_is_singular_for_one(pt):
     from raptor.gui.ui.chart_widget import _SCORECARD_FOOT
     assert chart_i18n.fmt(_SCORECARD_FOOT[(True, True)], 1, 1) == \
-        "1 membro · 1 interrupção iniciada"
+        "1 membro · 1 elemento iniciou interrupções"
     assert chart_i18n.fmt(_SCORECARD_FOOT[(False, True)], 4, 1) == \
-        "4 membros · 1 interrupção iniciada"
+        "4 membros · 1 elemento iniciou interrupções"
     assert chart_i18n.fmt(_SCORECARD_FOOT[(False, False)], 4, 2) == \
-        "4 membros · 2 interrupções iniciadas"
+        "4 membros · 2 elementos iniciaram interrupções"

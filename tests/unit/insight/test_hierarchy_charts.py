@@ -97,8 +97,8 @@ def test_hierarchy_delta_needs_a_baseline_and_marks_changes():
     current = _attribution()
     baseline = _attribution()
     baseline["hierarchies"][0]["dtci"] = {"mean": 0.4, "sem": 0.05}
-    baseline["hierarchies"][0]["red_time"] = {"mean": 4.0, "sem": 0.5}
-    current["hierarchies"][0]["red_time"] = {"mean": 5.0, "sem": 0.5}
+    baseline["hierarchies"][0]["red_time"] = {"mean": 4.0, "sem": 0.2}
+    current["hierarchies"][0]["red_time"] = {"mean": 5.0, "sem": 0.2}
     spec = charts.hierarchy_delta(current, baseline["hierarchies"])
     assert spec.kind == "delta"
     assert spec.series[0]["name"] == "Intake"
@@ -108,6 +108,22 @@ def test_hierarchy_delta_needs_a_baseline_and_marks_changes():
     assert spec.baseline is not None
     with pytest.raises(ValueError, match="baseline"):
         charts.hierarchy_delta(current, None)
+
+
+def test_a_delta_within_noise_is_not_stated_as_a_change():
+    """S6: "Intake is down 0.966 h a run less than baseline r_9786164f
+    (± 0.94 h)" stated a one-standard-error change as fact."""
+    current = _attribution()
+    baseline = _attribution()
+    baseline["hierarchies"][0]["red_time"] = {"mean": 4.0, "sem": 0.5}
+    current["hierarchies"][0]["red_time"] = {"mean": 3.034, "sem": 0.5}
+    spec = charts.hierarchy_delta(current, baseline["hierarchies"],
+                                  baseline_label="UT_Water (r_9786164f)")
+    assert spec.series[0]["within_noise"] is True
+    assert spec.caption.startswith(
+        "Intake is about the same as baseline UT_Water (r_9786164f) "
+        "(within noise, ± 1.4 h).")
+    assert "less than" not in spec.caption
 
 
 def test_scope_normalises_the_hierarchy_pareto_but_keeps_system_shares():
@@ -420,8 +436,8 @@ def test_scorecard_tiles_carry_run_dots_on_one_shared_scale():
     assert [d["value"] for d in by_name["Intake"]["dots"]] == [0.4, 0.5, 0.6]
     assert spec.provenance["dot_max"] == pytest.approx(0.6)
     svg = render(spec)
-    assert "<circle" in svg and "each dot a run" in svg and "60 %" in svg
-    assert "members" in svg and "started outages" in svg and "inside" not in svg
+    assert "<circle" in svg and "each dot a slice of runs" in svg and "60 %" in svg
+    assert "members" in svg and "elements started outages" in svg and "inside" not in svg
 
 
 def test_scorecard_without_trials_has_no_strip_and_no_error():
@@ -479,3 +495,14 @@ def test_the_capacity_sankey_caption_judges_delivery_against_the_target():
     assert "missed the capacity target 90 % by 10 points" in spec.caption
     assert "capacity target" not in charts.chart_named(
         "capacity-sankey", attribution=_attribution()).caption
+
+
+def test_a_heatmap_row_at_100_percent_is_all_not_mostly():
+    """C13: "Intake is mostly hands-on repair." beside a 100 % cell."""
+    attribution = _attribution()
+    for row in attribution["hierarchies"]:
+        row["causes"] = {"repair": 1.0}
+    spec = charts.hierarchy_heatmap(attribution)
+    assert "mostly" not in spec.caption
+    assert "downtime is hands-on repair." in spec.caption
+    assert "Each cell is a share of that row's downtime." in spec.caption

@@ -1857,8 +1857,10 @@ def _scorecard(spec: ChartSpec, area: _Box) -> list[str]:  # noqa: C901
             out.append(_text(x + 8, y + (58 if compact_tile else 72), badge[1],
                              size=9, weight="600",
                              colour=badge_colours.get(badge[0], MUTED)))
-        detail = (f"{int(row.get('members') or 0)} members · "
-                  f"{int(row.get('starters') or 0)} started outages")
+        # the starters are elements, not outages (C9)
+        members, starters = int(row.get('members') or 0), int(row.get('starters') or 0)
+        detail = (f"{members} member{'s' if members != 1 else ''} · "
+                  f"{starters} element{'s' if starters != 1 else ''} started outages")
         has_strip = bool(row.get("dots")) and height >= 64
         if not compact_tile:
             out.append(_text(x + 8, y + height - 8,
@@ -1893,8 +1895,9 @@ def _strip(dots: list[dict], dot_max: float, left: float, right: float,
     out.append(_text(right, base + 13, scorecard_scale_text(dot_max),
                      size=8, anchor="end", colour=MUTED))
     if (right - left) - _width("0") - _width(scorecard_scale_text(dot_max)) \
-            >= _width("each dot a run") + 12:
-        out.append(_text((left + right) / 2, base + 13, "each dot a run", size=8,
+            >= _width("each dot a slice of runs") + 12:
+        # quantile slices: 120 runs draw at most 25 dots (C9)
+        out.append(_text((left + right) / 2, base + 13, "each dot a slice of runs", size=8,
                          anchor="middle", colour=MUTED))
     return out
 

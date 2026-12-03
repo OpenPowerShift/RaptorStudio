@@ -134,7 +134,7 @@ SOURCES: tuple[str, ...] = (
     "Hands-on repair", "Waiting for a spare",
     "Waiting for people or equipment", "Logistics delay",
     "Planned maintenance", "Waiting to start maintenance",
-    "Held by another element", "Not repairable", "Other",
+    "Held by another element", "Still down when the run ended", "Other",
     # axis titles (a trailing "(hours)" is a unit and is translated apart)
     "and", "more", "baseline %1", "%1 caused %2",
     # clauses of the run-to-run caption, read apart from the others
@@ -144,7 +144,7 @@ SOURCES: tuple[str, ...] = (
     "change in downtime", "share of runs", "share of downtime", "share of loss",
     "fraction", "cause", "hierarchy", "hierarchies", "element", "phase", "step",
     "year", "duration", "outages", "width", "height", "reliability",
-    "component failures a run", "outages it started a run",
+    "component failures a run", "system outages started per run", "kind of availability",
     "mean outage length", "run-years", "operating cost a year",
     "operating cost", "running mean", "share of the total",
     "availability (axis zoomed)",
@@ -152,7 +152,7 @@ SOURCES: tuple[str, ...] = (
     "Q1", "Q3", "median", "1 in 4", "3 in 4", "half", "Q1, median, Q3",
     "lost capacity", "downtime", "system up", "system down",
     "± 2 standard errors", "= no change", "new (not in baseline)",
-    "no spread to judge", "each dot a run", "first",
+    "no spread to judge", "each dot a slice of runs", "first",
     "No chart for this result.", "Nothing to show for this run.",
     "Make this panel taller (or float it) to see the chart.",
     "non-mission", "the baseline", "at least", "at most",
@@ -224,10 +224,10 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     # drawn by the chart widget
     "\u25bc %1 pts better": (), "\u25b2 %1 pts worse": (),
     "\u00b1 %1 pts": (),
-    "%1 members \u00b7 %2 started outages": (),
-    "%1 member \u00b7 %2 started outages": (),
-    "%1 members \u00b7 %2 started outage": (),
-    "%1 member \u00b7 %2 started outage": (),
+    "%1 members \u00b7 %2 elements started outages": (),
+    "%1 member \u00b7 %2 elements started outages": (),
+    "%1 members \u00b7 %2 element started outages": (),
+    "%1 member \u00b7 %2 element started outages": (),
     "target %1": (), "median %1": (),
     "capacity target %1 = %2": (),
     "target %1: %2 of runs reach it": (),
@@ -283,6 +283,8 @@ CAPTIONS: dict[str, str] = {
     "%1; each dot is one run's share of system downtime.": "c",
     # HOPs
     "%1 causes the most downtime in %2 of %3 runs.": "ddd",
+    "%1 causes the most downtime in %2 of the %3 runs where a hierarchy "
+    "caused downtime (%4 of %5 runs overall).": "ddddd",
     "%1: mean share of system downtime %2 over %3 runs.": "ddd",
     "Run %1 of %2: %3.": "ddd",
     # delta
@@ -292,8 +294,11 @@ CAPTIONS: dict[str, str] = {
     "%1 is down %2 a run less than %3.": "dqb",
     "%1 has the same downtime as %2 (\u00b1 %3).": "dbq",
     "%1 has the same downtime as %2.": "db",
+    "%1 is about the same as %2 (within noise, \u00b1 %3).": "dbq",
     # heatmaps
-    "%1 is mostly %2.": "dw",
+    "%1 is mostly %2 (%3 of its downtime).": "dwd",
+    "All of %1's downtime is %2.": "dw",
+    "Each cell is a share of that row's downtime.": "",
     "%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its "
     "downtime).": "ddd",
     "%1 holds the most hierarchy downtime; most of it is in %2 (%3 of its "
@@ -384,6 +389,9 @@ CAPTIONS: dict[str, str] = {
     "%1 are indistinguishable (about %2 failures a run each).": "dd",
     "%1 carries the largest cost (%2).": "dd",
     "No element has a cost in this run.": "",
+    # a fold the Charts refused (`charts.FOLD_NOTE_ALL`, `FOLD_NOTE_NONE`)
+    "Not folded: the fold would have gathered every item.": "",
+    "Not folded: fewer than two items are small enough to fold.": "",
     "%1 fails most often: %2 failures a run on average (%3 of all component "
     "failures). The runs average %4 component failures each.": "dddd",
     "Only 1 year, too few to show a trend; median %1.": "d",

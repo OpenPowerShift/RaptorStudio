@@ -979,7 +979,8 @@ def _own_causes(entries: list[Any], key: Key) -> dict[str, float]:
         for cause, amount in (getattr(cap, "element_causes", None) or {}).get(key, {}).items():
             own[cause] = own.get(cause, 0.0) + amount
     total = sum(own.values())
-    return {c: v / total for c, v in own.items()} if total > 0 else {}
+    from raptor.api.insight.attribution import prune_causes
+    return prune_causes({c: v / total for c, v in own.items()}) if total > 0 else {}
 
 
 def aggregate_capacity(

@@ -608,13 +608,22 @@ def compare(
             row.append(match.mean if match else None)
         values[name] = row
 
+    sems: dict[str, list[float | None]] = {
+        name: [next((m.sem for m in r.metrics if m.name == name), None)
+               for r in results] for name in names}
+
+    # Delta keys name the run, not the display label: a label is for a
+    # reader and may repeat; the run id is what a program looks up (S4).
+    run_ids = [r.run_id or ref for r, ref in zip(results, models_or_runs)]
+    keys = [run_id if run_ids.count(run_id) == 1 else f"{run_id}#{i + 1}"
+            for i, run_id in enumerate(run_ids)]
     deltas: dict[str, float | None] = {}
     for name in names:
         base = values[name][0]
-        for i, label in enumerate(labels[1:], start=1):
+        for i in range(1, len(results)):
             other = values[name][i]
             if base is not None and other is not None:
-                deltas[f"{name}_delta_{label}"] = other - base
+                deltas[f"{name}_delta_{keys[i]}"] = other - base
 
     warnings: list[str] = []
     for label, result in zip(labels, results):
@@ -628,7 +637,18 @@ def compare(
         "Grand_Total is not comparable across runs with different "
         "capacity-analysis settings; no best value is reported.")
 
+    counts = [int(r.num_runs or 0) for r in results]
+    if len(set(counts)) > 1:
+        warnings.append(
+            "the entries rest on different numbers of runs ("
+            + ", ".join(f"{label}: {count:,}" for label, count
+                        in zip(labels, counts)) + "); the fewer runs, the "
+            "wider each figure's error")
+
+    from raptor.api.insight.leaders import tied_with_top
+    from raptor.api.markdown import _fmt_value, _metric_kind
     best: dict[str, str] = {}
+    no_clear_best: dict[str, list[str]] = {}
     for name in names:
         row = values[name]
         candidates = [(v, i) for i, v in enumerate(row) if v is not None]
@@ -643,8 +663,24 @@ def compare(
         if len(candidates) < 2 or len({value for value, _ in candidates}) < 2:
             continue
         higher = _HIGHER_IS_BETTER.get(name, True)
-        chosen = max(candidates) if higher else min(candidates)
-        best[name] = labels[chosen[1]]
+        ranked = sorted(candidates, key=lambda c: -c[0] if higher else c[0])
+        # the leaders rule the charts use: a lead under 2 combined standard
+        # errors, or one the table prints the same, is no winner
+        kind = _metric_kind(name)
+        sign = 1.0 if higher else -1.0
+        def printed(v: float, kind: str = kind, sign: float = sign) -> str:
+            return _fmt_value(sign * v, kind)
+        tied = tied_with_top(
+            [(sign * value, sems[name][i]) for value, i in ranked], printed)
+        if len(tied) > 1:
+            no_clear_best[name] = [labels[ranked[k][1]] for k in tied]
+            continue
+        best[name] = labels[ranked[0][1]]
+    if no_clear_best:
+        warnings.append(
+            "no clear best for " + ", ".join(no_clear_best) + ": the leading "
+            "entries are within 2 standard errors of each other (or print the "
+            "same), so the difference may be noise")
 
     return {
         "models_or_runs": models_or_runs,
@@ -652,6 +688,8 @@ def compare(
         "metrics": values,
         "deltas": deltas,
         "best": best,
+        # metric -> the entries a "best" cannot separate (within noise)
+        "no_clear_best": no_clear_best,
         # Always present: a client can rely on the key, and an empty list
         # means no cached-summary or comparability caveats.
         "warnings": warnings + [

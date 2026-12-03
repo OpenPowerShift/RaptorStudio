@@ -940,7 +940,7 @@ Results-tab ribbon extras beyond the dock itself:
    dominates it, in that cause's colour (R hands-on repair, S waiting for
    a spare, P waiting for people or equipment, L logistics delay, M
    planned maintenance, W waiting to start maintenance, H held by another
-   element, X not repairable, O other). A dashed ring round the letter,
+   element, X still down when the run ended, O other). A dashed ring round the letter,
    and a ± after the share, mean the runs disagree: the ±2 standard-error
    range is wider than the share itself, so read the colour as rough and
    run more trials. A hierarchy shows Σ, the total of everything inside

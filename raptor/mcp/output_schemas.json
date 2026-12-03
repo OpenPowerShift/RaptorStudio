@@ -606,6 +606,9 @@
    "models_or_runs": {
     "type": "array"
    },
+   "no_clear_best": {
+    "type": "object"
+   },
    "warnings": {
     "type": "array"
    }
@@ -617,6 +620,7 @@
    "markdown",
    "metrics",
    "models_or_runs",
+   "no_clear_best",
    "warnings"
   ],
   "type": "object"

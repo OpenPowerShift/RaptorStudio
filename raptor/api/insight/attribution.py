@@ -48,9 +48,26 @@ CAUSE_LABELS = {
     "repair": "Hands-on repair", "wait_spare": "Waiting for a spare",
     "wait_resource": "Waiting for people or equipment", "logistics": "Logistics delay",
     "pm": "Planned maintenance", "pm_wait": "Waiting to start maintenance",
-    "dependency": "Held by another element", "done": "Not repairable", "other": "Other",
+    "dependency": "Held by another element",
+    # the engine's Done state: no repair started before the run ended, not
+    # "cannot be repaired" (C5)
+    "done": "Still down when the run ended", "other": "Other",
 }
 _NOT_DOWN = ("up", "standby", "bypass")
+
+#: A cause share below this (0.1 %) is numerical residue, not evidence: a
+#: 3.9e-12 "repair" share was printed beside "done" and could decide
+#: `main_cause` (C18).
+CAUSE_FLOOR = 0.001
+
+
+def prune_causes(shares: dict[str, float]) -> dict[str, float]:
+    """`shares` (fractions of one row's time) without the ones below
+    `CAUSE_FLOOR`; not renormalised, so a share still reads as the same
+    fraction of the whole."""
+    return {cause: value for cause, value in shares.items()
+            if value >= CAUSE_FLOOR}
+
 #: The longest outage sequence kept for the outage-anatomy view.
 MAX_STEPS = 6
 #: Outage durations and sequences kept per trial.
@@ -628,13 +645,18 @@ def _rollup(trials: list[TrialAttribution], keys: set[Key],
                for c in CAUSES} if n else {})
     causes = {c: v for c, v in causes.items() if v > 0}
     total = sum(causes.values())
+    if total:
+        causes = prune_causes({c: v / total for c, v in causes.items()})
+        total = 1.0
     started = {k for t in trials for k in keys if k in t.initiated}
     share = _ratio_stat(red, den) if any(den) else _zero_stat(n)
     if not any(red) and share.get("mean") is None:
         share = _zero_stat(n)
+    # a mean per run, like `red_time` beside it: it was the total over the
+    # runs, 120 times red_time on a 120-run batch (C15)
     phase_red = {
         name: sum(t.phase_initiated.get(name, {}).get(key, 0.0)
-                  for t in trials for key in keys)
+                  for t in trials for key in keys) / n if n else 0.0
         for name in phase_names
     }
     phase_total = sum(phase_red.values())
@@ -848,6 +870,10 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
             own_down.append(sum(v for s, v in own.items() if s not in _NOT_DOWN) / trial.span)
     cause_means = {c: sum(v) / n for c, v in causes.items() if n and sum(v) > 0}
     total_cause = sum(cause_means.values())
+    if total_cause:
+        cause_means = prune_causes({c: v / total_cause
+                                    for c, v in cause_means.items()})
+        total_cause = 1.0
     together: dict[tuple[Key, str], float] = {}
     for trial in trials:
         for pair, t in trial.alongside.get(key, {}).items():

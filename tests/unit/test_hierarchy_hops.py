@@ -152,3 +152,16 @@ def test_reduced_motion_disables_play(qapp):
         assert page.hops_play.isEnabled()
     finally:
         settings.set_value("appearance/reduce_motion", old)
+
+
+def test_the_caption_names_the_runs_where_a_hierarchy_was_down():
+    """C10: "Intake causes the most downtime in 17 of 120 runs" hid that
+    103 of the runs had no hierarchy downtime at all."""
+    attribution = _attribution()
+    for row in attribution["hierarchies"]:
+        row["trials"][1]["dtci"] = 0.0
+        row["trials"][3]["dtci"] = 0.0
+    spec = charts.chart_named("hierarchy-hops", attribution=attribution)
+    assert spec.caption == (
+        "Intake causes the most downtime in 2 of the 2 runs where a hierarchy "
+        "caused downtime (2 of 4 runs overall).")
