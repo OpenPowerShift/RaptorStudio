@@ -63,7 +63,7 @@ def report_content(workspace: Any, run_id: str, *, title: str | None = None,
                                 units=str(summary.get("units") or ""),
                                 manifest={"analyses": summary.get("analyses") or []})
     if "diagram" in sections and rbd is not None:
-        content.diagrams = [_diagram(rbd, image_dir, inline_images)]
+        content.diagrams = _diagrams(rbd, image_dir, inline_images)
     if "data_tables" in sections and rbd is not None:
         content.inputs = report_input_tables(rbd)
     # The cover's key figures come with every report, whether or not the
@@ -82,14 +82,80 @@ def report_content(workspace: Any, run_id: str, *, title: str | None = None,
     return content
 
 
-def _diagram(rbd: Any, image_dir: Path | None, inline: bool) -> Figure:
+#: Hierarchy drawings a report carries after the top level; the rest are
+#: named in a note (a large model has hundreds of hierarchies).
+MAX_HIERARCHY_DIAGRAMS = 8
+#: The report's figure slot (`report_html`: a landscape A4 page less its
+#: margins, images at most 150 mm tall), in CSS px (96 per inch).
+_SLOT_W_PX = (297 - 32) / 25.4 * 96
+_SLOT_H_PX = 150 / 25.4 * 96
+
+
+def _hierarchy_order(rbd: Any) -> list[tuple[int, str]]:
+    """Every hierarchy as (id, name), level by level from the top, each
+    level in file order."""
+    from raptor.core.fileio.typed import hier_from_row
+    sec = rbd.sections.get("HIERARCHY_DATA")
+    children: dict[int, list[tuple[int, str]]] = {}
+    for row in (sec.rows if sec is not None else []):
+        if str(row.get("ID", "0")) == "0":
+            continue
+        h = hier_from_row(row)
+        children.setdefault(h.parent_id, []).append((h.id, h.name or f"Hierarchy {h.id}"))
+    order: list[tuple[int, str]] = []
+    seen: set[int] = set()
+    queue = [0]
+    while queue:
+        for hid, name in children.get(queue.pop(0), []):
+            if hid not in seen:
+                seen.add(hid)
+                order.append((hid, name))
+                queue.append(hid)
+    return order
+
+
+def _legibility_note(meta: dict[str, Any]) -> str:
+    """The same rule as `render_diagram` (labels ~8 scene units tall,
+    legible from 7 px), applied to the size the drawing prints at."""
+    w, h = float(meta.get("width") or 1), float(meta.get("height") or 1)
+    px_per_unit = min(1.0, _SLOT_W_PX / max(w, 1.0), _SLOT_H_PX / max(h, 1.0))
+    effective_label_px = round(8.0 * px_per_unit, 1)
+    if effective_label_px >= 7.0:
+        return ""
+    points = effective_label_px * 72 / 96
+    return (f"This level is too large to print legibly on one page: its labels "
+            f"come out at about {points:.1f} pt. Zoom in on part of it in the "
+            "application, or with render_diagram's zoom_to.")
+
+
+def _diagrams(rbd: Any, image_dir: Path | None, inline: bool) -> list[Figure]:
+    """The top level and then each hierarchy's contents (up to
+    `MAX_HIERARCHY_DIAGRAMS`), each with a note when it prints too small to
+    read. The report used to draw the top level only, so a hierarchy's
+    contents never appeared (finding 12)."""
     from raptor.render.svg import render_svg
-    svg, _meta = render_svg(rbd)
-    if inline or image_dir is None:
-        data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-        return Figure("Top level", f"data:image/svg+xml;base64,{data}")
-    (image_dir / "diagram.svg").write_text(svg, encoding="utf-8")
-    return Figure("Top level", "diagram.svg")
+    hierarchies = _hierarchy_order(rbd)
+    levels = [(0, "Top level")] + [(hid, f"Hierarchy: {name}")
+                                   for hid, name in hierarchies[:MAX_HIERARCHY_DIAGRAMS]]
+    figures = []
+    for level, title in levels:
+        svg, meta = render_svg(rbd, level=level)
+        caption = _legibility_note(meta)
+        if inline or image_dir is None:
+            data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+            src = f"data:image/svg+xml;base64,{data}"
+        else:
+            src = "diagram.svg" if level == 0 else f"diagram_{level}.svg"
+            (image_dir / src).write_text(svg, encoding="utf-8")
+        figures.append(Figure(title, src, caption))
+    left = len(hierarchies) - MAX_HIERARCHY_DIAGRAMS
+    if left > 0:
+        last = figures[-1]
+        more = (f"{left} more hierarch{'y is' if left == 1 else 'ies are'} not drawn "
+                f"here (the report draws the first {MAX_HIERARCHY_DIAGRAMS}); "
+                "open them in the application or render them with render_diagram.")
+        figures[-1] = Figure(last.title, last.file, f"{last.caption} {more}".strip())
+    return figures
 
 
 def write_report(workspace: Any, run_id: str, path: str | Path, *,

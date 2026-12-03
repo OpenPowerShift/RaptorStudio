@@ -506,3 +506,22 @@ def test_a_heatmap_row_at_100_percent_is_all_not_mostly():
     assert "mostly" not in spec.caption
     assert "downtime is hands-on repair." in spec.caption
     assert "Each cell is a share of that row's downtime." in spec.caption
+
+
+def test_a_dominant_remainder_is_a_note_not_the_biggest_cell():
+    """C7: with 98 % of downtime outside every hierarchy the treemap was one
+    hatched "Not in a hierarchy" cell with the hierarchies as slivers."""
+    from raptor.render.charts_svg import render
+    attribution = _nested()
+    attribution["system"] = {"red_time": {"mean": 10.0}}
+    attribution["hierarchies"][0]["dtci"] = {"mean": 0.02}
+    attribution["hierarchies"][1]["dtci"] = {"mean": 0.012}
+    spec = charts.hierarchy_treemap(attribution)
+    assert all(row["name"] != "Not in a hierarchy" for row in spec.series)
+    assert spec.provenance["outside_hierarchies"] == pytest.approx(0.98)
+    assert spec.caption.startswith("Most system downtime is not inside a hierarchy.")
+    power = next(row for row in spec.series if row["name"] == "Power")
+    assert power["share"] == pytest.approx(0.02)       # still a share of the system
+    svg = render(spec)
+    assert "98 % of system downtime is outside any hierarchy" in (
+        svg if isinstance(svg, str) else svg[0])

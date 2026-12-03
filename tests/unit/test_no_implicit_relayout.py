@@ -78,12 +78,18 @@ def test_mcp_auto_layout_moves_anchored_annotations_and_keeps_free_ones(tmp_path
     mid = ws.register_model(build.build_from_spec(SPEC, auto_layout=False), name="m")["model_id"]
     note = add_annotation(ws, mid, kind="text", text="n", adjacent_to="B2", location="above")
     free = add_annotation(ws, mid, kind="rect", x=10.0, y=10.0, w=40.0, h=20.0)
+    from raptor.core.fileio import view_transform
     before = {a["id"]: (a["x"], a["y"]) for a in ws.get(mid).rbd.annotations}
+    old_vt = view_transform.ensure(ws.get(mid).rbd)
     data = auto_layout(mid).structured_content
     assert data["moved"] and data["annotations_moved"] >= 1
     after = {a["id"]: (a["x"], a["y"]) for a in ws.get(mid).rbd.annotations}
     assert after[note["annotation_id"]] != before[note["annotation_id"]]
-    assert after[free["annotation_id"]] == before[free["annotation_id"]]
+    # The layout re-derives the canvas transform (as the GUI does); a note
+    # placed by coordinates keeps its place in the MODEL, not the scene.
+    new_vt = view_transform.ensure(ws.get(mid).rbd)
+    assert new_vt.to_model(*after[free["annotation_id"]]) == pytest.approx(
+        old_vt.to_model(*before[free["annotation_id"]]), abs=0.01)
 
 
 def test_follow_layout_keeps_a_free_annotation_at_its_model_position():

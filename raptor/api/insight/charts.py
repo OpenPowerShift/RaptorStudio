@@ -1519,12 +1519,13 @@ def lost_capacity_pareto(attribution: dict[str, Any], top: int | None = 10) -> C
                     sum(row["share"]["mean"] or 0 for row in ranked[top:]))
     series = []
     for row in rows:
-        downtime = (by_name.get(row["name"], {}).get("dtci", {}).get("mean")
-                    or 0.0)
+        dtci = by_name.get(row["name"], {}).get("dtci", {})
+        downtime = dtci.get("mean") or 0.0
         series.append({"name": row["name"],
                        "value": row["share"]["mean"] or 0.0,
                        "sem": row["share"].get("sem"),
                        "downtime": downtime,
+                       "downtime_sem": dtci.get("sem"),
                        "lost_energy": row.get("lost_energy", {}).get("mean"),
                        "through_dependents":
                            row.get("through_dependents", {}).get("mean")})
@@ -1548,11 +1549,18 @@ def capacity_vs_downtime(attribution: dict[str, Any],
     capacity = attribution.get("capacity") or {}
     lost = {row["name"]: (row.get("share", {}).get("mean") or 0.0)
             for row in capacity.get("elements") or []}
+    lost_sem = {row["name"]: row.get("share", {}).get("sem")
+                for row in capacity.get("elements") or []}
     # an element that loses flow without ever taking the system down has no
     # downtime row: it sits on the left edge, the case this chart is for
     downtime = {row["name"]: (row.get("dtci", {}).get("mean") or 0.0)
                 for row in attribution.get("elements") or []}
-    points = [{"name": name, "x": downtime.get(name, 0.0), "y": share}
+    downtime_sem = {row["name"]: row.get("dtci", {}).get("sem")
+                    for row in attribution.get("elements") or []}
+    # the standard errors ride along, so the drawing can show the same
+    # ±2 SE whiskers as the downtime Pareto (C6)
+    points = [{"name": name, "x": downtime.get(name, 0.0), "y": share,
+               "x_sem": downtime_sem.get(name), "y_sem": lost_sem.get(name)}
               for name, share in lost.items()
               if name != "(no single element)" and (share or downtime.get(name))]
     points.sort(key=lambda p: -(p["y"]))
@@ -2013,6 +2021,13 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
                      "main_cause": "other", "member_count": 0,
                      "starter_count": 0})
         tops.sort(key=lambda row: -float((row.get("dtci") or {}).get("mean") or 0.0))
+    # When the remainder is the largest block it swamps the picture (one
+    # hatched "Not in a hierarchy -- 98 %" cell, the hierarchies slivers at
+    # its edge, C7): draw the hierarchies only and state the remainder as a
+    # note (`outside_hierarchies`); the caption already says it.
+    outside = None
+    if whole and tops[0]["name"] == "Not in a hierarchy" and len(tops) > 1:
+        outside = float(tops.pop(0)["dtci"]["mean"])
     total = 1.0 if whole else (assigned or 1.0)
     series: list[dict[str, Any]] = []
     limit = int(depth) if depth else 0
@@ -2073,7 +2088,7 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
                    f"{selected['name']} has no downtime below it in this run.")
     else:
         caption = ("Most system downtime is not inside a hierarchy."
-                    if tops[0]["name"] == "Not in a hierarchy" else
+                    if outside is not None or tops[0]["name"] == "Not in a hierarchy" else
                     f"{tops[0]['name']} is the largest hierarchy "
                     f"({pct(float((tops[0]['dtci'] or {}).get('mean') or 0.0))} "
                     "of system downtime).")
@@ -2088,7 +2103,8 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
                     "measure": "system downtime", "group_labels": {},
                     "zero": zeros, "max_depth": max(
-                        (int(row.get("depth") or 0) for row in series), default=0)})
+                        (int(row.get("depth") or 0) for row in series), default=0),
+                    **({"outside_hierarchies": outside} if outside is not None else {})})
     return hier.annotate(spec, hier.scope_meta(attribution, selected))
 
 
