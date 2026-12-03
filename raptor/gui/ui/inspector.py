@@ -15,7 +15,6 @@ from raptor.gui.ui.qtcompat import req
 
 import os
 from typing import Any, cast
-from collections.abc import Callable
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QLayout, QVBoxLayout, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QTabWidget, QLineEdit,
@@ -27,11 +26,9 @@ from raptor.core.annotations import ANNO_LOCATIONS
 
 from raptor.core.fileio.comments import comment_text
 from raptor.core.fileio.rbd import RbdFile
-from raptor.core.fileio.typed import system_config_from_row
 # The distribution rules are `raptor.core.distro_rules`'s, not this
 # module's (review D-04) -- they are pure model rules and belong in a
 # Qt-free home. Imported here because this widget still uses both.
-from raptor.core.model import SystemConfig
 from raptor.gui.resources.design_tokens import (
     ThemeManager, SPACING, active_colour,
 )
@@ -164,14 +161,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     comment_to_annotation_requested = Signal(str, int)
     #: suppress comment echo while populating
     _populating_comment = False
-    #: (column, value) — SYSTEM_DATA threshold edits from the General
-    #: tab (GYthreshold / YRthreshold, Raptor 7 "Colour Thresholds").
-    system_threshold_changed = Signal(str, float)
-    #: {SYSTEM_DATA column: new value} from the Inspector's Project
-    #: Settings page -- one writer in MainWindow applies them undoably.
-    system_config_changed = Signal(dict)
-    #: System comment text (COMMENTS section, Type=System).
-    system_comment_changed = Signal(str)
     #: Raptor 7 Analysis Type ("Availability"/"Dependability").
     node_anal_type_changed = Signal(str)
     #: (block_id, triggered: bool, trigger-name: str) — PM trigger
@@ -286,10 +275,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         "hier": {
             0: ("⏺ General", "Name, nesting, and In/Out markers"),
         },
-        "system": {
-            0: ("⏺ General", "Project-wide simulation, analysis, and "
-                "display settings"),
-        },
         "annotation": {
             0: ("⏺ General", "Colours and font for this canvas "
                 "annotation"),
@@ -302,14 +287,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         self._stack = None   # adopted from MainWindow (set_undo_stack)
         self._current_block_id: int | None = None
         self._current_node_id: int | None = None
-        # Optional callable -> bool, adopted from MainWindow
-        # (`set_animate_state_provider`). It reports the LIVE animation
-        # state so the Display group can answer "is the run animating?"
-        # truthfully. Animation is application state, not model data, so
-        # it cannot be read off the model -- `SYSTEM_DATA/graphicsUse` is
-        # a legacy column nothing writes, and showing it would put a
-        # value on screen that has never governed anything.
-        self._animate_state: Callable[[], bool] | None = None
         # What `show_*` was last called with, so a view-refresh (undo/
         # redo, or any other model mutation) can re-populate the same
         # element from the current model instead of leaving the stale
@@ -484,19 +461,19 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
 
     def _configure_tabs(self, kind: str):
         """Show only the tab slots relevant to `kind` (block/node/event/
-        hier/system/annotation), relabelled per `_TAB_KIND_CONFIG` --
+        hier/annotation), relabelled per `_TAB_KIND_CONFIG` --
         the 7 slots are a shared, reused widget pool (see `_clear_tab`),
         not one fixed set per kind, so every switch must both hide the
         irrelevant ones AND restore the right label on the ones kept.
 
-        A one-slot kind (a Hierarchy, a System, or an Annotation) also
+        A one-slot kind (a Hierarchy or an Annotation) also
         gets its tab STRIP hidden: a lone "General" tab above a short
         form is chrome with nothing to switch between, and it costs a
         row of height the content can use instead."""
         self._show_tabs(True)
         if kind != "block":
             # A deferred builder belongs to the block it was captured
-            # from. Showing a node/event/hierarchy/system must not leave
+            # from. Showing a node/event/hierarchy must not leave
             # one queued for a shared tab slot (Capacity/Standby reuse the
             # block Failure/Repair widgets).
             self._deferred_tabs.clear()
@@ -630,18 +607,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         scroll.setWidget(content)
         return scroll
 
-    def _system_comment(self) -> str:
-        """The COMMENTS row's system comment, if the model has one."""
-        if self._rbd is None:
-            return ""
-        sec = self._rbd.sections.get("COMMENTS")
-        if sec is None:
-            return ""
-        for row in sec.rows:
-            if row.get("Type", "") == "System":
-                return row.get("Comment", "") or ""
-        return ""
-
     def _comment_for(self, etype: str, oid: int, name: str) -> str:
         """Legacy COMMENTS section entry for this element ('~' separates
         lines, e.g. 'Part # 178830-SP5~Failure data from Skylab').
@@ -661,26 +626,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         edits (which the view's own element commands don't carry) can be
         wrapped in a `_FormulaCmd`."""
         self._stack = stack
-
-    def set_animate_state_provider(self, fn: Callable[[], bool] | None):
-        """Adopt a callable reporting the live animation state.
-
-        Injected rather than reached for, so the Inspector keeps no
-        dependency on MainWindow -- the same shape as `set_undo_stack`.
-        Without it the Display group says "(unavailable)" rather than
-        inventing a value.
-        """
-        self._animate_state = fn
-
-    def refresh_animate_row(self) -> None:
-        """Re-show the animation row after the toggle changes.
-
-        Called by MainWindow rather than re-populating the whole system
-        config: a display setting that writes nothing to the model must
-        not repopulate every field just to move one label.
-        """
-        if self._current_target == ("system", None):
-            self.show_system_config()
 
     def set_rbd(self, rbd: RbdFile | None):
         """Bind the inspector to a loaded model (for units + raw-row reads)."""
@@ -796,23 +741,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 return
         self._header.setText(f"Node {node_id} — not found")
 
-    def show_system_config(self):
-        """Populate the system-level Analysis group."""
-        # Replacing General with the system page deletes the element's
-        # Comment editor; flush its draft first.
-        self.flush_pending_comment()
-        self._current_target = ("system", None)
-        if self._rbd is None:
-            return
-        section = self._rbd.sections.get("SYSTEM_DATA")
-        if section is None or not section.rows:
-            return
-        try:
-            cfg = system_config_from_row(section.rows[0])
-        except (ValueError, KeyError):
-            return
-        self._populate_system_config(cfg)
-
     def _clear_tab(self, scroll: QScrollArea):
         if scroll is getattr(self, "_scroll_general", None):
             # The Position labels live on General and die with it. A block
@@ -840,8 +768,8 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 # unparented QObject is owned by Python refcounting and a
                 # dropped temporary can be GC'd.
                 #
-                # hide() FIRST. Rebuilding the System Config tab unparented
-                # six still-shown group boxes; parentless and not
+                # hide() FIRST. Rebuilding a page once unparented six
+                # still-shown group boxes; parentless and not
                 # explicitly hidden they were mapped as top-level windows
                 # at the screen's corner -- the pile of transient dialogs
                 # seen when toggling an analysis on the Run tab.
@@ -1218,157 +1146,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
 
     _ANCHOR_LOCATIONS = tuple(
         (key, _ANCHOR_LOCATION_LABELS[key]) for key in ANNO_LOCATIONS)
-
-    def _populate_system_config(self, cfg: SystemConfig):
-        self._configure_tabs("system")
-        self._header.setText("Project Settings")
-        self._current_block_id = None
-        self._current_node_id = None
-        for i in range(self._tabs.count()):
-            self._clear_tab(cast(QScrollArea, self._tabs.widget(i)))
-
-        w = self._scroll_general.widget()
-        layout = req(w).layout()
-        self._clear_tab(self._scroll_general)
-
-        _gb, fl = self._group("Simulation Settings", layout)
-        term_words = {"TimeSim": "Time simulation (run length)",
-                      "FailSim": "Failure simulation (N system failures)",
-                      "CycleSim": "Phase cycles (N phase cycles)"}
-        self._row(fl, "Termination",
-                  term_words.get(cfg.termination_type,
-                                 cfg.termination_type))
-        self._row(fl, "Term condition", f"{cfg.term_condition:.3f}")
-        self._row(fl, "Start stats", f"{cfg.start_stats:.3f}")
-        self._row(fl, "Num runs", cfg.num_runs,
-                  "Change trials in the Run panel")
-        # Drop-down AND free text, as Raptor 7's own units box was: the
-        # common units are one click, and anything else ("cycles", "flight
-        # hours") is typed. The vocabulary is the conversion table's, so a
-        # picked unit is one the display-unit picker can convert to.
-        units_edit = QComboBox()
-        units_edit.setEditable(True)
-        # What is typed or picked here IS the model's unit string (labels,
-        # conversions): never translate the presets.
-        units_edit.setProperty("raptor_i18n_data_items", True)
-        # Raptor 7's own `UnitsCombo` item list, verbatim
-        # (`UnitsCombo`): a drop-down that
-        # also accepts typing. Its order and wording are kept so a file
-        # written there reads the same here.
-        units_edit.addItems(RAPTOR7_UNITS)
-        if cfg.units and units_edit.findText(cfg.units) < 0:
-            units_edit.addItem(cfg.units)      # keep an exotic unit visible
-        units_edit.setCurrentText(cfg.units)
-        units_edit.setAccessibleName("Time units")
-        units_edit.setToolTip(
-            "Time-unit label for this model: pick one of the common units "
-            "or type your own (hours, years, cycles…). It relabels values; "
-            "it does not convert stored numbers.")
-
-        def commit_units(_index=None):
-            text = units_edit.currentText().strip()
-            if text and text != cfg.units:
-                self.system_config_changed.emit({"units": text})
-
-        # `activated` is the pick from the list; the line edit's own
-        # `editingFinished` is a typed value. Both go through one commit,
-        # which is a no-op when nothing changed, so the two cannot fight.
-        units_edit.activated.connect(commit_units)
-        units_line = units_edit.lineEdit()
-        if units_line is not None:
-            units_line.editingFinished.connect(commit_units)
-        fl.addRow("Units:", units_edit)
-
-        # No Display or Analysis group here. Zoom belongs to View ▸ Zoom,
-        # the animation speed to Simulate ▸ Animation, and the analysis
-        # flags to the Run panel's Analysis section -- the Inspector is a
-        # read-only echo of the model, and an echo of a control that lives
-        # in a ribbon is just a second place to look (owner decision:
-        # "these should be in the appropriate ribbons, not here").
-
-        _gb, fl = self._group("Random Streams", layout)
-        # Raptor 7's System Streams tab: a stream number per letter, with
-        # an antithetic checkbox stored as a NEGATIVE number. This replaces
-        # the old modal's only editor for these values.
-        if cfg.sys_streams:
-            streams_hint = QLabel(
-                "Shared random-number streams. Each letter's number picks "
-                "which of Raptor 7's seeded streams it uses; every element "
-                "set to that "
-                "letter draws from it in turn, so they share one sequence (not "
-                "the same values). Antithetic draws 1 − u in place of u (the "
-                "mirror of each draw), for pairing runs to reduce variance.")
-            streams_hint.setWordWrap(True)
-            streams_hint.setObjectName("SectionNote")
-            fl.addRow(streams_hint)
-            labels = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
-                      "Anc"]
-            stream_spins: list[QSpinBox] = []
-            stream_anti: list[QCheckBox] = []
-            for i, raw in enumerate(cfg.sys_streams):
-                label = labels[i] if i < len(labels) else f"S{i}"
-                try:
-                    raw_i = int(raw)
-                except (TypeError, ValueError):
-                    raw_i = 0
-                sp = QSpinBox()
-                sp.setRange(0, 10_000)
-                sp.setValue(abs(raw_i))
-                anti = QCheckBox("antithetic")
-                sp.setAccessibleName(f"System stream {label}")
-                anti.setAccessibleName(f"Stream {label} antithetic")
-                anti.setChecked(raw_i < 0)
-                anti.setToolTip(
-                    "Antithetic: draw 1 − u in place of each u (the mirror of the "
-                    "normal draw), for pairing runs to reduce variance. Stored as a "
-                    "negative stream number.")
-                stream_spins.append(sp)
-                stream_anti.append(anti)
-                row = QWidget()
-                rl = QHBoxLayout(row)
-                rl.setContentsMargins(0, 0, 0, 0)
-                rl.addWidget(sp, 1)
-                rl.addWidget(anti)
-                fl.addRow(f"{label}:", row)
-
-                def commit_streams(_=None, spins=stream_spins,
-                                   antis=stream_anti) -> None:
-                    text = " ".join(
-                        str(-sp.value() if cb.isChecked() else sp.value())
-                        for sp, cb in zip(spins, antis))
-                    self.system_config_changed.emit(
-                        {"SysStreamsArray": text})
-                for widget in (sp, anti):
-                    (widget.editingFinished if isinstance(widget, QSpinBox)
-                     else widget.toggled).connect(commit_streams)
-
-        _gb, fl = self._group("Comment", layout)
-        comment_edit = QLineEdit(self._system_comment())
-        comment_edit.setAccessibleName("System comment")
-        comment_edit.setToolTip(
-            "System comment stored in the model's COMMENTS section")
-        comment_edit.editingFinished.connect(
-            lambda: self.system_comment_changed.emit(
-                comment_edit.text().strip()))
-        fl.addRow("System comment:", comment_edit)
-
-        _gb, fl = self._group("Flags", layout)
-        startfail_cb = WrappingCheckBox("Ignore start failures")
-        startfail_cb.setAccessibleName("Ignore start failures")
-        startfail_cb.setChecked(bool(cfg.ignore_start_fail))
-        startfail_cb.toggled.connect(
-            lambda on: self.system_config_changed.emit(
-                {"IgnoreStartFail": "1" if on else "0"}))
-        fl.addRow(startfail_cb)
-        neg_cb = WrappingCheckBox("Ignore negative-value warning")
-        neg_cb.setAccessibleName("Ignore negative-value warning")
-        neg_cb.setChecked(bool(cfg.show_neg_err_msg))
-        neg_cb.toggled.connect(
-            lambda on: self.system_config_changed.emit(
-                {"ShowNegErrMsg": "1" if on else "0"}))
-        fl.addRow(neg_cb)
-
-        self._restore_tab()
 
     def _refresh_theme(self, _dark: bool | None = None):
         c = active_colour()

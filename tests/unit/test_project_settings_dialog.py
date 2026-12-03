@@ -106,8 +106,9 @@ def test_project_settings_is_a_dialog_with_ok_cancel_and_help(win, monkeypatch):
     assert dlg.windowTitle() == "Project Settings"
     texts = {b.text() for b in dlg.findChildren(QPushButton)}
     assert {"OK", "Cancel", "Help"} <= texts
-    # It is no longer a mode of the Inspector.
-    assert win._inspector.current_target() != ("system", None)
+    # It is not a mode of the Inspector: opening it leaves the Inspector
+    # as it was.
+    assert win._inspector.current_target() is None
 
 
 def test_the_explorer_entry_opens_the_dialog(win, monkeypatch):
@@ -119,7 +120,7 @@ def test_the_explorer_entry_opens_the_dialog(win, monkeypatch):
     monkeypatch.setattr(QDialog, "exec", fake_exec)
     win._on_explorer_sysconfig_selected()
     assert titles == ["Project Settings"]
-    assert win._inspector.current_target() != ("system", None)
+    assert win._inspector.current_target() is None
 
 
 def test_help_opens_the_project_settings_section(win, monkeypatch):
@@ -229,10 +230,15 @@ def test_open_run_panel_keeps_changes_and_shows_the_panel(win, monkeypatch):
 
 
 def test_a_run_panel_edit_does_not_switch_the_inspector(win, qapp):
+    """A Run panel edit leaves the Inspector on the element it shows (the
+    Inspector used to have a Project Settings page it could switch to)."""
+    view = win._diagram_dock.view
+    bid = next(b for b in view.blocks if b != 0)
+    win._inspector.show_block(bid, view.blocks)
     win._run_panel._trials.setValue(win._run_panel._trials.value() + 3)
     win._run_panel._trials.editingFinished.emit()
     qapp.processEvents()
-    assert win._inspector.current_target() != ("system", None)
+    assert win._inspector.current_target() == ("block", bid)
 
 
 # ---- G29: the ribbon has no trials editor ------------------------------------
@@ -355,3 +361,27 @@ def test_a_comment_only_change_is_one_labelled_step(win, monkeypatch):
     assert win._undo_stack.index() == index + 1
     assert win._undo_stack.undoText() == "System settings"
     assert win._dirty is True
+
+
+# ---- moved from the Inspector's old Project Settings page ------------------
+
+def test_the_dialog_translates_and_keeps_the_models_unit_words(
+        win, monkeypatch, qapp):
+    """In Portuguese the dialog is translated, but the units presets are the
+    model's own unit strings (what is picked is written to the file), so
+    they stay in English. Was checked on the Inspector's system page."""
+    from raptor.gui import i18n
+    i18n.install(qapp, "pt_BR")
+    try:
+        seen = _run_dialog(monkeypatch, win, None,
+                           QDialog.DialogCode.Rejected)
+        dlg = seen["dialog"]
+        assert dlg.windowTitle() == "Configurações do projeto"
+        # Its accessible name is translated too, so find it by its marker.
+        units = next(c for c in dlg.findChildren(QComboBox)
+                     if c.property("raptor_i18n_data_items"))
+        assert units.isEditable()
+        assert units.property("raptor_i18n_data_items")
+        assert "hours" in [units.itemText(i) for i in range(units.count())]
+    finally:
+        i18n.install(qapp, "en")

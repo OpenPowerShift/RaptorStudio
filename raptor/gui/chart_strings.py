@@ -6,6 +6,10 @@ from __future__ import annotations
 #: Sources the catalogue scan cannot see (they are built in `raptor.api`).
 #: Titles first, then the pieces a subtitle is made of.
 SOURCES: tuple[str, ...] = (
+    # the Phases control's tooltip (raptor.api.insight.charts.MISSION_SCOPE_REASON)
+    "Mission only works on Who causes the downtime, Where availability is "
+    "lost, Frequent or long outages? and the Downtime treemap: this chart "
+    "reads data that is not split by phase.",
     # button texts set through `ChartsPage._retext` (not a literal setText)
     "Baseline: none", "Baseline: set", "Compare: top 4", "Scope: System",
     "Compare: top 5", "Compare: top 6", "Compare: top 8", "Compare: top 10",
@@ -56,6 +60,9 @@ SOURCES: tuple[str, ...] = (
     "Chance of reaching dependability",
     # measure words inside titles
     "availability", "dependability", "share of system downtime",
+    # the mission-only view's axis labels (Phases: Mission only)
+    "share of mission-phase downtime", "mission-phase outages started per run",
+    "mission-phase downtime", "area = share of mission-phase downtime",
     # subtitle pieces
     "one dot per quantile slice of the runs",
     "read across from a share of runs to the value they reached",

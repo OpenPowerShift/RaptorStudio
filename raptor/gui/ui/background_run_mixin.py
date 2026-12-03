@@ -1017,9 +1017,6 @@ class BackgroundRunMixin(_Base):
             # stop applying it. Re-enabling Animate restores it.
             self._sync_speed_label()
         settings.set_value("execution/default_animate", bool(on))
-        # The Inspector's Display group shows the live state, which is
-        # not on the model, so it has to be told.
-        self._inspector.refresh_animate_row()
         self._sync_cores_box()
         self._update_readiness()
         from raptor.gui import cores

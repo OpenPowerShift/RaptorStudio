@@ -54,7 +54,7 @@ from raptor.gui.ui.ribbon_builders import RibbonBuilders
 
 
 from raptor.gui.ui.diagram import (
-    ANNO_APPLICABLE_PROPS, DiagramDock, RowCellCmd, TableRowCmd,
+    ANNO_APPLICABLE_PROPS, DiagramDock, RowCellCmd,
 )
 from raptor.gui.ui.diagram_commands import apply_row_edits
 from raptor.gui.ui.inspector import InspectorDock
@@ -1327,11 +1327,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _build_inspector_dock(self):
         self._inspector = InspectorDock()
         self._inspector.set_undo_stack(self._undo_stack)
-        # Animation is application state, so the Inspector cannot read it
-        # off the model; hand it the live value instead of letting it show
-        # the legacy `graphicsUse` column, which nothing writes.
-        self._inspector.set_animate_state_provider(
-            lambda: self._live_sim_action.isChecked())
         dock_right = QDockWidget("Inspector", self)
         self._set_dock_icon(dock_right, "inspector_dock_icon")
         dock_right.setWidget(self._inspector)
@@ -1774,8 +1769,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # (just-edited) nodeAnalType; refresh_overview_metric repaints
         # the card from it against the already-held report data.
         self._push_weak_settings()
-        if self._inspector.current_target() == ("system", None):
-            self._inspector.show_system_config()
         self._results.refresh_overview_metric()
 
     def _apply_threshold_edits(self, edits, macro_label: str) -> bool:
@@ -1829,9 +1822,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if self._results.has_results():
             # The hierarchy dots use the same bands.
             self._apply_hier_status(self._results._report_data)
-        if self._inspector.current_target() == ("system", None):
-            # Keep the Inspector's read-only band echoes current.
-            self._inspector.show_system_config()
         if len(pending) == 1:
             column, _old, _new, value = pending[0]
             label = ("Green/Yellow" if column == "GYthreshold"
@@ -1845,9 +1835,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         return True
 
     def _on_system_threshold_changed(self, column: str, value: float):
-        """Raptor 7 Colour Thresholds (GY/YR) edited in the Inspector's
-        Analysis group: persist + refresh the dock's band settings and
-        recolour if weak colouring is on."""
+        """Set one Raptor 7 Colour Threshold (GY or YR): persist + refresh
+        the dock's band settings and recolour if weak colouring is on."""
         self._apply_threshold_edits([(column, value)], f"Set {column}")
 
     def _on_bands_edited(self, gy: float, yr: float):
@@ -1873,10 +1862,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _after_system_settings_edit(self) -> None:
         """Refresh every readout of SYSTEM_DATA after an edit to it (the
-        Inspector page, the Run panel or the Project Settings dialog)."""
-        # Do not rebuild the Inspector page here (that would reset scroll
-        # and focus on every stream change made in it).
-        self._sync_settings_from_model(refresh_inspector=False)
+        Run panel or the Project Settings dialog)."""
+        self._sync_settings_from_model()
         units = self._current_units()
         if hasattr(self, "_units_chip"):
             self._units_chip.setText(f" units: {units} " if units else "")
@@ -1884,28 +1871,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Inspector's field labels and the Data Tables' time columns.
         self._inspector.set_rbd(self._rbd)
         self._data_tables.set_units(units)
-
-    def _on_system_comment_changed(self, text: str) -> None:
-        """Write the system comment through the undoable row writer."""
-        if self._rbd is None:
-            return
-        sec = self._rbd.sections.get("COMMENTS")
-        if sec is None:
-            return
-        for i, row in enumerate(sec.rows):
-            if row.get("Type", "") == "System":
-                if row.get("Comment", "") != text:
-                    apply_row_edits(self._diagram_dock.view, "COMMENTS",
-                                    i, row, [("Comment", text)],
-                                    "System comment")
-                    self._mark_dirty()
-                return
-        # No system comment yet: add one through the undoable row command.
-        self._diagram_dock.view._stack.push(TableRowCmd(
-            self._diagram_dock.view, "COMMENTS",
-            {"Type": "System", "ID": "", "Name": "", "Comment": text},
-            len(sec.rows), True))
-        self._mark_dirty()
 
     def _on_result_element_clicked(self, kind: str, name: str):
         v = self._diagram_dock.view
@@ -2404,12 +2369,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.annotation_anchor_pick_requested.connect(
             lambda aid: self._diagram_dock.view.start_anchor_pick(aid))
         self._inspector.rates_changed.connect(self._mark_dirty)
-        self._inspector.system_threshold_changed.connect(
-            self._on_system_threshold_changed)
-        self._inspector.system_config_changed.connect(
-            self._on_system_config_changed)
-        self._inspector.system_comment_changed.connect(
-            self._on_system_comment_changed)
 
     def _wire_canvas_signals(self):
         # Flush a pending Comment draft BEFORE `_set_level`/`load_rbd`
@@ -3173,8 +3132,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._inspector.show_event(v.events[oid])
         elif kind == "hier" and oid in v.hiers:
             self._inspector.show_hier(v.hiers[oid])
-        elif kind == "system":
-            self._inspector.show_system_config()
         elif kind == "annotation":
             # Without this the panel was never re-populated for an
             # annotation, so any prop change made from anywhere OTHER

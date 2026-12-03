@@ -164,6 +164,9 @@ class ChartsPage(QWidget):
         self._wanted = "Run-to-run outcome"
         #: hierarchy id/name for the scope chip, or None for the system
         self._scope: int | str | None = None
+        #: "all" or "mission": the Phases control, kept across chart
+        #: switches and reset to "all" for a new result (`set_inputs`)
+        self._phase_scope = "all"
         #: follow the canvas level unless the user picked a scope by hand
         self._follow_canvas = True
         #: the canvas level, remembered even while Follow canvas is off
@@ -340,6 +343,14 @@ class ChartsPage(QWidget):
             "chart scope too")
         self.follow_button.toggled.connect(self._on_follow_toggled)
         bar.addWidget(self.follow_button)
+        self.phases_box = QComboBox()
+        self.phases_box.setObjectName("ChartPhases")
+        self.phases_box.setAccessibleName("Phases")
+        self.phases_box.addItem("Phases: All", "all")
+        self.phases_box.addItem("Phases: Mission only", "mission")
+        self.phases_box.currentIndexChanged.connect(self._on_phases_changed)
+        self.phases_box.hide()
+        bar.addWidget(self.phases_box)
         self.depth_box = QComboBox()
         self.depth_box.setAccessibleName("Hierarchy depth")
         self.depth_box.setToolTip(
@@ -740,6 +751,69 @@ class ChartsPage(QWidget):
             f"QToolButton#CompareChipClose:focus {{ border: 2px solid"
             f" {c['accent']}; }}")
 
+    # -- mission phases ---------------------------------------------------
+
+    def _set_phase_scope(self, scope: str) -> None:
+        self._phase_scope = scope
+        self._show_phase_scope(scope)
+
+    def _show_phase_scope(self, scope: str) -> None:
+        """Show `scope` in the control without changing the choice."""
+        self.phases_box.blockSignals(True)
+        self.phases_box.setCurrentIndex(max(0, self.phases_box.findData(scope)))
+        self.phases_box.blockSignals(False)
+
+    def _on_phases_changed(self, _index: int) -> None:
+        self._phase_scope = str(self.phases_box.currentData() or "all")
+        self._rebuild()
+
+    def _mission_view(self, attribution: dict[str, Any] | None
+                      ) -> tuple[bool, str, dict[str, Any] | None]:
+        """The Phases control's state for `attribution`: (shown, why it is
+        unavailable for the whole result or "", the mission-only
+        attribution). `drivers.scoped` decides, as for `downtime_drivers`
+        and `run_chart`: hidden unless the run has a non-mission phase."""
+        if not attribution:
+            return False, "", None
+        from raptor.api.insight import drivers
+        try:
+            scoped = drivers.scoped(attribution, "mission")
+        except drivers.NoAttribution as exc:
+            # a run attributed before the mission view existed
+            text = str(exc)
+            return True, text[:1].upper() + text[1:] + ".", None
+        except ValueError:
+            return False, "", None       # no non-mission phase
+        if self._scope_row() is not None:
+            return True, i18n.tr("Mission only covers the whole system: set "
+                                 "Scope to System to use it."), None
+        return True, "", scoped
+
+    def _mission_attribution(self, attribution: dict[str, Any] | None
+                             ) -> dict[str, Any] | None:
+        """The mission-only attribution when Mission only is chosen and
+        this result can give it, else None."""
+        if self._phase_scope != "mission":
+            return None
+        return self._mission_view(attribution)[2]
+
+    def _sync_phases(self, key: str) -> None:
+        shown, reason, _scoped = self._mission_view(self._inputs.get("attribution"))
+        self.phases_box.setVisible(shown)
+        if not reason and key and charts.mission_scope_reason(key):
+            reason = i18n.tr(charts.mission_scope_reason(key))
+        self.phases_box.setEnabled(shown and not reason)
+        # greyed out, the chart is drawn over every phase: say so, and keep
+        # the choice for the next chart that can take it
+        self._show_phase_scope(self._phase_scope if shown and not reason
+                               else "all")
+        tip = reason or i18n.tr(
+            "Phases: All counts every phase; Mission only leaves out the "
+            "time in non-mission phases, and the caption says how much "
+            "that was")
+        self.phases_box.setToolTip(tip)
+        self.phases_box.setAccessibleDescription(tip)
+
     def _on_depth_changed(self, _index: int) -> None:
         self._depth = int(self.depth_box.currentData() or 0)
         self._rebuild()
@@ -1050,6 +1124,11 @@ class ChartsPage(QWidget):
         (given here, or none possible yet), ``pending`` (it can be worked
         out on request) or ``unavailable`` (the run kept no event log).
         `measure` is the per-run field the convergence chart follows."""
+        before_run = str(self._inputs.get("run_id") or "")
+        if ((not per_run and attribution is None and partial is None)
+                or (before_run and run_id and run_id != before_run)):
+            # a cleared dock (a re-run) or another run: start from every phase
+            self._set_phase_scope("all")
         self._inputs = {"per_run": per_run or [], "attribution": attribution,
                         "importance": importance, "report_data": report_data or [],
                         "periods": periods, "units": units, "run_id": run_id,
@@ -1615,18 +1694,34 @@ class ChartsPage(QWidget):
                 "This result has no per-component failure counts."))
         a = source
         operational = None if row is not None else _operational(per_run)
+        # Phases: Mission only redraws the charts `run_chart(scope="mission")`
+        # can, from the same mission-only attribution (`drivers.scoped`)
+        mission = self._mission_attribution(attribution)
+
+        def mission_or(key: str, build: Callable[..., charts.ChartSpec],
+                       build_mission: Callable[[dict[str, Any]], charts.ChartSpec]
+                       ) -> Callable[[], charts.ChartSpec]:
+            if mission is None or charts.mission_scope_refusal(key):
+                return build
+            return lambda: charts.with_mission_note(build_mission(mission), mission)
+
         for key, title, build, extra in (
                 ("downtime-pareto", "Who causes the downtime",
-                 lambda: charts.downtime_pareto(
-                     a, top=self._top("downtime-pareto")), ""),
+                 mission_or("downtime-pareto", lambda: charts.downtime_pareto(
+                     a, top=self._top("downtime-pareto")),
+                     lambda m: charts.downtime_pareto(
+                         m, top=self._top("downtime-pareto"))), ""),
                 ("downtime-waterfall", "Where availability is lost",
-                 lambda row=row: charts.downtime_waterfall(
+                 mission_or("downtime-waterfall", lambda row=row: charts.downtime_waterfall(
                      a, None if row is not None else operational,
                      scoped_target,
-                     ladder=None if row is not None else _ladder(per_run)), ""),
+                     ladder=None if row is not None else _ladder(per_run)),
+                     lambda m: charts.mission_waterfall(m, scoped_target)), ""),
                 ("downtime-treemap", "Downtime treemap",
-                 lambda row=row: charts.downtime_treemap(
-                     a, depth=self._depth_value(), scope_row=row), ""),
+                 mission_or("downtime-treemap", lambda row=row: charts.downtime_treemap(
+                     a, depth=self._depth_value(), scope_row=row),
+                     lambda m: charts.downtime_treemap(
+                         m, depth=self._depth_value())), ""),
                 ("phase-downtime", "Downtime by phase",
                  lambda: charts.phase_downtime(a),
                  scope_reason or phase_missing),
@@ -1646,8 +1741,10 @@ class ChartsPage(QWidget):
                 ("outage-histogram", "How long is an outage?",
                  lambda: charts.outage_histogram(a), scope_reason),
                 ("frequency-duration", "Frequent or long outages?",
-                 lambda: charts.frequency_duration(
-                     a, top=self._top("frequency-duration")), "")):
+                 mission_or("frequency-duration", lambda: charts.frequency_duration(
+                     a, top=self._top("frequency-duration")),
+                     lambda m: charts.frequency_duration(
+                         m, top=self._top("frequency-duration"))), "")):
             add(key, title, "Why it goes down", build, drivers_missing() or extra,
                 action if not attribution else "",
                 needs=() if attribution or action else ("attribution",))
@@ -2287,6 +2384,7 @@ class ChartsPage(QWidget):
         has_hier = self._has_hierarchies()
         self.scope_button.setVisible(has_hier)
         self.follow_button.setVisible(has_hier)
+        self._sync_phases(key)
         self._compare_applies = bool(
             has_hier and key in charts.MULTI_HIERARCHY_CHARTS
             # Cause only has no hierarchy column to compare

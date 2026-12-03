@@ -3287,5 +3287,14 @@
   "< 1 min left": "< 1 min restante",
   "≈ {h} h left": "≈ {h} h restantes",
   "≈ {m} min left": "≈ {m} min restantes",
-  "≈ {h} h {m} min left": "≈ {h} h {m} min restantes"
+  "≈ {h} h {m} min left": "≈ {h} h {m} min restantes",
+  "Phases: All": "Fases: Todas",
+  "Phases: Mission only": "Fases: Só missão",
+  "Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was": "Fases: Todas conta todas as fases; Só missão deixa de fora o tempo nas fases fora da missão, e a legenda diz quanto foi",
+  "Mission only covers the whole system: set Scope to System to use it.": "Só missão cobre o sistema inteiro: defina Escopo como Sistema para usá-la.",
+  "share of mission-phase downtime": "parcela do tempo de inatividade nas fases de missão",
+  "mission-phase outages started per run": "interrupções nas fases de missão iniciadas por execução",
+  "mission-phase downtime": "tempo de inatividade nas fases de missão",
+  "area = share of mission-phase downtime": "área = parcela do tempo de inatividade nas fases de missão",
+  "Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.": "Só missão funciona em Quem causa a inatividade, Onde a disponibilidade é perdida, Interrupções frequentes ou longas? e o Mapa de árvore de inatividade: este gráfico lê dados que não são divididos por fase."
 }
