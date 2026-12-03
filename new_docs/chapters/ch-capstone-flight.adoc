@@ -94,8 +94,8 @@ Build it. Some starting questions, not a checklist to tick in order:
 ====
 This is a go/no-go mission, not a system that cycles up and down for
 a shift. Which of this book's metrics — Availability or Reliability —
-answers "did the flight complete," and which Project Settings field
-sets that as the headline?
+answers "did the flight complete," and which Run panel setting
+makes the run last exactly one flight?
 ====
 
 === Before you run it
