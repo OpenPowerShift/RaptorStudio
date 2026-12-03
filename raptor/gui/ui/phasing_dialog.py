@@ -17,10 +17,11 @@ Capability parity with the Raptor 7 dialog, in one modern surface:
 - **Fill Row / Fill Column** stamp the selected cell's mode+value
   across its whole row (that element, every phase) or whole column
   (that phase, every element).
-- **Apply**: every changed element lands in ONE undoable macro via
+- **OK**: every changed element is written via
   `DiagramView.set_element_phasing` (one call per element, the same
-  choke point the Inspector's Phasing group uses), so Cancel is a
-  plain macro-abort and the canvas hatching/status stay in sync.
+  choke point the Inspector's Phasing group uses), and the whole
+  session -- phase-list edits included -- becomes ONE undo step.
+  **Cancel** takes back everything done since the dialog opened.
 """
 from __future__ import annotations
 from raptor.gui.ui.modality import exec_dialog
@@ -167,6 +168,10 @@ class PhasingDialog(QDialog):
         self.resize(1000, 620)
         v = win._diagram_dock.view
         self._view = v
+        # Where the undo stack stood when the dialog opened: every edit made
+        # in it is pushed as it happens, Cancel rewinds to here and OK folds
+        # the session into one undo step (`_end_session`).
+        self._start_index = v._stack.index()
         self._phases = self._read_phases()
 
         root = QVBoxLayout(self)
@@ -994,7 +999,40 @@ class PhasingDialog(QDialog):
         if not self._validate_cells():
             return
         self._commit_cells()
+        self._end_session(keep=True)
         self.accept()
+
+    def reject(self):
+        """Cancel (or Esc, or closing the window) takes back everything done
+        in this session -- phases added, renamed, re-timed or deleted as
+        well as grid changes -- and leaves no Redo to bring it back."""
+        self._end_session(keep=False)
+        super().reject()
+
+    def _end_session(self, keep: bool) -> None:
+        """Rewind the edits this session pushed. With `keep`, push the
+        session's end state back as ONE undo step ("Phases"); without, drop
+        them (an obsolete command deletes the redo tail)."""
+        from raptor.gui.ui.diagram_commands import PhaseSessionCmd
+        from raptor.gui.ui.rule_gate import _Discard
+        v = self._view
+        stack = v._stack
+        start = self._start_index
+        steps = stack.index() - start
+        if steps <= 0 or (keep and steps == 1):
+            return
+        after = PhaseSessionCmd(v, "Phases", None)._snapshot() if keep else None
+        v.begin_history_jump()
+        try:
+            stack.setIndex(start)
+        finally:
+            v.end_history_jump()
+        raw = getattr(stack, "stack", stack)
+        if keep:
+            # Each step already passed the input-rule gate where it was made.
+            raw.push(PhaseSessionCmd(v, "Phases", after))
+        else:
+            raw.push(_Discard("Phases cancelled"))
 
 
 def _value_domain(kind: str, mode: str) -> tuple[float, float]:

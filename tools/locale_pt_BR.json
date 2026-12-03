@@ -3271,5 +3271,14 @@
   "Run settings": "Configurações da execução",
   "Set in the Run panel, the only editor of run length and trials.": "Definidas no Painel de execução, o único editor da duração da execução e dos ensaios.",
   "Show developer options": "Mostrar opções de desenvolvedor",
-  "Show the Developer section: extra output files and report lines for checking the engine": "Mostrar a seção Desenvolvedor: arquivos de saída e linhas de relatório extras para verificar o motor"
+  "Show the Developer section: extra output files and report lines for checking the engine": "Mostrar a seção Desenvolvedor: arquivos de saída e linhas de relatório extras para verificar o motor",
+  "Back to model": "Voltar ao modelo",
+  "Back to model (Esc)": "Voltar ao modelo (Esc)",
+  "New block: failure, repair and sparing": "Novo bloco: falha, reparo e sobressalentes",
+  "Set the failure and repair distributions and sparing a NEW block starts with": "Definir as distribuições de falha e reparo e os sobressalentes com que um bloco NOVO começa",
+  "Colour by": "Colorir por",
+  "Weak link (own metric)": "Elo fraco (métrica própria)",
+  "Which result to paint on the diagram": "Qual resultado pintar no diagrama",
+  "Which metric the Weak link overlay colours each element by, against the Green ≥ / Red < bands: dependability excludes standby/PM/dependency time": "Por qual métrica a sobreposição Elo fraco colore cada elemento, contra as faixas Verde ≥ / Vermelho <: a dependabilidade exclui tempo de espera/MP/dependência",
+  "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas."
 }

@@ -1571,7 +1571,11 @@ def edit_block_defaults(win):
     from raptor.core.distro_rules import DISTRO_NAMES
     current = win._block_defaults()
     dlg = QDialog(win)
-    dlg.setWindowTitle("Block Defaults")
+    # Says what it covers: a new block's PM, dependency and cost values
+    # come from the model's template row, not from here (user testing G44).
+    dlg.setWindowTitle("New block: failure, repair and sparing")
+    # Wide enough that a title bar shows the whole (longer) title.
+    dlg.setMinimumWidth(dlg.fontMetrics().horizontalAdvance(dlg.windowTitle()) + 140)
     outer = QVBoxLayout(dlg)
     form = QFormLayout()
     outer.addLayout(form)

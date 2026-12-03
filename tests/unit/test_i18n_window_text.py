@@ -34,7 +34,7 @@ ENGLISH_UI = (
     "System red cost:", "Flow generated:", "Cost of lost flow:",
     "Capacity plot", "Interim cost", "Availability plot",
     "Results to calculate", "Size on disk",
-    "Metric", "Green ≥", "Red <", "Minimize ", "Close Run",
+    "Colour by", "Green ≥", "Red <", "Minimize ", "Close Run",
     "Float ", "cores", "Whole model",
 )
 
@@ -150,7 +150,7 @@ def test_the_generator_extracts_docks_and_form_rows():
                    "Statistics from:", "Stop at:", "Mode:"):
         assert source in scanned, source
     swept = _generator().sweep_strings()
-    assert "Green ≥" in swept and "Metric" in swept
+    assert "Green ≥" in swept and "Colour by" in swept
 
 
 def test_the_run_panels_core_vocabulary_is_in_the_catalogue():

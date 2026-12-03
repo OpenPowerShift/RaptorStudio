@@ -305,13 +305,16 @@ SWEEP_IGNORE = frozenset({
 })
 
 #: UI text the filter cannot tell from a key (a lower-case first letter).
-SWEEP_EXTRA = (# the Results ribbon's weak-link threshold row, built from
-               # (label, widget) pairs the call whitelist cannot follow
-               "Metric", "Green \u2265", "Red <",
+SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
+               # built from (label, widget) pairs the call whitelist cannot
+               # follow
+               "Show", "Colour by", "Green \u2265", "Red <",
+               # the Tornado dialog's label row, built the same way
+               "Metric",
                "k* Target", "not a number", "a priority from 1 to 99",
                # the ribbon's canvas-overlay combo, filled from a table
                "No canvas overlay", "Share of downtime", "Lost capacity",
-               "Weak link (own availability)", "Advisor findings")
+               "Weak link (own metric)", "Advisor findings")
 
 
 def _sweep_text(value: str) -> bool:

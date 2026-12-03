@@ -766,8 +766,8 @@
       <translation>Padrões de bloco…</translation>
     </message>
     <message>
-      <source>Set the default failure/repair distribution for NEW blocks</source>
-      <translation>Definir a distribuição padrão de falha/reparo para blocos NOVOS</translation>
+      <source>Set the failure and repair distributions and sparing a NEW block starts with</source>
+      <translation>Definir as distribuições de falha e reparo e os sobressalentes com que um bloco NOVO começa</translation>
     </message>
     <message>
       <source>Mass Edit…</source>
@@ -2033,16 +2033,8 @@
       <translation>Parou — o registro de eventos parcial da execução interrompida foi mantido</translation>
     </message>
     <message>
-      <source>Back to the model (Esc)</source>
-      <translation>Voltar ao modelo (Esc)</translation>
-    </message>
-    <message>
-      <source>Close the File view</source>
-      <translation>Fechar a visualização de arquivo</translation>
-    </message>
-    <message>
-      <source>Home</source>
-      <translation>Início</translation>
+      <source>File</source>
+      <translation>Arquivo</translation>
     </message>
     <message>
       <source>New</source>
@@ -2067,6 +2059,14 @@
     <message>
       <source>A Start, an End and one block</source>
       <translation>Um Start, um End e um bloco</translation>
+    </message>
+    <message>
+      <source>Back to model</source>
+      <translation>Voltar ao modelo</translation>
+    </message>
+    <message>
+      <source>Back to model (Esc)</source>
+      <translation>Voltar ao modelo (Esc)</translation>
     </message>
     <message>
       <source>Learn</source>
@@ -3701,8 +3701,8 @@
       <translation>Fluxos aleatórios compartilhados. O número de cada letra escolhe qual dos fluxos semeados do Raptor 7 ela usa; todo elemento ligado a essa letra sorteia dele em sequência, de modo que compartilham uma sequência (não os mesmos valores). Antitético sorteia 1 − u no lugar de u (o espelho de cada sorteio), para parear execuções e reduzir a variância.</translation>
     </message>
     <message>
-      <source>Block Defaults</source>
-      <translation>Padrões de bloco</translation>
+      <source>New block: failure, repair and sparing</source>
+      <translation>Novo bloco: falha, reparo e sobressalentes</translation>
     </message>
     <message>
       <source>Block template</source>
@@ -6119,8 +6119,8 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Faixas Verde/Amarelo e Amarelo/Vermelho atualizadas</translation>
     </message>
     <message>
-      <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own availability) to colour by them.</source>
-      <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (disponibilidade própria) para colorir por elas.</translation>
+      <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
+      <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.</translation>
     </message>
     <message>
       <source>Export in progress</source>
@@ -7427,14 +7427,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado. Desabilitado quando o modelo não tem fases.</translation>
     </message>
     <message>
-      <source>Weak Link metric</source>
-      <translation>Métrica do Elo fraco</translation>
-    </message>
-    <message>
-      <source>Which metric the Weak Link bands use: dependability excludes standby/PM/dependency time</source>
-      <translation>Qual métrica as faixas de Elo fraco usam: a dependabilidade exclui tempo de espera/MP/dependência</translation>
-    </message>
-    <message>
       <source>Green/Yellow threshold</source>
       <translation>Limite Verde/Amarelo</translation>
     </message>
@@ -7451,12 +7443,24 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Faixa Amarelo/Vermelho: elementos abaixo desta métrica são Vermelhos</translation>
     </message>
     <message>
+      <source>Colour by</source>
+      <translation>Colorir por</translation>
+    </message>
+    <message>
+      <source>Which metric the Weak link overlay colours each element by, against the Green ≥ / Red &lt; bands: dependability excludes standby/PM/dependency time</source>
+      <translation>Por qual métrica a sobreposição Elo fraco colore cada elemento, contra as faixas Verde ≥ / Vermelho &lt;: a dependabilidade exclui tempo de espera/MP/dependência</translation>
+    </message>
+    <message>
       <source>Find item…  (name or id)</source>
       <translation>Localizar item…  (nome ou id)</translation>
     </message>
     <message>
       <source>Find item — type a name or an element id; the Model Explorer below filters to the matches and marks them. Enter jumps to the first one.</source>
       <translation>Localizar item — digite um nome ou um id de elemento; o Explorador de modelo abaixo filtra pelas correspondências e as marca. Enter salta para a primeira.</translation>
+    </message>
+    <message>
+      <source>Which result to paint on the diagram</source>
+      <translation>Qual resultado pintar no diagrama</translation>
     </message>
     <message>
       <source>Go to hierarchy…</source>
@@ -8345,10 +8349,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Digite para pesquisar…</translation>
     </message>
     <message>
-      <source>File</source>
-      <translation>Arquivo</translation>
-    </message>
-    <message>
       <source>Open, save, print, export and recent files (Alt, then E)</source>
       <translation>Abrir, salvar, imprimir, exportar e arquivos recentes (Alt e depois F)</translation>
     </message>
@@ -8695,6 +8695,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Colours and font for this canvas annotation</source>
       <translation>Cores e fonte desta anotação do diagrama</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Início</translation>
     </message>
     <message>
       <source>Initial event</source>
@@ -9321,16 +9325,16 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Editar a base da fórmula</translation>
     </message>
     <message>
-      <source>Metric</source>
-      <translation>Métrica</translation>
-    </message>
-    <message>
       <source>Green ≥</source>
       <translation>Verde ≥</translation>
     </message>
     <message>
       <source>Red &lt;</source>
       <translation>Vermelho &lt;</translation>
+    </message>
+    <message>
+      <source>Metric</source>
+      <translation>Métrica</translation>
     </message>
     <message>
       <source>k* Target</source>
@@ -9357,8 +9361,8 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Capacidade perdida</translation>
     </message>
     <message>
-      <source>Weak link (own availability)</source>
-      <translation>Elo fraco (disponibilidade própria)</translation>
+      <source>Weak link (own metric)</source>
+      <translation>Elo fraco (métrica própria)</translation>
     </message>
     <message>
       <source>Advisor findings</source>

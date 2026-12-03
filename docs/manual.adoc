@@ -226,13 +226,15 @@ N rows?” (with a Don't ask again box, which lasts until you quit).
   all selected rows. In a cell editor Ctrl+V pastes text as usual.
 
 [[block-defaults]]
-== Block Defaults
+== New block: failure, repair and sparing
 
-*Data ▸ Block Defaults* sets what a block you add to the diagram starts with: its
+*Data ▸ Block Defaults* opens *New block: failure, repair and sparing*, which sets
+what a block you add to the diagram starts with: its
 failure and repair distributions (all three parameters, labelled for the law you
 pick, with the resulting Mean and Std Dev shown) and its sparing type. *Reset
 Defaults* returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares).
+infinite spares). It covers only these: a new block's preventive maintenance,
+dependency and cost values come from the model (its template block row), not from here.
 
 **Block template** starts from a block of a library: after *Data ▸ Import Library*
 the list holds *Default* plus every block in that library, and choosing one fills
@@ -521,7 +523,7 @@ references are kept in developer/API output, not shown in the UI.
 * **A distribution change keeps the mean.** When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, Block Defaults and Mass Edit), the new one starts with valid
+spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
 parameters that give the **same mean** as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.
@@ -924,10 +926,13 @@ and makes the whole model editable without waiting for the question.
 
 Results-tab ribbon extras beyond the dock itself:
 
-* **Show on Canvas** — one list of colourings of the diagram from the
-  last run (Share of downtime, Lost capacity, Weak Links, Capacity,
-  Cost, Spares, Importance); one shows at a time, and choosing one clears
-  the others. Each is offered only when the run produced its data. A run
+* **Show on Canvas** — two boxes. **Show** is one list of colourings of
+  the diagram from the last run (Share of downtime, Lost capacity, Weak
+  link (own metric), Capacity, Cost, Spares, Importance, Advisor
+  findings); one shows at a time, and choosing one clears the others.
+  **Colour by** is the metric the Weak link colouring uses
+  (Availability, Dependability or Reliability); with another colouring
+  showing it is greyed and says so. Each is offered only when the run produced its data. A run
   does not turn one on by itself.
 ** **Share of downtime** — each block and event by its share of system
    downtime (the Drivers tab's numbers, worked out from the event log if
@@ -987,8 +992,8 @@ Without a layer, Focus dims everything but the selection.
    The metric value is printed under each element, with 3 decimal places
    by default; change that under *Preferences ▸ Advanced ▸ Weak Link
    value digits*. Text on a coloured fill switches to black or white to
-   keep readable contrast on both themes. The *Bands* group beside it
-   picks the metric and holds the two thresholds.
+   keep readable contrast on both themes. *Colour by* picks the metric;
+   the *Bands* group beside it holds the two thresholds.
 ** **Capacity** — each capacity node by its average utilization
    (Green < 70 %, Yellow < 90 %, Red ≥ 90 %). A node with unrestricted
    flow has no utilization and stays plain.

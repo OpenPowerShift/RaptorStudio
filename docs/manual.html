@@ -22,7 +22,7 @@
 <li><a href="#data-tables-multi-edit">Changing several rows at once</a></li>
 </ul>
 </li>
-<li><a href="#block-defaults">Block Defaults</a></li>
+<li><a href="#block-defaults">New block: failure, repair and sparing</a></li>
 <li><a href="#mass-edit">Mass Edit</a></li>
 <li><a href="#spreadsheet-import">Import a data table from a spreadsheet</a></li>
 <li><a href="#experience">Estimate from experience: a law with no data</a></li>
@@ -445,14 +445,16 @@ all selected rows. In a cell editor Ctrl+V pastes text as usual.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="block-defaults">Block Defaults</h2>
+<h2 id="block-defaults">New block: failure, repair and sparing</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Data ▸ Block Defaults</strong> sets what a block you add to the diagram starts with: its
+<p><strong>Data ▸ Block Defaults</strong> opens <strong>New block: failure, repair and sparing</strong>, which sets
+what a block you add to the diagram starts with: its
 failure and repair distributions (all three parameters, labelled for the law you
 pick, with the resulting Mean and Std Dev shown) and its sparing type. <strong>Reset
 Defaults</strong> returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares).</p>
+infinite spares). It covers only these: a new block&#8217;s preventive maintenance,
+dependency and cost values come from the model (its template block row), not from here.</p>
 </div>
 <div class="paragraph">
 <p><strong>Block template</strong> starts from a block of a library: after <strong>Data ▸ Import Library</strong>
@@ -876,7 +878,7 @@ needs phases.</p>
 <p><strong>A distribution change keeps the mean.</strong> When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, Block Defaults and Mass Edit), the new one starts with valid
+spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
 parameters that give the <strong>same mean</strong> as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.</p>
@@ -1366,10 +1368,13 @@ and makes the whole model editable without waiting for the question.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Show on Canvas</strong> — one list of colourings of the diagram from the
-last run (Share of downtime, Lost capacity, Weak Links, Capacity,
-Cost, Spares, Importance); one shows at a time, and choosing one clears
-the others. Each is offered only when the run produced its data. A run
+<p><strong>Show on Canvas</strong> — two boxes. <strong>Show</strong> is one list of colourings of
+the diagram from the last run (Share of downtime, Lost capacity, Weak
+link (own metric), Capacity, Cost, Spares, Importance, Advisor
+findings); one shows at a time, and choosing one clears the others.
+<strong>Colour by</strong> is the metric the Weak link colouring uses
+(Availability, Dependability or Reliability); with another colouring
+showing it is greyed and says so. Each is offered only when the run produced its data. A run
 does not turn one on by itself.</p>
 <div class="ulist">
 <ul>
@@ -1440,8 +1445,8 @@ Green/Yellow and Yellow/Red thresholds (needs Weak Link analysis on).
 The metric value is printed under each element, with 3 decimal places
 by default; change that under <strong>Preferences ▸ Advanced ▸ Weak Link
 value digits</strong>. Text on a coloured fill switches to black or white to
-keep readable contrast on both themes. The <strong>Bands</strong> group beside it
-picks the metric and holds the two thresholds.</p>
+keep readable contrast on both themes. <strong>Colour by</strong> picks the metric;
+the <strong>Bands</strong> group beside it holds the two thresholds.</p>
 </li>
 <li>
 <p><strong>Capacity</strong> — each capacity node by its average utilization
@@ -3584,7 +3589,7 @@ current value).</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Block Defaults…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Set the default failure/repair distribution for NEW blocks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set the failure and repair distributions and sparing a NEW block starts with</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -4174,9 +4179,14 @@ current value).</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Choice</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which result to paint on the diagram</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">choice, now No canvas overlay</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Colour by</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which metric the Weak link overlay colours each element by, against the Green ≥ / Red &lt; bands: dependability excludes standby/PM/dependency time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Availability</p></td>
 </tr>
 </tbody>
 </table>
@@ -4211,11 +4221,6 @@ current value).</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yellow/Red threshold</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yellow/Red band: elements below this metric are Red</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">number, now 0.9</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Weak Link metric</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Which metric the Weak Link bands use: dependability excludes standby/PM/dependency time</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Availability</p></td>
 </tr>
 </tbody>
 </table>
