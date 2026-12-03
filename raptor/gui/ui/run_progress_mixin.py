@@ -162,29 +162,48 @@ class RunProgressMixin(_Base):
                             else eta),
                        eta_short=(self._run_eta_short(done, total)
                                   if eta_short is None else eta_short))
-        self._fit_run_clock()
+        fit = getattr(self, "_fit_status_readouts", None)
+        if fit is not None:
+            fit()
 
-    def _fit_run_clock(self) -> None:
-        """Keep the run clock within the room the permanent widgets leave,
-        so it never squeezes the readouts (a longer validation badge, a
-        narrower window)."""
+    def _fit_run_clock(self, readouts_allowed: bool) -> bool:
+        """Fit the run clock into the room the permanent widgets leave, and
+        say whether the readouts may still show (`_fit_status_readouts`).
+
+        The clock first gives up its run-mode cell and its captions
+        (`RunClock.fit`). If its numbers and estimate still do not fit
+        beside the readouts at their full width, the readouts step aside
+        for the rest of the run, as they already do for a narrow window
+        or a passing message (the Results panel has the same numbers),
+        rather than being squeezed and cut."""
         clock = getattr(self, "_run_clock", None)
         if clock is None or clock.isHidden():
-            return
+            return readouts_allowed
         bar = self._statusbar
+        readouts = getattr(self, "_readouts", None)
         used = 0
         for child in bar.children():
-            if (child is not clock and isinstance(child, QWidget)
+            if (child is not clock and child is not readouts
+                    and isinstance(child, QWidget)
                     and child.isVisibleTo(bar) and not child.isWindow()):
                 # 6 px: the bar's spacing between items
                 used += child.sizeHint().width() + 6
-        clock.fit(bar.contentsRect().width() - clock.x() - used - 2)
+        room = bar.contentsRect().width() - clock.x() - used - 2
+        if readouts_allowed and readouts is not None and clock.fit(
+                room - readouts.sizeHint().width() - 6):
+            return True
+        clock.fit(room)
+        return False
 
     def _clear_run_eta(self) -> None:
         self._run_eta = None
         clock = getattr(self, "_run_clock", None)
-        if clock is not None:
+        if clock is not None and not clock.isHidden():
             clock.hide()
+            # Readouts that stepped aside for the clock come back.
+            fit = getattr(self, "_fit_status_readouts", None)
+            if fit is not None:
+                fit()
 
     def _track_paused_eta(self, paused: bool) -> None:
         """Paused time must not inflate the remaining estimate (a long

@@ -1734,8 +1734,12 @@ complete* and there is no time. Each number has its own cell, sized for
 the largest value it can show in this run (the run length for the time)
 and right-aligned, so the digits stay still while they count up; the run
 mode and the estimate have fixed cells too (a long mode, such as *Paused
-(2 of 8 cores)*, ends in "…", its words in the tooltip; on a crowded bar
-the mode is what gives way, never the numbers or the estimate). The readouts on
+(2 of 8 cores)*, ends in "…", its words in the tooltip). On a crowded
+bar (a narrow window, a long validation badge, a wide font) the numbers
+and the estimate never give way: first the run mode goes, then the *Run*
+and *t =* captions, and if even that is not enough the readouts on the
+right step aside until the run ends, as they do for a passing message;
+the Results panel has the same figures. The readouts on
 the right are fixed in the same way.
 Turning Animate off runs at full speed on several cores (see
 <<cores>>); the speed dial then greys out, because an

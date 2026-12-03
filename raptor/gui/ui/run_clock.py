@@ -44,9 +44,15 @@ def widest_width(fm: QFontMetrics, sample: str) -> int:
     """Width of *sample* with every digit drawn as the font's widest digit:
     the room a number of that shape needs, whatever its digits are, even
     in a font without tabular figures."""
-    digit = max(fm.horizontalAdvance(d) for d in _DIGITS)
-    return sum(digit if ch in _DIGITS else fm.horizontalAdvance(ch)
-               for ch in sample)
+    widest = max(_DIGITS, key=fm.horizontalAdvance)
+    digit = fm.horizontalAdvance(widest)
+    per_glyph = sum(digit if ch in _DIGITS else fm.horizontalAdvance(ch)
+                    for ch in sample)
+    # Measured whole as well: kerning and sub-pixel rounding can make a
+    # string wider than the sum of its glyphs.
+    whole = fm.horizontalAdvance(
+        "".join(widest if ch in _DIGITS else ch for ch in sample))
+    return max(per_glyph, whole)
 
 
 class _ElidedLabel(QLabel):
@@ -80,8 +86,11 @@ class _ElidedLabel(QLabel):
         self._elide()
 
     def _elide(self) -> None:
-        shown = self.fontMetrics().elidedText(
-            self._full, Qt.TextElideMode.ElideRight, max(0, self.width()))
+        fm = self.fontMetrics()
+        # elidedText can shorten a text that exactly fits: check first.
+        shown = (self._full if fm.horizontalAdvance(self._full) <= self.width()
+                 else fm.elidedText(self._full, Qt.TextElideMode.ElideRight,
+                                    max(0, self.width())))
         if shown != self.text():
             super().setText(shown)
 
@@ -118,8 +127,10 @@ class RunClock(QWidget):
             row.addWidget(lbl)
             return lbl
 
+        # Gaps belong to the label before them, so a dropped caption
+        # (`fit`) takes its gap with it.
         self._run_caption = label(caption=True)
-        row.addSpacing(4)
+        self._run_caption.setContentsMargins(0, 0, 4, 0)
         self._run = label(align_right=True)
         self._run_after = label(caption=True)
         # Its gap belongs to it: hidden (the usual case) it takes no room.
@@ -127,7 +138,7 @@ class RunClock(QWidget):
         row.addSpacing(6)
         self._time_caption = label(caption=True)
         self._time_caption.setText("t =")
-        row.addSpacing(4)
+        self._time_caption.setContentsMargins(0, 0, 4, 0)
         self._time = label(align_right=True)
         row.addSpacing(6)
         # A fixed cell, sized for "Running (88 cores)": a mode change never
@@ -137,43 +148,104 @@ class RunClock(QWidget):
         # cell that gives way when the bar is short of room (`fit`).
         self._mode = _ElidedLabel()
         self._mode.setStyleSheet(f"QLabel {{ color: {_CAPTION}; padding: 0; }}")
-        self._mode_natural = widest_width(self._mode.fontMetrics(),
-                                          "Running (88 cores)")
-        self._mode.setFixedWidth(self._mode_natural)
+        self._mode_natural = 0          # measured in `_size_cells`
         self._mode.setSizePolicy(QSizePolicy.Policy.Fixed,
                                  QSizePolicy.Policy.Preferred)
         row.addWidget(self._mode)
-        row.addSpacing(6)
+        row.addSpacing(6)            # `fit` closes it when the mode goes
         self._eta = _ElidedLabel()
         self._eta.setStyleSheet(f"QLabel {{ color: {_ON_BAR}; padding: 0; }}")
         tabular_figures(self._eta)
-        # Sized for the longest short form ("≈ 9 h 54 min left"), so the
-        # estimate is never cut short; the full sentence is its tooltip.
-        from raptor.gui.ui.run_eta import short_samples
-        self._eta.setFixedWidth(max(
-            widest_width(self._eta.fontMetrics(), sample)
-            for sample in short_samples()))
         self._eta.setSizePolicy(QSizePolicy.Policy.Fixed,
                                 QSizePolicy.Policy.Preferred)
         row.addWidget(self._eta)
         row.addStretch(1)
         self._time_room = 0
         self._total = -1
+        self._timed = False
+        self._complete = False
+        #: The captions ("Run", "t =") are dropped to make room (`fit`).
+        self._compact = False
+        self._cells_font = ""
         self.hide()
 
-    def fit(self, room: int) -> None:
-        """Make the clock at most *room* pixels wide by narrowing the run
-        mode's cell (it ends in "…"; its tooltip has the words). The
-        numbers and the estimate keep their cells: they are what the
-        clock is for. Changes only with the room, never per tick."""
-        layout = self.layout()
-        if layout is None:
+    def _size_cells(self) -> None:
+        """Size the word cells for the font the labels really draw with.
+
+        Measured on first use, after the style sheet has given the labels
+        their font (the bar names its own font family): measured in the
+        constructor they took the platform font's widths, and a wider
+        style-sheet font then cut the estimate short."""
+        for lbl in (self._run_caption, self._run, self._run_after,
+                    self._time_caption, self._time, self._mode, self._eta):
+            lbl.ensurePolished()
+        key = self._eta.font().key() + self._mode.font().key()
+        if key == self._cells_font:
             return
-        others = layout.minimumSize().width() - self._mode.width()
-        width = max(0, min(self._mode_natural, int(room) - others))
-        if width != self._mode.width():
-            self._mode.setFixedWidth(width)
-            self._mode.setVisible(width > 0)
+        self._cells_font = key
+        # Sized for the longest short form ("≈ 9 h 54 min left"), so the
+        # estimate is never cut short; the full sentence is its tooltip.
+        from raptor.gui.ui.run_eta import short_samples
+        self._eta.setFixedWidth(max(
+            widest_width(self._eta.fontMetrics(), sample)
+            for sample in short_samples()) + 2)
+        self._mode_natural = widest_width(self._mode.fontMetrics(),
+                                          "Running (88 cores)")
+        self._mode.setFixedWidth(self._mode_natural)
+        # The number cells are re-measured on their next value.
+        self._total = -1
+        self._time_room = 0
+
+    def fit(self, room: int) -> bool:
+        """Fit the clock into *room* pixels; False if even its minimum
+        does not fit.
+
+        What gives way, in order: the run mode's cell narrows (ending in
+        "…", its words in the tooltip) and then goes; then the "Run" and
+        "t =" captions go. The numbers and the estimate keep their cells:
+        they are what the clock is for. Changes only with the room or the
+        kind of run, never with the values."""
+        gap = 6
+        fixed = self.minimum_width()
+        captions = ((0 if self._complete
+                     else self._run_caption.sizeHint().width())
+                    + (self._time_caption.sizeHint().width() if self._timed
+                       else 0))
+        room = int(room)
+        compact = room < fixed + captions
+        spare = room - fixed - (0 if compact else captions) - gap
+        # A sliver of a mode ("R…") says nothing: below a few letters, none.
+        mode = min(self._mode_natural, spare) if spare >= 24 and not compact \
+            else 0
+        if mode != self._mode.width():
+            self._mode.setFixedWidth(mode)
+        self._mode.setVisible(mode > 0)
+        layout = self.layout()
+        if layout is not None:
+            # The gap after the mode goes with it.
+            item = layout.itemAt(layout.indexOf(self._mode) + 1)
+            spacer = item.spacerItem() if item is not None else None
+            if spacer is not None:
+                spacer.changeSize(gap if mode else 0, 0)
+                layout.invalidate()
+        self._compact = compact
+        self._apply_captions()
+        return room >= fixed
+
+    def minimum_width(self) -> int:
+        """The width of what never gives way: the numbers and the
+        estimate, with no captions and no run mode."""
+        gap = 6
+        return (self._run.width()
+                + (self._run_after.sizeHint().width() if self._complete
+                   else 0)
+                + gap
+                + (self._time.width() + gap if self._timed else 0)
+                + self._eta.width())
+
+    def _apply_captions(self) -> None:
+        self._run_caption.setVisible(not self._complete and not self._compact)
+        self._time_caption.setVisible(self._timed and not self._compact)
 
     def reset(self) -> None:
         """A new batch: forget the widths the previous one grew to."""
@@ -191,6 +263,7 @@ class RunClock(QWidget):
         simulated time (None hides the time field); *horizon* the run
         length, which sizes the time field before the run gets there.
         """
+        self._size_cells()
         total = max(int(total), 0)
         if total != self._total:
             self._total = total
@@ -199,15 +272,16 @@ class RunClock(QWidget):
                 widest_width(self._run.fontMetrics(), sample) + 2)
         # Untranslated, like the run mode beside it: the catalogue has "Run"
         # only as the verb (Executar).
-        self._run_caption.setText("" if complete else "Run")
-        self._run_caption.setVisible(not complete)
+        self._run_caption.setText("Run")
+        self._complete = complete
         self._run.setText(f"{int(current):,} of {total:,}")
         self._run_after.setText(
             "" if not complete else i18n.tr("run complete") if total == 1
             else i18n.tr("runs complete"))
         self._run_after.setVisible(complete)
         timed = t is not None
-        self._time_caption.setVisible(timed)
+        self._timed = timed
+        self._apply_captions()
         self._time.setVisible(timed)
         if t is not None:
             value = f"{float(t):.3f}"

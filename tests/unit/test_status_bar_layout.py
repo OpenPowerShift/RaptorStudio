@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 pytestmark = pytest.mark.gui
 
@@ -198,34 +198,97 @@ def test_the_mode_cell_is_fixed_so_the_estimate_stays_put(win):
     assert "Paused (12 of 16 cores)" in clock.text()
 
 
-@pytest.mark.parametrize("short", ["< 1 min left", "≈ 59 min left",
-                                   "≈ 9 h 54 min left", "≈ 999 h left"])
-def test_the_short_estimate_fits_whole_at_1280_px(win, short):
-    """The cell is sized for the longest short form, and the clock with a
-    typical mode fits beside the readouts without squeezing them."""
+@pytest.fixture(params=["default", "DejaVu Sans"])
+def font_win(request, monkeypatch):
+    """A window in the app's own font stack, and in DejaVu Sans: the wider
+    fallback a machine without Inter / Segoe UI / Noto Sans gets (CI's
+    Ubuntu runner does)."""
+    from PySide6.QtGui import QFont, QFontInfo
+
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.resources import design_tokens
+    from raptor.gui.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])
+    theme = design_tokens.ThemeManager.instance()
+    if request.param != "default":
+        if QFontInfo(QFont(request.param)).family() != request.param:
+            pytest.skip(f"{request.param} is not installed")
+        monkeypatch.setitem(design_tokens.TYPE, "family",
+                            f"'{request.param}'")
+    theme._apply()
+    w = MainWindow()
+    w._load_into_app(load_rbd(MODEL), MODEL)
+    w.show()
+    app.processEvents()
+    yield w
+    w._run_in_progress = False
+    w._dirty = False
+    w.close()
+    monkeypatch.undo()
+    theme._apply()
+
+
+def _fits(label) -> bool:
+    return label.fontMetrics().horizontalAdvance(label.text()) <= label.width()
+
+
+@pytest.mark.parametrize("width", [1280, 1600])
+@pytest.mark.parametrize("short", ["< 1 min left", "≈ 9 h 54 min left"])
+def test_the_clock_never_cuts_its_numbers_or_squeezes_the_readouts(
+        font_win, width, short):
+    """Whatever the font: the numbers and the short estimate are whole;
+    the readouts are either at their full width or stepped aside; and what
+    gives way goes in order (the mode, then the captions, then the
+    readouts)."""
     from raptor.gui.ui.run_eta import short_samples
-    win.resize(1280, 900)
+    win = font_win
+    win.resize(width, 900)
     win._set_exp_field("term_condition", 8760.0)
     win._start_run_eta()
-    sentence = "Approximately 9.9 hrs left, completion expected around 7:12pm today"
+    sentence = ("Approximately 9.9 hrs left, completion expected around "
+                "7:12pm today")
     win._show_run_clock("Running (8 cores)", 10, 10, t=8759.999,
                         eta=sentence, eta_short=short)
     _settle()
-    eta = win._run_clock._eta
-    assert eta.text() == short                       # not elided
-    assert eta.toolTip() == sentence
-    assert eta.accessibleDescription() == sentence
+    clock = win._run_clock
+    eta = clock._eta
+    assert eta.text() == short and _fits(eta)            # never elided
     fm = eta.fontMetrics()
     assert all(fm.horizontalAdvance(s) <= eta.width() for s in short_samples())
-    clock_right = win._run_clock.geometry().right()
+    assert eta.toolTip() == sentence
+    assert eta.accessibleDescription() == sentence
+    assert clock.time_field().text() == "8759.999" and _fits(clock.time_field())
+    assert clock._run.text() == "10 of 10" and _fits(clock._run)
+    assert "Running (8 cores)" in clock.text()
     readouts = win._readouts
-    assert readouts.isVisible()
+    mode_shown = clock._mode.isVisibleTo(clock)
+    captions_shown = clock._run_caption.isVisibleTo(clock)
+    if readouts.isVisibleTo(win._statusbar):
+        assert readouts.width() >= readouts.sizeHint().width()
+        assert clock.geometry().right() < readouts.geometry().x()
+    else:
+        # The readouts step aside only when the clock's numbers and
+        # estimate alone (no captions, no mode) cannot fit beside them;
+        # then the clock may use the room they leave.
+        bar = win._statusbar
+        others = [child.sizeHint().width()
+                  for child in bar.children()
+                  if isinstance(child, QWidget) and child is not clock
+                  and child is not readouts and child.isVisibleTo(bar)
+                  and not child.isWindow()]
+        spacing = 6 * (len(others) + 2)         # the bar's item spacing
+        assert (clock.minimum_width() + readouts.sizeHint().width()
+                + sum(others) + spacing > bar.contentsRect().width())
+    if mode_shown:
+        assert captions_shown                           # mode goes first
+    if width == 1600:
+        assert readouts.isVisibleTo(win._statusbar)
+    # The run ends: the readouts come back.
+    win._clear_run_eta()
+    _settle()
+    assert clock.isHidden()
+    assert readouts.isVisibleTo(win._statusbar)
     assert readouts.width() >= readouts.sizeHint().width()
-    assert clock_right < readouts.geometry().x()
-    # On this crowded bar (a "· 1 warning" badge) the mode gave way, not
-    # the numbers or the estimate; its words are still in the text.
-    assert "Running (8 cores)" in win._run_clock.text()
-    assert win._run_clock.time_field().text() == "8759.999"
 
 
 def test_a_temporary_message_covers_the_clock_and_the_next_tick_clears_it(win):
