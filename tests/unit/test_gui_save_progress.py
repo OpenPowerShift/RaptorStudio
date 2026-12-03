@@ -377,3 +377,63 @@ def test_a_shortcut_to_an_action_is_held_back_during_a_save(
     QApplication.sendEvent(
         action, QShortcutEvent(QKeySequence(action.shortcut()), 0, False))
     assert fired == [True]
+
+
+def test_scrolling_and_middle_drag_panning_during_a_save_do_not_raise(
+        window, monkeypatch):
+    """User report: scrolling mid-save showed "SyntaxError: Error evaluating
+    `PySide6.QtCore.QPointF.operator-`".  The save's input lock swallows the
+    middle-button press, so the canvas never set its pan anchor (still
+    None); the mouse moves that follow, with the middle button held, still
+    pass the lock, and `event.position() - None` failed inside PySide's
+    TypeError formatting.  Exceptions in Qt handlers reach sys.excepthook."""
+    import sys
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QWheelEvent
+    view = window._diagram_dock.view
+    minimap = window._diagram_dock._minimap
+    seen: list = []
+    probe: dict = {}
+    old_hook = sys.excepthook
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: seen.append(exc))
+
+    def mouse(kind, pos, button, buttons):
+        return QMouseEvent(kind, QPointF(*pos), QPointF(*pos), button,
+                           buttons, Qt.KeyboardModifier.NoModifier)
+
+    def wheel(dy):
+        return QWheelEvent(
+            QPointF(20, 20), QPointF(20, 20), QPoint(0, 0), QPoint(0, dy),
+            Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+            Qt.ScrollPhase.NoScrollPhase, False)
+
+    def during():
+        probe["saving"] = window._save_in_progress
+        mid = Qt.MouseButton.MiddleButton
+        vp = view.viewport()
+        h0 = view.horizontalScrollBar().value()
+        probe["press_blocked"] = QApplication.sendEvent(
+            vp, mouse(QEvent.Type.MouseButtonPress, (50, 50), mid, mid))
+        for x in (60, 80, 100):
+            QApplication.sendEvent(
+                vp, mouse(QEvent.Type.MouseMove, (x, 50),
+                          Qt.MouseButton.NoButton, mid))
+        probe["panned"] = view.horizontalScrollBar().value() != h0
+        QApplication.sendEvent(
+            vp, mouse(QEvent.Type.MouseButtonRelease, (100, 50), mid,
+                      Qt.MouseButton.NoButton))
+        for dy in (120, -120):
+            QApplication.sendEvent(vp, wheel(dy))
+            QApplication.sendEvent(minimap.viewport(), wheel(dy))
+        view.verticalScrollBar().setValue(
+            view.verticalScrollBar().value() + 30)
+        QApplication.processEvents()
+
+    _slow_writer(monkeypatch, [(200, during)])
+    window._save_file()
+    sys.excepthook = old_hook
+    assert probe["saving"] is True
+    assert probe["press_blocked"] is True
+    assert seen == [], [f"{e[0].__name__}: {e[1]}" for e in seen]
+    # The drag still pans the canvas (scrolling stays live during a save).
+    assert probe["panned"] is True

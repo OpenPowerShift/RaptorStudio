@@ -1401,8 +1401,12 @@
   <context>
     <name>Gui</name>
     <message>
-      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. This has been written to the log; consider saving to a new file.</source>
-      <translation>O RAPTOR Studio encontrou um erro inesperado {details}. Seu modelo pode não ter sido salvo. O erro foi gravado no log; considere salvar em um novo arquivo.</translation>
+      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved. The details have been written to {log}; consider saving to a new file.</source>
+      <translation>O RAPTOR Studio encontrou um erro inesperado {details}. Seu modelo pode não ter sido salvo. Os detalhes foram gravados em {log}; considere salvar em um novo arquivo.</translation>
+    </message>
+    <message>
+      <source>RAPTOR Studio hit an unexpected error {details}. Your model may not be saved; consider saving to a new file.</source>
+      <translation>O RAPTOR Studio encontrou um erro inesperado {details}. Seu modelo pode não ter sido salvo; considere salvar em um novo arquivo.</translation>
     </message>
     <message>
       <source>Unexpected Error</source>
