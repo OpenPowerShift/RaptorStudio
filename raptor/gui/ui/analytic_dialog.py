@@ -191,7 +191,9 @@ def _solve(token: int, rbd: Any, name: str, options: dict[str, Any],
     except BddTooLarge as exc:
         inbox.put((token, None, ("refused", str(exc), exc.limit, exc.allowed)))
     except AnalyticalError as exc:
-        inbox.put((token, None, ("refused", str(exc))))
+        blockers = _more_ignorable_blockers(rbd, name, options, str(exc),
+                                            cancel_ev)
+        inbox.put((token, None, ("refused", str(exc), blockers)))
     except ValueError as exc:
         inbox.put((token, None, ("invalid", str(exc))))
     except Exception as exc:  # noqa: BLE001 - worker boundary
@@ -208,6 +210,65 @@ def _without_pass_count(stage: str) -> str:
 
 class _AnalyticCancelled(Exception):
     """Raised from the progress callback when the user presses Cancel."""
+
+
+class _GatePassed(Exception):
+    """Raised from the progress callback once the solver's model check has
+    passed: a look-ahead only wants to know whether it is refused."""
+
+
+#: Refusals one Ignore box answers: (word in the solver's message, the
+#: ``ignore`` entry). In the order the dialog matches them.
+IGNORABLE = (("repair distribution", "repairs"),
+             ("preventive maintenance", "pm"),
+             ("spare", "spares"),
+             ("resource", "resources"))
+
+
+def ignorable_key(message: str) -> str | None:
+    """The ``ignore`` entry that answers a refusal, if one does."""
+    lowered = message.lower()
+    return next((ignore for word, ignore in IGNORABLE if word in lowered),
+                None)
+
+
+def _more_ignorable_blockers(rbd: Any, name: str, options: dict[str, Any],
+                             first: str, cancel_ev: threading.Event,
+                             ) -> list[tuple[str, str]]:
+    """Every refusal an Ignore box answers, starting with ``first``.
+
+    The solver stops at the first construct it cannot represent, so a model
+    with repairs, PM and spares was refused three times in a row, one Ignore
+    at a time. This re-checks with each answered refusal ignored until the
+    check passes or a refusal no box answers; only the model check runs
+    (it stops as the check passes), never a solve.
+    """
+    found: list[tuple[str, str]] = []
+    message = first
+    chosen = dict(options)
+    ignore = list(chosen.get("ignore") or [])
+    while True:
+        key = ignorable_key(message)
+        if key is None or key in ignore or len(found) >= len(IGNORABLE):
+            break
+        found.append((key, message))
+        ignore.append(key)
+
+        def check(stage: str, done: int, total: int) -> None:
+            if cancel_ev.is_set():
+                raise _AnalyticCancelled()
+            if "Preparing model" in stage and done > 0:
+                raise _GatePassed()
+        try:
+            probe = dict(chosen, ignore=list(ignore))
+            analyse_rbd_set(rbd, name, [probe.pop("mode", "reliability")],
+                            progress=check, **probe)
+            break
+        except AnalyticalError as exc:
+            message = str(exc)
+        except Exception:  # noqa: BLE001 - passed, cancelled or other: stop
+            break
+    return found
 
 
 class _CurvePlot(QWidget):
@@ -822,6 +883,44 @@ class AnalyticDialog(QDialog):
         self._alt_fix.setVisible(
             key == "repair distribution"
             and self._mode.currentData() == "reliability")
+
+    #: How each Ignore box is named in a message.
+    _IGNORE_WORDS = {"repairs": "repairs", "pm": "preventive maintenance",
+                     "spares": "spares", "resources": "resources"}
+
+    @classmethod
+    def _blockers_text(cls, blockers: list[tuple[str, str]]) -> str:
+        words = [cls._IGNORE_WORDS[key] for key, _m in blockers]
+        listed = ", ".join(words[:-1]) + " and " + words[-1]
+        lines = []
+        for _key, message in blockers:
+            message = message.rstrip()
+            if message and message[-1] not in ".!?":
+                message += "."
+            lines.append("• " + message[:1].upper() + message[1:])
+        return (f"This model uses {listed}, which the static solver does "
+                f"not model:\n\n" + "\n".join(lines)
+                + "\n\nSimulation handles all of them. To analyse the model "
+                  "anyway, ignore them all (the result then says what it "
+                  "left out).")
+
+    def _offer_ignore_all(self, keys: list[str]) -> None:
+        """One button that ticks every Ignore box the refusals named."""
+        boxes = {"repairs": self._ignore, "pm": self._ignore_pm,
+                 "spares": self._ignore_spares,
+                 "resources": self._ignore_resources}
+
+        def tick_all() -> None:
+            for key in keys:
+                boxes[key].setChecked(True)
+            self.compute()
+        self._fix_action = tick_all
+        words = [self._IGNORE_WORDS[key] for key in keys]
+        self._fix.setText("Ignore " + ", ".join(words[:-1]) + " and "
+                          + words[-1] + ", then compute")
+        self._fix.setVisible(True)
+        self._alt_fix.setVisible(
+            "repairs" in keys and self._mode.currentData() == "reliability")
 
     def _offer_larger_limit(self, allowed: int) -> None:
         """A size refusal that a larger limit might fix: offer ``allowed``
@@ -1496,6 +1595,9 @@ class AnalyticDialog(QDialog):
         self._result = None
         self._set_actions(False)
         kind, message, *size = error
+        blockers: list[tuple[str, str]] = []
+        if size and isinstance(size[-1], list):
+            blockers = size.pop()
         if kind == "cancelled":
             self._banner.setText("Cancelled")
             self._show_notice(
@@ -1532,6 +1634,12 @@ class AnalyticDialog(QDialog):
         message = message.rstrip()
         if message and message[-1] not in ".!?":
             message += "."
+        if kind == "refused" and len(blockers) > 1:
+            # Every Ignore-able blocker in one message and one button, not
+            # one refusal per press (repairs, then PM, then spares).
+            self._show_notice(titles[kind], self._blockers_text(blockers))
+            self._offer_ignore_all([key for key, _m in blockers])
+            return
         self._show_notice(titles[kind],
                           message[:1].upper() + message[1:] + hint)
         if kind == "refused":

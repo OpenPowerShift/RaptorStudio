@@ -666,13 +666,21 @@ def test_a_repairs_refusal_offers_one_click_fixes(qapp):
     dialog.show()
     assert dialog._pages.currentIndex() == 0
     assert dialog._fix.isVisible()
-    assert "Ignore repairs" in dialog._fix.text()
+    # G20: the model has repairs, preventive maintenance and spares. All are named
+    # in the first message, each with its own explanation, and one button
+    # ignores them all (it used to take one refusal and one press per blocker).
+    assert dialog._fix.text() == \
+        "Ignore repairs, preventive maintenance and spares, then compute"
+    body = dialog._notice_body.text()
+    assert "uses repairs, preventive maintenance and spares" in body
+    assert body.count("• ") == 3
+    assert "repair distribution" in body and "uses preventive maintenance" in body
     assert dialog._alt_fix.isVisible()
     dialog._fix.click()
     dialog.wait_for_result()
-    assert dialog._ignore.isChecked()
-    # This model also has PM: the next refusal offers the next fix.
-    assert "preventive maintenance" in dialog._fix.text()
+    assert dialog._ignore.isChecked() and dialog._ignore_pm.isChecked()
+    assert dialog._ignore_spares.isChecked()
+    assert dialog._result is not None
     dialog.close()
 
 
