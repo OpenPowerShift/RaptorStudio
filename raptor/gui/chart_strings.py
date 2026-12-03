@@ -283,6 +283,8 @@ CAPTIONS: dict[str, str] = {
     "%1; each dot is one run's share of system downtime.": "c",
     # HOPs
     "%1 causes the most downtime in %2 of %3 runs.": "ddd",
+    "%1 causes the most downtime in %2 of the %3 runs where a hierarchy "
+    "caused downtime (%4 of %5 runs overall).": "ddddd",
     "%1: mean share of system downtime %2 over %3 runs.": "ddd",
     "Run %1 of %2: %3.": "ddd",
     # delta
@@ -292,8 +294,11 @@ CAPTIONS: dict[str, str] = {
     "%1 is down %2 a run less than %3.": "dqb",
     "%1 has the same downtime as %2 (\u00b1 %3).": "dbq",
     "%1 has the same downtime as %2.": "db",
+    "%1 is about the same as %2 (within noise, \u00b1 %3).": "dbq",
     # heatmaps
-    "%1 is mostly %2.": "dw",
+    "%1 is mostly %2 (%3 of its downtime).": "dwd",
+    "All of %1's downtime is %2.": "dw",
+    "Each cell is a share of that row's downtime.": "",
     "%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its "
     "downtime).": "ddd",
     "%1 holds the most hierarchy downtime; most of it is in %2 (%3 of its "
@@ -384,6 +389,9 @@ CAPTIONS: dict[str, str] = {
     "%1 are indistinguishable (about %2 failures a run each).": "dd",
     "%1 carries the largest cost (%2).": "dd",
     "No element has a cost in this run.": "",
+    # a fold the Charts refused (`charts.FOLD_NOTE_ALL`, `FOLD_NOTE_NONE`)
+    "Not folded: the fold would have gathered every item.": "",
+    "Not folded: fewer than two items are small enough to fold.": "",
     "%1 fails most often: %2 failures a run on average (%3 of all component "
     "failures). The runs average %4 component failures each.": "dddd",
     "Only 1 year, too few to show a trend; median %1.": "d",

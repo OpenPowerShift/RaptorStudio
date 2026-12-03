@@ -185,9 +185,30 @@ SAMPLES = {
     "%1 has the same downtime as %2.": (
         "Intake has the same downtime as the baseline.",
         "Intake tem a mesma inatividade que a referência."),
-    "%1 is mostly %2.": (
-        "Intake is mostly planned maintenance.",
-        "Intake é principalmente manutenção planejada."),
+    "%1 is mostly %2 (%3 of its downtime).": (
+        "Intake is mostly planned maintenance (75 % of its downtime).",
+        "Intake é principalmente manutenção planejada (75 % da sua inatividade)."),
+    "All of %1's downtime is %2.": (
+        "All of Intake's downtime is planned maintenance.",
+        "Toda a inatividade de Intake é manutenção planejada."),
+    "Each cell is a share of that row's downtime.": (
+        "Each cell is a share of that row's downtime.",
+        "Cada célula é uma parcela da inatividade daquela linha."),
+    "%1 is about the same as %2 (within noise, ± %3).": (
+        "Intake is about the same as baseline UT_Water (r_1) (within noise, ± 1.4 h).",
+        "Intake está praticamente como a referência UT_Water (r_1) (dentro do ruído, ± 1.4 h)."),
+    "%1 causes the most downtime in %2 of the %3 runs where a hierarchy caused "
+    "downtime (%4 of %5 runs overall).": (
+        "Intake causes the most downtime in 17 of the 17 runs where a hierarchy "
+        "caused downtime (17 of 120 runs overall).",
+        "Intake causa a maior inatividade em 17 das 17 execuções em que uma "
+        "hierarquia causou inatividade (17 de 120 execuções no total)."),
+    "Not folded: the fold would have gathered every item.": (
+        "Not folded: the fold would have gathered every item.",
+        "Não agrupado: o agrupamento teria reunido todos os itens."),
+    "Not folded: fewer than two items are small enough to fold.": (
+        "Not folded: fewer than two items are small enough to fold.",
+        "Não agrupado: menos de dois itens são pequenos o bastante para agrupar."),
     "%1 holds the most hierarchy downtime; all of it is in %2 (%3 of its downtime).": (
         "Intake holds the most hierarchy downtime; all of it is in Cruise (100 % of its downtime).",
         "Intake concentra a maior inatividade entre as hierarquias; toda ela está em "
