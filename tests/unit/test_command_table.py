@@ -254,6 +254,19 @@ def test_undo_and_redo_follow_the_undo_stack_not_the_registry(win):
         Qt.ShortcutContext.WindowShortcut
 
 
+def test_redo_answers_ctrl_y_and_every_standard_binding(win):
+    """G5: Ctrl+Y is documented as Redo, but on KDE/GNOME the standard
+    Redo keys are Ctrl+Shift+Z only, so Ctrl+Y did nothing there."""
+    from PySide6.QtGui import QKeySequence
+    keys = {k.toString() for k in win._redo_action.shortcuts()}
+    assert "Ctrl+Y" in keys
+    standard = {k.toString() for k in
+                QKeySequence.keyBindings(QKeySequence.StandardKey.Redo)}
+    assert standard <= keys
+    undo = {k.toString() for k in win._undo_action.shortcuts()}
+    assert "Ctrl+Z" in undo
+
+
 def test_saving_a_new_model_for_the_first_time_enables_save(win, qapp,
                                                             monkeypatch,
                                                             tmp_path):

@@ -43,12 +43,19 @@ NO_MODEL_TEXT = "Open or create a model and the Advisor will check it as you bui
 
 
 def summary_text(findings: list[Finding]) -> str:
-    """`2 problems · 3 suggestions · 4 notes` (errors and warnings are problems)."""
-    problems = sum(f.severity in ("error", "warning") for f in findings)
+    """`2 problems · 1 warning · 3 suggestions · 4 notes`.
+
+    A problem is an error: something that stops a run. It is the count the
+    status bar and its Invalid badge show, so the three agree; warnings
+    are counted on their own (they used to be added to the problems, so
+    the Advisor said "4 problems" beside a badge saying 3)."""
+    problems = sum(f.severity == "error" for f in findings)
+    warnings = sum(f.severity == "warning" for f in findings)
     advice = sum(f.severity == "advice" for f in findings)
     notes = sum(f.severity == "info" for f in findings)
     parts = []
     for n, one, many in ((problems, "problem", "problems"),
+                         (warnings, "warning", "warnings"),
                          (advice, "suggestion", "suggestions"), (notes, "note", "notes")):
         if n:
             parts.append(f"{n} {one if n == 1 else many}")

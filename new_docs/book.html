@@ -3919,26 +3919,27 @@ solve yet.</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="images/exact-summary.png" alt="The solver window for Lantern1: reliability at 48 hours 0.384604" width="MTTF 43.1426 hours" height="B10 life 9.15389 hours">
+<img src="images/exact-summary.png" alt="The solver window for Lantern1: reliability at 48 hours 0.3846" width="MTTF 43.14 hours" height="B10 life 9.154 hours">
 </div>
 </div>
 <div class="paragraph">
-<p>The <strong>Summary</strong> tab shows one card for each result:</p>
+<p>The <strong>Summary</strong> tab shows one card for each result, to four significant
+figures. Hold the pointer over a card for the exact value.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Reliability at 48 hours: 0.384604.</strong> The chance that a lantern works
+<p><strong>Reliability at 48 hours: 0.3846.</strong> The chance that a lantern works
 for the whole 48-hour trip. <a href="#ch-trials">Chapter 8, <em>How Many Trials? Trusting Your Numbers</em></a> measured "near 0.38". Now
 you have the exact value.</p>
 </li>
 <li>
-<p><strong>MTTF: 43.1426 hours.</strong> The mean time to the first failure of the
+<p><strong>MTTF: 43.14 hours.</strong> The mean time to the first failure of the
 lantern. A 48-hour simulation cannot measure this directly. It stops
 at 48 hours, so it never sees the lanterns that fail later.</p>
 </li>
 <li>
-<p><strong>B10 life: 9.15389 hours.</strong> By this time, 10% of lanterns have failed.</p>
+<p><strong>B10 life: 9.154 hours.</strong> By this time, 10% of lanterns have failed.</p>
 </li>
 <li>
 <p><strong>Hazard rate</strong> and <strong>Failure density</strong> describe how fast failures happen
@@ -4208,8 +4209,8 @@ questions.
 </div>
 </div>
 <div class="paragraph">
-<p>The solver refuses the model. It names the first block it cannot handle
-and says why. This plant has repairs, preventive maintenance (PM) on its
+<p>The solver refuses the model. It lists each feature it cannot handle,
+with the first block that uses it, and says why. This plant has repairs, preventive maintenance (PM) on its
 six pumps, and a small pool of spare motors: 2 in stock, a new one every
 4380 hours (six months), or an emergency order in 96 hours. The solver
 cannot model PM or spares.</p>

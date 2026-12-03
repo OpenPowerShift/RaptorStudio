@@ -77,6 +77,26 @@ def test_the_analyse_tab_holds_the_analyses(win):
     assert win._whatif_action.text() == "What If…"
 
 
+def test_what_if_labels_the_scope_and_the_block_picker(win):
+    """G46: "Block" labelled the scope box ("Whole model"); the picker that
+    chooses the block had no label. The separator rule is ; everywhere."""
+    from PySide6.QtWidgets import QLabel
+    from raptor.gui.ui.whatif_dialog import SCENARIO_TIPS
+    dlg = win._open_whatif_dialog()
+    buddies = {lbl.text(): lbl.buddy() for lbl in dlg.findChildren(QLabel)
+               if lbl.buddy() is not None}
+    assert buddies["Scope"] is dlg._scope
+    assert buddies["Block"] is dlg._block
+    # no hierarchies here: the scope box, and so its label, are hidden
+    scope = next(lbl for lbl in dlg.findChildren(QLabel) if lbl.text() == "Scope")
+    assert scope.isHidden() == dlg._scope.isHidden()
+    assert dlg.scenarios.horizontalHeaderItem(1).text() == \
+        "Changes (separate with ;)"
+    assert "separated with ;" in SCENARIO_TIPS[1]
+    assert "Pump_A," not in SCENARIO_TIPS[1]
+    dlg.close()
+
+
 def test_what_if_compares_a_preset_and_applies_it(win):
     dlg = win._open_whatif_dialog()
     assert win._open_whatif_dialog() is dlg

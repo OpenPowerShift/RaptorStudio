@@ -1039,6 +1039,8 @@ class RibbonBuilders(_Base):
             action = getattr(self, attr, None)
             if action is not None:
                 action.toggled.connect(sync)
+                action.toggled.connect(
+                    lambda _on: self._sync_band_controls())
                 action.changed.connect(self._refresh_overlay_combo)
         group.add_widget(combo)
         group.add_widget(QLabel(" "))

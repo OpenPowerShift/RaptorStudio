@@ -1,6 +1,7 @@
 """ChartSpec -> SVG: well-formed, deterministic and honest about marks."""
 from __future__ import annotations
 
+import itertools
 import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 
@@ -245,3 +246,81 @@ def test_the_aria_label_names_the_hierarchy_scope():
     assert "aria-label='Hierarchy Pareto (scope: Intake &gt; Pump house)'" in render(spec)
     spec.scope = None
     assert "aria-label='Hierarchy Pareto'" in render(spec)
+
+
+def _convergence_svg(values):
+    svg = charts_svg.render(charts.convergence([{"availability": v} for v in values]))
+    return ET.fromstring(svg if isinstance(svg, str) else svg[0])
+
+
+def _plot_parts(root):
+    ns = "{http://www.w3.org/2000/svg}"
+    mean = next(p for p in root.iter(f"{ns}polyline"))
+    points = [tuple(map(float, xy.split(","))) for xy in mean.get("points").split()]
+    texts = {t.text: (float(t.get("x")), float(t.get("y"))) for t in root.iter(f"{ns}text")}
+    return points, texts
+
+
+def test_a_clipped_convergence_band_is_marked_and_labels_stay_inside():
+    """User testing finding 6 / C19: the ±2 SE band of a near-100 % run was
+    cut flat at the 100 % gridline with no word, and the median label sat in
+    the plot's top-left corner over the axis."""
+    import random
+    rng = random.Random(3)
+    values = [1.0 if rng.random() < 0.7 else 1 - rng.random() * 0.002 for _ in range(30)]
+    root = _convergence_svg(values)
+    points, texts = _plot_parts(root)
+    note = next(t for t in texts if t and t.startswith("band cut at the axis"))
+    assert note.endswith("100 %")
+    top = min(y for _x, y in points)               # the 100 % line: the mean starts there
+    for label in (note, next(t for t in texts if t and t.startswith("median"))):
+        _x, baseline = texts[label]
+        assert baseline - 9 > top                  # inside the plot, under the top axis
+
+
+def test_the_median_label_avoids_the_running_mean():
+    # the running mean starts a hair above the median, where the label was
+    # always put (left end, just above the median line)
+    values = [0.27025] * 6 + [0.27] * 20 + [0.26] * 15
+    root = _convergence_svg(values)
+    points, texts = _plot_parts(root)
+    label = next(t for t in texts if t and t.startswith("median"))
+    x, baseline = texts[label]
+    width = charts_svg._width(label) * 9 / 11
+    points = [(x0 + (x1 - x0) * k / 10, y0 + (y1 - y0) * k / 10)
+              for (x0, y0), (x1, y1) in itertools.pairwise(points) for k in range(10)]
+    assert not any(x - 2 <= px <= x + width + 2 and baseline - 12 <= py <= baseline + 3
+                   for px, py in points)
+
+
+def _capacity_attribution():
+    return {"runs": 20, "causes": {"repair": 1.0},
+            "elements": [{"name": "Pump1", "dtci": {"mean": 0.45, "sem": 0.03}},
+                         {"name": "Pump2", "dtci": {"mean": 0.40, "sem": 0.03}}],
+            "capacity": {"rule": "proportional", "generated": 100.0, "elements": [
+                {"name": "Pump2", "share": {"mean": 0.51, "sem": 0.04},
+                 "lost_energy": {"mean": 5}, "through_dependents": {"mean": 0}},
+                {"name": "Pump1", "share": {"mean": 0.47, "sem": 0.04},
+                 "lost_energy": {"mean": 4}, "through_dependents": {"mean": 0}}]}}
+
+
+@pytest.mark.parametrize("build", [charts.lost_capacity_pareto, charts.capacity_vs_downtime])
+def test_capacity_charts_draw_standard_error_whiskers(build):
+    """C6: the capacity charts drew no ±2 SE whiskers although the standard
+    errors were there, while the downtime Pareto did."""
+    att = _capacity_attribution()
+    svg = charts_svg.render(build(att))
+    svg = svg if isinstance(svg, str) else svg[0]
+    assert "± 2 standard errors" in svg
+    root = ET.fromstring(svg)
+    lines = [ln for ln in root.iter("{http://www.w3.org/2000/svg}line")
+             if ln.get("stroke-width") == "1.2"]
+    # each whisker is a bar and two caps; two per element on both charts
+    assert len(lines) >= 3 * 2 * 2
+    # without standard errors there are no whiskers and no key entry
+    for row in att["capacity"]["elements"]:
+        row["share"].pop("sem")
+    for row in att["elements"]:
+        row["dtci"].pop("sem")
+    bare = charts_svg.render(build(att))
+    assert "standard errors" not in (bare if isinstance(bare, str) else bare[0])

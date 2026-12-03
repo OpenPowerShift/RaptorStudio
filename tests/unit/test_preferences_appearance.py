@@ -109,3 +109,34 @@ def test_the_currency_is_a_model_setting(qapp, monkeypatch):
         grabbed["image"].save(out)
     w._dirty = False           # no save prompt on close
     w.close()
+
+
+def test_with_no_model_currency_and_its_reset_are_unavailable(qapp, monkeypatch):
+    """G16: Currency (and its Reset) with no model open do nothing, so
+    they are disabled and say why, like Display unit."""
+    from PySide6.QtWidgets import QLabel, QPushButton
+    from raptor.gui.ui.dialogs import _SectionPages
+    from raptor.gui.ui.main_window import MainWindow
+    seen = {}
+
+    def fake_exec(self):
+        QApplication.processEvents()
+        tabs = self.findChild(_SectionPages)
+        names = [tabs.tabText(i) for i in range(tabs.count())]
+        page = tabs.widget(names.index("This model"))
+        combo = next(c for c in page.findChildren(QComboBox)
+                     if c.lineEdit() is not None
+                     and c.lineEdit().accessibleName() == "Currency")
+        seen["enabled"] = combo.isEnabled()
+        seen["resets"] = [b.isEnabled() for b in page.findChildren(QPushButton)
+                          if b.text() == "Reset"]
+        seen["notes"] = sum("No model is open, so this is unavailable" in lbl.text()
+                            for lbl in page.findChildren(QLabel))
+        return QDialog.Rejected
+    monkeypatch.setattr(QDialog, "exec", fake_exec)
+    w = MainWindow()
+    w._show_preferences()
+    assert seen["enabled"] is False
+    assert seen["resets"] and not any(seen["resets"])
+    assert seen["notes"] == 2
+

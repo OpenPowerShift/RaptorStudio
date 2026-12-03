@@ -103,8 +103,17 @@ class WhatIfDialog(AnalysisDialog):
         presets = QWidget()
         row = QHBoxLayout(presets)
         row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel("Block"))
+        # Each control under its own label: "Block" sat over the scope
+        # box ("Whole model") and the block picker had none (G46).
+        scope_label = QLabel("Scope")
+        scope_label.setBuddy(self._scope)
+        # The scope box is hidden for a model with no hierarchies.
+        scope_label.setVisible(not self._scope.isHidden())
+        row.addWidget(scope_label)
         row.addWidget(self._scope)
+        block_label = QLabel("Block")
+        block_label.setBuddy(self._block)
+        row.addWidget(block_label)
         row.addWidget(self._block)
         row.addWidget(QLabel("Change"))
         row.addWidget(self._preset)

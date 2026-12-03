@@ -70,17 +70,19 @@ Use each one to check the other.
   *Mission time* is 48 hours, the model's run length.
 . Click *Compute*.
 
-image::exact-summary.png[The solver window for Lantern1: reliability at 48 hours 0.384604, MTTF 43.1426 hours, B10 life 9.15389 hours]
+image::exact-summary.png[The solver window for Lantern1: reliability at 48 hours 0.3846, MTTF 43.14 hours, B10 life 9.154 hours]
 
-The *Summary* tab shows one card for each result:
+The *Summary* tab shows one card for each result, to four significant
+figures. Hold the pointer over a card for the exact value.
 
-* *Reliability at 48 hours: 0.384604.* The chance that a lantern works
+
+* *Reliability at 48 hours: 0.3846.* The chance that a lantern works
   for the whole 48-hour trip. <<ch-trials>> measured "near 0.38". Now
   you have the exact value.
-* *MTTF: 43.1426 hours.* The mean time to the first failure of the
+* *MTTF: 43.14 hours.* The mean time to the first failure of the
   lantern. A 48-hour simulation cannot measure this directly. It stops
   at 48 hours, so it never sees the lanterns that fail later.
-* *B10 life: 9.15389 hours.* By this time, 10% of lanterns have failed.
+* *B10 life: 9.154 hours.* By this time, 10% of lanterns have failed.
 * *Hazard rate* and *Failure density* describe how fast failures happen
   at 48 hours. You do not need them in this chapter.
 
@@ -204,8 +206,8 @@ Open `WaterTreatment.rbds` and the solver. Click *Compute*.
 
 image::exact-refused.png[The solver refuses WaterTreatment: block 1 Intake_Screen has a repair distribution, but reliability mode means non-repairable]
 
-The solver refuses the model. It names the first block it cannot handle
-and says why. This plant has repairs, preventive maintenance (PM) on its
+The solver refuses the model. It lists each feature it cannot handle,
+with the first block that uses it, and says why. This plant has repairs, preventive maintenance (PM) on its
 six pumps, and a small pool of spare motors: 2 in stock, a new one every
 4380 hours (six months), or an emergency order in 96 hours. The solver
 cannot model PM or spares.

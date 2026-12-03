@@ -11,6 +11,7 @@ meaningful test.
 from __future__ import annotations
 
 import html
+import itertools
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
@@ -510,11 +511,41 @@ def _swatch(x: float, y: float, fill: str, colour: str) -> str:
     return _rect(x, y + 3, 14, 11, fill)
 
 
+_SEM_KEYS = ("sem", "downtime_sem", "x_sem", "y_sem")
+
+
+def _whisker_key(spec: ChartSpec) -> list[tuple[str, str]]:
+    """The whiskers' key entry, when any row of the chart carries one."""
+    if any(_number(r.get(k)) and float(r[k]) > 0 for r in spec.series for k in _SEM_KEYS):
+        return [("± 2 standard errors", "whisker")]
+    return []
+
+
+def _whisker(out: list[str], lo: float, hi: float, at: float, *,
+             vertical: bool = False, cap: float = 4.0) -> None:
+    """An I-shaped ±2 SE whisker from `lo` to `hi` (px) across `at`, as
+    the downtime Pareto draws it."""
+    if vertical:
+        out.append(_line(at, lo, at, hi, INK, width=1.2))
+        out.append(_line(at - cap, lo, at + cap, lo, INK, width=1.2))
+        out.append(_line(at - cap, hi, at + cap, hi, INK, width=1.2))
+    else:
+        out.append(_line(lo, at, hi, at, INK, width=1.2))
+        out.append(_line(lo, at - cap, lo, at + cap, INK, width=1.2))
+        out.append(_line(hi, at - cap, hi, at + cap, INK, width=1.2))
+
+
+def _sem_of(row: dict, key: str) -> float:
+    return float(row[key]) if _number(row.get(key)) and float(row[key]) > 0 else 0.0
+
+
 def _key(spec: ChartSpec) -> list[tuple[str, str]]:  # noqa: C901, PLR0912
     """(label, fill) for every cause, series or layer the chart shows
     (`_swatch` says how a fill is drawn)."""
     if spec.kind in _FIXED_KEYS:
-        return list(_FIXED_KEYS[spec.kind])
+        return list(_FIXED_KEYS[spec.kind]) + _whisker_key(spec)
+    if spec.kind == "scatter":
+        return _whisker_key(spec)
     if spec.kind == "sunburst":
         from raptor.api.insight.hierarchy import SERIES_COLOURS
         roots = [node for node in spec.series if not node.get("parent")]
@@ -871,6 +902,16 @@ def _dots(out: list[str], frame: _Frame, points: list[dict]) -> None:
     labels = []
     for point in points:
         x, y = frame.x(float(point["x"])), frame.y(float(point["y"]))
+        for key, vertical in (("x_sem", False), ("y_sem", True)):
+            sem = _sem_of(point, key)
+            if sem:
+                axis = "y" if vertical else "x"
+                value = float(point[axis])
+                scale = frame.y if vertical else frame.x
+                lo, hi = (scale(max(0.0, value - 2 * sem)),
+                          scale(min(frame.y_high if vertical else frame.x_high,
+                                    value + 2 * sem)))
+                _whisker(out, lo, hi, x if vertical else y, vertical=vertical, cap=3.0)
         out.append(f"<circle cx='{_fmt(x)}' cy='{_fmt(y)}' r='4.5' fill='{ACCENT}'/>")
         labels.append((x, y, 5.0, str(point["name"])))
     _label_points(out, frame, labels)
@@ -894,7 +935,10 @@ def _scatter(spec: ChartSpec, area: _Box) -> list[str]:
     if not points:
         return []
     out: list[str] = []
-    frame = _scatter_frame(out, spec, area, points, square=True)
+    # room for the whiskers' far ends (shares stop at 100 % anyway)
+    reach = [(float(p["x"]) + 2 * _sem_of(p, "x_sem"), float(p["y"]) + 2 * _sem_of(p, "y_sem"))
+             for p in points]
+    frame = _scatter_frame(out, spec, area, points, square=True, include=reach)
     if any(m.get("kind") == "diagonal" for m in spec.marks):
         box = frame.box
         out.append(_line(box.left, box.bottom, box.right, box.top, MUTED, dash="5,3"))
@@ -940,7 +984,23 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
     out.append(_polygon([pt(i, upper[i]) for i in range(n)]
                         + [pt(i, lower[i]) for i in reversed(range(n))],
                         ACCENT, "0.18"))
-    out.append(_polyline([pt(i, means[i]) for i in range(n)], ACCENT))
+    mean_line = [pt(i, means[i]) for i in range(n)]
+    out.append(_polyline(mean_line, ACCENT))
+    taken: list[tuple[float, float, float, float]] = []
+    clipped = [i for i in range(n) if upper[i] > high or lower[i] < low]
+    if clipped:
+        # A share's band is cut at 0/100 % (it is a normal approximation and
+        # would run past the possible range); say so on the chart, so the
+        # flat top is not read as the band's real edge (finding 6).
+        for i in clipped:
+            x0, x1 = frame.x(max(1, i + 0.5)), frame.x(min(n, i + 1.5))
+            for edge, beyond in ((high, upper[i] > high), (low, lower[i] < low)):
+                if beyond:
+                    y = frame.y(edge)
+                    out.append(_line(x0, y, x1, y, ACCENT, width=3.0, dash="5,2"))
+        note = ("band cut at the axis: ±2 SE runs past "
+                + format_value(high if any(upper[i] > high for i in clipped) else low, fmt, 5))
+        taken.append(_place_label(out, frame, note, mean_line, taken))
     target = _target(spec)
     if target is not None and low <= target <= high:
         _target_line(out, frame, target, horizontal=True,
@@ -953,8 +1013,49 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
         out.append(_line(frame.box.left, y, frame.box.right, y, MUTED,
                          width=1.2, dash="4,3"))
         label = f"median {format_value(median, fmt, 5)}"
-        out.append(_text(frame.box.left + 4, y - 4, label, size=9))
+        _place_label(out, frame, label, mean_line, taken, near=y)
     return out
+
+
+def _place_label(out: list[str], frame: _Frame, label: str,
+                 line: list[tuple[float, float]],
+                 taken: list[tuple[float, float, float, float]],
+                 near: float | None = None) -> tuple[float, float, float, float]:
+    """Draw a 9 px label inside the plot where it touches neither `line`
+    (the running mean) nor a box in `taken`, nor the axes: just above or
+    below the horizontal line at `near` (the median), else in a top/bottom
+    corner. A label used to sit on the median line where the mean also ran,
+    or in the plot's top-left corner over the axis (C19). Returns its box."""
+    box = frame.box
+    w, h = _width(label) * 9 / 11 + 6, 12.0
+    # the mean line, sampled every few px so a box between two points still hits it
+    dense: list[tuple[float, float]] = []
+    for (x0, y0), (x1, y1) in itertools.pairwise(line):
+        steps = max(1, int(abs(x1 - x0) / 3))
+        dense += [(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps)
+                  for k in range(steps)]
+    dense += line[-1:]
+    ys = ([near - h - 2, near + 3] if near is not None else []) + \
+        [box.top + 3, box.bottom - h - 3]
+    xs = [box.right - w - 4, box.left + 4, (box.left + box.right - w) / 2]
+
+    def clear(x: float, y: float) -> bool:
+        if y < box.top + 2 or y + h > box.bottom - 2:
+            return False
+        if any(x - 3 <= px <= x + w + 3 and y - 3 <= py <= y + h + 3 for px, py in dense):
+            return False
+        return not any(x < bx1 and bx0 < x + w and y < by1 and by0 < y + h
+                       for bx0, by0, bx1, by1 in taken)
+
+    spot = next(((x, y) for y in ys for x in xs if clear(x, y)), None)
+    if spot is None:
+        # nowhere clear: keep it inside the plot on a backing so it stays legible
+        x, y = xs[0], min(max(ys[0], box.top + 2), box.bottom - h - 2)
+        out.append(_rect(x - 2, y, w + 4, h, "#ffffff", " fill-opacity='0.85'"))
+    else:
+        x, y = spot
+    out.append(_text(x + 3, y + h - 3, label, size=9))
+    return x, y, x + w, y + h
 
 
 def _event_marks(out: list[str], spec: ChartSpec, frame: _Frame,
@@ -999,9 +1100,11 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
     rows = spec.series
     if not rows:
         return []
-    peak = max(max(float(r.get("value") or 0), float(r.get("downtime") or 0))
+    # the whiskers fit on the axis, which stops at 100 % like every share's
+    peak = max(max(float(r.get("value") or 0) + 2 * _sem_of(r, "sem"),
+                   float(r.get("downtime") or 0) + 2 * _sem_of(r, "downtime_sem"))
                for r in rows) or 1.0
-    peak = nice_range(0.0, peak, 4)[1]
+    peak = min(1.0, nice_range(0.0, peak, 4)[1])
     gutter = _gutter(area, [str(r["name"]) for r in rows], len(rows))
     value_w = _width("100 %") + 10
     plot = _Box(area.left + gutter, area.top,
@@ -1014,11 +1117,20 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
     bar_h = max(2.0, min(12.0, band * 0.32))
     for i, row in enumerate(rows):
         top = box.top + i * band + band / 2 - bar_h - 1
-        for j, (key, colour) in enumerate((("value", ACCENT), ("downtime", MUTED))):
+        for j, (key, colour, sem_key) in enumerate((("value", ACCENT, "sem"),
+                                                    ("downtime", MUTED, "downtime_sem"))):
             value = float(row.get(key) or 0)
             y = top + j * (bar_h + 2)
             out.append(_rect(box.left, y, frame.x(value) - box.left, bar_h, colour))
-            out.append(_text(frame.x(value) + 4, y + bar_h - 1,
+            end = frame.x(value)
+            sem = _sem_of(row, sem_key)
+            if sem:
+                # the same ±2 SE whisker as the downtime Pareto (C6)
+                hi = frame.x(min(1.0, value + 2 * sem))
+                _whisker(out, frame.x(max(0.0, value - 2 * sem)), hi, y + bar_h / 2,
+                         cap=min(4.0, bar_h / 2 + 1))
+                end = max(end, hi)
+            out.append(_text(end + 4, y + bar_h - 1,
                              format_value(value, "percent", 3), size=9))
         _name_lines(out, area.left + gutter - 8, top + bar_h + 1, str(row["name"]),
                     gutter - 8)
@@ -1339,9 +1451,20 @@ def _treemap(spec: ChartSpec, area: _Box) -> list[str]:
     width = max(float(r["x"]) + float(r["w"]) for r in rows) or 1.0
     height = max(float(r["y"]) + float(r["h"]) for r in rows) or 1.0
     total = sum(float(r.get("value") or 0.0) for r in rows)
+    outside = spec.provenance.get("outside_hierarchies")
+    chip: list[str] = []
+    if isinstance(outside, (int, float)) and not isinstance(outside, bool):
+        # the remainder outside every hierarchy is a note, not a cell (C7)
+        note = (f"{pct(float(outside))} of system downtime is outside any hierarchy "
+                "(not drawn); the blocks below share the rest")
+        note = _shrink(note, area.width - 12)
+        chip = [_rect(area.left, area.top, _width(note) + 12, 18, "#EDF2F7",
+                      " stroke='#8FA3B5' stroke-width='1' rx='3'"),
+                _text(area.left + 6, area.top + 13, note, size=11, colour=INK)]
+        area = _Box(area.left, area.top + 24, area.right, area.bottom)
 
     def draw(body: _Box) -> tuple[list[str], list[_Unlabelled]]:
-        out: list[str] = []
+        out: list[str] = list(chip)
         missing: list[_Unlabelled] = []
         group_labels: list[tuple[float, float, str, float]] = []
         for row in rows:

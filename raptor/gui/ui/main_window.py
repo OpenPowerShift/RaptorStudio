@@ -27,7 +27,9 @@ from raptor.gui.ui.fev_mixin import FevMixin
 from raptor.gui.ui.isolate_mixin import IsolateMixin
 from raptor.gui.ui.background_run_mixin import BackgroundRunMixin
 from raptor.gui.ui.overlay_mixin import OverlayMixin
-from raptor.gui.overlay_layers import LAYERS, layer_availability
+from raptor.gui.overlay_layers import (
+    BAND_LAYER, LAYERS, layer_availability, short_reason,
+)
 from raptor.gui.ui.status_summary_mixin import StatusSummaryMixin
 from raptor.gui.ui.autosave_mixin import AutosaveMixin
 from raptor.gui.ui.own_streams_mixin import OwnStreamsMixin
@@ -459,13 +461,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # piece of state that `_on_theme_changed` normally mirrors: the
         # View menu action, or a dark-mode launch left it unchecked and
         # labelled "Dark Theme" while the window was already dark.
-        self._theme_action.blockSignals(True)
-        self._theme_action.setChecked(theme.is_dark)
-        if theme.is_dark:
-            self._theme_action.setText("Light Theme")
-        else:
-            self._theme_action.setText("Dark Theme")
-        self._theme_action.blockSignals(False)
+        self._sync_theme_action(theme.is_dark)
         # The whole window tree exists now (ribbon, docks, run panel, results
         # and inspector): translate its English literals once. Data-driven
         # action text and tooltips were translated where the registry built
@@ -2469,15 +2465,24 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if dock is not None:
             dock.setMinimumSize(px(340), 1)
 
+    def _sync_theme_action(self, dark: bool) -> None:
+        """View ▸ Dark Theme is a checkable toggle named for the state it
+        turns on, like Preferences' "Dark theme" box: ticked when dark.
+        It used to rename itself "Light Theme" while dark, so the button
+        named the action and the Preferences box named the state."""
+        action = self._theme_action
+        action.blockSignals(True)
+        action.setChecked(dark)
+        action.setText(i18n.tr("Dark Theme", "Command"))
+        self._commands.set_tooltip(action, (
+            i18n.tr("Theme: Dark. Click to switch to Light.", "Command")
+            if dark else
+            i18n.tr("Theme: Light. Click to switch to Dark.", "Command")))
+        action.blockSignals(False)
+
     def _on_theme_changed(self, dark: bool):
         self._refresh_overlay_combo()
-        self._theme_action.blockSignals(True)
-        self._theme_action.setChecked(dark)
-        if dark:
-            self._theme_action.setText("Light Theme")
-        else:
-            self._theme_action.setText("Dark Theme")
-        self._theme_action.blockSignals(False)
+        self._sync_theme_action(dark)
         self.setStyleSheet(global_stylesheet())
         self._size_inspector_dock()
         c = active_colour()
@@ -2784,6 +2789,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                               or i18n.tr("Not available for the results on "
                                          "screen."))
                 item = model.item(index)
+                # Say why in the row itself, like the Run panel's
+                # "Capacity plot (needs Capacity)"; the tooltip has the rest.
+                short = short_reason(reason) if reason else ""
+                label = i18n.tr(self._overlay_entries[index][0])
+                item.setText(f"{label} ({short})" if short else label)
                 item.setEnabled(enabled)
                 font = combo.font()
                 font.setItalic(not enabled)
@@ -2805,8 +2815,32 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             combo.blockSignals(True)
             combo.setCurrentIndex(current)
             combo.blockSignals(False)
+            self._sync_band_controls()
         finally:
             self._refreshing_overlay_combo = False
+
+    def _sync_band_controls(self) -> None:
+        """Metric / Green ≥ / Red < colour the Weak link overlay. With
+        another overlay on the canvas they do nothing there, so they grey
+        out and say which overlay uses them (G42). With no overlay they
+        stay editable: the bands are the model's own setting."""
+        on = next((attr for _l, attr in self._overlay_entries
+                   if attr and getattr(self, attr).isChecked()), None)
+        usable = on in (None, BAND_LAYER)
+        why = "" if usable else i18n.tr(
+            "Used by the Weak link overlay only; the overlay on the canvas "
+            "now does not use these bands. Choose Weak link (own "
+            "availability) to colour by them.")
+        for name in ("_weak_type_combo", "_gy_spin", "_yr_spin"):
+            widget = getattr(self, name, None)
+            if widget is None:
+                continue
+            widget.setEnabled(usable)
+            base = widget.property("bandTip")
+            if base is None:
+                base = widget.toolTip()
+                widget.setProperty("bandTip", base)
+            widget.setToolTip(f"{base}\n\n{why}" if why else base)
 
     def _uncheck_overlay(self, attr: str) -> None:
         """Untick an overlay's ribbon button without running its handler."""

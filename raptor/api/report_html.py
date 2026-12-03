@@ -462,6 +462,12 @@ def _charts_html(insight: Any) -> str:
     from raptor.render.charts_svg import render
     out = []
     for i, spec in enumerate(insight.charts or ()):
+        if not spec.series and not spec.annotations and not spec.facets:
+            # nothing to plot: one line, not a page holding a title and
+            # "nothing to show" (user testing, graphics minor observation)
+            out.append(f'<p class="chart-empty"><strong>{_e(spec.title)}</strong>: '
+                       f'{_e(spec.caption or "nothing to show for this run.")}</p>')
+            continue
         # the SVG draws its own title, subtitle and caption; repeating them
         # around it printed each twice.  Each chart's pattern ids are its own.
         out.append(f'<div class="chart">{render(spec, id_prefix=f"c{i}-")}</div>')
@@ -495,8 +501,10 @@ def _checks_html(insight: Any) -> str:
                    "<table class='checks'><thead><tr><th>Level</th>"
                    "<th>Rule</th><th>Finding</th><th>Why</th></tr></thead><tbody>")
         for finding in findings:
-            out.append(f'<tr><td>{_e(finding.get("severity", ""))}</td>'
-                       f'<td>{_e(finding.get("rule", ""))}</td>'
+            # Level and Rule never wrap: the auto layout gave "R-QUA-003"
+            # one character's width and broke it at the hyphen (finding 9).
+            out.append(f'<tr><td class="nw">{_e(finding.get("severity", ""))}</td>'
+                       f'<td class="nw">{_e(finding.get("rule", ""))}</td>'
                        f'<td>{_e(finding.get("message", ""))}</td>'
                        f'<td>{_e(finding.get("why", ""))}</td></tr>')
         out.append("</tbody></table>")
@@ -615,11 +623,13 @@ p { margin: 1mm 0; }
 .story-headline { font-size: 20pt; font-weight: 600; color: #23282c; }
 .chart { margin: 4mm 0 6mm 0; break-inside: avoid; }
 .chart svg { width: 100%%; height: auto; }
+.chart-empty { margin: 2mm 0; color: #535e68; }
 dl.measures dt { font-weight: 600; margin-top: 2mm; }
 dl.measures dd { margin: 0 0 1mm 4mm; }
 table.checks { width: 100%%; border-collapse: collapse; font-size: 8pt; }
 table.checks th, table.checks td { border-bottom: 1px solid #e5e7eb;
   padding: 1mm; vertical-align: top; text-align: left; }
+table.checks td.nw { white-space: nowrap; }
 .note { font-size: 8pt; color: #6f7c8a; margin: 1mm 0 2mm 0; }
 
 .cover { padding-top: 30mm; }

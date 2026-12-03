@@ -37,7 +37,7 @@ def panel(qapp):
 def test_summary_counts_problems_suggestions_notes():
     fs = [finding(severity="error"), finding(severity="warning"),
           finding(severity="advice"), finding(severity="info")]
-    assert summary_text(fs) == "2 problems · 1 suggestion · 1 note"
+    assert summary_text(fs) == "1 problem · 1 warning · 1 suggestion · 1 note"
     assert summary_text([]) == "No findings"
 
 
@@ -142,9 +142,28 @@ def card(window, rule):
 
 def test_dock_lists_the_models_findings_and_titles_the_problem_count(window):
     assert {"M-STR-003", "M-SPR-002", "M-EXP-001"} <= set(rules(window))
-    problems = sum(f.severity in ("error", "warning")
-                   for f in window._advisor_panel.findings())
-    assert window._advisor_dock.windowTitle() == f"Advisor ({problems})"
+    problems = sum(f.severity == "error" for f in window._advisor_panel.findings())
+    assert window._advisor_dock.windowTitle() == (
+        f"Advisor ({problems})" if problems else "Advisor")
+
+
+def test_advisor_status_bar_and_badge_count_the_same_problems(window):
+    """G3: the Advisor's "N problems", its dock title and the status bar's
+    Invalid badge all count errors (what stops a run); warnings separately."""
+    from raptor.gui.plural import plural
+    from raptor.gui.ui.advisor_dock import summary_text
+    spec = {"blocks": [{"name": "A", "fail_params": [876, 0, 0]},
+                       {"name": "Loose", "fail_params": [876, 0, 0]}],
+            "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+            "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}]}
+    window._load_into_app(build.build_from_spec(spec), None)
+    window._validate_model(quiet=True)
+    findings = window._advisor_panel.findings()
+    errors = sum(f.severity == "error" for f in findings)
+    assert errors >= 1
+    assert summary_text(findings).startswith(plural(errors, "problem"))
+    assert window._advisor_dock.windowTitle() == f"Advisor ({errors})"
+    assert f"Invalid: {plural(errors, 'problem')}" in window._validation_badge.text()
 
 
 @pytest.mark.parametrize("rule, attr, kind, oid, fixed", [

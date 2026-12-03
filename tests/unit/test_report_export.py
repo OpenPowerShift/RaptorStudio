@@ -108,3 +108,28 @@ def test_mcp_export_report(server, tmp_path):
     assert (tmp_path / "Reports" / "plant.html").is_file()
     refused = call("export_report", run_id=run_id, path="runs/x.html")
     assert refused.is_error
+
+
+def test_the_diagram_section_draws_each_hierarchy_and_says_when_too_small(
+        tmp_path, monkeypatch):
+    """User testing finding 12: the report drew the top level only, and a
+    large level printed its labels at ~5 pt without a word."""
+    from pathlib import Path
+
+    from raptor.api import report
+    from raptor.core.fileio.rbd import load_rbd
+    gold = Path(__file__).resolve().parents[1] / "golden"
+    rbd = load_rbd(str(gold / "HierarchyExample" / "input.rbd"))
+    figures = report._diagrams(rbd, tmp_path, inline=False)
+    assert [f.title for f in figures] == [
+        "Top level", "Hierarchy: 500path", "Hierarchy: 650path", "Hierarchy: 900path"]
+    assert all((tmp_path / f.file).is_file() for f in figures)
+    assert len({f.file for f in figures}) == len(figures)
+    # a bounded number of drawings, the rest named in a note
+    monkeypatch.setattr(report, "MAX_HIERARCHY_DIAGRAMS", 1)
+    figures = report._diagrams(rbd, None, inline=True)
+    assert len(figures) == 2 and "2 more hierarchies are not drawn" in figures[-1].caption
+    # the render_diagram legibility rule, at the printed size
+    assert report._legibility_note({"width": 900, "height": 300}) == ""
+    note = report._legibility_note({"width": 3000, "height": 400})
+    assert "too large to print legibly" in note and "pt" in note

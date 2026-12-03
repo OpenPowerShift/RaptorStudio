@@ -84,8 +84,11 @@ def _run(win, qapp, name):
 
 
 def _item(win, label):
+    """The combo row for a layer, by its label (a greyed row's text gains
+    a short reason: "Cost (needs Cost)")."""
     combo = win._overlay_combo
-    index = combo.findText(label)
+    index = next(i for i, (text, _attr) in enumerate(win._overlay_entries)
+                 if text == label)
     return combo.model().item(index), index
 
 
@@ -96,12 +99,14 @@ def test_cost_layer_disabled_italic_with_reason_then_enabled(qapp):
     assert not item.isEnabled()
     assert item.font().italic()
     assert "No costs" in item.toolTip()
+    assert item.text() == "Cost (needs Cost)"           # G42: why, in the row
     assert item.statusTip() == item.toolTip()
     _run(win, qapp, "Capacity3")  # a costed model
     item, _ = _item(win, "Cost")
     assert item.isEnabled()
     assert not item.font().italic()
     assert item.toolTip() == ""
+    assert item.text() == "Cost"
 
 
 def test_selected_layer_falls_back_when_results_go(qapp):
@@ -134,3 +139,24 @@ def test_greyed_layers_follow_a_theme_flip(qapp):
     finally:
         theme.set_dark(False)
         win._dirty = False
+
+
+def test_band_controls_grey_out_under_an_overlay_that_ignores_them(qapp):
+    """G42: with the Cost overlay on, Metric / Green ≥ / Red < stayed live
+    and did nothing. They grey out and name the overlay that uses them;
+    with Weak link, or no overlay, they are editable."""
+    win = MainWindow()
+    _run(win, qapp, "Capacity3")
+    bands = (win._weak_type_combo, win._gy_spin, win._yr_spin)
+    assert all(w.isEnabled() for w in bands)
+    win._cost_overlay_action.setChecked(True)
+    assert not any(w.isEnabled() for w in bands)
+    assert "Used by the Weak link overlay only" in win._gy_spin.toolTip()
+    win._cost_overlay_action.setChecked(False)
+    assert all(w.isEnabled() for w in bands)
+    assert "Used by the Weak link" not in win._gy_spin.toolTip()
+    if win._weak_color_action.isEnabled():
+        win._weak_color_action.setChecked(True)
+        assert all(w.isEnabled() for w in bands)
+    win._dirty = False
+

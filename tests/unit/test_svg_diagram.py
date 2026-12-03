@@ -219,6 +219,29 @@ def test_the_downtime_layer_marks_rolls_up_and_explains(tmp_path):
     assert "result-layer" not in plain and "layer" not in plain_meta
 
 
+def test_the_hierarchy_sigma_bar_clears_the_legend(tmp_path):
+    """User testing Finding 10: the bar under a hierarchy's Σ was drawn
+    through the legend's first line (the frame ignored what the layer draws
+    under an oval)."""
+    from raptor.api.insight.canvas import run_layer
+    from raptor.api.run import run
+    from raptor.api.workspace import Workspace
+    ws = Workspace((tmp_path / "ws").resolve())
+    mid = ws.register_model(load_rbd(str(GOLD / "HierarchyExample" / "input.rbd")),
+                            name="h")["model_id"]
+    result = run(ws, mid, num_runs=4, attribution=True, confirm_long_run=True)
+    layer, _flow = run_layer(ws, result.run_id, "downtime-share")
+    svg, _ = render_svg(ws.get(mid).rbd, layer=layer)
+    root = ET.fromstring(svg)
+    bars = [float(r.get("y")) + float(r.get("height"))
+            for r in root.findall(".//svg:g[@class='scent']/svg:rect", NS)]
+    assert bars
+    legend = [float(t.get("y")) for t in
+              root.findall(".//svg:g[@class='result-layer']/svg:text[@font-size='11']", NS)]
+    # an 11 px line's glyphs reach about 9 px above its baseline
+    assert min(legend) - 9 > max(bars)
+
+
 def test_the_lost_capacity_layer_widens_links_by_node_flow(tmp_path):
     ws, mid, _run_id, (layer, flow) = _layer_run(tmp_path, "lost-capacity")
     assert flow and all(value >= 0 for value in flow.values())
@@ -332,3 +355,44 @@ def test_raptor_render_passes_its_seed_and_capacity_rule_to_the_run(tmp_path, mo
                  "downtime-share", "-n", "2", "--seed", "5",
                  "--capacity-rule", "marginal"]) == 0
     assert seen == {"seed": 5, "rule": "marginal"}
+
+
+def test_annotation_z_bands_match_the_canvas(tmp_path):
+    """User testing Finding 7: the SVG drew every annotation after the
+    elements, while the canvas (and so the PNG) honours z: links and
+    hierarchy ovals sit at -1, elements at 0."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=50, h=20)   # default z -50
+    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=50, h=20, z=-0.5)
+    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=50, h=20, z=40)
+    svg, meta = render_svg(ws.get(mid).rbd)
+    assert meta["annotations_drawn"] == 3
+    order = [g.get("class") + ":" + (g.get("data-z-band") or "")
+             for g in ET.fromstring(svg).findall("svg:g", NS)]
+    assert order.index("annotations:behind-links") < order.index("links:")
+    assert order.index("links:") < order.index("annotations:behind-elements")
+    assert order.index("annotations:behind-elements") < order.index("elements:")
+    assert order.index("elements:") < order.index("annotations:front")
+    for band, text in (("behind-links", "behind"), ("behind-elements", "between"),
+                       ("front", "front")):
+        group = ET.fromstring(svg).find(f"svg:g[@data-z-band='{band}']", NS)
+        assert [t.text for t in group.iter("{http://www.w3.org/2000/svg}tspan")] == [text]
+
+
+def test_blocks_carry_the_canvas_parameter_lines():
+    """User testing Finding 8: the PNG draws "MTTF …"/"MTTR …" under a
+    block's name; the SVG dropped them."""
+    from raptor.api.build import build_from_spec, series
+    from raptor.core.fileio.typed import block_from_row
+    from raptor.gui.ui.block_labels import sublabel
+    rbd = build_from_spec(series(1))
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows if r["ID"] != "0")
+    expected = sublabel(block_from_row(row), units="hours")
+    assert expected and expected[0].startswith("MTTF ") and expected[1].startswith("MTTR ")
+    svg, _ = render_svg(rbd)
+    group = ET.fromstring(svg).find(f".//svg:g[@id='block-{row['ID']}']", NS)
+    texts = [t.text for t in group.findall("svg:text", NS)]
+    assert texts == ["Block1", *expected]

@@ -101,3 +101,27 @@ def layer_availability(layer_id: str, report_data: Iterable[Any] | None, *,
         if not ok:
             return reason()
     return None
+
+
+def short_reason(reason: str) -> str:
+    """A few words for a greyed layer's own text, "Capacity (needs
+    Capacity)", as the Run panel labels "Capacity plot (needs Capacity)".
+    The full sentence stays the item's tooltip."""
+    short = {
+        _no_weak(): tr("needs Weak Link"),
+        _no_cost(): tr("needs Cost"),
+        _no_importance(): tr("needs Importance"),
+        _no_capacity(): tr("needs Capacity"),
+        _no_event_log(): tr("needs the event log"),
+        tr("Run the simulation first: this layer shows results."):
+            tr("run first"),
+        tr("The Advisor has no finding that names an element in this "
+           "model."): tr("no findings"),
+    }
+    return short.get(reason, "")
+
+
+#: The overlay the Metric / Green ≥ / Red < controls colour by. With
+#: another overlay showing they do nothing on the canvas.
+BAND_LAYER = "_weak_color_action"
+

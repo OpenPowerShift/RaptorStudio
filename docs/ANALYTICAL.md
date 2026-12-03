@@ -294,7 +294,10 @@ Compute" note. Results already worked out are kept while the window is
 open, for the model as it is: going back to earlier settings, or pressing
 Compute again, shows theirs at once. An edit to the model, or opening
 another model, starts over. The one-click fixes a refusal offers ("Ignore
-repairs and compute", "Choose a phase…") apply the fix and solve.
+repairs, preventive maintenance and spares, then compute", "Choose a
+phase…") apply the fix and solve. A refusal that ticking Ignore boxes
+answers lists every such feature the model uses at once, with one button
+for all of them.
 
 When a phase, a standby or dependency treatment or any ignored feature was
 chosen, a note above the tabs says so ("This result assumes: Phase 3 (Cruise)

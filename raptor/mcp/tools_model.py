@@ -1784,6 +1784,12 @@ def auto_layout(model_id: str,
         applied = _apply_layout_positions(
             handle.rbd, allowed, report, direction=direction,
             max_columns=max_columns, spacing=spacing)
+    if applied:
+        # A layout replaces the geometry, so the canvas scale frozen from the
+        # old positions is stale (all-at-one-point froze the floor scale and
+        # drew blocks 5 units = 40 px apart). Same step as the GUI button.
+        from raptor.core.fileio.view_transform import refreeze_after_layout
+        refreeze_after_layout(handle.rbd, spacing)
     # Annotations go with the diagram: anchored ones are placed next to
     # their element again, the others keep their place in the model.
     if applied and allowed is None:

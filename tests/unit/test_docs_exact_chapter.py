@@ -25,7 +25,14 @@ def test_lantern_summary_cards():
     assert f"{result['reliability']:.6f}" == "0.384604"
     assert f"{result['mttf']:.4f}" == "43.1426"
     assert f"{result['bx']['10']:.5f}" == "9.15389"
-    for text in ("0.384604", "43.1426 hours", "9.15389 hours"):
+    # The chapter quotes the Summary cards, which show four significant
+    # figures (`card_number`); the exact value is in each card's tooltip.
+    from raptor.gui.ui.analytic_dialog import card_number
+    shown = (card_number(result["reliability"], "probability"),
+             card_number(result["mttf"]) + " hours",
+             card_number(result["bx"]["10"]) + " hours")
+    assert shown == ("0.3846", "43.14 hours", "9.154 hours")
+    for text in shown:
         assert text in CHAPTER
 
 

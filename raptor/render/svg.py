@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
+from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
 from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
@@ -44,10 +45,10 @@ _NAME_CHARS = {"block": 16, "hier": 20}
 _THEMES = {
     "light": {"bg": "#FFFFFF", "fill": "#F4F6F8", "stroke": "#2F4858", "text": "#132238",
               "hier": "#E3ECF4", "link": "#5D7080", "highlight": "#E8590C",
-              "start": "#2FB344", "end": "#E03131"},
+              "start": "#2FB344", "end": "#E03131", "muted": "#52606D"},
     "dark": {"bg": "#1B1F24", "fill": "#2A3038", "stroke": "#A9B8C6", "text": "#E6EDF3",
              "hier": "#24313F", "link": "#8FA3B5", "highlight": "#FF922B",
-             "start": "#2FB344", "end": "#E03131"},
+             "start": "#2FB344", "end": "#E03131", "muted": "#A9B8C6"},
 }
 
 #: Band fills of a result layer (Red / Yellow / Green relative to the largest
@@ -78,6 +79,8 @@ class _Shape:
     cx: float
     cy: float
     label: str = ""
+    #: A block's parameter lines under its name, as the canvas draws them.
+    sub: tuple[str, ...] = ()
 
     @property
     def half(self) -> tuple[float, float]:
@@ -140,12 +143,26 @@ def _node_shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list
     return shapes
 
 
+def _label_units(rbd: Any) -> str:
+    """The model's time units, as the canvas reads them for block labels."""
+    try:
+        from raptor.core.fileio.typed import system_config_from_row
+        return str(system_config_from_row(rbd.sections["SYSTEM_DATA"].rows[0]).units or "")
+    except (ValueError, KeyError, IndexError, AttributeError):
+        return ""
+
+
 def _shapes(rbd: Any, level: int, vt: view_transform.ViewTransform) -> list[_Shape]:
+    # The canvas's own (Qt-free) label formatter, in its default "mean" mode:
+    # the same "MTTF 1,000 hours" / "MTTR 10 hours" lines the PNG draws.
+    from raptor.gui.ui.block_labels import sublabel
+    units = _label_units(rbd)
     shapes: list[_Shape] = []
     for row in _rows(rbd, "BLOCK_DATA"):
         b = block_from_row(row)
         if b.parent_id == level:
-            shapes.append(_Shape("block", b.id, b.name, vt.x_to_scene(b.x_position), vt.y_to_scene(b.y_position)))
+            shapes.append(_Shape("block", b.id, b.name, vt.x_to_scene(b.x_position),
+                                 vt.y_to_scene(b.y_position), sub=tuple(sublabel(b, units=units))))
     shapes += _node_shapes(rbd, level, vt)
     for row in _rows(rbd, "EVENT_DATA"):
         e = event_from_row(row)
@@ -369,14 +386,12 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     annos = ([a for a in (getattr(rbd, "annotations", None) or [])
               if int(a.get("parent", 0) or 0) == level] if include_annotations else [])
 
-    x0, y0, w, h = _frame([s.bounds() for s in (zoomed or shapes)]
+    painted, rolled = _layer_marks(rbd, layer, by_key) if layer is not None else ({}, {})
+    x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
                           + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
-    painted: dict[tuple[str, int], dict[str, Any]] = {}
-    rolled: dict[int, tuple[float, int, list[dict[str, Any]]]] = {}
     legend: list[str] = []
     advisor = layer is not None and layer.get("layer") == "advisor"
     if layer is not None:
-        painted, rolled = _layer_marks(rbd, layer, by_key)
         legend = (_advisor_legend(layer, w) if advisor
                   else _legend_lines(layer, bool(flow), w))
         h += 16.0 * len(legend) + 10.0
@@ -393,11 +408,19 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
            f'markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
            f'fill="{c["link"]}"/></marker>{fixed}</defs>',
            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c["bg"]}"/>']
+    # Annotations paint in the canvas's z bands (raptor.core.annotations):
+    # links and hierarchy ovals sit at z -1, blocks/nodes/events at 0, so a
+    # note below -1 is under the links, one in [-1, 0) is between the links
+    # and the elements, and one at 0 or above is in front (ties go to the
+    # annotation, which the canvas adds after the elements).
+    ordered = sorted(annos, key=_anno_z)
+    out.extend(_annos_svg([a for a in ordered if _anno_z(a) < -1], c, "behind-links"))
     out.append('<g class="links">')
     link_svg, routed = _links_svg(links, shapes, routing, c, widths,
                                   {key for key, v in _oos_states(rbd).items() if v == "cut"})
     out.extend(link_svg)
     out.append("</g>")
+    out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements"))
     out.append('<g class="elements">')
     bands = {**_BANDS[theme], "note": _NOTE_FILL[theme]}
     out.extend(_elements_svg(shapes, painted, rolled, layer, c, bands))
@@ -416,11 +439,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
             out.append(f'<rect x="{bx0 - 4:.1f}" y="{by0 - 4:.1f}" width="{bx1 - bx0 + 8:.1f}" '
                        f'height="{by1 - by0 + 8:.1f}" fill="none" stroke="{c["highlight"]}" stroke-width="3"/>')
         out.append("</g>")
-    if annos:
-        out.append('<g class="annotations">')
-        for a in sorted(annos, key=lambda a: a.get("z", 0) or 0):
-            out.append(_anno_svg(a, c))
-        out.append("</g>")
+    out.extend(_annos_svg([a for a in ordered if _anno_z(a) >= 0], c, "front"))
     out.append("</svg>")
 
     in_view = sum(1 for s in shapes
@@ -511,6 +530,23 @@ def _layer_svg(shapes: list[_Shape], painted: dict[tuple[str, int], dict[str, An
 
 #: Width of the bar of a hierarchy's top contributors, as on the canvas.
 SCENT_W = 72.0
+#: How far a hierarchy's Σ line and the bar of its top contributors
+#: (`_scent_svg`) reach below the oval.
+_ROLLED_BELOW = 16.0 + 5.0
+
+
+def _marked_bounds(s: _Shape, painted: dict[tuple[str, int], dict[str, Any]],
+                   rolled: dict[int, tuple[float, int, list[dict[str, Any]]]]
+                   ) -> tuple[float, float, float, float]:
+    """`s.bounds()` grown to hold what a result layer draws under it, so the
+    frame -- and the legend placed under the frame -- clears it (a
+    hierarchy's Σ bar used to strike through the legend's first line)."""
+    x0, y0, x1, y1 = s.bounds()
+    if s.kind == "hier" and s.id in rolled:
+        y1 = s.cy + HIER_H / 2 + _ROLLED_BELOW
+    elif (s.kind, s.id) in painted:
+        y1 = max(y1, s.cy + s.half[1] + (24 if s.kind == "event" else 11) + 4)
+    return x0, y0, x1, y1
 
 
 def _scent_svg(s: _Shape, inside: list[dict[str, Any]], total: float,
@@ -713,10 +749,16 @@ def _shape_svg(s: _Shape, c: dict[str, str]) -> str:
     text = f'fill="{c["text"]}" text-anchor="middle" dominant-baseline="central"'
     if s.kind == "block":
         x0, y0, _x1, _y1 = s.bounds()
+        # With parameter lines the name moves to the top and the lines sit
+        # under it, as on the canvas.
+        name_y = y0 + 12 if s.sub else s.cy
+        sub = "".join(f'<text x="{s.cx:.1f}" y="{y0 + 26 + 11 * i:.1f}" font-size="8.5" '
+                      f'fill="{c["muted"]}" text-anchor="middle" dominant-baseline="central">'
+                      f'{escape(line)}</text>' for i, line in enumerate(s.sub[:2]))
         return (f'<g id="block-{s.id}">{_title(s)}<rect x="{x0:.1f}" y="{y0:.1f}" '
                 f'width="{view_transform.BLOCK_W}" height="{view_transform.BLOCK_H}" rx="3" fill="{c["fill"]}" {attrs}/>'
-                f'<text x="{s.cx:.1f}" y="{s.cy:.1f}" font-size="10" {text}>'
-                f'{escape(_shorten(s.name, _NAME_CHARS["block"]))}</text></g>')
+                f'<text x="{s.cx:.1f}" y="{name_y:.1f}" font-size="10" {text}>'
+                f'{escape(_shorten(s.name, _NAME_CHARS["block"]))}</text>{sub}</g>')
     if s.kind == "hier":
         return (f'<g id="hier-{s.id}">{_title(s)}<ellipse cx="{s.cx:.1f}" cy="{s.cy:.1f}" rx="{HIER_W / 2}" '
                 f'ry="{HIER_H / 2}" fill="{c["hier"]}" {attrs}/>'
@@ -739,6 +781,18 @@ def _shape_svg(s: _Shape, c: dict[str, str]) -> str:
             f'fill="{fill}" {attrs}/><text x="{s.cx:.1f}" y="{s.cy:.1f}" font-size="9" '
             f'font-weight="bold" {letter} text-anchor="middle" dominant-baseline="central">'
             f'{escape(s.label)}</text>{name}</g>')
+
+
+def _anno_z(a: dict) -> float:
+    # the canvas's rule: a missing z is the default band (behind)
+    return ANNO_Z_DEFAULT if a.get("z") is None else _num(a, "z", ANNO_Z_DEFAULT)
+
+
+def _annos_svg(annos: list[dict], c: dict[str, str], band: str) -> list[str]:
+    if not annos:
+        return []
+    return ([f'<g class="annotations" data-z-band="{band}">']
+            + [_anno_svg(a, c) for a in annos] + ["</g>"])
 
 
 def _num(a: dict, key: str, default: float = 0.0) -> float:

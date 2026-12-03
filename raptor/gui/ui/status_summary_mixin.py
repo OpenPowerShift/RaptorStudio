@@ -284,6 +284,27 @@ class StatusSummaryMixin(_Base):
                 base = "G/Y/R" if key == "G/Y/R" else key
                 lbl.setText(f"{base} —")
 
+    def _hide_summary_while_stepping(self, stepping: bool) -> None:
+        """A debug (step) session hides the batch readouts: they belong to
+        the previous batch run, while the canvas and Live Log show the
+        single run being stepped (G22: both were on screen, untied).
+        They come back as they were when the session ends."""
+        labels = getattr(self, "_summary_labels", None)
+        if not labels:
+            return
+        if stepping == bool(getattr(self, "_summary_hidden_for_step", False)):
+            return
+        self._summary_hidden_for_step = stepping
+        if stepping:
+            self._summary_shown_before_step = {
+                key: not lbl.isHidden() for key, lbl in labels.items()}
+            for lbl in labels.values():
+                lbl.hide()
+            return
+        shown = getattr(self, "_summary_shown_before_step", {})
+        for key, lbl in labels.items():
+            lbl.setVisible(shown.get(key, True))
+
     def _update_status_summary(self, report_data: list, units: str | None):
         """Raptor-style cumulative key statistics, permanently visible in
         the status bar after a run (like the real Simulation view's own
