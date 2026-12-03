@@ -515,13 +515,13 @@ engine rolls dice. Different dice rolls give slightly different answers.
 <div class="sect2">
 <h3 id="_meet_the_workbench">1.3. Meet the workbench</h3>
 <div class="paragraph">
-<p>Start RAPTOR Studio. It opens on the start page: a blank model and some
+<p>Start RAPTOR Studio. It opens on the <strong>File</strong> page: a blank model and some
 of this guide&#8217;s example models to begin from, the files you used
 recently, and this guide one click away.</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="images/start-page.png" alt="The start page: New (a blank model and examples)" width="Recent and Learn">
+<img src="images/start-page.png" alt="The File page: New (a blank model and examples)" width="Recent and Learn">
 </div>
 </div>
 <div class="paragraph">
@@ -559,11 +559,12 @@ recording for the next run.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The blue <strong>File</strong> button, left of the tabs, brings the start page back:
+<p>The blue <strong>File</strong> button, left of the tabs, brings the File page back:
 New (a blank model, or any example as a new, unsaved copy), a searchable
 list of your recent files, Open, Save, Save As and Close, and a <strong>Print
 and Export</strong> page (Print; Export, one Save window for the PDF report, a
-workbook, SVG or PNG; Export Tables; Copy View). Press Esc to go back to the model.</p>
+workbook, SVG or PNG; Export Tables; Copy View). <strong>Back to model</strong>, at the
+top left, or Esc goes back to the model.</p>
 </div>
 <div class="paragraph">
 <p>The <strong>New</strong> page offers a blank model and every example: the <strong>Basics</strong>,
@@ -626,8 +627,8 @@ consequences) and phase stepping</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Results</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Show Results, Float Window, Single-Point Failures, Domains; Keep (Save
-Results in File, Remove Results from File, Clear Results); Show on Canvas (Weak Links, Capacity, Cost, Spares and Importance
-colourings) and their Bands</p></td>
+Results in File, Remove Results from File, Clear Results); Show on Canvas (Show: the Weak link, Capacity, Cost, Spares,
+Importance and other colourings; Colour by: the Weak link metric) and their Bands</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">View</p></td>
@@ -1036,7 +1037,7 @@ the diagram; <code>render_diagram</code> draws the positions as they stand.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Pick <strong>File → New</strong> (or the <strong>Blank model</strong> card on the start page). You get
+<p>Pick <strong>File → New</strong> (or the <strong>Blank model</strong> card on the File page). You get
 a Start, an End and one block, Block_1, wired between them.</p>
 </li>
 <li>
@@ -7883,7 +7884,8 @@ mission (0.78 % of 2000 h is Fuel_Pump&#8217;s 15.7 hours in repair):</p>
 <div class="sect2">
 <h3 id="_let_the_colours_do_the_reading">18.7. Let the colours do the reading</h3>
 <div class="paragraph">
-<p><strong>Results ▸ Show on Canvas ▸ Weak Links</strong> paints each block by its availability
+<p><strong>Results ▸ Show on Canvas</strong>, with <strong>Show</strong> set to <strong>Weak link (own metric)</strong>,
+paints each block by its availability (or the metric chosen in <strong>Colour by</strong>)
 against two thresholds, Green ≥ 0.95 and Red &lt; 0.90 unless you change
 them. In a well-designed system every block can sit above 0.95, so
 everything comes out Green. Press <strong>Spread</strong> beside it: it
