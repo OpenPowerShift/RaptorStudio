@@ -111,7 +111,7 @@ def build_new_model(file_name: str = "NewModel", *,
     run defaults on top.
 
     `experiment` / `profile` / `units` come from the Preferences dialog's
-    "New models" tab, so "what a new model starts with" is one setting
+    "Advanced" section, so "what a new model starts with" is one setting
     the user controls rather than a constant buried in a string.
 
     `raptor.core.fileio.rbds` also parses this template (for its column

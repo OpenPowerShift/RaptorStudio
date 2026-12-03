@@ -225,10 +225,13 @@ class RunExperimentMixin:
             with v._stack.ungated():
                 apply_row_edits(v, "SYSTEM_DATA", 0, row, wanted.items(),
                                 "Run settings", also=(experiment_cmd,))
-            # The ribbon's read-only mirrors and the Inspector both show
-            # values that came from this row.
+            # The ribbon's read-only mirrors show values that came from
+            # this row. The Inspector is refreshed only when it is already
+            # on its system page: Project Settings is a dialog now (G23),
+            # so a Run panel edit must not switch the Inspector to it.
             self._sync_run_mirrors()
-            self._inspector.show_system_config()
+            if self._inspector.current_target() == ("system", None):
+                self._inspector.show_system_config()
             self._mark_dirty()
         finally:
             self._in_run_setting_edit = False
