@@ -463,9 +463,11 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
         except Exception as exc:  # noqa: BLE001 - a tool error, not a traceback
             raise ValueError(f"cannot read baseline run {compare_to}: {exc}") from exc
         if not baseline:
+            # drivers.read succeeded, so the baseline was attributed: its
+            # model simply had no hierarchy
             raise ValueError(f"baseline run {compare_to} has no hierarchy "
-                             "roll-up: run it with attribution=True and keep "
-                             "the event log")
+                             "roll-up: its model had no hierarchies when it "
+                             "ran; compare with a run of a model that has them")
     periods = None
     if chart in ("annual-fan", "annual-dots", "annual-capacity-fan"):
         periods = drivers.periods(ws, run_id)

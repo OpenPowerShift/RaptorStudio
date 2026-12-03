@@ -100,3 +100,21 @@ def test_a_shorter_run_length_does_not_make_the_run_stale(server):
                                        "run_length": 50})
     assert call(server, "get_run_results",
                 {"run_id": ran["run_id"]})[0]["stale"] is False
+
+
+# ---- S3: a hierarchy chart on a model with no hierarchies --------------------
+
+def test_a_hierarchy_chart_names_the_missing_hierarchy_not_attribution(server):
+    """The run was attributed; the model has no hierarchy. "Run again with
+    attribution=True" could never work."""
+    mid = built(server)
+    rid = call(server, "simulate", {"model_id": mid, "num_runs": 2,
+                                    "attribution": True})[0]["run_id"]
+    for chart, remedy in (("capacity-sankey", "by_hierarchy=False"),
+                          ("hierarchy-pareto", "add a hierarchy")):
+        result = asyncio.run(server.mcp.call_tool(
+            "run_chart", {"run_id": rid, "chart": chart}))
+        text = result.content[0].text
+        assert result.is_error
+        assert "had no hierarchies when it ran" in text, text
+        assert remedy in text and "attribution=True" not in text, text

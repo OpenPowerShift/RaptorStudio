@@ -3505,6 +3505,15 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                          "hierarchy-overlay, hierarchy-small-multiples or hierarchy-hops")
     if (name in HIERARCHY_CHARTS and not hier.rows(attribution)
             and not (name == "capacity-sankey" and not by_hierarchy)):
+        if attribution:
+            # attributed, but the model had no hierarchy when it ran: running
+            # again as it is would change nothing
+            raise ValueError(
+                "this chart rolls downtime up by hierarchy, and this model had "
+                "no hierarchies when it ran: "
+                + ("draw it without the roll-up (by_hierarchy=False), or "
+                   if name == "capacity-sankey" else "")
+                + "add a hierarchy and run again")
         raise ValueError(
             "this chart needs the hierarchy roll-up from an attributed run: "
             "run again with attribution=True and keep the event log")
