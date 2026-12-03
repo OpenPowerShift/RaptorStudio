@@ -493,7 +493,7 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     if capacity_target is not None and not 0.0 < capacity_target <= 1.0:
         raise ValueError("capacity_target is a fraction: give it as 0 to 1 "
                          f"(0.95), not {capacity_target:g}")
-    from raptor.api.run_tables import resolve_targets
+    from raptor.api.run_tables import resolve_targets, run_label
     target, capacity_target = resolve_targets(ws, run_id, target, capacity_target)
     if fold is not None and min_share:
         raise ValueError("pass fold or min_share, not both")
@@ -513,7 +513,9 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
                            units=units, surface="mcp", target=target,
                            capacity_target=capacity_target,
                            hierarchy=hierarchy, hierarchies=hierarchies,
-                           baseline=baseline, baseline_label=compare_to,
+                           baseline=baseline,
+                           baseline_label=(run_label(ws, compare_to)
+                                           if compare_to else None),
                            depth=depth, by_hierarchy=by_hierarchy,
                            show_delivered=show_delivered, **over_time),
         **folding)

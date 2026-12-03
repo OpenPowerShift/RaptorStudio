@@ -333,6 +333,9 @@ def test_run_chart_and_story_use_the_saved_target(server, model):
     assert section.story["headline"]["target"] == pytest.approx(0.9)
     assert resolve_targets(ws, run["run_id"]) == (0.9, None)
     assert resolve_targets(ws, run["run_id"], 0.5, 0.7) == (0.5, 0.7)
+    # S6: a baseline run is named by its model, the id in brackets
+    from raptor.api.run_tables import run_label
+    assert run_label(ws, run["run_id"]) == f"m ({run['run_id']})"
 
 
 def test_run_chart_takes_the_charts_tabs_fold_presets(server, model):

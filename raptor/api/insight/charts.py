@@ -2335,7 +2335,18 @@ def hierarchy_delta(attribution: dict[str, Any],
     sem = top_row.get("sem")
     baseline_name = (f"baseline {baseline_label}" if baseline_label
                      else "the baseline")
-    if top_row["value"] > 0:
+    from raptor.api.insight.leaders import clear_of_noise
+    for item in series:
+        # the caption follows the noise rule the Charts use: a change under
+        # 2 standard errors is not stated as a change (S6)
+        item["within_noise"] = bool(
+            item["status"] == "same"
+            and not clear_of_noise(float(item["value"]), item.get("sem")))
+    noisy = top_row["within_noise"] and top_row["value"] != 0
+    if noisy:
+        caption = (f"{top_row['name']} is about the same as {baseline_name} "
+                   f"(within noise, ± {2 * float(sem):,.2g}{unit})")
+    elif top_row["value"] > 0:
         caption = (f"{top_row['name']} is down "
                    f"{_quantity(top_row['value'], unit)} a run more than "
                    f"{baseline_name}")
@@ -2346,7 +2357,7 @@ def hierarchy_delta(attribution: dict[str, Any],
     else:
         caption = (f"{top_row['name']} has the same downtime as "
                    f"{baseline_name}")
-    if isinstance(sem, (int, float)):
+    if isinstance(sem, (int, float)) and not noisy:
         caption += f" (± {2 * float(sem):,.2g}{unit})"
     caption += "."
     if total_rows > len(series):

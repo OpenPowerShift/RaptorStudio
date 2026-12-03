@@ -221,6 +221,19 @@ def run_targets(workspace: Any, run_id: str) -> dict[str, float]:
     return clean_targets(getattr(rbd, "targets", None)) if rbd is not None else {}
 
 
+def run_label(workspace: Any, run_id: str) -> str:
+    """A stored run as a reader names it: its model's name with the run id
+    in brackets ("UT_Water (r_9786164f)"), or the bare id when the summary
+    has no name."""
+    from raptor.api.run import run_dir
+    try:
+        name = str(read_summary(run_dir(workspace, run_id), run_id)
+                   .get("model_name") or "")
+    except Exception:  # noqa: BLE001 - a label falls back to the id
+        name = ""
+    return f"{name} ({run_id})" if name else run_id
+
+
 def resolve_targets(workspace: Any, run_id: str, target: float | None = None,
                     capacity_target: float | None = None
                     ) -> tuple[float | None, float | None]:
