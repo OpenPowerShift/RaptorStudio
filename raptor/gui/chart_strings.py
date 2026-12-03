@@ -134,7 +134,7 @@ SOURCES: tuple[str, ...] = (
     "Hands-on repair", "Waiting for a spare",
     "Waiting for people or equipment", "Logistics delay",
     "Planned maintenance", "Waiting to start maintenance",
-    "Held by another element", "Not repairable", "Other",
+    "Held by another element", "Still down when the run ended", "Other",
     # axis titles (a trailing "(hours)" is a unit and is translated apart)
     "and", "more", "baseline %1", "%1 caused %2",
     # clauses of the run-to-run caption, read apart from the others

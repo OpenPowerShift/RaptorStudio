@@ -175,6 +175,10 @@ def caption(attribution: dict[str, Any]) -> str:
         cause = CAUSE_LABELS.get(lead["main_cause"] or "", "").lower()
         lead_share = lead["causes"].get(lead["main_cause"], 0) if cause else 0
         tail = ""
+        if lead["main_cause"] == "done":
+            # a noun for the sentence: "is still down when the run ended"
+            # read as the downtime itself being down
+            cause = "time " + cause
         if cause and lead_share >= 0.995:
             tail = f" All of {lead['name']}'s downtime is {cause}."
         elif cause:

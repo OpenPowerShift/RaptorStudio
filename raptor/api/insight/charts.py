@@ -901,7 +901,7 @@ _RUNG_LABELS = {
     "repair": "Hands-on repair",
     "pm": "Planned maintenance",
     "logistics": "Logistics, spares and crews",
-    "not_repairable": "Not repairable",
+    "not_repairable": "Still down when the run ended",
     "other": "Other",
 }
 

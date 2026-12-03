@@ -116,7 +116,7 @@ def test_the_waterfall_uses_the_ladder_rungs_so_the_two_agree():
     assert spec.provenance["basis"] == "ladder"
     assert [step["name"] for step in spec.series] == [
         "Hands-on repair", "Planned maintenance",
-        "Logistics, spares and crews", "Not repairable"]
+        "Logistics, spares and crews", "Still down when the run ended"]
     assert spec.series[-1]["to"] == pytest.approx(0.90)
     assert sum(step["value"] for step in spec.series) == pytest.approx(0.10)
     assert "same Red-time split" in spec.caption
@@ -785,3 +785,20 @@ def test_the_annual_capacity_fan_takes_only_the_capacity_target():
     spec = charts.chart_named("annual-capacity-fan", periods=periods, target=0.5,
                               units="hours")
     assert spec.marks == []
+
+
+def test_the_done_cause_reads_still_down_when_the_run_ended():
+    """C5: `done` (no repair before the run ended) was rendered "not
+    repairable", read as "the failure cannot be repaired"."""
+    from raptor.api.insight import drivers
+    from raptor.api.insight.attribution import CAUSE_LABELS
+    assert CAUSE_LABELS["done"] == "Still down when the run ended"
+    attribution = {"runs": 2, "causes": {"done": 1.0}, "system": {},
+                   "elements": [{"name": "Pump3", "kind": "block", "id": 1,
+                                 "dtci": {"mean": 1.0, "sem": 0.0},
+                                 "deci": {"mean": 1.0}, "fci": {"mean": 1.0},
+                                 "red_time": {"mean": 5.0},
+                                 "causes": {"done": 1.0}, "main_cause": "done"}]}
+    text = drivers.caption(attribution)
+    assert "All of Pump3's downtime is time still down when the run ended." in text
+    assert "repairable" not in text

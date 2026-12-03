@@ -741,7 +741,7 @@ the plant actually achieved.
 |===
 
 The downtime rungs are the engine's own split
-(stem:["repair" + "PM" + "logistics" + "not repairable" + "other"]), and
+(stem:["repair" + "PM" + "logistics" + "still down at the end" + "other"]), and
 they add to the reported downtime; the measure registry
 (`raptor/api/insight/measures.py`) reads them and the application, the
 report and MCP show the same numbers.

@@ -48,7 +48,10 @@ CAUSE_LABELS = {
     "repair": "Hands-on repair", "wait_spare": "Waiting for a spare",
     "wait_resource": "Waiting for people or equipment", "logistics": "Logistics delay",
     "pm": "Planned maintenance", "pm_wait": "Waiting to start maintenance",
-    "dependency": "Held by another element", "done": "Not repairable", "other": "Other",
+    "dependency": "Held by another element",
+    # the engine's Done state: no repair started before the run ended, not
+    # "cannot be repaired" (C5)
+    "done": "Still down when the run ended", "other": "Other",
 }
 _NOT_DOWN = ("up", "standby", "bypass")
 #: The longest outage sequence kept for the outage-anatomy view.
