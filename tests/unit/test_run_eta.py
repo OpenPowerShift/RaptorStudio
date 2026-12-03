@@ -123,7 +123,9 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
-def test_the_run_status_message_carries_the_sentence(qapp):
+def test_the_run_clock_carries_the_sentence_in_its_own_field(qapp):
+    """The estimate has its own field at the end of the run clock, after
+    the numbers, instead of riding the end of a re-set sentence."""
     from raptor.gui.ui.main_window import MainWindow
 
     win = MainWindow()
@@ -133,20 +135,31 @@ def test_the_run_status_message_carries_the_sentence(qapp):
             return ("Approximately 35 minutes left, completion expected "
                     "around 12:30pm today")
 
+        def short(self, done, total):
+            return "≈ 35 min left"
+
     win._run_eta = _Stub()
-    assert win._run_status_text("Running (1 core) — run 3 of 10", 3, 10) == (
-        "Running (1 core) — run 3 of 10 · Approximately 35 minutes left, "
-        "completion expected around 12:30pm today")
+    win._show_run_clock("Running (1 core)", 3, 10, complete=True)
+    # The cell shows the short form; the sentence is its tooltip and its
+    # accessible description.
+    assert win._run_clock._eta.text() == "≈ 35 min left"
+    assert win._run_clock._eta.accessibleDescription().startswith(
+        "Approximately 35 minutes left")
+    assert win._run_clock.text() == (
+        "3 of 10 runs complete · Running (1 core) · Approximately 35 "
+        "minutes left, completion expected around 12:30pm today")
+    assert win._run_clock._eta.toolTip().startswith("Approximately 35")
 
     win._run_eta = None
-    assert win._run_status_text("Running (1 core) — run 3 of 10", 3, 10) == (
-        "Running (1 core) — run 3 of 10")
+    win._show_run_clock("Running (1 core)", 3, 10, complete=True)
+    assert win._run_clock.text() == "3 of 10 runs complete · Running (1 core)"
     win.close()
 
 
 def test_the_background_poll_puts_the_estimate_in_the_status_bar(qapp):
     """The progress poll is the background run's only writer; the estimate
-    must ride the same message, not a second place the user has to find."""
+    must be in the same run clock, not a second place the user has to
+    find."""
     import threading
     import time
 
@@ -161,11 +174,11 @@ def test_the_background_poll_puts_the_estimate_in_the_status_bar(qapp):
         "progress": (10, 20), "done": False, "workers": 1,
     }
     win._bg_poll_tick()
-    message = win._statusbar.currentMessage()
+    message = win._run_clock.text()
     # Depending on whether a worker tick landed between arming the state
     # and the poll, the progress half reads "10 of 20 runs complete" or
-    # the in-flight "run 11 of 20". Both are the same 10/20 point; the
-    # estimate must ride the same message.
+    # the in-flight "Run 11 of 20". Both are the same 10/20 point; the
+    # estimate must be in the same run clock.
     assert "of 20" in message, message
     assert "Approximately 2 minutes left" in message
     win._clear_run_eta()
@@ -226,3 +239,34 @@ def test_the_importance_estimate_waits_for_two_variants(qapp):
     assert "Approximately" not in win._statusbar.currentMessage()
     win._end_importance_progress("done")
     win.close()
+
+
+# -- the short form (the status bar's run clock) ----------------------------
+
+@pytest.mark.parametrize("remaining, short", [
+    (5, "< 1 min left"),
+    (59, "< 1 min left"),
+    (75, "≈ 1 min left"),
+    (4 * 60 + 10, "≈ 4 min left"),
+    (3599, "≈ 1 h left"),
+    (66 * 60, "≈ 1 h 6 min left"),
+    (9.9 * 3600, "≈ 9 h 54 min left"),
+    (12.3 * 3600, "≈ 12 h left"),
+])
+def test_the_short_form_rounds_as_the_sentence_does(qapp, remaining, short):
+    from raptor.gui.ui.run_eta import short_words
+    assert short_words(remaining) == short
+
+
+def test_the_short_form_and_the_sentence_come_from_one_calculation(qapp):
+    """Same runs, same elapsed time: the two wordings agree (1.1 hrs is
+    1 h 6 min)."""
+    from raptor.gui.ui.run_eta import format_eta_short
+    # 10 runs in 440 s, 90 to go: 3960 s
+    assert format_eta(10, 100, 440.0,
+                      now=datetime(2026, 1, 1, 9, 0)).startswith(
+        "Approximately 1.1 hrs left")
+    assert format_eta_short(10, 100, 440.0) == "≈ 1 h 6 min left"
+    assert format_eta_short(1, 100, 440.0) is None      # too early
+    est = RunEstimate(started=__import__("time").monotonic() - 440)
+    assert est.short(10, 100) == "≈ 1 h 6 min left"

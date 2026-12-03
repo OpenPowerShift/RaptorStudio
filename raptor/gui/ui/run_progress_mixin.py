@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 import threading
 from PySide6.QtCore import (QTimer, QEventLoop)
 from PySide6.QtWidgets import (
-    QApplication,
+    QApplication, QWidget,
 )
 
 
@@ -45,6 +45,7 @@ class RunProgressMixin(_Base):
         _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
+        _run_clock: Any  # really raptor.gui.ui.run_clock.RunClock
         _statusbar: PySide6.QtWidgets.QStatusBar
 
     def _start_run_eta(self) -> None:
@@ -61,6 +62,9 @@ class RunProgressMixin(_Base):
         self._imp_eta: RunEstimate | None = None
         self._imp_last_key = None
         self._importance_running = False
+        clock = getattr(self, "_run_clock", None)
+        if clock is not None:
+            clock.reset()
 
     def _importance_extra_batches(self) -> int:
         """Batches importance measures add after the baseline (0 when off)."""
@@ -114,13 +118,92 @@ class RunProgressMixin(_Base):
             return ""
         return est.text(done, total) or ""
 
-    def _run_status_text(self, prefix: str, done, total) -> str:
-        """`prefix`, plus the estimate when there is one."""
-        eta = self._run_eta_text(done, total)
-        return f"{prefix} · {eta}" if eta else prefix
+    def _run_eta_short(self, done, total) -> str:
+        """`_run_eta_text`'s short form, for the run clock ("" likewise)."""
+        est = getattr(self, "_run_eta", None)
+        if est is None:
+            return ""
+        return est.short(done, total) or ""
+
+    def _run_horizon(self) -> float:
+        """The run length in the model's time units (0 when unknown): it
+        sizes the run clock's time field before the run gets there."""
+        try:
+            return max(0.0, float(
+                (self._current_experiment() or {}).get("term_condition")
+                or 0.0))
+        except (TypeError, ValueError, AttributeError):
+            return 0.0
+
+    def _show_run_clock(self, mode: str, current: int, total: int, *,
+                        done: int | None = None, complete: bool = False,
+                        t: float | None = None,
+                        eta: str | None = None,
+                        eta_short: str | None = None) -> None:
+        """Where the batch stands, in the status bar's fixed run fields.
+
+        *mode* is the words ("Running (1 core)"), *current* of *total* the
+        run in progress (or, with *complete*, the runs finished), *t* the
+        simulated time, *done* the completed runs the estimate is based on
+        (default *current*), *eta* / *eta_short* a ready-made estimate
+        (sentence and short form) instead. Replaces the message a run used to re-set as
+        one sentence, whose numbers slid about as their digits changed."""
+        clock = getattr(self, "_run_clock", None)
+        if clock is None:
+            return
+        done = current if done is None else done
+        if self._statusbar.currentMessage():
+            # A message covers the bar's normal widgets; the clock is the
+            # run's status line, as the run sentence was.
+            self._statusbar.clearMessage()
+        clock.show_run(mode, current, total, complete=complete, t=t,
+                       horizon=self._run_horizon() if t is not None else None,
+                       eta=(self._run_eta_text(done, total) if eta is None
+                            else eta),
+                       eta_short=(self._run_eta_short(done, total)
+                                  if eta_short is None else eta_short))
+        fit = getattr(self, "_fit_status_readouts", None)
+        if fit is not None:
+            fit()
+
+    def _fit_run_clock(self, readouts_allowed: bool) -> bool:
+        """Fit the run clock into the room the permanent widgets leave, and
+        say whether the readouts may still show (`_fit_status_readouts`).
+
+        The clock first gives up its run-mode cell and its captions
+        (`RunClock.fit`). If its numbers and estimate still do not fit
+        beside the readouts at their full width, the readouts step aside
+        for the rest of the run, as they already do for a narrow window
+        or a passing message (the Results panel has the same numbers),
+        rather than being squeezed and cut."""
+        clock = getattr(self, "_run_clock", None)
+        if clock is None or clock.isHidden():
+            return readouts_allowed
+        bar = self._statusbar
+        readouts = getattr(self, "_readouts", None)
+        used = 0
+        for child in bar.children():
+            if (child is not clock and child is not readouts
+                    and isinstance(child, QWidget)
+                    and child.isVisibleTo(bar) and not child.isWindow()):
+                # 6 px: the bar's spacing between items
+                used += child.sizeHint().width() + 6
+        room = bar.contentsRect().width() - clock.x() - used - 2
+        if readouts_allowed and readouts is not None and clock.fit(
+                room - readouts.sizeHint().width() - 6):
+            return True
+        clock.fit(room)
+        return False
 
     def _clear_run_eta(self) -> None:
         self._run_eta = None
+        clock = getattr(self, "_run_clock", None)
+        if clock is not None and not clock.isHidden():
+            clock.hide()
+            # Readouts that stepped aside for the clock come back.
+            fit = getattr(self, "_fit_status_readouts", None)
+            if fit is not None:
+                fit()
 
     def _track_paused_eta(self, paused: bool) -> None:
         """Paused time must not inflate the remaining estimate (a long

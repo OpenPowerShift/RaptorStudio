@@ -72,6 +72,50 @@ def _day_suffix(when: datetime, now: datetime) -> str:
     return f" on {when.day} {when:%b} {when.year}"
 
 
+def _remaining(done: int, total: int, elapsed: float) -> float | None:
+    """Seconds the batch has left, or None while there is no useful data:
+    the one calculation both wordings use."""
+    if total <= 0 or done <= 0 or done >= total:
+        return None
+    if done < MIN_RUNS or elapsed < MIN_SECONDS:
+        return None
+    remaining = (elapsed / done) * (total - done)
+    return remaining if remaining > 0 else None
+
+
+def short_words(remaining: float) -> str:
+    """The status bar's short form of *remaining* seconds: "< 1 min left",
+    "≈ 4 min left", "≈ 1 h 6 min left", "≈ 12 h left".
+
+    Rounded exactly as the sentence is (`_round_remaining`), so the short
+    form and the full sentence in its tooltip always agree."""
+    from raptor.gui.i18n import tr
+    if remaining < 60:
+        return tr("< 1 min left")
+    _words, seconds = _round_remaining(remaining)
+    minutes = max(1, round(seconds / 60))
+    if minutes < 60:
+        return tr("≈ {m} min left").format(m=minutes)
+    hours, minutes = divmod(minutes, 60)
+    if minutes:
+        return tr("≈ {h} h {m} min left").format(h=hours, m=minutes)
+    return tr("≈ {h} h left").format(h=hours)
+
+
+def short_samples() -> list[str]:
+    """The longest short forms the status bar may show (its cell's size)."""
+    from raptor.gui.i18n import tr
+    return [tr("< 1 min left"), tr("≈ {m} min left").format(m=59),
+            tr("≈ {h} h {m} min left").format(h=9, m=54),
+            tr("≈ {h} h left").format(h=999)]
+
+
+def format_eta_short(done: int, total: int, elapsed: float) -> str | None:
+    """`format_eta`'s short form (see `short_words`), or None."""
+    remaining = _remaining(done, total, elapsed)
+    return None if remaining is None else short_words(remaining)
+
+
 def format_eta(done: int, total: int, elapsed: float, *,
                now: datetime | None = None) -> str | None:
     """The status-bar sentence, or None while there is no useful data.
@@ -81,12 +125,8 @@ def format_eta(done: int, total: int, elapsed: float, *,
     """
     if now is None:
         now = datetime.now()
-    if total <= 0 or done <= 0 or done >= total:
-        return None
-    if done < MIN_RUNS or elapsed < MIN_SECONDS:
-        return None
-    remaining = (elapsed / done) * (total - done)
-    if remaining <= 0:
+    remaining = _remaining(done, total, elapsed)
+    if remaining is None:
         return None
     words, seconds = _round_remaining(remaining)
     text = f"Approximately {words} left"
@@ -140,3 +180,8 @@ class RunEstimate:
         if text and self.extra_batches:
             text += " (including importance measures)"
         return text
+
+    def short(self, done: int, total: int) -> str | None:
+        """The short form of `text` for the status bar's run clock."""
+        return format_eta_short(done, total * (1 + self.extra_batches),
+                                self.active_seconds())

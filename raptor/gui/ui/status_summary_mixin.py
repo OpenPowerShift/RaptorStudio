@@ -187,8 +187,13 @@ class StatusSummaryMixin(_Base):
         centred text a growing number still slides around within its
         own slot, while right-aligned digits stay put, the way every
         right-justified numeric column behaves."""
+        from raptor.gui.ui.run_clock import tabular_figures, widest_width
+        # Tabular figures: a right-aligned number whose digits change width
+        # still wobbles inside its cell.
+        tabular_figures(lbl)
         fm = lbl.fontMetrics()
-        lbl.setFixedWidth(fm.horizontalAdvance(sample) + pad)
+        lbl.setFixedWidth(max(fm.horizontalAdvance(sample),
+                              widest_width(fm, sample)) + pad)
         lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
     def _refresh_summary_freeze(self, units: str | None = None) -> None:
@@ -347,7 +352,11 @@ class StatusSummaryMixin(_Base):
             f"R {rel:.3f}" if rel is not None else "R —")
 
         def pct(v):
-            return f"{v:.1f}%" if v is not None else "—"
+            # Padded to "100.0%" with figure spaces (a digit's width), so
+            # the yellow and red dots stay put as green crosses 10% or 100%.
+            if v is None:
+                return "—"
+            return f"{v:5.1f}%".replace(" ", "\u2007")
         colour_lbl = self._summary_labels.setdefault("G/Y/R", QLabel("—"))
         colour_lbl.setToolTip(
             "Average percent of time fully working / degraded / "

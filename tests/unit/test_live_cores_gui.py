@@ -103,12 +103,12 @@ def test_nothing_is_touched_when_no_run_is_active(win, keep_setting):
 def test_the_status_message_says_how_many_of_the_cores_are_busy(win):
     _running(win, 4, now=2)
     win._bg_poll_tick()
-    assert "2 of 4 cores" in win._statusbar.currentMessage()
+    assert "2 of 4 cores" in win._run_clock.text()
     _running(win, 4, now=4)
     win._bg_last_progress = None
     win._bg_poll_tick()
-    assert "4 cores" in win._statusbar.currentMessage()
-    assert "of 4 cores" not in win._statusbar.currentMessage()
+    assert "4 cores" in win._run_clock.text()
+    assert "of 4 cores" not in win._run_clock.text()
 
 
 def test_a_background_run_hands_the_engine_a_live_limit(win, monkeypatch):

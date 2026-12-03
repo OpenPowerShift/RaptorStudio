@@ -109,6 +109,14 @@ def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
                             on_progress=lambda d, t: time.sleep(0.15))
     messages: list[str] = []
     window._statusbar.messageChanged.connect(messages.append)
+    # A running Finish reports in the status bar's run clock.
+    clock = window._run_clock
+    real_show = clock.show_run
+
+    def show_run(*args, **kwargs):
+        real_show(*args, **kwargs)
+        messages.append(clock.text())
+    monkeypatch.setattr(clock, "show_run", show_run)
     ticks: list[float] = []
     heartbeat = QTimer()
     heartbeat.setInterval(10)
@@ -137,7 +145,7 @@ def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
     assert seen["thread"] != threading.get_ident(), "finish_all ran on the GUI thread"
     assert len(ticks) >= 5, "the event loop never turned during Finish"
     assert seen["progress"] == [(1, RUNS), (2, RUNS), (3, RUNS)]
-    assert any(m.startswith("Finishing — run") for m in messages)
+    assert any(m.startswith("Run ") and "Finishing" in m for m in messages)
 
     assert window._results._report_data == twin_sink
     assert window._results._event_logs == window._dev_filtered_event_logs(twin_logs)
@@ -163,8 +171,8 @@ def test_progress_reaches_the_status_bar(window, qapp, monkeypatch):
     window._on_step_finish()
     try:
         assert _wait(qapp, lambda: window._run_progress.value() == 100 // RUNS)
-        assert window._statusbar.currentMessage().startswith(
-            f"Finishing — run 2 of {RUNS}")
+        assert window._run_clock.text().startswith(f"Run 2 of {RUNS} · t = ")
+        assert "Finishing" in window._run_clock.text()
     finally:
         release.set()
     assert window._wait_step_finalize(20.0)

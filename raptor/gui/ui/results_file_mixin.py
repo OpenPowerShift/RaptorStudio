@@ -215,18 +215,29 @@ class ResultsFileMixin(_Base):
         self._update_results_indicator()
 
     # -- the indicator -------------------------------------------------
+    #: Indicator states whose next Save loses results the user may expect
+    #: to keep: drawn in amber. Every other state is the bar's own colour.
+    _RESULTS_CHIP_WARN = frozenset({"removed", "keeps"})
+
     def _build_results_indicator(self) -> None:
-        """The status bar's "Results: …" button and its menu."""
+        """The status bar's results-in-file chip and its menu.
+
+        Icon only: a disk with a corner mark per state (see
+        `icons.results_file_state_icon`). The sentence it stands for is its
+        tooltip and its accessible name, so nothing is lost to a screen
+        reader, and the bar's message keeps the width the words took.
+        Only the states with something to act on show the chip."""
+        from PySide6.QtCore import QSize, Qt
         button = QToolButton()
         button.setObjectName("results_file_chip")
         button.setAutoRaise(True)
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        button.setIconSize(QSize(16, 16))
         button.setAccessibleName(i18n.tr("Results in the model file"))
-        # The bar is dark navy in both themes (see the units chip): a
-        # scoped bright rule, never the theme text colour.
         button.setStyleSheet(
-            "QToolButton { color: #EAF2FB; padding: 0 6px; font-weight: 600;"
-            " border: none; background: transparent; }"
+            "QToolButton { padding: 0 4px; border: none;"
+            " background: transparent; }"
             " QToolButton::menu-indicator { image: none; width: 0; }")
         menu = QMenu(button)
         menu.setObjectName("results_file_menu")
@@ -238,16 +249,31 @@ class ResultsFileMixin(_Base):
         button.setMenu(menu)
         button.setVisible(False)
         self._results_chip = button
+        #: The state the chip shows ("" while hidden), for tests and docs.
+        self._results_chip_state = ""
         self._statusbar.addPermanentWidget(button)
 
     def _results_indicator_text(self) -> tuple[str, str]:
-        """``(text, tooltip)`` for the indicator; ``("", "")`` hides it."""
+        """``(sentence, explanation)`` for the indicator; ``("", "")`` when
+        nothing is shown."""
+        _state, text, tip = self._results_indicator_state()
+        return text, tip
+
+    def _results_indicator_state(self) -> tuple[str, str, str]:
+        """``(state, sentence, explanation)`` of the results in the file.
+
+        *state* is the chip's glyph: ``saved``, ``pending`` (the next Save
+        writes them), ``removed`` (the next Save drops them), ``keeps``
+        (an old .rbds keeps its earlier results), or ``""`` when there is
+        nothing to act on. The two informational states, "not kept in
+        .rbds" and "not saved in file", keep their sentence (the Save
+        message and the ribbon command say the same) but show no chip."""
         from raptor.core.history import format_bytes
         results = self._results
         shown = results.has_results()
         in_file = self._file_holds_results()
         if not shown and not in_file:
-            return "", ""
+            return "", "", ""
         saves = self._saves_results()
         own = (getattr(self, "_file_results_generation", None)
                == getattr(self, "_content_generation", 0))
@@ -255,10 +281,11 @@ class ResultsFileMixin(_Base):
         if in_file and (not saves or not shown):
             tip = i18n.tr("The file still holds results; they are removed "
                           "when you next save.")
-            return (i18n.tr("Results: removed on next Save"),
+            return ("removed", i18n.tr("Results: removed on next Save"),
                     tip.format(name=name))
         if saves and shown and own and in_file:
-            return (i18n.tr("Results: saved in file ({size})").format(
+            return ("saved",
+                    i18n.tr("Results: saved in file ({size})").format(
                         size=format_bytes(self._file_results_bytes)),
                     i18n.tr("The results on screen are saved in {name}, "
                             "where they take {size}.")
@@ -267,7 +294,8 @@ class ResultsFileMixin(_Base):
         if saves and in_file and not self._can_hold_results():
             # An old .rbds holding results: a Save writes ITS results back,
             # never the ones from a newer run.
-            return (i18n.tr("Results: file keeps its earlier results"),
+            return ("keeps",
+                    i18n.tr("Results: file keeps its earlier results"),
                     i18n.tr("The results on screen are not kept in an "
                             ".rbds, which holds the model only; {name} "
                             "keeps the earlier results it already holds. "
@@ -276,7 +304,8 @@ class ResultsFileMixin(_Base):
                     .format(name=name))
         if saves:
             size = format_bytes(self._screen_results_size()[0])
-            return (i18n.tr("Results: not yet saved (about {size} when "
+            return ("pending",
+                    i18n.tr("Results: not yet saved (about {size} when "
                             "saved)").format(size=size),
                     i18n.tr("The results on screen are not in {name} yet; "
                             "the next Save writes them, about {size}.")
@@ -285,7 +314,7 @@ class ResultsFileMixin(_Base):
             tip = i18n.tr("Save the model as .rbdz with \"Save results in "
                           "this file\" to keep these results.")
         elif _suffix(self._current_file) == ".rbds":
-            return (i18n.tr("Results: not kept in .rbds"),
+            return ("", i18n.tr("Results: not kept in .rbds"),
                     i18n.tr("An .rbds keeps the model only. Use Save As to "
                             "save an .rbdz, which keeps results, and "
                             "results with every saved version."))
@@ -296,7 +325,7 @@ class ResultsFileMixin(_Base):
             tip = i18n.tr("{name} does not save results. Turn on \"Save "
                           "results in this file\" to keep them.").format(
                               name=name)
-        return i18n.tr("Results: not saved in file"), tip
+        return "", i18n.tr("Results: not saved in file"), tip
 
     def _update_results_indicator(self) -> None:
         """Bring the indicator, the shared command's check mark and the
@@ -309,16 +338,39 @@ class ResultsFileMixin(_Base):
             action.setChecked(self._saves_results())
         chip = getattr(self, "_results_chip", None)
         if chip is not None:
-            text, tip = self._results_indicator_text()
-            chip.setText(text)
-            chip.setToolTip(tip)
-            chip.setVisible(bool(text))
+            self._paint_results_chip(chip, *self._results_indicator_state())
         if getattr(self, "_results", None) is not None:
             self._results.set_replace_hint(self._saves_results())
         self._sync_clear_results_tip()
         if getattr(self, "_commands", None) is not None:
             self._refresh_commands(
                 only={"file_has_results", "can_save_results_in_file"})
+
+    def _paint_results_chip(self, chip: Any, state: str, text: str,
+                            tip: str) -> None:
+        """Glyph, tooltip and accessible text for one indicator state."""
+        self._results_chip_state = state
+        chip.setVisible(bool(state))
+        if not state:
+            chip.setText("")
+            chip.setToolTip("")
+            chip.setAccessibleName(i18n.tr("Results in the model file"))
+            chip.setAccessibleDescription("")
+            return
+        from raptor.gui.resources import icons
+        from raptor.gui.resources.design_tokens import DARK_COLOUR
+        # The bar is dark navy in both themes: bright or amber on it, never
+        # a theme text colour (see the units chip).
+        colour = (DARK_COLOUR["warn"] if state in self._RESULTS_CHIP_WARN
+                  else "#EAF2FB")
+        chip.setIcon(icons.results_file_state_icon(state, colour))
+        # The sentence stays the button's text (an icon-only button does not
+        # draw it) so accessibility tools and tests read it.
+        chip.setText(text)
+        chip.setToolTip(f"{text}\n{tip}" if tip else text)
+        # A screen reader announces the state itself, then why.
+        chip.setAccessibleName(text)
+        chip.setAccessibleDescription(tip)
 
     def _sync_clear_results_tip(self) -> None:
         """Clear Results empties the screen only; its tooltip says what the
