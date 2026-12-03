@@ -28,6 +28,33 @@ def _debug_log_path(create: bool = True) -> Path:
     return state_dir(create=create) / "debug.log"
 
 
+#: errors.log is rotated to errors.log.1 past this size: one old copy kept.
+_ERROR_LOG_MAX_BYTES = 512 * 1024
+
+
+def _error_log_path(create: bool = True) -> Path:
+    """Where uncaught exceptions are always recorded, debug or not."""
+    from raptor.gui.state_dir import state_dir
+    return state_dir(create=create) / "errors.log"
+
+
+def _append_error_log(detail: str) -> Path | None:
+    """Append a timestamped traceback to `errors.log`; its path, or None
+    when it could not be written.  Size-capped: a log past
+    `_ERROR_LOG_MAX_BYTES` is moved to `errors.log.1` first."""
+    import datetime
+    try:
+        path = _error_log_path()
+        if path.exists() and path.stat().st_size > _ERROR_LOG_MAX_BYTES:
+            os.replace(path, path.with_name(path.name + ".1"))
+        stamp = datetime.datetime.now().isoformat(timespec="seconds")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"--- {stamp} uncaught exception\n{detail}\n")
+        return path
+    except OSError:
+        return None
+
+
 def _configure_debug_tracing() -> None:
     """Enable verbose load/render tracing to stderr and to a fixed log
     file, plus a native-crash backtrace (`--debug` or `RAPTOR_GUI_DEBUG`).
@@ -101,17 +128,25 @@ def _install_excepthook() -> None:
                 traceback.format_exception(exc_type, exc_value, exc_tb))
             logging.getLogger("raptor.gui").error(
                 "uncaught exception:\n%s", detail)
+            log_path = _append_error_log(detail)
             from PySide6.QtWidgets import QApplication
             if QApplication.instance() is not None:
                 from raptor.gui import i18n
-                template = i18n.tr(
-                    "RAPTOR Studio hit an unexpected error {details}. "
-                    "Your model may not be saved. This has been written "
-                    "to the log; consider saving to a new file.")
+                if log_path is not None:
+                    template = i18n.tr(
+                        "RAPTOR Studio hit an unexpected error {details}. "
+                        "Your model may not be saved. The details have been "
+                        "written to {log}; consider saving to a new file.")
+                else:
+                    template = i18n.tr(
+                        "RAPTOR Studio hit an unexpected error {details}. "
+                        "Your model may not be saved; consider saving to "
+                        "a new file.")
                 msgbox.critical(
                     None, i18n.tr("Unexpected Error"),
                     template.format(
-                        details=f"({exc_type.__name__}: {exc_value})"))
+                        details=f"({exc_type.__name__}: {exc_value})",
+                        log=log_path))
         except Exception:
             # Never let the handler itself raise -- that would recurse
             # through the excepthook.
