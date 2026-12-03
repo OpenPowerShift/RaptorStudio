@@ -62,11 +62,11 @@ engine rolls dice. Different dice rolls give slightly different answers.
 
 === Meet the workbench
 
-Start RAPTOR Studio. It opens on the start page: a blank model and some
+Start RAPTOR Studio. It opens on the **File** page: a blank model and some
 of this guide's example models to begin from, the files you used
 recently, and this guide one click away.
 
-image::start-page.png[The start page: New (a blank model and examples), Recent and Learn]
+image::start-page.png[The File page: New (a blank model and examples), Recent and Learn]
 
 Pick **Blank model**, an example, or a recent file — or press Esc for an
 empty workbench. The workbench is a ribbon with tabs, a canvas in the
@@ -83,11 +83,12 @@ image::app-first-look.png[The RAPTOR Studio main window]
 * **Run** (bottom, a tab beside Results): trials, run length, analyses and
   recording for the next run.
 
-The blue **File** button, left of the tabs, brings the start page back:
+The blue **File** button, left of the tabs, brings the File page back:
 New (a blank model, or any example as a new, unsaved copy), a searchable
 list of your recent files, Open, Save, Save As and Close, and a *Print
 and Export* page (Print; Export, one Save window for the PDF report, a
-workbook, SVG or PNG; Export Tables; Copy View). Press Esc to go back to the model.
+workbook, SVG or PNG; Export Tables; Copy View). **Back to model**, at the
+top left, or Esc goes back to the model.
 
 The *New* page offers a blank model and every example: the *Basics*,
 one idea each from this guide, and the *Advanced* ones — a hospital's

@@ -87,10 +87,15 @@ class Backstage(QWidget):
         nl = QVBoxLayout(nav)
         nl.setContentsMargins(0, 12, 0, 12)
         nl.setSpacing(2)
+        # Labelled: an unlabelled chevron was the only way back and did
+        # not say so (user testing G8).
         self._back = QToolButton()
         self._back.setObjectName("BackstageBack")
-        self._back.setToolTip("Back to the model (Esc)")
-        self._back.setAccessibleName("Close the File view")
+        self._back.setText("Back to model")
+        self._back.setToolButtonStyle(
+            Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self._back.setToolTip("Back to model (Esc)")
+        self._back.setAccessibleName("Back to model")
         self._back.setIconSize(QSize(24, 24))
         self._back.clicked.connect(self.close_view)
         nl.addWidget(self._back)
@@ -111,7 +116,11 @@ class Backstage(QWidget):
         self._import_page = self._build_tile_page("Import", sections["Import"])
         self._share_page = self._build_tile_page("Print and Export",
                                                  sections["Print and Export"])
-        self._add_page_button(nl, "Home", self._home_page, "home_icon")
+        # The view is "File" everywhere: the button that opens it, this
+        # nav item and the page title (user testing G8). "Home" stays the
+        # page's key for `open_view`/`go_to`.
+        self._add_page_button(nl, "File", self._home_page, "home_icon",
+                              key="Home")
         self._add_page_button(nl, "New", self._new_page, "new_file_icon")
         self._add_page_button(nl, "Recent", self._recent_page,
                               "recent_files_icon")
@@ -141,7 +150,7 @@ class Backstage(QWidget):
     # ---- construction ---------------------------------------------------
 
     def _add_page_button(self, layout, text: str, page: QWidget,
-                         icon_fn: str) -> None:
+                         icon_fn: str, key: str | None = None) -> None:
         btn = QPushButton(text)
         btn.setObjectName("BackstageNavItem")
         btn.setCheckable(True)
@@ -150,7 +159,7 @@ class Backstage(QWidget):
         btn.clicked.connect(lambda _c=False, p=page, b=btn: self._go(p, b))
         self._pages.addWidget(page)
         self._nav_buttons.append(btn)
-        self._page_by_name[text] = (page, btn)
+        self._page_by_name[key or text] = (page, btn)
         layout.addWidget(btn)
 
     def _nav_command(self, cid: str) -> QPushButton:
@@ -257,7 +266,7 @@ class Backstage(QWidget):
 
     def _build_home_page(self) -> QWidget:
         from raptor.gui.examples import EXAMPLES
-        page, lay = self._scroll_page("Start")
+        page, lay = self._scroll_page("File")
 
         self._section(lay, "New", ("More examples", "New"))
         # A first model to learn from, and the two richest to explore.
@@ -760,8 +769,10 @@ class Backstage(QWidget):
             #BackstagePage {{ background: {c['surface']}; }}
             #BackstageNav {{ background: {c['nav']}; border: none; }}
             #BackstageBack {{
-                background: transparent; border: none;
-                margin-left: 14px; padding: 6px; border-radius: 18px;
+                color: #FFFFFF; background: transparent; border: none;
+                font-family: {TYPE['family']}; font-size: {TYPE['body'] + 1}px;
+                margin-left: 14px; padding: 6px 10px 6px 6px;
+                border-radius: 6px;
             }}
             #BackstageBack:hover {{ background: rgba(255, 255, 255, 0.12); }}
             #BackstageNavItem {{
