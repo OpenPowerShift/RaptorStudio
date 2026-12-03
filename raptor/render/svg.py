@@ -386,10 +386,7 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     annos = ([a for a in (getattr(rbd, "annotations", None) or [])
               if int(a.get("parent", 0) or 0) == level] if include_annotations else [])
 
-    painted: dict[tuple[str, int], dict[str, Any]] = {}
-    rolled: dict[int, tuple[float, int, list[dict[str, Any]]]] = {}
-    if layer is not None:
-        painted, rolled = _layer_marks(rbd, layer, by_key)
+    painted, rolled = _layer_marks(rbd, layer, by_key) if layer is not None else ({}, {})
     x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
                           + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
     legend: list[str] = []

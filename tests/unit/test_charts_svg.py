@@ -1,6 +1,7 @@
 """ChartSpec -> SVG: well-formed, deterministic and honest about marks."""
 from __future__ import annotations
 
+import itertools
 import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 
@@ -287,7 +288,7 @@ def test_the_median_label_avoids_the_running_mean():
     x, baseline = texts[label]
     width = charts_svg._width(label) * 9 / 11
     points = [(x0 + (x1 - x0) * k / 10, y0 + (y1 - y0) * k / 10)
-              for (x0, y0), (x1, y1) in zip(points, points[1:]) for k in range(10)]
+              for (x0, y0), (x1, y1) in itertools.pairwise(points) for k in range(10)]
     assert not any(x - 2 <= px <= x + width + 2 and baseline - 12 <= py <= baseline + 3
                    for px, py in points)
 

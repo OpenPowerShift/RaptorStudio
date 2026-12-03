@@ -11,6 +11,7 @@ meaningful test.
 from __future__ import annotations
 
 import html
+import itertools
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
@@ -1026,7 +1027,7 @@ def _place_label(out: list[str], frame: _Frame, label: str,
     w, h = _width(label) * 9 / 11 + 6, 12.0
     # the mean line, sampled every few px so a box between two points still hits it
     dense: list[tuple[float, float]] = []
-    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+    for (x0, y0), (x1, y1) in itertools.pairwise(line):
         steps = max(1, int(abs(x1 - x0) / 3))
         dense += [(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps)
                   for k in range(steps)]
@@ -1449,7 +1450,7 @@ def _treemap(spec: ChartSpec, area: _Box) -> list[str]:
     total = sum(float(r.get("value") or 0.0) for r in rows)
     outside = spec.provenance.get("outside_hierarchies")
     chip: list[str] = []
-    if _number(outside):
+    if isinstance(outside, (int, float)) and not isinstance(outside, bool):
         # the remainder outside every hierarchy is a note, not a cell (C7)
         note = (f"{pct(float(outside))} of system downtime is outside any hierarchy "
                 "(not drawn); the blocks below share the rest")
