@@ -2240,13 +2240,20 @@ def hierarchy_hops(attribution: dict[str, Any],
         rows.append({"name": str(row["name"]), "value": _mean(runs) or 0.0,
                      "runs": runs, "dots": quantile_dots(runs), "first": 0})
     rows.sort(key=lambda r: -float(r["value"]))
+    contested = 0
     for i in range(len(keep)):
         shares = [float(r["runs"][i]) for r in rows]
         if max(shares) > 0:
+            contested += 1
             rows[shares.index(max(shares))]["first"] += 1
     n = len(keep)
     lead = rows[0]
-    if len(rows) > 1 and n:
+    if len(rows) > 1 and n and contested < n:
+        # "17 of 120 runs" hid that 103 runs had no hierarchy downtime (C10)
+        caption = (f"{lead['name']} causes the most downtime in "
+                   f"{lead['first']} of the {contested} runs where a hierarchy "
+                   f"caused downtime ({contested} of {n} runs overall).")
+    elif len(rows) > 1 and n:
         caption = (f"{lead['name']} causes the most downtime in "
                    f"{lead['first']} of {n} runs.")
     else:
