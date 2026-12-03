@@ -53,12 +53,12 @@ def _number(value) -> bool:
 
 
 #: The scorecard tile footer, singular or plural for each count (pt-BR and
-#: English both inflect them); keyed by (one member, one started outage).
+#: English both inflect them); keyed by (one member, one element that started outages).
 _SCORECARD_FOOT = {
-    (False, False): "%1 members · %2 started outages",
-    (True, False): "%1 member · %2 started outages",
-    (False, True): "%1 members · %2 started outage",
-    (True, True): "%1 member · %2 started outage",
+    (False, False): "%1 members · %2 elements started outages",
+    (True, False): "%1 member · %2 elements started outages",
+    (False, True): "%1 members · %2 element started outages",
+    (True, True): "%1 member · %2 element started outages",
 }
 
 
@@ -1846,7 +1846,7 @@ class ChartWidget(QWidget):
         end_text = scorecard_scale_text(dot_max)
         room = (right - left) - sfm.horizontalAdvance("0") \
             - sfm.horizontalAdvance(end_text)
-        each = chart_i18n.word("each dot a run")
+        each = chart_i18n.word("each dot a slice of runs")
         if sfm.horizontalAdvance(each) + 12 <= room:
             painter.drawText(label, Qt.AlignmentFlag.AlignHCenter, each)
         painter.setFont(self.font())

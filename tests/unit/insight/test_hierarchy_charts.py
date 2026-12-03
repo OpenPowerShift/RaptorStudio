@@ -436,8 +436,8 @@ def test_scorecard_tiles_carry_run_dots_on_one_shared_scale():
     assert [d["value"] for d in by_name["Intake"]["dots"]] == [0.4, 0.5, 0.6]
     assert spec.provenance["dot_max"] == pytest.approx(0.6)
     svg = render(spec)
-    assert "<circle" in svg and "each dot a run" in svg and "60 %" in svg
-    assert "members" in svg and "started outages" in svg and "inside" not in svg
+    assert "<circle" in svg and "each dot a slice of runs" in svg and "60 %" in svg
+    assert "members" in svg and "elements started outages" in svg and "inside" not in svg
 
 
 def test_scorecard_without_trials_has_no_strip_and_no_error():

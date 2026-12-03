@@ -592,8 +592,8 @@ def test_scorecard_widget_words_translate(pt):
     assert chart_i18n.cause_label("pm") == "Manutenção planejada"
     assert chart_i18n.cause_label("repair") == "Reparo direto"
     assert chart_i18n.cause_label("wait_spare") == "Aguardando um sobressalente"
-    assert chart_i18n.fmt("%1 members · %2 started outages", 4, 2) == "4 membros · 2 interrupções iniciadas"
-    assert chart_i18n.word("each dot a run") == "cada ponto, uma execução"
+    assert chart_i18n.fmt("%1 members · %2 elements started outages", 4, 2) == "4 membros · 2 elementos iniciaram interrupções"
+    assert chart_i18n.word("each dot a slice of runs") == "cada ponto, uma fatia das execuções"
     assert chart_i18n.word("± 2 standard errors") == "± 2 erros padrão"
     assert chart_i18n.fmt("± %1 pts", "6.6") == "± 6.6 pts"
     from raptor.gui.ui import chart_widget
@@ -620,7 +620,7 @@ def test_english_gui_leaves_specs_exactly_unchanged(qapp):
         assert chart_i18n.translate_spec(spec) is spec
         assert spec == before
     assert chart_i18n.translate_caption("Intake had no downtime.") == "Intake had no downtime."
-    assert chart_i18n.word("each dot a run") == "each dot a run"
+    assert chart_i18n.word("each dot a slice of runs") == "each dot a slice of runs"
     assert chart_i18n.fmt("target %1", "99 %") == "target 99 %"
     assert chart_i18n.cause_label("pm") == "Planned maintenance"
 
@@ -704,8 +704,8 @@ def test_the_capacity_target_line_is_labelled_in_the_gui_language(pt, qapp):
 def test_the_scorecard_footer_is_singular_for_one(pt):
     from raptor.gui.ui.chart_widget import _SCORECARD_FOOT
     assert chart_i18n.fmt(_SCORECARD_FOOT[(True, True)], 1, 1) == \
-        "1 membro · 1 interrupção iniciada"
+        "1 membro · 1 elemento iniciou interrupções"
     assert chart_i18n.fmt(_SCORECARD_FOOT[(False, True)], 4, 1) == \
-        "4 membros · 1 interrupção iniciada"
+        "4 membros · 1 elemento iniciou interrupções"
     assert chart_i18n.fmt(_SCORECARD_FOOT[(False, False)], 4, 2) == \
-        "4 membros · 2 interrupções iniciadas"
+        "4 membros · 2 elementos iniciaram interrupções"
