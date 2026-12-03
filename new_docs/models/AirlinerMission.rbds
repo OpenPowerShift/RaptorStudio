@@ -324,7 +324,7 @@
     "name": "Engine_1",
     "parent": 0,
     "x": 6.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      1.5,
@@ -351,7 +351,7 @@
     "name": "Engine_2",
     "parent": 0,
     "x": 6.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_dist": 15,
     "fail_params": [
      1.5,
@@ -378,7 +378,7 @@
     "name": "Engine_Gen_1",
     "parent": 0,
     "x": 13.75,
-    "y": 90.0,
+    "y": 95.0,
     "fail_params": [
      300.0,
      0.0,
@@ -414,7 +414,7 @@
     "name": "APU_Generator",
     "parent": 0,
     "x": 13.75,
-    "y": 95.0,
+    "y": 90.0,
     "fail_params": [
      150.0,
      0.0,
@@ -440,7 +440,7 @@
     "name": "Hydraulics_A",
     "parent": 0,
     "x": 21.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      400.0,
      0.0,
@@ -458,7 +458,7 @@
     "name": "Hydraulics_B",
     "parent": 0,
     "x": 21.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      400.0,
      0.0,
@@ -476,7 +476,7 @@
     "name": "Pack_1",
     "parent": 0,
     "x": 31.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      250.0,
      0.0,
@@ -502,7 +502,7 @@
     "name": "Pack_2",
     "parent": 0,
     "x": 31.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      250.0,
      0.0,

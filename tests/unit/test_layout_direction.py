@@ -443,3 +443,47 @@ def test_flow_pitch_is_a_whole_number_of_grid_steps():
     gaps = {round(abs(b - a), 4) for a, b in pairwise(ys)}
     assert len(gaps) == 1, f"uneven stage pitch: {sorted(gaps)}"
     assert all(abs(g / GRID - round(g / GRID)) < 1e-6 for g in gaps)
+
+
+# -- branch order (graphics user testing, Finding 15) -------------------
+# Parallel branches used to be stacked bottom-up: the cross offsets grew
+# with id order, and stored y increases upward, so Block1 of a k-of-N
+# template was drawn at the bottom. The first-declared branch must come
+# first in reading order: top of a vertical stack (LR/RL), left of a
+# horizontal row (TB/BT).
+
+import pytest  # noqa: E402
+
+
+def _fan(n: int):
+    start, split, vote, end = (("node", i) for i in range(1, 5))
+    blocks = [("block", i) for i in range(1, n + 1)]
+    edges = ([(start, split)] + [(split, b) for b in blocks]
+             + [(b, vote) for b in blocks] + [(vote, end)])
+    return [start, split, vote, end, *blocks], edges, start, end, blocks
+
+
+@pytest.mark.parametrize("direction", ["LR", "RL"])
+def test_branches_stack_top_down_in_declaration_order(direction):
+    members, edges, start, end, blocks = _fan(4)
+    pos = layout_container_positions(members, edges, [start], pins={end},
+                                     direction=direction)
+    ys = [pos[b][1] for b in blocks]       # stored y grows upward
+    assert ys == sorted(ys, reverse=True) and len(set(ys)) == 4
+
+
+@pytest.mark.parametrize("direction", ["TB", "BT"])
+def test_branches_run_left_to_right_in_declaration_order(direction):
+    members, edges, start, end, blocks = _fan(4)
+    pos = layout_container_positions(members, edges, [start], pins={end},
+                                     direction=direction)
+    xs = [pos[b][0] for b in blocks]
+    assert xs == sorted(xs) and len(set(xs)) == 4
+
+
+def test_k_of_n_template_draws_block1_at_the_top():
+    from raptor.api.build import template_spec
+    rbd = template_spec("k_of_n", n=4, k=2)
+    y = {r["blockName"]: float(r["yPos"]) for r in rbd.section("BLOCK_DATA").rows
+         if str(r.get("ID")) != "0"}
+    assert y["Block1"] > y["Block2"] > y["Block3"] > y["Block4"]

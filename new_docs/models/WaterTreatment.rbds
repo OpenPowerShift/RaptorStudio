@@ -497,7 +497,7 @@
     "name": "Intake_Pump_1",
     "parent": 100,
     "x": 8.75,
-    "y": 90.0,
+    "y": 95.0,
     "fail_dist": 15,
     "fail_params": [
      1.4,
@@ -557,7 +557,7 @@
     "name": "Intake_Pump_3",
     "parent": 100,
     "x": 8.75,
-    "y": 95.0,
+    "y": 90.0,
     "fail_dist": 15,
     "fail_params": [
      1.4,
@@ -587,7 +587,7 @@
     "name": "Filter_1",
     "parent": 200,
     "x": 6.25,
-    "y": 88.75,
+    "y": 96.25,
     "fail_dist": 15,
     "fail_params": [
      2.2,
@@ -606,7 +606,7 @@
     "name": "Filter_2",
     "parent": 200,
     "x": 6.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      2.2,
@@ -625,7 +625,7 @@
     "name": "Filter_3",
     "parent": 200,
     "x": 6.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_dist": 15,
     "fail_params": [
      2.2,
@@ -644,7 +644,7 @@
     "name": "Filter_4",
     "parent": 200,
     "x": 6.25,
-    "y": 96.25,
+    "y": 88.75,
     "fail_dist": 15,
     "fail_params": [
      2.2,
@@ -663,7 +663,7 @@
     "name": "UV_Reactor_A",
     "parent": 300,
     "x": 6.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      17520.0,
      0.0,
@@ -680,7 +680,7 @@
     "name": "UV_Reactor_B",
     "parent": 300,
     "x": 6.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      17520.0,
      0.0,
@@ -714,7 +714,7 @@
     "name": "High_Lift_Pump_1",
     "parent": 400,
     "x": 6.25,
-    "y": 90.0,
+    "y": 95.0,
     "fail_dist": 15,
     "fail_params": [
      1.4,
@@ -774,7 +774,7 @@
     "name": "High_Lift_Pump_3",
     "parent": 400,
     "x": 6.25,
-    "y": 95.0,
+    "y": 90.0,
     "fail_dist": 15,
     "fail_params": [
      1.4,

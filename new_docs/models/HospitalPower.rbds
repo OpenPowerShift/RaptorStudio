@@ -535,7 +535,7 @@
     "name": "Utility_Grid",
     "parent": 0,
     "x": 6.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      2920.0,
      0.0,
@@ -569,7 +569,7 @@
     "name": "Generator_1",
     "parent": 100,
     "x": 8.75,
-    "y": 90.0,
+    "y": 95.0,
     "fail_dist": 15,
     "fail_params": [
      1.3,
@@ -629,7 +629,7 @@
     "name": "Generator_3",
     "parent": 100,
     "x": 8.75,
-    "y": 95.0,
+    "y": 90.0,
     "fail_dist": 15,
     "fail_params": [
      1.3,
@@ -659,7 +659,7 @@
     "name": "ATS_A",
     "parent": 0,
     "x": 13.75,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      100000.0,
      0.0,
@@ -676,7 +676,7 @@
     "name": "ATS_B",
     "parent": 0,
     "x": 13.75,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      100000.0,
      0.0,
@@ -693,7 +693,7 @@
     "name": "UPS_Module_1",
     "parent": 200,
     "x": 6.25,
-    "y": 87.5,
+    "y": 97.5,
     "fail_params": [
      52560.0,
      0.0,
@@ -711,7 +711,7 @@
     "name": "UPS_Module_2",
     "parent": 200,
     "x": 6.25,
-    "y": 90.0,
+    "y": 95.0,
     "fail_params": [
      52560.0,
      0.0,
@@ -747,7 +747,7 @@
     "name": "Battery_String_A",
     "parent": 200,
     "x": 6.25,
-    "y": 95.0,
+    "y": 90.0,
     "fail_dist": 15,
     "fail_params": [
      3.0,
@@ -766,7 +766,7 @@
     "name": "Battery_String_B",
     "parent": 200,
     "x": 6.25,
-    "y": 97.5,
+    "y": 87.5,
     "fail_dist": 15,
     "fail_params": [
      3.0,
@@ -803,7 +803,7 @@
     "name": "Critical_Panel_1",
     "parent": 0,
     "x": 27.5,
-    "y": 88.75,
+    "y": 96.25,
     "fail_params": [
      219000.0,
      0.0,
@@ -820,7 +820,7 @@
     "name": "Critical_Panel_2",
     "parent": 0,
     "x": 27.5,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      219000.0,
      0.0,
@@ -837,7 +837,7 @@
     "name": "Critical_Panel_3",
     "parent": 0,
     "x": 27.5,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      219000.0,
      0.0,
@@ -854,7 +854,7 @@
     "name": "Critical_Panel_4",
     "parent": 0,
     "x": 27.5,
-    "y": 96.25,
+    "y": 88.75,
     "fail_params": [
      219000.0,
      0.0,
@@ -990,7 +990,7 @@
     "type": 2,
     "parent": 200,
     "x": 8.75,
-    "y": 91.25,
+    "y": 93.75,
     "k": 2
    },
    {
@@ -999,7 +999,7 @@
     "type": 2,
     "parent": 200,
     "x": 8.75,
-    "y": 93.75,
+    "y": 91.25,
     "k": 1
    },
    {
@@ -1029,7 +1029,7 @@
     "in_id": 11,
     "out_id": 12,
     "x": 6.25,
-    "y": 93.75,
+    "y": 91.25,
     "legacy": {
      "zoom": "17.000000",
      "extraInt1": "100",
