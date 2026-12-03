@@ -232,13 +232,11 @@ class RibbonBuilders(_Base):
         self._align_btn = group.add_action(self._align_action, large=True)
 
     def _build_trials_box(self, group) -> None:
-        """Simulate > Run: the trial count, editable beside Run.
+        """Simulate > Run: the trial count beside Run, as a read-out.
 
-        It was a read-only read-out (the value was once editable in three
-        places that drifted apart). There is one writer now,
-        `_set_exp_field`; this box and the Run panel are both its callers
-        and both follow the setting, so editing it here cannot drift --
-        and a read-only number beside the Run button read as broken."""
+        The Run panel is the only editor of trials (user testing G29: two
+        editors for one value on one tab). This box only shows the value
+        the next run will use."""
         self._run_count_spin = QSpinBox()
         self._run_count_spin.setRange(1, 1_000_000)
         self._run_count_spin.setValue(1)
@@ -836,18 +834,8 @@ class RibbonBuilders(_Base):
         view.set_label_phase(int(self._block_phase_combo.currentData()))
 
     def _build_weak_link_settings(self, group) -> None:
-        """Results > Weak Link: metric and G/Y, Y/R thresholds."""
-        self._weak_type_combo = QComboBox()
-        for metric in ("Availability", "Dependability", "Reliability"):
-            self._weak_type_combo.addItem(metric, metric)
-        self._weak_type_combo.setAccessibleName("Weak Link metric")
-        self._weak_type_combo.setToolTip(
-            "Which metric the Weak Link bands use: dependability "
-            "excludes standby/PM/dependency time")
-        self._weak_type_combo.currentIndexChanged.connect(
-            lambda _i: self._on_weak_type_changed(
-                self._weak_type_combo.currentData() or ""))
-        self._weak_type_combo.setFixedWidth(_scaled(118))
+        """Results > Bands: the G/Y, Y/R thresholds. The metric they apply
+        to is the Show on Canvas group's Colour by (`_build_colour_by`)."""
         self._gy_spin = QDoubleSpinBox()
         # Six decimals: a highly available model's blocks differ in the
         # fourth (0.99968 vs 0.99961), which three could not set apart.
@@ -890,8 +878,7 @@ class RibbonBuilders(_Base):
             spin.valueChanged.connect(commit_bands)
         # Stacked three high with their labels lined up, like any other
         # column of small controls.
-        rows = (("Metric", self._weak_type_combo),
-                ("Green ≥", self._gy_spin), ("Red <", self._yr_spin))
+        rows = (("Green ≥", self._gy_spin), ("Red <", self._yr_spin))
         # Wide enough for the longest label in the user's language
         # ("Vermelho <" is longer than "Red <"; a fixed 48 px clipped it).
         metrics = QFontMetrics(self.font())
@@ -899,10 +886,36 @@ class RibbonBuilders(_Base):
             metrics.horizontalAdvance(i18n.translate_source(text))
             for text, _w in rows) + _scaled(6))
         for text, widget in rows:
-            if widget is not self._weak_type_combo:
-                widget.setFixedWidth(_scaled(118))
+            widget.setFixedWidth(_scaled(118))
             group.add_widget(_labeled_box(text, widget,
                                           label_width=label_width))
+
+    def _add_show_rows(self, group, show: QComboBox, colour_by: QComboBox) -> None:
+        """"Show" and "Colour by", labelled and lined up, one row each."""
+        rows = (("Show", show), ("Colour by", colour_by))
+        metrics = QFontMetrics(self.font())
+        label_width = max(metrics.horizontalAdvance(i18n.translate_source(text))
+                          for text, _w in rows) + _scaled(6)
+        for text, widget in rows:
+            group.add_widget(_labeled_box(text, widget, label_width=label_width))
+        group.add_widget(QLabel(" "))
+
+    def _build_colour_by(self) -> QComboBox:
+        """Show on Canvas > Colour by: the metric the Weak link overlay
+        colours each element by, against the Bands. The model's own
+        setting (SYSTEM_DATA), as the Metric box it replaces was."""
+        self._weak_type_combo = QComboBox()
+        for metric in ("Availability", "Dependability", "Reliability"):
+            self._weak_type_combo.addItem(metric, metric)
+        self._weak_type_combo.setAccessibleName("Colour by")
+        self._weak_type_combo.setToolTip(
+            "Which metric the Weak link overlay colours each element by, "
+            "against the Green ≥ / Red < bands: dependability excludes "
+            "standby/PM/dependency time")
+        self._weak_type_combo.currentIndexChanged.connect(
+            lambda _i: self._on_weak_type_changed(
+                self._weak_type_combo.currentData() or ""))
+        return self._weak_type_combo
 
     def _init_find_box(self) -> None:
         """The Find box. Not on the ribbon: _setup_docks re-parents it into the Explorer."""
@@ -1001,9 +1014,14 @@ class RibbonBuilders(_Base):
 
 
     def _build_overlay_control(self, group) -> None:
-        """One "Show on canvas" control for every result overlay (7.6.1)."""
+        """Show on Canvas: "Show" picks the result overlay (one control for
+        every overlay, 7.6.1) and "Colour by" the metric the Weak link
+        overlay colours by. They were one list beside a separate Metric box
+        (user testing G42)."""
         combo = QComboBox()
         combo.setObjectName("CanvasOverlayCombo")
+        combo.setAccessibleName("Show")
+        combo.setToolTip("Which result to paint on the diagram")
         self._overlay_combo = combo
         from raptor.gui.overlay_layers import LAYERS
         entries = (("No canvas overlay", None),
@@ -1042,7 +1060,6 @@ class RibbonBuilders(_Base):
                 action.toggled.connect(
                     lambda _on: self._sync_band_controls())
                 action.changed.connect(self._refresh_overlay_combo)
-        group.add_widget(combo)
-        group.add_widget(QLabel(" "))
+        self._add_show_rows(group, combo, self._build_colour_by())
         sync()
         self._refresh_overlay_combo()

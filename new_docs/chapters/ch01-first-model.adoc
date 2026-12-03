@@ -147,7 +147,7 @@ Then check your work: `validate_model` reports anything illegal, and
 
 ==== With the GUI
 
-. Pick *File → New* (or the *Blank model* card on the start page). You get
+. Pick *File → New* (or the *Blank model* card on the File page). You get
   a Start, an End and one block, Block_1, wired between them.
 . Select Block_1 and, in the *Inspector*, rename it **Battery_Pack**.
 . Click the link from Battery_Pack to End and press *Del*: the two new
@@ -211,7 +211,7 @@ What does this say?
   familiar bell curve.
 * *Repair* says `None` for all three. When one of these parts dies, it
   stays dead. There is no repair shop in the woods.
-* The simulation settings (in *Model Explorer → Project Settings*)
+* The run settings (in the *Run panel*, *Simulate → Run Settings…*)
   say: stop at **48 hours**, do **10 trials**.
 
 === Run it

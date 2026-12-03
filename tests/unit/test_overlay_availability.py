@@ -142,7 +142,7 @@ def test_greyed_layers_follow_a_theme_flip(qapp):
 
 
 def test_band_controls_grey_out_under_an_overlay_that_ignores_them(qapp):
-    """G42: with the Cost overlay on, Metric / Green ≥ / Red < stayed live
+    """G42: with the Cost overlay on, Colour by / Green ≥ / Red < stayed live
     and did nothing. They grey out and name the overlay that uses them;
     with Weak link, or no overlay, they are editable."""
     win = MainWindow()

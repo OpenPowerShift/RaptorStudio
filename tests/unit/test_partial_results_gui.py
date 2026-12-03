@@ -115,9 +115,19 @@ def test_partial_charts_then_final(qapp, no_throttle, gate):
         _close(win, qapp)
 
 
-def test_stop_keeps_the_attribution_of_the_runs_kept(qapp, no_throttle, gate):
+def test_stop_keeps_the_attribution_of_the_runs_kept(qapp, no_throttle, gate,
+                                                     monkeypatch):
     """Stop used to throw the downtime replay away; the runs folded so far
-    are kept, and equal a replay of the same logs (a partial one included)."""
+    are kept, and equal a replay of the same logs (a partial one included).
+
+    One core, so the stop really lands mid-batch: the gate holds the
+    sequential batch between runs 3 and 4. On the parallel path the other
+    workers keep going while the gate holds the merge, and a starved worker
+    (a busy CI runner) can finish run 3 after runs 4-6, so all six are
+    merged together and the batch honestly ends complete and not stopped.
+    The parallel path's Stop is tested in test_parallel_runs.py."""
+    from raptor.gui import cores
+    monkeypatch.setattr(cores, "chosen", lambda: 1)
     release, reached = gate
     win = _window(qapp)
     try:
@@ -132,6 +142,7 @@ def test_stop_keeps_the_attribution_of_the_runs_kept(qapp, no_throttle, gate):
         attribution = state["attribution"]
         assert attribution is not None
         assert 0 < len(logs) < RUNS + 1
+        assert state["workers"] == 1
         assert bool(state["run_metadata"].get("stopped"))
         replay = attribute_batch(win._last_run_model, logs,
                                  capacity_lines=state["streams"].get("capacity"),

@@ -766,8 +766,8 @@
       <translation>Padrões de bloco…</translation>
     </message>
     <message>
-      <source>Set the default failure/repair distribution for NEW blocks</source>
-      <translation>Definir a distribuição padrão de falha/reparo para blocos NOVOS</translation>
+      <source>Set the failure and repair distributions and sparing a NEW block starts with</source>
+      <translation>Definir as distribuições de falha e reparo e os sobressalentes com que um bloco NOVO começa</translation>
     </message>
     <message>
       <source>Mass Edit…</source>
@@ -2033,16 +2033,8 @@
       <translation>Parou — o registro de eventos parcial da execução interrompida foi mantido</translation>
     </message>
     <message>
-      <source>Back to the model (Esc)</source>
-      <translation>Voltar ao modelo (Esc)</translation>
-    </message>
-    <message>
-      <source>Close the File view</source>
-      <translation>Fechar a visualização de arquivo</translation>
-    </message>
-    <message>
-      <source>Home</source>
-      <translation>Início</translation>
+      <source>File</source>
+      <translation>Arquivo</translation>
     </message>
     <message>
       <source>New</source>
@@ -2067,6 +2059,14 @@
     <message>
       <source>A Start, an End and one block</source>
       <translation>Um Start, um End e um bloco</translation>
+    </message>
+    <message>
+      <source>Back to model</source>
+      <translation>Voltar ao modelo</translation>
+    </message>
+    <message>
+      <source>Back to model (Esc)</source>
+      <translation>Voltar ao modelo (Esc)</translation>
     </message>
     <message>
       <source>Learn</source>
@@ -3261,34 +3261,6 @@
       <translation>Mostrar somente as configurações cujo nome ou descrição corresponda</translation>
     </message>
     <message>
-      <source>Time unit a newly created model starts in</source>
-      <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
-    </message>
-    <message>
-      <source>Time units for new models:</source>
-      <translation>Unidades de tempo para novos modelos:</translation>
-    </message>
-    <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
-    </message>
-    <message>
-      <source>Which starting point a new model's experiment is seeded from</source>
-      <translation>De qual ponto de partida o experimento de um novo modelo é inicializado</translation>
-    </message>
-    <message>
-      <source>Starting experiment:</source>
-      <translation>Experimento inicial:</translation>
-    </message>
-    <message>
-      <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
-      <translation>Inicializa as configurações de execução de um novo modelo: número de ensaios, duração, análises e gravação. Você pode alterar tudo depois no Painel de execução.</translation>
-    </message>
-    <message>
-      <source>New models</source>
-      <translation>Novos modelos</translation>
-    </message>
-    <message>
       <source>Dark theme</source>
       <translation>Tema escuro</translation>
     </message>
@@ -3561,6 +3533,30 @@
       <translation>Este modelo</translation>
     </message>
     <message>
+      <source>Time unit a newly created model starts in</source>
+      <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
+    </message>
+    <message>
+      <source>Time units for new models:</source>
+      <translation>Unidades de tempo para novos modelos:</translation>
+    </message>
+    <message>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
+    </message>
+    <message>
+      <source>Which starting point a new model's experiment is seeded from</source>
+      <translation>De qual ponto de partida o experimento de um novo modelo é inicializado</translation>
+    </message>
+    <message>
+      <source>Starting experiment:</source>
+      <translation>Experimento inicial:</translation>
+    </message>
+    <message>
+      <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
+      <translation>Inicializa as configurações de execução de um novo modelo: número de ensaios, duração, análises e gravação. Você pode alterar tudo depois no Painel de execução.</translation>
+    </message>
+    <message>
       <source>Mean</source>
       <translation>Média</translation>
     </message>
@@ -3629,6 +3625,14 @@
       <translation>Desenvolvedor</translation>
     </message>
     <message>
+      <source>Show developer options</source>
+      <translation>Mostrar opções de desenvolvedor</translation>
+    </message>
+    <message>
+      <source>Show the Developer section: extra output files and report lines for checking the engine</source>
+      <translation>Mostrar a seção Desenvolvedor: arquivos de saída e linhas de relatório extras para verificar o motor</translation>
+    </message>
+    <message>
       <source>OK</source>
       <translation>OK</translation>
     </message>
@@ -3637,36 +3641,40 @@
       <translation>Configurações do projeto</translation>
     </message>
     <message>
+      <source>Run settings</source>
+      <translation>Configurações da execução</translation>
+    </message>
+    <message>
+      <source>Set in the Run panel, the only editor of run length and trials.</source>
+      <translation>Definidas no Painel de execução, o único editor da duração da execução e dos ensaios.</translation>
+    </message>
+    <message>
+      <source>Open Run Panel</source>
+      <translation>Abrir Painel de execução</translation>
+    </message>
+    <message>
+      <source>Close Project Settings, keeping any changes made here, and open the Run panel</source>
+      <translation>Fechar Configurações do projeto, mantendo as alterações feitas aqui, e abrir o Painel de execução</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Modelo</translation>
+    </message>
+    <message>
+      <source>Time units</source>
+      <translation>Unidades de tempo</translation>
+    </message>
+    <message>
+      <source>Time-unit label for this model: pick one of the common units or type your own (hours, years, cycles…). It relabels values; it does not convert stored numbers.</source>
+      <translation>Rótulo da unidade de tempo deste modelo: escolha uma das unidades comuns ou digite a sua (horas, anos, ciclos…). Ele renomeia os valores; não converte os números armazenados.</translation>
+    </message>
+    <message>
       <source>Time units:</source>
       <translation>Unidades de tempo:</translation>
     </message>
     <message>
-      <source>Termination type:</source>
-      <translation>Tipo de término:</translation>
-    </message>
-    <message>
-      <source>Term condition (time / count):</source>
-      <translation>Condição de término (tempo / contagem):</translation>
-    </message>
-    <message>
-      <source>Number of runs:</source>
-      <translation>Número de execuções:</translation>
-    </message>
-    <message>
-      <source>Green/Yellow threshold:</source>
-      <translation>Limite verde/amarelo:</translation>
-    </message>
-    <message>
-      <source>Yellow/Red threshold:</source>
-      <translation>Limite amarelo/vermelho:</translation>
-    </message>
-    <message>
-      <source>Ignore negative value warning:</source>
-      <translation>Ignorar aviso de valor negativo:</translation>
-    </message>
-    <message>
-      <source>Ignore start failures:</source>
-      <translation>Ignorar falhas na partida:</translation>
+      <source>System comment</source>
+      <translation>Comentário do sistema</translation>
     </message>
     <message>
       <source>System comment (stored with the model's Comments)</source>
@@ -3677,6 +3685,14 @@
       <translation>Comentário do sistema:</translation>
     </message>
     <message>
+      <source>Ignore start failures</source>
+      <translation>Ignorar falhas de partida</translation>
+    </message>
+    <message>
+      <source>Ignore negative-value warning</source>
+      <translation>Ignorar aviso de valor negativo</translation>
+    </message>
+    <message>
       <source>System streams</source>
       <translation>Fluxos do sistema</translation>
     </message>
@@ -3685,16 +3701,8 @@
       <translation>Fluxos aleatórios compartilhados. O número de cada letra escolhe qual dos fluxos semeados do Raptor 7 ela usa; todo elemento ligado a essa letra sorteia dele em sequência, de modo que compartilham uma sequência (não os mesmos valores). Antitético sorteia 1 − u no lugar de u (o espelho de cada sorteio), para parear execuções e reduzir a variância.</translation>
     </message>
     <message>
-      <source>Apply</source>
-      <translation>Aplicar</translation>
-    </message>
-    <message>
-      <source>System settings updated</source>
-      <translation>Configurações do sistema atualizadas</translation>
-    </message>
-    <message>
-      <source>Block Defaults</source>
-      <translation>Padrões de bloco</translation>
+      <source>New block: failure, repair and sparing</source>
+      <translation>Novo bloco: falha, reparo e sobressalentes</translation>
     </message>
     <message>
       <source>Block template</source>
@@ -3817,6 +3825,10 @@
       <translation>Somente os campos MARCADOS mudam, em cada elemento selecionado (editar um campo o marca). Pode ser desfeito nesta sessão.</translation>
     </message>
     <message>
+      <source>Apply</source>
+      <translation>Aplicar</translation>
+    </message>
+    <message>
       <source>Export Library</source>
       <translation>Exportar biblioteca</translation>
     </message>
@@ -3861,12 +3873,8 @@
       <translation>Antitético: sorteia 1 − u no lugar de cada u (o espelho do sorteio normal), para parear execuções e reduzir a variância. Armazenado como número de fluxo negativo.</translation>
     </message>
     <message>
-      <source>Invalid thresholds</source>
-      <translation>Limites inválidos</translation>
-    </message>
-    <message>
-      <source>Green/Yellow threshold must be in 0.01..1.0 and the Yellow/Red threshold must be lower than it.</source>
-      <translation>O limite Verde/Amarelo deve estar entre 0,01 e 1,0 e o limite Amarelo/Vermelho deve ser menor que ele.</translation>
+      <source>Project settings updated</source>
+      <translation>Configurações do projeto atualizadas</translation>
     </message>
     <message>
       <source>Import a block library (Data ▸ Import Library) to start from one of its blocks.</source>
@@ -5293,32 +5301,12 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Fluxo:</translation>
     </message>
     <message>
-      <source>Time units</source>
-      <translation>Unidades de tempo</translation>
-    </message>
-    <message>
-      <source>Time-unit label for this model: pick one of the common units or type your own (hours, years, cycles…). It relabels values; it does not convert stored numbers.</source>
-      <translation>Rótulo da unidade de tempo deste modelo: escolha uma das unidades comuns ou digite a sua (horas, anos, ciclos…). Ele renomeia os valores; não converte os números armazenados.</translation>
-    </message>
-    <message>
       <source>Units:</source>
       <translation>Unidades:</translation>
     </message>
     <message>
-      <source>System comment</source>
-      <translation>Comentário do sistema</translation>
-    </message>
-    <message>
       <source>System comment stored in the model's COMMENTS section</source>
       <translation>Comentário do sistema armazenado na seção COMMENTS do modelo</translation>
-    </message>
-    <message>
-      <source>Ignore start failures</source>
-      <translation>Ignorar falhas de partida</translation>
-    </message>
-    <message>
-      <source>Ignore negative-value warning</source>
-      <translation>Ignorar aviso de valor negativo</translation>
     </message>
     <message>
       <source>Open or create a model, then select a block, node, event or hierarchy to see its properties here.</source>
@@ -6039,6 +6027,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Tabelas de dados</translation>
     </message>
     <message>
+      <source>System settings updated</source>
+      <translation>Configurações do sistema atualizadas</translation>
+    </message>
+    <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>Pronto — abra um arquivo .rbd ou .rbds para começar (Ctrl+O)</translation>
     </message>
@@ -6077,10 +6069,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.</source>
       <translation>Para cada nó: todo elemento cuja falha pode se propagar até ele. Estrutural — reflete o modelo como carregado.</translation>
-    </message>
-    <message>
-      <source>Project Settings opened in the Inspector</source>
-      <translation>Configurações do projeto abertas no Inspetor</translation>
     </message>
     <message>
       <source>Share-safe Copy</source>
@@ -6131,8 +6119,8 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Faixas Verde/Amarelo e Amarelo/Vermelho atualizadas</translation>
     </message>
     <message>
-      <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own availability) to colour by them.</source>
-      <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (disponibilidade própria) para colorir por elas.</translation>
+      <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.</source>
+      <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.</translation>
     </message>
     <message>
       <source>Export in progress</source>
@@ -7439,14 +7427,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado. Desabilitado quando o modelo não tem fases.</translation>
     </message>
     <message>
-      <source>Weak Link metric</source>
-      <translation>Métrica do Elo fraco</translation>
-    </message>
-    <message>
-      <source>Which metric the Weak Link bands use: dependability excludes standby/PM/dependency time</source>
-      <translation>Qual métrica as faixas de Elo fraco usam: a dependabilidade exclui tempo de espera/MP/dependência</translation>
-    </message>
-    <message>
       <source>Green/Yellow threshold</source>
       <translation>Limite Verde/Amarelo</translation>
     </message>
@@ -7463,12 +7443,24 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Faixa Amarelo/Vermelho: elementos abaixo desta métrica são Vermelhos</translation>
     </message>
     <message>
+      <source>Colour by</source>
+      <translation>Colorir por</translation>
+    </message>
+    <message>
+      <source>Which metric the Weak link overlay colours each element by, against the Green ≥ / Red &lt; bands: dependability excludes standby/PM/dependency time</source>
+      <translation>Por qual métrica a sobreposição Elo fraco colore cada elemento, contra as faixas Verde ≥ / Vermelho &lt;: a dependabilidade exclui tempo de espera/MP/dependência</translation>
+    </message>
+    <message>
       <source>Find item…  (name or id)</source>
       <translation>Localizar item…  (nome ou id)</translation>
     </message>
     <message>
       <source>Find item — type a name or an element id; the Model Explorer below filters to the matches and marks them. Enter jumps to the first one.</source>
       <translation>Localizar item — digite um nome ou um id de elemento; o Explorador de modelo abaixo filtra pelas correspondências e as marca. Enter salta para a primeira.</translation>
+    </message>
+    <message>
+      <source>Which result to paint on the diagram</source>
+      <translation>Qual resultado pintar no diagrama</translation>
     </message>
     <message>
       <source>Go to hierarchy…</source>
@@ -8357,10 +8349,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Digite para pesquisar…</translation>
     </message>
     <message>
-      <source>File</source>
-      <translation>Arquivo</translation>
-    </message>
-    <message>
       <source>Open, save, print, export and recent files (Alt, then E)</source>
       <translation>Abrir, salvar, imprimir, exportar e arquivos recentes (Alt e depois F)</translation>
     </message>
@@ -8707,6 +8695,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Colours and font for this canvas annotation</source>
       <translation>Cores e fonte desta anotação do diagrama</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Início</translation>
     </message>
     <message>
       <source>Initial event</source>
@@ -9333,16 +9325,16 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Editar a base da fórmula</translation>
     </message>
     <message>
-      <source>Metric</source>
-      <translation>Métrica</translation>
-    </message>
-    <message>
       <source>Green ≥</source>
       <translation>Verde ≥</translation>
     </message>
     <message>
       <source>Red &lt;</source>
       <translation>Vermelho &lt;</translation>
+    </message>
+    <message>
+      <source>Metric</source>
+      <translation>Métrica</translation>
     </message>
     <message>
       <source>k* Target</source>
@@ -9369,8 +9361,8 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Capacidade perdida</translation>
     </message>
     <message>
-      <source>Weak link (own availability)</source>
-      <translation>Elo fraco (disponibilidade própria)</translation>
+      <source>Weak link (own metric)</source>
+      <translation>Elo fraco (métrica própria)</translation>
     </message>
     <message>
       <source>Advisor findings</source>

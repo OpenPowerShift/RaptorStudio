@@ -65,7 +65,8 @@ matter.
 
 === Find the steady state
 
-Open **Project Settings**. Stretch the mission from 200 to **2200
+Open the **Run panel** (*Simulate → Run Settings…*), the one place run
+length and trials are set. Stretch the run length from 200 to **2200
 hours** — long enough that the first 200 "new machine" hours become a
 small fraction of the whole — and run 200 trials again.
 
@@ -85,8 +86,7 @@ behaviour it actually has, most of the time, once "new" has worn off.
 
 Stretching the mission and eyeballing the drift works, but it mixes
 the honeymoon back in — it is diluted, not gone. RAPTOR Studio has a
-sharper tool: **Statistics start time**, in the same Project Settings
-dialog. Set it to **2000 hours** (keep the mission at 2200) and run
+sharper tool: **Statistics from**, in the same Run panel. Set it to **2000 hours** (keep the mission at 2200) and run
 again:
 
 [cols="3,2",options="header"]

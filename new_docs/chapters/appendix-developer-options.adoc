@@ -2,7 +2,8 @@
 == Appendix: Developer options
 
 RAPTOR Studio has a handful of diagnostic features that add a file, a line or a column to the
-output. Each is an ordinary option, *off by default*, under *Preferences > Developer*. On the command line, set them
+output. Each is an ordinary option, *off by default*, under *Preferences > Developer*; that section is hidden until you tick *Show developer options* at the
+bottom of Preferences (it also shows whenever one of the options is on). On the command line, set them
 with `--dev-features LIST` (or the `RAPTOR_DEV_FEATURES` environment variable), for example
 `--dev-features random_draw_count,event_log_filter=block+phase`; `all` turns on every option
 that only adds a line or column to an existing output.

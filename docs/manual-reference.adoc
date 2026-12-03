@@ -131,7 +131,7 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Block Defaults… |Set the default failure/repair distribution for NEW blocks |
+|Block Defaults… |Set the failure and repair distributions and sparing a NEW block starts with |
 |Mass Edit… |Apply a failure/repair distribution to all selected elements at once (select 2+ elements) |
 |Tags… |Component tags — coloured labels on elements that may span hierarchies. Opens the Tags panel beside the canvas; filter the Explorer or a chart by one. They never change the simulation |
 |Import Table… |Import failure/repair parameters, PM settings or stock from an Excel (.xlsx) or OpenDocument (.ods) sheet. Values are validated first and applied as one undo step; formula cells use the workbook's calculated value |
@@ -306,7 +306,8 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Choice | |choice, now No canvas overlay
+|Show |Which result to paint on the diagram |choice, now No canvas overlay
+|Colour by |Which metric the Weak link overlay colours each element by, against the Green ≥ / Red < bands: dependability excludes standby/PM/dependency time |choice, now Availability
 |===
 
 ==== Bands
@@ -317,7 +318,6 @@ current value).
 |Spread |Band the ACTIVE colouring by this result set's values: the best quarter Green, the worst quarter Red, the middle half Yellow. Applies to Weak Links or Cost; Capacity and Spares use fixed or flag bands. For Weak Links it sets the two thresholds. |
 |Green/Yellow threshold |Green/Yellow band: elements at or above this metric are Green |number, now 0.95
 |Yellow/Red threshold |Yellow/Red band: elements below this metric are Red |number, now 0.9
-|Weak Link metric |Which metric the Weak Link bands use: dependability excludes standby/PM/dependency time |choice, now Availability
 |===
 
 === View tab

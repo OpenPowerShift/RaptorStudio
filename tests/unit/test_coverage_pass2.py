@@ -399,48 +399,54 @@ def test_run_panel_run_length_respects_display_unit(qapp):
     assert p.experiment()["term_condition"] == 25.0
 
 
+def _run_values(dlg) -> dict:
+    """Project Settings' read-only run read-outs, by name."""
+    from PySide6.QtWidgets import QLabel
+    return {lab.accessibleName(): lab.text() for lab in dlg.findChildren(QLabel)
+            if lab.objectName() == "ProjectSettingsRunValue"}
+
+
 def test_system_config_failsim_count_not_converted(qapp, monkeypatch):
-    from PySide6.QtWidgets import QDoubleSpinBox
     from raptor.gui.ui.main_window import MainWindow
     w = MainWindow()
     w._load_into_app(load_rbd(os.path.join(
         GOLD, "TwoBlockRedundancy", "input.rbd")), "x")
-    w._inspector.set_display_unit("years")
+    w._rbd.display_unit = "years"
     row = w._rbd.sections["SYSTEM_DATA"].rows[0]
     row["TerminationType"] = "FailSim"
     row["TermCondition"] = "7.000000"
+    seen = {}
 
     def mutate(dlg):
-        spins = [s for s in dlg.findChildren(QDoubleSpinBox)]
-        assert spins[0].value() == 7.0   # a count, unconverted
+        seen.update(_run_values(dlg))
     _patch_exec_capture(qapp, monkeypatch, mutate)
     w._show_system_config()
+    assert seen["Count"] == "7"          # a count, unconverted
     row2 = w._rbd.sections["SYSTEM_DATA"].rows[0]
     assert float(row2["TermCondition"]) == 7.0
 
 
 def test_project_settings_start_stats_respects_display_unit(
         qapp, monkeypatch):
-    from PySide6.QtWidgets import QDoubleSpinBox
+    """Statistics start is shown in the display unit, read-only: the Run
+    panel is its editor."""
     from raptor.gui.ui.main_window import MainWindow
     w = MainWindow()
     w._load_into_app(load_rbd(os.path.join(
         GOLD, "TwoBlockRedundancy", "input.rbd")), "x")
-    w._inspector.set_display_unit("years")
+    w._rbd.display_unit = "years"
     row = w._rbd.sections["SYSTEM_DATA"].rows[0]
     row["StartStats"] = "8760.000000"
+    seen = {}
 
     def mutate(dlg):
-        # Start stats is the second fspin() built (after Term condition)
-        # in show_system_config's field order.
-        spins = [s for s in dlg.findChildren(QDoubleSpinBox)]
-        start_stats = spins[1]
-        assert abs(start_stats.value() - 1.0) < 1e-3
-        start_stats.setValue(2.0)
+        seen.update(_run_values(dlg))
     _patch_exec_capture(qapp, monkeypatch, mutate)
     w._show_system_config()
+    assert seen["Statistics start"].startswith("1 ")
+    assert "year" in seen["Statistics start"]
     row2 = w._rbd.sections["SYSTEM_DATA"].rows[0]
-    assert abs(float(row2["StartStats"]) - 2 * 8760) < 1
+    assert float(row2["StartStats"]) == 8760.0
 
 
 def test_run_to_time_respects_display_unit(qapp):
@@ -582,28 +588,24 @@ def test_preferences_apply_writes_settings(qapp, monkeypatch):
     assert QSettings().value("files/autosave", False, type=bool) is True
 
 
-def test_system_config_writes_num_runs_and_syncs_the_experiment(
-        qapp, monkeypatch):
+def test_system_config_shows_num_runs_read_only(qapp, monkeypatch):
+    """Project Settings shows the trial count but cannot change it: the
+    Run panel is the only editor (user testing G24)."""
     from raptor.gui.ui.main_window import MainWindow
     w = MainWindow()
     w._load_into_app(load_rbd(os.path.join(
         GOLD, "TwoBlockRedundancy", "input.rbd")), "x")
-    before = float(w._rbd.sections["SYSTEM_DATA"].rows[0]["NumRuns"])
+    before = w._rbd.sections["SYSTEM_DATA"].rows[0]["NumRuns"]
+    seen = {}
 
     def mutate(dlg):
-        spins = [s for s in dlg.findChildren(QSpinBox)]
-        assert spins, "no runs spin in dialog"
-        spins[0].setValue(7)
+        seen.update(_run_values(dlg))
+        seen["spins"] = [s.accessibleName() for s in dlg.findChildren(QSpinBox)]
     _patch_exec_capture(qapp, monkeypatch, mutate)
     w._show_system_config(); pe()
-    after = float(w._rbd.sections["SYSTEM_DATA"].rows[0]["NumRuns"])
-    assert after == 7.0 and before != after
-    # The bug this replaced: Project Settings wrote the row while the
-    # panel and ribbon read the run experiment, so the same trial count
-    # could show 7 here and 20 there -- and the run used the experiment's.
-    assert w._current_experiment()["trials"] == 7
-    assert w._run_panel._trials.value() == 7
-    assert w._run_count_spin.value() == 7
+    assert seen["Trials"] == f"{int(float(before)):,}"
+    assert all(name.startswith("System stream") for name in seen["spins"])
+    assert w._rbd.sections["SYSTEM_DATA"].rows[0]["NumRuns"] == before
 
 
 def test_system_config_units_writeback(qapp, monkeypatch):

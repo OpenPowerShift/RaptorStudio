@@ -14,7 +14,7 @@ pytest.importorskip("PySide6")
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QPoint, QRectF, Qt
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.fileio.rbd import load_rbd
@@ -479,3 +479,58 @@ def test_minimap_draws_each_links_route_and_redraws_on_a_style_change(
     assert {p.elementCount() for p in rec.paths} == \
         {p.elementCount() for p in routed}
     assert any(p.elementCount() > 2 for p in rec.paths)   # a bend drawn
+
+
+def test_opening_a_smaller_model_drops_the_previous_models_fit(qapp):
+    """The fit rect belonged to the model being replaced. Kept, a smaller
+    model that fits inside it (Water1 after Van1's Tires_sub level) was
+    judged against the old extent: the minimap showed, over a diagram that
+    fits the canvas, and pictured the new model inside the old box."""
+    from raptor.core.fileio.rbds import load_rbds
+
+    models = os.path.join(REPO, "new_docs", "models")
+    d = DiagramDock()
+    d.resize(1000, 600)
+    d.show()
+    v, mm = d.view, d._minimap
+    v.load_rbd(load_rbds(os.path.join(models, "Van1.rbds")))
+    v._set_level(next(h for h, o in v.hiers.items() if o.name == "Tires_sub"))
+    qapp.processEvents()
+    mm._on_model_settled()          # what the 200 ms poll does after a change
+    big = QRectF(mm._fit_target)
+
+    v.load_rbd(load_rbds(os.path.join(models, "Water1.rbds")))
+    qapp.processEvents()
+    mm._on_model_settled()
+    live = mm._live_content()
+    # The precondition that hid the bug: the new content fits inside the
+    # old rect and is more than half its area, so no refit was triggered.
+    assert big.contains(live)
+    assert live.width() * live.height() >= 0.5 * big.width() * big.height()
+
+    assert mm._fit_target == live
+    v.fitInView(live, Qt.AspectRatioMode.KeepAspectRatio)
+    qapp.processEvents()
+    mm._refresh()
+    assert not mm.isVisible()
+
+
+def test_a_level_change_drops_the_previous_levels_fit(qapp):
+    """The level-change reset in `_set_level` reaches the dock's minimap."""
+    from raptor.core.fileio.rbds import load_rbds
+
+    d = DiagramDock()
+    d.resize(1000, 600)
+    d.show()
+    v, mm = d.view, d._minimap
+    v.load_rbd(load_rbds(os.path.join(REPO, "new_docs", "models", "Van1.rbds")))
+    qapp.processEvents()
+    mm._on_model_settled()
+    assert mm._fit_target is not None
+    v._set_level(next(h for h, o in v.hiers.items() if o.name == "Engine_sub"))
+    # Cleared by the level change itself, not left for the settle's
+    # outgrown/shrunk rule (which never fires for a level that fits inside
+    # the old rect). `_set_level` looked for the minimap on the view, where
+    # it was never attached, so this reset did nothing.
+    assert mm._fit_target is None
+    assert mm._last_fitted_rect is None

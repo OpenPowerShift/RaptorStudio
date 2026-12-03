@@ -22,7 +22,7 @@
 <li><a href="#data-tables-multi-edit">Changing several rows at once</a></li>
 </ul>
 </li>
-<li><a href="#block-defaults">Block Defaults</a></li>
+<li><a href="#block-defaults">New block: failure, repair and sparing</a></li>
 <li><a href="#mass-edit">Mass Edit</a></li>
 <li><a href="#spreadsheet-import">Import a data table from a spreadsheet</a></li>
 <li><a href="#experience">Estimate from experience: a law with no data</a></li>
@@ -154,12 +154,19 @@ engine reports, as an equation, one page.</p>
 <h2 id="system-settings">Model tab → Project Settings</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Project Settings is the Inspector page (Model ▸ Project Settings, or the
-Project Settings entry in Model Explorer). It is not a modal: the page
-stays open beside the canvas. Run settings are edited in the Run panel;
-the Inspector shows read-only echoes for those fields. Model-wide fields
-(units and flags) are edited here. Flow generated and the system costs
-live in the Run panel, beside the Capacity and Cost analyses they feed.</p>
+<p>Project Settings is a dialog (<strong>Model ▸ Project Settings</strong>, or the Project
+Settings entry in Model Explorer) for the settings that belong to the
+whole model. <strong>OK</strong> applies every change as one undo step, <strong>Cancel</strong>
+discards them, and <strong>Help</strong> opens this section.</p>
+</div>
+<div class="paragraph">
+<p>The top of the dialog, <strong>Run settings</strong>, shows the stop condition, run
+length, statistics start and trials <strong>read-only</strong>. They are set in the
+Run panel, the only editor of run length and trials (see <a href="#run-panel">[run-panel]</a>);
+<strong>Open Run Panel</strong> closes the dialog, keeping any changes made in it,
+and opens the panel. Analyses, flow generated and the system costs also
+live in the Run panel; the Weak Link band thresholds are edited in
+<strong>Results ▸ Bands</strong>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -181,39 +188,9 @@ live in the Run panel, beside the Capacity and Cost analyses they feed.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A label only; values are never converted</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Termination type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">TimeSim (run a fixed mission), FailSim (stop after N system failures), CycleSim</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The User Guide&#8217;s models all use TimeSim</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Term condition</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The mission length (TimeSim) or failure count (FailSim)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">See <a href="../new_docs/book.html#ch-first-model">Your First Model</a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Statistics start time</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Discard everything before this time from the statistics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Warm-up / transient removal</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Number of runs</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Read-only echo of trials per simulation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Edit in the Run panel; more runs give tighter SEMs (<a href="../new_docs/book.html#ch-trials">Many Trials</a>)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Green/Yellow threshold</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Read-only echo; edit in Results ▸ Bands</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default 0.95</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Yellow/Red threshold</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Read-only echo; edit in Results ▸ Bands</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default 0.90</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ignore negative-value warning</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Suppress the warning when a parameter is set negative</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Off by default</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System comment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Free-text note stored with the model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shows in the .rbd COMMENTS section</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ignore start failures</p></td>
@@ -221,28 +198,13 @@ live in the Run panel, beside the Capacity and Cost analyses they feed.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Counted nowhere in the results</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">System comment</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Free-text note stored with the model</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Shows in the .rbd COMMENTS section</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Weak Link analysis</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Collect per-block/per-node state times during runs</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../new_docs/book.html#ch-weaklink">Weak Links</a>; adds the weak-colour view</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cost analysis</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Sum purchase/repair/downtime/lost-flow money</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../new_docs/book.html#ch-cost">Cost</a>; adds the COST report</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Capacity analysis</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Track flow against demand, not just up/down</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../new_docs/book.html#ch-capacity">Capacity</a>; needs Start + End nodes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ignore negative-value warning</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Suppress the warning when a parameter is set negative</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Off by default</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">System streams A…Anc</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">RNG stream numbers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">RNG stream numbers, each with an <strong>antithetic</strong> box</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Same seeds ⇒ same story (<a href="../new_docs/book.html#ch-trials">Many Trials</a>)</p></td>
 </tr>
 </tbody>
@@ -483,14 +445,16 @@ all selected rows. In a cell editor Ctrl+V pastes text as usual.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="block-defaults">Block Defaults</h2>
+<h2 id="block-defaults">New block: failure, repair and sparing</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Data ▸ Block Defaults</strong> sets what a block you add to the diagram starts with: its
+<p><strong>Data ▸ Block Defaults</strong> opens <strong>New block: failure, repair and sparing</strong>, which sets
+what a block you add to the diagram starts with: its
 failure and repair distributions (all three parameters, labelled for the law you
 pick, with the resulting Mean and Std Dev shown) and its sparing type. <strong>Reset
 Defaults</strong> returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares).</p>
+infinite spares). It covers only these: a new block&#8217;s preventive maintenance,
+dependency and cost values come from the model (its template block row), not from here.</p>
 </div>
 <div class="paragraph">
 <p><strong>Block template</strong> starts from a block of a library: after <strong>Data ▸ Import Library</strong>
@@ -914,7 +878,7 @@ needs phases.</p>
 <p><strong>A distribution change keeps the mean.</strong> When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, Block Defaults and Mass Edit), the new one starts with valid
+spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
 parameters that give the <strong>same mean</strong> as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.</p>
@@ -1404,10 +1368,13 @@ and makes the whole model editable without waiting for the question.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Show on Canvas</strong> — one list of colourings of the diagram from the
-last run (Share of downtime, Lost capacity, Weak Links, Capacity,
-Cost, Spares, Importance); one shows at a time, and choosing one clears
-the others. Each is offered only when the run produced its data. A run
+<p><strong>Show on Canvas</strong> — two boxes. <strong>Show</strong> is one list of colourings of
+the diagram from the last run (Share of downtime, Lost capacity, Weak
+link (own metric), Capacity, Cost, Spares, Importance, Advisor
+findings); one shows at a time, and choosing one clears the others.
+<strong>Colour by</strong> is the metric the Weak link colouring uses
+(Availability, Dependability or Reliability); with another colouring
+showing it is greyed and says so. Each is offered only when the run produced its data. A run
 does not turn one on by itself.</p>
 <div class="ulist">
 <ul>
@@ -1478,8 +1445,8 @@ Green/Yellow and Yellow/Red thresholds (needs Weak Link analysis on).
 The metric value is printed under each element, with 3 decimal places
 by default; change that under <strong>Preferences ▸ Advanced ▸ Weak Link
 value digits</strong>. Text on a coloured fill switches to black or white to
-keep readable contrast on both themes. The <strong>Bands</strong> group beside it
-picks the metric and holds the two thresholds.</p>
+keep readable contrast on both themes. <strong>Colour by</strong> picks the metric;
+the <strong>Bands</strong> group beside it holds the two thresholds.</p>
 </li>
 <li>
 <p><strong>Capacity</strong> — each capacity node by its average utilization
@@ -1557,8 +1524,8 @@ button).</p>
 <div class="paragraph">
 <p>The Run panel is the single editor for trials, stop condition,
 statistics start, analyses, recording and cores. The Simulate ribbon&#8217;s
-Trials and Cores boxes, the Inspector&#8217;s Project Settings page and
-Preferences are read-only echoes. Green/Yellow and Yellow/Red thresholds
+Trials and Cores boxes, the Project Settings dialog and Preferences
+are read-only echoes. Green/Yellow and Yellow/Red thresholds
 are edited in <strong>Results ▸ Bands</strong>, not in Project Settings.</p>
 </div>
 <div class="paragraph">
@@ -2710,13 +2677,26 @@ Keyboard Shortcuts page (Help tab).</p>
 <h2 id="_preferences">Preferences</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>View ▸ Appearance ▸ Preferences…</strong> is one scrolling page of sections: <strong>New models</strong>,
-<strong>Appearance</strong>, <strong>Working</strong>, <strong>This model</strong>, <strong>Advanced</strong> and <strong>Developer</strong>. The list on
-the left jumps to a section; the <strong>Filter</strong> box above it hides every setting
-(and section) that does not match what you type, across all sections at once,
-so you never have to hunt through them. Settings in <strong>This model</strong> are stored
-with the model file; the rest belong to you and are remembered between
-sessions.</p>
+<p><strong>View ▸ Appearance ▸ Preferences…</strong> is one scrolling page of sections:
+<strong>Appearance</strong>, <strong>Working</strong>, <strong>This model</strong> and <strong>Advanced</strong>, plus <strong>Developer</strong> once
+<strong>Show developer options</strong> (beside Help, at the bottom) is ticked. The list
+on the left jumps to a section; the <strong>Filter</strong> box above it hides every
+setting (and section) that does not match what you type, across all
+sections at once, so you never have to hunt through them.</p>
+</div>
+<div class="paragraph">
+<p>Each setting has one home. Settings in <strong>This model</strong> are the open model&#8217;s
+own values and are stored with the model file. The defaults a <strong>new</strong> model
+starts with (<strong>Time units for new models</strong>, <strong>Starting experiment</strong>) are under
+<strong>Advanced</strong>, with the distribution entry forms. Everything outside <strong>This
+model</strong> belongs to you and is remembered between sessions.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>Developer</strong> section (extra output files and report lines for checking
+the engine; see the User Guide&#8217;s Developer options appendix) is hidden by
+default. Ticking <strong>Show developer options</strong> shows it, and the choice is
+remembered; it also shows whenever one of its options is on, so an option
+that changes what a run writes is never out of sight.</p>
 </div>
 <div class="paragraph">
 <p><strong>Appearance</strong> holds the light/dark theme, <strong>Interface scale</strong> (100%, 125%,
@@ -3609,7 +3589,7 @@ current value).</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Block Defaults…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Set the default failure/repair distribution for NEW blocks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set the failure and repair distributions and sparing a NEW block starts with</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
@@ -4199,9 +4179,14 @@ current value).</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Choice</p></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which result to paint on the diagram</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">choice, now No canvas overlay</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Colour by</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which metric the Weak link overlay colours each element by, against the Green ≥ / Red &lt; bands: dependability excludes standby/PM/dependency time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Availability</p></td>
 </tr>
 </tbody>
 </table>
@@ -4236,11 +4221,6 @@ current value).</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yellow/Red threshold</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yellow/Red band: elements below this metric are Red</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">number, now 0.9</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Weak Link metric</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Which metric the Weak Link bands use: dependability excludes standby/PM/dependency time</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">choice, now Availability</p></td>
 </tr>
 </tbody>
 </table>

@@ -157,13 +157,68 @@ def _row_num(row: dict, col: str, default: float = 0.0) -> float:
         return default
 
 
+def trigger_users(rbd: Any, name: str) -> list[str]:
+    """The blocks a trigger sends for preventive maintenance: PM on, PM
+    triggered, and this trigger named -- the engine's own subscription
+    test (`kickoff._start_triggers`)."""
+    from raptor.core.fileio.typed import cell_truthy
+    sec = rbd.sections.get("BLOCK_DATA") if rbd is not None else None
+    return [r.get("blockName", "") for r in (sec.rows if sec else [])
+            if str(r.get("ID")) != "0" and name
+            and cell_truthy(r.get("usesPM")) and cell_truthy(r.get("pmTriggered"))
+            and r.get("pmTrig") == name]
+
+
+def _trigger_summary(row: dict, u: str, users: list[str] | None) -> str:
+    """What fires a trigger, what a firing does, and whether it repeats
+    (`engine.triggers.trigger_process`: wait a draw less the offset, fire,
+    then fire again after each fresh draw only if Repeats is on)."""
+    from raptor.api.distributions import describe_dist
+    name = row.get("TriggerName") or "This trigger"
+    try:
+        code = int(float(row.get("Dist", 19)))
+    except (TypeError, ValueError):
+        code = 19
+    info = describe_dist(code, [_row_num(row, f"Param{i}") for i in (1, 2, 3)])
+    mean = info.get("mean")
+    if code == 19 and mean is not None:
+        parts = [f"{name} fires every {mean:.4g}{u}."]
+    elif mean is not None:
+        parts = [f"{name} fires after a random wait ({info['name']}, "
+                 f"mean {mean:.4g}{u})."]
+    else:
+        parts = [f"{name} fires after a random wait ({info['name']})."]
+    offset = _row_num(row, "InitUsed")
+    if offset > 0:
+        parts.append(f"The first wait is {offset:g}{u} shorter, as if that "
+                     "much had already passed when the run starts.")
+    if users is not None:
+        if users:
+            shown = ", ".join(users[:5])
+            more = f" and {len(users) - 5} more" if len(users) > 5 else ""
+            parts.append(f"Each firing sends {plural(len(users), 'block')} for "
+                         f"preventive maintenance ({shown}{more}), each one "
+                         "only if it is running, idle or in standby then.")
+        else:
+            parts.append("No block uses it for triggered preventive "
+                         "maintenance, so a firing changes nothing.")
+    parts.append("It fires again after every firing, for the whole run."
+                 if _row_bool(row, "Repeats") else
+                 "It fires once and then stops.")
+    return " ".join(parts)
+
+
 def plain_english_summary(section: str, row: dict, units: str,
-                          currency: str = "") -> str | None:
+                          currency: str = "", *,
+                          users: list[str] | None = None) -> str | None:
     """One-sentence, human-readable summary of a pool row's current
     settings. The raw RSO/ESO/SLO field grid says "SLO: [x]  Level: 2
     Quan: 3" but doesn't read as a policy at a glance, the problem
-    results.py's Summary tab solves for run statistics."""
+    results.py's Summary tab solves for run statistics. For a trigger,
+    `users` are the blocks it sends for PM (`trigger_users`)."""
     u = f" {units}" if units else ""
+    if section == "TRIGGERS":
+        return _trigger_summary(row, u, users)
     if section == "SPARE_POOL_DATA":
         name = row.get("PoolName") or "This pool"
         stock = int(_row_num(row, "Stock"))
@@ -361,9 +416,18 @@ class _EntityDialog(QDialog):
         if note is None or row is None:
             return
         sentence = plain_english_summary(self.section, self._summary_row(row),
-                                         self.units, self.currency)
+                                         self.units, self.currency,
+                                         users=self._trigger_users(row))
         if sentence:
             note.setText(sentence)
+
+    def _trigger_users(self, row: dict) -> list[str] | None:
+        """For a trigger, the blocks that use it, found by the name the
+        model knows it by (a rename is not applied until Apply)."""
+        if self.section != "TRIGGERS":
+            return None
+        name = self._orig_keys.get(id(row)) or row.get("TriggerName", "")
+        return trigger_users(self.win._rbd, name)
 
     def _summary_row(self, row: dict) -> dict:
         """The row the plain-language summary describes: `row`, except that
@@ -421,7 +485,8 @@ class _EntityDialog(QDialog):
             return
         units = self.units
         sentence = plain_english_summary(self.section, self._summary_row(row),
-                                         units, self.currency)
+                                         units, self.currency,
+                                         users=self._trigger_users(row))
         if sentence:
             note = QLabel(sentence)
             note.setWordWrap(True)

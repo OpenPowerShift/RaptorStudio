@@ -301,8 +301,8 @@ class FileIoMixin(_Base):
         self._inspector.flush_pending_comment()
         if not self._confirm_discard_unsaved(closing=True):
             return
-        # A new model is seeded from the Preferences dialog's "New models"
-        # tab -- the time unit AND the starting experiment profile -- so
+        # A new model is seeded from the Preferences dialog's "Advanced"
+        # section -- the time unit AND the starting experiment profile -- so
         # "what a new model starts with" is one setting the user controls
         # rather than a constant buried in a template string.
         try:

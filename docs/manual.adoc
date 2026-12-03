@@ -27,30 +27,27 @@ Help layers, cheapest first:
 [[system-settings]]
 == Model tab → Project Settings
 
-Project Settings is the Inspector page (Model ▸ Project Settings, or the
-Project Settings entry in Model Explorer). It is not a modal: the page
-stays open beside the canvas. Run settings are edited in the Run panel;
-the Inspector shows read-only echoes for those fields. Model-wide fields
-(units and flags) are edited here. Flow generated and the system costs
-live in the Run panel, beside the Capacity and Cost analyses they feed.
+Project Settings is a dialog (*Model ▸ Project Settings*, or the Project
+Settings entry in Model Explorer) for the settings that belong to the
+whole model. **OK** applies every change as one undo step, **Cancel**
+discards them, and **Help** opens this section.
+
+The top of the dialog, *Run settings*, shows the stop condition, run
+length, statistics start and trials **read-only**. They are set in the
+Run panel, the only editor of run length and trials (see <<run-panel>>);
+**Open Run Panel** closes the dialog, keeping any changes made in it,
+and opens the panel. Analyses, flow generated and the system costs also
+live in the Run panel; the Weak Link band thresholds are edited in
+*Results ▸ Bands*.
 
 [cols="3,4,3",options="header"]
 |===
 |Field |Meaning |Notes
 |Time units |Label used in every report ("hours", "miles", "cycles") |A label only; values are never converted
-|Termination type |TimeSim (run a fixed mission), FailSim (stop after N system failures), CycleSim |The User Guide's models all use TimeSim
-|Term condition |The mission length (TimeSim) or failure count (FailSim) |See xref:../new_docs/book.html#ch-first-model[Your First Model]
-|Statistics start time |Discard everything before this time from the statistics |Warm-up / transient removal
-|Number of runs |Read-only echo of trials per simulation |Edit in the Run panel; more runs give tighter SEMs (xref:../new_docs/book.html#ch-trials[Many Trials])
-|Green/Yellow threshold |Read-only echo; edit in Results ▸ Bands |Default 0.95
-|Yellow/Red threshold |Read-only echo; edit in Results ▸ Bands |Default 0.90
-|Ignore negative-value warning |Suppress the warning when a parameter is set negative |Off by default
-|Ignore start failures |Discard failures in the first instant |Counted nowhere in the results
 |System comment |Free-text note stored with the model |Shows in the .rbd COMMENTS section
-|Weak Link analysis |Collect per-block/per-node state times during runs |xref:../new_docs/book.html#ch-weaklink[Weak Links]; adds the weak-colour view
-|Cost analysis |Sum purchase/repair/downtime/lost-flow money |xref:../new_docs/book.html#ch-cost[Cost]; adds the COST report
-|Capacity analysis |Track flow against demand, not just up/down |xref:../new_docs/book.html#ch-capacity[Capacity]; needs Start + End nodes
-|System streams A…Anc |RNG stream numbers |Same seeds ⇒ same story (xref:../new_docs/book.html#ch-trials[Many Trials])
+|Ignore start failures |Discard failures in the first instant |Counted nowhere in the results
+|Ignore negative-value warning |Suppress the warning when a parameter is set negative |Off by default
+|System streams A…Anc |RNG stream numbers, each with an *antithetic* box |Same seeds ⇒ same story (xref:../new_docs/book.html#ch-trials[Many Trials])
 |===
 
 [[data-tables]]
@@ -229,13 +226,15 @@ N rows?” (with a Don't ask again box, which lasts until you quit).
   all selected rows. In a cell editor Ctrl+V pastes text as usual.
 
 [[block-defaults]]
-== Block Defaults
+== New block: failure, repair and sparing
 
-*Data ▸ Block Defaults* sets what a block you add to the diagram starts with: its
+*Data ▸ Block Defaults* opens *New block: failure, repair and sparing*, which sets
+what a block you add to the diagram starts with: its
 failure and repair distributions (all three parameters, labelled for the law you
 pick, with the resulting Mean and Std Dev shown) and its sparing type. *Reset
 Defaults* returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares).
+infinite spares). It covers only these: a new block's preventive maintenance,
+dependency and cost values come from the model (its template block row), not from here.
 
 **Block template** starts from a block of a library: after *Data ▸ Import Library*
 the list holds *Default* plus every block in that library, and choosing one fills
@@ -524,7 +523,7 @@ references are kept in developer/API output, not shown in the UI.
 * **A distribution change keeps the mean.** When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, Block Defaults and Mass Edit), the new one starts with valid
+spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
 parameters that give the **same mean** as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.
@@ -927,10 +926,13 @@ and makes the whole model editable without waiting for the question.
 
 Results-tab ribbon extras beyond the dock itself:
 
-* **Show on Canvas** — one list of colourings of the diagram from the
-  last run (Share of downtime, Lost capacity, Weak Links, Capacity,
-  Cost, Spares, Importance); one shows at a time, and choosing one clears
-  the others. Each is offered only when the run produced its data. A run
+* **Show on Canvas** — two boxes. **Show** is one list of colourings of
+  the diagram from the last run (Share of downtime, Lost capacity, Weak
+  link (own metric), Capacity, Cost, Spares, Importance, Advisor
+  findings); one shows at a time, and choosing one clears the others.
+  **Colour by** is the metric the Weak link colouring uses
+  (Availability, Dependability or Reliability); with another colouring
+  showing it is greyed and says so. Each is offered only when the run produced its data. A run
   does not turn one on by itself.
 ** **Share of downtime** — each block and event by its share of system
    downtime (the Drivers tab's numbers, worked out from the event log if
@@ -990,8 +992,8 @@ Without a layer, Focus dims everything but the selection.
    The metric value is printed under each element, with 3 decimal places
    by default; change that under *Preferences ▸ Advanced ▸ Weak Link
    value digits*. Text on a coloured fill switches to black or white to
-   keep readable contrast on both themes. The *Bands* group beside it
-   picks the metric and holds the two thresholds.
+   keep readable contrast on both themes. *Colour by* picks the metric;
+   the *Bands* group beside it holds the two thresholds.
 ** **Capacity** — each capacity node by its average utilization
    (Green < 70 %, Yellow < 90 %, Red ≥ 90 %). A node with unrestricted
    flow has no utilization and stays plain.
@@ -1044,8 +1046,8 @@ button).
 
 The Run panel is the single editor for trials, stop condition,
 statistics start, analyses, recording and cores. The Simulate ribbon's
-Trials and Cores boxes, the Inspector's Project Settings page and
-Preferences are read-only echoes. Green/Yellow and Yellow/Red thresholds
+Trials and Cores boxes, the Project Settings dialog and Preferences
+are read-only echoes. Green/Yellow and Yellow/Red thresholds
 are edited in *Results ▸ Bands*, not in Project Settings.
 
 If the model has a display unit (say years on an hours-native model),
@@ -1895,13 +1897,24 @@ Keyboard Shortcuts page (Help tab).
 
 == Preferences
 
-*View ▸ Appearance ▸ Preferences…* is one scrolling page of sections: *New models*,
-*Appearance*, *Working*, *This model*, *Advanced* and *Developer*. The list on
-the left jumps to a section; the **Filter** box above it hides every setting
-(and section) that does not match what you type, across all sections at once,
-so you never have to hunt through them. Settings in *This model* are stored
-with the model file; the rest belong to you and are remembered between
-sessions.
+*View ▸ Appearance ▸ Preferences…* is one scrolling page of sections:
+*Appearance*, *Working*, *This model* and *Advanced*, plus *Developer* once
+**Show developer options** (beside Help, at the bottom) is ticked. The list
+on the left jumps to a section; the **Filter** box above it hides every
+setting (and section) that does not match what you type, across all
+sections at once, so you never have to hunt through them.
+
+Each setting has one home. Settings in *This model* are the open model's
+own values and are stored with the model file. The defaults a **new** model
+starts with (*Time units for new models*, *Starting experiment*) are under
+*Advanced*, with the distribution entry forms. Everything outside *This
+model* belongs to you and is remembered between sessions.
+
+The *Developer* section (extra output files and report lines for checking
+the engine; see the User Guide's Developer options appendix) is hidden by
+default. Ticking *Show developer options* shows it, and the choice is
+remembered; it also shows whenever one of its options is on, so an option
+that changes what a run writes is never out of sight.
 
 *Appearance* holds the light/dark theme, **Interface scale** (100%, 125%,
 150%, 175% or 200%, or any whole percent set with `raptor config`),
