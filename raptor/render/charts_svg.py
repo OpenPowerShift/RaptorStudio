@@ -1447,9 +1447,20 @@ def _treemap(spec: ChartSpec, area: _Box) -> list[str]:
     width = max(float(r["x"]) + float(r["w"]) for r in rows) or 1.0
     height = max(float(r["y"]) + float(r["h"]) for r in rows) or 1.0
     total = sum(float(r.get("value") or 0.0) for r in rows)
+    outside = spec.provenance.get("outside_hierarchies")
+    chip: list[str] = []
+    if _number(outside):
+        # the remainder outside every hierarchy is a note, not a cell (C7)
+        note = (f"{pct(float(outside))} of system downtime is outside any hierarchy "
+                "(not drawn); the blocks below share the rest")
+        note = _shrink(note, area.width - 12)
+        chip = [_rect(area.left, area.top, _width(note) + 12, 18, "#EDF2F7",
+                      " stroke='#8FA3B5' stroke-width='1' rx='3'"),
+                _text(area.left + 6, area.top + 13, note, size=11, colour=INK)]
+        area = _Box(area.left, area.top + 24, area.right, area.bottom)
 
     def draw(body: _Box) -> tuple[list[str], list[_Unlabelled]]:
-        out: list[str] = []
+        out: list[str] = list(chip)
         missing: list[_Unlabelled] = []
         group_labels: list[tuple[float, float, str, float]] = []
         for row in rows:

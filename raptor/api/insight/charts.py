@@ -1992,6 +1992,13 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
                      "main_cause": "other", "member_count": 0,
                      "starter_count": 0})
         tops.sort(key=lambda row: -float((row.get("dtci") or {}).get("mean") or 0.0))
+    # When the remainder is the largest block it swamps the picture (one
+    # hatched "Not in a hierarchy -- 98 %" cell, the hierarchies slivers at
+    # its edge, C7): draw the hierarchies only and state the remainder as a
+    # note (`outside_hierarchies`); the caption already says it.
+    outside = None
+    if whole and tops[0]["name"] == "Not in a hierarchy" and len(tops) > 1:
+        outside = float(tops.pop(0)["dtci"]["mean"])
     total = 1.0 if whole else (assigned or 1.0)
     series: list[dict[str, Any]] = []
     limit = int(depth) if depth else 0
@@ -2052,7 +2059,7 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
                    f"{selected['name']} has no downtime below it in this run.")
     else:
         caption = ("Most system downtime is not inside a hierarchy."
-                    if tops[0]["name"] == "Not in a hierarchy" else
+                    if outside is not None or tops[0]["name"] == "Not in a hierarchy" else
                     f"{tops[0]['name']} is the largest hierarchy "
                     f"({pct(float((tops[0]['dtci'] or {}).get('mean') or 0.0))} "
                     "of system downtime).")
@@ -2067,7 +2074,8 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
                     "measure": "system downtime", "group_labels": {},
                     "zero": zeros, "max_depth": max(
-                        (int(row.get("depth") or 0) for row in series), default=0)})
+                        (int(row.get("depth") or 0) for row in series), default=0),
+                    **({"outside_hierarchies": outside} if outside is not None else {})})
     return hier.annotate(spec, hier.scope_meta(attribution, selected))
 
 
