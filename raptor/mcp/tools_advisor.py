@@ -226,8 +226,11 @@ def downtime_drivers(run_id: str, top: int = 10,
     model with hierarchies also gets `hierarchies`: each one's `dtci` for
     everything inside it at any depth, pooled over the runs (its own
     interval, not a sum of the elements'), with `depth`, `parent`,
-    `elements` (how many inside started an outage) and `main_cause`. A
-    phased model also gets `phases`, in phase order: time spent, system down
+    `elements` (how many inside started an outage) and `main_cause`; in a
+    phased model also `phase_red` (the time down started inside it in each
+    phase, a mean per run like `red_time`; a run stored before this change
+    holds the total over the runs) and `phase_shares` (the same split as
+    fractions). A phased model also gets `phases`, in phase order: time spent, system down
     time, interval availability, share of all downtime, the top starting
     elements and the cause split of that phase's time.
 

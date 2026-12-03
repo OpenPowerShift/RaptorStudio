@@ -635,9 +635,11 @@ def _rollup(trials: list[TrialAttribution], keys: set[Key],
     share = _ratio_stat(red, den) if any(den) else _zero_stat(n)
     if not any(red) and share.get("mean") is None:
         share = _zero_stat(n)
+    # a mean per run, like `red_time` beside it: it was the total over the
+    # runs, 120 times red_time on a 120-run batch (C15)
     phase_red = {
         name: sum(t.phase_initiated.get(name, {}).get(key, 0.0)
-                  for t in trials for key in keys)
+                  for t in trials for key in keys) / n if n else 0.0
         for name in phase_names
     }
     phase_total = sum(phase_red.values())
