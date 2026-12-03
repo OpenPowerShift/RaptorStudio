@@ -3261,34 +3261,6 @@
       <translation>Mostrar somente as configurações cujo nome ou descrição corresponda</translation>
     </message>
     <message>
-      <source>Time unit a newly created model starts in</source>
-      <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
-    </message>
-    <message>
-      <source>Time units for new models:</source>
-      <translation>Unidades de tempo para novos modelos:</translation>
-    </message>
-    <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
-    </message>
-    <message>
-      <source>Which starting point a new model's experiment is seeded from</source>
-      <translation>De qual ponto de partida o experimento de um novo modelo é inicializado</translation>
-    </message>
-    <message>
-      <source>Starting experiment:</source>
-      <translation>Experimento inicial:</translation>
-    </message>
-    <message>
-      <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
-      <translation>Inicializa as configurações de execução de um novo modelo: número de ensaios, duração, análises e gravação. Você pode alterar tudo depois no Painel de execução.</translation>
-    </message>
-    <message>
-      <source>New models</source>
-      <translation>Novos modelos</translation>
-    </message>
-    <message>
       <source>Dark theme</source>
       <translation>Tema escuro</translation>
     </message>
@@ -3561,6 +3533,30 @@
       <translation>Este modelo</translation>
     </message>
     <message>
+      <source>Time unit a newly created model starts in</source>
+      <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
+    </message>
+    <message>
+      <source>Time units for new models:</source>
+      <translation>Unidades de tempo para novos modelos:</translation>
+    </message>
+    <message>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
+    </message>
+    <message>
+      <source>Which starting point a new model's experiment is seeded from</source>
+      <translation>De qual ponto de partida o experimento de um novo modelo é inicializado</translation>
+    </message>
+    <message>
+      <source>Starting experiment:</source>
+      <translation>Experimento inicial:</translation>
+    </message>
+    <message>
+      <source>Seeds a new model's run settings: trial count, run length, analyses and recording. You can change any of it afterwards in the Run panel.</source>
+      <translation>Inicializa as configurações de execução de um novo modelo: número de ensaios, duração, análises e gravação. Você pode alterar tudo depois no Painel de execução.</translation>
+    </message>
+    <message>
       <source>Mean</source>
       <translation>Média</translation>
     </message>
@@ -3629,6 +3625,14 @@
       <translation>Desenvolvedor</translation>
     </message>
     <message>
+      <source>Show developer options</source>
+      <translation>Mostrar opções de desenvolvedor</translation>
+    </message>
+    <message>
+      <source>Show the Developer section: extra output files and report lines for checking the engine</source>
+      <translation>Mostrar a seção Desenvolvedor: arquivos de saída e linhas de relatório extras para verificar o motor</translation>
+    </message>
+    <message>
       <source>OK</source>
       <translation>OK</translation>
     </message>
@@ -3637,36 +3641,40 @@
       <translation>Configurações do projeto</translation>
     </message>
     <message>
+      <source>Run settings</source>
+      <translation>Configurações da execução</translation>
+    </message>
+    <message>
+      <source>Set in the Run panel, the only editor of run length and trials.</source>
+      <translation>Definidas no Painel de execução, o único editor da duração da execução e dos ensaios.</translation>
+    </message>
+    <message>
+      <source>Open Run Panel</source>
+      <translation>Abrir Painel de execução</translation>
+    </message>
+    <message>
+      <source>Close Project Settings, keeping any changes made here, and open the Run panel</source>
+      <translation>Fechar Configurações do projeto, mantendo as alterações feitas aqui, e abrir o Painel de execução</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Modelo</translation>
+    </message>
+    <message>
+      <source>Time units</source>
+      <translation>Unidades de tempo</translation>
+    </message>
+    <message>
+      <source>Time-unit label for this model: pick one of the common units or type your own (hours, years, cycles…). It relabels values; it does not convert stored numbers.</source>
+      <translation>Rótulo da unidade de tempo deste modelo: escolha uma das unidades comuns ou digite a sua (horas, anos, ciclos…). Ele renomeia os valores; não converte os números armazenados.</translation>
+    </message>
+    <message>
       <source>Time units:</source>
       <translation>Unidades de tempo:</translation>
     </message>
     <message>
-      <source>Termination type:</source>
-      <translation>Tipo de término:</translation>
-    </message>
-    <message>
-      <source>Term condition (time / count):</source>
-      <translation>Condição de término (tempo / contagem):</translation>
-    </message>
-    <message>
-      <source>Number of runs:</source>
-      <translation>Número de execuções:</translation>
-    </message>
-    <message>
-      <source>Green/Yellow threshold:</source>
-      <translation>Limite verde/amarelo:</translation>
-    </message>
-    <message>
-      <source>Yellow/Red threshold:</source>
-      <translation>Limite amarelo/vermelho:</translation>
-    </message>
-    <message>
-      <source>Ignore negative value warning:</source>
-      <translation>Ignorar aviso de valor negativo:</translation>
-    </message>
-    <message>
-      <source>Ignore start failures:</source>
-      <translation>Ignorar falhas na partida:</translation>
+      <source>System comment</source>
+      <translation>Comentário do sistema</translation>
     </message>
     <message>
       <source>System comment (stored with the model's Comments)</source>
@@ -3677,20 +3685,20 @@
       <translation>Comentário do sistema:</translation>
     </message>
     <message>
+      <source>Ignore start failures</source>
+      <translation>Ignorar falhas de partida</translation>
+    </message>
+    <message>
+      <source>Ignore negative-value warning</source>
+      <translation>Ignorar aviso de valor negativo</translation>
+    </message>
+    <message>
       <source>System streams</source>
       <translation>Fluxos do sistema</translation>
     </message>
     <message>
       <source>Shared random-number streams. Each letter's number picks which of Raptor 7's seeded streams it uses; every element set to that letter draws from it in turn, so they share one sequence (not the same values). Antithetic draws 1 − u in place of u (the mirror of each draw), for pairing runs to reduce variance.</source>
       <translation>Fluxos aleatórios compartilhados. O número de cada letra escolhe qual dos fluxos semeados do Raptor 7 ela usa; todo elemento ligado a essa letra sorteia dele em sequência, de modo que compartilham uma sequência (não os mesmos valores). Antitético sorteia 1 − u no lugar de u (o espelho de cada sorteio), para parear execuções e reduzir a variância.</translation>
-    </message>
-    <message>
-      <source>Apply</source>
-      <translation>Aplicar</translation>
-    </message>
-    <message>
-      <source>System settings updated</source>
-      <translation>Configurações do sistema atualizadas</translation>
     </message>
     <message>
       <source>Block Defaults</source>
@@ -3817,6 +3825,10 @@
       <translation>Somente os campos MARCADOS mudam, em cada elemento selecionado (editar um campo o marca). Pode ser desfeito nesta sessão.</translation>
     </message>
     <message>
+      <source>Apply</source>
+      <translation>Aplicar</translation>
+    </message>
+    <message>
       <source>Export Library</source>
       <translation>Exportar biblioteca</translation>
     </message>
@@ -3861,12 +3873,8 @@
       <translation>Antitético: sorteia 1 − u no lugar de cada u (o espelho do sorteio normal), para parear execuções e reduzir a variância. Armazenado como número de fluxo negativo.</translation>
     </message>
     <message>
-      <source>Invalid thresholds</source>
-      <translation>Limites inválidos</translation>
-    </message>
-    <message>
-      <source>Green/Yellow threshold must be in 0.01..1.0 and the Yellow/Red threshold must be lower than it.</source>
-      <translation>O limite Verde/Amarelo deve estar entre 0,01 e 1,0 e o limite Amarelo/Vermelho deve ser menor que ele.</translation>
+      <source>Project settings updated</source>
+      <translation>Configurações do projeto atualizadas</translation>
     </message>
     <message>
       <source>Import a block library (Data ▸ Import Library) to start from one of its blocks.</source>
@@ -5293,32 +5301,12 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Fluxo:</translation>
     </message>
     <message>
-      <source>Time units</source>
-      <translation>Unidades de tempo</translation>
-    </message>
-    <message>
-      <source>Time-unit label for this model: pick one of the common units or type your own (hours, years, cycles…). It relabels values; it does not convert stored numbers.</source>
-      <translation>Rótulo da unidade de tempo deste modelo: escolha uma das unidades comuns ou digite a sua (horas, anos, ciclos…). Ele renomeia os valores; não converte os números armazenados.</translation>
-    </message>
-    <message>
       <source>Units:</source>
       <translation>Unidades:</translation>
     </message>
     <message>
-      <source>System comment</source>
-      <translation>Comentário do sistema</translation>
-    </message>
-    <message>
       <source>System comment stored in the model's COMMENTS section</source>
       <translation>Comentário do sistema armazenado na seção COMMENTS do modelo</translation>
-    </message>
-    <message>
-      <source>Ignore start failures</source>
-      <translation>Ignorar falhas de partida</translation>
-    </message>
-    <message>
-      <source>Ignore negative-value warning</source>
-      <translation>Ignorar aviso de valor negativo</translation>
     </message>
     <message>
       <source>Open or create a model, then select a block, node, event or hierarchy to see its properties here.</source>
@@ -6039,6 +6027,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Tabelas de dados</translation>
     </message>
     <message>
+      <source>System settings updated</source>
+      <translation>Configurações do sistema atualizadas</translation>
+    </message>
+    <message>
       <source>Ready — Open an .rbd or .rbds file to begin (Ctrl+O)</source>
       <translation>Pronto — abra um arquivo .rbd ou .rbds para começar (Ctrl+O)</translation>
     </message>
@@ -6077,10 +6069,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.</source>
       <translation>Para cada nó: todo elemento cuja falha pode se propagar até ele. Estrutural — reflete o modelo como carregado.</translation>
-    </message>
-    <message>
-      <source>Project Settings opened in the Inspector</source>
-      <translation>Configurações do projeto abertas no Inspetor</translation>
     </message>
     <message>
       <source>Share-safe Copy</source>

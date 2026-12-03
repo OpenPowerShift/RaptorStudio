@@ -3264,5 +3264,12 @@
   "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own availability) to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (disponibilidade própria) para colorir por elas.",
   "Scope": "Escopo",
   "Theme: Dark. Click to switch to Light.": "Tema: Escuro. Clique para mudar para Claro.",
-  "Theme: Light. Click to switch to Dark.": "Tema: Claro. Clique para mudar para Escuro."
+  "Theme: Light. Click to switch to Dark.": "Tema: Claro. Clique para mudar para Escuro.",
+  "Close Project Settings, keeping any changes made here, and open the Run panel": "Fechar Configurações do projeto, mantendo as alterações feitas aqui, e abrir o Painel de execução",
+  "Open Run Panel": "Abrir Painel de execução",
+  "Project settings updated": "Configurações do projeto atualizadas",
+  "Run settings": "Configurações da execução",
+  "Set in the Run panel, the only editor of run length and trials.": "Definidas no Painel de execução, o único editor da duração da execução e dos ensaios.",
+  "Show developer options": "Mostrar opções de desenvolvedor",
+  "Show the Developer section: extra output files and report lines for checking the engine": "Mostrar a seção Desenvolvedor: arquivos de saída e linhas de relatório extras para verificar o motor"
 }
