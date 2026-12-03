@@ -1156,7 +1156,19 @@ time, histograms) have neither control. <strong>Compare</strong> selects the hie
 small multiples and Sankey; <strong>Baseline</strong> stores a finished run for the
 change chart. A chart&#8217;s data carries each hierarchy&#8217;s full path (<code>Intake &gt;
 Pump house</code>); labels use the short name, and the Scope menu shows the
-indented tree, so a repeated name can be told apart.</p>
+indented tree, so a repeated name can be told apart.
+<strong>Phases</strong> appears only for a phased model with a non-mission phase.
+<strong>Phases: Mission only</strong> redraws the downtime Pareto, the waterfall, the
+downtime treemap and frequency against duration over the mission phases
+alone; the caption names the phases left out and their share of all
+downtime, and the waterfall steps down to the mission phases' availability.
+The choice holds while you move between charts and goes back to <strong>All</strong> for
+a new result. On every other chart, and while <strong>Scope</strong> is a hierarchy, the
+control is greyed out and its tooltip says why. A run made before this view
+existed needs a re-run. What you copy or save (image, SVG, PDF, CSV and the
+PDF report&#8217;s charts) is the chart as shown; a mission-only CSV gets a
+<code>phases</code> column naming what it leaves out. The <strong>Drivers</strong> tab always counts
+every phase.</p>
 </div>
 <div class="paragraph">
 <p>+
@@ -1165,7 +1177,7 @@ The same charts come from the command line (<code>raptor explain MODEL
 time; <code>--list-charts</code> names them; <code>--hierarchy NAME</code>, <code>--hierarchies A,B</code>,
 <code>--depth N</code> and <code>--compare-to RUN</code> select the hierarchy views) and from the
 MCP <code>run_chart</code> tool with the same <code>hierarchy</code>, <code>hierarchies</code>, <code>depth</code> and
-<code>compare_to</code> arguments.</p>
+<code>compare_to</code> arguments, and <code>scope="mission"</code> for the Phases control.</p>
 </div>
 </li>
 <li>

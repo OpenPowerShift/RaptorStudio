@@ -776,13 +776,25 @@ small multiples and Sankey; **Baseline** stores a finished run for the
 change chart. A chart's data carries each hierarchy's full path (`Intake >
 Pump house`); labels use the short name, and the Scope menu shows the
 indented tree, so a repeated name can be told apart.
+**Phases** appears only for a phased model with a non-mission phase.
+*Phases: Mission only* redraws the downtime Pareto, the waterfall, the
+downtime treemap and frequency against duration over the mission phases
+alone; the caption names the phases left out and their share of all
+downtime, and the waterfall steps down to the mission phases' availability.
+The choice holds while you move between charts and goes back to *All* for
+a new result. On every other chart, and while **Scope** is a hierarchy, the
+control is greyed out and its tooltip says why. A run made before this view
+existed needs a re-run. What you copy or save (image, SVG, PDF, CSV and the
+PDF report's charts) is the chart as shown; a mission-only CSV gets a
+`phases` column naming what it leaves out. The **Drivers** tab always counts
+every phase.
 +
 The same charts come from the command line (`raptor explain MODEL
 --chart NAME`, with `--chart-run N` and `--y-floor F` for the charts over
 time; `--list-charts` names them; `--hierarchy NAME`, `--hierarchies A,B`,
 `--depth N` and `--compare-to RUN` select the hierarchy views) and from the
 MCP `run_chart` tool with the same `hierarchy`, `hierarchies`, `depth` and
-`compare_to` arguments.
+`compare_to` arguments, and `scope="mission"` for the Phases control.
 * **Report Text** — the report text exactly as produced.
 * **Capacity** / **Cost** / **Weak Link** — sub-tabs of Final Results.
   They are always present after a run; each has an explanatory empty
