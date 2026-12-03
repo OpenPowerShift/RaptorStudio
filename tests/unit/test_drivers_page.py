@@ -59,7 +59,9 @@ def test_shows_the_drivers_and_the_anatomy(page, logs, qapp):
     page.set_attribution(attribution)
     qapp.processEvents()
     assert page.chart.isVisible()
-    assert page.caption.text().startswith("2 elements cause 100 % of system downtime: Pump")
+    # Valve (0.12 %) is under the 1 % floor: it is in "others" (C17)
+    assert page.caption.text().startswith(
+        "1 element causes 99.9 % of system downtime: Pump 99.9 %; others ")
     assert [r["name"] for r in page.chart.rows()] == ["Pump", "Valve"]
     assert page.chart.cells() and page.chart.cells()[0].element == "Pump"
     assert "20 runs" in page.footer.text() and "hours" in page.footer.text()

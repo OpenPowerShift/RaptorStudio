@@ -820,3 +820,36 @@ def test_axis_labels_read_as_words():
         row["outages"] = {"mean": 1.0}
     bubble = charts.frequency_duration(attribution)
     assert bubble.x_label == "system outages started per run"
+
+
+def test_driver_captions_skip_noise_and_name_the_remainder():
+    """C17: "2 elements cause 100 %: Inverter 99.9 %, Block1 0.0978 %" named
+    noise, and "3 elements cause 99.4 %" left 0.6 % unsaid."""
+    from raptor.api.insight import drivers
+
+    def row(name, share):
+        return {"name": name, "kind": "block", "id": 1,
+                "dtci": {"mean": share, "sem": 0.0}, "deci": {"mean": 0.1},
+                "fci": {"mean": 0.1}, "red_time": {"mean": share},
+                "causes": {"repair": 1.0}, "main_cause": "repair"}
+    attribution = {"runs": 2, "causes": {"repair": 1.0}, "system": {},
+                   "elements": [row("Chlorine", 0.98), row("RawPumpA", 0.0104),
+                                row("RawPumpB", 0.00396), row("FilterA", 0.00564)]}
+    text = drivers.caption(attribution)
+    assert text.startswith("2 elements cause 99 % of system downtime: "
+                           "Chlorine 98 %, RawPumpA 1.04 %; others 0.96 %.")
+    assert "RawPumpB" not in text
+
+
+def test_cause_shares_below_the_floor_are_dropped_before_main_cause():
+    """C18: a 3.9e-12 repair share beside done was printed and could decide
+    main_cause."""
+    from raptor.api.insight.attribution import CAUSE_FLOOR, prune_causes
+    assert prune_causes({"done": 0.99999, "repair": 3.9e-12}) == {"done": 0.99999}
+    assert prune_causes({"repair": CAUSE_FLOOR}) == {"repair": CAUSE_FLOOR}
+    from types import SimpleNamespace
+
+    from raptor.api.insight.capacity_attribution import _own_causes
+    entries = [SimpleNamespace(element_causes={("block", 1): {
+        "done": 1.0, "repair": 3.87375e-12}})]
+    assert list(_own_causes(entries, ("block", 1))) == ["done"]
