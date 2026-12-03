@@ -3245,5 +3245,7 @@
   "%1 member · %2 elements started outages": "%1 membro · %2 elementos iniciaram interrupções",
   "%1 members · %2 element started outages": "%1 membros · %2 elemento iniciou interrupções",
   "%1 member · %2 element started outages": "%1 membro · %2 elemento iniciou interrupções",
-  "each dot a slice of runs": "cada ponto, uma fatia das execuções"
+  "each dot a slice of runs": "cada ponto, uma fatia das execuções",
+  "The results appear here after Run, one column per model.": "Os resultados aparecem aqui depois de Executar, uma coluna por modelo.",
+  "Save Model As": "Salvar modelo como"
 }

@@ -2165,6 +2165,10 @@
       <translation>Execute este modelo ao lado de outras versões dele — uma opção de projeto, o modelo do ano passado — com o mesmo número de ensaios, e veja qual se sai melhor. O melhor valor de cada linha está em negrito.</translation>
     </message>
     <message>
+      <source>The results appear here after Run, one column per model.</source>
+      <translation>Os resultados aparecem aqui depois de Executar, uma coluna por modelo.</translation>
+    </message>
+    <message>
       <source>From a file…</source>
       <translation>De um arquivo…</translation>
     </message>
@@ -4317,8 +4321,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Restaurar versão</translation>
     </message>
     <message>
-      <source>Save RBD File As</source>
-      <translation>Salvar arquivo RBD como</translation>
+      <source>Save Model As</source>
+      <translation>Salvar modelo como</translation>
     </message>
     <message>
       <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>

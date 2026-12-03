@@ -1052,20 +1052,23 @@ class CompareDialog(_BatchDialog):
         lay.addLayout(models)
         lay.addLayout(form)
         lay.addWidget(self._plan)
-        # Until a run there is nothing to tabulate: a sentence, not an
-        # empty grid whose only cell was the column number "1".
-        self._empty = QLabel("The results appear here after Run, one column "
-                             "per model.")
-        self._empty.setObjectName("SectionNote")
-        self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._empty.setWordWrap(True)
-        lay.addWidget(self._empty, 1)
+        lay.addWidget(self._empty_note(), 1)
         self._table.setVisible(False)
         lay.addWidget(self._table, 1)
         lay.addWidget(self._progress)
         lay.addLayout(self._buttons)
         self.resize(760, 560)
         self._update_plan()
+
+    def _empty_note(self) -> QLabel:
+        """Until a run there is nothing to tabulate: a sentence, not an
+        empty grid whose only cell was the column number "1"."""
+        self._empty = QLabel("The results appear here after Run, one column "
+                             "per model.")
+        self._empty.setObjectName("SectionNote")
+        self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._empty.setWordWrap(True)
+        return self._empty
 
     def add_paths(self, paths: list[str]) -> None:
         here = os.path.abspath(self._win._current_file or "")

@@ -368,7 +368,7 @@ class FileIoMixin(_Base):
         self._dock_extents_at_load_start = self._current_dock_extents()
         #: The name Save As proposes for a model with no file; an example
         #: sets it (`_open_example`) after this load.
-        self._untitled_name = None
+        self._untitled_name: str | None = None
         #: The file's "Save results in this file" setting (see
         #: `results_file_mixin`): off until the file says otherwise.
         self._reset_results_setting()

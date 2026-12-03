@@ -57,6 +57,7 @@ class RecentFilesMixin(_Base):
         def _open_model_any(self, path: str) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refuse_during_run(self, what: str) -> bool: ...
+        _untitled_name: str | None
         _statusbar: PySide6.QtWidgets.QStatusBar
 
     def _show_backstage(self, page: str = "Home") -> None:

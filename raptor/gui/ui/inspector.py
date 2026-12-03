@@ -540,7 +540,7 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         self._translate_ui(self._tabs.widget(index))
         self._apply_read_only()
         from raptor.gui.ui.inspector_common import explain_spin_refusals
-        explain_spin_refusals(self._tabs.widget(index), self.validation_failed.emit)
+        explain_spin_refusals(req(self._tabs.widget(index)), self.validation_failed.emit)
 
     def ensure_all_tabs_built(self) -> None:
         """Build every tab that is still waiting (tests and automation that read fields on tabs not shown)."""
