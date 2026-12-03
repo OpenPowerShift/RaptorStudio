@@ -226,12 +226,26 @@ SAMPLES = {
     "No downtime inside %1 is split by phase.": (
         "No downtime inside Intake is split by phase.",
         "Nenhuma inatividade dentro de Intake é dividida por fase."),
-    "%1 starts the largest share (%2 of downtime).": (
-        "Intake starts the largest share (85.3 % of downtime).",
-        "Intake inicia a maior parcela (85.3 % da inatividade)."),
-    "The commonest start is %1 (%2 of downtime).": (
-        "The commonest start is Intake_Pump_3 (32.3 % of downtime).",
-        "O início mais comum é Intake_Pump_3 (32.3 % da inatividade)."),
+    "%1 starts the largest share (%2 of system downtime).": (
+        "Intake starts the largest share (85.3 % of system downtime).",
+        "Intake inicia a maior parcela (85.3 % do tempo de inatividade do sistema)."),
+    "The commonest start is %1, %2: outages that began this way hold %3 of "
+    "system downtime.": (
+        "The commonest start is Intake_Pump_3, planned maintenance: outages that "
+        "began this way hold 32.3 % of system downtime.",
+        "O início mais comum é Intake_Pump_3, manutenção planejada: as interrupções "
+        "que começaram assim somam 32.3 % do tempo de inatividade do sistema."),
+    "The commonest start is %1, %2: outages that began this way hold %3 of "
+    "%4's downtime.": (
+        "The commonest start is Intake_Pump_3, planned maintenance: outages that "
+        "began this way hold 32.3 % of Intake's downtime.",
+        "O início mais comum é Intake_Pump_3, manutenção planejada: as interrupções "
+        "que começaram assim somam 32.3 % da inatividade de Intake."),
+    "%1 of this run's downtime is not inside a hierarchy.": (
+        "1 hierarchy; 98 h of downtime attributed to them. 18.3 % of this run's "
+        "downtime is not inside a hierarchy.",
+        "1 hierarquia; 98 h de inatividade atribuída a elas. 18.3 % da inatividade "
+        "desta execução não está dentro de uma hierarquia."),
     "No outage was recorded.": (
         "No outage was recorded.", "Nenhuma interrupção foi registrada."),
     "%1; %2 of downtime attributed to them (system down %3).": (
@@ -240,12 +254,12 @@ SAMPLES = {
     "%1; %2 of downtime attributed to them.": (
         "1 hierarchy; 98 h of downtime attributed to them.",
         "1 hierarquia; 98 h de inatividade atribuída a elas."),
-    "No downtime in this run is attributed to the named hierarchies; the unassigned "
-    "row is the %1 the system was down.": (
-        "No downtime in this run is attributed to the named hierarchies; the unassigned "
-        "row is the 12 h the system was down.",
-        "Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; a linha "
-        "não atribuída corresponde aos 12 h em que o sistema ficou parado."),
+    "No downtime in this run is attributed to the named hierarchies; the "
+    "system was down %1.": (
+        "No downtime in this run is attributed to the named hierarchies; the "
+        "system was down 12 h.",
+        "Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; o "
+        "sistema ficou parado 12 h."),
     "The one run reached %1.": (
         "The one run reached 99.4 %.", "A única execução atingiu 99.4 %."),
     "Every run reached %1.": (
@@ -430,11 +444,14 @@ SAMPLES = {
         '6 years; the median moves from 99 % to 97 %.',
         '6 anos; a mediana vai de 99 % a 97 %.'),
     '%1 run-years; no target was set.': (
-        '20 run-years; no target was set. 17 of the 20 dots are at 100 %.',
-        '20 execuções-ano; nenhuma meta foi definida. 17 dos 20 pontos estão em 100 %.'),
-    '%1 of the %2 dots are at %3.': (
-        '20 run-years; no target was set. 17 of the 20 dots are at 100 %.',
-        '20 execuções-ano; nenhuma meta foi definida. 17 dos 20 pontos estão em 100 %.'),
+        '20 run-years; no target was set. 17 of the 20 run-years are at 100 %.',
+        '20 execuções-ano; nenhuma meta foi definida. 17 das 20 execuções-ano estão em 100 %.'),
+    '%1 of the %2 run-years are at %3.': (
+        '20 run-years; no target was set. 17 of the 20 run-years are at 100 %.',
+        '20 execuções-ano; nenhuma meta foi definida. 17 das 20 execuções-ano estão em 100 %.'),
+    '%1 of the run-years are at %2.': (
+        '100 run-years; no target was set. 20 % of the run-years are at 100 %.',
+        '100 execuções-ano; nenhuma meta foi definida. 20 % das execuções-ano estão em 100 %.'),
     # no single leader (raptor.api.insight.leaders)
     'All %1 carry the same share (%2 each).': (
         'All 5 carry the same share (20 % each).',

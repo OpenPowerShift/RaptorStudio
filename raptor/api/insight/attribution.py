@@ -169,6 +169,13 @@ class TrialAttribution:
     phase_initiated: dict[str, dict[Key, float]] = field(default_factory=dict)
     #: system red time in each phase, by the cause holding it down then
     phase_cause: dict[str, dict[str, float]] = field(default_factory=dict)
+    #: the same time by initiator and cause, and the outages (and
+    #: failure-started outages) each initiator started in each phase: what
+    #: the mission-only view (`mission_scope`) is built from
+    phase_initiator_cause: dict[str, dict[Key, dict[str, float]]] = field(
+        default_factory=dict)
+    phase_started: dict[str, dict[Key, int]] = field(default_factory=dict)
+    phase_failures: dict[str, dict[Key, int]] = field(default_factory=dict)
 
 
 class _Replay:
@@ -234,6 +241,9 @@ class _Replay:
                     by[initiator] = by.get(initiator, 0.0) + dt
                     by_cause = out.phase_cause.setdefault(phase, {})
                     by_cause[cause] = by_cause.get(cause, 0.0) + dt
+                    mine = out.phase_initiator_cause.setdefault(
+                        phase, {}).setdefault(initiator, {})
+                    mine[cause] = mine.get(cause, 0.0) + dt
         if self.red and self.current is not None and to > self.now:
             self.note_step()
         self.now = max(self.now, to)
@@ -370,6 +380,12 @@ class _Replay:
             rec = out.initiated.setdefault(initiator, Initiated())
             rec.outages += 1
             rec.failures += bool(failed)
+            if self.phase is not None:
+                started = out.phase_started.setdefault(self.phase, {})
+                started[initiator] = started.get(initiator, 0) + 1
+                if failed:
+                    fails = out.phase_failures.setdefault(self.phase, {})
+                    fails[initiator] = fails.get(initiator, 0) + 1
 
 
 #: The comment of the event-log line that starts a phase: `Begin_phase_<name>`.
@@ -1025,6 +1041,9 @@ def aggregate(trials: list[TrialAttribution],
     phase_rows = _phase_rows(trials, names, phases)
     if phase_rows:
         result["phases"] = phase_rows
+        mission = mission_scope(trials, names, phases)
+        if mission is not None:
+            result["mission"] = mission
     if hierarchies:
         result["hierarchies"] = _hierarchy_rows(trials, hierarchies, phases)
     if tags:
@@ -1088,6 +1107,82 @@ def _phase_rows(trials: list[TrialAttribution], names: dict[Key, str],
                        if cause_total else {}),
         })
     return rows
+
+
+def mission_scope(trials: list[TrialAttribution], names: dict[Key, str],
+                  phases: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """The attribution restricted to the mission phases (C4): the elements,
+    causes and system totals counted over mission-phase time only, and what
+    was left out. None when no phase is flagged non-mission.
+
+    An outage is charged to the element that started it, as everywhere; its
+    time in a non-mission phase is left out, and an outage is counted in
+    the phase it started in. Outage sequences and durations are not split
+    by phase, so they have no mission-only form."""
+    excluded = [str(p["name"]) for p in phases or [] if p.get("mission") is False]
+    if not excluded:
+        return None
+    mission = {str(p["name"]) for p in phases or [] if p.get("mission") is not False}
+    n = len(trials)
+
+    def total(table: dict[str, dict[Key, Any]], key: Key) -> float:
+        return float(sum(table.get(name, {}).get(key, 0) for name in mission))
+
+    red = [sum(t.phase_red.get(name, 0.0) for name in mission) for t in trials]
+    time = [sum(t.phase_time.get(name, 0.0) for name in mission) for t in trials]
+    outages = [float(sum(sum(t.phase_started.get(name, {}).values())
+                         for name in mission)) for t in trials]
+    failures = [float(sum(sum(t.phase_failures.get(name, {}).values())
+                          for name in mission)) for t in trials]
+    keys = sorted({key for t in trials for name in mission
+                   for key in t.phase_initiated.get(name, {})}
+                  | {key for t in trials for name in mission
+                     for key in t.phase_started.get(name, {})})
+    elements: list[dict[str, Any]] = []
+    for key in keys:
+        mine = [total(t.phase_initiated, key) for t in trials]
+        started = [total(t.phase_started, key) for t in trials]
+        failed = [total(t.phase_failures, key) for t in trials]
+        causes: dict[str, float] = {}
+        for t in trials:
+            for name in mission:
+                for cause, value in (t.phase_initiator_cause.get(name, {})
+                                     .get(key, {}).items()):
+                    causes[cause] = causes.get(cause, 0.0) + value
+        whole = sum(causes.values())
+        shares = prune_causes({c: v / whole for c, v in causes.items()
+                               if v > 0}) if whole else {}
+        elements.append({
+            "kind": key[0], "id": key[1], "name": _label(key, names),
+            "dtci": _ratio_stat(mine, red),
+            "deci": _ratio_stat(started, outages),
+            "fci": _ratio_stat(failed, failures),
+            "red_time": _stat(mine), "outages": _stat(started),
+            "causes": shares,
+            "main_cause": max(shares, key=lambda c: shares[c]) if shares else None,
+        })
+    elements.sort(key=lambda e: (-(e["red_time"]["mean"] or 0.0), e["name"]))
+    cause_time: dict[str, float] = {}
+    for t in trials:
+        for name in mission:
+            for cause, value in t.phase_cause.get(name, {}).items():
+                cause_time[cause] = cause_time.get(cause, 0.0) + value
+    cause_total = sum(cause_time.values())
+    all_red = sum(t.red_time for t in trials)
+    mission_red, mission_time = sum(red), sum(time)
+    return {
+        "phases": sorted(mission), "excluded": excluded,
+        # the share of ALL downtime the mission view leaves out
+        "excluded_share": (1.0 - mission_red / all_red) if all_red > 0 else 0.0,
+        "availability": (1.0 - mission_red / mission_time) if mission_time > 0 else None,
+        "runs_with_outage": sum(1 for value in outages if value),
+        "system": {"red_time": _stat(red), "outages": _stat(outages),
+                   "failure_outages": _stat(failures), "span": _stat(time)},
+        "elements": elements,
+        "causes": ({c: v / cause_total for c, v in cause_time.items() if v > 0}
+                   if cause_total else {}),
+        "runs": n,
+    }
 
 
 #: More system-down intervals than this in one batch are not stored.

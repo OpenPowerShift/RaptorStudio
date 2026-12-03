@@ -879,7 +879,10 @@ class ChartWidget(QWidget):
             return text
         text = self._value(float(row["value"]), 3)
         if _number(row.get("availability")):
-            text += f" (availability {format_value(float(row['availability']), 'percent', 5)})"
+            text += (" (availability "
+                     + str(row.get("availability_text")
+                           or format_value(float(row['availability']), 'percent', 5))
+                     + ")")
         if row.get("mission") is False:
             text += " (non-mission)"
         if row.get("entered") is False:
@@ -2012,11 +2015,21 @@ class ChartWidget(QWidget):
         left = area.left() + gutter
         top = area.top() + 28
         width = max(1.0, area.right() - left)
-        height = max(1.0, area.bottom() - top - 8)
+        scale = spec.provenance.get("colour_scale") or None
+        height = max(1.0, area.bottom() - top - 8 - (20 if scale else 0))
         col_w = width / len(columns)
         row_h = height / len(rows)
         largest = max((float((row.get("cells") or {}).get(c) or 0.0)
                        for row in rows for c in columns), default=0.0)
+
+        def shade(value: float) -> QColor:
+            share = value / largest if largest else 0.0
+            base = QColor(palette["surface"]).lighter()
+            accent = QColor(palette["accent"])
+            return QColor(
+                round(base.red() + (accent.red() - base.red()) * share),
+                round(base.green() + (accent.green() - base.green()) * share),
+                round(base.blue() + (accent.blue() - base.blue()) * share))
         for i, label in enumerate(labels):
             painter.setPen(QColor(palette["muted"]))
             painter.drawText(QRectF(left + i * col_w, area.top(), col_w, 20),
@@ -2034,15 +2047,7 @@ class ChartWidget(QWidget):
                               int(max(1.0, gutter - 10))))
             for j, cause in enumerate(columns):
                 value = float((row.get("cells") or {}).get(cause) or 0.0)
-                share = value / largest if largest else 0.0
-                colour = QColor(palette["surface"]).lighter()
-                colour = QColor(
-                    round(colour.red() + (QColor(palette["accent"]).red()
-                                          - colour.red()) * share),
-                    round(colour.green() + (QColor(palette["accent"]).green()
-                                            - colour.green()) * share),
-                    round(colour.blue() + (QColor(palette["accent"]).blue()
-                                           - colour.blue()) * share))
+                colour = shade(value)
                 painter.fillRect(QRectF(left + j * col_w + 1, y + 1,
                                         col_w - 2, row_h - 2), colour)
                 if col_w >= 38 and row_h >= 18:
@@ -2056,6 +2061,33 @@ class ChartWidget(QWidget):
                               spec.provenance.get("row_kind") or "hierarchy"),
                           str(row.get("name") or ""),
                           f"{row.get('name')} / {cause}: {100 * value:.3g} %")
+        if scale:
+            self._paint_colour_key(painter, scale, largest, shade, palette,
+                                   area.right(), top + height + 6)
+
+    def _paint_colour_key(self, painter, scale, largest, shade, palette,
+                          right: float, y: float) -> None:
+        """A heatmap's colour key under its grid, right-aligned: five
+        swatches from `low` to `high` and what a cell holds (C13)."""
+        fm = QFontMetrics(self.font())
+        fmt = str(scale.get("format") or "percent")
+        low = float(scale.get("low") or 0.0)
+        high = float(scale.get("high") or largest or 0.0)
+        low_text, high_text = format_value(low, fmt, 3), format_value(high, fmt, 3)
+        steps, swatch = 5, 14.0
+        x = right - fm.horizontalAdvance(high_text) - 4 - steps * swatch
+        painter.setPen(QColor(palette["muted"]))
+        painter.drawText(QRectF(x + steps * swatch + 4, y, 80, 14),
+                         Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                         high_text)
+        for i in range(steps):
+            painter.fillRect(QRectF(x + i * swatch, y + 1, swatch, 12),
+                             shade(low + (high - low) * i / (steps - 1)))
+        label = chart_i18n.word(str(scale.get("label") or ""))
+        text = f"{label}  {low_text}" if label else low_text
+        painter.drawText(QRectF(x - 404, y, 400, 14),
+                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                         text)
 
     def _paint_sankey(self, painter, spec, palette, area) -> None:  # noqa: C901, PLR0912, PLR0915
         nodes = list(spec.provenance.get("nodes") or [])

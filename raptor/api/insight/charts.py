@@ -25,7 +25,8 @@ from raptor.api.insight.attribution import CAUSES, CAUSE_LABELS
 from raptor.api.insight.ranking import COMPARE_LIMITS
 from raptor.api.insight.dots import quantile_dots
 from raptor.api.insight import measures
-from raptor.api.insight.axes import FAN_LINE_MIN, current_currency, format_value, pct
+from raptor.api.insight.axes import (FAN_LINE_MIN, current_currency, format_value, pct,
+                                     pct_sig, pct_sigs)
 from raptor.api.run_needs import message
 
 
@@ -113,6 +114,13 @@ def _lead(items: Sequence[tuple[str, float, float | None]],
             f"{who} are indistinguishable (about {pct(mean, 2)} each).")
 
 
+def _downtime_of(attribution: dict) -> str:
+    """What a driver share is a share of: the system's downtime, or only
+    its mission phases' downtime in a mission-only view (C4, C11)."""
+    return ("mission-phase downtime" if attribution.get("phase_scope")
+            else "system downtime")
+
+
 def _pareto_caption(rows: list[dict], attribution: dict,
                     complete: bool = True) -> str:
     if not rows:
@@ -120,8 +128,9 @@ def _pareto_caption(rows: list[dict], attribution: dict,
     named = [r for r in rows if r.get("name") not in _NOT_A_CAUSE]
     lead = (_lead([(r["name"], float(r["dtci"]["mean"] or 0),
                     r["dtci"].get("sem")) for r in named],
+                  # each share names its denominator (C11)
                   lambda name, value: f"{name} causes the largest share "
-                                      f"({pct(value)}).",
+                                      f"({pct(value)} of {_downtime_of(attribution)}).",
                   complete=complete) if named else
             "No single element is behind the downtime.")
     if named and named[0] is not rows[0]:
@@ -998,8 +1007,10 @@ def availability_ladder(ladder: dict[str, Any], target: float | None = None) -> 
         series.append({"name": label, "key": key, "value": entry.get("value"),
                        "source": entry.get("source", "")})
     present = [s for s in series if s["value"] is not None]
-    caption = "; ".join(f"{s['name']} {100 * s['value']:.6g} %"
-                        for s in present) or "No availability reported."
+    shown = pct_sigs([float(s["value"]) for s in present])
+    caption = "; ".join(f"{s['name']} {text}"
+                        for s, text in zip(present, shown, strict=True)
+                        ) or "No availability reported."
     # equal rungs drew three identical bars with no word why
     nothing = [later["name"].split(" (+ ")[-1].rstrip(")")
                for earlier, later in itertools.pairwise(present)
@@ -1192,6 +1203,18 @@ def convergence(per_run: list[dict], field_name: str = "availability",
         from raptor.api.insight.axes import format_value
         return format_value(value, fmt, digits)
 
+    def mean_text(point: dict[str, Any]) -> str:
+        # one precision rule (C12): a share to the decimals its interval
+        # supports ("99.80 % ± 0.03 points", not "99.7991 % ± 0.032")
+        if fmt != "percent":
+            return (f"{shown(float(point['mean']), 6)} ± "
+                    f"{shown(2 * float(point['sem']), 2)}")
+        from raptor.api.insight.axes import interval_decimals
+        half = 2 * float(point["sem"])
+        places = interval_decimals(100 * half)
+        return (f"{pct_sig(float(point['mean']), half_width=half)} ± "
+                f"{100 * half:.{places}f} points")
+
     return ChartSpec(
         "convergence", "Has the run settled?",
         "the band is +/- 2 standard errors; it should stop moving",
@@ -1202,11 +1225,10 @@ def convergence(per_run: list[dict], field_name: str = "availability",
         # as the Story says it: "± 0.25 points (95 %)", not "give or take
         # 0.24 %" (a spread of a percentage is in points)
         caption=(f"After {len(values):,} runs the mean {label or field_name} is "
-                 f"{shown(float(last['mean']), 6)} ± "
-                 + (f"{200 * float(last['sem']):.2g} points" if fmt == "percent"
-                    else shown(2 * float(last['sem']), 2))
-                 + " (2 standard errors, about 95 %)."
-                 + (f" Median {shown(median, 6)}." if median is not None else "")
+                 f"{mean_text(last)} (2 standard errors, about 95 %)."
+                 + ((f" Median {pct_sig(median, half_width=2 * float(last['sem']))}."
+                     if fmt == "percent" else f" Median {shown(median, 6)}.")
+                    if median is not None else "")
                  if last is not None and last["sem"] is not None
                  else "Not enough runs to estimate the error."),
         provenance={"runs": len(values), "measure": field_name,
@@ -1641,7 +1663,9 @@ def annual_fan(periods: dict[str, Any], target: float | None = None) -> ChartSpe
               for row in rows]
     threshold, line = _year_line(periods, target)
     few = len(series) < FAN_LINE_MIN
-    medians = ", ".join(pct(row["p50"]) for row in series)
+    # told apart: three years read "99.7 %, 99.7 %, 99.7 %" (C12)
+    median_texts = pct_sigs([float(row["p50"]) for row in series])
+    medians = ", ".join(median_texts)
     if not series:
         caption = "No complete year in this run."
     elif few:
@@ -1649,7 +1673,7 @@ def annual_fan(periods: dict[str, Any], target: float | None = None) -> ChartSpe
                    f"too few to show a trend; median {medians}.")
     else:
         caption = (f"{len(series)} years; the median moves from "
-                   f"{pct(series[0]['p50'])} to {pct(series[-1]['p50'])}.")
+                   f"{median_texts[0]} to {median_texts[-1]}.")
     runs = periods.get("runs") or 0
     dropped = periods.get("dropped_partial_periods") or 0
     if series and dropped and runs:
@@ -1705,9 +1729,14 @@ def annual_dots(periods: dict[str, Any], target: float | None = None) -> ChartSp
         # a tall stack at the top had no scale: say how many it holds
         top = max(values)
         stacked = sum(1 for v in values if v == top)
-        if stacked > 1:
-            caption += (f" {stacked} of the {len(values)} dots are at "
+        if stacked > 1 and len(values) == n:
+            caption += (f" {stacked} of the {n} run-years are at "
                         f"{pct(top)}.")
+        elif stacked > 1:
+            # a dot is a slice of run-years: "20 of the 20 dots" beside
+            # "100 run-years" counted two things in one sentence
+            caption += (f" {pct(stacked / len(values))} of the run-years are "
+                        f"at {pct(top)}.")
     return ChartSpec(
         "dot_plot", "How often is a year below target?",
         subtitle, "availability",
@@ -1830,8 +1859,7 @@ def hierarchy_scorecard(attribution: dict[str, Any], top: int | None = 8,  # noq
         caption = "This model has no hierarchy roll-up."
     remainder = hier.unassigned_share(attribution)
     if remainder > 0:
-        caption += (f" {pct(remainder)} of system downtime is not inside a "
-                    "hierarchy.")
+        caption += " " + hier.remainder_sentence(remainder)
     if len(found) > len(shown):
         caption += f" Showing {len(shown)} of {len(found)} hierarchies."
     if zeros and any(row["value"] for row in series):
@@ -1848,7 +1876,7 @@ def hierarchy_scorecard(attribution: dict[str, Any], top: int | None = 8,  # noq
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
                     "depth": depth, "dot_max": dot_max,
                     "has_baseline": bool(baseline), "items": len(found),
-                    "cut": cut,
+                    "cut": cut, "remainder": hier.remainder_meta(attribution),
                     "scope": {"kind": "system", "name": "System",
                               "path": ["System"]}},
         scope={"kind": "system", "id": 0, "name": "System", "path": ["System"]})
@@ -1889,8 +1917,7 @@ def hierarchy_pareto(attribution: dict[str, Any],
                  if not float((item.get("dtci") or {}).get("mean") or 0.0)]
         remainder = hier.unassigned_share(attribution)
         if remainder > 0:
-            caption += (f" {pct(remainder)} of system downtime is not inside a "
-                        "hierarchy.")
+            caption += " " + hier.remainder_sentence(remainder)
         if len(ranked) > len(rows):
             caption += f" Showing {len(rows)} of {len(ranked)} hierarchies."
         if zeros:
@@ -1940,7 +1967,9 @@ def hierarchy_pareto(attribution: dict[str, Any],
                               "value": float(part.get("share") or 0.0),
                               "share": float(part.get("share") or 0.0)}
                              for part in all_parts[top:]]),
-                    "row_kind": "hierarchy" if row is None else "element"})
+                    "row_kind": "hierarchy" if row is None else "element",
+                    "remainder": (hier.remainder_meta(attribution)
+                                  if row is None else None)})
     return hier.annotate(spec, meta)
 
 
@@ -2392,6 +2421,16 @@ def hierarchy_delta(attribution: dict[str, Any],
 HEATMAP_CELLS = "Each cell is a share of that row's downtime."
 
 
+def _colour_scale(matrix: list[dict[str, Any]], columns: Sequence[str],
+                  label: str) -> dict[str, Any]:
+    """A heatmap's colour key (C13: no scale said what a colour meant):
+    the palest colour is `low`, the darkest `high` (the largest cell, as
+    both renderers shade), `label` what a cell holds."""
+    high = max((float((row.get("cells") or {}).get(c) or 0.0)
+                for row in matrix for c in columns), default=0.0)
+    return {"low": 0.0, "high": high, "label": label, "format": "percent"}
+
+
 def _mostly(name: str, cells: dict[str, float]) -> str:
     """"X is mostly C (N % of its downtime)." for a heatmap's top row, or
     "All of X's downtime is C." when it prints as 100 % ("mostly" beside
@@ -2447,9 +2486,15 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                    if matrix and matrix[0]["cells"] else
                    "No hierarchy has downtime in these runs.")
         remainder = hier.unassigned_share(attribution)
+        left = hier.remainder_causes(attribution)
+        if remainder > 0 and left and (depth or 1) == 1:
+            # drawn as its own last row so the rows cover all the downtime
+            # (C8: the heatmap left it out); never the caption's subject
+            matrix.append({"name": hier.REMAINDER, "path": hier.REMAINDER,
+                           "kind": "hierarchy", "remainder": True,
+                           "cells": left, "total": remainder})
         if remainder > 0:
-            caption += (f" {pct(remainder)} of system downtime is not inside a "
-                        "hierarchy.")
+            caption += " " + hier.remainder_sentence(remainder)
     spec = ChartSpec(
         "heatmap", "Hierarchy by cause" if row is None else f"Causes inside {row['name']}",
         "each row adds to 100 % of that hierarchy's downtime"
@@ -2459,7 +2504,11 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                     "row_label": "hierarchy",
                     "columns": [{"key": cause, "label": CAUSE_LABELS.get(cause, cause)}
                                 for cause in columns],
-                    "scope": meta, "depth": depth})
+                    "scope": meta, "depth": depth,
+                    "remainder": (hier.remainder_meta(attribution)
+                                  if row is None else None),
+                    "colour_scale": _colour_scale(matrix, columns,
+                                                  "share of the row's downtime")})
     return hier.annotate(spec, meta)
 
 
@@ -2518,6 +2567,9 @@ def hierarchy_phase_heatmap(attribution: dict[str, Any],
         caption = f"No downtime inside {row['name']} is split by phase."
     else:
         caption = "No hierarchy has downtime in these runs."
+    remainder = hier.unassigned_share(attribution) if row is None else 0.0
+    if remainder > 0:
+        caption += " " + hier.remainder_sentence(remainder)
     spec = ChartSpec(
         "heatmap",
         "Hierarchy by phase" if row is None else f"Phases inside {row['name']}",
@@ -2531,7 +2583,11 @@ def hierarchy_phase_heatmap(attribution: dict[str, Any],
                                                   if phase_mission.get(name) is False
                                                   else "")}
                                 for name in columns],
-                    "row_kind": "hierarchy", "scope": meta, "depth": depth})
+                    "row_kind": "hierarchy", "scope": meta, "depth": depth,
+                    "remainder": (hier.remainder_meta(attribution)
+                                  if row is None else None),
+                    "colour_scale": _colour_scale(matrix, columns,
+                                                  "share of the row's downtime")})
     return hier.annotate(spec, meta)
 
 
@@ -2540,7 +2596,7 @@ def hierarchy_anatomy(attribution: dict[str, Any],
     """Outage paths grouped by hierarchy at the top."""
     source, row, meta = _hierarchy_context(attribution, hierarchy)
     if row is not None:
-        spec = outage_anatomy(source)
+        spec = outage_anatomy(source, within=str(row["name"]))
         spec.title = f"Outage paths inside {row['name']}"
         spec.subtitle = "first step: the element; next: what kept it down"
         return hier.annotate(spec, meta)
@@ -2549,7 +2605,7 @@ def hierarchy_anatomy(attribution: dict[str, Any],
     for seq in source.get("sequences") or []:
         first = (seq.get("steps") or [{}])[0]
         hierarchy = (first.get("hierarchy_path") or first.get("hierarchy")
-                     or "(no hierarchy)")
+                     or hier.REMAINDER)
         cause = first.get("cause") or "other"
         entry = grouped.setdefault((hierarchy, cause), [0.0, 0.0])
         entry[0] += float(seq.get("share") or 0.0)
@@ -2563,19 +2619,33 @@ def hierarchy_anatomy(attribution: dict[str, Any],
         sorted(grouped.items(), key=lambda kv: -kv[1][0])
     ], max_depth=1)
     series = [{"column": cell.depth, "label": cell.element, "cause": cell.cause,
-               "value": cell.height, "outages": cell.outages}
+               "value": cell.height, "outages": cell.outages,
+               **({"remainder": True} if cell.element == hier.REMAINDER else {})}
               for cell in cells]
+    # the remainder is drawn, so the column adds up, but it is not a
+    # hierarchy: it never leads (C8: "(no hierarchy) starts the largest share")
+    named = sorted(((name, value) for name, value in totals.items()
+                    if name != hier.REMAINDER), key=lambda kv: -kv[1])
+    if named:
+        caption = _lead([(name, value, None) for name, value in named],
+                        lambda name, value: f"{name} starts the largest share "
+                                            f"({pct(value)} of system downtime).")
+    elif totals:
+        caption = "No hierarchy has downtime in these runs."
+    else:
+        caption = "No outage was recorded."
+    remainder = totals.get(hier.REMAINDER, 0.0)
+    if remainder > 0:
+        caption += " " + hier.remainder_sentence(remainder)
     return ChartSpec(
         "icicle", "Outage paths across hierarchies",
         "each block is a hierarchy; colour = what started its outages",
         "hierarchy", "share of downtime", series=series,
-        caption=(_lead([(name, value, None) for name, value in
-                        sorted(totals.items(), key=lambda kv: -kv[1])],
-                       lambda name, value: f"{name} starts the largest share "
-                                           f"({pct(value)} of downtime).")
-                 if totals else "No outage was recorded."),
+        caption=caption,
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
-                    "single_column": True, "row_kind": "hierarchy"},
+                    "single_column": True, "row_kind": "hierarchy",
+                    "remainder": ({"name": hier.REMAINDER, "share": remainder}
+                                  if remainder > 0 else None)},
         scope={"kind": "system", "id": 0, "name": "System", "path": ["System"]})
 
 
@@ -2703,6 +2773,7 @@ def hierarchy_ribbon(attribution: dict[str, Any], run: int = 1,
     unit = " h" if units.lower().startswith("hour") else (
         f" {units}" if units else "")
     attributed = sum(row["downtime"] for row in rows)
+    named = len(rows)
     runs = (attribution.get("outages") or {}).get("runs") or []
     red = (runs[run - 1].get("red") or []
            if 0 < run <= len(runs) else [])
@@ -2712,20 +2783,29 @@ def hierarchy_ribbon(attribution: dict[str, Any], run: int = 1,
     if row is None and system_down > attributed + 1e-9:
         covered = [list(pair) for item in rows for pair in item.get("red") or []]
         left = _subtract_intervals(system_pairs, covered)
-        rows.append({"name": "Not in a hierarchy", "label": "Not in a hierarchy",
+        rows.append({"name": hier.REMAINDER, "label": hier.REMAINDER,
+                     "remainder": True,
                      "hierarchy_id": 0, "start": rows[0]["start"],
                      "end": rows[0]["end"], "red": left,
                      "downtime": sum(b - a for a, b in left),
                      "span": rows[0]["span"]})
+    # the remainder row is not a hierarchy: "3 hierarchies" counted it (C8)
     if attributed <= 0 and system_down > 0:
         caption = (f"No downtime in this run is attributed to the named "
-                   f"hierarchies; the unassigned row is the "
-                   f"{_quantity(system_down, unit)} the system was down.")
+                   f"hierarchies; the system was down "
+                   f"{_quantity(system_down, unit)}.")
     else:
-        caption = (f"{len(rows)} {'hierarchy' if len(rows) == 1 else 'hierarchies'}; "
+        caption = (f"{named} {'hierarchy' if named == 1 else 'hierarchies'}; "
                    f"{_quantity(attributed, unit)} of downtime attributed to them"
                    + (f" (system down {_quantity(system_down, unit)})."
                       if system_down > attributed else "."))
+    remainder = (max(0.0, system_down - attributed) / system_down
+                 if row is None and system_down > 0 else 0.0)
+    if remainder > 1e-9:
+        # this run's share, not the batch's: the scorecard's figure beside
+        # a different one in the same words would read as a contradiction
+        caption += (f" {pct(remainder)} of this run's downtime is not inside "
+                    "a hierarchy.")
     spec = ChartSpec(
         "ribbon", (f"When was each hierarchy down? (run {run})" if row is None
                   else f"When was {row['name']} down? (run {run})"),
@@ -2735,12 +2815,14 @@ def hierarchy_ribbon(attribution: dict[str, Any], run: int = 1,
         f"simulated time ({units})" if units else "simulated time",
         "hierarchies", series=rows, caption=caption,
         provenance={"runs": attribution.get("runs", 0), "format": "",
-                    "time_units": units, "system_downtime": system_down},
+                    "time_units": units, "system_downtime": system_down,
+                    "remainder": ({"name": hier.REMAINDER, "share": remainder}
+                                  if remainder > 1e-9 else None)},
         scope=hier.scope_meta(attribution, row) if row is not None else
         {"kind": "selection", "id": 0,
-         "name": (f"{len(rows)} hierarchy" if len(rows) == 1
-                  else f"{len(rows)} hierarchies"),
-         "path": [str(item.get("name") or "") for item in rows]})
+         "name": (f"{named} hierarchy" if named == 1
+                  else f"{named} hierarchies"),
+         "path": [str(item.get("name") or "") for item in rows[:named]]})
     return spec
 
 
@@ -2861,6 +2943,16 @@ def _treemap(items: list[dict[str, Any]], *, title: str, subtitle: str,
                      series=series, caption=caption, provenance=provenance)
 
 
+def _availability_text(row: dict[str, Any]) -> str:
+    """A phase's availability as chart text: to the decimals its ±2
+    standard errors support, else three significant figures."""
+    value = row.get("availability")
+    if value is None:
+        return ""
+    sem = row.get("availability_sem")
+    return pct_sig(float(value), half_width=2 * float(sem) if sem else None)
+
+
 def phase_downtime(attribution: dict[str, Any]) -> ChartSpec:
     """Which mission phase the downtime falls in, with each phase's
     availability, in the model's phase order."""
@@ -2873,6 +2965,9 @@ def phase_downtime(attribution: dict[str, Any]) -> ChartSpec:
                "sem": r.get("share_sem"),
                "availability": r["availability"],
                "availability_sem": r.get("availability_sem"),
+               # the bar label's text, to the decimals its interval
+               # supports (C12: "availability 99.738 %")
+               "availability_text": _availability_text(r),
                "mission": r.get("mission"),
                "entered": mean(r.get("time")) > 0,
                "phase_time": mean(r.get("time")),
@@ -2900,7 +2995,7 @@ def phase_downtime(attribution: dict[str, Any]) -> ChartSpec:
                     key=lambda r: r["availability"], default=None)
         if worst is not None:
             caption = (f"{worst['name']} has the lowest availability of the "
-                       f"mission phases ({100 * worst['availability']:.4g} %) "
+                       f"mission phases ({_availability_text(worst)}) "
                        f"and {pct(worst['share_of_downtime'])} of all downtime")
             named = [d for d in worst.get("drivers") or []
                      if d.get("name") not in _NOT_A_CAUSE]
@@ -2969,7 +3064,9 @@ def phase_cause_heatmap(attribution: dict[str, Any]) -> ChartSpec:
                     "row_label": "phase", "row_kind": "phase",
                     "columns": [{"key": cause,
                                  "label": CAUSE_LABELS.get(cause, cause)}
-                                for cause in columns]})
+                                for cause in columns],
+                    "colour_scale": _colour_scale(series, columns,
+                                                  "share of the row's downtime")})
 
 
 def downtime_treemap(attribution: dict[str, Any], *, width: float = 1000.0,
@@ -3060,9 +3157,11 @@ def cost_treemap(costs: list[dict[str, Any]], *, width: float = 1000.0,
                            else _needs("cost")))
 
 
-def outage_anatomy(attribution: dict[str, Any], max_columns: int = 6
-                   ) -> ChartSpec:
-    """What outages look like: the ordered steps that start and prolong them."""
+def outage_anatomy(attribution: dict[str, Any], max_columns: int = 6,
+                   within: str | None = None) -> ChartSpec:
+    """What outages look like: the ordered steps that start and prolong them.
+    `within` names the hierarchy or tag the shares are of (a scoped
+    attribution's sequences are shares of its downtime, not the system's)."""
     tracks: dict[tuple, dict[str, Any]] = {}
     for sequence in attribution.get("sequences") or []:
         steps = (sequence.get("steps") or [])[:max_columns]
@@ -3084,8 +3183,12 @@ def outage_anatomy(attribution: dict[str, Any], max_columns: int = 6
         "icicle", "What an outage looks like",
         "each column is the next step; width = share of downtime",
         "step", "share of downtime", series=series,
-        caption=(f"The commonest start is {series[0]['label']} "
-                 f"({pct(left)} of downtime)."
+        # an element and how it started: a share of system downtime that
+        # is not the element's own pareto share (C11)
+        caption=(f"The commonest start is {series[0]['label']}, "
+                 f"{CAUSE_LABELS.get(series[0]['cause'], series[0]['cause']).lower()}: "
+                 f"outages that began this way hold {pct(left)} of "
+                 + (f"{within}'s downtime." if within else "system downtime.")
                  if series else nothing_down(attribution)),
         provenance={"runs": attribution.get("runs", 0), "format": "percent",
                     "sequences": len(attribution.get("sequences") or [])})
@@ -3134,8 +3237,8 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200
         "ribbon", "Run-to-run system state", subtitle,
         f"simulated time ({units})" if units else "simulated time", "runs",
         series=rows,
-        caption=(f"{runs_text(len(runs))}; best {pct(1 - best)} up, "
-                 f"worst {pct(1 - worst)} up."),
+        caption=(f"{runs_text(len(runs))}; best {pct_sigs([1 - best, 1 - worst])[0]} up, "
+                 f"worst {pct_sigs([1 - best, 1 - worst])[1]} up."),
         provenance={"runs": attribution.get("runs", len(runs)),
                     "shown": len(rows)})
 
@@ -3434,6 +3537,14 @@ CHARTS = {
 }
 
 #: Charts that need the hierarchy roll-up from an attributed run.
+#: The charts `scope="mission"` can draw: those built from per-element
+#: shares and causes, which the attribution keeps per phase. Outage
+#: sequences (outage-anatomy), durations and the hierarchy roll-up are not
+#: split by phase.
+MISSION_SCOPE_CHARTS = frozenset({
+    "downtime-pareto", "downtime-waterfall", "frequency-duration",
+    "downtime-treemap"})
+
 HIERARCHY_CHARTS = frozenset(
     name for name in CHARTS if name.startswith("hierarchy-")) | {
         "capacity-sankey"}
@@ -3527,8 +3638,13 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 depth: int | None = None,
                 by_hierarchy: bool = True,
                 show_delivered: bool = True,
-                capacity_target: float | None = None) -> ChartSpec:
+                capacity_target: float | None = None,
+                phase_scope: str | None = None) -> ChartSpec:
     """Build one chart by name, from whichever inputs it needs.
+
+    `phase_scope="mission"` restricts the driver charts
+    (`MISSION_SCOPE_CHARTS`) to the mission phases, the left-out share
+    stated in the caption; "all" (or None) is every phase.
 
     `target` is the availability target; `capacity_target` (a fraction of
     the generated flow) is drawn on the capacity charts over time and
@@ -3550,6 +3666,21 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         raise ValueError(
             f"unknown chart {name!r}; known charts: {', '.join(sorted(CHARTS))}")
     has_one = hierarchy not in (None, "", 0, "0")
+    mission_only = phase_scope not in (None, "", "all")
+    if mission_only:
+        from raptor.api.insight import drivers
+        if phase_scope != "mission":
+            raise ValueError(f"scope must be one of {', '.join(drivers.SCOPES)}; "
+                             f"got {phase_scope!r}")
+        if name not in MISSION_SCOPE_CHARTS:
+            raise ValueError(
+                f"scope='mission' is only available for "
+                f"{', '.join(sorted(MISSION_SCOPE_CHARTS))}: {name} reads data "
+                "that is not split by phase")
+        if has_one or hierarchies:
+            raise ValueError("pass a hierarchy or scope='mission', not both")
+        if attribution is not None:
+            attribution = drivers.scoped(attribution, phase_scope)
     if has_one and hierarchies:
         raise ValueError("pass hierarchy for one scope, or hierarchies for a "
                          "comparison, not both")
@@ -3755,7 +3886,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "phase-cause-heatmap": lambda: phase_cause_heatmap(need_attribution()),
         "lost-capacity-treemap": lambda: lost_capacity_treemap(need_attribution()),
         "cost-treemap": lambda: cost_treemap(element_cost_rows()),
-        "outage-anatomy": lambda: outage_anatomy(need_attribution()),
+        "outage-anatomy": lambda: outage_anatomy(
+            need_attribution(), within=str(row["name"]) if row is not None else None),
         "ensemble-ribbon": lambda: ensemble_ribbon(need_attribution()),
         "lost-capacity-pareto": lambda: lost_capacity_pareto(
             need_attribution()),
@@ -3768,7 +3900,21 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         "annual-capacity-fan": lambda: annual_capacity_fan(
             need_years(), capacity_target),
     }
+    if mission_only and name == "downtime-waterfall":
+        # the ladder is every phase's Red time: the mission view steps down
+        # to the mission phases' own availability, by their causes
+        builders[name] = lambda: downtime_waterfall(
+            need_attribution(),
+            (need_attribution().get("phase_scope") or {}).get("availability"),
+            target)
     spec = builders[name]()
+    if mission_only:
+        from raptor.api.insight.drivers import mission_note
+        source_scope = (attribution or {}).get("phase_scope") or {}
+        note = mission_note(attribution or {})
+        spec.caption = f"{spec.caption} {note}".strip()
+        spec.subtitle = _with_note(spec.subtitle, "mission phases only")
+        spec.provenance = {**(spec.provenance or {}), "phase_scope": source_scope}
     if row is not None:
         if name == "outage-anatomy":
             note = ("Shares are of the selected hierarchy's downtime."

@@ -176,7 +176,7 @@ def test_the_group_holds_every_item_within_the_rule_of_the_top_one():
 
 def test_a_clear_leader_keeps_the_old_sentence():
     assert _downtime([0.6, 0.3, 0.1], [0.01] * 3).caption == \
-        "Chlorine causes the largest share (60 %)."
+        "Chlorine causes the largest share (60 % of system downtime)."
     assert _cost([50_000.0, 30_000.0, 20_000.0]).caption == \
         "Chlorine carries the largest cost (50 %)."
 

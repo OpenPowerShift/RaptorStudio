@@ -598,7 +598,10 @@ def _pareto(spec: ChartSpec, area: _Box) -> list[str]:  # noqa: C901
             return text
         text = format_value(float(row["value"]), fmt, 3)
         if _number(row.get("availability")):
-            text += f" (availability {format_value(float(row['availability']), 'percent', 5)})"
+            text += (" (availability "
+                     + str(row.get("availability_text")
+                           or format_value(float(row['availability']), 'percent', 5))
+                     + ")")
         if row.get("mission") is False:
             text += " (non-mission)"
         if row.get("entered") is False:
@@ -1573,7 +1576,8 @@ def _heatmap(spec: ChartSpec, area: _Box) -> list[str]:
     left = area.left + fm_gutter
     top = area.top + 30
     width = max(1.0, area.right - left)
-    height = max(1.0, area.bottom - top - 12)
+    scale = spec.provenance.get("colour_scale") or None
+    height = max(1.0, area.bottom - top - 12 - (18 if scale else 0))
     col_w = width / len(columns)
     row_h = height / len(rows)
     largest = max((float((row.get("cells") or {}).get(c) or 0.0)
@@ -1598,6 +1602,31 @@ def _heatmap(spec: ChartSpec, area: _Box) -> list[str]:
                 out.append(_text(x + col_w / 2, y + row_h / 2 + 4,
                                  f"{100 * value:.0f}%", size=9,
                                  anchor="middle", colour=ink))
+    if scale:
+        out += _colour_key(scale, largest, area.right, top + height + 8)
+    return out
+
+
+def _colour_key(scale: dict, largest: float, right: float, y: float) -> list[str]:
+    """A heatmap's colour key under its grid, right-aligned: five swatches
+    from `low` to `high` with their values and what a cell holds (C13)."""
+    steps, swatch = 5, 14.0
+    high = float(scale.get("high") or largest or 0.0)
+    low = float(scale.get("low") or 0.0)
+    fmt = str(scale.get("format") or "percent")
+    high_text = format_value(high, fmt, 3)
+    x = right - _width(high_text) * 0.8 - 4 - steps * swatch
+    out = [_text(x - 4, y + 10, format_value(low, fmt, 3), size=9, anchor="end",
+                 colour=MUTED)]
+    for i in range(steps):
+        value = low + (high - low) * i / (steps - 1)
+        out.append(_rect(x + i * swatch, y, swatch, 12, _heat_colour(value, largest)))
+    out.append(_text(x + steps * swatch + 4, y + 10, high_text, size=9,
+                     colour=MUTED))
+    label = str(scale.get("label") or "")
+    if label:
+        out.append(_text(x - 8 - _width(format_value(low, fmt, 3)) * 0.8, y + 10,
+                         label, size=9, anchor="end", colour=MUTED))
     return out
 
 

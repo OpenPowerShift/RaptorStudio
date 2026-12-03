@@ -3247,5 +3247,13 @@
   "%1 member · %2 element started outages": "%1 membro · %2 elemento iniciou interrupções",
   "each dot a slice of runs": "cada ponto, uma fatia das execuções",
   "The results appear here after Run, one column per model.": "Os resultados aparecem aqui depois de Executar, uma coluna por modelo.",
-  "Save Model As": "Salvar modelo como"
+  "Save Model As": "Salvar modelo como",
+  "%1 starts the largest share (%2 of system downtime).": "%1 inicia a maior parcela (%2 do tempo de inatividade do sistema).",
+  "The commonest start is %1, %2: outages that began this way hold %3 of system downtime.": "O início mais comum é %1, %2: as interrupções que começaram assim somam %3 do tempo de inatividade do sistema.",
+  "The commonest start is %1, %2: outages that began this way hold %3 of %4's downtime.": "O início mais comum é %1, %2: as interrupções que começaram assim somam %3 da inatividade de %4.",
+  "%1 of this run's downtime is not inside a hierarchy.": "%1 da inatividade desta execução não está dentro de uma hierarquia.",
+  "No downtime in this run is attributed to the named hierarchies; the system was down %1.": "Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; o sistema ficou parado %1.",
+  "%1 of the %2 run-years are at %3.": "%1 das %2 execuções-ano estão em %3.",
+  "%1 of the run-years are at %2.": "%1 das execuções-ano estão em %2.",
+  "share of the row's downtime": "parcela da inatividade da linha"
 }
