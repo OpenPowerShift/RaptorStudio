@@ -332,3 +332,44 @@ def test_raptor_render_passes_its_seed_and_capacity_rule_to_the_run(tmp_path, mo
                  "downtime-share", "-n", "2", "--seed", "5",
                  "--capacity-rule", "marginal"]) == 0
     assert seen == {"seed": 5, "rule": "marginal"}
+
+
+def test_annotation_z_bands_match_the_canvas(tmp_path):
+    """User testing Finding 7: the SVG drew every annotation after the
+    elements, while the canvas (and so the PNG) honours z: links and
+    hierarchy ovals sit at -1, elements at 0."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=50, h=20)   # default z -50
+    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=50, h=20, z=-0.5)
+    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=50, h=20, z=40)
+    svg, meta = render_svg(ws.get(mid).rbd)
+    assert meta["annotations_drawn"] == 3
+    order = [g.get("class") + ":" + (g.get("data-z-band") or "")
+             for g in ET.fromstring(svg).findall("svg:g", NS)]
+    assert order.index("annotations:behind-links") < order.index("links:")
+    assert order.index("links:") < order.index("annotations:behind-elements")
+    assert order.index("annotations:behind-elements") < order.index("elements:")
+    assert order.index("elements:") < order.index("annotations:front")
+    for band, text in (("behind-links", "behind"), ("behind-elements", "between"),
+                       ("front", "front")):
+        group = ET.fromstring(svg).find(f"svg:g[@data-z-band='{band}']", NS)
+        assert [t.text for t in group.iter("{http://www.w3.org/2000/svg}tspan")] == [text]
+
+
+def test_blocks_carry_the_canvas_parameter_lines():
+    """User testing Finding 8: the PNG draws "MTTF …"/"MTTR …" under a
+    block's name; the SVG dropped them."""
+    from raptor.api.build import build_from_spec, series
+    from raptor.core.fileio.typed import block_from_row
+    from raptor.gui.ui.block_labels import sublabel
+    rbd = build_from_spec(series(1))
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows if r["ID"] != "0")
+    expected = sublabel(block_from_row(row), units="hours")
+    assert expected and expected[0].startswith("MTTF ") and expected[1].startswith("MTTR ")
+    svg, _ = render_svg(rbd)
+    group = ET.fromstring(svg).find(f".//svg:g[@id='block-{row['ID']}']", NS)
+    texts = [t.text for t in group.findall("svg:text", NS)]
+    assert texts == ["Block1", *expected]
