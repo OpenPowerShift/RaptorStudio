@@ -406,3 +406,20 @@ def test_closing_a_running_sweep_leaves_it_ready_to_run_again(win, monkeypatch):
     assert win._open_sweep_dialog() is d
     assert d._run_btn.isEnabled() and not d._stop_btn.isEnabled()
     assert d._progress.format().startswith("Stopped")
+
+
+def test_running_banner_names_cores_as_the_setting_still_live(win, monkeypatch):
+    """G13: the banner said every run setting was locked beside a Cores
+    hint saying it "takes effect while the run is going"."""
+    monkeypatch.setattr(win, "_run_or_step_active", lambda: True)
+    monkeypatch.setattr(win, "_run_in_progress", True, raising=False)
+    monkeypatch.setattr(win, "_bg_state", {"workers": 4, "done": False},
+                        raising=False)
+    win._update_readiness()
+    text = win._run_panel._readiness.text()
+    assert "Run settings except Cores are locked until it finishes." in text
+    win._bg_state = {"workers": 1, "done": False}
+    win._update_readiness()
+    assert "Run settings are locked until it finishes." in \
+        win._run_panel._readiness.text()
+    monkeypatch.undo()          # before `win` closes: no run is left "on"

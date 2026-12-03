@@ -693,12 +693,20 @@ class RunExperimentMixin:
                     "■ Step session in progress — Finish or Terminate to "
                     "run again.")
                 return
-            paused = bool((getattr(self, "_bg_state", None) or {}).get(
-                "paused"))
+            state = getattr(self, "_bg_state", None) or {}
+            paused = bool(state.get("paused"))
+            # Cores stays live on a multi-core batch (`_sync_cores_box`);
+            # the banner said every setting was locked beside a Cores hint
+            # saying "Takes effect while the run is going".
+            cores_live = bool(getattr(self, "_run_in_progress", False)
+                              and not state.get("done")
+                              and int(state.get("workers", 1)) > 1)
             panel.set_readiness(
                 False,
                 f"{'⏸ Paused' if paused else '▶ Running'} — {summary}. "
-                "Run settings are locked until it finishes.")
+                + ("Run settings except Cores are locked until it finishes."
+                   if cores_live else
+                   "Run settings are locked until it finishes."))
             return
         if issues:
             # The count and a way to the list -- the Issues list is where
