@@ -43,8 +43,8 @@ anywhere else buys almost nothing.
 
 === Open the model
 
-Load `models/VanFlat.rbds`. In **Model → Project Settings**, tick
-**Weak Link analysis** and Apply. That one checkbox tells the engine
+Load `models/VanFlat.rbds`. In the **Run panel** (*Simulate → Run
+Settings…*), tick **Weak Link** under Analysis. That one checkbox tells the engine
 to keep a per-part timesheet: hours running, hours under repair, per
 trial.
 

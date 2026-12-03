@@ -1868,8 +1868,14 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         v = self._diagram_dock.view
         apply_row_edits(v, "SYSTEM_DATA", 0, row, list(updates.items()),
                         "System settings")
-        # The edit came from the Inspector page itself: do not rebuild it
-        # (that would reset scroll and focus on every stream change).
+        self._after_system_settings_edit()
+        self._statusbar.showMessage("System settings updated", 4000)
+
+    def _after_system_settings_edit(self) -> None:
+        """Refresh every readout of SYSTEM_DATA after an edit to it (the
+        Inspector page, the Run panel or the Project Settings dialog)."""
+        # Do not rebuild the Inspector page here (that would reset scroll
+        # and focus on every stream change made in it).
         self._sync_settings_from_model(refresh_inspector=False)
         units = self._current_units()
         if hasattr(self, "_units_chip"):
@@ -1878,7 +1884,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Inspector's field labels and the Data Tables' time columns.
         self._inspector.set_rbd(self._rbd)
         self._data_tables.set_units(units)
-        self._statusbar.showMessage("System settings updated", 4000)
 
     def _on_system_comment_changed(self, text: str) -> None:
         """Write the system comment through the undoable row writer."""
@@ -3601,11 +3606,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             view.hover_inspector = None
 
     def _show_system_config(self):
-        """Legacy modal entry point (kept for old test harnesses).
-
-        The GUI command goes to `_open_project_settings`, which uses the
-        Inspector. Nothing in the ribbon/menu should call this.
-        """
+        """Model ▸ Project Settings: the OK / Cancel / Help dialog
+        (`dialogs.show_system_config`)."""
         from raptor.gui.ui import dialogs
         dialogs.show_system_config(self)
 
@@ -3633,17 +3635,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             dock.raise_()
 
     def _open_project_settings(self):
-        """Project Settings is the Inspector page, not a modal.
+        """Project Settings is its own dialog with OK / Cancel / Help.
 
-        The old modal duplicated run settings, analyses and thresholds
-        and applied an all-or-nothing set of edits. The Inspector is
-        already bound to the same model and stays open beside the canvas.
+        It was a mode of the Inspector, which the next canvas click
+        replaced, with no way to close or cancel it (user testing G23).
         """
-        self._inspector_dock.show()
-        self._inspector_dock.raise_()
-        self._inspector.show_system_config()
-        self._statusbar.showMessage(
-            "Project Settings opened in the Inspector", 4000)
+        self._show_system_config()
 
     def _edit_block_defaults(self):
         from raptor.gui.ui import dialogs

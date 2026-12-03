@@ -232,13 +232,11 @@ class RibbonBuilders(_Base):
         self._align_btn = group.add_action(self._align_action, large=True)
 
     def _build_trials_box(self, group) -> None:
-        """Simulate > Run: the trial count, editable beside Run.
+        """Simulate > Run: the trial count beside Run, as a read-out.
 
-        It was a read-only read-out (the value was once editable in three
-        places that drifted apart). There is one writer now,
-        `_set_exp_field`; this box and the Run panel are both its callers
-        and both follow the setting, so editing it here cannot drift --
-        and a read-only number beside the Run button read as broken."""
+        The Run panel is the only editor of trials (user testing G29: two
+        editors for one value on one tab). This box only shows the value
+        the next run will use."""
         self._run_count_spin = QSpinBox()
         self._run_count_spin.setRange(1, 1_000_000)
         self._run_count_spin.setValue(1)

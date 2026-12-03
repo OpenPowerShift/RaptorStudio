@@ -211,7 +211,7 @@ What does this say?
   familiar bell curve.
 * *Repair* says `None` for all three. When one of these parts dies, it
   stays dead. There is no repair shop in the woods.
-* The simulation settings (in *Model Explorer → Project Settings*)
+* The run settings (in the *Run panel*, *Simulate → Run Settings…*)
   say: stop at **48 hours**, do **10 trials**.
 
 === Run it

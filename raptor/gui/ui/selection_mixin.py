@@ -37,6 +37,7 @@ class SelectionMixin(_Base):
         _pending_block_selection: int | None
         _pending_inspector_selection: tuple[str, int] | None
         _statusbar: PySide6.QtWidgets.QStatusBar
+        def _open_project_settings(self) -> None: ...
 
     def _queue_inspector_selection(self, kind: str, oid: int) -> None:
         """Queue one Inspector rebuild on the debounce timer (see
@@ -153,7 +154,8 @@ class SelectionMixin(_Base):
         self._select_canvas_item(v._event_items.get(event_id))
 
     def _on_explorer_sysconfig_selected(self):
-        self._inspector.show_system_config()
+        """The Explorer's Project Settings entry opens the dialog."""
+        self._open_project_settings()
 
     def _note_shared_name(self, kind: str, name: str, source: tuple) -> None:
         """Elements may share a name (Raptor 7's own FactoryDemo has two `CMD_5000`), so a rename is never refused;

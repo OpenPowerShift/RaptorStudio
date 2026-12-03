@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
@@ -18,8 +19,8 @@ from raptor.gui.resources.design_tokens import px as _scaled
 from raptor.gui.ui import filedialogs as fdg
 from raptor.gui.ui import settings
 from raptor.gui.resources.scale import SCALE_STEPS, normalise_scale
-from raptor.gui.ui.diagram_commands import apply_row_edits
 from raptor.gui.ui.main_window import _TERMINATION_CHOICES
+from raptor.gui.ui.diagram_commands import apply_row_edits
 from raptor.gui.ui.modality import exec_dialog
 from raptor.gui.ui.qtcompat import req
 from raptor.gui.ui import msgbox
@@ -425,6 +426,11 @@ class _SectionPages(QWidget):
         self._scroll.setWidget(body)
         row.addWidget(self._scroll, 1)
         self._titles: list[tuple[QLabel, QWidget]] = []
+        #: Sections kept hidden whatever the filter says (Developer, until
+        #: "Show developer options" is ticked), and what the filter last
+        #: asked for each section, so un-gating restores it.
+        self._gated: set[int] = set()
+        self._wanted: dict[int, bool] = {}
 
     def addTab(self, page: QWidget, title: str) -> int:
         head = QLabel(title)
@@ -457,10 +463,21 @@ class _SectionPages(QWidget):
         return self._titles[i][0].text()
 
     def set_section_visible(self, i: int, on: bool) -> None:
+        self._wanted[i] = on
+        on = on and i not in self._gated
         head, page = self._titles[i]
         head.setVisible(on)
         page.setVisible(on)
         self._nav.item(i).setHidden(not on)
+
+    def set_section_gated(self, i: int, gated: bool) -> None:
+        """Hide section *i* (gated) or let it show again, whatever the
+        filter box says."""
+        if gated:
+            self._gated.add(i)
+        else:
+            self._gated.discard(i)
+        self.set_section_visible(i, self._wanted.get(i, True))
 
     def _jump(self, i: int) -> None:
         if 0 <= i < len(self._titles):
@@ -612,6 +629,10 @@ def _store_developer_rows(readers: dict) -> None:
     dev_settings.store({k: r() for k, r in readers.items()})
 
 
+#: Settings key: whether Preferences shows its Developer section.
+SHOW_DEVELOPER_KEY = "preferences/show_developer"
+
+
 def show_preferences(win):
     """Preferences, in sections by SCOPE on one scrolling page (a list on the left jumps to a section).
 
@@ -620,11 +641,15 @@ def show_preferences(win):
     per-run engine intervals -- so "where does this save?" had no answer
     visible in the UI. Now the tab a setting is on IS the answer:
 
-    * **New models**  -- what a freshly created model starts with
-      (application scope; seeds every new file)
+    * **Appearance**  -- theme, scale, language, chart palette
     * **Working**     -- how the app treats files and runs, now
-    * **This model**  -- the one setting that belongs to the open model
-    * **Advanced**    -- how distribution numbers are typed
+    * **This model**  -- settings stored in the open model's file
+    * **Advanced**    -- defaults for NEW models, and how distribution
+      numbers are typed
+    * **Developer**   -- hidden until "Show developer options" is ticked
+
+    Each setting has one home: a model's own value under This model, the
+    default a new model starts with under Advanced (user testing G16).
 
     The per-run sampling intervals are GONE from here on purpose: they
     describe what a run records, so they live with the run experiment
@@ -652,43 +677,6 @@ def show_preferences(win):
     outer.addWidget(tabs, 1)
     dlg.resize(880, 640)
 
-    # ---- New models -------------------------------------------------
-    new_page = QWidget()
-    new_form = QFormLayout(new_page)
-    new_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-    units = QComboBox()
-    units.setEditable(True)
-    for u in ("hours", "days", "weeks", "cycles"):
-        units.addItem(u, u)
-    index = units.findData(prefs["units"])
-    if index >= 0:
-        units.setCurrentIndex(index)
-    units.setToolTip("Time unit a newly created model starts in")
-    _pref_row(
-        new_form, "Time units for new models:", units,
-        "The native time unit a NEW model starts with. Changing this "
-        "never alters an existing model — use This model ▸ display unit, "
-        "or the model's own Project Settings, for those.",
-        "new model",
-        reset=lambda w: w.setCurrentText("hours"), builtins=("hours",))
-    from raptor.core import run_experiment as _rx
-    prof = QComboBox()
-    for key, spec in _rx.PROFILES.items():
-        prof.addItem(spec["label"], key)
-    prof.setCurrentIndex(max(0, prof.findData(
-        _settings.get("experiments/last_used", _rx.DEFAULT_PROFILE))))
-    prof.setToolTip(
-        "Which starting point a new model's experiment is seeded from")
-    _pref_row(
-        new_form, "Starting experiment:", prof,
-        "Seeds a new model's run settings: trial count, run length, "
-        "analyses and recording. You can change any of it afterwards "
-        "in the Run panel.",
-        "new model",
-        reset=lambda w: w.setCurrentIndex(
-            max(0, w.findData(_rx.DEFAULT_PROFILE))),
-        builtins=(_rx.PROFILES[_rx.DEFAULT_PROFILE]["label"],))
-    tabs.addTab(new_page, "New models")
 
     # ---- Appearance -------------------------------------------------
     app_page = QWidget()
@@ -990,6 +978,41 @@ def show_preferences(win):
     adv_page = QWidget()
     adv_form = QFormLayout(adv_page)
     adv_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+    # Defaults for NEW models live here, and only here; the open model's
+    # own values are under This model (user testing G16: one home per
+    # setting).
+    units = QComboBox()
+    units.setEditable(True)
+    for u in ("hours", "days", "weeks", "cycles"):
+        units.addItem(u, u)
+    index = units.findData(prefs["units"])
+    if index >= 0:
+        units.setCurrentIndex(index)
+    units.setToolTip("Time unit a newly created model starts in")
+    _pref_row(
+        adv_form, "Time units for new models:", units,
+        "The native time unit a NEW model starts with. Changing this "
+        "never alters an existing model — use This model ▸ display unit, "
+        "or the model's own Project Settings, for those.",
+        "new model",
+        reset=lambda w: w.setCurrentText("hours"), builtins=("hours",))
+    from raptor.core import run_experiment as _rx
+    prof = QComboBox()
+    for key, spec in _rx.PROFILES.items():
+        prof.addItem(spec["label"], key)
+    prof.setCurrentIndex(max(0, prof.findData(
+        _settings.get("experiments/last_used", _rx.DEFAULT_PROFILE))))
+    prof.setToolTip(
+        "Which starting point a new model's experiment is seeded from")
+    _pref_row(
+        adv_form, "Starting experiment:", prof,
+        "Seeds a new model's run settings: trial count, run length, "
+        "analyses and recording. You can change any of it afterwards "
+        "in the Run panel.",
+        "new model",
+        reset=lambda w: w.setCurrentIndex(
+            max(0, w.findData(_rx.DEFAULT_PROFILE))),
+        builtins=(_rx.PROFILES[_rx.DEFAULT_PROFILE]["label"],))
     exp_combo = QComboBox()
     exp_combo.addItem("Mean", "mean")
     exp_combo.addItem("Failure rate (1/mean)", "rate")
@@ -1041,9 +1064,27 @@ def show_preferences(win):
     dev_note.setWordWrap(True)
     dev_form.addRow("", dev_note)
     dev_widgets = _build_developer_rows(dev_form)
-    tabs.addTab(dev_page, "Developer")
+    dev_index = tabs.addTab(dev_page, "Developer")
 
     _filter_tabs(tabs, filter_box)
+
+    # The Developer section is hidden behind a switch (user testing G16):
+    # its options are for checking the engine, not for modelling. It
+    # starts shown when it was left shown, or when an option in it is on,
+    # so a switched-on option is never out of sight.
+    from raptor.core import dev_options as _dev
+    from raptor.gui import dev_settings as _dev_settings
+    show_dev = QCheckBox("Show developer options")
+    show_dev.setObjectName("PreferencesShowDeveloper")
+    show_dev.setToolTip(
+        "Show the Developer section: extra output files and report lines "
+        "for checking the engine")
+    show_dev.setChecked(
+        _settings.get_bool(SHOW_DEVELOPER_KEY, False)
+        or _dev_settings.current_options() != _dev.DeveloperOptions())
+    tabs.set_section_gated(dev_index, not show_dev.isChecked())
+    show_dev.toggled.connect(
+        lambda on: tabs.set_section_gated(dev_index, not on))
 
     buttons = QHBoxLayout()
     ok = QPushButton("OK")
@@ -1051,6 +1092,7 @@ def show_preferences(win):
     ok.clicked.connect(dlg.accept)
     cancel.clicked.connect(dlg.reject)
     _add_help_button(dlg, win, buttons)
+    buttons.addWidget(show_dev)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
     buttons.addWidget(ok)
@@ -1136,6 +1178,7 @@ def show_preferences(win):
         win._toggle_weak_colors()
         win._toggle_weak_colors()
     _store_developer_rows(dev_widgets)
+    _settings.set_value(SHOW_DEVELOPER_KEY, show_dev.isChecked())
     win._apply_autosave_timer()
     if win._rbd is not None:
         from raptor.core.fileio.rbds import clean_currency
@@ -1179,6 +1222,18 @@ def show_preferences(win):
 
 
 def show_system_config(win):
+    """Model ▸ Project Settings: the model-wide settings, as a dialog.
+
+    OK applies every change as ONE undo step; Cancel discards them; Help
+    opens the manual's Project Settings section. It used to be a mode of
+    the Inspector that the next canvas click replaced (user testing G23).
+
+    The run settings (stop condition, run length, statistics start,
+    trials) are shown READ-ONLY: the Run panel is their only editor
+    (G24), so the dialog says so and offers a way there. Analyses live in
+    the Run panel too, and the Weak Link bands in Results ▸ Bands, so they
+    are not repeated here.
+    """
     if win._rbd is None:
         return
     section = win._rbd.sections.get("SYSTEM_DATA")
@@ -1189,66 +1244,77 @@ def show_system_config(win):
         cfg = system_config_from_row(section.rows[0])
     except (ValueError, KeyError):
         return
+    from raptor.core.units_conv import native_to_display
+    from raptor.gui.ui.inspector import RAPTOR7_UNITS
+
     dlg = QDialog(win)
     dlg.setWindowTitle("Project Settings")
-    form = QFormLayout(dlg)
+    dlg.setObjectName("ProjectSettingsDialog")
+    outer = QVBoxLayout(dlg)
 
-    def fspin(value):
-        s = QDoubleSpinBox()
-        s.setRange(-1e15, 1e15)
-        s.setDecimals(6)
-        s.setValue(float(value))
-        return s
-
-    units_edit = QLineEdit(cfg.units)
-    # Canonical codes stay in the file (engine keys off them); the
-    # dialog shows what each termination actually finishes on.
-    term_combo = QComboBox()
-    for code, words in _TERMINATION_CHOICES:
-        term_combo.addItem(words, code)
-    term_combo.setCurrentIndex(
-        max(0, term_combo.findData(cfg.termination_type)))
-    # Display-unit override: Statistics start time is
-    # unconditionally a sim-time value, unlike Term condition just
-    # below (its label is ambiguously "time / count" depending on
-    # Termination type -- left unconverted rather than guessing, the
-    # same call the (now removed) Simulation Options form resolved via
-    # its dynamic per-mode
-    # label/value switch).
-    from raptor.core.units_conv import native_to_display, display_to_native
+    # ---- Run settings: read-only, set in the Run panel ---------------
+    run_box = QGroupBox("Run settings")
+    run_form = QFormLayout(run_box)
     native_units = cfg.units
     display_unit = getattr(win._rbd, "display_unit", None)
     shown_units = display_unit or native_units
+    term_words = dict(_TERMINATION_CHOICES)
+    timed = cfg.termination_type == "TimeSim"
+    length = (native_to_display(cfg.term_condition, native_units,
+                                display_unit) if timed
+              else cfg.term_condition)
+    if timed:
+        length_text = f"{length:g} {shown_units}".strip()
+    else:
+        length_text = f"{length:g}"
+    start = native_to_display(cfg.start_stats, native_units, display_unit)
+    run_values = {}
+    for label, text in (
+            ("Stop at:", term_words.get(cfg.termination_type,
+                                        cfg.termination_type)),
+            ("Run length:" if timed else "Count:", length_text),
+            ("Statistics start:", f"{start:g} {shown_units}".strip()),
+            ("Trials:", f"{cfg.num_runs:,}")):
+        value = QLabel(text)
+        value.setObjectName("ProjectSettingsRunValue")
+        value.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse)
+        value.setAccessibleName(label.rstrip(":"))
+        run_values[label.rstrip(":")] = value
+        run_form.addRow(label, value)
+    pointer = QLabel("Set in the Run panel, the only editor of run "
+                     "length and trials.")
+    pointer.setObjectName("SectionNote")
+    pointer.setWordWrap(True)
+    go_run = QPushButton("Open Run Panel")
+    go_run.setObjectName("ProjectSettingsOpenRunPanel")
+    go_run.setToolTip(
+        "Close Project Settings, keeping any changes made here, and open "
+        "the Run panel")
+    go_run.setAutoDefault(False)
+    go_row = QHBoxLayout()
+    go_row.addWidget(go_run)
+    go_row.addStretch(1)
+    run_form.addRow(pointer)
+    run_form.addRow(go_row)
+    outer.addWidget(run_box)
 
-    term_cond = fspin(cfg.term_condition)
-    start_stats = fspin(native_to_display(cfg.start_stats, native_units,
-                                          display_unit))
-    num_runs = QSpinBox()
-    num_runs.setRange(1, 1_000_000)
-    num_runs.setValue(cfg.num_runs)
-    gy = fspin(cfg.gy_threshold)
-    yr = fspin(cfg.yr_threshold)
-    # Original ranges (Raptor 7's own validation): GY in 0.01..1.0,
-    # YR within 0..GY.
-    gy.setRange(0.01, 1.0)
-    yr.setRange(0.0, 1.0)
-
+    # ---- Model -------------------------------------------------------
+    model_box = QGroupBox("Model")
+    form = QFormLayout(model_box)
+    units_edit = QComboBox()
+    units_edit.setEditable(True)
+    units_edit.setProperty("raptor_i18n_data_items", True)
+    units_edit.addItems(RAPTOR7_UNITS)
+    if cfg.units and units_edit.findText(cfg.units) < 0:
+        units_edit.addItem(cfg.units)      # keep an exotic unit visible
+    units_edit.setCurrentText(cfg.units)
+    units_edit.setAccessibleName("Time units")
+    units_edit.setToolTip(
+        "Time-unit label for this model: pick one of the common units "
+        "or type your own (hours, years, cycles…). It relabels values; "
+        "it does not convert stored numbers.")
     form.addRow("Time units:", units_edit)
-    form.addRow("Termination type:", term_combo)
-    form.addRow("Term condition (time / count):", term_cond)
-    form.addRow(f"Statistics start time ({shown_units}):" if shown_units
-               else "Statistics start time:", start_stats)
-    form.addRow("Number of runs:", num_runs)
-    form.addRow("Green/Yellow threshold:", gy)
-    form.addRow("Yellow/Red threshold:", yr)
-
-    # General-tab extras (Raptor 7 manual Fig. 20.3).
-    neg_cb = QCheckBox()
-    neg_cb.setChecked(bool(cfg.show_neg_err_msg))
-    form.addRow("Ignore negative value warning:", neg_cb)
-    startfail_cb = QCheckBox()
-    startfail_cb.setChecked(bool(cfg.ignore_start_fail))
-    form.addRow("Ignore start failures:", startfail_cb)
     comment_edit = QLineEdit()
     comment_section = win._rbd.sections.get("COMMENTS")
     sys_comment = ""
@@ -1258,18 +1324,17 @@ def show_system_config(win):
                 sys_comment = r.get("Comment", "")
                 break
     comment_edit.setText(sys_comment)
+    comment_edit.setAccessibleName("System comment")
     comment_edit.setToolTip(
         "System comment (stored with the model's Comments)")
     form.addRow("System comment:", comment_edit)
-
-    checks = {}
-    for label, attr in (("Weak Link analysis", "weak_analysis"),
-                        ("Cost analysis", "cost_analysis"),
-                        ("Capacity analysis", "capacity_analysis")):
-        cb = QCheckBox()
-        cb.setChecked(bool(getattr(cfg, attr)))
-        checks[attr] = (cb, label)
-        form.addRow(label + ":", cb)
+    startfail_cb = QCheckBox("Ignore start failures")
+    startfail_cb.setChecked(bool(cfg.ignore_start_fail))
+    form.addRow("", startfail_cb)
+    neg_cb = QCheckBox("Ignore negative-value warning")
+    neg_cb.setChecked(bool(cfg.show_neg_err_msg))
+    form.addRow("", neg_cb)
+    outer.addWidget(model_box)
 
     # System Streams tab (Raptor 7 manual Fig. 20.5): A-J + Ancillary.
     stream_spins = []
@@ -1317,78 +1382,84 @@ def show_system_config(win):
         stream_spins.append(sp)
         stream_anti.append(anti)
         sform.addRow(f"Stream {letter}:", row_w)
-    form.addRow(stream_box)
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setWidget(stream_box)
+    outer.addWidget(scroll, 1)
 
     buttons = QHBoxLayout()
-    ok = QPushButton("Apply")
+    ok = QPushButton("OK")
+    ok.setDefault(True)
     cancel = QPushButton("Cancel")
     ok.clicked.connect(dlg.accept)
     cancel.clicked.connect(dlg.reject)
+    want_run_panel = []
+
+    def to_run_panel() -> None:
+        want_run_panel.append(True)
+        dlg.accept()
+    go_run.clicked.connect(to_run_panel)
     _add_help_button(dlg, win, buttons)
     buttons.addStretch(1)
     buttons.addWidget(cancel)
     buttons.addWidget(ok)
-    form.addRow(buttons)
+    outer.addLayout(buttons)
+    dlg.resize(_scaled(520), _scaled(640))
     if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
         return
 
-    # Cross-field rule from Raptor 7: Yellow/Red must sit below
-    # Green/Yellow, and GY must be a valid ratio. (Ranges alone can't
-    # express the ordering.)
-    if not (0.0 <= yr.value() < gy.value() <= 1.0):
-        msgbox.warning(
-            win, "Invalid thresholds",
-            "Green/Yellow threshold must be in 0.01..1.0 and the "
-            "Yellow/Red threshold must be lower than it.")
-        return
-
-    # Write back: one macro undo covering every changed cell.
+    # Write back as ONE undo step through the row-edit helper (one owner
+    # for multi-field row edits, with the "System settings" label). The
+    # system comment lives in another section, so it rides in the same
+    # step as an extra command.
+    from raptor.gui.ui.diagram_commands import RowCellCmd, TableRowCmd
     row = section.rows[0]
-    v = win._diagram_dock.view
-    edits = [
-        ("units", str(units_edit.text()).strip() or "hours"),
-        ("TerminationType", term_combo.currentData()),
-        ("TermCondition", f"{term_cond.value():.6f}"),
-        ("StartStats", f"{display_to_native(start_stats.value(), native_units, display_unit):.6f}"),
-        ("NumRuns", str(num_runs.value())),
-        ("GYthreshold", f"{gy.value():.6f}"),
-        ("YRthreshold", f"{yr.value():.6f}"),
-        ("weakAnalysis", "1" if checks["weak_analysis"][0].isChecked()
-         else "0"),
-        ("costAnalysis", "1" if checks["cost_analysis"][0].isChecked()
-         else "0"),
-        ("capacityAnalysis",
-         "1" if checks["capacity_analysis"][0].isChecked() else "0"),
-        ("ShowNegErrMsg",
-         "1" if neg_cb.isChecked() else "0"),
-        ("IgnoreStartFail",
-         "1" if startfail_cb.isChecked() else "0"),
-    ]
+    edits = []
+    new_units = units_edit.currentText().strip()
+    if new_units:
+        edits.append(("units", new_units))
+    for column, on in (("IgnoreStartFail", startfail_cb.isChecked()),
+                       ("ShowNegErrMsg", neg_cb.isChecked())):
+        if on != (str(row.get(column, "0")).strip() not in ("", "0")):
+            edits.append((column, "1" if on else "0"))
+    new_streams = [-sp.value() if cb.isChecked() else sp.value()
+                   for sp, cb in zip(stream_spins, stream_anti)]
+    old_streams = []
+    for i in range(len(new_streams)):
+        try:
+            old_streams.append(int(cfg.sys_streams[i]))
+        except (IndexError, TypeError, ValueError):
+            old_streams.append(0)
+    # Compared as numbers: the file may space or pad the list differently,
+    # and an unchanged OK must not add an undo step.
+    if new_streams != old_streams:
+        edits.append(("SysStreamsArray",
+                      " ".join(str(n) for n in new_streams)))
+    view = win._diagram_dock.view
+    also: list[Any] = []    # RowCellCmd or TableRowCmd
     new_comment = comment_edit.text().strip()
     if new_comment != sys_comment and comment_section is not None:
-        for r in comment_section.rows:
-            if r.get("Type") == "System":
-                r["Comment"] = new_comment
-                break
-    new_stream_str = " ".join(
-        str(-sp.value() if cb.isChecked() else sp.value())
-        for sp, cb in zip(stream_spins, stream_anti))
-    if row.get("SysStreamsArray", "") != new_stream_str:
-        edits.append(("SysStreamsArray", new_stream_str))
-    # Formatting-tolerant equality and the macro bookkeeping now live in
-    # `apply_row_edits` (review E-06): the file may store "20.000000" where
-    # we'd write "20" -- same number, no reason to dirty the row.
-    apply_row_edits(v, "SYSTEM_DATA", 0, row, edits, "System settings")
-    # This dialog writes SYSTEM_DATA directly (it is the legacy system
-    # form and owns ~20 fields, not just the run ones), so the run
-    # experiment has to be told -- otherwise it keeps the old trials and
-    # the panel and the ribbon show a value the model no longer has.
-    # `_sync_experiment_from_row` is the single place that direction is
-    # allowed to flow.
-    win._sync_experiment_from_row()
-    win._inspector.show_system_config()
-    win._statusbar.showMessage("System settings updated")
-
+        at = next((i for i, r in enumerate(comment_section.rows)
+                   if r.get("Type") == "System"), None)
+        if at is not None:
+            also.append(RowCellCmd(view, "COMMENTS", at, "Comment",
+                                   sys_comment, new_comment))
+        else:
+            also.append(TableRowCmd(
+                view, "COMMENTS",
+                {"Type": "System", "ID": "", "Name": "",
+                 "Comment": new_comment},
+                len(comment_section.rows), True))
+    # The helper counts the cells it changed; a comment-only edit is a
+    # step too (it rides in `also`).
+    if apply_row_edits(view, "SYSTEM_DATA", 0, row, edits,
+                       "System settings", also=also) or also:
+        win._after_system_settings_edit()
+        win._mark_dirty()
+        win._statusbar.showMessage("Project settings updated", 4000)
+    if want_run_panel:
+        win._show_run_panel()
 
 
 class _DistGuard:
