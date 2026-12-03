@@ -28,10 +28,14 @@ def test_one_combo_lists_every_overlay_and_none(qapp):
     combo = win._overlay_combo
     assert combo.count() == 9
     assert combo.itemText(0) == "No canvas overlay"
-    assert {combo.itemText(i) for i in range(1, combo.count())} == {
-        "Share of downtime", "Lost capacity",
-        "Weak link (own availability)", "Capacity", "Cost", "Spares",
-        "Importance", "Advisor findings"}
+    labels = {"Share of downtime", "Lost capacity",
+              "Weak link (own availability)", "Capacity", "Cost", "Spares",
+              "Importance", "Advisor findings"}
+    assert {label for label, _attr in win._overlay_entries[1:]} == labels
+    # With nothing run, each greyed row says why in its own text (G42).
+    texts = {combo.itemText(i) for i in range(1, combo.count())}
+    assert "Cost (run first)" in texts
+    assert "Advisor findings (no findings)" in texts
 
 
 def test_choosing_an_overlay_checks_only_that_action(qapp):
