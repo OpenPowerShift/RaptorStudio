@@ -2351,10 +2351,11 @@ def hierarchy_delta(attribution: dict[str, Any],
         item["within_noise"] = bool(
             item["status"] == "same"
             and not clear_of_noise(float(item["value"]), item.get("sem")))
-    noisy = top_row["within_noise"] and top_row["value"] != 0
+    noisy = (top_row["within_noise"] and top_row["value"] != 0
+             and isinstance(sem, (int, float)))
     if noisy:
         caption = (f"{top_row['name']} is about the same as {baseline_name} "
-                   f"(within noise, ± {2 * float(sem):,.2g}{unit})")
+                   f"(within noise, ± {2 * float(sem or 0.0):,.2g}{unit})")
     elif top_row["value"] > 0:
         caption = (f"{top_row['name']} is down "
                    f"{_quantity(top_row['value'], unit)} a run more than "

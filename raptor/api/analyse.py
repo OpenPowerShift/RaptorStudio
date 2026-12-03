@@ -668,9 +668,10 @@ def compare(
         # errors, or one the table prints the same, is no winner
         kind = _metric_kind(name)
         sign = 1.0 if higher else -1.0
+        def printed(v: float, kind: str = kind, sign: float = sign) -> str:
+            return _fmt_value(sign * v, kind)
         tied = tied_with_top(
-            [(sign * value, sems[name][i]) for value, i in ranked],
-            lambda v, kind=kind, sign=sign: _fmt_value(sign * v, kind))
+            [(sign * value, sems[name][i]) for value, i in ranked], printed)
         if len(tied) > 1:
             no_clear_best[name] = [labels[ranked[k][1]] for k in tied]
             continue
