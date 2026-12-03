@@ -85,6 +85,16 @@ def load(name):
         w._ribbon.tab_bar.setCurrentIndex(w._model_page_index)
     except Exception:
         pass
+    # The bottom strip keeps whichever tab an earlier shot raised (Data
+    # Tables, the Run panel); every "-loaded" shot shows the Results tab.
+    w._results_dock.raise_()
+    app.processEvents()      # the strip's active-dock record follows the raise
+    # A run grows the Results dock (to ~450 px here) and the app keeps that
+    # height for later opens, so every "-loaded" shot after the first run
+    # was half "No results yet". Put the docks back to the app's designed
+    # first-load sizes -- the Reset Layout path -- before fitting; a later
+    # run() grows the dock again for the "-results" shots.
+    w._give_canvas_room(force=True)
     app.processEvents()
     try:
         w._fit_action.trigger()
@@ -230,8 +240,15 @@ if pump_a_item is not None and pump_b_item is not None:
                   (pump_a_item.pos().y() + pump_b_item.pos().y()) / 2)
     v.scale(1.4, 1.4)
     v.centerOn(mid)
+    # Zoomed in on purpose, so the app rightly shows the minimap -- over
+    # Pump_B. This close-up is about the badge, not navigation: hide the
+    # minimap (and pause its poll, which would re-show it) for this shot.
+    _mm = w._diagram_dock._minimap
+    _mm._timer.stop()
+    _mm.setVisible(False)
     app.processEvents()
     shot("espressodep-badge")
+    _mm._timer.start()
 else:
     print("espressodep-badge skip: block items not found")
 
