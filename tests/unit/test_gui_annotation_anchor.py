@@ -347,7 +347,8 @@ def test_editing_a_notes_text_updates_anchors_to_it(setup):
 def test_auto_layout_makes_room_for_notes_between_stacked_blocks(qapp):
     """The reported case: a 2-of-2 split with a note above the lower block
     and a note above that note. After Auto Layout neither note sits on the
-    block above."""
+    block above. Auto Layout stacks branches in declaration order, so B
+    (declared second) is the lower block."""
     from raptor.api import build
     from raptor.api.annotations import place_annotation
     from raptor.gui.ui.main_window import MainWindow
@@ -359,7 +360,7 @@ def test_auto_layout_makes_room_for_notes_between_stacked_blocks(qapp):
                       {"from": "A", "to": "j"}, {"from": "B", "to": "j"},
                       {"from": "j", "to": "e"}]}
     rbd = build.build_from_spec(spec, auto_layout=False)
-    one = place_annotation(rbd, kind="text", text="one", adjacent_to="A", location="above")
+    one = place_annotation(rbd, kind="text", text="one", adjacent_to="B", location="above")
     place_annotation(rbd, kind="text", text="two", adjacent_to=f"Annotation:{one['id']}",
                      location="above")
     w = MainWindow()
@@ -371,7 +372,8 @@ def test_auto_layout_makes_room_for_notes_between_stacked_blocks(qapp):
         boxes = {b.name: v._block_items[i].sceneBoundingRect() for i, b in v.blocks.items()}
         lower = max(boxes, key=lambda n: boxes[n].top())
         other = next(n for n in boxes if n != lower)
-        assert v.annotation_entry(one["id"])["anchor"]["target"] == "A"
+        assert lower == "B"
+        assert v.annotation_entry(one["id"])["anchor"]["target"] == "B"
         for note in v.annotations:
             assert note["y"] >= boxes[other].bottom() - 0.5, note["text"]
             assert note["y"] + note["h"] <= boxes[lower].top() + 0.5, note["text"]
