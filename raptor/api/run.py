@@ -241,6 +241,22 @@ def run_staleness(workspace: Workspace, summary: dict[str, Any],
     return {"stale": stale, "warning": STALE_WARNING if stale else None}
 
 
+def mark_stale(workspace: Workspace, summary: dict[str, Any],
+               data: dict[str, Any], markdown: str,
+               rbd: RbdFile | None = None) -> str:
+    """Put `run_staleness` on a tool's answer: `stale` (when it can be
+    told) and `stale_warning` in `data`, the warning first in `markdown`.
+    Returns the markdown."""
+    staleness = run_staleness(workspace, summary, rbd=rbd)
+    if staleness is None:
+        return markdown
+    data["stale"] = staleness["stale"]
+    if not staleness["warning"]:
+        return markdown
+    data["stale_warning"] = staleness["warning"]
+    return f"**{staleness['warning']}**\n\n" + markdown
+
+
 def _rd_to_dict(rd: RunReportData) -> dict[str, object]:
     """Single RunReportData → flat dict (one per run), with the capacity
     and cost figures when the model has those analyses."""

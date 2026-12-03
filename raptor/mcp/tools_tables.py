@@ -259,14 +259,9 @@ def export_report(run_id: str, path: str | None = None,
                             "bytes": size,
                             "resource_links": [f"file://{written}"]}
     md = f"Wrote the report to `{written}` ({size:,} bytes)."
-    from raptor.api.run import run_staleness
-    staleness = run_staleness(ws, summary)
-    if staleness is not None:
-        data["stale"] = staleness["stale"]
-        if staleness["warning"]:
-            # the report's cover carries the same warning
-            data["stale_warning"] = staleness["warning"]
-            md = f"**{staleness['warning']}**\n\n" + md
+    from raptor.api.run import mark_stale
+    # the report's cover carries the same warning
+    md = mark_stale(ws, summary, data, md)
     return ok(data, markdown=md)
 
 

@@ -91,12 +91,6 @@ def render_diagram_svg(
     elif run_id:
         raise ValueError("run_id is only used with layer='downtime-share', "
                          "'lost-capacity' or 'advisor'")
-    staleness = None
-    if run_id:
-        from raptor.api.run import run_dir, run_staleness
-        from raptor.api.run_tables import read_summary
-        staleness = run_staleness(
-            ws, read_summary(run_dir(ws, run_id), run_id), rbd=handle.rbd)
     svg, meta = render_svg(handle.rbd, level=level, highlight=highlight or [],
                            zoom_to=zoom_to or [], margin=margin, theme=theme,
                            include_annotations=include_annotations,
@@ -123,14 +117,20 @@ def render_diagram_svg(
     elif layer_data is not None:
         md += (f" Layer: {layer_data['measure']} from run `{run_id}`, "
                f"{meta['layer']['elements_marked']} element(s) marked on this level.")
-    if staleness is not None:
-        data["stale"] = staleness["stale"]
-        if staleness["warning"]:
-            data["stale_warning"] = staleness["warning"]
-            md = f"**{staleness['warning']}**\n\n" + md
+    md = _mark_stale(ws, run_id, handle.rbd, data, md)
     if inline:
         md += "\n\n```svg\n" + svg + "```"
     else:
         md += ("\n\nToo large to return inline; draw one hierarchy level, or "
                "frame part of this one with `zoom_to`.")
     return ok(data, markdown=md)
+
+
+def _mark_stale(ws, run_id: str | None, rbd, data: dict, md: str) -> str:
+    """Say when the run drawn as a layer is older than the model's last edit."""
+    if not run_id:
+        return md
+    from raptor.api.run import mark_stale, run_dir
+    from raptor.api.run_tables import read_summary
+    return mark_stale(ws, read_summary(run_dir(ws, run_id), run_id), data, md,
+                      rbd=rbd)

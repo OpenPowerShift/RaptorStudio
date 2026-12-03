@@ -758,13 +758,8 @@ def get_run_results(run_id: str, top: int = 10,
           f"{data['model_name']}.\n\n")
     if partial:
         md = f"**{partial}**\n\n" + md
-    from raptor.api.run import run_staleness
-    staleness = run_staleness(ws, summary)
-    if staleness is not None:
-        data["stale"] = staleness["stale"]
-        if staleness["warning"]:
-            data["stale_warning"] = staleness["warning"]
-            md = f"**{staleness['warning']}**\n\n" + md
+    from raptor.api.run import mark_stale
+    md = mark_stale(ws, summary, data, md)
     if metrics:
         md += "| metric | mean |\n|---|---|\n"
         for name, value in metrics.items():

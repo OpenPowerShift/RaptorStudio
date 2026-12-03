@@ -605,8 +605,7 @@ def text_lines(result: Recommendations) -> list[str]:
              f"{result.trials} paired runs each, " + (f"seed {result.seed}." if result.seed else "the default seed.")]
     if result.base.get("availability") is not None:
         lines.append(f"Base availability {100 * result.base['availability']:.5g} %.")
-    if result.base.get("note"):
-        lines.append(result.base["note"])
+    lines.extend(filter(None, [result.base.get("note")]))
     units = result.base.get("units") or "time units"
     for row in result.rows:
         lines.append("")

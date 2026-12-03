@@ -532,12 +532,7 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
         data["svg"] = render(spec, page=page)
     lines = charts.text_lines(spec)
     md = "\n".join([f"**{spec.title}** — {spec.caption}", *lines[1:]])
-    from raptor.api.run import run_staleness
+    from raptor.api.run import mark_stale
     from raptor.api.run_tables import read_summary
-    staleness = run_staleness(ws, read_summary(run_dir(ws, run_id), run_id))
-    if staleness is not None:
-        data["stale"] = staleness["stale"]
-        if staleness["warning"]:
-            data["stale_warning"] = staleness["warning"]
-            md = f"**{staleness['warning']}**\n\n" + md
+    md = mark_stale(ws, read_summary(run_dir(ws, run_id), run_id), data, md)
     return ok(data, md)
