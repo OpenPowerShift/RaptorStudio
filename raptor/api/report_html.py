@@ -459,6 +459,12 @@ def _charts_html(insight: Any) -> str:
     from raptor.render.charts_svg import render
     out = []
     for i, spec in enumerate(insight.charts or ()):
+        if not spec.series and not spec.annotations and not spec.facets:
+            # nothing to plot: one line, not a page holding a title and
+            # "nothing to show" (user testing, graphics minor observation)
+            out.append(f'<p class="chart-empty"><strong>{_e(spec.title)}</strong>: '
+                       f'{_e(spec.caption or "nothing to show for this run.")}</p>')
+            continue
         # the SVG draws its own title, subtitle and caption; repeating them
         # around it printed each twice.  Each chart's pattern ids are its own.
         out.append(f'<div class="chart">{render(spec, id_prefix=f"c{i}-")}</div>')
@@ -614,6 +620,7 @@ p { margin: 1mm 0; }
 .story-headline { font-size: 20pt; font-weight: 600; color: #23282c; }
 .chart { margin: 4mm 0 6mm 0; break-inside: avoid; }
 .chart svg { width: 100%%; height: auto; }
+.chart-empty { margin: 2mm 0; color: #535e68; }
 dl.measures dt { font-weight: 600; margin-top: 2mm; }
 dl.measures dd { margin: 0 0 1mm 4mm; }
 table.checks { width: 100%%; border-collapse: collapse; font-size: 8pt; }

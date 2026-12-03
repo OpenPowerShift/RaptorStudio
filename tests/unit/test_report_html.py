@@ -304,3 +304,20 @@ def test_the_model_checks_rule_column_does_not_wrap():
     assert '<td class="nw">R-QUA-003</td>' in html
     assert '<td class="nw">info</td>' in html
     assert "table.checks td.nw { white-space: nowrap; }" in _CSS
+
+
+def test_a_chart_with_nothing_to_plot_is_one_line():
+    """User testing (graphics, minor): a chart with nothing to plot took a
+    whole report page for its title and "nothing to show"."""
+    from types import SimpleNamespace
+
+    from raptor.api.insight.charts import ChartSpec
+    from raptor.api.report_html import _charts_html
+    empty = ChartSpec("pareto", "Who causes the downtime", "", "x", "y", series=[],
+                      caption="The system never went down in these runs.")
+    full = ChartSpec("pareto", "Full", "", "x", "y",
+                     series=[{"name": "Pump", "value": 0.5}], caption="")
+    html = _charts_html(SimpleNamespace(charts=[empty, full]))
+    assert ('<p class="chart-empty"><strong>Who causes the downtime</strong>: '
+            "The system never went down in these runs.</p>") in html
+    assert html.count('<div class="chart">') == 1
