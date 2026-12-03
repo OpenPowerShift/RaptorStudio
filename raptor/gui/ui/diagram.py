@@ -467,6 +467,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         #: rebuilt. The minimap polls a signature several times a second;
         #: hashing every item's position there was O(n) on an idle canvas.
         self._layout_generation = 0
+        #: The dock's navigation minimap, set by `_MinimapView` itself.
+        self._minimap: _MinimapView | None = None
         #: id -> file row lookup for `_write_positions_to_rows(only=...)`,
         #: keyed per section on the row list's identity, length and first/
         #: last row; a row addition, removal or replacement invalidates
@@ -919,6 +921,11 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         log.debug("load_rbd: %d hierarchies parsed, entering _rebuild_scene",
                   len(self.hiers))
         self._rebuild_scene()
+        # A different model: the minimap's fit was the old one's. An
+        # in-model reload (Quick Add, undo, Part Library) keeps its fit so
+        # the picture does not jump on every edit.
+        if not keep_history:
+            self._reset_minimap_fit()
         self._refresh_accessible_summary()
         self.level_changed.emit(0)
         log.debug("load_rbd: done")
@@ -3604,6 +3611,9 @@ class _MinimapView(QGraphicsView):
         # the next poll -- the "jump" when dragging the canvas.
         super().__init__(main_view)
         self._main_view = main_view
+        # The view resets the fit on a level change or a model open
+        # (`_reset_minimap_fit`); it finds the minimap here.
+        main_view._minimap = self
         main_view.installEventFilter(self)     # follow its resizes
         self.setScene(main_view._scene)
         self.setFixedSize(self.SIZE)
