@@ -238,3 +238,32 @@ def test_rates_value_says_what_unit_it_is_read_in(win):
     units = win._current_units()
     assert units and f"a time is in {units}" in dlg.unit_note.text()
     dlg.reject()
+
+
+# ---- G38: the Triggers dialog says what each trigger does ---------------
+
+def test_trigger_summary_says_what_fires_it_what_it_does_and_if_it_repeats(qapp):
+    from raptor.gui.ui.pool_dialogs import _EntityDialog, plain_english_summary
+    w = MainWindow()
+    w._load_into_app(load_rbd(str(GOLD / "Phasing1" / "input.rbd")), "x")
+    try:
+        dlg = _EntityDialog(w, "TRIGGERS")
+        dlg.listw.setCurrentRow(0)
+        text = dlg._plain_note.text()
+        assert text.startswith("500W-PowerString fires after a random wait (")
+        assert "mean 288 hours" in text
+        assert "The first wait is 264 hours shorter" in text
+        assert ("Each firing sends 2 blocks for preventive maintenance "
+                "(SolarP_500W, BatteriesNiCd)") in text
+        assert text.endswith("It fires again after every firing, for the whole run.")
+        # the Repeats flag (0/1, #417) changes the sentence live
+        dlg._editors["Repeats"].setChecked(False)
+        assert dlg._plain_note.text().endswith("It fires once and then stops.")
+    finally:
+        w._dirty = False
+    fixed = plain_english_summary(
+        "TRIGGERS", {"TriggerName": "T", "Dist": "19", "Param1": "100",
+                     "InitUsed": "0", "Repeats": "1"}, "hours", users=[])
+    assert fixed.startswith("T fires every 100 hours.")
+    assert "shorter" not in fixed
+    assert "No block uses it for triggered preventive maintenance" in fixed
