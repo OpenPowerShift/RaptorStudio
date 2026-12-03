@@ -475,7 +475,7 @@
     "name": "Utility_A",
     "parent": 20,
     "x": 5.0,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      1000.0,
      0.0,
@@ -508,7 +508,7 @@
     "name": "Generator",
     "parent": 20,
     "x": 5.0,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      600.0,
      0.0,
@@ -573,7 +573,7 @@
     "name": "Switchgear_A",
     "parent": 20,
     "x": 15.0,
-    "y": 91.25,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -616,7 +616,7 @@
     "name": "Switchgear_B",
     "parent": 20,
     "x": 15.0,
-    "y": 93.75,
+    "y": 91.25,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -650,7 +650,7 @@
     "name": "CRAC_A",
     "parent": 30,
     "x": 5.0,
-    "y": 90.0,
+    "y": 95.0,
     "fail_params": [
      2500.0,
      0.0,
@@ -718,7 +718,7 @@
     "name": "CRAC_C",
     "parent": 30,
     "x": 5.0,
-    "y": 95.0,
+    "y": 90.0,
     "fail_params": [
      2500.0,
      0.0,
@@ -785,7 +785,7 @@
     "name": "PDU_A",
     "parent": 40,
     "x": 5.0,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      50000.0,
      0.0,
@@ -818,7 +818,7 @@
     "name": "PDU_B",
     "parent": 40,
     "x": 5.0,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      50000.0,
      0.0,
@@ -851,7 +851,7 @@
     "name": "Server_Row_1",
     "parent": 40,
     "x": 10.0,
-    "y": 90.0,
+    "y": 95.0,
     "fail_params": [
      1500.0,
      0.0,
@@ -917,7 +917,7 @@
     "name": "Server_Row_3",
     "parent": 40,
     "x": 10.0,
-    "y": 95.0,
+    "y": 90.0,
     "fail_params": [
      1500.0,
      0.0,

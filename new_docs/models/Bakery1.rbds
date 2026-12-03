@@ -121,7 +121,7 @@
     "name": "Main_Oven",
     "parent": 0,
     "x": 5.0,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      300.0,
      0.0,
@@ -139,7 +139,7 @@
     "name": "Standby_Oven",
     "parent": 0,
     "x": 5.0,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      300.0,
      0.0,
