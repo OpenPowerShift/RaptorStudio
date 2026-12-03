@@ -2248,7 +2248,8 @@ def add_annotation(
     ignores `gap`. Or place it **by coordinates** with `x`/`y` (+ `w`/`h`):
     in scene pixels (the default, what the GUI stores) or, with
     `units="model"`, in the model's own coordinates (the numbers element
-    `x`/`y` use). `w`/`h` are scene pixels (a block is 108 x 46). It
+    `x`/`y` use; `w`/`h` then use the same scale). In scene pixels a
+    block is 108 x 46. It
     inherits the target's hierarchy; set `parent` to draw it inside
     another level.
 

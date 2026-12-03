@@ -109,6 +109,24 @@ def test_model_units_place_where_an_element_would_be():
         place_annotation(rbd, kind="rect", x=1, y=1, units="inches")
 
 
+def test_model_units_scale_the_size_too(crowded):
+    """User testing Finding 4: x/y converted, w/h passed through, so a
+    2 x 2 model-unit box became a 2 x 2 pixel dot."""
+    from raptor.api.annotations import place_annotation
+    from raptor.core.fileio import view_transform
+    rbd = build.build_from_spec(SPEC, auto_layout=False)
+    scale = view_transform.ensure(rbd).scale
+    entry = place_annotation(rbd, kind="rect", x=2.5, y=90.0, w=2, h=1,
+                             units="model")
+    assert (entry["w"], entry["h"]) == pytest.approx((2 * scale, scale), abs=0.01)
+    ws, mid, _ = crowded
+    aid = add_annotation(ws, mid, kind="rect", x=1.0, y=1.0, w=10, h=10)["annotation_id"]
+    scale = view_transform.ensure(ws.get(mid).rbd).scale
+    update_annotation(ws, mid, aid, {"w": 3, "h": 2, "units": "model"})
+    after = next(a for a in ws.get(mid).rbd.annotations if a["id"] == aid)
+    assert (after["w"], after["h"]) == pytest.approx((3 * scale, 2 * scale), abs=0.01)
+
+
 def test_moving_by_coordinates_or_null_anchor_removes_the_anchor(crowded):
     ws, mid, _ = crowded
     aid = add_annotation(ws, mid, kind="text", text="n", adjacent_to="B1")["annotation_id"]

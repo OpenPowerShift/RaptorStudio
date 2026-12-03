@@ -284,6 +284,17 @@ def _to_scene_units(rbd, units: str, *coords: float | None) -> tuple[float | Non
     return tuple(out)
 
 
+def _size_to_scene(rbd, units: str, *sizes: float | None) -> tuple[float | None, ...]:
+    """Widths/heights given in `units` as scene pixels: in model units they
+    scale by the same factor as the coordinates (no origin or flip, since a
+    size is a length). A missing one stays None."""
+    if units != "model":
+        return sizes
+    scale = view_transform.ensure(rbd).scale
+    return tuple(None if v is None else round(abs(float(v)) * scale, 2)
+                 for v in sizes)
+
+
 _GEOMETRY = ("x", "y", "w", "h", "x1", "y1", "x2", "y2")
 
 
@@ -757,9 +768,9 @@ def place_annotation(
     ``from_``/``to`` for an arrow) **or** explicit coordinates.
     ``location`` defaults to ``"above"``; ``center`` ignores ``gap``.
     ``units="model"`` gives ``x``/``y`` (and an arrow's ``x1``..``y2``) in
-    the model's own coordinates, the ones element ``x``/``y`` use; the
-    default ``"scene"`` is the canvas pixels annotations are stored in.
-    ``w``/``h`` are always scene pixels (a block is 108 x 46).
+    the model's own coordinates, the ones element ``x``/``y`` use, and
+    ``w``/``h`` in model units at the same scale; the default ``"scene"``
+    is the canvas pixels annotations are stored in (a block is 108 x 46).
 
     Every rejected argument raises ``BuildError`` with a message naming
     what to supply. That is deliberate and is the reason the checks below
@@ -782,6 +793,7 @@ def place_annotation(
     _require_finite_geometry(
         gap=gap, x=x, y=y, w=w, h=h, x1=x1, y1=y1, x2=x2, y2=y2)
     x, y, x1, y1, x2, y2 = _to_scene_units(rbd, units, x, y, x1, y1, x2, y2)
+    w, h = _size_to_scene(rbd, units, w, h)
     if parent is not None:
         hiers = rbd.sections.get("HIERARCHY_DATA")
         known = {str(h.get("ID")) for h in (hiers.rows if hiers else [])}
@@ -1034,6 +1046,9 @@ def update_annotation(
                 raise BuildError(f"with units='model' give {kx} and {ky} together")
             if kx in direct:
                 direct[kx], direct[ky] = _to_scene_units(rbd, units, direct[kx], direct[ky])
+        for key in ("w", "h"):
+            if key in direct:
+                direct[key] = _size_to_scene(rbd, units, direct[key])[0]
 
     if reanchor:
         # Rebuild geometry in place: remove, re-place with the merged fields.
