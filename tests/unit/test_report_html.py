@@ -288,3 +288,19 @@ def test_the_cost_pareto_axis_names_the_currency():
     assert charts.cost_pareto(rows).y_label == "cost ($)"
     with currency("€"):
         assert charts.cost_pareto(rows).y_label == "cost (€)"
+
+
+def test_the_model_checks_rule_column_does_not_wrap():
+    """User testing finding 9: "R-QUA-003" was given one character's width
+    and printed as "R-" over "QUA-003"."""
+    from types import SimpleNamespace
+
+    from raptor.api.report_html import _CSS, _checks_html
+    insight = SimpleNamespace(findings=[{
+        "severity": "info", "rule": "R-QUA-003",
+        "message": "a long finding " * 20, "why": "a long reason " * 20}],
+        suppressed=[])
+    html = _checks_html(insight)
+    assert '<td class="nw">R-QUA-003</td>' in html
+    assert '<td class="nw">info</td>' in html
+    assert "table.checks td.nw { white-space: nowrap; }" in _CSS

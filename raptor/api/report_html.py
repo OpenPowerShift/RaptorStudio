@@ -492,8 +492,10 @@ def _checks_html(insight: Any) -> str:
                    "<table class='checks'><thead><tr><th>Level</th>"
                    "<th>Rule</th><th>Finding</th><th>Why</th></tr></thead><tbody>")
         for finding in findings:
-            out.append(f'<tr><td>{_e(finding.get("severity", ""))}</td>'
-                       f'<td>{_e(finding.get("rule", ""))}</td>'
+            # Level and Rule never wrap: the auto layout gave "R-QUA-003"
+            # one character's width and broke it at the hyphen (finding 9).
+            out.append(f'<tr><td class="nw">{_e(finding.get("severity", ""))}</td>'
+                       f'<td class="nw">{_e(finding.get("rule", ""))}</td>'
                        f'<td>{_e(finding.get("message", ""))}</td>'
                        f'<td>{_e(finding.get("why", ""))}</td></tr>')
         out.append("</tbody></table>")
@@ -617,6 +619,7 @@ dl.measures dd { margin: 0 0 1mm 4mm; }
 table.checks { width: 100%%; border-collapse: collapse; font-size: 8pt; }
 table.checks th, table.checks td { border-bottom: 1px solid #e5e7eb;
   padding: 1mm; vertical-align: top; text-align: left; }
+table.checks td.nw { white-space: nowrap; }
 .note { font-size: 8pt; color: #6f7c8a; margin: 1mm 0 2mm 0; }
 
 .cover { padding-top: 30mm; }
