@@ -1584,7 +1584,7 @@ class PhaseStructureCmd(_ViewCmd):
     column and token exactly. The edit runs the first time `redo` is called; the live objects' parsed phase
     fields are rebuilt from the rows afterwards."""
 
-    _SECTIONS = ("PHASES", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA")
+    _SECTIONS: tuple[str, ...] = ("PHASES", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA")
 
     def __init__(self, view, text, edit):
         super().__init__(view, text)
@@ -1652,7 +1652,7 @@ class PhaseSessionCmd(PhaseStructureCmd):
     (`_snapshot`); the first redo takes the start state and writes `after` back. Hierarchy rows are included
     (their `Phs` flag), and every element's phased flag and hatching follow the restored rows."""
 
-    _SECTIONS = ("PHASES", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA", "HIERARCHY_DATA")
+    _SECTIONS: tuple[str, ...] = ("PHASES", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA", "HIERARCHY_DATA")
 
     def __init__(self, view, text, after):
         super().__init__(view, text, lambda _rbd: None)
