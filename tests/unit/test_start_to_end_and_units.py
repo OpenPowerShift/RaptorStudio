@@ -213,21 +213,34 @@ class TestDistroEditorUnitConversion:
             f"the readout still shows the raw native value: {text!r}")
         assert "1" in text, f"8760 hours should read as ~1 year: {text!r}"
 
+    @staticmethod
+    def _row_label(editor, field) -> str:
+        """The form row's label beside `field` (the unit lives there,
+        "Mean (years):", so the number itself carries none -- G38)."""
+        from PySide6.QtWidgets import QFormLayout
+        for form in editor.findChildren(QFormLayout):
+            label = form.labelForField(field)
+            if label is not None:
+                return label.text()
+        return ""
+
     def test_the_label_names_the_shown_unit(self, qapp):
         e = self._editor(4, [8760.0, 0.0, 0.0], "hours", "years")
         for lbl in e._stats_labels:
-            assert "years" in lbl.text(), (
+            row = self._row_label(e, lbl)
+            assert "years" in row, (
                 f"labelled with the native unit instead of the shown one: "
+                f"{row!r}")
+            assert "hours" not in row + lbl.text(), (
+                f"labelled 'hours' on a years-valued number: {row!r} "
                 f"{lbl.text()!r}")
-            assert "hours" not in lbl.text(), (
-                f"labelled 'hours' on a years-valued number: {lbl.text()!r}")
 
     def test_with_no_override_the_native_number_and_unit_are_shown(self, qapp):
         """The no-override case is the regression guard: the fix must not
         divide by a conversion factor that was never requested."""
         e = self._editor(4, [8760.0, 0.0, 0.0], "hours", None)
-        assert "8760" in e._stats_labels[0].text()
-        assert "hours" in e._stats_labels[0].text()
+        assert "8,760" in e._stats_labels[0].text()   # thousands-separated (G7)
+        assert "hours" in self._row_label(e, e._stats_labels[0])
 
     def test_no_units_means_no_suffix_and_no_conversion(self, qapp):
         e = self._editor(4, [42.0, 0.0, 0.0], "", None)
