@@ -495,3 +495,14 @@ def test_the_capacity_sankey_caption_judges_delivery_against_the_target():
     assert "missed the capacity target 90 % by 10 points" in spec.caption
     assert "capacity target" not in charts.chart_named(
         "capacity-sankey", attribution=_attribution()).caption
+
+
+def test_a_heatmap_row_at_100_percent_is_all_not_mostly():
+    """C13: "Intake is mostly hands-on repair." beside a 100 % cell."""
+    attribution = _attribution()
+    for row in attribution["hierarchies"]:
+        row["causes"] = {"repair": 1.0}
+    spec = charts.hierarchy_heatmap(attribution)
+    assert "mostly" not in spec.caption
+    assert "downtime is hands-on repair." in spec.caption
+    assert "Each cell is a share of that row's downtime." in spec.caption

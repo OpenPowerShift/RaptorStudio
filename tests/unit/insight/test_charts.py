@@ -630,8 +630,13 @@ def test_phase_cause_heatmap_rows_add_to_one_and_names_the_peak():
     spec = charts.phase_cause_heatmap(attribution)
     assert [row["name"] for row in spec.series] == ["Launch", "Cruise"]
     assert sum(spec.series[0]["cells"].values()) == pytest.approx(1.0)
-    assert spec.caption == ("Cruise is mostly waiting for a spare "
-                            "(100 % of its downtime).")
+    # C13: never "mostly" at 100 %, and say what the cells are
+    assert spec.caption == ("All of Cruise's downtime is waiting for a spare. "
+                            "Each cell is a share of that row's downtime.")
+    attribution["phases"][1]["causes"] = {"wait_spare": 0.9, "repair": 0.1}
+    attribution["phases"][0]["causes"] = {"repair": 0.75, "pm": 0.25}
+    assert charts.phase_cause_heatmap(attribution).caption.startswith(
+        "Cruise is mostly waiting for a spare (90 % of its downtime).")
     assert spec.provenance["row_label"] == "phase"
     assert [item["label"] for item in spec.provenance["columns"]] == [
         "Hands-on repair", "Waiting for a spare", "Planned maintenance"]

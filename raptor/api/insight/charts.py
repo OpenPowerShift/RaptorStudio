@@ -2385,6 +2385,23 @@ def hierarchy_delta(attribution: dict[str, Any],
     return hier.annotate(spec, hier.scope_meta(attribution, None))
 
 
+#: What a cause heatmap's cells are, said in its caption (C13).
+HEATMAP_CELLS = "Each cell is a share of that row's downtime."
+
+
+def _mostly(name: str, cells: dict[str, float]) -> str:
+    """"X is mostly C (N % of its downtime)." for a heatmap's top row, or
+    "All of X's downtime is C." when it prints as 100 % ("mostly" beside
+    "100 %" contradicted itself, C13); then what the cells are."""
+    cause = max(cells, key=lambda key: cells[key])
+    label = CAUSE_LABELS.get(cause, cause).lower()
+    share = float(cells[cause])
+    if pct(share) == pct(1.0):
+        return f"All of {name}'s downtime is {label}. {HEATMAP_CELLS}"
+    return (f"{name} is mostly {label} ({pct(share)} of its downtime). "
+            f"{HEATMAP_CELLS}")
+
+
 def hierarchy_heatmap(attribution: dict[str, Any],
                       hierarchy: int | str | None = None,
                       depth: int | None = 1) -> ChartSpec:
@@ -2409,9 +2426,7 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                            "total": float(part.get("share") or 0.0)})
         columns = [cause for cause in CAUSES
                    if any(row["cells"].get(cause, 0.0) > 0 for row in matrix)]
-        caption = (f"{matrix[0]['name']} is mostly "
-                   f"{CAUSE_LABELS.get(max(matrix[0]['cells'],
-                                          key=matrix[0]['cells'].get), '').lower()}."
+        caption = (_mostly(matrix[0]['name'], matrix[0]['cells'])
                    if matrix and matrix[0]["cells"] else
                    f"No element inside {row['name']} caused downtime.")
     else:
@@ -2425,9 +2440,7 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                            "total": float((item.get("dtci") or {}).get("mean") or 0.0)})
         columns = [cause for cause in CAUSES
                    if any(row["cells"].get(cause, 0.0) > 0 for row in matrix)]
-        caption = (f"{matrix[0]['name']} is mostly "
-                   f"{CAUSE_LABELS.get(max(matrix[0]['cells'],
-                                          key=matrix[0]['cells'].get), '').lower()}."
+        caption = (_mostly(matrix[0]['name'], matrix[0]['cells'])
                    if matrix and matrix[0]["cells"] else
                    "No hierarchy has downtime in these runs.")
         remainder = hier.unassigned_share(attribution)
@@ -2935,11 +2948,14 @@ def phase_cause_heatmap(attribution: dict[str, Any]) -> ChartSpec:
         biggest = max(((row, cause) for row in series for cause in columns),
                       key=lambda item: item[0]["cells"].get(item[1], 0.0))
         name = str(biggest[0]["name"]).replace(" (non-mission)", "")
-        caption = (f"{name} is mostly "
-                   f"{CAUSE_LABELS.get(biggest[1], biggest[1]).lower()} "
-                   f"({pct(biggest[0]['cells'][biggest[1]])} of its downtime)"
+        share = biggest[0]['cells'][biggest[1]]
+        label = CAUSE_LABELS.get(biggest[1], biggest[1]).lower()
+        caption = ((f"All of {name}'s downtime is {label}"
+                    if pct(share) == pct(1.0) else
+                    f"{name} is mostly {label} ({pct(share)} of its downtime)")
                    + (", a non-mission phase (by design)."
-                      if biggest[0].get("mission") is False else "."))
+                      if biggest[0].get("mission") is False else ".")
+                   + " " + HEATMAP_CELLS)
     else:
         caption = "No phase has downtime in these runs."
     return ChartSpec(
