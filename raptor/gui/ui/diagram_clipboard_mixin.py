@@ -396,6 +396,27 @@ class ClipboardMixin(_Base):
         self.delete_selected()
         return n
 
+    def _paste_overlaps(self, elements, sdx: float, sdy: float) -> bool:
+        """Whether `elements` (buffer rows), moved by the scene delta
+        (`sdx`, `sdy`), would cover an element already on this level. An
+        element's `xPos`/`yPos` is its centre on the canvas."""
+        from PySide6.QtCore import QRectF
+        from raptor.gui.ui.diagram_common import NODE_R
+        taken = [it.sceneBoundingRect()
+                 for items in (self._block_items, self._node_items,
+                               self._event_items,
+                               getattr(self, "_hier_items", {}))
+                 for it in items.values()]
+        for kind, r in elements:
+            w, h = ((2 * NODE_R, 2 * NODE_R) if kind == "node"
+                    else (BLOCK_W, BLOCK_H))
+            cx = self._tx(float(r.get("xPos", 0))) + sdx
+            cy = self._ty(float(r.get("yPos", 0))) + sdy
+            box = QRectF(cx - w / 2.0, cy - h / 2.0, w, h)
+            if any(box.intersects(t) for t in taken):
+                return True
+        return False
+
     def paste(self, at_model=None, offset=(8.0, 6.0), buffer=None):
         """Re-insert buffered elements with fresh ids; internal links are
         remapped to the new ids. `at_model` anchors the cluster's top-left
@@ -466,10 +487,18 @@ class ClipboardMixin(_Base):
             local = vp.mapFromGlobal(QCursor.pos())
             if vp.rect().contains(local):
                 sp = self.mapToScene(local)
+                target_sx = sp.x() + offset[0]
+                target_sy = sp.y() + offset[1]
+            elif same_model_paste and elements:
+                # Ctrl+V or the ribbon with the cursor off the canvas: the
+                # copy goes one step down and right of its source, not at
+                # the viewport centre, where it could land on anything.
+                target_sx = anchor_sx + BLOCK_W / 2.0
+                target_sy = anchor_sy + BLOCK_H
             else:
                 sp = self.mapToScene(vp.rect().center())
-            target_sx = sp.x() + offset[0]
-            target_sy = sp.y() + offset[1]
+                target_sx = sp.x() + offset[0]
+                target_sy = sp.y() + offset[1]
         # A plain paste must never land exactly on its own source. The
         # `offset` nudge is 8 scene px, so whenever the cursor (or the
         # viewport centre, headless) sat within that of the source the
@@ -482,6 +511,13 @@ class ClipboardMixin(_Base):
             target_sy += BLOCK_H
         sdx = target_sx - anchor_sx
         sdy = target_sy - anchor_sy
+        if at_model is None:
+            # Never drop the copy on top of an element already drawn here:
+            # step it down until its footprint is clear.
+            for _ in range(50):
+                if not self._paste_overlaps(elements, sdx, sdy):
+                    break
+                sdy += BLOCK_H
         # Element rows are in model units, and y is flipped: a scene
         # delta of +sdy is a model delta of -sdy / scale.
         dx = sdx / self._scale
@@ -552,10 +588,13 @@ class ClipboardMixin(_Base):
                 self._stack.endMacro()
         if self._stack.count() == steps_before:
             return 0      # refused as a whole (hierarchy depth): nothing pasted
-        if notes:
-            sink = getattr(self, "status_message_sink", None)
-            if sink is not None:
-                sink("Pasted. " + "; ".join(notes) + ".")
+        sink = getattr(self, "status_message_sink", None)
+        if sink is not None:
+            from raptor.gui.plural import plural
+            what = (plural(len(elements), "element") if elements
+                    else plural(len(anno_entries), "annotation"))
+            sink(f"Pasted {what}"
+                 + ("; " + "; ".join(notes) if notes else "") + ".")
         # Select the pasted elements.
         self._scene.clearSelection()
         for kind, rows in new_rows.items():

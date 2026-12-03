@@ -857,6 +857,8 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         used = {int(a.get("id", 0)) for a in self.annotations}
         self._anno_seq = (max(used) + 1) if used else 1
         self._rbd_ref = rbd   # kept so element creation can clone real rows
+        #: False after File > Close, which leaves a placeholder in `_rbd_ref`.
+        self.has_model = True
         self._accessible_counts = None
         self._model_token = clipboard_payload.new_model_token()
         # Units for the canvas labels, read once: the per-block label
@@ -2077,6 +2079,13 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             return
         if self.tool_mode in ("add_block", "add_node", "add_event",
                               "add_hierarchy"):
+            if getattr(self, "_rbd_ref", None) is None or \
+                    not getattr(self, "has_model", True):
+                # A tool left armed when the model closed: drawing the
+                # element here put an orphan box on an empty canvas.
+                self.tool_mode = "select"
+                _view_status(self, "Open or create a model first")
+                return
             info = self._insert_tool_info()
             if info is not None:
                 target, state, block_reason = (
