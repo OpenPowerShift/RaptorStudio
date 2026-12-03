@@ -123,7 +123,12 @@ class UndoHistoryDialog(QDialog):
         steps = ((QKeySequence.StandardKey.Undo, -1),
                  (QKeySequence.StandardKey.Redo, 1))
         for key, delta in steps:
-            for binding in QKeySequence.keyBindings(key):
+            bindings = list(QKeySequence.keyBindings(key))
+            # Ctrl+Y redoes everywhere (the hint says so); Linux desktops
+            # bind only Ctrl+Shift+Z as the standard Redo.
+            if delta == 1 and QKeySequence("Ctrl+Y") not in bindings:
+                bindings.append(QKeySequence("Ctrl+Y"))
+            for binding in bindings:
                 QShortcut(QKeySequence(binding), self).activated.connect(
                     lambda d=delta: self._jump_to(self._stack.index() + d))
         QShortcut(QKeySequence("Ctrl+Home"), self).activated.connect(

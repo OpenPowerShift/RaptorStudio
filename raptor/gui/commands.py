@@ -522,11 +522,16 @@ class CommandRegistry:
                                   spec: CommandSpec) -> None:
         keys: list[QKeySequence] = []
         if spec.standard_key:
-            keys.append(QKeySequence(
-                getattr(QKeySequence.StandardKey, spec.standard_key)))
+            # Every platform binding, as `setShortcuts(StandardKey)` gives.
+            keys += QKeySequence.keyBindings(
+                getattr(QKeySequence.StandardKey, spec.standard_key))
         if spec.shortcut:
             keys.append(QKeySequence(spec.shortcut))
-        keys += [QKeySequence(k) for k in spec.more_shortcuts]
+        for k in spec.more_shortcuts:
+            # e.g. Redo's Ctrl+Y: a platform binding on Windows, absent
+            # on KDE/GNOME, where the standard Redo is Ctrl+Shift+Z only.
+            if QKeySequence(k) not in keys:
+                keys.append(QKeySequence(k))
         if len(keys) == 1:
             action.setShortcut(keys[0])
         elif keys:
