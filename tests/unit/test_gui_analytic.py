@@ -52,7 +52,7 @@ def test_analytic_dialog_computes_reliability(qapp):
     _win, dialog = _dialog(qapp, "Lantern1")
     assert dialog._pages.currentIndex() == 1
     assert dialog._result["reliability"] == pytest.approx(0.38460369, rel=1e-6)
-    assert any(text.startswith("0.38460369") for text in _card_texts(dialog))
+    assert "0.3846" in _card_texts(dialog)
     # Per-element table: every element, sorted by criticality, N/A last.
     table = dialog._elements
     assert table.rowCount() == 3
@@ -70,7 +70,7 @@ def test_analytic_dialog_switches_to_availability(qapp):
     dialog.wait_for_result()
     assert dialog._result["mode"] == "availability"
     assert dialog._result["availability"] == pytest.approx(0.9706853, rel=1e-6)
-    assert any(text.startswith("0.970685") for text in _card_texts(dialog))
+    assert "0.9707" in _card_texts(dialog)
     # Reliability-only settings are hidden, and so is the curve tab.
     assert dialog._times.isHidden() or not dialog._times.isVisibleTo(dialog)
     assert not dialog.tab_shown(dialog._tab_curve)
@@ -682,6 +682,23 @@ def test_a_repairs_refusal_offers_one_click_fixes(qapp):
     assert dialog._ignore_spares.isChecked()
     assert dialog._result is not None
     dialog.close()
+
+
+def test_cards_share_one_number_format():
+    """G27: probabilities to four significant figures (near 1, the digits
+    that differ from 1), times the same with thousands separated, rates
+    plain or in engineering notation, never e-notation or nine decimals."""
+    from raptor.gui.ui.analytic_dialog import card_number
+    assert card_number(0.044736288, "probability") == "0.04474"
+    assert card_number(0.99998731, "probability") == "0.9999873"
+    assert card_number(3466.58) == "3,467"
+    assert card_number(1194.4) == "1,194"
+    assert card_number(260.637) == "260.6"
+    assert card_number(0.000364179, "rate") == "364.2 × 10⁻⁶"
+    assert card_number(1.6292e-05, "rate") == "16.29 × 10⁻⁶"
+    assert card_number(9.99999e-07, "rate") == "1 × 10⁻⁶"
+    assert card_number(0.0123, "rate") == "0.0123"
+    assert card_number(None) == "N/A"
 
 
 def test_rates_say_per_time_unit(qapp):

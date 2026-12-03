@@ -33,7 +33,6 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
-from raptor.api.presentation import probability_text
 from raptor.api.analytical import analyse_rbd_set, scope_options
 from raptor.api.analytical_text import fmt as _fmt_full
 from raptor.api.analytical_text import scope_sentence, summary_text
@@ -127,6 +126,30 @@ def _readable(value: float | None) -> str:
     if 1_000.0 <= abs(value) < 1e9:
         return f"{value:,.0f}"
     return f"{value:.4g}"
+
+
+_SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def card_number(value: float | None, kind: str = "time") -> str:
+    """One rule for every headline card (G27: the cards mixed nine
+    decimals, %.2f, %g and e-notation in one row).
+
+    Probabilities and times use `_readable` (four significant figures;
+    near 1 the digits that differ from 1; thousands separated). Rates
+    (``kind="rate"``) are plain between 0.001 and 1,000 and in engineering
+    notation outside it, "495.3 × 10⁻⁶": the exponent a multiple of
+    three, four significant figures. The exact value is in the tooltip.
+    """
+    if value is None or kind != "rate" or value == 0.0 \
+            or not math.isfinite(value) or 1e-3 <= abs(value) < 1e3:
+        return _readable(value)
+    exponent = 3 * math.floor(math.log10(abs(value)) / 3)
+    mantissa = value / 10.0 ** exponent
+    if abs(float(f"{mantissa:.4g}")) >= 1000.0:     # 999.97 rounds up
+        exponent += 3
+        mantissa /= 1000.0
+    return f"{mantissa:.4g} × 10{str(exponent).translate(_SUPERSCRIPT)}"
 
 
 def _percent(value: float | None) -> str:
@@ -1733,7 +1756,7 @@ class AnalyticDialog(QDialog):
 
     def _card(self, caption: str, value: float | None, tip: str,
               *, sub: str = "", suffix: str = "",
-              probability: bool = False) -> QFrame:
+              probability: bool = False, rate: bool = False) -> QFrame:
         card = QFrame()
         card.setObjectName("MetricCard")
         card.setSizePolicy(QSizePolicy.Policy.Preferred,
@@ -1746,10 +1769,10 @@ class AnalyticDialog(QDialog):
         cap.setObjectName("MetricCaption")
         if value is None:
             text = "N/A"
-        elif probability:
-            text = probability_text(value)    # at least four places
         else:
-            text = f"{_short(value)}{suffix}"
+            text = card_number(value, "rate" if rate else
+                               "probability" if probability else "time")
+            text += suffix
         val = QLabel(text)
         val.setObjectName("MetricValue")
         val.setTextInteractionFlags(
@@ -1757,7 +1780,8 @@ class AnalyticDialog(QDialog):
         val.setAccessibleName(f"{caption}: {text}")
         extra = QLabel(sub)
         extra.setObjectName("MetricSub")
-        card.setToolTip(tip if value is not None else
+        card.setToolTip(f"{tip}\n\nExact value: {value!r}{suffix}"
+                        if value is not None else
                         f"{tip}\n\nNot defined for this model at this time "
                         "(for example an infinite mean or a point mass).")
         for widget in (cap, val, extra):
@@ -1787,11 +1811,11 @@ class AnalyticDialog(QDialog):
             cards.append(self._card(
                 "Hazard rate", result.get("hazard"),
                 "System failure rate at the mission time: density divided by "
-                "reliability.", sub=per.strip()))
+                "reliability.", sub=per.strip(), rate=True))
             cards.append(self._card(
                 "Failure density", result.get("pdf"),
                 "System failure density f(t) at the mission time.",
-                sub=per.strip()))
+                sub=per.strip(), rate=True))
             for key, value in (result.get("bx") or {}).items():
                 cards.append(self._card(
                     f"B{key} life", value,
@@ -1816,7 +1840,8 @@ class AnalyticDialog(QDialog):
             cards.append(self._card(
                 "Unavailability", result.get("unavailability"),
                 "Long-run probability that the system is down.",
-                sub=_percent(result.get("unavailability"))))
+                sub=_percent(result.get("unavailability")),
+                probability=True))
         self._summary_page.set_cards(cards)
 
     @staticmethod
