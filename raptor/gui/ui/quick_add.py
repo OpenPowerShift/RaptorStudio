@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QFrame, QLineEdit, QListWidget, QListWidgetItem, QStyle,
     QStyledItemDelegate, QVBoxLayout,
@@ -19,16 +19,21 @@ HINT = "hint:select"
 
 #: key -> (label, search words). "series:n" puts n copies of the block in
 #: a row (n - 1 new); "parallel:k:n" n side by side, k of them needed.
+#: In the order they are listed, first in the popup (G41): fewest blocks
+#: first, parallel before series at each size.
 PATTERNS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "series:2": ("2 in series", ("series", "chain", "row", "two")),
-    "series:3": ("3 in series", ("series", "chain", "row", "three")),
     "parallel:1:2": ("2 in parallel, 1 needed",
                      ("parallel", "redundant", "1 of 2", "1oo2", "spare")),
-    "parallel:2:3": ("3 in parallel, 2 needed",
-                     ("parallel", "redundant", "2 of 3", "2oo3", "voting")),
+    "series:2": ("2 in series", ("series", "chain", "row", "two")),
     "parallel:1:3": ("3 in parallel, 1 needed",
                      ("parallel", "redundant", "1 of 3", "1oo3")),
+    "parallel:2:3": ("3 in parallel, 2 needed",
+                     ("parallel", "redundant", "2 of 3", "2oo3", "voting")),
+    "series:3": ("3 in series", ("series", "chain", "row", "three")),
 }
+
+#: The row between the repeats of the selection and everything else.
+SEPARATOR = "separator"
 
 
 class _CategoryDelegate(QStyledItemDelegate):
@@ -36,6 +41,14 @@ class _CategoryDelegate(QStyledItemDelegate):
     line up in one column whatever their length."""
 
     def paint(self, painter: Any, option: Any, index: Any) -> None:
+        if index.data(Qt.ItemDataRole.UserRole) == SEPARATOR:
+            painter.save()
+            painter.setPen(option.palette.mid().color())
+            y = option.rect.center().y()
+            painter.drawLine(option.rect.left() + 4, y,
+                             option.rect.right() - 4, y)
+            painter.restore()
+            return
         super().paint(painter, option, index)
         category = index.data(CATEGORY_ROLE)
         if not category:
@@ -155,7 +168,26 @@ class QuickAdd(QFrame):
     def _fill(self, query: str) -> None:
         candidates, self._data = self._candidates()
         self.list.clear()
-        for candidate in rank(query, candidates):
+        if query.strip():
+            ordered = rank(query, candidates)
+        else:
+            # Nothing typed: what acts on the selection first, in a fixed
+            # order, then a rule, then the copies and part types (most
+            # recent first). Recency used to sort the whole list, so the
+            # repeats were scattered among "Copy of ..." rows.
+            first = [c for c in candidates
+                     if c.data in PATTERNS or c.data == HINT]
+            rest = rank("", [c for c in candidates if c not in first])
+            ordered = first + ([None] if first and rest else []) + rest
+        for candidate in ordered:
+            if candidate is None:
+                rule = QListWidgetItem("")
+                rule.setData(Qt.ItemDataRole.UserRole, SEPARATOR)
+                rule.setFlags(Qt.ItemFlag.NoItemFlags)
+                rule.setSizeHint(QSize(1, 7))
+                rule.setData(Qt.ItemDataRole.AccessibleTextRole, "Separator")
+                self.list.addItem(rule)
+                continue
             item = QListWidgetItem(candidate.text)
             item.setData(CATEGORY_ROLE, candidate.category)
             item.setData(Qt.ItemDataRole.AccessibleTextRole,

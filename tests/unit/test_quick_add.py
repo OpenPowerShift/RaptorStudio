@@ -86,6 +86,32 @@ def test_without_a_selection_the_patterns_ask_for_one(win):
     assert not [k for k in data if k.startswith(("series:", "parallel:"))]
 
 
+def test_repeats_come_first_in_a_fixed_order_then_a_rule(win, monkeypatch):
+    """G41: recency sorted the whole list, so the repeats of the selected
+    block were interleaved with "Copy of ..." rows."""
+    from raptor.gui.ui import quick_add
+    view = win._diagram_dock.view
+    _select_one_block(view)
+    popup = quick_add.QuickAdd(view)
+    copies = [k for k in popup._candidates()[1] if k.startswith("block:")]
+    # a copy used most recently, and a repeat used a while ago
+    monkeypatch.setattr(quick_add.QuickAdd, "_recent",
+                        staticmethod(lambda: [copies[0], "series:3"]))
+    popup._fill("")
+    keys = [popup.list.item(r).data(Qt.ItemDataRole.UserRole)
+            for r in range(popup.list.count())]
+    assert keys[:5] == ["parallel:1:2", "series:2", "parallel:1:3",
+                        "parallel:2:3", "series:3"]
+    assert keys[5] == quick_add.SEPARATOR
+    assert not popup.list.item(5).flags() & Qt.ItemFlag.ItemIsEnabled
+    assert keys[6] == copies[0]                 # recency still orders the rest
+    assert popup.list.currentRow() == 0
+    popup.query.setText("copy")                 # typing ranks as before
+    assert quick_add.SEPARATOR not in [
+        popup.list.item(r).data(Qt.ItemDataRole.UserRole)
+        for r in range(popup.list.count())]
+
+
 def test_copies_are_named_after_the_block(win):
     from raptor.gui.ui.quick_add import QuickAdd
     popup = QuickAdd(win._diagram_dock.view)
