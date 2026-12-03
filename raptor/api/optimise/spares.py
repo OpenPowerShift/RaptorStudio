@@ -340,6 +340,9 @@ def optimise_spares(  # noqa: C901, PLR0912
         "target_met": met if mode == "meet" else None,
         "lead_times": _lead_rules(workspace, model_id, selected),
         "stopped_by": stopped_by,
+        "stopped_because": _stopped_because(
+            stopped_by, mode, recommended, selected, candidates[-1],
+            max_evaluations, timeout_s),
         "search_ceiling": {pool.name: pool.max_stock for pool in selected},
         "caption": caption,
         "warnings": warnings,
@@ -362,6 +365,36 @@ def _stopped_by(met: bool, mode: str, abort: Any, evaluations: int,
     if evaluations >= max_evaluations:
         return "evaluation limit"
     return "no further gain"
+
+
+def _stopped_because(stopped_by: str, mode: str,
+                     recommended: dict[str, Any] | None,
+                     selected: Sequence[PoolSpec], last: dict[str, int],
+                     max_evaluations: int, timeout_s: float) -> str:
+    """`stopped_by` as a sentence, so one evaluated point reads as a
+    finished search and not a truncated one."""
+    if stopped_by == "target met" and recommended is not None:
+        total = sum(recommended["stocks"].values())
+        if total == 0:
+            return ("The target is already met with no spares held (stock 0, "
+                    "the cheapest point), so no larger stock was tried.")
+        return (f"The target is met at {total} spare{'' if total == 1 else 's'} "
+                "in all, the cheapest point on the path that meets it; larger "
+                "stocks were not tried.")
+    ceiling = ", ".join(f"{pool.name} {pool.max_stock}" for pool in selected)
+    return {
+        "search ceiling": (f"It reached the search ceiling (max_stock: {ceiling};"
+                           f" {sum(last.values())} spares in all)."),
+        "evaluation limit": (f"It used all {max_evaluations} evaluations "
+                             "(max_evaluations)."),
+        "cancelled": "It was cancelled before it finished.",
+        "time limit": (f"It ran out of time (timeout_s={timeout_s:g} s) "
+                       "before it finished."),
+        "no further gain": (
+            "Three moves in a row gave no measurable gain, so the curve "
+            "stops there." if mode == "curve" else
+            "No further point on the path could be evaluated."),
+    }.get(stopped_by, stopped_by)
 
 
 def _measure(workspace: Any, model_id: str, stocks: dict[str, int],

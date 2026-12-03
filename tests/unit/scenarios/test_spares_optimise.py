@@ -223,3 +223,20 @@ def test_a_shared_pool_is_searched_but_its_never_repaired_blocks_are_named(tmp_p
 def test_a_model_without_never_repaired_blocks_has_no_warnings(tmp_path):
     from raptor.api.optimise.spares import unrepairable_warnings
     assert unrepairable_warnings(build.build_from_spec(SPEC)) == []
+
+
+def test_a_search_says_why_it_stopped(tmp_path):
+    """User testing G54: one evaluated point and `max_stock: 20` read as a
+    truncated search. `stopped_because` says the target was already met at
+    stock 0, or that the ceiling was reached."""
+    ws = Workspace(tmp_path)
+    mid = ws.register_model(build.build_from_spec(SPEC), name="m")["model_id"]
+    easy = optimise_spares(ws, mid, mode="meet", target=0.01,
+                           max_evaluations=8, trials=2, seed=2)
+    assert easy["stopped_by"] == "target met"
+    assert sum(easy["recommended"]["stocks"].values()) == 0
+    assert "already met with no spares held (stock 0" in easy["stopped_because"]
+    hard = optimise_spares(ws, mid, mode="meet", target=1.5,
+                           max_evaluations=60, trials=2, seed=2)
+    assert hard["stopped_because"].startswith(
+        "It reached the search ceiling (max_stock: Seals ")
