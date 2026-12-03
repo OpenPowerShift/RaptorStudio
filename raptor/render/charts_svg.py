@@ -937,7 +937,23 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
     out.append(_polygon([pt(i, upper[i]) for i in range(n)]
                         + [pt(i, lower[i]) for i in reversed(range(n))],
                         ACCENT, "0.18"))
-    out.append(_polyline([pt(i, means[i]) for i in range(n)], ACCENT))
+    mean_line = [pt(i, means[i]) for i in range(n)]
+    out.append(_polyline(mean_line, ACCENT))
+    taken: list[tuple[float, float, float, float]] = []
+    clipped = [i for i in range(n) if upper[i] > high or lower[i] < low]
+    if clipped:
+        # A share's band is cut at 0/100 % (it is a normal approximation and
+        # would run past the possible range); say so on the chart, so the
+        # flat top is not read as the band's real edge (finding 6).
+        for i in clipped:
+            x0, x1 = frame.x(max(1, i + 0.5)), frame.x(min(n, i + 1.5))
+            for edge, beyond in ((high, upper[i] > high), (low, lower[i] < low)):
+                if beyond:
+                    y = frame.y(edge)
+                    out.append(_line(x0, y, x1, y, ACCENT, width=3.0, dash="5,2"))
+        note = ("band cut at the axis: ±2 SE runs past "
+                + format_value(high if any(upper[i] > high for i in clipped) else low, fmt, 5))
+        taken.append(_place_label(out, frame, note, mean_line, taken))
     target = _target(spec)
     if target is not None and low <= target <= high:
         _target_line(out, frame, target, horizontal=True,
@@ -950,8 +966,49 @@ def _convergence(spec: ChartSpec, area: _Box) -> list[str]:
         out.append(_line(frame.box.left, y, frame.box.right, y, MUTED,
                          width=1.2, dash="4,3"))
         label = f"median {format_value(median, fmt, 5)}"
-        out.append(_text(frame.box.left + 4, y - 4, label, size=9))
+        _place_label(out, frame, label, mean_line, taken, near=y)
     return out
+
+
+def _place_label(out: list[str], frame: _Frame, label: str,
+                 line: list[tuple[float, float]],
+                 taken: list[tuple[float, float, float, float]],
+                 near: float | None = None) -> tuple[float, float, float, float]:
+    """Draw a 9 px label inside the plot where it touches neither `line`
+    (the running mean) nor a box in `taken`, nor the axes: just above or
+    below the horizontal line at `near` (the median), else in a top/bottom
+    corner. A label used to sit on the median line where the mean also ran,
+    or in the plot's top-left corner over the axis (C19). Returns its box."""
+    box = frame.box
+    w, h = _width(label) * 9 / 11 + 6, 12.0
+    # the mean line, sampled every few px so a box between two points still hits it
+    dense: list[tuple[float, float]] = []
+    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        steps = max(1, int(abs(x1 - x0) / 3))
+        dense += [(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps)
+                  for k in range(steps)]
+    dense += line[-1:]
+    ys = ([near - h - 2, near + 3] if near is not None else []) + \
+        [box.top + 3, box.bottom - h - 3]
+    xs = [box.right - w - 4, box.left + 4, (box.left + box.right - w) / 2]
+
+    def clear(x: float, y: float) -> bool:
+        if y < box.top + 2 or y + h > box.bottom - 2:
+            return False
+        if any(x - 3 <= px <= x + w + 3 and y - 3 <= py <= y + h + 3 for px, py in dense):
+            return False
+        return not any(x < bx1 and bx0 < x + w and y < by1 and by0 < y + h
+                       for bx0, by0, bx1, by1 in taken)
+
+    spot = next(((x, y) for y in ys for x in xs if clear(x, y)), None)
+    if spot is None:
+        # nowhere clear: keep it inside the plot on a backing so it stays legible
+        x, y = xs[0], min(max(ys[0], box.top + 2), box.bottom - h - 2)
+        out.append(_rect(x - 2, y, w + 4, h, "#ffffff", " fill-opacity='0.85'"))
+    else:
+        x, y = spot
+    out.append(_text(x + 3, y + h - 3, label, size=9))
+    return x, y, x + w, y + h
 
 
 def _event_marks(out: list[str], spec: ChartSpec, frame: _Frame,

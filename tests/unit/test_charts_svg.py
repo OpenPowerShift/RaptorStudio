@@ -245,3 +245,48 @@ def test_the_aria_label_names_the_hierarchy_scope():
     assert "aria-label='Hierarchy Pareto (scope: Intake &gt; Pump house)'" in render(spec)
     spec.scope = None
     assert "aria-label='Hierarchy Pareto'" in render(spec)
+
+
+def _convergence_svg(values):
+    svg = charts_svg.render(charts.convergence([{"availability": v} for v in values]))
+    return ET.fromstring(svg if isinstance(svg, str) else svg[0])
+
+
+def _plot_parts(root):
+    ns = "{http://www.w3.org/2000/svg}"
+    mean = next(p for p in root.iter(f"{ns}polyline"))
+    points = [tuple(map(float, xy.split(","))) for xy in mean.get("points").split()]
+    texts = {t.text: (float(t.get("x")), float(t.get("y"))) for t in root.iter(f"{ns}text")}
+    return points, texts
+
+
+def test_a_clipped_convergence_band_is_marked_and_labels_stay_inside():
+    """User testing finding 6 / C19: the ±2 SE band of a near-100 % run was
+    cut flat at the 100 % gridline with no word, and the median label sat in
+    the plot's top-left corner over the axis."""
+    import random
+    rng = random.Random(3)
+    values = [1.0 if rng.random() < 0.7 else 1 - rng.random() * 0.002 for _ in range(30)]
+    root = _convergence_svg(values)
+    points, texts = _plot_parts(root)
+    note = next(t for t in texts if t and t.startswith("band cut at the axis"))
+    assert note.endswith("100 %")
+    top = min(y for _x, y in points)               # the 100 % line: the mean starts there
+    for label in (note, next(t for t in texts if t and t.startswith("median"))):
+        _x, baseline = texts[label]
+        assert baseline - 9 > top                  # inside the plot, under the top axis
+
+
+def test_the_median_label_avoids_the_running_mean():
+    # the running mean starts a hair above the median, where the label was
+    # always put (left end, just above the median line)
+    values = [0.27025] * 6 + [0.27] * 20 + [0.26] * 15
+    root = _convergence_svg(values)
+    points, texts = _plot_parts(root)
+    label = next(t for t in texts if t and t.startswith("median"))
+    x, baseline = texts[label]
+    width = charts_svg._width(label) * 9 / 11
+    points = [(x0 + (x1 - x0) * k / 10, y0 + (y1 - y0) * k / 10)
+              for (x0, y0), (x1, y1) in zip(points, points[1:]) for k in range(10)]
+    assert not any(x - 2 <= px <= x + width + 2 and baseline - 12 <= py <= baseline + 3
+                   for px, py in points)
