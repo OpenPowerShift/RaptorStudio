@@ -194,3 +194,67 @@ def test_early_terminate_finalizes_at_the_current_time_and_is_idempotent() -> No
     again_logs, again_report = session.early_terminate()
     assert again_logs is logs and again_report is report
     assert session.time == stopped_at
+
+
+def _capacity_batch(num_runs: int) -> list[str]:
+    sink: list[str] = []
+    run_simulation(load_rbd(str(GOLDEN / "Capacity1" / "input.rbd")), num_runs=num_runs,
+                   _capacity_sink=sink)
+    return sink
+
+
+def test_a_single_run_capacity_session_shows_the_batch_rows() -> None:
+    """One run: `cap_lines` is the run's own rows, the batch file's body
+    without its header and End_of_Run separator."""
+    session = StepSession(load_rbd(str(GOLDEN / "Capacity1" / "input.rbd")))
+    assert session.scheduler is session._driver.scheduler
+    assert session.time == session.scheduler.time
+    session.finish_run()
+    batch = _capacity_batch(1)
+    assert batch[0].startswith("SimulationTime") and "End_of_Run_1" in batch[-2]
+    assert session.cap_lines == batch[1:-3]
+    assert session.cap_lines, "Capacity1 writes capacity rows"
+
+
+def test_finish_all_capacity_rows_match_the_batch_file() -> None:
+    """Finish through three runs: each finished run is banked (header once, a
+    separator after every run), so the stepped plot equals the batch file."""
+    session = StepSession(load_rbd(str(GOLDEN / "Capacity1" / "input.rbd")), num_runs=3)
+    session.finish_all()
+    assert not session.stopped
+    assert session.cap_lines == _capacity_batch(3)
+
+
+def test_finish_all_stopped_mid_run_drops_that_runs_capacity_rows() -> None:
+    """A Finish stopped inside run 2 keeps run 1's banked rows only, as a
+    batch Stop drops the abandoned run's rows."""
+    session = StepSession(load_rbd(str(GOLDEN / "Capacity1" / "input.rbd")), num_runs=3)
+    progress: list[int] = []
+    calls = [0]
+
+    def should_stop() -> bool:
+        if progress:
+            calls[0] += 1
+        return calls[0] > 3
+
+    session.finish_all(progress=lambda d, t: progress.append(d), should_stop=should_stop)
+    assert session.stopped and progress == [1]
+    assert session.cap_lines == _capacity_batch(1)
+
+
+def test_finish_all_after_early_terminate_keeps_the_terminated_run() -> None:
+    """Terminate then Finish: the already-finalized run is not run again, its
+    report is reported as done, and the later runs still complete."""
+    sink: list = []
+    session = StepSession(load_rbd(str(GOLDEN / "TwoBlockRedundancy" / "input.rbd")),
+                          num_runs=2, report_sink=sink)
+    for _ in range(3):
+        session.step()
+    term_logs, term_report = session.early_terminate()
+    assert len(sink) == 1
+    seen: list = []
+    logs, reports = session.finish_all(progress=lambda d, t: seen.append((d, t)))
+    assert not session.stopped
+    assert seen == [(1, 2), (2, 2)]
+    assert len(logs) == 2 and logs[0] is term_logs and reports[0] is term_report
+    assert reports[1] is not None and len(sink) == 2
