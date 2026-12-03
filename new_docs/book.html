@@ -12775,9 +12775,10 @@ the caption names the phases left out and their share of all downtime
 ("Mission phases only: excludes Winter, a non-mission phase holding 48.7 %
 of all downtime"). The waterfall then steps down to the mission phases' own
 availability. The choice holds as you move between charts and goes back to
-<strong>All</strong> for a new result. On the other charts the control is greyed out, and
-its tooltip gives the reason: outage paths, outage lengths and the hierarchy
-roll-up are not split by phase. A run made before this view existed needs a
+<strong>All</strong> for a new result. On the other charts the control is greyed out and
+reads <strong>All</strong>, because those charts read data that is not split by phase
+(outage paths, outage lengths, the hierarchy roll-up); Mission only comes
+back when you return to one of the four. A run made before this view existed needs a
 re-run. MCP&#8217;s <code>downtime_drivers</code> and <code>run_chart</code> take the same view as
 <code>scope="mission"</code>. The <strong>Drivers</strong> tab always counts every phase.</p>
 </div>
