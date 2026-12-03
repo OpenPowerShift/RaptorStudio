@@ -509,6 +509,10 @@ class RunExperimentMixin:
         # anyway -- every writer they reach guards on `_rbd` -- and the
         # ribbon snapshot pins their post-close state.
         self._set_analysis_toggles_enabled(not active)
+        hide = getattr(self, "_hide_summary_while_stepping", None)
+        if hide is not None:
+            hide(getattr(self, "_step_session", None) is not None
+                 and not getattr(self, "_run_in_progress", False))
         if active:
             self._statusbar.showMessage(
                 "Run settings are locked while the run is in progress")
