@@ -12766,6 +12766,23 @@ phase</strong> chart and a <strong>Phase by cause</strong> heatmap (<code>phase-
 exported tables include <code>results.phase_downtime</code>.</p>
 </div>
 <div class="paragraph">
+<p>A phase flagged non-mission (<code>Mission</code> = 0) still counts in the rankings,
+so a long non-mission phase can lead every one of them. For a model with one,
+the Charts tab shows a <strong>Phases</strong> control. <strong>Phases: Mission only</strong> redraws
+<strong>Who causes the downtime</strong>, <strong>Where availability is lost</strong>, the <strong>Downtime
+treemap</strong> and <strong>Frequent or long outages?</strong> over the mission phases alone, and
+the caption names the phases left out and their share of all downtime
+("Mission phases only: excludes Winter, a non-mission phase holding 48.7 %
+of all downtime"). The waterfall then steps down to the mission phases' own
+availability. The choice holds as you move between charts and goes back to
+<strong>All</strong> for a new result. On the other charts the control is greyed out and
+reads <strong>All</strong>, because those charts read data that is not split by phase
+(outage paths, outage lengths, the hierarchy roll-up); Mission only comes
+back when you return to one of the four. A run made before this view existed needs a
+re-run. MCP&#8217;s <code>downtime_drivers</code> and <code>run_chart</code> take the same view as
+<code>scope="mission"</code>. The <strong>Drivers</strong> tab always counts every phase.</p>
+</div>
+<div class="paragraph">
 <p>A model with hierarchies also gets each hierarchy&#8217;s share of the downtime:
 the outages started by anything inside it, at any depth. <code>raptor explain</code>
 prints it as a <strong>By hierarchy</strong> table, indented by depth, and

@@ -2377,6 +2377,18 @@
       <translation>Quando ativado, aprofundar-se em uma hierarquia no diagrama também altera o escopo dos gráficos</translation>
     </message>
     <message>
+      <source>Phases</source>
+      <translation>Fases</translation>
+    </message>
+    <message>
+      <source>Phases: All</source>
+      <translation>Fases: Todas</translation>
+    </message>
+    <message>
+      <source>Phases: Mission only</source>
+      <translation>Fases: Só missão</translation>
+    </message>
+    <message>
       <source>Hierarchy depth</source>
       <translation>Profundidade da hierarquia</translation>
     </message>
@@ -2569,8 +2581,16 @@
       <translation>Uma meta de disponibilidade desenhada como linha tracejada nestes gráficos e avaliada na História da Visão geral (atingida ou não, e por quantas execuções). É salva no arquivo do modelo; não altera a simulação.</translation>
     </message>
     <message>
+      <source>Phases: All counts every phase; Mission only leaves out the time in non-mission phases, and the caption says how much that was</source>
+      <translation>Fases: Todas conta todas as fases; Só missão deixa de fora o tempo nas fases fora da missão, e a legenda diz quanto foi</translation>
+    </message>
+    <message>
       <source>Every group's charts on one page, under a heading per group</source>
       <translation>Os gráficos de todos os grupos em uma página, com um título por grupo</translation>
+    </message>
+    <message>
+      <source>Mission only covers the whole system: set Scope to System to use it.</source>
+      <translation>Só missão cobre o sistema inteiro: defina Escopo como Sistema para usá-la.</translation>
     </message>
     <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
@@ -2655,10 +2675,6 @@
     <message>
       <source>Triggers</source>
       <translation>Gatilhos</translation>
-    </message>
-    <message>
-      <source>Phases</source>
-      <translation>Fases</translation>
     </message>
     <message>
       <source>Sparing</source>
@@ -9749,6 +9765,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Precisa de uma execução de pelo menos um ano inteiro (8.760 horas); esta execução tem %1 horas.</translation>
     </message>
     <message>
+      <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
+      <translation>Só missão funciona em Quem causa a inatividade, Onde a disponibilidade é perdida, Interrupções frequentes ou longas? e o Mapa de árvore de inatividade: este gráfico lê dados que não são divididos por fase.</translation>
+    </message>
+    <message>
       <source>Baseline: none</source>
       <translation>Referência: nenhuma</translation>
     </message>
@@ -10123,6 +10143,22 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>share of system downtime</source>
       <translation>parcela do tempo de inatividade do sistema</translation>
+    </message>
+    <message>
+      <source>share of mission-phase downtime</source>
+      <translation>parcela do tempo de inatividade nas fases de missão</translation>
+    </message>
+    <message>
+      <source>mission-phase outages started per run</source>
+      <translation>interrupções nas fases de missão iniciadas por execução</translation>
+    </message>
+    <message>
+      <source>mission-phase downtime</source>
+      <translation>tempo de inatividade nas fases de missão</translation>
+    </message>
+    <message>
+      <source>area = share of mission-phase downtime</source>
+      <translation>área = parcela do tempo de inatividade nas fases de missão</translation>
     </message>
     <message>
       <source>one dot per quantile slice of the runs</source>
