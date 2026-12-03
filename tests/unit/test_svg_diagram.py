@@ -103,10 +103,37 @@ def test_annotations_of_every_kind_are_drawn(tmp_path):
     assert meta["annotations_drawn"] == 4
     group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
     tags = [child.tag.split("}")[1] for child in group]
-    assert sorted(tags) == ["ellipse", "g", "line", "rect"]
+    assert sorted(tags) == ["g", "g", "g", "line"]
+    shapes = sorted(child[0].tag.split("}")[1] for child in group
+                    if child.tag.endswith("}g"))
+    assert shapes == ["ellipse", "rect", "rect"]   # the text box's frame is a rect
     assert "Check &lt;this&gt; &amp; that" in svg
     _, bare = render_svg(ws.get(mid).rbd, include_annotations=False)
     assert bare["annotations_drawn"] == 0
+
+
+def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
+    """User testing Finding 3: a rect's or ellipse's `text` was stored but
+    never drawn."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect", text="Box A", x=90, y=-30, w=120, h=60)
+    add_annotation(ws, mid, kind="ellipse", text="Zone with a very long name indeed",
+                   x=300, y=0, w=100, h=50)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    texts = {child[0].tag.split("}")[1]: child.find("svg:text", NS)
+             for child in group}
+    box = texts["rect"]
+    assert box.get("text-anchor") == "middle"
+    span = box.find("svg:tspan", NS)
+    assert span.text == "Box A"
+    assert (float(span.get("x")), float(span.get("y"))) == (150.0, 0.0)
+    zone = texts["ellipse"].find("svg:tspan", NS).text
+    assert zone.endswith("\u2026") and zone.startswith("Zone")
+    assert len(zone) < len("Zone with a very long name indeed")
 
 
 def test_drawing_does_not_load_qt():
