@@ -8,6 +8,7 @@ from raptor.gui.ui.window_support import _OverlayKeeper
 
 from raptor.gui.ui import msgbox
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import (Qt, QPoint)
 from PySide6.QtWidgets import (
@@ -103,6 +104,8 @@ class RecentFilesMixin(_Base):
             msgbox.critical(self, "Open Failed", f"Could not open {file_name}:\n\n{e}")
             return
         self._load_into_app(rbd, None)
+        # Save As proposes the example's own name, not "Untitled".
+        self._untitled_name = Path(file_name).stem
         self._statusbar.showMessage(
             f"Opened the example {file_name} as a new model — Save As to keep "
             f"your changes", 8000)

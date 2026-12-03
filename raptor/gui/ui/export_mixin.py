@@ -41,6 +41,7 @@ class ExportMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _BITMAP_SCALE: int
         _current_file: str | None
+        def _default_save_path(self, file_name: str) -> str: ...
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         _export_in_progress: bool
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
@@ -62,9 +63,9 @@ class ExportMixin(_Base):
         name's extension) says what is written."""
         if self._rbd is None:
             return
-        stem = Path(self._current_file).stem if self._current_file else "model"
         filters = ";;".join(label for label, _h, _e in self.EXPORT_TYPES)
-        path, chosen = fdg.getSaveFileName(self, "Export", stem + ".pdf", filters)
+        path, chosen = fdg.getSaveFileName(
+            self, "Export", self._default_save_path(".pdf"), filters)
         if not path:
             return
         handler, ext = export_choice(self.EXPORT_TYPES, path, chosen)
@@ -82,8 +83,7 @@ class ExportMixin(_Base):
         opts = _prompt_export_options(self, "Export PDF")
         if opts is None:
             return
-        default = (Path(self._current_file).stem + ".pdf"
-                   if self._current_file else "report.pdf")
+        default = self._default_save_path(".pdf")
         if path is None:
             path, _ = fdg.getSaveFileName(
                 self, "Export PDF", default, "PDF files (*.pdf)")
@@ -127,7 +127,7 @@ class ExportMixin(_Base):
         elif path is None:
             path, _ = fdg.getSaveFileName(
                 self, "Export Availability Workbench Project",
-                stem + ".awb", "Availability Workbench projects (*.awb)")
+                self._default_save_path(".awb"), "Availability Workbench projects (*.awb)")
         if not path:
             return
         if not str(path).lower().endswith(".awb"):
@@ -165,9 +165,9 @@ class ExportMixin(_Base):
         """File ▸ Export Reduced AWB Model…: matched RAPTOR + AWB pair."""
         if self._rbd is None:
             return
-        stem = Path(self._current_file).stem if self._current_file else "model"
         path, _ = fdg.getSaveFileName(
-            self, "Save Reduced RAPTOR Model", stem + ".awb.rbds",
+            self, "Save Reduced RAPTOR Model",
+            self._default_save_path(".awb.rbds"),
             "RAPTOR Studio Models (*.rbds)")
         if not path:
             return
@@ -254,8 +254,7 @@ class ExportMixin(_Base):
         if self._rbd is None:
             return
         from PySide6.QtSvg import QSvgGenerator
-        default = (Path(self._current_file).stem + ".svg"
-                  if self._current_file else "diagram.svg")
+        default = self._default_save_path(".svg")
         if path is None:
             path, _ = fdg.getSaveFileName(
                 self, "Export Diagram SVG", default, "SVG files (*.svg)")

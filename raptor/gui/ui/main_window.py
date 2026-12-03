@@ -3808,9 +3808,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if self._rbd is None:
             return
         from raptor.gui.ui import filedialogs as fdg
-        base = Path(self._current_file).stem if self._current_file else "model"
         path, chosen = fdg.getSaveFileName(
-            self, "Save Data Table Template", f"{base}_data_table.xlsx",
+            self, "Save Data Table Template",
+            self._default_save_path("_data_table.xlsx"),
             "Excel workbook (*.xlsx);;OpenDocument spreadsheet (*.ods)")
         if not path:
             return
