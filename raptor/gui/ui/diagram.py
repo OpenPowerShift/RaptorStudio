@@ -2791,7 +2791,14 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                 _view_status(self, LOCKED_HINT)
             event.accept()
             return
-        if event.buttons() & Qt.MouseButton.MiddleButton and hasattr(self, "_pan_anchor"):
+        if event.buttons() & Qt.MouseButton.MiddleButton:
+            if self._pan_anchor is None:
+                # The press never reached us (a save's InputLock swallows
+                # presses but lets moves through): start the pan here
+                # rather than subtract None.
+                self._pan_anchor = event.position()
+                event.accept()
+                return
             delta = event.position() - self._pan_anchor
             self._pan_anchor = event.position()
             self.horizontalScrollBar().setValue(
