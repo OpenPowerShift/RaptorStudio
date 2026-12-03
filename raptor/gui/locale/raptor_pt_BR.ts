@@ -1389,6 +1389,14 @@
       <source>Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue</source>
       <translation>Relatar um bug ou solicitar um recurso — abre o rastreador de problemas do GitHub com um novo problema pré-preenchido</translation>
     </message>
+    <message>
+      <source>Theme: Dark. Click to switch to Light.</source>
+      <translation>Tema: Escuro. Clique para mudar para Claro.</translation>
+    </message>
+    <message>
+      <source>Theme: Light. Click to switch to Dark.</source>
+      <translation>Tema: Claro. Clique para mudar para Escuro.</translation>
+    </message>
   </context>
   <context>
     <name>Gui</name>
@@ -1427,6 +1435,34 @@
     <message>
       <source>The Advisor has no finding that names an element in this model.</source>
       <translation>O Consultor não tem nenhum achado que cite um elemento neste modelo.</translation>
+    </message>
+    <message>
+      <source>needs Weak Link</source>
+      <translation>requer Elo fraco</translation>
+    </message>
+    <message>
+      <source>needs Cost</source>
+      <translation>requer Custo</translation>
+    </message>
+    <message>
+      <source>needs Importance</source>
+      <translation>requer Importância</translation>
+    </message>
+    <message>
+      <source>needs Capacity</source>
+      <translation>requer Capacidade</translation>
+    </message>
+    <message>
+      <source>needs the event log</source>
+      <translation>requer o registro de eventos</translation>
+    </message>
+    <message>
+      <source>run first</source>
+      <translation>execute primeiro</translation>
+    </message>
+    <message>
+      <source>no findings</source>
+      <translation>sem constatações</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -6075,14 +6111,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Processando resultados…</translation>
     </message>
     <message>
-      <source>Light Theme</source>
-      <translation>Tema claro</translation>
-    </message>
-    <message>
-      <source>Dark Theme</source>
-      <translation>Tema escuro</translation>
-    </message>
-    <message>
       <source>Clear Results</source>
       <translation>Limpar resultados</translation>
     </message>
@@ -6101,6 +6129,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Green/Yellow and Yellow/Red bands updated</source>
       <translation>Faixas Verde/Amarelo e Amarelo/Vermelho atualizadas</translation>
+    </message>
+    <message>
+      <source>Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own availability) to colour by them.</source>
+      <translation>Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (disponibilidade própria) para colorir por elas.</translation>
     </message>
     <message>
       <source>Export in progress</source>
@@ -8291,6 +8323,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Add an empty scenario to type changes into</source>
       <translation>Adicionar um cenário vazio para digitar alterações</translation>
+    </message>
+    <message>
+      <source>Scope</source>
+      <translation>Escopo</translation>
     </message>
     <message>
       <source>Scenario</source>
@@ -12121,10 +12157,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Gráfico de capacidade (requer Capacidade)</translation>
     </message>
     <message>
-      <source>needs Capacity</source>
-      <translation>requer Capacidade</translation>
-    </message>
-    <message>
       <source>Needs the Capacity analysis, under Results to calculate. For the flow-over-time chart (Charts).</source>
       <translation>Requer a análise de Capacidade, em Resultados a calcular. Para o gráfico de fluxo ao longo do tempo (Gráficos).</translation>
     </message>
@@ -12135,10 +12167,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Interim cost (needs Cost)</source>
       <translation>Custo intermediário (requer Custo)</translation>
-    </message>
-    <message>
-      <source>needs Cost</source>
-      <translation>requer Custo</translation>
     </message>
     <message>
       <source>Needs the Cost analysis, under Results to calculate. For the cost-over-time chart (Charts).</source>

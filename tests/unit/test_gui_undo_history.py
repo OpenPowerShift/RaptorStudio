@@ -49,6 +49,24 @@ def test_the_dialog_lists_steps_and_jumps_to_one(qapp):
     assert dialog._undo.isEnabled() and dialog._redo.isEnabled()
 
 
+def test_the_note_counts_the_base_row_and_the_body_is_opaque(qapp):
+    """G4: "1 step" beside two rows read as an off-by-one; the window body
+    is painted (the footnote was seen through the dock behind); showing
+    the window rebuilds the rows even if they were cleared before."""
+    from PySide6.QtCore import Qt
+    stack = _stack(["Paste elements"])
+    dialog = UndoHistoryDialog(None, stack)
+    assert dialog._note.text().startswith("1 step after the model as loaded")
+    assert dialog.autoFillBackground()
+    assert dialog.testAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+    dialog._list.clear()                       # a first paint with no rows
+    dialog.show()
+    qapp.processEvents()
+    assert dialog._list.count() == 2
+    assert dialog._list.item(1).text() == "1. Paste elements"
+    dialog.close()
+
+
 def test_an_empty_history_says_so_and_cannot_jump(qapp):
     dialog = UndoHistoryDialog(None, QUndoStack())
     assert "No edits yet" in dialog._note.text()

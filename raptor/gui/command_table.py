@@ -1649,6 +1649,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Redo an undone edit (Ctrl+Shift+Z / Ctrl+Y)",
         handler="_refresh_data_tables",
         standard_key="Redo",
+        # Documented (docs/KEYBOARD_SHORTCUTS.md) and named in the tooltip,
+        # but not part of the standard Redo keys on Linux desktops.
+        more_shortcuts=("Ctrl+Y",),
         factory="redo"),
 )
 

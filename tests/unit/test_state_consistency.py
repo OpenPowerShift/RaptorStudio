@@ -174,3 +174,26 @@ def test_step_session_invalidated_by_open(qapp, w):
     w._open_path(os.path.join(GOLD, "TwoBlockRedundancy", "input.rbd"))
     pe()
     assert w._step_session is None, "step session crossed a file open"
+
+
+def test_stepping_hides_the_previous_batchs_status_readouts(qapp, w):
+    """G22: while stepping, the status bar showed the previous batch's
+    Ao / MTBDE / MDT beside the single run being stepped."""
+    from raptor.gui.ui import settings
+    settings.set_value("files/save_before_run", "never")
+    w._open_path(os.path.join(GOLD, "TwoBlockRedundancy", "input.rbd"))
+    pe()
+    w._set_exp_field("trials", 3)
+    w._confirm_long_batch = lambda n: True
+    w._run_simulation()
+    pe()
+    ao = w._summary_labels["Ao"]
+    assert ao.text().startswith("Ao 0") and not ao.isHidden()
+    w._on_step()
+    pe()
+    assert w._step_session is not None
+    assert all(lbl.isHidden() for lbl in w._summary_labels.values())
+    w._end_step_session()
+    pe()
+    assert not ao.isHidden() and ao.text().startswith("Ao 0")
+    w._dirty = False

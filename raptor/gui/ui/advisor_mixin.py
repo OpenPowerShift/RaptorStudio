@@ -106,6 +106,7 @@ class AdvisorMixin:
                 from raptor.api.validate import issues as api_validate
                 from raptor.gui.ui.preflight import for_user
                 validation = for_user(api_validate(self._rbd))
+            validation = list(validation) + self._window_only_issues(validation)
             run_findings = self._run_findings()
             findings = sort_findings(advise_model(self._rbd, validation=validation)
                                      + run_findings)
@@ -167,11 +168,28 @@ class AdvisorMixin:
             return found
         return [f for f in found if (f.rule, ignore.target_of(f)) not in fixed[1]]
 
+    def _window_only_issues(self, validation: list) -> list:
+        """The window's blocking issues the API validator does not report
+        (its own Start/End reachability and view checks), as validation
+        errors for the Advisor. Without them the Advisor counted fewer
+        problems than the status bar's Invalid badge for the same model."""
+        cached = getattr(self, "_validation_cache", None)
+        if cached is None or cached[0] != getattr(self, "_model_revision", 0):
+            return []
+        from raptor.api.validate import Issue
+        from raptor.gui.ui.preflight import issue_line
+        known = {issue_line(i.element,
+                            i.message.split(" [RAPTOR Studio, ", 1)[0].rstrip())
+                 for i in validation if i.severity == "error"}
+        return [Issue("error", "", line) for line in cached[1] if line not in known]
+
     def _set_advisor_title(self, findings: list[Finding] | None) -> None:
         dock = getattr(self, "_advisor_dock", None)
         if dock is None:
             return
-        n = sum(f.severity in ("error", "warning") for f in findings or [])
+        # Problems only (errors: what stops a run), the number the status
+        # bar's Invalid badge shows. Warnings are listed in the summary.
+        n = sum(f.severity == "error" for f in findings or [])
         dock.setWindowTitle(f"Advisor ({n})" if n else "Advisor")
 
     # ---- actions ---------------------------------------------------------

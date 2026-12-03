@@ -252,7 +252,10 @@ class ValidationMixin(_Base):
             return
         if issues:
             self._statusbar.showMessage(
-                f"Model has {plural(len(issues), 'issue')} — click Issues for the list")
+                f"{plural(len(issues), 'problem')}"
+                f" {'stops' if len(issues) == 1 else 'stop'} a run"
+                + (f", {plural(len(warnings), 'warning')}" if warnings else "")
+                + " — click Issues for the list")
         elif announce:
             self._statusbar.showMessage(
                 f"Model checked — {len(warnings)} warning"
@@ -434,7 +437,11 @@ class ValidationMixin(_Base):
             tip = "Model validates cleanly"
         else:
             n = len(issues or [])
-            self._validation_badge.setText(f"✗ Invalid ({n})")
+            # Same words as the Advisor's summary and the Issues button:
+            # a problem stops a run, a warning does not.
+            self._validation_badge.setText(
+                f"✗ Invalid: {plural(n, 'problem')}"
+                + (f" · {plural(n_warn, 'warning')}" if n_warn else ""))
             tip = "\n".join((issues or [])[:6])
             if n > 6:
                 tip += f"\n… click for all {n}"
@@ -455,6 +462,7 @@ class ValidationMixin(_Base):
             self._commands.set_tooltip(
                 act,
                 ("No problems stop a run" if ok else
-                 f"{plural(len(issues or []), 'problem')} stop a run")
+                 f"{plural(len(issues or []), 'problem')}"
+                 f" {'stops' if len(issues or []) == 1 else 'stop'} a run")
                 + (f", {plural(n_warn, 'warning')}" if n_warn else "")
                 + ". Click for the list (F7)")

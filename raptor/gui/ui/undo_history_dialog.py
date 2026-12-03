@@ -52,6 +52,10 @@ class UndoHistoryDialog(QDialog):
         self.setWindowTitle("Undo History")
         self.setModal(False)
         self.setMinimumSize(620, 440)
+        # Paint the whole body ourselves: the footnote was seen drawn
+        # through the dock behind the window on its first frame.
+        self.setAutoFillBackground(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._build()
         stack.indexChanged.connect(self._refresh)
         stack.cleanChanged.connect(self._refresh)
@@ -119,7 +123,12 @@ class UndoHistoryDialog(QDialog):
         steps = ((QKeySequence.StandardKey.Undo, -1),
                  (QKeySequence.StandardKey.Redo, 1))
         for key, delta in steps:
-            for binding in QKeySequence.keyBindings(key):
+            bindings = list(QKeySequence.keyBindings(key))
+            # Ctrl+Y redoes everywhere (the hint says so); Linux desktops
+            # bind only Ctrl+Shift+Z as the standard Redo.
+            if delta == 1 and QKeySequence("Ctrl+Y") not in bindings:
+                bindings.append(QKeySequence("Ctrl+Y"))
+            for binding in bindings:
                 QShortcut(QKeySequence(binding), self).activated.connect(
                     lambda d=delta: self._jump_to(self._stack.index() + d))
         QShortcut(QKeySequence("Ctrl+Home"), self).activated.connect(
@@ -130,6 +139,13 @@ class UndoHistoryDialog(QDialog):
         # focus (the window's action cannot fire from another window).
         QShortcut(QKeySequence("Ctrl+Shift+H"), self).activated.connect(
             self.reject)
+
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt override
+        """Rebuild the rows each time the window is shown: the first open
+        was seen with an empty list under a note that counted a step."""
+        super().showEvent(event)
+        self._texts = None
+        self._refresh()
 
     def _restyle(self) -> None:
         self._hint.setStyleSheet(
@@ -254,7 +270,13 @@ class UndoHistoryDialog(QDialog):
                     "will be listed here.")
         else:
             steps = "step" if count == 1 else "steps"
-            parts = [f"{count} {steps}"]
+            # The list has one row more than there are steps (the state
+            # before the first one), so say so: "1 step" beside two rows
+            # read as an off-by-one.
+            limit = stack.undoLimit()
+            base = ("the oldest kept state" if limit and count >= limit
+                    else "the model as loaded")
+            parts = [f"{count} {steps} after {base}"]
             if index == 0:
                 parts.append("currently before the first retained step")
             else:
