@@ -3,7 +3,7 @@
 The panel is still a view: it emits the SYSTEM_DATA edit and MainWindow
 writes the row through its one undoable path. These tests pin both the
 visibility rules (capacity gates flow, cost gates the lost-flow price)
-and the removal from the Inspector's Project Settings page.
+and their absence from the Project Settings dialog.
 """
 from __future__ import annotations
 
@@ -71,12 +71,22 @@ def test_cost_edits_write_system_data(win):
     assert float(_row(win)["sysLostCost"]) == pytest.approx(3.75)
 
 
-def test_project_settings_no_longer_show_the_moved_values(win):
-    win._inspector.show_system_config()
-    labels = [label.text() for label in
-              win._inspector.findChildren(QLabel)]
-    groups = [box.title() for box in
-              win._inspector.findChildren(QGroupBox)]
+def test_project_settings_no_longer_show_the_moved_values(win, monkeypatch):
+    """The Project Settings dialog does not echo the values the Run panel
+    now owns."""
+    from PySide6.QtWidgets import QDialog
+
+    seen = {}
+
+    def fake_exec(dlg):
+        QApplication.processEvents()
+        seen["labels"] = [label.text() for label in dlg.findChildren(QLabel)]
+        seen["groups"] = [box.title() for box in dlg.findChildren(QGroupBox)]
+        return QDialog.DialogCode.Rejected
+    monkeypatch.setattr(QDialog, "exec", fake_exec)
+    win._open_project_settings()
+    labels, groups = seen["labels"], seen["groups"]
+    assert labels, "premise: the dialog was built"
     assert not any("Flow generated" in text for text in labels)
     assert not any("System red cost" in text for text in labels)
     assert not any("Cost of lost flow" in text for text in labels)
