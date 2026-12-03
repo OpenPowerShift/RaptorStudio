@@ -799,8 +799,9 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             if item is None:
                 continue
             tip = (tips or {}).get(name) or _COMMON_COL_TIPS.get(name)
-            if tip:
-                item.setToolTip(tip)
+            # The full name first: a narrow column elides its header
+            # ("Failure Par…"), and the tooltip is where it can be read.
+            item.setToolTip(f"{name}\n\n{tip}" if tip else name)
             width = (wide_cols or {}).get(name)
             if width:
                 t.horizontalHeader().resizeSection(col, width)
@@ -1551,9 +1552,12 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             self._scope_label.setText("")
             self._scope_label.hide()
             return
+        def part(cur: int, tot: int, kind: str) -> str:
+            # "0 of 0 events" read oddly: a kind the model lacks is "no".
+            return f"no {kind}" if tot == 0 else f"{cur} of {tot} {kind}"
         self._scope_label.setText(
-            f"· Current level: {cur_b} of {tot_b} blocks, "
-            f"{cur_n} of {tot_n} nodes, {cur_e} of {tot_e} events")
+            f"· Current level: {part(cur_b, tot_b, 'blocks')}, "
+            f"{part(cur_n, tot_n, 'nodes')}, {part(cur_e, tot_e, 'events')}")
         self._scope_label.show()
 
     def _label_cell_widgets(self, table: QTableWidget) -> None:

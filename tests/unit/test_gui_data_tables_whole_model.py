@@ -146,3 +146,18 @@ def test_go_to_level_goes_by_id(win, monkeypatch):
 def test_the_bar_buttons_have_spacing(win):
     bar = win._data_tables.layout().itemAt(0).layout()
     assert bar.spacing() > 0
+
+
+def test_scope_line_says_no_events_and_headers_carry_their_names(win):
+    """G25: "0 of 0 events" for a model without events, and headers cut
+    short in a narrow column with no way to read the full name."""
+    dt = win._data_tables
+    dt._whole_box.setChecked(False)
+    text = dt._scope_label.text()
+    assert "no events" in text and "0 of 0" not in text
+    t = dt._blocks_table
+    for col in range(t.columnCount()):
+        item = t.horizontalHeaderItem(col)
+        if item is not None and item.text():
+            name = item.text().split(" (")[0]     # time headers gain a unit
+            assert item.toolTip().startswith(name), item.text()
