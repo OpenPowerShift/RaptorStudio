@@ -27,7 +27,9 @@ from raptor.gui.ui.fev_mixin import FevMixin
 from raptor.gui.ui.isolate_mixin import IsolateMixin
 from raptor.gui.ui.background_run_mixin import BackgroundRunMixin
 from raptor.gui.ui.overlay_mixin import OverlayMixin
-from raptor.gui.overlay_layers import LAYERS, layer_availability
+from raptor.gui.overlay_layers import (
+    BAND_LAYER, LAYERS, layer_availability, short_reason,
+)
 from raptor.gui.ui.status_summary_mixin import StatusSummaryMixin
 from raptor.gui.ui.autosave_mixin import AutosaveMixin
 from raptor.gui.ui.own_streams_mixin import OwnStreamsMixin
@@ -2786,6 +2788,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                               or i18n.tr("Not available for the results on "
                                          "screen."))
                 item = model.item(index)
+                # Say why in the row itself, like the Run panel's
+                # "Capacity plot (needs Capacity)"; the tooltip has the rest.
+                short = short_reason(reason) if reason else ""
+                label = i18n.tr(self._overlay_entries[index][0])
+                item.setText(f"{label} ({short})" if short else label)
                 item.setEnabled(enabled)
                 font = combo.font()
                 font.setItalic(not enabled)
@@ -2807,8 +2814,32 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             combo.blockSignals(True)
             combo.setCurrentIndex(current)
             combo.blockSignals(False)
+            self._sync_band_controls()
         finally:
             self._refreshing_overlay_combo = False
+
+    def _sync_band_controls(self) -> None:
+        """Metric / Green ≥ / Red < colour the Weak link overlay. With
+        another overlay on the canvas they do nothing there, so they grey
+        out and say which overlay uses them (G42). With no overlay they
+        stay editable: the bands are the model's own setting."""
+        on = next((attr for _l, attr in self._overlay_entries
+                   if attr and getattr(self, attr).isChecked()), None)
+        usable = on in (None, BAND_LAYER)
+        why = "" if usable else i18n.tr(
+            "Used by the Weak link overlay only; the overlay on the canvas "
+            "now does not use these bands. Choose Weak link (own "
+            "availability) to colour by them.")
+        for name in ("_weak_type_combo", "_gy_spin", "_yr_spin"):
+            widget = getattr(self, name, None)
+            if widget is None:
+                continue
+            widget.setEnabled(usable)
+            base = widget.property("bandTip")
+            if base is None:
+                base = widget.toolTip()
+                widget.setProperty("bandTip", base)
+            widget.setToolTip(f"{base}\n\n{why}" if why else base)
 
     def _uncheck_overlay(self, attr: str) -> None:
         """Untick an overlay's ribbon button without running its handler."""
