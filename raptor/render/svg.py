@@ -386,14 +386,15 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     annos = ([a for a in (getattr(rbd, "annotations", None) or [])
               if int(a.get("parent", 0) or 0) == level] if include_annotations else [])
 
-    x0, y0, w, h = _frame([s.bounds() for s in (zoomed or shapes)]
-                          + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
     painted: dict[tuple[str, int], dict[str, Any]] = {}
     rolled: dict[int, tuple[float, int, list[dict[str, Any]]]] = {}
+    if layer is not None:
+        painted, rolled = _layer_marks(rbd, layer, by_key)
+    x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
+                          + ([] if zoomed else [_anno_bounds(a) for a in annos]), margin)
     legend: list[str] = []
     advisor = layer is not None and layer.get("layer") == "advisor"
     if layer is not None:
-        painted, rolled = _layer_marks(rbd, layer, by_key)
         legend = (_advisor_legend(layer, w) if advisor
                   else _legend_lines(layer, bool(flow), w))
         h += 16.0 * len(legend) + 10.0
@@ -532,6 +533,23 @@ def _layer_svg(shapes: list[_Shape], painted: dict[tuple[str, int], dict[str, An
 
 #: Width of the bar of a hierarchy's top contributors, as on the canvas.
 SCENT_W = 72.0
+#: How far a hierarchy's Σ line and the bar of its top contributors
+#: (`_scent_svg`) reach below the oval.
+_ROLLED_BELOW = 16.0 + 5.0
+
+
+def _marked_bounds(s: _Shape, painted: dict[tuple[str, int], dict[str, Any]],
+                   rolled: dict[int, tuple[float, int, list[dict[str, Any]]]]
+                   ) -> tuple[float, float, float, float]:
+    """`s.bounds()` grown to hold what a result layer draws under it, so the
+    frame -- and the legend placed under the frame -- clears it (a
+    hierarchy's Σ bar used to strike through the legend's first line)."""
+    x0, y0, x1, y1 = s.bounds()
+    if s.kind == "hier" and s.id in rolled:
+        y1 = s.cy + HIER_H / 2 + _ROLLED_BELOW
+    elif (s.kind, s.id) in painted:
+        y1 = max(y1, s.cy + s.half[1] + (24 if s.kind == "event" else 11) + 4)
+    return x0, y0, x1, y1
 
 
 def _scent_svg(s: _Shape, inside: list[dict[str, Any]], total: float,

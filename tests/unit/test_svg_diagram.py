@@ -219,6 +219,29 @@ def test_the_downtime_layer_marks_rolls_up_and_explains(tmp_path):
     assert "result-layer" not in plain and "layer" not in plain_meta
 
 
+def test_the_hierarchy_sigma_bar_clears_the_legend(tmp_path):
+    """User testing Finding 10: the bar under a hierarchy's Σ was drawn
+    through the legend's first line (the frame ignored what the layer draws
+    under an oval)."""
+    from raptor.api.insight.canvas import run_layer
+    from raptor.api.run import run
+    from raptor.api.workspace import Workspace
+    ws = Workspace((tmp_path / "ws").resolve())
+    mid = ws.register_model(load_rbd(str(GOLD / "HierarchyExample" / "input.rbd")),
+                            name="h")["model_id"]
+    result = run(ws, mid, num_runs=4, attribution=True, confirm_long_run=True)
+    layer, _flow = run_layer(ws, result.run_id, "downtime-share")
+    svg, _ = render_svg(ws.get(mid).rbd, layer=layer)
+    root = ET.fromstring(svg)
+    bars = [float(r.get("y")) + float(r.get("height"))
+            for r in root.findall(".//svg:g[@class='scent']/svg:rect", NS)]
+    assert bars
+    legend = [float(t.get("y")) for t in
+              root.findall(".//svg:g[@class='result-layer']/svg:text[@font-size='11']", NS)]
+    # an 11 px line's glyphs reach about 9 px above its baseline
+    assert min(legend) - 9 > max(bars)
+
+
 def test_the_lost_capacity_layer_widens_links_by_node_flow(tmp_path):
     ws, mid, _run_id, (layer, flow) = _layer_run(tmp_path, "lost-capacity")
     assert flow and all(value >= 0 for value in flow.values())
