@@ -7515,6 +7515,18 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Não permitido</translation>
     </message>
     <message>
+      <source>t =</source>
+      <translation>t =</translation>
+    </message>
+    <message>
+      <source>run complete</source>
+      <translation>execução concluída</translation>
+    </message>
+    <message>
+      <source>runs complete</source>
+      <translation>execuções concluídas</translation>
+    </message>
+    <message>
       <source>Carried your previous plot/report choices onto this model</source>
       <translation>Suas escolhas anteriores de gráfico/relatório foram aplicadas a este modelo</translation>
     </message>

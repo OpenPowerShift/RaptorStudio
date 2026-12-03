@@ -3280,5 +3280,8 @@
   "Weak link (own metric)": "Elo fraco (métrica própria)",
   "Which result to paint on the diagram": "Qual resultado pintar no diagrama",
   "Which metric the Weak link overlay colours each element by, against the Green ≥ / Red < bands: dependability excludes standby/PM/dependency time": "Por qual métrica a sobreposição Elo fraco colore cada elemento, contra as faixas Verde ≥ / Vermelho <: a dependabilidade exclui tempo de espera/MP/dependência",
-  "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas."
+  "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.",
+  "t =": "t =",
+  "run complete": "execução concluída",
+  "runs complete": "execuções concluídas"
 }

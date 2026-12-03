@@ -2137,16 +2137,21 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             f"font-weight: 600; }}")
         # Fixed cell so status items don't shift as the text changes --
         # "100%" is the widest rendering
+        from raptor.gui.ui.run_clock import tabular_figures
+        tabular_figures(self._run_progress_label)
         self._run_progress_label.setFixedWidth(
             self._run_progress_label.fontMetrics()
             .horizontalAdvance("100%") + 12)
         self._run_progress_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self._run_progress_label.setVisible(False)
         self._statusbar.addPermanentWidget(self._run_progress_label)
-        # The "approximately N left" estimate rides in the run status
-        # message itself (see `_run_eta_text`): that is the bar's wide,
-        # flexible area, and a permanent widget carrying the full sentence
-        # would crowd out the run position on a smaller window.
+        # Where a running batch stands: run position, simulated time, run
+        # mode and the "approximately N left" estimate, in fixed fields at
+        # the bar's left (its wide, flexible area), so the numbers keep
+        # their place as they change. Hidden between runs.
+        from raptor.gui.ui.run_clock import RunClock
+        self._run_clock = RunClock()
+        self._statusbar.addWidget(self._run_clock, 1)
         # live Ao/MTBDE/MDT/Red% readouts exist from startup so they're
         # visible (and updating) from the first completed run
         self._ensure_summary_labels()
@@ -2172,7 +2177,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._units_chip.setStyleSheet(
             "QLabel { color: #EAF2FB; padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._units_chip)
-        # "Results: saved in file (12 MB)" and the setting's menu.
+        # Results in the model file: an icon chip (state in its tooltip)
+        # and the setting's menu.
         self._build_results_indicator()
         # How many cores the next run uses, always on screen (the ribbon's
         # Cores box sets it; `_sync_cores_box` keeps this in step).

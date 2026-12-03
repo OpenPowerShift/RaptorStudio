@@ -45,6 +45,7 @@ class RunProgressMixin(_Base):
         _run_eta: Any  # really raptor.gui.ui.run_eta.RunEstimate | None
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
+        _run_clock: Any  # really raptor.gui.ui.run_clock.RunClock
         _statusbar: PySide6.QtWidgets.QStatusBar
 
     def _start_run_eta(self) -> None:
@@ -61,6 +62,9 @@ class RunProgressMixin(_Base):
         self._imp_eta: RunEstimate | None = None
         self._imp_last_key = None
         self._importance_running = False
+        clock = getattr(self, "_run_clock", None)
+        if clock is not None:
+            clock.reset()
 
     def _importance_extra_batches(self) -> int:
         """Batches importance measures add after the baseline (0 when off)."""
@@ -114,13 +118,45 @@ class RunProgressMixin(_Base):
             return ""
         return est.text(done, total) or ""
 
-    def _run_status_text(self, prefix: str, done, total) -> str:
-        """`prefix`, plus the estimate when there is one."""
-        eta = self._run_eta_text(done, total)
-        return f"{prefix} · {eta}" if eta else prefix
+    def _run_horizon(self) -> float:
+        """The run length in the model's time units (0 when unknown): it
+        sizes the run clock's time field before the run gets there."""
+        try:
+            return max(0.0, float(
+                (self._current_experiment() or {}).get("term_condition")
+                or 0.0))
+        except (TypeError, ValueError, AttributeError):
+            return 0.0
+
+    def _show_run_clock(self, mode: str, current: int, total: int, *,
+                        done: int | None = None, complete: bool = False,
+                        t: float | None = None,
+                        eta: str | None = None) -> None:
+        """Where the batch stands, in the status bar's fixed run fields.
+
+        *mode* is the words ("Running (1 core)"), *current* of *total* the
+        run in progress (or, with *complete*, the runs finished), *t* the
+        simulated time, *done* the completed runs the estimate is based on
+        (default *current*), *eta* a ready-made estimate instead. Replaces the message a run used to re-set as
+        one sentence, whose numbers slid about as their digits changed."""
+        clock = getattr(self, "_run_clock", None)
+        if clock is None:
+            return
+        done = current if done is None else done
+        if self._statusbar.currentMessage():
+            # A message covers the bar's normal widgets; the clock is the
+            # run's status line, as the run sentence was.
+            self._statusbar.clearMessage()
+        clock.show_run(mode, current, total, complete=complete, t=t,
+                       horizon=self._run_horizon() if t is not None else None,
+                       eta=(self._run_eta_text(done, total) if eta is None
+                            else eta))
 
     def _clear_run_eta(self) -> None:
         self._run_eta = None
+        clock = getattr(self, "_run_clock", None)
+        if clock is not None:
+            clock.hide()
 
     def _track_paused_eta(self, paused: bool) -> None:
         """Paused time must not inflate the remaining estimate (a long

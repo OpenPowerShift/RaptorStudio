@@ -105,7 +105,9 @@ class BackgroundRunMixin(_Base):
         _run_in_progress: bool
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
-        def _run_status_text(self, prefix: str, done: Any, total: Any) -> str: ...
+        def _show_run_clock(self, mode: str, current: int, total: int, *,
+                            done: int | None = ..., complete: bool = ...,
+                            t: float | None = ..., eta: str | None = ...) -> None: ...
         def _set_results_with_progress(self, *args: Any, follow_up: bool = ..., **kwargs: Any) -> Any: ...
         def _show_live_log_dock(self, show: bool, *, tabify: bool = ..., raise_: bool = ...) -> Any: ...
         _speed_faster: Any
@@ -682,16 +684,15 @@ class BackgroundRunMixin(_Base):
                 # Live time advances every tick, so this one still
                 # refreshes each poll.
                 t = getattr(self, "_bg_last_t", 0.0)
-                self._statusbar.showMessage(self._run_status_text(
-                    f"Background ({threads}) — run {min(done + 1, total)} "
-                    f"of {total}, t = {t:.3f}", done, total))
+                self._show_run_clock(
+                    f"Background ({threads})" + (" (PAUSED)" if paused else ""),
+                    min(done + 1, total), total, done=done, t=t)
                 self._bg_last_progress = key
             elif key != getattr(self, "_bg_last_progress", None):
                 self._bg_last_progress = key
-                self._statusbar.showMessage(self._run_status_text(
-                    f"Background ({threads}) — {done:,} of {plural(total, 'run')} "
-                    f"complete"
-                    + (" (PAUSED)" if paused else ""), done, total))
+                self._show_run_clock(
+                    f"Background ({threads})" + (" (PAUSED)" if paused else ""),
+                    done, total, complete=True)
             if (done, total) != getattr(self, "_bg_last_bar", None):
                 self._bg_last_bar = (done, total)
                 pct = 100 * done // max(total, 1)
