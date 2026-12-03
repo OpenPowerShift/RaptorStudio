@@ -139,17 +139,6 @@ class TestTheRefreshHandlesEveryKind:
         MainWindow._refresh_inspector(w)
         assert calls, "a hierarchy target must re-populate"
 
-    def test_a_system_target_refreshes(self):
-        w, insp, _view = self._harness()
-        insp.show_system_config()
-        assert insp.current_target() is None or insp.current_target()[0] == \
-            "system", f"unexpected target {insp.current_target()!r}"
-        calls = []
-        insp.show_system_config = lambda *a: calls.append(a)
-        from raptor.gui.ui.main_window import MainWindow
-        MainWindow._refresh_inspector(w)
-        assert calls, "a system target must re-populate"
-
     def test_a_block_target_still_refreshes(self):
         """The regression guard: the common case must be unharmed."""
         w, insp, view = self._harness()

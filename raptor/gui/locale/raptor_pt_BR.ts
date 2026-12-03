@@ -5317,14 +5317,6 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Fluxo:</translation>
     </message>
     <message>
-      <source>Units:</source>
-      <translation>Unidades:</translation>
-    </message>
-    <message>
-      <source>System comment stored in the model's COMMENTS section</source>
-      <translation>Comentário do sistema armazenado na seção COMMENTS do modelo</translation>
-    </message>
-    <message>
       <source>Open or create a model, then select a block, node, event or hierarchy to see its properties here.</source>
       <translation>Abra ou crie um modelo e selecione um bloco, nó, evento ou hierarquia para ver suas propriedades aqui.</translation>
     </message>
@@ -8581,54 +8573,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Fluxo aleatório</translation>
     </message>
     <message>
-      <source>Simulation Settings</source>
-      <translation>Configurações da simulação</translation>
-    </message>
-    <message>
-      <source>Time simulation (run length)</source>
-      <translation>Simulação por tempo (duração da execução)</translation>
-    </message>
-    <message>
-      <source>Failure simulation (N system failures)</source>
-      <translation>Simulação por falhas (N falhas do sistema)</translation>
-    </message>
-    <message>
-      <source>Phase cycles (N phase cycles)</source>
-      <translation>Ciclos de fases (N ciclos de fases)</translation>
-    </message>
-    <message>
-      <source>Termination</source>
-      <translation>Término</translation>
-    </message>
-    <message>
-      <source>Term condition</source>
-      <translation>Condição de término</translation>
-    </message>
-    <message>
-      <source>Start stats</source>
-      <translation>Início das estatísticas</translation>
-    </message>
-    <message>
-      <source>Num runs</source>
-      <translation>Nº de execuções</translation>
-    </message>
-    <message>
-      <source>Change trials in the Run panel</source>
-      <translation>Altere as tentativas no painel Executar</translation>
-    </message>
-    <message>
-      <source>Random Streams</source>
-      <translation>Fluxos aleatórios</translation>
-    </message>
-    <message>
-      <source>Comment</source>
-      <translation>Comentário</translation>
-    </message>
-    <message>
-      <source>Flags</source>
-      <translation>Opções</translation>
-    </message>
-    <message>
       <source>General — identity, position, and simulation-start state</source>
       <translation>Geral — identificação, posição e estado inicial da simulação</translation>
     </message>
@@ -8703,10 +8647,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Name, nesting, and In/Out markers</source>
       <translation>Nome, aninhamento e marcadores de entrada e saída</translation>
-    </message>
-    <message>
-      <source>Project-wide simulation, analysis, and display settings</source>
-      <translation>Configurações de simulação, análise e exibição de todo o projeto</translation>
     </message>
     <message>
       <source>Colours and font for this canvas annotation</source>

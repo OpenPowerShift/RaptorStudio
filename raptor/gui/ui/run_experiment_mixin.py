@@ -226,12 +226,8 @@ class RunExperimentMixin:
                 apply_row_edits(v, "SYSTEM_DATA", 0, row, wanted.items(),
                                 "Run settings", also=(experiment_cmd,))
             # The ribbon's read-only mirrors show values that came from
-            # this row. The Inspector is refreshed only when it is already
-            # on its system page: Project Settings is a dialog now (G23),
-            # so a Run panel edit must not switch the Inspector to it.
+            # this row.
             self._sync_run_mirrors()
-            if self._inspector.current_target() == ("system", None):
-                self._inspector.show_system_config()
             self._mark_dirty()
         finally:
             self._in_run_setting_edit = False
@@ -529,7 +525,7 @@ class RunExperimentMixin:
 
         The chokepoint for a dialog that writes the row directly.
 
-        Project Settings (`show_system_config`) is the legacy
+        Project Settings (`dialogs.show_system_config`) is the legacy
         system-settings form and still owns termination, run length,
         statistics start and the analysis flags, so it cannot simply stop
         editing them. But it writes the ROW, while the run panel and the
@@ -589,7 +585,7 @@ class RunExperimentMixin:
         self._settings_resync_pending = True
         QTimer.singleShot(0, self._sync_settings_from_model)
 
-    def _sync_settings_from_model(self, *, refresh_inspector: bool = True) -> None:
+    def _sync_settings_from_model(self) -> None:
         self._settings_resync_pending = False
         if getattr(self, "_rbd", None) is None:
             return
@@ -600,14 +596,6 @@ class RunExperimentMixin:
             self._sync_analysis_checkboxes()
             self._sync_run_panel_units()
             self._push_weak_settings()
-            # Only refresh the Inspector if it is actually showing
-            # Project Settings; an undo while a block/node is selected
-            # must not yank the user to the system page. A config edit
-            # made IN the Inspector skips this, so the page does not
-            # rebuild (and jump to the top) under the cursor.
-            if refresh_inspector and \
-                    self._inspector.current_target() == ("system", None):
-                self._inspector.show_system_config()
             # This resync runs one event-loop turn after every edit, when
             # the model's validity is not known yet, and the debounced
             # validation pass that is about to run ends by updating the
