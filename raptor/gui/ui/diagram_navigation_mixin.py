@@ -158,15 +158,19 @@ class NavigationMixin(_Base):
         # dots, and the capacity/cost/spares overlays to the freshly
         # built items, on top of the live colours.
         self._reapply_result_visuals()
-        # The minimap's fit target belonged to the old level; without a
-        # reset it kept the old box shape and clipped/emptied the new
-        # level until a window resize.
+        self._reset_minimap_fit()
+        self.level_changed.emit(parent_id)
+
+    def _reset_minimap_fit(self) -> None:
+        """Drop the minimap's fit target: it belonged to the level (or
+        model) just replaced. Kept, the old box shape clipped or emptied
+        the new content, and new content that fitted inside the old rect
+        never refitted -- so the minimap showed over a diagram that fits."""
         minimap = getattr(self, "_minimap", None)
         if minimap is not None:
             minimap._fit_target = None
             minimap._last_fitted_rect = None
             minimap._refresh()
-        self.level_changed.emit(parent_id)
 
     def locate_id(self, kind: str, oid: int) -> bool:
         """Select the element `kind` `oid` and centre on it, going to the
