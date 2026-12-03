@@ -3283,5 +3283,9 @@
   "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own metric) in Show to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (métrica própria) em Mostrar para colorir por elas.",
   "t =": "t =",
   "run complete": "execução concluída",
-  "runs complete": "execuções concluídas"
+  "runs complete": "execuções concluídas",
+  "< 1 min left": "< 1 min restante",
+  "≈ {h} h left": "≈ {h} h restantes",
+  "≈ {m} min left": "≈ {m} min restantes",
+  "≈ {h} h {m} min left": "≈ {h} h {m} min restantes"
 }

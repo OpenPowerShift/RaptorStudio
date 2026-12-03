@@ -582,6 +582,9 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         if ro is not None:
             temporary = bool(getattr(self._statusbar, "_temporary", False))
             ro.setVisible(self.width() >= 1200 and not temporary)
+        fit_clock = getattr(self, "_fit_run_clock", None)
+        if fit_clock is not None:
+            fit_clock()
 
     def resizeDocks(self, docks, sizes, orientation) -> None:
         """Mark a size choice made outside this window's own layout code.

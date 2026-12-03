@@ -51,9 +51,11 @@ class StepTerminateMixin(_Base):
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
         def _run_eta_text(self, done: Any, total: Any) -> str: ...
+        def _run_eta_short(self, done: Any, total: Any) -> str: ...
         def _show_run_clock(self, mode: str, current: int, total: int, *,
                             done: int | None = ..., complete: bool = ...,
-                            t: float | None = ..., eta: str | None = ...) -> None: ...
+                            t: float | None = ..., eta: str | None = ...,
+                            eta_short: str | None = ...) -> None: ...
         def _start_run_eta(self) -> None: ...
         _step_isolation: Any
         def _end_step_session(self, *, clear_sink: bool = ...) -> bool: ...
@@ -327,7 +329,8 @@ class StepTerminateMixin(_Base):
         self._show_run_clock(
             "Finishing", min(done + 1, total), total,
             t=float(state.get("t") or 0.0),
-            eta=self._run_eta_text(done - first, total - first))
+            eta=self._run_eta_text(done - first, total - first),
+            eta_short=self._run_eta_short(done - first, total - first))
         pct = 100 * int(done) // total
         if self._run_progress.value() != pct:
             self._run_progress.setValue(pct)

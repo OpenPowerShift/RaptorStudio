@@ -179,15 +179,53 @@ def test_the_run_position_cell_is_sized_for_the_run_count(win):
     assert clock._run.alignment() & Qt.AlignmentFlag.AlignRight
 
 
-def test_the_mode_cell_only_grows_so_the_estimate_stays_put(win):
+def test_the_mode_cell_is_fixed_so_the_estimate_stays_put(win):
     win._start_run_eta()
     clock = win._run_clock
-    win._show_run_clock("Background (2 of 4 cores)", 1, 10, t=1.0)
+    win._show_run_clock("Running (2 of 4 cores)", 1, 10, t=1.0,
+                        eta="x", eta_short="≈ 4 min left")
     _settle()
     x = clock._eta.geometry().x()
-    win._show_run_clock("Background (4 cores)", 2, 10, t=2.0)
+    win._show_run_clock("Running (4 cores)", 2, 10, t=2.0,
+                        eta="x", eta_short="≈ 4 min left")
     _settle()
     assert clock._eta.geometry().x() == x
+    # A longer mode ends in "…", its words in the tooltip and the text.
+    win._show_run_clock("Paused (12 of 16 cores)", 2, 10, t=2.0)
+    _settle()
+    assert clock._eta.geometry().x() == x
+    assert clock._mode.toolTip() == "Paused (12 of 16 cores)"
+    assert "Paused (12 of 16 cores)" in clock.text()
+
+
+@pytest.mark.parametrize("short", ["< 1 min left", "≈ 59 min left",
+                                   "≈ 9 h 54 min left", "≈ 999 h left"])
+def test_the_short_estimate_fits_whole_at_1280_px(win, short):
+    """The cell is sized for the longest short form, and the clock with a
+    typical mode fits beside the readouts without squeezing them."""
+    from raptor.gui.ui.run_eta import short_samples
+    win.resize(1280, 900)
+    win._set_exp_field("term_condition", 8760.0)
+    win._start_run_eta()
+    sentence = "Approximately 9.9 hrs left, completion expected around 7:12pm today"
+    win._show_run_clock("Running (8 cores)", 10, 10, t=8759.999,
+                        eta=sentence, eta_short=short)
+    _settle()
+    eta = win._run_clock._eta
+    assert eta.text() == short                       # not elided
+    assert eta.toolTip() == sentence
+    assert eta.accessibleDescription() == sentence
+    fm = eta.fontMetrics()
+    assert all(fm.horizontalAdvance(s) <= eta.width() for s in short_samples())
+    clock_right = win._run_clock.geometry().right()
+    readouts = win._readouts
+    assert readouts.isVisible()
+    assert readouts.width() >= readouts.sizeHint().width()
+    assert clock_right < readouts.geometry().x()
+    # On this crowded bar (a "· 1 warning" badge) the mode gave way, not
+    # the numbers or the estimate; its words are still in the text.
+    assert "Running (8 cores)" in win._run_clock.text()
+    assert win._run_clock.time_field().text() == "8759.999"
 
 
 def test_a_temporary_message_covers_the_clock_and_the_next_tick_clears_it(win):

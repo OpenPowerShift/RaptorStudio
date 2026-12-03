@@ -107,7 +107,8 @@ class BackgroundRunMixin(_Base):
         _run_progress_label: PySide6.QtWidgets.QLabel
         def _show_run_clock(self, mode: str, current: int, total: int, *,
                             done: int | None = ..., complete: bool = ...,
-                            t: float | None = ..., eta: str | None = ...) -> None: ...
+                            t: float | None = ..., eta: str | None = ...,
+                            eta_short: str | None = ...) -> None: ...
         def _set_results_with_progress(self, *args: Any, follow_up: bool = ..., **kwargs: Any) -> Any: ...
         def _show_live_log_dock(self, show: bool, *, tabify: bool = ..., raise_: bool = ...) -> Any: ...
         _speed_faster: Any
@@ -684,14 +685,17 @@ class BackgroundRunMixin(_Base):
                 # Live time advances every tick, so this one still
                 # refreshes each poll.
                 t = getattr(self, "_bg_last_t", 0.0)
+                # The same words as a foreground run: which path runs the
+                # batch is not the user's concern, and "Background (8
+                # cores) (PAUSED)" crowded the readouts on a 1280 px window.
                 self._show_run_clock(
-                    f"Background ({threads})" + (" (PAUSED)" if paused else ""),
+                    f"{'Paused' if paused else 'Running'} ({threads})",
                     min(done + 1, total), total, done=done, t=t)
                 self._bg_last_progress = key
             elif key != getattr(self, "_bg_last_progress", None):
                 self._bg_last_progress = key
                 self._show_run_clock(
-                    f"Background ({threads})" + (" (PAUSED)" if paused else ""),
+                    f"{'Paused' if paused else 'Running'} ({threads})",
                     done, total, complete=True)
             if (done, total) != getattr(self, "_bg_last_bar", None):
                 self._bg_last_bar = (done, total)

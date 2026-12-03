@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 import threading
 from PySide6.QtCore import (QTimer, QEventLoop)
 from PySide6.QtWidgets import (
-    QApplication,
+    QApplication, QWidget,
 )
 
 
@@ -118,6 +118,13 @@ class RunProgressMixin(_Base):
             return ""
         return est.text(done, total) or ""
 
+    def _run_eta_short(self, done, total) -> str:
+        """`_run_eta_text`'s short form, for the run clock ("" likewise)."""
+        est = getattr(self, "_run_eta", None)
+        if est is None:
+            return ""
+        return est.short(done, total) or ""
+
     def _run_horizon(self) -> float:
         """The run length in the model's time units (0 when unknown): it
         sizes the run clock's time field before the run gets there."""
@@ -131,13 +138,15 @@ class RunProgressMixin(_Base):
     def _show_run_clock(self, mode: str, current: int, total: int, *,
                         done: int | None = None, complete: bool = False,
                         t: float | None = None,
-                        eta: str | None = None) -> None:
+                        eta: str | None = None,
+                        eta_short: str | None = None) -> None:
         """Where the batch stands, in the status bar's fixed run fields.
 
         *mode* is the words ("Running (1 core)"), *current* of *total* the
         run in progress (or, with *complete*, the runs finished), *t* the
         simulated time, *done* the completed runs the estimate is based on
-        (default *current*), *eta* a ready-made estimate instead. Replaces the message a run used to re-set as
+        (default *current*), *eta* / *eta_short* a ready-made estimate
+        (sentence and short form) instead. Replaces the message a run used to re-set as
         one sentence, whose numbers slid about as their digits changed."""
         clock = getattr(self, "_run_clock", None)
         if clock is None:
@@ -150,7 +159,26 @@ class RunProgressMixin(_Base):
         clock.show_run(mode, current, total, complete=complete, t=t,
                        horizon=self._run_horizon() if t is not None else None,
                        eta=(self._run_eta_text(done, total) if eta is None
-                            else eta))
+                            else eta),
+                       eta_short=(self._run_eta_short(done, total)
+                                  if eta_short is None else eta_short))
+        self._fit_run_clock()
+
+    def _fit_run_clock(self) -> None:
+        """Keep the run clock within the room the permanent widgets leave,
+        so it never squeezes the readouts (a longer validation badge, a
+        narrower window)."""
+        clock = getattr(self, "_run_clock", None)
+        if clock is None or clock.isHidden():
+            return
+        bar = self._statusbar
+        used = 0
+        for child in bar.children():
+            if (child is not clock and isinstance(child, QWidget)
+                    and child.isVisibleTo(bar) and not child.isWindow()):
+                # 6 px: the bar's spacing between items
+                used += child.sizeHint().width() + 6
+        clock.fit(bar.contentsRect().width() - clock.x() - used - 2)
 
     def _clear_run_eta(self) -> None:
         self._run_eta = None

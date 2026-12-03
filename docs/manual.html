@@ -2431,14 +2431,18 @@ average <strong>R</strong> (mission success), and the green/yellow/red time spli
 <div class="paragraph">
 <p>During any run the left of the status bar is the <strong>run clock</strong>: <strong>Run 3
 of 10</strong>, then <strong>t =</strong> the simulated time (while Animate is on), then how the
-run is going (<strong>Running (1 core)</strong>, <strong>Background (4 cores)</strong>, <strong>(PAUSED)</strong>),
-then the estimate of the time left (<strong>Approximately 4 minutes left</strong>;
-hover it when the window is too narrow to show all of it). With Animate
-off the position reads <strong>3 of 10 runs complete</strong> and there is no time.
-Each number has its own cell, sized for the largest value it can show
-in this run (the run length for the time) and right-aligned, so the
-digits stay still while they count up. The readouts on the right are
-fixed in the same way.
+run is going (<strong>Running (8 cores)</strong>, <strong>Paused (8 cores)</strong>, <strong>Finishing</strong>),
+then the time left in short (<strong>&lt; 1 min left</strong>, <strong>≈ 4 min left</strong>, <strong>≈ 1 h 6
+min left</strong>). Hover the estimate for the full sentence, with the expected
+completion time (<strong>Approximately 1.1 hrs left, completion expected around
+3:40pm today</strong>). With Animate off the position reads <strong>3 of 10 runs
+complete</strong> and there is no time. Each number has its own cell, sized for
+the largest value it can show in this run (the run length for the time)
+and right-aligned, so the digits stay still while they count up; the run
+mode and the estimate have fixed cells too (a long mode, such as <strong>Paused
+(2 of 8 cores)</strong>, ends in "…", its words in the tooltip; on a crowded bar
+the mode is what gives way, never the numbers or the estimate). The readouts on
+the right are fixed in the same way.
 Turning Animate off runs at full speed on several cores (see
 <a href="#cores">Cores, Animate and repeatable results</a>); the speed dial then greys out, because an
 animation speed only means something when something is being animated.</p>

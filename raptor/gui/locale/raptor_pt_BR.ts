@@ -7527,6 +7527,22 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>execuções concluídas</translation>
     </message>
     <message>
+      <source>&lt; 1 min left</source>
+      <translation>&lt; 1 min restante</translation>
+    </message>
+    <message>
+      <source>≈ {h} h left</source>
+      <translation>≈ {h} h restantes</translation>
+    </message>
+    <message>
+      <source>≈ {m} min left</source>
+      <translation>≈ {m} min restantes</translation>
+    </message>
+    <message>
+      <source>≈ {h} h {m} min left</source>
+      <translation>≈ {h} h {m} min restantes</translation>
+    </message>
+    <message>
       <source>Carried your previous plot/report choices onto this model</source>
       <translation>Suas escolhas anteriores de gráfico/relatório foram aplicadas a este modelo</translation>
     </message>

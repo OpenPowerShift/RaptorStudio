@@ -1711,14 +1711,18 @@ average **R** (mission success), and the green/yellow/red time split.
 
 During any run the left of the status bar is the **run clock**: *Run 3
 of 10*, then *t =* the simulated time (while Animate is on), then how the
-run is going (*Running (1 core)*, *Background (4 cores)*, *(PAUSED)*),
-then the estimate of the time left (*Approximately 4 minutes left*;
-hover it when the window is too narrow to show all of it). With Animate
-off the position reads *3 of 10 runs complete* and there is no time.
-Each number has its own cell, sized for the largest value it can show
-in this run (the run length for the time) and right-aligned, so the
-digits stay still while they count up. The readouts on the right are
-fixed in the same way.
+run is going (*Running (8 cores)*, *Paused (8 cores)*, *Finishing*),
+then the time left in short (*< 1 min left*, *≈ 4 min left*, *≈ 1 h 6
+min left*). Hover the estimate for the full sentence, with the expected
+completion time (*Approximately 1.1 hrs left, completion expected around
+3:40pm today*). With Animate off the position reads *3 of 10 runs
+complete* and there is no time. Each number has its own cell, sized for
+the largest value it can show in this run (the run length for the time)
+and right-aligned, so the digits stay still while they count up; the run
+mode and the estimate have fixed cells too (a long mode, such as *Paused
+(2 of 8 cores)*, ends in "…", its words in the tooltip; on a crowded bar
+the mode is what gives way, never the numbers or the estimate). The readouts on
+the right are fixed in the same way.
 Turning Animate off runs at full speed on several cores (see
 <<cores>>); the speed dial then greys out, because an
 animation speed only means something when something is being animated.
