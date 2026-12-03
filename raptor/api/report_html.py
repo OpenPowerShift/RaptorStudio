@@ -289,8 +289,11 @@ def _between_outages(rate: OutageRate, label: str, unit: str,
     # Raptor's MTBDE averages each run's own figure, and a run with no
     # outage only gives a floor (its length), so it reads ">372.6" beside a
     # pooled 280: say what it is rather than leave two figures to clash.
-    under = (f"{unit + ', ' if unit else ''}{count}{rough}. Raptor's "
-             f"MTBDE, averaged run by run: {mtbde}")
+    # name both estimators: "3,912.2" over "averaged run by run: >980.49"
+    # read as one figure contradicting the other
+    under = (f"{unit + ', ' if unit else ''}{count}{rough}; up time over "
+             f"outages, all runs pooled. Raptor's MTBDE is a different "
+             f"estimate, the mean of each run's own figure: {mtbde}")
     return shown, under
 
 
