@@ -755,6 +755,10 @@ class ChartsPage(QWidget):
 
     def _set_phase_scope(self, scope: str) -> None:
         self._phase_scope = scope
+        self._show_phase_scope(scope)
+
+    def _show_phase_scope(self, scope: str) -> None:
+        """Show `scope` in the control without changing the choice."""
         self.phases_box.blockSignals(True)
         self.phases_box.setCurrentIndex(max(0, self.phases_box.findData(scope)))
         self.phases_box.blockSignals(False)
@@ -796,9 +800,13 @@ class ChartsPage(QWidget):
     def _sync_phases(self, key: str) -> None:
         shown, reason, _scoped = self._mission_view(self._inputs.get("attribution"))
         self.phases_box.setVisible(shown)
-        if not reason and key:
-            reason = charts.mission_scope_refusal(key)
+        if not reason and key and charts.mission_scope_reason(key):
+            reason = i18n.tr(charts.mission_scope_reason(key))
         self.phases_box.setEnabled(shown and not reason)
+        # greyed out, the chart is drawn over every phase: say so, and keep
+        # the choice for the next chart that can take it
+        self._show_phase_scope(self._phase_scope if shown and not reason
+                               else "all")
         tip = reason or i18n.tr(
             "Phases: All counts every phase; Mission only leaves out the "
             "time in non-mission phases, and the caption says how much "

@@ -120,15 +120,54 @@ def test_greyed_out_with_the_api_reason_on_outage_anatomy(qapp, nonmission):
     page = _page(per_run, attribution)
     _mission(page)
     page.select("outage-anatomy")
-    reason = charts.mission_scope_refusal("outage-anatomy")
-    assert reason and "not split by phase" in reason
+    reason = charts.mission_scope_reason("outage-anatomy")
+    assert reason == charts.MISSION_SCOPE_REASON
     assert not page.phases_box.isHidden() and not page.phases_box.isEnabled()
     assert page.phases_box.toolTip() == reason
     assert page.phases_box.accessibleDescription() == reason
+    # greyed, it reads what is drawn: every phase
+    assert page.phases_box.currentData() == "all"
     assert "Mission phases only" not in page.selected_spec().caption
-    with pytest.raises(ValueError, match=reason.split(":")[0]):
+    # the API error wraps the same reason with the chart ids
+    with pytest.raises(ValueError, match="only available for") as error:
         charts.chart_named("outage-anatomy", attribution=attribution,
                            phase_scope="mission")
+    assert str(error.value).endswith(reason)
+    assert "not outage-anatomy" in str(error.value)
+    # the choice comes back on the next chart that can take it
+    page.select("downtime-pareto")
+    assert page.phases_box.isEnabled()
+    assert page.phases_box.currentData() == "mission"
+    assert "Mission phases only" in page.selected_spec().caption
+
+
+def test_the_reason_names_the_charts_by_their_titles_in_the_list(qapp):
+    from raptor.gui import chart_strings
+    # no hierarchies, so the flat downtime treemap is listed too
+    page = _page([{"availability": 0.6, "total_time": 30.0}] * 2,
+                 attribute_logs([_two_block_log(), _two_block_log()]))
+    titles = {entry.key: entry.title for entry in page._entries.values()}
+    for key in charts.MISSION_SCOPE_CHARTS:
+        assert titles[key] in charts.MISSION_SCOPE_REASON
+        assert key not in charts.MISSION_SCOPE_REASON
+    # the catalogue scan cannot see it: chart_strings carries it to pt_BR
+    assert charts.MISSION_SCOPE_REASON in chart_strings.SOURCES
+
+
+def test_mission_charts_label_their_axes_mission_phase_downtime(nonmission):
+    _per_run, attribution = nonmission
+    whole = charts.chart_named("downtime-pareto", attribution=attribution)
+    assert whole.y_label == "share of system downtime"
+    pareto = charts.chart_named("downtime-pareto", attribution=attribution,
+                                phase_scope="mission")
+    assert pareto.y_label == "share of mission-phase downtime"
+    bubbles = charts.chart_named("frequency-duration", attribution=attribution,
+                                 phase_scope="mission")
+    assert bubbles.x_label == "mission-phase outages started per run"
+    treemap = charts.chart_named("downtime-treemap", attribution=attribution,
+                                 phase_scope="mission")
+    assert "mission-phase downtime" in treemap.subtitle
+    assert "system downtime" not in treemap.subtitle
 
 
 def test_a_run_from_before_the_mission_view_asks_for_a_re_run(qapp, nonmission):
@@ -141,6 +180,7 @@ def test_a_run_from_before_the_mission_view_asks_for_a_re_run(qapp, nonmission):
     text = str(api.value)
     assert page.phases_box.toolTip() == text[:1].upper() + text[1:] + "."
     assert "run it again" in page.phases_box.toolTip()
+    assert page.phases_box.currentData() == "all"
 
 
 def test_a_hierarchy_scope_greys_it_out(qapp, nonmission):
@@ -153,6 +193,10 @@ def test_a_hierarchy_scope_greys_it_out(qapp, nonmission):
     page.set_scope(hid, follow=False)
     assert not page.phases_box.isEnabled()
     assert "Scope to System" in page.phases_box.toolTip()
+    assert page.phases_box.currentData() == "all"
+    page.set_scope(None, follow=False)
+    page.select("downtime-pareto")
+    assert page.phases_box.currentData() == "mission"
 
 
 def test_the_choice_carries_across_charts_and_resets_for_a_new_result(

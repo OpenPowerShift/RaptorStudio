@@ -897,7 +897,7 @@ def downtime_pareto(attribution: dict[str, Any], top: int | None = 10) -> ChartS
         _with_note("each outage charged to the element that started it, "
                    "stacked by what that element was doing",
                    cut_note(len(rows), len(ranked), rest)), "element",
-        "share of system downtime",
+        f"share of {_downtime_of(attribution)}",
         series=[{"name": r["name"], "value": r["dtci"]["mean"] or 0.0,
                  "sem": r["dtci"].get("sem"),
                  "causes": r.get("causes") or {},
@@ -1114,7 +1114,10 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
         points = [absolute_point(r) for r in rows]
         subtitle = ("x = system outages it starts a run, y = how long they last, "
                     "area = share of downtime")
-        x_label, y_label = "system outages started per run", (
+        x_label, y_label = (
+            "mission-phase outages started per run"
+            if attribution.get("phase_scope") else
+            "system outages started per run"), (
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]
@@ -3110,7 +3113,7 @@ def downtime_treemap(attribution: dict[str, Any], *, width: float = 1000.0,
               "cause": row.get("main_cause"),
               "kind": row.get("kind"), "id": row.get("id")} for row in rows]
     items = hier.roll_up(attribution, items, scope_row, depth)
-    what = f"{scope['name']} downtime" if scope else "system downtime"
+    what = f"{scope['name']} downtime" if scope else _downtime_of(attribution)
     return _treemap(items, title="Downtime treemap",
                     subtitle=f"area = share of {what}; colour = main "
                              "cause; click a cell to locate",
@@ -3570,15 +3573,30 @@ MISSION_SCOPE_CHARTS = frozenset({
     "downtime-treemap"})
 
 
+#: Why the other charts have no mission-only view, in plain words and the
+#: Charts page's own titles: the Phases control's tooltip, and the core of
+#: `mission_scope_refusal` (`raptor.gui.chart_strings` holds the same text
+#: for translation).
+MISSION_SCOPE_REASON = (
+    "Mission only works on Who causes the downtime, Where availability is "
+    "lost, Frequent or long outages? and the Downtime treemap: this chart "
+    "reads data that is not split by phase.")
+
+
+def mission_scope_reason(name: str) -> str:
+    """`MISSION_SCOPE_REASON` for a chart that cannot be drawn over the
+    mission phases alone, "" for one that can."""
+    return "" if name in MISSION_SCOPE_CHARTS else MISSION_SCOPE_REASON
+
+
 def mission_scope_refusal(name: str) -> str:
-    """Why chart `name` cannot be drawn over the mission phases alone, or
-    "" when it can: the error `chart_named` raises and the reason the
-    Charts page gives for greying out its Phases control."""
-    if name in MISSION_SCOPE_CHARTS:
+    """The error `chart_named(phase_scope="mission")` raises for `name`
+    ("" when it can draw it): chart ids, then the plain reason."""
+    if not mission_scope_reason(name):
         return ""
     return (f"scope='mission' is only available for "
-            f"{', '.join(sorted(MISSION_SCOPE_CHARTS))}: {name} reads data "
-            "that is not split by phase")
+            f"{', '.join(sorted(MISSION_SCOPE_CHARTS))}, not {name}. "
+            + MISSION_SCOPE_REASON)
 
 
 def mission_waterfall(attribution: dict[str, Any],
