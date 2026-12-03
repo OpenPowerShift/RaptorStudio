@@ -1644,6 +1644,78 @@ class PhaseStructureCmd(_ViewCmd):
         self._done()
 
 
+class PhaseSessionCmd(PhaseStructureCmd):
+    """Everything one Phases dialog session changed, as ONE undo step.
+
+    The dialog's edits are pushed one by one while it is open (so the input-rule gate checks each where it is
+    typed); on OK the dialog rewinds them and pushes this in their place. `after` is the session's end state
+    (`_snapshot`); the first redo takes the start state and writes `after` back. Hierarchy rows are included
+    (their `Phs` flag), and every element's phased flag and hatching follow the restored rows."""
+
+    _SECTIONS = ("PHASES", "BLOCK_DATA", "EVENT_DATA", "NODE_DATA", "HIERARCHY_DATA")
+
+    def __init__(self, view, text, after):
+        super().__init__(view, text, lambda _rbd: None)
+        self._after = after
+
+    def _snapshot(self):
+        """As the base's, but a section or count the model does not have is
+        recorded as absent, so restoring the start state removes one the
+        session created (a first phase on a model with none)."""
+        rbd = self._v._rbd_ref
+        sections = {n: (list(rbd.sections[n].columns), copy.deepcopy(rbd.sections[n].rows))
+                    if n in rbd.sections else None for n in self._SECTIONS}
+        has_count = "Phases" in rbd.counts
+        return sections, (rbd.counts["Phases"] if has_count else None), has_count
+
+    def _restore(self, snap):
+        from raptor.core.fileio.rbd import RbdSection
+        rbd = self._v._rbd_ref
+        sections, count, has_count = snap
+        for n, saved in sections.items():
+            if saved is None:
+                rbd.sections.pop(n, None)
+                continue
+            cols, rows = saved
+            if n not in rbd.sections:
+                rbd.sections[n] = RbdSection(n, [], [])
+            rbd.sections[n].columns[:] = cols
+            rbd.sections[n].rows[:] = copy.deepcopy(rows)
+        if has_count:
+            rbd.counts["Phases"] = count
+        else:
+            rbd.counts.pop("Phases", None)
+        self._refresh_live()
+
+    def redo(self):
+        if self._before is None:
+            self._before = self._snapshot()
+        self._restore(self._after)
+        self._done()
+
+    def _refresh_live(self):
+        super()._refresh_live()
+        v = self._v
+        rbd = v._rbd_ref
+        for sec_name, live, items, flag_col in (
+                ("BLOCK_DATA", v.blocks, v._block_items, "Phasing"),
+                ("EVENT_DATA", v.events, v._event_items, "Phasing"),
+                ("NODE_DATA", v.nodes, v._node_items, "Phases"),
+                ("HIERARCHY_DATA", v.hiers, v._hier_items, "Phs")):
+            sec = rbd.sections.get(sec_name)
+            if sec is None:
+                continue
+            for row in sec.rows:
+                oid = _safe_int(row.get("ID"))
+                phased = str(row.get(flag_col, "0")) == "1"
+                obj = live.get(oid)
+                if obj is not None and hasattr(obj, "uses_phasing"):
+                    obj.uses_phasing = phased
+                item = items.get(oid)
+                if item is not None:
+                    item.set_phased(phased)
+
+
 class BlockCellsCmd(_ViewCmd):
     """Replace cells on several BLOCK_DATA rows in one undo step.
 
