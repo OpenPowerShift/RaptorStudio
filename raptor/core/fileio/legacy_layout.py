@@ -373,6 +373,12 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
 
     col_of: dict = {}
     row_off: dict = {}
+    # The first element of a layer goes first in reading order: at the
+    # top of a vertical stack (LR/RL) and on the left of a horizontal row
+    # (TB/BT). Stored y increases UPWARD, so on the y cross axis the
+    # offsets run downwards; on the x cross axis they already read left
+    # to right.
+    cross_sign = -1.0 if horizontal else 1.0
 
     def place_layer(L, ordered):
         """Put a layer's elements, in `ordered` order, into its chunk
@@ -384,7 +390,7 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
             c = col_base[L] + chunk
             for i, k in enumerate(group):
                 col_of[k] = c
-                row_off[k] = (i - (n - 1) / 2.0) * step
+                row_off[k] = cross_sign * (i - (n - 1) / 2.0) * step
 
     for L in sorted(by_layer):
         place_layer(L, sorted(by_layer[L]))
