@@ -1010,7 +1010,8 @@ def availability_ladder(ladder: dict[str, Any], target: float | None = None) -> 
     return ChartSpec(
         "ladder", "What each kind of availability keeps",
         "the gap between rungs is what the next cause takes away",
-        "availability", "fraction", series=present,
+        # horizontal bars: availability along x, the rungs down y (C14)
+        "availability", "kind of availability", series=present,
         marks=([{"kind": "target", "value": target}] if target is not None else []),
         caption=caption,
         provenance={"runs": ladder.get("runs"), "format": "percent"})
@@ -1094,7 +1095,7 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
         points = [absolute_point(r) for r in rows]
         subtitle = ("x = system outages it starts a run, y = how long they last, "
                     "area = share of downtime")
-        x_label, y_label = "outages it started a run", (
+        x_label, y_label = "system outages started per run", (
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]

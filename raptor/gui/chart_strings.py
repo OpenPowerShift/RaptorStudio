@@ -144,7 +144,7 @@ SOURCES: tuple[str, ...] = (
     "change in downtime", "share of runs", "share of downtime", "share of loss",
     "fraction", "cause", "hierarchy", "hierarchies", "element", "phase", "step",
     "year", "duration", "outages", "width", "height", "reliability",
-    "component failures a run", "outages it started a run",
+    "component failures a run", "system outages started per run", "kind of availability",
     "mean outage length", "run-years", "operating cost a year",
     "operating cost", "running mean", "share of the total",
     "availability (axis zoomed)",

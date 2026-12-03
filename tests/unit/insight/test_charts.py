@@ -807,3 +807,16 @@ def test_the_done_cause_reads_still_down_when_the_run_ended():
     text = drivers.caption(attribution)
     assert "All of Pump3's downtime is time still down when the run ended." in text
     assert "repairable" not in text
+
+
+def test_axis_labels_read_as_words():
+    """C14: "outages it started a run", and a horizontal ladder whose y axis
+    was called "fraction"."""
+    from raptor.api.insight import charts
+    ladder = charts.availability_ladder({"inherent": {"value": 0.99}})
+    assert (ladder.x_label, ladder.y_label) == ("availability", "kind of availability")
+    attribution = _many()
+    for row in attribution["elements"]:
+        row["outages"] = {"mean": 1.0}
+    bubble = charts.frequency_duration(attribution)
+    assert bubble.x_label == "system outages started per run"
