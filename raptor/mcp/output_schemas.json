@@ -140,6 +140,9 @@
    "shown": {
     "type": "integer"
    },
+   "suppressed": {
+    "type": "object"
+   },
    "truncated": {
     "type": "boolean"
    }
@@ -151,6 +154,7 @@
    "model_id",
    "run_id",
    "shown",
+   "suppressed",
    "truncated"
   ],
   "type": "object"
@@ -1284,13 +1288,21 @@
    },
    "sections": {
     "type": "array"
+   },
+   "stale": {
+    "type": "boolean"
+   },
+   "stale_warning": {
+    "type": "string"
    }
   },
   "required": [
    "bytes",
    "path",
    "resource_links",
-   "sections"
+   "sections",
+   "stale",
+   "stale_warning"
   ],
   "type": "object"
  },
@@ -1447,6 +1459,9 @@
  },
  "get_element": {
   "properties": {
+   "costs": {
+    "type": "object"
+   },
    "dependency": {
     "type": "object"
    },
@@ -1548,6 +1563,9 @@
    "metrics": {
     "type": "object"
    },
+   "model_hash": {
+    "type": "string"
+   },
    "model_id": {
     "type": [
      "string",
@@ -1575,6 +1593,12 @@
      "null"
     ]
    },
+   "stale": {
+    "type": "boolean"
+   },
+   "stale_warning": {
+    "type": "string"
+   },
    "truncated": {
     "type": "boolean"
    },
@@ -1592,12 +1616,15 @@
    "capacity",
    "files",
    "metrics",
+   "model_hash",
    "model_id",
    "model_name",
    "per_run",
    "requested_runs",
    "run_id",
    "runs",
+   "stale",
+   "stale_warning",
    "truncated",
    "units",
    "weak_link"
@@ -1740,6 +1767,9 @@
    "elements": {
     "type": "object"
    },
+   "links": {
+    "type": "integer"
+   },
    "name": {
     "type": "string"
    },
@@ -1757,6 +1787,7 @@
    "annotations",
    "count",
    "elements",
+   "links",
    "name",
    "notes",
    "part",
@@ -2147,6 +2178,9 @@
    "search_ceiling": {
     "type": "object"
    },
+   "stopped_because": {
+    "type": "string"
+   },
    "stopped_by": {
     "type": "string"
    },
@@ -2177,6 +2211,7 @@
    "pools",
    "recommended",
    "search_ceiling",
+   "stopped_because",
    "stopped_by",
    "target",
    "target_met",
@@ -2468,6 +2503,12 @@
    "series": {
     "type": "array"
    },
+   "stale": {
+    "type": "boolean"
+   },
+   "stale_warning": {
+    "type": "string"
+   },
    "subtitle": {
     "type": "string"
    },
@@ -2492,6 +2533,8 @@
    "run_id",
    "scope",
    "series",
+   "stale",
+   "stale_warning",
    "subtitle",
    "title",
    "x_label",
