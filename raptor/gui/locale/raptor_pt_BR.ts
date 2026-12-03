@@ -2033,14 +2033,6 @@
       <translation>Parou — o registro de eventos parcial da execução interrompida foi mantido</translation>
     </message>
     <message>
-      <source>Back to model</source>
-      <translation>Voltar ao modelo</translation>
-    </message>
-    <message>
-      <source>Back to model (Esc)</source>
-      <translation>Voltar ao modelo (Esc)</translation>
-    </message>
-    <message>
       <source>File</source>
       <translation>Arquivo</translation>
     </message>
@@ -2067,6 +2059,14 @@
     <message>
       <source>A Start, an End and one block</source>
       <translation>Um Start, um End e um bloco</translation>
+    </message>
+    <message>
+      <source>Back to model</source>
+      <translation>Voltar ao modelo</translation>
+    </message>
+    <message>
+      <source>Back to model (Esc)</source>
+      <translation>Voltar ao modelo (Esc)</translation>
     </message>
     <message>
       <source>Learn</source>
