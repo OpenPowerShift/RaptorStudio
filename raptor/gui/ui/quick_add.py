@@ -168,8 +168,9 @@ class QuickAdd(QFrame):
     def _fill(self, query: str) -> None:
         candidates, self._data = self._candidates()
         self.list.clear()
+        ordered: list[Candidate | None]
         if query.strip():
-            ordered = rank(query, candidates)
+            ordered = list(rank(query, candidates))
         else:
             # Nothing typed: what acts on the selection first, in a fixed
             # order, then a rule, then the copies and part types (most
@@ -178,7 +179,7 @@ class QuickAdd(QFrame):
             first = [c for c in candidates
                      if c.data in PATTERNS or c.data == HINT]
             rest = rank("", [c for c in candidates if c not in first])
-            ordered = first + ([None] if first and rest else []) + rest
+            ordered = [*first, *([None] if first and rest else []), *rest]
         for candidate in ordered:
             if candidate is None:
                 rule = QListWidgetItem("")
