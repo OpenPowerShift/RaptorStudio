@@ -2426,7 +2426,19 @@ finds its element on the diagram.</p>
 <p>While <strong>Animate</strong> is on, the status bar carries a live
 <strong>system-status square</strong> (green = fully working, yellow = degraded,
 red = fully down) and cumulative readouts — Ao, MTBDE, MDT, tracked
-average <strong>R</strong> (mission success), and the green/yellow/red time split.
+average <strong>R</strong> (mission success), and the green/yellow/red time split.</p>
+</div>
+<div class="paragraph">
+<p>During any run the left of the status bar is the <strong>run clock</strong>: <strong>Run 3
+of 10</strong>, then <strong>t =</strong> the simulated time (while Animate is on), then how the
+run is going (<strong>Running (1 core)</strong>, <strong>Background (4 cores)</strong>, <strong>(PAUSED)</strong>),
+then the estimate of the time left (<strong>Approximately 4 minutes left</strong>;
+hover it when the window is too narrow to show all of it). With Animate
+off the position reads <strong>3 of 10 runs complete</strong> and there is no time.
+Each number has its own cell, sized for the largest value it can show
+in this run (the run length for the time) and right-aligned, so the
+digits stay still while they count up. The readouts on the right are
+fixed in the same way.
 Turning Animate off runs at full speed on several cores (see
 <a href="#cores">Cores, Animate and repeatable results</a>); the speed dial then greys out, because an
 animation speed only means something when something is being animated.</p>
@@ -2766,24 +2778,30 @@ temporary file in the same folder and then replaced over the target, so a
 failed save never leaves a half-written archive.</p>
 </li>
 <li>
-<p><strong>Save Results in File</strong> (Results ▸ Keep, and the
-<strong>Results:</strong> indicator in the status bar) — whether this file saves the
+<p><strong>Save Results in File</strong> (Results ▸ Keep, and the results disk icon
+in the status bar) — whether this file saves the
 results on screen. Results are stored only in model files you save,
 never on the computer beside them. An <code>.rbdz</code> keeps them compressed. An
 <code>.rbds</code> keeps the model only: the setting is greyed for it (its tooltip
-says to Save As <code>.rbdz</code>), the status bar reads <strong>Results: not kept in
-.rbds</strong>, and a save says "model only". An old <code>.rbds</code> that already holds
+says to Save As <code>.rbdz</code>), and a save says "model only". An old <code>.rbds</code> that already holds
 results still opens with them and keeps them when saved until <strong>Remove
 Results from File</strong>. A <code>.rbd</code> cannot hold results. The setting is
 off for a new model and for a file without results, on for a file that
 already holds results, and the file remembers it; Save As shows it as
 <strong>Save results in this file</strong>. While it is on, a new run (or clearing the
-results) marks the file as having unsaved changes. The indicator reads
-<strong>Results: saved in file (size)</strong>, <strong>Results: not yet saved</strong> or <strong>Results:
-not saved in file</strong>; an old <code>.rbds</code> that holds earlier results reads
-<strong>Results: file keeps its earlier results</strong> after a new run (Save As
-<code>.rbdz</code> keeps the new ones, and Save As from an <code>.rbds</code> ticks the
-setting by default). <strong>File ▸ Remove Results from File…</strong> deletes the
+results) marks the file as having unsaved changes. The status bar
+shows a small disk icon while there is something to know about the
+file&#8217;s results; hover it for the full sentence, and click it for the
+setting and <strong>Remove Results from File</strong>. A tick on the disk means
+<strong>Results: saved in file (size)</strong>; a dot means <strong>Results: not yet saved</strong>
+(the next Save writes them). The icon turns amber when a Save will not
+keep what you might expect: a minus means <strong>Results: removed on next
+Save</strong>, and an exclamation mark means <strong>Results: file keeps its earlier
+results</strong>, which an old <code>.rbds</code> that holds earlier results shows after a
+new run (Save As <code>.rbdz</code> keeps the new ones, and Save As from an
+<code>.rbds</code> ticks the setting by default). With nothing to act on (the
+setting is off, or the file is an <code>.rbds</code> or <code>.rbd</code>) there is no icon;
+the Save message says "model only". <strong>File ▸ Remove Results from File…</strong> deletes the
 saved results (the model and the results on screen stay) and turns the
 setting off; with other unsaved changes it waits for the next Save.
 <strong>Clear Results</strong> only empties the screen. Versions of an <code>.rbds</code>
