@@ -400,3 +400,19 @@ def ensure(rbd: Any, spacing: float = 1.0,
         vt = derive(rbd, spacing, band_aware)
         rbd.view_transform = vt.as_dict()
     return vt
+
+
+def refreeze_after_layout(rbd: Any, spacing: float = 1.0) -> ViewTransform:
+    """Drop the frozen transform and derive a fresh one from the positions
+    an Auto Layout just wrote.
+
+    The frozen transform exists so ONE moved element does not rescale the
+    whole canvas; a layout replaces the whole geometry, so the old scale is
+    stale by construction. A model whose elements all sat at one point
+    freezes the floor scale (8) and a flip base of 0, and kept them after
+    the layout: blocks 2.5 units apart drew 20 px apart (overlapping) and
+    740 px above the origin. The GUI's Auto Layout button and the MCP
+    `auto_layout` tool both end here (band-aware, like the GUI always was).
+    """
+    rbd.view_transform = None
+    return ensure(rbd, spacing, band_aware=True)

@@ -255,7 +255,6 @@ class AutoLayoutMixin(_Base):
         if rbd is not None:
             self.write_back_to_rbd(rbd)
             old_transform = dict(rbd.view_transform) if rbd.view_transform else None
-            rbd.view_transform = None
             # Exact drawn extents for this layout. `view_transform.derive`
             # uses them for the scale; without this it would reserve the
             # fixed 108 px block and let a 216 px name overlap.
@@ -265,6 +264,11 @@ class AutoLayoutMixin(_Base):
             # spacing with it) would depend on which level was laid out last.
             rbd._render_extents = {  # type: ignore[attr-defined]
                 **getattr(rbd, "_render_extents", {}), **render_extents}
+            # The same re-derivation the MCP `auto_layout` tool uses.
+            from raptor.core.fileio.view_transform import (
+                refreeze_after_layout,
+            )
+            refreeze_after_layout(rbd, spacing)
             self._compute_model_transform(rbd, spacing, band_aware=True)
             # Annotations go with the diagram: anchored ones next to their
             # element again, the others at the same place in the model.
