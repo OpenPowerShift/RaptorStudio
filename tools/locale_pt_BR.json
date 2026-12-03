@@ -3255,5 +3255,14 @@
   "No downtime in this run is attributed to the named hierarchies; the system was down %1.": "Nenhuma inatividade desta execução é atribuída às hierarquias nomeadas; o sistema ficou parado %1.",
   "%1 of the %2 run-years are at %3.": "%1 das %2 execuções-ano estão em %3.",
   "%1 of the run-years are at %2.": "%1 das execuções-ano estão em %2.",
-  "share of the row's downtime": "parcela da inatividade da linha"
+  "share of the row's downtime": "parcela da inatividade da linha",
+  "needs Weak Link": "requer Elo fraco",
+  "needs Importance": "requer Importância",
+  "needs the event log": "requer o registro de eventos",
+  "run first": "execute primeiro",
+  "no findings": "sem constatações",
+  "Used by the Weak link overlay only; the overlay on the canvas now does not use these bands. Choose Weak link (own availability) to colour by them.": "Usado apenas pela sobreposição Elo fraco; a sobreposição atual na tela não usa estas faixas. Escolha Elo fraco (disponibilidade própria) para colorir por elas.",
+  "Scope": "Escopo",
+  "Theme: Dark. Click to switch to Light.": "Tema: Escuro. Clique para mudar para Claro.",
+  "Theme: Light. Click to switch to Dark.": "Tema: Claro. Clique para mudar para Escuro."
 }

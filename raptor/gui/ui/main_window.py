@@ -2474,9 +2474,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         action.blockSignals(True)
         action.setChecked(dark)
         action.setText(i18n.tr("Dark Theme", "Command"))
-        self._commands.set_tooltip(action, i18n.tr(
-            "Theme: Dark. Click to switch to Light." if dark else
-            "Theme: Light. Click to switch to Dark.", "Command"))
+        self._commands.set_tooltip(action, (
+            i18n.tr("Theme: Dark. Click to switch to Light.", "Command")
+            if dark else
+            i18n.tr("Theme: Light. Click to switch to Dark.", "Command")))
         action.blockSignals(False)
 
     def _on_theme_changed(self, dark: bool):
