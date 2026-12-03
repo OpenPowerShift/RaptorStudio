@@ -11,10 +11,13 @@ fold or the engine, and publishing it is one assignment.
 """
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,7 @@ class PartialPublisher:
         self._rows: list[Any] = []
         self._per_run: list[dict] = []
         self._next = 0.0          # monotonic time the next snapshot may be built
+        self._fold_failed = False
 
     def on_run(self, done: Any) -> None:
         """One finished run (`raptor.core.engine.runner.RunDone`)."""
@@ -79,11 +83,17 @@ class PartialPublisher:
 
     def snapshot(self) -> PartialResults:
         attribution = None
-        if self.fold is not None:
+        if self.fold is not None and not self._fold_failed:
+            # `partial` itself returns None while there is nothing to draw
+            # yet, so anything raised here is a bug: logged with its
+            # traceback (once; later snapshots go without), never silenced.
+            # It is not re-raised: this runs in the engine's `on_run` hook,
+            # and a chart must not fail the batch.
             try:
                 attribution = self.fold.partial(units=self.units)
-            except Exception:      # noqa: BLE001 - the charts go without it
-                attribution = None
+            except Exception:      # noqa: BLE001 - logged, see above
+                log.exception("partial downtime attribution failed")
+                self._fold_failed = True
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
             per_run=tuple(self._per_run), report_data=tuple(self._rows),
