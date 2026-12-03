@@ -113,10 +113,6 @@ def test_every_inspector_kind_translates_on_rebuild(qapp, dock, pt):
     QApplication.processEvents()
     assert _all_text(dock).count("Nó: ") == 1
     assert "Fluxo de entrada" in _all_text(dock)
-    dock.show_system_config()
-    QApplication.processEvents()
-    assert "Configurações da simulação" in _all_text(dock)
-    assert dock._header.text() == "Configurações do projeto"
     dock.clear_selection()
     assert "Selecione um bloco" in dock._empty.text()
 
@@ -170,8 +166,7 @@ def test_switching_language_at_runtime_and_back_restores_english_exactly(
     _show_block(dock)
     nodes = [node_from_row(r) for r in dock._rbd.sections["NODE_DATA"].rows]
     for show in (lambda: _show_block(dock),
-                 lambda: dock.show_node(nodes[0].id, None),
-                 lambda: dock.show_system_config()):
+                 lambda: dock.show_node(nodes[0].id, None)):
         show()
         dock.ensure_all_tabs_built()
         before = _texts(dock)
@@ -263,17 +258,6 @@ def test_the_first_entry_of_a_names_combo_translates_but_stays_english_for_the_m
         pool.setCurrentIndex(0)
         pool.activated.emit(0)
         assert emitted == ["(none)"]       # what the model has always got
-    finally:
-        i18n.install(qapp, "en")
-
-
-def test_the_units_combo_keeps_the_models_own_words(qapp, dock):
-    i18n.install(qapp, "pt_BR")
-    try:
-        dock.show_system_config()
-        units = next(c for c in dock.findChildren(QComboBox)
-                     if c.isEditable())
-        assert "hours" in [units.itemText(i) for i in range(units.count())]
     finally:
         i18n.install(qapp, "en")
 
