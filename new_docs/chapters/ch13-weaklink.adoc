@@ -115,7 +115,8 @@ raptor tables models/VanFlat.rbds --run -n 200 --analysis weak \
 
 === Let the colours do the reading
 
-**Results ▸ Show on Canvas ▸ Weak Links** paints each block by its availability
+**Results ▸ Show on Canvas**, with **Show** set to *Weak link (own metric)*,
+paints each block by its availability (or the metric chosen in **Colour by**)
 against two thresholds, Green ≥ 0.95 and Red < 0.90 unless you change
 them. In a well-designed system every block can sit above 0.95, so
 everything comes out Green. Press **Spread** beside it: it

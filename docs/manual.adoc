@@ -929,10 +929,13 @@ and makes the whole model editable without waiting for the question.
 
 Results-tab ribbon extras beyond the dock itself:
 
-* **Show on Canvas** — one list of colourings of the diagram from the
-  last run (Share of downtime, Lost capacity, Weak Links, Capacity,
-  Cost, Spares, Importance); one shows at a time, and choosing one clears
-  the others. Each is offered only when the run produced its data. A run
+* **Show on Canvas** — two boxes. **Show** is one list of colourings of
+  the diagram from the last run (Share of downtime, Lost capacity, Weak
+  link (own metric), Capacity, Cost, Spares, Importance, Advisor
+  findings); one shows at a time, and choosing one clears the others.
+  **Colour by** is the metric the Weak link colouring uses
+  (Availability, Dependability or Reliability); with another colouring
+  showing it is greyed and says so. Each is offered only when the run produced its data. A run
   does not turn one on by itself.
 ** **Share of downtime** — each block and event by its share of system
    downtime (the Drivers tab's numbers, worked out from the event log if
@@ -992,8 +995,8 @@ Without a layer, Focus dims everything but the selection.
    The metric value is printed under each element, with 3 decimal places
    by default; change that under *Preferences ▸ Advanced ▸ Weak Link
    value digits*. Text on a coloured fill switches to black or white to
-   keep readable contrast on both themes. The *Bands* group beside it
-   picks the metric and holds the two thresholds.
+   keep readable contrast on both themes. *Colour by* picks the metric;
+   the *Bands* group beside it holds the two thresholds.
 ** **Capacity** — each capacity node by its average utilization
    (Green < 70 %, Yellow < 90 %, Red ≥ 90 %). A node with unrestricted
    flow has no utilization and stays plain.

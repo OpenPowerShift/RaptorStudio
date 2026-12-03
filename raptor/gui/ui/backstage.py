@@ -87,17 +87,7 @@ class Backstage(QWidget):
         nl = QVBoxLayout(nav)
         nl.setContentsMargins(0, 12, 0, 12)
         nl.setSpacing(2)
-        # Labelled: an unlabelled chevron was the only way back and did
-        # not say so (user testing G8).
-        self._back = QToolButton()
-        self._back.setObjectName("BackstageBack")
-        self._back.setText("Back to model")
-        self._back.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self._back.setToolTip("Back to model (Esc)")
-        self._back.setAccessibleName("Back to model")
-        self._back.setIconSize(QSize(24, 24))
-        self._back.clicked.connect(self.close_view)
+        self._back = self._back_button()
         nl.addWidget(self._back)
         nl.addSpacing(10)
 
@@ -255,6 +245,19 @@ class Backstage(QWidget):
                           lambda: self._run(new))
         new.changed.connect(lambda c=card, a=new: c.setEnabled(a.isEnabled()))
         return card
+
+    def _back_button(self) -> QToolButton:
+        """Labelled: an unlabelled chevron was the only way back and did
+        not say so (user testing G8)."""
+        back = QToolButton()
+        back.setObjectName("BackstageBack")
+        back.setText("Back to model")
+        back.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        back.setToolTip("Back to model (Esc)")
+        back.setAccessibleName("Back to model")
+        back.setIconSize(QSize(24, 24))
+        back.clicked.connect(self.close_view)
+        return back
 
     def _example_card(self, ex) -> QPushButton:
         return self._card(ex.title, ex.idea,

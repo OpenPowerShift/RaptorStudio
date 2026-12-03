@@ -2820,7 +2820,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._refreshing_overlay_combo = False
 
     def _sync_band_controls(self) -> None:
-        """Metric / Green ≥ / Red < colour the Weak link overlay. With
+        """Colour by / Green ≥ / Red < colour the Weak link overlay. With
         another overlay on the canvas they do nothing there, so they grey
         out and say which overlay uses them (G42). With no overlay they
         stay editable: the bands are the model's own setting."""
@@ -2830,7 +2830,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         why = "" if usable else i18n.tr(
             "Used by the Weak link overlay only; the overlay on the canvas "
             "now does not use these bands. Choose Weak link (own "
-            "availability) to colour by them.")
+            "metric) in Show to colour by them.")
         for name in ("_weak_type_combo", "_gy_spin", "_yr_spin"):
             widget = getattr(self, name, None)
             if widget is None:

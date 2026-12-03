@@ -23,7 +23,7 @@ class Layer(NamedTuple):
 LAYERS: tuple[Layer, ...] = (
     Layer("downtime", "Share of downtime", "_downtime_overlay_action"),
     Layer("lost_capacity", "Lost capacity", "_lost_capacity_overlay_action"),
-    Layer("weak_link", "Weak link (own availability)", "_weak_color_action"),
+    Layer("weak_link", "Weak link (own metric)", "_weak_color_action"),
     Layer("capacity", "Capacity", "_capacity_overlay_action"),
     Layer("cost", "Cost", "_cost_overlay_action"),
     Layer("spares", "Spares", "_spares_overlay_action"),
@@ -121,7 +121,7 @@ def short_reason(reason: str) -> str:
     return short.get(reason, "")
 
 
-#: The overlay the Metric / Green ≥ / Red < controls colour by. With
+#: The overlay the Colour by / Green ≥ / Red < controls colour by. With
 #: another overlay showing they do nothing on the canvas.
 BAND_LAYER = "_weak_color_action"
 

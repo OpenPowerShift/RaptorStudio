@@ -132,8 +132,8 @@ consequences) and phase stepping
 
 |Results
 |Show Results, Float Window, Single-Point Failures, Domains; Keep (Save
-Results in File, Remove Results from File, Clear Results); Show on Canvas (Weak Links, Capacity, Cost, Spares and Importance
-colourings) and their Bands
+Results in File, Remove Results from File, Clear Results); Show on Canvas (Show: the Weak link, Capacity, Cost, Spares,
+Importance and other colourings; Colour by: the Weak link metric) and their Bands
 
 |View
 |Zoom (Fit, Selection, In/Out, percent, Hierarchy); every panel

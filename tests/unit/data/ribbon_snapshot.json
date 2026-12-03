@@ -294,7 +294,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Block Defaults\u2026",
-   "tooltip": "Set the default failure/repair distribution for NEW blocks.\n\nUnavailable: open or create a model first."
+   "tooltip": "Set the failure and repair distributions and sparing a NEW block starts with.\n\nUnavailable: open or create a model first."
   },
   "_capacity_overlay_action": {
    "checkable": true,
@@ -3194,12 +3194,27 @@
      "items": [
       {
        "children": [
+        "QComboBox",
         "QFrame",
+        "QLabel",
         "QListView",
         "QScrollBar",
         "QScrollBar"
        ],
-       "class": "QComboBox",
+       "class": "QWidget",
+       "kind": "widget",
+       "large": false
+      },
+      {
+       "children": [
+        "QComboBox",
+        "QFrame",
+        "QLabel",
+        "QListView",
+        "QScrollBar",
+        "QScrollBar"
+       ],
+       "class": "QWidget",
        "kind": "widget",
        "large": false
       },
@@ -3214,19 +3229,6 @@
     },
     {
      "items": [
-      {
-       "children": [
-        "QComboBox",
-        "QFrame",
-        "QLabel",
-        "QListView",
-        "QScrollBar",
-        "QScrollBar"
-       ],
-       "class": "QWidget",
-       "kind": "widget",
-       "large": false
-      },
       {
        "children": [
         "QDoubleSpinBox",
