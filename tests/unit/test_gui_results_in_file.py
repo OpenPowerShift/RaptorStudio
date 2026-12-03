@@ -99,8 +99,15 @@ def _new_run(win, runs=1):
 
 
 def _chip(win) -> str:
+    """The sentence the status-bar chip stands for ("" while hidden)."""
     chip = win._results_chip
     return chip.text() if not chip.isHidden() else ""
+
+
+def _sentence(win) -> str:
+    """The state sentence even when the chip shows nothing (the
+    informational states have nothing to act on and hide it)."""
+    return win._results_indicator_text()[0]
 
 
 # -- opening ----------------------------------------------------------------
@@ -114,7 +121,7 @@ def test_a_new_model_starts_with_the_setting_off_and_the_chip_hidden(
     assert not win._save_results_action.isEnabled()
     assert "save the model first" in win._save_results_action.toolTip()
     _new_run(win)
-    assert _chip(win) == "Results: not saved in file"
+    assert _chip(win) == "" and _sentence(win) == "Results: not saved in file"
 
 
 def test_an_archive_with_results_opens_with_the_setting_on(
@@ -169,7 +176,7 @@ def test_save_follows_the_setting_for_an_archive(
     assert win._save_file()
     read = rbdz.read_archive(path)
     assert not read.results and "save_results" not in read.manifest
-    assert _chip(win) == "Results: not saved in file"
+    assert _chip(win) == "" and _sentence(win) == "Results: not saved in file"
     # On again: the next Save writes the results on screen and the flag.
     win._save_results_action.setChecked(True)
     assert win._save_file()
@@ -194,8 +201,8 @@ def test_an_rbds_keeps_the_model_only(make_window, tmp_path, two_runs):
     before = path.read_bytes()
     _new_run(win)
     assert win._dirty is False              # the file does not save results
-    assert _chip(win) == "Results: not kept in .rbds"
-    assert "Save As" in win._results_chip.toolTip()
+    assert _chip(win) == "" and _sentence(win) == "Results: not kept in .rbds"
+    assert "Save As" in win._results_indicator_text()[1]
     win._mark_dirty()
     assert win._save_file()
     assert "results" not in json.loads(path.read_text(encoding="utf-8"))
@@ -242,8 +249,8 @@ def test_clear_results_keeps_today_s_behaviour_and_says_so(
     assert win._dirty is True
     assert _chip(win) == "Results: removed on next Save"
     assert win._results_chip.toolTip() == (
-        "The file still holds results; they are removed when you next "
-        "save.")
+        "Results: removed on next Save\nThe file still holds results; they "
+        "are removed when you next save.")
     # Removal is already pending: Remove Results from File has nothing
     # left to do, and Clear Results (nothing to clear) carries one reason.
     assert not win._remove_results_action.isEnabled()
@@ -293,7 +300,7 @@ def test_save_as_starts_from_the_setting_and_changes_it(
     assert win._save_results is False
     assert not win._save_results_action.isChecked()
     assert not rbdz.read_archive(target).results
-    assert _chip(win) == "Results: not saved in file"
+    assert _chip(win) == "" and _sentence(win) == "Results: not saved in file"
 
 
 def test_the_save_as_dialog_offers_the_setting_for_an_rbds(qapp):
@@ -335,7 +342,7 @@ def test_remove_results_from_a_clean_file_rewrites_it_now(
     assert win._results.has_results()            # the screen keeps them
     assert win._save_results is False
     assert not win._remove_results_action.isEnabled()
-    assert _chip(win) == "Results: not saved in file"
+    assert _chip(win) == "" and _sentence(win) == "Results: not saved in file"
     assert "Removed the saved results" in win._statusbar.currentMessage()
 
 

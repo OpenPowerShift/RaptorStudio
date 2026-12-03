@@ -165,6 +165,7 @@ def test_run_progress_bar_tracks_background_poll_and_hides_on_done(window):
     # % moved out of the status-bar text and onto its own label next to
     # the bar, so the run position and the percent are separate.
     assert "%" not in window._statusbar.currentMessage()
+    assert "%" not in window._run_clock.text()
     assert window._run_progress_label.text() == "42%"
     assert not window._run_progress_label.isHidden()
 
@@ -176,7 +177,7 @@ def test_run_progress_bar_tracks_background_poll_and_hides_on_done(window):
 
 
 def test_bg_poll_status_text_stays_consistent_across_snapshot_jitter(window):
-    """`_bg_poll_tick`'s status message keeps the same format across ticks
+    """`_bg_poll_tick`'s run clock keeps the same format across ticks
     when Live Sim is on, using the last known snapshot time when no
     fresh snapshot arrived on a particular tick, rather than switching
     between the "run N of M, t = X" and "N of M runs complete"
@@ -192,7 +193,7 @@ def test_bg_poll_status_text_stays_consistent_across_snapshot_jitter(window):
         "snapshot": (12.5, []),
     }
     window._bg_poll_tick()
-    msg1 = window._statusbar.currentMessage()
+    msg1 = window._run_clock.text()
     assert "t = 12.500" in msg1
     assert "of 10" in msg1
 
@@ -203,7 +204,7 @@ def test_bg_poll_status_text_stays_consistent_across_snapshot_jitter(window):
         "progress": (2, 10), "done": False,
     }
     window._bg_poll_tick()
-    msg2 = window._statusbar.currentMessage()
+    msg2 = window._run_clock.text()
     assert "t = 12.500" in msg2
     assert "of 10" in msg2
     assert "complete" not in msg2
@@ -223,7 +224,7 @@ def test_bg_poll_status_text_omits_time_when_live_sim_is_off(window):
         "snapshot": (9.0, []),
     }
     window._bg_poll_tick()
-    msg = window._statusbar.currentMessage()
+    msg = window._run_clock.text()
     assert "t =" not in msg
     assert "3 of 10 runs complete" in msg
 
