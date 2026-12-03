@@ -290,3 +290,36 @@ def test_the_median_label_avoids_the_running_mean():
               for (x0, y0), (x1, y1) in zip(points, points[1:]) for k in range(10)]
     assert not any(x - 2 <= px <= x + width + 2 and baseline - 12 <= py <= baseline + 3
                    for px, py in points)
+
+
+def _capacity_attribution():
+    return {"runs": 20, "causes": {"repair": 1.0},
+            "elements": [{"name": "Pump1", "dtci": {"mean": 0.45, "sem": 0.03}},
+                         {"name": "Pump2", "dtci": {"mean": 0.40, "sem": 0.03}}],
+            "capacity": {"rule": "proportional", "generated": 100.0, "elements": [
+                {"name": "Pump2", "share": {"mean": 0.51, "sem": 0.04},
+                 "lost_energy": {"mean": 5}, "through_dependents": {"mean": 0}},
+                {"name": "Pump1", "share": {"mean": 0.47, "sem": 0.04},
+                 "lost_energy": {"mean": 4}, "through_dependents": {"mean": 0}}]}}
+
+
+@pytest.mark.parametrize("build", [charts.lost_capacity_pareto, charts.capacity_vs_downtime])
+def test_capacity_charts_draw_standard_error_whiskers(build):
+    """C6: the capacity charts drew no ±2 SE whiskers although the standard
+    errors were there, while the downtime Pareto did."""
+    att = _capacity_attribution()
+    svg = charts_svg.render(build(att))
+    svg = svg if isinstance(svg, str) else svg[0]
+    assert "± 2 standard errors" in svg
+    root = ET.fromstring(svg)
+    lines = [ln for ln in root.iter("{http://www.w3.org/2000/svg}line")
+             if ln.get("stroke-width") == "1.2"]
+    # each whisker is a bar and two caps; two per element on both charts
+    assert len(lines) >= 3 * 2 * 2
+    # without standard errors there are no whiskers and no key entry
+    for row in att["capacity"]["elements"]:
+        row["share"].pop("sem")
+    for row in att["elements"]:
+        row["dtci"].pop("sem")
+    bare = charts_svg.render(build(att))
+    assert "standard errors" not in (bare if isinstance(bare, str) else bare[0])

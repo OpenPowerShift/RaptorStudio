@@ -510,11 +510,41 @@ def _swatch(x: float, y: float, fill: str, colour: str) -> str:
     return _rect(x, y + 3, 14, 11, fill)
 
 
+_SEM_KEYS = ("sem", "downtime_sem", "x_sem", "y_sem")
+
+
+def _whisker_key(spec: ChartSpec) -> list[tuple[str, str]]:
+    """The whiskers' key entry, when any row of the chart carries one."""
+    if any(_number(r.get(k)) and float(r[k]) > 0 for r in spec.series for k in _SEM_KEYS):
+        return [("± 2 standard errors", "whisker")]
+    return []
+
+
+def _whisker(out: list[str], lo: float, hi: float, at: float, *,
+             vertical: bool = False, cap: float = 4.0) -> None:
+    """An I-shaped ±2 SE whisker from `lo` to `hi` (px) across `at`, as
+    the downtime Pareto draws it."""
+    if vertical:
+        out.append(_line(at, lo, at, hi, INK, width=1.2))
+        out.append(_line(at - cap, lo, at + cap, lo, INK, width=1.2))
+        out.append(_line(at - cap, hi, at + cap, hi, INK, width=1.2))
+    else:
+        out.append(_line(lo, at, hi, at, INK, width=1.2))
+        out.append(_line(lo, at - cap, lo, at + cap, INK, width=1.2))
+        out.append(_line(hi, at - cap, hi, at + cap, INK, width=1.2))
+
+
+def _sem_of(row: dict, key: str) -> float:
+    return float(row[key]) if _number(row.get(key)) and float(row[key]) > 0 else 0.0
+
+
 def _key(spec: ChartSpec) -> list[tuple[str, str]]:  # noqa: C901, PLR0912
     """(label, fill) for every cause, series or layer the chart shows
     (`_swatch` says how a fill is drawn)."""
     if spec.kind in _FIXED_KEYS:
-        return list(_FIXED_KEYS[spec.kind])
+        return list(_FIXED_KEYS[spec.kind]) + _whisker_key(spec)
+    if spec.kind == "scatter":
+        return _whisker_key(spec)
     if spec.kind == "sunburst":
         from raptor.api.insight.hierarchy import SERIES_COLOURS
         roots = [node for node in spec.series if not node.get("parent")]
@@ -868,6 +898,16 @@ def _dots(out: list[str], frame: _Frame, points: list[dict]) -> None:
     labels = []
     for point in points:
         x, y = frame.x(float(point["x"])), frame.y(float(point["y"]))
+        for key, vertical in (("x_sem", False), ("y_sem", True)):
+            sem = _sem_of(point, key)
+            if sem:
+                axis = "y" if vertical else "x"
+                value = float(point[axis])
+                scale = frame.y if vertical else frame.x
+                lo, hi = (scale(max(0.0, value - 2 * sem)),
+                          scale(min(frame.y_high if vertical else frame.x_high,
+                                    value + 2 * sem)))
+                _whisker(out, lo, hi, x if vertical else y, vertical=vertical, cap=3.0)
         out.append(f"<circle cx='{_fmt(x)}' cy='{_fmt(y)}' r='4.5' fill='{ACCENT}'/>")
         labels.append((x, y, 5.0, str(point["name"])))
     _label_points(out, frame, labels)
@@ -891,7 +931,10 @@ def _scatter(spec: ChartSpec, area: _Box) -> list[str]:
     if not points:
         return []
     out: list[str] = []
-    frame = _scatter_frame(out, spec, area, points, square=True)
+    # room for the whiskers' far ends (shares stop at 100 % anyway)
+    reach = [(float(p["x"]) + 2 * _sem_of(p, "x_sem"), float(p["y"]) + 2 * _sem_of(p, "y_sem"))
+             for p in points]
+    frame = _scatter_frame(out, spec, area, points, square=True, include=reach)
     if any(m.get("kind") == "diagonal" for m in spec.marks):
         box = frame.box
         out.append(_line(box.left, box.bottom, box.right, box.top, MUTED, dash="5,3"))
@@ -1053,9 +1096,11 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
     rows = spec.series
     if not rows:
         return []
-    peak = max(max(float(r.get("value") or 0), float(r.get("downtime") or 0))
+    # the whiskers fit on the axis, which stops at 100 % like every share's
+    peak = max(max(float(r.get("value") or 0) + 2 * _sem_of(r, "sem"),
+                   float(r.get("downtime") or 0) + 2 * _sem_of(r, "downtime_sem"))
                for r in rows) or 1.0
-    peak = nice_range(0.0, peak, 4)[1]
+    peak = min(1.0, nice_range(0.0, peak, 4)[1])
     gutter = _gutter(area, [str(r["name"]) for r in rows], len(rows))
     value_w = _width("100 %") + 10
     plot = _Box(area.left + gutter, area.top,
@@ -1068,11 +1113,20 @@ def _capacity_pareto(spec: ChartSpec, area: _Box) -> list[str]:
     bar_h = max(2.0, min(12.0, band * 0.32))
     for i, row in enumerate(rows):
         top = box.top + i * band + band / 2 - bar_h - 1
-        for j, (key, colour) in enumerate((("value", ACCENT), ("downtime", MUTED))):
+        for j, (key, colour, sem_key) in enumerate((("value", ACCENT, "sem"),
+                                                    ("downtime", MUTED, "downtime_sem"))):
             value = float(row.get(key) or 0)
             y = top + j * (bar_h + 2)
             out.append(_rect(box.left, y, frame.x(value) - box.left, bar_h, colour))
-            out.append(_text(frame.x(value) + 4, y + bar_h - 1,
+            end = frame.x(value)
+            sem = _sem_of(row, sem_key)
+            if sem:
+                # the same ±2 SE whisker as the downtime Pareto (C6)
+                hi = frame.x(min(1.0, value + 2 * sem))
+                _whisker(out, frame.x(max(0.0, value - 2 * sem)), hi, y + bar_h / 2,
+                         cap=min(4.0, bar_h / 2 + 1))
+                end = max(end, hi)
+            out.append(_text(end + 4, y + bar_h - 1,
                              format_value(value, "percent", 3), size=9))
         _name_lines(out, area.left + gutter - 8, top + bar_h + 1, str(row["name"]),
                     gutter - 8)

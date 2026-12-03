@@ -1497,12 +1497,13 @@ def lost_capacity_pareto(attribution: dict[str, Any], top: int | None = 10) -> C
                     sum(row["share"]["mean"] or 0 for row in ranked[top:]))
     series = []
     for row in rows:
-        downtime = (by_name.get(row["name"], {}).get("dtci", {}).get("mean")
-                    or 0.0)
+        dtci = by_name.get(row["name"], {}).get("dtci", {})
+        downtime = dtci.get("mean") or 0.0
         series.append({"name": row["name"],
                        "value": row["share"]["mean"] or 0.0,
                        "sem": row["share"].get("sem"),
                        "downtime": downtime,
+                       "downtime_sem": dtci.get("sem"),
                        "lost_energy": row.get("lost_energy", {}).get("mean"),
                        "through_dependents":
                            row.get("through_dependents", {}).get("mean")})
@@ -1526,11 +1527,18 @@ def capacity_vs_downtime(attribution: dict[str, Any],
     capacity = attribution.get("capacity") or {}
     lost = {row["name"]: (row.get("share", {}).get("mean") or 0.0)
             for row in capacity.get("elements") or []}
+    lost_sem = {row["name"]: row.get("share", {}).get("sem")
+                for row in capacity.get("elements") or []}
     # an element that loses flow without ever taking the system down has no
     # downtime row: it sits on the left edge, the case this chart is for
     downtime = {row["name"]: (row.get("dtci", {}).get("mean") or 0.0)
                 for row in attribution.get("elements") or []}
-    points = [{"name": name, "x": downtime.get(name, 0.0), "y": share}
+    downtime_sem = {row["name"]: row.get("dtci", {}).get("sem")
+                    for row in attribution.get("elements") or []}
+    # the standard errors ride along, so the drawing can show the same
+    # ±2 SE whiskers as the downtime Pareto (C6)
+    points = [{"name": name, "x": downtime.get(name, 0.0), "y": share,
+               "x_sem": downtime_sem.get(name), "y_sem": lost_sem.get(name)}
               for name, share in lost.items()
               if name != "(no single element)" and (share or downtime.get(name))]
     points.sort(key=lambda p: -(p["y"]))
