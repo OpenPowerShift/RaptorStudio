@@ -336,7 +336,12 @@ for _tool in ("start_run", "run_status", "cancel_run"):
 
 #: Keys a tool returns only when asked: never required.
 OPTIONAL: dict[str, set[str]] = {
-    "run_chart": {"svg"},            # only with render_svg
+    "run_chart": {"svg", "stale", "stale_warning"},   # svg only with render_svg
+    # `stale` only when it can be told (the run's model is open), and its
+    # warning only when the model has been edited since the run
+    "get_run_results": {"stale", "stale_warning"},
+    "export_report": {"stale", "stale_warning"},
+    "render_diagram_svg": {"stale", "stale_warning"},
 }
 
 #: Keys that only some element kinds return. `get_element` shares one

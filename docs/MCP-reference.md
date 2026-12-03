@@ -3795,8 +3795,8 @@ Parameter notes:
 | `run_id` | string | yes |
 | `scope` | any | yes |
 | `series` | array<any> | yes |
-| `stale` | boolean | yes |
-| `stale_warning` | string | yes |
+| `stale` | boolean | no |
+| `stale_warning` | string | no |
 | `subtitle` | string | yes |
 | `title` | string | yes |
 | `x_label` | string | yes |
@@ -6104,8 +6104,8 @@ Parameter notes:
 | `path` | string | yes |
 | `resource_links` | array<any> | yes |
 | `sections` | array<any> | yes |
-| `stale` | boolean | yes |
-| `stale_warning` | string | yes |
+| `stale` | boolean | no |
+| `stale_warning` | string | no |
 
 **Example**
 
@@ -6291,8 +6291,8 @@ Parameter notes:
 | `requested_runs` | integer | yes |
 | `run_id` | string | yes |
 | `runs` | integer \| null | yes |
-| `stale` | boolean | yes |
-| `stale_warning` | string | yes |
+| `stale` | boolean | no |
+| `stale_warning` | string | no |
 | `truncated` | boolean | yes |
 | `units` | string \| null | yes |
 | `weak_link` | array<any> | yes |

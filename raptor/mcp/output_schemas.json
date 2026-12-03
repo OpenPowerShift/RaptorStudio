@@ -1300,9 +1300,7 @@
    "bytes",
    "path",
    "resource_links",
-   "sections",
-   "stale",
-   "stale_warning"
+   "sections"
   ],
   "type": "object"
  },
@@ -1623,8 +1621,6 @@
    "requested_runs",
    "run_id",
    "runs",
-   "stale",
-   "stale_warning",
    "truncated",
    "units",
    "weak_link"
@@ -2533,8 +2529,6 @@
    "run_id",
    "scope",
    "series",
-   "stale",
-   "stale_warning",
    "subtitle",
    "title",
    "x_label",
