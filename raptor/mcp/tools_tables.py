@@ -228,7 +228,9 @@ def export_report(run_id: str, path: str | None = None,
 
     `path` is inside the workspace and ends in .pdf or .html; default
     `Reports/<model>_<run_id>.pdf`; a file already there is replaced.
-    Returns {path, sections, bytes}.
+    Returns {path, sections, bytes}, and `stale: true` with a
+    `stale_warning` when the model has been edited since the run (the
+    report's cover then says so too).
     """
     context.require_write()
     from raptor.api.report import ReportError, write_report
@@ -253,9 +255,14 @@ def export_report(run_id: str, path: str | None = None,
     except ReportError as exc:
         raise ValueError(str(exc)) from exc
     size = written.stat().st_size
-    return ok({"path": str(written), "sections": list(chosen), "bytes": size,
-               "resource_links": [f"file://{written}"]},
-              markdown=f"Wrote the report to `{written}` ({size:,} bytes).")
+    data: dict[str, Any] = {"path": str(written), "sections": list(chosen),
+                            "bytes": size,
+                            "resource_links": [f"file://{written}"]}
+    md = f"Wrote the report to `{written}` ({size:,} bytes)."
+    from raptor.api.run import mark_stale
+    # the report's cover carries the same warning
+    md = mark_stale(ws, summary, data, md)
+    return ok(data, markdown=md)
 
 
 @mcp.tool(annotations=EDIT("Replace in table"))

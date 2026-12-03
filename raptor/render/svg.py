@@ -759,6 +759,38 @@ def _anno_bounds(a: dict) -> tuple[float, float, float, float]:
     return x, y, x + w, y + h
 
 
+#: Average glyph width as a share of the font size: the SVG is written
+#: without measuring fonts, so a line is shortened by this estimate.
+_GLYPH_WIDTH = 0.6
+
+
+def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
+                   width: float, height: float) -> str:
+    """A rect's or ellipse's `text`, centred on (cx, cy) inside a box of
+    `width` x `height`: lines too long are cut with an ellipsis and lines
+    that do not fit the height are left out, as the canvas does."""
+    text = str(a.get("text") or "")
+    if not text.strip():
+        return ""
+    size = _num(a, "font_size", 10.0)
+    room = max(0, int((width - 6) / (_GLYPH_WIDTH * size)))
+    fits = max(1, int((height - 2) // (size * 1.25)))
+    lines = []
+    for line in text.splitlines()[:fits]:
+        lines.append(line if len(line) <= room
+                     else (line[:max(0, room - 1)] + "\u2026") if room else "")
+    if not any(lines):
+        return ""
+    weight = ' font-weight="bold"' if a.get("font_bold") else ""
+    style = ' font-style="italic"' if a.get("font_italic") else ""
+    colour = quoteattr(str(a.get("text_colour") or c["text"]))
+    first = cy - (len(lines) - 1) * size * 1.25 / 2
+    spans = "".join(f'<tspan x="{cx:.1f}" y="{first + i * size * 1.25:.1f}">{escape(line)}</tspan>'
+                    for i, line in enumerate(lines))
+    return (f'<text text-anchor="middle" dominant-baseline="central" '
+            f'font-size="{size:g}" fill={colour}{weight}{style}>{spans}</text>')
+
+
 def _anno_svg(a: dict, c: dict[str, str]) -> str:
     kind = a.get("kind")
     border = a.get("border_colour")
@@ -775,12 +807,18 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
                 f'y2="{_num(a, "y2"):.1f}" stroke={colour} stroke-width="{max(width, 1.0):g}" '
                 f'marker-end="url(#arrow)"/>')
     if kind == "rect":
-        return (f'<rect x="{_num(a, "x"):.1f}" y="{_num(a, "y"):.1f}" width="{_num(a, "w"):.1f}" '
-                f'height="{_num(a, "h"):.1f}" fill={fill} {stroke}/>')
+        w, h = _num(a, "w"), _num(a, "h")
+        return (f'<g><rect x="{_num(a, "x"):.1f}" y="{_num(a, "y"):.1f}" width="{w:.1f}" '
+                f'height="{h:.1f}" fill={fill} {stroke}/>'
+                + _shape_caption(a, c, _num(a, "x") + w / 2, _num(a, "y") + h / 2,
+                                 w, h) + "</g>")
     if kind == "ellipse":
         w, h = _num(a, "w"), _num(a, "h")
-        return (f'<ellipse cx="{_num(a, "x") + w / 2:.1f}" cy="{_num(a, "y") + h / 2:.1f}" rx="{w / 2:.1f}" '
-                f'ry="{h / 2:.1f}" fill={fill} {stroke}/>')
+        # the text fits the rectangle inscribed in the ellipse
+        return (f'<g><ellipse cx="{_num(a, "x") + w / 2:.1f}" cy="{_num(a, "y") + h / 2:.1f}" rx="{w / 2:.1f}" '
+                f'ry="{h / 2:.1f}" fill={fill} {stroke}/>'
+                + _shape_caption(a, c, _num(a, "x") + w / 2, _num(a, "y") + h / 2,
+                                 w / math.sqrt(2), h / math.sqrt(2)) + "</g>")
     x0, y0, x1, y1 = _anno_bounds(a)
     size = _num(a, "font_size", 10.0)
     weight = ' font-weight="bold"' if a.get("font_bold") else ""

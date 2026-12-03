@@ -196,7 +196,10 @@ def test_overlapping_hierarchies_are_refused_for_an_overlay():
 def test_a_hierarchy_chart_without_a_roll_up_says_how_to_get_one():
     with pytest.raises(ValueError, match="needs the hierarchy roll-up"):
         charts.chart_named("hierarchy-treemap", attribution={})
-    with pytest.raises(ValueError, match="needs the hierarchy roll-up"):
+    # attributed, but the model had no hierarchy: running again as it is
+    # would change nothing (user testing S3)
+    with pytest.raises(ValueError, match="had no hierarchies when it ran: "
+                                         "add a hierarchy and run again"):
         charts.chart_named("hierarchy-sunburst", attribution={"runs": 2})
 
 
@@ -236,7 +239,7 @@ def test_chart_named_rejects_a_depth_off_the_tree():
 
 
 def test_chart_named_explains_missing_hierarchy_attribution():
-    with pytest.raises(ValueError, match="hierarchy roll-up"):
+    with pytest.raises(ValueError, match="rolls downtime up by hierarchy"):
         charts.chart_named("hierarchy-treemap", attribution={"runs": 2})
     with pytest.raises(ValueError, match="attribution=True"):
         charts.chart_named("hierarchy-sunburst", attribution={})

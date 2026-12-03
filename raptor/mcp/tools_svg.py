@@ -59,7 +59,9 @@ def render_diagram_svg(
     filled by its worst severity (red error, yellow warning, blue advice or
     note) with the number of findings under it and the findings in its
     title, and each hierarchy counts what is flagged inside it; it needs no
-    run, and `run_id` adds the run's findings.
+    run, and `run_id` adds the run's findings. When the model has been
+    edited since that run, the result says so (`stale: true` and a
+    `stale_warning`): the layer shows the old run on the new model.
 
     `level` is 0 for the top level or a **hierarchy id** (not a depth).
     `zoom_to` frames the named elements on that level, padded by `margin`
@@ -115,9 +117,20 @@ def render_diagram_svg(
     elif layer_data is not None:
         md += (f" Layer: {layer_data['measure']} from run `{run_id}`, "
                f"{meta['layer']['elements_marked']} element(s) marked on this level.")
+    md = _mark_stale(ws, run_id, handle.rbd, data, md)
     if inline:
         md += "\n\n```svg\n" + svg + "```"
     else:
         md += ("\n\nToo large to return inline; draw one hierarchy level, or "
                "frame part of this one with `zoom_to`.")
     return ok(data, markdown=md)
+
+
+def _mark_stale(ws, run_id: str | None, rbd, data: dict, md: str) -> str:
+    """Say when the run drawn as a layer is older than the model's last edit."""
+    if not run_id:
+        return md
+    from raptor.api.run import mark_stale, run_dir
+    from raptor.api.run_tables import read_summary
+    return mark_stale(ws, read_summary(run_dir(ws, run_id), run_id), data, md,
+                      rbd=rbd)

@@ -72,7 +72,10 @@ async def optimise_spares(
     Returns the base point, every evaluated point ({stocks, cost, mean,
     lower, upper, changes}), the `recommended` point, `target_met`, and
     `changes`: the PATH=VALUE edits for the recommended stock (apply them
-    with `manage_spare_pools` or `raptor set`). A point that misses the
+    with `manage_spare_pools` or `raptor set`). `stopped_by` says why the
+    search ended (`target met`, `search ceiling`, `evaluation limit`,
+    `cancelled`, `time limit`, `no further gain`) and `stopped_because`
+    says it in a sentence, e.g. that the target is already met at stock 0. A point that misses the
     target is said to miss it, never presented as meeting it. The open model
     is never modified.
     """
@@ -98,7 +101,8 @@ async def optimise_spares(
         mark = " ★" if point is result.get("recommended") else ""
         lines.append(f"| {stock}{mark} | {point['cost']:.6g} | {_fmt(point['mean'])} | "
                      f"{_fmt(point['lower'])} |")
-    md = f"{result['caption']}\n\n" + "\n".join(lines) + f"\n\n{result['note']}"
+    md = (f"{result['caption']}\n\n" + "\n".join(lines)
+          + f"\n\nStopped: {result['stopped_because']}\n\n{result['note']}")
     if result.get("warnings"):
         md = "".join(f"- {line}\n" for line in result["warnings"]) + "\n" + md
     return ok(result, md + _changes_md(result["changes"]))

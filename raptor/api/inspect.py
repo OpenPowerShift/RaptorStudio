@@ -198,16 +198,39 @@ def _block(rbd: Any, row: dict, full: bool) -> dict[str, Any]:
             "rate": _as_float(row.get("GDRate")),
             "limit": _as_float(row.get("GDLimit")),
         }
-        out["costs"] = {k: _as_float(row.get(c)) for k, c in (
-            ("initial", "initial"), ("running", "Running"),
-            ("standby", "standby"), ("idle", "idle"),
-            ("rep_hold", "repHold"), ("rep_per_time", "repPerTime"),
-            ("rep_fixed", "repFixed"), ("done_per_time", "donePerTime"),
-            ("done_fixed", "doneFixed"), ("pm_hold_cost", "pmHoldCost"),
-            ("pm_cost", "pmCost"), ("pm_fixed_cost", "pmFixedCost"),
-            ("per_spare", "perSpare"), ("emer_shipping", "emerShipping"),
-        )}
+    # Always present, as in the Inspector and Data Tables: an agent must be
+    # able to tell "costs never entered" (every one at Raptor's template
+    # default, 1) from "not shown".
+    from raptor.core.fileio.rbdlib import default_block_template
+    template = default_block_template()
+    costs: dict[str, Any] = {key: _as_float(row.get(column))
+                             for key, column, _label in BLOCK_COSTS}
+    costs["all_default"] = all(
+        costs[key] in (None, _as_float(template.get(column)))
+        for key, column, _label in BLOCK_COSTS)
+    out["costs"] = costs
     return out
+
+
+#: A block's cost fields: the `update_element` name, the file column and
+#: the Data Tables ▸ Costs heading (per-time costs are per unit of model
+#: time, in the model's currency).
+BLOCK_COSTS: tuple[tuple[str, str, str], ...] = (
+    ("initial", "initial", "Initial cost"),
+    ("running", "Running", "Running cost"),
+    ("standby", "standby", "Standby cost"),
+    ("idle", "idle", "Idle cost"),
+    ("rep_fixed", "repFixed", "Repair fixed cost"),
+    ("rep_per_time", "repPerTime", "Repair cost per time"),
+    ("rep_hold", "repHold", "Repair hold cost per time"),
+    ("pm_fixed_cost", "pmFixedCost", "PM fixed cost"),
+    ("pm_cost", "pmCost", "PM cost per time"),
+    ("pm_hold_cost", "pmHoldCost", "PM hold cost per time"),
+    ("done_fixed", "doneFixed", "Done fixed cost"),
+    ("done_per_time", "donePerTime", "Done cost per time"),
+    ("per_spare", "perSpare", "Spare cost"),
+    ("emer_shipping", "emerShipping", "Emergency shipping cost"),
+)
 
 
 def _node(row: dict) -> dict[str, Any]:
@@ -232,8 +255,10 @@ def get_element(workspace: Workspace, model_id: str, selector: str,
     """Return one element (block, node, event, hierarchy or link) by name or
     ``Kind:N`` selector, in friendly named form.
 
-    ``detail="full"`` adds the groups that are usually defaults (costs,
-    growth/decay, standby stress, inactive maintenance settings).
+    ``detail="full"`` adds the groups that are usually defaults
+    (growth/decay, standby stress, inactive maintenance settings). A block's
+    ``costs`` are always given, with ``all_default`` true when every one is
+    still Raptor's template default (1).
     """
     handle = workspace.get(model_id)
     rbd = handle.rbd

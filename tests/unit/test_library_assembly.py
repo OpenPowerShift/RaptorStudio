@@ -49,6 +49,19 @@ def test_insert_adds_a_renamed_unconnected_copy(rbd):
            if (i.severity, i.message) not in known]
     # the only new problems are that the copy is not linked in yet
     assert new and all("needs a link" in message for _s, message in new)
+    assert result["links"] == 9
+    assert any("not linked to the rest of the model" in n for n in result["notes"])
+
+
+def test_insert_says_when_the_copied_elements_arrive_unlinked(rbd):
+    """User testing G55: three blocks saved without their split/join came
+    back as loose elements and `notes` was empty."""
+    blocks = [r["blockName"] for r in rbd.section("BLOCK_DATA").rows
+              if r.get("ID") != "0"][:3]
+    part = assembly_from_elements(rbd, blocks, name="Loose")
+    result = insert_assembly(rbd, part)
+    assert result["links"] == 0
+    assert any("have no links between them" in n for n in result["notes"])
 
 
 def test_the_copy_simulates_like_the_original_once_wired_in_series():

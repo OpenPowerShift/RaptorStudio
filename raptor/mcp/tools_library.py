@@ -292,8 +292,10 @@ def insert_assembly(model_id: str, part: str,
     becomes a free one (Pump -> Pump_2), listed in `renamed` {old: new}; a
     hierarchy keeps everything inside it.  It is placed at (`x`, `y`) or,
     by default, to the right of the model, and is NOT connected: link it in
-    with `connect`.  Spare pools or resources the model lacks are reset and
-    listed in `notes`.
+    with `connect`.  `links` counts the links inserted among the copied
+    elements; `notes` says that the copy is unconnected (and when its
+    elements have no links between them at all), and lists spare pools or
+    resources the model lacks, which are reset.
     """
     from raptor.api.library.assembly import insert_assembly as insert
     from raptor.api.library.links import local_parts

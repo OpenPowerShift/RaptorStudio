@@ -370,3 +370,21 @@ def test_the_command_line_chart_options_match_the_tool(server, model):
     ok(call(server, "configure_system", model_id=model, availability_target=0.8))
     outcome = _chart_for(ws, run["run_id"], "trial-outcome", attribution)
     assert 0.8 in [m.get("value") for m in outcome.marks if m.get("kind") == "target"]
+
+
+def test_advise_counts_describe_what_it_returns(server, model):
+    """User testing: `counts` said {info: 1} over an empty list with
+    truncated false. Counts now describe the returned set, and what
+    `min_severity` hid is named in `suppressed`."""
+    everything = ok(call(server, "advise", model_id=model,
+                         min_severity="info", limit=200))
+    errors = ok(call(server, "advise", model_id=model, min_severity="error",
+                     limit=200))
+    assert sum(errors["counts"].values()) == len(errors["findings"])
+    hidden = {level: n for level, n in everything["counts"].items()
+              if level != "error" and n}
+    assert hidden and errors["suppressed"] == hidden
+    text = " ".join(c.text for c in call(server, "advise", model_id=model,
+                                         min_severity="error").content)
+    assert "below min_severity and not shown" in text
+    assert everything["suppressed"] == {}

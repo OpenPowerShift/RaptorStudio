@@ -535,17 +535,45 @@ def recommend(
     # since most changes have none to compare with
     rows.sort(key=lambda r: (_ORDER.get(r["verdict"], 6),
                              -(r["gain"]["availability"] or 0.0)))
+    base_run = comparison.base.get("run_id")
     return Recommendations(
         trials=comparison.trials, seed=seed,
-        base={"run_id": comparison.base.get("run_id"),
+        base={"run_id": base_run,
               "availability": base_availability.get("mean"),
               "availability_sem": base_availability.get("sem"),
-              "units": units},
+              "units": units,
+              **_base_provenance(workspace, base_run, attribution_run,
+                                 comparison.trials, given=run_id is not None)},
         rows=rows, caption=((comparison.cut_short + " ")
                             if comparison.cut_short else "")
         + _caption(rows, units, bars), note=_note(bars),
         attribution_run_id=attribution_run, bars=bars,
         cut_short=comparison.cut_short)
+
+
+def _base_provenance(workspace: Any, base_run: str | None,
+                     drivers_run: str | None, trials: int, *,
+                     given: bool) -> dict[str, Any]:
+    """Why `base.run_id` is not the run the drivers came from: Base is
+    always run again, beside the changes, so each change is paired with it
+    trial for trial. Says so, with that run's trials and seed."""
+    seed_used = None
+    if base_run:
+        from raptor.api.run import run_dir
+        from raptor.api.run_tables import read_summary
+        try:
+            seed_used = read_summary(run_dir(workspace, base_run),
+                                     base_run).get("seed")
+        except Exception:  # noqa: BLE001 - provenance only
+            seed_used = None
+    source = (f"the given run {drivers_run}" if given
+              else f"a first run with attribution, {drivers_run}")
+    return {"rerun": True, "trials": trials, "seed": seed_used,
+            "drivers_from": drivers_run,
+            "note": (f"Base was run again ({base_run}, {trials} trials, seed "
+                     f"{seed_used if seed_used is not None else 'unknown'}) so "
+                     "each change is compared with it trial for trial; the "
+                     f"downtime drivers came from {source}.")}
 
 
 def _note(bars: dict[str, Any]) -> str:
@@ -577,6 +605,7 @@ def text_lines(result: Recommendations) -> list[str]:
              f"{result.trials} paired runs each, " + (f"seed {result.seed}." if result.seed else "the default seed.")]
     if result.base.get("availability") is not None:
         lines.append(f"Base availability {100 * result.base['availability']:.5g} %.")
+    lines.extend(filter(None, [result.base.get("note")]))
     units = result.base.get("units") or "time units"
     for row in result.rows:
         lines.append("")

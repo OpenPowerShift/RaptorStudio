@@ -415,6 +415,32 @@ class _AnnotationBase(_ItemBase):
                     h.setVisible(bool(value))
         return super().itemChange(change, value)
 
+def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
+    """A rectangle's or ellipse's `text`, centred in `box` in the text
+    box's font and colour: each line too wide is cut with an ellipsis,
+    lines that do not fit the height are left out, and nothing is drawn
+    outside the box. The SVG renderer draws the same (`_shape_caption`)."""
+    text = str(props.get("text") or "")
+    if not text.strip() or box.width() <= 6 or box.height() <= 2:
+        return
+    from PySide6.QtGui import QFontMetricsF
+    font = QFont(props.get("font_family", ANNO_DEFAULTS["font_family"]),
+                 int(props.get("font_size", ANNO_DEFAULTS["font_size"])))
+    font.setBold(bool(props.get("font_bold")))
+    font.setItalic(bool(props.get("font_italic")))
+    metrics = QFontMetricsF(font)
+    inner = box.adjusted(3, 1, -3, -1)
+    fits = max(1, int(inner.height() // metrics.lineSpacing()))
+    lines = [metrics.elidedText(line, Qt.TextElideMode.ElideRight, inner.width())
+             for line in text.splitlines()[:fits]]
+    painter.save()
+    painter.setClipRect(box)
+    painter.setFont(font)
+    painter.setPen(QColor(props.get("text_colour", ANNO_DEFAULTS["text_colour"])))
+    painter.drawText(inner, int(Qt.AlignmentFlag.AlignCenter), "\n".join(lines))
+    painter.restore()
+
+
 class _AnnoRect(_AnnotationBase, QGraphicsRectItem):
     # `_AnnotationBase` must come first in the base list: PySide6
     # resolves a virtual override (`itemChange`) by walking the MRO for
@@ -448,6 +474,7 @@ class _AnnoRect(_AnnotationBase, QGraphicsRectItem):
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)
+        _paint_shape_text(painter, self.props, self.rect())
         _anno_selection_ring(painter, self, self.rect().adjusted(2, 2, -2, -2))
 
 class _AnnoEllipse(_AnnotationBase, QGraphicsEllipseItem):
@@ -474,6 +501,12 @@ class _AnnoEllipse(_AnnotationBase, QGraphicsEllipseItem):
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)
+        r = self.rect()
+        # the rectangle inscribed in the ellipse
+        k = 1 - 1 / 2 ** 0.5
+        _paint_shape_text(painter, self.props,
+                          r.adjusted(r.width() * k / 2, r.height() * k / 2,
+                                     -r.width() * k / 2, -r.height() * k / 2))
         _anno_selection_ring(painter, self, self.rect().adjusted(2, 2, -2, -2))
 
 class _AnnoText(_AnnotationBase, QGraphicsTextItem):
