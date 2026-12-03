@@ -263,3 +263,21 @@ def test_the_file_view_has_an_import_page_with_availability_workbench(win):
     assert [t.accessibleName() for t in tiles] == [
         "Import Availability Workbench…", "Import Table…",
         "Data Table Template…"]
+
+
+def test_the_view_is_called_file_and_the_back_button_says_where_it_goes(win):
+    """G8: the button, the nav item and the page title all say "File", and
+    the back arrow is labelled rather than a bare chevron."""
+    from PySide6.QtWidgets import QLabel
+    win._show_backstage("Home")
+    bs = win._backstage
+    page, btn = bs._page_by_name["Home"]
+    assert btn.text() == "File" and btn.isChecked()
+    assert "Home" not in [b.text() for b in bs._nav_buttons]
+    titles = [lab.text() for lab in page.findChildren(QLabel, "BackstageTitle")]
+    assert titles == ["File"]
+    assert bs._back.text() == "Back to model"
+    assert bs._back.accessibleName() == "Back to model"
+    assert bs._back.toolTip() == "Back to model (Esc)"
+    bs._back.click()
+    assert not bs.isVisible()

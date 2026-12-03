@@ -130,7 +130,7 @@ save as CSV. Every chart exports as SVG, PNG, PDF or CSV.
 | **Stepping debugger**                | Step a run event by event, pause on a condition, jump to the next run, and see what each step changed. Failure Effects View and the Single Point Failure file are also available headless.                                       |
 | **Faster editing**                   | Command search finds any command by name; Quick Add repeats the selected block in series or parallel (1 of 2, 2 of 3, 1 of 3); Duplicate in Parallel adds a redundant copy with the nodes it needs; several models open at once, each with its own undo history.    |
 | **Charts and reports**               | One Charts view with over 40 charts and an **All charts** page that shows them all (availability through the run, run-to-run system state you can zoom into, downtime by hierarchy, cost, lost capacity); top-N rankings with a table of every item; presentation-ready export; reports as PDF, HTML, AsciiDoc, spreadsheet, CSV or JSON (a versioned schema). |
-| **Diagram**                          | Light and dark themes, dockable panels, annotations, mini-map, key tips, a "Did you know?" tip on the Start page, and a diagram renderer for documents (`raptor render`, with the result layers).                                 |
+| **Diagram**                          | Light and dark themes, dockable panels, annotations, mini-map, key tips, a "Did you know?" tip on the File page, and a diagram renderer for documents (`raptor render`, with the result layers).                                 |
 | **Safer files**                      | Validation catches the model shapes that crash Raptor 7 on open (a node's declared path count, a stale phase header) before you save them.                                                                                       |
 
 ## Install
@@ -225,7 +225,7 @@ raptor diff before.rbds after.rbds   # what changed between two versions
 
 ## Learning materials
 
-The app opens on a start page with a blank model, worked examples (from the guide's basics to a hospital's
+The app opens on its File page with a blank model, worked examples (from the guide's basics to a hospital's
 emergency power, a water-treatment works, a data centre and a phased airliner flight) and links to the
 built-in documentation, which the **Help** ribbon tab also opens:
 

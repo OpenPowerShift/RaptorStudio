@@ -88,3 +88,65 @@ def test_hierarchy_cells_are_the_out_nodes_tokens(win):
 def Qt_UserRole():
     from raptor.gui.ui.phasing_dialog import _MODE_ROLE
     return _MODE_ROLE
+
+
+HIER_SECTIONS = (*SECTIONS, "HIERARCHY_DATA")
+
+
+def _full(rbd):
+    return ({n: ([*rbd.sections[n].columns], [dict(r) for r in rbd.sections[n].rows])
+             for n in HIER_SECTIONS if n in rbd.sections},
+            rbd.counts.get("Phases"))
+
+
+def _session_edits(dlg):
+    """A session that touches the phase list AND the grid: add, rename,
+    delete another phase, then a grid cell."""
+    from raptor.gui.ui.phasing_dialog import _MODE_ROLE, _VALUE_ROLE
+    dlg._add_phase()
+    last = dlg._define.rowCount() - 1
+    dlg._define.item(last, 0).setText("Summer")
+    dlg._define.selectRow(0)
+    dlg._delete_phase()
+    it = dlg._tables["block"].item(0, 3)
+    it.setData(_MODE_ROLE, "C")
+    it.setData(_VALUE_ROLE, 0.0)
+
+
+def test_cancel_takes_back_the_whole_session_and_leaves_no_redo(win):
+    view = win._diagram_dock.view
+    before = _full(win._rbd)
+    start = view._stack.index()
+    phased_before = {i: b.uses_phasing for i, b in view.blocks.items()}
+    dlg = PhasingDialog(win)
+    _session_edits(dlg)
+    assert _full(win._rbd) != before
+    dlg.reject()
+    assert _full(win._rbd) == before
+    assert view._stack.index() == start and not view._stack.canRedo()
+    assert {i: b.uses_phasing for i, b in view.blocks.items()} == phased_before
+
+
+def test_ok_records_the_session_as_one_undo_step(win):
+    view = win._diagram_dock.view
+    before = _full(win._rbd)
+    start = view._stack.index()
+    dlg = PhasingDialog(win)
+    _session_edits(dlg)
+    dlg._commit_cells()   # the grid edit lands in the model, as OK does
+    dlg._apply()
+    after = _full(win._rbd)
+    assert after != before and "Summer" in [r["PhaseName"] for r in win._rbd.sections["PHASES"].rows]
+    assert view._stack.index() == start + 1
+    assert view._stack.undoText() == "Phases"
+    view._stack.undo()
+    assert _full(win._rbd) == before
+    view._stack.redo()
+    assert _full(win._rbd) == after and phase_problems(win._rbd) == []
+
+
+def test_cancel_with_no_edits_changes_nothing(win):
+    view = win._diagram_dock.view
+    start, count = view._stack.index(), view._stack.count()
+    PhasingDialog(win).reject()
+    assert (view._stack.index(), view._stack.count()) == (start, count)
