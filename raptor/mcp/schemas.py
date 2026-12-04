@@ -233,6 +233,7 @@ class EstimateRuntimeInput(BaseModel):
         default=None,
         description="Override the model's importance mode for this estimate",
     )
+    collect_events: bool = Field(default=False)
 
 
 class SimulateInput(BaseModel):

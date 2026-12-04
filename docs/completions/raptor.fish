@@ -102,6 +102,7 @@ complete -c raptor -n '__fish_seen_subcommand_from doctor' -l help
 complete -c raptor -n '__fish_use_subcommand' -a edit
 complete -c raptor -n '__fish_seen_subcommand_from edit' -l help
 complete -c raptor -n '__fish_use_subcommand' -a estimate
+complete -c raptor -n '__fish_seen_subcommand_from estimate' -l events
 complete -c raptor -n '__fish_seen_subcommand_from estimate' -l format
 complete -c raptor -n '__fish_seen_subcommand_from estimate' -l help
 complete -c raptor -n '__fish_seen_subcommand_from estimate' -l length

@@ -146,6 +146,10 @@ class Estimate:
     event_log_bytes_est: float | None = None
     #: One line of plain English for the two figures above.
     storage_note: str = ""
+    #: Plain-language model features that make a run slower. Static (a
+    #: model inspection), unlike the measured pilot, so it is always
+    #: available and says *why* the estimate is what it is.
+    slow_factors: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -171,6 +175,7 @@ class Estimate:
             "event_log_bytes_est": (None if self.event_log_bytes_est is None
                                     else round(self.event_log_bytes_est)),
             "storage_note": self.storage_note,
+            "slow_factors": list(self.slow_factors),
         }
 
 
@@ -197,7 +202,8 @@ _PILOT_KIND = "v2"
 
 def _cache_path(workspace: Workspace, model_hash: str,
                 run_length: float | None,
-                pilot_horizon: float | None = None) -> Path:
+                pilot_horizon: float | None = None,
+                *, collect_events: bool = False) -> Path:
     """Return the cache file path for a model/run_length/pilot horizon.
 
     The pilot COUNT is deliberately not part of the key: the cached value
@@ -210,13 +216,15 @@ def _cache_path(workspace: Workspace, model_hash: str,
     cache_dir = workspace.root / ".estimate_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     key = (f"{model_hash}_{run_length}"
-           f"_{pilot_horizon if pilot_horizon is not None else 'same'}_{_PILOT_KIND}")
+           f"_{pilot_horizon if pilot_horizon is not None else 'same'}"
+           f"_{_PILOT_KIND}{'_ev' if collect_events else ''}")
     return cache_dir / f"{key}.json"
 
 
 def _load_cache(workspace: Workspace, model_hash: str,
                 run_length: float | None, needed_pilots: int,
-                pilot_horizon: float | None = None) -> dict[str, Any] | None:
+                pilot_horizon: float | None = None,
+                *, collect_events: bool = False) -> dict[str, Any] | None:
     """Load a cached fit, or return None.
 
     Reuses a saved pilot when it is at least as long as the caller needs
@@ -224,7 +232,8 @@ def _load_cache(workspace: Workspace, model_hash: str,
     is ignored so a 200-run estimate is not answered from a single-run
     sample.
     """
-    path = _cache_path(workspace, model_hash, run_length, pilot_horizon)
+    path = _cache_path(workspace, model_hash, run_length, pilot_horizon,
+                       collect_events=collect_events)
     if not path.is_file():
         return None
     try:
@@ -242,7 +251,8 @@ def _load_cache(workspace: Workspace, model_hash: str,
 def _save_cache(workspace: Workspace, model_hash: str,
                 run_length: float | None,
                 est: Estimate, pilot_horizon: float | None = None,
-                *, raw_setup: float | None = None,
+                *, collect_events: bool = False,
+                raw_setup: float | None = None,
                 raw_per_run: float | None = None,
                 scaled: bool = False, horizon: float | None = None) -> None:
     """Persist a fit to the cache (full precision).
@@ -252,7 +262,8 @@ def _save_cache(workspace: Workspace, model_hash: str,
     call can reuse whatever `workers` it asks for. The public `Estimate`
     fields are already adjusted for this call's workers.
     """
-    path = _cache_path(workspace, model_hash, run_length, pilot_horizon)
+    path = _cache_path(workspace, model_hash, run_length, pilot_horizon,
+                       collect_events=collect_events)
     data = {
         "num_runs": est.num_runs,
         "pilot_times": est.pilot_times,
@@ -302,7 +313,8 @@ class _TimedSink(list):
         super().append(item)
 
 
-def _run_like_a_batch(rbd: RbdFile, **kwargs: Any) -> None:
+def _run_like_a_batch(rbd: RbdFile, *, collect_events: bool = False,
+                      **kwargs: Any) -> None:
     """`run_simulation_with_reports` with the outputs a real batch of this
     model asks for (`raptor.api.run`): the capacity file always, and the
     availability plot and interim cost report when the model's Recording
@@ -311,14 +323,15 @@ def _run_like_a_batch(rbd: RbdFile, **kwargs: Any) -> None:
     from raptor.core.storage_estimate import experiment_of
     record = experiment_of(rbd).get("recording") or {}
     run_simulation_with_reports(
-        rbd, collect_logs=False,
+        rbd, collect_logs=collect_events,
         ao_sink=[] if record.get("ao_plot") else None,
         capacity_sink=[],
         cost_sink=[] if record.get("cost_plot") else None,
         **kwargs)
 
 
-def _measure_fixed_overhead(rbd: RbdFile) -> float:
+def _measure_fixed_overhead(rbd: RbdFile, *,
+                            collect_events: bool = False) -> float:
     """Time a full call that does no replications.
 
     This captures the fixed per-call cost (model load + report
@@ -328,7 +341,8 @@ def _measure_fixed_overhead(rbd: RbdFile) -> float:
     """
     try:
         t0 = time.monotonic()
-        _run_like_a_batch(rbd, num_runs=0, report_sink=[])
+        _run_like_a_batch(rbd, num_runs=0, report_sink=[],
+                          collect_events=collect_events)
         return max(time.monotonic() - t0, 0.0)
     except Exception:
         return 0.0
@@ -348,6 +362,103 @@ def _caveats() -> str:
         "non-uniform per-run cost, so the pilot may land off.  This is an "
         "estimate, not a promise."
     )
+
+
+def slow_run_factors(  # noqa: C901 - one independent factor per branch
+    rbd: RbdFile, *, collect_events: bool = False,
+    importance_mode: str = "none",
+    importance_blocks: int = 0,
+) -> list[str]:
+    """Plain-language features of *rbd* that make its runs slower.
+
+    This is a model inspection, not a timing measurement: it answers
+    "why is this estimate high?" even when a cached fit returns
+    instantly. Ordered most likely to matter first; empty for a plain
+    series/parallel model.
+    """
+    def rows(name: str) -> list[dict[str, Any]]:
+        sec = getattr(rbd, "sections", {}).get(name)
+        return list(sec.rows) if sec is not None else []
+
+    def as_int(value: Any) -> int:
+        try:
+            return int(float(str(value).strip()))
+        except (TypeError, ValueError):
+            return 0
+
+    blocks = [r for r in rows("BLOCK_DATA") if as_int(r.get("ID"))]
+    factors: list[str] = []
+
+    pooled = [r for r in blocks
+              if str(r.get("SpType", "")).strip().lower()
+              in ("pooled", "sparepool", "custom", "coldpool")]
+    if pooled:
+        factors.append(
+            f"{len(pooled)} block(s) draw on finite or pooled spares: a "
+            f"repair can wait for stock, and every spare draw is tracked.")
+
+    hiers = rows("HIERARCHY_DATA")
+    if hiers:
+        parent = {str(r.get("ID")): str(r.get("Parent", "0"))
+                  for r in hiers}
+        deepest = 1
+        for hid in parent:
+            depth, seen, cur = 1, set(), hid
+            while cur in parent and parent[cur] not in ("0", "") \
+                    and parent[cur] not in seen:
+                seen.add(cur)
+                cur = parent[cur]
+                depth += 1
+            deepest = max(deepest, depth)
+        factors.append(
+            f"{len(hiers)} hierarchy level(s), up to {deepest} deep: "
+            f"the engine checks every level's boundary on each state change.")
+
+    cap = rows("SYSTEM_DATA")
+    if cap and str(cap[0].get("capacityAnalysis", "0")).strip() in \
+            ("1", "true", "True"):
+        factors.append(
+            "Capacity analysis is on: every run tracks flow through the "
+            "network as well as element states.")
+
+    deps = [r for r in blocks if as_int(r.get("DepNum")) > 0]
+    if deps:
+        factors.append(
+            f"{len(deps)} block(s) follow another element's state: each "
+            f"dependency wake-up is checked at every event.")
+
+    growth = [r for r in blocks if as_int(r.get("GDType"))]
+    if growth:
+        factors.append(
+            f"{len(growth)} block(s) have growth or decay: their failure "
+            f"rate changes over the run, so the work is not uniform.")
+
+    if rows("PHASES"):
+        factors.append(
+            f"{len(rows('PHASES'))} phase(s): the model's structure and "
+            f"element states change at each phase boundary.")
+
+    if rows("TRIGGERS"):
+        factors.append(
+            f"{len(rows('TRIGGERS'))} trigger(s): scheduled maintenance "
+            f"adds wake-ups and can queue repairs.")
+
+    if rows("RESOURCE_DATA"):
+        factors.append(
+            f"{len(rows('RESOURCE_DATA'))} resource pool(s): repairs can "
+            f"queue for a shared crew or piece of equipment.")
+
+    if importance_blocks and importance_mode not in ("", "none"):
+        factors.append(
+            f"Importance measures ({importance_mode}) re-simulate "
+            f"{importance_blocks} block(s), adding whole extra batches "
+            f"after the baseline run.")
+
+    if collect_events:
+        factors.append(
+            "The event log is collected: writing one line per event adds "
+            "I/O roughly proportional to the number of events.")
+    return factors
 
 
 def _fit(pilot_times: list[float]) -> tuple[float, float]:
@@ -396,6 +507,7 @@ def _finalize(
     importance_mode: str = "none",
     importance_blocks: int = 0,
     importance_batches: int = 0,
+    slow_factors: list[str] | None = None,
 ) -> Estimate:
     """Build the public :class:`Estimate` from a one-worker fit.
 
@@ -481,6 +593,7 @@ def _finalize(
         rough=rough,
         estimate_seconds=estimate_seconds,
         cached=cached,
+        slow_factors=list(slow_factors or []),
     )
 
 
@@ -539,12 +652,14 @@ def estimate(
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
+    collect_events: bool = False,
 ) -> Estimate:
     """Estimate wall-clock time and disk for *num_runs* simulations (see
     `_estimate_timing` for the timing method)."""
     est = _estimate_timing(workspace, model_id, num_runs=num_runs,
                            run_length=run_length, workers=workers,
-                           importance=importance)
+                           importance=importance,
+                           collect_events=collect_events)
     try:
         (est.storage_bytes_est, est.event_log_bytes_est,
          est.storage_note) = storage_for(
@@ -562,6 +677,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
     run_length: float | None = None,
     workers: int = 1,
     importance: str | None = None,
+    collect_events: bool = False,
 ) -> Estimate:
     """Estimate wall-clock time for *num_runs* simulations.
 
@@ -656,6 +772,9 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
         importance_batches = max(
             0, batch_count(importance_blocks, mode) - 1)
 
+    factors = slow_run_factors(
+        rbd, collect_events=collect_events, importance_mode=mode,
+        importance_blocks=importance_blocks)
     mhash = _model_hash(rbd)
     started = time.monotonic()
 
@@ -669,7 +788,7 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
 
     # Check cache — the cached value holds the (num_runs-independent) fit.
     cached = _load_cache(workspace, mhash, run_length, pilot_runs,
-                         pilot_horizon)
+                         pilot_horizon, collect_events=collect_events)
     if cached is not None:
         return _finalize(
             float(cached.get("setup", 0.0)),
@@ -687,10 +806,12 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
             importance_mode=mode,
             importance_blocks=importance_blocks,
             importance_batches=importance_batches,
+            slow_factors=factors,
         )
 
     # Fixed per-call cost, so post-loop report work can be separated.
-    fixed_overhead = _measure_fixed_overhead(rbd)
+    fixed_overhead = _measure_fixed_overhead(
+        rbd, collect_events=collect_events)
 
     # --- real cumulative pilot: one batch, timed per replication ---
     t_batch_start = time.monotonic()
@@ -702,7 +823,8 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
 
     try:
         _run_like_a_batch(rbd, num_runs=pilot_runs, report_sink=sink,
-                          stop_check=_stop_check)
+                          stop_check=_stop_check,
+                          collect_events=collect_events)
     except Exception as exc:
         raise EstimateError(f"Pilot run failed: {exc}") from exc
     batch_total = time.monotonic() - t_batch_start
@@ -722,9 +844,11 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
                         workers=workers, estimate_seconds=elapsed,
                         importance_mode=mode,
                         importance_blocks=importance_blocks,
-                        importance_batches=importance_batches)
+                        importance_batches=importance_batches,
+                        slow_factors=factors)
         _save_cache(workspace, mhash, run_length, est,
-                    pilot_horizon, raw_setup=0.0, raw_per_run=single,
+                    pilot_horizon, collect_events=collect_events,
+                    raw_setup=0.0, raw_per_run=single,
                     scaled=scaled, horizon=horizon)
         return est
 
@@ -747,8 +871,10 @@ def _estimate_timing(  # noqa: C901, PLR0912, PLR0915
                     estimate_seconds=elapsed,
                     importance_mode=mode,
                     importance_blocks=importance_blocks,
-                    importance_batches=importance_batches)
+                    importance_batches=importance_batches,
+                    slow_factors=factors)
     _save_cache(workspace, mhash, run_length, est,
-                pilot_horizon, raw_setup=setup, raw_per_run=per_run,
+                pilot_horizon, collect_events=collect_events,
+                raw_setup=setup, raw_per_run=per_run,
                 scaled=scaled, horizon=horizon)
     return est

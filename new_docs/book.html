@@ -10918,7 +10918,10 @@ you need the exact argument shape.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>estimate_runtime</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Predict wall-clock time from a real pilot at the real horizon. Returns a
-  point estimate, a range, per-run ms, and advice.</p></td>
+  point estimate, a range, per-run ms, advice, and <code>slow_factors</code>: a
+  plain-language list of the model features that make it slow (pooled
+  spares, hierarchies, capacity, dependents, phases, triggers, resources,
+  importance and event logging).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>simulate</code></p></td>

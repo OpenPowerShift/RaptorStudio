@@ -4468,14 +4468,19 @@ per block per variant kind. `baseline_seconds` and
 Returns {seconds_estimate, baseline_seconds, importance_seconds,
 total_batches, importance_batches, importance_blocks, range,
 per_run_ms, pilot_runs, estimate_seconds, cached, advice,
-storage_bytes_estimate, event_log_bytes_estimate, storage_note}: the
-last three say how much the run will write to disk (the availability
-plot is sampled at the model's own interval on every run).
+slow_factors, storage_bytes_estimate, event_log_bytes_estimate,
+storage_note}: `slow_factors` is a plain-language list of model
+features that make the run slower (pooled spares, hierarchy depth,
+capacity, dependents, phases, triggers, resources, importance and
+event logging), available even on a cached estimate. The last three
+say how much the run will write to disk (the availability plot is
+sampled at the model's own interval on every run).
 
 **Parameters**
 
 | Parameter | Type | Required | Schema default | Enum / allowed values |
 | --- | --- | --- | --- | --- |
+| `collect_events` | boolean | no | `false` | — |
 | `importance` | string \| null | no | `null` | `none`, `improvement`, `risk`, `both` |
 | `model_id` | string | yes | — | — |
 | `num_runs` | integer | no | `10` | — |
@@ -4484,6 +4489,7 @@ plot is sampled at the model's own interval on every run).
 
 Parameter notes:
 
+- `collect_events` — Keep the event log of every run (larger output; needed for event-level analysis).
 - `importance` — `importance` overrides the model experiment's importance setting for the estimate.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `num_runs` — Replications (trials); 10 when left out.
@@ -4508,6 +4514,7 @@ Parameter notes:
 | `range` | object | yes |
 | `seconds_estimate` | number | yes |
 | `setup_s` | number | yes |
+| `slow_factors` | array<any> | yes |
 | `storage_bytes_estimate` | integer | yes |
 | `storage_note` | string | yes |
 | `total_batches` | integer | yes |
