@@ -544,8 +544,9 @@ class InspectorBlockMixin(_Base):
             gb, fl = self._group("Spare Ordering", layout)
             self._row(fl, "Routine (RSO)",
                       "Yes" if block.routine_spare_ordering else "No",
-                      "Routine Spare Ordering (RSO): reorder a spare on "
-                      "a fixed schedule, before stock actually runs out.")
+                      "Routine Spare Ordering (RSO): new spares arrive on "
+                      "a fixed schedule, whether or not the stock has run "
+                      "out.")
             self._row(fl, "Emergency (ESO)",
                       "Yes" if block.emergency_spare_ordering else "No",
                       "Emergency Spare Ordering (ESO): rush-order a spare "

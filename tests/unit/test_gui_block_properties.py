@@ -366,6 +366,25 @@ def test_inspector_advanced_group_has_stress_and_gd_controls(v):
 # Costs tab: pool-sparing blocks' spare/emergency-ship fields
 # ---------------------------------------------------------------------
 
+def test_pool_sparing_rso_tooltip_describes_arrival_not_reordering(v):
+    """#411: the Inspector tooltip still described RSO as reordering a
+    spare after stock runs low; the pool dialog now says new spares
+    arrive on a fixed schedule."""
+    from PySide6.QtWidgets import QLabel
+
+    bid = sorted(v.blocks)[0]
+    v.blocks[bid].sparing_type = SparingType.SPARE_POOL
+    dock = InspectorDock()
+    dock.set_rbd(v._rbd_ref)
+    dock._populate_block(v.blocks[bid])
+    QApplication.processEvents()
+    labels = dock._scroll_spares.widget().findChildren(QLabel)
+    tips = [lab.toolTip() for lab in labels if lab.toolTip()]
+    rso = next(tip for tip in tips if "Routine Spare Ordering (RSO)" in tip)
+    assert "new spares arrive on a fixed schedule" in rso
+    assert "stock actually runs out" not in rso
+
+
 def test_costs_tab_disables_spare_fields_for_pool_sparing_blocks(v):
     """The engine reads spare_cost/emergency_shipping_cost only for
     SparingType.INFINITE, so editing them on a SPARE_POOL block is a

@@ -49,6 +49,13 @@ private shelf, no restocking — because it is the simplest case to
 reason about first. Pooled and Resource sparing use the Data Tables'
 *Spare Pools* and *Resources* tabs and are covered later.
 
+A pooled shelf's *Spare Pools* row carries its *Initial stock*, the
+*New spares per order* each routine order brings, *New spares arrive
+every* (the routine interval), the emergency order and its shipping
+time, and the stock-level order's trigger level, quantity and *SLO
+delivery time*. The pool's purchase and emergency-shipping costs live
+beside them; a Pooled block reads those, not its own.
+
 Open `models/TacoTruck1.rbds` and select **Propane_Tank**. In the Data
 Tables or Inspector you see:
 

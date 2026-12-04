@@ -64,7 +64,7 @@ def test_data_tables_money_columns_name_the_currency(win):
     assert all(text.endswith(" (€)") for text in costs[2:-1])
     resources = [tables._resources_table.horizontalHeaderItem(c).text()
                  for c in range(tables._resources_table.columnCount())]
-    assert "Spare cost (€)" in resources and "Units" in resources
+    assert "Cost to acquire each (€)" in resources and "Units" in resources
 
 
 def test_cost_overlay_tooltips_and_badge_use_the_currency(win):
