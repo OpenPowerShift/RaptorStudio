@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from raptor.api.rates import (
     describe_users, detach_rate_users, find_rate, prune_formulas,
-    rate_name_conflict, rate_users,
+    rate_name_conflict, rate_users, rename_rate_references,
 )
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.core.expr_eval import resolve, ExpressionError
@@ -161,6 +161,12 @@ class RatesDialog(QDialog):
         self.picked_name: str | None = None
         self.rates: list[dict] = [dict(r) for r in
                                   getattr(rbd, "rates", []) or []]
+        #: Formula provenance in the Apply-gated buffer. A rename must
+        #: rewrite the links recorded under the old name BEFORE
+        #: `prune_formulas` sees the buffer, or the fields keep their
+        #: numbers but silently stop following the rate.
+        self._pending_formulas: dict = dict(
+            getattr(rbd, "formulas", None) or {})
         self.setWindowTitle("Rates" + (" — Use a Saved Rate" if picker
                                        else ""))
         self.setModal(True)
@@ -326,7 +332,8 @@ class RatesDialog(QDialog):
 
     def _users(self, r: dict) -> list[dict[str, str]]:
         """Links to *r* in the model, plus buffered rates defined from it."""
-        return rate_users(self._rbd, str(r.get("name", "")), self.rates)
+        return rate_users(self._rbd, str(r.get("name", "")), self.rates,
+                          formulas=self._pending_formulas)
 
     def _refresh_usage(self, r: dict | None):
         if r is None:
@@ -363,8 +370,13 @@ class RatesDialog(QDialog):
                     f"A rate named {clash!r} already exists.")
                 self.name_edit.setText(r.get("name", ""))
                 return
+            old_name = str(r.get("name", ""))
+            self._pending_formulas, _, _ = rename_rate_references(
+                self._pending_formulas, self.rates, old_name, new_name,
+                exclude=r)
             r["name"] = new_name
             self.listw.item(self.listw.currentRow()).setText(new_name)
+            self._refresh_usage(r)
         r["description"] = self.desc_edit.text().strip()
         try:
             v = resolve(new_expr, self._other_rates(r))
@@ -394,7 +406,7 @@ class RatesDialog(QDialog):
             return
         old = [dict(r) for r in getattr(self._rbd, "rates", []) or []]
         old_formulas = dict(getattr(self._rbd, "formulas", None) or {})
-        new_formulas = old_formulas
+        new_formulas = dict(self._pending_formulas)
         for name in self._detached:
             # The user chose "replace links with their current values":
             # drop each link's record (the stored number already is the
@@ -403,6 +415,7 @@ class RatesDialog(QDialog):
             new_formulas, _ = detach_rate_users(self._rbd, name, [],
                                                 new_formulas)
         new_formulas = prune_formulas(self.rates, new_formulas)
+        self._pending_formulas = dict(new_formulas)
         if self._view is not None:
             self._view._stack.push(RatesCmd(self._view, self._rbd,
                                             old, self.rates,

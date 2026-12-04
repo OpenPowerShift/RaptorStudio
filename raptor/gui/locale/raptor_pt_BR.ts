@@ -7287,8 +7287,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Ir para hierarquia</translation>
     </message>
     <message>
-      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block</source>
-      <translation>Biblioteca de taxas — expressões de valor nomeadas e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) às quais os campos de Parâmetro de falha/reparo podem se vincular em vez de redigitar a mesma derivação em cada bloco</translation>
+      <source>Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name</source>
+      <translation>Biblioteca de taxas — expressões de valor nomeadas e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) às quais os campos de Parâmetro de falha/reparo podem se vincular em vez de redigitar a mesma derivação em cada bloco. Renomear uma taxa reescreve os vínculos que registravam o nome antigo</translation>
     </message>
     <message>
       <source>Align or evenly distribute the selected elements and annotations (select 2+ to align, 3+ to distribute)</source>

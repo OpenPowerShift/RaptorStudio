@@ -202,6 +202,62 @@ def test_a_rate_edit_reaches_the_fields_linked_to_it():
     assert propagate_rates(rbd) == 0            # idempotent
 
 
+class TestRenameLinkedRate:
+    """#406: a rename must keep the links, not detach them silently."""
+
+    def _linked(self, workspace, motor_model):
+        add_rate(workspace, motor_model, "Highway", "0.5")
+        add_rate(workspace, motor_model, "Derived", "@Highway * 4")
+        row = update_element(workspace, motor_model, "Armature",
+                             {"repair_params[0]": "@Highway",
+                              "fail_params[0]": "@Highway * 1.4"})
+        return row
+
+    def test_rename_rewrites_links_and_keeps_values(self, workspace,
+                                                    motor_model):
+        from raptor.api.rates import rename_rate
+        row = self._linked(workspace, motor_model)
+        result = rename_rate(workspace, motor_model, "highway", "Motorway")
+        assert result == {"renamed": "Highway", "to": "Motorway",
+                          "fields_rewritten": 2, "rates_rewritten": 1}
+
+        rbd = workspace.get(motor_model).rbd
+        assert [r["name"] for r in rbd.rates] == ["Motorway", "Derived"]
+        assert rbd.rates[1]["expr"] == "@Motorway * 4"
+        assert rbd.rates[1]["value"] == pytest.approx(2.0)
+        assert rbd.formulas[f"block:{row['ID']}:RParam1"]["rate"] == "Motorway"
+        assert rbd.formulas[f"block:{row['ID']}:FParam1"]["expr"] == \
+            "@Motorway * 1.4"
+        block = next(r for r in rbd.section("BLOCK_DATA").rows
+                     if r["ID"] == row["ID"])
+        assert float(block["RParam1"]) == pytest.approx(0.5)
+        assert float(block["FParam1"]) == pytest.approx(0.7)
+
+        reloaded = load_rbds(str(workspace.get(motor_model).path))
+        assert reloaded.rates[1]["expr"] == "@Motorway * 4"
+        assert reloaded.formulas[f"block:{row['ID']}:FParam1"]["expr"] == \
+            "@Motorway * 1.4"
+
+    def test_rename_does_not_touch_a_comment(self, workspace, motor_model):
+        from raptor.api.rates import rename_rate
+        add_rate(workspace, motor_model, "Highway", "0.5")
+        row = update_element(workspace, motor_model, "Armature",
+                             {"fail_params[0]": "@Highway * 2  # was @Highway"})
+        rename_rate(workspace, motor_model, "Highway", "Motorway")
+        entry = workspace.get(motor_model).rbd.formulas[
+            f"block:{row['ID']}:FParam1"]
+        assert entry["expr"] == "@Motorway * 2  # was @Highway"
+
+    def test_rename_to_existing_name_is_refused(self, workspace, motor_model):
+        from raptor.api.rates import rename_rate
+        add_rate(workspace, motor_model, "One", "1")
+        add_rate(workspace, motor_model, "Two", "2")
+        with pytest.raises(BuildError, match="already exists"):
+            rename_rate(workspace, motor_model, "One", "two")
+        assert [r["name"] for r in workspace.get(motor_model).rbd.rates] == \
+            ["One", "Two"]
+
+
 class TestDeleteLinkedRate:
     """G35: deleting a rate that fields still link to used to drop every
     link silently -- each field kept the last number and nothing said so."""
