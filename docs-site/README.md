@@ -26,7 +26,9 @@ It also rewrites the old single-page links to Antora resource IDs, promotes
 chapter headings to page titles, converts the Markdown guides with Pandoc,
 and copies the models/images into the `media` module. `tools/check_content.py`
 then proves every source document is mapped once, every page is in the
-navigation, and every xref/image/model link resolves.
+navigation, and every xref/image/model link resolves. `tools/check_site.py`
+also compares source tables, code blocks, images and collapsible answers with
+the built HTML, so a conversion cannot silently drop content.
 
 ## Build
 
