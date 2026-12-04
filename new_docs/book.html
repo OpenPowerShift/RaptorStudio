@@ -65,7 +65,8 @@
 <li><a href="#_check_yourself_4">4.7. Check yourself</a></li>
 <li><a href="#_exercise_3">4.8. Exercise</a></li>
 <li><a href="#_a_dependent_block_also_breaks_the_path_it_sits_on">4.9. A dependent block also breaks the path it sits on</a></li>
-<li><a href="#_what_you_learned_3">4.10. What you learned</a></li>
+<li><a href="#ch-dependency-demand">4.10. A dependency that helps: demand failure</a></li>
+<li><a href="#_what_you_learned_3">4.11. What you learned</a></li>
 </ul>
 </li>
 <li><a href="#ch-voting">5. Voting: A Drone That Survives Losing Motors</a>
@@ -2157,7 +2158,74 @@ the dependency badge (<strong>D</strong>) on the canvas to see what a block foll
 </div>
 </div>
 <div class="sect2">
-<h3 id="_what_you_learned_3">4.10. What you learned</h3>
+<h3 id="ch-dependency-demand">4.10. A dependency that helps: demand failure</h3>
+<div class="paragraph">
+<p>Some equipment only has to work when it is called on. A diesel generator
+is the common case: it sits ready while the normal supply is up, and it
+must start when the supply fails. Its failure is a <strong>probability of
+failing to start</strong>, not a time-based failure rate that ticks while it is
+waiting.</p>
+</div>
+<div class="paragraph">
+<p>Model it with a dependency:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Put a normally-running block on the normal-supply path after the
+automatic transfer switch or protection, so it goes down when the
+normal supply is lost.</p>
+</li>
+<li>
+<p>Make the diesel block depend on that supply block.</p>
+</li>
+<li>
+<p>Set the diesel block&#8217;s dependency mix to <strong>Nothing 85%</strong>, <strong>Idle 0%</strong>,
+<strong>PM 0%</strong>, <strong>Failure 15%</strong>. Set the block&#8217;s own failure distribution to
+<strong>Fixed</strong> with a time beyond the run, such as <code>9e8</code>, so the only
+failures it has are the induced start failures.</p>
+</li>
+</ol>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency field</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nothing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">85</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Idle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Failure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The result is one 15% chance of a failed start per normal-supply outage,
+not a 15% time-based failure rate. The limitation is that repeated start
+attempts are not modelled: each outage gives one start attempt, and a
+failed attempt leaves the generator failed until it is repaired.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_what_you_learned_3">4.11. What you learned</h3>
 <div class="ulist">
 <ul>
 <li>
@@ -2176,6 +2244,10 @@ depends on another at 100% Idle is a way to show one item in two places.</p>
 <p>A redundant-looking diagram can hide a single point of failure: if
 the backup depends on the primary, the system&#8217;s real reliability is
 the primary&#8217;s alone, no matter how good the backup is.</p>
+</li>
+<li>
+<p>A dependency can also be the right model: a demand failure uses the
+master going down to trigger a start attempt, not a time-based rate.</p>
 </li>
 </ul>
 </div>

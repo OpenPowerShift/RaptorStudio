@@ -230,6 +230,40 @@ which of the two you are drawing before you trust the result, and read
 the dependency badge (**D**) on the canvas to see what a block follows.
 ====
 
+[[ch-dependency-demand]]
+=== A dependency that helps: demand failure
+
+Some equipment only has to work when it is called on. A diesel generator
+is the common case: it sits ready while the normal supply is up, and it
+must start when the supply fails. Its failure is a *probability of
+failing to start*, not a time-based failure rate that ticks while it is
+waiting.
+
+Model it with a dependency:
+
+. Put a normally-running block on the normal-supply path after the
+  automatic transfer switch or protection, so it goes down when the
+  normal supply is lost.
+. Make the diesel block depend on that supply block.
+. Set the diesel block's dependency mix to **Nothing 85%**, **Idle 0%**,
+  **PM 0%**, **Failure 15%**. Set the block's own failure distribution to
+  **Fixed** with a time beyond the run, such as `9e8`, so the only
+  failures it has are the induced start failures.
+
+[cols="2,3",options="header"]
+|===
+|Dependency field |Value
+|Nothing |85
+|Idle |0
+|PM |0
+|Failure |15
+|===
+
+The result is one 15% chance of a failed start per normal-supply outage,
+not a 15% time-based failure rate. The limitation is that repeated start
+attempts are not modelled: each outage gives one start attempt, and a
+failed attempt leaves the generator failed until it is repaired.
+
 === What you learned
 
 * A dependent block pauses (Idle) while what it depends on is down,
@@ -241,5 +275,7 @@ the dependency badge (**D**) on the canvas to see what a block follows.
 * A redundant-looking diagram can hide a single point of failure: if
   the backup depends on the primary, the system's real reliability is
   the primary's alone, no matter how good the backup is.
+* A dependency can also be the right model: a demand failure uses the
+  master going down to trigger a start attempt, not a time-based rate.
 
 Next chapter: voting with more than two — six motors, four needed.
