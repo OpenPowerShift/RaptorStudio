@@ -5879,9 +5879,12 @@ edited since that run, the result says so (`stale: true` and a
 `stale_warning`): the layer shows the old run on the new model.
 
 `level` is 0 for the top level or a **hierarchy id** (not a depth).
-`zoom_to` frames the named elements on that level, padded by `margin`
-scene units; `highlight` outlines them. A selector is a name, a bare id
-or `"Kind:id"`.
+`hierarchy` selects one by name or id instead; give one or the other.
+`notes` filters annotations: 'all' (default), 'none', or 'comments'
+for only the notes linked to an element's comment. `zoom_to` frames
+the named elements on that level, padded by `margin` scene units;
+`highlight` outlines them. A selector is a name, a bare id or
+`"Kind:id"`.
 
 Returns the SVG in the text result (up to 200 KB; larger drawings are
 only written to the file) and structured {svg_path, width, height,
@@ -5898,6 +5901,7 @@ highlighted, routing, links_routed, inline}. The file is written to renders/ in 
 | `level` | integer | no | `0` | — |
 | `margin` | number | no | `12.0` | — |
 | `model_id` | string | yes | — | — |
+| `notes` | string | no | `all` | `all`, `none`, `comments` |
 | `routing` | string | no | `straight` | `straight`, `angled`, `orthogonal` |
 | `run_id` | string \| null | no | `null` | — |
 | `theme` | string | no | `light` | `light`, `dark` |
@@ -5910,6 +5914,7 @@ Parameter notes:
 - `level` — `level` is 0 for the top level or a **hierarchy id** (not a depth).
 - `margin` — `zoom_to` frames the named elements on that level, padded by `margin` scene units; `highlight` outlines them.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
+- `notes` — `notes` filters annotations: 'all' (default), 'none', or 'comments' for only the notes linked to an element's comment.
 - `routing` — It draws blocks, nodes (S/E, HI/HO, k/n), events, hierarchy ovals, links with arrowheads and annotations at the GUI's scene positions; `routing` is 'straight' (default), 'angled' (short stubs then a straight run) or 'orthogonal' (right angles only, round the other elements).
 - `run_id` — `layer` with `run_id` (a run made with `attribution=True`) draws the run's result on the diagram, as the application's Show on canvas layers do: 'downtime-share' fills each block and event by its share of system downtime (red from 2/3 of the largest share, yellow from 1/3, green below), prints the…
 - `theme` — Colour theme of the drawing: light or dark.

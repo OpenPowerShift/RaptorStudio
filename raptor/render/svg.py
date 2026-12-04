@@ -359,6 +359,7 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
 def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
                zoom_to: list[Any] | None = None, margin: float = 12.0, theme: str = "light",
                include_annotations: bool = True,
+               notes: str = "all",
                routing: str = "straight",
                layer: dict[str, Any] | None = None,
                flow: dict[int, float] | None = None) -> tuple[str, dict[str, Any]]:
@@ -372,9 +373,11 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     within the time budget stays straight). Coordinates are the GUI's scene
     pixels, so annotation positions match the canvas.
 
-    `layer` is a result layer from `raptor.api.insight.canvas.canvas_layer`;
-    `flow` (capacity node id -> mean flow) widens the links into capacity
-    nodes. Both are optional and change nothing else in the drawing."""
+    `notes` filters annotations: "all" (default), "none", or "comments"
+    (only notes linked to an element's comment). `layer` is a result layer
+    from `raptor.api.insight.canvas.canvas_layer`; `flow` (capacity node id
+    -> mean flow) widens the links into capacity nodes. Both are optional
+    and change nothing else in the drawing."""
     _check(rbd, level=level, margin=margin, theme=theme, routing=routing)
     c = _THEMES[theme]
     vt = view_transform.ensure(rbd)
@@ -383,8 +386,12 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     links = _links(rbd, by_key, level)
     lit = _resolve(rbd, list(highlight or []), by_key, "highlight")
     zoomed = _resolve(rbd, list(zoom_to or []), by_key, "zoom_to")
+    if notes not in ("all", "none", "comments"):
+        raise ValueError(f"notes must be all, none or comments; got {notes!r}")
     annos = ([a for a in (getattr(rbd, "annotations", None) or [])
-              if int(a.get("parent", 0) or 0) == level] if include_annotations else [])
+              if int(a.get("parent", 0) or 0) == level
+              and (notes != "comments" or a.get("comment_of"))]
+             if include_annotations and notes != "none" else [])
 
     painted, rolled = _layer_marks(rbd, layer, by_key) if layer is not None else ({}, {})
     x0, y0, w, h = _frame([_marked_bounds(s, painted, rolled) for s in (zoomed or shapes)]
@@ -877,10 +884,22 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
     size = _num(a, "font_size", 10.0)
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
-    lines = str(a.get("text") or "").splitlines() or [""]
+    from raptor.core.note_text import inline_runs, wrap_note
+    lines = wrap_note(str(a.get("text") or ""), max(8.0, x1 - x0 - 6), size)
     colour = quoteattr(str(a.get("text_colour") or c["text"]))
-    spans = "".join(f'<tspan x="{x0 + 3:.1f}" dy="{size * (1.0 if i == 0 else 1.25):.1f}">{escape(line)}</tspan>'
-                    for i, line in enumerate(lines))
+    parts: list[str] = []
+    for i, line in enumerate(lines):
+        first = True
+        for text, bold, italic, code in inline_runs(line):
+            extra = (" font-weight=\"bold\"" if bold else "") + \
+                    (" font-style=\"italic\"" if italic else "") + \
+                    (' font-family="monospace"' if code else "")
+            place = (f' x="{x0 + 3:.1f}" '
+                     f'dy="{size * (1.0 if i == 0 else 1.25):.1f}"'
+                     if first else "")
+            first = False
+            parts.append(f'<tspan{place}{extra}>{escape(text)}</tspan>')
+    spans = "".join(parts)
     frame = (f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill={fill} {stroke}/>'
              if (a.get("fill_colour") or (border and width > 0)) else "")
     return (f'<g>{frame}<text x="{x0 + 3:.1f}" y="{y0 + 2:.1f}" font-size="{size:g}" fill={colour}'
