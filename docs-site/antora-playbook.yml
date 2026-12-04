@@ -11,12 +11,12 @@ content:
       start_path: docs-site/content
 
 ui:
-  # Antora's maintained default UI. The snapshot URL tracks the current
-  # bundle; replace it with a pinned release artifact if reproducibility
-  # matters more than picking up upstream UI fixes.
+  # Antora's maintained default UI, vendored so a Pages build does not
+  # depend on a GitLab artifact's retention.  The bundle is MPL-2.0; see
+  # ui-bundle.LICENSE.  Refresh it deliberately when adopting upstream UI
+  # changes.
   bundle:
-    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
-    snapshot: true
+    url: ./ui-bundle.zip
   supplemental_files: ./supplemental-ui
 
 asciidoc:
