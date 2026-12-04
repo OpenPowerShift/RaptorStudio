@@ -49,18 +49,82 @@ def _reuse_note(reused: int, pairs: int) -> str:
             f"(there are {pairs} pairs)")
 
 
+def _row_int(value: Any) -> int:
+    try:
+        return int(float(str(value).strip()))
+    except (TypeError, ValueError):
+        return 0
+
+
 class OwnStreamsMixin(_Base):
     """MainWindow's separate-streams command and new-block setting."""
+
+    def _all_model_blocks(self) -> list[tuple[int, int, int]]:
+        """Every block in the model, at every hierarchy level."""
+        sec = (getattr(self._rbd, "sections", {}) or {}).get("BLOCK_DATA")
+        out: list[tuple[int, int, int]] = []
+        for row in (sec.rows if sec is not None else []):
+            bid = _row_int(row.get("ID"))
+            if bid:
+                out.append((bid, _row_int(row.get("FStream")),
+                            _row_int(row.get("RStream"))))
+        return sorted(out)
+
+    def _all_model_events(self) -> list[int]:
+        """Every event's failure stream, at every hierarchy level."""
+        sec = (getattr(self._rbd, "sections", {}) or {}).get("EVENT_DATA")
+        return [_row_int(row.get("failStream"))
+                for row in (sec.rows if sec is not None else [])]
 
     def _give_blocks_own_streams(self) -> None:
         """Data ▸ Bulk Edit ▸ Separate Streams: write them into the model."""
         if self._rbd is None:
             return
         view = self._diagram_dock.view
-        blocks = [(bid, int(b.fail_stream), int(b.repair_stream))
-                  for bid, b in sorted(view.blocks.items())]
-        events = [int(e.fail_stream) for e in view.events.values()]
+        current_blocks = [(bid, int(b.fail_stream), int(b.repair_stream))
+                          for bid, b in sorted(view.blocks.items())]
+        current_events = [int(e.fail_stream) for e in view.events.values()]
         sys_streams = sys_streams_of(self._rbd)
+
+        # A model with hierarchies usually wants the whole model done at
+        # once: planning one level at a time restarts from scratch and
+        # hands the next level the same pairs again.
+        hiers = (getattr(self._rbd, "sections", {}) or {}).get(
+            "HIERARCHY_DATA")
+        hier_rows = list(hiers.rows) if hiers is not None else []
+        has_hierarchies = bool(hier_rows)
+        all_hierarchies = False
+        if has_hierarchies:
+            blocks = self._all_model_blocks()
+            events = self._all_model_events()
+            from raptor.gui.ui import dialogs
+            answer, all_hierarchies = dialogs.question_box_with_check(
+                self, "Separate Random Streams",
+                f"Give every block that shares a random stream a failure "
+                f"and repair stream of its own?\n\n"
+                f"This model has {len(blocks)} block(s) across "
+                f"{len(hier_rows)} hierarchy level(s). Results will change "
+                f"and will no longer match Raptor 7's. Undo puts the "
+                f"streams back.",
+                check_text="In all hierarchies",
+                check_default=True,
+                yes_text="Separate the streams", no_text="Cancel")
+            if not answer:
+                return
+            if not all_hierarchies:
+                blocks, events = current_blocks, current_events
+        else:
+            blocks, events = current_blocks, current_events
+            text = ("Give every block that shares a random stream a failure "
+                    "and repair stream of its own?\n\nResults will change "
+                    "and will no longer match Raptor 7's. Undo puts the "
+                    "streams back.")
+            from raptor.gui.ui import dialogs
+            if not dialogs.question_box(
+                    self, "Separate Random Streams", text,
+                    yes_text="Separate the streams", no_text="Cancel"):
+                return
+
         plan, reused = own_streams.plan_all(blocks, events, sys_streams)
         # Past 49 blocks the shared pairs are planned again, onto the same
         # pairs: leave out what would not change, so a second run says
@@ -74,23 +138,19 @@ class OwnStreamsMixin(_Base):
                 "Every block already has separate random streams", 8000)
             return
         pairs = own_streams.capacity(sys_streams)
-        text = (f"Give {len(plan)} block(s) separate failure and repair "
-                "random streams?\n\nResults will change and will no longer "
-                "match Raptor 7's. Undo puts the streams back.")
-        if reused:
-            text += (f"\n\nThere are {pairs} stream pairs, so {reused} "
-                     "block(s) will share a pair with another block. That "
-                     "is still sound, and better than one shared stream.")
-        from raptor.gui.ui import dialogs
-        if not dialogs.question_box(self, "Separate Random Streams", text,
-                                    yes_text="Separate the streams",
-                                    no_text="Cancel"):
-            return
         view._stack.beginMacro("Separate random streams")
         try:
             for bid, (fail, repair) in plan.items():
-                view.set_block_stream(bid, "F", fail)
-                view.set_block_stream(bid, "R", repair)
+                if bid in view.blocks:
+                    view.set_block_stream(bid, "F", fail)
+                    view.set_block_stream(bid, "R", repair)
+                else:
+                    def change(block_id=bid, f=fail, r=repair) -> bool:
+                        view.set_block_stream(block_id, "F", f)
+                        view.set_block_stream(block_id, "R", r)
+                        return True
+                    view.edit_off_level("block", bid, change,
+                                        "Separate random streams")
         finally:
             view._stack.endMacro()
         self._statusbar.showMessage(
