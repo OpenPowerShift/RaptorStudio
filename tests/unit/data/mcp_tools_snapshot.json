@@ -1018,6 +1018,7 @@
    "level",
    "margin",
    "model_id",
+   "notes",
    "routing",
    "run_id",
    "theme",

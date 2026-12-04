@@ -31,6 +31,7 @@ def render_diagram_svg(  # noqa: C901 - the layer/selector branches
     highlight: list[str] | None = None,
     theme: Literal["light", "dark"] = "light",
     include_annotations: bool = True,
+    notes: Literal["all", "none", "comments"] = "all",
     routing: Literal["straight", "angled", "orthogonal"] = "straight",
     run_id: str | None = None,
     layer: Literal["downtime-share", "lost-capacity", "advisor"] | None = None,
@@ -66,9 +67,11 @@ def render_diagram_svg(  # noqa: C901 - the layer/selector branches
 
     `level` is 0 for the top level or a **hierarchy id** (not a depth).
     `hierarchy` selects one by name or id instead; give one or the other.
-    `zoom_to` frames the named elements on that level, padded by `margin`
-    scene units; `highlight` outlines them. A selector is a name, a bare id
-    or `"Kind:id"`.
+    `notes` filters annotations: 'all' (default), 'none', or 'comments'
+    for only the notes linked to an element's comment. `zoom_to` frames
+    the named elements on that level, padded by `margin` scene units;
+    `highlight` outlines them. A selector is a name, a bare id or
+    `"Kind:id"`.
 
     Returns the SVG in the text result (up to 200 KB; larger drawings are
     only written to the file) and structured {svg_path, width, height,
@@ -104,10 +107,11 @@ def render_diagram_svg(  # noqa: C901 - the layer/selector branches
     svg, meta = render_svg(handle.rbd, level=level, highlight=highlight or [],
                            zoom_to=zoom_to or [], margin=margin, theme=theme,
                            include_annotations=include_annotations,
+                           notes=notes,
                            routing=routing, layer=layer_data, flow=flow)
     digest = hashlib.sha256(
         f"svg|{_model_hash(handle.rbd)}|{level}|{theme}|{margin}|{run_id}|{layer}|"
-        f"{include_annotations}|{routing}|{','.join(sorted(highlight or []))}|"
+        f"{include_annotations}|{notes}|{routing}|{','.join(sorted(highlight or []))}|"
         f"{','.join(sorted(zoom_to or []))}".encode()).hexdigest()[:12]
     render_dir = ws.root / "renders"
     render_dir.mkdir(parents=True, exist_ok=True)
