@@ -309,6 +309,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         #: block's on a big model (a node's Dependency tab lists every
         #: block), so the click must not pay for them either.
         self._pending_inspector_selection: tuple[str, int] | None = None
+        self._pending_multi_selection = False
         self._inspector_select_timer = QTimer(self)
         self._inspector_select_timer.setSingleShot(True)
         self._inspector_select_timer.setInterval(INSPECTOR_SELECT_DEBOUNCE_MS)
@@ -1580,7 +1581,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     )
 
     def _on_hier_selected(self, hier_id: int):
-        self._queue_inspector_selection("hier", hier_id)
+        if self._diagram_dock.view.selected_element_count() > 1:
+            self._queue_multi_selection()
+        else:
+            self._queue_inspector_selection("hier", hier_id)
 
     def _on_annotation_selected(self, anno_id: int):
         self._queue_inspector_selection("annotation", anno_id)
@@ -3063,7 +3067,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if results is not None:
             results.highlight_element("", -1)
         target = self._inspector.current_target()
-        if target and target[0] in ("block", "node", "event", "hier", "annotation"):
+        if target and target[0] in ("block", "node", "event", "hier",
+                                    "annotation", "multi"):
             self._inspector.clear_selection()
             self._inspector._refresh_empty_text()
 
@@ -3114,6 +3119,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # Nothing selected: the empty state's model counts move with
             # every edit ("This model: 1 blocks" after adding three).
             self._inspector._refresh_empty_text()
+            return
+        if target[0] == "multi":
+            self._show_multi_inspector()
             return
         kind, oid = target
         v = self._diagram_dock.view

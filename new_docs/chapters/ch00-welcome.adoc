@@ -76,7 +76,10 @@ image::app-first-look.png[The RAPTOR Studio main window]
 
 * **Model Explorer** (left): a list of every part of your model.
 * **Canvas** (centre): your diagram. You draw here.
-* **Inspector** (right): details of whatever you select.
+* **Inspector** (right): details of whatever you select. With several
+  blocks, nodes or events selected, it shows the fields they share;
+  differing values read *Mixed* and Apply changes all of them in one undo
+  step.
 * **Data Tables** (bottom): a spreadsheet-like view of all blocks,
   nodes, and events. Fast for typing many numbers.
 * **Results** (bottom): appears after you run a simulation.

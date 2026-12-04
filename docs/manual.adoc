@@ -65,6 +65,12 @@ Model Explorer highlights the level on screen (Home, or the hierarchy you
 are inside) and the window title ends with its name and id, for example
 “— Pump_Hierarchy (id 20)”.
 
+Selecting several blocks (or nodes, or events) shows only the fields
+they have in common in the Inspector. A field whose values differ is
+empty and marked *Mixed*; leaving it empty changes nothing. Apply runs
+the edit on every selected element as one undo step. A selection that
+mixes element kinds is listed, with a pointer to Data ▸ Mass Edit.
+
 [cols="2,6",options="header"]
 |===
 |Tab |Columns
