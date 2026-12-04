@@ -826,7 +826,10 @@ you need the exact argument shape.
 
 | `estimate_runtime`
 | Predict wall-clock time from a real pilot at the real horizon. Returns a
-  point estimate, a range, per-run ms, and advice.
+  point estimate, a range, per-run ms, advice, and `slow_factors`: a
+  plain-language list of the model features that make it slow (pooled
+  spares, hierarchies, capacity, dependents, phases, triggers, resources,
+  importance and event logging).
 
 | `simulate`
 | Run a Monte Carlo simulation. Validates the model first and refuses on

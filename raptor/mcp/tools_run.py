@@ -143,7 +143,8 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
                      run_length: float | None = None,
                      workers: int | None = None,
                      importance: Literal["none", "improvement", "risk",
-                                         "both"] | None = None
+                                         "both"] | None = None,
+                     collect_events: bool = False
                      ) -> CallToolResult:
     """Estimate wall-clock time for a simulation before running it.
 
@@ -162,9 +163,13 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
     Returns {seconds_estimate, baseline_seconds, importance_seconds,
     total_batches, importance_batches, importance_blocks, range,
     per_run_ms, pilot_runs, estimate_seconds, cached, advice,
-    storage_bytes_estimate, event_log_bytes_estimate, storage_note}: the
-    last three say how much the run will write to disk (the availability
-    plot is sampled at the model's own interval on every run).
+    slow_factors, storage_bytes_estimate, event_log_bytes_estimate,
+    storage_note}: `slow_factors` is a plain-language list of model
+    features that make the run slower (pooled spares, hierarchy depth,
+    capacity, dependents, phases, triggers, resources, importance and
+    event logging), available even on a cached estimate. The last three
+    say how much the run will write to disk (the availability plot is
+    sampled at the model's own interval on every run).
     """
     ws = context.workspace()
     from raptor.api.estimate import estimate
@@ -173,7 +178,8 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
         raise ValueError(f"workers must be between 1 and {MAX_WORKERS}")
     workers, _auto = resolve_workers(workers, ws.get(model_id).rbd, num_runs)
     est = estimate(ws, model_id, num_runs=num_runs, run_length=run_length,
-                   workers=workers, importance=importance)
+                   workers=workers, importance=importance,
+                   collect_events=collect_events)
     data: dict[str, Any] = {
         "seconds_estimate": round(est.wall_seconds_est, 2),
         "baseline_seconds": round(est.baseline_wall_seconds, 2),
@@ -189,6 +195,7 @@ def estimate_runtime(model_id: str, num_runs: int = 10,
         "estimate_seconds": round(est.estimate_seconds, 3),
         "cached": est.cached,
         "advice": est.advice,
+        "slow_factors": list(est.slow_factors),
         "storage_bytes_estimate": (None if est.storage_bytes_est is None
                                    else round(est.storage_bytes_est)),
         "event_log_bytes_estimate": (None if est.event_log_bytes_est is None

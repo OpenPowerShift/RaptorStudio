@@ -480,6 +480,7 @@
  },
  "estimate_runtime": {
   "params": [
+   "collect_events",
    "importance",
    "model_id",
    "num_runs",

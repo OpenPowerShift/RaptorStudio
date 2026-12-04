@@ -96,6 +96,9 @@ def add_parser(sub: Any) -> None:
                    help="pilot runs to time (default 100)")
     e.add_argument("-t", "--length", type=float, metavar="T",
                    help="run length (default: the model's own)")
+    e.add_argument("--events", action="store_true",
+                   help="include the event log in the pilot, as "
+                        "`raptor run --events` will")
     e.add_argument("-f", "--format", choices=("text", "json"), default="text")
     e.set_defaults(func=estimate_command)
 
@@ -548,7 +551,8 @@ def estimate_command(args: Any) -> int:
     with workspace_for() as ws:
         mid = open_model(ws, args.model)
         require_runnable(ws, mid)
-        est = estimate(ws, mid, num_runs=args.runs, run_length=args.length)
+        est = estimate(ws, mid, num_runs=args.runs, run_length=args.length,
+                       collect_events=bool(getattr(args, "events", False)))
     data = est.to_dict() if hasattr(est, "to_dict") else dict(vars(est))
     if args.format == "json":
         emit_json({"schema": ESTIMATE_SCHEMA, **data}, None)
@@ -579,6 +583,9 @@ def _estimate_text(est: Any) -> str:
         lines.append(f"  importance measures: {_seconds(est.importance_wall_seconds)} "
                      f"of that ({est.importance_blocks} blocks, "
                      f"{est.importance_batches} extra batches)")
+    if getattr(est, "slow_factors", None):
+        lines.append("  slower because:")
+        lines.extend(f"    - {factor}" for factor in est.slow_factors)
     if est.storage_note:
         lines.append(est.storage_note)
     if est.advice:

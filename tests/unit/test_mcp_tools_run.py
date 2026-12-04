@@ -59,6 +59,7 @@ class TestEstimateRuntime:
         assert result["seconds_estimate"] > 0
         assert "per_run_ms" in result
         assert "advice" in result
+        assert isinstance(result["slow_factors"], list)
 
 
 class TestSimulate:

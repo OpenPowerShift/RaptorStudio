@@ -1168,6 +1168,9 @@
    "setup_s": {
     "type": "number"
    },
+   "slow_factors": {
+    "type": "array"
+   },
    "storage_bytes_estimate": {
     "type": "integer"
    },
@@ -1193,6 +1196,7 @@
    "range",
    "seconds_estimate",
    "setup_s",
+   "slow_factors",
    "storage_bytes_estimate",
    "storage_note",
    "total_batches"

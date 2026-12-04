@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-estimate \- estimate run time before running
 .SH SYNOPSIS
-\fBraptor estimate\fR [\-h] [\-n N] [\-t T] [\-f {text,json}] MODEL
+\fBraptor estimate\fR [\-h] [\-n N] [\-t T] [\-\-events] [\-f {text,json}] MODEL
 .SH DESCRIPTION
 Time a short pilot and predict the wall\-clock time for N runs.
 .SH OPTIONS
@@ -13,6 +13,9 @@ pilot runs to time (default 100)
 .TP
 \fB\-t\fR, \fB\-\-length\fR \fIT\fR
 run length (default: the model's own)
+.TP
+\fB\-\-events\fR
+include the event log in the pilot, as `raptor run \-\-events` will
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
 output format (default text)
