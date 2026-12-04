@@ -90,6 +90,34 @@ def question_box(parent, title: str, text: str, *,
 
 
 
+def question_box_with_check(parent, title: str, text: str, *,
+                            check_text: str, check_default: bool = True,
+                            yes_text: str = "Yes",
+                            no_text: str = "No") -> tuple[bool, bool]:
+    """A Yes/No question with one optional tick box.
+
+    Returns ``(affirmed, checked)``. Used where the action has a scope
+    switch (for example "Separate Streams" in every hierarchy) and a
+    second modal would otherwise be needed. Callers import this at call
+    time, so a headless test stubs one function."""
+    from PySide6.QtWidgets import QStyle
+    box = QMessageBox(QMessageBox.Icon.Question, title, text,
+                      QMessageBox.StandardButton.NoButton, parent)
+    style = box.style()
+    yes = box.addButton(yes_text, QMessageBox.ButtonRole.YesRole)
+    no = box.addButton(no_text, QMessageBox.ButtonRole.NoRole)
+    yes.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogYesButton))
+    no.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogNoButton))
+    check = QCheckBox(check_text)
+    check.setChecked(bool(check_default))
+    box.setCheckBox(check)
+    box.setDefaultButton(no)
+    from raptor.gui import i18n
+    i18n.translate_widgets(box)
+    box.exec()
+    return box.clickedButton() is yes, check.isChecked()
+
+
 def choice_box(parent, title: str, text: str,
                choices: list[tuple[str, str]], *, cancel_text: str,
                default: str | None = None, icon: Any = None) -> str | None:

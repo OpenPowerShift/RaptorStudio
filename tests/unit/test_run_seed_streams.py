@@ -309,6 +309,46 @@ def test_all_blocks_gives_every_block_a_pair_in_one_undo_step(
 
 
 @pytest.mark.gui
+def test_all_hierarchies_separates_every_block_in_one_undo_step(
+        monkeypatch):
+    """#382: a model with hierarchies can separate every level at once,
+    planning once so pairs are not handed out again per level."""
+    from pathlib import Path
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui import dialogs
+    from raptor.gui.ui.main_window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    path = (Path(__file__).resolve().parents[1]
+            / "golden" / "HierarchyExample" / "input.rbd")
+    w = MainWindow()
+    w._load_into_app(load_rbd(str(path)), "hier.rbd")
+    monkeypatch.setattr(dialogs, "question_box_with_check",
+                        lambda *a, **k: (True, True))
+    rows = w._rbd.sections["BLOCK_DATA"].rows
+    before = {int(float(r["ID"])): (r.get("FStream"), r.get("RStream"))
+              for r in rows if int(float(r.get("ID") or 0))}
+    # More than one hierarchy level has a block: the test is about
+    # off-level rows, not just the open canvas.
+    assert len({r.get("ParentId") for r in rows
+                if int(float(r.get("ID") or 0))}) > 1
+    stack_before = w._diagram_dock.view._stack.count()
+    w._give_blocks_own_streams()
+    after = {int(float(r["ID"])): (r["FStream"], r["RStream"])
+             for r in rows if int(float(r.get("ID") or 0))}
+    assert after != before
+    assert all(int(float(f)) > 0 and int(float(r)) > 0
+               for f, r in after.values())
+    # One user action, one undo step, covers every level.
+    assert w._diagram_dock.view._stack.count() == stack_before + 1
+    w._diagram_dock.view._stack.undo()
+    assert {int(float(r["ID"])): (r["FStream"], r["RStream"])
+            for r in rows if int(float(r.get("ID") or 0))} == before
+    w._dirty = False
+    w.close()
+
+
+@pytest.mark.gui
 def test_new_blocks_get_their_own_streams_while_the_preference_is_on(win):
     from raptor.gui.ui import settings
     from raptor.gui.ui.own_streams_mixin import NEW_BLOCKS_KEY

@@ -447,10 +447,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip=(
             "Give every block that shares a random stream a failure and "
             "repair stream of its own, saved in the model, so a change to "
-            "one block does not shift the others' draws. After 49 blocks "
-            "the streams are reused. Results then no longer match Raptor "
-            "7's. To try it without editing the model, use the Run "
-            "panel's Streams option. Undoable"),
+            "one block does not shift the others' draws. In a model with "
+            "hierarchies, tick In all hierarchies to do every level at "
+            "once. After 49 blocks the streams are reused. Results then "
+            "no longer match Raptor 7's. To try it without editing the "
+            "model, use the Run panel's Streams option. Undoable"),
         handler="_give_blocks_own_streams",
         enabled_when="model_open"),
     # ---- Model -------------------------------------------------------

@@ -96,8 +96,10 @@ of every block after it, which adds noise to a comparison.
 every block its own failure and repair streams for the run, without
 editing the model: switch back to *As in the model* and Raptor 7's
 numbers return. To keep separate streams in the model itself, use
-*Data ▸ Bulk Edit ▸ Separate Streams* (*Undo* puts them back). To give
-each block you add, paste or duplicate its own streams from the start,
+*Data ▸ Bulk Edit ▸ Separate Streams* (*Undo* puts them back). In a
+model with hierarchies, keep *In all hierarchies* ticked so the whole
+model is planned once, instead of repeating the same pairs on each level.
+To give each block you add, paste or duplicate its own streams from the start,
 turn on *Preferences ▸ Working ▸ New blocks*; Raptor Studio remembers
 the setting.
 

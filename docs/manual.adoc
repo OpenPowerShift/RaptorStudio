@@ -1307,7 +1307,9 @@ their own; none touches a block that already has its own pair.
   same numbers.
 * *Data ▸ Bulk Edit ▸ Separate Streams* writes the streams into the
   blocks, for a model that should keep them (say, one you hand on). It
-  asks first, and *Undo* reverses it in one step.
+  asks first, and *Undo* reverses it in one step. In a model with
+  hierarchies, tick *In all hierarchies* (on by default) so every level
+  is planned together; leaving it clear changes only the level on screen.
 * *Preferences ▸ Working ▸ New blocks* is a design habit, remembered
   between sessions: while it is on, each block you add, paste or
   duplicate gets separate streams.

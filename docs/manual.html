@@ -1881,7 +1881,9 @@ same numbers.</p>
 <li>
 <p><strong>Data ▸ Bulk Edit ▸ Separate Streams</strong> writes the streams into the
 blocks, for a model that should keep them (say, one you hand on). It
-asks first, and <strong>Undo</strong> reverses it in one step.</p>
+asks first, and <strong>Undo</strong> reverses it in one step. In a model with
+hierarchies, tick <strong>In all hierarchies</strong> (on by default) so every level
+is planned together; leaving it clear changes only the level on screen.</p>
 </li>
 <li>
 <p><strong>Preferences ▸ Working ▸ New blocks</strong> is a design habit, remembered
@@ -3649,7 +3651,7 @@ current value).</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Separate Streams</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. After 49 blocks the streams are reused. Results then no longer match Raptor 7&#8217;s. To try it without editing the model, use the Run panel&#8217;s Streams option. Undoable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Give every block that shares a random stream a failure and repair stream of its own, saved in the model, so a change to one block does not shift the others' draws. In a model with hierarchies, tick In all hierarchies to do every level at once. After 49 blocks the streams are reused. Results then no longer match Raptor 7&#8217;s. To try it without editing the model, use the Run panel&#8217;s Streams option. Undoable</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
