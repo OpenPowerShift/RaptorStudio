@@ -2969,6 +2969,10 @@
       <translation>Unidades</translation>
     </message>
     <message>
+      <source>Cost to acquire each</source>
+      <translation>Custo de aquisição de cada</translation>
+    </message>
+    <message>
       <source>Fixed cost per use</source>
       <translation>Custo fixo por uso</translation>
     </message>
@@ -8925,8 +8929,8 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Rotina (RSO)</translation>
     </message>
     <message>
-      <source>Routine Spare Ordering (RSO): reorder a spare on a fixed schedule, before stock actually runs out.</source>
-      <translation>Pedido de sobressalentes de rotina (RSO): repõe um sobressalente em intervalos fixos, antes que o estoque acabe.</translation>
+      <source>Routine Spare Ordering (RSO): new spares arrive on a fixed schedule, whether or not the stock has run out.</source>
+      <translation>Pedido de sobressalentes de rotina (RSO): novos sobressalentes chegam em intervalos fixos, independentemente de o estoque ter acabado.</translation>
     </message>
     <message>
       <source>Emergency (ESO)</source>

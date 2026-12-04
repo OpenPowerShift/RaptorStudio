@@ -42,6 +42,7 @@ _SPECS: dict[str, dict[str, Any]] = {
             ("Pool name", "PoolName", "str"),
             ("Routine ordering (RSO)", "RSO", "bool"),
             ("Initial stock", "Stock", "int"),
+            ("New spares per order", "NewSp", "int"),
             ("New spares arrive every", "ArriveEvery", "float"),
             # Boolean strategy toggle, not a quantity: the underlying
             # column is read via typed.py's `_b()`, like its RSO/SLO
@@ -51,7 +52,7 @@ _SPECS: dict[str, dict[str, Any]] = {
             ("Stock-level ordering (SLO)", "SLO", "bool"),
             ("Order level", "Level", "int"),
             ("Order quantity", "Quan", "int"),
-            ("Order evaluation time", "SLOTime", "float"),
+            ("SLO delivery time", "SLOTime", "float"),
             # Spare-pool money fields, parsed and consumed by the
             # engine (typed.py's spare_pool_from_row). The
             # similarly-named fields on RESOURCE_DATA are a different
@@ -63,12 +64,16 @@ _SPECS: dict[str, dict[str, Any]] = {
         # money fields show the model's currency in front
         "money_fields": {"SpCost", "emerShipCost"},
         # rows that only apply while their toggle is on
-        "dependents": {"RSO": ["ArriveEvery"], "ESO": ["EmerTime", "emerShipCost"],
+        "dependents": {"RSO": ["NewSp", "ArriveEvery"],
+                       "ESO": ["EmerTime", "emerShipCost"],
                        "SLO": ["Level", "Quan", "SLOTime"]},
         "tips": {
             "RSO": "Routine spare ordering (RSO): new spares arrive on a "
                    "fixed schedule, every \"New spares arrive every\", "
                    "whether or not the stock has run out.",
+            "NewSp": "How many spares each routine (RSO) order brings. The "
+                     "pool's stock rises by this amount when the order "
+                     "arrives.",
             "ESO": "Emergency Spare Ordering (ESO): rush-order a spare "
                    "(usually faster but costlier) when the pool runs out.",
             "EmerTime": "How long an emergency (ESO) spare takes to "

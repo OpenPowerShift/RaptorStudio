@@ -47,12 +47,26 @@ def test_a_trigger_cannot_take_another_triggers_name(win):
 
 def test_spare_pool_strategy_rows_are_greyed_until_their_toggle_is_on(win):
     dlg = _EntityDialog(win, "SPARE_POOL_DATA")
-    deps = {"RSO": ["ArriveEvery"], "ESO": ["EmerTime", "emerShipCost"], "SLO": ["Level", "Quan", "SLOTime"]}
+    deps = {"RSO": ["NewSp", "ArriveEvery"],
+            "ESO": ["EmerTime", "emerShipCost"],
+            "SLO": ["Level", "Quan", "SLOTime"]}
     for toggle, cols in deps.items():
         box = dlg._editors[toggle]
         for state in (False, True):
             box.setChecked(state)
             assert all(dlg._editors[c].isEnabled() == state for c in cols), (toggle, state)
+
+
+def test_spare_pool_editor_has_new_spares_and_slo_delivery_time(win):
+    """#411: `NewSp` had no editor, and `SLOTime` was labelled as an
+    evaluation time rather than the SLO reorder's delivery time."""
+    dlg = _EntityDialog(win, "SPARE_POOL_DATA")
+    assert "NewSp" in dlg._editors
+    assert dlg._editors["NewSp"].value() >= 0
+    labels = [dlg.form.labelForField(w).text().rstrip(":")
+              for w in dlg._editors.values()]
+    assert "SLO delivery time" in labels
+    assert "Order evaluation time" not in labels
 
 
 def test_spare_pool_dialog_opens_tall_enough_for_its_form(win):

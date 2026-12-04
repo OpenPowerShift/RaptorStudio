@@ -244,7 +244,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         "Emergency arrival time", "Stock-level ordering",
         "Reorder level", "Reorder quantity", "Reorder arrival time"]
     _RESOURCE_COLS = [
-        "Pool Name", "Units", "Spare cost", "Fixed cost per use",
+        "Pool Name", "Units", "Cost to acquire each", "Fixed cost per use",
         "Cost per time unit", "Phases"]
     _TRIGGER_COLS = [
         "Trigger Name", "ID", "Repeats", "First use offset",
@@ -268,7 +268,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         "Reorder arrival time": "How long a stock-level reorder takes to "
             "arrive",
         "Units": "Number of resources in this pool",
-        "Spare cost": "Cost of purchasing one spare",
+        "Cost to acquire each": "Cost of purchasing one resource",
         "Fixed cost per use": "Fixed cost charged each time this resource "
             "is used",
         "Cost per time unit": "Cost per model-time-unit while this "
@@ -946,7 +946,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         self.refresh(force=False)
 
     #: Resources columns that hold money (the Costs grid's are all money).
-    _RESOURCE_MONEY_COLS = ("Spare cost", "Fixed cost per use",
+    _RESOURCE_MONEY_COLS = ("Cost to acquire each", "Fixed cost per use",
                             "Cost per time unit")
 
     def set_currency(self, currency: str) -> None:

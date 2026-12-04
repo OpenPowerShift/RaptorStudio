@@ -72,6 +72,11 @@ def test_data_table_headers_are_plain_english_and_name_is_shown_once(window):
         assert not (set(headers) & raw), headers
         assert not table.verticalHeader().isVisible(), \
             "the name column already identifies the row"
+    resource_headers = [
+        dt._resources_table.horizontalHeaderItem(c).text().split(" (", 1)[0]
+        for c in range(dt._resources_table.columnCount())]
+    assert "Cost to acquire each" in resource_headers
+    assert "Spare cost" not in resource_headers
     # Every grid, including the already-human Blocks/Nodes/etc. tabs,
     # keeps the duplicate vertical name hidden.
     for table in dt._all_tables:
