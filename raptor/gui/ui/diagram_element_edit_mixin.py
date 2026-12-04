@@ -96,6 +96,9 @@ class ElementEditMixin(_Base):
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_node_badges(self) -> None: ...
         _scene: PySide6.QtWidgets.QGraphicsScene
+        _sublabel_queue: list[int]
+        _sublabel_incomplete: bool
+        _sublabel_timer: Any
         _stack: Any
         _loading: bool
         def _row_for(self, section_name: str, oid: int) -> dict | None: ...
@@ -967,13 +970,67 @@ class ElementEditMixin(_Base):
         """Re-apply the label setting to every visible block (mode/phase)."""
         self._label_mode_cache = None
         self._deferred_sublabels = False
+        self._cancel_sublabel_fill(keep_pending=False)
         self._refresh_block_sublabels()
+
+    def _cancel_sublabel_fill(self, *, keep_pending: bool = True) -> None:
+        """Stop the chunked fill. `keep_pending` remembers that labels are
+        still incomplete, so zooming back in can restart it."""
+        timer = getattr(self, "_sublabel_timer", None)
+        if timer is not None:
+            timer.stop()
+        pending = bool(self._sublabel_queue)
+        self._sublabel_queue = []
+        self._sublabel_incomplete = bool(keep_pending and pending)
+
+    def _drain_sublabels(self) -> None:
+        """Apply every pending label now (exports and forced renders)."""
+        if self._sublabel_queue:
+            self._apply_sublabels(self._sublabel_queue)
+            self._sublabel_queue = []
+        self._sublabel_timer.stop()
+        self._sublabel_incomplete = False
+
+    def _force_sublabels(self) -> None:
+        """Make every label current before a synchronous render, even if
+        LOD was already disabled or the deferred fill never started."""
+        self._deferred_sublabels = False
+        self._sublabel_queue = list(self._block_items)
+        self._sublabel_incomplete = bool(self._sublabel_queue)
+        self._drain_sublabels()
+
+    def _start_sublabel_fill(self) -> None:
+        """Fill a large level's labels over several event-loop turns.
+
+        The first paint must not wait for thousands of QGraphicsTextItem
+        layouts; 250 a turn keeps the window responsive while the labels
+        arrive."""
+        self._cancel_sublabel_fill(keep_pending=False)
+        self._sublabel_queue = list(self._block_items)
+        self._sublabel_incomplete = bool(self._sublabel_queue)
+        if self._sublabel_queue:
+            self._sublabel_timer.start()
+
+    def _fill_sublabels_chunk(self) -> None:
+        if not self._sublabel_queue:
+            self._sublabel_timer.stop()
+            self._sublabel_incomplete = False
+            return
+        batch, self._sublabel_queue = (
+            self._sublabel_queue[:250], self._sublabel_queue[250:])
+        self._apply_sublabels(batch)
+        if not self._sublabel_queue:
+            self._sublabel_timer.stop()
+            self._sublabel_incomplete = False
 
     def _refresh_block_sublabels(self, block_id: int | None = None):
         """Update the at-a-glance lines under every block name.
         `block_id=None` refreshes every block (after load/retheme)."""
         targets = ([block_id] if block_id is not None
                    else list(self._block_items))
+        self._apply_sublabels(targets)
+
+    def _apply_sublabels(self, targets) -> None:
         resized: list[Any] = []
         for bid in targets:
             item = self._block_items.get(bid)
@@ -982,9 +1039,8 @@ class ElementEditMixin(_Base):
                 continue
             width = item.rect().width()
             self._apply_block_labels(item, block)
-            item._adjust_label()
-            # A longer label widens the box; the link ports were computed
-            # against the old width and would now sit inside the block.
+            # `set_sublabel` already re-centres the name and the new lines;
+            # a second `_adjust_label` here paid the font layout twice.
             if item.rect().width() != width:
                 resized.append(item)
         if resized:

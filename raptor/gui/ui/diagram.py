@@ -325,6 +325,13 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._moved_settle.setSingleShot(True)
         self._moved_settle.setInterval(150)
         self._moved_settle.timeout.connect(self._on_moved_settled)
+        # Large levels fill their at-a-glance labels after the window is
+        # usable, a bounded batch per event-loop turn (#97).
+        self._sublabel_queue: list[int] = []
+        self._sublabel_timer = QTimer(self)
+        self._sublabel_timer.setSingleShot(False)
+        self._sublabel_timer.setInterval(0)
+        self._sublabel_timer.timeout.connect(self._fill_sublabels_chunk)
         self._loading = False
         #: Dependency-marker dashed connector, shown only while hovering
         #: a badge whose target is on this level -- created/removed by
@@ -1093,6 +1100,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         """(Re)build every canvas item for `self._current_parent`."""
         self._clear_link_insert_hover()
         self._loading = True
+        self._cancel_sublabel_fill()
         # Disable drag-snap for the duration of this bulk placement: item
         # construction below calls setPos() for every element, which
         # fires itemChange() same as an interactive drag -- a stale

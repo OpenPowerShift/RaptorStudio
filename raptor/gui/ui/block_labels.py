@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import html
 import math
+from functools import lru_cache
 
 #: Label modes, in menu order. `off` is the clean canvas.
 MODES: tuple[tuple[str, str], ...] = (
@@ -53,7 +54,13 @@ def engineering(value: float) -> str:
     return f"{value:,.4g}"
 
 
-def _mean_of(code: int, params: list[float]) -> float | None:
+def _params_key(params: list[float]) -> tuple[float, ...]:
+    """A hashable copy of a distribution's parameter list."""
+    return tuple(float(p) for p in params)
+
+
+@lru_cache(maxsize=8192)
+def _mean_cached(code: int, params: tuple[float, ...]) -> float | None:
     from raptor.core.engine.dependency import distro_mean
 
     try:
@@ -67,7 +74,17 @@ def _mean_of(code: int, params: list[float]) -> float | None:
     return value
 
 
-def _sigma_of(code: int, params: list[float]) -> float | None:
+def _mean_of(code: int, params: list[float]) -> float | None:
+    """The distribution's mean, cached across blocks with the same law.
+
+    A large drawing repeats a handful of distributions many times; the
+    canvas asked `distro_mean` once per block per build.
+    """
+    return _mean_cached(int(code), _params_key(params))
+
+
+@lru_cache(maxsize=8192)
+def _sigma_cached(code: int, params: tuple[float, ...]) -> float | None:
     from raptor.core.distro_rules import distro_sigma
 
     try:
@@ -75,6 +92,10 @@ def _sigma_of(code: int, params: list[float]) -> float | None:
     except Exception:                                  # noqa: BLE001
         return None
     return value if value is not None and math.isfinite(value) else None
+
+
+def _sigma_of(code: int, params: list[float]) -> float | None:
+    return _sigma_cached(int(code), _params_key(params))
 
 
 def _phase_entry(block, phase: int) -> tuple[str, float] | None:
@@ -224,9 +245,14 @@ def describe(block, *, mode: str = DEFAULT_MODE, phase: int = -1,
             _tooltip_text(block, phase, units, stats))
 
 
-def sublabel_html(lines: list[str]) -> str:
-    """The two lines as the HTML fragment the item renders."""
+@lru_cache(maxsize=4096)
+def _sublabel_html_cached(lines: tuple[str, ...]) -> str:
     if not lines:
         return ""
     body = "<br>".join(html.escape(line) for line in lines)
     return f"<div style='font-size:7pt'>{body}</div>"
+
+
+def sublabel_html(lines: list[str]) -> str:
+    """The two lines as the HTML fragment the item renders."""
+    return _sublabel_html_cached(tuple(lines))

@@ -290,6 +290,57 @@ def test_align_syncs_only_the_selection(small_view, monkeypatch):
     assert seen[-1] == {("block", bid) for bid in bids}
 
 
+def test_a_large_level_fills_its_sublabels_in_chunks(qapp):
+    """#97: the first load must not build every label's text layout
+    before the window can paint."""
+    view = DiagramView()
+    view.load_rbd(_model(1_500))
+    assert view._sublabel_queue, "a large level should defer its labels"
+    first = len(view._sublabel_queue)
+    view._fill_sublabels_chunk()
+    assert 0 < len(view._sublabel_queue) < first
+    while view._sublabel_queue:
+        view._fill_sublabels_chunk()
+    assert not view._sublabel_timer.isActive()
+    assert all(getattr(item, "_sub", None) is not None
+               for item in view._block_items.values())
+
+
+def test_zooming_out_and_back_restarts_the_label_fill(qapp):
+    """#97 review: cancelling the fill on zoom-out must not lose it."""
+    view = DiagramView()
+    view.load_rbd(_model(1_500))
+    assert view._sublabel_queue
+    view.scale(0.01, 0.01)
+    view._apply_lod()
+    assert not view._sublabel_queue and view._sublabel_incomplete
+    view.reset_zoom()
+    assert view._sublabel_queue
+
+
+def test_forced_labels_drain_before_an_export(qapp):
+    """A synchronous render must not see blank labels on a large level."""
+    view = DiagramView()
+    view.load_rbd(_model(1_500))
+    assert all(getattr(item, "_sub", None) is None
+               for item in view._block_items.values())
+    with view.labels_forced():
+        assert all(getattr(item, "_sub", None) is not None
+                   for item in view._block_items.values())
+
+
+def test_forced_labels_work_when_lod_was_already_off(qapp):
+    """An export with LOD disabled before the load must still drain."""
+    view = DiagramView()
+    view.set_lod_enabled(False)
+    view.load_rbd(_model(1_500))
+    assert view._sublabel_queue
+    with view.labels_forced():
+        assert all(getattr(item, "_sub", None) is not None
+                   for item in view._block_items.values())
+        assert not view._sublabel_incomplete
+
+
 def test_selected_elements_does_not_walk_the_whole_level(small_view):
     view = small_view
 
