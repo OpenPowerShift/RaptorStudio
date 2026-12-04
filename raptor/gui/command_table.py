@@ -949,8 +949,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip=(
             "Run the model once per value of one number -- a failure or "
             "repair parameter, a rate, the k of a k-of-n node -- and see the "
-            "results as a table and a chart. Full speed, on the cores in "
-            "the Cores box. Runs on copies: the open model is not changed."),
+            "results as a table and a chart. Choose the table's columns, "
+            "then export just those as CSV or XLSX. Full speed, on the "
+            "cores in the Cores box. Runs on copies: the open model is not "
+            "changed."),
         handler="_open_sweep_dialog",
         enabled_when="can_start_batch"),
     CommandSpec(

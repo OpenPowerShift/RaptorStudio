@@ -886,8 +886,8 @@
       <translation>Varredura…</translation>
     </message>
     <message>
-      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
-      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma taxa, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
+      <source>Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed.</source>
+      <translation>Executar o modelo uma vez por valor de um número -- um parâmetro de falha ou reparo, uma taxa, o k de um nó k-de-n -- e ver os resultados como tabela e gráfico. Escolha as colunas da tabela e exporte apenas elas como CSV ou XLSX. Velocidade máxima, nos núcleos da caixa Núcleos. Executa em cópias: o modelo aberto não é alterado.</translation>
     </message>
     <message>
       <source>Compare…</source>
@@ -2165,6 +2165,14 @@
       <translation>O que alterar: digite parte de um nome para encontrá-lo</translation>
     </message>
     <message>
+      <source>Export…</source>
+      <translation>Exportar…</translation>
+    </message>
+    <message>
+      <source>Write the table as shown, as CSV or XLSX</source>
+      <translation>Grave a tabela como mostrada, em CSV ou XLSX</translation>
+    </message>
+    <message>
       <source>Change:</source>
       <translation>Alteração:</translation>
     </message>
@@ -2181,8 +2189,24 @@
       <translation>Ensaios por valor:</translation>
     </message>
     <message>
+      <source>Columns…</source>
+      <translation>Colunas…</translation>
+    </message>
+    <message>
+      <source>Choose the measures shown in the table; the export writes exactly these columns</source>
+      <translation>Escolha as medidas mostradas na tabela; a exportação grava exatamente estas colunas</translation>
+    </message>
+    <message>
       <source>Run the model at a range of values for one number, and see how the results move.</source>
       <translation>Execute o modelo em uma faixa de valores para um número e veja como os resultados mudam.</translation>
+    </message>
+    <message>
+      <source>Export Sweep</source>
+      <translation>Exportar varredura</translation>
+    </message>
+    <message>
+      <source>Spreadsheets (*.csv *.xlsx);;CSV files (*.csv);;Excel workbooks (*.xlsx)</source>
+      <translation>Planilhas (*.csv *.xlsx);;Arquivos CSV (*.csv);;Pastas de trabalho do Excel (*.xlsx)</translation>
     </message>
     <message>
       <source>Add models</source>
@@ -2243,6 +2267,10 @@
     <message>
       <source>Add at least one more model to compare with this one.</source>
       <translation>Adicione pelo menos mais um modelo para comparar com este.</translation>
+    </message>
+    <message>
+      <source>Export Failed</source>
+      <translation>Falha na exportação</translation>
     </message>
     <message>
       <source>All open models</source>
@@ -2765,10 +2793,6 @@
       <translation>Nenhum bloco neste nível — abra uma hierarquia ou use o nível de modelo inteiro.</translation>
     </message>
     <message>
-      <source>Export Failed</source>
-      <translation>Falha na exportação</translation>
-    </message>
-    <message>
       <source>Failure Dist</source>
       <translation>Distrib. de falha</translation>
     </message>
@@ -3259,10 +3283,6 @@
     <message>
       <source>Single Point Failure File</source>
       <translation>Arquivo de falhas de ponto único</translation>
-    </message>
-    <message>
-      <source>Export…</source>
-      <translation>Exportar…</translation>
     </message>
     <message>
       <source>Preferences</source>
