@@ -819,9 +819,16 @@ def _resolve_doc(name: str) -> Path | None:
         candidate = site / rel
         if candidate.is_file():
             return candidate
-    for root in _DOC_ROOTS:
-        for sub in ("docs", "new_docs"):
-            candidate = root / sub / name
-            if candidate.is_file():
-                return candidate
+    names = [name]
+    if name.startswith("site/"):
+        # No Antora tree (a checkout without `npm run build:app`, or a local
+        # installer build without help-site.zip): use the single-page Help.
+        names.append("manual.html" if name.endswith("/manual.html")
+                     else "book.html")
+    for legacy in names:
+        for root in _DOC_ROOTS:
+            for sub in ("docs", "new_docs"):
+                candidate = root / sub / legacy
+                if candidate.is_file():
+                    return candidate
     return None

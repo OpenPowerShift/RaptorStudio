@@ -903,25 +903,21 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         form.addRow(button)
 
     def _build_multi_blocks(self, ids, source, view, form) -> None:
-        from raptor.core.distro_rules import DISTRO_NAMES
+        from raptor.gui.ui.distro_combo import fill_distro_combo
 
         items = [source[i] for i in ids if i in source]
         common_fail = self._common_value(items, "fail_distro")
-        fail_combo = QComboBox()
+        fail_combo = fill_distro_combo(QComboBox(), common_fail,
+                                      is_failure=True)
         if common_fail is None:
-            fail_combo.addItem("Mixed", None)
-        for code in sorted(DISTRO_NAMES):
-            fail_combo.addItem(DISTRO_NAMES[code], code)
-        if common_fail is not None:
-            fail_combo.setCurrentIndex(max(fail_combo.findData(common_fail), 0))
+            fail_combo.insertItem(0, "Mixed", None)
+            fail_combo.setCurrentIndex(0)
         common_rep = self._common_value(items, "repair_distro")
-        rep_combo = QComboBox()
+        rep_combo = fill_distro_combo(QComboBox(), common_rep,
+                                      is_failure=False)
         if common_rep is None:
-            rep_combo.addItem("Mixed", None)
-        for code in sorted(DISTRO_NAMES):
-            rep_combo.addItem(DISTRO_NAMES[code], code)
-        if common_rep is not None:
-            rep_combo.setCurrentIndex(max(rep_combo.findData(common_rep), 0))
+            rep_combo.insertItem(0, "Mixed", None)
+            rep_combo.setCurrentIndex(0)
         form.addRow("Failure distribution:", fail_combo)
         fail_edits = [self._multi_line(
             form, f"Failure param {i + 1}", "fail_values", ids, source,
@@ -935,17 +931,23 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         spare_combo = QComboBox()
         if common_spare is None:
             spare_combo.addItem("Mixed", None)
-        labels = (("None — repair in place", "NONE"),
-                  ("Spare pool", "SPARE_POOL"),
+        # Only the kinds a multi-edit can set completely. A block never
+        # holds Resource or Cold pool (the loader drops them), and Spare
+        # pool needs a pool name, which is chosen per block; it is listed
+        # only when every selected block already uses it (left unchanged).
+        labels = [("None — repair in place", "NONE"),
                   ("Infinite spares", "INFINITE"),
-                  ("Custom stock", "CUSTOM"),
-                  ("Resource", "RESOURCE"),
-                  ("Cold pool", "COLD_POOL"))
+                  ("Custom stock", "CUSTOM")]
+        if common_spare is not None and common_spare.name == "SPARE_POOL":
+            labels.insert(1, ("Spare pool", "SPARE_POOL"))
         for label, name in labels:
             spare_combo.addItem(label, name)
         if common_spare is not None:
-            spare_combo.setCurrentIndex(max(
-                spare_combo.findData(common_spare.name), 0))
+            index = spare_combo.findData(common_spare.name)
+            if index < 0:
+                spare_combo.addItem(common_spare.name, common_spare.name)
+                index = spare_combo.count() - 1
+            spare_combo.setCurrentIndex(index)
         form.addRow("Sparing:", spare_combo)
         pm_edit = self._multi_line(form, "PM frequency", "pm_freq",
                                    ids, source)

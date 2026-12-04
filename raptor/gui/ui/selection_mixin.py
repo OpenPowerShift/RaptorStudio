@@ -34,6 +34,8 @@ class SelectionMixin(_Base):
         _inspector: raptor.gui.ui.inspector.InspectorDock
         _inspector_select_timer: PySide6.QtCore.QTimer
         _explorer_selection: list[str]
+        _explorer_selection_rbd: Any
+        _rbd: Any
         _pending_block_selection: int | None
         _pending_inspector_selection: tuple[str, int] | None
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -164,9 +166,30 @@ class SelectionMixin(_Base):
         """A real canvas selection supersedes the Explorer's cross-level
         selection; a programmatic one re-sets it after selecting."""
         self._explorer_selection = []
+        self._explorer_selection_rbd = None
         sync_tags = getattr(self, "_sync_tags_panel_selection", None)
         if callable(sync_tags):
             sync_tags()
+
+    def _live_explorer_selection(self) -> list[str]:
+        """The Explorer's cross-level refs, or [] once they are stale: a
+        different model is open, or an element was deleted since."""
+        refs = list(getattr(self, "_explorer_selection", None) or [])
+        if not refs:
+            return []
+        if getattr(self, "_explorer_selection_rbd", None) is not self._rbd:
+            self._explorer_selection = []
+            return []
+        from raptor.core.fileio.typed import row_int
+        sections = getattr(self._rbd, "sections", {}) or {}
+        live = set()
+        for kind, section in (("block", "BLOCK_DATA"), ("node", "NODE_DATA"),
+                              ("event", "EVENT_DATA"),
+                              ("hier", "HIERARCHY_DATA")):
+            sec = sections.get(section)
+            for row in (sec.rows if sec is not None else ()):
+                live.add(f"{kind}:{row_int(row.get('ID'), 0)}")
+        return [ref for ref in refs if ref in live]
 
     @staticmethod
     def _ref_parent(view, kind: str, oid: int) -> int:
@@ -236,6 +259,7 @@ class SelectionMixin(_Base):
                 f"first is shown. Data ▸ Tags applies to all of them.",
                 10000)
         self._explorer_selection = refs
+        self._explorer_selection_rbd = self._rbd
         sync_tags = getattr(self, "_sync_tags_panel_selection", None)
         if callable(sync_tags):
             sync_tags()

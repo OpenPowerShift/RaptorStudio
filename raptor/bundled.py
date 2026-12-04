@@ -59,19 +59,49 @@ def help_site_root() -> Path | None:
         archive = root / "new_docs" / "help-site.zip"
         if not archive.is_file():
             continue
-        stamp = f"{archive.stat().st_mtime_ns}-{archive.stat().st_size}"
-        cache = Path(tempfile.gettempdir()) / "raptor-studio-help"
-        marker = cache / ".archive"
         try:
-            if ((cache / "raptor-studio" / "index.html").is_file()
-                    and marker.read_text(encoding="utf-8") == stamp):
-                return cache
-        except OSError:
-            pass
-        shutil.rmtree(cache, ignore_errors=True)
-        cache.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(cache)
-        marker.write_text(stamp, encoding="utf-8")
-        return cache
+            return _extract_help_site(archive)
+        except (OSError, zipfile.BadZipFile):
+            # Unwritable temp dir, a cache owned by another user, a damaged
+            # archive: Help falls back to the legacy pages rather than
+            # breaking the import of the Help viewer.
+            continue
     return None
+
+
+def _extract_help_site(archive: Path) -> Path:
+    """Extract *archive* into a per-user cache, atomically per version."""
+    import getpass
+    import os
+    stamp = f"{archive.stat().st_mtime_ns}-{archive.stat().st_size}"
+    try:
+        user = getpass.getuser()
+    except Exception:  # noqa: BLE001 - no login name: fall back to uid
+        user = str(getattr(os, "getuid", lambda: "user")())
+    cache = Path(tempfile.gettempdir()) / f"raptor-studio-help-{user}"
+    marker = cache / ".archive"
+    try:
+        if ((cache / "raptor-studio" / "index.html").is_file()
+                and marker.read_text(encoding="utf-8") == stamp):
+            return cache
+    except OSError:
+        pass
+    # Extract beside the cache and swap it in, so a second instance never
+    # sees a half-written tree.
+    staging = Path(tempfile.mkdtemp(prefix=cache.name + "-",
+                                    dir=cache.parent))
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            zf.extractall(staging)
+        (staging / ".archive").write_text(stamp, encoding="utf-8")
+        shutil.rmtree(cache, ignore_errors=True)
+        try:
+            staging.rename(cache)
+        except OSError:
+            # Another instance won the swap; use its tree if complete.
+            if (cache / "raptor-studio" / "index.html").is_file():
+                return cache
+            raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return cache

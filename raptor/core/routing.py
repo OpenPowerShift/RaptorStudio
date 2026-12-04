@@ -191,7 +191,11 @@ class Router:
             self.fallbacks += 1
             return None
         index = obstacles if isinstance(obstacles, ObstacleIndex) else None
-        boxes = (index.near(p0[0], p0[1], p3[0], p3[1])
+        # Pad past the lane filter's own reach (200 around the stub-extended
+        # span, on boxes inflated by CLEARANCE/2) so `_search` sees exactly
+        # the boxes the linear scan did.
+        boxes = (index.near(p0[0], p0[1], p3[0], p3[1],
+                            pad=200.0 + STUB + CLEARANCE)
                  if index is not None else obstacles)
         try:
             result = self._search(p0, exit_side, p3, entry_side, boxes,

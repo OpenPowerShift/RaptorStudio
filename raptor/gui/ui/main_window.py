@@ -3843,8 +3843,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         A Model Explorer multi-selection that spans levels has no canvas
         selection to read; its refs are kept until the next canvas click,
         so Data ▸ Tags can still apply to every match."""
-        if getattr(self, "_explorer_selection", None):
-            return list(self._explorer_selection)
+        explorer_refs = self._live_explorer_selection()
+        if explorer_refs:
+            return explorer_refs
         from raptor.core import tags as tag_model
         blocks, nodes, events, hiers = \
             self._diagram_dock.view.selected_elements()

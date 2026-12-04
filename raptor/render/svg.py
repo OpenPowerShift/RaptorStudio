@@ -890,7 +890,10 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
     parts: list[str] = []
     for i, line in enumerate(lines):
         first = True
-        for text, bold, italic, code in inline_runs(line):
+        # A blank line still needs its own tspan to carry the line advance;
+        # SVG applies dy only to characters, so give it a no-break space.
+        runs = list(inline_runs(line)) or [("\u00a0", False, False, False)]
+        for text, bold, italic, code in runs:
             extra = (" font-weight=\"bold\"" if bold else "") + \
                     (" font-style=\"italic\"" if italic else "") + \
                     (' font-family="monospace"' if code else "")
