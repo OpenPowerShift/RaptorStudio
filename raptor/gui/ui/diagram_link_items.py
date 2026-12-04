@@ -22,7 +22,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QPainterPath
 from raptor.core.fileio.band_handover import side_beside
-from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint
+from raptor.core.routing import (
+    ROUTING_MODES, ObstacleIndex, Router, angled, fan_hint,
+)
 from raptor.gui.resources.icons import arrow_head_len, arrow_head_points
 from raptor.gui.resources.design_tokens import (
     COLOUR,
@@ -120,7 +122,7 @@ def _element_box(item) -> tuple[float, float, float, float]:
 #: element box for the duration. Without it each link in the batch built
 #: the same O(elements) obstacle list, so re-routing a 3,000-link drawing
 #: was quadratic. A batch never moves an element, so the snapshot holds.
-_ROUTE_BATCH: list[tuple[object, list]] = []
+_ROUTE_BATCH: list[tuple[object, ObstacleIndex]] = []
 
 
 @contextlib.contextmanager
@@ -132,19 +134,21 @@ def routing_batch(scene):
     items = [it for it in scene.items()
              if isinstance(it, (_BlockItem, _NodeItem, _EventItem, _HierItem))
              and isValid(it)]
-    _ROUTE_BATCH.append((scene, [_element_box(it) for it in items]))
+    _ROUTE_BATCH.append(
+        (scene, ObstacleIndex([_element_box(it) for it in items])))
     try:
         yield
     finally:
         _ROUTE_BATCH.pop()
 
 
-def _element_boxes(scene, skip) -> list:
-    """Scene boxes (left, top, right, bottom) of every element, minus the
-    ones in `skip` -- what an orthogonal link has to keep clear of. The
-    element list is cached per scene with the link index; positions are
-    read live. The two linked elements need no filtering from a batch
-    snapshot: `Router._search` drops any box containing a port."""
+def _element_boxes(scene, skip) -> ObstacleIndex:
+    """An obstacle index of every element's scene box, minus `skip` -- what
+    an orthogonal link has to keep clear of. The element list is cached per
+    scene with the link index; positions are read live. A batch snapshot is
+    shared by every link in the redraw, and `Router` queries only the boxes
+    near each link's span. The two linked elements need no filtering:
+    `Router._search` drops any box containing a port."""
     for batch_scene, boxes in reversed(_ROUTE_BATCH):
         if batch_scene is scene:
             return boxes
@@ -159,7 +163,7 @@ def _element_boxes(scene, skip) -> list:
         if it in skip or not isValid(it):
             continue
         out.append(_element_box(it))
-    return out
+    return ObstacleIndex(out)
 
 
 def links_affected_by_moving(item) -> list:

@@ -39,6 +39,68 @@ def test_orthogonal_route_steers_round_an_obstacle():
         assert not routing._hits(a, b, [wall])
 
 
+def test_obstacle_index_returns_only_boxes_near_the_span():
+    boxes = [(0, 0, 10, 10), (1000, 1000, 1010, 1010),
+             (500, 0, 510, 10)]
+    index = routing.ObstacleIndex(boxes)
+    near = index.near(0, 0, 20, 20, pad=0)
+    assert near == [(0, 0, 10, 10)]
+    assert index.near(0, 0, 20, 20, pad=600) == [
+        (0, 0, 10, 10), (500, 0, 510, 10)]
+
+
+def test_router_accepts_the_index_and_gives_the_same_route():
+    wall = (80, -50, 120, 150)
+    plain = routing.Router().route((0, 0), "right", (200, 0), "left", [wall])
+    indexed = routing.Router().route(
+        (0, 0), "right", (200, 0), "left",
+        routing.ObstacleIndex([wall]))
+    assert indexed == plain
+
+
+def test_indexed_routes_never_cross_an_element_outside_the_span_window():
+    """#94 review: lane candidates may leave the span window, so the
+    collision test must query the full index again, not the filtered list."""
+    import random
+    rng = random.Random(0)
+    router = routing.Router(total_s=10.0, per_route_s=1.0)
+    for _ in range(50):
+        p0 = (rng.uniform(-200, 200), rng.uniform(-200, 200))
+        p3 = (rng.uniform(-200, 200), rng.uniform(-200, 200))
+        boxes = []
+        for _ in range(12):
+            x, y = rng.uniform(-300, 300), rng.uniform(-300, 300)
+            boxes.append((x, y, x + rng.uniform(20, 600),
+                          y + rng.uniform(20, 300)))
+
+        def real(box, p0=p0, p3=p3):
+            l, t, r, b = box
+            return not (l - 1 <= p0[0] <= r + 1 and t - 1 <= p0[1] <= b + 1) \
+                and not (l - 1 <= p3[0] <= r + 1 and t - 1 <= p3[1] <= b + 1)
+        check = [b for b in boxes if real(b)]
+        route = router.route(p0, "right", p3, "left",
+                             routing.ObstacleIndex(boxes))
+        if route is not None:
+            assert routing._clear(route, check), (p0, p3, boxes, route)
+
+
+def test_a_routing_batch_shares_one_obstacle_index(qapp):
+    from raptor.gui.ui import diagram_items as di
+    from raptor.gui.ui.diagram import DiagramView
+    from raptor.gui.ui.diagram_items import _element_boxes, routing_batch
+    di.set_link_routing("orthogonal")
+    try:
+        view = DiagramView()
+        view.set_lod_enabled(False)
+        view.load_rbd(load_model_file(MODEL))
+        with routing_batch(view._scene):
+            first = _element_boxes(view._scene, ())
+            second = _element_boxes(view._scene, ())
+        assert first is second and isinstance(first, routing.ObstacleIndex)
+    finally:
+        di.set_link_routing("straight")
+
+
 def test_unroutable_link_falls_back_to_none():
     # an element sitting right on the exit stub: no candidate can leave the port
     wall = (8, -1000, 60, 1000)

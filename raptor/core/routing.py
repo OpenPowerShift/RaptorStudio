@@ -37,6 +37,54 @@ CLEARANCE = 8.0      # gap kept between a link and an element's box
 MAX_LANES = 10       # lane coordinates tried per axis (nearest first)
 
 
+class ObstacleIndex:
+    """A grid index over element boxes, built once per redraw.
+
+    `Router._search` used to rebuild and scan every element box for every
+    link, so a full redraw was O(links × elements) before the route deadline
+    even ran. The index stores each box in the grid cells it overlaps and
+    answers a span query with only the boxes near that span.
+    """
+
+    #: Bigger than the largest ordinary element; a box spans at most a few
+    #: cells, while a 10k-element drawing still gets a useful bucketing.
+    CELL = 256.0
+
+    def __init__(self, boxes: Sequence[Rect], cell: float | None = None):
+        self.boxes = list(boxes)
+        self.cell = float(cell or self.CELL)
+        self._cells: dict[tuple[int, int], list[int]] = {}
+        for i, (l, t, r, b) in enumerate(self.boxes):
+            for cx in range(int(l // self.cell), int(r // self.cell) + 1):
+                for cy in range(int(t // self.cell), int(b // self.cell) + 1):
+                    self._cells.setdefault((cx, cy), []).append(i)
+
+    def near(self, left: float, top: float, right: float,
+             bottom: float, pad: float = 200.0) -> list[Rect]:
+        """Boxes that can matter for a route spanning the given rectangle.
+
+        A little `pad` keeps the lane candidates around the span, matching
+        the old "near the link's span" filter. A box is returned once even
+        when it overlaps several cells."""
+        xlo, xhi = sorted((left, right))
+        ylo, yhi = sorted((top, bottom))
+        xlo, xhi, ylo, yhi = (xlo - pad, xhi + pad,
+                              ylo - pad, yhi + pad)
+        seen: set[int] = set()
+        out: list[Rect] = []
+        for cx in range(int(xlo // self.cell), int(xhi // self.cell) + 1):
+            for cy in range(int(ylo // self.cell), int(yhi // self.cell) + 1):
+                for i in self._cells.get((cx, cy), ()):
+                    if i in seen:
+                        continue
+                    seen.add(i)
+                    box = self.boxes[i]
+                    if (box[2] > xlo and box[0] < xhi
+                            and box[3] > ylo and box[1] < yhi):
+                        out.append(box)
+        return out
+
+
 def _hits(a: Point, b: Point, boxes: Sequence[Rect]) -> bool:
     """Does the axis-aligned segment a-b cross the interior of any box?"""
     x0, x1 = (a[0], b[0]) if a[0] <= b[0] else (b[0], a[0])
@@ -78,6 +126,26 @@ def _clear(pts: list[Point], boxes: Sequence[Rect]) -> bool:
     return all(not _hits(a, b, boxes) for a, b in itertools.pairwise(pts))
 
 
+def _clear_indexed(pts: list[Point], index: ObstacleIndex,
+                   p0: Point, p3: Point) -> bool:
+    """Collision check against the full model, queried per route span.
+
+    Lane candidates may sit outside the original span (a wide nearby box
+    contributes a far edge), so the span-filtered set used for lane choice
+    is not enough for correctness: ask the index again for every box near
+    the candidate route's own bounding box.
+    """
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    boxes = [(l - CLEARANCE / 2, t - CLEARANCE / 2,
+              r + CLEARANCE / 2, b + CLEARANCE / 2)
+             for l, t, r, b in index.near(min(xs), min(ys), max(xs), max(ys),
+                                          pad=CLEARANCE)
+             if not (l - 1 <= p0[0] <= r + 1 and t - 1 <= p0[1] <= b + 1)
+             and not (l - 1 <= p3[0] <= r + 1 and t - 1 <= p3[1] <= b + 1)]
+    return _clear(pts, boxes)
+
+
 def _lanes(mid: float, lo: float, hi: float, edges: list[float]) -> list[float]:
     """Candidate coordinates for a bend: the midpoint first, then box edges
     (pushed out by the clearance) nearest the midpoint."""
@@ -107,10 +175,13 @@ class Router:
         self.fallbacks = 0            # links drawn straight (any reason)
 
     def route(self, p0: Point, exit_side: str, p3: Point, entry_side: str,
-              obstacles: Sequence[Rect],
+              obstacles: Sequence[Rect] | ObstacleIndex,
               hint: tuple[str, float] | None = None) -> list[Point] | None:
         """The polyline p0..p3 (including both ports), or None to fall back.
 
+        `obstacles` may be a plain sequence (one link) or an
+        :class:`ObstacleIndex` built once for a redraw; the index narrows
+        the candidates to the link's span before any box is inspected.
         `hint` is a preferred bend lane `("x" | "y", coordinate)` -- see
         `fan_hint` -- tried before the router's own choice."""
         t0 = time.monotonic()
@@ -119,16 +190,20 @@ class Router:
         if self._spent >= self.total_s:
             self.fallbacks += 1
             return None
+        index = obstacles if isinstance(obstacles, ObstacleIndex) else None
+        boxes = (index.near(p0[0], p0[1], p3[0], p3[1])
+                 if index is not None else obstacles)
         try:
-            result = self._search(p0, exit_side, p3, entry_side, obstacles,
-                                  t0 + self.per_route_s, hint)
+            result = self._search(p0, exit_side, p3, entry_side, boxes,
+                                  t0 + self.per_route_s, hint, index=index)
         finally:
             self._spent += time.monotonic() - t0
         if result is None:
             self.fallbacks += 1
         return result
 
-    def _search(self, p0, exit_side, p3, entry_side, obstacles, deadline, hint=None):
+    def _search(self, p0, exit_side, p3, entry_side, obstacles, deadline,
+                hint=None, index=None):
         d0, d3 = OUT[exit_side], OUT[entry_side]
         s0 = (p0[0] + d0[0] * STUB, p0[1] + d0[1] * STUB)
         s3 = (p3[0] + d3[0] * STUB, p3[1] + d3[1] * STUB)
@@ -149,6 +224,10 @@ class Router:
         yedges = [v for b in near for v in (b[1], b[3])]
         xs = _lanes((s0[0] + s3[0]) / 2, xlo, xhi, xedges)
         ys = _lanes((s0[1] + s3[1]) / 2, ylo, yhi, yedges)
+
+        def clear(pts: list[Point]) -> bool:
+            return (_clear_indexed(pts, index, p0, p3)
+                    if index is not None else _clear(pts, boxes))
         if hint is not None:
             # A fan's shared lane wins whenever it is clear -- even over an
             # L shape, which has fewer bends but bends beside the block
@@ -157,7 +236,7 @@ class Router:
             z = ([(lane, s0[1]), (lane, s3[1])] if hint[0] == "x"
                  else [(s0[0], lane), (s3[0], lane)])
             pts = _tidy([p0, s0, *z, s3, p3])
-            if pts is not None and _clear(pts, boxes):
+            if pts is not None and clear(pts):
                 return pts
         mids: list[list[Point]] = []
         if abs(s0[0] - s3[0]) < 1e-6 or abs(s0[1] - s3[1]) < 1e-6:
@@ -173,7 +252,7 @@ class Router:
             if time.monotonic() > deadline:
                 break
             pts = _tidy([p0, s0, *mid, s3, p3])
-            if pts is None or not _clear(pts, boxes):
+            if pts is None or not clear(pts):
                 continue
             # fewest bends, then shortest; earlier candidates win ties
             cost = len(pts) * 1000.0 + _length(pts)
