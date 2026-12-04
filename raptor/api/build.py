@@ -1441,7 +1441,12 @@ def build_from_spec(spec: dict[str, Any],
     maps = {"block": block_map, "node": node_map, "event": event_map,
             "hier": hier_map}
     links_sec = rbd.sections["LINK_DATA"]
-    for link in spec.get("links") or []:
+    for index, link in enumerate(spec.get("links") or []):
+        if not isinstance(link, dict):
+            raise BuildError(
+                f"spec['links'][{index}] must be an object like "
+                f'{{"from": "Start", "to": "A"}}; got '
+                f"{type(link).__name__}")
         lid = _coerce_id(link.get("id", link.get("ID")))
         if lid is None:
             lid = _fresh_id("LINK_DATA")

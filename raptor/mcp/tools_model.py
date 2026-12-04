@@ -427,6 +427,8 @@ def build_model(name: str, spec: dict[str, Any] | None = None,
     are assigned where omitted, links are wired, counts synced.  This is
     the main tool for creating a whole model in one call. A complete
     `.rbds` document goes in as `spec={"rbds_text": "<the file's text>"}`.
+    Each `links` entry is an object such as `{"from": "Start", "to": "A"}`;
+    a two-item list is refused with an input error naming that shape.
 
     `experiment` takes the .rbds run block itself (`trials`,
     `termination_type`, `term_condition`, `analyses`, `recording`, ...), so
