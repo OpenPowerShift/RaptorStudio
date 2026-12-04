@@ -2168,6 +2168,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._explorer.event_selected.connect(self._on_explorer_event_selected)
         self._explorer.hier_selected.connect(self._on_explorer_hier_selected)
         self._explorer.system_config_selected.connect(self._on_explorer_sysconfig_selected)
+        self._explorer.elements_selected.connect(
+            self._on_explorer_elements_selected)
+        self._diagram_dock.view.selection_changed.connect(
+            self._clear_explorer_selection)
 
     def _wire_inspector_signals(self):
         self._inspector.block_renamed.connect(self._on_block_renamed)
@@ -3826,7 +3830,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dialogs.on_mass_edit(self)
 
     def _selected_refs(self) -> list[str]:
-        """The canvas selection as tag references (`block:3`, ...)."""
+        """The canvas selection as tag references (`block:3`, ...).
+
+        A Model Explorer multi-selection that spans levels has no canvas
+        selection to read; its refs are kept until the next canvas click,
+        so Data ▸ Tags can still apply to every match."""
+        if getattr(self, "_explorer_selection", None):
+            return list(self._explorer_selection)
         from raptor.core import tags as tag_model
         blocks, nodes, events, hiers = \
             self._diagram_dock.view.selected_elements()

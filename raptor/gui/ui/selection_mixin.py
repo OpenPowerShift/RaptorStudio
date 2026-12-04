@@ -3,8 +3,7 @@
 Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
-
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 
 
@@ -34,6 +33,7 @@ class SelectionMixin(_Base):
         _explorer: raptor.gui.ui.explorer.ExplorerDock
         _inspector: raptor.gui.ui.inspector.InspectorDock
         _inspector_select_timer: PySide6.QtCore.QTimer
+        _explorer_selection: list[str]
         _pending_block_selection: int | None
         _pending_inspector_selection: tuple[str, int] | None
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -120,6 +120,86 @@ class SelectionMixin(_Base):
     # The Explorer lists the whole model; the canvas and the Inspector work
     # on the level on screen. Each handler first opens the element's own
     # level (`reveal_element`), then selects it.
+    def _clear_explorer_selection(self, *_args) -> None:
+        """A real canvas selection supersedes the Explorer's cross-level
+        selection; a programmatic one re-sets it after selecting."""
+        self._explorer_selection = []
+        sync_tags = getattr(self, "_sync_tags_panel_selection", None)
+        if callable(sync_tags):
+            sync_tags()
+
+    @staticmethod
+    def _ref_parent(view, kind: str, oid: int) -> int:
+        """The hierarchy level an element ref lives on (0 at Home)."""
+        from raptor.core.fileio.typed import row_int
+        section, col = {
+            "block": ("BLOCK_DATA", "ParentId"),
+            "node": ("NODE_DATA", "parent"),
+            "event": ("EVENT_DATA", "ParentId"),
+            "hier": ("HIERARCHY_DATA", "Parent"),
+        }.get(kind, ("", ""))
+        rbd = getattr(view, "_rbd_ref", None)
+        sec = (getattr(rbd, "sections", {}) or {}).get(section)
+        for row in (sec.rows if sec is not None else ()):
+            if row_int(row.get("ID"), 0) == int(oid):
+                return row_int(row.get(col), 0)
+        return 0
+
+    def _on_explorer_elements_selected(self, refs) -> None:
+        """Select the Explorer's matches on the canvas where they share a
+        level; a cross-level selection keeps its refs for Data ▸ Tags."""
+        refs = [str(r) for r in (refs or [])]
+        if not refs:
+            self._clear_explorer_selection()
+            return
+        view = self._diagram_dock.view
+        parsed = []
+        for ref in refs:
+            kind, _, ident = ref.partition(":")
+            try:
+                parsed.append((kind, int(ident)))
+            except ValueError:
+                continue
+        if not parsed:
+            return
+        parents = {self._ref_parent(view, kind, oid)
+                   for kind, oid in parsed}
+        first_kind, first_id = parsed[0]
+        if len(parents) == 1:
+            view.reveal_element(first_kind, first_id)
+            items: dict[str, dict[int, Any]] = {
+                "block": view._block_items, "node": view._node_items,
+                "event": view._event_items, "hier": view._hier_items}
+            for it in list(view._scene.selectedItems()):
+                it.setSelected(False)
+            first_item = None
+            for kind, oid in parsed:
+                item = items.get(kind, {}).get(oid)
+                if item is not None:
+                    item.setSelected(True)
+                    if first_item is None:
+                        first_item = item
+            if first_item is not None:
+                view.centerOn(first_item)
+            if first_kind == "block":
+                self._inspector.show_block(first_id, view.blocks)
+            elif first_kind == "node":
+                self._inspector.show_node(first_id, view.nodes)
+            elif first_kind == "event" and first_id in view.events:
+                self._inspector.show_event(view.events[first_id])
+            self._statusbar.showMessage(
+                f"{len(parsed)} element(s) selected", 6000)
+        else:
+            view.locate_id(first_kind, first_id)
+            self._statusbar.showMessage(
+                f"{len(parsed)} matches across {len(parents)} levels; the "
+                f"first is shown. Data ▸ Tags applies to all of them.",
+                10000)
+        self._explorer_selection = refs
+        sync_tags = getattr(self, "_sync_tags_panel_selection", None)
+        if callable(sync_tags):
+            sync_tags()
+
     def _on_explorer_block_selected(self, block_id: int):
         self._cancel_pending_block_selection()
         v = self._diagram_dock.view

@@ -4157,6 +4157,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Lei</translation>
     </message>
     <message>
+      <source>Select</source>
+      <translation>Selecionar</translation>
+    </message>
+    <message>
       <source>Show only the elements carrying a tag. Type to search.</source>
       <translation>Mostrar apenas os elementos com uma etiqueta. Digite para pesquisar.</translation>
     </message>
@@ -7901,6 +7905,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>The version is kept inside {name}, so it travels with the file.</source>
       <translation>A versão é guardada dentro de {name}, então acompanha o arquivo.</translation>
+    </message>
+    <message>
+      <source>Select Elements</source>
+      <translation>Selecionar elementos</translation>
+    </message>
+    <message>
+      <source>Select elements by kind, tag and name. Use * for any text and ? for one character. The selected rows can then be inspected, mass-edited, tagged or located.</source>
+      <translation>Selecione elementos por tipo, etiqueta e nome. Use * para qualquer texto e ? para um caractere. As linhas selecionadas podem ser inspecionadas, editadas em massa, etiquetadas ou localizadas.</translation>
+    </message>
+    <message>
+      <source>Any tag</source>
+      <translation>Qualquer etiqueta</translation>
+    </message>
+    <message>
+      <source>Pump*</source>
+      <translation>Bomba*</translation>
+    </message>
+    <message>
+      <source>* matches any text, ? matches one character; leave empty for every name.</source>
+      <translation>* corresponde a qualquer texto, ? a um caractere; deixe vazio para todos os nomes.</translation>
+    </message>
+    <message>
+      <source>Only the level shown on the canvas</source>
+      <translation>Somente o nível mostrado na tela</translation>
+    </message>
+    <message>
+      <source>Kind:</source>
+      <translation>Tipo:</translation>
+    </message>
+    <message>
+      <source>Name pattern:</source>
+      <translation>Padrão do nome:</translation>
     </message>
     <message>
       <source>Invalid stream — independent 1..110, system A..J (antithetic stored as negative)</source>
