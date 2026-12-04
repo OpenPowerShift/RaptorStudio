@@ -56,6 +56,16 @@ def main() -> int:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SITE, OUT)
+    # Licence texts for the browser-side assets that travel in the app Help
+    # bundle (the Antora UI, Lunr and Mermaid).  MathJax's licence is already
+    # under _/js/mathjax/LICENSE.
+    for source, name in (
+        (ROOT / "docs-site" / "ui-bundle.LICENSE", "ANTORA-UI-LICENSE.txt"),
+        (ROOT / "docs-site" / "node_modules" / "lunr" / "LICENSE", "LUNR-LICENSE.txt"),
+        (ROOT / "docs-site" / "node_modules" / "mermaid" / "LICENSE", "MERMAID-LICENSE.txt"),
+    ):
+        if source.is_file():
+            shutil.copy2(source, OUT / name)
     rewrites = rewrite_models(OUT)
     if rewrites == 0:
         raise SystemExit(

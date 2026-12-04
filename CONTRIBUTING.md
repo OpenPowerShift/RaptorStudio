@@ -22,6 +22,7 @@ Linux headless runs need the Qt runtime libraries listed in
 | Generated pages | `python tools/gen_engine_docs.py --check` and `python tools/gen_mcp_reference.py --check`: `docs/engine-design/`, `docs/MCP.md` and `docs/MCP-reference.md` match the code |
 | Rendered docs | `pytest tests/unit/test_docs_html_current.py` (needs asciidoctor 2.0.26): the committed HTML matches its AsciiDoc |
 | Docs site | `cd docs-site && npm ci && npm run build && npm run check`: the Antora site builds, every source document is mapped, and every xref, image and model link resolves |
+| In-app Help | `cd docs-site && npm run build:app`: writes `new_docs/help-site.zip`, the offline Antora tree the wheel and installers ship |
 
 ## Skipping CI
 
