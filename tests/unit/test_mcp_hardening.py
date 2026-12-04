@@ -74,6 +74,24 @@ def test_build_model_rejects_unknown_and_non_finite_spec_values(tmp_path):
     assert bad.is_error and "finite" in bad.content[0].text
 
 
+def test_build_model_refuses_a_link_given_as_a_list(tmp_path):
+    """#418: `links: [["Start", "A"]]` used to escape as an internal
+    server error. It must be a structured input error naming the shape."""
+    _use_workspace(tmp_path / "ws")
+    from raptor.mcp.tools_model import build_model
+
+    bad = build_model("x", {
+        "blocks": [{"name": "A"}],
+        "nodes": [{"name": "Start", "type": "start"},
+                  {"name": "End", "type": "end"}],
+        "links": [["Start", "A"], ["A", "End"]],
+    })
+    assert bad.is_error
+    text = bad.content[0].text
+    assert "spec['links'][0] must be an object" in text
+    assert '{"from": "Start", "to": "A"}' in text
+
+
 def test_build_model_reports_an_unknown_analysis_name(tmp_path):
     """Issue #73: `analyses: ["Capacity"]` built silently with `analyses:
     []` and ran with capacity off. A name that is still unknown after the

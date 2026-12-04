@@ -1075,3 +1075,15 @@ def test_system_and_experiment_disagreeing_is_refused_by_name():
     rbd = build_from_spec({**_TWO_NODE, "system": {"run_length": 8760},
                            "experiment": {"term_condition": 8760}})
     assert rbd.experiment["term_condition"] == 8760.0
+
+
+def test_a_link_given_as_a_list_is_refused_with_the_expected_shape():
+    """#418: a list link reached `link.get` and surfaced as an internal
+    MCP error. It must be a clear input error naming the expected shape."""
+    spec = {**_TWO_NODE, "links": [["Start", "A"], ["A", "End"]]}
+    with pytest.raises(BuildError) as exc:
+        build_from_spec(spec)
+    text = str(exc.value)
+    assert "spec['links'][0] must be an object" in text
+    assert '{"from": "Start", "to": "A"}' in text
+    assert "got list" in text
