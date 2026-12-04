@@ -1,0 +1,118 @@
+= Install RAPTOR Studio
+:description: Install RAPTOR Studio from the installers or from PyPI, then run the desktop application, the command line or the MCP server.
+:keywords: install, Windows, macOS, Linux, PyPI, pip, MCP
+
+RAPTOR Studio runs on Windows 10/11, macOS 13 or newer, and Linux. Choose
+the installer for your platform, or install the Python package if you want
+the command line and the MCP server.
+
+== Windows, macOS and Linux (recommended)
+
+Download the latest installer from the
+https://github.com/OpenPowerShift/RaptorStudio/releases[Releases page]:
+
+[cols="3,2,4",options="header"]
+|===
+| File | Platform | Install
+
+| `raptor-studio-*-windows-setup.exe`
+| Windows 10/11 (x64)
+| Double-click and follow the wizard.
+
+| `raptor-studio-*-windows-portable.zip`
+| Windows 10/11 (x64)
+| Unzip anywhere and run `raptor-studio.exe`.
+
+| `raptor-studio-*-macos-arm64.dmg`
+| macOS 13+ (Apple Silicon)
+| Open the DMG and drag RAPTOR Studio to Applications.
+
+| `raptor-studio-*-macos-x64.dmg`
+| macOS 13+ (Intel)
+| Open the DMG and drag RAPTOR Studio to Applications.
+
+| `raptor-studio-*-linux-amd64.deb`
+| Debian/Ubuntu (x64)
+| Double-click, or run `sudo apt install ./…deb`.
+
+| `raptor-studio-*-linux-x86_64.AppImage`
+| Most Linux distributions (x64)
+| `chmod +x` the file, then run it.
+|===
+
+Verify the checksums against `SHA256SUMS.txt` in the same release. The
+installers carry the desktop application only; the `raptor` command line
+and the MCP server come with the pip package.
+
+=== File types
+
+The Windows installer, macOS app and `.deb` register `.rbds` and `.rbd` so
+a double-click opens the model in RAPTOR Studio. On a machine with Raptor 7,
+`.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
+**Open with**. The AppImage cannot register file types system-wide; run
+`raptor-studio model.rbds` or use **File → Open**.
+
+=== macOS and Windows notes
+
+macOS builds are unsigned. Gatekeeper asks for confirmation: right-click
+**RAPTOR Studio**, choose **Open**, then **Open** again, or run
+`xattr -cr "/Applications/RAPTOR Studio.app"` once in Terminal.
+
+Windows builds are unsigned too. If SmartScreen shows "Windows protected
+your PC", choose **More info**, then **Run anyway**.
+
+== PyPI (command line and MCP server)
+
+[source,bash]
+----
+pip install raptor-studio              # the application and command line
+pip install "raptor-studio[mcp]"       # plus the MCP server for AI assistants
+----
+
+Or install it isolated from your system Python:
+
+[source,bash]
+----
+pipx install "raptor-studio[mcp]"
+----
+
+For the assistant server alone, `uvx raptor-studio-mcp --workspace ~/raptor-models`
+runs it without an install step.
+
+Then run `raptor-studio` for the application, `raptor --help` for the
+command line, or `raptor-studio-mcp` for the assistant server. pip puts
+these commands in the environment's `bin` folder (`Scripts` on Windows),
+so activate the virtual environment first or give the full path.
+
+Requirements: Python 3.12 or newer. PDF export uses WeasyPrint, which needs
+system Pango. On Linux install `libpango-1.0-0` and `libpangocairo-1.0-0`;
+on macOS install `pango` with Homebrew. The Windows and macOS installers
+bundle it.
+
+After a pip install, run `raptor register-file-types` once to make
+double-clicking a `.rbds` or `.rbd` open RAPTOR Studio. `--dry-run` lists
+the changes and `--unregister` undoes them. `.rbd` is left alone when
+another program already opens it, unless you add `--force`.
+
+== First run
+
+[source,bash]
+----
+raptor validate model.rbd            # errors and warnings
+raptor advise model.rbds             # what looks wrong or unwise, with fixes
+raptor run model.rbd -n 200 -j 4     # 200 runs on 4 processes
+raptor explain model.rbds --story    # what drives the downtime, in words
+raptor help                          # every command and topic
+----
+
+Open the application and use **File → Open** for a model, or start from one
+of the worked examples on the File page. The
+xref:user-guide-start:ch01-first-model.adoc[first User Guide chapter] builds
+a model from scratch in about twenty minutes.
+
+== Next steps
+
+* xref:user-guide-start:index.adoc[User Guide] — learn the method.
+* xref:reference:manual.adoc[Reference Manual] — look up a control or field.
+* xref:mcp:mcp-guide.adoc[MCP guide] — connect an AI assistant.
+* xref:formats:rbds-format.adoc[`.rbds` format] — read or write a model file.

@@ -1,0 +1,22 @@
+{
+  "name": "raptor-studio-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Antora documentation site for RAPTOR Studio",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "content": "python3 tools/build_content.py",
+    "build": "python3 tools/build_content.py && npx antora antora-playbook.yml",
+    "build:app": "npm run build && python3 tools/build_app_site.py",
+    "check": "python3 tools/check_content.py && python3 tools/check_site.py",
+    "serve": "npx http-server build/site -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "@antora/lunr-extension": "1.0.0-alpha.13",
+    "antora": "3.2.3",
+    "http-server": "14.1.1",
+    "mermaid": "12.4.1"
+  }
+}

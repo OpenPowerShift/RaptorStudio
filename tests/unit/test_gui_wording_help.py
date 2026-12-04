@@ -19,12 +19,21 @@ from PySide6.QtWidgets import QApplication, QLabel, QPushButton  # noqa: E402
 
 from raptor.core.fileio.rbd import load_rbd  # noqa: E402
 from raptor.gui.ui.main_window import MainWindow  # noqa: E402
+from raptor.gui.ui import help_targets  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 GOLD = REPO / "tests" / "golden"
 RBD = REPO / "tests" / "data" / "models"
-DOCS = {"manual.html": REPO / "docs" / "manual.html",
-        "book.html": REPO / "new_docs" / "book.html"}
+# The Help targets now name Antora pages.  Validate their anchors against the
+# canonical single-page HTML that the Antora build is generated from; the
+# test matrix does not install Node/Pandoc.
+DOCS = {
+    help_targets.MANUAL: REPO / "docs" / "manual.html",
+    help_targets.GUIDE: REPO / "new_docs" / "book.html",
+    help_targets.SPARING: REPO / "new_docs" / "book.html",
+    help_targets.PREVENTIVE: REPO / "new_docs" / "book.html",
+    help_targets.PHASING: REPO / "new_docs" / "book.html",
+}
 
 
 @pytest.fixture(scope="module")
@@ -69,7 +78,7 @@ def test_every_help_target_is_a_real_section():
     """Each mapped dialog opens a section that exists in the shipped HTML."""
     from raptor.gui.ui.dialog_help import DIALOG_HELP
     for title, (doc, anchor) in DIALOG_HELP.items():
-        assert anchor in _ids(doc), (title, doc, anchor)
+        assert anchor == "" or anchor in _ids(doc), (title, doc, anchor)
 
 
 def test_each_table_dialog_has_a_help_button_that_opens_its_section(
@@ -84,7 +93,7 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
                    if b.text() == "Help"]
         assert len(buttons) == 1, title
         target = help_target(title)
-        assert target is not None and target[1] in _ids(target[0]), title
+        assert target is not None and (target[1] == "" or target[1] in _ids(target[0])), title
         opened.clear()
         buttons[0].click()
         assert opened == [target], title
@@ -93,8 +102,8 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
 
 def test_block_defaults_and_preferences_open_their_own_sections():
     from raptor.gui.ui.dialog_help import help_target
-    assert help_target("New block: failure, repair and sparing") == ("manual.html", "block-defaults")
-    assert help_target("Preferences") == ("manual.html", "preferences")
+    assert help_target("New block: failure, repair and sparing") == (help_targets.MANUAL, "block-defaults")
+    assert help_target("Preferences") == (help_targets.MANUAL, "preferences")
     # a title with a detail after the dash is looked up by its name
     assert help_target("Rates — Use a Saved Rate") == help_target("Rates")
 

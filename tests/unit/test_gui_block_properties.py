@@ -16,6 +16,7 @@ pytest.importorskip("PySide6")
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from raptor.gui.ui import help_targets
 from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QRadioButton
 
 from raptor.core.fileio.rbd import load_rbd, save_rbd
@@ -654,4 +655,4 @@ def test_block_defaults_dialog_title_says_what_it_covers(qapp, monkeypatch):
     seen = {}
     _defaults_dialog_probe(win, monkeypatch, lambda dlg: seen.update(title=dlg.windowTitle()))
     assert seen["title"] == "New block: failure, repair and sparing"
-    assert help_target(seen["title"]) == ("manual.html", "block-defaults")
+    assert help_target(seen["title"]) == (help_targets.MANUAL, "block-defaults")

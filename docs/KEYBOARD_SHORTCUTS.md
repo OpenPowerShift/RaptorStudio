@@ -57,6 +57,7 @@ button always ascends, whatever is selected.
 Needs one or more annotations selected. Each command is greyed out when
 it would not move anything, so a note already at the front has *Bring to
 Front* and *Bring Forward* disabled.
+
 | Shortcut | Action |
 |---|---|
 | Ctrl+Shift+] | Bring to Front — in front of every diagram element |

@@ -1,0 +1,149 @@
+<script id="site-script" src="{{{uiRootPath}}}/js/site.js" data-ui-root-path="{{{uiRootPath}}}"></script>
+<script async src="{{{uiRootPath}}}/js/vendor/highlight.js"></script>
+<script>
+  // A skip link target that works with the default UI's main element.
+  var main = document.querySelector('main');
+  if (main && !main.id) main.id = 'content';
+
+  // The default UI's navigation toggles are icon-only buttons. Give them
+  // accessible names without forking the partials.
+  document.querySelectorAll('.nav-toggle').forEach(function (button) {
+    if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', 'Toggle navigation menu');
+  });
+  document.querySelectorAll('.nav-toggle').forEach(function (button) {
+    var sync = function () {
+      button.setAttribute('aria-expanded', button.classList.contains('is-active') ? 'true' : 'false');
+    };
+    button.addEventListener('click', function () { window.setTimeout(sync, 0); });
+    sync();
+  });
+  document.querySelectorAll('.nav-item-toggle').forEach(function (button) {
+    if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', 'Expand or collapse section');
+    var item = button.closest('.nav-item');
+    var sync = function () {
+      button.setAttribute('aria-expanded', item && item.classList.contains('is-active') ? 'true' : 'false');
+    };
+    button.addEventListener('click', function () { window.setTimeout(sync, 0); });
+    sync();
+  });
+  document.querySelectorAll('a.home-link').forEach(function (link) {
+    if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', 'Documentation home');
+  });
+  document.querySelectorAll('a.anchor').forEach(function (link) {
+    if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', 'Link to this section');
+  });
+
+  // Wide data tables scroll horizontally on phones; three- and four-column
+  // prose tables are allowed to wrap instead of breaking every word.
+  document.querySelectorAll('table.tableblock').forEach(function (table) {
+    if (table.querySelectorAll('colgroup > col').length > 4) {
+      table.classList.add('wide-table');
+    }
+  });
+
+  // The default UI clones the sidebar TOC into an embedded block before the
+  // first section. On a phone that pushes the page down and clips the last
+  // item; turn it into a compact <details> instead.
+  if (window.matchMedia && window.matchMedia('(max-width: 1023.5px)').matches) {
+    document.querySelectorAll('aside.toc.embedded').forEach(function (aside) {
+      var menu = aside.querySelector('.toc-menu');
+      var list = menu && menu.querySelector('ul');
+      if (!list || aside.querySelector('details')) return;
+      var details = document.createElement('details');
+      details.className = 'toc-details';
+      var summary = document.createElement('summary');
+      summary.textContent = aside.dataset.title || 'Contents';
+      details.appendChild(summary);
+      details.appendChild(list);
+      aside.innerHTML = '';
+      aside.appendChild(details);
+    });
+  }
+</script>
+{{#if env.SITE_SEARCH_PROVIDER}}
+{{> search-scripts}}
+{{/if}}
+{{#if page.attributes.mermaid}}
+<script src="{{{uiRootPath}}}/js/vendor/mermaid.min.js"></script>
+<script>
+  window.raptorTheme = function () {
+    var chosen = document.documentElement.getAttribute('data-theme');
+    if (chosen === 'light' || chosen === 'dark') return chosen;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  };
+
+  window.raptorRenderMermaid = function () {
+    if (!window.mermaid) return;
+    var nodes = document.querySelectorAll('.mermaid');
+    if (!nodes.length) return;
+    nodes.forEach(function (node) {
+      if (!node.dataset.src) node.dataset.src = node.textContent;
+      node.removeAttribute('data-processed');
+      node.innerHTML = node.dataset.src;
+    });
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: window.raptorTheme() === 'dark' ? 'dark' : 'default',
+      securityLevel: 'strict'
+    });
+    mermaid.run({ nodes: nodes });
+  };
+
+  if (window.mermaid) {
+    document.querySelectorAll('.mermaid').forEach(function (node) {
+      node.dataset.src = node.textContent;
+    });
+    window.raptorRenderMermaid();
+  }
+</script>
+{{/if}}
+{{#if page.attributes.mathjax}}
+<script src="{{{uiRootPath}}}/js/mathjax-config.js"></script>
+<script async src="{{{uiRootPath}}}/js/mathjax/startup.js"></script>
+{{/if}}
+<script>
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    function systemDark() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    function isDark() {
+      var chosen = root.getAttribute('data-theme');
+      if (chosen === 'light' || chosen === 'dark') return chosen === 'dark';
+      return systemDark();
+    }
+
+    function update() {
+      var dark = isDark();
+      var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+    }
+
+    button.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('raptor-docs-theme', next); } catch (e) {}
+      update();
+      if (window.raptorRenderMermaid) window.raptorRenderMermaid();
+    });
+
+    if (window.matchMedia) {
+      var query = window.matchMedia('(prefers-color-scheme: dark)');
+      var onSystemChange = function () {
+        if (root.getAttribute('data-theme')) return;
+        update();
+        if (window.raptorRenderMermaid) window.raptorRenderMermaid();
+      };
+      if (query.addEventListener) query.addEventListener('change', onSystemChange);
+      else if (query.addListener) query.addListener(onSystemChange);
+    }
+
+    update();
+  })();
+</script>

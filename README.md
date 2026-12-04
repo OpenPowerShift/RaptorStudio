@@ -223,6 +223,33 @@ raptor diff before.rbds after.rbds   # what changed between two versions
 
 `raptor help` lists every command and topic.
 
+## Documentation
+
+The full documentation is published at **<https://openpowershift.github.io/RaptorStudio/>**. It is one
+Antora site with the User Guide split into five modules (getting started, modelling, operations, analysis and
+appendices) and separate modules for the reference manual, formulas, the MCP server, file formats, the
+analytical solver, engine design and development. Search is built in (Lunr), the site is responsive on
+phones and tablets, it has light and dark themes that follow the application, and every tutorial model is
+downloadable from its chapter.
+
+The same prose also ships inside the application as an offline Antora Help bundle (`new_docs/help-site.zip`):
+the **Help** ribbon tab opens the same pages, with the same search, diagrams and theme. To build the public site
+locally:
+
+```bash
+cd docs-site
+npm ci
+npm run build       # generate content + build build/site
+npm run build:app   # also build new_docs/help-site.zip for the app
+npm run check       # coverage, navigation and link checks
+npm run serve       # http://localhost:8080
+```
+
+The site is built from the canonical files in `new_docs/chapters/` and `docs/`; `docs-site/tools/build_content.py`
+maps them into Antora modules and rewrites the old single-page links. `.github/workflows/docs.yml` builds it on
+pull requests and deploys `main` to GitHub Pages. See [`docs-site/README.md`](docs-site/README.md) for the layout
+and the branding/search rationale.
+
 ## Learning materials
 
 The app opens on its File page with a blank model, worked examples (from the guide's basics to a hospital's
@@ -276,7 +303,9 @@ pytest                        # unit + fast integration; add -m slow for UI swee
 ```
 
 [`CONTRIBUTING.md`](https://github.com/openpowershift/RaptorStudio/blob/main/CONTRIBUTING.md) describes the test tiers and the conventions for changing the engine.
-The docs render with Ruby asciidoctor: `new_docs/tools/render_docs.sh` (see `new_docs/README.md`).
+The public docs site is Antora: `cd docs-site && npm ci && npm run build` (see [`docs-site/README.md`](docs-site/README.md)).
+The in-app Help now loads the offline Antora bundle (`npm run build:app`); the old single-page HTML remains as a
+fallback and for the MCP documentation sources.
 
 ### Repository layout
 
@@ -286,6 +315,7 @@ The docs render with Ruby asciidoctor: `new_docs/tools/render_docs.sh` (see `new
 | `tests/`                | `unit/`, `behaviour/`, `integration/` (incl. `sweeps/`), `golden/` (Raptor 7's captured output; large captures gzipped), `fixtures/` (probe models), `ladder/`, `data/` (shared sample models) |
 | `new_docs/`             | User Guide (tutorial book), its models and build tools                                                                                                            |
 | `docs/`                 | Reference manual, [engine design](https://github.com/openpowershift/RaptorStudio/blob/main/docs/engine-design/README.adoc), [MCP guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md) and [tool reference](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP-reference.md), [analytical solver](https://github.com/openpowershift/RaptorStudio/blob/main/docs/ANALYTICAL.md), formulas, [keyboard shortcuts](https://github.com/openpowershift/RaptorStudio/blob/main/docs/KEYBOARD_SHORTCUTS.md), [`.rbds` file format](https://github.com/openpowershift/RaptorStudio/blob/main/docs/RBDS_FORMAT.md), [AWB interchange](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_FORMAT.md) and [AWB validation](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_VALIDATION.md), [IEC 61078](https://github.com/openpowershift/RaptorStudio/blob/main/docs/IEC61078.md) |
+| `docs-site/`            | Antora playbook, supplemental UI and the content generator that publishes <https://openpowershift.github.io/RaptorStudio/> |
 | `tools/`                | Developer tools the tests and CI run: engine snapshot, coverage, type gate, doc generators                                                                        |
 | `installer/`            | Packaging (PyInstaller, Inno Setup, deb/AppImage)                                                                                                                 |
 | `packaging/`            | `raptor-studio-mcp`, the small PyPI package the MCP Registry lists                                                                                                |

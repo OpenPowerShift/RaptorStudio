@@ -23,6 +23,11 @@ texts in `third_party_licenses/GNU/` (the Qt for Python wheels carry no licence 
 | NumPy | BSD-3-Clause; its wheels bundle OpenBLAS (BSD-3-Clause) and, on Linux and Windows, the GCC runtime libraries (GPL-3.0 with the GCC Runtime Library Exception) | The analytical solver's vectorised BDD evaluation | https://github.com/numpy/numpy |
 | XlsxWriter | BSD-2-Clause | Excel (.xlsx) spreadsheet export | https://github.com/jmcnamara/XlsxWriter |
 | MathJax | Apache-2.0 | Offline typesetting of the formulas page (`docs/js/mathjax/LICENSE`) | https://github.com/mathjax/MathJax |
+| Antora default UI | MPL-2.0 | Offline Help site layout, navigation and search styling (`docs-site/ui-bundle.LICENSE`) | https://gitlab.com/antora/antora-ui-default |
+| Lunr | MIT | Offline Help search (`LUNR-LICENSE.txt` in the Help bundle) | https://lunrjs.com |
+| Mermaid | MIT | Engine-design diagrams in the offline Help (`MERMAID-LICENSE.txt` in the Help bundle) | https://github.com/mermaid-js/mermaid |
+| highlight.js | BSD-3-Clause | Code highlighting in the offline Help | https://highlightjs.org |
+| Roboto and Roboto Mono | Apache-2.0 | Antora UI fonts in the offline Help | https://fonts.google.com |
 | GTK 3 runtime for Windows: GLib, Pango, Cairo, HarfBuzz, FreeType, Fontconfig and their dependencies | LGPL-2.1-or-later (GLib, Pango, GTK), LGPL-2.1 or MPL-1.1 (Cairo), MIT (HarfBuzz, Fontconfig), FreeType License | WeasyPrint's text layout, **Windows installer only** | https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer |
 | Python | PSF-2.0 | The runtime inside the installers | https://www.python.org |
 | PyInstaller bootloader | GPL-2.0-or-later with the PyInstaller bootloader exception | Starts the installed application | https://github.com/pyinstaller/pyinstaller |

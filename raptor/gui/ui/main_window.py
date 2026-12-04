@@ -981,7 +981,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     _HELP_ANCHORS = {
         "Project Settings": "system-settings",
         "Results": "results",
-        "Run": "run",
+        "Run": "run-panel",
         "Data Tables": "data-tables",
         "Model Explorer": "data-tables",
         "Simulate": "stepping",

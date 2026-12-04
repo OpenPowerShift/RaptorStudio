@@ -1,0 +1,46 @@
+site:
+  title: RAPTOR Studio Documentation
+  url: https://openpowershift.github.io/RaptorStudio
+  start_page: raptor-studio::index.adoc
+  robots: allow
+
+content:
+  sources:
+    - url: ..
+      branches: HEAD
+      start_path: docs-site/content
+
+ui:
+  # Antora's maintained default UI, vendored so a Pages build does not
+  # depend on a GitLab artifact's retention.  The bundle is MPL-2.0; see
+  # ui-bundle.LICENSE.  Refresh it deliberately when adopting upstream UI
+  # changes.
+  bundle:
+    url: ./ui-bundle.zip
+  supplemental_files: ./supplemental-ui
+
+asciidoc:
+  attributes:
+    experimental: ''
+    icons: font
+    kbd-role: kbd
+    page-pagination: ''
+    source-highlighter: highlight.js
+    toclevels: 3
+  extensions:
+    - ./lib/opsmodel-extension.js
+    - ./lib/mermaid-extension.js
+
+antora:
+  extensions:
+    - require: '@antora/lunr-extension'
+      index_latest_only: true
+      index_by_heading: true
+      snippet_length: 220
+
+output:
+  dir: ./build/site
+  clean: true
+
+runtime:
+  fetch: true

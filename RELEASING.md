@@ -10,6 +10,12 @@ merge to main ─▶ release-please PR ─▶ merge it ─▶ tag vX.Y.Z + GitHu
                                                                   └─▶ installers ─▶ SHA256SUMS
 ```
 
+The release also builds the offline Antora Help bundle (`docs-bundle` →
+`new_docs/help-site.zip`) once and injects it into the wheel and every
+installer, so the in-app Help viewer has the same search, diagrams and
+theme as the published site. The docs-site build is therefore a release
+input; do not remove `npm run build:app` from `release.yml`.
+
 ## One-time setup
 
 Already done for this repository; repeat only for a fork or a new maintainer.

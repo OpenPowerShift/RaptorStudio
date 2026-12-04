@@ -1,0 +1,102 @@
+= RAPTOR Studio Documentation
+:description: User guide, reference manual, formulas, MCP server, file formats, analytical solver and engine design for RAPTOR Studio.
+:keywords: reliability block diagram, RBD, simulation, availability, RAM, RAPTOR, OpenPowerShift
+:page-role: home
+
+[.home-hero]
+== Predict when things break, before they do
+
+RAPTOR Studio is an open-source reliability block diagram simulator for
+Windows, macOS and Linux. Draw a system, run thousands of simulated
+futures, and read availability, reliability, maintenance, spares and cost
+numbers like an engineer.
+
+[.button-group]
+xref:ROOT:install.adoc[Install RAPTOR Studio]
+xref:user-guide-start:ch00-welcome.adoc[Start the User Guide]
+xref:reference:manual.adoc[Open the Reference Manual]
+
+image::media:app-first-look.png[RAPTOR Studio showing a reliability block diagram and results, width=100%]
+
+[.home-cards]
+== Find what you need
+
+[.home-card]
+=== I am new to RAPTOR Studio
+Start with the hands-on tutorial. Each short chapter adds one idea and
+gives you a model you can open and run.
+
+* xref:user-guide-start:index.adoc[Getting started]
+* xref:user-guide-start:ch01-first-model.adoc[Your first model]
+* xref:ROOT:install.adoc[Install]
+
+[.home-card]
+=== I need to look something up
+The reference manual explains every control, dialog and field. The
+formulas page gives every metric the engine reports.
+
+* xref:reference:index.adoc[Reference]
+* xref:reference:manual.adoc[Reference Manual]
+* xref:formulas:formulas.adoc[Formulas]
+
+[.home-card]
+=== I want to automate or connect an assistant
+The command line and the MCP server expose the same engine and the same
+analyses as the application.
+
+* xref:mcp:index.adoc[MCP server]
+* xref:mcp:mcp-guide.adoc[MCP guide]
+* xref:mcp:mcp-reference.adoc[Tool reference]
+
+[.home-card]
+=== I need the file formats
+The model, archive and interchange formats are documented with their
+validation rules and worked examples.
+
+* xref:formats:index.adoc[File formats]
+* xref:formats:rbds-format.adoc[`.rbds` model format]
+* xref:formats:awb-format.adoc[AWB interchange]
+
+[.home-card]
+=== I want the exact answer
+The analytical solver evaluates a coherent static RBD without sampling,
+and says when the model is outside its assumptions.
+
+* xref:analytical:index.adoc[Analytical solver]
+* xref:analytical:analytical.adoc[Scope and API]
+* xref:analytical:iec61078.adoc[IEC 61078]
+
+[.home-card]
+=== I am working on the engine
+The engine design pages explain how the port is built, why, and which
+Raptor 7 procedure each part reproduces.
+
+* xref:engine:index.adoc[Engine design]
+* xref:engine:module-map.adoc[Module map]
+* xref:development:index.adoc[Contributing]
+
+== What is in this documentation
+
+* **User Guide** — _Break It Before It Breaks_, 26 chapters from a
+  three-block lantern to a phased airliner flight. Every chapter has a
+  companion `.rbds` model you can download and open.
+* **Reference** — the field-by-field reference manual, the Advisor rule
+  catalogue, keyboard shortcuts, accessibility, localisation, tags,
+  version history and the other application surfaces.
+* **Formulas** — every metric the engine reports, the importance measures
+  and the distribution table as equations.
+* **MCP server** — install, client setup, concepts, task recipes and the
+  generated catalogue of every tool.
+* **File formats** — `.rbds`, `.rbdz` and Availability Workbench `.awb`
+  interchange, with validation notes.
+* **Analytical solver** — the exact static solver, its scope and its
+  IEC 61078 position.
+* **Engine design** — one page per group of engine procedures, with
+  diagrams and source anchors.
+* **Development** — contributing, releasing, security and design notes.
+
+== Download the example models
+
+Every tutorial model is attached to its chapter. Browse the complete set,
+including the larger start-page examples, on the
+xref:ROOT:models.adoc[Example models] page.

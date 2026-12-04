@@ -1,0 +1,1188 @@
+/* ==========================================================================
+   RAPTOR Studio documentation — OpenPowerShift / RAPTOR theme
+   Overlays the Antora default UI. Keeps the default responsive navigation,
+   then applies the application's own navy, blue and tangerine palette.
+   ========================================================================== */
+
+:root {
+  /* RAPTOR Studio application palette (raptor/gui/resources/design_tokens.py) */
+  color-scheme: light;
+  --raptor-navy: #0b2340;
+  --raptor-navy-deep: #081a31;
+  --raptor-blue: #1371bb;
+  --raptor-blue-dark: #0d5a96;
+  --raptor-ink: #132238;
+  --raptor-muted: #5d7080;
+  --raptor-border: #d7e0e8;
+  --raptor-canvas: #edf2f7;
+  --raptor-surface: #ffffff;
+
+  /* OpenPowerShift accents */
+  --ops-steel: #475569;
+  --ops-tangerine: #fb923c;
+  --ops-tangerine-dark: #c2570c;
+  --ops-error: #b91c1c;
+
+  /* Semantic theme tokens.  The dark values below mirror the application's
+     DARK_COLOUR table, not a generic inverted palette. */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --canvas: #edf2f7;
+  --text: #132238;
+  --heading: #0b2340;
+  --muted: #5d7080;
+  --border: #d7e0e8;
+  --link: #1371bb;
+  --link-hover: #0d5a96;
+  --nav-bg: #f7f9fb;
+  --nav-current: #0d5a96;
+  --header-bg: #0b2340;
+  --header-bg-hover: #081a31;
+  --header-text: #ffffff;
+  --header-muted: #b8c7d8;
+  --code-bg: #f5f7fa;
+  --table-head: #f0f6fc;
+  --table-stripe: #f8fafc;
+  --card-bg: #f8fafc;
+  --admonition-bg: #f8fafc;
+  --sidebar-bg: #f0f6fc;
+  --footer-bg: #0b2340;
+  --footer-text: #c7d3e1;
+  --footer-link: #ffd1a6;
+  --search-bg: #ffffff;
+  --search-border: #b9c7d6;
+  --search-result-bg: #ffffff;
+  --search-mark: #ffd9b8;
+  --search-mark-text: #21150a;
+  --shadow: rgba(11, 35, 64, 0.18);
+  --hero-start: #0b2340;
+  --hero-mid: #123a63;
+  --hero-end: #1b4d7d;
+
+  /* Syntax highlighting, GitHub-light defaults from the UI bundle. */
+  --hl-comment: #5d7080;
+  --hl-keyword: #333333;
+  --hl-string: #d14;
+  --hl-title: #900;
+  --hl-type: #458;
+  --hl-attribute: #000080;
+  --hl-builtin: #006b8f;
+  --hl-meta: #5d7080;
+
+  /* Antora default UI variables that are safe to override */
+  --navbar-bg: var(--header-bg);
+  --navbar-fg: var(--header-text);
+  --doc-link: var(--link);
+  --doc-link-hover: var(--link-hover);
+}
+
+/* Automatic dark mode.  A saved data-theme="light" wins over the OS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111927;
+    --surface: #1a2332;
+    --canvas: #111927;
+    --text: #e1e8f0;
+    --heading: #f1f5f9;
+    --muted: #8899aa;
+    --border: #2a3a4e;
+    --link: #3399e0;
+    --link-hover: #6bb8f0;
+    --nav-bg: #111927;
+    --nav-current: #6bb8f0;
+    --header-bg: #0a1628;
+    --header-bg-hover: #08111f;
+    --header-text: #ffffff;
+    --header-muted: #8899aa;
+    --code-bg: #0f1724;
+    --table-head: #1c2a3d;
+    --table-stripe: #1a2332;
+    --card-bg: #1a2332;
+    --admonition-bg: #1a2332;
+    --sidebar-bg: #1c2a3d;
+    --footer-bg: #0a1628;
+    --footer-text: #b8c7d8;
+    --footer-link: #ffd1a6;
+    --search-bg: #1e2a3a;
+    --search-border: #2a3a4e;
+    --search-result-bg: #1a2332;
+    --search-mark: #7c4a1e;
+    --search-mark-text: #ffe7d1;
+    --shadow: rgba(0, 0, 0, 0.55);
+    --hero-start: #0a1628;
+    --hero-mid: #123a63;
+    --hero-end: #1b4d7d;
+    --hl-comment: #8b98a8;
+    --hl-keyword: #c792ea;
+    --hl-string: #c3e88d;
+    --hl-title: #ffcb6b;
+    --hl-type: #f78c6c;
+    --hl-attribute: #89ddff;
+    --hl-builtin: #ffcb6b;
+    --hl-meta: #8b98a8;
+  }
+}
+
+/* The in-app viewer's high-contrast preference sets data-contrast="high".
+   Keep the application's black/white and yellow-focus behaviour on top of
+   either theme. */
+:root[data-contrast="high"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --canvas: #ffffff;
+  --text: #000000;
+  --heading: #000000;
+  --muted: #000000;
+  --border: #000000;
+  --link: #004a99;
+  --link-hover: #002f66;
+  --nav-bg: #ffffff;
+  --nav-current: #004a99;
+  --header-bg: #000000;
+  --header-bg-hover: #1a1a1a;
+  --header-text: #ffffff;
+  --header-muted: #ffffff;
+  --code-bg: #f2f2f2;
+  --table-head: #e6e6e6;
+  --table-stripe: #e6e6e6;
+  --card-bg: #ffffff;
+  --admonition-bg: #f2f2f2;
+  --sidebar-bg: #e6e6e6;
+  --footer-bg: #000000;
+  --footer-text: #ffffff;
+  --footer-link: #66b2ff;
+  --search-bg: #ffffff;
+  --search-border: #000000;
+  --search-result-bg: #ffffff;
+  --search-mark: #ffff00;
+  --search-mark-text: #000000;
+}
+
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000000;
+  --surface: #000000;
+  --canvas: #000000;
+  --text: #ffffff;
+  --heading: #ffffff;
+  --muted: #ffffff;
+  --border: #ffffff;
+  --link: #66b2ff;
+  --link-hover: #a6d4ff;
+  --nav-bg: #000000;
+  --nav-current: #66b2ff;
+  --header-bg: #000000;
+  --header-bg-hover: #1a1a1a;
+  --header-text: #ffffff;
+  --header-muted: #ffffff;
+  --code-bg: #111111;
+  --table-head: #1a1a1a;
+  --table-stripe: #1a1a1a;
+  --card-bg: #000000;
+  --admonition-bg: #111111;
+  --sidebar-bg: #1a1a1a;
+  --footer-bg: #000000;
+  --footer-text: #ffffff;
+  --footer-link: #66b2ff;
+  --search-bg: #000000;
+  --search-border: #ffffff;
+  --search-result-bg: #000000;
+  --search-mark: #ffff00;
+  --search-mark-text: #000000;
+}
+
+/* Explicit choice from the header toggle. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111927;
+  --surface: #1a2332;
+  --canvas: #111927;
+  --text: #e1e8f0;
+  --heading: #f1f5f9;
+  --muted: #8899aa;
+  --border: #2a3a4e;
+  --link: #3399e0;
+  --link-hover: #6bb8f0;
+  --nav-bg: #111927;
+  --nav-current: #6bb8f0;
+  --header-bg: #0a1628;
+  --header-bg-hover: #08111f;
+  --header-text: #ffffff;
+  --header-muted: #8899aa;
+  --code-bg: #0f1724;
+  --table-head: #1c2a3d;
+  --table-stripe: #1a2332;
+  --card-bg: #1a2332;
+  --admonition-bg: #1a2332;
+  --sidebar-bg: #1c2a3d;
+  --footer-bg: #0a1628;
+  --footer-text: #b8c7d8;
+  --footer-link: #ffd1a6;
+  --search-bg: #1e2a3a;
+  --search-border: #2a3a4e;
+  --search-result-bg: #1a2332;
+  --search-mark: #7c4a1e;
+  --search-mark-text: #ffe7d1;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --hero-start: #0a1628;
+  --hero-mid: #123a63;
+  --hero-end: #1b4d7d;
+  --hl-comment: #8b98a8;
+  --hl-keyword: #c792ea;
+  --hl-string: #c3e88d;
+  --hl-title: #ffcb6b;
+  --hl-type: #f78c6c;
+  --hl-attribute: #89ddff;
+  --hl-builtin: #ffcb6b;
+  --hl-meta: #8b98a8;
+}
+
+
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.skip-link {
+  background: var(--surface);
+  border: 2px solid var(--ops-tangerine);
+  border-radius: 0 0 0.35rem 0.35rem;
+  color: var(--text);
+  left: 1rem;
+  padding: 0.55rem 0.9rem;
+  position: absolute;
+  top: -4rem;
+  z-index: 20;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+.doc {
+  color: var(--text);
+}
+
+/* --------------------------------------------------------------------------
+   Header / brand
+   -------------------------------------------------------------------------- */
+
+.navbar {
+  background: var(--header-bg);
+  color: var(--navbar-fg);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.navbar-brand {
+  min-width: 0;
+}
+
+.navbar-brand .navbar-item.brand {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+}
+
+.brand-mark {
+  flex: 0 0 auto;
+  height: 2.1rem;
+  object-fit: contain;
+  width: 2.1rem;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+  min-width: 0;
+}
+
+.brand-text strong {
+  color: var(--header-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.brand-text small {
+  color: var(--header-muted);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.navbar-end .navbar-link,
+.navbar-end > .navbar-item {
+  color: var(--header-text);
+}
+
+.navbar-end .navbar-link:hover,
+.navbar-end > a.navbar-item:hover {
+  background: var(--header-bg-hover);
+  color: var(--header-text);
+}
+
+.navbar .button.is-primary {
+  background: var(--ops-tangerine);
+  border-color: var(--ops-tangerine);
+  color: #21150a;
+  font-weight: 600;
+}
+
+.navbar .button.is-primary:hover {
+  background: #ffb066;
+  border-color: #ffb066;
+  color: #21150a;
+}
+
+#search-input {
+  background: var(--search-bg);
+  border-color: var(--search-border);
+  border-radius: 0.35rem;
+  color: var(--text);
+  min-width: 9rem;
+}
+
+#search-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+#search-input:focus {
+  border-color: var(--ops-tangerine);
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.32);
+}
+
+.theme-toggle {
+  align-items: center;
+  align-self: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  color: var(--header-text);
+  cursor: pointer;
+  display: inline-flex;
+  height: 2.25rem;
+  justify-content: center;
+  line-height: 0;
+  margin: 0 0.15rem;
+  padding: 0;
+  vertical-align: middle;
+  width: 2.25rem;
+}
+
+.theme-toggle:hover {
+  background: var(--header-bg-hover);
+}
+
+.theme-toggle svg {
+  display: block;
+  fill: none;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.15rem;
+}
+
+.theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Navigation and page furniture
+   -------------------------------------------------------------------------- */
+
+.nav-container {
+  background: var(--nav-bg);
+}
+
+.nav {
+  background: var(--nav-bg);
+}
+
+.nav-panel-menu {
+  scrollbar-color: var(--search-border) transparent;
+}
+
+.nav-menu a {
+  color: var(--text);
+}
+
+.nav-menu .is-current-page > .nav-link,
+.nav-menu .is-current-page > .nav-text {
+  color: var(--link-hover);
+}
+
+.nav-list > .nav-item > .nav-link:hover {
+  color: var(--link-hover);
+}
+
+.toolbar {
+  background: var(--nav-bg);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.breadcrumbs a {
+  color: var(--link-hover);
+}
+
+.doc a {
+  color: var(--doc-link);
+}
+
+.doc a:hover {
+  color: var(--doc-link-hover);
+}
+
+.doc h1,
+.doc h2,
+.doc h3,
+.doc h4,
+.doc h5,
+.doc h6 {
+  color: var(--heading);
+}
+
+.doc h2:not(.discrete) {
+  border-bottom-color: var(--border);
+}
+
+.doc .admonitionblock td.content {
+  background: var(--admonition-bg);
+  border-left: 0.25rem solid var(--link);
+}
+
+.doc .admonitionblock td.icon i.icon-tip {
+  background-color: var(--ops-tangerine-dark);
+}
+
+.doc .admonitionblock td.icon i.icon-note {
+  background-color: var(--link);
+}
+
+.doc .admonitionblock td.icon i.icon-warning,
+.doc .admonitionblock td.icon i.icon-important {
+  background-color: var(--ops-error);
+}
+
+.doc table.tableblock {
+  border-color: var(--border);
+}
+
+.doc table.tableblock > thead th {
+  background: var(--table-head);
+  color: var(--heading);
+}
+
+.doc table.stripes-all > tbody > tr,
+.doc table.stripes-even > tbody > tr:nth-of-type(2n),
+.doc table.stripes-odd > tbody > tr:nth-of-type(odd) {
+  background: var(--table-stripe);
+}
+
+.doc .listingblock pre:not(.highlight),
+.doc .literalblock pre,
+.doc pre.highlight > code {
+  background: var(--code-bg);
+  border-left: 0.2rem solid var(--border);
+}
+
+.doc .sidebarblock {
+  background: var(--sidebar-bg);
+}
+
+.doc .exampleblock > .content,
+.doc details.result > .content {
+  border-color: var(--link);
+}
+
+.doc .quoteblock,
+.doc .verseblock {
+  border-left-color: var(--ops-tangerine);
+}
+
+.doc kbd {
+  background: var(--surface);
+  border-color: var(--search-border);
+  box-shadow: 0 1px 0 var(--search-border), inset 0 0 0 0.1em var(--surface);
+}
+
+/* Images and diagrams scale on phones and tablets. */
+.doc img,
+.doc svg,
+.doc object,
+.doc video,
+.doc iframe {
+  height: auto;
+  max-width: 100%;
+}
+
+.doc .imageblock,
+.doc .videoblock {
+  max-width: 100%;
+}
+
+.doc .mermaid {
+  margin: 1rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.doc .mermaid svg {
+  height: auto;
+  max-width: 100%;
+}
+
+/* Long identifiers, tables and command lines must not widen the page. */
+.doc p,
+.doc li,
+.doc td,
+.doc th {
+  overflow-wrap: anywhere;
+}
+
+.doc pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Pagination and footer */
+nav.pagination {
+  border-top-color: var(--border);
+}
+
+footer.footer {
+  background: var(--footer-bg);
+  color: var(--footer-text);
+}
+
+footer.footer p {
+  margin: 0.5rem 0;
+}
+
+footer.footer strong {
+  color: var(--header-text);
+}
+
+footer.footer a {
+  color: var(--footer-link);
+}
+
+footer.footer a:hover {
+  color: var(--header-text);
+}
+
+/* Search results, provided by @antora/lunr-extension */
+.search-result-dropdown-menu {
+  box-shadow: 0 10px 25px var(--shadow);
+}
+
+/* The Lunr extension appends its own stylesheet at runtime, after this
+   file, so these need one extra selector to win the cascade. */
+.search-result-dropdown-menu .search-result-dataset {
+  background: var(--search-result-bg);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.search-result-dropdown-menu .search-result-document-title {
+  border-right-color: var(--border);
+  color: var(--heading);
+}
+
+.search-result-dropdown-menu .search-result-document-hit {
+  color: var(--text);
+}
+
+.search-result-dropdown-menu .search-result-document-hit > a {
+  color: var(--text);
+}
+
+.search-result-dropdown-menu .search-result-document-hit .search-result-section-title {
+  color: var(--heading);
+}
+
+.search-result-dropdown-menu .search-result-document-hit .search-result-highlight {
+  background: var(--search-mark);
+  color: var(--search-mark-text);
+}
+
+.search-result-dropdown-menu .search-result-keywords {
+  color: var(--muted);
+}
+
+.search-result-dropdown-menu .search-result-document-hit > a:hover {
+  background: var(--nav-bg);
+}
+
+.search-result-dropdown-menu .search-result-document-hit mark {
+  background: var(--search-mark);
+  color: var(--search-mark-text);
+}
+
+.search-result-dropdown-menu .search-result-component-header {
+  border-bottom-color: var(--border);
+  color: var(--heading);
+}
+
+/* --------------------------------------------------------------------------
+   Default UI surfaces that are hard-coded in site.css
+   -------------------------------------------------------------------------- */
+
+.nav-menu h3.title {
+  color: var(--heading);
+}
+
+.nav-panel-explore {
+  background: var(--nav-bg);
+}
+
+.nav-panel-explore .context {
+  color: var(--muted);
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+.nav-panel-explore .components {
+  background: var(--canvas);
+  box-shadow: inset 0 1px 5px var(--border);
+}
+
+.nav-panel-explore .component .version a {
+  background: var(--border);
+  color: var(--text);
+}
+
+.nav-panel-explore .component .is-current a {
+  background: var(--heading);
+  color: var(--bg);
+}
+
+.toolbar {
+  color: var(--muted);
+}
+
+.breadcrumbs {
+  color: var(--muted);
+}
+
+.toc-menu {
+  color: var(--muted);
+}
+
+.toc .toc-menu h3 {
+  color: var(--heading);
+}
+
+.toc .toc-menu a {
+  border-left-color: var(--border);
+  color: var(--muted);
+}
+
+.toc .toc-menu a:hover {
+  color: var(--link);
+}
+
+.toc .toc-menu a.is-active {
+  border-left-color: var(--link);
+  color: var(--heading);
+}
+
+.doc .admonitionblock td.content {
+  color: var(--text);
+}
+
+.doc .exampleblock > .content,
+.doc details.result > .content {
+  background: var(--surface);
+}
+
+.doc .quoteblock,
+.doc .verseblock {
+  background: var(--card-bg);
+  color: var(--muted);
+}
+
+.doc .quoteblock .attribution {
+  color: var(--muted);
+}
+
+.doc code,
+.doc pre {
+  color: var(--text);
+}
+
+.doc .source-toolbox,
+.doc .source-lang {
+  color: var(--muted);
+}
+
+.doc .title,
+.doc .admonitionblock .title,
+.doc .exampleblock .title,
+.doc .imageblock .title,
+.doc .listingblock .title,
+.doc .literalblock .title,
+.doc .openblock .title,
+.doc .sidebarblock .title,
+.doc .videoblock .title {
+  color: var(--muted);
+}
+
+.doc p code,
+.doc thead code {
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.doc table.tableblock td,
+.doc table.tableblock th {
+  border-color: var(--border);
+}
+
+.doc table.tableblock > tfoot {
+  background: var(--table-head);
+}
+
+.doc mjx-container {
+  color: var(--text);
+}
+
+/* Highlight.js is the GitHub light theme in the UI bundle.  These tokens
+   keep the same structure with the application's dark syntax colours. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--hl-comment);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: var(--hl-keyword);
+}
+
+.hljs-literal,
+.hljs-number,
+.hljs-tag .hljs-attr,
+.hljs-template-variable,
+.hljs-variable {
+  color: var(--hl-string);
+}
+
+.hljs-doctag,
+.hljs-string {
+  color: var(--hl-string);
+}
+
+.hljs-section,
+.hljs-selector-id,
+.hljs-title {
+  color: var(--hl-title);
+}
+
+.hljs-class .hljs-title,
+.hljs-type {
+  color: var(--hl-type);
+}
+
+.hljs-attribute,
+.hljs-name,
+.hljs-tag {
+  color: var(--hl-attribute);
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: var(--hl-builtin);
+}
+
+.hljs-meta {
+  color: var(--hl-meta);
+}
+
+.hljs-deletion {
+  background: #4a1f1f;
+}
+
+.hljs-addition {
+  background: #1f3a24;
+}
+
+:root[data-theme="dark"] .nav-toggle,
+:root[data-theme="dark"] .home-link,
+:root[data-theme="dark"] .nav-menu-toggle {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nav-toggle,
+  :root:not([data-theme="light"]) .home-link,
+  :root:not([data-theme="light"]) .nav-menu-toggle {
+    filter: invert(1);
+  }
+}
+
+/* Keyboard focus must stay visible against both the navy header and the
+   white content surface. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ops-tangerine);
+  outline-offset: 2px;
+}
+
+/* Screen-reader-only labels */
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Home page
+   -------------------------------------------------------------------------- */
+
+.doc .home-hero {
+  background: linear-gradient(135deg, var(--hero-start) 0%, var(--hero-mid) 70%, var(--hero-end) 100%);
+  border-radius: 0.75rem;
+  color: var(--header-text);
+  margin: 1.5rem -1rem 2rem;
+  padding: 2rem 1.5rem;
+}
+
+@media screen and (min-width: 769px) {
+  .doc .home-hero {
+    padding: 2.5rem;
+  }
+}
+
+.doc .home-hero h1,
+.doc .home-hero h2 {
+  color: var(--header-text);
+  border: 0;
+  margin-top: 0;
+}
+
+.doc .home-hero p {
+  font-size: 1.05rem;
+  max-width: 44rem;
+}
+
+.doc .home-hero .button,
+.doc .home-hero .button-group a {
+  background: var(--ops-tangerine);
+  border: 1px solid var(--ops-tangerine);
+  border-radius: 0.35rem;
+  color: #21150a;
+  display: inline-block;
+  font-weight: 600;
+  margin: 0.5rem 0.5rem 0 0;
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+}
+
+.doc .home-hero .button.secondary,
+.doc .home-hero .button-group a + a {
+  background: transparent;
+  border-color: var(--header-muted);
+  color: var(--header-text);
+}
+
+.doc .home-hero .button:hover,
+.doc .home-hero .button-group a:hover {
+  filter: brightness(1.06);
+  text-decoration: none;
+}
+
+.doc .home-grid,
+.doc .home-cards > .sectionbody {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  margin: 1.5rem 0 2rem;
+}
+
+.doc .home-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  margin: 0;
+  padding: 1rem 1.1rem;
+}
+
+.doc .home-card h3 {
+  color: var(--heading);
+  font-size: 1.05rem;
+  margin-top: 0;
+}
+
+.doc .home-card p {
+  margin-bottom: 0.6rem;
+}
+
+.doc .home-card a {
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
+
+/* Between the default UI's desktop breakpoint and a wide screen, the
+   logo is already the home link; drop the duplicate text link so the
+   search, theme toggle and download button do not collide. */
+@media screen and (min-width: 1024px) and (max-width: 1199px) {
+  .navbar-end .docs-home-link {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1023.5px) {
+  .navbar-menu {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .navbar-menu .navbar-item,
+  .navbar-menu .navbar-link {
+    color: var(--text);
+  }
+
+  .navbar-menu a.navbar-item:hover,
+  .navbar-menu .navbar-link:hover {
+    background: var(--nav-bg);
+    color: var(--heading);
+  }
+
+  .navbar-menu .theme-toggle {
+    color: var(--text);
+  }
+
+  .navbar-menu .theme-toggle:hover {
+    background: var(--nav-bg);
+    color: var(--heading);
+  }
+}
+
+@media screen and (max-width: 768.5px) {
+  .brand-text small {
+    display: none;
+  }
+
+  .navbar-brand .navbar-item.brand {
+    gap: 0.4rem;
+  }
+
+  .brand-text strong {
+    font-size: 0.98rem;
+  }
+
+  .navbar-brand .navbar-item.search {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  #search-input {
+    font-size: 0.88rem;
+    min-width: 0;
+    width: 8rem;
+  }
+
+  .doc {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  .doc .home-hero {
+    margin-left: -0.9rem;
+    margin-right: -0.9rem;
+  }
+
+  .doc aside.toc.embedded .toc-menu ul,
+  .doc aside.toc.embedded .toc-details ul {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.35rem 0.5rem;
+    scrollbar-width: thin;
+  }
+
+  .doc aside.toc.embedded .toc-details {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    margin: 0.5rem 0 1rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .doc aside.toc.embedded .toc-details summary {
+    color: var(--heading);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .doc aside.toc.embedded .toc-details[open] summary {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .doc table.tableblock {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .doc table.tableblock.wide-table {
+    white-space: nowrap;
+  }
+
+  /* The model index is a list of records, not a grid: stack it as cards
+     so long model names and download links do not break mid-word. */
+  .doc table.models-table,
+  .doc table.models-table tbody,
+  .doc table.models-table tr,
+  .doc table.models-table td {
+    display: block;
+    width: auto;
+  }
+
+  .doc table.models-table thead {
+    display: none;
+  }
+
+  .doc table.models-table tr {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    margin: 0.6rem 0;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .doc table.models-table td {
+    border: 0;
+    padding: 0.15rem 0;
+  }
+
+  .doc table.models-table td:nth-child(1)::before {
+    content: "Model: ";
+    font-weight: 600;
+  }
+
+  .doc table.models-table td:nth-child(2)::before {
+    content: "Download: ";
+    font-weight: 600;
+  }
+
+  .doc table.models-table td:nth-child(3)::before {
+    content: "Learn more: ";
+    font-weight: 600;
+  }
+
+  .doc .admonitionblock > table {
+    display: table;
+    white-space: normal;
+  }
+
+  .doc h1 {
+    font-size: 1.7rem;
+  }
+
+  .doc h2 {
+    font-size: 1.35rem;
+  }
+
+  .doc h3 {
+    font-size: 1.15rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .brand-mark {
+    height: 1.8rem;
+    width: 1.8rem;
+  }
+
+  .brand-text strong {
+    font-size: 0.88rem;
+  }
+
+  #search-input {
+    font-size: 0.84rem;
+    width: 7rem;
+  }
+
+  .doc .home-hero {
+    padding: 1.4rem 1rem;
+  }
+
+  .doc .home-hero p {
+    font-size: 1rem;
+  }
+}
+
+/* Print: the default UI already hides navigation; keep the brand readable. */
+@media print {
+  .navbar,
+  footer.footer {
+    background: none;
+    color: inherit;
+  }
+
+  .brand-text strong,
+  .brand-text small,
+  footer.footer strong,
+  footer.footer a {
+    color: inherit;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+}

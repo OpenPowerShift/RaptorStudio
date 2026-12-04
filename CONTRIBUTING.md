@@ -21,14 +21,17 @@ Linux headless runs need the Qt runtime libraries listed in
 | State coverage | `python tools/state_coverage.py --check -j 4`: every block state cell listed in `docs/engine-design/state-coverage.adoc` is still reached |
 | Generated pages | `python tools/gen_engine_docs.py --check` and `python tools/gen_mcp_reference.py --check`: `docs/engine-design/`, `docs/MCP.md` and `docs/MCP-reference.md` match the code |
 | Rendered docs | `pytest tests/unit/test_docs_html_current.py` (needs asciidoctor 2.0.26): the committed HTML matches its AsciiDoc |
+| Docs site | `cd docs-site && npm ci && npm run build && npm run check`: the Antora site builds, every source document is mapped, and every xref, image and model link resolves |
+| In-app Help | `cd docs-site && npm run build:app`: writes `new_docs/help-site.zip`, the offline Antora tree the wheel and installers ship |
 
 ## Skipping CI
 
 There are two ways to keep a small change off the 30-minute matrix. Both are narrow on purpose.
 
 **Automatic: documentation-only changes.** The `changed` job in `.github/workflows/tests.yml` diffs the branch against
-its base and sets `docs_only` when every changed file is a Markdown file (`*.md`) or a licence file (`LICENSE`,
-`LICENSES/*`). The matrix jobs (`test`, `fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`) then skip.
+its base and sets `docs_only` when every changed file is a Markdown file (`*.md`), a licence file (`LICENSE`,
+`LICENSES/*`) or a file under `docs-site/` (the Antora site has its own workflow). The matrix jobs (`test`,
+`fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`) then skip.
 A skipped job reports as successful, so this does not leave a required check waiting.
 
 `docs-html` still runs: it is the only job that proves a committed artefact matches its source, and it takes minutes.

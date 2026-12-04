@@ -24,6 +24,7 @@ driven by their own code.
 from __future__ import annotations
 
 from raptor.gui.commands import Btn, CommandSpec, Custom, Group, Page
+from raptor.gui.ui import help_targets
 
 COMMANDS: tuple[CommandSpec, ...] = (
     # ---- File --------------------------------------------------------
@@ -1576,7 +1577,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Open the User Guide: reliability simulation from "
             "scratch, with companion models"),
         handler="_open_doc",
-        args=("book.html",)),
+        args=(help_targets.GUIDE,)),
     CommandSpec(
         id="help.manual",
         attr="_manual_action",
@@ -1587,7 +1588,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "setting and workflow. Tip: F1 jumps straight to the section for the "
             "focused dock or dialog"),
         handler="_open_doc",
-        args=("manual.html",)),
+        args=(help_targets.MANUAL,)),
     CommandSpec(
         id="help.mcp",
         attr="_mcp_docs_action",
@@ -1597,7 +1598,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Set up an AI assistant over MCP (Claude Code, Claude Desktop, "
             "OpenCode, ...): opens the documentation"),
         handler="_open_doc",
-        args=("manual.html", "ai-assistant")),
+        args=(help_targets.MCP,)),
     CommandSpec(
         id="help.formulas",
         attr="_formulas_action",
@@ -1608,7 +1609,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "reports (availability, MTBDE, MDT, reliability, SEM), the "
             "distribution table, and the limits of an RBD model, all on one page"),
         handler="_open_doc",
-        args=("formulas.html",)),
+        args=(help_targets.FORMULAS,)),
     CommandSpec(
         id="help.shortcuts",
         attr="_shortcuts_action",

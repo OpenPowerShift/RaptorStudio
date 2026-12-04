@@ -1,0 +1,49 @@
+<header class="header">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <nav class="navbar" aria-label="Main">
+    <div class="navbar-brand">
+      <a class="navbar-item brand" href="{{{siteRootPath}}}/raptor-studio/index.html" aria-label="RAPTOR Studio documentation home">
+        <img class="brand-mark" src="{{{uiRootPath}}}/img/ops-logo.png" alt="OpenPowerShift" width="32" height="32">
+        <span class="brand-text">
+          <strong>RAPTOR Studio</strong>
+          <small>OpenPowerShift documentation</small>
+        </span>
+      </a>
+      {{#if env.SITE_SEARCH_PROVIDER}}
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <label class="visually-hidden" for="search-input">Search the documentation</label>
+          <input id="search-input" type="search" placeholder="Search docs" autocomplete="off"{{#if page.home}} autofocus{{/if}}>
+        </div>
+      </div>
+      {{/if}}
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item docs-home-link" href="{{{siteRootPath}}}/raptor-studio/index.html">Docs home</a>
+        <a class="navbar-item" href="{{{siteRootPath}}}/raptor-studio/user-guide-start/index.html">User Guide</a>
+        <a class="navbar-item" href="{{{siteRootPath}}}/raptor-studio/reference/index.html">Reference</a>
+        <a class="navbar-item" href="https://github.com/OpenPowerShift/RaptorStudio">GitHub</a>
+        <button id="theme-toggle" class="navbar-item theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
+          </svg>
+        </button>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="https://github.com/OpenPowerShift/RaptorStudio/releases">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

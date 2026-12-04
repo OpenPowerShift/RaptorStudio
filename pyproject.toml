@@ -328,7 +328,7 @@ include = ["raptor*"]
 "docs/js/mathjax/output" = ["docs/js/mathjax/output/chtml.js"]
 "docs/js/mathjax/output/chtml/fonts" = ["docs/js/mathjax/output/chtml/fonts/tex.js"]
 "docs/js/mathjax/output/chtml/fonts/woff-v2" = ["docs/js/mathjax/output/chtml/fonts/woff-v2/*.woff"]
-"new_docs" = ["new_docs/book.html", "new_docs/book.adoc", "new_docs/ops_asciidoctor.css"]
+"new_docs" = ["new_docs/book.html", "new_docs/book.adoc", "new_docs/ops_asciidoctor.css", "new_docs/*.zip"]
 # Sources for the MCP server's search_docs / read_doc / raptor://docs/*.
 "new_docs/chapters" = ["new_docs/chapters/*.adoc"]
 "new_docs/images" = ["new_docs/images/*"]
