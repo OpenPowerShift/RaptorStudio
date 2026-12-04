@@ -281,6 +281,49 @@ def test_a_sweep_runs_on_a_copy(win, monkeypatch):
     assert win._rbd.section("BLOCK_DATA").rows[1].get("FParam1") == before
 
 
+def test_sweep_table_columns_include_reliability_and_export_as_shown(
+        win, monkeypatch, tmp_path):
+    """#390: the sweep table had fixed columns, no reliability, and its
+    export ignored what was on screen."""
+    from raptor.gui.ui.batch_dialogs import SweepDialog
+    d = SweepDialog(win)
+    try:
+        headers = [d._table.horizontalHeaderItem(c).text()
+                   for c in range(d._table.columnCount())]
+        assert "Reliability" in headers and "Availability" in headers
+        d._job = _DoneJob([
+            {"label": "1", "summary": {
+                "Availability": {"mean": 0.9},
+                "Reliability": {"mean": 0.8},
+                "MTBDE": {"mean": 100.0},
+                "MDT": {"mean": 10.0},
+                "System_Failures": {"mean": 2.0}}},
+        ])
+        d._show_results()
+        d._toggle_table_metric("Reliability", False)
+        headers = [d._table.horizontalHeaderItem(c).text()
+                   for c in range(d._table.columnCount())]
+        assert "Reliability" not in headers
+        csv_headers, rows = d._csv()
+        assert "Reliability" not in csv_headers
+        assert len(rows[0]) == len(csv_headers)
+
+        from raptor.gui.ui import filedialogs
+        out = tmp_path / "sweep.xlsx"
+        monkeypatch.setattr(filedialogs, "getSaveFileName",
+                            lambda *a, **k: (str(out), "Excel workbooks"))
+        d._export()
+        assert out.is_file()
+        from openpyxl import load_workbook
+        sheet = load_workbook(out).active
+        written = [c.value for c in next(sheet.iter_rows(max_row=1))]
+        assert written[0] == "Value"
+        assert "Reliability" not in written
+        assert "Availability" in written
+    finally:
+        d.close()
+
+
 def test_compare_needs_another_model_then_runs(win, monkeypatch, tmp_path):
     import shutil
     from raptor.gui import cores

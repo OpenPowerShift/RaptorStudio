@@ -24,7 +24,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QDialog, QDoubleSpinBox, QFormLayout,
     QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem,
-    QProgressBar, QPushButton, QSpinBox, QSplitter, QTableWidget,
+    QMenu, QProgressBar, QPushButton, QSpinBox, QSplitter, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -65,7 +65,10 @@ COST_METRICS: tuple[tuple[str, str, bool], ...] = (
 OPTIONAL_METRICS = CAPACITY_METRICS + COST_METRICS
 _LABEL = {k: lbl for k, lbl, _ in METRICS + OPTIONAL_METRICS}
 _HIGHER_BETTER = {k: hb for k, _, hb in METRICS + OPTIONAL_METRICS}
-_TABLE_METRICS = ("Availability", "MTBDE", "MDT", "System_Failures")
+#: The sweep table's starting columns. Reliability was the one users asked
+#: for (#390); Columns… adds or removes the rest.
+_TABLE_METRICS = ("Availability", "Reliability", "MTBDE", "MDT",
+                  "System_Failures")
 
 
 def fmt(v: float | None) -> str:
@@ -762,7 +765,12 @@ class SweepDialog(_BatchDialog):
         for key, label, _ in METRICS:
             self._metric.addItem(label, key)
         self._metric.currentIndexChanged.connect(self._show_results)
+        #: The measures shown in the results table, in METRICS order.
+        self._table_metrics = list(_TABLE_METRICS)
         self._layout(self._build_form(), self._build_results())
+        self._export_btn.setText("Export…")
+        self._export_btn.setToolTip(
+            "Write the table as shown, as CSV or XLSX")
         self._element.currentIndexChanged.connect(self._fill_fields)
         self._field.currentIndexChanged.connect(self._fill_range)
         if not self._choices:
@@ -791,9 +799,8 @@ class SweepDialog(_BatchDialog):
         return form
 
     def _build_results(self) -> QSplitter:
-        self._table = QTableWidget(0, 1 + len(_TABLE_METRICS))
-        self._table.setHorizontalHeaderLabels(
-            ["Value"] + [_LABEL[m] for m in _TABLE_METRICS])
+        self._table = QTableWidget(0, 1 + len(self._table_metrics))
+        self._rebuild_headers()
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.horizontalHeader().setSectionResizeMode(
@@ -806,6 +813,19 @@ class SweepDialog(_BatchDialog):
         top = QHBoxLayout()
         top.addWidget(QLabel("Plot:"))
         top.addWidget(self._metric)
+        self._columns_btn = QPushButton("Columns…")
+        self._columns_btn.setToolTip(
+            "Choose the measures shown in the table; the export writes "
+            "exactly these columns")
+        menu = QMenu(self._columns_btn)
+        for key, label, _higher in METRICS + OPTIONAL_METRICS:
+            action = menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(key in self._table_metrics)
+            action.toggled.connect(
+                lambda on, metric=key: self._toggle_table_metric(metric, on))
+        self._columns_btn.setMenu(menu)
+        top.addWidget(self._columns_btn)
         top.addStretch(1)
         cb.addLayout(top)
         cb.addWidget(self._chart, 1)
@@ -921,6 +941,23 @@ class SweepDialog(_BatchDialog):
         return out
 
     # -- results ----------------------------------------------------------
+    def _rebuild_headers(self) -> None:
+        self._table.setColumnCount(1 + len(self._table_metrics))
+        self._table.setHorizontalHeaderLabels(
+            ["Value"] + [_LABEL[m] for m in self._table_metrics])
+
+    def _toggle_table_metric(self, metric: str, on: bool) -> None:
+        """Add or remove one measure column; keep METRICS order."""
+        current = list(self._table_metrics)
+        if on and metric not in current:
+            current.append(metric)
+        elif not on and metric in current:
+            current.remove(metric)
+        order = [k for k, _label, _higher in METRICS + OPTIONAL_METRICS]
+        self._table_metrics = sorted(current, key=order.index)
+        self._rebuild_headers()
+        self._show_results()
+
     def _show_results(self) -> None:
         job = self._job
         rows = job.results if job is not None else []
@@ -929,7 +966,7 @@ class SweepDialog(_BatchDialog):
         for r, entry in enumerate(rows):
             items = [entry["label"]] + [
                 ("error" if entry.get("error") else fmt(_mean(entry, m)))
-                for m in _TABLE_METRICS]
+                for m in self._table_metrics]
             for c, text in enumerate(items):
                 it = QTableWidgetItem(text)
                 it.setTextAlignment(Qt.AlignmentFlag.AlignRight
@@ -938,7 +975,7 @@ class SweepDialog(_BatchDialog):
                     it.setToolTip(entry["error"])
                 elif entry.get("stopped"):
                     it.setToolTip("Stopped part-way: fewer trials than asked")
-                if c > 0 and r in best.get(_TABLE_METRICS[c - 1], ()):
+                if c > 0 and r in best.get(self._table_metrics[c - 1], ()):
                     f = it.font()
                     f.setBold(True)
                     it.setFont(f)
@@ -967,22 +1004,53 @@ class SweepDialog(_BatchDialog):
                 return name if t.label == "Value" else f"{name} — {t.label}"
         return t.label
 
-    @staticmethod
-    def _best_rows(rows) -> dict[str, set[int]]:
+    def _best_rows(self, rows) -> dict[str, set[int]]:
         return {m: best_indices([None if e.get("error") else _mean(e, m)
                                  for e in rows], _HIGHER_BETTER[m])
-                for m in _TABLE_METRICS}
+                for m in self._table_metrics}
 
     def _csv(self):
-        t = getattr(self, "_swept", (self._target(), None))[0]
         job = self._job
-        headers = [t.path if t else "value"] + [k for k, _, _ in METRICS]
+        headers = ["Value"] + [
+            _LABEL.get(k, k) for k in self._table_metrics]
         rows = []
         for e in (job.results if job else []):
             rows.append([e["label"]] + [
                 "" if _mean(e, k) is None else repr(_mean(e, k))
-                for k, _, _ in METRICS])
+                for k in self._table_metrics])
         return headers, rows
+
+    def _export(self) -> None:
+        """Export the table as shown, CSV or XLSX, from one button."""
+        from pathlib import Path
+
+        from raptor.core.fileio.workbook import Sheet
+        from raptor.core.fileio.xlsx_writer import write_xlsx
+        from raptor.gui.ui import msgbox
+        from raptor.gui.ui.filedialogs import getSaveFileName
+        from raptor.gui.ui.table_export import grid_to_csv
+        start = os.path.dirname(self._win._current_file or "") or os.getcwd()
+        path, _filter = getSaveFileName(
+            self, "Export Sweep",
+            os.path.join(start, "sweep.csv"),
+            "Spreadsheets (*.csv *.xlsx);;CSV files (*.csv);;"
+            "Excel workbooks (*.xlsx)")
+        if not path:
+            return
+        if not os.path.splitext(path)[1]:
+            path += ".xlsx" if "xlsx" in str(_filter).lower() else ".csv"
+        headers, rows = self._csv()
+        try:
+            if path.lower().endswith(".xlsx"):
+                write_xlsx(Path(path), [Sheet("Sweep", headers, rows)])
+            else:
+                with open(path, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(grid_to_csv(headers, rows))
+        except Exception as exc:      # noqa: BLE001 - file I/O
+            msgbox.critical(self, "Export Failed",
+                            f"Could not write the sweep table:\n\n{exc}")
+            return
+        self._progress.setFormat(f"Saved {os.path.basename(path)}")
 
 
 # --------------------------------------------------------------------------

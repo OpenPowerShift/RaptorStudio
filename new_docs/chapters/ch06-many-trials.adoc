@@ -252,8 +252,10 @@ on a copy (the open model is never changed):
   number of trials, and puts the results side by side with the best
   value in each row in bold.
 
-Both show the trials and cores they will use before you press *Run*,
-and both export a CSV.
+Both show the trials and cores they will use before you press *Run*.
+Sweep's *Columns…* chooses the measures in the table (Reliability is
+there by default); its one *Export* button writes exactly those columns
+as CSV or XLSX. Compare exports a CSV too.
 
 image::sweep-dialog.png[Sweeping Pump_A's mean time to failure from 200 to 600 hours: availability rises, with its ±2×SEM band]
 
