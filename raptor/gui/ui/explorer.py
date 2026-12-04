@@ -79,9 +79,9 @@ class ExplorerDock(QWidget):
         self._select_button = self._tool_button(
             "Select elements",
             "Select elements by kind, tag and * / ? name pattern")
-        self._select_button.setText("Select")
-        self._select_button.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextOnly)
+        # Icon-only like Expand/Collapse: a text button widened the
+        # Explorer's minimum past its default width, which pinned the dock
+        # and left its tab bar collapsed after Minimize -> Restore.
         self._select_button.clicked.connect(self.select_elements)
         bar.addWidget(self._select_button)
         bar.addStretch(1)
@@ -94,7 +94,7 @@ class ExplorerDock(QWidget):
         self._group_combo.setToolTip(
             "Show only the elements carrying a tag. Type to search.")
         self._group_combo.setAccessibleName("Filter by tag")
-        self._group_combo.setMinimumWidth(120)
+        self._group_combo.setMinimumWidth(90)
         self._group_combo.setMaximumWidth(200)
         self._group_combo.setMaxVisibleItems(20)
         self._group_combo.setEditable(True)
@@ -155,6 +155,7 @@ class ExplorerDock(QWidget):
         colour = active_colour()["text"]
         self._expand_button.setIcon(icons.expand_all_icon(colour))
         self._collapse_button.setIcon(icons.collapse_all_icon(colour))
+        self._select_button.setIcon(icons.select_all_icon(colour))
         # An active search paints rows in the theme's accent/muted brushes;
         # repaint them in the new theme's colours.
         sw = getattr(self, "_search_widget", None)

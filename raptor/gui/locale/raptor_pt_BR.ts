@@ -4189,10 +4189,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Lei</translation>
     </message>
     <message>
-      <source>Select</source>
-      <translation>Selecionar</translation>
-    </message>
-    <message>
       <source>Show only the elements carrying a tag. Type to search.</source>
       <translation>Mostrar apenas os elementos com uma etiqueta. Digite para pesquisar.</translation>
     </message>

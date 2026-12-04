@@ -425,7 +425,9 @@ changes defaults only, not blocks already in the model.
 - behaviour: `configure_sparing`, `configure_maintenance`,
   `configure_phases`, `configure_system`, `manage_spare_pools`,
   `manage_resources`, `manage_triggers`, `manage_rates`;
-- inspect: `describe_model`, `get_element`, `diff_models`.
+- inspect: `describe_model`, `get_element`, `diff_models`, and
+  `list_hierarchies` (every level's id, name, parent, depth and block
+  count; the ids are what `parent`/`level` take).
 
 `extract_hierarchy` turns one hierarchy into a standalone model (a port
 extension) or, with `report_only=true`, lists the boundary hazards first —
@@ -454,7 +456,9 @@ layered layout later.
 can anchor `adjacent_to` an element (`location` chooses above/below/left/
 right/center); an arrow uses `from_`/`to`. Anchored notes move with
 `auto_layout`; ones placed by coordinates stay put. `delete_annotation`
-returns the deleted annotation id and its kind.
+returns the deleted annotation id and its kind. `add_comment_note` turns an
+element's stored Comment into a linked text note (one per element; editing
+the note edits the comment).
 
 <a id="validate-simulate"></a>
 
