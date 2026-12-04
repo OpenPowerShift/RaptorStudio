@@ -15,6 +15,7 @@ Run it after ``npm run build`` (``npm run check`` does both).
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from collections import Counter
@@ -23,8 +24,10 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
 SITE = ROOT / "build" / "site"
 SITE_PATH = "/RaptorStudio/"
+MANIFEST = ROOT / "build" / "content-manifest.json"
 
 
 class PageParser(HTMLParser):
@@ -34,6 +37,11 @@ class PageParser(HTMLParser):
         self.urls: list[tuple[str, str]] = []
         self.has_doc = False
         self.has_h1 = False
+        self.images = 0
+        self.tables = 0
+        self.pres = 0
+        self.mermaid = 0
+        self.details = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
@@ -43,6 +51,16 @@ class PageParser(HTMLParser):
             self.has_doc = True
         if tag == "h1":
             self.has_h1 = True
+        if tag == "img":
+            self.images += 1
+        elif tag == "table":
+            self.tables += 1
+        elif tag == "pre":
+            self.pres += 1
+        elif tag == "details":
+            self.details += 1
+        if "mermaid" in (data.get("class") or "").split():
+            self.mermaid += 1
         for key in ("href", "src"):
             value = data.get(key)
             if value:
@@ -126,6 +144,49 @@ def main() -> int:
         if not required.is_file():
             errors.append(f"{required.relative_to(SITE)}: missing generated asset")
 
+    # 5. Structural retention: a source table, code block, image or
+    #    collapsible answer must not silently disappear during conversion.
+    #    Counts are intentionally conservative (built may have more, e.g.
+    #    the UI logo, Mermaid SVG wrappers or the included manual partial).
+    if MANIFEST.is_file():
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        structure_checked = 0
+        for entry in manifest["pages"]:
+            src_name = entry["src"]
+            if src_name.startswith("generated:"):
+                continue
+            source = REPO / src_name
+            built = SITE / "raptor-studio" / entry["module"] / entry["page"].replace(".adoc", ".html")
+            if not source.is_file() or not built.is_file():
+                continue
+            text = source.read_text(encoding="utf-8", errors="replace")
+            is_md = source.suffix.lower() == ".md"
+            source_tables = (
+                len(re.findall(r"(?m)^\|?\s*:?-{3,}:?\s*\|", text))
+                if is_md
+                else len(re.findall(r"(?m)^\|===\s*$", text)) // 2
+            )
+            source_blocks = (
+                len(re.findall(r"(?m)^```", text)) // 2
+                if is_md
+                else len(re.findall(r"(?m)^(?:----|\.\.\.\.)\s*$", text)) // 2
+            )
+            source_images = len(re.findall(r"(?m)^image::", text))
+            source_collapsibles = len(re.findall(r"\[%collapsible\]", text))
+            parser = PageParser()
+            parser.feed(built.read_text(encoding="utf-8", errors="replace"))
+            if parser.tables < source_tables:
+                errors.append(f"{src_name}: {source_tables} source table(s), {parser.tables} rendered")
+            if parser.pres + parser.mermaid < source_blocks:
+                errors.append(f"{src_name}: {source_blocks} source block(s), {parser.pres + parser.mermaid} rendered")
+            if parser.images < source_images:
+                errors.append(f"{src_name}: {source_images} source image(s), {parser.images} rendered")
+            if parser.details < source_collapsibles:
+                errors.append(f"{src_name}: {source_collapsibles} source collapsible(s), {parser.details} rendered")
+            structure_checked += 1
+    else:
+        structure_checked = 0
+
     if errors:
         print(f"check_site.py: {len(errors)} problem(s):\n", file=sys.stderr)
         for error in errors[:100]:
@@ -134,7 +195,8 @@ def main() -> int:
 
     print(
         f"check_site.py: OK -- {len(pages)} pages, "
-        f"{local_links} local links, {fragments} fragment links."
+        f"{local_links} local links, {fragments} fragment links, "
+        f"{structure_checked} source pages structurally retained."
     )
     return 0
 
