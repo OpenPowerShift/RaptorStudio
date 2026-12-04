@@ -8789,20 +8789,12 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Nenhum — reparo no local</translation>
     </message>
     <message>
-      <source>Spare pool</source>
-      <translation>Pool de sobressalentes</translation>
-    </message>
-    <message>
       <source>Infinite spares</source>
       <translation>Sobressalentes infinitos</translation>
     </message>
     <message>
       <source>Custom stock</source>
       <translation>Estoque personalizado</translation>
-    </message>
-    <message>
-      <source>Cold pool</source>
-      <translation>Pool frio</translation>
     </message>
     <message>
       <source>Home</source>
@@ -8823,6 +8815,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Required good paths (k)</source>
       <translation>Caminhos bons necessários (k)</translation>
+    </message>
+    <message>
+      <source>Spare pool</source>
+      <translation>Pool de sobressalentes</translation>
     </message>
     <message>
       <source>Success probability</source>
