@@ -781,6 +781,7 @@
    "expr",
    "model_id",
    "name",
+   "new_name",
    "replace_links"
   ],
   "required": [

@@ -68,6 +68,28 @@ def test_invalid_expression_shows_error_not_a_value(w):
     assert w._rbd.rates[0]["expr"] != "__import__('os')"
 
 
+def test_rename_keeps_field_links(w):
+    """#406: the dialog used to prune the old name on Apply, so a rename
+    silently detached every field. The buffer now rewrites them."""
+    w._rbd.rates = [
+        {"name": "Highway", "expr": "0.5", "value": 0.5,
+         "description": ""},
+        {"name": "Derived", "expr": "@Highway * 4", "value": 2.0,
+         "description": ""},
+    ]
+    w._rbd.formulas = {"block:1:FParam1": {"rate": "Highway", "value": 0.5}}
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False,
+                      view=w._diagram_dock.view)
+    dlg.listw.setCurrentRow(0)
+    dlg.name_edit.setText("Motorway")
+    dlg._commit_current()
+    dlg._apply_edits()
+
+    assert [r["name"] for r in w._rbd.rates] == ["Motorway", "Derived"]
+    assert w._rbd.rates[1]["expr"] == "@Motorway * 4"
+    assert w._rbd.formulas["block:1:FParam1"]["rate"] == "Motorway"
+
+
 def test_duplicate_name_rejected(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._add_rate()

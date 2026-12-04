@@ -2224,10 +2224,13 @@ Parameter notes:
 
 Manage the model's named Rates library.
 
-action: 'list', 'add', 'update' or 'delete'.
+action: 'list', 'add', 'update', 'delete' or 'rename'.
 `expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
 Rates can then be referenced in any numeric field as `@RateName * k`,
 which keeps the derivation in the model's `formulas`.
+'rename' takes `name` (the existing rate) and `new_name`; every field
+and rate expression that recorded the old name is rewritten to the new
+one, so links keep following the rate.
 'delete' refuses a rate that fields or other rates still link to,
 naming them; pass `replace_links=true` to delete it anyway, turning
 each link into its current value (listed in `replaced`).
@@ -2237,17 +2240,20 @@ Returns {rates} for 'list', else the affected entry.
 
 | Parameter | Type | Required | Schema default | Enum / allowed values |
 | --- | --- | --- | --- | --- |
-| `action` | string | no | `list` | `list`, `add`, `update`, `delete` |
+| `action` | string | no | `list` | `list`, `add`, `update`, `delete`, `rename` |
 | `description` | string \| null | no | `null` | — |
 | `expr` | string \| null | no | `null` | — |
 | `model_id` | string | yes | — | — |
 | `name` | string \| null | no | `null` | — |
+| `new_name` | string \| null | no | `null` | — |
 | `replace_links` | boolean | no | `false` | — |
 
 Parameter notes:
 
 - `expr` — `expr` is an expression like "0.00015 * 20000 / 8760 # failure rate".
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
+- `name` — Rates can then be referenced in any numeric field as `@RateName * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing rate) and `new_name`; every field and rate expression that recorded the old name is rewritten to the new one, so links keep following the r…
+- `new_name` — Rates can then be referenced in any numeric field as `@RateName * k`, which keeps the derivation in the model's `formulas`. 'rename' takes `name` (the existing rate) and `new_name`; every field and rate expression that recorded the old name is rewritten to the new one, so links keep following the r…
 
 **Returns**
 

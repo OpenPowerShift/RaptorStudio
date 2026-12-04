@@ -2080,20 +2080,25 @@ def configure_system(
 
 @mcp.tool(annotations=EDIT("Manage rates", idempotent=False))
 @guarded
-def manage_rates(
+def manage_rates(  # noqa: C901, PLR0912 - one branch per action
     model_id: str,
-    action: Literal["list", "add", "update", "delete"] = "list",
+    action: Literal["list", "add", "update", "delete",
+                     "rename"] = "list",
     name: str | None = None,
     expr: str | None = None,
     description: str | None = None,
     replace_links: bool = False,
+    new_name: str | None = None,
 ) -> CallToolResult:
     """Manage the model's named Rates library.
 
-    action: 'list', 'add', 'update' or 'delete'.
+    action: 'list', 'add', 'update', 'delete' or 'rename'.
     `expr` is an expression like "0.00015 * 20000 / 8760  # failure rate".
     Rates can then be referenced in any numeric field as `@RateName * k`,
     which keeps the derivation in the model's `formulas`.
+    'rename' takes `name` (the existing rate) and `new_name`; every field
+    and rate expression that recorded the old name is rewritten to the new
+    one, so links keep following the rate.
     'delete' refuses a rate that fields or other rates still link to,
     naming them; pass `replace_links=true` to delete it anyway, turning
     each link into its current value (listed in `replaced`).
@@ -2102,7 +2107,9 @@ def manage_rates(
     if action != "list":
         context.require_write()
     ws = context.workspace()
-    from raptor.api.rates import list_rates, add_rate, update_rate, delete_rate
+    from raptor.api.rates import (
+        list_rates, add_rate, update_rate, delete_rate, rename_rate,
+    )
 
     if action == "list":
         rates = list_rates(ws, model_id)
@@ -2112,12 +2119,15 @@ def manage_rates(
         rows = [[r.get("name"), r.get("expr"), r.get("value")] for r in rates]
         md = markdown_table(["name", "expr", "value"], rows) if rows else "*No rates defined.*"
         return ok({"rates": rates}, markdown=md)
-    if action not in ("add", "update", "delete"):
-        raise ValueError(f"unknown action {action!r}; use list/add/update/delete")
+    if action not in ("add", "update", "delete", "rename"):
+        raise ValueError(
+            f"unknown action {action!r}; use list/add/update/delete/rename")
     if not name:
         raise ValueError(f"action {action!r} requires a rate name")
     if action in ("add", "update") and expr is None:
         raise ValueError(f"action {action!r} requires an expr")
+    if action == "rename" and not new_name:
+        raise ValueError("action 'rename' requires new_name")
     rate_name, rate_expr = str(name), str(expr)
     if action == "add":
         entry = add_rate(ws, model_id, rate_name, rate_expr,
@@ -2125,10 +2135,17 @@ def manage_rates(
     elif action == "update":
         entry = update_rate(ws, model_id, rate_name, rate_expr,
                             description=description)
+    elif action == "rename":
+        entry = rename_rate(ws, model_id, rate_name, str(new_name))
     else:
         entry = delete_rate(ws, model_id, name, replace_links=replace_links)
-    verb = {"add": "added", "update": "updated", "delete": "deleted"}[action]
+    verb = {"add": "added", "update": "updated", "delete": "deleted",
+            "rename": "renamed"}[action]
     md = f"Rate `{name}` {verb}."
+    if action == "rename":
+        md += (f" Now `{entry['to']}`; "
+               f"{entry['fields_rewritten']} field link(s) and "
+               f"{entry['rates_rewritten']} rate expression(s) rewritten.")
     if action == "delete" and entry.get("links_replaced"):
         n = entry["links_replaced"]
         md += (f" {n} link{'s now hold their' if n != 1 else ' now holds its'}"

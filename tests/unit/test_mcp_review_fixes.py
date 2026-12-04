@@ -115,7 +115,8 @@ class TestEnumSchemas:
         ("save_model_as", "format", {"rbds", "rbd"}),
         ("get_report", "format", {"markdown", "raw"}),
         ("get_timeseries", "series", {"availability", "capacity", "cost"}),
-        ("manage_rates", "action", {"list", "add", "update", "delete"}),
+        ("manage_rates", "action",
+         {"list", "add", "update", "delete", "rename"}),
         ("add_node", "type", {"start", "regular", "end", "in", "out"}),
     ])
     def test_enum_in_input_schema(self, tool, param, values):
@@ -565,3 +566,22 @@ def test_manage_rates_delete_of_a_linked_rate_is_never_silent(tmp_path):
     assert not done.is_error, _text(done)
     assert done.structured_content["replaced"] == ["Armature (FParam1)"]
     assert "1 link now holds its current value" in _text(done)
+
+
+def test_manage_rates_rename_rewrites_links(tmp_path):
+    """#406: an MCP rename must keep the links pointing at the rate."""
+    from raptor.mcp import server, tools_model  # noqa: F401
+    _use_workspace(tmp_path)
+    call = lambda n, a: asyncio.run(server.mcp.call_tool(n, a))  # noqa: E731
+    mid = _open_motor()
+    call("manage_rates", {"model_id": mid, "action": "add",
+                          "name": "Base", "expr": "500"})
+    call("update_element", {"model_id": mid, "selector": "Armature",
+                            "patch": {"fail_params[0]": "@Base"}})
+    renamed = call("manage_rates", {"model_id": mid, "action": "rename",
+                                    "name": "Base", "new_name": "Duty"})
+    assert not renamed.is_error, _text(renamed)
+    assert renamed.structured_content["fields_rewritten"] == 1
+    assert "Rate `Base` renamed." in _text(renamed)
+    listed = call("manage_rates", {"model_id": mid, "action": "list"})
+    assert listed.structured_content["rates"][0]["name"] == "Duty"

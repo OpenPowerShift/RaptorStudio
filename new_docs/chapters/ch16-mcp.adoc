@@ -631,8 +631,9 @@ you need the exact argument shape.
   streams, and `display_unit`.
 
 | `manage_rates`
-| Maintain the model's named Rates library: list, add, update, or delete
-  reusable expressions with a human-readable basis.
+| Maintain the model's named Rates library: list, add, update, delete or
+  rename reusable expressions with a human-readable basis. A rename
+  rewrites the field and rate links recorded under the old name.
 
 | `configure_block_defaults`
 | Set the distributions `add_block` uses when you don't name any — the

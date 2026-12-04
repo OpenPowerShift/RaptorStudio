@@ -120,7 +120,7 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Phases… |Phases — mission phase durations and per-element Active/Link/Cut assignment |
-|Rates… |Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block |
+|Rates… |Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name |
 |Spare Pools… |Spare Pools — stock levels, arrival cadence, emergency shipping |
 |Resources… |Resource Pools — shared crew/equipment, cost per use |
 |Triggers… |Triggers — schedules Preventive Maintenance (PM) |

@@ -1255,7 +1255,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Rates\u2026",
-   "tooltip": "Rates library \u2014 named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block.\n\nUnavailable: open or create a model first."
+   "tooltip": "Rates library \u2014 named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name.\n\nUnavailable: open or create a model first."
   },
   "_recommend_action": {
    "checkable": false,

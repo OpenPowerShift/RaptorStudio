@@ -22,6 +22,7 @@ model, and a formula entry is recorded in ``RbdFile.formulas``.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from raptor.api.workspace import Workspace
@@ -241,19 +242,23 @@ def _formula_label(rbd: Any, key: str) -> str:
 
 
 def rate_users(rbd: Any, name: str,
-               rates: list[dict] | None = None) -> list[dict[str, str]]:
+               rates: list[dict] | None = None,
+               formulas: dict | None = None) -> list[dict[str, str]]:
     """Every field and every other rate linked to the rate *name*.
 
     Each entry is ``{"kind": "field"|"rate", "key": ..., "label": ...}``:
     a formula record (``{"rate": name}`` or an ``{"expr": ...}`` naming
     ``@name``) or another rate whose expression names it. *rates* is the
     library to search for dependent rates (defaults to ``rbd.rates``; the
-    dialog passes its unsaved buffer). Matching is case-insensitive, as
+    dialog passes its unsaved buffer); *formulas* overrides the model's
+    formula map for the same reason. Matching is case-insensitive, as
     :func:`find_rate` is, so it over-reports rather than misses.
     """
     target = name.strip().lower()
     users: list[dict[str, str]] = []
-    for key, rec in (getattr(rbd, "formulas", None) or {}).items():
+    source = (formulas if formulas is not None
+              else (getattr(rbd, "formulas", None) or {}))
+    for key, rec in source.items():
         if not isinstance(rec, dict):
             continue
         if (rec.get("rate") is not None
@@ -309,6 +314,123 @@ def detach_rate_users(rbd: Any, name: str,
                     r["expr"] = _number_text(r.get("value", 0.0))
         count += 1
     return source, count
+
+
+def _rewrite_rate_text(text: Any, old_name: str,
+                       new_name: str) -> tuple[Any, int]:
+    """Replace ``@old_name`` tokens in *text*, leaving a trailing comment.
+
+    Returns ``(new_text, replacements)``. The resolver ignores everything
+    after ``#``, so a comment that mentions the old rate stays as written.
+    """
+    if not isinstance(text, str):
+        return text, 0
+    code, marker, comment = text.partition("#")
+    target = old_name.strip().lower()
+    count = 0
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal count
+        if match.group(1).strip().lower() == target:
+            count += 1
+            return f"@{new_name}"
+        return match.group(0)
+
+    rewritten = re.sub(r"@(\w+)", replace, code)
+    return rewritten + marker + comment, count
+
+
+def rename_rate_references(formulas: dict | None, rates: list[dict],
+                           old_name: str, new_name: str,
+                           *, exclude: dict | None = None
+                           ) -> tuple[dict, int, int]:
+    """Rewrite the links recorded under *old_name* to *new_name*.
+
+    A field whose formula record is ``{"rate": old_name}`` keeps its
+    provenance, now naming the new rate. Expressions (``{"expr": ...}``
+    and other rates' own expressions) have their ``@old_name`` tokens
+    rewritten. Nothing else changes: the stored numbers already hold the
+    value, and `propagate_rates` recomputes them after the rename.
+
+    *exclude* skips one rate entry (the one being renamed, whose own
+    expression must not be rewritten on itself). Returns
+    ``(formulas, fields_rewritten, rates_rewritten)``; *formulas* is a
+    new dict, so callers can keep an undo copy.
+    """
+    target = old_name.strip().lower()
+    result: dict[str, Any] = {}
+    fields = 0
+    for key, record in (formulas or {}).items():
+        if not isinstance(record, dict):
+            result[key] = record
+            continue
+        new_record = dict(record)
+        if (new_record.get("rate") is not None
+                and str(new_record["rate"]).strip().lower() == target):
+            new_record["rate"] = new_name
+            fields += 1
+        elif "expr" in new_record:
+            text, changed = _rewrite_rate_text(new_record.get("expr"),
+                                               old_name, new_name)
+            if changed:
+                new_record["expr"] = text
+                fields += 1
+        result[key] = new_record
+
+    rewritten_rates = 0
+    for rate in rates:
+        if rate is exclude:
+            continue
+        if "expr" not in rate:
+            continue
+        text, changed = _rewrite_rate_text(rate.get("expr"), old_name, new_name)
+        if changed:
+            rate["expr"] = text
+            rewritten_rates += 1
+    return result, fields, rewritten_rates
+
+
+def rename_rate(workspace: Workspace, model_id: str, name: str,
+                new_name: str) -> dict:
+    """Rename a rate and rewrite every link that recorded the old name.
+
+    Renaming used to leave the formula provenance pointing at the old
+    name. `prune_formulas` then dropped it on Apply: the fields kept their
+    last numbers but silently stopped following the rate. Rewriting the
+    links here keeps the model's meaning, so a rename is one ordinary
+    undoable edit rather than a quiet detach.
+    """
+    handle = workspace.get(model_id)
+    rbd = handle.rbd
+    if not rbd.rates:
+        raise BuildError(f"No rates defined; cannot rename {name!r}")
+    idx = find_rate(rbd.rates, name)
+    if idx is None:
+        raise BuildError(f"Rate {name!r} not found")
+    entry = rbd.rates[idx]
+    old_name = str(entry.get("name", ""))
+    target = str(new_name or "").strip()
+    if not target:
+        raise BuildError("rate name must be non-empty")
+    from raptor.api.limits import MAX_RATE_NAME
+    if len(target) > MAX_RATE_NAME:
+        raise BuildError(
+            f"rate name is too long; the limit is {MAX_RATE_NAME} characters")
+    if target == old_name:
+        return {"renamed": old_name, "to": target, "fields_rewritten": 0,
+                "rates_rewritten": 0}
+    clash = rate_name_conflict(rbd.rates, target, exclude=entry)
+    if clash is not None:
+        raise BuildError(f"Rate {clash!r} already exists")
+
+    formulas, fields, rates = rename_rate_references(
+        rbd.formulas, rbd.rates, old_name, target, exclude=entry)
+    entry["name"] = target
+    rbd.formulas = formulas
+    propagate_rates(rbd)
+    workspace.save(model_id)
+    return {"renamed": old_name, "to": target,
+            "fields_rewritten": fields, "rates_rewritten": rates}
 
 
 def delete_rate(workspace: Workspace, model_id: str, name: str, *,

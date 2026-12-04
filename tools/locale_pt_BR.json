@@ -1914,7 +1914,7 @@
   "Rate — Details": "Taxa — detalhes",
   "Rate:": "Taxa:",
   "Rates": "Taxas",
-  "Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block": "Biblioteca de taxas — expressões de valor nomeadas e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) às quais os campos de Parâmetro de falha/reparo podem se vincular em vez de redigitar a mesma derivação em cada bloco",
+  "Rates library — named, reusable value expressions (e.g. a failure rate derived from km/yr usage) that Failure/Repair Param fields can link to instead of retyping the same derivation on every block. Renaming a rate rewrites the links that recorded the old name": "Biblioteca de taxas — expressões de valor nomeadas e reutilizáveis (por exemplo, uma taxa de falha derivada do uso em km/ano) às quais os campos de Parâmetro de falha/reparo podem se vincular em vez de redigitar a mesma derivação em cada bloco. Renomear uma taxa reescreve os vínculos que registravam o nome antigo",
   "Read across from a value to the share of runs that got that far. Steep and narrow is good.": "Leia de um valor até a parcela de execuções que chegou a ele. Curva íngreme e estreita é bom sinal.",
   "Read-only — editing is locked": "Somente leitura — a edição está bloqueada",
   "Read-only, computed from the other columns": "Somente leitura, calculado a partir das outras colunas",

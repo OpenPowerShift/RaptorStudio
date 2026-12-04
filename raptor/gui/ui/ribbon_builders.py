@@ -185,7 +185,8 @@ class RibbonBuilders(_Base):
             "Rates library — named, reusable value expressions (e.g. a "
             "failure rate derived from km/yr usage) that Failure/Repair "
             "Param fields can link to instead of retyping the same "
-            "derivation on every block")
+            "derivation on every block. Renaming a rate rewrites the "
+            "links that recorded the old name")
         self._rates_action.triggered.connect(self._open_rates_dialog)
         self._rates_btn = group.add_action(self._rates_action, large=True)
         self._commands.track(self._rates_action, "model_open")
