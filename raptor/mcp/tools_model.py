@@ -2238,6 +2238,120 @@ def configure_block_defaults(
 # Annotations (diagram overlays, .rbds only)
 # ══════════════════════════════════════════════════════════════════════
 
+@mcp.tool(annotations=READ_ONLY("List hierarchies"))
+@guarded
+def list_hierarchies(model_id: str) -> CallToolResult:
+    """List every hierarchy level: id, name, parent, depth and block count.
+
+    Use the returned id as `parent`/`level` in the build and render tools
+    (or `Hier:<id>` as a selector). The top level is id 0.
+    """
+    ws = context.workspace()
+    rbd = ws.get(model_id).rbd
+    sec = rbd.sections.get("HIERARCHY_DATA")
+    rows = list(sec.rows if sec is not None else [])
+    parent = {}
+    names = {}
+    for row in rows:
+        try:
+            hid = int(float(row.get("ID", 0) or 0))
+            par = int(float(row.get("Parent", 0) or 0))
+        except (TypeError, ValueError):
+            continue
+        parent[hid] = par
+        names[hid] = str(row.get("hierarchyName") or f"Hierarchy {hid}")
+    counts: dict[int, int] = {}
+    blocks = rbd.sections.get("BLOCK_DATA")
+    for row in (blocks.rows if blocks is not None else []):
+        try:
+            bid = int(float(row.get("ID", 0) or 0))
+            pid = int(float(row.get("ParentId", 0) or 0))
+        except (TypeError, ValueError):
+            continue
+        if bid:
+            counts[pid] = counts.get(pid, 0) + 1
+
+    def depth(hid: int) -> int:
+        seen: set[int] = set()
+        n = 1
+        while hid in parent and parent[hid] not in (0, hid) and hid not in seen:
+            seen.add(hid)
+            hid = parent[hid]
+            n += 1
+        return n
+
+    out = [{"id": 0, "name": "(top level)", "parent": 0, "depth": 0,
+            "blocks": counts.get(0, 0)}]
+    for hid in sorted(names):
+        out.append({"id": hid, "name": names[hid],
+                    "parent": parent.get(hid, 0),
+                    "depth": depth(hid),
+                    "blocks": counts.get(hid, 0)})
+    md = markdown_table(
+        ["id", "name", "parent", "depth", "blocks"],
+        [[h["id"], h["name"], h["parent"], h["depth"], h["blocks"]]
+         for h in out])
+    return ok({"hierarchies": out, "count": len(out) - 1}, markdown=md)
+
+
+@mcp.tool(annotations=ADDITIVE("Add comment note"))
+@guarded
+def add_comment_note(
+    model_id: str,
+    element: str,
+    location: Literal["right", "left", "above", "below", "center"] = "above",
+) -> CallToolResult:
+    """Create a canvas text note from an element's stored Comment.
+
+    The note carries `comment_of` so editing it also edits the element's
+    comment, as the GUI's comment-to-note command does. One note per
+    element: calling again returns the existing note id instead of adding
+    a second copy. The comment must be non-blank. `element` is a name or
+    `Kind:id` (block/node/event/hierarchy).
+    """
+    context.require_write()
+    ws = context.workspace()
+    rbd = ws.get(model_id).rbd
+    from raptor.api.build import resolve_element
+    from raptor.api.annotations import place_annotation
+    from raptor.core.fileio.comments import comment_text
+
+    section, row = resolve_element(rbd, element)
+    kinds = {"BLOCK_DATA": "block", "NODE_DATA": "node",
+             "EVENT_DATA": "event", "HIERARCHY_DATA": "hier"}
+    etype = kinds.get(section)
+    if etype is None:
+        raise ValueError("comment notes are for blocks, nodes, events and "
+                         "hierarchies")
+    try:
+        oid = int(float(row.get("ID", 0) or 0))
+    except (TypeError, ValueError):
+        raise ValueError("that element has no numeric id") from None
+    name = str(row.get("blockName") or row.get("Name")
+               or row.get("eventName") or row.get("hierarchyName") or "")
+    text = comment_text(rbd.sections.get("COMMENTS"), etype, oid, name)
+    if not str(text).strip():
+        raise ValueError(f"{etype} {element!r} has no comment to turn into a note")
+    for a in getattr(rbd, "annotations", []) or []:
+        link = a.get("comment_of") or {}
+        try:
+            if (link.get("type") == etype and int(link.get("id", -1)) == oid):
+                return ok({"annotation_id": int(a.get("id", 0)),
+                           "annotation": a, "existing": True},
+                          markdown=f"Note `{a.get('id')}` already exists.")
+        except (TypeError, ValueError):
+            continue
+    entry = place_annotation(
+        rbd, kind="text", text=str(text).replace("~", "\n"),
+        adjacent_to=element, location=location)
+    entry["comment_of"] = {"type": etype, "id": oid}
+    ws.save(model_id)
+    return ok({"annotation_id": entry["id"], "annotation": entry,
+               "existing": False},
+              markdown=f"Added comment note `{entry['id']}` for "
+                       f"{etype} `{name or element}`.")
+
+
 @mcp.tool(annotations=ADDITIVE("Add annotation"))
 @guarded
 def add_annotation(
