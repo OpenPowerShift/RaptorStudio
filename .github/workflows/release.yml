@@ -69,10 +69,38 @@ jobs:
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
         run: pytest -q -n auto -m "not slow"
 
+  # ---------------------------------------------------------- docs bundle
+  docs-bundle:
+    name: Build offline Antora Help
+    # Runs for a release and for a manual installer rebuild.  The wheel and
+    # PyInstaller jobs download this one archive instead of each installing
+    # Node/Pandoc and rebuilding the site.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Build the offline Help site
+        working-directory: docs-site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: help-site
+          path: new_docs/help-site.zip
+          if-no-files-found: error
+
   # --------------------------------------------------------------- build
   build:
     name: Build sdist + wheel
-    needs: test
+    needs: [test, docs-bundle]
     runs-on: ubuntu-latest
     # `attestations: write` because the provenance step uploads an
     # attestation to the repository. Without it the step fails 403 on the
@@ -86,6 +114,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: help-site
+          path: new_docs
       # Two distributions: the application, and the code-free
       # `raptor-studio-mcp` companion the MCP Registry lists (see
       # packaging/raptor-studio-mcp/pyproject.toml). Each needs its own
@@ -291,7 +323,7 @@ jobs:
     name: Installers (${{ matrix.os }})
     # After the approved PyPI publish, so a rejected release uploads nothing;
     # on a manual run there is no publish, and this runs on its own.
-    needs: pypi
+    needs: [pypi, docs-bundle]
     if: >-
       !cancelled()
       && (needs.pypi.result == 'success' || github.event_name == 'workflow_dispatch')
@@ -327,6 +359,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: git checkout ${{ github.sha }} -- installer THIRD_PARTY_NOTICES.md
+      - uses: actions/download-artifact@v8
+        with:
+          name: help-site
+          path: new_docs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"

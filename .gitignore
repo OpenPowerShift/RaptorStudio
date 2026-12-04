@@ -51,3 +51,7 @@ diagram.png
 # Research write-ups (the PWR1000 model and its retrospective): local only, not
 # part of the public repository.
 /research/
+
+# Generated offline Antora Help tree for the in-app viewer.
+new_docs/site/
+new_docs/help-site.zip

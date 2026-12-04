@@ -124,6 +124,73 @@
   }
 }
 
+/* The in-app viewer's high-contrast preference sets data-contrast="high".
+   Keep the application's black/white and yellow-focus behaviour on top of
+   either theme. */
+:root[data-contrast="high"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --canvas: #ffffff;
+  --text: #000000;
+  --heading: #000000;
+  --muted: #000000;
+  --border: #000000;
+  --link: #004a99;
+  --link-hover: #002f66;
+  --nav-bg: #ffffff;
+  --nav-current: #004a99;
+  --header-bg: #000000;
+  --header-bg-hover: #1a1a1a;
+  --header-text: #ffffff;
+  --header-muted: #ffffff;
+  --code-bg: #f2f2f2;
+  --table-head: #e6e6e6;
+  --table-stripe: #e6e6e6;
+  --card-bg: #ffffff;
+  --admonition-bg: #f2f2f2;
+  --sidebar-bg: #e6e6e6;
+  --footer-bg: #000000;
+  --footer-text: #ffffff;
+  --footer-link: #66b2ff;
+  --search-bg: #ffffff;
+  --search-border: #000000;
+  --search-result-bg: #ffffff;
+  --search-mark: #ffff00;
+  --search-mark-text: #000000;
+}
+
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000000;
+  --surface: #000000;
+  --canvas: #000000;
+  --text: #ffffff;
+  --heading: #ffffff;
+  --muted: #ffffff;
+  --border: #ffffff;
+  --link: #66b2ff;
+  --link-hover: #a6d4ff;
+  --nav-bg: #000000;
+  --nav-current: #66b2ff;
+  --header-bg: #000000;
+  --header-bg-hover: #1a1a1a;
+  --header-text: #ffffff;
+  --header-muted: #ffffff;
+  --code-bg: #111111;
+  --table-head: #1a1a1a;
+  --table-stripe: #1a1a1a;
+  --card-bg: #000000;
+  --admonition-bg: #111111;
+  --sidebar-bg: #1a1a1a;
+  --footer-bg: #000000;
+  --footer-text: #ffffff;
+  --footer-link: #66b2ff;
+  --search-bg: #000000;
+  --search-border: #ffffff;
+  --search-result-bg: #000000;
+  --search-mark: #ffff00;
+  --search-mark-text: #000000;
+}
+
 /* Explicit choice from the header toggle. */
 :root[data-theme="dark"] {
   color-scheme: dark;

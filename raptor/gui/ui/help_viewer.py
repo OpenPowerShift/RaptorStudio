@@ -1,7 +1,7 @@
 """In-app help viewer for RAPTOR Studio.
 
-Renders the Asciidoctor-built help docs (new_docs/book.html, the tutorial
-book; docs/manual.html, the reference manual) inside a QtWebEngine view
+Renders the bundled Antora Help site (new_docs/site, or the extracted
+new_docs/help-site.zip in a wheel/installer) inside a QtWebEngine view
 instead of shelling out to the system browser, so Help behaves like part
 of the app:
 
@@ -31,7 +31,8 @@ from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QLineEdit,
                                QToolBar, QVBoxLayout, QWidget)
 
-from raptor.bundled import candidate_roots
+from raptor.bundled import candidate_roots, help_site_root
+from raptor.gui.ui import help_targets
 try:                                    # heavy optional dependency
     # Availability check only -- the names are re-imported locally at
     # their use sites (F401 is intentional here).
@@ -56,10 +57,15 @@ _UI_DIR = Path(__file__).resolve().parent
 
 
 def _doc_roots():
-    """Local doc roots, nearest-first: the checkout, then the install's data
-    directories (see `raptor.bundled`; when frozen, sys.prefix is
-    PyInstaller's bundle root, where the spec datas put new_docs/ and docs/)."""
-    return tuple(candidate_roots())
+    """Local doc roots, nearest-first: the Antora Help tree, then the
+    checkout/install data directories (see `raptor.bundled`; when frozen,
+    sys.prefix is PyInstaller's bundle root, where the spec datas put
+    new_docs/ and docs/)."""
+    roots = list(candidate_roots())
+    site = help_site_root()
+    if site is not None:
+        roots.insert(0, site)
+    return tuple(roots)
 
 
 #: The help documents we treat as "ours" (in-app navigation). Anything
@@ -490,23 +496,23 @@ if WEBENGINE_OK:
             # page is one click away.
             self._guide_btn = act("User Guide",
                                   "The User Guide: reliability simulation from scratch",
-                                  lambda: self.show_doc("book.html"))
+                                  lambda: self.show_doc(help_targets.GUIDE))
             self._manual_btn = act("Reference Manual",
                                    "The field-by-field reference "
                                    "(F1 jumps to the focused panel's section)",
-                                   lambda: self.show_doc("manual.html"))
+                                   lambda: self.show_doc(help_targets.MANUAL))
             self._formulas_btn = act("Formulas",
                                      "Reliability formulas quick reference "
                                      "— every reported metric as an "
                                      "equation, one page",
-                                     lambda: self.show_doc("formulas.html"))
+                                     lambda: self.show_doc(help_targets.FORMULAS))
 
             bar.addSeparator()
             self._back = act("←", "Back", lambda: self._view.back())
             self._fwd = act("→", "Forward", lambda: self._view.forward())
             self._reload = act("⟳", "Reload", lambda: self._view.reload())
             self._home = act("⌂", "Back to the User Guide (book)",
-                             lambda: self.show_doc("book.html"))
+                             lambda: self.show_doc(help_targets.GUIDE))
 
             spacer = QWidget()
             from PySide6.QtWidgets import QSizePolicy
@@ -613,6 +619,13 @@ if WEBENGINE_OK:
             if status == QWebEngineLoadingInfo.LoadStatus.LoadStartedStatus:
                 self._load_started()
             elif status == QWebEngineLoadingInfo.LoadStatus.LoadSucceededStatus:
+                # A new page starts with the CSS default; re-apply the app
+                # theme after every navigation, not only on the first viewer.
+                try:
+                    from raptor.gui.resources.design_tokens import ThemeManager
+                    self.refresh_theme(ThemeManager.instance().is_dark)
+                except Exception:             # pragma: no cover - non-GUI tests
+                    pass
                 self._document_loaded(True, info.url())
             elif status in (
                     QWebEngineLoadingInfo.LoadStatus.LoadFailedStatus,
@@ -778,15 +791,34 @@ if WEBENGINE_OK:
             manager = ThemeManager.instance()
             self._view.setZoomFactor(
                 max(1.0, min(2.0, manager.scale / 100.0)))
-            script = self._DARK_VARS_JS if dark else self._LIGHT_VARS_JS
+            theme = "dark" if dark else "light"
+            contrast = "high" if manager.high_contrast else "normal"
+            script = (
+                "document.documentElement.setAttribute('data-theme', "
+                + json.dumps(theme) + ");"
+                "document.documentElement.setAttribute('data-contrast', "
+                + json.dumps(contrast) + ");"
+            )
+            script += self._DARK_VARS_JS if dark else self._LIGHT_VARS_JS
             if manager.high_contrast:
                 script += self._HIGH_CONTRAST_JS[dark]
             self._view.page().runJavaScript(script)
 
 
 def _resolve_doc(name: str) -> Path | None:
-    """Find a bundled doc HTML (book.html / manual.html), nearest first.
-    Mirrors MainWindow._doc_candidates."""
+    """Find an Antora page first, then the legacy single-page HTML.
+
+    ``name`` is normally a path from ``help_targets`` such as
+    ``site/raptor-studio/reference/manual.html``.  The ``site/`` prefix is
+    resolved against the bundled Help tree; old names such as ``book.html``
+    still fall back to ``new_docs/``/``docs/`` for compatibility and tests.
+    """
+    site = help_site_root()
+    if site is not None:
+        rel = name[len("site/"):] if name.startswith("site/") else name
+        candidate = site / rel
+        if candidate.is_file():
+            return candidate
     for root in _DOC_ROOTS:
         for sub in ("docs", "new_docs"):
             candidate = root / sub / name

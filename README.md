@@ -232,13 +232,15 @@ analytical solver, engine design and development. Search is built in (Lunr), the
 phones and tablets, it has light and dark themes that follow the application, and every tutorial model is
 downloadable from its chapter.
 
-The same prose also ships inside the application: the **Help** ribbon tab opens the single-page User Guide,
-Reference Manual and Formulas built by `new_docs/tools/render_docs.sh`. To build the public site locally:
+The same prose also ships inside the application as an offline Antora Help bundle (`new_docs/help-site.zip`):
+the **Help** ribbon tab opens the same pages, with the same search, diagrams and theme. To build the public site
+locally:
 
 ```bash
 cd docs-site
 npm ci
 npm run build       # generate content + build build/site
+npm run build:app   # also build new_docs/help-site.zip for the app
 npm run check       # coverage, navigation and link checks
 npm run serve       # http://localhost:8080
 ```
@@ -302,7 +304,8 @@ pytest                        # unit + fast integration; add -m slow for UI swee
 
 [`CONTRIBUTING.md`](https://github.com/openpowershift/RaptorStudio/blob/main/CONTRIBUTING.md) describes the test tiers and the conventions for changing the engine.
 The public docs site is Antora: `cd docs-site && npm ci && npm run build` (see [`docs-site/README.md`](docs-site/README.md)).
-The in-app help HTML still renders with Ruby asciidoctor: `new_docs/tools/render_docs.sh` (see `new_docs/README.md`).
+The in-app Help now loads the offline Antora bundle (`npm run build:app`); the old single-page HTML remains as a
+fallback and for the MCP documentation sources.
 
 ### Repository layout
 

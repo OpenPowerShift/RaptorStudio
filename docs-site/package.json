@@ -9,6 +9,7 @@
   "scripts": {
     "content": "python3 tools/build_content.py",
     "build": "python3 tools/build_content.py && npx antora antora-playbook.yml",
+    "build:app": "npm run build && python3 tools/build_app_site.py",
     "check": "python3 tools/check_content.py && python3 tools/check_site.py",
     "serve": "npx http-server build/site -p 8080 -c-1"
   },

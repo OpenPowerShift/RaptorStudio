@@ -12,6 +12,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from raptor.gui.examples import EXAMPLES, TUTORIALS, thumbnail
+from raptor.gui.ui import help_targets
 
 pytestmark = pytest.mark.gui
 
@@ -146,7 +147,7 @@ def test_ai_assistant_is_a_top_level_file_view_link_to_the_docs(
     button = next(b for b in bs.findChildren(QPushButton, "BackstageNavItem")
                   if b.text() == "AI Assistant")
     button.click()
-    assert fired == [("manual.html", "ai-assistant")]
+    assert fired == [(help_targets.MCP, None)]
     assert not bs.isVisible()          # the help viewer replaces the view
 
 

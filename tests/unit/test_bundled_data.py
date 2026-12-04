@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 
 from raptor import bundled
@@ -34,6 +35,23 @@ def test_data_root_finds_an_install_prefix(tmp_path, monkeypatch):
         assert bundled.data_root() == tmp_path.resolve()
     finally:
         bundled.data_root.cache_clear()
+
+
+def test_help_site_zip_is_extracted(tmp_path, monkeypatch):
+    """The wheel ships one archive; the viewer gets a real file tree."""
+    archive = tmp_path / "new_docs" / "help-site.zip"
+    archive.parent.mkdir(parents=True)
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("raptor-studio/index.html", "<html>help</html>")
+    monkeypatch.setattr(bundled, "_CHECKOUT", tmp_path / "site-packages")
+    monkeypatch.setattr(sys, "prefix", str(tmp_path))
+    bundled.help_site_root.cache_clear()
+    try:
+        root = bundled.help_site_root()
+        assert root is not None
+        assert (root / "raptor-studio" / "index.html").is_file()
+    finally:
+        bundled.help_site_root.cache_clear()
 
 
 def test_tutorial_models_are_examples():

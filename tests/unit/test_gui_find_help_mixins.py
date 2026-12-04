@@ -16,6 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QInputDialog  # noqa: E402
 
 from raptor.core.fileio.rbd import load_rbd  # noqa: E402
+from raptor.gui.ui import help_targets
 from raptor.gui.ui.main_window import MainWindow  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -225,4 +226,4 @@ def test_context_help_defaults_to_the_manual_front_page(window, monkeypatch):
     monkeypatch.setattr(window, "_open_doc", lambda *a: calls.append(a))
     monkeypatch.setattr(QApplication, "focusWidget", staticmethod(lambda: None))
     window._open_context_help()
-    assert calls[0][0] == "manual.html"
+    assert calls[0][0] == help_targets.MANUAL

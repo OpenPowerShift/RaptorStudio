@@ -4,7 +4,7 @@ Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
 
-from raptor.gui.ui import msgbox
+from raptor.gui.ui import help_targets, msgbox
 from raptor.bundled import candidate_roots
 import os
 import platform
@@ -107,7 +107,7 @@ class HelpMixin(_Base):
         msg.setText(
             f"{name} was not found next to the application.\n\n"
             "The documentation ships separately — see the repository's "
-            "new_docs/ (book) and docs/ (manual) folders.")
+            "new_docs/ (Help site) and docs/ (reference) folders.")
         msg.setModal(False)
         msg.show()
         self._statusbar.showMessage(f"{name} not found", 6000)
@@ -204,4 +204,4 @@ class HelpMixin(_Base):
         if anchor is None and self._ribbon.tab_bar.currentIndex() \
                 == getattr(self, "_simulate_page_index", -1):
             anchor = self._HELP_ANCHORS["Simulate"]
-        self._open_doc("manual.html", anchor)
+        self._open_doc(help_targets.MANUAL, anchor)

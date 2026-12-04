@@ -64,12 +64,15 @@ navigation. Build it with:
     cd docs-site
     npm ci
     npm run build
+    npm run build:app   # new_docs/help-site.zip for the in-app Help
     npm run check
 
 The Antora content is generated from the canonical files here and in
 `docs/`; `docs-site/tools/build_content.py` is the map and
-`docs-site/README.md` explains the layout. The in-app Help viewer still
-uses the single-page `book.html` built below.
+`docs-site/README.md` explains the layout. The in-app Help viewer loads the
+offline bundle produced by `npm run build:app` (`new_docs/help-site.zip`);
+the single-page `book.html` built below remains as a fallback and for MCP
+document sources.
 
 ## Application reference manual (separate from the book)
 

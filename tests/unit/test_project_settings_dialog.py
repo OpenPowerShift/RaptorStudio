@@ -21,6 +21,7 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from raptor.gui.ui import help_targets
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox,
                                QComboBox, QDialog, QFormLayout, QLabel,
                                QLineEdit, QPushButton, QSpinBox)
@@ -133,7 +134,7 @@ def test_help_opens_the_project_settings_section(win, monkeypatch):
                         if b.text() == "Help")
         help_btn.click()
     _run_dialog(monkeypatch, win, press_help, QDialog.DialogCode.Rejected)
-    assert opened == [("manual.html", "system-settings")]
+    assert opened == [(help_targets.MANUAL, "system-settings")]
 
 
 def test_cancel_discards_every_change(win, monkeypatch):
