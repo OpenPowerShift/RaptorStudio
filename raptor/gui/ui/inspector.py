@@ -279,6 +279,10 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
             0: ("⏺ General", "Colours and font for this canvas "
                 "annotation"),
         },
+        "multi": {
+            0: ("⏺ Selection", "Fields shared by every selected element; "
+                "an edit applies to all of them as one undo step"),
+        },
     }
 
     def __init__(self, parent=None):
@@ -740,6 +744,292 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
                 self._populate_node(n)
                 return
         self._header.setText(f"Node {node_id} — not found")
+
+    def show_multi(self, kind: str, ids: list[int], source: dict,
+                   view) -> None:
+        """Shared fields for a same-kind multi-selection (#355).
+
+        A field common to every selected element is shown; a differing
+        value is an empty box marked Mixed and is left alone unless typed
+        in. Apply runs the batch as one undo macro."""
+        ids = [int(i) for i in ids if int(i) in source]
+        if not ids:
+            return
+        self._current_target = ("multi", 0)
+        self._multi_kind = kind
+        self._multi_ids = ids
+        self._multi_source = source
+        self._multi_view = view
+        self._begin_populate()
+        self._configure_tabs("multi")
+        one, many = {
+            "block": ("block", "blocks"), "node": ("node", "nodes"),
+            "event": ("event", "events"),
+            "hier": ("hierarchy", "hierarchies")}[kind]
+        self._header.setText(
+            f"{len(ids)} {one if len(ids) == 1 else many} selected")
+        w = self._scroll_general.widget()
+        layout = cast(QVBoxLayout, req(w).layout())
+        self._clear_tab(self._scroll_general)
+        form = QFormLayout()
+        form.setHorizontalSpacing(SPACING["md"])
+        form.setVerticalSpacing(SPACING["xs"])
+        self._multi_error = QLabel("")
+        self._multi_error.setWordWrap(True)
+        self._multi_error.setStyleSheet(
+            f"color: {active_colour()['failed']};")
+        if kind == "block":
+            self._build_multi_blocks(ids, source, view, form)
+        elif kind == "node":
+            edit = self._multi_line(
+                form, "Required good paths (k)", "good_paths", ids, source,
+                integer=True)
+
+            def node_k() -> int:
+                raw = float(edit.text())
+                if not raw.is_integer():
+                    raise ValueError(
+                        "Required good paths must be a whole number")
+                value = int(raw)
+                if value < 1:
+                    raise ValueError("Required good paths must be at least 1")
+                return value
+            self._multi_apply_button(
+                form, "node", ids, source, view,
+                lambda nid, obj: view.set_node_good_paths(nid, node_k()),
+                validate=node_k)
+        elif kind == "event":
+            edit = self._multi_line(
+                form, "Success probability", "fail_mean", ids, source)
+
+            def event_p() -> float:
+                value = float(edit.text())
+                if not 0.0 <= value <= 1.0:
+                    raise ValueError(
+                        "Success probability must be between 0 and 1")
+                return value
+            self._multi_apply_button(
+                form, "event", ids, source, view,
+                lambda eid, obj: view.set_event_field(eid, "param", event_p()),
+                validate=event_p)
+        else:
+            form.addRow(QLabel(
+                "Hierarchies have no shared editable field beyond their "
+                "name; use Mass Edit for a rename."))
+        form.addRow(self._multi_error)
+        layout.insertLayout(0, form)
+        self._restore_tab()
+        self._apply_read_only()
+
+    def show_multi_mixed(self, view, kinds) -> None:
+        """A selection spanning element kinds: say what is selected and
+        point at Mass Edit, which already handles mixed kinds."""
+        self._current_target = ("multi", 0)
+        self._multi_kind = "mixed"
+        self._multi_ids = []
+        self._multi_source = {}
+        self._multi_view = view
+        self._begin_populate()
+        self._configure_tabs("multi")
+        self._header.setText("Mixed selection")
+        self._clear_tab(self._scroll_general)
+        w = self._scroll_general.widget()
+        layout = cast(QVBoxLayout, req(w).layout())
+        counts = ", ".join(
+            f"{len(ids)} {kind}{'s' if len(ids) != 1 else ''}"
+            for kind, ids in kinds)
+        label = QLabel(
+            f"Selected: {counts}. Inspector edits need one kind at a time "
+            "(blocks with blocks, nodes with nodes); Data ▸ Mass Edit "
+            "handles a mixed selection.")
+        label.setWordWrap(True)
+        layout.insertWidget(0, label)
+        self._restore_tab()
+        self._apply_read_only()
+
+    @staticmethod
+    def _common_value(items, attr):
+        values = [getattr(o, attr, None) for o in items]
+        first = values[0] if values else None
+        return first if all(v == first for v in values) else None
+
+    def _multi_line(self, form, label: str, attr: str, ids: list[int],
+                    source: dict, *, index: int | None = None,
+                    integer: bool = False,
+                    apply=None) -> QLineEdit:
+        items = [source[i] for i in ids if i in source]
+        if index is None:
+            common = self._common_value(items, attr)
+        else:
+            values = []
+            for obj in items:
+                seq = list(getattr(obj, attr, []) or [])
+                values.append(seq[index] if index < len(seq) else 0.0)
+            common = values[0] if values and all(
+                v == values[0] for v in values) else None
+        edit = QLineEdit()
+        if common is None:
+            edit.setPlaceholderText("Mixed")
+        else:
+            edit.setText(str(int(common) if integer else common))
+        edit.setToolTip("Empty leaves each element's value unchanged")
+        form.addRow(f"{label}:", edit)
+        return edit
+
+    def _multi_apply_button(self, form, kind, ids, source, view,
+                            apply, validate=None) -> None:
+        button = QPushButton(f"Apply to {len(ids)} {kind}s")
+        error = self._multi_error
+
+        def run():
+            begun = False
+            try:
+                if validate is not None:
+                    validate()
+                view._stack.beginMacro(f"Edit {len(ids)} {kind}s")
+                begun = True
+                for oid in ids:
+                    apply(oid, source.get(oid))
+            except (TypeError, ValueError):
+                error.setText("Enter a number before applying.")
+                return
+            finally:
+                if begun:
+                    view._stack.endMacro()
+            error.setText("")
+            self.show_multi(kind, ids, source, view)
+
+        button.clicked.connect(run)
+        form.addRow(button)
+
+    def _build_multi_blocks(self, ids, source, view, form) -> None:
+        from raptor.core.distro_rules import DISTRO_NAMES
+
+        items = [source[i] for i in ids if i in source]
+        common_fail = self._common_value(items, "fail_distro")
+        fail_combo = QComboBox()
+        if common_fail is None:
+            fail_combo.addItem("Mixed", None)
+        for code in sorted(DISTRO_NAMES):
+            fail_combo.addItem(DISTRO_NAMES[code], code)
+        if common_fail is not None:
+            fail_combo.setCurrentIndex(max(fail_combo.findData(common_fail), 0))
+        common_rep = self._common_value(items, "repair_distro")
+        rep_combo = QComboBox()
+        if common_rep is None:
+            rep_combo.addItem("Mixed", None)
+        for code in sorted(DISTRO_NAMES):
+            rep_combo.addItem(DISTRO_NAMES[code], code)
+        if common_rep is not None:
+            rep_combo.setCurrentIndex(max(rep_combo.findData(common_rep), 0))
+        form.addRow("Failure distribution:", fail_combo)
+        fail_edits = [self._multi_line(
+            form, f"Failure param {i + 1}", "fail_values", ids, source,
+            index=i) for i in range(3)]
+        form.addRow("Repair distribution:", rep_combo)
+        repair_edits = [self._multi_line(
+            form, f"Repair param {i + 1}", "repair_values", ids, source,
+            index=i) for i in range(3)]
+
+        common_spare = self._common_value(items, "sparing_type")
+        spare_combo = QComboBox()
+        if common_spare is None:
+            spare_combo.addItem("Mixed", None)
+        labels = (("None — repair in place", "NONE"),
+                  ("Spare pool", "SPARE_POOL"),
+                  ("Infinite spares", "INFINITE"),
+                  ("Custom stock", "CUSTOM"),
+                  ("Resource", "RESOURCE"),
+                  ("Cold pool", "COLD_POOL"))
+        for label, name in labels:
+            spare_combo.addItem(label, name)
+        if common_spare is not None:
+            spare_combo.setCurrentIndex(max(
+                spare_combo.findData(common_spare.name), 0))
+        form.addRow("Sparing:", spare_combo)
+        pm_edit = self._multi_line(form, "PM frequency", "pm_freq",
+                                   ids, source)
+        error = self._multi_error
+        # Snapshot the boxes as BUILT, before the user edits them. Taking
+        # this at Apply time compares each box with itself.
+        fail_initial = [edit.text() for edit in fail_edits]
+        repair_initial = [edit.text() for edit in repair_edits]
+        apply_btn = QPushButton(f"Apply to {len(ids)} blocks")
+        apply_btn.clicked.connect(
+            lambda: self._apply_multi_blocks(
+                ids, source, view, fail_combo, fail_edits, fail_initial,
+                rep_combo, repair_edits, repair_initial, spare_combo,
+                pm_edit, error))
+        form.addRow(apply_btn)
+
+    def _apply_multi_blocks(self, ids, source, view, fail_combo, fail_edits,
+                            fail_initial, rep_combo, repair_edits,
+                            repair_initial, spare_combo, pm_edit,
+                            error) -> None:
+        def number(edit) -> float | None:
+            text = edit.text().strip()
+            if not text:
+                return None
+            try:
+                return float(text)
+            except ValueError:
+                raise ValueError(f"{edit.text()!r} is not a number") from None
+
+        # A distribution change seeds valid parameters of its own. A
+        # parameter box the user did not touch still holds the OLD
+        # distribution's number; applying it would overwrite the seed (a
+        # Weibull shape 2 became an Exponential mean of 2). Compare each
+        # box with the value it was built with and skip untouched ones.
+        try:
+            fail_code = fail_combo.currentData()
+            rep_code = rep_combo.currentData()
+            spare = spare_combo.currentData()
+            pm = number(pm_edit)
+            fail_values = [number(edit) for edit in fail_edits]
+            repair_values = [number(edit) for edit in repair_edits]
+        except ValueError as exc:
+            error.setText(str(exc))
+            return
+        error.setText("")
+        view._stack.beginMacro(f"Edit {len(ids)} blocks")
+        try:
+            for bid in ids:
+                block = source.get(bid)
+                if block is None:
+                    continue
+                if fail_code is not None and block.fail_distro != fail_code:
+                    view.change_block_dist(bid, "F", int(fail_code))
+                    block = source.get(bid, block)
+                if rep_code is not None and block.repair_distro != rep_code:
+                    view.change_block_dist(bid, "R", int(rep_code))
+                    block = source.get(bid, block)
+                for index, value in enumerate(fail_values):
+                    if value is None or fail_edits[index].text() == fail_initial[index]:
+                        continue
+                    values = list(block.fail_values)
+                    while len(values) <= index:
+                        values.append(0.0)
+                    if values[index] != value:
+                        values[index] = value
+                        view.set_block_fail_params(bid, values)
+                        block = source.get(bid, block)
+                for index, value in enumerate(repair_values):
+                    if value is None or repair_edits[index].text() == repair_initial[index]:
+                        continue
+                    values = list(block.repair_values)
+                    while len(values) <= index:
+                        values.append(0.0)
+                    if values[index] != value:
+                        values[index] = value
+                        view.set_block_repair_params(bid, values)
+                        block = source.get(bid, block)
+                if spare is not None and block.sparing_type.name != spare:
+                    view.set_block_sparing_type(bid, str(spare))
+                if pm is not None and block.pm_freq != pm:
+                    view.set_block_pm_freq(bid, pm)
+        finally:
+            view._stack.endMacro()
+        self.show_multi("block", ids, source, view)
 
     def _clear_tab(self, scroll: QScrollArea):
         if scroll is getattr(self, "_scroll_general", None):

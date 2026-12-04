@@ -78,7 +78,10 @@ image::app-first-look.png[The RAPTOR Studio main window]
   chooses elements by kind, tag and a `*` / `?` name pattern, so a large
   model can be narrowed without scrolling the tree.
 * **Canvas** (centre): your diagram. You draw here.
-* **Inspector** (right): details of whatever you select.
+* **Inspector** (right): details of whatever you select. With several
+  blocks, nodes or events selected, it shows the fields they share;
+  differing values read *Mixed* and Apply changes all of them in one undo
+  step.
 * **Data Tables** (bottom): a spreadsheet-like view of all blocks,
   nodes, and events. Fast for typing many numbers.
 * **Results** (bottom): appears after you run a simulation.

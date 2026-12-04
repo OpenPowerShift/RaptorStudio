@@ -3,7 +3,7 @@
 Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 
 
@@ -42,6 +42,7 @@ class SelectionMixin(_Base):
     def _queue_inspector_selection(self, kind: str, oid: int) -> None:
         """Queue one Inspector rebuild on the debounce timer (see
         `_on_canvas_block_selected`)."""
+        self._pending_multi_selection = False
         if kind == "block":
             self._pending_block_selection = int(oid)
             self._pending_inspector_selection = None
@@ -49,6 +50,30 @@ class SelectionMixin(_Base):
             self._pending_block_selection = None
             self._pending_inspector_selection = (kind, int(oid))
         self._inspector_select_timer.start()
+
+    def _queue_multi_selection(self) -> None:
+        """Queue the shared-fields Inspector for a multi-element click."""
+        self._pending_multi_selection = True
+        self._pending_block_selection = None
+        self._pending_inspector_selection = None
+        self._inspector_select_timer.start()
+
+    def _show_multi_inspector(self) -> None:
+        view = self._diagram_dock.view
+        blocks, nodes, events, hiers = view.selected_elements()
+        kinds = [(k, ids) for k, ids in
+                 (("block", blocks), ("node", nodes), ("event", events),
+                  ("hier", hiers)) if ids]
+        if not kinds:
+            return
+        if len(kinds) > 1:
+            self._inspector.show_multi_mixed(view, kinds)
+            return
+        kind, ids = kinds[0]
+        source_map = {"block": view.blocks, "node": view.nodes,
+                      "event": view.events, "hier": view.hiers}
+        source = cast(dict[int, Any], source_map[kind])
+        self._inspector.show_multi(kind, ids, source, view)
 
     def _on_canvas_block_selected(self, block_id: int, _name: str):
         """Queue the Inspector rebuild instead of doing it in the click.
@@ -59,7 +84,10 @@ class SelectionMixin(_Base):
         the element the user stopped on; the click itself returns at once
         and the canvas repaint is not queued behind seven tab builders.
         """
-        self._queue_inspector_selection("block", block_id)
+        if self._diagram_dock.view.selected_element_count() > 1:
+            self._queue_multi_selection()
+        else:
+            self._queue_inspector_selection("block", block_id)
         results = getattr(self, "_results", None)
         if results is not None:
             results.highlight_element("block", block_id)
@@ -67,8 +95,13 @@ class SelectionMixin(_Base):
     def _flush_canvas_block_selection(self) -> None:
         bid = self._pending_block_selection
         other = self._pending_inspector_selection
+        multi = getattr(self, "_pending_multi_selection", False)
         self._pending_block_selection = None
         self._pending_inspector_selection = None
+        self._pending_multi_selection = False
+        if multi:
+            self._show_multi_inspector()
+            return
         v = self._diagram_dock.view
         # The model may have been rebuilt (level change, reopen) while the
         # click was queued; a stale id must not show another model's block.
@@ -93,15 +126,22 @@ class SelectionMixin(_Base):
     def _cancel_pending_block_selection(self) -> None:
         self._pending_block_selection = None
         self._pending_inspector_selection = None
+        self._pending_multi_selection = False
         self._inspector_select_timer.stop()
 
     def _on_canvas_node_selected(self, node_id: int, _name: str):
         # Same coalescing as a block: a node's Inspector rebuild is the
         # heavier of the two (its Dependency tab lists every block).
-        self._queue_inspector_selection("node", node_id)
+        if self._diagram_dock.view.selected_element_count() > 1:
+            self._queue_multi_selection()
+        else:
+            self._queue_inspector_selection("node", node_id)
 
     def _on_canvas_event_selected(self, event_id: int):
-        self._queue_inspector_selection("event", event_id)
+        if self._diagram_dock.view.selected_element_count() > 1:
+            self._queue_multi_selection()
+        else:
+            self._queue_inspector_selection("event", event_id)
 
     def _select_canvas_item(self, item) -> None:
         """Select `item` alone and centre the view on it -- shared by

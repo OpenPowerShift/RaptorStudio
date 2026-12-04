@@ -5313,6 +5313,14 @@ O arquivo do modelo não é alterado.</translation>
       <translation>⏣ Custos</translation>
     </message>
     <message>
+      <source>Mixed selection</source>
+      <translation>Seleção mista</translation>
+    </message>
+    <message>
+      <source>Empty leaves each element's value unchanged</source>
+      <translation>Vazio mantém o valor de cada elemento</translation>
+    </message>
+    <message>
       <source>Marks this hierarchy as phased -- shown hatched on the canvas. A hierarchy has no per-phase values of its own; this flags that its CONTENTS change between phases.</source>
       <translation>Marca esta hierarquia como faseada -- exibida hachurada no diagrama. Uma hierarquia não tem valores próprios por fase; isto indica que seu CONTEÚDO muda entre fases.</translation>
     </message>
@@ -5333,8 +5341,20 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Abra ou crie um modelo e selecione um bloco, nó, evento ou hierarquia para ver suas propriedades aqui.</translation>
     </message>
     <message>
+      <source>Mixed</source>
+      <translation>Misto</translation>
+    </message>
+    <message>
       <source>Mode</source>
       <translation>Modo</translation>
+    </message>
+    <message>
+      <source>Enter a number before applying.</source>
+      <translation>Digite um número antes de aplicar.</translation>
+    </message>
+    <message>
+      <source>Hierarchies have no shared editable field beyond their name; use Mass Edit for a rename.</source>
+      <translation>Hierarquias não têm campo editável compartilhado além do nome; use Edição em massa para renomear.</translation>
     </message>
     <message>
       <source> px</source>
@@ -8617,6 +8637,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Dependências</translation>
     </message>
     <message>
+      <source>PM frequency</source>
+      <translation>Frequência de MP</translation>
+    </message>
+    <message>
       <source>Parent level</source>
       <translation>Nível superior</translation>
     </message>
@@ -8725,6 +8749,34 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Cores e fonte desta anotação do diagrama</translation>
     </message>
     <message>
+      <source>⏺ Selection</source>
+      <translation>⏺ Seleção</translation>
+    </message>
+    <message>
+      <source>Fields shared by every selected element; an edit applies to all of them as one undo step</source>
+      <translation>Campos compartilhados por todos os elementos selecionados; uma edição se aplica a todos em uma única etapa de desfazer</translation>
+    </message>
+    <message>
+      <source>None — repair in place</source>
+      <translation>Nenhum — reparo no local</translation>
+    </message>
+    <message>
+      <source>Spare pool</source>
+      <translation>Pool de sobressalentes</translation>
+    </message>
+    <message>
+      <source>Infinite spares</source>
+      <translation>Sobressalentes infinitos</translation>
+    </message>
+    <message>
+      <source>Custom stock</source>
+      <translation>Estoque personalizado</translation>
+    </message>
+    <message>
+      <source>Cold pool</source>
+      <translation>Pool frio</translation>
+    </message>
+    <message>
       <source>Home</source>
       <translation>Início</translation>
     </message>
@@ -8739,6 +8791,26 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Per failure</source>
       <translation>Por falha</translation>
+    </message>
+    <message>
+      <source>Required good paths (k)</source>
+      <translation>Caminhos bons necessários (k)</translation>
+    </message>
+    <message>
+      <source>Success probability</source>
+      <translation>Probabilidade de sucesso</translation>
+    </message>
+    <message>
+      <source>Required good paths must be a whole number</source>
+      <translation>Os caminhos bons necessários devem ser um número inteiro</translation>
+    </message>
+    <message>
+      <source>Required good paths must be at least 1</source>
+      <translation>Os caminhos bons necessários devem ser pelo menos 1</translation>
+    </message>
+    <message>
+      <source>Success probability must be between 0 and 1</source>
+      <translation>A probabilidade de sucesso deve estar entre 0 e 1</translation>
     </message>
     <message>
       <source>Logistics Delay Time (LDT): time spent waiting for parts, technicians, or transport -- separate from the repair work itself.
@@ -8935,22 +9007,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>No data? Say what share is repaired by a given age (one in ten by 100 hours, half by 300) and fit a Weibull, lognormal or exponential law to the answers.</source>
       <translation>Sem dados? Informe que parcela é reparada até uma certa idade (uma em dez até 100 horas, metade até 300) e ajuste uma lei de Weibull, lognormal ou exponencial às respostas.</translation>
-    </message>
-    <message>
-      <source>None — repair in place</source>
-      <translation>Nenhum — reparo no local</translation>
-    </message>
-    <message>
-      <source>Spare pool</source>
-      <translation>Pool de sobressalentes</translation>
-    </message>
-    <message>
-      <source>Infinite spares</source>
-      <translation>Sobressalentes infinitos</translation>
-    </message>
-    <message>
-      <source>Custom stock</source>
-      <translation>Estoque personalizado</translation>
     </message>
     <message>
       <source>Spare Stock</source>
