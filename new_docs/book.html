@@ -64,8 +64,9 @@
 <li><a href="#_run_it_3">4.6. Run it</a></li>
 <li><a href="#_check_yourself_4">4.7. Check yourself</a></li>
 <li><a href="#_exercise_3">4.8. Exercise</a></li>
-<li><a href="#_a_dependent_block_also_breaks_the_path_it_sits_on">4.9. A dependent block also breaks the path it sits on</a></li>
-<li><a href="#_what_you_learned_3">4.10. What you learned</a></li>
+<li><a href="#_when_a_dependency_helps">4.9. When a dependency helps</a></li>
+<li><a href="#_a_dependent_block_also_breaks_the_path_it_sits_on">4.10. A dependent block also breaks the path it sits on</a></li>
+<li><a href="#_what_you_learned_3">4.11. What you learned</a></li>
 </ul>
 </li>
 <li><a href="#ch-voting">5. Voting: A Drone That Survives Losing Motors</a>
@@ -2114,7 +2115,24 @@ notice in the first place.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_a_dependent_block_also_breaks_the_path_it_sits_on">4.9. A dependent block also breaks the path it sits on</h3>
+<h3 id="_when_a_dependency_helps">4.9. When a dependency helps</h3>
+<div class="paragraph">
+<p>The Espresso example shows a dependency that hurts: the backup is Idle
+exactly when it is needed. A dependency can also be the right model.</p>
+</div>
+<div class="paragraph">
+<p>Suppose a cooling pump cannot fail while its power supply is down: with
+no power there is nothing to overheat and no failure can occur. Put a
+block on the power path to represent the supply, make the pump depend on
+that block, and set the dependency to <strong>100% Idle</strong>. While power is up
+the pump runs normally; while the supply block is down the pump is Idle
+and its failure clock stops. When power returns, the pump resumes where
+it left off. That is not redundancy — it is the physical constraint,
+stated in the model.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_a_dependent_block_also_breaks_the_path_it_sits_on">4.10. A dependent block also breaks the path it sits on</h3>
 <div class="paragraph">
 <p>Idle does not mean "out of the way". An Idle block is not carrying
 anything, so <strong>the path through it is broken for as long as it is Idle</strong>.
@@ -2157,7 +2175,7 @@ the dependency badge (<strong>D</strong>) on the canvas to see what a block foll
 </div>
 </div>
 <div class="sect2">
-<h3 id="_what_you_learned_3">4.10. What you learned</h3>
+<h3 id="_what_you_learned_3">4.11. What you learned</h3>
 <div class="ulist">
 <ul>
 <li>
