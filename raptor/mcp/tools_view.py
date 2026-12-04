@@ -22,6 +22,7 @@ from raptor.mcp.server import mcp
 def render_diagram(
     model_id: str,
     level: int = 0,
+    hierarchy: str | None = None,
     zoom_to: list[str] | None = None,
     margin: float = 12.0,
     highlight: list[str] | None = None,
@@ -35,8 +36,9 @@ def render_diagram(
     `level` is a **hierarchy id**, not a depth index: 0 renders the whole
     model (home level); to render inside a hierarchy pass its id, e.g. the
     hierarchy `id=900` is `level=900` (read hierarchy ids from
-    `describe_model`).  Passing `1`/`2` is a common mistake and reports
-    the available ids.
+    `list_hierarchies` or `describe_model`).  `hierarchy` selects one by
+    name or id instead; give one or the other. Passing `1`/`2` as a level
+    is a common mistake and reports the available ids.
 
     `zoom_to` frames a **close-up** on one or more named/id'd elements
     (block/node/event/hierarchy) **within the current `level`** (it does
@@ -65,6 +67,14 @@ def render_diagram(
     """
     ws = context.workspace()
     handle = ws.get(model_id)
+    if hierarchy is not None:
+        if level:
+            raise ValueError("give `level` or `hierarchy`, not both")
+        from raptor.api.build import resolve_element
+        section, row = resolve_element(handle.rbd, hierarchy)
+        if section != "HIERARCHY_DATA":
+            raise ValueError(f"{hierarchy!r} is not a hierarchy")
+        level = int(float(row.get("ID", 0) or 0))
 
     from raptor.api.render import render_diagram as _render
     from raptor.api.run import model_hash as _model_hash

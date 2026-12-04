@@ -9830,7 +9830,7 @@ diagram.</p>
 full tool catalogue, and worked examples.</p>
 </div>
 <div class="paragraph">
-<p>The server exposes <strong>109 tools</strong> (including the <code>ping</code> health check), a set of
+<p>The server exposes <strong>111 tools</strong> (including the <code>ping</code> health check), a set of
 resources, and three prompts. A standalone guide to installing, connecting,
 concepts and task recipes is <code>docs/MCP.md</code>; the exhaustive, generated
 catalogue of every tool, parameter, return field and example is
@@ -10357,8 +10357,8 @@ output, which is handy in scripts.</p>
 <li>
 <p><strong>Check the tool list.</strong> Ask your assistant "What RAPTOR tools do you
 have?" or, in the MCP Inspector, click <strong>Tools</strong>. You should see the tools
-listed below: 109 including <code>render_diagram</code>, <code>render_diagram_svg</code> and
-<code>ping</code>, or 108 when <code>--no-render</code> hides the PNG diagram tool.</p>
+listed below: 111 including <code>render_diagram</code>, <code>render_diagram_svg</code> and
+<code>ping</code>, or 110 when <code>--no-render</code> hides the PNG diagram tool.</p>
 </li>
 <li>
 <p><strong>Ping the server.</strong> Ask the assistant to "ping RAPTOR" or call the <code>ping</code>
@@ -10481,6 +10481,12 @@ you need the exact argument shape.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Read back the model: counts and topology (<code>summary</code>), or every element
   including links (from/to + <code>nom_flow</code>/<code>max_flow</code>), node <code>type</code>/<code>k</code>/<code>n</code>/
   <code>full_flow</code>/<code>div_flow</code>, and system settings (<code>full</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_hierarchies</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List every hierarchy level with its id, name, parent id, depth and block
+  count. Use the id as <code>parent</code>/<code>level</code> or as <code>Hier:&lt;id&gt;</code>; id 0 is the top
+  level.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>get_element</code></p></td>
@@ -10716,6 +10722,13 @@ you need the exact argument shape.</p>
   free. An attached end stops at its target&#8217;s edge, not its centre. Styling (colours, border,
   font, <code>line_style</code>) goes in <code>style</code>. Annotations exist only in <code>.rbds</code>;
   <code>.rbd</code> export drops them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add_comment_note</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Turn an element&#8217;s stored Comment into a canvas text note with a
+  <code>comment_of</code> link, as the GUI does. One note per element; calling again
+  returns the existing note id. Works for blocks, nodes, events and
+  hierarchies.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_annotations</code></p></td>
@@ -11057,7 +11070,8 @@ you need the exact argument shape.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>render_diagram_svg</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Draw one level as SVG text without Qt. Same <code>level</code>/<code>zoom_to</code>/<code>margin</code>/
-  <code>highlight</code>/<code>include_annotations</code> options as <code>render_diagram</code>. Available
+  <code>highlight</code>/<code>include_annotations</code> options as <code>render_diagram</code>, plus
+  <code>hierarchy</code> to select a level by name or id instead of <code>level</code>. Available
   even when <code>--no-render</code> hides the PNG tool, and useful when SVG text is
   easier to inspect than an image. Fonts are not measured, so long names
   are shortened (the full name is in each element&#8217;s <code>&lt;title&gt;</code>). With

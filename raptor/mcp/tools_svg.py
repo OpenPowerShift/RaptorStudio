@@ -22,9 +22,10 @@ INLINE_SVG_BYTES = 200_000
 
 @mcp.tool(annotations=READ_ONLY("Render diagram as SVG"))
 @guarded
-def render_diagram_svg(
+def render_diagram_svg(  # noqa: C901 - the layer/selector branches
     model_id: str,
     level: int = 0,
+    hierarchy: str | None = None,
     zoom_to: list[str] | None = None,
     margin: float = 12.0,
     highlight: list[str] | None = None,
@@ -64,6 +65,7 @@ def render_diagram_svg(
     `stale_warning`): the layer shows the old run on the new model.
 
     `level` is 0 for the top level or a **hierarchy id** (not a depth).
+    `hierarchy` selects one by name or id instead; give one or the other.
     `zoom_to` frames the named elements on that level, padded by `margin`
     scene units; `highlight` outlines them. A selector is a name, a bare id
     or `"Kind:id"`.
@@ -75,6 +77,14 @@ def render_diagram_svg(
     """
     ws = context.workspace()
     handle = ws.get(model_id)
+    if hierarchy is not None:
+        if level:
+            raise ValueError("give `level` or `hierarchy`, not both")
+        from raptor.api.build import resolve_element
+        section, row = resolve_element(handle.rbd, hierarchy)
+        if section != "HIERARCHY_DATA":
+            raise ValueError(f"{hierarchy!r} is not a hierarchy")
+        level = int(float(row.get("ID", 0) or 0))
 
     from raptor.api.run import model_hash as _model_hash
     from raptor.render.svg import render_svg

@@ -388,6 +388,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Refuse tools that create, edit or delete models or export files. Opening, analysing and simulating stay allowed.",
     )
     p.add_argument(
+        "--check",
+        action="store_true",
+        default=False,
+        help="Start the server in-process, list its tools and exit. "
+             "Useful for diagnosing a stale launcher or a handshake hang.")
+    p.add_argument(
         "--no-render",
         action="store_true",
         default=False,
@@ -557,10 +563,39 @@ def _import_tools(args: argparse.Namespace) -> None:
 # CLI entry point
 # ---------------------------------------------------------------------------
 
+def _self_check(args: argparse.Namespace) -> int:
+    """`raptor-studio-mcp --check`: prove the launcher, SDK and tools load."""
+    import asyncio
+    import importlib.metadata
+    import pathlib
+    import sys
+
+    _import_tools(args)
+    try:
+        tools = asyncio.run(mcp.list_tools())
+    except Exception as exc:  # noqa: BLE001 - report, do not traceback
+        print(f"raptor-mcp: tool listing failed: {exc}", file=sys.stderr)
+        return 1
+    package = pathlib.Path(__file__).resolve().parent.parent
+    try:
+        version = importlib.metadata.version("raptor-studio")
+    except importlib.metadata.PackageNotFoundError:
+        version = "unknown"
+    print(f"interpreter: {sys.executable}")
+    print(f"package: {package}")
+    print(f"version: {version}")
+    print(f"tools: {len(tools)}")
+    print("check: ok")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point for ``raptor-studio-mcp`` and ``python -m raptor.mcp``."""
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.check:
+        return _self_check(args)
 
     if args.transport == "http":
         from raptor.mcp import http_transport

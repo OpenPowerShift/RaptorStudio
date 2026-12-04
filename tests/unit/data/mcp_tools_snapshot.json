@@ -41,6 +41,17 @@
    "name"
   ]
  },
+ "add_comment_note": {
+  "params": [
+   "element",
+   "location",
+   "model_id"
+  ],
+  "required": [
+   "element",
+   "model_id"
+  ]
+ },
  "add_elements": {
   "params": [
    "elements",
@@ -730,6 +741,14 @@
   "params": [],
   "required": []
  },
+ "list_hierarchies": {
+  "params": [
+   "model_id"
+  ],
+  "required": [
+   "model_id"
+  ]
+ },
  "list_models": {
   "params": [
    "include_examples",
@@ -973,6 +992,7 @@
  },
  "render_diagram": {
   "params": [
+   "hierarchy",
    "highlight",
    "include_annotations",
    "level",
@@ -989,6 +1009,7 @@
  },
  "render_diagram_svg": {
   "params": [
+   "hierarchy",
    "highlight",
    "include_annotations",
    "layer",

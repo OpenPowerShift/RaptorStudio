@@ -115,6 +115,7 @@ TOOL_CATEGORY: dict[str, str] = {
     "get_element": "build-edit",
     "diff_models": "build-edit",
     "extract_hierarchy": "build-edit",
+    "list_hierarchies": "build-edit",
     # Analysis
     "validate_model": "analysis",
     "analytical_analysis": "analysis",
@@ -158,6 +159,7 @@ TOOL_CATEGORY: dict[str, str] = {
     # Diagram and annotations
     "auto_layout": "diagram",
     "add_annotation": "diagram",
+    "add_comment_note": "diagram",
     "list_annotations": "diagram",
     "update_annotation": "diagram",
     "delete_annotation": "diagram",
@@ -398,6 +400,8 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     "add_annotation": {"model_id": "<model_id>", "kind": "text",
                        "text": "Pump is the weak link",
                        "adjacent_to": "Pump", "location": "above"},
+    "add_comment_note": {"model_id": "<model_id>", "element": "Pump"},
+    "list_hierarchies": {"model_id": "<model_id>"},
     "list_annotations": {"model_id": "<model_id>"},
     "update_annotation": {"model_id": "<model_id>", "annotation_id": 1,
                           "patch": {"text": "Updated note"}},
@@ -607,6 +611,12 @@ def _parameters(schema: dict[str, Any],
 #: output schema.  The catalogue must still give a reader the return summary,
 #: so keep these next to the examples and check them in the docs test.
 RETURN_NOTES: dict[str, str] = {
+    "list_hierarchies": "`{hierarchies: [{id, name, parent, depth, "
+                        "blocks}], count}`; id 0 is the top level and "
+                        "`count` excludes it.",
+    "add_comment_note": "`{annotation_id, annotation, existing}`; "
+                        "`existing` is true when the element already has "
+                        "a comment note.",
     "preview_table_import": "`{source, sheet, summary, applied, changes: "
                             "[{row, ref, id, name, field, old, new, "
                             "formula}], problems: [{row, level, message, "

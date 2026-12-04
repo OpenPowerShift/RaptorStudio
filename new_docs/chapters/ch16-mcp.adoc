@@ -14,7 +14,7 @@ diagram.
 This chapter covers installation, configuration for popular clients, the
 full tool catalogue, and worked examples.
 
-The server exposes *109 tools* (including the `ping` health check), a set of
+The server exposes *111 tools* (including the `ping` health check), a set of
 resources, and three prompts. A standalone guide to installing, connecting,
 concepts and task recipes is `docs/MCP.md`; the exhaustive, generated
 catalogue of every tool, parameter, return field and example is
@@ -388,8 +388,8 @@ careful about what it exposes:
 
 . *Check the tool list.* Ask your assistant "What RAPTOR tools do you
   have?" or, in the MCP Inspector, click *Tools*. You should see the tools
-  listed below: 109 including `render_diagram`, `render_diagram_svg` and
-  `ping`, or 108 when `--no-render` hides the PNG diagram tool.
+  listed below: 111 including `render_diagram`, `render_diagram_svg` and
+  `ping`, or 110 when `--no-render` hides the PNG diagram tool.
 
 . *Ping the server.* Ask the assistant to "ping RAPTOR" or call the `ping`
   tool manually. It should return `"pong"`.
@@ -477,6 +477,11 @@ you need the exact argument shape.
 | Read back the model: counts and topology (`summary`), or every element
   including links (from/to + `nom_flow`/`max_flow`), node `type`/`k`/`n`/
   `full_flow`/`div_flow`, and system settings (`full`).
+
+| `list_hierarchies`
+| List every hierarchy level with its id, name, parent id, depth and block
+  count. Use the id as `parent`/`level` or as `Hier:<id>`; id 0 is the top
+  level.
 
 | `get_element`
 | Read one block, node, event, hierarchy or link back in full, using the
@@ -664,6 +669,12 @@ you need the exact argument shape.
   free. An attached end stops at its target's edge, not its centre. Styling (colours, border,
   font, `line_style`) goes in `style`. Annotations exist only in `.rbds`;
   `.rbd` export drops them.
+
+| `add_comment_note`
+| Turn an element's stored Comment into a canvas text note with a
+  `comment_of` link, as the GUI does. One note per element; calling again
+  returns the existing note id. Works for blocks, nodes, events and
+  hierarchies.
 
 | `list_annotations`
 | List a model's annotations, optionally filtered by hierarchy `parent`,
@@ -932,7 +943,8 @@ you need the exact argument shape.
 
 | `render_diagram_svg`
 | Draw one level as SVG text without Qt. Same `level`/`zoom_to`/`margin`/
-  `highlight`/`include_annotations` options as `render_diagram`. Available
+  `highlight`/`include_annotations` options as `render_diagram`, plus
+  `hierarchy` to select a level by name or id instead of `level`. Available
   even when `--no-render` hides the PNG tool, and useful when SVG text is
   easier to inspect than an image. Fonts are not measured, so long names
   are shortened (the full name is in each element's `<title>`). With
