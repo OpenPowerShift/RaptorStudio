@@ -1,4 +1,8 @@
 {
+  "What this rate represents, e.g. \"Highway failure rate\". Markdown is supported.": "O que esta taxa representa, por exemplo \"Taxa de falha de rodovia\". Markdown é compatível.",
+  "Fit columns": "Ajustar colunas",
+  "Size every column to its widest visible value": "Dimensionar cada coluna pelo valor visível mais largo",
+  "Rendered Markdown preview of the description": "Prévia renderizada em Markdown da descrição",
   " digits": " dígitos",
   " of %1": " de %1",
   " pt": " pt",

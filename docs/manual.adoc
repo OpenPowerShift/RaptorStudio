@@ -65,6 +65,9 @@ Model Explorer highlights the level on screen (Home, or the hierarchy you
 are inside) and the window title ends with its name and id, for example
 “— Pump_Hierarchy (id 20)”.
 
+**Fit columns** sizes every column to its widest visible value, with
+extra room for the first column.
+
 [cols="2,6",options="header"]
 |===
 |Tab |Columns

@@ -78,6 +78,16 @@ def test_data_table_headers_are_plain_english_and_name_is_shown_once(window):
         assert not table.verticalHeader().isVisible()
 
 
+def test_fit_columns_sizes_the_visible_table(window):
+    window.show()
+    QApplication.processEvents()
+    table = window._data_tables._blocks_table
+    table.setColumnWidth(1, 10)
+    window._data_tables._fit_columns()
+    assert table.columnWidth(1) > 10
+    assert table.columnWidth(0) >= 140
+
+
 def test_keyed_time_headers_follow_the_display_unit(window):
     dt = window._data_tables
     dt.set_units("minutes")

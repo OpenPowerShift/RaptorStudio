@@ -2693,6 +2693,14 @@
       <translation>As edições são aplicadas ao modelo imediatamente (Salvar para persistir). Valores inválidos são revertidos.</translation>
     </message>
     <message>
+      <source>Fit columns</source>
+      <translation>Ajustar colunas</translation>
+    </message>
+    <message>
+      <source>Size every column to its widest visible value</source>
+      <translation>Dimensionar cada coluna pelo valor visível mais largo</translation>
+    </message>
+    <message>
       <source>Refresh</source>
       <translation>Atualizar</translation>
     </message>
@@ -6663,12 +6671,16 @@ Continuar?</translation>
       <translation>Expressão:</translation>
     </message>
     <message>
-      <source>What this rate represents, e.g. "Highway failure rate"</source>
-      <translation>O que esta taxa representa, por exemplo, "Taxa de falha em rodovias"</translation>
+      <source>What this rate represents, e.g. "Highway failure rate". Markdown is supported.</source>
+      <translation>O que esta taxa representa, por exemplo "Taxa de falha de rodovia". Markdown é compatível.</translation>
     </message>
     <message>
       <source>Description:</source>
       <translation>Descrição:</translation>
+    </message>
+    <message>
+      <source>Rendered Markdown preview of the description</source>
+      <translation>Prévia renderizada em Markdown da descrição</translation>
     </message>
     <message>
       <source>Used by:</source>
