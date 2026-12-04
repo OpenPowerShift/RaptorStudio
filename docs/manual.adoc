@@ -78,6 +78,9 @@ empty and marked *Mixed*; leaving it empty changes nothing. Apply runs
 the edit on every selected element as one undo step. A selection that
 mixes element kinds is listed, with a pointer to Data ▸ Mass Edit.
 
+**Fit columns** sizes every column to its widest visible value, with
+extra room for the first column.
+
 [cols="2,6",options="header"]
 |===
 |Tab |Columns

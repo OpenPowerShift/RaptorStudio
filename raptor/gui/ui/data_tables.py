@@ -506,6 +506,9 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         self._scope_label.setObjectName("SectionNote")
         bar.addSpacing(12)
         bar.addWidget(self._scope_label)
+        fit = QPushButton("Fit columns")
+        fit.setToolTip("Size every column to its widest visible value")
+        fit.clicked.connect(self._fit_columns)
         refresh = QPushButton("Refresh")
         refresh.clicked.connect(self.refresh)
         self._whole_box = QCheckBox("Whole model")
@@ -556,6 +559,7 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
             "text or one spreadsheet with a tab per table")
         tables_btn.clicked.connect(self.export_tables_requested)
         bar.addWidget(tables_btn)
+        bar.addWidget(fit)
         bar.addWidget(refresh)
 
         layout = QVBoxLayout(self)
@@ -597,6 +601,15 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
                 return edit.text()
         item = table.item(row, col)
         return item.text() if item is not None else ""
+
+    def _fit_columns(self) -> None:
+        """Size every table's columns to its current contents."""
+        for table in getattr(self, "_all_tables", ()):
+            if table.isHidden():
+                continue
+            table.resizeColumnsToContents()
+            if table.columnCount():
+                table.setColumnWidth(0, max(140, table.columnWidth(0) + 24))
 
     def _update_stats(self) -> None:
         """Count/sum/mean/min/max of the selected numeric column."""

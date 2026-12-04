@@ -26,7 +26,7 @@ from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem,
     QFormLayout, QLineEdit, QPushButton, QLabel, QGroupBox,
-    QCompleter,
+    QCompleter, QPlainTextEdit, QTextBrowser,
 )
 
 from raptor.api.rates import (
@@ -204,11 +204,21 @@ class RatesDialog(QDialog):
             self.expr_edit,
             lambda: [x.get("name", "") for x in
                     self._other_rates(self._current())])
-        self.desc_edit = QLineEdit()
+        self.desc_edit = QPlainTextEdit()
         self.desc_edit.setPlaceholderText(
-            "What this rate represents, e.g. \"Highway failure rate\"")
-        self.desc_edit.editingFinished.connect(self._commit_current)
+            "What this rate represents, e.g. \"Highway failure rate\". "
+            "Markdown is supported.")
+        self.desc_edit.setMaximumHeight(70)
+        self.desc_edit.textChanged.connect(self._commit_current)
         self.form.addRow("Description:", self.desc_edit)
+        # Markdown preview: the stored description is plain text, but the
+        # editor keeps the source and this shows how it reads.
+        self.desc_preview = QTextBrowser()
+        self.desc_preview.setMaximumHeight(72)
+        self.desc_preview.setOpenExternalLinks(True)
+        self.desc_preview.setToolTip(
+            "Rendered Markdown preview of the description")
+        self.form.addRow("", self.desc_preview)
         self.value_label = QLabel("—")
         self.form.addRow("Value:", self.value_label)
         #: A rate is a bare number; say which unit it is read in, since a
@@ -303,7 +313,8 @@ class RatesDialog(QDialog):
             self.desc_edit.setEnabled(enabled)
             self.name_edit.setText(r.get("name", "") if r else "")
             self.expr_edit.setText(r.get("expr", "") if r else "")
-            self.desc_edit.setText(r.get("description", "") if r else "")
+            self.desc_edit.setPlainText(r.get("description", "") if r else "")
+            self._refresh_desc_preview(r.get("description", "") if r else "")
             self._refresh_value_display(r)
             self._refresh_usage(r)
         finally:
@@ -316,6 +327,17 @@ class RatesDialog(QDialog):
         referencing itself would find itself excluded here and correctly
         error as unknown, not infinite-loop."""
         return [x for x in self.rates if x is not r]
+
+    def _refresh_desc_preview(self, text: str) -> None:
+        from raptor.gui.resources.design_tokens import active_colour
+        c = active_colour()
+        self.desc_preview.setStyleSheet(
+            f"QTextBrowser {{ background: {c['surface']}; color: {c['text']};"
+            f" border: 1px solid {c['border']}; padding: 2px 6px; }}")
+        if str(text).strip():
+            self.desc_preview.setMarkdown(str(text))
+        else:
+            self.desc_preview.clear()
 
     def _refresh_value_display(self, r: dict | None):
         if r is None:
@@ -377,7 +399,8 @@ class RatesDialog(QDialog):
             r["name"] = new_name
             self.listw.item(self.listw.currentRow()).setText(new_name)
             self._refresh_usage(r)
-        r["description"] = self.desc_edit.text().strip()
+        r["description"] = self.desc_edit.toPlainText().strip()
+        self._refresh_desc_preview(r["description"])
         try:
             v = resolve(new_expr, self._other_rates(r))
             r["expr"] = new_expr

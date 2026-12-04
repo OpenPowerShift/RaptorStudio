@@ -90,6 +90,15 @@ def test_rename_keeps_field_links(w):
     assert w._rbd.formulas["block:1:FParam1"]["rate"] == "Motorway"
 
 
+def test_description_preview_renders_markdown(w):
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    dlg._refresh_desc_preview("**Highway**  \n- one\n- two")
+    assert "Highway" in dlg.desc_preview.toPlainText()
+    assert "one" in dlg.desc_preview.toPlainText()
+    assert "<b>" in dlg.desc_preview.toHtml() or "font-weight:700" in \
+        dlg.desc_preview.toHtml()
+
+
 def test_duplicate_name_rejected(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._add_rate()
@@ -133,7 +142,7 @@ def test_description_field_round_trips(w):
     QApplication.processEvents()
     dlg.name_edit.setText("Highway")
     dlg.expr_edit.setText("1.71")
-    dlg.desc_edit.setText("Highway failure rate")
+    dlg.desc_edit.setPlainText("Highway failure rate")
     dlg._commit_current()
     dlg._apply_edits()
     assert w._rbd.rates[0]["description"] == "Highway failure rate"
@@ -142,7 +151,7 @@ def test_description_field_round_trips(w):
     dlg._add_rate()
     QApplication.processEvents()
     dlg.listw.setCurrentRow(0)
-    assert dlg.desc_edit.text() == "Highway failure rate"
+    assert dlg.desc_edit.toPlainText() == "Highway failure rate"
 
 
 def test_rate_expression_can_reference_another_rate(w):
