@@ -7,8 +7,8 @@ from collections import deque
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QHBoxLayout, QToolButton, QTreeWidget, QTreeWidgetItem,
-    QTreeWidgetItemIterator, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QHBoxLayout, QToolButton, QTreeWidget,
+    QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout, QWidget,
 )
 
 from raptor.core.fileio.typed import row_int
@@ -34,6 +34,9 @@ class ExplorerDock(QWidget):
     tag_view_changed = Signal(object)
     #: The selector's "Manage tags…" entry was chosen.
     manage_tags_requested = Signal()
+    #: A multi-element selection from the Select dialog: a list of
+    #: ``"kind:id"`` refs, in tree order.
+    elements_selected = Signal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -50,6 +53,8 @@ class ExplorerDock(QWidget):
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
         self._tree.setIndentation(16)
+        self._tree.setSelectionMode(
+            QTreeWidget.SelectionMode.ExtendedSelection)
         self._tree.itemClicked.connect(self._on_item_clicked)
         self._tree.itemDoubleClicked.connect(self._on_item_double_clicked)
         self._layout = QVBoxLayout(self)
@@ -71,6 +76,14 @@ class ExplorerDock(QWidget):
         self._collapse_button.clicked.connect(self.collapse_all)
         bar.addWidget(self._expand_button)
         bar.addWidget(self._collapse_button)
+        self._select_button = self._tool_button(
+            "Select elements",
+            "Select elements by kind, tag and * / ? name pattern")
+        self._select_button.setText("Select")
+        self._select_button.setToolButtonStyle(
+            Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self._select_button.clicked.connect(self.select_elements)
+        bar.addWidget(self._select_button)
         bar.addStretch(1)
         # A tag view. Tags are navigation metadata, not a second hierarchy:
         # this filters the same whole-model tree. Editable, so a model
@@ -294,6 +307,70 @@ class ExplorerDock(QWidget):
         if value != self._emitted_group:
             self._emitted_group = value
             self.tag_view_changed.emit(set(value) if value is not None else None)
+
+    def _selectable_elements(self) -> list[dict]:
+        """Every element the Select dialog can match, with its tags."""
+        from raptor.core import tags as tag_model
+        rbd = getattr(self._view, "_rbd_ref", None) if self._view else None
+        if rbd is None:
+            return []
+        elements = self._model_elements()
+        out: list[dict] = []
+        for kind in ("block", "node", "event"):
+            for oid, (name, parent, _ntype) in elements[kind].items():
+                ref = tag_model.element_ref(kind, oid)
+                out.append({"kind": kind, "id": oid, "name": name,
+                            "parent": parent,
+                            "tags": tag_model.tags_for(rbd, ref)})
+        for hid, hier in (getattr(self._view, "hiers", {}) or {}).items():
+            ref = tag_model.element_ref("hier", hid)
+            out.append({"kind": "hier", "id": hid, "name": hier.name,
+                        "parent": getattr(hier, "parent_id", 0) or 0,
+                        "tags": tag_model.tags_for(rbd, ref)})
+        return out
+
+    def select_elements(self) -> None:
+        """Open the kind/tag/wildcard selector and select the matches."""
+        from raptor.core import tags as tag_model
+        from raptor.gui.ui.modality import exec_dialog
+        from raptor.gui.ui.select_elements import SelectElementsDialog
+        rbd = getattr(self._view, "_rbd_ref", None) if self._view else None
+        if rbd is None:
+            return
+        dialog = SelectElementsDialog(
+            self, self._selectable_elements(), tag_model.all_tags(rbd),
+            self._level_on_screen())
+        if exec_dialog(dialog) != QDialog.DialogCode.Accepted:
+            return
+        matches = dialog.matches()
+        if not matches:
+            return
+        refs = [f"{m['kind']}:{m['id']}" for m in matches]
+        by_role: dict[str, QTreeWidgetItem] = {}
+        iterator = QTreeWidgetItemIterator(self._tree)
+        while iterator.value() is not None:
+            item = iterator.value()
+            role = item.data(0, Qt.ItemDataRole.UserRole)
+            if isinstance(role, str) and role in refs:
+                by_role[role] = item
+            iterator += 1
+        self._tree.clearSelection()
+        first = None
+        for ref in refs:
+            match = by_role.get(ref)
+            if match is None:
+                continue
+            parent = match.parent()
+            while parent is not None:
+                parent.setExpanded(True)
+                parent = parent.parent()
+            match.setSelected(True)
+            if first is None:
+                first = match
+        if first is not None:
+            self._tree.setCurrentItem(first)
+            self._tree.scrollToItem(first)
+        self.elements_selected.emit(refs)
 
     def current_tag(self) -> str:
         """The tag the Explorer shows, or "" for the whole model."""
