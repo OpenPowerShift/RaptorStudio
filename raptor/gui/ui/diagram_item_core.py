@@ -287,12 +287,9 @@ class _BlockItem(QGraphicsRectItem):
         # "gap the height of the name" between title and F/R.
         self._label.document().setDocumentMargin(0)
         # Weak Link analysis value, drawn under the box (Raptor 7's
-        # BlockAoText). Hidden unless the Weak Link overlay is on.
-        self._anal_label = QGraphicsTextItem("", self)
-        self._anal_label.setFont(QFont("sans-serif", 8))
-        self._anal_label.document().setDocumentMargin(0)
-        self._anal_label.setDefaultTextColor(QColor(COLOUR["text"]))
-        self._anal_label.hide()
+        # BlockAoText). Created on demand: most builds never show it, and
+        # one QGraphicsTextItem per block was paid on every 10k load.
+        self._anal_label: QGraphicsTextItem | None = None
         self.retheme(COLOUR)
         self._adjust_label()
 
@@ -343,9 +340,15 @@ class _BlockItem(QGraphicsRectItem):
                        tooltip: str | None = None) -> None:
         """Weak Link value under the box (Raptor 7's BlockAoText)."""
         if not text:
-            self._anal_label.hide()
-            self._anal_label.setToolTip("")
+            if self._anal_label is not None:
+                self._anal_label.hide()
+                self._anal_label.setToolTip("")
             return
+        if self._anal_label is None:
+            self._anal_label = QGraphicsTextItem("", self)
+            self._anal_label.setFont(QFont("sans-serif", 8))
+            self._anal_label.document().setDocumentMargin(0)
+            self._anal_label.setDefaultTextColor(QColor(COLOUR["text"]))
         self._anal_label.setPlainText(text)
         self._anal_label.setToolTip(tooltip or "")
         tm = self._anal_label.boundingRect()
@@ -654,11 +657,7 @@ class _NodeItem(QGraphicsEllipseItem):
         font = QFont("sans-serif", 9)
         self._name_label.setFont(font)
         self._inner_label = inner
-        self._anal_label = QGraphicsTextItem("", self)
-        self._anal_label.setFont(QFont("sans-serif", 8))
-        self._anal_label.document().setDocumentMargin(0)
-        self._anal_label.setDefaultTextColor(QColor(COLOUR["text"]))
-        self._anal_label.hide()
+        self._anal_label: QGraphicsTextItem | None = None
         self._r = r
         self._phased = False
         self._capacity_badge: tuple[float, str | None] | None = None  # None | (fraction, colour_hex)
@@ -701,10 +700,16 @@ class _NodeItem(QGraphicsEllipseItem):
     def set_anal_label(self, text: str | None,
                        tooltip: str | None = None) -> None:
         if not text:
-            self._anal_label.hide()
-            self._anal_label.setToolTip("")
+            if self._anal_label is not None:
+                self._anal_label.hide()
+                self._anal_label.setToolTip("")
             self._inner_label.setToolTip(self._inner_tip())
             return
+        if self._anal_label is None:
+            self._anal_label = QGraphicsTextItem("", self)
+            self._anal_label.setFont(QFont("sans-serif", 8))
+            self._anal_label.document().setDocumentMargin(0)
+            self._anal_label.setDefaultTextColor(QColor(COLOUR["text"]))
         self._anal_label.setPlainText(text)
         self._anal_label.setToolTip(tooltip or "")
         tm = self._anal_label.boundingRect()

@@ -46,6 +46,10 @@ class ZoomMixin(_Base):
         _lod_labels_visible: bool | None
         _lod_mode: str | None
         def _refresh_block_sublabels(self, block_id: int | None = ...) -> Any: ...
+        def _start_sublabel_fill(self) -> Any: ...
+        def _cancel_sublabel_fill(self, *, keep_pending: bool = ...) -> Any: ...
+        def _drain_sublabels(self) -> Any: ...
+        def _force_sublabels(self) -> Any: ...
         _scene: PySide6.QtWidgets.QGraphicsScene
         _user_zoomed: bool
         def enter_level(self, hier_id: int) -> Any: ...
@@ -121,9 +125,19 @@ class ZoomMixin(_Base):
             return
         self._lod_mode = mode
         self._lod_labels_visible = (mode == "near")
-        if mode == "near" and getattr(self, "_deferred_sublabels", False):
-            self._deferred_sublabels = False
-            self._refresh_block_sublabels()
+        if mode == "off":
+            cancel = getattr(self, "_cancel_sublabel_fill", None)
+            if callable(cancel):
+                cancel()
+        if mode == "near":
+            if getattr(self, "_deferred_sublabels", False):
+                self._deferred_sublabels = False
+                if len(getattr(self, "_block_items", {})) > 1_200:
+                    self._start_sublabel_fill()
+                else:
+                    self._refresh_block_sublabels()
+            elif getattr(self, "_sublabel_incomplete", False):
+                self._start_sublabel_fill()
 
         show_all = (mode == "near")
         for coll in (getattr(self, "_block_items", {}),
@@ -162,6 +176,9 @@ class ZoomMixin(_Base):
         was = getattr(self, "_lod_enabled", True)
         if was:
             self.set_lod_enabled(False)
+        force = getattr(self, "_force_sublabels", None)
+        if callable(force):
+            force()
         try:
             yield
         finally:
