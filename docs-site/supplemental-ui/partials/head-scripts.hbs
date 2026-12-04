@@ -1,0 +1,12 @@
+    <script>
+      // Apply a saved light/dark choice before the stylesheet paints. With no
+      // saved choice the CSS follows prefers-color-scheme automatically.
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('raptor-docs-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>

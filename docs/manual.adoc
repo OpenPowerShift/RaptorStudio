@@ -306,7 +306,6 @@ same fit is `raptor fit --law weibull --quantile 0.1=100 --quantile 0.5=300
 `fit_from_experience`. The fit is only as good as the answers.
 
 [[canvas-editing]]
-[[part-library]]
 == Part Library: part types and assemblies
 
 The *Part Library* tab beside the Explorer keeps two kinds of entry:
@@ -481,7 +480,6 @@ done: 3 selected items on Home" or "Auto Layout done: 12 items in
 hierarchy Pumps".
 
 [[input-rules]]
-[[stacked-elements]]
 == Elements on top of each other
 
 Validation warns (it never blocks) when elements on one level are drawn on
@@ -1049,7 +1047,6 @@ Without a layer, Focus dims everything but the selection.
   propagate to it.
 
 [[run-panel]]
-[[run]]
 == The Run panel
 
 Every setting that describes a **run** is edited in the **Run** dock,

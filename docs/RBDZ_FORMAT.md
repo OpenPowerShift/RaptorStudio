@@ -74,7 +74,7 @@ read by the same schema-checked reader; nothing in the archive is executable.
 the default and is not written; an archive that holds results is on even
 without the key (archives written before the setting existed). An `.rbds`
 can hold the same results under its `results` key
-([`RBDS_FORMAT.md`](RBDS_FORMAT.md#saved-results-rbds-only)).
+([`RBDS_FORMAT.md`](RBDS_FORMAT.md#saved-results-old-files-only)).
 
 ## Versions inside the archive
 

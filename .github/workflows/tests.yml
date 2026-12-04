@@ -42,11 +42,12 @@ jobs:
           fi
       - id: docs
         # A prose-only change cannot move engine behaviour, so it does not
-        # need the 30-minute suite. Only `*.md` and the licence files count:
-        # AsciiDoc sources (`docs/**/*.adoc`) do change a committed artefact
-        # and keep `docs-html`, and everything else -- code, tests, tools,
-        # packaging, workflows -- runs the full matrix. See CONTRIBUTING.md,
-        # "Skipping CI".
+        # need the 30-minute suite. Only `*.md`, the licence files and the
+        # Antora site project (`docs-site/`, checked by its own workflow)
+        # count: AsciiDoc sources (`docs/**/*.adoc`) do change a committed
+        # artefact and keep `docs-html`, and everything else -- code, tests,
+        # tools, packaging, workflows -- runs the full matrix. See
+        # CONTRIBUTING.md, "Skipping CI".
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -66,7 +67,7 @@ jobs:
             docs_only=true
             while IFS= read -r file; do
               case "$file" in
-                *.md|LICENSE|LICENSES/*) ;;
+                *.md|LICENSE|LICENSES/*|docs-site/*) ;;
                 *) docs_only=false; break ;;
               esac
             done <<< "$files"

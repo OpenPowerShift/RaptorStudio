@@ -184,7 +184,8 @@ results (ELEC 0.67 vs 0.73, MON 0.80 vs 0.80).  The stored results were most
 likely computed before those delays were entered.  This has not been checked
 by re-running AWB.
 
----|---:|---:|---|
+| Model | RAPTOR | AWB | Result |
+|---|---:|---:|---|
 | OilAndGasExample | 0.973217 | 0.974734 | Δ 0.152 pp; agrees |
 | Example1 | 0.088322 | 0.006982 | not comparable |
 | SapDemo | 0.629333 | 0.005037 | not comparable |
