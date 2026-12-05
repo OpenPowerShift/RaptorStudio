@@ -3,7 +3,7 @@ runs finished so far.
 
 `PartialPublisher.on_run` is the runner's `on_run` hook (it runs on the
 engine's thread: the background worker, or the GUI thread for a foreground
-run). It feeds the downtime fold, keeps each run's figures, and now and then
+run). It feeds the downtime fold, keeps each run's report row, and now and then
 publishes a `PartialResults`: a frozen snapshot that the GUI thread only
 reads. The snapshot's lists are tuples and its attribution is a fresh
 reduction (`BatchAttribution.partial`), so it shares nothing mutable with the
@@ -26,8 +26,6 @@ class PartialResults:
 
     done: int
     total: int
-    #: one `raptor.api.run._rd_to_dict` row per run, in run order
-    per_run: tuple
     #: the runs' `RunReportData`, in run order (read only)
     report_data: tuple
     #: the downtime attribution of these runs, or None without an event log
@@ -35,6 +33,16 @@ class PartialResults:
     units: str = ""
     #: the model as it is being run (the run's own copy; read only)
     rbd: Any = None
+
+    @property
+    def per_run(self) -> tuple:
+        """One `raptor.api.run._rd_to_dict` row per run, in run order.
+
+        Built when read, as the final results build theirs: each row carries
+        the run's per-block criticality and colour timeline, so keeping a
+        second copy beside `report_data` cost memory in step with the model."""
+        from raptor.api.run import _rd_to_dict
+        return tuple(_rd_to_dict(row) for row in self.report_data)
 
 
 class PartialPublisher:
@@ -59,7 +67,6 @@ class PartialPublisher:
         self.units = units
         self.rbd = rbd
         self._rows: list[Any] = []
-        self._per_run: list[dict] = []
         self._next = 0.0          # monotonic time the next snapshot may be built
         self._fold_failed = False
 
@@ -69,9 +76,7 @@ class PartialPublisher:
             self.fold.add(done)
         if done.row is None:
             return                  # an interrupted run: no figures
-        from raptor.api.run import _rd_to_dict
         self._rows.append(done.row)
-        self._per_run.append(_rd_to_dict(done.row))
         now = time.monotonic()
         if now < self._next:
             return
@@ -96,7 +101,7 @@ class PartialPublisher:
                 self._fold_failed = True
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
-            per_run=tuple(self._per_run), report_data=tuple(self._rows),
+            report_data=tuple(self._rows),
             attribution=attribution, units=self.units, rbd=self.rbd)
 
 

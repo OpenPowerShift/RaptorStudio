@@ -354,6 +354,9 @@ def _run_chunk_worker(payload):
      collect_logs, stream_seed, defer_trigger) = payload[:8]
     # Optional ninth field: where to spool this chunk's availability rows.
     ao_spool_dir = payload[8] if len(payload) > 8 else None
+    # Optional tenth: spool this chunk's event logs to a file (in this
+    # directory, None for the system temp folder) instead of returning them.
+    log_spool = payload[9] if len(payload) > 9 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -377,7 +380,10 @@ def _run_chunk_worker(payload):
     counting = count_stream_draws(ctx)
     neg_runs: list[int] = []
     neg_before = 0
-    logs_list: list[list[str]] = []
+    logs_list: Any = []
+    if log_spool is not None and collect_logs:
+        from raptor.core.event_log_store import EventLogStore
+        logs_list = EventLogStore(log_spool[0])
     # one list per run: the parent writes the header and the End_of_Run
     # markers (concatenated without them, every run of a chunk read as one)
     cap_runs: list[list[str]] = []
@@ -408,7 +414,10 @@ def _run_chunk_worker(payload):
             if _RUNAWAY_FLAG is not None:
                 _RUNAWAY_FLAG.set()      # the parent asks now, not at the end
         done += 1
-    return {"logs": logs_list, "reports": report_rows,
+    spooled = hasattr(logs_list, "detach")
+    return {"logs": [] if spooled else logs_list,
+            "logs_file": logs_list.detach() if spooled else None,
+            "reports": report_rows,
             "ao": [] if ao_stream is not None else ao_lines,
             "ao_path": ao_stream.detach() if ao_stream is not None else None,
             "cost": cost_lines, "cap": cap_runs, "runaway": runaway,
@@ -440,7 +449,8 @@ def run_simulation(
     keep_partial_logs: bool = False,
     setup_progress=None,
     _on_run=None,
-) -> list[list[str]]:
+    logs_store=None,
+) -> Any:
     """Loads `rbd_file` (via `load_model`) and runs it for `num_runs`
     (defaulting to the file's own `SYSTEM_DATA.NumRuns`), returning one
     event-log line list per run. Each block gets its own dedicated
@@ -466,6 +476,13 @@ def run_simulation(
     `_report_sink`: private, additive hook -- when given a list, one
     `RunReportData` snapshot (see `reporting.py`) is appended per run, right
     after that run's event log is finalized. `None` is a complete no-op.
+
+    `logs_store`: where each run's event log goes as the run ends, in place
+    of the list this returns by default: an on-disk
+    `raptor.core.event_log_store.EventLogStore` (returned, filled), or
+    `DroppedLogs` when only `_on_run` needs the logs. With a store, a parallel
+    batch's workers spool their logs to files beside it as well, so neither
+    process holds more than one run's log.
 
     `_on_run`: private hook, called with a `RunDone` for every run kept, in
     run order, as soon as it is kept (sequential: right after the run; a
@@ -550,7 +567,7 @@ def run_simulation(
         n_chunks = min(runs, _PARALLEL_CHUNKS)
         stride = max(RNG_M - 1, 1) // max(n_chunks, 1)
         base, extra = divmod(runs, n_chunks)
-        payloads = []
+        payloads: list[tuple[Any, ...]] = []
         for w in range(n_chunks):
             chunk = base + (1 if w < extra else 0)
             if chunk:
@@ -558,7 +575,11 @@ def run_simulation(
                                  (w + 1) * stride, ao_plot_interval,
                                  cost_plot_interval, collect_logs,
                                  stream_seed, defer_trigger, ao_spool_dir))
-        all_logs_p: list[list[str]] = []
+        log_spool = None
+        if logs_store is not None and collect_logs:
+            log_spool = (getattr(logs_store, "directory", None),)
+            payloads = [(*p, log_spool) for p in payloads]
+        all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
         done_runs = 0
         # Spawn, not the default fork: the GUI calls this from inside a live
@@ -572,7 +593,6 @@ def run_simulation(
             nonlocal done_runs
             check_chunk_draw_budget(res["max_draws"], stride)
             first = len(all_logs_p)
-            all_logs_p.extend(res["logs"])
             # chunks each number their runs from 1 -- number them in batch
             # order as they are merged
             for k, row in enumerate(res["reports"]):
@@ -610,10 +630,19 @@ def run_simulation(
             done_runs += res["done"]
             neg_all.extend(res["negative_draws"])
             runaway_total[0] += res.get("runaway", 0)
-            if _on_run is not None:
-                caps = res["cap"]
-                for k, (row, logs) in enumerate(zip(res["reports"], res["logs"])):
-                    _on_run(RunDone(first + k, row, logs,
+            # One run's log at a time: from the worker's spool file when it
+            # wrote one (read and deleted as it goes), else from the result.
+            if res.get("logs_file"):
+                from raptor.core.event_log_store import read_detached
+                runs_logs: Any = read_detached(*res["logs_file"])
+            else:
+                runs_logs = iter(res["logs"])
+            caps = res["cap"]
+            reports = res["reports"]
+            for k, logs in enumerate(runs_logs):
+                all_logs_p.append(logs)
+                if _on_run is not None and k < len(reports):
+                    _on_run(RunDone(first + k, reports[k], logs,
                                     caps[k] if k < len(caps) else None))
             return done_runs
 
@@ -709,8 +738,11 @@ def run_simulation(
     # SetToInitValues`'s unconditional `GoodPathsRequired:=goodPaths`).
     original_good_paths = {n.id: n.good_paths for n in model.nodes_by_id.values()}
 
-    all_logs: list[list[str]] = []
-    all_capacity_lines: list[str] = []
+    # A caller's `logs_store` (an on-disk `EventLogStore`, or `DroppedLogs`)
+    # takes each run's log as the run ends, so a batch holds one run's log in
+    # memory rather than every run's.
+    all_logs: Any = logs_store if logs_store is not None else []
+    capacity_header_written = False
     if _ao_sink is not None and not _ao_sink:
         # -- file header, once.
         _ao_sink.append(AO_HEADER)
@@ -738,7 +770,7 @@ def run_simulation(
             raise ValueError("the cumulative-by-time file needs a time-terminated run")
         from raptor.core.engine.cumulative import CumulativeByTime
         ctx.cum_time = CumulativeByTime(model.run_length, cumulative_time_mesh, runs)
-    drivers: list[SingleRunDriver] = []
+    hit_bound = False
     negative_by_run: list[int] = []
     _neg_before = [0]
     for run_index in range(runs):
@@ -749,7 +781,6 @@ def run_simulation(
                 metadata_sink["stopped"] = True
             break
         driver = SingleRunDriver(ctx, run_index)
-        drivers.append(driver)
         try:
             driver.kickoff()
             if pause_check is not None or stop_check is not None:
@@ -776,9 +807,10 @@ def run_simulation(
             # GUI callers can keep the interrupted run's event log so a
             # stop after a few events still shows what happened.
             if keep_partial_logs and collect_logs and driver.logs:
-                all_logs.append(list(driver.logs))
+                kept = list(driver.logs)
+                all_logs.append(kept)
                 if _on_run is not None:
-                    _on_run(RunDone(run_index, None, all_logs[-1], None, True))
+                    _on_run(RunDone(run_index, None, kept, None, True))
             if metadata_sink is not None:
                 metadata_sink["stopped"] = True
             break
@@ -799,26 +831,32 @@ def run_simulation(
         # so a live view can show progress run-by-run. Purely observational.
         if logs_sink is not None:
             logs_sink.append(logs)
-        if driver.capacity_state is not None:
-            if not all_capacity_lines:
+        if driver.capacity_state is not None and _capacity_sink is not None:
+            # Written as each run ends: the sink may be on disk, and holding
+            # the whole batch's rows here until the end defeated that.
+            if not capacity_header_written:
                 # Raptor 7 -- file header, once.
-                all_capacity_lines.append("SimulationTime        Flow       Capacity")
-            all_capacity_lines.extend(driver.capacity_state.cap_file_lines)
+                _capacity_sink.append("SimulationTime        Flow       Capacity")
+                capacity_header_written = True
+            _capacity_sink.extend(driver.capacity_state.cap_file_lines)
             # Raptor 7 -- per-run separator: WriteLn, the
             # marker, WriteLn, WriteLn (one blank line either side).
-            all_capacity_lines.extend([
+            _capacity_sink.extend([
                 "", "*" * 30 + f"End_of_Run_{run_index + 1}" + "*" * 30, ""])
         if _on_run is not None:
             _on_run(RunDone(
                 run_index, row, logs,
                 list(driver.capacity_state.cap_file_lines)
                 if driver.capacity_state is not None else None))
-        # Additive progress hook: called after each completed run with
-        # (completed, total). Purely observational.
+        # Only this flag outlives the run: keeping every run's driver to read
+        # it at the end held each run's whole engine state for the batch.
+        hit_bound = hit_bound or bool(getattr(driver, "hit_safety_bound", False))
         if driver.hit_safety_bound and metadata_sink is not None:
             # This run met neither its termination condition nor an empty calendar: tell the caller before it
             # goes on to spend as long on every remaining run.
             metadata_sink["runaway_runs"] = metadata_sink.get("runaway_runs", 0) + 1
+        # Additive progress hook: called after each completed run with
+        # (completed, total). Purely observational.
         if progress is not None:
             # A GUI may abort from this callback (Stop button between runs)
             # by raising RunAborted -- honor it exactly like the mid-run
@@ -830,8 +868,6 @@ def run_simulation(
                     metadata_sink["stopped"] = True
                 break
 
-    if _capacity_sink is not None:
-        _capacity_sink.extend(all_capacity_lines)
     _write_cumulative_by_trial()
     if ctx.cum_time is not None and cumulative_time_path is not None:
         with open(cumulative_time_path, "wb") as f:
@@ -848,8 +884,7 @@ def run_simulation(
         # meeting their termination condition. Aborted batches cannot tell
         # "bound" from "stopped", so the flag reflects completed runs only.
         metadata_sink["negative_draws"] = negative_by_run
-        metadata_sink["hit_safety_bound"] = any(
-            getattr(d, "hit_safety_bound", False) for d in drivers)
+        metadata_sink["hit_safety_bound"] = hit_bound
         metadata_sink["runs_completed"] = len(all_logs)
 
     return all_logs
@@ -888,7 +923,8 @@ def run_simulation_with_reports(
     end_of_run_sink=None,
     report_progress=None,
     on_run=None,
-) -> tuple[list[list[str]], list[str], list[str]]:
+    logs_store=None,
+) -> tuple[Any, list[str], list[str]]:
     """Public entry point: same event logs as `run_simulation`, plus
     the `End_Of_Run`/`Final_Results_Report` text (`reports.
     build_end_of_run_report`/`build_final_results_report`). `date` defaults to
@@ -920,12 +956,13 @@ def run_simulation_with_reports(
     worker must only record plain data (as its own poll renders it).
 
     `on_run(RunDone)`: optional hook called on the caller's thread for every
-    run kept, in run order, as it lands (see `run_simulation`'s `_on_run`)."""
+    run kept, in run order, as it lands (see `run_simulation`'s `_on_run`).
+
+    `logs_store`: where the event logs go (see `run_simulation`); returned in
+    place of the in-memory list."""
     if count_draws and metadata_sink is None:
         metadata_sink = {}
     report_data: list[RunReportData] = report_sink if report_sink is not None else []
-    capacity_lines: list[str] = []
-    live_logs: list[list[str]] = []
     # Taken when the batch starts: the End-of-Run header is written then.
     report_date = date if date is not None else time.ctime()
     # `end_of_run_sink` lets a GUI write the per-run report straight to a
@@ -952,9 +989,9 @@ def run_simulation_with_reports(
 
     all_logs = run_simulation(rbd_file, num_runs, _report_sink=report_data,
                               num_workers=num_workers, worker_limit=worker_limit,
-                              _capacity_sink=capacity_lines, progress=progress,
+                              _capacity_sink=capacity_sink, progress=progress,
                               setup_progress=setup_progress,
-                              logs_sink=live_logs, on_event=on_event,
+                              on_event=on_event, logs_store=logs_store,
                               _ao_sink=ao_sink, _cost_sink=cost_sink,
                               stop_check=stop_check, pause_check=pause_check,
                               skip_check=skip_check,
@@ -972,8 +1009,6 @@ def run_simulation_with_reports(
                               cumulative_time_mesh=cumulative_time_mesh,
                               keep_partial_logs=keep_partial_logs,
                               _on_run=_run_done)
-    if capacity_sink is not None:
-        capacity_sink.extend(capacity_lines)
 
     # The End-of-Run blocks were written as each run finished; only the
     # Final Results report is left, and it reads every run.

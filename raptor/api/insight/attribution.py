@@ -31,9 +31,9 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Iterable
+from collections import deque
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from itertools import zip_longest
 from typing import Any
 
 from raptor.api.insight.capacity_attribution import (
@@ -1465,8 +1465,8 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
     """
     if folded is not None:
         return folded.result(progress=progress, units=units)
-    runs = list(logs or [])
-    if not any(runs):
+    from raptor.core.event_log_store import has_lines, nonempty_count
+    if not has_lines(logs):
         return None
     if capacity is None and rbd is not None and capacity_lines:
         from raptor.api.progress import Cancelled
@@ -1480,23 +1480,52 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
         except Exception:      # noqa: BLE001 - capacity is an optional extra
             log.exception("lost-capacity split failed")
             capacity = None
-    if capacity is None:
-        trial_logs = [lines for lines in runs if lines]
-    else:
-        # The sink holds one track per run, in run order: pair the two
-        # BEFORE dropping runs without an event log, or every later run
-        # would be charged the previous run's flow.
-        pairs = [(lines, track) for lines, track in
-                 zip_longest(runs, capacity, fillvalue=None) if lines]
-        trial_logs = [lines for lines, _track in pairs]
-        capacity = [track for _lines, track in pairs]
+    # One run's log at a time (a batch's logs may be an on-disk
+    # `EventLogStore`). The capacity sink holds one track per run, in run
+    # order: pair the two BEFORE dropping runs without an event log, or every
+    # later run would be charged the previous run's flow.
+    assert logs is not None
+    runs, tracks = _runs_with_tracks(logs, capacity)
     result = attribute_logs(
-        trial_logs, start_stats, progress=progress, abort=abort,
-        with_outages=True, capacity=capacity,
+        runs, start_stats, progress=progress, abort=abort,
+        total=nonempty_count(logs), with_outages=True, capacity=tracks,
         phases=model_phases(rbd), hierarchies=model_hierarchies(rbd),
         tags=model_tags(rbd))
     result["units"] = units
     return result
+
+
+class _NextTrack:
+    """The capacity track of the run `_runs_with_tracks` last yielded."""
+
+    def __init__(self) -> None:
+        self.pending: deque[Any] = deque()
+
+    def __iter__(self) -> _NextTrack:
+        return self
+
+    def __next__(self) -> Any:
+        if not self.pending:
+            raise StopIteration
+        return self.pending.popleft()
+
+
+def _runs_with_tracks(logs: Iterable[Any], capacity: Iterable[Any] | None
+                      ) -> tuple[Iterator[Any], _NextTrack | None]:
+    """The runs that have a log, one at a time, and an iterator of their
+    capacity tracks that keeps pace with them (`attribute_logs` takes the
+    next track after each run). A run without a log drops its own track."""
+    source = iter(capacity) if capacity is not None else None
+    follow = _NextTrack() if source is not None else None
+
+    def runs() -> Iterator[Any]:
+        for lines in logs:
+            track = next(source, None) if source is not None else None
+            if lines:
+                if follow is not None:
+                    follow.pending.append(track)
+                yield lines
+    return runs(), follow
 
 
 def batch_fold(rbd: Any, *, start_stats: float = 0.0, capacity: bool = True,

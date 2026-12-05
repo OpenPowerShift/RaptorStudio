@@ -688,6 +688,7 @@ class RunMixin(_Base):
                 seed=run_seed or None,
                 keep_partial_logs=True,
                 on_run=fold.add if fold is not None else None,
+                logs_store=streams.get("event_log"),
             )
         except RunAborted:
             # Stop pressed (between runs via progress, or now mid-run via the
@@ -739,7 +740,8 @@ class RunMixin(_Base):
         are presented without drivers. A failure is noted and never costs
         the batch its results.
         """
-        if not any(logs or ()):
+        from raptor.core.event_log_store import has_lines
+        if not has_lines(logs):
             return None
         from raptor.api.insight.attribution import attribute_batch
         from raptor.api.progress import Cancelled
@@ -983,10 +985,11 @@ class RunMixin(_Base):
         -- during the drivers pass, or while results are parsed -- sets that
         flag but stopped no run, and the batch is still complete.
         """
+        from raptor.core.event_log_store import total_lines
         text, timeout = run_outcome_text(
             stopped=stopped, completed=completed,
             logs=len(event_logs),
-            event_log_lines=sum(len(lines) for lines in event_logs))
+            event_log_lines=total_lines(event_logs))
         self._statusbar.showMessage(text, timeout)
 
     def _current_units(self):
@@ -1144,10 +1147,15 @@ class RunMixin(_Base):
         if not (opts.event_log_filter or opts.event_log_component):
             return event_logs
         cats = opts.event_log_filter
-        return [filter_event_log(
-            run, blocks="block" in cats, nodes="node" in cats, system="system" in cats,
-            phases="phase" in cats, component=opts.event_log_component)
-            for run in event_logs]
+
+        def keep(run):
+            return filter_event_log(
+                run, blocks="block" in cats, nodes="node" in cats, system="system" in cats,
+                phases="phase" in cats, component=opts.event_log_component)
+        if hasattr(event_logs, "filtered"):
+            # an on-disk store: filtered into another, a run at a time
+            return event_logs.filtered(keep)
+        return [keep(run) for run in event_logs]
 
     def _present_run_results(self, event_logs, eor_lines, final_lines,
                              report_data, ao_lines: list[str] | None = None,
@@ -1173,7 +1181,7 @@ class RunMixin(_Base):
         self._present_results()
         self._note_run_profile(len(report_data))
         self._update_status_summary(report_data, units)
-        total_lines = sum(len(lines) for lines in event_logs)
+        from raptor.core.event_log_store import total_lines
         self._statusbar.showMessage(
             f"Completed {plural(len(event_logs), 'run')} successfully, "
-            f"{total_lines} event-log lines")
+            f"{total_lines(event_logs)} event-log lines")
