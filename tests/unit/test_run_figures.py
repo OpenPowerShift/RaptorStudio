@@ -163,3 +163,45 @@ def test_a_parallel_worker_spools_its_rows_and_the_parent_folds_them():
     finally:
         runner._PARALLEL_CHUNKS = old_chunks
     batch.close()
+
+
+def _large_model(blocks: int = 900):
+    from raptor.api.build import build_from_spec
+    block_rows = [{"name": f"B{i}", "id": 10 + i} for i in range(blocks)]
+    nodes = [{"id": 1, "name": "Start", "type": "start"},
+             {"id": 2, "name": "End", "type": "end"}]
+    links = [{"from": "Start", "to": "B0"}]
+    links += [{"from": f"B{i}", "to": f"B{i + 1}"} for i in range(blocks - 1)]
+    links += [{"from": f"B{blocks - 1}", "to": "End"}]
+    return build_from_spec({
+        "name": "Large", "blocks": block_rows, "nodes": nodes, "links": links,
+        "system": {"term_condition": 100, "num_runs": 1}}, auto_layout=False)
+
+
+def _retained_after(rbd, runs: int, sink) -> int:
+    run_simulation_with_reports(
+        rbd, num_runs=runs, report_sink=sink, collect_logs=False, date="TEST")
+    gc.collect()
+    return tracemalloc.get_traced_memory()[0]
+
+
+def test_a_large_model_batch_retains_less_than_the_list_of_runs():
+    """Before/after on a 900-block model: the old list of full rows grows
+    with runs x elements; `RunBatch` keeps a compact row and a spool."""
+    runs = 10
+    rbd = _large_model()
+    tracemalloc.start()
+    before_sink: list = []
+    before = _retained_after(rbd, runs, before_sink)
+    del before_sink
+    gc.collect()
+    after_sink = RunBatch()
+    after = _retained_after(rbd, runs, after_sink)
+    tracemalloc.stop()
+    try:
+        assert before > 2_000_000, before
+        assert after < before * 0.5, (before, after)
+        assert after / runs < 100_000, after
+    finally:
+        after_sink.close()
+
