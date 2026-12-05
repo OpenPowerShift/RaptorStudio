@@ -180,9 +180,10 @@ def _large_model(blocks: int = 900):
     links += [{"from": f"B{blocks - 1}", "to": "End"}]
     return build_from_spec({
         "name": "Large", "blocks": block_rows, "nodes": nodes, "links": links,
-        # Ten years: the retained figures are the same either way; the
-        # horizon makes the comparison match the issue's scenario.
-        "system": {"term_condition": 87_600, "num_runs": 1}}, auto_layout=False)
+        # Ten years (87,600 hours): the retained figures are the same
+        # either way; the horizon matches the issue's scenario.
+        "system": {"term_condition": 87_600, "num_runs": 1,
+                   "units": "hours"}}, auto_layout=False)
 
 
 def _retained_after(rbd, runs: int, sink) -> int:

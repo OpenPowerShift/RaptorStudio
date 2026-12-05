@@ -40,7 +40,8 @@ def synthetic(blocks: int, length: float = 100.0, reliable: bool = True):
     links += [{"from": f"B{blocks - 1}", "to": "End"}]
     return build_from_spec({
         "name": "Large", "blocks": block_rows, "nodes": nodes, "links": links,
-        "system": {"term_condition": length, "num_runs": 1}}, auto_layout=False)
+        "system": {"term_condition": length, "num_runs": 1,
+                   "units": "hours"}}, auto_layout=False)
 
 
 def _measure(kind: str, rbd: Any, runs: int) -> tuple[float, float, int, int]:
