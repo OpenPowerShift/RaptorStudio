@@ -20,11 +20,19 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 
 
-def synthetic(blocks: int):
-    """A series chain of `blocks` blocks: enough per-element maps to see."""
+def synthetic(blocks: int, length: float = 100.0, reliable: bool = True):
+    """A series chain of `blocks` blocks: enough per-element maps to see.
+
+    `reliable` uses a Fixed, effectively infinite life, so a long horizon
+    measures the batch's retained figures rather than failure processing.
+    """
     from raptor.api.build import build_from_spec
 
     block_rows = [{"name": f"B{i}", "id": 10 + i} for i in range(blocks)]
+    if reliable:
+        block_rows = [{**row, "fail_dist": 19,
+                       "fail_params": [1e12, 0.0, 0.0]}
+                      for row in block_rows]
     nodes = [{"id": 1, "name": "Start", "type": "start"},
              {"id": 2, "name": "End", "type": "end"}]
     links = [{"from": "Start", "to": "B0"}]
@@ -32,7 +40,7 @@ def synthetic(blocks: int):
     links += [{"from": f"B{blocks - 1}", "to": "End"}]
     return build_from_spec({
         "name": "Large", "blocks": block_rows, "nodes": nodes, "links": links,
-        "system": {"term_condition": 100, "num_runs": 1}}, auto_layout=False)
+        "system": {"term_condition": length, "num_runs": 1}}, auto_layout=False)
 
 
 def _measure(kind: str, rbd: Any, runs: int) -> tuple[float, float, int, int]:
@@ -67,6 +75,10 @@ def main() -> None:
     parser.add_argument("--blocks", type=int, default=900,
                         help="synthetic blocks when --model is omitted")
     parser.add_argument("--runs", type=int, default=10)
+    parser.add_argument("--length", type=float, default=100.0,
+                        help="synthetic run length in the model's units")
+    parser.add_argument("--failing", action="store_true",
+                        help="let synthetic blocks fail (default: reliable)")
     args = parser.parse_args()
 
     if args.model is not None:
@@ -74,8 +86,9 @@ def main() -> None:
         rbd = load_model_file(args.model)
         label = str(args.model)
     else:
-        rbd = synthetic(args.blocks)
-        label = f"synthetic {args.blocks}-block chain"
+        rbd = synthetic(args.blocks, args.length, not args.failing)
+        label = (f"synthetic {args.blocks}-block chain, "
+                 f"{args.length:g} time units a run")
 
     print(f"{label}, {args.runs} runs")
     print(f"{'sink':10s} {'retained':>10s} {'per run':>10s} {'peak':>10s} {'spool':>9s}")

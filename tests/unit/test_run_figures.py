@@ -167,7 +167,12 @@ def test_a_parallel_worker_spools_its_rows_and_the_parent_folds_them():
 
 def _large_model(blocks: int = 900):
     from raptor.api.build import build_from_spec
-    block_rows = [{"name": f"B{i}", "id": 10 + i} for i in range(blocks)]
+    # Fixed, effectively infinite life: a 900-block chain over a long
+    # horizon would otherwise spend the test simulating failures. The
+    # per-run criticality maps are built for every block either way.
+    block_rows = [{"name": f"B{i}", "id": 10 + i, "fail_dist": 19,
+                   "fail_params": [1e12, 0.0, 0.0]}
+                  for i in range(blocks)]
     nodes = [{"id": 1, "name": "Start", "type": "start"},
              {"id": 2, "name": "End", "type": "end"}]
     links = [{"from": "Start", "to": "B0"}]
