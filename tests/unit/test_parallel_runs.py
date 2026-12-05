@@ -163,13 +163,16 @@ def test_stop_keeps_the_runs_of_a_chunk_still_in_flight(monkeypatch):
     rbd = load_rbd(os.path.join(GOLD, "TwoBlockRedundancy", "input.rbd"))
     seen: list[int] = []
     sink: list = []
+    meta: dict = {}
     total = 200_000
     logs = run_simulation(rbd, num_runs=total, num_workers=2, _report_sink=sink,
                           progress=lambda d, t: seen.append(d),
-                          stop_check=lambda: bool(seen) and seen[-1] >= 20)
+                          stop_check=lambda: bool(seen) and seen[-1] >= 20,
+                          metadata_sink=meta)
     assert 20 <= len(logs) < total              # runs of an unfinished chunk are kept
     assert len(sink) == len(logs)
     assert [row.run_number for row in sink] == list(range(1, len(sink) + 1))
+    assert meta.get("stopped") is True
 
 
 # --- the steering hooks and sinks of both run paths -------------------------------------------

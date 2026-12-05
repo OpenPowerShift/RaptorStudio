@@ -94,3 +94,128 @@ def test_parallel_capacity_lines_keep_one_block_per_run():
     assert parallel[0] == sequential[0] == "SimulationTime        Flow       Capacity"
     markers = [line for line in parallel if "End_of_Run_" in line]
     assert [m.strip("*") for m in markers] == [f"End_of_Run_{i}" for i in range(1, 7)]
+
+
+def test_a_live_logs_sink_receives_each_run():
+    """The live Event Log panel's rows hook is fed the same run logs the
+    batch returns, as each run ends."""
+    from raptor.core.engine.runner import run_simulation
+    live: list[list[str]] = []
+    logs = run_simulation(_two_block(), 3, logs_sink=live)
+    assert len(logs) == 3 and live == logs
+    assert all(live)
+
+
+def test_a_capacity_sink_stays_empty_without_capacity_data():
+    """A capacity sink is not given a header or separators for a model
+    whose runs have no capacity report: an empty file means no capacity
+    data, not an invented one."""
+    from raptor.core.engine.runner import run_simulation
+    capacity: list[str] = []
+    logs = run_simulation(_two_block(), 2, _capacity_sink=capacity)
+    assert len(logs) == 2
+    assert capacity == []
+
+
+def test_stop_between_runs_is_reported_in_metadata():
+    from raptor.core.engine.runner import run_simulation
+    meta: dict = {}
+    logs = run_simulation(_two_block(), 3, stop_check=lambda: True,
+                          metadata_sink=meta)
+    assert logs == []
+    assert meta.get("stopped") is True and meta.get("runs_completed") == 0
+
+
+def test_progress_abort_is_reported_in_metadata():
+    """A GUI Stop raised from the after-run progress hook keeps the run
+    that just finished and records the stopped batch."""
+    from raptor.core.engine.errors import RunAborted
+    from raptor.core.engine.runner import run_simulation
+    meta: dict = {}
+
+    def abort(_done, _total):
+        raise RunAborted()
+
+    logs = run_simulation(_two_block(), 3, progress=abort,
+                          metadata_sink=meta)
+    assert len(logs) == 1
+    assert meta.get("stopped") is True and meta.get("runs_completed") == 1
+
+
+def test_a_parallel_runaway_reaches_the_metadata(monkeypatch):
+    """A worker that hits the anti-runaway bound must not be silent: the
+    parent records the count in `metadata_sink` after the parallel merge."""
+    from raptor.core.engine.runner import run_simulation
+    monkeypatch.setenv("RAPTOR_SAFETY_BOUND", "500")
+    rbd = _two_block()
+    row = rbd.section("SYSTEM_DATA").rows[0]
+    row["TerminationType"], row["TermCondition"] = "FailSim", "1000000"
+    meta: dict = {}
+    logs = run_simulation(rbd, 4, num_workers=2, collect_logs=False,
+                          metadata_sink=meta)
+    assert len(logs) == 4
+    assert meta.get("runaway_runs", 0) >= 1
+
+
+def test_a_worker_spools_its_event_logs_to_disk(tmp_path, monkeypatch):
+    """The parent gives a worker a spool directory instead of taking every
+    run's log back over the process boundary; the worker hands back the
+    file, and reading it removes it."""
+    from raptor.core.engine import runner
+    from raptor.core.event_log_store import read_detached
+    from raptor.core.fileio.rbds import render_rbds
+    monkeypatch.setattr(runner, "_PERMITS", None)
+    payload = (render_rbds(_two_block()), 2, 1000, 10.0, 720.0, True, 0,
+               "", None, (str(tmp_path),))
+    result = runner._run_chunk_worker(payload)
+    assert result["logs"] == [] and result["logs_file"]
+    runs = list(read_detached(*result["logs_file"]))
+    assert len(runs) == 2 and all(runs)
+    assert not Path(result["logs_file"][0]).exists()
+
+
+def test_a_worker_waiting_for_a_core_stops_without_running(monkeypatch):
+    """Stop while a worker is waiting for a run permit: it must return an
+    empty chunk rather than run anyway."""
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+
+    class _NoPermit:
+        def acquire(self, timeout=None):
+            return False
+
+    class _Stopped:
+        def is_set(self):
+            return True
+
+    monkeypatch.setattr(runner, "_PERMITS", _NoPermit())
+    monkeypatch.setattr(runner, "_STOP_FLAG", _Stopped())
+    result = runner._run_chunk_worker(
+        (render_rbds(_two_block()), 2, 1000, 10.0, 720.0, False, 0, ""))
+    assert result["done"] == 0 and result["logs"] == []
+
+
+def test_skip_and_mid_run_stop_are_counted_in_metadata():
+    """A skipped run and a Stop that lands inside a run are both visible
+    in the metadata a GUI uses to explain the batch."""
+    from raptor.core.engine.runner import run_simulation
+
+    skipped_meta: dict = {}
+    skips = iter([True])
+    kept = run_simulation(_two_block(), 3,
+                          skip_check=lambda: next(skips, False),
+                          stop_check=lambda: False,
+                          metadata_sink=skipped_meta)
+    assert len(kept) == 2 and skipped_meta.get("skipped") == 1
+
+    stopped_meta: dict = {}
+    calls = 0
+
+    def stop_mid_run() -> bool:
+        nonlocal calls
+        calls += 1
+        return calls > 1
+
+    stopped = run_simulation(_two_block(), 3, stop_check=stop_mid_run,
+                             metadata_sink=stopped_meta)
+    assert stopped == [] and stopped_meta.get("stopped") is True
