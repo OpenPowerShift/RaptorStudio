@@ -1705,7 +1705,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         is kept as one run.
         """
         from raptor.core.event_log_store import EventLogStore
-        marker = re.compile(r"Begin_Run_\d+")
 
         def file_lines():
             path = getattr(value, "path", None) or value
@@ -1717,7 +1716,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         before: list[str] = []
         run: list[str] | None = None
         for line in source:
-            if marker.search(line):
+            if re.search(r"Begin_Run_\d+", line):
                 if run is not None:
                     store.append(run)
                 run = [line]
