@@ -7,7 +7,7 @@ import math
 import os
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -147,21 +147,14 @@ def _is_refusal(issue: Any) -> bool:
 
 def emit_json(obj: Any, dest: str | None, *, indent: int | None = 2) -> None:
     """Write JSON to `dest` ("-" or None = stdout)."""
-    text = json.dumps(obj, indent=indent, default=str, allow_nan=False
-                      ) if _finite(obj) else json.dumps(
-        _scrub(obj), indent=indent, default=str, allow_nan=False)
+    # `_scrub` also expands a lazy per-run sequence one row at a time, so a
+    # long run's result is never held as one list of full rows.
+    text = json.dumps(_scrub(obj), indent=indent, default=str,
+                      allow_nan=False)
     if dest in (None, "-"):
         sys.stdout.write(text + "\n")
         return
     write_text(Path(dest), text + "\n")
-
-
-def _finite(obj: Any) -> bool:
-    try:
-        json.dumps(obj, default=str, allow_nan=False)
-        return True
-    except ValueError:
-        return False
 
 
 def _scrub(obj: Any) -> Any:
@@ -171,6 +164,8 @@ def _scrub(obj: Any) -> Any:
     if isinstance(obj, dict):
         return {k: _scrub(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
+        return [_scrub(v) for v in obj]
+    if isinstance(obj, Sequence) and not isinstance(obj, (str, bytes)):
         return [_scrub(v) for v in obj]
     return obj
 

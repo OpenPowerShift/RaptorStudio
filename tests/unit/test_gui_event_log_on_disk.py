@@ -70,3 +70,17 @@ def test_with_the_event_log_off_no_log_is_kept(window):
     _run(w, app)
     assert not has_lines(w._results._event_logs)
     assert w._results._report_data
+
+
+def test_only_the_first_runs_log_is_kept_and_the_tab_says_so(window):
+    w, app = window
+    experiment = w._current_experiment()
+    experiment["recording"]["event_log_runs"] = 1
+    w._rbd.experiment = experiment
+    w._sync_run_mirrors()
+    _run(w, app)
+    logs = w._results._event_logs
+    assert logs.kept_runs == 1 and logs.dropped_runs == 2
+    assert [logs.line_count(i) > 0 for i in range(3)] == [True, False, False]
+    assert "first 1 runs" in w._results._log_kept_note.text()
+    assert not w._results._log_kept_note.isHidden()

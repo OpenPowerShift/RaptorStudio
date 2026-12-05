@@ -1320,6 +1320,13 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             "disk space.")
         self._log_disabled_label.setWordWrap(True)
         self._log_disabled_label.setVisible(False)
+        # The archive may have been capped (Run panel ▸ Recording): say which
+        # runs are here, so a missing late run's log is not read as an empty
+        # run.
+        self._log_kept_note = QLabel("")
+        self._log_kept_note.setObjectName("SectionNote")
+        self._log_kept_note.setWordWrap(True)
+        self._log_kept_note.setVisible(False)
         # Filter-specific empty state: a carried-over filter that matches
         # nothing used to leave a blank grid that read as "no events".
         self._log_empty_label = QLabel("")
@@ -1328,6 +1335,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._log_empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._log_empty_label.setVisible(False)
         lay.addWidget(self._log_disabled_label)
+        lay.addWidget(self._log_kept_note)
         lay.addWidget(self._log_empty_label)
         lay.addWidget(self._log_tree, 1)
         self._event_page = page
@@ -2096,7 +2104,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # Story, Charts and Run Info say when that run happened.
         self._run_at = run_at or datetime.now()
         self._event_logs = event_logs
-        self._report_data = list(report_data or [])
+        # Keep a RunBatch as it is: `list(...)` would load every run's
+        # spooled per-element detail, the memory this dock is built to avoid.
+        self._report_data = (report_data if hasattr(report_data, "compact_rows")
+                             else list(report_data or []))
         # The importance analysis belongs to a run, not to the model, so it
         # travels with the results like the manifest does.
         self._importance = importance
@@ -2206,6 +2217,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         has_logs = has_lines(event_logs)
         self._log_disabled_label.setVisible(not has_logs)
         self._log_tree.setVisible(has_logs)
+        dropped = int(getattr(event_logs, "dropped_runs", 0) or 0)
+        kept = int(getattr(event_logs, "kept_runs", 0) or 0)
+        note = getattr(self, "_log_kept_note", None)
+        if note is not None:
+            note.setText(
+                f"The full event log was kept for the first {kept:,} runs; "
+                f"{dropped:,} later runs were not stored. Every run still "
+                "drove the downtime analysis. Raise Run ▸ Recording ▸ Keep "
+                "full log for first to keep more."
+                if dropped else "")
+            note.setVisible(bool(dropped))
 
         self._placeholder.hide()
         self._tabs.show()
@@ -2403,8 +2425,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return
         try:
             if partial is not None:
-                per_run = list(partial.per_run)
-                report_data = list(partial.report_data)
+                per_run = partial.per_run
+                report_data = partial.report_data
                 attribution = partial.attribution
                 periods = importance = None
                 rbd = partial.rbd
@@ -2413,8 +2435,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 drivers = "ready"
             else:
                 from raptor.api.run import _rd_to_dict
-                per_run = [_rd_to_dict(rd) for rd in self._report_data]
-                report_data = list(self._report_data)
+                from raptor.api.run import RunRows
+                per_run = (RunRows(self._report_data)  # type: ignore[arg-type]
+                           if hasattr(self._report_data, "compact_rows")
+                           else [_rd_to_dict(rd) for rd in self._report_data])
+                report_data = self._report_data
                 attribution = (self._drivers_page.attribution()
                                if hasattr(self, "_drivers_page") else None)
                 if attribution is not None and getattr(self, "_outages", None):

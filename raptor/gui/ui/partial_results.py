@@ -20,6 +20,37 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 
+class _BatchSnapshot:
+    """The first `count` rows of a growing `RunBatch`, for one snapshot.
+
+    Later runs append to the batch on the worker thread; a snapshot made
+    before they landed must not grow, and its row objects are loaded on
+    demand so the snapshot costs nothing per element."""
+
+    def __init__(self, batch: Any, count: int) -> None:
+        self._batch = batch
+        self._count = count
+
+    def __len__(self) -> int:
+        return self._count
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [self._batch[k] for k in range(*i.indices(self._count))]
+        if i < 0:
+            i += self._count
+        if not 0 <= i < self._count:
+            raise IndexError("snapshot run index out of range")
+        return self._batch[i]
+
+    def __iter__(self):
+        for i in range(self._count):
+            yield self[i]
+
+    def compact_rows(self) -> list:
+        return self._batch.compact_rows()[:self._count]
+
+
 @dataclass(frozen=True)
 class PartialResults:
     """The runs finished so far, for the Charts page."""
@@ -27,7 +58,7 @@ class PartialResults:
     done: int
     total: int
     #: the runs' `RunReportData`, in run order (read only)
-    report_data: tuple
+    report_data: Any
     #: the downtime attribution of these runs, or None without an event log
     attribution: dict | None
     units: str = ""
@@ -35,12 +66,16 @@ class PartialResults:
     rbd: Any = None
 
     @property
-    def per_run(self) -> tuple:
+    def per_run(self) -> Any:
         """One `raptor.api.run._rd_to_dict` row per run, in run order.
 
         Built when read, as the final results build theirs: each row carries
         the run's per-block criticality and colour timeline, so keeping a
-        second copy beside `report_data` cost memory in step with the model."""
+        second copy beside `report_data` cost memory in step with the model.
+        A sequence, not a tuple: the chart builder reads one run at a time."""
+        from raptor.api.run import RunRows
+        if hasattr(self.report_data, "compact_rows"):
+            return RunRows(self.report_data)
         from raptor.api.run import _rd_to_dict
         return tuple(_rd_to_dict(row) for row in self.report_data)
 
@@ -60,13 +95,19 @@ class PartialPublisher:
     COST_FACTOR = 9.0
 
     def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
-                 fold: Any = None, units: str = "", rbd: Any = None) -> None:
+                 fold: Any = None, units: str = "", rbd: Any = None,
+                 batch: Any = None) -> None:
         self._publish = publish
         self.total = int(total or 0)
         self.fold = fold
         self.units = units
         self.rbd = rbd
-        self._rows: list[Any] = []
+        from raptor.api.run import RunBatch
+        # The engine's own RunBatch already holds every finished row (the
+        # same object it appends to as each run lands): share it rather than
+        # spooling a second copy of every run's per-element detail.
+        self._rows = batch if batch is not None else RunBatch()
+        self._shared = batch is not None
         self._next = 0.0          # monotonic time the next snapshot may be built
         self._fold_failed = False
 
@@ -76,7 +117,9 @@ class PartialPublisher:
             self.fold.add(done)
         if done.row is None:
             return                  # an interrupted run: no figures
-        self._rows.append(done.row)
+        if not self._shared:
+            # A shared batch was appended by the engine before this hook.
+            self._rows.append(done.row)
         now = time.monotonic()
         if now < self._next:
             return
@@ -101,7 +144,7 @@ class PartialPublisher:
                 self._fold_failed = True
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
-            report_data=tuple(self._rows),
+            report_data=_BatchSnapshot(self._rows, len(self._rows)),
             attribution=attribution, units=self.units, rbd=self.rbd)
 
 

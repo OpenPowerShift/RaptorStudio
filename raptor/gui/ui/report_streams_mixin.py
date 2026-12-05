@@ -31,7 +31,9 @@ class ReportStreamsMixin(_Base):
         _run_own_change: bool
         _statusbar: PySide6.QtWidgets.QStatusBar
 
-    def _report_choices(self) -> dict[str, bool]:
+        def _current_experiment(self) -> dict: ...
+
+    def _report_choices(self) -> dict[str, Any]:
         """Snapshot the Files & Reports checkboxes on the GUI thread.
 
         A background worker must not read QAction state: Qt widgets belong
@@ -40,7 +42,8 @@ class ReportStreamsMixin(_Base):
         cyclic GC. The worker gets this plain dict instead.
         """
         acts = getattr(self, "_report_stream_actions", {})
-        choices = {key: bool(act.isChecked()) for key, act in acts.items()}
+        choices: dict[str, Any] = {
+            key: bool(act.isChecked()) for key, act in acts.items()}
         analyses = self._analysis_flags()
         # The lost-capacity split (Drivers, Charts, the yearly capacity
         # view) reads the capacity sink, so a capacity-analysis run keeps it
@@ -49,6 +52,12 @@ class ReportStreamsMixin(_Base):
         # timer like the availability plot), so collecting it cannot change
         # a result.
         choices["capacity_for_drivers"] = bool(analyses.get("capacityAnalysis"))
+        try:
+            choices["event_log_runs"] = int(
+                self._current_experiment()["recording"].get(
+                    "event_log_runs", 100))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            choices["event_log_runs"] = 100
         for key, flag, label in (
                 ("capacity_plot", "capacityAnalysis", "Capacity"),
                 ("cost_plot", "costAnalysis", "Cost")):
@@ -72,7 +81,7 @@ class ReportStreamsMixin(_Base):
                 f"Analyses ▸ {label} to record it", 8000)
         return choices
 
-    def _open_report_streams(self, choices: dict[str, bool] | None = None) -> dict:
+    def _open_report_streams(self, choices: dict[str, Any] | None = None) -> dict:
         """Create the disk-backed ResultStreams for this batch's ticked
         Files & Reports checkboxes (None = the sink is not collected and
         is not handed to the engine at all). Closes the previous batch's
@@ -97,9 +106,13 @@ class ReportStreamsMixin(_Base):
         if choices.get("event_log"):
             # Every run's event log, one compressed block per run in a temp
             # file: a large batch's log is millions of lines, and the Event
-            # Log tab and exports read it back a run at a time.
+            # Log tab and exports read it back a run at a time. The first
+            # `event_log_runs` runs are stored in full; later runs only feed
+            # the downtime fold (a 20,000-run batch would otherwise write
+            # hundreds of gigabytes).
             from raptor.core.event_log_store import EventLogStore
-            streams["event_log"] = EventLogStore()
+            streams["event_log"] = EventLogStore(
+                keep=int(choices.get("event_log_runs", 100)))
         if choices.get("ao_plot"):
             # The engine writes its own file header once on first sight
             # of an empty sink (`if _ao_sink is not None and not _ao_-

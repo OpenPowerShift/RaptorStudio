@@ -63,6 +63,10 @@ RUN_DEFAULTS: dict[str, Any] = {
     "streams": "model",
     "recording": {
         "event_log": True,
+        # Keep the full event log for the first N runs only; every run still
+        # feeds downtime drivers while it is live. 0 keeps none. A 20,000-run
+        # batch's logs are otherwise hundreds of gigabytes.
+        "event_log_runs": 100,
         "ao_plot": False,
         "capacity_plot": False,
         "cost_plot": False,
@@ -482,6 +486,11 @@ def _normalise_recording(record, out_rec: dict) -> None:
             out_rec[key] = max(lo, float(record.get(key, out_rec[key])))
         except (TypeError, ValueError):
             pass
+    try:
+        out_rec["event_log_runs"] = max(
+            0, int(record.get("event_log_runs", out_rec["event_log_runs"])))
+    except (TypeError, ValueError):
+        pass
 
 
 def apply_profile(name: str, base: dict | None = None) -> dict:
