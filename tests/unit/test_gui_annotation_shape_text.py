@@ -10,7 +10,9 @@ from PySide6.QtCore import QRectF  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 from PySide6.QtWidgets import QGraphicsScene  # noqa: E402
 
-from raptor.gui.ui.diagram_annotations import _AnnoEllipse, _AnnoRect  # noqa: E402
+from raptor.gui.ui.diagram_annotations import (  # noqa: E402
+    _AnnoEllipse, _AnnoRect, _shape_caption_lines,
+)
 
 
 @pytest.fixture(scope="module")
@@ -50,3 +52,26 @@ def test_shape_text_is_painted_centred(qapp, cls):
 def test_long_text_stays_inside_the_shape(qapp):
     xs = _ink(_AnnoEllipse, "A label far too long for this small ellipse", 100, 50)
     assert xs and min(xs) >= 14 and max(xs) <= 86
+
+
+def test_caption_word_wraps_to_the_shape(qapp):
+    from PySide6.QtGui import QFont, QFontMetricsF
+    font = QFont()
+    font.setPointSize(10)
+    text = ("one two three four five six seven eight nine ten eleven "
+            "twelve")
+    lines = _shape_caption_lines(text, font, 90.0, 200.0)
+    assert len(lines) > 1, "a long caption must wrap, not elide one line"
+    assert " ".join(lines).split() == text.split(), \
+        "wrapping keeps every word, in order"
+    metrics = QFontMetricsF(font)
+    for line in lines:
+        assert metrics.horizontalAdvance(line) <= 90.0 + 1.0
+
+
+def test_caption_that_outgrows_the_height_ends_in_an_ellipsis(qapp):
+    from PySide6.QtGui import QFont
+    font = QFont()
+    font.setPointSize(10)
+    lines = _shape_caption_lines("word " * 100, font, 90.0, 20.0)
+    assert lines and lines[-1].endswith("\u2026")

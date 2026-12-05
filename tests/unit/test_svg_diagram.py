@@ -131,9 +131,12 @@ def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
     span = box.find("svg:tspan", NS)
     assert span.text == "Box A"
     assert (float(span.get("x")), float(span.get("y"))) == (150.0, 0.0)
-    zone = texts["ellipse"].find("svg:tspan", NS).text
-    assert zone.endswith("\u2026") and zone.startswith("Zone")
-    assert len(zone) < len("Zone with a very long name indeed")
+    zone_spans = texts["ellipse"].findall("svg:tspan", NS)
+    assert len(zone_spans) > 1, "a long caption wraps to the shape"
+    assert zone_spans[0].text.startswith("Zone")
+    assert zone_spans[-1].text.endswith("\u2026")
+    assert len(zone_spans[-1].text) < len(
+        "Zone with a very long name indeed")
 
 
 def test_drawing_does_not_load_qt():

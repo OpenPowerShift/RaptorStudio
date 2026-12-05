@@ -489,10 +489,14 @@ drops them (the GUI warns first).
 Unknown keys inside an annotation are preserved verbatim under
 `"_extra"` on read and re-emitted unchanged.
 
-**`text` is meaningful only for `kind: "text"`.** The renderer draws text
-for text annotations only; a `rect`, `ellipse` or `arrow` ignores the
-field, so `update_annotation(text=…)` on one of those kinds stores a
-value nothing displays. It round-trips through the file unchanged.
+**`text` is the note body for `kind: "text"` and the centred caption for
+`kind: "rect"` or `"ellipse"`.** Double-clicking a text note, rectangle or
+ellipse (or selecting it and pressing F2 / using *Edit Text…* on its
+context menu) edits that field in place; the caption is word-wrapped to
+the shape, clipped when it outgrows it, and drawn in `font_*` /
+`text_colour`. An `arrow` ignores `text`, so
+`update_annotation(text=…)` on one stores a value nothing displays; it
+round-trips through the file unchanged.
 
 **No colour = `null`.** `border_colour: null` and `fill_colour: null`
 both mean "draw nothing here" and are honoured identically for every
@@ -504,9 +508,9 @@ way to suppress a border, and the two compose: a null colour always wins.
 the application's own settings (QSettings), not in the `.rbds`: it is a
 personal preference for new shapes, not model data, and a `.rbds` has to
 stay portable between Raptor Studio installs and plain Raptor. Only the
-fields that kind actually has are kept (a rectangle stores no font, a
-text box no line style), and a default saved for one kind never applies
-to another.
+fields that kind actually has are kept (a text box stores no line style,
+an arrow stores no font or fill), and a default saved for one kind never
+applies to another.
 
 **Z-order (`z`).** Annotations have three stacking bands, so a note can
 sit behind the reliability elements, in the middle (the default), or in

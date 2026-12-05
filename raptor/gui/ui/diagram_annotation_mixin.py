@@ -48,6 +48,7 @@ from raptor.gui.ui.diagram_annotations import (
     AnnoCmd,
     AnnoEditCmd,
     apply_anno_state,
+    _ANNO_TEXT_KINDS,
     _ANNO_TYPES,
     _anno_base_props,
 )
@@ -689,12 +690,13 @@ class AnnotationMixin(_Base):
         self.layout_changed.emit()
 
     def set_annotation_text(self, item, text: str) -> None:
-        """Commit an edited text annotation as one undoable command. The
-        canvas item already holds the new text (the user typed it) while
-        the model entry still holds the pre-edit text, so that entry is
-        the "before" snapshot. Without this a typed edit was written
-        straight into the model with no command, so undo/redo skipped it
-        (and redo of the original "add" restored the empty initial text).
+        """Commit an edited text annotation (or shape caption) as one
+        undoable command. The canvas item already holds the new text (the
+        user typed it) while the model entry still holds the pre-edit
+        text, so that entry is the "before" snapshot. Without this a typed
+        edit was written straight into the model with no command, so
+        undo/redo skipped it (and redo of the original "add" restored the
+        empty initial text).
         """
         aid = getattr(item, "_anno_id", None)
         if aid is None:
@@ -799,10 +801,10 @@ class AnnotationMixin(_Base):
         return out
 
     def _edit_annotation_text(self, item):
-        """Put a text annotation into in-place editing, as a double-click
-        does, so the menu is a real alternative to hunting for the
-        item's middle."""
-        if getattr(item, "kind", None) != "text":
+        """Put a text annotation or a shape caption into in-place editing,
+        as a double-click does, so the menu and F2 are real alternatives
+        to hunting for the item's middle."""
+        if getattr(item, "kind", None) not in _ANNO_TEXT_KINDS:
             return
         item.enter_edit()
 

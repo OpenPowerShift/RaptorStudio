@@ -138,6 +138,7 @@ from raptor.gui.ui.diagram_annotations import (  # noqa: F401
     apply_anno_state,
     CommentCmd,
     _ANNO_CLASSES,
+    _ANNO_TEXT_KINDS,
     _ANNO_TYPES,
     _AnnoEllipse,
     _AnnoEndHandle,
@@ -149,6 +150,7 @@ from raptor.gui.ui.diagram_annotations import (  # noqa: F401
     _CursorHook,
     _HandleHitAreaMixin,
     _LOW_CONTRAST_RATIO,
+    _ShapeTextEditor,
     _anno_base_props,
     _anno_ctor_args,
     _anno_pen_brush,
@@ -2068,9 +2070,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             # two-click gesture completes the shape, it does not arm
             # another one.
             self.tool_mode = "select"
-            _view_status(self, f"{kind.capitalize()} added — drag to "
-                         "move, corner handle to resize, right-click "
-                         "for colours/font")
+            _view_status(self, f"{kind.capitalize()} added — double-click "
+                         "to add text, drag to move, corner handle to "
+                         "resize, right-click for colours/font")
             return
         if self.tool_mode == "anno_arrow":
             # First click places the tail and arms the tool; the ghost
@@ -2634,6 +2636,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
 
     def _editing_annotation(self):
         item = self._scene.focusItem()
+        if isinstance(item, _ShapeTextEditor) and \
+                item.textInteractionFlags() & Qt.TextInteractionFlag.TextEditorInteraction:
+            return item
         if isinstance(item, _AnnoText) and \
                 item.textInteractionFlags() & Qt.TextInteractionFlag.TextEditorInteraction:
             return item
@@ -2675,6 +2680,13 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._shape_anno_from = None
 
     def keyPressEvent(self, event):
+        # A shape caption's in-place editor owns every key: Delete must
+        # delete a character, not the shape, and Esc commits the caption.
+        editing = self._scene.focusItem()
+        if isinstance(editing, _ShapeTextEditor) and \
+                editing.textInteractionFlags() & Qt.TextInteractionFlag.TextEditorInteraction:
+            super().keyPressEvent(event)
+            return
         # A text annotation being edited owns Backspace/Delete.
         focus = QApplication.focusWidget()
         if isinstance(focus, _AnnoText) and \
@@ -2690,10 +2702,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             return
         if event.key() == Qt.Key.Key_F2:
             # Explicit text-edit entry, matching every other text control
-            # in the app. Only a single text annotation has an unambiguous
-            # F2 target.
+            # in the app. Only a single text-bearing annotation has an
+            # unambiguous F2 target.
             notes = [it for it in self._scene.selectedItems()
-                     if isinstance(it, _AnnoText)]
+                     if getattr(it, "kind", None) in _ANNO_TEXT_KINDS]
             if len(notes) == 1:
                 self._edit_annotation_text(notes[0])
                 event.accept()

@@ -15,6 +15,7 @@ from raptor.gui.ui.diagram_items import (
 )
 from raptor.gui.ui.diagram_annotations import (
     ANNO_KIND_NOUNS,
+    _ANNO_TEXT_KINDS,
     _ANNO_TYPES,
 )
 from raptor.gui.ui.diagram_common import (
@@ -217,7 +218,7 @@ class ContextMenuMixin:
                 # hunt for the item's middle: this annotation is already
                 # the sole selection.
                 edit_act = None
-                if getattr(it, "kind", None) == "text":
+                if getattr(it, "kind", None) in _ANNO_TEXT_KINDS:
                     edit_act = menu2.addAction("Edit Text…")
                 cut_act2 = menu2.addAction("Cut")
                 copy_act2 = menu2.addAction("Copy")
