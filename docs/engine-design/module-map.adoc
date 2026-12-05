@@ -82,6 +82,7 @@ flowchart TD
 | `raptor/core/engine/reporting.py` | Per-run report-data snapshot for the `End_Of_Run`/`Final_Results` reports -- computed once per run from `SystemState`/`RBDBlock`, mirroring Raptor 7's per-run scalar computation (`StartEngine`, right after `ChangeStatus(DDone,NonMission)` ends the run). See `reports.py` for the text builders that consume this.
 | `raptor/core/engine/reports.py` | `End_Of_Run` / `Final_Results_Report` text builders -- ports of `DoEndOfRunUpdate` and `DoEndOfSimUpdate`, covering the SUMMARY, LOGISTICS, SPARING, CAPACITY, COST, stock and weak-link sections. Sections with no fixture to verify them against raise `NotImplementedError` rather than being silently skipped.
 | `raptor/core/engine/run_control.py` | Per-run reset performed at each new run's `SimTime=0.0` boundary.
+| `raptor/core/engine/run_figures.py` | A run batch's per-run figures: compact in memory, detail on disk.
 | `raptor/core/engine/runner.py` | Run a model: the multi-run loop, the parallel batch and the report run.
 | `raptor/core/engine/sim_details.py` | Port of `simDetails.TXT` (`/sd` flag) -- the exact value of every RNG draw, tagged by name and `SimTime`, that the Raptor 7 engine writes when launched with `/sd` (Raptor 7's `DrawNumber`, the single chokepoint every distribution call goes through):
 | `raptor/core/engine/spf.py` | The Single Point Failure file's text layout and date (`WriteSPFfile`, menu 10-5).

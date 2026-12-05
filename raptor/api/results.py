@@ -184,12 +184,22 @@ def capacity_values(rd: RunReportData) -> dict[str, float | None] | None:
     }
 
 
-def node_flows(report_data: list[RunReportData]) -> dict[str, Any] | None:
+def node_flows(report_data: Any) -> dict[str, Any] | None:
     """Each capacity node's mean flow over the runs, or None without
     capacity analysis: ``{generated, nodes: {id: {name, ave_flow}}}``.
 
     Flow is recorded per capacity node, not per link; the diagram's
     lost-capacity layer draws each link into a node at the node's flow."""
+    summary = getattr(report_data, "totals", None)
+    if summary is not None:
+        if not summary.has_capacity:
+            return None
+        by_node = {
+            str(nid): {"name": entry["name"],
+                       "ave_flow": entry["fields"]["ave_flow"].mean}
+            for nid, entry in summary.capacity_nodes.items()}
+        return {"generated": float(summary.flow_generated),
+                "system_node": summary.system_node_id, "nodes": by_node}
     caps = [rd.capacity for rd in report_data if rd.capacity is not None]
     if not caps:
         return None

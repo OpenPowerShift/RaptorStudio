@@ -995,6 +995,27 @@ class RunPanel(QWidget):
         grid.addWidget(note, r + 1, 0, 1, 2, top)
         return note
 
+    def _event_log_recording_row(self, grid: QGridLayout, row: int, cb):
+        """The event-log checkbox, its retention cap on the same line, and
+        the note row under both (hidden while the log is on)."""
+        note = QLabel()
+        note.setObjectName("SectionNote")
+        note.setWordWrap(True)
+        note.setContentsMargins(self.INDENT, 0, 0, 0)
+        note.setVisible(False)
+        top = Qt.AlignmentFlag.AlignTop
+        grid.addWidget(cb, row, 0, 1, 1, top)
+        holder = QWidget()
+        lay = QHBoxLayout(holder)
+        lay.setContentsMargins(self.INDENT, 0, 0, 0)
+        lay.addWidget(QLabel("Keep full log for first"))
+        lay.addWidget(self._cap(self._event_log_runs, 80))
+        lay.addWidget(QLabel("runs"))
+        lay.addStretch(1)
+        grid.addWidget(holder, row, 1, 1, 1, top)
+        grid.addWidget(note, row + 1, 0, 1, 2, top)
+        return note, holder
+
     def _build_recording_box(self) -> QGroupBox:
         box = QGroupBox("Recording")
         outer = QVBoxLayout(box)
@@ -1024,6 +1045,16 @@ class RunPanel(QWidget):
             "time units.")
         self._cost_interval.editingFinished.connect(
             self._on_cost_interval)
+        self._event_log_runs = TidySpinBox()
+        self._event_log_runs.setDecimals(0)
+        self._event_log_runs.setRange(0, 1e9)
+        self._event_log_runs.setToolTip(
+            "Store the full event log for this many runs only (0 = none). "
+            "Every run still drives the downtime analysis; later runs' "
+            "log text is not kept, so a very long batch cannot fill the "
+            "disk.")
+        self._event_log_runs.editingFinished.connect(
+            self._on_event_log_runs)
         # Each interval sits under its own plot and is shown only while
         # that plot is ticked: two greyed rows at the bottom of the box,
         # away from the boxes they belonged to, read as broken.
@@ -1036,6 +1067,15 @@ class RunPanel(QWidget):
             cb = QCheckBox(label)
             cb.toggled.connect(
                 lambda on, k=key: self._on_recording(k, on))
+            if key == "event_log":
+                # The cap sits on the checkbox's own line: a whole extra row
+                # pushed the panel past its compact height for one number.
+                note, holder = self._event_log_recording_row(grid, row, cb)
+                self._interval_holders[key] = holder
+                self._recording_checks[key] = cb
+                self._recording_notes[key] = note
+                row += 2
+                continue
             note = self._add_check_row(grid, row, cb)
             self._recording_checks[key] = cb
             self._recording_notes[key] = note
@@ -1058,7 +1098,8 @@ class RunPanel(QWidget):
         outer.addSpacing(SPACING["sm"])
         outer.addWidget(self._storage_note)
 
-        self._interval_rows = (self._ao_interval, self._cost_interval)
+        self._interval_rows = (self._event_log_runs, self._ao_interval,
+                               self._cost_interval)
         return box
 
     # -- accessibility --------------------------------------------------
@@ -1087,6 +1128,8 @@ class RunPanel(QWidget):
             (self._scope_button, "Isolation options"),
             (self._ao_interval, "Availability plot sample interval"),
             (self._cost_interval, "Interim cost sample interval"),
+            (self._event_log_runs,
+             "Runs whose full event log is kept"),
             (self._flow_gen, "Flow generated"),
             (self._system_red_cost_field, "System red cost"),
             (self._lost_flow_cost_field, "Cost of lost flow"),
@@ -1138,6 +1181,8 @@ class RunPanel(QWidget):
                 float(self._exp["recording"]["ao_interval"]))
             self._cost_interval.setValue(
                 float(self._exp["recording"]["cost_interval"]))
+            self._event_log_runs.setValue(
+                int(self._exp["recording"].get("event_log_runs", 100)))
             self._sync_importance_rows()
             mode_index = self._seed_mode.findData(self._exp["seed_mode"])
             self._seed_mode.setCurrentIndex(max(0, mode_index))
@@ -1448,6 +1493,7 @@ class RunPanel(QWidget):
                   self._precision_btn,
                   self._term_type, self._term_value, self._start_stats,
                   self._ao_interval, self._cost_interval,
+                  self._event_log_runs,
                   self._flow_gen, self._system_red_cost_field,
                   self._lost_flow_cost_field,
                   self._importance_check, self._importance_mode,
@@ -1633,6 +1679,16 @@ class RunPanel(QWidget):
         self._refresh_storage()
         self.experiment_changed.emit(experiment)
 
+    def _on_event_log_runs(self) -> None:
+        if self._loading or not self._enabled:
+            return
+        experiment = self.experiment()
+        experiment["recording"]["event_log_runs"] = int(
+            self._event_log_runs.value())
+        self._exp = experiment
+        self._refresh_storage()
+        self.experiment_changed.emit(experiment)
+
     # -- derived display -------------------------------------------------
 
     def set_storage_model(self, cycle_rate: float | None,
@@ -1721,12 +1777,14 @@ class RunPanel(QWidget):
         # new user met "System red cost 13300" on a model with no costs).
         cost_on = "cost" in experiment["analyses"]
         flow_on = "capacity" in experiment["analyses"]
-        visible = (bool(experiment["recording"].get("ao_plot")),
+        visible = (bool(experiment["recording"].get("event_log")),
+                   bool(experiment["recording"].get("ao_plot")),
                    bool(experiment["recording"].get("cost_plot")),
                    flow_on, cost_on, flow_on and cost_on)
         if visible != self._system_rows_visible:
             self._system_rows_visible = visible
-            ao, cost_plot, flow, red, lost = visible
+            log, ao, cost_plot, flow, red, lost = visible
+            self._interval_holders["event_log"].setVisible(log)
             self._interval_holders["ao_plot"].setVisible(ao)
             self._interval_holders["cost_plot"].setVisible(cost_plot)
             self._system_rows["flow"].setVisible(flow)

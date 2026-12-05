@@ -48,6 +48,20 @@ def test_the_fold_is_the_replay_of_the_whole_batch(name, workers, monkeypatch):
     assert attribute_batch(rbd, None, folded=fold, units="h") == replay
 
 
+def test_the_fold_keeps_outage_intervals_off_the_trial_objects():
+    """The per-element trial stays small; the intervals, steps and durations
+    that grow with outages are in the spool `aggregate` reads once."""
+    rbd, fold, _logs, _cap = _batch("capacity")
+    assert len(fold.trials) == RUNS and len(fold.extras) == RUNS
+    for trial in fold.trials:
+        assert trial.kept == [] and trial.red == []
+        assert trial.durations == [] and trial.sequence_steps == []
+    result = attribute_batch(rbd, None, folded=fold, units="h")
+    assert result is not None
+    assert result["outage_durations"]["count"] >= 0
+    fold.extras.close()
+
+
 def test_no_event_log_gives_no_attribution_either_way():
     rbd, fold, logs, cap = _batch("capacity", collect_logs=False)
     assert not any(logs)

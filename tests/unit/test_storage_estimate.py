@@ -63,6 +63,28 @@ def test_event_log_size_uses_the_blocks_failure_rate():
     assert slow.summary().startswith("About")
 
 
+def test_event_log_kept_runs_cap_the_estimate():
+    long = _experiment(event_log_runs=100)
+    long["trials"] = 20_000
+    est = estimate_storage(long, cycle_rate=1 / 1000.0)
+    item = est.item("event_log")
+    # Only the first 100 of 20,000 runs are stored in full.
+    assert item.rows == pytest.approx(100 * (1 / 1000.0) * 175200.0)
+    assert "first 100 of 20,000 runs" in item.note
+    uncapped = estimate_storage(
+        {**long, "recording": {**long["recording"], "event_log_runs": 20_000}},
+        cycle_rate=1 / 1000.0)
+    assert uncapped.item("event_log").bytes == pytest.approx(
+        200 * item.bytes, rel=0.01)
+
+
+def test_event_log_keep_zero_stores_nothing():
+    experiment = _experiment(event_log_runs=0)
+    est = estimate_storage(experiment, cycle_rate=1 / 1000.0)
+    item = est.item("event_log")
+    assert item.bytes == 0 and "no event log text is kept" in item.note
+
+
 def test_cost_plot_needs_the_cost_analysis():
     experiment = _experiment(event_log=False, cost_plot=True)
     experiment["analyses"] = []

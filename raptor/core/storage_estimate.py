@@ -224,6 +224,26 @@ def _by_failures(key: str, label: str, runs: float, length: float | None,
         else f"about {cycles:,.0f} failures a run")
 
 
+def _event_log_item(rec: dict, runs: float, length: float | None,
+                    cycle_rate: float | None) -> StorageItem:
+    """The event-log item, capped at the runs whose full log is kept."""
+    kept = runs
+    keep_note = ""
+    if "event_log_runs" in rec:
+        kept = min(runs, max(0.0, _number(rec.get("event_log_runs"), 100.0)))
+        if kept < runs:
+            keep_note = ("; no event log text is kept"
+                         if kept == 0 else
+                         f"; the full log is kept for the first "
+                         f"{kept:,.0f} of {runs:,.0f} runs")
+    item = _by_failures(
+        "event_log", "Detailed event log", kept, length, cycle_rate,
+        EVENT_BYTES_PER_CYCLE, EVENT_RUN_OVERHEAD_BYTES, None)
+    if keep_note and item.note:
+        item.note += keep_note
+    return item
+
+
 def estimate_storage(experiment: dict, rbd: Any = None, *,
                      recording: dict | None = None,
                      cycle_rate: float | None = None,
@@ -256,9 +276,7 @@ def estimate_storage(experiment: dict, rbd: Any = None, *,
             max(1e-6, _number(rec.get("ao_interval"), 10.0)),
             AO_ROW_BYTES, AO_RUN_TAIL_BYTES, "", approximate=False))
     if rec.get("event_log"):
-        out.items.append(_by_failures(
-            "event_log", "Detailed event log", runs, length, cycle_rate,
-            EVENT_BYTES_PER_CYCLE, EVENT_RUN_OVERHEAD_BYTES, None))
+        out.items.append(_event_log_item(rec, runs, length, cycle_rate))
     if rec.get("capacity_plot") and "capacity" in analyses:
         out.items.append(_by_failures(
             "capacity_plot", "Capacity plot", runs, length, cycle_rate,

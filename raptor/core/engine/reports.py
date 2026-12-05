@@ -23,6 +23,7 @@ from raptor.core.engine.reporting import (
 if TYPE_CHECKING:
     from raptor.core.engine.capacity import CapacityRunReport
     from raptor.core.engine.reporting import StockSnapshot
+    from raptor.core.engine.run_figures import BatchTotals
 from raptor.core.engine.report_format import (
     format_stats, get_display_str, int_to_str, pop_to_sample, real_to_sn, real_to_str,
 )
@@ -1063,6 +1064,7 @@ def build_final_results_report(
     all_run_data: list[RunReportData], blocks_by_id: dict[int, RBDBlock], file_name: str, run_length: float, date: str,
     *, termination_type: str = "TimeSim", notes_sink: list[str] | None = None,
     stats_reset: bool = False, start_stats: float = 0.0, random_draws: int | None = None,
+    summary: BatchTotals | None = None,
 ) -> list[str]:
     """Port of `DoEndOfSimUpdate`'s SUMMARY/LOGISTICS/SPARING sections,
    called once after all runs -- cross-run
@@ -1074,10 +1076,15 @@ def build_final_results_report(
     row; `"FailSim"` (`termType=2`) emits
     `Ending_Sim_Time` instead, fed from each run's
     `RunReportData.ending_sim_time`; `"CycleSim"` (`termType=3`) emits both
-    rows plus a "... of N cycles:" header."""
+    rows plus a "... of N cycles:" header.
+
+    `summary` (`RunBatch.totals`): the per-element figures already folded as
+    the batch ran. The scalar rows still read `all_run_data` (compact rows);
+    the per-element sections (criticality, spares, stock, capacity, cost,
+    weak link) come from the fold instead of walking every run's maps."""
     if termination_type not in ("TimeSim", "FailSim", "CycleSim"):
         raise NotImplementedError(f"termination_type={termination_type!r} not ported -- only TimeSim/FailSim/CycleSim")
-    n = len(all_run_data)
+    n = int(summary.count) if summary is not None else len(all_run_data)
 
     avail_stat, mtbde_stat, mdt_stat, rel_stat, rcond_stat, sysfail_stat, endsimtime_stat = (
         RunningStat(), RunningStat(), RunningStat(), RunningStat(), RunningStat(), RunningStat(), RunningStat(),
@@ -1095,7 +1102,8 @@ def build_final_results_report(
     mission_green_pct_stat, mission_yellow_pct_stat, mission_red_pct_stat = (
         RunningStat(), RunningStat(), RunningStat(),
     )
-    has_phases = all_run_data[0].has_phases if all_run_data else False
+    has_phases = (summary.has_phases if summary is not None
+                  else all_run_data[0].has_phases if all_run_data else False)
     green_pct_stat, yellow_pct_stat, red_pct_stat = RunningStat(), RunningStat(), RunningStat()
     # OR of every run's own "suspected" flag (source's module-level flags
     # are STICKY across the simulation -- reporting.py's docstring).
@@ -1108,15 +1116,22 @@ def build_final_results_report(
     # per run of UnitsProduced / NodeAveFlow[start] / NodeAveCap[start],
     # aggregated exactly like every other Final_Results stat.
     units_stat, mean_flow_stat, mean_cap_stat = RunningStat(), RunningStat(), RunningStat()
-    has_capacity = all_run_data and all_run_data[0].capacity is not None
-    if has_capacity:
+    has_capacity = (summary.has_capacity if summary is not None
+                    else bool(all_run_data
+                              and all_run_data[0].capacity is not None))
+    if summary is not None:
+        units_stat, mean_flow_stat, mean_cap_stat = (
+            summary.units, summary.sys_flow, summary.sys_cap)
+    elif has_capacity:
         for run_data in all_run_data:
             cap = _require_capacity(run_data)
             units_stat.add(cap.units_produced)
             sys_stats = cap.nodes[cap.system_node_id]
             mean_flow_stat.add(sys_stats.ave_flow)
             mean_cap_stat.add(sys_stats.ave_cap)
-    spares_stat_by_block: dict[int, RunningStat] = {bid: RunningStat() for bid in blocks_by_id}
+    spares_stat_by_block: dict[int, RunningStat] = (
+        summary.spares if summary is not None
+        else {bid: RunningStat() for bid in blocks_by_id})
 
     for run_data in all_run_data:
         avail_stat.add(run_data.availability)
@@ -1174,7 +1189,8 @@ def build_final_results_report(
         if run_data.mission_red_percent is not None:
             mission_red_pct_stat.add(run_data.mission_red_percent)
         for bid, (_, consumed) in run_data.block_spares.items():
-            spares_stat_by_block[bid].add(float(consumed))
+            if summary is None:
+                spares_stat_by_block[bid].add(float(consumed))
 
     lines: list[str] = []
     lines.append(f"Final_Results_Report for {file_name}  {date}")
@@ -1410,14 +1426,14 @@ def build_final_results_report(
         lines.append("")
         lines.append("")
 
-    lines.extend(_build_fr_stock_sections(all_run_data))
-    lines.extend(_build_fr_capacity_section(all_run_data))
-    lines.extend(_build_fr_cost_section(all_run_data))
-    lines.extend(_build_fr_weak_section(all_run_data))
+    lines.extend(_build_fr_stock_sections(all_run_data, summary=summary))
+    lines.extend(_build_fr_capacity_section(all_run_data, summary=summary))
+    lines.extend(_build_fr_cost_section(all_run_data, summary=summary))
+    lines.extend(_build_fr_weak_section(all_run_data, summary=summary))
     # Raptor Studio's own measures, after every Raptor 7 section. The
     # fidelity tests compare only the part before the banner
     # (`extended_results.legacy_lines`).
-    lines.extend(build_extended_results_section(all_run_data))
+    lines.extend(build_extended_results_section(all_run_data, summary=summary))
 
     return lines
 
@@ -1440,7 +1456,134 @@ def _fr_weak_stat_row(name: str, vals: list[float]) -> str:
     return row
 
 
-def _build_fr_weak_section(all_run_data: list[RunReportData]) -> list[str]:
+def _fr_weak_stat_row_stat(name: str, st: RunningStat) -> str:
+    """`_fr_weak_stat_row` for an already-folded statistic."""
+    row = _pad(name, 20)
+    row += "   " + real_to_sn(st.minimum, 11, 9, 1)
+    row += "   " + real_to_sn(st.mean, 11, 9, 1)
+    row += "   " + real_to_sn(st.maximum, 11, 9, 1)
+    row += _pad("   " + get_display_str(st.population_stdev, st.count, 11, 9, 1, "stdev")
+                + "          ", 14)
+    row += "   " + get_display_str(st.population_stdev, st.count, 11, 9, 1, "sem")
+    return row
+
+
+def _fr_weak_from_totals(summary: BatchTotals) -> list[str]:
+    """`_build_fr_weak_section` from the batch's folded weak-link totals."""
+    def emit(title: str, label: str, entries: dict) -> list[str]:
+        if not entries:
+            return []
+        keys = sorted(entries, key=lambda k: entries[k].name.lower())
+        out = [title, ""]
+        state_keys = _NODE_STATE_KEYS if label == "Node" else _BLOCK_STATE_KEYS
+        kind = "node" if label == "Node" else "block"
+        for _idx, (sub, attr, tag) in enumerate((
+                ("Availability_Data", "ao", "Ao"),
+                ("Dependability_Data", "dependability", "Do"),
+                ("Reliability_Data", "reliability", "R"))):
+            out.append(sub)
+            pad = 23 - len(label)
+            out.append(label + " " * pad
+                       + _pad(tag + "Min", 14) + _pad(tag + "Mean", 14)
+                       + _pad(tag + "Max", 14) + _pad(tag + "StdDev", 14)
+                       + tag + "SEM")
+            for k in keys:
+                entry = entries[k]
+                out.append(tag_row(_fr_weak_stat_row_stat(
+                    entry.name, getattr(entry, attr)), kind, k))
+            out.append("")
+        out.append("State_Data")
+        if label == "Node":
+            out.append("Node                      %Green     %Yellow        %Red"
+                       "       %Blue      %Brown     %Orange")
+        else:
+            out.append("Block                   %Running    %Standby       %Idle"
+                       "  %Repairing    %RepHold         %PM     %PMHold       %Done")
+        for k in keys:
+            entry = entries[k]
+            row = _pad(entry.name, 20)
+            for sk in state_keys:
+                row += real_to_sn(entry.states[sk].mean, 12, 6, 1)
+            out.append(tag_row(row, kind, k))
+        return out
+
+    lines = ["***WEAK_LINK_ANALYSIS***", ""]
+    lines += emit("NODE_ANALYSIS", "Node", summary.weak["weak_nodes"])
+    lines.append("")
+    lines.append("")
+    lines += emit("BLOCK_ANALYSIS", "Block", summary.weak["weak_stats"])
+    lines.append("")
+    lines += _fr_weak_event_hier_from_totals(summary)
+    return lines
+
+
+def _fr_weak_event_hier_from_totals(summary: BatchTotals) -> list[str]:
+    """`_build_fr_weak_event_hier` from folded totals."""
+    out: list[str] = []
+
+    def stat_tables(label: str, entries: dict, kind: str,
+                    keys: list) -> list[str]:
+        lines: list[str] = []
+        for sub, attr, tag in (("Availability_Data", "ao", "Ao"),
+                               ("Dependability_Data", "dependability", "Do"),
+                               ("Reliability_Data", "reliability", "R")):
+            lines.append(sub)
+            lines.append(label + " " * (23 - len(label))
+                         + _pad(tag + "Min", 14) + _pad(tag + "Mean", 14)
+                         + _pad(tag + "Max", 14) + _pad(tag + "StdDev", 14)
+                         + tag + "SEM")
+            for k in keys:
+                entry = entries[k]
+                lines.append(tag_row(_fr_weak_stat_row_stat(
+                    entry.name, getattr(entry, attr)), kind, k))
+            lines.append("")
+        return lines
+
+    events = summary.weak["weak_events"]
+    if events:
+        keys = sorted(events, key=lambda k: events[k].name.lower())
+        out += ["", "EVENT_ANALYSIS", ""]
+        out += stat_tables("Event", events, "event", keys)
+        out.append("State_Data")
+        out.append("Event                     %Success        %Armed      %Failure ")
+        for k in keys:
+            entry = events[k]
+            row = _pad(entry.name, 20)
+            for sk in ("success", "armed", "failure"):
+                row += real_to_sn(entry.states[sk].mean, 14, 6, 1)
+            out.append(tag_row(row, "event", k))
+        out.append("")
+        out.append("")
+
+    hiers = summary.weak["weak_hiers"]
+    if hiers:
+        keys = sorted(hiers)  # hierGroup creation order = id order
+        if not events:
+            out.append("")
+        out += ["HIERARCHY_ANALYSIS", "", " " * 23 + "MTBDE         MDT "]
+        for k in keys:
+            entry = hiers[k]
+            row = _pad(entry.name, 23) + real_to_sn(
+                entry.mtbde.mean, 10, 2, 0) + "    "
+            row += (real_to_sn(entry.mdt.mean, 10, 2, 0)
+                    if entry.mdt.count else "N/A")
+            out.append(tag_row(row, "hier", k))
+        out.append("")
+        out += stat_tables("Hierarchy", hiers, "hier", keys)
+        out.append("State_Data")
+        out.append("Hierarchy                 %Green     %Yellow        %Red       %Blue      %Brown     %Orange")
+        for k in keys:
+            entry = hiers[k]
+            row = _pad(entry.name, 20)
+            for sk in ("green", "yellow", "red", "blue", "brown", "orange"):
+                row += real_to_sn(entry.states[sk].mean, 12, 6, 1)
+            out.append(tag_row(row, "hier", k))
+        out.append("")
+    return out
+
+
+def _build_fr_weak_section(all_run_data: list[RunReportData], *,
+                           summary: BatchTotals | None = None) -> list[str]:
     """Final-Results ***WEAK_LINK_ANALYSIS***.
     Where the per-run section prints one figure per element, this prints
     that figure's cross-run Min/Mean/Max/StdDev/SEM -- three such tables
@@ -1449,6 +1592,8 @@ def _build_fr_weak_section(all_run_data: list[RunReportData]) -> list[str]:
 
     `EVENT_ANALYSIS` and `HIERARCHY_ANALYSIS` follow (`_build_fr_weak_event_hier`).
     """
+    if summary is not None:
+        return _fr_weak_from_totals(summary) if summary.has_weak else []
     runs = [r for r in all_run_data if r.weak_stats or r.weak_nodes]
     if not runs:
         return []
@@ -1684,18 +1829,27 @@ def _avg_cost_report(runs: list[CostRunReport]) -> CostRunReport:
     )
 
 
-def _build_fr_cost_section(all_run_data: list[RunReportData]) -> list[str]:
+def _build_fr_cost_section(all_run_data: list[RunReportData], *,
+                           summary: BatchTotals | None = None) -> list[str]:
     """Final-Results ***COST*** (+): the same tables as
     the End_Of_Run section with every cell a cross-run mean. Shares
     `_cost_table_lines` with the other two variants; the column metrics
     match `CalculateInterimCost`'s (one wider at every NAME, two spaces
     between InHier and Good) rather than the End_Of_Run section's."""
-    runs = [r.cost for r in all_run_data if r.cost is not None]
-    if not runs:
-        return []
-    capacity_on = any(r.capacity is not None for r in all_run_data)
+    if summary is not None:
+        avg = summary.average_cost_report()
+        if avg is None:
+            return []
+        avg.hiers = _fr_hier_costs([avg])
+        capacity_on = summary.has_capacity
+    else:
+        runs = [r.cost for r in all_run_data if r.cost is not None]
+        if not runs:
+            return []
+        capacity_on = any(r.capacity is not None for r in all_run_data)
+        avg = _avg_cost_report(runs)
     return _cost_table_lines(
-        _avg_cost_report(runs), in_hier_sep="    ", capacity_on=capacity_on,
+        avg, in_hier_sep="    ", capacity_on=capacity_on,
         header=True, name_pad_delta=1,
         pool_name_pad_delta=0, pool_row_trailing_space=False,
         operating_header="Block                 InHier        Good      Repair        Idle"
@@ -1721,7 +1875,71 @@ def flow_loss_across_runs(caps) -> tuple[float, float, float]:
     return (g - sys_field("max_flow"), g - sys_field("ave_flow"), g - sys_field("min_flow"))
 
 
-def _build_fr_capacity_section(all_run_data: list[RunReportData]) -> list[str]:
+def _fr_capacity_from_totals(summary: BatchTotals) -> list[str]:
+    """`_build_fr_capacity_section` from the batch's folded capacity totals."""
+    if not summary.has_capacity:
+        return []
+    system = summary.capacity_nodes[summary.system_node_id]
+    system_fields = system["fields"]
+
+    def mean(nid: int, attr: str) -> float:
+        return summary.capacity_nodes[nid]["fields"][attr].mean
+
+    lines = ["", "***CAPACITY***", ""]
+    lines.append("FlowGenerated           " + _int_field(
+        summary.flow_generated, 9))
+    lines.append("UnitsProduced        " + real_to_sn(
+        summary.units.mean, 12, 2, 1))
+    lines.append("")
+    lines.append("FlowLoss              MinLostFlow  AveLostFlow  MaxLostFlow")
+    lost_min = summary.flow_generated - system_fields["max_flow"].mean
+    lost_ave = summary.flow_generated - system_fields["ave_flow"].mean
+    lost_max = summary.flow_generated - system_fields["min_flow"].mean
+    lines.append("                     " + _real_field(lost_min, 12, 2) + " "
+                 + _real_field(lost_ave, 12, 2) + " "
+                 + _real_field(lost_max, 12, 2))
+    lines.append("")
+    lines.append(_CAPACITY_TABLE_HEADER)
+    lines.append(_pad("SystemCapacity", 20) + " "
+                 + real_to_sn(system_fields["min_flow"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["ave_flow"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["max_flow"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["usage"].mean, 12, 2, 1) + "   "
+                 + real_to_sn(system_fields["min_cap"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["ave_cap"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["max_cap"].mean, 12, 2, 1) + " "
+                 + real_to_sn(system_fields["capability"].mean, 12, 2, 1)
+                 + "   ")
+    lines.append("")
+    lines.append("NodeCapacity")
+    lines.append(_CAPACITY_TABLE_HEADER)
+    ids = [nid for nid in summary.capacity_nodes
+           if nid != summary.system_node_id]
+    for nid in sorted(ids, key=lambda n: summary.capacity_nodes[n]["name"].lower()):
+        entry = summary.capacity_nodes[nid]
+        row = _pad(entry["name"], 20) + " "
+        row += real_to_sn(mean(nid, "min_flow"), 12, 2, 1) + " "
+        row += real_to_sn(mean(nid, "ave_flow"), 12, 2, 1) + " "
+        row += real_to_sn(mean(nid, "max_flow"), 12, 2, 1) + " "
+        if entry["full_flow"]:
+            row += "         N/A" + "   " + "         N/A" + " "
+            row += "         N/A" + " " + "         N/A" + " "
+            row += "         N/A" + "   "
+        else:
+            row += real_to_sn(mean(nid, "usage"), 12, 2, 1) + "   "
+            row += real_to_sn(mean(nid, "min_cap"), 12, 2, 1) + " "
+            row += real_to_sn(mean(nid, "ave_cap"), 12, 2, 1) + " "
+            row += real_to_sn(mean(nid, "max_cap"), 12, 2, 1) + " "
+            row += real_to_sn(mean(nid, "capability"), 12, 2, 1) + "   "
+        lines.append(row)
+    lines.append("")
+    lines.append("")
+    lines.append("")
+    return lines
+
+
+def _build_fr_capacity_section(all_run_data: list[RunReportData], *,
+                               summary: BatchTotals | None = None) -> list[str]:
     """Final-Results ***CAPACITY***. Same shape
     as the per-run section but every cell is the cross-run MEAN, and the
     flow columns print as REALTOSN decimals where the per-run report uses
@@ -1731,6 +1949,8 @@ def _build_fr_capacity_section(all_run_data: list[RunReportData]) -> list[str]:
     space after the name (matching its own SystemCapacity row);
     only the per-run NodeCapacity rows omit it.
     """
+    if summary is not None:
+        return _fr_capacity_from_totals(summary)
     caps = [r.capacity for r in all_run_data if r.capacity is not None]
     if not caps:
         return []
@@ -1828,13 +2048,65 @@ def _fr_stock_row(name: str, rows: list[StockSnapshot], *, with_new: bool) -> st
     return row
 
 
-def _build_fr_stock_sections(all_run_data: list[RunReportData]) -> list[str]:
+def _fr_stock_row_means(entry, *, with_new: bool) -> str:
+    """`_fr_stock_row` from an already-folded stock entry."""
+    cols = ["init"] + (["arrivals"] if with_new else []) + [
+        "minimum", "mean", "maximum", "ending", "waits"]
+    row = _pad(entry.name, 20) + "  "
+    for col in cols:
+        row += real_to_sn(entry.columns[col].mean, 12, 2, 1) + " "
+    return row
+
+
+def _fr_stock_from_totals(summary: BatchTotals) -> list[str]:
+    """`_build_fr_stock_sections` from the batch's folded stock totals."""
+    lines: list[str] = []
+    custom = summary.stock["custom_stock"]
+    pools = summary.stock["spare_pool_stock"]
+    resources = summary.stock["resource_stock"]
+    if custom:
+        lines.append("Custom_Sparing")
+        lines.append("")
+        lines.append("blockName            InitNumSpares    NewSpares     MinStock"
+                     "     AveStock     MaxStock     EndStock    NumDelays")
+        for entry in custom.values():
+            lines.append(_fr_stock_row_means(entry, with_new=True))
+    lines.append("")
+    if pools:
+        lines.append("")
+        lines.append("SparePool_Sparing_Information")
+        lines.append("")
+        lines.append("poolName             InitNumSpares    NewSpares     MinStock"
+                     "     AveStock     MaxStock     EndStock    NumDelays")
+        for entry in pools.values():
+            lines.append(_fr_stock_row_means(entry, with_new=True))
+        lines.append("")
+        lines.append("")
+        lines.append("")
+    if resources:
+        lines.append("***RESOURCES***")
+        lines.append("")
+        lines.append("Resource_Information")
+        lines.append("")
+        lines.append("resourceName            InitNumRes    MinNumRes    AveNumRes"
+                     "    MaxNumRes    EndNumRes    NumDelays")
+        for entry in resources.values():
+            lines.append(_fr_stock_row_means(entry, with_new=False))
+        lines.append("")
+        lines.append("")
+    return lines
+
+
+def _build_fr_stock_sections(all_run_data: list[RunReportData], *,
+                             summary: BatchTotals | None = None) -> list[str]:
     """Final-Results counterparts of the End_Of_Run stock tables
    : same three sections, but every cell is the
     MEAN ACROSS RUNS of that run's own value rather than the value
     itself, and the Custom one is titled `Custom_Sparing` (not
     `..._Information` -- source's own inconsistency)."""
     lines: list[str] = []
+    if summary is not None:
+        return _fr_stock_from_totals(summary)
     if not all_run_data:
         return lines
 

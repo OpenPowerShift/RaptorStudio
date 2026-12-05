@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 
 from raptor.api.results import (aggregate_metrics, analysis_flags,
                                 capacity_values, cost_values,
@@ -29,6 +29,7 @@ from raptor.api.workspace import Workspace
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.engine.report_rows import tags_of
 from raptor.core.engine.reporting import RunReportData
+from raptor.core.engine.run_figures import RunBatch
 
 
 # ---------------------------------------------------------------------------
@@ -72,6 +73,83 @@ SUMMARY_VERSION = 2
 # RunResult
 # ---------------------------------------------------------------------------
 
+#: Offsets into `per_run.json` for `PerRunRows`.
+class PerRunRows(Sequence[dict[str, Any]]):
+    """A run's `per_run.json` rows, parsed one at a time.
+
+    The file stays the run's own record (and is what `get_results` pages);
+    this is the live API's view of it. Indexing and iteration read only the
+    row asked for, so a result set does not hold every run's per-element
+    maps in memory. `starts/ends` are byte offsets recorded by the writer.
+    """
+
+    def __init__(self, path: Path, starts: Sequence[int],
+                 ends: Sequence[int]) -> None:
+        self.path = Path(path)
+        self._starts = list(starts)
+        self._ends = list(ends)
+
+    def __len__(self) -> int:
+        return len(self._starts)
+
+    def _read(self, i: int) -> dict[str, Any]:
+        try:
+            with open(self.path, "rb") as src:
+                src.seek(self._starts[i])
+                raw = src.read(self._ends[i] - self._starts[i])
+            row = json.loads(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return row if isinstance(row, dict) else {}
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [self[k] for k in range(*i.indices(len(self)))]
+        if i < 0:
+            i += len(self)
+        if not 0 <= i < len(self):
+            raise IndexError("per-run row index out of range")
+        return self._read(i)
+
+    def __iter__(self):
+        for i in range(len(self)):
+            yield self.__getitem__(i)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Sequence) and not isinstance(other, (str, bytes)):
+            return list(self) == list(other)
+        return NotImplemented
+
+    def __ne__(self, other: object) -> bool:
+        result = self.__eq__(other)
+        return NotImplemented if result is NotImplemented else not result
+
+
+class RunRows(Sequence[dict[str, Any]]):
+    """`_rd_to_dict` rows for a batch, built one run at a time.
+
+    The mapping is a sequence, not a list: iterating it reads one run's
+    spooled detail and lets it go, so a chart that walks every run does not
+    retain every run's per-element maps.
+    """
+
+    def __init__(self, batch: Any) -> None:
+        self.batch = batch
+
+    def __len__(self) -> int:
+        return len(self.batch)
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [_rd_to_dict(self.batch[k])
+                    for k in range(*i.indices(len(self.batch)))]
+        return _rd_to_dict(self.batch[i])
+
+    def __iter__(self):
+        for i in range(len(self)):
+            yield self[i]
+
+
 @dataclass
 class RunResult:
     """Structured output of a completed simulation."""
@@ -80,7 +158,10 @@ class RunResult:
     num_runs: int
     model_name: str = ""
     metrics: list[Metric] = field(default_factory=list)
-    per_run: list[dict[str, object]] = field(default_factory=list)
+    #: One row per run, read from the run folder's `per_run.json` as asked
+    #: for (`PerRunRows`): a 20,000-run batch does not hold every row's
+    #: per-element maps in memory for the result object's lifetime.
+    per_run: Any = field(default_factory=list)
     #: The End-of-Run report's file in the run folder: it grows with runs x
     #: elements, so it is read from disk when asked for (`end_of_run`).
     end_of_run_path: str = ""
@@ -142,7 +223,9 @@ class RunResult:
             "model_hash": self.model_hash,
             "metrics": metrics_to_dict(self.metrics),
             "analyses": self.analyses,
-            "per_run": self.per_run,
+            # `to_dict` is the JSON-safe public shape: an explicit copy,
+            # not the lazy `PerRunRows` the result object holds.
+            "per_run": list(self.per_run),
             "wall_seconds": round(self.wall_seconds, 3),
             "estimate_seconds": round(self.estimate_seconds, 3),
             "estimated_wall_seconds": (None
@@ -497,6 +580,7 @@ def run(
     workers: int = 1,
     timeout_s: float = 1800.0,
     collect_events: bool = False,
+    event_log_runs: int | None = None,
     confirm_long_run: bool = False,
     date: str | None = None,
     abort: threading.Event | None = None,
@@ -525,6 +609,11 @@ def run(
     writes anyway, so it cannot change a result. Each run's log is replayed
     as the run ends and then dropped, unless ``collect_events`` stores it
     (on disk, see `raptor.core.event_log_store`).
+
+    ``event_log_runs`` limits the stored event log to the first N runs
+    (default: the model's Recording setting, 100). Every run still feeds the
+    downtime fold; later runs' log text is not kept, which is what keeps a
+    20,000-run batch's disk use finite.
 
     ``capacity_rule`` shares the lost flow of a capacity-analysis run among
     the elements that were down: ``proportional`` (default, sums to the
@@ -663,7 +752,6 @@ def run(
             )
 
     # --- run the simulation ---
-    report_data: list[RunReportData] = []
     # The availability plot is one row per sample interval per run. Held in
     # a list it reached hundreds of megabytes on a long horizon (100 runs of
     # 20 years at the default interval of 10 is 1.75 million rows), so it is
@@ -671,6 +759,9 @@ def run(
     # file by a rename. Parallel workers spool beside it.
     from raptor.core.result_streams import ResultStream
     spool_dir = Path(tempfile.mkdtemp(prefix=".spool-", dir=workspace.root))
+    # The per-run detail spool is separate: it must outlive `spool_dir`
+    # (per_run.json is written after the report streams move into place).
+    report_data = RunBatch(str(workspace.root))
     ao_lines = (ResultStream("ao", directory=str(spool_dir))
                 if want_ao else None)
     # The other per-run outputs are spooled the same way: the End-of-Run
@@ -682,8 +773,17 @@ def run(
     eor_stream = ResultStream("end_of_run", directory=str(spool_dir))
     from raptor.core.event_log_store import DroppedLogs, EventLogStore
     # The attribution replays each run's log as the run ends; a run that
-    # does not also store the log keeps none of them.
-    logs_store: Any = (EventLogStore(str(spool_dir)) if collect_events
+    # does not also store the log keeps none of them. `event_log_runs`
+    # caps the archive: every run still feeds the fold, but a 20,000-run
+    # batch no longer writes 20,000 full logs.
+    if event_log_runs is None:
+        try:
+            event_log_runs = int(record.get("event_log_runs", 100))
+        except (TypeError, ValueError):
+            event_log_runs = 100
+    event_log_runs = max(0, int(event_log_runs))
+    logs_store: Any = (EventLogStore(str(spool_dir), keep=event_log_runs)
+                       if collect_events
                        else DroppedLogs() if attribution else None)
     t0 = time.monotonic()
     run_started = time.ctime()
@@ -766,6 +866,7 @@ def run(
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
         _close_streams(ao_lines, cap_lines, cost_lines, eor_stream, logs_store)
+        report_data.close()
         shutil.rmtree(spool_dir, ignore_errors=True)
         raise
     finally:
@@ -778,6 +879,7 @@ def run(
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
         _close_streams(ao_lines, cap_lines, cost_lines, eor_stream, logs_store)
+        report_data.close()
         shutil.rmtree(spool_dir, ignore_errors=True)
 
     # Everything from here to the end of persisting can still fail (an
@@ -794,7 +896,7 @@ def run(
         if importance_mode not in ("none", "") and report_data:
             from raptor.api import importance as _importance
             importance_data = _importance.analyse(
-                sim_rbd, report_data, mode=importance_mode,
+                sim_rbd, report_data.compact_rows(), mode=importance_mode,
                 runs=len(report_data), workers=max(1, int(workers)), seed=seed,
                 progress=importance_progress, stop_check=abort.is_set)
             wall = time.monotonic() - t0
@@ -919,19 +1021,33 @@ def run(
             shutil.rmtree(runs_dir, ignore_errors=True)
         raise
 
-    metrics = aggregate_metrics(report_data)
-    per_run = [_rd_to_dict(rd) for rd in report_data]
-    analyses = analysis_flags(report_data)
+    metrics = aggregate_metrics(report_data.compact_rows())
+    analyses = analysis_flags(report_data.compact_rows())
     mhash = model_hash(sim_rbd)
 
     # The per-run figures and the time units travel with the run so its
-    # result tables can be rebuilt later (`raptor.api.run_tables`).
-    (runs_dir / "per_run.json").write_text(json.dumps(per_run))
+    # result tables can be rebuilt later (`raptor.api.run_tables`). Written
+    # as each run's detail is read, never as one joined string or list; the
+    # row offsets let `PerRunRows` read one back later.
+    per_run_path = runs_dir / "per_run.json"
+    starts: list[int] = []
+    ends: list[int] = []
+    with open(per_run_path, "wb") as out:
+        out.write(b"[")
+        for i, rd in enumerate(report_data):
+            if i:
+                out.write(b",")
+            starts.append(out.tell())
+            out.write(json.dumps(_rd_to_dict(rd)).encode("utf-8"))
+            ends.append(out.tell())
+        out.write(b"]")
+    per_run = PerRunRows(per_run_path, starts, ends)
     from raptor.api.results import node_flows
     flows = node_flows(report_data)
     if flows is not None:
         # per-node mean flow: the diagram's lost-capacity layer reads it
         (runs_dir / "node_flow.json").write_text(json.dumps(flows))
+    report_data.close()
     skipped_attribution = ""
     attributed: dict[str, Any] | None = None
     if attribution and abort.is_set():
@@ -958,7 +1074,8 @@ def run(
                 sim_rbd, None,
                 start_stats=float(experiment.get("start_stats") or 0.0),
                 units=model_units(sim_rbd),
-                abort=abort, progress=insight_progress, folded=fold)
+                abort=abort, progress=insight_progress, folded=fold,
+                with_outages=False)
         except Cancelled:
             # stopped during the replay: the simulated runs are still kept
             attributed = None
@@ -968,11 +1085,11 @@ def run(
                 "again with fewer runs, or a longer limit, to see what drives "
                 "the downtime.")
     if attribution and attributed is not None:
-        # the outage intervals go in their own file: they are large and only
-        # the period (yearly) view reads them
-        outages = attributed.pop("outages", None)
-        if outages is not None:
-            (runs_dir / "outages.json").write_text(json.dumps(outages))
+        # The outage intervals go in their own file, streamed from the
+        # replay spool: they are large, only the period (yearly) view reads
+        # them, and a 20,000-run batch must not build the whole dict.
+        if fold is not None:
+            fold.write_outages(runs_dir / "outages.json")
         (runs_dir / "attribution.json").write_text(json.dumps(attributed))
     summary = {
         "summary_version": SUMMARY_VERSION,
@@ -993,6 +1110,12 @@ def run(
         "streams": run_metadata.get("streams", "sequential"),
         "seed": int(seed or 0),
     }
+    if collect_events:
+        # The Event Log tab and the storage estimate say what was kept; a
+        # later run's log is not on disk at all.
+        summary["event_log_runs"] = int(getattr(logs_store, "kept_runs", 0))
+        summary["event_log_runs_dropped"] = int(
+            getattr(logs_store, "dropped_runs", 0))
     if effective_runs and len(report_data) < effective_runs:
         # a cancelled or timed-out batch keeps what it completed; a client
         # holding only the run id must still be able to tell it is partial
@@ -1118,7 +1241,7 @@ def _write_lines(path: Path, lines: Iterable[Any], *,
 def _run_simulation(
     rbd: RbdFile,
     num_runs: int | None,
-    report_data: list[RunReportData],
+    report_data: Any,
     workers: int,
     collect_events: bool,
     abort: threading.Event,

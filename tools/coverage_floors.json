@@ -40,6 +40,7 @@
   "raptor/core/engine/reporting.py": 93.7,
   "raptor/core/engine/reports.py": 99.1,
   "raptor/core/engine/run_control.py": 100.0,
+  "raptor/core/engine/run_figures.py": 80.0,
   "raptor/core/engine/runner.py": 94.0,
   "raptor/core/engine/sim_details.py": 100.0,
   "raptor/core/engine/spf.py": 100.0,

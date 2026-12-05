@@ -226,7 +226,8 @@ class BackgroundRunMixin(_Base):
             # a Terminate finalize worker may overlap this one.
             _suppress_cyclic_gc()
             try:
-                report_data: list = []
+                from raptor.core.engine.run_figures import RunBatch
+                report_data = RunBatch()
                 report_notes: list[str] = []
                 # Same Files & Reports opt-in + disk-streaming as the
                 # synchronous path (created on the main thread via the
@@ -379,7 +380,8 @@ class BackgroundRunMixin(_Base):
                 from raptor.gui.ui.partial_results import PartialPublisher
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
-                    total=num_runs, fold=fold, units=units, rbd=bg_model)
+                    total=num_runs, fold=fold, units=units, rbd=bg_model,
+                    batch=report_data)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
