@@ -7,7 +7,7 @@ from PySide6.QtCore import (
     Qt, QRectF, QPointF, QLineF,
 )
 from PySide6.QtGui import (
-    QPen, QBrush, QColor, QFont,
+    QPen, QBrush, QColor, QFont, QTextOption,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -436,29 +436,62 @@ def _shape_text_box(kind: str, box: QRectF) -> QRectF:
     return inner.adjusted(3, 1, -3, -1)
 
 
+def _shape_caption_lines(text: str, font: QFont, width: float,
+                         height: float) -> list[str]:
+    """Word-wrap a shape caption to `width`, keeping at most the lines that
+    fit `height`. When more remains, the last visible line is elided."""
+    from PySide6.QtGui import QFontMetricsF, QTextLayout, QTextOption
+    metrics = QFontMetricsF(font)
+    max_lines = max(1, int(height // metrics.lineSpacing()))
+    lines: list[str] = []
+    for para in str(text).splitlines() or [""]:
+        if not para:
+            lines.append("")
+            continue
+        layout = QTextLayout(para, font)
+        option = QTextOption()
+        option.setWrapMode(
+            QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        layout.setTextOption(option)
+        layout.beginLayout()
+        while True:
+            line = layout.createLine()
+            if not line.isValid():
+                break
+            line.setLineWidth(max(1.0, width))
+            start = line.textStart()
+            lines.append(para[start:start + line.textLength()].rstrip())
+        layout.endLayout()
+    if len(lines) <= max_lines:
+        return lines
+    tail = " ".join(lines[max_lines - 1:]).strip()
+    elided = metrics.elidedText(tail, Qt.TextElideMode.ElideRight, width)
+    if elided == tail:
+        elided = metrics.elidedText(tail + " …",
+                                    Qt.TextElideMode.ElideRight, width)
+    return lines[:max_lines - 1] + [elided]
+
+
 def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
-    """A rectangle's or ellipse's `text`, centred in `box` in the text
-    box's font and colour: each line too wide is cut with an ellipsis,
-    lines that do not fit the height are left out, and nothing is drawn
-    outside the box. The SVG renderer draws the same (`_shape_caption`)."""
+    """A rectangle's or ellipse's `text`, word-wrapped inside `box` in the
+    text box's font and colour: lines that do not fit the height are cut
+    with an ellipsis, and nothing is drawn outside the box. The SVG
+    renderer draws the same (`_shape_caption`)."""
     text = str(props.get("text") or "")
     if not text.strip() or box.width() <= 6 or box.height() <= 2:
         return
-    from PySide6.QtGui import QFontMetricsF
     font = QFont(props.get("font_family", ANNO_DEFAULTS["font_family"]),
                  int(props.get("font_size", ANNO_DEFAULTS["font_size"])))
     font.setBold(bool(props.get("font_bold")))
     font.setItalic(bool(props.get("font_italic")))
-    metrics = QFontMetricsF(font)
-    inner = box
-    fits = max(1, int(inner.height() // metrics.lineSpacing()))
-    lines = [metrics.elidedText(line, Qt.TextElideMode.ElideRight, inner.width())
-             for line in text.splitlines()[:fits]]
+    lines = _shape_caption_lines(text, font, box.width(), box.height())
+    if not lines:
+        return
     painter.save()
     painter.setClipRect(box)
     painter.setFont(font)
     painter.setPen(QColor(props.get("text_colour", ANNO_DEFAULTS["text_colour"])))
-    painter.drawText(inner, int(Qt.AlignmentFlag.AlignCenter), "\n".join(lines))
+    painter.drawText(box, int(Qt.AlignmentFlag.AlignCenter), "\n".join(lines))
     painter.restore()
 
 
@@ -482,6 +515,8 @@ class _ShapeTextEditor(QGraphicsTextItem):
         self.document().setDocumentMargin(0)
         option = self.document().defaultTextOption()
         option.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        option.setWrapMode(
+            QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
         self.document().setDefaultTextOption(option)
         self.document().contentsChanged.connect(owner._layout_editor)
         self._apply_style()
@@ -504,6 +539,15 @@ class _ShapeTextEditor(QGraphicsTextItem):
             event.accept()
             return
         super().keyPressEvent(event)
+
+    def paint(self, painter, option, widget=None):
+        # Show only what the committed caption will show: text that has
+        # outgrown the shape is clipped while typing too.
+        box = self._owner._caption_box().translated(-self.pos())
+        painter.save()
+        painter.setClipRect(box)
+        super().paint(painter, option, widget)
+        painter.restore()
 
     def focusOutEvent(self, event):
         super().focusOutEvent(event)

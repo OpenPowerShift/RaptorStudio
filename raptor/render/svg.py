@@ -825,21 +825,45 @@ def _anno_bounds(a: dict) -> tuple[float, float, float, float]:
 _GLYPH_WIDTH = 0.6
 
 
+def _caption_lines(text: str, size: float, width: float,
+                   height: float) -> list[str]:
+    """Approximate the canvas's word-wrapped, height-clipped caption."""
+    room = max(1, int((width - 6) / (_GLYPH_WIDTH * size)))
+    fits = max(1, int((height - 2) // (size * 1.25)))
+    lines: list[str] = []
+    for para in text.splitlines() or [""]:
+        current = ""
+        for word in para.split():
+            candidate = word if not current else f"{current} {word}"
+            if len(candidate) <= room:
+                current = candidate
+                continue
+            if current:
+                lines.append(current)
+            while len(word) > room:
+                lines.append(word[:room])
+                word = word[room:]
+            current = word
+        lines.append(current)
+    if len(lines) <= fits:
+        return lines
+    tail = " ".join(lines[fits - 1:])
+    lines = lines[:fits]
+    lines[-1] = (tail if len(tail) <= room
+                 else tail[:max(0, room - 1)] + "\u2026")
+    return lines
+
+
 def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
                    width: float, height: float) -> str:
-    """A rect's or ellipse's `text`, centred on (cx, cy) inside a box of
-    `width` x `height`: lines too long are cut with an ellipsis and lines
-    that do not fit the height are left out, as the canvas does."""
+    """A rect's or ellipse's `text`, word-wrapped and centred on (cx, cy)
+    inside a box of `width` x `height`: when more lines remain than fit,
+    the last visible one is cut with an ellipsis, as the canvas does."""
     text = str(a.get("text") or "")
     if not text.strip():
         return ""
     size = _num(a, "font_size", 10.0)
-    room = max(0, int((width - 6) / (_GLYPH_WIDTH * size)))
-    fits = max(1, int((height - 2) // (size * 1.25)))
-    lines = []
-    for line in text.splitlines()[:fits]:
-        lines.append(line if len(line) <= room
-                     else (line[:max(0, room - 1)] + "\u2026") if room else "")
+    lines = _caption_lines(text, size, width, height)
     if not any(lines):
         return ""
     weight = ' font-weight="bold"' if a.get("font_bold") else ""

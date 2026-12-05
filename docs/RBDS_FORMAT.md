@@ -492,8 +492,9 @@ Unknown keys inside an annotation are preserved verbatim under
 **`text` is the note body for `kind: "text"` and the centred caption for
 `kind: "rect"` or `"ellipse"`.** Double-clicking a text note, rectangle or
 ellipse (or selecting it and pressing F2 / using *Edit Text…* on its
-context menu) edits that field in place; the caption is clipped to the
-shape and drawn in `font_*` / `text_colour`. An `arrow` ignores `text`, so
+context menu) edits that field in place; the caption is word-wrapped to
+the shape, clipped when it outgrows it, and drawn in `font_*` /
+`text_colour`. An `arrow` ignores `text`, so
 `update_annotation(text=…)` on one stores a value nothing displays; it
 round-trips through the file unchanged.
 
