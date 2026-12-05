@@ -148,7 +148,7 @@ class InspectorAnnotationMixin(_Base):
             self._colour_row(fl, "Fill", props.get("fill_colour"),
                              lambda v: emit_changes({"fill_colour": v}),
                              allow_none=True)
-        if kind == "text":
+        if kind != "arrow":
             self._colour_row(fl, "Text", props.get(
                 "text_colour", ANNO_DEFAULTS["text_colour"]),
                 lambda v: emit_changes({"text_colour": v}))

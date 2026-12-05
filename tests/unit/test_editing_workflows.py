@@ -2033,12 +2033,21 @@ def test_style_default_only_stores_props_its_kind_has(qapp):
                                      "input.rbd")))
     _place_shape(v, 200, 200)
     first = next(iter(v._anno_items.values()))
-    # a rect has no text colour or font, and no line style on a text box
+    # A rectangle's caption uses its font and text colour, so both are
+    # part of its style. A text box still has no line style.
     v.set_annotation_style_default(
-        "rect", dict(first.props, font_size=99, text_colour="#FF0000"))
+        "rect", dict(first.props, font_size=99, text_colour="#FF0000",
+                     line_style="dash"))
     saved = v.default_annotation_props["rect"]
-    assert "font_size" not in saved and "text_colour" not in saved
+    assert saved["font_size"] == 99 and saved["text_colour"] == "#FF0000"
+    assert saved["line_style"] == "dash"
     assert saved["border_colour"] == ANNO_DEFAULTS["border_colour"]
+
+    # An arrow draws no text: its style must not carry a caption font.
+    v.set_annotation_style_default(
+        "arrow", dict(first.props, font_size=99, text_colour="#FF0000"))
+    assert "font_size" not in v.default_annotation_props["arrow"]
+    assert "text_colour" not in v.default_annotation_props["arrow"]
 
 
 def test_arrow_default_width_survives_a_style_default(qapp):
@@ -2098,7 +2107,15 @@ def test_style_default_persists_through_qsettings(qapp, tmp_path, monkeypatch):
         "border_width": 3.0, "line_style": "dash", "font_size": 99})
     saved = w._annotation_style_defaults()
     assert saved["rect"]["fill_colour"] == "#FFE9A8"
-    assert "font_size" not in saved["rect"], "unknown-for-this-kind keys dropped"
+    assert saved["rect"]["font_size"] == 99, \
+        "a rectangle's caption font is part of its style"
+    # A kind that draws no text drops the same key.
+    w._on_annotation_style_default(
+        "arrow", {"border_colour": "#C00000", "font_size": 99})
+    assert "font_size" not in w._annotation_style_defaults()["arrow"], \
+        "unknown-for-this-kind keys dropped"
+    w._on_annotation_style_default("arrow", None)
+    assert w._annotation_style_defaults() == saved
 
     # a fresh window reads them back
     w2 = MainWindow.__new__(MainWindow)

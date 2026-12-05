@@ -419,6 +419,10 @@ def test_show_annotation_only_general_tab_and_colour_font_controls(
     assert f"ID {aid}" in dock._header.text()
     assert _group(dock._scroll_general, "Colours") is not None
     assert _group(dock._scroll_general, "Font") is not None
+    # A rect/ellipse caption is painted in its text colour, so the shape
+    # gets the same Text colour control as a text box.
+    colours = _group(dock._scroll_general, "Colours")
+    assert any(label.startswith("Text") for label in _labels_of(colours))
 
     # Border-colour swatch button -> commits through annotation_prop_changed
     from PySide6.QtGui import QColor

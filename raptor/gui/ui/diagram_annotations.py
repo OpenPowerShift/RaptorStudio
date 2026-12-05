@@ -98,13 +98,16 @@ ANNO_KIND_NOUNS = {
 
 #: Props each kind actually HAS, matching what
 #: `InspectorDock.show_annotation` offers for it. A saved style default
-#: is filtered through this, so persisting a rectangle's style does not
-#: drag its (invisible, unused) font and text colour along, and a text
-#: box never picks up a line style it has no control for.
+#: is filtered through this, so persisting a rectangle's style carries its
+#: caption font and colour but a text box never picks up a line style it
+#: has no control for.
 ANNO_APPLICABLE_PROPS = {
-    "rect": ("border_colour", "border_width", "line_style", "fill_colour"),
+    "rect": ("border_colour", "border_width", "line_style", "fill_colour",
+             "text_colour", "font_family", "font_size", "font_bold",
+             "font_italic"),
     "ellipse": ("border_colour", "border_width", "line_style",
-                "fill_colour"),
+                "fill_colour", "text_colour", "font_family", "font_size",
+                "font_bold", "font_italic"),
     "text": ("border_colour", "border_width", "fill_colour", "text_colour",
              "font_family", "font_size", "font_bold", "font_italic"),
     "arrow": ("border_colour", "border_width", "line_style"),
@@ -323,6 +326,10 @@ class _AnnotationBase(_ItemBase):
         self.props.update(props or {})
         self._view = view
         self._handle: Any = None
+        #: In-place text editing (text notes, and shape captions via
+        #: `_ShapeTextMixin`). `_editor` is a shape's hidden overlay item.
+        self._text_editing = False
+        self._editor: Any = None
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -415,6 +422,20 @@ class _AnnotationBase(_ItemBase):
                     h.setVisible(bool(value))
         return super().itemChange(change, value)
 
+def _shape_text_box(kind: str, box: QRectF) -> QRectF:
+    """Where a rect/ellipse caption is drawn, in the item's coordinates.
+
+    A rectangle uses a small inset; an ellipse uses the rectangle
+    inscribed in it, keeping the caption clear of the curved edge. Painted
+    captions and the in-place editor share this one box."""
+    inner = box
+    if kind == "ellipse":
+        k = 1 - 1 / 2 ** 0.5
+        inner = box.adjusted(box.width() * k / 2, box.height() * k / 2,
+                             -box.width() * k / 2, -box.height() * k / 2)
+    return inner.adjusted(3, 1, -3, -1)
+
+
 def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
     """A rectangle's or ellipse's `text`, centred in `box` in the text
     box's font and colour: each line too wide is cut with an ellipsis,
@@ -429,7 +450,7 @@ def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
     font.setBold(bool(props.get("font_bold")))
     font.setItalic(bool(props.get("font_italic")))
     metrics = QFontMetricsF(font)
-    inner = box.adjusted(3, 1, -3, -1)
+    inner = box
     fits = max(1, int(inner.height() // metrics.lineSpacing()))
     lines = [metrics.elidedText(line, Qt.TextElideMode.ElideRight, inner.width())
              for line in text.splitlines()[:fits]]
@@ -441,15 +462,154 @@ def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
     painter.restore()
 
 
-class _AnnoRect(_AnnotationBase, QGraphicsRectItem):
-    # `_AnnotationBase` must come first in the base list: PySide6
-    # resolves a virtual override (`itemChange`) by walking the MRO for
-    # the first class that defines it -- with the Qt class first,
+class _ShapeTextEditor(QGraphicsTextItem):
+    """The transient in-place editor for a rectangle's or ellipse's caption.
+
+    A shape cannot host a QGraphicsTextItem's document the way a text note
+    does, so this editor is a hidden child shown over the shape only while
+    editing. It commits on focus-out (and Esc), exactly like a text note,
+    and is removed from view again so the normal clipped/elided caption is
+    what gets painted and exported."""
+
+    def __init__(self, owner):
+        super().__init__(owner)
+        self._owner = owner
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsFocusable, True)
+        self.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextEditorInteraction)
+        self.setCursor(Qt.CursorShape.IBeamCursor)
+        self.setZValue(2.0)
+        self.document().setDocumentMargin(0)
+        option = self.document().defaultTextOption()
+        option.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.document().setDefaultTextOption(option)
+        self.document().contentsChanged.connect(owner._layout_editor)
+        self._apply_style()
+
+    def _apply_style(self) -> None:
+        from raptor.core.annotations import ANNO_DEFAULTS as _DEFAULTS
+        props = self._owner.props
+        self.setDefaultTextColor(QColor(
+            props.get("text_colour", _DEFAULTS["text_colour"])))
+        font = QFont(props.get("font_family", _DEFAULTS["font_family"]),
+                     int(props.get("font_size", _DEFAULTS["font_size"])))
+        font.setBold(bool(props.get("font_bold")))
+        font.setItalic(bool(props.get("font_italic")))
+        self.setFont(font)
+        self.document().setDefaultFont(font)
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Escape:
+            self._owner.end_edit()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        owner = getattr(self, "_owner", None)
+        if owner is not None:
+            owner._finish_edit()
+
+
+class _ShapeTextMixin(_ItemBase):
+    """In-place `text` entry for the two shape kinds (rect and ellipse)."""
+
+    kind: str
+    props: dict[str, Any]
+    _text_editing: bool
+    _editor: _ShapeTextEditor | None
+
+    if TYPE_CHECKING:
+        def rect(self) -> QRectF: ...
+
+    def _caption_box(self) -> QRectF:
+        return _shape_text_box(self.kind, self.rect())
+
+    def text_source(self) -> str:
+        return str(self.props.get("text") or "")
+
+    def set_source_text(self, text: str) -> None:
+        incoming = str(text or "")
+        if self._text_editing:
+            self._abandon_edit()
+        self.props["text"] = incoming
+        self.update()
+
+    def _ensure_editor(self) -> _ShapeTextEditor:
+        if self._editor is None:
+            self._editor = _ShapeTextEditor(self)
+        return self._editor
+
+    def _layout_editor(self) -> None:
+        editor = getattr(self, "_editor", None)
+        if editor is None:
+            return
+        box = self._caption_box()
+        editor.setTextWidth(max(1.0, box.width()))
+        editor.setPos(box.left(),
+                      box.center().y() - editor.boundingRect().height() / 2.0)
+
+    def enter_edit(self) -> None:
+        if self._text_editing:
+            return
+        self._text_editing = True
+        editor = self._ensure_editor()
+        editor._apply_style()
+        editor.setPlainText(self.text_source())
+        self._layout_editor()
+        editor.show()
+        editor.setFocus()
+        self.update()
+
+    def _abandon_edit(self) -> None:
+        self._text_editing = False
+        editor = getattr(self, "_editor", None)
+        if editor is not None:
+            editor.hide()
+            editor.clearFocus()
+        self.update()
+
+    def _finish_edit(self) -> None:
+        if not self._text_editing:
+            return
+        editor = self._ensure_editor()
+        text = editor.toPlainText()
+        self._text_editing = False
+        editor.hide()
+        editor.clearFocus()
+        self.update()
+        view = getattr(self, "_view", None)
+        if view is not None:
+            view.set_annotation_text(self, text)
+
+    def end_edit(self) -> None:
+        self._finish_edit()
+        editor = getattr(self, "_editor", None)
+        if editor is not None and editor.hasFocus():
+            editor.clearFocus()
+
+    def apply_props(self):
+        cast(Any, super()).apply_props()
+        editor = getattr(self, "_editor", None)
+        if editor is not None:
+            editor._apply_style()
+
+    def mouseDoubleClickEvent(self, event):
+        self.enter_edit()
+        super().mouseDoubleClickEvent(event)
+
+
+class _AnnoRect(_ShapeTextMixin, _AnnotationBase, QGraphicsRectItem):
+    # `_AnnotationBase` must precede the Qt class in the base list:
+    # PySide6 resolves a virtual override (`itemChange`) by walking the
+    # MRO for the first class that defines it -- with the Qt class first,
     # `QGraphicsRectItem`'s own inherited `itemChange` (a real, if
     # no-op, attribute) is found before `_AnnotationBase.itemChange`, so
-    # it never fires on move/resize. `_AnnotationBase` has no `__init__`
-    # of its own, so `super().__init__(...)` below still reaches
-    # `QGraphicsRectItem.__init__` -- reordering is safe.
+    # it never fires on move/resize. `_ShapeTextMixin` adds caption
+    # editing and has no `__init__` of its own, so `super().__init__(...)`
+    # below still reaches `QGraphicsRectItem.__init__` -- reordering the
+    # two non-Qt bases is safe.
     kind = "rect"
 
     def __init__(self, anno_id, parent_level, props, view,
@@ -474,10 +634,11 @@ class _AnnoRect(_AnnotationBase, QGraphicsRectItem):
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)
-        _paint_shape_text(painter, self.props, self.rect())
+        if not self._text_editing:
+            _paint_shape_text(painter, self.props, self._caption_box())
         _anno_selection_ring(painter, self, self.rect().adjusted(2, 2, -2, -2))
 
-class _AnnoEllipse(_AnnotationBase, QGraphicsEllipseItem):
+class _AnnoEllipse(_ShapeTextMixin, _AnnotationBase, QGraphicsEllipseItem):
     # Base order matters -- see _AnnoRect's own comment for why.
     kind = "ellipse"
 
@@ -501,12 +662,8 @@ class _AnnoEllipse(_AnnotationBase, QGraphicsEllipseItem):
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)
-        r = self.rect()
-        # the rectangle inscribed in the ellipse
-        k = 1 - 1 / 2 ** 0.5
-        _paint_shape_text(painter, self.props,
-                          r.adjusted(r.width() * k / 2, r.height() * k / 2,
-                                     -r.width() * k / 2, -r.height() * k / 2))
+        if not self._text_editing:
+            _paint_shape_text(painter, self.props, self._caption_box())
         _anno_selection_ring(painter, self, self.rect().adjusted(2, 2, -2, -2))
 
 class _AnnoText(_AnnotationBase, QGraphicsTextItem):
@@ -1114,8 +1271,8 @@ def _apply_item_text(item, text: str) -> None:
     """Restore an annotation item's text without confusing source/rendered.
 
     Text notes keep raw Markdown separately from the rendered document,
-    so they expose `set_source_text`; every other kind (if it ever grows
-    text) keeps the plain Qt setter.
+    and a rect/ellipse keeps its caption in `props`; both expose
+    `set_source_text`, so undo/redo never writes one form over the other.
     """
     if hasattr(item, "set_source_text"):
         item.set_source_text(text)
@@ -1213,6 +1370,10 @@ class AnnoEditCmd(_ViewCmd):
 
 #: annotation item types
 _ANNO_TYPES = (_AnnoRect, _AnnoEllipse, _AnnoText, _AnnoLine)
+
+#: kinds whose `text` can be entered in place: a note's body, or a
+#: rectangle's or ellipse's centred caption.
+_ANNO_TEXT_KINDS = ("text", "rect", "ellipse")
 
 #: kind -> canvas class, shared by every load/undo/paste construction
 #: site.
