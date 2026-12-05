@@ -180,7 +180,9 @@ def _large_model(blocks: int = 900):
     links += [{"from": f"B{blocks - 1}", "to": "End"}]
     return build_from_spec({
         "name": "Large", "blocks": block_rows, "nodes": nodes, "links": links,
-        "system": {"term_condition": 100, "num_runs": 1}}, auto_layout=False)
+        # Ten years: the retained figures are the same either way; the
+        # horizon makes the comparison match the issue's scenario.
+        "system": {"term_condition": 87_600, "num_runs": 1}}, auto_layout=False)
 
 
 def _retained_after(rbd, runs: int, sink) -> int:
@@ -191,8 +193,9 @@ def _retained_after(rbd, runs: int, sink) -> int:
 
 
 def test_a_large_model_batch_retains_less_than_the_list_of_runs():
-    """Before/after on a 900-block model: the old list of full rows grows
-    with runs x elements; `RunBatch` keeps a compact row and a spool."""
+    """Before/after on a 900-block model over ten years: the old list of
+    full rows grows with runs x elements; `RunBatch` keeps a compact row
+    and a spool."""
     runs = 10
     rbd = _large_model()
     tracemalloc.start()
