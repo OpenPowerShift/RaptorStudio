@@ -1132,6 +1132,11 @@ def build_final_results_report(
     spares_stat_by_block: dict[int, RunningStat] = (
         summary.spares if summary is not None
         else {bid: RunningStat() for bid in blocks_by_id})
+    if summary is not None:
+        # A batch stopped before its first run has no samples; the report
+        # still prints a zero row for every block (as the list path did).
+        for bid in blocks_by_id:
+            spares_stat_by_block.setdefault(bid, RunningStat())
 
     for run_data in all_run_data:
         avail_stat.add(run_data.availability)
