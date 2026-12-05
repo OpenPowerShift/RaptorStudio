@@ -223,7 +223,11 @@ def _run(w):
     w._dirty = False
     w._on_run()
     _wait(lambda: not w._run_in_progress)
-    return w._results._manifest, repr(w._results._event_logs)
+    # Snapshot the lines: the logs are an on-disk store now, replaced by the
+    # next batch, and repr() would compare object identities, not draws.
+    logs = w._results._event_logs
+    return (w._results._manifest,
+            [[str(line) for line in run] for run in logs])
 
 
 @pytest.mark.gui
