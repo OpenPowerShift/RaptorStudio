@@ -405,9 +405,11 @@ class BackgroundRunMixin(_Base):
                         "cost_interval"),
                     seed=run_seed or None,
                     keep_partial_logs=True,
-                    on_run=publisher.on_run)
+                    on_run=publisher.on_run,
+                    logs_store=streams.get("event_log"))
                 attribution = None
-                if any(logs):
+                from raptor.core.event_log_store import has_lines
+                if has_lines(logs):
                     try:
                         from raptor.api.insight.attribution import attribute_batch
                         from raptor.api.progress import Cancelled

@@ -94,6 +94,12 @@ class ReportStreamsMixin(_Base):
         # "Files & Reports" opt-in: without it the GUI has to hold the
         # whole report in RAM.
         streams["end_of_run"] = ResultStream("end_of_run")
+        if choices.get("event_log"):
+            # Every run's event log, one compressed block per run in a temp
+            # file: a large batch's log is millions of lines, and the Event
+            # Log tab and exports read it back a run at a time.
+            from raptor.core.event_log_store import EventLogStore
+            streams["event_log"] = EventLogStore()
         if choices.get("ao_plot"):
             # The engine writes its own file header once on first sight
             # of an empty sink (`if _ao_sink is not None and not _ao_-

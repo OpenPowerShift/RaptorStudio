@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from raptor.api.results import (aggregate_metrics, analysis_flags,
                                 capacity_values, cost_values,
@@ -81,7 +81,9 @@ class RunResult:
     model_name: str = ""
     metrics: list[Metric] = field(default_factory=list)
     per_run: list[dict[str, object]] = field(default_factory=list)
-    end_of_run: str = ""
+    #: The End-of-Run report's file in the run folder: it grows with runs x
+    #: elements, so it is read from disk when asked for (`end_of_run`).
+    end_of_run_path: str = ""
     final_results: str = ""
     wall_seconds: float = 0.0
     warnings: list[str] = field(default_factory=list)
@@ -110,6 +112,16 @@ class RunResult:
     #: Set when the batch was stopped by `raptor.api.scenarios.stopping`:
     #: the reached interval, target, trial count and pass history.
     precision: dict[str, Any] | None = None
+
+    @property
+    def end_of_run(self) -> str:
+        """The End-of-Run report text ("" when the run kept none)."""
+        if not self.end_of_run_path:
+            return ""
+        try:
+            return Path(self.end_of_run_path).read_text()
+        except OSError:
+            return ""
 
     def to_dict(self) -> dict[str, Any]:
         d = self._base_dict()
@@ -510,8 +522,9 @@ def run(
     ``attribution`` also works out which element caused each system outage
     and what kind of waiting it was (`raptor.api.insight.attribution`), and
     stores it as ``attribution.json``. It replays the event log the engine
-    writes anyway, so it cannot change a result; the log is kept in memory
-    for the batch whether or not ``collect_events`` stores it.
+    writes anyway, so it cannot change a result. Each run's log is replayed
+    as the run ends and then dropped, unless ``collect_events`` stores it
+    (on disk, see `raptor.core.event_log_store`).
 
     ``capacity_rule`` shares the lost flow of a capacity-analysis run among
     the elements that were down: ``proportional`` (default, sums to the
@@ -660,8 +673,18 @@ def run(
     spool_dir = Path(tempfile.mkdtemp(prefix=".spool-", dir=workspace.root))
     ao_lines = (ResultStream("ao", directory=str(spool_dir))
                 if want_ao else None)
-    cap_lines: list[str] = []
-    cost_lines: list[str] | None = [] if want_cost else None
+    # The other per-run outputs are spooled the same way: the End-of-Run
+    # report and the capacity file grow with runs x elements, and the event
+    # log with every event. Each becomes its run-folder file by a move.
+    cap_lines = ResultStream("capacity", directory=str(spool_dir))
+    cost_lines = (ResultStream("cost", directory=str(spool_dir))
+                  if want_cost else None)
+    eor_stream = ResultStream("end_of_run", directory=str(spool_dir))
+    from raptor.core.event_log_store import DroppedLogs, EventLogStore
+    # The attribution replays each run's log as the run ends; a run that
+    # does not also store the log keeps none of them.
+    logs_store: Any = (EventLogStore(str(spool_dir)) if collect_events
+                       else DroppedLogs() if attribution else None)
     t0 = time.monotonic()
     run_started = time.ctime()
     from raptor.core.dev_options import from_environment
@@ -719,7 +742,7 @@ def run(
         fold = batch_fold(sim_rbd, start_stats=float(_exp.get("start_stats") or 0.0),
                           capacity=True, capacity_rule=capacity_rule, abort=abort)
     try:
-        event_logs, eor_lines, final_lines = _run_simulation(
+        event_logs, _eor_lines, final_lines = _run_simulation(
             sim_rbd, num_runs, report_data, workers, collect_events or attribution,
             abort, ao_lines, cap_lines, cost_lines, date=date,
             ao_plot_interval=ao_interval,
@@ -736,13 +759,13 @@ def run(
             defer_trigger=developer.defer_trigger,
             metadata_sink=run_metadata,
             on_run=fold.add if fold is not None else None,
+            end_of_run_sink=eor_stream, logs_store=logs_store,
         )
     except BaseException:
         for tmp in (sd_tmp, mission_tmp, cumtrial_tmp, cumtime_tmp):
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
-        if ao_lines is not None:
-            ao_lines.close()
+        _close_streams(ao_lines, cap_lines, cost_lines, eor_stream, logs_store)
         shutil.rmtree(spool_dir, ignore_errors=True)
         raise
     finally:
@@ -754,8 +777,7 @@ def run(
         for tmp in (sd_tmp, mission_tmp, cumtrial_tmp, cumtime_tmp):
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
-        if ao_lines is not None:
-            ao_lines.close()
+        _close_streams(ao_lines, cap_lines, cost_lines, eor_stream, logs_store)
         shutil.rmtree(spool_dir, ignore_errors=True)
 
     # Everything from here to the end of persisting can still fail (an
@@ -797,30 +819,34 @@ def run(
         if cumtime_tmp is not None and cumtime_tmp.exists():
             os.replace(cumtime_tmp, runs_dir / SECTION_FILES["cumulative_by_time"])
 
-        eor_text = "\n".join(eor_lines)
         final_text = "\n".join(final_lines)
-        artefacts = {
-            "end_of_run": eor_text,
+        # Each value is the file's text, a spooled stream moved into place, or
+        # a writer that streams the file (None: written by another's writer).
+        # Nothing that grows with runs x elements is joined into one string.
+        artefacts: dict[str, Any] = {
+            "end_of_run": eor_stream,
             "final_results": final_text,
             "final_results_ids": json.dumps(tags_of(final_lines)),
-            "capacity": "\n".join(cap_lines),
+            "capacity": cap_lines,
         }
         if cost_lines is not None:
-            artefacts["cost"] = "\n".join(cost_lines)
+            artefacts["cost"] = cost_lines
         from raptor.core.engine.data_files import DATA_FILES
         for kind, build in DATA_FILES.items():
-            artefacts[kind] = "\n".join(build(report_data))
+            artefacts[kind] = (lambda path, b=build: _write_lines(path, b(report_data)))
         if collect_events:
-            from raptor.core.engine.eventlog import format_event_log_file
-            runs = [log if isinstance(log, list) else [log] for log in event_logs]
+            from raptor.core.engine.eventlog import iter_event_log_file
             cats = developer.event_log_filter
-            event_file = format_event_log_file(
-                runs, sim_rbd.file_name, time.ctime(),
+            event_lines = iter_event_log_file(
+                event_logs, sim_rbd.file_name, time.ctime(),
                 blocks="block" in cats, nodes="node" in cats, system="system" in cats,
                 phases="phase" in cats,
                 component=developer.event_log_component)
-            artefacts["events"] = "\n".join(str(x) for x in event_file)
-            artefacts["events_ids"] = json.dumps(tags_of(event_file))
+            ids_path = section_path(runs_dir, "events_ids")
+            assert ids_path is not None
+            artefacts["events"] = (lambda path: _write_lines(
+                path, event_lines, ids_path=ids_path))
+            artefacts["events_ids"] = None
         if importance_data is not None:
             artefacts["importance"] = "\n".join(
                 _importance.table_lines(importance_data))
@@ -869,10 +895,19 @@ def run(
             f"{sorted(undeclared)} never-written={sorted(unwritten)} "
             f"optional={sorted(optional)}"
         )
-        for section, text in artefacts.items():
+        for section, value in artefacts.items():
             path = section_path(runs_dir, section)
             assert path is not None      # guaranteed by the assertion above
-            path.write_text(text)
+            if value is None:
+                continue
+            if isinstance(value, str):
+                path.write_text(value)
+            elif hasattr(value, "move_to"):
+                _move_stream(value, path)
+            else:
+                value(path)
+        if logs_store is not None:
+            logs_store.close()
         if ao_lines is not None:
             ao_path = section_path(runs_dir, "availability_plot")
             assert ao_path is not None
@@ -1017,7 +1052,7 @@ def run(
         model_name=handle.name,
         metrics=metrics,
         per_run=per_run,
-        end_of_run=eor_text,
+        end_of_run_path=str(section_path(runs_dir, "end_of_run")),
         final_results=final_text,
         wall_seconds=wall,
         warnings=warnings,
@@ -1031,6 +1066,55 @@ def run(
     )
 
 
+def _close_streams(*streams: Any) -> None:
+    """Delete the spool files of a run that is not kept."""
+    for stream in streams:
+        if stream is not None and hasattr(stream, "close"):
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+
+def _move_stream(stream: Any, path: Path) -> None:
+    """Move a spooled `ResultStream` to its run-folder file, as the text
+    `"\n".join(rows)` would have written it: the stream ends every row with
+    a newline, the joined text has none after the last row."""
+    stream.move_to(str(path))
+    size = path.stat().st_size
+    if size:
+        with open(path, "rb+") as f:
+            f.seek(size - 1)
+            if f.read(1) == b"\n":
+                f.truncate(size - 1)
+
+
+def _write_lines(path: Path, lines: Iterable[Any], *,
+                 ids_path: Path | None = None) -> None:
+    """Write `"\n".join(lines)` to `path` one line at a time, never holding
+    the text. With `ids_path`, also write the lines' element tags there (the
+    JSON `tags_of` gives), streamed the same way."""
+    from raptor.core.engine.report_rows import element_of
+    ids = open(ids_path, "w") if ids_path is not None else None  # noqa: SIM115
+    try:
+        if ids is not None:
+            ids.write("[")
+        first_id = True
+        with open(path, "w") as out:
+            for i, line in enumerate(lines):
+                if i:
+                    out.write("\n")
+                out.write(str(line))
+                if ids is not None and (e := element_of(line)) is not None:
+                    ids.write(("" if first_id else ", ") + json.dumps([i, *e]))
+                    first_id = False
+        if ids is not None:
+            ids.write("]")
+    finally:
+        if ids is not None:
+            ids.close()
+
+
 def _run_simulation(
     rbd: RbdFile,
     num_runs: int | None,
@@ -1039,8 +1123,8 @@ def _run_simulation(
     collect_events: bool,
     abort: threading.Event,
     ao_lines: Any,       # list[str] or a disk-backed ResultStream
-    cap_lines: list[str],
-    cost_lines: list[str] | None,
+    cap_lines: Any,      # the same
+    cost_lines: Any,     # the same, or None when not recorded
     date: str | None = None,
     ao_plot_interval: float = 10.0,
     cost_plot_interval: float = 720.0,
@@ -1059,7 +1143,9 @@ def _run_simulation(
     setup_progress: Callable[[str, int, int], None] | None = None,
     worker_limit: Callable[[], int] | None = None,
     on_run: Callable[[Any], None] | None = None,
-) -> tuple[list[list[str]] | list[str], list[str], list[str]]:
+    end_of_run_sink: Any = None,
+    logs_store: Any = None,
+) -> tuple[Any, list[str], list[str]]:
     """Thin wrapper around the engine that honours an abort flag."""
     from raptor.core.engine.runner import run_simulation_with_reports as _run
 
@@ -1101,6 +1187,8 @@ def _run_simulation(
         setup_progress=setup_progress,
         worker_limit=worker_limit,
         on_run=on_run,
+        end_of_run_sink=end_of_run_sink,
+        logs_store=logs_store,
     )
     return all_logs, eor_lines, final_lines
 

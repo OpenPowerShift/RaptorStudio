@@ -26,6 +26,7 @@ import contextlib
 import html
 import itertools
 import json
+import os
 import re
 import weakref
 
@@ -114,6 +115,17 @@ def _pooled_time_between_downings(data) -> float | None:
     rate = pooled_outages(data)
     return rate.between if rate is not None else None
 
+
+def _is_file(value: Any) -> bool:
+    """Whether an archive result source is a file on disk (an extracted
+    entry, or a stream with a path) that can be read a line at a time."""
+    if value is None or isinstance(value, (str, bytes)):
+        return False
+    path = getattr(value, "path", None) if hasattr(value, "read_all_lines") else value
+    try:
+        return os.path.isfile(path)  # type: ignore[arg-type]
+    except TypeError:
+        return False
 
 class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                   QWidget):
@@ -1425,8 +1437,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 getattr(self, "_cap_lines", None))),
             cost_lines=list(self._stream_lines(
                 getattr(self, "_cost_lines", None))),
-            event_logs=[list(x) if isinstance(x, (list, tuple)) else [str(x)]
-                        for x in self._event_logs],
+            # passed as held (an on-disk store is read a run at a time)
+            event_logs=(self._event_logs if hasattr(self._event_logs, "line_count")
+                        else [list(x) if isinstance(x, (list, tuple)) else [str(x)]
+                              for x in self._event_logs]),
             attribution=(self._drivers_page.attribution()
                          if hasattr(self, "_drivers_page") else None),
             periods=self._period_summary)
@@ -1479,11 +1493,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if eor is not None and (not hasattr(eor, "__len__") or len(eor)):
             sources["end_of_run.txt"] = eor
         if self._event_logs:
-            from raptor.core.engine.eventlog import format_event_log_file
+            from raptor.core.engine.eventlog import EventLogFileLines
             import time as _time
-            # A list of lines, not one joined string: the archive writer
-            # streams it, so a large batch never exists twice in memory.
-            sources["events.txt"] = format_event_log_file(
+            # A view of the lines, built a run at a time each time it is read
+            # (the save may measure the payload before writing it): the batch's
+            # log is never in memory as a whole.
+            sources["events.txt"] = EventLogFileLines(
                 self._event_logs, self._source_file_name or "model.rbds",
                 _time.ctime())
         ao = getattr(self, "_ao_lines", None)
@@ -1644,21 +1659,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     values[key] = value
             runs.append(SimpleNamespace(**values))
 
-        event_text = lines("events.txt")
-        # The event log file starts with a three-line title header; the
-        # per-run logs start at the first Begin_Run marker. Drop the header
-        # so run 1 is the user's run 1, not a header-only log.
-        start = next((i for i, line in enumerate(event_text)
-                      if re.search(r"Begin_Run_\d+", line)), None)
-        if start is not None:
-            event_text = event_text[start:]
-        event_logs: list[list[str]] = []
-        for line in event_text:
-            if re.search(r"Begin_Run_\d+", line) or not event_logs:
-                event_logs.append([])
-            event_logs[-1].append(line)
-        if event_logs and not any(event_logs):
-            event_logs = []
+        event_logs = self._archived_event_logs(source("events.txt"),
+                                               lines("events.txt")
+                                               if not _is_file(source("events.txt"))
+                                               else None)
 
         attribution = load_json("attribution.json", None)
         if not isinstance(attribution, dict):
@@ -1688,6 +1692,47 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._archive_source = source_name or self._source_file_name
         self._refresh_scope_banner()
         return bool(runs or event_logs)
+
+    @staticmethod
+    def _archived_event_logs(value: Any, text: list[str] | None) -> Any:
+        """A saved `events.txt` split back into runs, into an on-disk
+        `EventLogStore` (read a line at a time when it is a file, so opening
+        a file with a large saved log does not hold it in memory).
+
+        The file starts with a three-line title header; the per-run logs
+        start at the first Begin_Run marker. The header is dropped so run 1
+        is the user's run 1, not a header-only log. A file without a marker
+        is kept as one run.
+        """
+        from raptor.core.event_log_store import EventLogStore
+        marker = re.compile(r"Begin_Run_\d+")
+
+        def file_lines():
+            path = getattr(value, "path", None) or value
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    yield line.rstrip("\r\n")
+        source = file_lines() if text is None else iter(text)
+        store = EventLogStore()
+        before: list[str] = []
+        run: list[str] | None = None
+        for line in source:
+            if marker.search(line):
+                if run is not None:
+                    store.append(run)
+                run = [line]
+            elif run is None:
+                before.append(line)
+            else:
+                run.append(line)
+        if run is not None:
+            store.append(run)
+        elif before:
+            store.append(before)
+        if not store.has_lines:
+            store.close()
+            return []
+        return store
 
     # ---- Drivers (downtime attribution) -----------------------------------
     #: Above this many event-log lines the attribution waits until the tab
@@ -1726,23 +1771,26 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._precomputed_attribution = None
             self._apply_attribution(ready)
             return
-        raw_logs = list(self._event_logs or [])
-        logs = [log for log in raw_logs if log]
-        if not logs or not any(hasattr(line, "type") for line in logs[0][:50]):
+        # The batch's logs may be an on-disk `EventLogStore`: read one run
+        # (the first with lines) to check them, never all of them at once.
+        from raptor.core.event_log_store import nonempty_runs, total_lines
+        raw_logs = self._event_logs or []
+        first = next(nonempty_runs(raw_logs), None)
+        if not first or not any(hasattr(line, "type") for line in first[:50]):
             self._clear_drivers()
             return
+        del first
         from raptor.api.insight.attribution import attribute_batch
         from raptor.api.progress import Cancelled
         experiment = (self._manifest or {}).get("experiment") or {}
-        total_lines = sum(len(log) for log in logs)
-        big = total_lines > self.DRIVERS_EAGER_LINES
+        big = total_lines(raw_logs) > self.DRIVERS_EAGER_LINES
 
         progress = None
         if big:
             from PySide6.QtWidgets import QProgressDialog
             progress = QProgressDialog(
                 "Working out what caused the downtime…", "Cancel",
-                0, max(1, len(logs)), self)
+                0, max(1, len(raw_logs)), self)
             progress.setWindowTitle("Downtime drivers")
             progress.setWindowModality(Qt.WindowModality.WindowModal)
             progress.setMinimumDuration(0)
@@ -1848,7 +1896,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if self._precomputed_attribution is not None:
             self._refresh_drivers()
             return
-        lines = sum(len(log) for log in (self._event_logs or []))
+        from raptor.core.event_log_store import total_lines
+        lines = total_lines(self._event_logs)
         showing = self._tabs.currentWidget() is self._drivers_page
         if showing or lines <= self.DRIVERS_EAGER_LINES:
             self._refresh_drivers()
@@ -2154,8 +2203,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
         # Event Log tab: explain an empty tab when the run(s) carried no
         # event log (Files & Reports toggle off).
-        has_logs = bool(event_logs) and any(
-            len(self._stream_lines(logs)) > 0 for logs in event_logs)
+        from raptor.core.event_log_store import has_lines
+        has_logs = has_lines(event_logs)
         self._log_disabled_label.setVisible(not has_logs)
         self._log_tree.setVisible(has_logs)
 
@@ -2377,7 +2426,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 importance = getattr(self, "_importance", None)
                 rbd = getattr(self, "_rbd", None)
                 units = self._units
-                logs = [log for log in (self._event_logs or []) if log]
+                from raptor.core.event_log_store import has_lines
+                logs = has_lines(self._event_logs)
                 drivers = ("ready" if attribution is not None
                            else "pending" if self._drivers_stale
                            else "ready" if logs else "unavailable")
@@ -2956,7 +3006,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         page = getattr(self, "_charts_page", None)
         if page is None:
             return
-        drawn = snap is not None and bool(snap.per_run)
+        drawn = snap is not None and bool(snap.report_data)
         with page.deferred_rebuild():
             if drawn:
                 self._refresh_charts(partial=snap)

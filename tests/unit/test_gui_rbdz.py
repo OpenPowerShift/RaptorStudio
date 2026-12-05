@@ -85,8 +85,12 @@ def test_archive_summary_names_the_run_and_keeps_its_time(
     assert summary["model_hash"] == "abc123"
     assert summary["num_runs"] == 2
     assert summary["run_at"]
-    # Events travel as lines, not as one giant joined string.
-    assert isinstance(payload["events.txt"], list)
+    # Events travel as lines, not as one giant joined string, built a run at
+    # a time each time they are read (the save may measure, then write).
+    events = payload["events.txt"]
+    assert not isinstance(events, (str, bytes))
+    lines = list(events)
+    assert lines and lines == list(events)
 
     archive = tmp_path / "two.rbdz"
     rbdz.write_archive(archive, "model placeholder", results=payload)

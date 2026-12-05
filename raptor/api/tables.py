@@ -867,7 +867,7 @@ def result_tables(bundle: ResultsBundle) -> list[Table]:
                           list(bundle.cost_lines)),
               _text_table("end_of_run", "End-of-Run Report",
                           list(bundle.end_of_run_lines)),
-              _event_log_table([list(x) for x in bundle.event_logs])]
+              _event_log_table(bundle.event_logs)]
     extras += _attribution_tables(bundle.attribution)
     extras += _period_tables(bundle.periods)
     for extra in extras:

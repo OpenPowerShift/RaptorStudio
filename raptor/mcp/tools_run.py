@@ -246,9 +246,9 @@ async def simulate(  # noqa: PLR0912, PLR0915
     `attribution=True` also works out which element caused each system
     outage and why (repair, waiting for a spare, waiting for a crew,
     logistics, maintenance); read it with `downtime_drivers(run_id)` and
-    `advise(model_id, run_id)`. The results themselves are unchanged. It
-    keeps the event log in memory for the batch, so leave it off for very
-    large runs. Not available with `hierarchy`.
+    `advise(model_id, run_id)`. The results themselves are unchanged. Each
+    run's event log is replayed as the run ends and then dropped, so it adds
+    replay time rather than memory. Not available with `hierarchy`.
 
     `capacity_rule` (with attribution on a capacity-analysis model) shares
     the lost flow among the elements that were down: `proportional` sums to

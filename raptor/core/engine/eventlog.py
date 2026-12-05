@@ -13,8 +13,8 @@ run as typed records instead of parsing text.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from typing import Self
+from collections.abc import Callable, Iterable, Iterator
+from typing import Any, Self
 
 TAB = "\t"
 
@@ -189,11 +189,36 @@ def format_event_log_file(logs: Iterable[Iterable[str]], file_name: str, date: s
     a `Begin_Run_n` System row, its lines, and (between runs) one blank line. `Begin_Run_n`
     is an ordinary `System` row, so a category filter removes it unless box C is on.
     The filter arguments are the Avant-garde tab's (see `event_log_row_prints`)."""
-    out = event_log_header(file_name, date)
+    return list(iter_event_log_file(logs, file_name, date, blocks=blocks, nodes=nodes,
+                                    system=system, phases=phases, component=component))
+
+
+def iter_event_log_file(logs: Iterable[Iterable[str]], file_name: str, date: str, *,
+                        blocks: bool = False, nodes: bool = False, system: bool = False,
+                        phases: bool = False, component: str = "") -> Iterator[str]:
+    """`format_event_log_file`'s lines one at a time, reading one run at a time, so a
+    batch's log can be written out without holding all of it (see `event_log_store`)."""
+    yield from event_log_header(file_name, date)
     for n, run in enumerate(logs, 1):
         if n > 1:
-            out.append("")
+            yield ""
         marker = format_event_log_line(0.0, "System", f"Begin_Run_{n}", "--", "--")
-        out.extend(filter_event_log([marker, *run], blocks=blocks, nodes=nodes, system=system,
-                                    phases=phases, component=component))
-    return out
+        yield from filter_event_log([marker, *run], blocks=blocks, nodes=nodes, system=system,
+                                    phases=phases, component=component)
+
+
+class EventLogFileLines:
+    """`format_event_log_file`'s lines as a view that can be read more than once:
+    each iteration walks the runs again (`iter_event_log_file`), so a batch's log
+    file can be handed to a writer, or measured and then written, without ever
+    being built in memory."""
+
+    def __init__(self, logs: Iterable[Iterable[str]], file_name: str, date: str,
+                 **filters: Any) -> None:
+        self.logs = logs
+        self.file_name = file_name
+        self.date = date
+        self.filters = filters
+
+    def __iter__(self) -> Iterator[str]:
+        return iter_event_log_file(self.logs, self.file_name, self.date, **self.filters)
