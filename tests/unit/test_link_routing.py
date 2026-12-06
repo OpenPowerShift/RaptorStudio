@@ -146,6 +146,39 @@ def test_canvas_moving_a_block_reroutes_only_nearby_links(qapp):
         di.set_link_routing("straight")
 
 
+def test_a_link_drops_its_detour_when_the_obstacle_moves_away(qapp):
+    """A right-angle route that had to go round an element must be
+    re-routed when that element moves, not just when something moves into
+    the route. Otherwise the now-needless up-right-down stays on screen
+    until an unrelated rebuild touches the link."""
+    from raptor.gui.ui import diagram_items as di
+    from raptor.gui.ui.diagram import DiagramView
+
+    di.set_link_routing("orthogonal")
+    try:
+        view = DiagramView()
+        view.set_lod_enabled(False)
+        view.load_rbd(load_model_file(MODEL))
+        link = next(
+            item for item in view._links
+            if item.path().elementCount() == 2
+            and abs(item._p0.y() - item._p3.y()) < 1e-6
+            and abs(item._p0.x() - item._p3.x()) > 12 * routing.STUB)
+        x = (link._p0.x() + link._p3.x()) / 2
+        y = link._p0.y()
+        obstacle = di._NodeItem(999001, "TEMP", 2, x, y,
+                                on_moved=view._item_moved)
+        view._scene.addItem(obstacle)
+        di._LINK_GEN[0] += 1            # the obstacle list cache is stale
+        link._update_route()
+        assert link.path().elementCount() > 2, "the obstacle was not routed round"
+
+        obstacle.setPos(x, y + 300)     # drag it away, as the canvas does
+        assert link.path().elementCount() == 2, "the detour was left behind"
+    finally:
+        di.set_link_routing("straight")
+
+
 def test_fan_in_shares_one_lane_whatever_the_block_widths():
     # three sources of different widths feeding one target at x=300
     sources = [(0, 0, 40, 20), (0, 50, 90, 70), (0, 100, 60, 120)]

@@ -166,25 +166,45 @@ def _element_boxes(scene, skip) -> ObstacleIndex:
     return ObstacleIndex(out)
 
 
-def links_affected_by_moving(item) -> list:
+def _all_links(scene) -> list:
+    """Every link item in `scene`, cached until a link is added or removed.
+
+    `links_affected_by_moving` runs inside an element's `itemChange`, where
+    Qt's scene index can still be mid-update and `scene.items(rect)` misses
+    the link items. A plain bounding-rect test over this list is exact and
+    cheap enough: only the handful that overlap are re-routed."""
+    cache = getattr(scene, "_link_items_cache", None)
+    if cache is None or cache[0] != _LINK_GEN[0]:
+        cache = (_LINK_GEN[0], [it for it in scene.items()
+                                if isinstance(it, _LinkItem)])
+        scene._link_items_cache = cache  # type: ignore[attr-defined]
+    return cache[1]
+
+
+def links_affected_by_moving(item, old_box: tuple[float, float, float, float] | None = None) -> list:
     """Every link whose drawn route can change when `item` moves: the links
     touching it, and the links touching its direct neighbours (a
     neighbour's entry/exit side depends on where its neighbours are, and
     `item` is one of them). Nothing else reads `item`'s position, so this
     is exact, not an approximation -- for straight links. A right-angle
     link also steers round other elements, so the links whose drawn path
-    now crosses `item` are added. That is a lookup in the scene's spatial
-    index, not a re-route of every link: a link nowhere near the moved
-    element keeps its route, and so does one that merely detoured round the
-    element's old position (a detour that is no longer needed is harmless
-    and is tidied the next time the link is touched)."""
+    crosses `item`'s new or old position are added. Both are needed: a link
+    that detoured round the element where it *was* would otherwise keep
+    that now-needless dog-leg until something else re-routed it. `old_box`
+    is the element's scene box before the move (``left, top, right,
+    bottom``); when it is omitted the old position is not examined."""
     incoming, outgoing = _links_at(item)
     affected: dict[int, object] = {}
     scene = item.scene()
     if _ROUTING["mode"] == "orthogonal" and scene is not None:
-        for it in scene.items(item.sceneBoundingRect().adjusted(-6, -6, 6, 6)):
-            if isinstance(it, _LinkItem):
-                affected[id(it)] = it
+        rects = [item.sceneBoundingRect().adjusted(-6, -6, 6, 6)]
+        if old_box is not None:
+            left, top, right, bottom = old_box
+            rects.append(QRectF(left, top, right - left, bottom - top)
+                         .adjusted(-6, -6, 6, 6))
+        for link in _all_links(scene):
+            if any(link.sceneBoundingRect().intersects(r) for r in rects):
+                affected[id(link)] = link
     for link in (*incoming, *outgoing):
         affected[id(link)] = link
         for end in (link._from, link._to):

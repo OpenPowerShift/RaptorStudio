@@ -37,7 +37,9 @@ from raptor.core.annotations import (
 from raptor.core.edit import row_ops
 from raptor.core.edit import clipboard_payload
 from raptor.gui import text_editing
-from raptor.gui.ui.diagram_items import links_affected_by_moving, routing_batch
+from raptor.gui.ui.diagram_items import (
+    _element_box, links_affected_by_moving, routing_batch,
+)
 from raptor.gui.model_edit import (BLOCK_COST_FIELDS, PM_OPTION_ATTRS, EditedFields,
                                    ModelEditor, _pos)
 from raptor.core.fileio.typed import (
@@ -755,8 +757,19 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # Re-route only the links this move can change. It used to re-route
         # every link in the diagram on every drag step, each one scanning
         # the whole scene.
-        affected = (links_affected_by_moving(item) if item is not None
-                    else self._links)
+        #
+        # `_element_box` still reads the element's cached centre, which the
+        # move has not invalidated yet, so this is the box it occupied
+        # *before* the move. A link that detoured round it there has to be
+        # re-routed too, or the now-needless dog-leg is left on screen.
+        # (A brand-new item fires a position change from its constructor
+        # before its shape exists; there is no cached centre to read yet.)
+        old_box = (_element_box(item)
+                   if item is not None
+                   and getattr(item, "_route_centre", None) is not None
+                   else None)
+        affected = (links_affected_by_moving(item, old_box)
+                    if item is not None else self._links)
         # Port-side and centre decisions are cached during a batch rebuild
         # (entering a hierarchy). A move invalidates them for every endpoint
         # of every link whose route can change.
