@@ -78,7 +78,7 @@ def _has_colour(icon, hex_colour: str) -> bool:
 @pytest.mark.parametrize("state", ["saved", "pending", "removed", "keeps"])
 def test_each_state_shows_its_glyph_with_the_sentence_in_its_text(
         win, monkeypatch, state):
-    from raptor.gui.resources.design_tokens import DARK_COLOUR
+    from raptor.gui.resources.design_tokens import active_colour
     _put(win, monkeypatch, _CASES[state])
     chip = win._results_chip
     sentence, why = win._results_indicator_text()
@@ -93,8 +93,9 @@ def test_each_state_shows_its_glyph_with_the_sentence_in_its_text(
     assert chip.accessibleName() == sentence
     assert chip.accessibleDescription() == why
     # Amber only where the next Save loses results the user may expect
-    # to keep.
-    amber = _has_colour(chip.icon(), DARK_COLOUR["warn"])
+    # to keep. The amber follows the theme's warn token (the light theme's
+    # is darker than the dark theme's).
+    amber = _has_colour(chip.icon(), active_colour()["warn"])
     assert amber == (state in ("removed", "keeps"))
     # And it no longer takes the bar's width.
     assert chip.sizeHint().width() < 40
@@ -337,3 +338,25 @@ def test_the_state_percentages_are_padded_to_a_fixed_width(win):
     # as "100.0%", so the yellow and red dots do not move.
     assert "  5.0%" in small and " 95.0%" in small
     assert "100.0%" in big and "  0.0%" in big
+
+
+def test_a_theme_switch_does_not_replay_a_cleared_summary(win):
+    """The last summary is kept only so a theme switch can re-colour its
+    dots. Resetting the readouts (new run, new model, cleared results)
+    must forget it, or a later switch would bring the old numbers back."""
+    from raptor.gui.resources.design_tokens import ThemeManager
+    row = SimpleNamespace(availability=0.9, mtbde=1.0, mdt=1.0,
+                          red_percent=5.0, green_percent=95.0,
+                          yellow_percent=0.0, reliability=0.5)
+    win._update_status_summary([row], "hours")
+    assert win._summary_last is not None
+    win._reset_status_summary()
+    assert win._summary_last is None
+    theme = ThemeManager.instance()
+    start = theme.is_dark
+    try:
+        theme.set_dark(not start)
+        _settle()
+    finally:
+        theme.set_dark(start)
+    assert win._summary_labels["Ao"].text() == "Ao —"
