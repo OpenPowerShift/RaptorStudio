@@ -15,6 +15,7 @@ from __future__ import annotations
 import pathlib
 import re
 
+import pytest
 
 from raptor.core.engine.blocks import BlockStatistics, change_block_state, write_block_failed_line
 from raptor.core.engine.cascade import reconfigure_after_block_change
@@ -77,10 +78,13 @@ def _do_block_transition(
             system_state.system_up = up_transition
 
     new_color = analyze_system(system_state)
-    if new_color != system_state.color:
-        sys_lines = change_system_status(system_state, new_color, sim_time, [block], events_file=True)
-        logs.extend(sys_lines)
-    else:
+    # The real cascade calls `change_system_status` on every check (it is a
+    # no-op unless the color or mission changes) and `red_change_line` only
+    # when that produced no line. Do the same so the Red-cause split runs.
+    sys_lines = change_system_status(system_state, new_color, sim_time, [block],
+                                     events_file=True)
+    logs.extend(sys_lines)
+    if not sys_lines:
         red_line = red_change_line(system_state, sim_time, [block], events_file=True)
         if red_line is not None:
             logs.append(red_line)
@@ -288,3 +292,56 @@ def test_first_system_failure_timeline_and_red_cause_buckets() -> None:
     assert state.red_corrective_time == 10.0
     assert state.red_pm_time == 0.0
     assert state.color_timeline[-1] == (60.0, "Green")
+
+
+def test_red_cause_reads_a_hold_as_logistics_not_hands_on_repair() -> None:
+    from raptor.core.engine.system_status import red_cause
+
+    def cause(status: BlockStatus) -> str:
+        return red_cause([RBDBlock(name="A", id=1, op_status=status)])
+
+    assert cause(BlockStatus.REPAIRING) == "corrective"
+    assert cause(BlockStatus.REP_HOLD) == "logistics"
+    assert cause(BlockStatus.PM) == "preventive"
+    assert cause(BlockStatus.PM_HOLD) == "preventive"
+    assert cause(BlockStatus.IDLE) == "logistics"
+    assert cause(BlockStatus.DONE) == "done"
+
+
+def test_a_red_interval_splits_when_logistics_hands_over_to_repair() -> None:
+    state = SystemState()
+    block = RBDBlock(name="A", id=1, op_status=BlockStatus.REP_HOLD)
+    change_system_status(state, SystemColor.RED, 10.0, [block])
+    assert state.red_cause == "logistics"
+
+    block.op_status = BlockStatus.REPAIRING
+    change_system_status(state, SystemColor.RED, 15.0, [block])
+    assert state.red_logistics_time == 5.0
+    assert state.red_cause == "corrective"
+
+    block.op_status = BlockStatus.REP_HOLD
+    change_system_status(state, SystemColor.RED, 17.0, [block])
+    assert state.red_corrective_time == 2.0
+    assert state.red_cause == "logistics"
+
+    change_system_status(state, SystemColor.GREEN, 20.0, [block])
+    assert state.red_logistics_time == 8.0
+    assert state.red_corrective_time == 2.0
+    assert state.red_logistics_time + state.red_corrective_time == 10.0
+
+
+def test_pre_post_logistics_is_not_counted_as_hands_on_repair() -> None:
+    from raptor.core.engine.runner import run_simulation_with_reports
+    from raptor.core.fileio.rbd import load_rbd
+
+    rows: list = []
+    run_simulation_with_reports(
+        load_rbd(str(GOLDEN / "PrePostLDT" / "input.rbd")),
+        report_sink=rows, collect_logs=False)
+    first = rows[0]
+    assert first.red_logistics_time > 0.0
+    assert first.red_corrective_time + first.red_logistics_time == pytest.approx(
+        first.downtime)
+    # Inherent is the repair-only rung: the pre/post logistics delays are
+    # outside it, so it must beat the operational availability.
+    assert first.inherent_availability > first.availability
