@@ -96,12 +96,14 @@ class PartialPublisher:
 
     def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
                  fold: Any = None, units: str = "", rbd: Any = None,
-                 batch: Any = None) -> None:
+                 batch: Any = None,
+                 stop_check: Callable[[], bool] | None = None) -> None:
         self._publish = publish
         self.total = int(total or 0)
         self.fold = fold
         self.units = units
         self.rbd = rbd
+        self._stop_check = stop_check
         from raptor.api.run import RunBatch
         # The engine's own RunBatch already holds every finished row (the
         # same object it appends to as each run lands): share it rather than
@@ -131,7 +133,11 @@ class PartialPublisher:
 
     def snapshot(self) -> PartialResults:
         attribution = None
-        if self.fold is not None and not self._fold_failed:
+        # Never start a full reduction once Stop is down: it would keep the
+        # worker and the memory it holds busy for exactly the stop latency
+        # this check is meant to remove.
+        stopping = self._stop_check is not None and self._stop_check()
+        if self.fold is not None and not self._fold_failed and not stopping:
             # `partial` itself returns None while there is nothing to draw
             # yet, so anything raised here is a bug: logged with its
             # traceback (once; later snapshots go without), never silenced.

@@ -381,7 +381,7 @@ class BackgroundRunMixin(_Base):
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
                     total=num_runs, fold=fold, units=units, rbd=bg_model,
-                    batch=report_data)
+                    batch=report_data, stop_check=stop_check)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
