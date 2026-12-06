@@ -303,6 +303,70 @@ def test_criticality_hint_only_for_the_missing_share() -> None:
     assert not any("Weak Link" in x for x in lines)
 
 
+# ------------------------------------------------------- reports row helpers
+
+def test_stat_row_or_missing_handles_empty_one_and_many_samples() -> None:
+    """The Final Results rows that can be absent print the missing note;
+    one sample prints Min/Mean/Max and N/A for the spread; several samples
+    also print St.Dev/SEM."""
+    from raptor.core.engine.reports import _stat_row_or_missing
+    from raptor.core.engine.stats import RunningStat
+
+    stat = RunningStat()
+    assert _stat_row_or_missing("TBDE", stat, "No System Failures!") == \
+        "No System Failures!"
+    stat.add(2.0)
+    one = _stat_row_or_missing("TBDE", stat, "missing")
+    assert one.startswith("TBDE") and one.split()[1:] == [
+        "2.000000", "2.000000", "2.000000", "N/A"]
+    stat.add(4.0)
+    many = _stat_row_or_missing("TBDE", stat, "missing")
+    assert many.startswith("TBDE") and "N/A" not in many
+    assert many.split()[2] == "3.000000"       # mean of 2 and 4
+
+
+def test_empty_table_and_cycles_rows_print_five_na_cells() -> None:
+    from raptor.core.engine.reports import _cycles_table_row, _table_row
+    from raptor.core.engine.stats import RunningStat
+
+    empty = RunningStat()
+    assert _table_row("Measure", empty).split() == [
+        "Measure", "N/A", "N/A", "N/A", "N/A", "N/A"]
+    assert _cycles_table_row("Cycles_Completed", empty).split() == [
+        "Cycles_Completed", "N/A", "N/A", "N/A", "N/A", "N/A"]
+
+
+def test_weak_totals_report_handles_no_entries_and_a_hierarchy_only() -> None:
+    """The folded weak report must print headers for an empty fold, and a
+    hierarchy with no events still gets its own HIERARCHY_ANALYSIS block
+    and a separating blank line."""
+    from raptor.core.engine.reports import _fr_weak_from_totals
+    from raptor.core.engine.run_figures import BatchTotals, _Mean, _WeakTotals
+
+    empty = BatchTotals()
+    lines = _fr_weak_from_totals(empty)
+    assert lines[0] == "***WEAK_LINK_ANALYSIS***"
+    assert "HIERARCHY_ANALYSIS" not in lines
+
+    summary = BatchTotals()
+    entry = _WeakTotals("Plant")
+    entry.ao.add(0.9)
+    entry.dependability.add(0.95)
+    entry.reliability.add(1.0)
+    entry.states = {
+        key: _Mean() for key in
+        ("green", "yellow", "red", "blue", "brown", "orange")
+    }
+    for mean in entry.states.values():
+        mean.add(50.0)
+    entry.mtbde.add(10.0)
+    entry.mdt.add(2.0)
+    summary.weak["weak_hiers"][1] = entry
+    lines = _fr_weak_from_totals(summary)
+    assert "HIERARCHY_ANALYSIS" in lines
+    assert lines[lines.index("HIERARCHY_ANALYSIS") - 1] == ""
+
+
 # ------------------------------------------------------------ runner permits
 
 def test_run_permits_gate_concurrent_runs_and_honour_stop(monkeypatch) -> None:
