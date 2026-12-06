@@ -340,8 +340,10 @@ def test_pre_post_logistics_is_not_counted_as_hands_on_repair() -> None:
         report_sink=rows, collect_logs=False)
     first = rows[0]
     assert first.red_logistics_time > 0.0
-    assert first.red_corrective_time + first.red_logistics_time == pytest.approx(
-        first.downtime)
+    assert sum((
+        first.red_corrective_time, first.red_pm_time, first.red_logistics_time,
+        first.red_done_time, first.red_other_time)) == pytest.approx(
+            first.downtime)
     # Inherent is the repair-only rung: the pre/post logistics delays are
     # outside it, so it must beat the operational availability.
     assert first.inherent_availability > first.availability
