@@ -411,17 +411,7 @@ class BackgroundRunMixin(_Base):
                     logs_store=streams.get("event_log"))
                 attribution = None
                 from raptor.core.event_log_store import has_lines
-                if stop_ev.is_set():
-                    # A stopped 20,000-run batch has already paid for the
-                    # runs it kept; reducing every trial for the drivers can
-                    # take as long as the runs themselves and hold the
-                    # memory the user pressed Stop to release. The finished
-                    # runs are still kept; say the drivers were skipped.
-                    report_notes.append(
-                        "Downtime drivers were skipped because the run was "
-                        "stopped. Run a shorter batch (or without Stop) to "
-                        "see what drives the downtime.")
-                elif has_lines(logs):
+                if has_lines(logs):
                     try:
                         from raptor.api.insight.attribution import attribute_batch
                         from raptor.api.progress import Cancelled
