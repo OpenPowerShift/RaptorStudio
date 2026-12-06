@@ -46,7 +46,7 @@
   "raptor/core/engine/spf_fev.py": 59.6,
   "raptor/core/engine/stats.py": 90.0,
   "raptor/core/engine/step_session.py": 91.6,
-  "raptor/core/engine/system_status.py": 91.0,
+  "raptor/core/engine/system_status.py": 99.2,
   "raptor/core/engine/triggers.py": 88.4,
   "raptor/core/engine/wait_sites.py": 100.0,
   "raptor/core/engine/weak_metric.py": 100.0,
