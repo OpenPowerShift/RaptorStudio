@@ -477,6 +477,42 @@ def test_an_importance_run_without_raw_says_to_choose_both(qapp):
     assert "mode Both" in page.missing_reason("importance-quadrant")
 
 
+def test_a_partial_chart_waits_for_its_already_enabled_option(qapp):
+    """A batch in flight hands its data over as runs finish; it must not
+    offer to switch on an option the run settings already have."""
+    page = ChartsPage()
+    per_run = _inputs()[0]
+    page.set_inputs(
+        per_run=per_run, partial=(1, 6),
+        run_options={"attribution": True, "importance": True,
+                     "availability_plot": True, "capacity": True,
+                     "cost": True, "cost_plot": True})
+    expected = {
+        "downtime-pareto": "downtime drivers are worked out",
+        "importance-quadrant": "calculated after the batch finishes",
+        "availability-band": "availability plot is recorded",
+    }
+    for key, words in expected.items():
+        assert words in page.missing_reason(key), key
+        assert page._entries[key].action == "", key
+        page.select(key)
+        assert page.stack.currentIndex() == 1, key
+        assert not page.missing_action.isVisibleTo(page), key
+
+
+def test_a_partial_chart_never_offers_to_run_again(qapp):
+    """Options are locked during a run, so even a genuinely missing one gets
+    no "Turn on … and run" button until the batch ends."""
+    page = ChartsPage()
+    page.set_inputs(per_run=_inputs()[0], partial=(1, 6),
+                    run_options={"importance": False})
+    assert "<b>Importance measures</b>" in page.missing_reason(
+        "importance-quadrant")
+    assert page._entries["importance-quadrant"].action == ""
+    page.select("importance-quadrant")
+    assert not page.missing_action.isVisibleTo(page)
+
+
 def test_the_selection_survives_new_results(qapp):
     page = ChartsPage()
     per_run, attribution, _importance = _inputs()

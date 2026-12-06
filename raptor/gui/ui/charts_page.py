@@ -152,6 +152,9 @@ class ChartsPage(QWidget):
         #: (runs merged, runs asked for) while a batch is still running:
         #: the charts are partial and only the one on screen is built
         self._partial: tuple[int, int] | None = None
+        #: run_needs keys this batch is producing (event log, plots,
+        #: analyses, importance); empty when not known
+        self._run_options: dict[str, bool] = {}
         #: built charts by title (what the report and the old picker used)
         self._specs: dict[str, charts.ChartSpec] = {}
         self._build_errors: dict[str, str] = {}
@@ -1110,6 +1113,7 @@ class ChartsPage(QWidget):
                    model_phases: bool | None = None,
                    currency: str | None = None,
                    tags_changed: bool = False,
+                   run_options: dict[str, bool] | None = None,
                    partial: tuple[int, int] | None = None) -> None:
         """Rebuild the list from whatever this result set has, money in
         `currency` (the model's; "$" when not given).
@@ -1123,7 +1127,12 @@ class ChartsPage(QWidget):
         `drivers` says where the downtime attribution stands: ``ready``
         (given here, or none possible yet), ``pending`` (it can be worked
         out on request) or ``unavailable`` (the run kept no event log).
-        `measure` is the per-run field the convergence chart follows."""
+        `measure` is the per-run field the convergence chart follows.
+
+        `run_options` names the run_needs options this batch is producing
+        while `partial` is set. A chart whose option is already on but has
+        no data yet says it is filling in, rather than offering to switch
+        the option on and run again (the options are locked mid-run)."""
         before_run = str(self._inputs.get("run_id") or "")
         if ((not per_run and attribution is None and partial is None)
                 or (before_run and run_id and run_id != before_run)):
@@ -1137,6 +1146,7 @@ class ChartsPage(QWidget):
                         "model_hierarchies": model_hierarchies,
                         "model_phases": model_phases,
                         "currency": currency, "tags_changed": tags_changed}
+        self._run_options = dict(run_options or {})
         self._set_partial(partial)
         self._sankey_auto = True
         if self._follow_canvas:
@@ -1675,10 +1685,16 @@ class ChartsPage(QWidget):
         else:
             state = i.get("drivers") or "ready"
             action = "Work out the downtime drivers" if state == "pending" else ""
-            reason = ("Work out which elements caused each outage first (it "
-                      "replays this run's event log)." if state == "pending" else
-                      "These charts replay the event log. "
-                      + run_needs.gui_hint("attribution"))
+            if self._partial is not None and self._option_on("attribution"):
+                # The event log is on; the drivers are simply still being
+                # worked out for the runs finished so far.
+                reason = self._pending_text(("attribution",))
+                action = ""
+            else:
+                reason = ("Work out which elements caused each outage first (it "
+                          "replays this run's event log)." if state == "pending" else
+                          "These charts replay the event log. "
+                          + run_needs.gui_hint("attribution"))
 
             def drivers_missing(_need: str = "") -> str:
                 return reason
@@ -1815,8 +1831,12 @@ class ChartsPage(QWidget):
         add("annual-capacity-fan", "Capacity delivered year by year", "Year by year",
             lambda: charts.annual_capacity_fan(p, self._capacity_target),
             no_years or ("" if (p.get("capacity") or {}).get("by_index")
-                         else "Needs the capacity analysis as well. "
-                         + run_needs.gui_hint("capacity")),
+                         else (i18n.tr("The year-by-year capacity view fills "
+                                       "in as the batch finishes.")
+                               if self._partial is not None
+                               and self._option_on("capacity") else
+                               "Needs the capacity analysis as well. "
+                               + run_needs.gui_hint("capacity"))),
             action if not attribution else "",
             needs=years_needs or (() if (p.get("capacity") or {}).get("by_index")
                                   or not periods else ("capacity",)))
@@ -1895,7 +1915,67 @@ class ChartsPage(QWidget):
             entries = [entry for entry in entries
                        if entry.key not in ("downtime-pareto",
                                             "hierarchy-anatomy")]
+        if self._partial is not None:
+            entries = [self._pending_entry(entry) for entry in entries]
         return entries
+
+    def _option_on(self, key: str) -> bool:
+        """Whether this batch is producing a run_needs option.
+
+        Unknown options are off: a chart must not claim an option is on
+        without the run saying so.
+        """
+        return bool(self._run_options.get(key))
+
+    def _pending_entry(self, entry: _Entry) -> _Entry:
+        """A chart waiting for data from the running batch, not an option.
+
+        While a batch runs its options are locked, and its analyses hand
+        their data over as the runs finish (importance after the batch).
+        Offering "Turn on … and run" here was wrong even when the option
+        WAS on -- the state is "not here yet", not "not enabled".
+        """
+        if not entry.missing or not entry.needs:
+            return entry
+        if all(self._option_on(key) for key in entry.needs):
+            missing = self._pending_text(entry.needs)
+        else:
+            missing = entry.missing
+        pending = _Entry(entry.key, entry.title, entry.group, entry.build,
+                         missing, "", ())
+        return pending
+
+    @staticmethod
+    def _pending_text(needs: tuple[str, ...]) -> str:
+        """What a chart says while its (already enabled) option reports."""
+        if "importance" in needs:
+            return i18n.tr(
+                "Importance measures are calculated after the batch "
+                "finishes; this chart appears then.")
+        if len(needs) == 1:
+            one = {
+                "attribution": i18n.tr(
+                    "The downtime drivers are worked out as each run "
+                    "finishes; this chart fills in during the batch."),
+                "availability_plot": i18n.tr(
+                    "The availability plot is recorded as each run "
+                    "finishes; this chart fills in during the batch."),
+                "capacity_plot": i18n.tr(
+                    "The capacity plot is recorded as each run finishes; "
+                    "this chart fills in during the batch."),
+                "cost_plot": i18n.tr(
+                    "The interim cost report is recorded as each run "
+                    "finishes; this chart fills in during the batch."),
+                "capacity": i18n.tr(
+                    "The capacity analysis runs with the batch; this chart "
+                    "fills in as runs finish."),
+                "cost": i18n.tr(
+                    "The cost analysis runs with the batch; this chart "
+                    "fills in as runs finish."),
+            }.get(needs[0])
+            if one is not None:
+                return one
+        return i18n.tr("This chart fills in as the batch finishes.")
 
     #: The charts a tag scope can draw. A tag is a set of elements that may
     #: overlap other tags and cut across hierarchies, so a part-of-a-whole

@@ -53,6 +53,24 @@ def test_empty_state_says_how_to_get_the_view(page):
     assert not page.chart.isVisible() and page.footer.text() == ""
 
 
+def test_a_running_batch_does_not_offer_to_turn_on_a_log_that_is_on(page):
+    """The old results clear at run start; with the log already recording,
+    that is "not here yet", not "turn the log on and run"."""
+    page.set_running(True, attribution_on=True)
+    assert page.turn_on.isHidden()
+    assert "still running" in page.caption.text()
+    page.set_running(False)
+    assert page.turn_on.isVisible()          # the log really is missing now
+
+
+def test_a_running_batch_without_the_log_does_not_start_another_run(page):
+    page.set_running(True, attribution_on=False)
+    assert page.turn_on.isHidden()
+    assert page.caption.text() == drivers_page.EMPTY_TEXT
+    page.set_running(False)
+    assert page.turn_on.isVisible()          # the next run can switch it on
+
+
 def test_shows_the_drivers_and_the_anatomy(page, logs, qapp):
     attribution = attribute_logs(logs)
     attribution["units"] = "hours"

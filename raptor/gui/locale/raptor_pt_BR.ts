@@ -1969,6 +1969,10 @@
       <translation>A execução não terminou normalmente</translation>
     </message>
     <message>
+      <source>Stopping — finishing the current run…</source>
+      <translation>Parando — concluindo a execução atual…</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
@@ -2597,6 +2601,10 @@
       <translation>Todos os níveis</translation>
     </message>
     <message>
+      <source>This chart fills in as the batch finishes.</source>
+      <translation>Este gráfico é preenchido conforme o lote termina.</translation>
+    </message>
+    <message>
       <source>Y axis: auto</source>
       <translation>Eixo Y: automático</translation>
     </message>
@@ -2621,6 +2629,10 @@
       <translation>Os gráficos de todos os grupos em uma página, com um título por grupo</translation>
     </message>
     <message>
+      <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
+      <translation>As medidas de importância são calculadas após o término do lote; este gráfico aparece então.</translation>
+    </message>
+    <message>
       <source>Mission only covers the whole system: set Scope to System to use it.</source>
       <translation>Só missão cobre o sistema inteiro: defina Escopo como Sistema para usá-la.</translation>
     </message>
@@ -2639,6 +2651,34 @@
     <message>
       <source>All</source>
       <translation>Todos</translation>
+    </message>
+    <message>
+      <source>The year-by-year capacity view fills in as the batch finishes.</source>
+      <translation>A visão de capacidade ano a ano é preenchida conforme o lote termina.</translation>
+    </message>
+    <message>
+      <source>The downtime drivers are worked out as each run finishes; this chart fills in during the batch.</source>
+      <translation>Os causadores do tempo de inatividade são calculados à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The availability plot is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O gráfico de disponibilidade é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The capacity plot is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O gráfico de capacidade é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The interim cost report is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O relatório de custos intermediário é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The capacity analysis runs with the batch; this chart fills in as runs finish.</source>
+      <translation>A análise de capacidade é executada com o lote; este gráfico é preenchido conforme as execuções terminam.</translation>
+    </message>
+    <message>
+      <source>The cost analysis runs with the batch; this chart fills in as runs finish.</source>
+      <translation>A análise de custos é executada com o lote; este gráfico é preenchido conforme as execuções terminam.</translation>
     </message>
     <message>
       <source>Y axis</source>
@@ -4091,6 +4131,10 @@
     <message>
       <source>Layout reset</source>
       <translation>Layout redefinido</translation>
+    </message>
+    <message>
+      <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
+      <translation>O lote ainda está em execução: os causadores do tempo de inatividade são calculados à medida que cada execução termina e aparecem aqui durante a execução.</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -7815,12 +7859,24 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Com que frequência os totais de custo intermediário são gravados, nas unidades de tempo do modelo.</translation>
     </message>
     <message>
+      <source>Store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept, so a very long batch cannot fill the disk.</source>
+      <translation>Guarde o log de eventos completo apenas para esta quantidade de execuções (0 = nenhum). Cada execução ainda alimenta a análise de inatividade; o texto do log das execuções posteriores não é mantido, então um lote muito longo não pode encher o disco.</translation>
+    </message>
+    <message>
       <source>Estimated size on disk</source>
       <translation>Tamanho estimado em disco</translation>
     </message>
     <message>
       <source>Unit note</source>
       <translation>Nota de unidade</translation>
+    </message>
+    <message>
+      <source>Keep full log for first</source>
+      <translation>Manter log completo para as primeiras</translation>
+    </message>
+    <message>
+      <source>runs</source>
+      <translation>execuções</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -8603,6 +8659,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Interim cost sample interval</source>
       <translation>Intervalo de amostragem do custo intermediário</translation>
+    </message>
+    <message>
+      <source>Runs whose full event log is kept</source>
+      <translation>Execuções cujo log de eventos completo é mantido</translation>
     </message>
     <message>
       <source>Flow generated</source>
@@ -10707,10 +10767,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>system</source>
       <translation>sistema</translation>
-    </message>
-    <message>
-      <source>runs</source>
-      <translation>execuções</translation>
     </message>
     <message>
       <source>time</source>

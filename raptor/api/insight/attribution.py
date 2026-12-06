@@ -31,8 +31,9 @@ from __future__ import annotations
 
 import logging
 import math
+from array import array
 from collections import deque
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -176,6 +177,129 @@ class TrialAttribution:
         default_factory=dict)
     phase_started: dict[str, dict[Key, int]] = field(default_factory=dict)
     phase_failures: dict[str, dict[Key, int]] = field(default_factory=dict)
+
+    def take_extras(self) -> TrialExtras:
+        """The outage-level lists, moved off this trial (see `TrialExtras`)."""
+        extras = TrialExtras(
+            kept=self.kept, durations=self.durations,
+            sequence_steps=self.sequence_steps,
+            initiator_intervals=self.initiator_intervals,
+            open_outages=self.open_outages, red=self.red)
+        self.kept = []
+        self.durations = []
+        self.sequence_steps = []
+        self.initiator_intervals = {}
+        self.open_outages = 0
+        self.red = []
+        return extras
+
+    def drop_maps(self, keep: frozenset[str] = frozenset()) -> None:
+        """Release the per-element maps after `AttributionFold` has them.
+
+        `keep` names the maps an optional roll-up (phases, hierarchies,
+        tags) still reads at the end; everything else is in the fold now.
+        The start/end/span/scalar counters always stay: `outages.json`
+        still needs them."""
+        for name in ("initiated", "holding", "cause_time",
+                     "initiator_cause", "own_time", "alongside", "names",
+                     "phase_time", "phase_red", "phase_initiated",
+                     "phase_cause", "phase_initiator_cause",
+                     "phase_started", "phase_failures"):
+            if name not in keep:
+                setattr(self, name, {})
+        self.capacity = None
+
+
+@dataclass
+class TrialExtras:
+    """One run's outage intervals, steps and durations, kept out of memory.
+
+    Those lists grow with a run's outages; the per-element figures in
+    `TrialAttribution` are what `aggregate` folds over every run. A long
+    batch replays a run, spools these, and keeps only the small trial.
+    """
+
+    kept: list[Outage] = field(default_factory=list)
+    durations: list[float] = field(default_factory=list)
+    sequence_steps: list = field(default_factory=list)
+    initiator_intervals: dict = field(default_factory=dict)
+    open_outages: int = 0
+    red: list[float] = field(default_factory=list)
+
+
+class TrialSpool:
+    """One compressed `TrialExtras` block per run, in a temp file.
+
+    The outage intervals/sequences are read once, at the end of the batch,
+    by `aggregate`/`outage_record`; holding them all would make the fold
+    grow with runs x outages, the part #463's attribution item is about.
+    """
+
+    def __init__(self) -> None:
+        import os
+        import tempfile
+
+        fd, self.path = tempfile.mkstemp(prefix="raptor_trials_",
+                                         suffix=".bin")
+        self._fd = fd
+        self.index: list[tuple[int, int]] = []
+        self._end = 0
+        self._closed = False
+        import weakref
+
+        def _remove(fd: int, path: str) -> None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        self._finalizer = weakref.finalize(self, _remove, fd, self.path)
+
+    def write(self, extras: TrialExtras) -> None:
+        import os
+        import pickle
+        import zlib
+        blob = zlib.compress(pickle.dumps(extras, protocol=pickle.HIGHEST_PROTOCOL), 1)
+        if self._closed:
+            return
+        view = memoryview(blob)
+        offset = self._end
+        while view:
+            written = os.pwrite(self._fd, view, self._end)
+            self._end += written
+            view = view[written:]
+        self.index.append((offset, len(blob)))
+
+    def read(self, i: int) -> TrialExtras:
+        import os
+        import pickle
+        import zlib
+        if self._closed:
+            return TrialExtras()
+        offset, size = self.index[i]
+        blob = os.pread(self._fd, size, offset) if size else b""
+        return pickle.loads(zlib.decompress(blob)) if blob else TrialExtras()  # noqa: S301
+
+    def __len__(self) -> int:
+        return len(self.index)
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [self[k] for k in range(*i.indices(len(self)))]
+        return self.read(i)
+
+    def __iter__(self) -> Iterator[TrialExtras]:
+        for i in range(len(self)):
+            yield self.read(i)
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self._finalizer()
 
 
 class _Replay:
@@ -802,7 +926,7 @@ def attribute_trial(lines: Iterable[Any], start_stats: float = 0.0,
 
 # ---- across runs -------------------------------------------------------------
 
-def _stat(values: list[float]) -> dict[str, Any]:
+def _stat(values: Sequence[float]) -> dict[str, Any]:
     n = len(values)
     if n == 0:
         return {"mean": None, "sem": None, "min": None, "max": None, "n": 0}
@@ -811,7 +935,7 @@ def _stat(values: list[float]) -> dict[str, Any]:
     return {"mean": mean, "sem": sem, "min": min(values), "max": max(values), "n": n}
 
 
-def _ratio_stat(num: list[float], den: list[float]) -> dict[str, Any]:
+def _ratio_stat(num: Sequence[float], den: Sequence[float]) -> dict[str, Any]:
     """A share pooled over the runs: sum(num) / sum(den), the measure's own
     formula ("its outages' Red time / all Red time").  Averaging each run's
     own share instead weighs a run with a minute of downtime like one with
@@ -913,8 +1037,8 @@ def _element_row(key: Key, trials: list[TrialAttribution], names: dict[Key, str]
 
 
 def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
-               hierarchies: dict[str, Any] | None = None
-               ) -> list[dict[str, Any]]:
+               hierarchies: dict[str, Any] | None = None,
+               *, extras: Any = None) -> list[dict[str, Any]]:
     """The commonest outage sequences, with each step's direct hierarchy.
 
     A step's ``hierarchy`` is the hierarchy its ParentId names (the direct
@@ -925,9 +1049,16 @@ def _sequences(trials: list[TrialAttribution], names: dict[Key, str],
     hier_of = (hierarchies or {}).get("of") or {}
     hier_names = (hierarchies or {}).get("names") or {}
     hier_paths = (hierarchies or {}).get("paths") or {}
-    for trial in trials:
-        steps_list = (trial.sequence_steps if trial.sequence_steps else
-                      [(o.steps, o.more_steps, o.duration) for o in trial.kept])
+    for i, trial in enumerate(trials):
+        if extras is not None:
+            extra = extras[i]
+            steps_list = (extra.sequence_steps if extra.sequence_steps else
+                          [(o.steps, o.more_steps, o.duration)
+                           for o in extra.kept])
+        else:
+            steps_list = (trial.sequence_steps if trial.sequence_steps else
+                          [(o.steps, o.more_steps, o.duration)
+                           for o in trial.kept])
         for steps, more, duration in steps_list:
             path = (tuple((_label(k, names), cause,
                            hier_names.get(hier_of.get(k, 0), ""),
@@ -979,14 +1110,34 @@ def _duration_hist(durations: list[float], bins: int = 12) -> list[dict[str, flo
             for i in range(bins)]
 
 
+def _outage_durations(trials: list[TrialAttribution],
+                      extras: Any) -> tuple[list[float], int]:
+    """Every outage's duration and the count still open at run end."""
+    if extras is not None:
+        durations = sorted(duration for extra in extras
+                           for duration in extra.durations)
+        return durations, sum(extra.open_outages for extra in extras)
+    durations = sorted(duration for t in trials
+                       for duration in (t.durations or [o.duration
+                                                        for o in t.kept]))
+    return durations, sum(
+        t.open_outages if t.durations else
+        sum(1 for o in t.kept if o.open_at_end) for t in trials)
+
+
 def aggregate(trials: list[TrialAttribution],
               phases: list[dict[str, Any]] | None = None,
               hierarchies: dict[str, Any] | None = None,
-              tags: dict[str, Any] | None = None) -> dict[str, Any]:
+              tags: dict[str, Any] | None = None,
+              *, extras: Any = None) -> dict[str, Any]:
     """Statistics over runs, JSON-safe. One sample per run for every measure;
     a run with no outage gives no sample to the shares (DTCI, DECI, FCI).
     `hierarchies` (`model_hierarchies(rbd)`) adds `hierarchies`: each
-    hierarchy's share of downtime, rolled up from everything inside it."""
+    hierarchy's share of downtime, rolled up from everything inside it.
+
+    `extras` is one `TrialExtras` per trial (a `BatchAttribution`'s spool):
+    the outage durations and intervals then come from there instead of the
+    trials' own lists, which a long batch no longer keeps."""
     names: dict[Key, str] = {}
     for trial in trials:
         names.update(trial.names)
@@ -1012,9 +1163,7 @@ def aggregate(trials: list[TrialAttribution],
                 element["lost_capacity_through_dependents"] = row["through_dependents"]
     cause_totals = {c: sum(t.cause_time.get(c, 0.0) for t in trials) for c in CAUSES}
     all_red = sum(cause_totals.values())
-    durations = sorted(duration for t in trials
-                       for duration in (t.durations or [o.duration
-                                                        for o in t.kept]))
+    durations, open_at_end = _outage_durations(trials, extras)
     result = {
         "schema": "raptor-attribution/1",
         "runs": len(trials),
@@ -1026,15 +1175,12 @@ def aggregate(trials: list[TrialAttribution],
         "elements": elements,
         "causes": {c: v / all_red for c, v in cause_totals.items() if all_red and v > 0},
         "outage_durations": {"count": len(durations),
-                             "open_at_end": sum(
-                                 t.open_outages if t.durations else
-                                 sum(1 for o in t.kept if o.open_at_end)
-                                 for t in trials),
+                             "open_at_end": open_at_end,
                              "p50": _percentile(durations, 0.5),
                              "p90": _percentile(durations, 0.9),
                              "max": durations[-1] if durations else None,
                              "hist": _duration_hist(durations)},
-        "sequences": _sequences(trials, names, hierarchies),
+        "sequences": _sequences(trials, names, hierarchies, extras=extras),
     }
     if capacity is not None:
         result["capacity"] = capacity
@@ -1189,27 +1335,23 @@ def mission_scope(trials: list[TrialAttribution], names: dict[Key, str],
 MAX_INTERVALS_STORED = 2_000_000
 
 
-def outage_record(trials: list[TrialAttribution],
-                  hierarchies: dict[str, Any] | None = None
-                  ) -> dict[str, Any] | None:
-    """Every run's system-down intervals, for slicing by period later
-    (`raptor.api.insight.periods`). None when there are too many to store.
+def _outage_rows(trials: list[TrialAttribution],
+                 hierarchies: dict[str, Any] | None,
+                 extras: Any = None) -> Iterator[dict[str, Any]]:
+    """One JSON-safe row per run: its bounds and system-down intervals."""
+    def red_of(i: int, trial: TrialAttribution) -> list[float]:
+        return extras[i].red if extras is not None else trial.red
 
-    With `hierarchies`, each run also carries ``hier``: ``{hid: [a, b, ...]}``
-    the system-down intervals whose outage a member of that hierarchy
-    started.  Those intervals drive the hierarchy overlay, state ribbon and
-    cumulative curves; old runs simply have no ``hier`` key.
-    """
-    if sum(len(t.red) for t in trials) > 2 * MAX_INTERVALS_STORED:
-        return None
+    def kept_of(i: int, trial: TrialAttribution) -> list[Outage]:
+        return extras[i].kept if extras is not None else trial.kept
+
     members = (hierarchies or {}).get("members") or {}
-    runs = []
-    for trial in trials:
+    for i, trial in enumerate(trials):
         row: dict[str, Any] = {"start": trial.start, "end": trial.end,
-                               "red": trial.red}
+                               "red": red_of(i, trial)}
         if members:
             by_hier: dict[str, list[float]] = {}
-            for outage in trial.kept:
+            for outage in kept_of(i, trial):
                 lo = max(outage.start, trial.start)
                 hi = min(outage.end, trial.end)
                 if hi <= lo:
@@ -1218,8 +1360,28 @@ def outage_record(trials: list[TrialAttribution],
                     if outage.initiator in keys:
                         by_hier.setdefault(str(hid), []).extend([lo, hi])
             row["hier"] = by_hier
-        runs.append(row)
-    return {"schema": "raptor-outages/1", "runs": runs}
+        yield row
+
+
+def outage_record(trials: list[TrialAttribution],
+                  hierarchies: dict[str, Any] | None = None,
+                  *, extras: Any = None) -> dict[str, Any] | None:
+    """Every run's system-down intervals, for slicing by period later
+    (`raptor.api.insight.periods`). None when there are too many to store.
+
+    With `hierarchies`, each run also carries ``hier``: ``{hid: [a, b, ...]}``
+    the system-down intervals whose outage a member of that hierarchy
+    started.  Those intervals drive the hierarchy overlay, state ribbon and
+    cumulative curves; old runs simply have no ``hier`` key.
+
+    `extras` (a `BatchAttribution`'s spool) supplies the intervals when the
+    trials no longer carry them.
+    """
+    if sum(len(extras[i].red) if extras is not None else len(t.red)
+           for i, t in enumerate(trials)) > 2 * MAX_INTERVALS_STORED:
+        return None
+    return {"schema": "raptor-outages/1",
+            "runs": list(_outage_rows(trials, hierarchies, extras))}
 
 
 ATTRIBUTE_LABEL = "Working out what caused the downtime"
@@ -1228,16 +1390,328 @@ ATTRIBUTE_LABEL = "Working out what caused the downtime"
 _UNSET: Any = object()
 
 
+@dataclass
+class _ElementFold:
+    """One element's per-run values, in append order.
+
+    Arrays, not Python float objects: the same numbers `_element_row` would
+    have built, at eight bytes each, so a 20,000-run batch no longer keeps
+    20,000 dicts. `causes` and `alongside` are sums only (the report shows
+    their mean/share, never a per-run series).
+    """
+
+    name: str
+    red: array = field(default_factory=lambda: array("d"))
+    started: array = field(default_factory=lambda: array("d"))
+    failures: array = field(default_factory=lambda: array("d"))
+    holding: array = field(default_factory=lambda: array("d"))
+    own: array = field(default_factory=lambda: array("d"))
+    causes: dict[str, float] = field(
+        default_factory=lambda: {cause: 0.0 for cause in CAUSES})
+    alongside: dict[tuple[Key, str], float] = field(default_factory=dict)
+
+
+@dataclass
+class _CapacityFold:
+    """One element's lost-capacity values and causes across capacity runs."""
+
+    lost: array = field(default_factory=lambda: array("d"))
+    dependents: array = field(default_factory=lambda: array("d"))
+    causes: dict[str, float] = field(default_factory=dict)
+    standalone: float | None = None
+
+
+class AttributionFold:
+    """Fold `TrialAttribution`s as they arrive, for `aggregate`'s output.
+
+    Only the common attribution shape is folded here: no capacity tracks,
+    phases, hierarchies or tags. `BatchAttribution` falls back to keeping
+    trials for those, because their roll-ups need the per-trial membership
+    maps. The folded fields are exactly `_element_row`'s: system totals,
+    each element's red/outage/failure/held/own values, causes and
+    alongside shares. The outage intervals still come from the spool.
+    """
+
+    def __init__(self, *, capacity_mode: bool = False) -> None:
+        self.capacity_mode = capacity_mode
+        self.outage_keys: set[Key] = set()
+        self.capacity_keys: set[Key] = set()
+        self.names: dict[Key, str] = {}
+        self.elements: dict[Key, _ElementFold] = {}
+        self.runs = 0
+        self.span_runs = 0
+        self.runs_with_outage = 0
+        self.system_red: array = array("d")
+        self.system_outages: array = array("d")
+        self.system_failures: array = array("d")
+        self.system_span: array = array("d")
+        self.cause_totals: dict[str, float] = {
+            cause: 0.0 for cause in CAUSES}
+        self.capacity_rule: str | None = None
+        self.capacity_generated: float = 0.0
+        self.capacity_runs = 0
+        self.capacity_lost: array = array("d")
+        self.capacity_delivered: array = array("d")
+        self.capacity_elements: dict[Key, _CapacityFold] = {}
+        self.capacity_causes: dict[str, array] = {}
+        self.capacity_notes: list[str] = []
+
+    def add(self, trial: TrialAttribution) -> None:
+        self._add_run_scalars(trial)
+        self._add_elements(trial)
+        if trial.capacity is not None:
+            self._ensure_capacity_elements(trial)
+            self._add_capacity(trial.capacity)
+
+    def _add_run_scalars(self, trial: TrialAttribution) -> None:
+        self.names.update(trial.names)
+        self.runs += 1
+        self.system_red.append(trial.red_time)
+        self.system_outages.append(float(trial.outages))
+        self.system_failures.append(float(trial.failure_outages))
+        self.system_span.append(trial.span)
+        if trial.span > 0.0:
+            self.span_runs += 1
+        if trial.outages:
+            self.runs_with_outage += 1
+        for cause, value in trial.cause_time.items():
+            if cause in self.cause_totals:
+                self.cause_totals[cause] += value
+
+    def _add_elements(self, trial: TrialAttribution) -> None:
+        has_span = trial.span > 0.0
+        present = set(trial.initiated) | set(trial.holding)
+        self.outage_keys.update(present)
+        if self.capacity_mode:
+            present |= set(trial.own_time)
+        for key in present:
+            data = self.elements.get(key)
+            if data is None:
+                data = self.elements[key] = _ElementFold(
+                    str(trial.names.get(key, _label(key, trial.names))))
+                data.red.extend([0.0] * (self.runs - 1))
+                data.started.extend([0.0] * (self.runs - 1))
+                data.failures.extend([0.0] * (self.runs - 1))
+                data.holding.extend([0.0] * (self.runs - 1))
+                data.own.extend([0.0] * self.span_runs_before(has_span))
+            self._add_element(data, key, trial, has_span)
+        for key, data in self.elements.items():
+            if key not in present:
+                data.red.append(0.0)
+                data.started.append(0.0)
+                data.failures.append(0.0)
+                data.holding.append(0.0)
+                if has_span:
+                    own = trial.own_time.get(key, {})
+                    data.own.append(
+                        sum(v for state, v in own.items()
+                            if state not in _NOT_DOWN) / trial.span)
+
+    def _ensure_capacity_elements(self, trial: TrialAttribution) -> None:
+        cap = trial.capacity
+        keys = set(cap.by_element) | set(cap.through_dependents)
+        self.capacity_keys.update(keys)
+        for key in keys:
+            if key in self.elements:
+                continue
+            data = self.elements[key] = _ElementFold(
+                str(trial.names.get(key, _label(key, trial.names))))
+            data.red.extend([0.0] * self.runs)
+            data.started.extend([0.0] * self.runs)
+            data.failures.extend([0.0] * self.runs)
+            data.holding.extend([0.0] * self.runs)
+            data.own.extend([0.0] * self.span_runs)
+
+    def _add_capacity(self, cap: Any) -> None:
+        self.capacity_runs += 1
+        if self.capacity_rule is None:
+            self.capacity_rule = cap.rule
+            self.capacity_generated = float(cap.generated)
+        self.capacity_lost.append(cap.lost_energy)
+        self.capacity_delivered.append(cap.delivered_energy)
+        keys = set(cap.by_element) | set(cap.through_dependents)
+        for key in keys:
+            self._add_capacity_element(key, cap)
+        self._fill_missing_capacity(keys)
+        for cause, values in cap.by_cause.items():
+            arr = self.capacity_causes.get(cause)
+            if arr is None:
+                arr = self.capacity_causes[cause] = array(
+                    "d", [0.0] * (self.capacity_runs - 1))
+            arr.append(values)
+        for cause, arr in self.capacity_causes.items():
+            if cause not in cap.by_cause:
+                arr.append(0.0)
+        for note in cap.notes:
+            if note not in self.capacity_notes:
+                self.capacity_notes.append(note)
+
+    def _fill_missing_capacity(self, keys: set[Key]) -> None:
+        for key, data in self.capacity_elements.items():
+            if key not in keys:
+                data.lost.append(0.0)
+                data.dependents.append(0.0)
+
+    def _add_capacity_element(self, key: Key, cap: Any) -> None:
+        data = self.capacity_elements.get(key)
+        if data is None:
+            data = self.capacity_elements[key] = _CapacityFold()
+            data.lost.extend([0.0] * (self.capacity_runs - 1))
+            data.dependents.extend([0.0] * (self.capacity_runs - 1))
+            data.standalone = cap.standalone.get(key)
+        data.lost.append(cap.by_element.get(key, 0.0))
+        data.dependents.append(cap.through_dependents.get(key, 0.0))
+        for cause, amount in (cap.element_causes.get(key) or {}).items():
+            data.causes[cause] = data.causes.get(cause, 0.0) + amount
+
+    def _capacity_result(self, names: dict[Key, str]) -> dict[str, Any] | None:
+        if not self.capacity_runs:
+            return None
+        rows: list[dict[str, Any]] = []
+        for key in sorted(self.capacity_elements):
+            data = self.capacity_elements[key]
+            own = data.causes
+            total = sum(own.values())
+            own = (prune_causes({cause: value / total
+                                 for cause, value in own.items()})
+                   if total > 0 else {})
+            rows.append({
+                "kind": key[0], "id": key[1],
+                "name": names.get(key, "(no single element)"),
+                "lost_energy": _stat(data.lost),
+                "share": _ratio_stat(data.lost, self.capacity_lost),
+                "through_dependents": _stat(data.dependents),
+                "standalone": data.standalone,
+                "causes": own,
+                "main_cause": max(own, key=lambda c: own[c]) if own else None,
+            })
+        rows.sort(key=lambda r: (-(r["lost_energy"]["mean"] or 0.0), r["name"]))
+        return {
+            "schema": "raptor-capacity-attribution/1",
+            "rule": self.capacity_rule,
+            "generated": self.capacity_generated,
+            "lost_energy": _stat(self.capacity_lost),
+            "delivered_energy": _stat(self.capacity_delivered),
+            "elements": rows,
+            "causes": {cause: _stat(values)
+                       for cause, values in sorted(self.capacity_causes.items())},
+            "notes": list(self.capacity_notes),
+        }
+
+    @staticmethod
+    def _add_element(data: _ElementFold, key: Key,
+                     trial: TrialAttribution, has_span: bool) -> None:
+        rec = trial.initiated.get(key, Initiated())
+        data.red.append(rec.red_time)
+        data.started.append(float(rec.outages))
+        data.failures.append(float(rec.failures))
+        data.holding.append(trial.holding.get(key, 0.0))
+        if has_span:
+            own = trial.own_time.get(key, {})
+            data.own.append(
+                sum(v for state, v in own.items()
+                    if state not in _NOT_DOWN) / trial.span)
+        mine = trial.initiator_cause.get(key, {})
+        for cause in CAUSES:
+            data.causes[cause] += mine.get(cause, 0.0)
+        for pair, value in trial.alongside.get(key, {}).items():
+            data.alongside[pair] = data.alongside.get(pair, 0.0) + value
+
+    def span_runs_before(self, current_has_span: bool) -> int:
+        """Own-time samples before this run: one for each prior trial with
+        a positive span (the new element has 0.0 in all of them)."""
+        return self.span_runs - (1 if current_has_span else 0)
+
+    def result(self) -> dict[str, Any]:
+        names = distinct_names(self.names)
+        elements: list[dict[str, Any]] = []
+        for key in sorted(self.outage_keys | self.capacity_keys):
+            data = self.elements[key]
+            rec_causes = {
+                cause: value / self.runs for cause, value in
+                data.causes.items() if value > 0
+            } if self.runs else {}
+            total_cause = sum(rec_causes.values())
+            if total_cause:
+                rec_causes = prune_causes(
+                    {cause: value / total_cause
+                     for cause, value in rec_causes.items()})
+                total_cause = 1.0
+            own_red = sum(data.red)
+            together = data.alongside
+            alongside = [
+                {"element": _label(other, names), "kind": other[0],
+                 "id": other[1], "cause": cause,
+                 "share": value / own_red}
+                for (other, cause), value in sorted(
+                    together.items(), key=lambda item: -item[1])[:3]
+                if own_red > 0]
+            elements.append({
+                "alongside": alongside,
+                "kind": key[0], "id": key[1],
+                "name": _label(key, names),
+                "dtci": _ratio_stat(data.red, self.system_red),
+                "deci": _ratio_stat(data.started, self.system_outages),
+                "fci": _ratio_stat(data.failures, self.system_failures),
+                "red_time": _stat(data.red),
+                "outages": _stat(data.started),
+                "holding": _stat(data.holding),
+                "own_unavailability": _stat(data.own),
+                "causes": ({cause: value / total_cause
+                            for cause, value in rec_causes.items()}
+                           if total_cause else {}),
+                "main_cause": (max(rec_causes, key=lambda c: rec_causes[c])
+                               if rec_causes else None),
+            })
+        capacity = self._capacity_result(names)
+        if capacity is not None:
+            by_key = {(row["kind"], row["id"]): row
+                      for row in capacity["elements"]}
+            for element in elements:
+                row = by_key.get((element["kind"], element["id"]))
+                if row is not None:
+                    element["lost_capacity"] = row["lost_energy"]
+                    element["lost_capacity_share"] = row["share"]
+                    element["lost_capacity_through_dependents"] = (
+                        row["through_dependents"])
+        elements.sort(key=lambda e: (-(e["red_time"]["mean"] or 0.0),
+                                     e["name"]))
+        all_red = sum(self.cause_totals.values())
+        result: dict[str, Any] = {
+            "schema": "raptor-attribution/1",
+            "runs": self.runs,
+            "runs_with_outage": self.runs_with_outage,
+            "system": {
+                "red_time": _stat(self.system_red),
+                "outages": _stat(self.system_outages),
+                "failure_outages": _stat(self.system_failures),
+                "span": _stat(self.system_span),
+            },
+            "elements": elements,
+            "causes": {cause: value / all_red
+                       for cause, value in self.cause_totals.items()
+                       if all_red and value > 0},
+            # The caller fills these from the spool; the fold has no
+            # per-outage lists to turn into a histogram/sequence table.
+            "outage_durations": {},
+            "sequences": [],
+        }
+        if capacity is not None:
+            result["capacity"] = capacity
+        return result
+
+
 class BatchAttribution:
     """The attribution pass, one run at a time.
 
     `add(RunDone)` replays a run's event log as the run finishes (it is
     `runner.run_simulation_with_reports`'s `on_run` hook), so that at the end
-    of the batch only `result()` is left: the reduction across runs
-    (`aggregate`, `outage_record`), which keeps every run's figures and
-    reduces them once, by the same code, so the numbers are exactly those of
-    a replay of the whole batch afterwards (`attribute_batch` without
-    `folded`, which runs on this class too).
+    of the batch only `result()` is left. Each trial's per-element figures
+    fold into `AttributionFold` as it lands; capacity lost-energy is folded
+    too, and a model with phases, hierarchies or tags keeps only the
+    membership maps those roll-ups read (not `own_time`/`alongside`/names).
+    The numbers are exactly those of a replay of the whole batch afterwards
+    (`attribute_batch` without `folded`, which runs on this class too).
 
     Runs are paired with their capacity tracks by position, as the batch
     pairs them (an empty log still uses up its run's track); a run's log
@@ -1268,6 +1742,8 @@ class BatchAttribution:
                             else hierarchies)
         self.tags = model_tags(rbd) if tags is _UNSET else tags
         self.trials: list[TrialAttribution] = []
+        #: outage intervals/sequences, one spooled block per run
+        self.extras = TrialSpool()
         self.runs = 0            # runs handed to `add`, with or without a log
         self.any_log = False
         self.live = False
@@ -1286,6 +1762,12 @@ class BatchAttribution:
                 log.exception("lost-capacity split failed")
         self._tracks: list[Any] = []    # parsed flow rows, per run with any
         self._waiting: list[tuple[int, list[Any]]] = []
+        # A flat model with no capacity/phases/hierarchies/tags needs only
+        # the per-element totals; fold them as the runs land instead of
+        # keeping every trial's maps. Optional roll-ups fall back to the
+        # full trial list.
+        self._fold = (AttributionFold(capacity_mode=capacity)
+                      if rbd is not None else None)
 
     # -- one run ---------------------------------------------------------
     def add_trial(self, lines: Iterable[Any],
@@ -1294,6 +1776,18 @@ class BatchAttribution:
         from raptor.api.progress import check, report
         check(self.abort)
         trial = attribute_trial(lines, self.start_stats, capacity, self.phases)
+        if self._fold is not None:
+            self._fold.add(trial)
+        self.extras.write(trial.take_extras())
+        if self._fold is not None:
+            optional: frozenset[str] = frozenset()
+            if self.phases or self.hierarchies or self.tags:
+                optional = frozenset({
+                    "initiated", "initiator_cause",
+                    "phase_time", "phase_red", "phase_initiated",
+                    "phase_cause", "phase_initiator_cause",
+                    "phase_started", "phase_failures"})
+            trial.drop_maps(optional)
         self.trials.append(trial)
         report(self.progress, "attribute", ATTRIBUTE_LABEL, len(self.trials),
                self.total)
@@ -1353,7 +1847,8 @@ class BatchAttribution:
 
     # -- the batch -------------------------------------------------------
     def result(self, *, progress: Any = None,
-               units: str | None = None) -> dict[str, Any] | None:
+               units: str | None = None,
+               with_outages: bool | None = None) -> dict[str, Any] | None:
         """The batch's attribution (None for a live fold that saw no log)."""
         from raptor.api.progress import Cancelled, check, report
         if self.cancelled:
@@ -1365,11 +1860,31 @@ class BatchAttribution:
                 return None
             check(self.abort)
             self._drain(final=True)
-        result = self._summary(self.trials, units)
+        result = self._summary(
+            self.trials, units,
+            with_outages=(self.with_outages if with_outages is None
+                          else with_outages))
         if progress is not None:
             n = len(self.trials)
             report(progress, "attribute", ATTRIBUTE_LABEL, n, n)
         return result
+
+    def write_outages(self, path: Any) -> bool:
+        """Stream `outages.json` from the spool; False when it would be too
+        large (the same `MAX_INTERVALS_STORED` rule as `outage_record`)."""
+        import json
+        if sum(len(self.extras[i].red) for i in range(len(self.extras))) \
+                > 2 * MAX_INTERVALS_STORED:
+            return False
+        with open(path, "w") as out:
+            out.write('{"schema":"raptor-outages/1","runs":[')
+            for i, row in enumerate(_outage_rows(
+                    self.trials, self.hierarchies, self.extras)):
+                if i:
+                    out.write(",")
+                out.write(json.dumps(row))
+            out.write("]}")
+        return True
 
     def partial(self, *, units: str | None = None) -> dict[str, Any] | None:
         """The attribution of the runs replayed so far, while the batch is
@@ -1393,11 +1908,47 @@ class BatchAttribution:
         return self._summary(list(self.trials), units)
 
     def _summary(self, trials: list[TrialAttribution],
-                 units: str | None) -> dict[str, Any]:
+                 units: str | None, extras: Any = None,
+                 with_outages: bool | None = None) -> dict[str, Any]:
         """The reduction across `trials`, for `result()` and `partial()`."""
-        result = aggregate(trials, self.phases, self.hierarchies, self.tags)
-        if self.with_outages:
-            result["outages"] = outage_record(trials, self.hierarchies)
+        if self._fold is not None:
+            result = self._fold.result()
+            durations, open_at_end = _outage_durations(
+                trials, self.extras if extras is None else extras)
+            result["outage_durations"] = {
+                "count": len(durations), "open_at_end": open_at_end,
+                "p50": _percentile(durations, 0.5),
+                "p90": _percentile(durations, 0.9),
+                "max": durations[-1] if durations else None,
+                "hist": _duration_hist(durations),
+            }
+            names = distinct_names(self._fold.names)
+            result["sequences"] = _sequences(
+                trials, names, self.hierarchies,
+                extras=self.extras if extras is None else extras)
+            if self.phases:
+                phases = _phase_rows(trials, names, self.phases)
+                if phases:
+                    result["phases"] = phases
+                    mission = mission_scope(trials, names, self.phases)
+                    if mission is not None:
+                        result["mission"] = mission
+            if self.hierarchies:
+                result["hierarchies"] = _hierarchy_rows(
+                    trials, self.hierarchies, self.phases)
+            if self.tags:
+                result["tags"], result["tag_within"] = _tag_rows(
+                    trials, self.tags, self.hierarchies, self.phases)
+                result["tag_signature"] = self.tags.get("signature", "")
+        else:
+            result = aggregate(trials, self.phases, self.hierarchies,
+                               self.tags,
+                               extras=self.extras if extras is None else extras)
+        want = self.with_outages if with_outages is None else with_outages
+        if want:
+            result["outages"] = outage_record(
+                trials, self.hierarchies,
+                extras=self.extras if extras is None else extras)
         if units is not None:
             result["units"] = units
         return result
@@ -1426,8 +1977,10 @@ def attribute_logs(logs: Iterable[Iterable[Any]], start_stats: float = 0.0, *,
         total = len(logs)                                   # type: ignore[arg-type]
     fold = BatchAttribution(start_stats=start_stats, abort=abort,
                             progress=progress, total=total,
-                            with_outages=with_outages, phases=phases,
-                            hierarchies=hierarchies, tags=tags)
+                            with_outages=with_outages,
+                            capacity=capacity is not None,
+                            phases=phases, hierarchies=hierarchies,
+                            tags=tags)
     capacity_runs = iter(capacity) if capacity is not None else None
     for lines in logs:
         cap_run = next(capacity_runs, None) if capacity_runs is not None else None
@@ -1443,7 +1996,8 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
                     capacity: Iterable[CapacityRun | None] | None = None,
                     units: str = "", progress: Any = None,
                     abort: Any = None,
-                    folded: BatchAttribution | None = None) -> dict[str, Any] | None:
+                    folded: BatchAttribution | None = None,
+                    with_outages: bool | None = None) -> dict[str, Any] | None:
     """The whole attribution pass for one finished batch, or None.
 
     One entry point for the GUI's worker, its synchronous path and
@@ -1464,7 +2018,8 @@ def attribute_batch(rbd: Any, logs: Iterable[Iterable[Any]] | None, *,
     `raptor.api.progress.Cancelled`.
     """
     if folded is not None:
-        return folded.result(progress=progress, units=units)
+        return folded.result(progress=progress, units=units,
+                             with_outages=with_outages)
     from raptor.core.event_log_store import has_lines, nonempty_count
     if not has_lines(logs):
         return None

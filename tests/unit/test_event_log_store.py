@@ -83,6 +83,50 @@ def test_helpers_take_plain_lists_too():
     assert not has_lines([[], []]) and total_lines(None) == 0
 
 
+def test_keep_stores_only_the_first_runs_and_counts_the_rest():
+    store = EventLogStore(keep=2)
+    for n in (2, 3, 4):
+        store.append(_run(n))
+    assert len(store) == 3
+    assert store.kept_runs == 2 and store.dropped_runs == 1
+    assert [len(run) for run in store] == [2, 3, 0]
+    assert store.total_lines == 5 and store.line_count(2) == 0
+    assert store[2] == []
+    store.close()
+
+
+def test_keep_zero_stores_no_log_but_keeps_run_positions():
+    store = EventLogStore(keep=0)
+    store.append(_run(2))
+    assert len(store) == 1 and store[0] == []
+    assert store.kept_runs == 0 and store.dropped_runs == 1
+    assert not store.has_lines and store.total_lines == 0
+    store.close()
+
+
+def test_a_worker_s_kept_runs_survive_adoption():
+    worker = EventLogStore(keep=1)
+    worker.append(_run(2))
+    worker.append(_run(3))
+    path, index = worker.detach()
+    parent = EventLogStore(keep=1)
+    parent.adopt(path, index)
+    assert parent.kept_runs == 1 and parent.dropped_runs == 1
+    assert [len(run) for run in parent] == [2, 0]
+    parent.close()
+
+
+def test_filtered_keeps_the_same_retention_rule():
+    store = EventLogStore(keep=1)
+    store.append(_run(2))
+    store.append(_run(3))
+    filtered = store.filtered(lambda lines: lines)
+    assert filtered.kept_runs == 1 and filtered.dropped_runs == 1
+    assert [len(run) for run in filtered] == [2, 0]
+    filtered.close()
+    store.close()
+
+
 def test_close_and_garbage_collection_remove_the_file():
     store = EventLogStore()
     store.append(_run(1))

@@ -105,12 +105,99 @@ class ResultsPagesMixin(_Base):
             ids.insert(0, sys_nid)
         return ids
 
+    def _build_capacity_page_from_totals(self, summary, page, v):
+        """The Capacity page from the batch's folded totals, without
+        loading every run's node maps."""
+        generated = int(summary.flow_generated)
+        sys_nid = summary.system_node_id
+        system = summary.capacity_nodes[sys_nid]["fields"]
+        mean_flow = system["ave_flow"].mean
+        wave = (mean_flow / generated) if generated else None
+        head = QLabel(
+            f"Flow generated: {generated:,}   ·   "
+            f"Units produced: {summary.units.mean:,.2f}"
+            + (f"   ·   Mean flow: {mean_flow:,.2f} "
+               f"(capacity-weighted availability {wave:.2%})"
+               if wave is not None else "")
+            + "   ·   Flow loss (min · avg · max): "
+            + " · ".join(f"{x:,.2f}" for x in (
+                generated - system["max_flow"].mean,
+                generated - system["ave_flow"].mean,
+                generated - system["min_flow"].mean)))
+        head.setObjectName("SummarySentence")
+        head.setWordWrap(True)
+        head.setToolTip(
+            "Flow Generated: supply fed into the Start node each trial.\n"
+            "Units Produced: total flow that made it through the system.\n"
+            "Mean flow: the Start node's time-averaged flow; divided by Flow Generated it is the\n"
+            "capacity-weighted availability, the share of the flow delivered (Ao only asks whether\n"
+            "any flow got through).\n"
+            "Flow loss: Flow Generated less the flow that got through, as the Final Results report prints it\n"
+            "(minimum, average and maximum over the runs).")
+        v.addWidget(head)
+
+        def fmt(value, dec=2):
+            return f"{value:,.{dec}f}"
+
+        rows = []
+        ids = sorted((nid for nid in summary.capacity_nodes),
+                     key=lambda n: summary.capacity_nodes[n]["name"].lower())
+        if sys_nid in ids:
+            ids.remove(sys_nid)
+            ids.insert(0, sys_nid)
+        for nid in ids:
+            entry = summary.capacity_nodes[nid]
+            fields = entry["fields"]
+            is_system = nid == sys_nid
+            cap_na = bool(entry["full_flow"]) and not is_system
+            min_flow = fields["min_flow"]
+            max_flow = fields["max_flow"]
+            min_cap = fields["min_cap"]
+            max_cap = fields["max_cap"]
+
+            def cell(stat, dec=4, cap_na=cap_na):
+                return "N/A" if cap_na else (fmt(stat.mean, dec), stat.mean)
+
+            rows.append([
+                "SystemCapacity" if is_system else entry["name"],
+                (f"{int(min_flow.minimum):,}", min_flow.minimum),
+                (fmt(min_flow.mean, 2), min_flow.mean),
+                (fmt(fields["ave_flow"].mean, 4), fields["ave_flow"].mean),
+                (fmt(max_flow.mean, 2), max_flow.mean),
+                (f"{int(max_flow.maximum):,}", max_flow.maximum),
+                ("N/A", None) if cap_na else
+                (fmt(fields["usage"].mean, 4), fields["usage"].mean),
+                ("N/A", None) if cap_na else
+                (f"{int(min_cap.minimum):,}", min_cap.minimum),
+                cell(min_cap, 2),
+                cell(fields["ave_cap"], 4),
+                cell(max_cap, 2),
+                ("N/A", None) if cap_na else
+                (f"{int(max_cap.maximum):,}", max_cap.maximum),
+                cell(fields["capability"], 4),
+            ])
+        table = self._make_table(self._CAP_HEADERS, rows)
+        table.setToolTip(
+            "Flow/capacity through each capability node, averaged over the runs.\n"
+            "Usage = AveFlow/AveCap · Capability = AveCap/MaxCap.\n"
+            "Full-flow boundary nodes show N/A usage/capability.")
+        self._cap_table = table
+        self._add_table_header(v, "Capacity by node", table)
+        v.addWidget(table)
+        self._apply_sort(table, "CAPACITY",
+                         (3, Qt.SortOrder.DescendingOrder))
+        v.addStretch(1)
+        return page
+
     def _build_capacity_page(self) -> QWidget:
         page = QWidget()
         v = QVBoxLayout(page)
         v.setContentsMargins(SPACING["md"], SPACING["md"], SPACING["md"], SPACING["md"])
         v.setSpacing(SPACING["sm"])
 
+        summary = getattr(self._report_data, "totals", None)
+        if summary is not None and summary.has_capacity:
+            return self._build_capacity_page_from_totals(summary, page, v)
         caps = [d.capacity for d in self._report_data if d.capacity is not None]
         if not caps:
             if getattr(self, "_archive_source", ""):
@@ -254,6 +341,18 @@ class ResultsPagesMixin(_Base):
         return mean, min(vals), max(vals), sd, sd / n ** 0.5
 
     @staticmethod
+    def _weak_stat_tuple(stat):
+        """(mean, min, max, sample stdev, sem) from a folded `RunningStat`."""
+        n = stat.count
+        mean = stat.mean if n else 0.0
+        if n < 2:
+            return mean, (stat.minimum if n else 0.0), (
+                stat.maximum if n else 0.0), None, None
+        import math
+        sigma = stat.population_stdev * math.sqrt(n / (n - 1.0))
+        return mean, stat.minimum, stat.maximum, sigma, sigma / math.sqrt(n)
+
+    @staticmethod
     def _weak_metric_rows(runs, buckets_up, buckets_down, principal=False,
                           missions=None):
         """Per-element metric rows: [(name, [ratio_per_run])].
@@ -366,10 +465,22 @@ class ResultsPagesMixin(_Base):
         "Analysis Type"), and across-run min/max/stdev/SEM like Fig
         11.6's Output Tables. A model with no Weak Link data still gets a
         tab with an explanatory message rather than nothing."""
-        runs = [d.weak_stats for d in self._report_data if d.weak_stats]
-        run_missions = [d.missions_attempted for d in self._report_data
-                        if d.weak_stats]
-        if not runs:
+        summary = getattr(self._report_data, "totals", None)
+        weak_summary = (summary if summary is not None and summary.has_weak
+                        else None)
+        if weak_summary is not None:
+            # Do not touch every run's weak maps: the folded totals carry
+            # the same figures, and a 20,000-run batch would load them all.
+            runs: list = []
+            run_missions: list = []
+            run_count = weak_summary.weak_runs
+        else:
+            runs = [d.weak_stats for d in self._report_data if d.weak_stats]
+            run_missions = [d.missions_attempted for d in self._report_data
+                            if d.weak_stats]
+            run_count = len([d for d in self._report_data
+                             if d.weak_stats or d.weak_nodes])
+        if not runs and weak_summary is None:
             page = QWidget()
             v = QVBoxLayout(page)
             v.setContentsMargins(SPACING["md"], SPACING["md"],
@@ -400,7 +511,7 @@ class ResultsPagesMixin(_Base):
         v.setSpacing(SPACING["sm"])
 
         head = QLabel(
-            f"Weak Link Analysis — {len(runs)} run(s). Colour bands "
+            f"Weak Link Analysis — {run_count} run(s). Colour bands "
             f"and metric come from Results ▸ Bands; hover any cell or "
             f"chip for details.")
         head.setObjectName("SummarySentence")
@@ -438,7 +549,7 @@ class ResultsPagesMixin(_Base):
                     f"→ {band} band\n(Green ≥ {self._weak_gy:.2f}, "
                     f"Yellow ≥ {self._weak_yr:.2f}, Red below)")
 
-        def fill_table(table, rows_data):
+        def fill_table(table, rows_data, stats_by_name=None):
             # Raptor 7's Output Tables keep the Min/Max/StdDev/SEM
             # columns even for one run. StdDev/SEM are blank there
             # (undefined with n=1), rather than hiding the columns and
@@ -470,7 +581,9 @@ class ResultsPagesMixin(_Base):
             for name, vals in rows_data:
                 if allowed is not None and name not in allowed:
                     continue
-                mean_v, mn, mx, sd, sem = self._stats(vals)
+                mean_v, mn, mx, sd, sem = (
+                    stats_by_name[name] if stats_by_name and name in stats_by_name
+                    else self._stats(vals))
                 table.insertRow(r)
                 n_it = _SortItem(name)
                 table.setItem(r, 0, n_it)
@@ -521,10 +634,29 @@ class ResultsPagesMixin(_Base):
         # green in this table and red on the canvas. See that module for why
         # `idle` is excluded.
         bup, bdown = weak_metric.buckets(kind)
-        block_rows = self._weak_metric_rows(
-            runs, bup, bdown, missions=run_missions if rel else None)
+        block_stats = None
+        if weak_summary is not None:
+            attr = (weak_metric.RELIABILITY if rel else
+                    weak_metric.DEPENDABILITY if dep else
+                    weak_metric.AVAILABILITY)
+            stats_attr = {
+                weak_metric.AVAILABILITY: "ao",
+                weak_metric.DEPENDABILITY: "dependability",
+                weak_metric.RELIABILITY: "reliability",
+            }[attr]
+            entries = weak_summary.weak["weak_stats"]
+            block_rows = [
+                (entries[k].name, None)
+                for k in sorted(entries)]
+            block_stats = {
+                entries[k].name: self._weak_stat_tuple(
+                    getattr(entries[k], stats_attr))
+                for k in entries}
+        else:
+            block_rows = self._weak_metric_rows(
+                runs, bup, bdown, missions=run_missions if rel else None)
         btable = _ReadOnlyTable(0, 3)
-        fill_table(btable, block_rows)
+        fill_table(btable, block_rows, block_stats)
         self._apply_sort(btable, "WEAK::BLOCKS",
                          (2, Qt.SortOrder.DescendingOrder))
         size_to_content(btable)
@@ -550,12 +682,17 @@ class ResultsPagesMixin(_Base):
         # Raptor's NODE_RESULTS lists regular nodes only (`typeNode=2`
         # and reportNodeAnal); Start/End/In/Out are markers, not weak
         # links, and have no bucket time of their own.
-        node_runs = [
-            {nid: st for nid, st in d.weak_nodes.items()
-             if st.get("type_node") == 2 and st.get("report_anal", True)}
-            for d in self._report_data if getattr(d, "weak_nodes", None)]
-        node_missions = [d.missions_attempted for d in self._report_data
-                         if getattr(d, "weak_nodes", None)]
+        if weak_summary is not None:
+            node_runs: list = []
+            node_missions: list = []
+        else:
+            node_runs = [
+                {nid: st for nid, st in d.weak_nodes.items()
+                 if st.get("type_node") == 2 and st.get("report_anal", True)}
+                for d in self._report_data if getattr(d, "weak_nodes", None)]
+            node_missions = [d.missions_attempted for d in self._report_data
+                             if getattr(d, "weak_nodes", None)]
+        node_stats = None
         if node_runs:
             nup = ("green", "yellow", "blue") if not dep else \
                   ("green", "yellow")
@@ -563,8 +700,17 @@ class ResultsPagesMixin(_Base):
             node_rows = self._weak_metric_rows(
                 node_runs, nup, ndown,
                 missions=node_missions if rel else None)
+        elif weak_summary is not None:
+            attr = "reliability" if rel else (
+                "dependability" if dep else "ao")
+            entries = weak_summary.weak["weak_nodes"]
+            node_rows = [(entries[k].name, None) for k in sorted(entries)]
+            node_stats = {
+                entries[k].name: self._weak_stat_tuple(
+                    getattr(entries[k], attr)) for k in entries}
+        if node_runs or node_stats:
             ntable = _ReadOnlyTable(0, 3)
-            fill_table(ntable, node_rows)
+            fill_table(ntable, node_rows, node_stats)
             self._apply_sort(ntable, "WEAK::NODES",
                              (2, Qt.SortOrder.DescendingOrder))
             size_to_content(ntable)
@@ -595,15 +741,25 @@ class ResultsPagesMixin(_Base):
             pct_label.setWordWrap(True)
             v.addWidget(pct_label)
             states = ("green", "yellow", "red", "blue", "brown", "orange")
-            per_state = {s: dict(self._weak_metric_rows(
-                node_runs, (s,), tuple(o for o in states if o != s)))
-                for s in states}
+            entries = (weak_summary.weak["weak_nodes"]
+                       if weak_summary is not None else None)
+            per_state = ({} if entries is not None else
+                         {s: dict(self._weak_metric_rows(
+                             node_runs, (s,),
+                             tuple(o for o in states if o != s)))
+                          for s in states})
             allowed = (self._selected_block_names_fn()
                       if (getattr(self, "_weak_sel_only", False) and
                           self._selected_block_names_fn) else None)
-            names = sorted({name for rows in per_state.values()
-                           for name in rows
-                           if allowed is None or name in allowed})
+            if entries is not None:
+                by_name = {entry.name: entry for entry in entries.values()}
+                names = sorted(by_name, key=str.lower)
+                names = [name for name in names
+                         if allowed is None or name in allowed]
+            else:
+                names = sorted({name for rows in per_state.values()
+                               for name in rows
+                               if allowed is None or name in allowed})
             pct_table = _ReadOnlyTable(len(names), 1 + len(states))
             pct_table.setHorizontalHeaderLabels(
                 ["Name"] + [f"% {s.capitalize()}" for s in states])
@@ -616,8 +772,11 @@ class ResultsPagesMixin(_Base):
             for r, name in enumerate(names):
                 pct_table.setItem(r, 0, _SortItem(name))
                 for ci, s in enumerate(states, start=1):
-                    vals = per_state[s].get(name, [0.0])
-                    mean_v, *_rest = self._stats(vals)
+                    if entries is not None:
+                        mean_v = by_name[name].states[s].mean / 100.0
+                    else:
+                        vals = per_state[s].get(name, [0.0])
+                        mean_v, *_rest = self._stats(vals)
                     it = _SortItem(f"{mean_v * 100:.2f}")
                     it.setData(RAW_VALUE_ROLE, mean_v * 100)
                     it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)

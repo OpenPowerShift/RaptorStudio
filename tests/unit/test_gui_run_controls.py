@@ -598,3 +598,21 @@ def test_fev_status_action_enabled_lifecycle(window):
     assert window._fev_status_action.isEnabled()
     window._leave_fev()
     assert not window._fev_status_action.isEnabled()
+
+
+def test_stopping_a_background_run_says_stopping(window):
+    """Stop on a background batch sets the stop flag and says so at once;
+    the run clock used to keep saying Running until the current run ended."""
+    import threading
+
+    stop_ev = threading.Event()
+    window._bg_state = {
+        "resume_ev": threading.Event(), "stop_ev": stop_ev,
+        "skip_ev": threading.Event(), "progress": (2425, 20_000),
+        "done": False,
+    }
+    window._bg_state["resume_ev"].set()
+    window._run_in_progress = True
+    window._stop_bg_run()
+    assert stop_ev.is_set()
+    assert "Stopping" in window._statusbar.currentMessage()
