@@ -676,6 +676,7 @@ class BackgroundRunMixin(_Base):
         if state.get("progress") and baseline_phase:
             done, total = state.get("progress", (0, 0))
             paused = bool(state.get("paused"))
+            stopping = bool(state.get("stopping"))
             pool = state.get("workers", 1)
             now = state.get("workers_now", pool)
             threads = (self._threads_label(pool) if now >= pool else
@@ -684,7 +685,7 @@ class BackgroundRunMixin(_Base):
             # Only repaint when the count (or paused state) actually
             # changed -- the poll runs at 10 Hz and would otherwise
             # rewrite the same status text many times per batch.
-            key = (done, total, paused)
+            key = (done, total, paused, stopping)
             if live:
                 # Live time advances every tick, so this one still
                 # refreshes each poll.
@@ -693,13 +694,13 @@ class BackgroundRunMixin(_Base):
                 # batch is not the user's concern, and "Background (8
                 # cores) (PAUSED)" crowded the readouts on a 1280 px window.
                 self._show_run_clock(
-                    f"{'Paused' if paused else 'Running'} ({threads})",
+                    f"{'Stopping' if stopping else 'Paused' if paused else 'Running'} ({threads})",
                     min(done + 1, total), total, done=done, t=t)
                 self._bg_last_progress = key
             elif key != getattr(self, "_bg_last_progress", None):
                 self._bg_last_progress = key
                 self._show_run_clock(
-                    f"{'Paused' if paused else 'Running'} ({threads})",
+                    f"{'Stopping' if stopping else 'Paused' if paused else 'Running'} ({threads})",
                     done, total, complete=True)
             if (done, total) != getattr(self, "_bg_last_bar", None):
                 self._bg_last_bar = (done, total)
@@ -949,6 +950,9 @@ class BackgroundRunMixin(_Base):
                     if end_of_run else
                     "Stop requested — finishing the current run…", 6000)
             return
+        req(bg_state)["stopping"] = True
+        self._statusbar.showMessage(
+            "Stopping — finishing the current run…")
         event = req(bg_state).get("resume_ev")
         if event is not None:
             event.set()            # wake a paused worker so it sees the stop
