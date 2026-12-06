@@ -27,9 +27,9 @@ MODELS = {
 RUNS = 3
 
 
-def _batch(name, workers=1, **kw):
+def _batch(name, workers=1, capacity=True, **kw):
     rbd = load_model_file(REPO / MODELS[name])
-    fold = batch_fold(rbd, capacity=True)
+    fold = batch_fold(rbd, capacity=capacity)
     cap: list[str] = []
     logs, _eor, _fin = run_simulation_with_reports(
         rbd, RUNS, date="fixed", capacity_sink=cap,
@@ -51,11 +51,15 @@ def test_the_fold_is_the_replay_of_the_whole_batch(name, workers, monkeypatch):
 def test_the_fold_keeps_outage_intervals_off_the_trial_objects():
     """The per-element trial stays small; the intervals, steps and durations
     that grow with outages are in the spool `aggregate` reads once."""
-    rbd, fold, _logs, _cap = _batch("capacity")
+    rbd, fold, _logs, _cap = _batch("two_block", capacity=False)
+    assert fold._fold is not None
     assert len(fold.trials) == RUNS and len(fold.extras) == RUNS
     for trial in fold.trials:
         assert trial.kept == [] and trial.red == []
         assert trial.durations == [] and trial.sequence_steps == []
+        # The per-element maps are in AttributionFold now, not the trial.
+        assert trial.initiated == {} and trial.holding == {}
+        assert trial.own_time == {} and trial.names == {}
     result = attribute_batch(rbd, None, folded=fold, units="h")
     assert result is not None
     assert result["outage_durations"]["count"] >= 0
