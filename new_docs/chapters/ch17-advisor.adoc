@@ -125,4 +125,4 @@ gives stable rule ids and structured fixes. The MCP `advise` tool returns
 the same findings, and `apply_fix` applies one by id.
 
 The full catalogue, with every rule and its basis, is in
-link:../advisor.html[The Advisor: is my model right?].
+xref:reference:advisor.adoc[The Advisor: is my model right?].

@@ -63,8 +63,8 @@ def help_site_root() -> Path | None:
             return _extract_help_site(archive)
         except (OSError, zipfile.BadZipFile):
             # Unwritable temp dir, a cache owned by another user, a damaged
-            # archive: Help falls back to the legacy pages rather than
-            # breaking the import of the Help viewer.
+            # archive: report the bundle as missing rather than breaking the
+            # import of the Help viewer.
             continue
     return None
 

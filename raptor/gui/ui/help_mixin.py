@@ -80,34 +80,37 @@ class HelpMixin(_Base):
             yield os.path.normpath(os.path.join(root, name))
 
     def _open_doc(self, name: str, anchor: str | None = None) -> None:
-        """Open a bundled HTML doc (book / manual) in the in-app help
-        viewer (QtWebEngine) with find-in-page, in-app cross-links and
-        opsmodel:// links handled natively. Falls back to the system
-        browser when QtWebEngine is unavailable or the doc is missing."""
+        """Open a page in the bundled Antora Help tree.
+
+        QtWebEngine renders it in the in-app viewer with find-in-page,
+        in-app cross-links and opsmodel:// links handled natively. When
+        WebEngine is unavailable the same page opens in the system browser;
+        there is no legacy single-page fallback.
+        """
         try:
             from raptor.gui.ui import help_viewer
         except ImportError:
             help_viewer = None  # type: ignore[assignment]
-        if help_viewer is not None and help_viewer.WEBENGINE_OK:
-            path = help_viewer._resolve_doc(name)
-            if path is not None:
+        path = (help_viewer._resolve_doc(name)
+                if help_viewer is not None else None)
+        if path is not None:
+            if help_viewer.WEBENGINE_OK:
                 self._show_help_viewer(name, anchor)
-                return
-        for path in self._doc_candidates(name):
-            if os.path.isfile(path):
-                QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+            else:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
                 self._statusbar.showMessage(f"Opened {name}")
-                return
+            return
         # Non-modal on purpose: a modal dialog pumping events after
         # WebEngine has spun up can crash, so a status note and a
         # non-blocking box avoid that path.
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Warning)
-        msg.setWindowTitle("Documentation not found")
+        msg.setWindowTitle("Help bundle not found")
         msg.setText(
-            f"{name} was not found next to the application.\n\n"
-            "The documentation ships separately — see the repository's "
-            "new_docs/ (Help site) and docs/ (reference) folders.")
+            "The offline Antora Help bundle is not installed.\n\n"
+            "From a checkout, run `python tools/setup_help.py` (or "
+            "`npm run build:app` in docs-site/). Otherwise reinstall RAPTOR "
+            "Studio from a package that includes help-site.zip.")
         msg.setModal(False)
         msg.show()
         self._statusbar.showMessage(f"{name} not found", 6000)

@@ -44,10 +44,11 @@ jobs:
         # A prose-only change cannot move engine behaviour, so it does not
         # need the 30-minute suite. Only `*.md`, the licence files and the
         # Antora site project (`docs-site/`, checked by its own workflow)
-        # count: AsciiDoc sources (`docs/**/*.adoc`) do change a committed
-        # artefact and keep `docs-html`, and everything else -- code, tests,
-        # tools, packaging, workflows -- runs the full matrix. See
-        # CONTRIBUTING.md, "Skipping CI".
+        # count. AsciiDoc sources (`docs/**/*.adoc`, `new_docs/**/*.adoc`)
+        # still run the matrix: the link, model and quoted-number gates read
+        # them. Everything else -- code, tests, tools, packaging,
+        # workflows -- runs the full matrix too. See CONTRIBUTING.md,
+        # "Skipping CI".
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -307,39 +308,21 @@ jobs:
 
   docs-html:
     needs: changed
-    # Deliberately runs on a docs-only change too: it is the one job that
-    # proves a committed artefact still matches its source (and the only one
-    # that installs asciidoctor), so it stays on the gate even when the
-    # matrix is skipped. It is minutes, not half an hour.
+    # Deliberately runs on a docs-only change too: it checks the generated
+    # MCP guide facts and tool catalogue, which a Markdown-only change can
+    # stale. The job id stays `docs-html` for branch-protection compatibility
+    # even though the committed single-page HTML it used to check is gone.
     if: needs.changed.outputs.run == 'true'
-    # The committed help HTML (book, manual, formulas) ships in the wheel and
-    # the installers, so it must be what the AsciiDoc sources build.
-    # tests/unit/test_docs_html_current.py checks that, but skips without
-    # `asciidoctor`, which no other job installs -- so a stale book.html once
-    # reached main with every job green. Pinned to the version the committed
-    # HTML is rendered with (render_docs.sh); bump both together.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install asciidoctor
-        run: gem install asciidoctor -v 2.0.26 --no-document
 
       - uses: ./.github/actions/setup-python-qt
         with:
           python-version: "3.13"
           extras: "dev,mcp"
 
-      - name: Committed HTML is current
-        run: pytest -q -p no:cacheprovider tests/unit/test_docs_html_current.py
-
       - name: Generated MCP reference is current
-        # Docs-only changes skip the test matrix; keep this here so the
-        # generated guide facts and tool catalogue cannot drift silently.
         run: python tools/gen_mcp_reference.py --check
 
   typecheck:

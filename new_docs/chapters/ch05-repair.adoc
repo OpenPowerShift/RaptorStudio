@@ -135,7 +135,7 @@ The system's MTBDE is *not* the smallest component's MTBF, and it is
 not their sum either — it depends on the whole diagram (series parts
 each contribute a chance to bring the system down; redundant parts
 mostly don't). Reach for the exact formulas in the
-xref:../docs/formulas.html[Formulas quick reference] rather than
+xref:formulas:formulas.adoc[Formulas quick reference] rather than
 guessing from a part's datasheet number.
 
 .Limits of this model

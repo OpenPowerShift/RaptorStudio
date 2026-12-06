@@ -127,7 +127,6 @@ win.show()
 load_doc("viewer.html")
 
 layout = json.loads(js(win, LAYOUT_JS))
-assert "raptor-viewer" in layout["bodyClass"], layout
 assert layout["position"] == "fixed", layout
 assert layout["width"] == "240px", layout
 assert layout["top"] == "0px", layout
@@ -201,7 +200,7 @@ win._view.load = original_load
 
 load_doc("viewer.html")
 
-# Make the scroll deterministic; the shipped stylesheet asks for smooth.
+# Make the scroll deterministic in the test page.
 js(win, "document.documentElement.style.scrollBehavior = 'auto'; true")
 assert js(win, "!!document.getElementById('section-two')")
 js(win, """
@@ -289,14 +288,15 @@ def _run(script: str, tmp_path: Path, timeout: int = 90, **extra_env):
 
 
 def test_the_stable_toc_and_resize_restore_survive_in_a_subprocess(tmp_path):
-    css = (ROOT / "new_docs" / "ops_asciidoctor.css").as_uri()
     doc = tmp_path / "viewer.html"
-    doc.write_text(f"""<!DOCTYPE html>
+    doc.write_text("""<!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<link rel="stylesheet" href="{css}">
 <style>
-  #content h2 {{ margin: 0; padding-top: 80px; }}
-  .spacer {{ height: 3000px; }}
+  #toc { position: fixed; top: 0; left: 0; width: 240px;
+         margin-top: 0; border-top: 0; padding-top: 16px; }
+  #content { margin-left: 240px; }
+  #content h2 { margin: 0; padding-top: 80px; }
+  .spacer { height: 3000px; }
 </style></head>
 <body class="article toc2 toc-left">
 <div id="header"><h1>Help viewer scroll test</h1>

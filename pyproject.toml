@@ -309,26 +309,18 @@ include = ["raptor*"]
 "raptor.core.fileio" = ["awb_tables.json"]
 "raptor.gui.locale" = ["*.qm", "*.ts"]
 
-# The rendered help docs, the book chapters and the tutorial models are part
-# of the app (in-app Help viewer, opsmodel:// buttons, the MCP server's
-# read_doc/search_docs and examples). Data files land in the install scheme's
-# data directory (sys.prefix, or the user base for `pip install --user`);
-# raptor/bundled.py finds them there or in a checkout. The PyInstaller
-# installers bundle the same trees from the repo checkout.
+# The documentation sources, the tutorial models and the offline Antora Help
+# bundle are part of the app (MCP read_doc/search_docs, examples and the
+# in-app Help viewer). Data files land in the install scheme's data directory
+# (sys.prefix, or the user base for `pip install --user`); raptor/bundled.py
+# finds them there or in a checkout. The PyInstaller installers bundle the
+# same trees from the repo checkout.
 [tool.setuptools.data-files]
-"docs" = ["docs/manual.html", "docs/formulas.html", "docs/ops_asciidoctor.css", "docs/RBDS_FORMAT.md",
-         "docs/AWB_FORMAT.md", "docs/KEYBOARD_SHORTCUTS.md", "docs/IEC61078.md", "docs/MCP.md",
-         "docs/PROJECT_HEALTH.md",
-         "docs/MCP-reference.md",
-         "docs/ANALYTICAL.md", "docs/rbds.schema.json"]
-# MathJax (Apache-2.0, see its LICENSE) typesets the formulas page offline: the page loads it from js/.
-"docs/js" = ["docs/js/mathjax-config.js"]
-"docs/js/mathjax" = ["docs/js/mathjax/startup.js", "docs/js/mathjax/core.js", "docs/js/mathjax/LICENSE"]
-"docs/js/mathjax/input" = ["docs/js/mathjax/input/asciimath.js"]
-"docs/js/mathjax/output" = ["docs/js/mathjax/output/chtml.js"]
-"docs/js/mathjax/output/chtml/fonts" = ["docs/js/mathjax/output/chtml/fonts/tex.js"]
-"docs/js/mathjax/output/chtml/fonts/woff-v2" = ["docs/js/mathjax/output/chtml/fonts/woff-v2/*.woff"]
-"new_docs" = ["new_docs/book.html", "new_docs/book.adoc", "new_docs/ops_asciidoctor.css", "new_docs/*.zip"]
+"docs" = ["docs/RBDS_FORMAT.md", "docs/AWB_FORMAT.md", "docs/KEYBOARD_SHORTCUTS.md",
+         "docs/IEC61078.md", "docs/MCP.md", "docs/PROJECT_HEALTH.md",
+         "docs/MCP-reference.md", "docs/ANALYTICAL.md", "docs/formulas.adoc",
+         "docs/rbds.schema.json"]
+"new_docs" = ["new_docs/book.adoc", "new_docs/*.zip"]
 # Sources for the MCP server's search_docs / read_doc / raptor://docs/*.
 "new_docs/chapters" = ["new_docs/chapters/*.adoc"]
 "new_docs/images" = ["new_docs/images/*"]

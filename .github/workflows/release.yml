@@ -86,11 +86,11 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: docs-site/package-lock.json
-      - name: Build the offline Help site
+      - name: Build the offline Help bundle with the local setup step
+        run: python3 tools/setup_help.py
+      - name: Check coverage, navigation and links
         working-directory: docs-site
-        run: |
-          npm ci --no-audit --no-fund
-          npm run build:app
+        run: npm run check
       - uses: actions/upload-artifact@v7
         with:
           name: help-site
@@ -128,6 +128,17 @@ jobs:
           python -m build
           python -m build packaging/raptor-studio-mcp --outdir dist
           twine check dist/*
+      - name: Verify the wheel carries the offline Help bundle
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          wheel = glob.glob("dist/raptor_studio-*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          matches = [n for n in names if n.endswith("new_docs/help-site.zip")]
+          if not matches:
+              raise SystemExit(f"{wheel}: offline Help bundle missing")
+          print(f"{wheel}: {matches[0]}")
+          PY
       - name: Check the version matches the tag
         run: |
           V="${GITHUB_REF_NAME#v}"

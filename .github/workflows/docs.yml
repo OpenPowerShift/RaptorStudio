@@ -31,13 +31,8 @@ jobs:
           cache: npm
           cache-dependency-path: docs-site/package-lock.json
 
-      - name: Install Antora dependencies
-        working-directory: docs-site
-        run: npm ci --no-audit --no-fund
-
-      - name: Generate content and build the site
-        working-directory: docs-site
-        run: npm run build
+      - name: Generate content, build the site and the offline Help bundle
+        run: python3 tools/setup_help.py
 
       - name: Check coverage, navigation and links
         working-directory: docs-site

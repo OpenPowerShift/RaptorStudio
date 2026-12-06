@@ -169,7 +169,7 @@ target is really asking the simulator to pin down a probability near
 10⁻⁴) needs *dramatically* more trials than chasing an ordinary one:
 halving the target unavailability roughly doubles the trials needed
 for the same relative precision. The
-xref:../docs/formulas.html#rare-events[Formulas quick reference] has
+xref:formulas:formulas.adoc#rare-events[Formulas quick reference] has
 the trial counts by target; the data centre in the book's capstone runs
 straight into this problem.
 

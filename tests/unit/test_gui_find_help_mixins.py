@@ -178,19 +178,19 @@ def test_open_doc_falls_back_to_the_system_browser(window, monkeypatch, tmp_path
     doc.write_text("<html></html>", encoding="utf-8")
     opened = []
     monkeypatch.setattr(help_viewer, "WEBENGINE_OK", False)
-    monkeypatch.setattr(window, "_doc_candidates", lambda name: iter([str(doc)]))
+    monkeypatch.setattr(help_viewer, "_resolve_doc", lambda name: doc)
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda u: opened.append(u))
-    window._open_doc("manual.html")
+    window._open_doc(help_targets.MANUAL)
     assert len(opened) == 1 and opened[0].toLocalFile() == str(doc)
-    assert "Opened manual.html" in _status(window)
+    assert f"Opened {help_targets.MANUAL}" in _status(window)
 
 
 def test_open_doc_missing_says_not_found(window, monkeypatch):
     from raptor.gui.ui import help_viewer
     monkeypatch.setattr(help_viewer, "WEBENGINE_OK", False)
-    monkeypatch.setattr(window, "_doc_candidates", lambda name: iter(()))
-    window._open_doc("nope.html")
-    assert "nope.html not found" in _status(window)
+    monkeypatch.setattr(help_viewer, "_resolve_doc", lambda name: None)
+    window._open_doc(help_targets.GUIDE)
+    assert f"{help_targets.GUIDE} not found" in _status(window)
 
 
 def test_open_model_from_help_opens_the_path(window, monkeypatch):

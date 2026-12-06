@@ -82,6 +82,13 @@ CHAPTER_MODULES: dict[str, list[str]] = {
     ],
 }
 
+#: Chapter file name -> Antora page, for links written against the source tree.
+CHAPTER_PAGES = {
+    f"{stem}.adoc": (module, f"{stem}.adoc")
+    for module, stems in CHAPTER_MODULES.items()
+    for stem in stems
+}
+
 #: AsciiDoc pages that are already written as standalone documents.
 ADOC_PAGES: list[tuple[str, str, str]] = [
     ("docs/manual.adoc", "reference", "manual.adoc"),
@@ -137,8 +144,8 @@ EXCLUDED: dict[str, str] = {
     "README.md": "the documentation home page is the site overview",
     "NOTICE.md": "licensing notice; linked from the footer and LICENSE",
     "LICENSE": "licence text; linked from the footer",
-    "new_docs/book.adoc": "single-page assembly for the in-app Help viewer",
-    "new_docs/README.md": "developer notes for the in-app Help build",
+    "new_docs/book.adoc": "master chapter list; not a published page",
+    "new_docs/README.md": "developer notes for the docs sources and Antora build",
     "docs/manual-reference.adoc": "partial included by the reference manual",
 }
 
@@ -251,15 +258,9 @@ MODULE_PAGE_ORDER = {
     ],
 }
 
-#: Links written in the old single-page docs that now point at a page.
-HTML_LINK_MAP = {
-    "docs/manual.html": ("reference", "manual.adoc"),
-    "docs/formulas.html": ("formulas", "formulas.adoc"),
-    "docs/advisor.html": ("reference", "advisor.adoc"),
-}
-
 #: Repository-relative document paths used by Markdown links.
 DOC_PATH_MAP: dict[str, tuple[str, str]] = {
+    **CHAPTER_PAGES,
     "RBDS_FORMAT.md": ("formats", "rbds-format.adoc"),
     "RBDZ_FORMAT.md": ("formats", "rbdz-format.adoc"),
     "AWB_FORMAT.md": ("formats", "awb-format.adoc"),
@@ -587,32 +588,6 @@ def rewrite_github_links(text: str) -> str:
     return text
 
 
-def rewrite_old_html_links(text: str, amap: dict[str, tuple[Page, str | None, str]]) -> str:
-    # Old single-page help links.
-    def book(match: re.Match[str]) -> str:
-        anchor = match.group(1).lstrip("#") if match.group(1) else None
-        if anchor and anchor in amap:
-            page, fragment, _ = amap[anchor]
-            return page_ref(page.module, page.name, fragment)
-        return page_ref("user-guide-start", "ch00-welcome.adoc")
-
-    text = re.sub(r"xref:\.\./new_docs/book\.html(#[A-Za-z0-9_.\-]+)?", book, text)
-    text = re.sub(r"link:\.\./new_docs/book\.html(#[A-Za-z0-9_.\-]+)?", book, text)
-
-    for old, (module, page) in HTML_LINK_MAP.items():
-        text = text.replace(f"xref:../{old}", f"xref:{module}:{page}")
-        text = text.replace(f"link:../{old}", f"xref:{module}:{page}")
-        text = text.replace(f"xref:{old}", f"xref:{module}:{page}")
-        text = text.replace(f"link:{old}", f"xref:{module}:{page}")
-
-    # Same-directory links used by the old standalone HTML pages.
-    text = text.replace("xref:manual.html", "xref:reference:manual.adoc")
-    text = text.replace("xref:formulas.html", "xref:formulas:formulas.adoc")
-    text = text.replace("link:../advisor.html", "xref:reference:advisor.adoc")
-    text = text.replace("link:advisor.html", "xref:reference:advisor.adoc")
-    return text
-
-
 def rewrite_internal_anchors(
     text: str, page: Page, amap: dict[str, tuple[Page, str | None, str]]
 ) -> str:
@@ -644,12 +619,13 @@ def rewrite_markdown_links(
             resolved = amap.get(anchor_name)
             if resolved is not None:
                 module, target_page = resolved[0].module, resolved[0].name
-                return f"{page_ref(module, target_page, anchor_name)}[{label}]"
+                return f"{page_ref(module, target_page, resolved[1])}[{label}]"
             return f"{page_ref(module, target_page, anchor_name)}[{label}]"
         return f"{page_ref(module, target_page)}[{label}]"
 
     text = re.sub(
-        r"link:([A-Za-z0-9_./\-]+\.md)(#[A-Za-z0-9_.\-]+)?\[([^\]]*)\]",
+        r"(?:link|xref):([A-Za-z0-9_./\-]+\.(?:md|adoc))"
+        r"(#[A-Za-z0-9_.\-]+)?\[([^\]]*)\]",
         doc_repl,
         text,
     )
@@ -689,7 +665,6 @@ def rewrite_models(text: str) -> str:
 
 def rewrite_page(text: str, page: Page, amap: dict[str, tuple[Page, str | None, str]]) -> str:
     text = rewrite_github_links(text)
-    text = rewrite_old_html_links(text, amap)
     text = rewrite_internal_anchors(text, page, amap)
     text = rewrite_markdown_links(text, page, amap)
     text = rewrite_images(text)

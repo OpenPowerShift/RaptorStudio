@@ -37,3 +37,10 @@ def test_model_links_open_in_the_app_not_as_attachments():
     text = page.read_text(encoding="utf-8")
     assert 'href="opsmodel://models/' in text
     assert "media/_attachments/models/" not in text
+
+
+def test_legacy_single_page_names_do_not_resolve():
+    """There is no fallback outside the Antora tree, and `..` cannot escape it."""
+    for name in ("book.html", "manual.html", "formulas.html",
+                 "site/raptor-studio/../../../etc/passwd"):
+        assert _resolve_doc(name) is None, name

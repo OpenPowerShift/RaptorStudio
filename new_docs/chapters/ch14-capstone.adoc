@@ -190,7 +190,7 @@ DC2's own 200-trial run reports Availability Mean 0.999835, SEM
 The whole interval sits above the 99.98% (0.9998) target — DC2 clears
 its Tier III number with real margin, not by luck of the draw. That
 might be surprising: the
-xref:../docs/formulas.html#rare-events[Formulas quick reference]
+xref:formulas:formulas.adoc#rare-events[Formulas quick reference]
 warned that pinning down a rare event can need tens of thousands of
 trials. The difference is *what* is being counted. A four-nines
 **Reliability** figure (ch-events' own territory) is one 0-or-1 coin
