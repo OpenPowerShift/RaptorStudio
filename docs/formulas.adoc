@@ -492,8 +492,10 @@ factor without a type meant Type I. Older files are read that way.
 |MTBE (total time) |stem:["total time" / "system downing events"]
 |===
 
-The Red-cause buckets are classified when the system enters Red from the
-blocks that are down at that instant: corrective, PM, logistics/dependency,
+The Red-cause buckets are classified from the blocks that are down at each
+instant. When those blocks change state while the system is Red, the interval
+is split: a pre-repair logistics delay is logistics time and only hands-on
+repair is corrective. The buckets are corrective, PM, logistics/dependency,
 done and other. They are report data, not a change to the simulation.
 
 Criticality is the unavailability removable by making a block perfect:
