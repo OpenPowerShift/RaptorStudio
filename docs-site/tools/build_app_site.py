@@ -30,6 +30,17 @@ MODEL_LINK = re.compile(
     r'href="(?:\.\./)+media/_attachments/models/([^"#?]+)"'
 )
 
+#: Asciidoctor's highlight.js adapter emits ``language-text`` /
+#: ``data-lang="text"`` for an untyped source block.  The Highlight.js
+#: bundle the Antora UI ships has a ``none`` grammar but no ``text`` one,
+#: so the block logs two console warnings and falls back to plain text.
+#: Drop the language: ``none`` is what the adapter uses when a block has
+#: no language, and leaves the block unhighlighted without the warnings.
+TEXT_SOURCE = re.compile(
+    r'(<pre class="highlightjs highlight(?: nowrap)?"><code class=")'
+    r'language-text( hljs") data-lang="text">'
+)
+
 
 def rewrite_models(root: Path) -> int:
     changed = 0
@@ -38,6 +49,22 @@ def rewrite_models(root: Path) -> int:
         new, count = MODEL_LINK.subn(
             lambda m: f'href="opsmodel://models/{m.group(1)}"', text
         )
+        if count:
+            page.write_text(new, encoding="utf-8")
+            changed += count
+    return changed
+
+
+def rewrite_text_source_blocks(root: Path) -> int:
+    """Use the highlighter's ``none`` grammar for Asciidoctor text blocks.
+
+    Returns the number of blocks changed, so the builder's report (and a
+    test) can prove the pass ran rather than silently matching nothing.
+    """
+    changed = 0
+    for page in root.rglob("*.html"):
+        text = page.read_text(encoding="utf-8", errors="replace")
+        new, count = TEXT_SOURCE.subn(r'\1language-none\2>', text)
         if count:
             page.write_text(new, encoding="utf-8")
             changed += count
@@ -72,6 +99,7 @@ def main() -> int:
             "no opsmodel attachment links found; the app Help site would "
             "download models instead of opening them"
         )
+    text_blocks = rewrite_text_source_blocks(OUT)
 
     if not args.no_dir:
         print(f"build_app_site.py: wrote {OUT}")
@@ -82,7 +110,8 @@ def main() -> int:
     print(
         f"build_app_site.py: {ARCHIVE} "
         f"({ARCHIVE.stat().st_size / 1024 / 1024:.1f} MiB, "
-        f"{rewrites} model link(s) rewritten)"
+        f"{rewrites} model link(s) rewritten, "
+        f"{text_blocks} text source block(s) left unhighlighted)"
     )
     return 0
 
