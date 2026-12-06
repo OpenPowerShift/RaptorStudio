@@ -139,11 +139,13 @@ class SystemState:
     #: entry at or before that time. Bookkeeping only; it never feeds a
     #: decision.
     color_timeline: list[tuple[float, str]] = field(default_factory=list)
-    #: Red-time cause buckets. The cause is classified when the system enters
-    #: Red from the blocks that are down at that instant; the duration is
-    #: charged to that bucket when the system leaves Red. These are additive
-    #: report data and do not affect the engine.
+    #: Red-time cause buckets. The cause is re-classified while the system is
+    #: Red from the blocks that are down at that instant; each segment's
+    #: duration is charged to the bucket it was in. These are additive report
+    #: data and do not affect the engine.
     red_cause: str = "other"
+    #: When the current `red_cause` segment began (`None` when not Red).
+    red_cause_since: float | None = None
     red_corrective_time: float = 0.0
     red_pm_time: float = 0.0
     red_logistics_time: float = 0.0
@@ -299,21 +301,53 @@ _RED_CAUSE_ATTR = {
 def red_cause(blocks: list[RBDBlock]) -> str:
     """Classify why the system is Red from the blocks down at that instant.
 
-    This is a coarse, deterministic bucket: corrective takes precedence over
-    preventive, preventive over dependency/logistics, and a wholly Done
-    system is terminal. It is deliberately not a causal attribution; it is
-    the best classification available from the state at the Red transition.
+    This is a coarse, deterministic bucket: hands-on repair takes precedence
+    over preventive maintenance, preventive over logistics, and a wholly Done
+    system is terminal. `REP_HOLD` is a wait (pre/post logistics delay,
+    waiting for a spare or for a repair resource), not hands-on repair, so it
+    is logistics; only `REPAIRING` is corrective. It is deliberately not a
+    causal attribution; it is the best classification available from the
+    state at that instant.
     """
     statuses = {block.op_status for block in blocks}
-    if statuses & {BlockStatus.REPAIRING, BlockStatus.REP_HOLD}:
+    if BlockStatus.REPAIRING in statuses:
         return "corrective"
     if statuses & {BlockStatus.PM, BlockStatus.PM_HOLD}:
         return "preventive"
-    if BlockStatus.IDLE in statuses:
+    if statuses & {BlockStatus.REP_HOLD, BlockStatus.IDLE}:
         return "logistics"
     if BlockStatus.DONE in statuses:
         return "done"
     return "other"
+
+
+def _charge_red_cause(state: SystemState, sim_time: float) -> None:
+    """Add the current `red_cause` segment to its bucket and move the cursor."""
+    since = state.red_cause_since
+    if since is None:
+        return
+    duration = max(0.0, sim_time - since)
+    state.red_cause_since = sim_time
+    attr = _RED_CAUSE_ATTR.get(state.red_cause, "red_other_time")
+    setattr(state, attr, getattr(state, attr) + duration)
+
+
+def _note_red_cause(state: SystemState, sim_time: float,
+                    blocks: list[RBDBlock]) -> None:
+    """Split a Red interval when the blocks' current cause changes.
+
+    A block that waits out a pre-repair logistics delay and then starts its
+    hands-on repair changes the system's bucket mid-down; charging the whole
+    interval to the cause at the Red transition put all of that wait in
+    corrective time and left operational availability equal to achieved.
+    """
+    if state.color is not SystemColor.RED or state.red_cause_since is None:
+        return
+    cause = red_cause(blocks)
+    if cause == state.red_cause or sim_time <= state.red_cause_since:
+        return
+    _charge_red_cause(state, sim_time)
+    state.red_cause = cause
 
 
 def change_system_status(
@@ -352,6 +386,9 @@ def change_system_status(
     """
     if new_mission_status is None:
         new_mission_status = state.mission_status
+    down_blocks = flagged_blocks if flagged_blocks is not None else blocks
+    if state.color is SystemColor.RED and new_color is SystemColor.RED:
+        _note_red_cause(state, sim_time, down_blocks)
     if new_color == state.color and new_mission_status == state.mission_status:
         return []
 
@@ -381,8 +418,10 @@ def change_system_status(
         # the OLD color, same as the duration feeding above).
         if old_color == SystemColor.RED:
             state.total_red_cost += system_red_cost * color_time
-            attr = _RED_CAUSE_ATTR.get(state.red_cause, "red_other_time")
-            setattr(state, attr, getattr(state, attr) + color_time)
+            if state.red_cause_since is None:
+                state.red_cause_since = state.last_color_change
+            _charge_red_cause(state, sim_time)
+            state.red_cause_since = None
         state.last_color_change = sim_time
 
         state.color = new_color
@@ -401,7 +440,8 @@ def change_system_status(
                     state.sys_fail_times.append(sim_time - state.last_up_down_change)
                 if state.first_system_failure_time is None:
                     state.first_system_failure_time = sim_time
-            state.red_cause = red_cause(flagged_blocks if flagged_blocks is not None else blocks)
+            state.red_cause = red_cause(down_blocks)
+            state.red_cause_since = sim_time
             state.last_up_down_change = sim_time
             if state.mission_status == MissionStatus.MISSION and state.mission_success:
                 state.mission_success = False
