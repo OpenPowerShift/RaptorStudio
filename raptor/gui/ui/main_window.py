@@ -455,9 +455,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tooltip_keeper.install(QApplication.instance())
 
         ThemeManager.instance().on_changed(self._on_theme_changed)
-        # Appearance was applied before the docks existed: let every widget
-        # that registered since then style itself for the theme in force.
-        ThemeManager.instance().notify()
+        # Appearance was applied before the docks existed: let this window's
+        # widgets that registered since then style themselves for the theme
+        # in force. Scoped to this window: notifying every open window made
+        # a new window rebuild the results views of the old ones.
+        ThemeManager.instance().notify(self)
         # Appearance was applied before the ribbon was built. Seed the one
         # piece of state that `_on_theme_changed` normally mirrors: the
         # View menu action, or a dark-mode launch left it unchecked and

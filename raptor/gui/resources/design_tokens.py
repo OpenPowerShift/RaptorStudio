@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import Any, cast
 
 from PySide6.QtGui import QPalette, QColor, QFont
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 #: Interface scale, as a percentage of the design size. Re-exported from
 #: `scale` so the GUI, Preferences and the CLI share one set of bounds and
@@ -330,8 +330,8 @@ class ThemeManager:
         self._apply()
         self._fire()
 
-    def notify(self) -> None:
-        """Run every registered theme callback for the current theme.
+    def notify(self, root: QWidget | None = None) -> None:
+        """Run registered theme callbacks for the current theme.
 
         The window settles dark/contrast/scale before it builds its docks
         (the ribbon's geometry depends on the scale), so the widgets that
@@ -339,15 +339,22 @@ class ThemeManager:
         that change. Calling this once the window exists styles them for
         the theme already in force -- without it a dark launch left the
         Explorer, Inspector and Find box on their light stylesheets.
-        """
-        self._fire()
 
-    def _fire(self):
+        With *root*, only callbacks registered by that widget or one of
+        its descendants run. A new window passes itself: the windows
+        already open have been themed, and re-firing their callbacks
+        rebuilds result views for every new window opened beside them.
+        """
+        self._fire(root)
+
+    def _fire(self, root: QWidget | None = None):
         dead = []
         for ref in list(self._callbacks):
             method = ref()
             if method is None:
                 dead.append(ref)
+                continue
+            if root is not None and not self._belongs_to(method, root):
                 continue
             try:
                 method(self._dark)
@@ -355,6 +362,17 @@ class ThemeManager:
                 dead.append(ref)   # C++ object already deleted
         for ref in dead:
             self._callbacks.remove(ref)
+
+    @staticmethod
+    def _belongs_to(method, root: QWidget) -> bool:
+        """Whether *method* is registered by *root* or a widget under it."""
+        owner = getattr(method, "__self__", None)
+        if not isinstance(owner, QWidget):
+            return False
+        try:
+            return owner is root or root.isAncestorOf(owner)
+        except RuntimeError:
+            return False
 
     def on_changed(self, callback):
         """Register a BOUND METHOD (e.g. `self._on_theme_changed`).
