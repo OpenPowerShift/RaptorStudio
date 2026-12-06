@@ -198,6 +198,11 @@ the Results dock:
 - `attribution.json` is applied directly, so opening an archive does not
   replay the event log to work out the Drivers again.
 
+The extraction runs on a worker thread with the status bar's loading
+progress, and the dock build uses the same stage progress as a live run's
+results, so reopening a large archive keeps the window painting instead of
+looking frozen.
+
 A saved result set is read-only in the sense that it carries the model and
 run settings it was made with; editing the model does not rewrite the
 archive's results. Run again and Save to replace them (when the file saves its results).

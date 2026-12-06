@@ -105,9 +105,13 @@ def test_version_results_extract_like_the_files_own(tmp_path):
     path = _archive(tmp_path, results=RESULTS)
     shot = rv.ArchiveHistory().record(path, include_results=True)
     assert shot is not None
-    files = rv.extract_version_results(path, shot.id, tmp_path / "out")
+    seen: list[tuple[int, int | None]] = []
+    files = rv.extract_version_results(
+        path, shot.id, tmp_path / "out",
+        progress=lambda done, total: seen.append((done, total)))
     assert sorted(files) == sorted(RESULTS)
     assert files["events.txt"].read_text() == RESULTS["events.txt"]
+    assert seen and seen[-1][0] == seen[-1][1]
 
 
 # -- carried over by saves ---------------------------------------------------

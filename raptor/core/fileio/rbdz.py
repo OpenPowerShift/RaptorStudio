@@ -710,7 +710,8 @@ class ArchivedLines:
 
 def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
                     *,
-                    max_uncompressed_bytes: int = MAX_UNCOMPRESSED_BYTES
+                    max_uncompressed_bytes: int = MAX_UNCOMPRESSED_BYTES,
+                    progress: Callable[[int, int | None], None] | None = None
                     ) -> tuple[dict[str, Path], dict[str, Any]]:
     """Extract the result entries into *destination* and return their paths.
 
@@ -718,6 +719,10 @@ def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
     streams each one through a fixed buffer.  Unsafe names are refused, like
     ``read_archive``.  The caller owns the destination (the GUI gives it a
     ``TemporaryDirectory``).
+
+    ``progress(done, total)`` reports uncompressed result bytes streamed
+    (``done`` is monotonic and ends equal to ``total``).  It is called on the
+    reading thread, so a GUI must hop threads itself.
     """
     out: dict[str, Path] = {}
     target = Path(destination)
@@ -727,12 +732,14 @@ def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
             entries = _entries(zf)
             _check_unpacked(entries.values(), max_uncompressed_bytes)
             manifest = _read_manifest(zf, entries)
-            for name in sorted(entries):
-                if not name.startswith(RESULTS_DIR):
-                    continue
+            wanted = [name for name in sorted(entries)
+                      if name.startswith(RESULTS_DIR)
+                      and name[len(RESULTS_DIR):]]
+            tracker = _Progress(
+                progress, None,
+                sum(entries[name].file_size for name in wanted))
+            for name in wanted:
                 key = name[len(RESULTS_DIR):]
-                if not key:
-                    continue
                 # `key` is already a safe relative path; write it under the
                 # destination without letting `..` or a drive letter escape.
                 dest = target / key
@@ -750,7 +757,9 @@ def extract_results(path: str | os.PathLike, destination: str | os.PathLike,
                         if not chunk:
                             break
                         dst.write(chunk)
+                        tracker.step(len(chunk))
                 out[key] = dest
+            tracker.finish()
     except zipfile.BadZipFile as exc:
         raise RbdzError(f"{path} is not a ZIP archive") from exc
     return out, manifest

@@ -362,6 +362,26 @@ def test_progress_is_monotonic_and_reaches_the_total(tmp_path):
     assert total == len(_model_text().encode()) + big.stat().st_size + 2
 
 
+def test_extract_progress_is_monotonic_and_reaches_the_total(tmp_path):
+    seen: list[tuple[int, int | None]] = []
+    big = _big_source(tmp_path, 3)
+    archive = tmp_path / "read.rbdz"
+    rbdz.write_archive(
+        archive, _model_text(),
+        results={"events.txt": big, "final_results.txt": "x\n"})
+    files, _manifest = rbdz.extract_results(
+        archive, tmp_path / "out",
+        progress=lambda done, total: seen.append((done, total)))
+    assert files["events.txt"].read_bytes() == big.read_bytes()
+    assert len(seen) > 3
+    dones = [d for d, _ in seen]
+    assert dones == sorted(dones)
+    total = seen[-1][1]
+    assert total is not None and seen[-1][0] == total
+    assert total == big.stat().st_size + 2
+    assert all(t == total and d <= total for d, t in seen)
+
+
 def test_progress_total_for_lists_is_estimated_and_for_generators_unknown(
         tmp_path):
     lines = [f"line {i}" for i in range(1000)]
