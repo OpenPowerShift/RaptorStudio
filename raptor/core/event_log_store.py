@@ -14,6 +14,11 @@ truthiness), so the readers that show or export one run at a time need no
 change; the readers that want a count use `total_lines` and `has_lines`,
 which never load a run.
 
+A very long batch need not keep every run's log even on disk: `keep` stores
+the first N runs in full and only counts the rest (`dropped_runs`). Every
+run still feeds the downtime fold while it is live; only the later runs'
+archived text is gone.
+
 Lines come back exactly as they went in: a `LogLine` keeps its fields and
 element id (the downtime attribution and the event-log tags read them).
 
@@ -75,11 +80,16 @@ def _remove(fd: int, path: str) -> None:
 class EventLogStore(Sequence[list[str]]):
     """Each run's event log, compressed in a temp file; see the module."""
 
-    def __init__(self, directory: str | None = None) -> None:
+    def __init__(self, directory: str | None = None, *,
+                 keep: int | None = None) -> None:
+        """`keep`: store the full log for the first N runs only; None keeps
+        every run. Runs past the limit still occupy their position (so run
+        numbers line up) but read back empty."""
         fd, self.path = tempfile.mkstemp(prefix="raptor_event_log_",
                                          suffix=".bin", dir=directory or None)
         self._fd = fd
         self.directory = directory or None
+        self.keep = None if keep is None else max(0, int(keep))
         #: (offset, bytes, lines) per run
         self._index: list[tuple[int, int, int]] = []
         self._end = 0
@@ -106,6 +116,12 @@ class EventLogStore(Sequence[list[str]]):
 
     def append(self, lines: Iterable[str]) -> None:
         """Add one run's log (an empty one too: run positions are kept)."""
+        if self.keep is not None and len(self._index) >= self.keep:
+            with self._lock:
+                if self._closed:
+                    return
+                self._index.append((self._end, 0, 0))
+            return
         self._write(*_encode(lines))
 
     def extend(self, runs: Iterable[Iterable[str]]) -> None:
@@ -115,12 +131,19 @@ class EventLogStore(Sequence[list[str]]):
     def adopt(self, path: str, index: Sequence[tuple[int, int, int]]) -> None:
         """Append the runs of another store's file (a worker process's share
         of a parallel batch, see `detach`) without decoding them, then
-        delete that file."""
+        delete that file. The parent's `keep` limit still applies: a
+        worker's later runs occupy their position but store nothing."""
         try:
             with open(path, "rb") as src:
                 for offset, size, lines in index:
+                    if self.keep is not None and len(self._index) >= self.keep:
+                        with self._lock:
+                            if not self._closed:
+                                self._index.append((self._end, 0, 0))
+                        continue
                     src.seek(offset)
-                    self._write(src.read(size), lines)
+                    blob = src.read(size)
+                    self._write(blob, lines)
         finally:
             try:
                 os.remove(path)
@@ -178,13 +201,26 @@ class EventLogStore(Sequence[list[str]]):
     def has_lines(self) -> bool:
         return self._total > 0
 
+    @property
+    def kept_runs(self) -> int:
+        """How many runs have a stored log (all of them unless `keep` is
+        set)."""
+        if self.keep is None:
+            return len(self._index)
+        return min(len(self._index), self.keep)
+
+    @property
+    def dropped_runs(self) -> int:
+        """Runs whose log was only counted, not stored (see `keep`)."""
+        return len(self._index) - self.kept_runs
+
     def size_bytes(self) -> int:
         return self._end
 
     def filtered(self, fn) -> EventLogStore:
         """A new store with `fn(run_lines)` applied to every run (the
         Developer event-log filter), read and written one run at a time."""
-        out = EventLogStore(self.directory)
+        out = EventLogStore(self.directory, keep=self.keep)
         for lines in self:
             out.append(fn(lines))
         return out
@@ -224,6 +260,11 @@ class DroppedLogs(Sequence[list[str]]):
 
     total_lines = 0
     has_lines = False
+    kept_runs = 0
+
+    @property
+    def dropped_runs(self) -> int:
+        return self._runs
 
     def line_count(self, i: int) -> int:
         return 0

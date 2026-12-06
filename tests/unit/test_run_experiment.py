@@ -306,3 +306,30 @@ def test_unknown_analysis_names_are_reported_but_a_stale_file_still_normalises()
     assert rx.unknown_analyses(["Capacity", "Reliability", 3]) == ["Reliability", 3]
     assert rx.unknown_analyses("capacity") == []
     assert rx.normalise({"analyses": ["Reliability"]})["analyses"] == []
+
+
+def test_event_log_retention_is_a_normalised_recording_setting():
+    from raptor.core import run_experiment as rx
+    assert rx.defaults()["recording"]["event_log_runs"] == 100
+    assert rx.normalise({"recording": {"event_log_runs": 25}})[
+        "recording"]["event_log_runs"] == 25
+    # 0 keeps no log; a negative or unreadable value falls back to 0/default.
+    assert rx.normalise({"recording": {"event_log_runs": -5}})[
+        "recording"]["event_log_runs"] == 0
+    assert rx.normalise({"recording": {"event_log_runs": "bad"}})[
+        "recording"]["event_log_runs"] == 100
+
+
+def test_a_non_default_event_log_cap_round_trips_through_rbds():
+    from raptor.core import run_experiment as rx
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.core.fileio.rbds import parse_rbds, render_rbds
+    rbd = load_rbd("tests/golden/TwoBlockRedundancy/input.rbd")
+    rbd.experiment = rx.normalise(
+        {"recording": {"event_log_runs": 25}})
+    back = parse_rbds(render_rbds(rbd))
+    assert rx.normalise(back.experiment)["recording"][
+        "event_log_runs"] == 25
+    # The default is left out, so an untouched model saves as it did.
+    rbd.experiment = rx.normalise({"recording": {"event_log_runs": 100}})
+    assert "event_log_runs" not in render_rbds(rbd)

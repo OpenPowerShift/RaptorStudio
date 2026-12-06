@@ -111,10 +111,11 @@ def by_trial_row(runs: Sequence[RunReportData]) -> str:
 
 def by_trial_lines(runs: Sequence[RunReportData], interval: int) -> list[str]:
     """The whole file: the header, then a row after each run that is a multiple of `interval`."""
+    rows = runs.compact_rows() if hasattr(runs, "compact_rows") else runs
     lines = [BY_TRIAL_HEADER]
     if interval > 0:
-        for n in range(interval, len(runs) + 1, interval):
-            lines.append(by_trial_row(runs[:n]))
+        for n in range(interval, len(rows) + 1, interval):
+            lines.append(by_trial_row(rows[:n]))
     return lines
 
 

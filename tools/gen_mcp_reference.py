@@ -566,6 +566,14 @@ COMPUTED_DEFAULTS: dict[tuple[str, str], str] = {
     ("simulate", "workers"):
         "Defaults to automatic selection: 1, or for a large model run 20+ "
         "times, half the machine's cores (at most 8, at least 2).",
+    ("simulate", "event_log_runs"):
+        "Defaults to the model's Recording setting (100). Stores the full "
+        "event log for the first N runs only (0 keeps none); every run still "
+        "feeds attribution and later runs' log text is not kept.",
+    ("start_run", "event_log_runs"):
+        "Defaults to the model's Recording setting (100). Stores the full "
+        "event log for the first N runs only (0 keeps none); every run still "
+        "feeds attribution and later runs' log text is not kept.",
     ("start_run", "num_runs"):
         "Defaults to the model's configured `NumRuns`.",
     ("start_run", "run_length"):

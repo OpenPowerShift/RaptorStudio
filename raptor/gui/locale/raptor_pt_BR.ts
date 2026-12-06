@@ -1969,6 +1969,10 @@
       <translation>A execução não terminou normalmente</translation>
     </message>
     <message>
+      <source>Stopping — finishing the current run…</source>
+      <translation>Parando — concluindo a execução atual…</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
@@ -7855,12 +7859,24 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Com que frequência os totais de custo intermediário são gravados, nas unidades de tempo do modelo.</translation>
     </message>
     <message>
+      <source>Store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept, so a very long batch cannot fill the disk.</source>
+      <translation>Guarde o log de eventos completo apenas para esta quantidade de execuções (0 = nenhum). Cada execução ainda alimenta a análise de inatividade; o texto do log das execuções posteriores não é mantido, então um lote muito longo não pode encher o disco.</translation>
+    </message>
+    <message>
       <source>Estimated size on disk</source>
       <translation>Tamanho estimado em disco</translation>
     </message>
     <message>
       <source>Unit note</source>
       <translation>Nota de unidade</translation>
+    </message>
+    <message>
+      <source>Keep full log for first</source>
+      <translation>Manter log completo para as primeiras</translation>
+    </message>
+    <message>
+      <source>runs</source>
+      <translation>execuções</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -8643,6 +8659,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Interim cost sample interval</source>
       <translation>Intervalo de amostragem do custo intermediário</translation>
+    </message>
+    <message>
+      <source>Runs whose full event log is kept</source>
+      <translation>Execuções cujo log de eventos completo é mantido</translation>
     </message>
     <message>
       <source>Flow generated</source>
@@ -10747,10 +10767,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>system</source>
       <translation>sistema</translation>
-    </message>
-    <message>
-      <source>runs</source>
-      <translation>execuções</translation>
     </message>
     <message>
       <source>time</source>

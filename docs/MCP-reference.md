@@ -5196,6 +5196,7 @@ boundary node reports no lost flow.
 | `collect_events` | boolean | no | `false` | — |
 | `confirm_long_run` | boolean | no | `false` | — |
 | `date` | string \| null | no | `null` | — |
+| `event_log_runs` | integer \| null | no | `null` | — |
 | `hierarchy` | string \| integer \| null | no | `null` | — |
 | `importance` | string \| null | no | `null` | `none`, `improvement`, `risk`, `both` |
 | `interim_cost` | boolean \| null | no | `null` | — |
@@ -5216,6 +5217,7 @@ Parameter notes:
 - `capacity_rule` — `capacity_rule` (with attribution on a capacity-analysis model) shares the lost flow among the elements that were down: `proportional` sums to the engine's own lost flow, `marginal` answers "what would fixing this one buy?" (shares need not add up), `first_failed` is for comparison.
 - `collect_events` — Keep the event log of every run (larger output; needed for event-level analysis).
 - `confirm_long_run` — True runs even when the estimate exceeds timeout_s.
+- `event_log_runs` — Defaults to the model's Recording setting (100). Stores the full event log for the first N runs only (0 keeps none); every run still feeds attribution and later runs' log text is not kept.
 - `hierarchy` — Not available with `hierarchy`.
 - `interim_cost` — `availability_plot` / `interim_cost`: record the availability-over-time plot (needed by `get_timeseries(series="availability")`) or the interim cost report for this run.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
@@ -5307,6 +5309,7 @@ shows `phase` (`setting_up` while a big model is being prepared, then
 | `block_streams` | string \| null | no | `null` | `model`, `separate` |
 | `capacity_rule` | string | no | `proportional` | `proportional`, `marginal`, `first_failed` |
 | `collect_events` | boolean | no | `false` | — |
+| `event_log_runs` | integer \| null | no | `null` | — |
 | `interim_cost` | boolean \| null | no | `null` | — |
 | `model_id` | string | yes | — | — |
 | `num_runs` | integer \| null | no | `null` | — |
@@ -5322,6 +5325,7 @@ Parameter notes:
 - `block_streams` — separate: each block that shares a random stream gets its own for this run (the model is not edited); model: the blocks' own. Leave out for the model's setting.
 - `capacity_rule` — `capacity_rule` chooses how the lost flow is shared, as in `simulate`.
 - `collect_events` — Keep the event log of every run (larger output; needed for event-level analysis).
+- `event_log_runs` — Defaults to the model's Recording setting (100). Stores the full event log for the first N runs only (0 keeps none); every run still feeds attribution and later runs' log text is not kept.
 - `interim_cost` — Record the interim cost report for this run. Leave out for the model's setting.
 - `model_id` — Id of a loaded model, from open_model, build_model, create_model or list_models.
 - `num_runs` — Replications (trials). Leave out to use the model's own setting.

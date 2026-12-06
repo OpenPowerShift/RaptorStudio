@@ -614,7 +614,8 @@ class RunMixin(_Base):
         # before the batch starts.
         units = _system_units(self._rbd)
         self._lock_for_foreground_run()
-        report_data: list = []
+        from raptor.core.engine.run_figures import RunBatch
+        report_data = RunBatch()
         report_notes: list[str] = []
         # Files & Reports opt-ins: plot sinks are only created -- and
         # only handed to the engine -- when their Simulate ▸ Files &

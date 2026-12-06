@@ -225,6 +225,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     num_runs: int | None = None,
     run_length: float | None = None,
     collect_events: bool = False,
+    event_log_runs: int | None = None,
     workers: int | None = None,
     date: str | None = None,
     timeout_s: float = 1800.0,
@@ -339,6 +340,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
     from raptor.api.run import (
         model_num_runs, model_units, run as api_run, run_isolated)
     from raptor.api.markdown import summary_table
+    from raptor.api.results import metrics_to_dict
 
     effective_runs = (num_runs if num_runs is not None
                       else model_num_runs(handle.rbd, strict=True))
@@ -406,6 +408,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
                 progress=lambda done, _total, _text: progress(done, _total),
                 abort=abort, timeout_s=timeout_s,
                 confirm_long_run=confirm_long_run, collect_events=collect_events,
+                event_log_runs=event_log_runs,
                 availability_plot=availability_plot, interim_cost=interim_cost,
                 attribution=attribution, capacity_rule=capacity_rule,
                 block_streams=block_streams)
@@ -415,6 +418,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
         kwargs = dict(
             num_runs=num_runs, run_length=run_length, workers=workers,
             timeout_s=timeout_s, collect_events=collect_events,
+            event_log_runs=event_log_runs,
             confirm_long_run=confirm_long_run, date=date, abort=abort,
             progress=progress, seed=seed, block_streams=block_streams,
             availability_plot=availability_plot, interim_cost=interim_cost)
@@ -451,7 +455,7 @@ async def simulate(  # noqa: PLR0912, PLR0915
         "total_seconds": round(
             result.wall_seconds
             + (getattr(result, "estimate_seconds", 0.0) or 0.0), 3),
-        "summary": result.to_dict()["metrics"],
+        "summary": metrics_to_dict(result.metrics),
         "units": model_units(handle.rbd) or "",
         "display_unit": (getattr(handle.rbd, "display_unit", None)
                          or model_units(handle.rbd) or ""),
@@ -526,6 +530,7 @@ def start_run(
     workers: int | None = None,
     timeout_s: float = 1800.0,
     collect_events: bool = False,
+    event_log_runs: int | None = None,
     seed: int | None = None,
     availability_plot: bool | None = None,
     interim_cost: bool | None = None,
@@ -589,6 +594,7 @@ def start_run(
         return api_run(ws, model_id, num_runs=effective_runs,
                        run_length=run_length, workers=workers,
                        timeout_s=timeout_s, collect_events=collect_events,
+                       event_log_runs=event_log_runs,
                        confirm_long_run=True, abort=abort, progress=progress,
                        setup_progress=setup_progress, seed=seed,
                        block_streams=block_streams,

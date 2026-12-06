@@ -14,7 +14,7 @@ original's CRLF.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from raptor.core.engine.report_format import format_stats, write_real
 from raptor.core.engine.reporting import RunReportData
@@ -57,15 +57,19 @@ def key_parameters_lines(reports: Sequence[RunReportData]) -> list[str]:
     return lines
 
 
-def failure_times_lines(reports: Sequence[RunReportData]) -> list[str]:
+def failure_times_lines(reports: Sequence[RunReportData]) -> Iterable[str]:
     """`SysTimeToFail` of every system failure, all runs in order, from the moment
     statistics started. A failure at time zero with
     "ignore start failures" on has no entry ."""
+    if hasattr(reports, "iter_field"):
+        return reports.iter_field("sys_fail_times")
     return [_real(t) for d in reports for t in d.sys_fail_times]
 
 
-def down_times_lines(reports: Sequence[RunReportData]) -> list[str]:
+def down_times_lines(reports: Sequence[RunReportData]) -> Iterable[str]:
     """`SysTimeToRepair` of every system recovery, all runs in order."""
+    if hasattr(reports, "iter_field"):
+        return reports.iter_field("sys_repair_times")
     return [_real(t) for d in reports for t in d.sys_repair_times]
 
 
@@ -82,7 +86,7 @@ DATA_FILES = {
 }
 
 
-def legacy_text(lines: Sequence[str]) -> str:
+def legacy_text(lines: Iterable[str]) -> str:
     """The file as Raptor 7 writes it: every line ends CRLF."""
     return "".join(f"{ln}\r\n" for ln in lines)
 

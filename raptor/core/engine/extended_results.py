@@ -17,6 +17,7 @@ from raptor.core.engine.report_rows import tag
 
 import math
 from collections.abc import Sequence
+from typing import Any
 
 from raptor.core.engine.report_format import pop_to_sample
 from raptor.core.engine.reporting import RunReportData
@@ -93,10 +94,11 @@ def _mean(values: Sequence[object]) -> float | None:
 
 
 def build_extended_results_section(
-        all_run_data: Sequence[RunReportData]) -> list[str]:
+        all_run_data: Sequence[RunReportData],
+        summary: Any = None) -> list[str]:
     """The section's lines, banner first. Empty when there are no runs."""
     runs = list(all_run_data)
-    if not runs:
+    if not runs and (summary is None or getattr(summary, "count", 0) == 0):
         return []
     lines = [EXTENDED_RESULTS_BANNER, "",
              "Availability_Measures", "",
@@ -113,7 +115,7 @@ def build_extended_results_section(
             f"MTTFF: {censored} of {len(runs)} run(s) had no system failure; "
             "their run length is used, so the MTTFF is a lower bound.")
     lines.extend(["", "", ""])
-    lines.extend(_criticality_table(runs))
+    lines.extend(_criticality_table(runs, summary=summary))
     lines.extend(["", "", ""])
     return lines
 
@@ -137,9 +139,22 @@ def _mean_shares(runs: list[RunReportData]
     return means, names
 
 
-def _criticality_table(runs: list[RunReportData]) -> list[str]:
+def _criticality_table(runs: list[RunReportData],
+                       summary: Any = None) -> list[str]:
     """Per-block failure / downtime / cost shares, mean over runs, as %."""
-    means, names = _mean_shares(runs)
+    if summary is not None:
+        means = {}
+        names = {}
+        for bid, entry in summary.criticality.items():
+            names[bid] = entry.name
+            means[bid] = {
+                "failure": entry.failure.mean if entry.failure.count else None,
+                "downtime": (entry.downtime.mean
+                             if entry.downtime.count else None),
+                "cost": entry.cost.mean if entry.cost.count else None,
+            }
+    else:
+        means, names = _mean_shares(runs)
     # A single-token label line, so `api.tables.parse_final_sections` titles
     # the table by it. Values are each block's % share of the system total,
     # mean over runs.

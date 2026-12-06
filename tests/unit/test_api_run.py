@@ -121,6 +121,29 @@ class TestRunAvailabilityGolden:
         )
 
 
+class TestEventLogRetention:
+    """A very long batch stores only the first N runs' full logs."""
+
+    def test_later_runs_are_counted_not_stored(self, workspace):
+        opened = workspace.open_model(GOLDEN / "Events" / "input.rbd")
+        model_id = opened["model_id"]
+        result = run(workspace, model_id, num_runs=4, timeout_s=120,
+                     confirm_long_run=True, collect_events=True,
+                     event_log_runs=2)
+        runs_dir = workspace.root / "runs" / result.run_id
+        summary = json.loads((runs_dir / "summary.json").read_text())
+        assert summary["event_log_runs"] == 2
+        assert summary["event_log_runs_dropped"] == 2
+        assert (runs_dir / "events.txt").is_file()
+        # The result reads a row from per_run.json when asked, rather than
+        # holding every row's per-element maps.
+        from raptor.api.run import PerRunRows
+        assert isinstance(result.per_run, PerRunRows)
+        assert "criticality" in result.per_run[0]
+        rows = json.loads((runs_dir / "per_run.json").read_text())
+        assert "criticality" in rows[0]
+
+
 class TestGetReport:
     """get_report returns paginated data correctly."""
 

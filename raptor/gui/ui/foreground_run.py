@@ -25,7 +25,7 @@ class ForegroundRun:
     KEEPALIVE_INTERVAL = 0.5
 
     def __init__(self, window: Any, *, num_runs: int, units: Any, live_view: bool,
-                 report_data: list, run_metadata: dict, ao_lines: Any,
+                 report_data: Any, run_metadata: dict, ao_lines: Any,
                  cap_lines: Any) -> None:
         self.window = window
         self.num_runs = num_runs

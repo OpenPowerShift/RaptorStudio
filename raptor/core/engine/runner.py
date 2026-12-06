@@ -104,17 +104,20 @@ class _RunFold:
     def finish(self, report_data: list[RunReportData], *, notes_sink=None,
                random_draws=None) -> list[str]:
         model = self.model
+        summary = getattr(report_data, "totals", None)
+        rows = (report_data.compact_rows()
+                if hasattr(report_data, "compact_rows") else report_data)
         return build_final_results_report(
-            report_data, model.blocks_by_id, self._rbd_file.file_name, model.run_length,
+            rows, model.blocks_by_id, self._rbd_file.file_name, model.run_length,
             self.report_date,
             termination_type=model.termination_type, notes_sink=notes_sink,
             # Source's `StatsReset` global (Raptor 7, sticky once
             # ResetAllStatistics ever fired): a run whose StatsStartTime is
             # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
-            # footer.
-            stats_reset=any(rd.stats_start_time > 0.0 for rd in report_data),
+            # footer. `summary` folds the per-element tables as the runs land.
+            stats_reset=any(rd.stats_start_time > 0.0 for rd in rows),
             start_stats=model.stats_start_time,
-            random_draws=random_draws,
+            random_draws=random_draws, summary=summary,
         )
 
 
@@ -357,10 +360,16 @@ def _run_chunk_worker(payload):
     # Optional tenth: spool this chunk's event logs to a file (in this
     # directory, None for the system temp folder) instead of returning them.
     log_spool = payload[9] if len(payload) > 9 else None
+    # Optional eleventh: spool this chunk's per-run figures beside the
+    # parent's batch (see `raptor.core.engine.run_figures`), so a worker
+    # never pickles a whole chunk's per-element maps back.
+    report_spool = payload[10] if len(payload) > 10 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
-    report_rows: list[RunReportData] = []
+    from raptor.core.engine.run_figures import RunBatch
+    report_rows: Any = (RunBatch(report_spool[0], collect_totals=False)
+                        if report_spool is not None else [])
     # The availability plot is one row per sample interval per run, which
     # on a long horizon is far more than fits in memory (and far more than
     # is sensible to pickle back): when the parent's sink is on disk, this
@@ -383,7 +392,8 @@ def _run_chunk_worker(payload):
     logs_list: Any = []
     if log_spool is not None and collect_logs:
         from raptor.core.event_log_store import EventLogStore
-        logs_list = EventLogStore(log_spool[0])
+        keep = log_spool[1] if len(log_spool) > 1 else None
+        logs_list = EventLogStore(log_spool[0], keep=keep)
     # one list per run: the parent writes the header and the End_of_Run
     # markers (concatenated without them, every run of a chunk read as one)
     cap_runs: list[list[str]] = []
@@ -415,9 +425,12 @@ def _run_chunk_worker(payload):
                 _RUNAWAY_FLAG.set()      # the parent asks now, not at the end
         done += 1
     spooled = hasattr(logs_list, "detach")
+    report_spooled = hasattr(report_rows, "detach")
     return {"logs": [] if spooled else logs_list,
             "logs_file": logs_list.detach() if spooled else None,
-            "reports": report_rows,
+            "reports": (report_rows.compact_rows() if report_spooled
+                        else report_rows),
+            "reports_file": report_rows.detach() if report_spooled else None,
             "ao": [] if ao_stream is not None else ao_lines,
             "ao_path": ao_stream.detach() if ao_stream is not None else None,
             "cost": cost_lines, "cap": cap_runs, "runaway": runaway,
@@ -426,7 +439,7 @@ def _run_chunk_worker(payload):
 
 
 def run_simulation(
-    rbd_file: RbdFile, num_runs: int | None = None, *, _report_sink: list[RunReportData] | None = None,
+    rbd_file: RbdFile, num_runs: int | None = None, *, _report_sink: Any = None,
     sim_details_path: str | None = None, _capacity_sink: list[str] | None = None,
     progress=None, logs_sink: list[list[str]] | None = None,
     on_event=None,
@@ -577,8 +590,15 @@ def run_simulation(
                                  stream_seed, defer_trigger, ao_spool_dir))
         log_spool = None
         if logs_store is not None and collect_logs:
-            log_spool = (getattr(logs_store, "directory", None),)
-            payloads = [(*p, log_spool) for p in payloads]
+            log_spool = (getattr(logs_store, "directory", None),
+                         getattr(logs_store, "keep", None))
+        report_spool = None
+        if _report_sink is not None and hasattr(_report_sink, "adopt"):
+            # The parent's `RunBatch` spools each run; a worker does the
+            # same for its chunk and hands back the file, not the rows.
+            report_spool = (getattr(_report_sink, "directory", None),)
+        # Fixed positions: log spool is field 10, report spool field 11.
+        payloads = [(*p, log_spool, report_spool) for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
         done_runs = 0
@@ -593,12 +613,21 @@ def run_simulation(
             nonlocal done_runs
             check_chunk_draw_budget(res["max_draws"], stride)
             first = len(all_logs_p)
-            # chunks each number their runs from 1 -- number them in batch
-            # order as they are merged
-            for k, row in enumerate(res["reports"]):
-                row.run_number = first + k + 1
-            if _report_sink is not None:
-                _report_sink.extend(res["reports"])
+            reports_file = res.get("reports_file")
+            first_report = len(_report_sink) if _report_sink is not None else 0
+            if reports_file:
+                _report_sink.adopt_compact(
+                    reports_file[0], reports_file[1], res["reports"])
+                n_reports = len(_report_sink) - first_report
+                _report_sink.number_from(first_report, first + 1)
+            else:
+                # chunks each number their runs from 1 -- number them in
+                # batch order as they are merged
+                for k, row in enumerate(res["reports"]):
+                    row.run_number = first + k + 1
+                if _report_sink is not None:
+                    _report_sink.extend(res["reports"])
+                n_reports = len(res["reports"])
             if _capacity_sink is not None:
                 # the same file the sequential path writes: one header, then
                 # each run followed by its End_of_Run_N marker
@@ -641,9 +670,16 @@ def run_simulation(
             reports = res["reports"]
             for k, logs in enumerate(runs_logs):
                 all_logs_p.append(logs)
-                if _on_run is not None and k < len(reports):
-                    _on_run(RunDone(first + k, reports[k], logs,
-                                    caps[k] if k < len(caps) else None))
+                if k < n_reports:
+                    row = (_report_sink[first_report + k]
+                           if reports_file else reports[k])
+                    if reports_file:
+                        # The worker did not fold its chunk (the parent owns
+                        # the batch's one set of totals).
+                        _report_sink.fold(row)
+                    if _on_run is not None:
+                        _on_run(RunDone(first + k, row, logs,
+                                        caps[k] if k < len(caps) else None))
             return done_runs
 
         _run_chunks_in_pool(
@@ -892,7 +928,7 @@ def run_simulation(
 
 def run_simulation_with_reports(
     rbd_file: RbdFile, num_runs: int | None = None, *, date: str | None = None,
-    report_sink: list[RunReportData] | None = None,
+    report_sink: Any = None,
     capacity_sink: list[str] | None = None,
     progress=None,
     notes_sink: list[str] | None = None,
