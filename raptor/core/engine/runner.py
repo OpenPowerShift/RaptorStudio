@@ -367,9 +367,18 @@ def _run_chunk_worker(payload):
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
-    from raptor.core.engine.run_figures import RunBatch
+    RunBatch: Any
+    try:
+        from raptor.core.engine.run_figures import RunBatch
+    except ModuleNotFoundError:
+        # The GUI can outlive the checkout it started from: a worker spawned
+        # after an update may import the new runner while the old install
+        # cannot supply run_figures. Return full rows instead of failing the
+        # whole batch; the parent already handles a chunk that did not spool.
+        RunBatch = None
     report_rows: Any = (RunBatch(report_spool[0], collect_totals=False)
-                        if report_spool is not None else [])
+                        if report_spool is not None and RunBatch is not None
+                        else [])
     # The availability plot is one row per sample interval per run, which
     # on a long horizon is far more than fits in memory (and far more than
     # is sensible to pickle back): when the parent's sink is on disk, this
