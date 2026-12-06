@@ -282,6 +282,9 @@ class BatchTotals:
         self.has_capacity = False
         self.has_cost = False
         self.has_weak = False
+        #: Weak *block* data specifically (the Weak Link overlay reads it);
+        #: `has_weak` also counts a run with only node snapshots.
+        self.has_weak_stats = False
         self.weak_runs = 0
         self.flow_generated = 0
         self.system_node_id = 0
@@ -409,6 +412,8 @@ class BatchTotals:
         if row.weak_stats or row.weak_nodes:
             self.has_weak = True
             self.weak_runs += 1
+        if row.weak_stats:
+            self.has_weak_stats = True
         for name in _WEAK_FIELDS:
             values = getattr(row, name) or {}
             if name == "weak_nodes":

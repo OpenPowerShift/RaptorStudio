@@ -32,10 +32,24 @@ LAYERS: tuple[Layer, ...] = (
 )
 
 
-def _has(runs: list[Any], field: str) -> bool:
+def _has(report_data: Any, field: str) -> bool:
+    """Whether the batch produced `field`, without loading every run's
+    spooled detail for a `RunBatch` (a 20,000-run batch is ~16 GB as full
+    rows; the fold already knows the answers)."""
+    totals = getattr(report_data, "totals", None)
+    if totals is not None and getattr(totals, "count", 0) == len(report_data):
+        if field == "weak_stats":
+            return bool(getattr(totals, "has_weak_stats",
+                                getattr(totals, "has_weak", False)))
+        if field == "capacity":
+            return bool(getattr(totals, "has_capacity", False))
+        if field == "cost":
+            return bool(getattr(totals, "has_cost", False))
     if field == "weak_stats":
-        return any(d.weak_stats for d in runs)
-    return any(getattr(d, field) is not None for d in runs)
+        return any(bool(getattr(d, "weak_stats", None))
+                   for d in report_data or ())
+    return any(getattr(d, field, None) is not None
+               for d in report_data or ())
 
 
 
@@ -77,24 +91,23 @@ def layer_availability(layer_id: str, report_data: Iterable[Any] | None, *,
     """
     if layer_id not in {layer.id for layer in LAYERS}:
         raise KeyError(layer_id)
-    runs = list(report_data or [])
     if layer_id == "advisor":
         return None if has_element_findings else tr(
             "The Advisor has no finding that names an element in this "
             "model.")
     if layer_id == "importance" and has_importance:
         return None     # the measures are all it reads, run rows or not
-    if not runs:
+    if not report_data:
         return tr("Run the simulation first: this layer shows results.")
     # (satisfied, reason-function) pairs, checked in order
     needs = {
         "downtime": [(has_event_log, _no_event_log)],
         "lost_capacity": [(has_event_log, _no_event_log),
-                          (_has(runs, "capacity"), _no_capacity)],
-        "weak_link": [(_has(runs, "weak_stats"), _no_weak)],
-        "spares": [(_has(runs, "weak_stats"), _no_weak)],
-        "capacity": [(_has(runs, "capacity"), _no_capacity)],
-        "cost": [(_has(runs, "cost"), _no_cost)],
+                          (_has(report_data, "capacity"), _no_capacity)],
+        "weak_link": [(_has(report_data, "weak_stats"), _no_weak)],
+        "spares": [(_has(report_data, "weak_stats"), _no_weak)],
+        "capacity": [(_has(report_data, "capacity"), _no_capacity)],
+        "cost": [(_has(report_data, "cost"), _no_cost)],
         "importance": [(has_importance, _no_importance)],
     }[layer_id]
     for ok, reason in needs:

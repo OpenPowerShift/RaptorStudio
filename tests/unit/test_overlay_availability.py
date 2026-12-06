@@ -57,6 +57,33 @@ def test_cost_reason_names_the_cause():
     assert "No costs" in layer_availability("cost", [BARE])
 
 
+def test_availability_reads_the_fold_not_every_spooled_run():
+    """A GUI `RunBatch` must answer this from its totals: `list(batch)` was
+    the old per-run footprint (about 0.9 GB at 1,000 runs x 900 blocks)."""
+    class _Batch:
+        def __init__(self, totals):
+            self.totals = totals
+            self.reads = 0
+
+        def __len__(self):
+            return 3
+
+        def __getitem__(self, i):
+            self.reads += 1
+            raise AssertionError("a run's spooled detail was loaded")
+
+        def __iter__(self):
+            self.reads += 1
+            raise AssertionError("a run's spooled detail was loaded")
+
+    batch = _Batch(SimpleNamespace(
+        count=3, has_weak=True, has_capacity=True, has_cost=True))
+    for layer_id in ("weak_link", "spares", "capacity", "lost_capacity",
+                     "cost"):
+        assert layer_availability(layer_id, batch, has_event_log=True) is None
+    assert batch.reads == 0
+
+
 def test_unknown_layer_raises():
     with pytest.raises(KeyError):
         layer_availability("nope", [RICH])

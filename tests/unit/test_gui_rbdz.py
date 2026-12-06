@@ -193,6 +193,36 @@ def test_an_archive_restores_the_structured_analyses(
 
 
 
+def test_the_cost_page_reads_the_fold_not_every_run(qapp, analysed_runs):
+    """A live `RunBatch` carries the averaged cost picture in its totals;
+    the page must not load every run's spooled cost maps to rebuild it."""
+    from PySide6.QtWidgets import QTableWidget
+
+    from raptor.core.engine.run_figures import RunBatch
+
+    rbd, live = analysed_runs
+    batch = RunBatch()
+    for row in live._report_data:
+        batch.append(row)
+    dock = ResultsDock()
+    dock._report_data = batch
+    dock._rbd = rbd
+    dock._units = "hours"
+    original = batch._spool.read
+
+    def boom(_i):
+        raise AssertionError("a run's spooled cost detail was loaded")
+
+    batch._spool.read = boom
+    try:
+        assert dock._build_cost_page().findChildren(QTableWidget)
+    finally:
+        batch._spool.read = original
+        batch.close()
+        dock.deleteLater()
+        qapp.processEvents()
+
+
 def test_saving_after_a_new_run_does_not_keep_the_old_runs_files(
         qapp, two_runs, tmp_path):
     """Re-saving a reopened archive keeps its entries; after a NEW run the

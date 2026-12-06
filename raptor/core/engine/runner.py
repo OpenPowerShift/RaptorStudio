@@ -364,6 +364,9 @@ def _run_chunk_worker(payload):
     # parent's batch (see `raptor.core.engine.run_figures`), so a worker
     # never pickles a whole chunk's per-element maps back.
     report_spool = payload[10] if len(payload) > 10 else None
+    # Optional twelfth: spool this chunk's capacity rows instead of
+    # returning one list per run (the sequential path already streams them).
+    cap_spool = payload[11] if len(payload) > 11 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -395,8 +398,16 @@ def _run_chunk_worker(payload):
         keep = log_spool[1] if len(log_spool) > 1 else None
         logs_list = EventLogStore(log_spool[0], keep=keep)
     # one list per run: the parent writes the header and the End_of_Run
-    # markers (concatenated without them, every run of a chunk read as one)
+    # markers (concatenated without them, every run of a chunk read as one).
+    # When the parent asked for a spool, the rows go straight to disk and
+    # only each run's line count travels back.
+    cap_stream = None
     cap_runs: list[list[str]] = []
+    cap_counts: list[int] = []
+    if cap_spool is not None:
+        from raptor.core.result_streams import ResultStream
+        cap_stream = ResultStream(
+            "capacity_part", directory=cap_spool[0] if cap_spool else None)
     done = runaway = 0
     for i in range(chunk_runs):
         if _STOP_FLAG is not None and _STOP_FLAG.is_set():
@@ -415,7 +426,12 @@ def _run_chunk_worker(payload):
         neg_runs.append(neg_total - neg_before)
         neg_before = neg_total
         if driver.capacity_state is not None:
-            cap_runs.append(list(driver.capacity_state.cap_file_lines))
+            lines = list(driver.capacity_state.cap_file_lines)
+            if cap_stream is not None:
+                cap_stream.extend(lines)
+                cap_counts.append(len(lines))
+            else:
+                cap_runs.append(lines)
         if _RUNS_DONE is not None:
             with _RUNS_DONE.get_lock():
                 _RUNS_DONE.value += 1
@@ -433,7 +449,9 @@ def _run_chunk_worker(payload):
             "reports_file": report_rows.detach() if report_spooled else None,
             "ao": [] if ao_stream is not None else ao_lines,
             "ao_path": ao_stream.detach() if ao_stream is not None else None,
-            "cost": cost_lines, "cap": cap_runs, "runaway": runaway,
+            "cost": cost_lines, "cap": cap_runs,
+            "cap_path": cap_stream.detach() if cap_stream is not None else None,
+            "cap_counts": cap_counts, "runaway": runaway,
             "done": done, "max_draws": max((c.draws for c in counting), default=0),
             "negative_draws": neg_runs}
 
@@ -597,8 +615,17 @@ def run_simulation(
             # The parent's `RunBatch` spools each run; a worker does the
             # same for its chunk and hands back the file, not the rows.
             report_spool = (getattr(_report_sink, "directory", None),)
-        # Fixed positions: log spool is field 10, report spool field 11.
-        payloads = [(*p, log_spool, report_spool) for p in payloads]
+        capacity_spool = None
+        if _capacity_sink is not None:
+            # A chunk's capacity rows grow with runs x sample intervals; on a
+            # long horizon they are far too big to pickle back whole. The
+            # worker writes them beside the parent's sink (or the system temp
+            # folder when the sink is a plain list) and returns line counts.
+            capacity_spool = (getattr(_capacity_sink, "directory", None),)
+        # Fixed positions: log spool is field 10, report spool field 11,
+        # capacity spool field 12.
+        payloads = [(*p, log_spool, report_spool, capacity_spool)
+                    for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
         done_runs = 0
@@ -628,17 +655,6 @@ def run_simulation(
                 if _report_sink is not None:
                     _report_sink.extend(res["reports"])
                 n_reports = len(res["reports"])
-            if _capacity_sink is not None:
-                # the same file the sequential path writes: one header, then
-                # each run followed by its End_of_Run_N marker
-                for run_lines in res["cap"]:
-                    if not cap_written[0]:
-                        _capacity_sink.append(
-                            "SimulationTime        Flow       Capacity")
-                    cap_written[0] += 1
-                    _capacity_sink.extend(run_lines)
-                    _capacity_sink.extend([
-                        "", "*" * 30 + f"End_of_Run_{cap_written[0]}" + "*" * 30, ""])
             if res.get("ao_path"):
                 try:
                     if ao_stream_sink is not None:
@@ -666,20 +682,57 @@ def run_simulation(
                 runs_logs: Any = read_detached(*res["logs_file"])
             else:
                 runs_logs = iter(res["logs"])
-            caps = res["cap"]
+            from contextlib import nullcontext
+            caps = res.get("cap") or []
+            cap_path = res.get("cap_path")
+            cap_counts = res.get("cap_counts") or []
+            cap_src = (open(cap_path, encoding="utf-8",  # noqa: SIM115
+                           errors="replace")
+                       if cap_path else nullcontext(None))
+            cap_index = 0
             reports = res["reports"]
-            for k, logs in enumerate(runs_logs):
-                all_logs_p.append(logs)
-                if k < n_reports:
-                    row = (_report_sink[first_report + k]
-                           if reports_file else reports[k])
-                    if reports_file:
-                        # The worker did not fold its chunk (the parent owns
-                        # the batch's one set of totals).
-                        _report_sink.fold(row)
-                    if _on_run is not None:
-                        _on_run(RunDone(first + k, row, logs,
-                                        caps[k] if k < len(caps) else None))
+            try:
+                with cap_src as source:
+                    for k, logs in enumerate(runs_logs):
+                        all_logs_p.append(logs)
+                        cap_run = None
+                        if source is not None:
+                            if cap_index < len(cap_counts):
+                                count = cap_counts[cap_index]
+                                cap_run = [
+                                    source.readline().rstrip("\n")
+                                    for _ in range(count)]
+                                cap_index += 1
+                        elif cap_index < len(caps):
+                            cap_run = caps[cap_index]
+                            cap_index += 1
+                        if _capacity_sink is not None and cap_run is not None:
+                            # the same file the sequential path writes: one
+                            # header, then each run followed by its marker
+                            if not cap_written[0]:
+                                _capacity_sink.append(
+                                    "SimulationTime        Flow       Capacity")
+                            cap_written[0] += 1
+                            _capacity_sink.extend(cap_run)
+                            _capacity_sink.extend([
+                                "", "*" * 30
+                                + f"End_of_Run_{cap_written[0]}"
+                                + "*" * 30, ""])
+                        if k < n_reports:
+                            row = (_report_sink[first_report + k]
+                                   if reports_file else reports[k])
+                            if reports_file:
+                                # The worker did not fold its chunk (the
+                                # parent owns the batch's one set of totals).
+                                _report_sink.fold(row)
+                            if _on_run is not None:
+                                _on_run(RunDone(first + k, row, logs, cap_run))
+            finally:
+                if cap_path:
+                    try:
+                        _os.remove(cap_path)
+                    except OSError:
+                        pass
             return done_runs
 
         _run_chunks_in_pool(

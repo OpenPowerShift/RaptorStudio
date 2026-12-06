@@ -243,7 +243,7 @@ _NODE_DOWN = ("red", "brown", "orange")
 
 
 def hier_time_shares(
-    runs: Sequence[Mapping[int, Mapping[str, float]]],
+    runs: Iterable[Mapping[int, Mapping[str, float]]],
 ) -> dict[int, dict[str, float]]:
     """Per hierarchy, the share of time it spent fully working, degraded
     and down, averaged over the runs (mean of ratios, as
@@ -258,26 +258,30 @@ def hier_time_shares(
     Returns `{hid: {"working", "degraded", "standby", "down",
     "availability", "runs"}}`: fractions of each run's time; the first
     four add to 1, and availability is working + degraded + standby."""
-    acc: dict[int, list[dict[str, float]]] = {}
+    keys = ("working", "degraded", "standby", "down", "availability")
+    sums: dict[int, dict[str, float]] = {}
+    counts: dict[int, int] = {}
     for run in runs:
         for hid, st in (run or {}).items():
             total = sum(float(st.get(k, 0.0)) for k in _NODE_UP + _NODE_DOWN)
             if total <= 0:
                 continue
             up = sum(float(st.get(k, 0.0)) for k in _NODE_UP)
-            acc.setdefault(hid, []).append({
-                "working": float(st.get("green", 0.0)) / total,
-                "degraded": float(st.get("yellow", 0.0)) / total,
-                "standby": float(st.get("blue", 0.0)) / total,
-                # down as Availability counts it: failed, in PM, or held
-                # down by a dependency -- so the four shares add to 1.
-                "down": (total - up) / total,
-                "availability": up / total,
-            })
-    keys = ("working", "degraded", "standby", "down", "availability")
+            # Accumulate the shares, not one dict per run: a 20,000-run
+            # batch with many hierarchies was O(runs x hierarchies) here.
+            entry = sums.setdefault(
+                hid, {k: 0.0 for k in keys})
+            entry["working"] += float(st.get("green", 0.0)) / total
+            entry["degraded"] += float(st.get("yellow", 0.0)) / total
+            entry["standby"] += float(st.get("blue", 0.0)) / total
+            # down as Availability counts it: failed, in PM, or held down
+            # by a dependency -- so the four shares add to 1.
+            entry["down"] += (total - up) / total
+            entry["availability"] += up / total
+            counts[hid] = counts.get(hid, 0) + 1
     out: dict[int, dict[str, float]] = {}
-    for hid, rows in acc.items():
-        n = len(rows)
-        out[hid] = {k: sum(r[k] for r in rows) / n for k in keys}
+    for hid, entry in sums.items():
+        n = counts[hid]
+        out[hid] = {k: entry[k] / n for k in keys}
         out[hid]["runs"] = n
     return out

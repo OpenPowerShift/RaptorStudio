@@ -317,9 +317,15 @@ class StatusSummaryMixin(_Base):
         self._ensure_summary_labels()
         if not report_data:
             return
+        # The status readouts only need the system-level scalars. A
+        # `RunBatch`'s compact rows have those; iterating the batch itself
+        # would load every run's spooled per-element detail, on every
+        # completed run (O(runs x elements) x O(runs)).
+        rows = (report_data.compact_rows()
+                if hasattr(report_data, "compact_rows") else report_data)
 
         def mean(getter):
-            vals = [v for v in (getter(d) for d in report_data) if v is not None]
+            vals = [v for v in (getter(d) for d in rows) if v is not None]
             return sum(vals) / len(vals) if vals else None
 
         c = active_colour()

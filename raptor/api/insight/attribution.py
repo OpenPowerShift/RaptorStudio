@@ -1390,22 +1390,138 @@ ATTRIBUTE_LABEL = "Working out what caused the downtime"
 _UNSET: Any = object()
 
 
-@dataclass
-class _ElementFold:
-    """One element's per-run values, in append order.
+class _RunningStat:
+    """A measure's count, mean, sample variance, minimum and maximum.
 
-    Arrays, not Python float objects: the same numbers `_element_row` would
-    have built, at eight bytes each, so a 20,000-run batch no longer keeps
-    20,000 dicts. `causes` and `alongside` are sums only (the report shows
-    their mean/share, never a per-run series).
+    Welford's recurrence instead of a per-run list: the fold then costs the
+    same at 20 runs as at 20,000, and the variance stays stable when the
+    values are large (simulation times, energies).
     """
 
+    __slots__ = ("_m2", "count", "maximum", "mean", "minimum")
+
+    def __init__(self) -> None:
+        self.count = 0
+        self.mean = 0.0
+        self._m2 = 0.0
+        self.minimum = math.inf
+        self.maximum = -math.inf
+
+    def add(self, value: float) -> None:
+        value = float(value)
+        self.count += 1
+        delta = value - self.mean
+        self.mean += delta / self.count
+        self._m2 += delta * (value - self.mean)
+        if value < self.minimum:
+            self.minimum = value
+        if value > self.maximum:
+            self.maximum = value
+
+    def add_zeroes(self, count: int) -> None:
+        """Add `count` zero samples (an element that first appeared late)."""
+        if count <= 0:
+            return
+        if self.count == 0:
+            self.count = count
+            self.minimum = self.maximum = 0.0
+            return
+        old_count = self.count
+        old_mean = self.mean
+        self.count = old_count + count
+        self._m2 += old_mean * old_mean * old_count * count / self.count
+        self.mean = old_mean * old_count / self.count
+        if self.minimum > 0.0:
+            self.minimum = 0.0
+        if self.maximum < 0.0:
+            self.maximum = 0.0
+
+    @property
+    def total(self) -> float:
+        return self.mean * self.count
+
+    def stat(self) -> dict[str, Any]:
+        if not self.count:
+            return {"mean": None, "sem": None, "min": None, "max": None, "n": 0}
+        sem = (math.sqrt(max(self._m2, 0.0) / (self.count - 1) / self.count)
+               if self.count > 1 else None)
+        return {"mean": self.mean, "sem": sem, "min": self.minimum,
+                "max": self.maximum, "n": self.count}
+
+
+class _RatioStatFold:
+    """Running `_ratio_stat`: the pooled share and its delta-method SEM.
+
+    Keeps the sums a ratio and its residual variance need, not the per-run
+    pairs, so an element's DTCI/DECI/FCI fold is O(1) in the run count.
+    """
+
+    __slots__ = (
+        "_max",
+        "_min",
+        "n",
+        "sum_x",
+        "sum_xx",
+        "sum_xy",
+        "sum_y",
+        "sum_yy",
+    )
+
+    def __init__(self) -> None:
+        self.n = 0
+        self.sum_x = self.sum_y = 0.0
+        self.sum_xx = self.sum_yy = self.sum_xy = 0.0
+        self._min = math.inf
+        self._max = -math.inf
+
+    def add(self, numerator: float, denominator: float) -> None:
+        denominator = float(denominator)
+        if denominator <= 0.0:
+            return
+        numerator = float(numerator)
+        self.n += 1
+        self.sum_x += denominator
+        self.sum_y += numerator
+        self.sum_xx += denominator * denominator
+        self.sum_yy += numerator * numerator
+        self.sum_xy += numerator * denominator
+        share = numerator / denominator
+        if share < self._min:
+            self._min = share
+        if share > self._max:
+            self._max = share
+
+    def add_zeroes(self, denominators: Sequence[float]) -> None:
+        for denominator in denominators:
+            self.add(0.0, denominator)
+
+    def stat(self) -> dict[str, Any]:
+        if not self.n or self.sum_x <= 0.0:
+            return {"mean": None, "sem": None, "min": None, "max": None, "n": 0}
+        ratio = self.sum_y / self.sum_x
+        sem = None
+        if self.n > 1:
+            residual = (self.sum_yy - 2.0 * ratio * self.sum_xy
+                        + ratio * ratio * self.sum_xx)
+            xbar = self.sum_x / self.n
+            sem = math.sqrt(max(residual, 0.0) / (self.n - 1) / self.n) / xbar
+        return {"mean": ratio, "sem": sem, "min": self._min,
+                "max": self._max, "n": self.n}
+
+
+@dataclass
+class _ElementFold:
+    """One element's figures, accumulated a run at a time."""
+
     name: str
-    red: array = field(default_factory=lambda: array("d"))
-    started: array = field(default_factory=lambda: array("d"))
-    failures: array = field(default_factory=lambda: array("d"))
-    holding: array = field(default_factory=lambda: array("d"))
-    own: array = field(default_factory=lambda: array("d"))
+    red: _RunningStat = field(default_factory=_RunningStat)
+    started: _RunningStat = field(default_factory=_RunningStat)
+    failures: _RunningStat = field(default_factory=_RunningStat)
+    holding: _RunningStat = field(default_factory=_RunningStat)
+    own: _RunningStat = field(default_factory=_RunningStat)
+    dtci: _RatioStatFold = field(default_factory=_RatioStatFold)
+    deci: _RatioStatFold = field(default_factory=_RatioStatFold)
+    fci: _RatioStatFold = field(default_factory=_RatioStatFold)
     causes: dict[str, float] = field(
         default_factory=lambda: {cause: 0.0 for cause in CAUSES})
     alongside: dict[tuple[Key, str], float] = field(default_factory=dict)
@@ -1413,26 +1529,300 @@ class _ElementFold:
 
 @dataclass
 class _CapacityFold:
-    """One element's lost-capacity values and causes across capacity runs."""
+    """One element's lost-capacity figures across capacity runs."""
 
-    lost: array = field(default_factory=lambda: array("d"))
-    dependents: array = field(default_factory=lambda: array("d"))
+    lost: _RunningStat = field(default_factory=_RunningStat)
+    dependents: _RunningStat = field(default_factory=_RunningStat)
+    share: _RatioStatFold = field(default_factory=_RatioStatFold)
     causes: dict[str, float] = field(default_factory=dict)
     standalone: float | None = None
+
+
+class _RollupFold:
+    """One hierarchy's or tag's downtime, folded as runs land."""
+
+    def __init__(self, keys: set[Key], *, per_run: bool,
+                 listed: bool = True) -> None:
+        self.keys = frozenset(keys)
+        self.per_run = per_run
+        self.listed = listed
+        self.red = _RunningStat()
+        self.dtci = _RatioStatFold()
+        self.red_values: array | None = array("d") if per_run else None
+        self.cause_sums: dict[str, float] = {
+            cause: 0.0 for cause in CAUSES}
+        self.phase_red_sum: dict[str, float] = {}
+        self.starters: set[Key] = set()
+
+    def add(self, trial: TrialAttribution, system_red: float) -> None:
+        red_value = 0.0
+        causes: dict[str, float] = {}
+        phase_red: dict[str, float] = {}
+        starters: set[Key] = set()
+        for key in self.keys:
+            rec = trial.initiated.get(key)
+            if rec is not None:
+                red_value += rec.red_time
+                starters.add(key)
+            for cause, value in trial.initiator_cause.get(key, {}).items():
+                causes[cause] = causes.get(cause, 0.0) + value
+            for phase, by_key in trial.phase_initiated.items():
+                phase_value = by_key.get(key)
+                if phase_value:
+                    phase_red[phase] = phase_red.get(phase, 0.0) + phase_value
+        self.add_values(red_value, system_red, causes=causes,
+                        phase_red=phase_red, starters=starters)
+
+    def add_values(self, red_value: float, system_red: float, *,
+                   causes: dict[str, float] | None = None,
+                   phase_red: dict[str, float] | None = None,
+                   starters: set[Key] | None = None) -> None:
+        """Add one run's already-summed contribution (the fold maps each
+        element to the hierarchies/tags above it, so it does not walk every
+        hierarchy's whole member list once a run)."""
+        self.red.add(red_value)
+        self.dtci.add(red_value, system_red)
+        if self.red_values is not None:
+            self.red_values.append(red_value)
+        if starters:
+            self.starters.update(starters)
+        for cause, value in (causes or {}).items():
+            if cause in self.cause_sums:
+                self.cause_sums[cause] += value
+        for phase, value in (phase_red or {}).items():
+            if value:
+                self.phase_red_sum[phase] = (
+                    self.phase_red_sum.get(phase, 0.0) + value)
+
+    def result(self, names: dict[Key, str], phase_names: list[str],
+               system_red: Sequence[float], runs: int,
+               any_system_red: bool) -> dict[str, Any]:
+        n = runs
+        causes = ({cause: value / n for cause, value in self.cause_sums.items()
+                   if value > 0} if n else {})
+        total = sum(causes.values())
+        if total:
+            causes = prune_causes({cause: value / total
+                                   for cause, value in causes.items()})
+            total = 1.0
+        share = (self.dtci.stat() if any_system_red
+                 else _zero_stat(n))
+        if not self.red.total and share.get("mean") is None:
+            share = _zero_stat(n)
+        phase_red = {
+            name: self.phase_red_sum.get(name, 0.0) / n if n else 0.0
+            for name in phase_names
+        }
+        phase_total = sum(phase_red.values())
+        row: dict[str, Any] = {
+            "member_count": len(self.keys),
+            "starter_count": len(self.starters),
+            # Kept for callers that read the old field: it was the number
+            # of elements that started an outage, not the membership count.
+            "elements": len(self.starters),
+            "dtci": share, "red_time": self.red.stat(),
+            "causes": ({cause: value / total for cause, value in causes.items()}
+                       if total else {}),
+            "main_cause": (max(causes, key=lambda cause: causes[cause])
+                           if causes else None),
+            "phase_red": phase_red,
+            "phase_shares": ({name: value / phase_total
+                              for name, value in phase_red.items()}
+                             if phase_total else {}),
+        }
+        if self.listed:
+            row["members"] = [{"kind": key[0], "id": key[1]}
+                              for key in sorted(self.keys)]
+            row["starters"] = [{"kind": key[0], "id": key[1]}
+                               for key in sorted(self.starters)]
+        if self.per_run:
+            assert self.red_values is not None
+            row["trials"] = [
+                {"red_time": value,
+                 "dtci": (value / account if account > 0.0 else 0.0),
+                 "system_red_time": account}
+                for value, account in zip(self.red_values, system_red,
+                                          strict=True)]
+        return row
+
+
+class _PhaseFold:
+    """One mission phase's time and downtime, folded as runs land."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.time_values: array = array("d")
+        self.red_values: array = array("d")
+        self.drivers: dict[Key, float] = {}
+        self.causes: dict[str, float] = {}
+
+    def add(self, trial: TrialAttribution, previous_runs: int) -> None:
+        if len(self.time_values) < previous_runs:
+            self.time_values.extend([0.0] * (previous_runs
+                                             - len(self.time_values)))
+            self.red_values.extend([0.0] * (previous_runs
+                                            - len(self.red_values)))
+        self.time_values.append(trial.phase_time.get(self.name, 0.0))
+        self.red_values.append(trial.phase_red.get(self.name, 0.0))
+        for key, value in trial.phase_initiated.get(self.name, {}).items():
+            self.drivers[key] = self.drivers.get(key, 0.0) + value
+        for cause, value in trial.phase_cause.get(self.name, {}).items():
+            self.causes[cause] = self.causes.get(cause, 0.0) + value
+
+
+@dataclass
+class _MissionElement:
+    red: _RunningStat = field(default_factory=_RunningStat)
+    started: _RunningStat = field(default_factory=_RunningStat)
+    failed: _RunningStat = field(default_factory=_RunningStat)
+    dtci: _RatioStatFold = field(default_factory=_RatioStatFold)
+    deci: _RatioStatFold = field(default_factory=_RatioStatFold)
+    fci: _RatioStatFold = field(default_factory=_RatioStatFold)
+    causes: dict[str, float] = field(default_factory=dict)
+
+
+class _MissionFold:
+    """The mission-only attribution (`mission_scope`), folded per run."""
+
+    def __init__(self, phases: list[dict[str, Any]]) -> None:
+        self.excluded = [str(p["name"]) for p in phases
+                         if p.get("mission") is False]
+        self.names = [str(p["name"]) for p in phases
+                      if p.get("mission") is not False]
+        self.red: array = array("d")
+        self.time: array = array("d")
+        self.outages: array = array("d")
+        self.failures: array = array("d")
+        self.elements: dict[Key, _MissionElement] = {}
+        self.cause_sums: dict[str, float] = {}
+        self.runs_with_outage = 0
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.excluded)
+
+    def add(self, trial: TrialAttribution) -> None:  # noqa: C901
+        mission = self.names
+        red = sum(trial.phase_red.get(name, 0.0) for name in mission)
+        time = sum(trial.phase_time.get(name, 0.0) for name in mission)
+        outages = float(sum(sum(trial.phase_started.get(name, {}).values())
+                            for name in mission))
+        failures = float(sum(sum(trial.phase_failures.get(name, {}).values())
+                             for name in mission))
+        self.red.append(red)
+        self.time.append(time)
+        self.outages.append(outages)
+        self.failures.append(failures)
+        if outages:
+            self.runs_with_outage += 1
+        for name in mission:
+            for cause, value in trial.phase_cause.get(name, {}).items():
+                self.cause_sums[cause] = self.cause_sums.get(cause, 0.0) + value
+
+        present: set[Key] = set()
+        for name in mission:
+            present |= set(trial.phase_initiated.get(name, {}))
+            present |= set(trial.phase_started.get(name, {}))
+        previous = len(self.red) - 1
+        for key in present:
+            data = self.elements.get(key)
+            if data is None:
+                data = self.elements[key] = _MissionElement()
+                data.red.add_zeroes(previous)
+                data.started.add_zeroes(previous)
+                data.failed.add_zeroes(previous)
+                data.dtci.add_zeroes(self.red[:previous])
+                data.deci.add_zeroes(self.outages[:previous])
+                data.fci.add_zeroes(self.failures[:previous])
+            mine = float(sum(trial.phase_initiated.get(name, {}).get(key, 0.0)
+                             for name in mission))
+            started = float(sum(trial.phase_started.get(name, {}).get(key, 0.0)
+                                for name in mission))
+            failed = float(sum(trial.phase_failures.get(name, {}).get(key, 0.0)
+                               for name in mission))
+            data.red.add(mine)
+            data.started.add(started)
+            data.failed.add(failed)
+            data.dtci.add(mine, red)
+            data.deci.add(started, outages)
+            data.fci.add(failed, failures)
+            for name in mission:
+                for cause, value in (trial.phase_initiator_cause
+                                     .get(name, {}).get(key, {}).items()):
+                    data.causes[cause] = data.causes.get(cause, 0.0) + value
+        for key, data in self.elements.items():
+            if key in present:
+                continue
+            data.red.add(0.0)
+            data.started.add(0.0)
+            data.failed.add(0.0)
+            data.dtci.add(0.0, red)
+            data.deci.add(0.0, outages)
+            data.fci.add(0.0, failures)
+
+    def result(self, names: dict[Key, str], all_red: float,
+               runs: int) -> dict[str, Any] | None:
+        if not self.enabled:
+            return None
+        elements: list[dict[str, Any]] = []
+        for key in sorted(self.elements):
+            data = self.elements[key]
+            causes = {cause: value for cause, value in data.causes.items()
+                      if value > 0}
+            whole = sum(causes.values())
+            shares = (prune_causes({cause: value / whole
+                                    for cause, value in causes.items()})
+                      if whole else {})
+            elements.append({
+                "kind": key[0], "id": key[1], "name": _label(key, names),
+                "dtci": data.dtci.stat(),
+                "deci": data.deci.stat(),
+                "fci": data.fci.stat(),
+                "red_time": data.red.stat(), "outages": data.started.stat(),
+                "causes": shares,
+                "main_cause": (max(shares, key=lambda cause: shares[cause])
+                               if shares else None),
+            })
+        elements.sort(key=lambda e: (-(e["red_time"]["mean"] or 0.0),
+                                     e["name"]))
+        cause_total = sum(self.cause_sums.values())
+        mission_red = sum(self.red)
+        mission_time = sum(self.time)
+        return {
+            "phases": sorted(self.names), "excluded": self.excluded,
+            # the share of ALL downtime the mission view leaves out
+            "excluded_share": (1.0 - mission_red / all_red
+                               if all_red > 0 else 0.0),
+            "availability": (1.0 - mission_red / mission_time
+                             if mission_time > 0 else None),
+            "runs_with_outage": self.runs_with_outage,
+            "system": {"red_time": _stat(self.red),
+                       "outages": _stat(self.outages),
+                       "failure_outages": _stat(self.failures),
+                       "span": _stat(self.time)},
+            "elements": elements,
+            "causes": ({cause: value / cause_total
+                        for cause, value in self.cause_sums.items()
+                        if value > 0} if cause_total else {}),
+            "runs": runs,
+        }
 
 
 class AttributionFold:
     """Fold `TrialAttribution`s as they arrive, for `aggregate`'s output.
 
-    Only the common attribution shape is folded here: no capacity tracks,
-    phases, hierarchies or tags. `BatchAttribution` falls back to keeping
-    trials for those, because their roll-ups need the per-trial membership
-    maps. The folded fields are exactly `_element_row`'s: system totals,
-    each element's red/outage/failure/held/own values, causes and
-    alongside shares. The outage intervals still come from the spool.
+    Everything that used to force the caller to keep every trial's
+    per-element maps is folded here: the flat element figures, capacity
+    lost-energy, and the phase, hierarchy and tag roll-ups. Each element
+    keeps running statistics rather than a per-run array; a hierarchy/tag
+    keeps only its per-run red time (one number a run, for the dot plots).
+    The outage intervals still come from the spool.
     """
 
-    def __init__(self, *, capacity_mode: bool = False) -> None:
+    def __init__(self, *, capacity_mode: bool = False,
+                 phases: list[dict[str, Any]] | None = None,
+                 hierarchies: dict[str, Any] | None = None,
+                 tags: dict[str, Any] | None = None) -> None:
         self.capacity_mode = capacity_mode
         self.outage_keys: set[Key] = set()
         self.capacity_keys: set[Key] = set()
@@ -1453,15 +1843,135 @@ class AttributionFold:
         self.capacity_lost: array = array("d")
         self.capacity_delivered: array = array("d")
         self.capacity_elements: dict[Key, _CapacityFold] = {}
-        self.capacity_causes: dict[str, array] = {}
+        self.capacity_causes: dict[str, _RunningStat] = {}
         self.capacity_notes: list[str] = []
 
+        # Phases, hierarchies and tags used to force the caller to keep every
+        # trial's per-element maps until the batch ended. Fold their roll-ups
+        # here instead; only the hierarchy/tag per-run *series* (one number a
+        # run) survives, which is what their charts read.
+        self.phase_model = list(phases or [])
+        self.phase_mission = {str(p["name"]): p.get("mission", True)
+                              for p in self.phase_model}
+        self.phase_row_order: list[str] = [
+            str(p["name"]) for p in self.phase_model]
+        self.phase_rows: dict[str, _PhaseFold] = {
+            name: _PhaseFold(name) for name in self.phase_row_order}
+        self.all_phase_red = 0.0
+        self.rollup_phase_order: list[str] = list(self.phase_row_order)
+        self._rollup_phases = set(self.rollup_phase_order)
+        self.mission = (_MissionFold(self.phase_model)
+                        if self.phase_model else None)
+
+        self.hierarchies = hierarchies
+        self.hierarchy_rollups: dict[int, _RollupFold] = {}
+        self.hierarchy_names: dict[int, str] = {}
+        self.hierarchy_parent: dict[int, int] = {}
+        self.hierarchy_paths: dict[int, list[str]] = {}
+        self.hierarchy_direct: dict[int, set[Key]] = {}
+        self.hierarchy_children: dict[int, list[int]] = {}
+        self.hierarchy_of_key: dict[Key, list[int]] = {}
+        if hierarchies:
+            self._build_hierarchies(hierarchies)
+
+        self.tags = tags
+        self.tag_rollups: dict[str, _RollupFold] = {}
+        self.tag_within: dict[tuple[str, int], _RollupFold] = {}
+        self.tag_numbers: dict[str, int] = {}
+        self.tag_order: list[str] = []
+        self.tag_of_key: dict[Key, list[str]] = {}
+        self.tag_within_of_key: dict[Key, list[tuple[str, int]]] = {}
+        if tags:
+            self._build_tags(tags)
+
+    # -- set-up ---------------------------------------------------------
+    def _build_hierarchies(self, hierarchies: dict[str, Any]) -> None:  # noqa: C901
+        names = hierarchies.get("names") or {}
+        parent = hierarchies.get("parent") or {}
+        members = hierarchies.get("members")
+        if not members:
+            def chain(hid: int) -> list[int]:
+                out: list[int] = []
+                while hid and hid not in out and len(out) < 16:
+                    out.append(hid)
+                    hid = parent.get(hid, 0)
+                return out
+            members = {hid: set() for hid in names}
+            for key, hid in (hierarchies.get("of") or {}).items():
+                for ancestor in chain(hid):
+                    members.setdefault(ancestor, set()).add(key)
+        direct = hierarchies.get("direct")
+        if not direct:
+            direct = {hid: set() for hid in names}
+            for key, hid in (hierarchies.get("of") or {}).items():
+                direct.setdefault(hid, set()).add(key)
+        paths = hierarchies.get("paths") or {}
+
+        def path_of(hid: int) -> list[str]:
+            if hid in paths:
+                return list(paths[hid])
+            out: list[int] = []
+            while hid and hid not in out and len(out) < 16:
+                out.append(hid)
+                hid = parent.get(hid, 0)
+            return [str(names.get(part, part)) for part in reversed(out)]
+
+        self.hierarchy_names = {int(k): str(v) for k, v in names.items()}
+        self.hierarchy_parent = {int(k): int(v)
+                                 for k, v in parent.items()}
+        self.hierarchy_direct = {
+            int(hid): set(keys) for hid, keys in direct.items()}
+        self.hierarchy_children = {
+            int(hid): [int(child) for child in kids]
+            for hid, kids in (hierarchies.get("children") or {}).items()}
+        for hid, keys in members.items():
+            hid = int(hid)
+            if not keys:
+                continue
+            key_set = set(keys)
+            self.hierarchy_paths[hid] = path_of(hid)
+            self.hierarchy_rollups[hid] = _RollupFold(
+                key_set, per_run=True)
+            for key in key_set:
+                self.hierarchy_of_key.setdefault(key, []).append(hid)
+
+    def _build_tags(self, tags: dict[str, Any]) -> None:
+        self.tag_order = sorted(tags.get("members") or {},
+                                key=str.casefold)
+        self.tag_numbers = _tag_keys(self.tag_order)
+        of = (self.hierarchies or {}).get("of") or {}
+        parent = (self.hierarchies or {}).get("parent") or {}
+        for tag in self.tag_order:
+            keys = set(tags["members"].get(tag) or ())
+            self.tag_rollups[tag] = _RollupFold(keys, per_run=True)
+            for key in keys:
+                self.tag_of_key.setdefault(key, []).append(tag)
+            inside: dict[int, set[Key]] = {}
+            for key in keys:
+                hid = int(of.get(key, 0) or 0)
+                seen: set[int] = set()
+                while hid and hid not in seen:
+                    seen.add(hid)
+                    inside.setdefault(hid, set()).add(key)
+                    hid = int(parent.get(hid, 0) or 0)
+            for hid, members in inside.items():
+                self.tag_within[(tag, hid)] = _RollupFold(
+                    members, per_run=False)
+                for key in members:
+                    self.tag_within_of_key.setdefault(
+                        key, []).append((tag, hid))
+
+    # -- one run ---------------------------------------------------------
     def add(self, trial: TrialAttribution) -> None:
         self._add_run_scalars(trial)
         self._add_elements(trial)
         if trial.capacity is not None:
             self._ensure_capacity_elements(trial)
             self._add_capacity(trial.capacity)
+        self._add_phases(trial)
+        if self.mission is not None and self.mission.enabled:
+            self.mission.add(trial)
+        self._add_rollups(trial)
 
     def _add_run_scalars(self, trial: TrialAttribution) -> None:
         self.names.update(trial.names)
@@ -1478,34 +1988,53 @@ class AttributionFold:
             if cause in self.cause_totals:
                 self.cause_totals[cause] += value
 
+    def _new_element(self, key: Key, trial: TrialAttribution, *,
+                     zero_runs: int, own_zeroes: int) -> _ElementFold:
+        data = _ElementFold(
+            str(trial.names.get(key, _label(key, trial.names))))
+        data.red.add_zeroes(zero_runs)
+        data.started.add_zeroes(zero_runs)
+        data.failures.add_zeroes(zero_runs)
+        data.holding.add_zeroes(zero_runs)
+        data.dtci.add_zeroes(self.system_red[:zero_runs])
+        data.deci.add_zeroes(self.system_outages[:zero_runs])
+        data.fci.add_zeroes(self.system_failures[:zero_runs])
+        data.own.add_zeroes(own_zeroes)
+        self.elements[key] = data
+        return data
+
     def _add_elements(self, trial: TrialAttribution) -> None:
         has_span = trial.span > 0.0
         present = set(trial.initiated) | set(trial.holding)
         self.outage_keys.update(present)
         if self.capacity_mode:
             present |= set(trial.own_time)
+        system_red = self.system_red[-1]
+        system_outages = self.system_outages[-1]
+        system_failures = self.system_failures[-1]
         for key in present:
             data = self.elements.get(key)
             if data is None:
-                data = self.elements[key] = _ElementFold(
-                    str(trial.names.get(key, _label(key, trial.names))))
-                data.red.extend([0.0] * (self.runs - 1))
-                data.started.extend([0.0] * (self.runs - 1))
-                data.failures.extend([0.0] * (self.runs - 1))
-                data.holding.extend([0.0] * (self.runs - 1))
-                data.own.extend([0.0] * self.span_runs_before(has_span))
-            self._add_element(data, key, trial, has_span)
+                data = self._new_element(
+                    key, trial, zero_runs=self.runs - 1,
+                    own_zeroes=self.span_runs_before(has_span))
+            self._add_element(data, key, trial, has_span, system_red,
+                              system_outages, system_failures)
         for key, data in self.elements.items():
-            if key not in present:
-                data.red.append(0.0)
-                data.started.append(0.0)
-                data.failures.append(0.0)
-                data.holding.append(0.0)
-                if has_span:
-                    own = trial.own_time.get(key, {})
-                    data.own.append(
-                        sum(v for state, v in own.items()
-                            if state not in _NOT_DOWN) / trial.span)
+            if key in present:
+                continue
+            data.red.add(0.0)
+            data.started.add(0.0)
+            data.failures.add(0.0)
+            data.holding.add(0.0)
+            data.dtci.add(0.0, system_red)
+            data.deci.add(0.0, system_outages)
+            data.fci.add(0.0, system_failures)
+            if has_span:
+                own = trial.own_time.get(key, {})
+                data.own.add(
+                    sum(v for state, v in own.items()
+                        if state not in _NOT_DOWN) / trial.span)
 
     def _ensure_capacity_elements(self, trial: TrialAttribution) -> None:
         cap = trial.capacity
@@ -1514,13 +2043,8 @@ class AttributionFold:
         for key in keys:
             if key in self.elements:
                 continue
-            data = self.elements[key] = _ElementFold(
-                str(trial.names.get(key, _label(key, trial.names))))
-            data.red.extend([0.0] * self.runs)
-            data.started.extend([0.0] * self.runs)
-            data.failures.extend([0.0] * self.runs)
-            data.holding.extend([0.0] * self.runs)
-            data.own.extend([0.0] * self.span_runs)
+            self._new_element(key, trial, zero_runs=self.runs,
+                              own_zeroes=self.span_runs)
 
     def _add_capacity(self, cap: Any) -> None:
         self.capacity_runs += 1
@@ -1533,36 +2057,105 @@ class AttributionFold:
         for key in keys:
             self._add_capacity_element(key, cap)
         self._fill_missing_capacity(keys)
-        for cause, values in cap.by_cause.items():
-            arr = self.capacity_causes.get(cause)
-            if arr is None:
-                arr = self.capacity_causes[cause] = array(
-                    "d", [0.0] * (self.capacity_runs - 1))
-            arr.append(values)
-        for cause, arr in self.capacity_causes.items():
+        for cause, value in cap.by_cause.items():
+            stat = self.capacity_causes.get(cause)
+            if stat is None:
+                stat = self.capacity_causes[cause] = _RunningStat()
+                stat.add_zeroes(self.capacity_runs - 1)
+            stat.add(value)
+        for cause, stat in self.capacity_causes.items():
             if cause not in cap.by_cause:
-                arr.append(0.0)
+                stat.add(0.0)
         for note in cap.notes:
             if note not in self.capacity_notes:
                 self.capacity_notes.append(note)
 
     def _fill_missing_capacity(self, keys: set[Key]) -> None:
+        lost = self.capacity_lost[-1]
         for key, data in self.capacity_elements.items():
             if key not in keys:
-                data.lost.append(0.0)
-                data.dependents.append(0.0)
+                data.lost.add(0.0)
+                data.dependents.add(0.0)
+                data.share.add(0.0, lost)
 
     def _add_capacity_element(self, key: Key, cap: Any) -> None:
         data = self.capacity_elements.get(key)
         if data is None:
             data = self.capacity_elements[key] = _CapacityFold()
-            data.lost.extend([0.0] * (self.capacity_runs - 1))
-            data.dependents.extend([0.0] * (self.capacity_runs - 1))
+            data.lost.add_zeroes(self.capacity_runs - 1)
+            data.dependents.add_zeroes(self.capacity_runs - 1)
+            data.share.add_zeroes(self.capacity_lost[:self.capacity_runs - 1])
             data.standalone = cap.standalone.get(key)
-        data.lost.append(cap.by_element.get(key, 0.0))
-        data.dependents.append(cap.through_dependents.get(key, 0.0))
+        data.lost.add(cap.by_element.get(key, 0.0))
+        data.dependents.add(cap.through_dependents.get(key, 0.0))
+        data.share.add(cap.by_element.get(key, 0.0),
+                       self.capacity_lost[-1])
         for cause, amount in (cap.element_causes.get(key) or {}).items():
             data.causes[cause] = data.causes.get(cause, 0.0) + amount
+
+    def _add_phases(self, trial: TrialAttribution) -> None:
+        previous = self.runs - 1
+        for name in trial.phase_time:
+            if name not in self.phase_rows:
+                self.phase_rows[name] = _PhaseFold(name)
+                self.phase_row_order.append(name)
+        for record in self.phase_rows.values():
+            record.add(trial, previous)
+        self.all_phase_red += sum(trial.phase_red.values())
+
+    def _add_rollups(self, trial: TrialAttribution) -> None:  # noqa: C901
+        for phase in trial.phase_initiated:
+            if phase not in self._rollup_phases:
+                self._rollup_phases.add(phase)
+                self.rollup_phase_order.append(phase)
+        system_red = self.system_red[-1]
+        # Map each active element to the hierarchy/tag rows above it, rather
+        # than walking every row's whole member list once a run (which was
+        # O(runs x members) for nested hierarchies).
+        active: dict[Any, list[Any]] = {}
+
+        def add_to(names: Any, key: Key, rec: Initiated | None,
+                   causes: dict[str, float],
+                   phase_red: dict[str, float]) -> None:
+            for name in names:
+                item = active.get(name)
+                if item is None:
+                    item = active[name] = [0.0, {}, {}, set()]
+                if rec is not None:
+                    item[0] += rec.red_time
+                    item[3].add(key)
+                for cause, value in causes.items():
+                    item[1][cause] = item[1].get(cause, 0.0) + value
+                for phase, value in phase_red.items():
+                    item[2][phase] = item[2].get(phase, 0.0) + value
+
+        keys: set[Key] = set(trial.initiated) | set(trial.initiator_cause)
+        for by_key in trial.phase_initiated.values():
+            keys.update(by_key)
+        for key in keys:
+            causes = trial.initiator_cause.get(key) or {}
+            phase_red: dict[str, float] = {}
+            for phase, by_key in trial.phase_initiated.items():
+                value = by_key.get(key)
+                if value:
+                    phase_red[phase] = value
+            rec = trial.initiated.get(key)
+            add_to(self.hierarchy_of_key.get(key, ()), key, rec,
+                   causes, phase_red)
+            add_to(self.tag_of_key.get(key, ()), key, rec,
+                   causes, phase_red)
+            add_to(self.tag_within_of_key.get(key, ()), key, rec,
+                   causes, phase_red)
+
+        for records in (self.hierarchy_rollups, self.tag_rollups,
+                        self.tag_within):
+            for name, record in records.items():
+                item = active.get(name)
+                if item is None:
+                    record.add_values(0.0, system_red)
+                else:
+                    record.add_values(item[0], system_red, causes=item[1],
+                                      phase_red=item[2], starters=item[3])
 
     def _capacity_result(self, names: dict[Key, str]) -> dict[str, Any] | None:
         if not self.capacity_runs:
@@ -1578,9 +2171,9 @@ class AttributionFold:
             rows.append({
                 "kind": key[0], "id": key[1],
                 "name": names.get(key, "(no single element)"),
-                "lost_energy": _stat(data.lost),
-                "share": _ratio_stat(data.lost, self.capacity_lost),
-                "through_dependents": _stat(data.dependents),
+                "lost_energy": data.lost.stat(),
+                "share": data.share.stat(),
+                "through_dependents": data.dependents.stat(),
                 "standalone": data.standalone,
                 "causes": own,
                 "main_cause": max(own, key=lambda c: own[c]) if own else None,
@@ -1593,22 +2186,27 @@ class AttributionFold:
             "lost_energy": _stat(self.capacity_lost),
             "delivered_energy": _stat(self.capacity_delivered),
             "elements": rows,
-            "causes": {cause: _stat(values)
-                       for cause, values in sorted(self.capacity_causes.items())},
+            "causes": {cause: stat.stat()
+                       for cause, stat in sorted(self.capacity_causes.items())},
             "notes": list(self.capacity_notes),
         }
 
     @staticmethod
     def _add_element(data: _ElementFold, key: Key,
-                     trial: TrialAttribution, has_span: bool) -> None:
+                     trial: TrialAttribution, has_span: bool,
+                     system_red: float, system_outages: float,
+                     system_failures: float) -> None:
         rec = trial.initiated.get(key, Initiated())
-        data.red.append(rec.red_time)
-        data.started.append(float(rec.outages))
-        data.failures.append(float(rec.failures))
-        data.holding.append(trial.holding.get(key, 0.0))
+        data.red.add(rec.red_time)
+        data.started.add(float(rec.outages))
+        data.failures.add(float(rec.failures))
+        data.holding.add(trial.holding.get(key, 0.0))
+        data.dtci.add(rec.red_time, system_red)
+        data.deci.add(float(rec.outages), system_outages)
+        data.fci.add(float(rec.failures), system_failures)
         if has_span:
             own = trial.own_time.get(key, {})
-            data.own.append(
+            data.own.add(
                 sum(v for state, v in own.items()
                     if state not in _NOT_DOWN) / trial.span)
         mine = trial.initiator_cause.get(key, {})
@@ -1622,8 +2220,95 @@ class AttributionFold:
         a positive span (the new element has 0.0 in all of them)."""
         return self.span_runs - (1 if current_has_span else 0)
 
-    def result(self) -> dict[str, Any]:
+    def _phase_result(self, names: dict[Key, str]) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        for name in self.phase_row_order:
+            record = self.phase_rows[name]
+            red = sum(record.red_values)
+            cause_total = sum(record.causes.values())
+            top = sorted(record.drivers.items(),
+                         key=lambda kv: (-kv[1], _label(kv[0], names)))[:PHASE_TOP]
+            avail_stat = _ratio_stat(record.red_values, record.time_values)
+            share_stat = _ratio_stat(record.red_values, self.system_red)
+            rows.append({
+                "name": name,
+                "mission": self.phase_mission.get(name),
+                "time": _stat(record.time_values),
+                "red_time": _stat(record.red_values),
+                "availability": (1.0 - avail_stat["mean"]
+                                 if avail_stat["mean"] is not None else None),
+                "availability_sem": avail_stat["sem"],
+                "share_of_downtime": (red / self.all_phase_red
+                                      if self.all_phase_red > 0 else 0.0),
+                "share_sem": share_stat["sem"],
+                "drivers": [{"name": _label(key, names), "kind": key[0],
+                             "id": key[1],
+                             "share": value / red if red > 0 else 0.0}
+                            for key, value in top],
+                "causes": ({cause: amount / cause_total
+                            for cause, amount in record.causes.items()
+                            if amount > 0} if cause_total else {}),
+            })
+        return rows
+
+    def _hierarchy_result(self, names: dict[Key, str],
+                          any_system_red: bool) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        for hid, record in self.hierarchy_rollups.items():
+            own = self.hierarchy_direct.get(hid, set())
+            row = record.result(names, self.rollup_phase_order,
+                                self.system_red, self.runs, any_system_red)
+            rows.append({
+                "kind": "hier", "id": hid,
+                "name": self.hierarchy_names.get(hid, f"Hierarchy {hid}"),
+                "path": list(self.hierarchy_paths.get(hid, [])),
+                "depth": len(self.hierarchy_paths.get(hid, [])),
+                "parent": self.hierarchy_parent.get(hid, 0),
+                **row,
+                "direct_members": [{"kind": key[0], "id": key[1]}
+                                   for key in sorted(own)],
+                "direct_count": len(own),
+                "child_ids": list(self.hierarchy_children.get(hid) or []),
+            })
+        rows.sort(key=lambda r: (-(r["dtci"]["mean"] or 0.0), r["name"]))
+        return rows
+
+    def _tag_result(self, names: dict[Key, str],
+                    any_system_red: bool
+                    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        tags = self.tags or {}
+        rows: list[dict[str, Any]] = []
+        within: list[dict[str, Any]] = []
+        for tag in self.tag_order:
+            number = self.tag_numbers[tag]
+            base = {"kind": "tag", "tag": tag,
+                    "colour": (tags.get("colours") or {}).get(tag, ""),
+                    "description": (tags.get("descriptions") or {}).get(tag, "")}
+            row = self.tag_rollups[tag].result(
+                names, self.rollup_phase_order, self.system_red,
+                self.runs, any_system_red)
+            rows.append({**base, "id": -number, "name": tag,
+                         "path": [f"Tag: {tag}"], "depth": 1, "parent": -1,
+                         "within": 0, **row})
+            for (tag_name, hid), record in self.tag_within.items():
+                if tag_name != tag:
+                    continue
+                path = list(self.hierarchy_paths.get(hid, []))
+                within.append({
+                    **base,
+                    "id": -(TAG_WITHIN_BASE * number + hid),
+                    "name": tag, "path": [*path, f"Tag: {tag}"],
+                    "depth": len(path) + 1, "parent": -1, "within": hid,
+                    **record.result(names, self.rollup_phase_order,
+                                    self.system_red, self.runs,
+                                    any_system_red),
+                })
+        rows.sort(key=lambda r: (-(r["dtci"]["mean"] or 0.0), str(r["name"])))
+        return rows, within
+
+    def result(self) -> dict[str, Any]:  # noqa: C901
         names = distinct_names(self.names)
+        any_system_red = any(self.system_red)
         elements: list[dict[str, Any]] = []
         for key in sorted(self.outage_keys | self.capacity_keys):
             data = self.elements[key]
@@ -1637,7 +2322,7 @@ class AttributionFold:
                     {cause: value / total_cause
                      for cause, value in rec_causes.items()})
                 total_cause = 1.0
-            own_red = sum(data.red)
+            own_red = data.red.total
             together = data.alongside
             alongside = [
                 {"element": _label(other, names), "kind": other[0],
@@ -1650,13 +2335,13 @@ class AttributionFold:
                 "alongside": alongside,
                 "kind": key[0], "id": key[1],
                 "name": _label(key, names),
-                "dtci": _ratio_stat(data.red, self.system_red),
-                "deci": _ratio_stat(data.started, self.system_outages),
-                "fci": _ratio_stat(data.failures, self.system_failures),
-                "red_time": _stat(data.red),
-                "outages": _stat(data.started),
-                "holding": _stat(data.holding),
-                "own_unavailability": _stat(data.own),
+                "dtci": data.dtci.stat(),
+                "deci": data.deci.stat(),
+                "fci": data.fci.stat(),
+                "red_time": data.red.stat(),
+                "outages": data.started.stat(),
+                "holding": data.holding.stat(),
+                "own_unavailability": data.own.stat(),
                 "causes": ({cause: value / total_cause
                             for cause, value in rec_causes.items()}
                            if total_cause else {}),
@@ -1696,6 +2381,21 @@ class AttributionFold:
             "outage_durations": {},
             "sequences": [],
         }
+        phases = self._phase_result(names) if self.phase_rows else []
+        if phases:
+            result["phases"] = phases
+            if self.mission is not None:
+                mission = self.mission.result(names, sum(self.system_red),
+                                              self.runs)
+                if mission is not None:
+                    result["mission"] = mission
+        if self.hierarchy_rollups:
+            result["hierarchies"] = self._hierarchy_result(
+                names, any_system_red)
+        if self.tag_rollups:
+            result["tags"], result["tag_within"] = self._tag_result(
+                names, any_system_red)
+            result["tag_signature"] = (self.tags or {}).get("signature", "")
         if capacity is not None:
             result["capacity"] = capacity
         return result
@@ -1706,10 +2406,9 @@ class BatchAttribution:
 
     `add(RunDone)` replays a run's event log as the run finishes (it is
     `runner.run_simulation_with_reports`'s `on_run` hook), so that at the end
-    of the batch only `result()` is left. Each trial's per-element figures
-    fold into `AttributionFold` as it lands; capacity lost-energy is folded
-    too, and a model with phases, hierarchies or tags keeps only the
-    membership maps those roll-ups read (not `own_time`/`alongside`/names).
+    of the batch only `result()` is left. Each trial's per-element figures,
+    capacity lost-energy and the phase/hierarchy/tag roll-ups fold into
+    `AttributionFold` as it lands, so every trial's maps can be dropped.
     The numbers are exactly those of a replay of the whole batch afterwards
     (`attribute_batch` without `folded`, which runs on this class too).
 
@@ -1762,12 +2461,12 @@ class BatchAttribution:
                 log.exception("lost-capacity split failed")
         self._tracks: list[Any] = []    # parsed flow rows, per run with any
         self._waiting: list[tuple[int, list[Any]]] = []
-        # A flat model with no capacity/phases/hierarchies/tags needs only
-        # the per-element totals; fold them as the runs land instead of
-        # keeping every trial's maps. Optional roll-ups fall back to the
-        # full trial list.
-        self._fold = (AttributionFold(capacity_mode=capacity)
-                      if rbd is not None else None)
+        # One accumulator for every shape: the flat per-element figures and
+        # the phase/hierarchy/tag roll-ups. Their per-run maps can then be
+        # dropped from each trial as it lands.
+        self._fold = AttributionFold(
+            capacity_mode=capacity, phases=self.phases,
+            hierarchies=self.hierarchies, tags=self.tags)
 
     # -- one run ---------------------------------------------------------
     def add_trial(self, lines: Iterable[Any],
@@ -1776,18 +2475,9 @@ class BatchAttribution:
         from raptor.api.progress import check, report
         check(self.abort)
         trial = attribute_trial(lines, self.start_stats, capacity, self.phases)
-        if self._fold is not None:
-            self._fold.add(trial)
+        self._fold.add(trial)
         self.extras.write(trial.take_extras())
-        if self._fold is not None:
-            optional: frozenset[str] = frozenset()
-            if self.phases or self.hierarchies or self.tags:
-                optional = frozenset({
-                    "initiated", "initiator_cause",
-                    "phase_time", "phase_red", "phase_initiated",
-                    "phase_cause", "phase_initiator_cause",
-                    "phase_started", "phase_failures"})
-            trial.drop_maps(optional)
+        trial.drop_maps()
         self.trials.append(trial)
         report(self.progress, "attribute", ATTRIBUTE_LABEL, len(self.trials),
                self.total)
@@ -1926,20 +2616,6 @@ class BatchAttribution:
             result["sequences"] = _sequences(
                 trials, names, self.hierarchies,
                 extras=self.extras if extras is None else extras)
-            if self.phases:
-                phases = _phase_rows(trials, names, self.phases)
-                if phases:
-                    result["phases"] = phases
-                    mission = mission_scope(trials, names, self.phases)
-                    if mission is not None:
-                        result["mission"] = mission
-            if self.hierarchies:
-                result["hierarchies"] = _hierarchy_rows(
-                    trials, self.hierarchies, self.phases)
-            if self.tags:
-                result["tags"], result["tag_within"] = _tag_rows(
-                    trials, self.tags, self.hierarchies, self.phases)
-                result["tag_signature"] = self.tags.get("signature", "")
         else:
             result = aggregate(trials, self.phases, self.hierarchies,
                                self.tags,

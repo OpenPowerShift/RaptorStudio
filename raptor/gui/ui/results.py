@@ -983,7 +983,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # (under `IF costAnalysis`), so the GUI-side row is skipped
         # when the parsed Summary already carries one, rather than showing
         # it twice.
-        cost_vals = [d.cost.grand_total for d in self._report_data
+        report_rows = (self._report_data.compact_rows()
+                       if hasattr(self._report_data, "compact_rows")
+                       else self._report_data)
+        cost_vals = [d.cost.grand_total for d in report_rows
                      if d is not None and d.cost is not None]
         if cost_vals and len(cost_vals) == len(self._report_data):
             for t_i, (title, columns, rows) in enumerate(sections):
@@ -1180,7 +1183,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # The report line quotes the CONFIGURED term condition. A run
             # terminated early (Step ▸ Terminate) simulated less, so use
             # the per-run ending time when the run data carries it.
-            times = [d.ending_sim_time for d in self._report_data
+            rows = (self._report_data.compact_rows()
+                    if hasattr(self._report_data, "compact_rows")
+                    else self._report_data)
+            times = [d.ending_sim_time for d in rows
                      if getattr(d, "ending_sim_time", None)]
             if times and max(times) - min(times) < 1e-9:
                 shown = _pfmt(times[0], "num")

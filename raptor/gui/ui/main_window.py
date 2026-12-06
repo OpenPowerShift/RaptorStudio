@@ -2692,9 +2692,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         per-run times come from Weak Link analysis; without it, no dot --
         rather than one that misleads."""
         from raptor.core.engine.weak_metric import hier_time_shares
-        runs = [d.weak_hiers for d in report_data or []
-                if getattr(d, "weak_hiers", None)]
-        shares = hier_time_shares(runs) if runs else {}
+        # One run at a time: building a list of every run's hierarchy times
+        # re-materialised a `RunBatch`'s spooled detail.
+        runs = (d.weak_hiers for d in report_data or ()
+                if getattr(d, "weak_hiers", None))
+        shares = hier_time_shares(runs)
         # Read the model, not the ribbon widgets: after a Project
         # Settings/undo refresh the widgets can be stale, and the dots
         # must use the same thresholds everything else does.
