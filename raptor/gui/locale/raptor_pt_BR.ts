@@ -4681,8 +4681,16 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>KEYBOARD_SHORTCUTS.md não encontrado</translation>
     </message>
     <message>
-      <source>Documentation not found</source>
-      <translation>Documentação não encontrada</translation>
+      <source>Help bundle not found</source>
+      <translation>Pacote de ajuda não encontrado</translation>
+    </message>
+    <message>
+      <source>The offline Antora Help bundle is not installed.
+
+From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
+      <translation>O pacote de ajuda Antora offline não está instalado.
+
+Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `npm run build:app` em docs-site/). Caso contrário, reinstale o RAPTOR Studio a partir de um pacote que inclua help-site.zip.</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>
