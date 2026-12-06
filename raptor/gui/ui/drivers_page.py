@@ -24,6 +24,7 @@ from raptor.api import run_needs
 from raptor.api.insight.anatomy import Cell, icicle
 from raptor.api.insight.attribution import CAUSE_LABELS, CAUSES
 from raptor.api.insight.drivers import caption, top
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern
 
@@ -536,15 +537,38 @@ class DriversPage(QWidget):
         self.footer = QLabel("")
         self.footer.setObjectName("SectionNote")
         lay.addWidget(self.footer)
+        self._running = False
+        self._attribution_on = False
         self.set_attribution(None)
+
+    def set_running(self, running: bool, attribution_on: bool = False) -> None:
+        """A batch is in flight: no attribution yet is not a missing option.
+
+        Without this the page showed its "Turn on Detailed event log and
+        run" button from the moment a re-run cleared the old results until
+        the new attribution landed, even though the log was already on.
+        """
+        self._running = bool(running)
+        self._attribution_on = bool(attribution_on)
+        self.set_attribution(self._attribution)
 
     def set_attribution(self, attribution: dict[str, Any] | None) -> None:
         self._attribution = attribution
         has_outages = bool(attribution and top(attribution, 1))
         has_capacity = bool(attribution and (attribution.get("capacity") or {}).get("elements"))
-        self.turn_on.setVisible(attribution is None)
+        # A run in progress with the log on is not a reason to offer to
+        # switch the log on: say it is filling in instead. With the log off
+        # the option is genuinely missing, but starting another run is not
+        # possible while this one is in flight either.
+        waiting = (attribution is None and self._running
+                   and self._attribution_on)
+        self.turn_on.setVisible(attribution is None and not self._running)
         if attribution is None:
-            self.caption.setText(EMPTY_TEXT)
+            self.caption.setText(
+                i18n.tr("The batch is still running: the downtime drivers "
+                        "are worked out as each run finishes and fill in "
+                        "here during the run.")
+                if waiting else EMPTY_TEXT)
         elif not has_outages and not has_capacity:
             self.caption.setText(NO_OUTAGE_TEXT.format(runs=attribution["runs"]))
         elif not has_outages:
@@ -570,6 +594,7 @@ class DriversPage(QWidget):
         missing; after a cancelled pass the log exists and the user needs
         the real reason instead.
         """
+        self._running = False
         self.set_attribution(None)
         self.turn_on.setVisible(False)
         self.caption.setText(text)

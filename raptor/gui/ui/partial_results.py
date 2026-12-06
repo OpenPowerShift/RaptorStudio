@@ -33,6 +33,10 @@ class PartialResults:
     units: str = ""
     #: the model as it is being run (the run's own copy; read only)
     rbd: Any = None
+    #: the run_needs options this batch is producing (event log, plots,
+    #: analyses, importance). Absent/empty when not known, in which case a
+    #: chart cannot assume an option is on.
+    run_options: dict[str, bool] | None = None
 
     @property
     def per_run(self) -> tuple:
@@ -60,12 +64,14 @@ class PartialPublisher:
     COST_FACTOR = 9.0
 
     def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
-                 fold: Any = None, units: str = "", rbd: Any = None) -> None:
+                 fold: Any = None, units: str = "", rbd: Any = None,
+                 run_options: dict[str, bool] | None = None) -> None:
         self._publish = publish
         self.total = int(total or 0)
         self.fold = fold
         self.units = units
         self.rbd = rbd
+        self.run_options = dict(run_options or {})
         self._rows: list[Any] = []
         self._next = 0.0          # monotonic time the next snapshot may be built
         self._fold_failed = False
@@ -102,7 +108,8 @@ class PartialPublisher:
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
             report_data=tuple(self._rows),
-            attribution=attribution, units=self.units, rbd=self.rbd)
+            attribution=attribution, units=self.units, rbd=self.rbd,
+            run_options=dict(self.run_options))
 
 
 class ApplyThrottle:

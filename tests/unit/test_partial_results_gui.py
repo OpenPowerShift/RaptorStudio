@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
@@ -22,6 +23,7 @@ from tests.unit.test_driver_pass import _window
 
 RUNS = 6
 TITLE = "Run-to-run outcome"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
@@ -282,6 +284,80 @@ def test_driver_charts_draw_from_a_one_run_partial(qapp, no_throttle,
     finally:
         release.set()
         _close(win, qapp)
+
+
+def test_the_drivers_tab_shows_the_batch_and_offers_no_log_it_already_has(
+        qapp, no_throttle, gate, no_live_switch):
+    """The Results clear at run start used to leave the Drivers tab on its
+    "Turn on Detailed event log and run" state for the whole batch, though
+    the log was already recording. It now says the drivers are filling in,
+    then draws the runs finished so far."""
+    release, reached = gate
+    win = _window(qapp)
+    drivers = win._results._drivers_page
+    try:
+        win._results_dock.show()
+        win._start_background_run(RUNS)
+        assert drivers.turn_on.isHidden()
+        _partial_at(qapp, win._results._charts_page, reached, 2)
+        assert drivers.attribution() is not None
+        assert drivers.attribution()["runs"] == 2
+        assert not drivers.turn_on.isVisibleTo(drivers)
+        release.set()
+        _finish(win, qapp)
+        assert drivers.attribution()["runs"] == RUNS
+    finally:
+        release.set()
+        _close(win, qapp)
+
+
+def test_a_partial_batch_feeds_the_interim_cost_charts(qapp):
+    """Cost plot rows arrive per run: the cost charts over time must draw
+    them during the batch, not wait for the final result."""
+    from raptor.gui.ui.results import ResultsDock
+    path = (ROOT / "tests" / "golden" / "Capacity1" / "legacy"
+            / "rpt_interim_cost_capacity1.txt")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    dock = ResultsDock()
+    try:
+        dock.show_partial(None, cost_lines=lines)
+        assert len(dock._charts_page._cost_runs) == 10
+        dock._charts_page.set_inputs(
+            partial=(1, 10),
+            run_options={"cost": True, "cost_plot": True})
+        assert not dock._charts_page.missing_reason("cost-cumulative")
+        assert dock._charts_page._entries["cost-cumulative"].action == ""
+    finally:
+        dock.deleteLater()
+        qapp.processEvents()
+
+
+def test_partial_year_windows_draw_before_the_batch_ends(qapp):
+    """The outage record of the runs so far can fill the year charts while
+    the rest of the batch is still running."""
+    from raptor.api.insight.periods import HOURS_PER_YEAR
+    from raptor.gui.ui.results import ResultsDock
+    dock = ResultsDock()
+    try:
+        dock._charts_page.set_series([], [{
+            "t": [0.0, HOURS_PER_YEAR, 2 * HOURS_PER_YEAR],
+            "flow": [10.0, 8.0, 10.0],
+            "capacity": [10.0, 10.0, 10.0],
+        }])
+        attribution = {
+            "outages": {"runs": [
+                {"start": 0.0, "end": 2 * HOURS_PER_YEAR,
+                 "red": [10.0, 20.0]},
+            ]},
+            "capacity": {"generated": 10.0},
+        }
+        periods = dock._partial_periods(attribution, "hours")
+        assert periods is not None
+        assert periods["periods_per_run"] == 2
+        assert periods["capacity"]["by_index"]
+    finally:
+        dock.deleteLater()
+        qapp.processEvents()
 
 
 def test_the_phases_control_works_on_partials_and_carries_to_the_final(

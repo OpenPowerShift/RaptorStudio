@@ -2597,6 +2597,10 @@
       <translation>Todos os níveis</translation>
     </message>
     <message>
+      <source>This chart fills in as the batch finishes.</source>
+      <translation>Este gráfico é preenchido conforme o lote termina.</translation>
+    </message>
+    <message>
       <source>Y axis: auto</source>
       <translation>Eixo Y: automático</translation>
     </message>
@@ -2621,6 +2625,10 @@
       <translation>Os gráficos de todos os grupos em uma página, com um título por grupo</translation>
     </message>
     <message>
+      <source>Importance measures are calculated after the batch finishes; this chart appears then.</source>
+      <translation>As medidas de importância são calculadas após o término do lote; este gráfico aparece então.</translation>
+    </message>
+    <message>
       <source>Mission only covers the whole system: set Scope to System to use it.</source>
       <translation>Só missão cobre o sistema inteiro: defina Escopo como Sistema para usá-la.</translation>
     </message>
@@ -2639,6 +2647,34 @@
     <message>
       <source>All</source>
       <translation>Todos</translation>
+    </message>
+    <message>
+      <source>The year-by-year capacity view fills in as the batch finishes.</source>
+      <translation>A visão de capacidade ano a ano é preenchida conforme o lote termina.</translation>
+    </message>
+    <message>
+      <source>The downtime drivers are worked out as each run finishes; this chart fills in during the batch.</source>
+      <translation>Os causadores do tempo de inatividade são calculados à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The availability plot is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O gráfico de disponibilidade é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The capacity plot is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O gráfico de capacidade é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The interim cost report is recorded as each run finishes; this chart fills in during the batch.</source>
+      <translation>O relatório de custos intermediário é registrado à medida que cada execução termina; este gráfico é preenchido durante o lote.</translation>
+    </message>
+    <message>
+      <source>The capacity analysis runs with the batch; this chart fills in as runs finish.</source>
+      <translation>A análise de capacidade é executada com o lote; este gráfico é preenchido conforme as execuções terminam.</translation>
+    </message>
+    <message>
+      <source>The cost analysis runs with the batch; this chart fills in as runs finish.</source>
+      <translation>A análise de custos é executada com o lote; este gráfico é preenchido conforme as execuções terminam.</translation>
     </message>
     <message>
       <source>Y axis</source>
@@ -4091,6 +4127,10 @@
     <message>
       <source>Layout reset</source>
       <translation>Layout redefinido</translation>
+    </message>
+    <message>
+      <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
+      <translation>O lote ainda está em execução: os causadores do tempo de inatividade são calculados à medida que cada execução termina e aparecem aqui durante a execução.</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
