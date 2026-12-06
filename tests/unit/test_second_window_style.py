@@ -48,3 +48,35 @@ def test_two_windows_do_not_restyle_the_application(monkeypatch):
             window._persist_layout = False
             window.deleteLater()
         app.processEvents()
+
+
+def test_a_new_window_themes_only_itself():
+    """A second window must not re-fire the first window's theme callback.
+
+    Every window registers `_on_theme_changed` with the process-wide
+    ThemeManager. Notifying all callbacks while building a new window made
+    the old window reset its whole stylesheet and rebuild its results views
+    and charts, so opening a window grew with the results already on screen.
+    """
+    from PySide6.QtWidgets import QApplication
+
+    from raptor.gui.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])
+    calls = []
+
+    class CountingWindow(MainWindow):
+        def _on_theme_changed(self, dark):
+            calls.append(self)
+            super()._on_theme_changed(dark)
+
+    first = CountingWindow()
+    calls.clear()
+    second = CountingWindow()
+    try:
+        assert second in calls
+        assert first not in calls
+    finally:
+        for window in (second, first):
+            window._persist_layout = False
+            window.deleteLater()
+        app.processEvents()
