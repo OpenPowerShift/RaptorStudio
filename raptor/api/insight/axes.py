@@ -87,6 +87,13 @@ def log_ticks(low: float, high: float) -> list[float]:
     return ticks if len(ticks) >= 2 else sorted({low, high})
 
 
+def _step_decimals(step: float) -> int:
+    """Decimals needed to print values `step` apart without repeating."""
+    mantissa = round(step / 10 ** math.floor(math.log10(step)), 6)
+    return max(0, min(8, -math.floor(math.log10(step))
+                      + (1 if mantissa == 2.5 else 0)))
+
+
 def tick_text(value: float, ticks: Sequence[float], *, percent: bool = False,
               suffix: str = "", fmt: str = "") -> str:
     """A tick label with just enough decimals to tell neighbours apart.
@@ -101,9 +108,7 @@ def tick_text(value: float, ticks: Sequence[float], *, percent: bool = False,
     scale = 100.0 if percent else 1.0
     step = (abs(ticks[1] - ticks[0]) if len(ticks) > 1 else abs(value) or 1.0)
     step *= scale
-    mantissa = round(step / 10 ** math.floor(math.log10(step)), 6)
-    decimals = max(0, min(8, -math.floor(math.log10(step))
-                          + (1 if mantissa == 2.5 else 0)))
+    decimals = _step_decimals(step)
     shown = value * scale
     if abs(shown) >= 10_000 and decimals == 0:
         text = f"{shown:,.0f}"
@@ -158,22 +163,31 @@ def _money(value: float, step: float | None = None) -> str:
 
 def compact(value: float, step: float | None = None) -> str:
     """1,234 / 12.3k / 4.56M with no unit: for money (see `_money`) and for
-    any large quantity, such as a Sankey's flow × time."""
+    any large quantity, such as a Sankey's flow × time.
+
+    With `step`, the unit must be able to show neighbouring ticks apart:
+    three decimals of M are 1,000 apart, so a $30 span around $3,004,700
+    prints whole units ("3,004,690" and "3,004,700"), not the same "3M"."""
     size = abs(value)
     for limit, unit in ((1e9, "G"), (1e6, "M"), (1e3, "k")):
-        if size >= limit:
-            scaled = value / limit
-            places = 0
-            if step is not None and step > 0:
-                ratio = step / limit
-                places = max(0, len(f"{ratio:.3f}".rstrip("0").split(".")[-1]))
-                places = min(3, places)
-            elif abs(scaled) < 100:
-                places = 1 if abs(scaled) >= 10 else 2
-            text = f"{scaled:,.{places}f}"
-            if step is not None and "." in text:
-                text = text.rstrip("0").rstrip(".")
-            return f"{text}{unit}"
+        if size < limit:
+            continue
+        if step is not None and 0 < step < limit / 1000:
+            break           # finer than this unit's three decimals
+        scaled = value / limit
+        places = 0
+        if step is not None and step > 0:
+            ratio = step / limit
+            places = max(0, len(f"{ratio:.3f}".rstrip("0").split(".")[-1]))
+            places = min(3, places)
+        elif abs(scaled) < 100:
+            places = 1 if abs(scaled) >= 10 else 2
+        text = f"{scaled:,.{places}f}"
+        if step is not None and "." in text:
+            text = text.rstrip("0").rstrip(".")
+        return f"{text}{unit}"
+    if step is not None and step > 0:
+        return f"{value:,.{_step_decimals(step)}f}"
     return f"{value:,.0f}" if size >= 10 or value == 0 else f"{value:.3g}"
 
 
