@@ -3336,5 +3336,6 @@
   "Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.": "Só missão funciona em Quem causa a inatividade, Onde a disponibilidade é perdida, Interrupções frequentes ou longas? e o Mapa de árvore de inatividade: este gráfico lê dados que não são divididos por fase.",
   "Store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept, so a very long batch cannot fill the disk.": "Guarde o log de eventos completo apenas para esta quantidade de execuções (0 = nenhum). Cada execução ainda alimenta a análise de inatividade; o texto do log das execuções posteriores não é mantido, então um lote muito longo não pode encher o disco.",
   "Keep full log for first": "Manter log completo para as primeiras",
-  "Runs whose full event log is kept": "Execuções cujo log de eventos completo é mantido"
+  "Runs whose full event log is kept": "Execuções cujo log de eventos completo é mantido",
+  "Stopping — finishing the current run…": "Parando — concluindo a execução atual…"
 }

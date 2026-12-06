@@ -1969,6 +1969,10 @@
       <translation>A execução não terminou normalmente</translation>
     </message>
     <message>
+      <source>Stopping — finishing the current run…</source>
+      <translation>Parando — concluindo a execução atual…</translation>
+    </message>
+    <message>
       <source>Finalizing the stepped run — wait for its results</source>
       <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
