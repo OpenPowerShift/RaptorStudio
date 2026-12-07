@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from typing import Any, cast
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QPalette, QColor, QFont
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -104,6 +105,12 @@ LIGHT_COLOUR = {
     "border": "#D7E0E8",
     "input_bg": "#FFFFFF",
     "group_header": "#F0F6FC",
+    # The status bar follows the theme instead of staying navy in both.
+    # It sits on the group_header shade in light so it separates from
+    # white panels without the heavy navy strip a light window had.
+    "status_bg": "#F0F6FC",
+    "status_text": "#132238",
+    "status_muted": "#5D7080",
     # State colours per Appendix D.
     "operating": APPENDIX_D_STATE_COLOURS["running"],
     "understressed": APPENDIX_D_STATE_COLOURS["understressed"],
@@ -124,7 +131,7 @@ LIGHT_COLOUR = {
     # Ribbon icon colours for go / stop / warning. Not the Appendix D
     # state colours: LimeGreen is 2:1 on the light ribbon, under the 3:1 an
     # icon needs, so each theme gets its own shade.
-    "go": "#1B873F",
+    "go": "#197E3A",
     "stop": "#C62828",
     "warn": "#A85900",
 }
@@ -143,6 +150,11 @@ DARK_COLOUR = {
     "border": "#2A3A4E",
     "input_bg": "#1E2A3A",
     "group_header": "#1C2A3D",
+    # Keeps the status bar's existing navy strip in dark mode; the light
+    # theme uses the group_header shade instead.
+    "status_bg": "#0A1628",
+    "status_text": "#EAF2FB",
+    "status_muted": "#A9BCD0",
     # Same Appendix D semantic state colours in both themes.
     "operating": APPENDIX_D_STATE_COLOURS["running"],
     "understressed": APPENDIX_D_STATE_COLOURS["understressed"],
@@ -189,6 +201,9 @@ HIGH_CONTRAST_LIGHT = {
     "border": "#000000",
     "input_bg": "#FFFFFF",
     "group_header": "#E6E6E6",
+    "status_bg": "#E6E6E6",
+    "status_text": "#000000",
+    "status_muted": "#333333",
     "operating": "#006400",
     "understressed": "#006B00",
     # Darker than Running, so the two green states stay distinguishable
@@ -203,7 +218,7 @@ HIGH_CONTRAST_LIGHT = {
     "result_green": "#166B4A",
     "result_yellow": "#8A5E00",
     "result_red": "#B02020",
-    "go": "#1B873F",
+    "go": "#197E3A",
     "stop": "#C62828",
     "warn": "#7A3F00",
 }
@@ -221,6 +236,9 @@ HIGH_CONTRAST_DARK = {
     "border": "#FFFFFF",
     "input_bg": "#111111",
     "group_header": "#1A1A1A",
+    "status_bg": "#000000",
+    "status_text": "#FFFFFF",
+    "status_muted": "#D0D0D0",
     "operating": "#66FF66",
     "understressed": "#33CC33",
     "overstressed": "#B3FF66",
@@ -391,6 +409,16 @@ class ThemeManager:
         app = cast(QApplication, QApplication.instance())
         if app is None:
             return
+        # Tell the platform about our colour scheme, not just the widgets.
+        # Windows and macOS draw the title bar and outer window frame from
+        # it: without this hint a dark window kept the light system frame
+        # (on Linux the window manager owns those decorations). Qt 6.8+
+        # exposes this; the pinned Qt has it, but keep the guard for
+        # embedders that supply an older platform plugin.
+        hints = app.styleHints()
+        if hasattr(hints, "setColorScheme"):
+            hints.setColorScheme(
+                Qt.ColorScheme.Dark if self._dark else Qt.ColorScheme.Light)
         # The stylesheet alone leaves every widget class it doesn't name
         # (QLabel inside a QFormLayout, QSpinBox, QCheckBox, QComboBox
         # popups, ...) on the platform palette, which stays light -- dark
@@ -436,9 +464,10 @@ def _build_palette(c: dict) -> QPalette:
     canvas = QColor(c["canvas"])
     text = QColor(c["text"])
     muted = QColor(c["muted"])
-    _border = QColor(c["border"])
+    border = QColor(c["border"])
     input_bg = QColor(c["input_bg"])
     accent = QColor(c["accent"])
+    group = QColor(c["group_header"])
 
     p.setColor(QPalette.ColorRole.Window, window)
     p.setColor(QPalette.ColorRole.WindowText, text)
@@ -454,10 +483,33 @@ def _build_palette(c: dict) -> QPalette:
     p.setColor(QPalette.ColorRole.HighlightedText, QColor(c["selection_text"]))
     p.setColor(QPalette.ColorRole.PlaceholderText, muted)
     p.setColor(QPalette.ColorRole.Link, accent)
-    for group in (QPalette.ColorGroup.Disabled,):
-        p.setColor(group, QPalette.ColorRole.Text, muted)
-        p.setColor(group, QPalette.ColorRole.ButtonText, muted)
-        p.setColor(group, QPalette.ColorRole.WindowText, muted)
+    # The shading roles. Fusion (and native widgets that ask for them)
+    # draw bevels, panel frames and separators from Light/Midlight/Dark/
+    # Mid/Shadow. They used to keep the platform's light defaults in dark
+    # mode, so native-drawn borders stayed pale grey -- the Inspector's tag
+    # chips (`palette(mid)`) were the clearest example.
+    light = window.lighter(125)
+    if light == window and window.lightness() < 60:
+        # A black high-contrast surface cannot get lighter; use the
+        # border's high-contrast white as the highlight edge instead.
+        light = border
+    dark = border.darker(125)
+    if dark.lightness() > window.lightness():
+        # In dark mode `border` is lighter than the surface: a sunken edge
+        # must still be darker than the button it sits on.
+        dark = window.darker(130)
+    p.setColor(QPalette.ColorRole.Light, light)
+    p.setColor(QPalette.ColorRole.Midlight, group)
+    p.setColor(QPalette.ColorRole.Mid, border)
+    p.setColor(QPalette.ColorRole.Dark, dark)
+    p.setColor(QPalette.ColorRole.Shadow, dark.darker(125))
+    p.setColor(QPalette.ColorRole.Accent, accent)
+    # Visited links were the platform's magenta in both themes.
+    p.setColor(QPalette.ColorRole.LinkVisited, QColor(c["relationship"]))
+    for disabled in (QPalette.ColorGroup.Disabled,):
+        p.setColor(disabled, QPalette.ColorRole.Text, muted)
+        p.setColor(disabled, QPalette.ColorRole.ButtonText, muted)
+        p.setColor(disabled, QPalette.ColorRole.WindowText, muted)
     return p
 
 
@@ -743,13 +795,39 @@ def _build_stylesheet(c: dict) -> str:
         color: {c['muted']};
     }}
     QStatusBar {{
-        background: {c['nav']};
-        /* Fixed bright text: the status bar is dark navy in both themes,
-           so the normal `text`/`surface` tokens are too dark to read. */
-        color: #EAF2FB;
+        /* Follows the theme: a pale blue-grey strip in light, the navy
+           strip in dark. The tokens keep both readable; a fixed navy bar
+           with fixed bright text left the light theme inconsistent. */
+        background: {c['status_bg']};
+        color: {c['status_text']};
+        border-top: 1px solid {c['border']};
         font-family: {TYPE['family']};
         font-size: {TYPE['caption']}px;
         padding: 2px {SPACING['sm']}px;
+    }}
+    /* Status-bar labels take the bar's own colours. Scoping the rule to
+       QStatusBar keeps it off tooltip windows, unlike the old per-label
+       `color: #EAF2FB` rules this replaces. */
+    QStatusBar QLabel {{
+        color: {c['status_text']};
+    }}
+    QStatusBar QLabel[statusMuted="true"] {{
+        color: {c['status_muted']};
+    }}
+    QStatusBar QLabel#StatusAccent {{
+        color: {c['accent']};
+    }}
+    QStatusBar::item {{
+        border: none;
+    }}
+    QProgressBar#RunProgress {{
+        border: none;
+        border-radius: 3px;
+        background: {c['border']};
+    }}
+    QProgressBar#RunProgress::chunk {{
+        border-radius: 3px;
+        background: {c['accent']};
     }}
     QMenuBar {{
         background: {c['surface']};

@@ -22,10 +22,6 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QWidget
 
 from raptor.gui import i18n
 
-#: Text colour on the status bar, which is dark navy in both themes.
-_ON_BAR = "#EAF2FB"
-#: Captions are quieter than the values beside them.
-_CAPTION = "#A9BCD0"
 _DIGITS = "0123456789"
 
 
@@ -113,9 +109,12 @@ class RunClock(QWidget):
 
         def label(caption: bool = False, align_right: bool = False) -> QLabel:
             lbl = QLabel("")
-            colour = _CAPTION if caption else _ON_BAR
-            # Scoped rule: an unscoped colour would leak into the tooltip.
-            lbl.setStyleSheet(f"QLabel {{ color: {colour}; padding: 0; }}")
+            # The colours come from `QStatusBar QLabel` (and its
+            # `statusMuted` variant) in the global stylesheet, so a theme
+            # switch re-colours every field without touching this widget.
+            if caption:
+                lbl.setProperty("statusMuted", True)
+            lbl.setStyleSheet("QLabel { padding: 0; }")
             if not caption:
                 font = QFont(lbl.font())
                 font.setWeight(QFont.Weight.DemiBold)
@@ -147,14 +146,15 @@ class RunClock(QWidget):
         # crowding the readouts on a 1280 px window. It is also the one
         # cell that gives way when the bar is short of room (`fit`).
         self._mode = _ElidedLabel()
-        self._mode.setStyleSheet(f"QLabel {{ color: {_CAPTION}; padding: 0; }}")
+        self._mode.setProperty("statusMuted", True)
+        self._mode.setStyleSheet("QLabel { padding: 0; }")
         self._mode_natural = 0          # measured in `_size_cells`
         self._mode.setSizePolicy(QSizePolicy.Policy.Fixed,
                                  QSizePolicy.Policy.Preferred)
         row.addWidget(self._mode)
         row.addSpacing(6)            # `fit` closes it when the mode goes
         self._eta = _ElidedLabel()
-        self._eta.setStyleSheet(f"QLabel {{ color: {_ON_BAR}; padding: 0; }}")
+        self._eta.setStyleSheet("QLabel { padding: 0; }")
         tabular_figures(self._eta)
         self._eta.setSizePolicy(QSizePolicy.Policy.Fixed,
                                 QSizePolicy.Policy.Preferred)

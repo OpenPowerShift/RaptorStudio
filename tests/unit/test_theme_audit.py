@@ -11,7 +11,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from raptor.gui.resources.design_tokens import (
-    DARK_COLOUR, LIGHT_COLOUR,
+    DARK_COLOUR, HIGH_CONTRAST_DARK, HIGH_CONTRAST_LIGHT, LIGHT_COLOUR,
 )
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -50,6 +50,96 @@ def test_statusbar_uses_the_normal_ui_font():
     assert m != -1
     block = css[m:css.find("}", m)]
     assert TYPE["family"] in block
+
+
+def test_statusbar_uses_the_theme_status_tokens():
+    """The bar used to be navy with bright text in both themes; it now
+    follows status_bg/status_text/status_muted like every other surface."""
+    from raptor.gui.resources.design_tokens import _build_stylesheet
+    for palette in (LIGHT_COLOUR, DARK_COLOUR):
+        css = _build_stylesheet(palette)
+        start = css.index("QStatusBar {")
+        block = css[start:css.index("}", start)]
+        assert palette["status_bg"] in block
+        assert palette["status_text"] in block
+        assert f"color: {palette['status_muted']}" in css
+        assert "QStatusBar QLabel" in css
+
+
+def test_status_bar_text_meets_aa():
+    for palette in (LIGHT_COLOUR, DARK_COLOUR,
+                    HIGH_CONTRAST_LIGHT, HIGH_CONTRAST_DARK):
+        assert _ratio(palette["status_text"],
+                      palette["status_bg"]) >= 4.5
+        assert _ratio(palette["status_muted"],
+                      palette["status_bg"]) >= 4.5
+
+
+def test_palette_shading_roles_follow_the_theme():
+    """Fusion draws bevels and panel frames from Light/Midlight/Dark/Mid/
+    Shadow. They used to keep the platform's white/grey defaults in dark
+    mode, so native-drawn borders stayed pale (tag chips, filter badges)."""
+    from PySide6.QtGui import QPalette
+    from raptor.gui.resources.design_tokens import _build_palette
+    for palette in (LIGHT_COLOUR, DARK_COLOUR):
+        built = _build_palette(palette)
+        assert built.color(QPalette.ColorRole.Mid).name() == \
+            palette["border"].lower()
+        assert built.color(QPalette.ColorRole.Accent).name() == \
+            palette["accent"].lower()
+        assert built.color(QPalette.ColorRole.LinkVisited).name() == \
+            palette["relationship"].lower()
+    dark = _build_palette(DARK_COLOUR)
+    for role in (QPalette.ColorRole.Light, QPalette.ColorRole.Midlight,
+                 QPalette.ColorRole.Dark, QPalette.ColorRole.Mid,
+                 QPalette.ColorRole.Shadow):
+        assert dark.color(role).lightness() < 128, role
+
+
+def test_theme_apply_requests_the_platform_color_scheme(monkeypatch):
+    """The native title bar/frame follows the app theme only if the
+    platform is told; widgets alone cannot paint the non-client area."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QFont
+    import raptor.gui.resources.design_tokens as D
+
+    calls = []
+
+    class Hints:
+        def setColorScheme(self, scheme):
+            calls.append(scheme)
+
+    class FakeApp:
+        @classmethod
+        def instance(cls):
+            return cls()
+
+        def styleHints(self):
+            return Hints()
+
+        def setPalette(self, _palette):
+            pass
+
+        def font(self):
+            return QFont()
+
+        def setFont(self, _font):
+            pass
+
+        def setStyleSheet(self, _sheet):
+            pass
+
+        def allWidgets(self):
+            return []
+
+    monkeypatch.setattr(D, "QApplication", FakeApp)
+    theme = D.ThemeManager()
+    theme._dark = True
+    theme._apply()
+    assert calls[-1] == Qt.ColorScheme.Dark
+    theme._dark = False
+    theme._apply()
+    assert calls[-1] == Qt.ColorScheme.Light
 
 
 def test_stylesheet_keys_all_exist():
@@ -93,16 +183,22 @@ from raptor.core.fileio.rbd import load_rbd
 from raptor.gui.ui.main_window import MainWindow
 w = MainWindow(); w.resize(1200, 800); w.show()
 w._load_into_app(load_rbd({str(GOLD)!r} + "/TwoBlockRedundancy/input.rbd"), "x")
-from raptor.gui.resources.design_tokens import ThemeManager
+from raptor.gui.resources.design_tokens import (
+    DARK_COLOUR, LIGHT_COLOUR, ThemeManager)
 tm = ThemeManager.instance()
 start = tm.is_dark
 pm = {{}}
+bars = {{}}
 for dark in (not start, start):
     tm.set_dark(dark)
     app.processEvents()
     pm[dark] = w._diagram_dock.view.viewport().grab().toImage()
+    image = w._statusbar.grab().toImage()
+    bars[dark] = image.pixelColor(5, image.height() // 2).name()
 assert not pm[True].isNull() and not pm[False].isNull()
 assert pm[True] != pm[False], "canvas identical in both themes"
+assert bars == {{True: DARK_COLOUR["status_bg"].lower(),
+                False: LIGHT_COLOUR["status_bg"].lower()}}, bars
 print("RENDER_DIFF_OK", flush=True)
 os._exit(0)   # skip poisoned Qt teardown entirely
 """
@@ -163,7 +259,7 @@ def test_file_dialog_nav_buttons_use_theme_tinted_icons(qapp):
 
 # ---- WCAG contrast of the coloured tokens, chart fills and inks ----------
 
-_PANELS = ("surface", "canvas", "group_header", "input_bg")
+_PANELS = ("surface", "canvas", "group_header", "input_bg", "status_bg")
 #: Tokens the GUI also draws TEXT in (links, the red ">" censoring marker,
 #: diff rows, relationship labels): 4.5:1 on every panel background.
 _TEXT_TOKENS = ("text", "muted", "accent", "warn", "result_green",

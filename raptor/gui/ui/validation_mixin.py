@@ -50,6 +50,7 @@ class ValidationMixin(_Base):
         def _sync_simulate_enabled_state(self) -> Any: ...
         def _update_readiness(self) -> None: ...
         _validation_badge: PySide6.QtWidgets.QPushButton
+        _validation_badge_args: Any  # really tuple[bool, list[str], list[str]]
         _validation_cache: tuple[Any | int, list[str], list[str]]
         _validation_timer: PySide6.QtCore.QTimer
         _validity_cache: tuple[Any | int, bool]
@@ -431,6 +432,11 @@ class ValidationMixin(_Base):
             self._statusbar.addPermanentWidget(self._validation_badge)
         # No model, nothing to vouch for: no "Model OK".
         self._validation_badge.setVisible(self._rbd is not None)
+        # Remember what the badge says so a theme switch can repaint its
+        # tick/cross in the new theme's go/stop colour without validating
+        # the model again.
+        self._validation_badge_args = (
+            ok, list(issues or []), list(warnings or []))
         c = active_colour()
         n_warn = len(warnings or [])
         if ok and n_warn:
@@ -471,3 +477,9 @@ class ValidationMixin(_Base):
                  f" {'stops' if len(issues or []) == 1 else 'stop'} a run")
                 + (f", {plural(n_warn, 'warning')}" if n_warn else "")
                 + ". Click for the list (F7)")
+
+    def _retheme_validation_badge(self) -> None:
+        """Repaint the badge's tick/cross in the new theme's colours."""
+        args = getattr(self, "_validation_badge_args", None)
+        if args is not None and hasattr(self, "_validation_badge"):
+            self._set_validation_badge(*args)

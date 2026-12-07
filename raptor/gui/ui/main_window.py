@@ -2120,24 +2120,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._run_progress.setFixedWidth(120)
         self._run_progress.setTextVisible(False)
         self._run_progress.setRange(0, 100)
-        c = active_colour()
-        self._run_progress.setStyleSheet(
-            "QProgressBar { border: none; border-radius: 3px; "
-            f"background: {c['border']}; }}"
-            "QProgressBar::chunk { border-radius: 3px; "
-            f"background: {c['accent']}; }}")
+        # The global stylesheet paints it from the current status tokens,
+        # so a theme switch repaints it with the rest of the bar.
+        self._run_progress.setObjectName("RunProgress")
         self._run_progress.setVisible(False)
         self._statusbar.addPermanentWidget(self._run_progress)
         # % complete, right by the progress line. The bar itself is only
         # 6px tall (too thin for legible overlaid text), hence a separate
         # label instead of QProgressBar's own setTextVisible/setFormat.
         self._run_progress_label = QLabel("")
-        # SCOPED QLabel rule: unscoped `color:` on a status-bar label
-        # leaks into its tooltip window (see the summary labels below) --
-        # scope everything on the navy bar.
+        # The accent colour comes from the `QStatusBar QLabel#StatusAccent`
+        # rule; only the local padding/weight are widget-specific.
+        self._run_progress_label.setObjectName("StatusAccent")
         self._run_progress_label.setStyleSheet(
-            f"QLabel {{ color: {c['accent']}; padding: 0 4px; "
-            f"font-weight: 600; }}")
+            "QLabel { padding: 0 4px; font-weight: 600; }")
         # Fixed cell so status items don't shift as the text changes --
         # "100%" is the widest rendering
         from raptor.gui.ui.run_clock import tabular_figures
@@ -2165,20 +2161,18 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # the ribbon is on another tab.
         self._overlay_chip = QLabel("")
         self._overlay_chip.setObjectName("overlay_chip")
+        # Colour comes from `QStatusBar QLabel`; no hardcoded bright text.
         self._overlay_chip.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; font-weight: 600; }")
+            "QLabel { padding: 0 6px; font-weight: 600; }")
         self._overlay_chip.setVisible(False)
         self._statusbar.addPermanentWidget(self._overlay_chip)
         self._build_focus_slider()
         self._units_chip = QLabel("")
         self._units_chip.setToolTip(
             "Time units for THIS model (Project Settings)")
-        # Scoped bright rule: the bar is dark navy in both themes, and an
-        # app-level `QLabel { color: {text} }` rule would paint this chip
-        # in the theme text colour (near-black on navy, invisible in the
-        # light theme). Scoped so the rule stays off the tooltip window.
+        # `QStatusBar QLabel` supplies the theme's status text colour.
         self._units_chip.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; font-weight: 600; }")
+            "QLabel { padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._units_chip)
         # Results in the model file: an icon chip (state in its tooltip)
         # and the setting's menu.
@@ -2188,7 +2182,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._cores_chip = QLabel("")
         self._cores_chip.setObjectName("cores_chip")
         self._cores_chip.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; font-weight: 600; }")
+            "QLabel { padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._cores_chip)
         self._sync_cores_box()
 
@@ -2502,6 +2496,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._apply_action_icons()
         self._apply_dock_icons()
         self._live_log_panel.refresh_colours()
+        # Status-bar pieces whose colours are chosen in Python rather than
+        # inherited from the global stylesheet: the traffic-light dots, the
+        # validation tick/cross and the results-in-file glyph.
+        self._retheme_status_summary()
+        self._retheme_validation_badge()
+        if getattr(self, "_results_chip", None) is not None:
+            self._update_results_indicator()
         for rethemer in (self._dock_titlebar_rethemers or []):
             rethemer()
         fev_inspector = getattr(self, "_fev_inspector", None)

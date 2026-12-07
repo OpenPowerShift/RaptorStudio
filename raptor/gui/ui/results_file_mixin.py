@@ -358,11 +358,13 @@ class ResultsFileMixin(_Base):
             chip.setAccessibleDescription("")
             return
         from raptor.gui.resources import icons
-        from raptor.gui.resources.design_tokens import DARK_COLOUR
-        # The bar is dark navy in both themes: bright or amber on it, never
-        # a theme text colour (see the units chip).
-        colour = (DARK_COLOUR["warn"] if state in self._RESULTS_CHIP_WARN
-                  else "#EAF2FB")
+        from raptor.gui.resources.design_tokens import active_colour
+        # The chip's glyph sits on the status bar, so it uses the bar's
+        # theme-aware text colour (and the theme's own amber warning shade,
+        # which is darker in light than in dark).
+        c = active_colour()
+        colour = (c["warn"] if state in self._RESULTS_CHIP_WARN
+                  else c["status_text"])
         chip.setIcon(icons.results_file_state_icon(state, colour))
         # The sentence stays the button's text (an icon-only button does not
         # draw it) so accessibility tools and tests read it.

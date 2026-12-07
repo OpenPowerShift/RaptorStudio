@@ -50,6 +50,7 @@ class StatusSummaryMixin(_Base):
         _readouts: raptor.gui.ui.window_support._NoMinimumWidth
         _statusbar: PySide6.QtWidgets.QStatusBar
         _summary_labels: dict[str, PySide6.QtWidgets.QLabel]
+        _summary_last: Any  # really tuple[list, str | None] | None
         _summary_units_cache: Any  # really Any | None
         _system_swatch: PySide6.QtWidgets.QLabel
 
@@ -119,19 +120,12 @@ class StatusSummaryMixin(_Base):
             self._summary_labels[key] = lbl
             # The bold status stylesheet first (fixed width must be
             # measured with the font the label will actually render
-            # -- freezing with the default weight and then bolding in
-            # _update_status_summary would let the bold glyphs overflow
-            # the frozen cell).
+            # -- freezing with the default weight and then bolding would
+            # let the bold glyphs overflow the frozen cell). The colour
+            # comes from `QStatusBar QLabel` in the global stylesheet.
             if key != "G/Y/R":
                 lbl.setStyleSheet(
-                    # Scoped QLabel rule: an unscoped `color: #EAF2FB`
-                    # here leaks into the label's tooltip window, painting
-                    # the tip text the same bright colour as the navy
-                    # bar's readouts (invisible in the light theme).
-                    # Scoping to QLabel keeps the rule off the tip window,
-                    # same as the system swatch above.
-                    "QLabel { color: #EAF2FB; padding: 0 6px; "
-                    "font-weight: 600; }")
+                    "QLabel { padding: 0 6px; font-weight: 600; }")
             self._freeze_status_label(
                 lbl, self._summary_sample(key, ""))
         # Raptor 7's status-bar panels 2/3/4: "<N> cycles completed"
@@ -143,12 +137,9 @@ class StatusSummaryMixin(_Base):
         self._cycles_label.setToolTip(
             "Completed phase cycles this run (CycleSim termination "
             "condition)")
-        # Scoped bright rule: plain QLabels on the navy bar matched the
-        # app-level `QLabel { color: {text} }` rule -- theme text on
-        # navy, invisible in the light theme (same bug as the units
-        # chip). Scoped so the rule stays off the tooltip window.
+        # `QStatusBar QLabel` supplies the colour; no hardcoded bright text.
         self._cycles_label.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; }")
+            "QLabel { padding: 0 6px; }")
         self._freeze_status_label(self._cycles_label,
                                   "999999 cycles completed")
         self._cycles_label.hide()
@@ -157,7 +148,7 @@ class StatusSummaryMixin(_Base):
         self._phase_label.setToolTip(
             "Current phase name")
         self._phase_label.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; }")
+            "QLabel { padding: 0 6px; }")
         # phase names cap at 20 characters (Raptor's own rule); the
         # label prefix is "Phase: "
         self._freeze_status_label(self._phase_label, "Phase: " + "M" * 20)
@@ -168,7 +159,7 @@ class StatusSummaryMixin(_Base):
             "Whether the current phase is a mission (time counts toward "
             "mission statistics) or non-mission")
         self._mission_label.setStyleSheet(
-            "QLabel { color: #EAF2FB; padding: 0 6px; }")
+            "QLabel { padding: 0 6px; }")
         self._freeze_status_label(self._mission_label, "Nonmission")
         self._mission_label.hide()
         self._statusbar.addPermanentWidget(self._mission_label)
@@ -283,6 +274,9 @@ class StatusSummaryMixin(_Base):
         the previous batch."""
         self._ensure_summary_labels()
         self._clear_run_eta()
+        # Nothing to replay for a theme switch any more: these readouts now
+        # belong to the run that is finishing, not to a previous batch.
+        self._summary_last = None
         for key in ("Ao", "MTBDE", "MDT", "R", "G/Y/R"):
             lbl = self._summary_labels.get(key)
             if lbl is not None:
@@ -317,6 +311,9 @@ class StatusSummaryMixin(_Base):
         self._ensure_summary_labels()
         if not report_data:
             return
+        # Kept so a theme switch can re-render the traffic-light dots (their
+        # shades differ per theme) without waiting for the next run update.
+        self._summary_last = (report_data, units)
         # The status readouts only need the system-level scalars. A
         # `RunBatch`'s compact rows have those; iterating the batch itself
         # would load every run's spooled per-element detail, on every
@@ -367,31 +364,28 @@ class StatusSummaryMixin(_Base):
         colour_lbl.setToolTip(
             "Average percent of time fully working / degraded / "
             "fully down, across completed runs")
-        # G/Y/R as three coloured dots with their averages.
+        # G/Y/R as three coloured dots with their averages. Only the dots
+        # carry an inline colour: the figures themselves stay unstyled so
+        # they inherit the status bar's text colour, which keeps the
+        # readout legible after a theme switch without re-writing the text.
         gy = self._summary_labels["G/Y/R"]
         gy.setTextFormat(Qt.TextFormat.RichText)
         gy.setText(
             f"<span style='color:{c['result_green']};'>●</span>"
-            f"<span style='color:#EAF2FB;'>{pct(green)}&nbsp;&nbsp;</span>"
+            f"<span>{pct(green)}&nbsp;&nbsp;</span>"
             f"<span style='color:{c['result_yellow']};'>●</span>"
-            f"<span style='color:#EAF2FB;'>{pct(yellow)}&nbsp;&nbsp;</span>"
+            f"<span>{pct(yellow)}&nbsp;&nbsp;</span>"
             f"<span style='color:{c['result_red']};'>●</span>"
-            f"<span style='color:#EAF2FB;'>{pct(red)}</span>")
+            f"<span>{pct(red)}</span>")
         gy.show()
-        # The status bar is dark navy in both themes (global stylesheet),
-        # so the readouts must be a fixed bright colour -- the theme's
-        # text colour is near-black on navy (invisible) in the light
-        # theme and too dim in dark.
-        # Note: no `background: transparent` here: an unscoped background
-        # declaration on a widget also paints the tooltip window shown
-        # for it. Labels don't paint a background anyway, so dropping the
-        # declaration fixes the tooltip while looking identical on the
-        # bar.
-        for key, lbl in self._summary_labels.items():
-            if key == "G/Y/R":
-                continue   # rich text already carries its own colours
-            lbl.setStyleSheet(
-                "QLabel { color: #EAF2FB; padding: 0 6px;"
-                "font-weight: 600; }")
-        gy.setStyleSheet(
-            "QLabel { padding: 0 6px; font-weight: 600; }")
+
+    def _retheme_status_summary(self) -> None:
+        """Re-render the traffic-light dots for the current theme.
+
+        The plain readout text follows `QStatusBar QLabel`; only the dot
+        shades are chosen per theme, so the last summary is replayed when
+        the theme changes."""
+        last = getattr(self, "_summary_last", None)
+        if last is None or getattr(self, "_summary_hidden_for_step", False):
+            return
+        self._update_status_summary(*last)

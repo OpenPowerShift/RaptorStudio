@@ -344,7 +344,8 @@ class OverlayMixin(_Base):
         row = QHBoxLayout(box)
         row.setContentsMargins(0, 0, 4, 0)
         label = QLabel("")
-        label.setStyleSheet("QLabel { color: #EAF2FB; padding: 0 4px; }")
+        # The status bar's own text colour, no hardcoded bright value.
+        label.setStyleSheet("QLabel { padding: 0 4px; }")
         slider = QSlider(Qt.Orientation.Horizontal)
         slider.setRange(0, 100)
         slider.setFixedWidth(_scaled(90))
