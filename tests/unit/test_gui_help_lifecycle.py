@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 import weakref
-from pathlib import Path
 
 import pytest
 
@@ -386,17 +385,6 @@ def test_show_doc_loads_a_different_document(tmp_path, monkeypatch):
 
     assert len(nav._view.loaded) == 1
     assert nav._view.loaded[0].toLocalFile() == str(manual)
-
-
-# --------------------------------------------------------------- CSS copies
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def test_the_two_css_copies_are_identical():
-    """render_docs.sh copies new_docs/ops_asciidoctor.css to docs/; the
-    viewer keys its stable TOC on rules that must ship in both."""
-    assert (ROOT / "new_docs" / "ops_asciidoctor.css").read_bytes() == \
-        (ROOT / "docs" / "ops_asciidoctor.css").read_bytes()
 
 
 def test_rapid_different_document_navigation_keeps_the_newest_anchor(

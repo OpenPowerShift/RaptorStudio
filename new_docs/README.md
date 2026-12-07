@@ -6,7 +6,8 @@ Raptor 7 workbook: new structure, new examples, new model files. Written in Simp
 
 ## Layout
 
-    book.adoc            master document (renders the whole book)
+    book.adoc            master chapter list (reading order; used by the
+                         Antora build, link checks and MCP reference generation)
     chapters/            24 chapters (ch00–ch16 + ch-dependency + ch-events
                          + ch-phasing + ch-transients + ch-exact + ch-capstone-line
                          + ch-capstone-flight) + 3 appendices (glossary,
@@ -37,21 +38,6 @@ reviewer has to remember to invoke. Plain `pytest -q` runs the link, tool and
 model checks; the quoted-number check is marked `long` (`pytest -q -m long`,
 CI's long-checks job).
 
-## Render the book
-
-    new_docs/tools/render_docs.sh
-
-Renders BOTH help docs with the shared `ops_asciidoctor.css` theme and
-the `opsmodel::` macro extension (`tools/ops_adoc_ext.rb`), each dir
-self-contained (stylesheet copied next to the HTML):
-
-    asciidoctor -r new_docs/tools/ops_adoc_ext.rb \
-      -a stylesheet=ops_asciidoctor.css -a linkcss \
-      new_docs/book.adoc -o new_docs/book.html
-    asciidoctor -r new_docs/tools/ops_adoc_ext.rb \
-      -a stylesheet=ops_asciidoctor.css -a linkcss \
-      docs/manual.adoc -o docs/manual.html
-
 ## Published documentation site (Antora)
 
 The public, navigable version of these docs is an Antora site in
@@ -67,12 +53,15 @@ navigation. Build it with:
     npm run build:app   # new_docs/help-site.zip for the in-app Help
     npm run check
 
+From the repository root, `python tools/setup_help.py` runs the dependency
+install and `build:app` in one step; `--check` confirms the bundle exists.
+
 The Antora content is generated from the canonical files here and in
 `docs/`; `docs-site/tools/build_content.py` is the map and
 `docs-site/README.md` explains the layout. The in-app Help viewer loads the
 offline bundle produced by `npm run build:app` (`new_docs/help-site.zip`);
-the single-page `book.html` built below remains as a fallback and for MCP
-document sources.
+there is no single-page fallback. The MCP `read_doc`/`search_docs` tools read
+the canonical `.adoc`/`.md` sources directly.
 
 ## Application reference manual (separate from the book)
 
@@ -80,15 +69,14 @@ document sources.
 control does), while this book is the *tutorial* (why and when).
 Its "UI Reference" section is generated from the live GUI:
 
-    new_docs/tools/render_docs.sh   # book + manual, one command
     .venv/bin/python new_docs/tools/gen_help_reference.py   # regenerate the UI tables
 
-The app's **Help** ribbon tab opens `book.html` (User Guide) and
-`manual.html` (Reference Manual) **inside the app** (QtWebEngine
-viewer: Ctrl+F find, in-app cross-links between book and manual,
-external links go to the system browser). `opsmodel::Name[]` links in
-either doc open the companion model in RAPTOR Studio. F1 jumps into
-the in-app viewer at the section for the focused dock or dialog.
+The app's **Help** ribbon tab opens the Antora User Guide, Reference
+Manual, Formulas and MCP pages **inside the app** (QtWebEngine viewer:
+Ctrl+F find, in-app cross-links, external links go to the system browser).
+`opsmodel::Name[]` links in the Antora pages open the companion model in
+RAPTOR Studio. F1 jumps into the in-app viewer at the section for the
+focused dock or dialog.
 
 ## What every chapter must satisfy
 

@@ -14,7 +14,7 @@ The server is named `raptor-studio`. Its entry points are
 > The exhaustive per-tool catalogue is generated in
 > [`MCP-reference.md`](MCP-reference.md), with every description, parameter,
 > return field and example. The tutorial's worked chapter is
-> [RAPTOR from an AI Assistant](../new_docs/book.html#ch-mcp).
+> [RAPTOR from an AI Assistant](../new_docs/chapters/ch16-mcp.adoc#ch-mcp).
 
 <a id="at-a-glance"></a>
 

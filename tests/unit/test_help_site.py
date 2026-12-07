@@ -81,3 +81,8 @@ def test_built_help_does_not_request_the_missing_text_grammar():
             encoding="utf-8", errors="replace")
     ]
     assert not offenders
+def test_legacy_single_page_names_do_not_resolve():
+    """There is no fallback outside the Antora tree, and `..` cannot escape it."""
+    for name in ("book.html", "manual.html", "formulas.html",
+                 "site/raptor-studio/../../../etc/passwd"):
+        assert _resolve_doc(name) is None, name

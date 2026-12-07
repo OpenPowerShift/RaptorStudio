@@ -7,7 +7,7 @@ every control does, dialog by dialog. It does not teach simulation
 concepts. For the guided tour (dice, diagrams, redundancy, standby, cost,
 weak links, a tuned data centre), read the companion book,
 *Break It Before It Breaks*
-(xref:../new_docs/book.html[User Guide]); the links in this manual point
+(xref:user-guide-start:ch00-welcome.adoc[User Guide]); the links in this manual point
 into its chapters.
 
 Help layers, cheapest first:
@@ -21,7 +21,7 @@ Help layers, cheapest first:
 * **This manual** — what a control does and how a workflow fits
   together.
 * **The User Guide** — why the pieces exist and when to reach for them.
-* **xref:formulas.html[Formulas quick reference]** — every metric the
+* **xref:formulas:formulas.adoc[Formulas quick reference]** — every metric the
   engine reports, as an equation, one page.
 
 [[system-settings]]
@@ -47,7 +47,7 @@ live in the Run panel; the Weak Link band thresholds are edited in
 |System comment |Free-text note stored with the model |Shows in the .rbd COMMENTS section
 |Ignore start failures |Discard failures in the first instant |Counted nowhere in the results
 |Ignore negative-value warning |Suppress the warning when a parameter is set negative |Off by default
-|System streams A…Anc |RNG stream numbers, each with an *antithetic* box |Same seeds ⇒ same story (xref:../new_docs/book.html#ch-trials[Many Trials])
+|System streams A…Anc |RNG stream numbers, each with an *antithetic* box |Same seeds ⇒ same story (xref:user-guide-modelling:ch06-many-trials.adoc[Many Trials])
 |===
 
 [[data-tables]]
@@ -106,7 +106,7 @@ good (k), Out
 
 |Spare Pools
 |PoolName, RSO, Stock, NewSp, ArriveEvery, ESO, EmerTime, SLO, Level,
-Quan, SLOTime — see <<system-settings>>'s sparing fields and xref:../new_docs/book.html#ch-sparing[Sparing]
+Quan, SLOTime — see <<system-settings>>'s sparing fields and xref:user-guide-operations:ch07-sparing.adoc[Sparing]
 
 |Resources
 |PoolName, NumIn, SpareCost, FixedPerUse, PerTimeUnit, Phases
@@ -578,7 +578,7 @@ After a run (or a stepped Finish) the Results dock offers:
   St.Dev/SEM for Availability, MTBDE, MDT, Reliability, plus the
   LOGISTICS, SPARING, COST and CAPACITY sections when enabled.
 * **Event Log** — the per-trial story, one coloured row per event
-  (xref:../new_docs/book.html#ch-redundancy[Redundancy]). Filter by text ("Failed", a block name). During a stepped
+  (xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy]). Filter by text ("Failed", a block name). During a stepped
   session this tab fills line by line.
 * **Charts** — every result chart in one place. The list on the left
   groups them by the question they answer: *The answer* (run-to-run
@@ -1593,7 +1593,7 @@ pip install "raptor-studio[mcp]"
 the Help tab) opens this page. Step-by-step setup for Claude Code, Claude
 Desktop, OpenCode and any other MCP client, with worked examples, is in
 the User Guide:
-xref:../new_docs/book.html#ch-mcp[RAPTOR from an AI Assistant]. The
+xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]. The
 standalone guide, with concepts and task recipes, is
 https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md[the
 MCP server guide]; the generated catalogue of every tool, parameter and
@@ -1800,7 +1800,7 @@ are separate modes: Run and Step are unavailable while it is open, and
 editing the model closes it. `raptor fev` does the same from the
 command line. The Weak Link, Capacity and Cost switches are run
 settings, so they live on the **Simulate** tab next to Run. A walkthrough
-is in the User Guide's xref:../new_docs/book.html#ch-debugger[debugger chapter].
+is in the User Guide's xref:user-guide-analysis:ch15-debugger.adoc[debugger chapter].
 
 [[extract-hierarchy]]
 == Checking part of a model: Extract Hierarchy
@@ -1927,7 +1927,7 @@ alike:
   first column repeated.
 
 An AI assistant using the MCP server can read and write the same tables
-with `list_tables`, `get_table` and `export_tables`; see the xref:../new_docs/book.html#ch-mcp[MCP chapter]
+with `list_tables`, `get_table` and `export_tables`; see the xref:user-guide-analysis:ch16-mcp.adoc[MCP chapter]
 of the User Guide.
 
 [[preferences]]

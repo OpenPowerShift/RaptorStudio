@@ -37,9 +37,9 @@ reliability target.
    reliability engineering as knowing what is there.
 
 TIP: Every control on every ribbon tab and dialog is documented in the
-*xref:../docs/manual.html[Reference Manual]*. Every formula this book
+*xref:reference:manual.adoc[Reference Manual]*. Every formula this book
 quotes — availability, MTBDE, SEM, the lot — is collected on one page
-in the *xref:../docs/formulas.html[Formulas quick reference]*. Press
+in the *xref:formulas:formulas.adoc[Formulas quick reference]*. Press
 kbd:[F1] in the app to jump to the manual section for whatever panel
 you are using.
 

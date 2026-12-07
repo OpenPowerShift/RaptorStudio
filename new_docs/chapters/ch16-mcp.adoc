@@ -90,7 +90,7 @@ server can also serve MCP over HTTP; see <<mcp-http>>.
 [NOTE]
 ====
 *File ▸ AI Assistant* in RAPTOR Studio opens the Reference Manual's
-xref:../docs/manual.html#ai-assistant[AI assistant section], with links
+xref:reference:manual.adoc#ai-assistant[AI assistant section], with links
 to this chapter and the generated MCP reference. The installer build does
 not include the server; install the `[mcp]` extra shown above.
 ====

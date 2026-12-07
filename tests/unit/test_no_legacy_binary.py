@@ -119,10 +119,6 @@ ALLOWED_EXTERNAL: dict[tuple[str, str], str] = {
         "and the test skips when `shutil.which(\"soffice\")` is None -- which "
         "is what keeps B0 a portability promise rather than a wish."
     ),
-    ("tests/unit/test_docs_html_current.py", "asciidoctor"): (
-        "The documentation toolchain, run to prove the committed HTML is what `new_docs/tools/render_docs.sh` "
-        "builds. It is not Raptor, and the test skips when `shutil.which(\"asciidoctor\")` is None."
-    ),
     ("tests/unit/test_cli_manpages.py", "groff"): (
         "GNU roff, run as `groff -ww -z` to lint the generated man pages. "
         "It is a text formatter, not Raptor, and the test skips when "

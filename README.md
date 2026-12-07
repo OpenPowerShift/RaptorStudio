@@ -246,9 +246,8 @@ npm run serve       # http://localhost:8080
 ```
 
 The site is built from the canonical files in `new_docs/chapters/` and `docs/`; `docs-site/tools/build_content.py`
-maps them into Antora modules and rewrites the old single-page links. `.github/workflows/docs.yml` builds it on
-pull requests and deploys `main` to GitHub Pages. See [`docs-site/README.md`](docs-site/README.md) for the layout
-and the branding/search rationale.
+maps them into Antora modules. `.github/workflows/docs.yml` builds it on pull requests and deploys `main` to GitHub
+Pages. See [`docs-site/README.md`](docs-site/README.md) for the layout and the branding/search rationale.
 
 ## Learning materials
 
@@ -299,13 +298,18 @@ hardest cases, while following its scheduler with a debugger.
 
 ```bash
 pip install -e ".[dev,mcp]"   # `mcp` extra needed by the MCP server tests
+python tools/setup_help.py    # once: build the offline Antora Help bundle
 pytest                        # unit + fast integration; add -m slow for UI sweeps
 ```
 
+`tools/setup_help.py` needs Node.js 20+, npm and Pandoc. It runs `npm ci` and
+`npm run build:app` in `docs-site/`, writing `new_docs/site` and
+`new_docs/help-site.zip`; rerun it after changing documentation.
+
 [`CONTRIBUTING.md`](https://github.com/openpowershift/RaptorStudio/blob/main/CONTRIBUTING.md) describes the test tiers and the conventions for changing the engine.
 The public docs site is Antora: `cd docs-site && npm ci && npm run build` (see [`docs-site/README.md`](docs-site/README.md)).
-The in-app Help now loads the offline Antora bundle (`npm run build:app`); the old single-page HTML remains as a
-fallback and for the MCP documentation sources.
+The in-app Help loads the offline Antora bundle (`npm run build:app`); that bundle is the only Help tree the wheel
+and installers ship.
 
 ### Repository layout
 

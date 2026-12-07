@@ -46,11 +46,11 @@ def test_every_non_python_package_file_is_in_the_wheel(unpacked):
     assert not missing, f"package data missing from the wheel: {missing[:10]}"
 
 
-def test_the_help_and_man_pages_ship(unpacked):
+def test_the_documentation_sources_ship(unpacked):
     _dest, names = unpacked
     flat = "\n".join(names)
-    for needle in ("docs/manual.html", "docs/formulas.html", "new_docs/book.html", "ops_asciidoctor.css",
-                   "docs/js/mathjax/startup.js", "docs/js/mathjax/output/chtml/fonts/tex.js"):
+    for needle in ("docs/RBDS_FORMAT.md", "docs/MCP.md", "docs/formulas.adoc",
+                   "new_docs/chapters/ch00-welcome.adoc", "new_docs/models/Lantern1.rbds"):
         assert needle in flat, needle
 
 

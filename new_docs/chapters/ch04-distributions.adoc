@@ -142,7 +142,7 @@ resetting its clock on a schedule.
 
 The full 22-distribution table — every mean formula and when to reach
 for each family — lives in the
-xref:../docs/formulas.html#dist-means[Formulas quick reference];
+xref:formulas:formulas.adoc#dist-means[Formulas quick reference];
 this chapter only needed the three that make the shape argument.
 
 .Limits of this model

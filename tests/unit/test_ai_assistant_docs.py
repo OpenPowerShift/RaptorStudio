@@ -17,7 +17,7 @@ def test_the_file_view_link_opens_a_documentation_section():
     section = _manual_section()
     assert "File ▸ AI Assistant" in section
     assert "docs/MCP.md" in section
-    assert "ch-mcp" in section
+    assert "ch16-mcp" in section
     assert "Two tabs" not in section        # the old setup dialog
     assert "Print and Export" not in section
 

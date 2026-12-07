@@ -10,8 +10,8 @@ of the app:
   (http/https, or a file outside the docs tree) opens in the system
   browser instead.
 * ``opsmodel://`` links (emitted by the opsmodel:: Asciidoctor macro,
-  new_docs/tools/ops_adoc_ext.rb) open the referenced .rbds/.rbd model
-  in the main window.
+  docs-site/lib/opsmodel-extension.js) open the referenced .rbds/.rbd
+  model in the main window.
 * The page colour scheme follows the app's light/dark theme toggle
   (the docs CSS adapts via prefers-color-scheme).
 
@@ -161,7 +161,7 @@ class _HelpDocumentNavigation:
     _load_serial: int = 0
 
     def show_doc(self, name: str, anchor: str | None = None) -> None:
-        """Load one of our bundled docs (book.html / manual.html),
+        """Load one of the bundled Antora pages (see ``help_targets``),
         optionally scrolled to an anchor (F1 context help).
 
         Re-invoking Help for the document already on screen must not
@@ -294,19 +294,12 @@ class _HelpDocumentNavigation:
 
 #: Injected at DocumentReady into every help page (QWebEngineScript, below).
 #:
-#: 1. Adds `raptor-viewer`, which ops_asciidoctor.css uses to keep the TOC
-#:    as a fixed sidebar at every window width. The viewer starts at 1100px
-#:    (below the 80rem breakpoint); maximising used to move the inline TOC
-#:    out of flow and change the document height under a fixed scrollTop.
-#: 2. Tracks the nearest heading at the top of the viewport and its offset,
-#:    and restores that pair after a resize. Width changes still re-wrap
-#:    prose (so a numeric scrollTop lands on a different section); keeping
-#:    heading+offset makes maximise/restore read the same place.
+#: Tracks the nearest heading at the top of the viewport and its offset,
+#: then restores that pair after a resize. Width changes re-wrap prose, so a
+#: numeric scrollTop lands on a different section; keeping heading+offset
+#: makes maximise/restore read the same place.
 _VIEWER_PAGE_JS = r"""
 (function () {
-  const body = document.body;
-  if (body) body.classList.add('raptor-viewer');
-
   const state = {
     id: '',
     index: 0,
@@ -721,72 +714,13 @@ if WEBENGINE_OK:
                 pass
 
         # ------------------------------------------------------------ theme
-        #: Mirrors the @media (prefers-color-scheme: dark) block in
-        #: ops_asciidoctor.css. WebEngine's Chromium build reports light
-        #: regardless of the app theme, so the dark palette is injected
-        #: as inline :root variables (inline always wins the cascade).
-        _DARK_VARS_JS = """
-(function(){
-  const v = document.documentElement.style;
-  const set = (k, val) => v.setProperty(k, val);
-  set('--color-text', '#e2e8f0');
-  set('--color-background', '#1e293b');
-  set('--color-link', '#fb923c');
-  set('--color-heading', '#f1f5f9');
-  set('--color-border', '#535e68');
-  set('--color-code-bg', '#23282c');
-  set('--color-code-text', '#cbd5e1');
-  set('--color-table-stripe', '#394046');
-  set('--color-admonition-bg', '#394046');
-})();
-"""
-        _LIGHT_VARS_JS = """
-(function(){
-  const v = document.documentElement.style;
-  ['--color-text','--color-background','--color-link','--color-heading',
-   '--color-border','--color-code-bg','--color-code-text',
-   '--color-table-stripe','--color-admonition-bg'
-  ].forEach(k => v.removeProperty(k));
-})();
-"""
-        #: High contrast is a separate override on top of either theme: the
-        #: manual's own CSS was written for normal contrast and its greys
-        #: stay too soft for a reader who chose black/white chrome.
-        _HIGH_CONTRAST_JS = {
-            True: """
-(function(){
-  const v = document.documentElement.style;
-  const set = (k, val) => v.setProperty(k, val);
-  set('--color-text', '#ffffff');
-  set('--color-background', '#000000');
-  set('--color-link', '#66b2ff');
-  set('--color-heading', '#ffffff');
-  set('--color-border', '#ffffff');
-  set('--color-code-bg', '#111111');
-  set('--color-code-text', '#ffffff');
-  set('--color-table-stripe', '#1a1a1a');
-  set('--color-admonition-bg', '#111111');
-})();
-""",
-            False: """
-(function(){
-  const v = document.documentElement.style;
-  const set = (k, val) => v.setProperty(k, val);
-  set('--color-text', '#000000');
-  set('--color-background', '#ffffff');
-  set('--color-link', '#004a99');
-  set('--color-heading', '#000000');
-  set('--color-border', '#000000');
-  set('--color-code-bg', '#f2f2f2');
-  set('--color-code-text', '#000000');
-  set('--color-table-stripe', '#e6e6e6');
-  set('--color-admonition-bg', '#f2f2f2');
-})();
-""",
-        }
-
         def refresh_theme(self, dark: bool) -> None:
-            """Follow the app's light/dark toggle, high contrast and scale."""
+            """Follow the app's light/dark toggle, high contrast and scale.
+
+            The Antora UI reads ``data-theme`` and the supplemental CSS reads
+            ``data-contrast``; both are set on the page root after every
+            navigation.
+            """
             from raptor.gui.resources.design_tokens import ThemeManager
             manager = ThemeManager.instance()
             self._view.setZoomFactor(
@@ -799,36 +733,24 @@ if WEBENGINE_OK:
                 "document.documentElement.setAttribute('data-contrast', "
                 + json.dumps(contrast) + ");"
             )
-            script += self._DARK_VARS_JS if dark else self._LIGHT_VARS_JS
-            if manager.high_contrast:
-                script += self._HIGH_CONTRAST_JS[dark]
             self._view.page().runJavaScript(script)
 
 
 def _resolve_doc(name: str) -> Path | None:
-    """Find an Antora page first, then the legacy single-page HTML.
+    """Resolve a Help target inside the bundled Antora tree.
 
     ``name`` is normally a path from ``help_targets`` such as
     ``site/raptor-studio/reference/manual.html``.  The ``site/`` prefix is
-    resolved against the bundled Help tree; old names such as ``book.html``
-    still fall back to ``new_docs/``/``docs/`` for compatibility and tests.
+    optional; anything outside the Help tree is rejected.
     """
     site = help_site_root()
-    if site is not None:
-        rel = name[len("site/"):] if name.startswith("site/") else name
-        candidate = site / rel
-        if candidate.is_file():
-            return candidate
-    names = [name]
-    if name.startswith("site/"):
-        # No Antora tree (a checkout without `npm run build:app`, or a local
-        # installer build without help-site.zip): use the single-page Help.
-        names.append("manual.html" if name.endswith("/manual.html")
-                     else "book.html")
-    for legacy in names:
-        for root in _DOC_ROOTS:
-            for sub in ("docs", "new_docs"):
-                candidate = root / sub / legacy
-                if candidate.is_file():
-                    return candidate
-    return None
+    if site is None:
+        return None
+    rel = name[len("site/"):] if name.startswith("site/") else name
+    try:
+        candidate = (site / rel).resolve()
+    except OSError:
+        return None
+    if not _is_relative_to(candidate, site.resolve()) or not candidate.is_file():
+        return None
+    return candidate

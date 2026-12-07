@@ -750,6 +750,8 @@
   "Distro": "Distrib.",
   "Documentation": "Documentação",
   "Documentation not found": "Documentação não encontrada",
+  "Help bundle not found": "Pacote de ajuda não encontrado",
+  "The offline Antora Help bundle is not installed.\n\nFrom a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.": "O pacote de ajuda Antora offline não está instalado.\n\nEm uma cópia local do repositório, execute `python tools/setup_help.py` (ou `npm run build:app` em docs-site/). Caso contrário, reinstale o RAPTOR Studio a partir de um pacote que inclua help-site.zip.",
   "Domain Diagram": "Diagrama de domínios",
   "Domain of each node — which elements' failures can propagate to it": "Domínio de cada nó — quais falhas de elementos podem se propagar até ele",
   "Domains…": "Domínios…",

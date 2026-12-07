@@ -6,9 +6,9 @@
 
 One page, every metric the engine reports, as an equation. For the
 plain-English version of each idea, with a story attached, read the
-book (xref:../new_docs/book.html[User Guide]); for what
+book (xref:user-guide-start:ch00-welcome.adoc[User Guide]); for what
 each dialog field does, read the
-xref:manual.html[Reference Manual]. This page is the thing to keep
+xref:reference:manual.adoc[Reference Manual]. This page is the thing to keep
 open while you read a report and want to know exactly what a number
 means.
 
@@ -55,7 +55,7 @@ still count.
 |Reliability (stem:[R])
 |stem:[R = ("missions completed with no system failure") / ("missions attempted")]
 |Fraction of trials that never went Red before mission end. What
-xref:../new_docs/book.html#ch-first-model[the lantern chapter] calls
+xref:user-guide-start:ch01-first-model.adoc[the lantern chapter] calls
 "reliability".
 
 |Capacity-weighted availability
@@ -242,7 +242,7 @@ Three shapes, one curve, three life stages:
 Stack the three and you get the classic **bathtub curve**: high, falling
 risk in infancy; a long flat floor; rising risk at the end of life.
 Burn-in testing exists to walk a part past the infant-mortality knee
-before it ships. Preventive maintenance (see xref:../new_docs/book.html#ch-pm[the preventive maintenance chapter]) exists to replace a
+before it ships. Preventive maintenance (see xref:user-guide-operations:ch09-preventive.adoc[the preventive maintenance chapter]) exists to replace a
 wear-out part *before* the rising edge, by resetting its clock to zero
 on a schedule shorter than where the curve turns up.
 
@@ -343,7 +343,7 @@ and don't want to guess a family (see <<data-honesty>>).
 |Bernoulli
 |probability of success
 |stem:[p]
-|One-shot success/failure; used by Events (see xref:../new_docs/book.html#ch-events[the events chapter]), not blocks.
+|One-shot success/failure; used by Events (see xref:user-guide-analysis:ch-events.adoc[the events chapter]), not blocks.
 
 |Extreme Value / Laplace / Exponential Power
 |—
@@ -382,7 +382,7 @@ precision, *halving* the target unavailability roughly *doubles* the trials
 needed to pin it down. This is a property of Monte Carlo
 estimation, not a limitation of this simulator — closed-form or
 variance-reduction methods (common random numbers, see
-xref:../new_docs/book.html#ch-trials[the chapter on trials]; antithetic
+xref:user-guide-modelling:ch06-many-trials.adoc[the chapter on trials]; antithetic
 variates) buy back some of this cost but never repeal the square-root
 law.
 
@@ -620,7 +620,7 @@ Raptor 7 prints them; this page is not duplicated into the application.
 
 These are observers: they replay the event log and the capacity sink after
 a run, and never change a result. The full definitions and the three
-criticality indices are in the Advisor help (`advisor.html`).
+criticality indices are in the Advisor help (the Advisor page).
 
 [cols="2,5,3",options="header"]
 |===
@@ -696,7 +696,7 @@ Wilson interval.
   one flood zone, or one bad batch of bearings, their failures are
   *correlated* and the RBD's plain math overstates the system's real
   reliability. Model shared causes explicitly (dependency, see
-  xref:../new_docs/book.html#ch-dependency[the dependency chapter]) or treat a redundancy number as optimistic.
+  xref:user-guide-modelling:ch-dependency.adoc[the dependency chapter]) or treat a redundancy number as optimistic.
 * **Success-path logic only.** An RBD says how the system *works*. It
   cannot express "fails if A works and B fails" (non-coherent logic).
   A fault tree is the right tool when failure logic doesn't reduce to
@@ -704,7 +704,7 @@ Wilson interval.
 * **The model runs ≠ the model is right.** Verification (does the
   simulation do what the model says?) and validation (does the model
   match reality?) are different questions. The stepping debugger
-  (see xref:../new_docs/book.html#ch-debugger[the debugger chapter]) is a verification tool — it shows you
+  (see xref:user-guide-analysis:ch15-debugger.adoc[the debugger chapter]) is a verification tool — it shows you
   the model doing exactly what you told it to, which is not the same
   as telling it the right thing.
 * **The simulator certifies nothing.** Industry tier ratings and

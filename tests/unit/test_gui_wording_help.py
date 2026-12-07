@@ -24,15 +24,18 @@ from raptor.gui.ui import help_targets  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 GOLD = REPO / "tests" / "golden"
 RBD = REPO / "tests" / "data" / "models"
-# The Help targets now name Antora pages.  Validate their anchors against the
-# canonical single-page HTML that the Antora build is generated from; the
-# test matrix does not install Node/Pandoc.
-DOCS = {
-    help_targets.MANUAL: REPO / "docs" / "manual.html",
-    help_targets.GUIDE: REPO / "new_docs" / "book.html",
-    help_targets.SPARING: REPO / "new_docs" / "book.html",
-    help_targets.PREVENTIVE: REPO / "new_docs" / "book.html",
-    help_targets.PHASING: REPO / "new_docs" / "book.html",
+# The Help targets name Antora pages.  Validate their anchors against the
+# canonical AsciiDoc sources; the test matrix does not install Node/Pandoc and
+# no rendered HTML is committed.
+DOC_SOURCES = {
+    help_targets.MANUAL: (
+        REPO / "docs" / "manual.adoc",
+        REPO / "docs" / "manual-reference.adoc",
+    ),
+    help_targets.GUIDE: (REPO / "new_docs" / "chapters" / "ch00-welcome.adoc",),
+    help_targets.SPARING: (REPO / "new_docs" / "chapters" / "ch07-sparing.adoc",),
+    help_targets.PREVENTIVE: (REPO / "new_docs" / "chapters" / "ch09-preventive.adoc",),
+    help_targets.PHASING: (REPO / "new_docs" / "chapters" / "ch-phasing.adoc",),
 }
 
 
@@ -70,12 +73,24 @@ def _dialogs(win):
 
 
 def _ids(doc: str) -> set[str]:
-    return set(re.findall(r'id="([^"]+)"', DOCS[doc].read_text(
-        encoding="utf-8")))
+    """Explicit anchors and Asciidoctor's generated heading IDs."""
+    ids: set[str] = set()
+    for path in DOC_SOURCES[doc]:
+        text = path.read_text(encoding="utf-8")
+        ids.update(re.findall(r"^\[\[([\w.\-]+)\]\]\s*$", text, re.M))
+        for match in re.finditer(r"^=+\s+(.+)$", text, re.M):
+            title = match.group(1)
+            title = re.sub(r"`([^`]*)`", r"\1", title)
+            title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)
+            title = re.sub(r"[*_~]", "", title)
+            slug = re.sub(r"[^\w]+", "_", title.strip().lower()).strip("_")
+            if slug:
+                ids.add("_" + slug)
+    return ids
 
 
 def test_every_help_target_is_a_real_section():
-    """Each mapped dialog opens a section that exists in the shipped HTML."""
+    """Each mapped dialog opens a section that exists in the canonical source."""
     from raptor.gui.ui.dialog_help import DIALOG_HELP
     for title, (doc, anchor) in DIALOG_HELP.items():
         assert anchor == "" or anchor in _ids(doc), (title, doc, anchor)

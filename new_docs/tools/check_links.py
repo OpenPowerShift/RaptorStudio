@@ -2,7 +2,7 @@
 
 Checks the whole book corpus (every chapter book.adoc includes, plus
 book.adoc itself) for three defect classes that otherwise only surface by
-eyeballing the rendered HTML:
+eyeballing the built Antora site:
 
   1. `<<ch-id>>` / `<<ch-id,text>>` xrefs whose target has no matching
      `[[ch-id]]` anchor anywhere in the corpus.

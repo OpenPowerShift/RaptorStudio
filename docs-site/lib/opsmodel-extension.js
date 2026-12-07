@@ -1,7 +1,7 @@
 'use strict'
 
 /**
- * Port of new_docs/tools/ops_adoc_ext.rb for the Antora/Asciidoctor.js build.
+ * Antora/Asciidoctor.js extension for the `opsmodel:Name[]` macro.
  *
  * `opsmodel:Name[]` is the in-app Help macro that opens a companion model in
  * RAPTOR Studio.  On the public documentation site there is no application

@@ -4,8 +4,15 @@
 
 ```bash
 uv sync --extra dev --extra mcp       # Python 3.12+
+python tools/setup_help.py            # once: build the offline Antora Help bundle
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -n 4
 ```
+
+`tools/setup_help.py` needs Node.js 20+, npm and Pandoc; it runs `npm ci` and
+`npm run build:app` and writes `new_docs/site` plus `new_docs/help-site.zip`.
+`python tools/setup_help.py --check` verifies the bundle without building, and
+`--force` reinstalls and rebuilds it. The app has no legacy Help fallback, so
+run this once after cloning and after changing any documentation source.
 
 Linux headless runs need the Qt runtime libraries listed in
 `.github/workflows/tests.yml`.
@@ -20,9 +27,8 @@ Linux headless runs need the Qt runtime libraries listed in
 | Engine coverage | `python tools/engine_coverage.py run --check-floors`: no engine module's branch coverage below `tools/coverage_floors.json` |
 | State coverage | `python tools/state_coverage.py --check -j 4`: every block state cell listed in `docs/engine-design/state-coverage.adoc` is still reached |
 | Generated pages | `python tools/gen_engine_docs.py --check` and `python tools/gen_mcp_reference.py --check`: `docs/engine-design/`, `docs/MCP.md` and `docs/MCP-reference.md` match the code |
-| Rendered docs | `pytest tests/unit/test_docs_html_current.py` (needs asciidoctor 2.0.26): the committed HTML matches its AsciiDoc |
 | Docs site | `cd docs-site && npm ci && npm run build && npm run check`: the Antora site builds, every source document is mapped, and every xref, image and model link resolves |
-| In-app Help | `cd docs-site && npm run build:app`: writes `new_docs/help-site.zip`, the offline Antora tree the wheel and installers ship |
+| In-app Help | `python tools/setup_help.py`: installs the docs dependencies and writes `new_docs/site` + `new_docs/help-site.zip`, the only Help tree the wheel and installers ship |
 
 ## Skipping CI
 
@@ -34,12 +40,12 @@ its base and sets `docs_only` when every changed file is a Markdown file (`*.md`
 `fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`) then skip.
 A skipped job reports as successful, so this does not leave a required check waiting.
 
-`docs-html` still runs: it is the only job that proves a committed artefact matches its source, and it takes minutes.
-It also runs `python tools/gen_mcp_reference.py --check`, so a Markdown-only change cannot leave the generated MCP
-guide facts or catalogue stale.
-AsciiDoc sources (`docs/**/*.adoc`, `new_docs/**/*.adoc`) are **not** documentation-only for this purpose, because
-they regenerate `manual.html`, `book.html` and friends. Anything outside those two groups — code, tests, tools,
-packaging, workflows — runs the full matrix.
+`docs-html` still runs (the job id is kept for branch-protection compatibility): it runs
+`python tools/gen_mcp_reference.py --check`, so a Markdown-only change cannot leave the generated MCP guide facts or
+catalogue stale.
+AsciiDoc sources (`docs/**/*.adoc`, `new_docs/**/*.adoc`) are **not** documentation-only for this purpose: they are
+the canonical book and manual, and the link, model and quoted-number gates read them. Anything outside those groups —
+code, tests, tools, packaging, workflows — runs the full matrix.
 
 So a codename commit that edits both `raptor/gui/ui/splash.py` and `RELEASING.md` is *not* docs-only: the constant is
 code. Expect the suite.
