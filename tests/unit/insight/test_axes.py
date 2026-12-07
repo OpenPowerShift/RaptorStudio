@@ -29,6 +29,17 @@ def test_money_is_short():
     assert format_value(0.9934, "percent") == "99.34 %"
 
 
+def test_a_narrow_money_axis_never_repeats_a_tick_label():
+    # Yabulu's annual operating cost stays within $30 of $3,004,700, so
+    # the axis steps by $10.  Three decimals of M could not tell those
+    # ticks apart and every label read "$3M" (issue #471).
+    ticks = nice_ticks(*nice_range(3_004_692.0, 3_004_723.0, 5))
+    labels = [tick_text(t, ticks, fmt="money") for t in ticks]
+    assert labels == ["$3,004,690", "$3,004,700", "$3,004,710",
+                      "$3,004,720", "$3,004,730"]
+    assert len(set(labels)) == len(labels)
+
+
 def test_pct_never_prints_scientific_notation():
     from raptor.api.insight.axes import pct
     assert pct(0.4381) == "43.8 %"
