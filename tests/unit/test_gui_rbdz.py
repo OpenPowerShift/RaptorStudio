@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from datetime import datetime
 
 import pytest
@@ -11,6 +12,7 @@ pytest.importorskip("PySide6")
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.engine.runner import run_simulation_with_reports
@@ -259,6 +261,47 @@ def test_saving_after_a_new_run_does_not_keep_the_old_runs_files(
         summary = json.loads(results["summary.json"])
         assert summary["num_runs"] == 1
     finally:
+        win._dirty = False
+        win.close()
+
+
+def test_reading_a_large_archive_keeps_the_window_responsive(
+        qapp, two_runs, tmp_path, monkeypatch):
+    """Decompressing saved results runs off the GUI thread, with progress:
+    a large archive must not look frozen after the model has loaded."""
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.main_window import MainWindow
+
+    _rbd, live = two_runs
+    archive = tmp_path / "large.rbdz"
+    rbdz.write_archive(archive, "model placeholder",
+                       results=live.archive_payload())
+    seen: dict = {}
+    gate = threading.Event()
+    real = rbdz.extract_results
+
+    def slow(path, destination, **kwargs):
+        seen["thread"] = threading.current_thread()
+        gate.wait(10)
+        return real(path, destination, **kwargs)
+
+    monkeypatch.setattr(rbdz, "extract_results", slow)
+    settings.set_value("startup/show_start_page", False)
+    win = MainWindow()
+    try:
+        win._load_into_app(load_rbd(FIXTURE), None)
+        ticks: list[int] = []
+        timer = QTimer()
+        timer.timeout.connect(lambda: ticks.append(1))
+        timer.start(10)
+        QTimer.singleShot(200, gate.set)
+        assert win._restore_archive_results(str(archive))
+        timer.stop()
+        assert seen["thread"] is not threading.main_thread()
+        assert len(ticks) > 3        # the GUI thread painted while it read
+        assert win._results.run_count() == 2
+    finally:
+        gate.set()
         win._dirty = False
         win.close()
 

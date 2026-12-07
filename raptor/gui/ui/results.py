@@ -1581,7 +1581,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
     def set_archive_results(self, files: dict[str, Any],
                             summary: dict[str, Any] | None = None,
-                            rbd=None, source_name: str = "") -> bool:
+                            rbd=None, source_name: str = "",
+                            progress=None) -> bool:
         """Put an `.rbdz` archive's saved result set on screen.
 
         `files` maps archive entry names to extracted paths (or text).
@@ -1589,6 +1590,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         Overview, Final Results, Event Log and Charts read the same
         fields they read after a live run.  Attribution is applied from
         the archive rather than replaying the event log.
+
+        `progress` is passed to `set_results` (the same stage hook a live
+        run uses), and also reports the restore's own passes, so the
+        window keeps painting while a large result set is loaded.
         """
         from types import SimpleNamespace
         from raptor.core.fileio.rbdz import ArchivedLines
@@ -1637,7 +1642,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     return fallback
             return fallback
 
+        def stage(label: str) -> None:
+            if progress is not None:
+                progress(label, 1, 1)
+
         summary = summary if isinstance(summary, dict) else {}
+        stage("run details")
         run_rows = load_json("per_run.json", [])
         if not isinstance(run_rows, list):
             run_rows = []
@@ -1677,10 +1687,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     values[key] = value
             runs.append(SimpleNamespace(**values))
 
-        event_logs = self._archived_event_logs(source("events.txt"),
-                                               lines("events.txt")
-                                               if not _is_file(source("events.txt"))
-                                               else None)
+        stage("event log split")
+        event_logs = self._archived_event_logs(
+            source("events.txt"),
+            lines("events.txt")
+            if not _is_file(source("events.txt")) else None,
+            tick=lambda: stage("event log split"))
 
         attribution = load_json("attribution.json", None)
         if not isinstance(attribution, dict):
@@ -1705,14 +1717,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             cost_lines=object_lines("cost.txt"),
             manifest=run_manifest if isinstance(run_manifest, dict) else None,
             importance=None, rbd=rbd, attribution=attribution,
-            run_at=run_at)
+            run_at=run_at, progress=progress)
         self._source_file_name = str(summary.get("model_name") or "")
         self._archive_source = source_name or self._source_file_name
         self._refresh_scope_banner()
         return bool(runs or event_logs)
 
     @staticmethod
-    def _archived_event_logs(value: Any, text: list[str] | None) -> Any:
+    def _archived_event_logs(value: Any, text: list[str] | None,
+                             tick=None) -> Any:
         """A saved `events.txt` split back into runs, into an on-disk
         `EventLogStore` (read a line at a time when it is a file, so opening
         a file with a large saved log does not hold it in memory).
@@ -1720,7 +1733,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         The file starts with a three-line title header; the per-run logs
         start at the first Begin_Run marker. The header is dropped so run 1
         is the user's run 1, not a header-only log. A file without a marker
-        is kept as one run.
+        is kept as one run. `tick` is called periodically while a large log
+        is scanned, so the GUI can paint and pump its progress bar.
         """
         from raptor.core.event_log_store import EventLogStore
 
@@ -1733,7 +1747,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         store = EventLogStore()
         before: list[str] = []
         run: list[str] | None = None
-        for line in source:
+        for seen, line in enumerate(source, 1):
             if re.search(r"Begin_Run_\d+", line):
                 if run is not None:
                     store.append(run)
@@ -1742,6 +1756,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 before.append(line)
             else:
                 run.append(line)
+            if tick is not None and not seen % 20000:
+                tick()
         if run is not None:
             store.append(run)
         elif before:

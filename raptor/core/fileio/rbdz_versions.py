@@ -347,11 +347,15 @@ def read_version_model(path: str | os.PathLike, vid: str) -> str:
 
 
 def extract_version_results(path: str | os.PathLike, vid: str,
-                            destination: str | os.PathLike
+                            destination: str | os.PathLike, *,
+                            progress: Callable[[int, int | None], None] | None = None
                             ) -> dict[str, Path]:
     """Extract one version's results into *destination*; ``{name: path}``,
     the shape `rbdz.extract_results` gives (so the GUI restores them the
-    same way). Empty when the version has none."""
+    same way). Empty when the version has none.
+
+    ``progress(done, total)`` reports uncompressed result bytes streamed,
+    like `rbdz.extract_results`; it is called on the reading thread."""
     out: dict[str, Path] = {}
     target = Path(destination)
     target.mkdir(parents=True, exist_ok=True)
@@ -362,6 +366,9 @@ def extract_version_results(path: str | os.PathLike, vid: str,
         if group is None or group.model is None:
             raise KeyError(vid)
         _z._check_unpacked(group.results.values(), _z.MAX_UNCOMPRESSED_BYTES)
+        tracker = _z._Progress(
+            progress, None,
+            sum(info.file_size for info in group.results.values()))
         for key in sorted(group.results):
             dest = target / key
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -376,7 +383,9 @@ def extract_version_results(path: str | os.PathLike, vid: str,
                     if not chunk:
                         break
                     dst.write(chunk)
+                    tracker.step(len(chunk))
             out[key] = dest
+        tracker.finish()
     return out
 
 

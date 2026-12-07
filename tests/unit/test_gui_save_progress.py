@@ -140,6 +140,14 @@ def test_progress_bar_shows_only_for_a_slow_save(window, monkeypatch):
     assert not made[0].isVisible()          # removed once the save ended
 
 
+def test_the_load_bar_says_loading_not_saving(qapp):
+    bar = save_progress.SaveProgressBar("plant.rbdz", kind="load")
+    bar.update_progress(50, 100)
+    assert "Loading plant.rbdz" in bar.label.text()
+    assert "50 %" in bar.label.text() and bar.bar.value() == 50
+    bar.deleteLater()
+
+
 def test_failure_keeps_the_window_dirty_and_shows_the_error(
         window, monkeypatch):
     def boom(*a, **k):

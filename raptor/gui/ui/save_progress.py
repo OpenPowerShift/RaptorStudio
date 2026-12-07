@@ -1,14 +1,19 @@
-"""Saving an `.rbdz` off the GUI thread, with a progress bar.
+"""Long archive work off the GUI thread, with a progress bar.
 
 An archive carries the run's result files (an event log alone can be
-hundreds of MB) and compressing them takes seconds to minutes.  The model
-text and the result-source list are snapshotted on the GUI thread (both are
-fast); the zip is then written by a worker thread while the window keeps
-repainting and scrolling.  Anything that could change the written file --
-edits, runs, another save, open/close -- is blocked until the worker is
-done, so the file is a consistent snapshot of the moment Save was pressed.
+hundreds of MB), so compressing them on Save, or decompressing them when the
+archive is reopened, takes seconds to minutes.  The model text and the
+result-source list are snapshotted on the GUI thread (both are fast); the zip
+is then written by a worker thread while the window keeps repainting and
+scrolling.  Reading an archive's results back (`run_load_blocking`) uses the
+same worker and bar: a frozen window must not make a large file look broken.
 
-The call itself still *returns when the save has finished* (it waits in a
+Anything that could change the written file -- edits, runs, another save,
+open/close -- is blocked until the worker is done, so the file is a
+consistent snapshot of the moment Save was pressed.  A load blocks editing
+the same way, so a half-restored result set cannot be changed underneath it.
+
+The call itself still *returns when the work has finished* (it waits in a
 local event loop), so a caller that must have the file before going on --
 the close prompt's Save, Save version now, Save As then continue -- needs no
 special handling.
@@ -204,6 +209,9 @@ class SaveProgressBar(QWidget):
             self.label.setText(self._text(False).format(name=self._name))
 
     def _text(self, known: bool) -> str:
+        if self._kind == "load":
+            return (i18n.tr("Loading {name}… {percent} %") if known
+                    else i18n.tr("Loading {name}…"))
         if self._kind == "version":
             return (i18n.tr("Saving version… {percent} %") if known
                     else i18n.tr("Saving version…"))
@@ -252,6 +260,8 @@ class _Presenter:
         if now - self._last_note > 2.0:
             self._last_note = now
             self.host.show_hint(
+                i18n.tr("Loading — editing resumes when the file is ready")
+                if self.kind == "load" else
                 i18n.tr("Saving — editing resumes when the save finishes"))
 
     def close(self) -> None:
@@ -316,6 +326,20 @@ def run_blocking(owner: QWidget, host: Any, fn: Callable[..., Any], *,
     if job.error is not None:
         raise job.error
     return job.result
+
+
+def run_load_blocking(window: Any,
+                      work: Callable[[Callable[[int, int | None], None]], Any],
+                      *, name: str) -> Any:
+    """Run ``work(progress)`` on a worker with the loading progress bar.
+
+    Reading an `.rbdz`'s results back can take as long as the save that wrote
+    them; this keeps the window painting and says how far the read has got.
+    Input that could edit or replace the model is held back until it ends.
+    Returns what *work* returned and raises what it raised.
+    """
+    return run_blocking(window, _WindowHost(window), work, name=name,
+                        kind="load", flag="_load_in_progress")
 
 
 def save_progress_sinks(window: Any) -> list[Callable[[int, int | None], None]]:

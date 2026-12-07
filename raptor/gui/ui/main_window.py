@@ -2943,6 +2943,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._statusbar.showMessage(
                 i18n.tr("Saving — wait for the save to finish"), 4000)
             return True
+        if getattr(self, "_load_in_progress", False):
+            self._statusbar.showMessage(
+                i18n.tr("Loading results — wait for them to finish"), 4000)
+            return True
         if getattr(self, "_export_in_progress", False):
             box = QMessageBox(self)
             box.setIcon(QMessageBox.Icon.Information)
@@ -4358,6 +4362,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 i18n.tr("Finishing the save, then closing"), 6000)
             event.ignore()
             return
+        if getattr(self, "_load_in_progress", False):
+            # The worker is reading the results into a temporary folder;
+            # closing now would delete the window under it.
+            self._statusbar.showMessage(
+                i18n.tr("Loading results — wait for them to finish"), 6000)
+            event.ignore()
+            return
         self._inspector.flush_pending_comment()
         if getattr(self, "_export_in_progress", False):
             self._statusbar.showMessage(
@@ -4628,7 +4639,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     #: How much of the results-population bar each stage represents. The
     #: stage counts are not equal work: detail tables and graphs dominate.
+    #: "run details" and "event log split" are the archive restore's own
+    #: passes, before `set_results` starts at "overview".
     _RESULT_STAGE_PCT = {
+        "run details": 2,
+        "event log split": 4,
         "overview": 5,
         "detail tables": 35,
         "level filter": 40,
@@ -4682,18 +4697,21 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: batch's report phase slower than the report itself.
     _STAGE_PUMP_SECONDS = 0.05
 
-    def _set_results_with_progress(self, *args, follow_up: bool = False,
-                                   **kwargs):
-        """Call ResultsDock.set_results with smooth stage feedback, guarded.
+    def _populate_results(self, populate: Any, *, follow_up: bool = False
+                          ) -> tuple[bool, Any]:
+        """Run ``populate(progress)`` with the results-population bar.
 
-        Returns False when another population is already in progress; the
-        caller can then retry on the next poll instead of assuming the
-        dock now holds its results. `follow_up=True` leaves the progress
-        bar visible below 100% for a phase that is still to come
-        (importance variants); the normal final population still clears it.
+        Shared by a live run (`set_results`) and an archive restore
+        (`set_archive_results`), so both keep the window painting and show
+        the same stages. Returns ``(ran, result)``: ``ran`` is False when
+        another population is already in progress, so the caller can retry
+        on the next poll instead of assuming the dock now holds its results.
+        `follow_up=True` leaves the bar visible below 100% for a phase that
+        is still to come (importance variants); the normal final population
+        still clears it.
         """
         if getattr(self, "_results_populating", False):
-            return False
+            return False, None
         self._results_populating = True
         self._results_stage_pct = 0
         self._last_results_pump = 0.0
@@ -4707,8 +4725,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         QApplication.processEvents(
             QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
         try:
-            kwargs.setdefault("progress", self._results_stage_progress)
-            self._results.set_results(*args, **kwargs)
+            result = populate(self._results_stage_progress)
         finally:
             self._results_populating = False
             self._results_stage_pct = 0
@@ -4718,7 +4735,22 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 self._run_progress_label.setText("100%")
                 self._run_progress.setVisible(False)
                 self._run_progress_label.setVisible(False)
-        return True
+        return True, result
+
+    def _set_results_with_progress(self, *args, follow_up: bool = False,
+                                   **kwargs):
+        """Call ResultsDock.set_results with smooth stage feedback, guarded.
+
+        Returns False when another population is already in progress; the
+        caller can then retry on the next poll instead of assuming the
+        dock now holds its results. See `_populate_results` for the bar and
+        the `follow_up` meaning.
+        """
+        def populate(progress: Any) -> None:
+            kwargs.setdefault("progress", progress)
+            self._results.set_results(*args, **kwargs)
+        ran, _result = self._populate_results(populate, follow_up=follow_up)
+        return ran
 
     def _report_stage_progress(self, done: int, total: int, label: str) -> None:
         """Worker/poll-facing report-stage callback (no Qt widgets).

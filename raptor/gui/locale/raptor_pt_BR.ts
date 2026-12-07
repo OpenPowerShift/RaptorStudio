@@ -4633,6 +4633,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Os resultados salvos no arquivo não ficam no Histórico; restaurar os remove.</translation>
     </message>
     <message>
+      <source>Loading saved results from {name}…</source>
+      <translation>Carregando resultados salvos de {name}…</translation>
+    </message>
+    <message>
       <source>Opened saved results from {name}</source>
       <translation>Resultados salvos de {name} abertos</translation>
     </message>
@@ -6315,6 +6319,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvando — aguarde o salvamento terminar</translation>
     </message>
     <message>
+      <source>Loading results — wait for them to finish</source>
+      <translation>Carregando resultados — aguarde terminarem</translation>
+    </message>
+    <message>
       <source>Jump Through History</source>
       <translation>Navegar pelo histórico</translation>
     </message>
@@ -7967,12 +7975,24 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Salvando {name}…</translation>
     </message>
     <message>
+      <source>Loading {name}… {percent} %</source>
+      <translation>Carregando {name}… {percent} %</translation>
+    </message>
+    <message>
+      <source>Loading {name}…</source>
+      <translation>Carregando {name}…</translation>
+    </message>
+    <message>
       <source>Saving version… {percent} %</source>
       <translation>Salvando versão… {percent} %</translation>
     </message>
     <message>
       <source>Saving version…</source>
       <translation>Salvando versão…</translation>
+    </message>
+    <message>
+      <source>Loading — editing resumes when the file is ready</source>
+      <translation>Carregando — a edição volta quando o arquivo estiver pronto</translation>
     </message>
     <message>
       <source>Saving — editing resumes when the save finishes</source>

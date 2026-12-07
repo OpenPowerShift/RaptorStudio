@@ -145,6 +145,8 @@ class FileIoMixin(_Base):
         def _update_results_indicator(self) -> None: ...
         def _result_sources(self, path: str) -> dict[str, Any] | None: ...
         def _note_results_saved(self, size: int) -> None: ...
+        def _populate_results(self, populate: Any, *, follow_up: bool = ...
+                              ) -> tuple[bool, Any]: ...
         _save_results: bool
         _file_results_bytes: int
         def _file_holds_results(self) -> bool: ...
@@ -384,11 +386,14 @@ class FileIoMixin(_Base):
             busy = self._begin_busy(
                 f"Opening {Path(path).name}…" if path else "Creating model…")
             self._apply_loaded_model(rbd, path)
+            # The setting, and the results the file holds, come from the
+            # file. Read them while the indicator is still up: an `.rbdz`
+            # re-reads its model entry to verify the manifest, which is
+            # measurable on a large model.
+            self._load_results_setting(path)
         finally:
             self._loading_model = False
             self._end_busy(busy)
-        # The setting, and the results the file holds, come from the file.
-        self._load_results_setting(path)
 
     def _apply_loaded_model(self, rbd: RbdFile, path: str | None):
         # Give the canvas dock priority height once the docks have real
@@ -1496,23 +1501,42 @@ class FileIoMixin(_Base):
         key) are written to a temporary directory and passed as lazy line
         sources, so a 475 MB plot is never read into memory just to reopen
         the archive.
+
+        Decompressing the entries runs on a worker with the status bar's
+        loading progress: a large archive used to freeze the window here,
+        after the "Opening…" indicator had already gone. The dock's own
+        build then runs under the same stage progress a live run uses, so
+        the window keeps painting throughout.
         """
         import json
         import tempfile
         self._clear_archive_results_temp()
         temp = tempfile.TemporaryDirectory(prefix="raptor_rbdz_")
-        try:
+        destination = temp.name
+        suffix = str(path).lower()
+
+        def work(progress):
             if version_id is not None:
                 from raptor.core.fileio.rbdz_versions import (
                     extract_version_results)
-                files = extract_version_results(path, version_id, temp.name)
-            elif str(path).lower().endswith(".rbds"):
+                return extract_version_results(
+                    path, version_id, destination, progress=progress)
+            if suffix.endswith(".rbds"):
                 from raptor.core.fileio.result_entries import write_entries
-                files = write_entries(
-                    rbds_io.read_saved_results(path)[1], temp.name)
-            else:
-                from raptor.core.fileio.rbdz import extract_results
-                files, _ = extract_results(path, temp.name)
+                return write_entries(
+                    rbds_io.read_saved_results(path)[1], destination)
+            from raptor.core.fileio.rbdz import extract_results
+            files, _manifest = extract_results(
+                path, destination, progress=progress)
+            return files
+
+        self._statusbar.showMessage(
+            i18n.tr("Loading saved results from {name}…").format(
+                name=Path(path).name))
+        try:
+            from raptor.gui.ui import save_progress
+            files = save_progress.run_load_blocking(
+                self, work, name=Path(path).name)
         except Exception as exc:  # noqa: BLE001 - show the file, don't crash
             temp.cleanup()
             msgbox.warning(
@@ -1522,7 +1546,7 @@ class FileIoMixin(_Base):
             return False
         if not files:
             temp.cleanup()
-            if str(path).lower().endswith(".rbdz"):
+            if suffix.endswith(".rbdz"):
                 self._statusbar.showMessage(
                     f"{Path(path).name}: no saved results in this archive",
                     6000)
@@ -1537,10 +1561,20 @@ class FileIoMixin(_Base):
         self._archive_temp = temp
         self._archive_files = dict(files)
         self._archive_had_results = True
-        shown = self._results.set_archive_results(
-            files, summary if isinstance(summary, dict) else {}, rbd=self._rbd,
-            source_name=str(summary.get("model_name") or Path(path).name)
-            if isinstance(summary, dict) else Path(path).name)
+        summary_dict = summary if isinstance(summary, dict) else {}
+        source_name = str(summary_dict.get("model_name") or Path(path).name)
+
+        def populate(progress):
+            return self._results.set_archive_results(
+                files, summary_dict, rbd=self._rbd, source_name=source_name,
+                progress=progress)
+
+        ran, shown = self._populate_results(populate)
+        if not ran:
+            # Another population owns the dock (not an Open path, which is
+            # refused while a run is in flight); do what this call did
+            # before the progress wrapper rather than leave results out.
+            shown = populate(None)
         if shown:
             self._results_show_action.setEnabled(True)
             self._results_float_action.setEnabled(True)
