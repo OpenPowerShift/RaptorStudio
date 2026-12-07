@@ -249,6 +249,34 @@ def test_a_worker_spools_its_capacity_rows_instead_of_returning_them(tmp_path):
     os.remove(result["cap_path"])
 
 
+def test_a_worker_without_its_spool_module_returns_rows_instead_of_failing(
+        monkeypatch, tmp_path):
+    """A GUI can outlive the checkout it started from. A worker spawned
+    after an update must not fail the batch because the new runner's
+    lazy ``run_figures`` import is absent from the old install; it falls
+    back to returning full rows, which the parent already supports."""
+    import builtins
+
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+
+    real_import = builtins.__import__
+
+    def blocked_import(name, *args, **kwargs):
+        if name == "raptor.core.engine.run_figures":
+            raise ModuleNotFoundError(
+                "No module named 'raptor.core.engine.run_figures'", name=name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked_import)
+    payload = (render_rbds(_two_block()), 2, 1000, 10.0, 720.0,
+               False, 0, "", None, None, (str(tmp_path),))
+    result = runner._run_chunk_worker(payload)
+    assert result["done"] == 2
+    assert result["reports_file"] is None
+    assert len(result["reports"]) == 2
+
+
 def test_a_worker_told_to_stop_hands_back_only_the_runs_it_finished(monkeypatch):
     from raptor.core.engine import runner
     from raptor.core.fileio.rbds import render_rbds
