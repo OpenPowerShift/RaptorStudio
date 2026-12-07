@@ -180,23 +180,33 @@ def test_the_run_position_cell_is_sized_for_the_run_count(win):
     assert clock._run.alignment() & Qt.AlignmentFlag.AlignRight
 
 
-def test_the_mode_cell_is_fixed_so_the_estimate_stays_put(win):
+def test_the_mode_cell_reserves_room_but_grows_for_a_longer_mode(win):
     win._start_run_eta()
     clock = win._run_clock
-    win._show_run_clock("Running (2 of 4 cores)", 1, 10, t=1.0,
+    # A mode within the reserved cell (sized for "Running (88 cores)")
+    # does not move the estimate as it changes.
+    win._show_run_clock("Running (1 core)", 1, 10, t=1.0,
                         eta="x", eta_short="≈ 4 min left")
     _settle()
     x = clock._eta.geometry().x()
-    win._show_run_clock("Running (4 cores)", 2, 10, t=2.0,
+    win._show_run_clock("Running (88 cores)", 2, 10, t=2.0,
                         eta="x", eta_short="≈ 4 min left")
     _settle()
+    assert clock._mode.text() == "Running (88 cores)"
     assert clock._eta.geometry().x() == x
-    # A longer mode ends in "…", its words in the tooltip and the text.
-    win._show_run_clock("Paused (12 of 16 cores)", 2, 10, t=2.0)
+    # A longer mode grows the cell rather than being cut at the reserved
+    # width while the bar has room; the estimate simply moves along.
+    win._show_run_clock("Stopping (12 cores)", 2, 10, t=2.0,
+                        eta="x", eta_short="≈ 4 min left")
     _settle()
-    assert clock._eta.geometry().x() == x
-    assert clock._mode.toolTip() == "Paused (12 of 16 cores)"
-    assert "Paused (12 of 16 cores)" in clock.text()
+    assert clock._mode.text() == "Stopping (12 cores)"
+    assert clock._mode.toolTip() == "Stopping (12 cores)"
+    assert clock._eta.geometry().x() > x
+    # Only a genuinely short bar elides it, and then the full words stay
+    # in the tooltip.
+    clock.fit(clock.minimum_width() + 100)
+    assert clock._mode.text().endswith("…")
+    assert clock._mode.toolTip() == "Stopping (12 cores)"
 
 
 @pytest.fixture(params=["default", "DejaVu Sans"])

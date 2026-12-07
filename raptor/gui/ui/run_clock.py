@@ -10,9 +10,11 @@ Here each number has its own field: a fixed caption, then the value
 right-aligned in a cell sized for the largest value it can show this run
 (the run length for the time, the run count for the run position), drawn
 with tabular figures so every digit is the same width. The numbers come
-first and keep their place from the bar's left edge; the run mode and
-the estimate (in its short form, "≈ 4 min left") follow in fixed cells
-too, their full words in their tooltips.
+first and keep their place from the bar's left edge; the run mode keeps
+a reserved cell (so a short mode change does not move the estimate) but
+grows to its full words when the bar has room, and only then elides
+(with the full words in its tooltip). The estimate ("≈ 4 min left")
+follows in a fixed cell, its full sentence in its tooltip.
 """
 from __future__ import annotations
 
@@ -140,15 +142,17 @@ class RunClock(QWidget):
         self._time_caption.setContentsMargins(0, 0, 4, 0)
         self._time = label(align_right=True)
         row.addSpacing(6)
-        # A fixed cell, sized for "Running (88 cores)": a mode change never
-        # moves the estimate, and a longer mode ("Paused (2 of 8 cores)")
-        # ends in "…" with the full words in its tooltip rather than
-        # crowding the readouts on a 1280 px window. It is also the one
-        # cell that gives way when the bar is short of room (`fit`).
+        # A reserved cell, sized for "Running (88 cores)": a mode change
+        # within that width never moves the estimate. A longer mode
+        # ("Paused (2 of 8 cores)", "Stopping (12 cores)") grows the cell
+        # when the bar has the room; only a short bar ends it in "…" (the
+        # full words stay in its tooltip) rather than crowding the
+        # readouts. It is also the one cell that gives way first (`fit`).
         self._mode = _ElidedLabel()
         self._mode.setProperty("statusMuted", True)
         self._mode.setStyleSheet("QLabel { padding: 0; }")
         self._mode_natural = 0          # measured in `_size_cells`
+        self._mode_want = 0             # the current words, at least the above
         self._mode.setSizePolicy(QSizePolicy.Policy.Fixed,
                                  QSizePolicy.Policy.Preferred)
         row.addWidget(self._mode)
@@ -191,7 +195,10 @@ class RunClock(QWidget):
             for sample in short_samples()) + 2)
         self._mode_natural = widest_width(self._mode.fontMetrics(),
                                           "Running (88 cores)")
-        self._mode.setFixedWidth(self._mode_natural)
+        self._mode_want = max(
+            self._mode_natural,
+            widest_width(self._mode.fontMetrics(), self._mode.full_text()))
+        self._mode.setFixedWidth(self._mode_want)
         # The number cells are re-measured on their next value.
         self._total = -1
         self._time_room = 0
@@ -202,7 +209,10 @@ class RunClock(QWidget):
 
         What gives way, in order: the run mode's cell narrows (ending in
         "…", its words in the tooltip) and then goes; then the "Run" and
-        "t =" captions go. The numbers and the estimate keep their cells:
+        "t =" captions go. The mode's cell is normally at least the width
+        of its common sample, and grows to its full current words when
+        *room* allows, so a longer mode is only cut when the bar is
+        genuinely short. The numbers and the estimate keep their cells:
         they are what the clock is for. Changes only with the room or the
         kind of run, never with the values."""
         gap = 6
@@ -215,8 +225,8 @@ class RunClock(QWidget):
         compact = room < fixed + captions
         spare = room - fixed - (0 if compact else captions) - gap
         # A sliver of a mode ("R…") says nothing: below a few letters, none.
-        mode = min(self._mode_natural, spare) if spare >= 24 and not compact \
-            else 0
+        mode = (min(self._mode_want, spare)
+                if spare >= 24 and not compact else 0)
         if mode != self._mode.width():
             self._mode.setFixedWidth(mode)
         self._mode.setVisible(mode > 0)
@@ -296,6 +306,11 @@ class RunClock(QWidget):
                 self._time.setFixedWidth(room + 2)
             self._time.setText(value)
         self._mode.set_full_text(mode)
+        # The reserved cell covers the common sample; the current words
+        # may need more, and get it whenever `fit` has the room.
+        self._mode_want = max(
+            self._mode_natural,
+            widest_width(self._mode.fontMetrics(), mode))
         # The cell shows the short form; the sentence is its tooltip and
         # accessible description.
         self._eta.set_full_text(eta_short or eta or "", tip=eta or "")
