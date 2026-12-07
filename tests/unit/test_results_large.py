@@ -117,6 +117,27 @@ def test_set_results_does_not_materialise_the_end_of_run_stream(
         stream.close()
 
 
+def test_set_results_does_not_materialise_the_cost_stream(
+        qapp, monkeypatch, tmp_path):
+    """The Interim Cost preview is bounded; `set_results` used to read the
+    entire multi-hundred-MB cost file twice (once to test for rows, once to
+    slice it), which was the multi-GB transient at the end of a cost run."""
+    stream = ResultStream("cost", directory=str(tmp_path))
+    stream.extend([f"cost row {i}" for i in range(5)])
+    try:
+        def boom(*_a, **_kw):
+            raise AssertionError("set_results materialised the full cost stream")
+        monkeypatch.setattr(stream, "read_all_lines", boom)
+        dock = ResultsDock()
+        dock.set_results([], ["eor"], ["final"], cost_lines=stream)
+        assert dock._cost_lines is stream
+        assert "cost row 0" in dock._interim_cost_view.toPlainText()
+        # The full source is still available for an explicit export.
+        assert len(stream.read_preview(10, 1_000_000)) == 5
+    finally:
+        stream.close()
+
+
 def test_empty_raw_input_shows_nothing_and_saves_nothing(qapp, monkeypatch,
                                                         tmp_path):
     dock = ResultsDock()
