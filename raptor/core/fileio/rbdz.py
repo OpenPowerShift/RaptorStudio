@@ -686,6 +686,28 @@ class ArchivedLines:
         except FileNotFoundError:
             return []
 
+    def read_preview(self, max_lines: int,
+                     max_bytes: int) -> list[str]:
+        """At most `max_lines`/`max_bytes`, without loading the file.
+
+        The Results dock previews a huge archived interim cost report the
+        same way it previews a live ResultStream.
+        """
+        if max_lines <= 0 or max_bytes <= 0:
+            return []
+        out: list[str] = []
+        used = 0
+        try:
+            with open(self.path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    out.append(line.rstrip("\n"))
+                    used += len(line)
+                    if len(out) >= max_lines or used >= max_bytes:
+                        break
+        except FileNotFoundError:
+            return []
+        return out
+
     def __iter__(self):
         return iter(self.read_all_lines())
 
