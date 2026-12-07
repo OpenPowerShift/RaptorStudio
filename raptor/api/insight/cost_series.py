@@ -22,7 +22,7 @@ from __future__ import annotations
 import functools
 import math
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -110,13 +110,17 @@ def _totals(snap: dict[str, Any], section: str, stripped: str) -> None:
         row[2](snap, values)
 
 
-def parse_cost_lines(lines: Iterable[str]) -> list[dict[str, list[float]]]:  # noqa: C901, PLR0912 - one report walk
+def parse_cost_lines(lines: Iterable[str],  # noqa: C901, PLR0912
+                     progress: Callable[[], None] | None = None
+                     ) -> list[dict[str, list[float]]]:
     """Cumulative cost snapshots, one dict of columns per run."""
     runs: list[dict[str, list[float]]] = []
     current: dict[str, list[float]] = {}
     snap: dict[str, Any] | None = None
     section = ""
-    for line in lines:
+    for row, line in enumerate(lines):
+        if progress is not None and row and row % 16_384 == 0:
+            progress()
         stripped = line.strip()
         if not stripped:
             continue
@@ -127,6 +131,8 @@ def parse_cost_lines(lines: Iterable[str]) -> list[dict[str, list[float]]]:  # n
             if current:
                 runs.append(current)
                 current = {}
+                if progress is not None:
+                    progress()
             continue
         if stripped.startswith("SimTime="):
             if snap is not None:
@@ -202,10 +208,12 @@ def parse_final_lines(lines: Iterable[str]) -> list[dict[str, Any]]:
     return out
 
 
-def parse_cost_file(path: str) -> list[dict[str, list[float]]]:
+def parse_cost_file(path: str,
+                    progress: Callable[[], None] | None = None
+                    ) -> list[dict[str, list[float]]]:
     """Read a cost-plot file lazily, one row at a time."""
     with open(path, encoding="utf-8", errors="replace") as handle:
-        return parse_cost_lines(handle)
+        return parse_cost_lines(handle, progress=progress)
 
 
 def parse_final_file(path: str) -> list[dict[str, Any]]:
