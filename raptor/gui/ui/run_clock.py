@@ -151,8 +151,8 @@ class RunClock(QWidget):
         self._mode = _ElidedLabel()
         self._mode.setProperty("statusMuted", True)
         self._mode.setStyleSheet("QLabel { padding: 0; }")
-        self._mode_natural = 0          # measured in `_size_cells`
-        self._mode_want = 0             # the current words, at least the above
+        # measured in `_size_cells`; the current words are at least the above
+        self._mode_natural = self._mode_want = 0
         self._mode.setSizePolicy(QSizePolicy.Policy.Fixed,
                                  QSizePolicy.Policy.Preferred)
         row.addWidget(self._mode)
@@ -164,10 +164,8 @@ class RunClock(QWidget):
                                 QSizePolicy.Policy.Preferred)
         row.addWidget(self._eta)
         row.addStretch(1)
-        self._time_room = 0
-        self._total = -1
-        self._timed = False
-        self._complete = False
+        self._time_room, self._total = 0, -1
+        self._timed = self._complete = False
         #: The captions ("Run", "t =") are dropped to make room (`fit`).
         self._compact = False
         self._cells_font = ""
