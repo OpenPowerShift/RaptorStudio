@@ -330,6 +330,95 @@ def test_a_red_interval_splits_when_logistics_hands_over_to_repair() -> None:
     assert state.red_logistics_time + state.red_corrective_time == 10.0
 
 
+def test_red_cause_helpers_ignore_absent_segments_and_non_red_states() -> None:
+    """Charging with no open segment, and reclassifying a non-Red or
+    cursor-less state, are no-ops (the engine calls these on every check)."""
+    from raptor.core.engine.system_status import _charge_red_cause, _note_red_cause
+
+    state = SystemState()
+    _charge_red_cause(state, 10.0)
+    assert state.red_cause_since is None
+    _note_red_cause(state, 10.0, [])
+    state.color = SystemColor.RED
+    _note_red_cause(state, 10.0, [])
+    assert state.red_cause_since is None
+
+
+def test_leaving_red_without_a_cause_cursor_charges_from_the_last_change() -> None:
+    """A Red interval created before the cause cursor existed still charges
+    its whole duration to the current bucket when it leaves Red."""
+    state = SystemState()
+    state.color = SystemColor.RED
+    state.red_cause = "logistics"
+    state.red_cause_since = None
+    state.last_color_change = 0.0
+    change_system_status(state, SystemColor.GREEN, 5.0, [])
+    assert state.red_logistics_time == 5.0
+    assert state.red_cause_since is None
+
+
+def test_leaving_done_has_no_color_stat_bucket() -> None:
+    """DONE is not one of Green/Yellow/Red: leaving it must not add a
+    duration to any of those monitors."""
+    state = SystemState()
+    state.color = SystemColor.DONE
+    change_system_status(state, SystemColor.GREEN, 1.0, [])
+    assert state.green_stat.count == 0
+    assert state.yellow_stat.count == 0
+    assert state.red_stat.count == 0
+
+
+def test_mission_begin_skips_elements_without_stats_and_logs_none() -> None:
+    """A mission may begin before a particular block/node/event has a stats
+    row, and the log may be off: neither may raise."""
+    from types import SimpleNamespace
+
+    from raptor.core.engine.system_status import MissionStatus
+
+    state = SystemState()
+    state.mission_status = MissionStatus.NON_MISSION
+    change_system_status(
+        state, SystemColor.GREEN, 1.0, [SimpleNamespace(id=1)],
+        new_mission_status=MissionStatus.MISSION,
+        block_stats={}, node_stats={}, nodes=[SimpleNamespace(id=2)],
+        event_stats={}, events=[SimpleNamespace(id=3)],
+        events_file=False)
+    assert state.missions_attempted == 1
+    assert state.missions_began == 1
+
+
+def test_mission_end_from_done_skips_missing_stats_and_logs_none() -> None:
+    """The mission-times monitor has no bucket for a DONE colour, and the
+    missing element rows plus log-off path must still close the mission."""
+    from types import SimpleNamespace
+
+    from raptor.core.engine.system_status import MissionStatus
+
+    state = SystemState()
+    state.color = SystemColor.DONE
+    state.mission_status = MissionStatus.MISSION
+    state.mission_success = True
+    state.last_mission_change = 0.0
+    change_system_status(
+        state, SystemColor.DONE, 5.0, [SimpleNamespace(id=1)],
+        new_mission_status=MissionStatus.NON_MISSION,
+        block_stats={}, node_stats={}, nodes=[SimpleNamespace(id=2)],
+        event_stats={}, events=[SimpleNamespace(id=3)],
+        events_file=False)
+    assert state.missions_completed == 1
+    assert state.mission_green_stat.count == 0
+
+
+def test_done_with_mission_success_records_reliability_at_the_end() -> None:
+    state = SystemState()
+    state.mission_success = True
+    calls: list[tuple[float, bool]] = []
+    state.reliability_record = lambda t, *, at_end: calls.append((t, at_end))
+    change_system_status(state, SystemColor.DONE, 10.0, [],
+                         events_file=False)
+    assert calls == [(10.0, True)]
+
+
 def test_pre_post_logistics_is_not_counted_as_hands_on_repair() -> None:
     from raptor.core.engine.runner import run_simulation_with_reports
     from raptor.core.fileio.rbd import load_rbd
