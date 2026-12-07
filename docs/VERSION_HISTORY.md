@@ -5,47 +5,43 @@ immutable copy of the model file. An ordinary Save (or Save As, in any
 format, `.rbdz` included) writes the file and records **nothing**. Only a
 version's label and description can be edited.
 
-Where they live depends on the format:
+Versions always live inside the model file, so copying, emailing or moving
+the file takes them along:
 
-- An **`.rbdz` keeps its versions inside the file** (`versions/`, see
-  `docs/RBDZ_FORMAT.md`), so copying, emailing or moving it takes them
-  along. A version there keeps the model and, when you choose, the results
-  on screen; you can delete a version, or only its results, to make the
-  file smaller.
-- Every other format (`.rbds`, `.rbd`) keeps them in the user's private
-  application folder, not beside the model, tied to where the file is, so a
-  project folder stays clean and a read-only network share still gets
-  history. Those versions keep the **model only**.
+- **`.rbds`** keeps model-only versions under its `versions` object (see
+  `docs/RBDS_FORMAT.md`). Identical models are stored once, so naming the
+  same state twice costs no extra model bytes.
+- **`.rbdz`** keeps versions under `versions/` (see
+  `docs/RBDZ_FORMAT.md`). A version there keeps the model and, when you
+  choose, the results on screen.
+- **`.rbd`** cannot hold versions. Save Version asks you to save as
+  `.rbds` or `.rbdz` first. Versions an older release left for an `.rbd`
+  in the application folder are still listed and can be brought along on
+  Save As.
 
-The Version History window says which applies. Results are stored only in
-model files you save (an `.rbdz`; an `.rbds` keeps the model only), never on the computer beside them.
+An older release's versions in the application folder move into the file
+at its next Save or snapshot (models only); any that cannot be read stay
+where they were. Versions an older release stored with results are slimmed
+when their history is read, keeping their ids, times, labels and
+descriptions; the Version History window says so once. Restoring a
+model-only version into an `.rbds` that holds old results removes them
+(the restore question says so).
 
-An `.rbdz` that an older release gave versions on the computer moves them
-into the file at its next Save (models only; the status bar says how many);
-any that cannot be read stay where they were. Versions an older release
-stored on the computer with results are slimmed the first time their
-history is read. Versions an older release stored
-with results are slimmed the first time their history is read, keeping their
-ids, times, labels and descriptions; the Version History window says so once.
-Restoring a computer-kept version into a `.rbds` that holds results removes
-them (the restore question says so), because the copy recorded before the
-restore keeps the model only too.
+### Versions inside the file
 
-### Versions inside an `.rbdz`
-
-- **Save Version Now…** asks for a label, a description and whether to
-  *Include the results on screen (N runs, about size)*, which starts at the
-  file's *Save results in this file* setting and is off, with the reason,
-  when there are none. It saves the file (the model on screen) and adds the
-  version in the same write; with unsaved changes the dialog says that
-  saving the version saves them too.
+- **Save Version Now…** asks for a label and description. For an `.rbdz`
+  it also offers *Include the results on screen (N runs, about size)*,
+  starting at the file's *Save results in this file* setting. The dialog
+  saves the model on screen and adds the version in one write; with unsaved
+  changes it says that saving the version saves them too.
 - **Restore…** loads the version's model, and its results if it kept them,
   into the window as unsaved changes. The next Save writes them and first
   keeps the file as it was as an automatic *Before restore* version (its
   model, and its results if the file held any). At most 10 unlabelled
   *Before restore* versions are kept; the oldest goes.
-- Each row reads *with results (size)* or *model only*; under the list,
-  the file's size and how much of it is versions and their results.
+- Each `.rbdz` row reads *with results (size)* or *model only*; an
+  `.rbds` row shows its model size. Under the list: the file's size and
+  what the versions take.
 - **Delete version…** and **Delete version's results…** ask first, then
   rewrite the file at once (its model and results are copied unchanged).
   With unsaved changes the file cannot be written without them, so you are
@@ -53,8 +49,9 @@ restore keeps the model only too.
   was.
 - **File ▸ Remove Results from File…** offers *Also remove the results
   kept with saved versions (N versions, size)*, off by default.
-- Saving the file copies its versions over byte for byte, so a Save does
-  not slow down however many results the versions keep.
+- Saving keeps the versions already in the file. An `.rbdz` copies their
+  compressed bytes unchanged, so a Save does not slow down however many
+  results the versions keep.
 
 (The command line and the MCP server call the same thing a snapshot:
 `raptor history --snapshot` and `snapshot_version` are the scripted
@@ -107,10 +104,11 @@ Open **File ▸ Version History…**:
 - **Delete version** removes one version; the model file is untouched.
 
 The list starts with **Current**, which is not a version but the working
-state: the open model as Save would write it. Its text says where it stands against the versions:
-*not saved as a version* when it differs from the newest one, *same as the
-version saved <time>* when it matches it, and *no versions yet* when there
-are none; it ends with *unsaved changes* while the window has unsaved edits.
+state: the open model as Save would write it. Its text says where it stands
+against the versions: *not saved as a version* when it differs from the
+newest one, *same model as <version>* when the model matches it, and *not a
+version yet* when there are none; it ends with *unsaved changes* while the
+window has unsaved edits.
 If the model file itself has been moved or deleted, it says that instead.
 Selecting it shows the model statistics and what changed since the newest
 version; Open as copy, Restore, Label and Delete are off for it. Layout
@@ -130,7 +128,7 @@ the current results first; the version recorded after that keeps the model
 only. Saving an `.rbdz` runs in the background with a progress bar (see
 the manual's file formats section); a version waits for it to finish.
 
-The command line has the same store:
+The command line sees the same versions:
 
 ```sh
 raptor history plant.rbds                       # list versions
@@ -144,8 +142,9 @@ raptor history plant.rbds --restore ID --force  # overwrite plant.rbds
 ```
 
 The listed versions are newest first; the current one carries a leading
-`*`. `-f json` adds `current` and `current_id` alongside each snapshot's
-id, time, reason, label, description (Markdown), size and checksum.
+`*`. `-f json` adds `in_file`, `current` and `current_id` alongside each
+snapshot's id, time, reason, label, description (Markdown), size and
+checksum.
 `--description-file -` reads the description from standard input.
 
 The CLI refuses to restore over an existing output without `--force`, and
@@ -154,56 +153,49 @@ command line or unknown snapshot (including a missing model for `--snapshot`
 or the plain listing), `1` a damaged snapshot (checksum mismatch) or an
 unreadable store, `6` a destination that could not be written.
 
-Identical bytes are stored once (the stored file is named by its SHA-256), however many entries name them, so a second checkpoint of an unchanged
-file costs no disk; a stored file is removed only when no entry names it.
-Retention: versions you save (`manual`, `snapshot`, labelled or not) are
-**never deleted automatically**. Only the automatic `before restore` copies,
-and entries that older releases wrote on every save (reason `save`, also
-`restored` and `opened`) and that carry no label or description, are pruned: the newest
-30 are kept, within 50 MB of history in all (counting each stored file once);
-the newest automatic copy is always kept. Giving an old entry a label or
-description makes it yours and keeps it. Instead of deleting, the dialog shows
-each version's size and the total, and warns when a model's history passes
-50 MB so you can remove versions with **Delete version**; `raptor history`
-prints the same total and warning (`-f json` adds `total_bytes` and
-`soft_limit_bytes`), and the MCP `list_versions` returns `total_bytes`,
-`soft_limit_bytes` and `over_soft_limit`. The index
-is updated before pruned files are removed: a crash in between leaves an
-unreferenced snapshot (recoverable) rather than an index entry whose file is
-gone. A damaged snapshot is refused on restore (checksum mismatch) and
-leaves the target untouched; a damaged index is quarantined and rebuilt from
-the snapshot files, including each file's checksum and size.
+Identical models are stored once in an `.rbds` (under their SHA-256) and
+identical bytes once in an `.rbdz` version, so naming the same state twice
+costs no extra model bytes. Retention: versions you save are **never
+deleted automatically**. A file keeps at most 10 unlabelled, undescribed
+automatic *Before restore* versions; the oldest goes. Giving an entry a
+label or description makes it yours and keeps it. The dialog shows each
+version's size and the total, and warns when the versions pass the file's
+soft limit (50 MB for an `.rbds`, 1 GB for an `.rbdz`) so you can remove
+one with **Delete Version**; `raptor history` prints the same totals
+(`-f json` adds `total_bytes` and `soft_limit_bytes`), and the MCP
+`list_versions` returns `total_bytes`, `soft_limit_bytes` and
+`over_soft_limit`. A damaged version is refused on restore (checksum
+mismatch) and leaves the target untouched; a damaged history is reported
+rather than silently rebuilt.
 
 History is not a replacement for the crash-recovery copy (unsaved work) or
-for a project backup on a different disk. It records only the checkpoints you save (above); edits made through the
-CLI/MCP workspace have their own undo backups, and saving from the CLI or MCP
-records nothing either. History is local to this account and machine; renaming or
-moving a model outside the application starts a new history.
+for a project backup on a different disk. It records only the checkpoints
+you save; edits made through the CLI/MCP workspace have their own undo
+backups, and saving from the CLI or MCP records nothing either. Versions
+travel with the model file.
 
 ## Save As, other formats and Compare
 
 **Save As** to another name or format (`.rbds` to `.rbdz`, a rename, `.rbd`)
-asks before writing, when it applies: *Bring the N saved versions of
-old to new* (checked; unchecked, the new file starts with none and the
-versions stay with the old file, listed again when you open it; from an
-`.rbdz` to `.rbds` or `.rbd` they come along as models only, which the
-dialog says, and between two `.rbdz` files they keep their results), and for an
-`.rbdz` with results on screen (or the setting on) *Save results
-in this file*, starting from the open file's setting; the choice becomes the
-new file's setting, which it remembers. The copied versions keep
-their ids, times, labels and descriptions. A plain Save never asks.
+asks before writing, when it applies: *Bring the N saved versions of old
+to new* (checked; unchecked, the new file starts with none and the versions
+stay with the old file, listed again when you open it). Moving `.rbdz`
+versions to `.rbds` keeps their models only, which the dialog says; between
+two `.rbdz` files they keep their results. An `.rbd` target cannot hold
+versions. Save As also asks whether an `.rbdz` should *Save results in this
+file*, starting from the open file's setting; the choice becomes the new
+file's setting. The copied versions keep their ids, times, labels and
+descriptions. A plain Save never asks.
 
-The MCP server records versions under the file that was opened, before and
-after edits, so they survive closing and reopening it and appear in the
-desktop Version History of that file. For an `.rbdz` that means inside the
-file: `snapshot_version` rewrites the archive (model and results kept as
-they are), and `include_results=true` keeps the file's results with an
-unedited model's version. For other formats the desktop's **Restore to
-file** is off for a version whose format differs from the open file's (use
-**Open as copy**, then Save As). `restore_version` writes each version in
-its own format, and an in-file version with results as an `.rbdz`.
+The MCP server records versions under the file that was opened, so they
+survive closing and reopening it and appear in the desktop Version History
+of that file. `snapshot_version` rewrites an `.rbds` or `.rbdz` to add the
+version (the file's own model is unchanged); `include_results=true` keeps
+an `.rbdz`'s results with an unedited model's version. A legacy `.rbd`
+refuses a new version and asks you to save as `.rbds` or `.rbdz`.
+`restore_version` writes each version in its own format: an `.rbds` version
+as `.rbds`, and an `.rbdz` version with results as `.rbdz`.
 
 **Analyse ▸ Compare ▸ Add models** offers *Saved version of <file>* (the 20
 newest versions of the open file) beside *From a file…*, which accepts
-`.rbds`, `.rbdz` and `.rbd`; Model ▸ Differences accepts the same. The index and snapshots live under the
-user's private state folder and are not shared with colleagues.
+`.rbds`, `.rbdz` and `.rbd`; Model ▸ Differences accepts the same.

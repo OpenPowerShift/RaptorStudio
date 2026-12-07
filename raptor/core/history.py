@@ -1,24 +1,16 @@
-"""Version history for model files.
+"""The legacy per-user version store, kept for migration.
 
-A version is an explicit checkpoint: the user saves one ("Save version
-now", `raptor history --snapshot`, the MCP `snapshot_version` tool). An
-ordinary save records nothing. The one automatic copy is the file as it was
-just before a restore overwrites it. Versions are immutable snapshots in a
-private per-user folder, not beside the model, so a project folder stays
-clean and a read-only network share still gets history. Identical bytes are
-stored once (the stored name is the content hash), however many entries
-name them. The index and each snapshot are written atomically; a crash
-mid-save leaves either the old version or the new one, never a truncated
-entry.
+Versions now live inside the model file: `.rbds` under its `versions`
+object (`raptor.core.fileio.rbds_versions`) and `.rbdz` under `versions/`
+(`raptor.core.fileio.rbdz_versions`).  This module is the older
+state-folder store.  Releases before the move wrote versions here;
+`raptor.api.history.migrate_legacy` and the GUI's next save copy them
+into the file.  It remains file-based and dependency-free so a migration
+can run without Qt.
 
-Versions keep the model only. An `.rbdz` version is its model and manifest
-without the `results/` entries: results are stored only in the model files
-the user saves, never on the computer beside them. Versions an older
-release stored with results are slimmed the first time their history is
-read (`HistoryStore.migrate_model_only`).
-
-The store is deliberately file-based and dependency-free: the GUI, the
-command line and any future server can share it without importing Qt.
+The old store still behaves as it did: identical bytes are stored once
+(the stored name is the content hash), writes are atomic, and `.rbdz`
+snapshots are model-only.  New versions must not be created here.
 """
 from __future__ import annotations
 

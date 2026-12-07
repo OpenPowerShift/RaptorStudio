@@ -121,6 +121,10 @@ def _can_simulate(s: AppState) -> bool:
 PREDICATES: dict[str, Callable[[AppState], bool]] = {
     "model_open": lambda s: s.model_open,
     "has_file": lambda s: s.model_open and s.has_file,
+    # Versions live in the file; the legacy .rbd format has no place for
+    # them, so Save Version sends the user to Save As instead.
+    "can_save_version": lambda s: (
+        s.model_open and s.has_file and s.file_format in (".rbds", ".rbdz")),
     # Start a batch, step, run to a time, fail/repair a block ...: anything
     # that begins or advances a simulation. Needs a valid model and NO run
     # already in progress.
@@ -241,6 +245,11 @@ def _why_cannot_fev(s: AppState) -> str:
 UNMET: dict[str, str | Callable[[AppState], str]] = {
     "model_open": "open or create a model first",
     "has_file": "this model has not been saved yet — use Save As",
+    "can_save_version": lambda s: (
+        "open or create a model first" if not s.model_open else
+        "save the model first — use Save As (.rbds or .rbdz)"
+        if not s.has_file else
+        "the .rbd format cannot hold versions — Save As .rbds or .rbdz"),
     "can_simulate": _why_cannot_simulate,
     "can_start_batch": lambda s: (
         _why_cannot_simulate(s) if not _can_simulate(s) else

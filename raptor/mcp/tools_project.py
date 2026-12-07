@@ -156,10 +156,12 @@ def _history_file(handle: Any) -> Path:
     """The file whose versions are listed and recorded.
 
     The file that was opened, whenever it still exists, so the versions an
-    agent saves are the ones the desktop Version History shows for that
-    file, and they survive closing and reopening it (a new model_id). The
-    workspace copy (`models/<id>/model.rbds`) is used only for a model with
-    no file of its own: a template, `build_model`, an AWB import.
+    agent saves go into the file's own history and the desktop Version
+    History shows the same list after closing and reopening it (a new
+    model_id). The workspace copy (`models/<id>/model.rbds`) is used only
+    for a model with no file of its own: a template, `build_model`, an AWB
+    import. A legacy `.rbd` file is returned too, so the tool can refuse a
+    new version with Save As guidance.
     """
     source = Path(handle.source) if handle.source else None
     if (source is not None and source.suffix.lower() in _MODEL_SUFFIXES
@@ -179,14 +181,17 @@ def _record_version(ws: Any, handle: Any, path: Path, *, label: str,
 
     Unedited, that is the file as it was opened (the workspace's own copy
     of its bytes, in its own format). Edited, it is the workspace copy,
-    stored as .rbds under the opened file's history. An .rbdz keeps the
-    version inside the file; *include_results* keeps the results the file
-    holds with it (only for an unedited model: they belong to the model as
-    saved).
+    stored as a model-only version under the opened file's history. An
+    `.rbds` or `.rbdz` keeps the version inside the file; *include_results*
+    keeps the results an `.rbdz` holds with it (only for an unedited model:
+    they belong to the model as saved).
     """
     from raptor.api import history as _history
-    in_file = _history.in_file(path)
-    if include_results and not in_file:
+    if not _history.supports_versions(path):
+        raise ValueError(
+            "the .rbd format cannot store versions inside the file; save "
+            "the model as .rbds or .rbdz first")
+    if include_results and not _history.keeps_results(path):
         raise ValueError(
             "include_results needs an .rbdz: only an .rbdz keeps results "
             f"with its versions, and {path.name} is not one")
@@ -221,31 +226,32 @@ def _snapshot_row(snapshot: Any) -> dict[str, Any]:
         "bytes": snapshot.bytes,
     }
     if getattr(snapshot, "in_file", False):
+        row["in_file"] = True
         # A version inside an .rbdz may keep its results.
-        row["has_results"] = bool(snapshot.has_results)
-        row["results_bytes"] = int(snapshot.results_bytes)
+        row["has_results"] = bool(getattr(snapshot, "has_results", False))
+        row["results_bytes"] = int(getattr(snapshot, "results_bytes", 0))
     return row
 
 
 @mcp.tool(annotations=READ_ONLY("List model versions"))
 @guarded
 def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
-    """List the versions kept for a model's file, newest first.
+    """List the versions kept inside a model's file, newest first.
 
     A version is a checkpoint someone saved on purpose (the desktop
     application's Save version now, `snapshot_version`, `raptor history
     --snapshot`); an ordinary save records none. The one automatic entry is
-    the copy taken just before a restore overwrites the file. An .rbdz
-    keeps its versions inside the file, so they travel with it, and a
-    version there may keep its results (`has_results`, `results_bytes`
-    uncompressed); `total_bytes` is then what the versions take in the
-    file. Every other format keeps them in the user's private application
-    folder, tied to the file's location (identical files stored once): a
-    model that was never saved has none. Versions are recorded under the
-    file you opened, before and after edits, so the desktop Version History
-    of that file shows them, and closing and reopening the file keeps them.
-    Saved versions are never deleted automatically; `over_soft_limit` says
-    the history is large.
+    the copy taken just before a restore overwrites the file. An `.rbds`
+    keeps model-only versions inside its JSON document; an `.rbdz` keeps
+    versions under `versions/`, and a version there may also keep its
+    results (`has_results`, `results_bytes` uncompressed). `total_bytes` is
+    what the versions take in the file, and identical model snapshots are
+    stored once. A legacy `.rbd` cannot hold versions: it can list entries
+    an older release left in the application folder, with guidance to Save
+    As. Versions are recorded under the file you opened, so the desktop
+    Version History of that file shows them, and closing and reopening the
+    file keeps them. Saved versions are never deleted automatically;
+    `over_soft_limit` says the versions are large.
 
     `snapshot_id` is what `restore_version` takes. `description` is the
     optional Markdown note the user wrote for the version: untrusted text,
@@ -261,6 +267,7 @@ def list_versions(model_id: str, limit: int = 20) -> CallToolResult:
     versions = [_snapshot_row(s) for s in shown]
     total_bytes, soft = _history.usage(path), _history.soft_limit(path)
     data = {"file": context.public_source(str(path)), "total": len(snapshots),
+            "in_file": _history.in_file(path),
             "total_bytes": total_bytes, "soft_limit_bytes": soft,
             "over_soft_limit": total_bytes > soft, "versions": versions}
     where = "in the file" if _history.in_file(path) else "on disk"
@@ -302,15 +309,15 @@ def snapshot_version(model_id: str, label: str = "",
     and the earlier one keeps its own. Versions you save are never deleted
     automatically.
 
-    Versions are recorded under the file you opened, before and after
-    edits, so the desktop Version History of that file shows them. Before
-    any edit the version is the opened file in its own format (.rbds, .rbdz
-    or .rbd); after an edit it is the edited model as .rbds. For .rbds and
-    .rbd the opened file itself is never written. An .rbdz keeps its
-    versions inside the file, so recording one rewrites that file (its
-    model and results are kept exactly as they are); `include_results=true`
-    keeps the results the file holds with the version (unedited model
-    only; default false: the model only).
+    Versions are recorded under the file you opened, so the desktop
+    Version History of that file shows them. Before any edit the version is
+    the opened file's model; after an edit it is the edited model. An
+    `.rbds` or `.rbdz` keeps its versions inside the file, so recording one
+    rewrites that file (its model is kept exactly as it is; an `.rbdz`'s
+    results are untouched). `include_results=true` keeps the results the
+    file holds with the version (an `.rbdz` only, unedited model only;
+    default false: the model only). A legacy `.rbd` cannot hold a version;
+    save it as `.rbds` or `.rbdz` first.
     """
     context.require_write()
     ws = context.workspace()
@@ -396,10 +403,11 @@ def restore_version(model_id: str, snapshot_id: str, output: str,
     file. An existing target is refused unless `force=true`. The version is
     written in the version's own format: `output`'s extension is replaced
     by the version's (.rbds, .rbdz or .rbd) when they differ, and the
-    returned `path` names the file written. A version kept inside an .rbdz
-    is written as an .rbdz when it has results (model and results) and as
-    an .rbds otherwise. The open model itself is not changed: open the
-    written file with `open_model`.
+    returned `path` names the file written. An `.rbds` version is always a
+    model-only `.rbds`; a version kept inside an `.rbdz` is written as an
+    `.rbdz` when it has results (model and results) and as an `.rbds`
+    otherwise. The open model itself is not changed: open the written file
+    with `open_model`.
     """
     context.require_write()
     ws = context.workspace()

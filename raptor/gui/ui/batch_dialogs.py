@@ -565,6 +565,16 @@ class SavedVersion:
     def path(self) -> str:
         return str(self.snapshot.path)
 
+    def model(self):
+        """Read the version, verifying the file's current contents."""
+        from raptor.api import history
+        if history.in_file(self.file):
+            from raptor.core.fileio.rbds import parse_rbds
+            payload = history.store_for(self.file).read(self.snapshot)
+            return parse_rbds(payload.decode("utf-8-sig"))
+        from raptor.core.fileio.model_file import load_model_file
+        return load_model_file(self.path)
+
 
 def model_labels(paths: list) -> list[str]:
     """Short names for the models to compare: the file name, with its
@@ -1304,8 +1314,7 @@ class CompareDialog(_BatchDialog):
         for p, label in zip(self._files, model_labels(self._files)):
             if isinstance(p, SavedVersion):
                 try:
-                    from raptor.core.fileio.model_file import load_model_file
-                    out.append((label, load_model_file(p.path), []))
+                    out.append((label, p.model(), []))
                 except Exception as exc:                  # noqa: BLE001
                     return (f"Couldn't open the version {label}: "
                             f"{type(exc).__name__}. Remove it from the list "

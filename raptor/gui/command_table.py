@@ -105,10 +105,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Save Version Now…",
         icon="save_version_icon:text",
         tooltip=(
-            "Save the current state as a named version you can come back "
-            "to"),
+            "Save the current state as a named version inside this file"),
         handler="_save_version_now",
-        enabled_when="has_file"),
+        enabled_when="can_save_version"),
     CommandSpec(
         id="file.close_file",
         shortcut="Ctrl+W",

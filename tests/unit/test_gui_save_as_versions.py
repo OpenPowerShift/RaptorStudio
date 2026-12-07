@@ -12,6 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
 
+from raptor.api import history
 from raptor.core.history import HistoryStore
 from raptor.gui.ui.history_dialog import HistoryDialog
 
@@ -47,12 +48,13 @@ def test_a_reopened_rbds_still_lists_its_versions(window, store, tmp_path):
     source = tmp_path / "plant.rbds"
     source.write_bytes(DC1.read_bytes())
     window._open_path(str(source))
-    store.record(source, reason="manual", label="base")
+    history.record(source, reason="manual", label="base")
     window._close_current_file()
     window._open_path(str(source))
     assert window._current_file == str(source)
-    assert [s.label for s in store.snapshots(window._current_file)] == ["base"]
-    dialog = HistoryDialog(window, window._current_file, store)
+    assert [s.label for s in history.snapshots(window._current_file)] == ["base"]
+    dialog = HistoryDialog(window, window._current_file,
+                            history.store_for(window._current_file))
     try:
         assert dialog._list.count() == 2      # Current + the version
     finally:
@@ -101,8 +103,8 @@ def test_save_as_rbdz_brings_the_versions_along(window, store, tmp_path,
                                                monkeypatch):
     from raptor.gui.ui.save_options import SaveOptions
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="base",
-                 description="why")
+    history.record(source, reason="manual", label="base",
+                   description="why")
     new = tmp_path / "plant.rbdz"
     saved, asked = _save_as(window, monkeypatch, new, SaveOptions())
     assert saved and new.is_file()
@@ -111,13 +113,12 @@ def test_save_as_rbdz_brings_the_versions_along(window, store, tmp_path,
                       "results_on": False}]
     # An .rbdz keeps its versions inside the file.
     from raptor.core.fileio import rbdz_versions as rv
-    assert store.snapshots(new) == []
     inside = rv.list_versions(new)
     assert [(v.label, v.description, v.has_results) for v in inside] == [
         ("base", "why", False)]
     assert rv.read_version_model(new, inside[0].id) == DC1.read_text(
         encoding="utf-8")
-    assert [s.label for s in store.snapshots(source)] == ["base"]
+    assert [s.label for s in history.snapshots(source)] == ["base"]
     assert "1 version brought along" in window._statusbar.currentMessage()
 
 
@@ -125,13 +126,13 @@ def test_save_as_can_leave_the_versions_behind(window, store, tmp_path,
                                               monkeypatch):
     from raptor.gui.ui.save_options import SaveOptions
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="base")
+    history.record(source, reason="manual", label="base")
     new = tmp_path / "renamed.rbds"
     saved, _asked = _save_as(window, monkeypatch, new,
                              SaveOptions(copy_versions=False))
     assert saved and new.is_file()
-    assert store.snapshots(new) == []
-    assert [s.label for s in store.snapshots(source)] == ["base"]
+    assert history.snapshots(new) == []
+    assert [s.label for s in history.snapshots(source)] == ["base"]
     assert "brought along" not in window._statusbar.currentMessage()
 
 
@@ -154,7 +155,7 @@ def test_save_as_to_the_same_file_does_not_ask_about_versions(
         window, store, tmp_path, monkeypatch):
     from raptor.gui.ui import save_options
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="base")
+    history.record(source, reason="manual", label="base")
 
     def no_dialog(*_a, **_k):
         raise AssertionError("the Save As options dialog was shown")
@@ -162,19 +163,19 @@ def test_save_as_to_the_same_file_does_not_ask_about_versions(
     monkeypatch.setattr(window, "_make_file_dialog",
                         lambda *a, **k: _FakeFileDialog(source))
     assert window._save_file_as()
-    assert [s.label for s in store.snapshots(source)] == ["base"]
+    assert [s.label for s in history.snapshots(source)] == ["base"]
 
 
 def test_cancelling_the_options_writes_nothing(window, store, tmp_path,
                                               monkeypatch):
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="base")
+    history.record(source, reason="manual", label="base")
     new = tmp_path / "plant.rbdz"
     saved, asked = _save_as(window, monkeypatch, new, None)
     assert not saved and asked
     assert not new.exists()
     assert window._current_file == str(source)
-    assert store.snapshots(new) == []
+    assert history.snapshots(new) == []
 
 
 def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
@@ -182,7 +183,7 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
     from raptor.gui.ui import msgbox
     from raptor.gui.ui.save_options import SaveOptions
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="base")
+    history.record(source, reason="manual", label="base")
     warned = []
     monkeypatch.setattr(msgbox, "warning",
                         lambda _p, title, text, *a, **k: warned.append(
@@ -190,7 +191,8 @@ def test_a_failed_copy_warns_and_keeps_the_save(window, store, tmp_path,
 
     def broken(*_a, **_k):
         raise OSError("disk full")
-    monkeypatch.setattr(store, "copy_history", broken)
+    from raptor.api import history as api_history
+    monkeypatch.setattr(api_history, "copy_history", broken)
     # Into an .rbdz the versions are written into the new file.
     from raptor.core.fileio import rbdz_versions as rv
     monkeypatch.setattr(rv, "rewrite_versions", broken)
@@ -248,9 +250,9 @@ def test_save_as_between_archives_lists_each_version_once(
     from raptor.core.fileio import rbdz_versions as rv
     from raptor.gui.ui.save_options import SaveOptions
     source = _opened(window, tmp_path)
-    store.record(source, reason="manual", label="one")
-    store.record(source, reason="manual", label="two",
-                 data=DC1.read_bytes() + b"\n")
+    history.record(source, reason="manual", label="one")
+    history.record(source, reason="manual", label="two",
+                   data=DC1.read_bytes() + b"\n")
     first = tmp_path / "first.rbdz"
     saved, _ = _save_as(window, monkeypatch, first, SaveOptions())
     assert saved

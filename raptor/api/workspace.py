@@ -815,11 +815,15 @@ class Workspace:
                 existing = 0
             # Rendered once: the same text is measured here and written
             # below.
-            from raptor.core.fileio.rbds import render_for_save
+            from raptor.core.fileio.rbds import (
+                render_for_save, with_preserved_versions)
             _sync_counts(handle.rbd)
             try:
                 text = render_for_save(
                     handle.rbd, meta={"file_name": handle.rbd.file_name})
+                # The workspace's own copy may hold MCP versions; an
+                # ordinary edit must not drop them.
+                text = with_preserved_versions(handle.path, text)
                 size = len(text.encode("utf-8"))
                 self._check_model_size(size)
                 self._check_quota(max(0, size - existing))
@@ -846,7 +850,8 @@ class Workspace:
                     save_rbds(baseline, str(handle.path),
                               meta={"file_name": baseline.file_name})
             self._backup(handle)
-            handle.path.write_text(text, encoding="utf-8")
+            from raptor.core.fileio.rbds import write_saved_text
+            write_saved_text(handle.path, text, preserve_versions=False)
             handle.saved_rule_keys = rule_keys
             handle.version += 1
             handle.layout_notice = None
@@ -1130,6 +1135,16 @@ class Workspace:
             # A nested export path is a normal request; create the folder
             # instead of failing with a bare Errno 2.
             dest.parent.mkdir(parents=True, exist_ok=True)
+            if fmt == "rbds" and dest.is_file():
+                from raptor.api import history as history_api
+                try:
+                    held = len(history_api.snapshots(dest))
+                except Exception:  # noqa: BLE001 - an unreadable target asks nothing
+                    held = 0
+                if held:
+                    raise WorkspaceError(
+                        f"{dest.name} already holds {held} version(s); "
+                        "choose another path or remove them first")
             if fmt == "rbd":
                 from raptor.core.fileio.builder import save as save_rbd, validate
                 errors = [e for e in validate(handle.rbd) if e.startswith("ERROR")]
@@ -1141,7 +1156,8 @@ class Workspace:
                 save_rbd(handle.rbd, str(dest))
             else:
                 save_rbds(handle.rbd, str(dest),
-                          meta={"file_name": handle.rbd.file_name})
+                          meta={"file_name": handle.rbd.file_name},
+                          preserve_versions=False)
             size = dest.stat().st_size
         from raptor.api.validate import layout_warning
         return {"path": str(dest), "bytes": size, "format": fmt,

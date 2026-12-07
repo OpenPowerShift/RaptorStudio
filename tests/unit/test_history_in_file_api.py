@@ -31,7 +31,8 @@ def test_api_copy_history_across_formats(tmp_path, monkeypatch):
     monkeypatch.setattr(api_history, "default_store", lambda: state)
     rbds = tmp_path / "plant.rbds"
     rbds.write_text(_model(), encoding="utf-8")
-    state.record(rbds, reason="manual", label="from rbds", description="d")
+    api_history.record(rbds, reason="manual", label="from rbds",
+                       description="d")
     archive = _archive(tmp_path)
     # .rbds -> .rbdz: into the file.
     assert api_history.copy_history(rbds, archive) == 1
@@ -39,17 +40,47 @@ def test_api_copy_history_across_formats(tmp_path, monkeypatch):
     inside = api_history.snapshots(archive)
     assert [(s.label, s.description) for s in inside] == [("from rbds", "d")]
     assert state.snapshots(archive) == []
-    # .rbdz -> .rbds: to the history folder, models only.
+    # .rbdz -> .rbds: into the document, models only.
     api_history.record(archive, reason="manual", label="with results",
                        include_results=False)
     out = tmp_path / "out.rbds"
     out.write_text(_model(), encoding="utf-8")
     assert api_history.copy_history(archive, out) == 2
-    shots = state.snapshots(out)
+    shots = api_history.snapshots(out)
     assert sorted(s.label for s in shots) == ["from rbds", "with results"]
     assert all(s.path.suffix == ".rbds" for s in shots)
-    assert state.read(shots[0]).decode("utf-8") == _model()
+    assert api_history.store_for(out).read(shots[0]) == \
+        _model().encode("utf-8")
     assert api_history.copy_history(archive, out) == 0
+
+
+def test_a_cli_in_place_save_keeps_the_files_versions(tmp_path):
+    from raptor.api import history
+    from raptor.api.workspace import Workspace
+    from raptor.cli.common import save_model_back
+    from raptor.core.fileio.model_file import load_model_file
+    path = tmp_path / "plant.rbds"
+    path.write_text(_model(), encoding="utf-8")
+    workspace = Workspace(tmp_path / "ws")
+    model_id = workspace.open_model(path)["model_id"]
+    shot = history.record(path, reason="manual", label="base")
+    save_model_back(workspace, model_id, str(path), in_place=True)
+    assert [s.id for s in history.snapshots(path)] == [shot.id]
+    load_model_file(path)
+
+
+def test_a_workspace_edit_keeps_versions_of_its_own_model(tmp_path):
+    from raptor.api import history
+    from raptor.api.workspace import Workspace
+    from raptor.core.fileio.model_file import load_model_file
+    workspace = Workspace(tmp_path / "ws")
+    model_id = workspace.register_model(load_model_file(DC1), name="plant")[
+        "model_id"]
+    handle = workspace.get(model_id)
+    shot = history.record(handle.path, reason="manual", label="base")
+    handle.rbd.sections["BLOCK_DATA"].rows[1]["blockName"] = "Edited"
+    workspace.save(model_id)
+    assert [s.id for s in history.snapshots(handle.path)] == [shot.id]
 
 
 def test_api_dispatch_for_an_archive(tmp_path, monkeypatch):

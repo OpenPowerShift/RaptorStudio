@@ -9,9 +9,19 @@ import pytest
 from raptor.core.history import HistoryStore
 
 
+DC1 = (Path(__file__).resolve().parents[2]
+       / "new_docs" / "models" / "DC1.rbds")
+
+
 def _model(tmp_path: Path, text: str = "model-v1") -> Path:
     path = tmp_path / "plant.rbds"
     path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _rbds_model(tmp_path: Path) -> Path:
+    path = tmp_path / "plant.rbds"
+    path.write_text(DC1.read_text(encoding="utf-8"), encoding="utf-8")
     return path
 
 
@@ -83,13 +93,12 @@ def test_delete_removes_only_the_named_version(tmp_path):
     assert not first.path.exists()
 
 
-def test_the_cli_lists_snapshots_and_restores_a_copy(tmp_path, monkeypatch, capsys):
+def test_the_cli_lists_snapshots_and_restores_a_copy(tmp_path, capsys):
     from raptor.cli.main import main
-    import raptor.api.history as api_history
-    path = _model(tmp_path)
-    store = HistoryStore(tmp_path / "history")
-    first = store.record(path, reason="manual")
-    monkeypatch.setattr(api_history, "default_store", lambda: store)
+    from raptor.api import history
+    from raptor.core.fileio.model_file import load_model_file
+    path = _rbds_model(tmp_path)
+    first = history.record(path, reason="manual")
     assert main(["history", str(path)]) == 0
     out = capsys.readouterr().out
     assert first.id in out and "manual" in out
@@ -97,7 +106,7 @@ def test_the_cli_lists_snapshots_and_restores_a_copy(tmp_path, monkeypatch, caps
     copy = tmp_path / "old.rbds"
     assert main(["history", str(path), "--restore", first.id,
                  "-o", str(copy)]) == 0
-    assert copy.read_text() == "model-v1"
+    load_model_file(copy)
     assert "restored" in capsys.readouterr().out
 
 
@@ -366,22 +375,20 @@ def test_a_recovered_index_keeps_rebuilding_without_descriptions(tmp_path):
     assert len(shots) == 1 and shots[0].description == ""
 
 
-def test_the_cli_describes_and_lists_a_description(tmp_path, monkeypatch, capsys):
+def test_the_cli_describes_and_lists_a_description(tmp_path, capsys):
     import json
     from raptor.cli.main import main
-    import raptor.api.history as api_history
-    path = _model(tmp_path)
-    store = HistoryStore(tmp_path / "history")
-    monkeypatch.setattr(api_history, "default_store", lambda: store)
+    from raptor.api import history
+    path = _rbds_model(tmp_path)
     notes = tmp_path / "notes.md"
     notes.write_text("## Notes\n\n- checked", encoding="utf-8")
     assert main(["history", str(path), "--snapshot",
                  "--description-file", str(notes)]) == 0
-    shot = store.snapshots(path)[0]
+    shot = history.snapshots(path)[0]
     assert shot.description == "## Notes\n\n- checked"
     assert main(["history", str(path), "--describe", shot.id,
                  "--description", "inline **text**"]) == 0
-    assert store.snapshots(path)[0].description == "inline **text**"
+    assert history.snapshots(path)[0].description == "inline **text**"
     capsys.readouterr()
     assert main(["history", str(path), "-f", "json"]) == 0
     doc = json.loads(capsys.readouterr().out)
@@ -390,7 +397,7 @@ def test_the_cli_describes_and_lists_a_description(tmp_path, monkeypatch, capsys
     assert "[described]" in capsys.readouterr().out
     assert main(["history", str(path), "--describe", shot.id,
                  "--description", ""]) == 0
-    assert store.snapshots(path)[0].description == ""
+    assert history.snapshots(path)[0].description == ""
     # option misuse and unknown versions
     for argv in (["--description", "x"],
                  ["--describe", shot.id],

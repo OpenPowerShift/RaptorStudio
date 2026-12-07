@@ -96,49 +96,6 @@ def test_a_damaged_version_says_so(qapp, tmp_path):
     assert "could not be read as a model" in dialog._preview.toPlainText()
 
 
-def test_save_version_now_saves_unsaved_edits_first(
-        qapp, tmp_path, monkeypatch):
-    """The button recorded the file on disk only: right after a save (which
-    already recorded it) or with unsaved edits, nothing was added."""
-    model = tmp_path / "plant.rbds"
-    text = DC1.read_text(encoding="utf-8")
-    model.write_text(text, encoding="utf-8")
-    name = _first_block_name(model)
-    store = HistoryStore(tmp_path / "history")
-    store.record(model, reason="manual")
-    saved = []
-
-    def save_current() -> bool:
-        # The host saves the edited model; a save records no version.
-        model.write_text(_renamed_copy(text, name, name + "_edited"),
-                         encoding="utf-8")
-        saved.append(True)
-        return True
-
-    dialog = HistoryDialog(None, model, store, save_current=save_current)
-    monkeypatch.setattr(
-        "raptor.gui.ui.save_version_dialog.ask_save_version",
-        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("checkpoint"))
-    dialog._snapshot_now()
-    assert saved
-    shots = store.snapshots(model)
-    assert len(shots) == 2 and shots[0].label == "checkpoint"
-    assert "Saved " in dialog._note.text()
-
-    monkeypatch.setattr(
-        "raptor.gui.ui.save_version_dialog.ask_save_version",
-        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice(""))
-    dialog = HistoryDialog(None, model, store, save_current=lambda: True)
-    dialog._snapshot_now()
-    assert len(store.snapshots(model)) == 2
-    assert "has not changed since the version saved" in dialog._note.text()
-    assert dialog._list.currentRow() == 1       # the newest version
-
-    dialog = HistoryDialog(None, model, store, save_current=lambda: False)
-    dialog._snapshot_now()
-    assert "Saving was cancelled" in dialog._note.text()
-
-
 def test_dialog_delete_keeps_the_file_and_other_versions(qapp, tmp_path):
     model = tmp_path / "plant.rbds"
     model.write_text("model-v1", encoding="utf-8")
@@ -153,41 +110,6 @@ def test_dialog_delete_keeps_the_file_and_other_versions(qapp, tmp_path):
     dialog._delete()
     assert model.read_text() == "model-v2"
     assert all(s.id != first.id for s in store.snapshots(model))
-
-
-def test_dialog_empty_state_snapshot_label_and_current_row(
-        qapp, tmp_path, monkeypatch):
-    from raptor.gui.ui import history_dialog as history_ui
-
-    model = tmp_path / "plant.rbds"
-    text = DC1.read_text(encoding="utf-8")
-    model.write_text(text, encoding="utf-8")
-    store = HistoryStore(tmp_path / "history")
-    dialog = HistoryDialog(None, model, store)
-    assert dialog._list.count() == 1          # only Current
-    assert "No version to compare" in dialog._preview.toPlainText()
-    assert not dialog._open_btn.isEnabled()
-
-    monkeypatch.setattr(
-        "raptor.gui.ui.save_version_dialog.ask_save_version",
-        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("baseline"))
-    dialog._snapshot_now()
-    assert dialog._list.count() == 2
-    assert "baseline" in dialog._list.item(1).text()
-    assert "Current — same as " in dialog._list.item(0).text()
-    assert dialog.current_id() == store.snapshots(model)[0].id
-
-    model.write_text(_renamed_copy(text, _first_block_name(model), "Changed"),
-                     encoding="utf-8")
-    dialog = HistoryDialog(None, model, store)
-    assert "not saved as a version" in dialog._list.item(0).text()
-    assert dialog.current_id() is None
-
-    dialog._list.setCurrentRow(1)
-    monkeypatch.setattr(history_ui.QInputDialog, "getText",
-                        staticmethod(lambda *a, **k: ("renamed", True)))
-    dialog._label_selected()
-    assert store.snapshots(model)[0].label == "renamed"
 
 
 def test_dialog_only_shows_the_models_own_versions(qapp, tmp_path):
@@ -220,11 +142,11 @@ def test_switching_models_keeps_each_history_separate(
     try:
         win._load_into_app(load_rbds(str(a)), str(a))
         api_history.record(str(a), reason="manual")
-        assert len(store.snapshots(a)) == 1
+        assert len(api_history.snapshots(a)) == 1
         win._load_into_app(load_rbds(str(b)), str(b))
         assert win._current_file == str(b)
-        assert store.snapshots(b) == []
-        assert len(store.snapshots(a)) == 1
+        assert api_history.snapshots(b) == []
+        assert len(api_history.snapshots(a)) == 1
     finally:
         win._dirty = False
         win.close()
@@ -247,7 +169,7 @@ def test_open_as_copy_spawns_an_unsaved_window(qapp, tmp_path, monkeypatch):
     try:
         win._load_into_app(load_rbds(str(source)), str(source))
         api_history.record(str(source), reason="manual")
-        shot = store.snapshots(source)[0]
+        shot = api_history.snapshots(source)[0]
 
         class FakeDialog:
             def __init__(self, *_a, **_k):
@@ -270,110 +192,6 @@ def test_open_as_copy_spawns_an_unsaved_window(qapp, tmp_path, monkeypatch):
         for window in (target, win):
             window._dirty = False
             window.close()
-
-
-def test_restore_warns_when_the_file_changed_outside_the_app(
-        qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QDialog
-    from raptor.api import history as api_history
-    from raptor.core.fileio.rbds import load_rbds
-    from raptor.gui.ui import dialogs, settings
-    from raptor.gui.ui.main_window import MainWindow
-
-    source = tmp_path / "plant.rbds"
-    source.write_bytes(Path("new_docs/models/DC1.rbds").read_bytes())
-    store = HistoryStore(tmp_path / "history")
-    monkeypatch.setattr(api_history, "default_store", lambda: store)
-    settings.set_value("startup/show_start_page", False)
-    win = MainWindow()
-    try:
-        win._load_into_app(load_rbds(str(source)), str(source))
-        api_history.record(str(source), reason="manual")
-        shot = store.snapshots(source)[0]
-        original = source.read_bytes()
-        source.write_bytes(original + b"\n")     # changed by another program
-        assert win._history_changed_on_disk(str(source))
-
-        class FakeDialog:
-            def __init__(self, *_a, **_k):
-                self.action = "restore"
-                self.snapshot = shot
-
-            def exec(self):
-                return QDialog.DialogCode.Accepted
-
-        asked: list[str] = []
-        monkeypatch.setattr(
-            "raptor.gui.ui.history_dialog.HistoryDialog", FakeDialog)
-        monkeypatch.setattr(
-            win, "_confirm_discard_unsaved", lambda *a, **k: True)
-        monkeypatch.setattr(
-            dialogs, "question_box",
-            lambda _p, title, *a, **k: asked.append(title) or True)
-        win._open_history_dialog()
-        assert "File Changed Outside RAPTOR Studio" in asked
-        assert source.read_bytes() == original
-        # The externally changed bytes were captured before the overwrite.
-        assert any(s.reason == "before restore" for s in store.snapshots(source))
-    finally:
-        win._dirty = False
-        win.close()
-
-
-def test_restore_reloads_the_window_and_clears_the_dirty_flag(
-        qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QDialog
-    from raptor.api import history as api_history
-    from raptor.core.fileio.rbds import load_rbds
-    from raptor.core.history import HistoryStore
-    from raptor.gui.ui import settings
-    from raptor.gui.ui.main_window import MainWindow
-
-    source = tmp_path / "plant.rbds"
-    source.write_bytes(Path("new_docs/models/DC1.rbds").read_bytes())
-    store = HistoryStore(tmp_path / "history")
-    monkeypatch.setattr(api_history, "default_store", lambda: store)
-    settings.set_value("startup/show_start_page", False)
-    win = MainWindow()
-    try:
-        win._load_into_app(load_rbds(str(source)), str(source))
-        api_history.record(str(source), reason="manual")
-        shot = store.snapshots(source)[0]
-        # An edit that the restore must take away.
-        row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
-                   if r.get("ID") not in ("", "0"))
-        original = row["blockName"]
-        row["blockName"] = "CHANGED IN MEMORY"
-        win._dirty = True
-
-        class FakeDialog:
-            def __init__(self, *_a, **_k):
-                self.action = "restore"
-                self.snapshot = shot
-
-            def exec(self):
-                return QDialog.DialogCode.Accepted
-
-        monkeypatch.setattr(
-            "raptor.gui.ui.history_dialog.HistoryDialog", FakeDialog)
-        monkeypatch.setattr(
-            win, "_confirm_discard_unsaved",
-            lambda *a, **k: True)
-        from raptor.gui.ui import dialogs
-        monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
-        # Unsaved changes: one box asks the restore question and what to do
-        # with them.
-        monkeypatch.setattr(dialogs, "choice_box",
-                            lambda *a, **k: "discard")
-        win._open_history_dialog()
-        row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
-                   if r.get("ID") not in ("", "0"))
-        assert row["blockName"] == original
-        assert win._dirty is False
-        assert load_rbds(str(source)).sections["BLOCK_DATA"].rows[1]["blockName"]
-    finally:
-        win._dirty = False
-        win.close()
 
 
 # -- Markdown description ------------------------------------------------
@@ -514,19 +332,6 @@ def test_description_view_is_inert_and_only_opens_web_links(qapp, tmp_path, monk
     assert opened == ["https://example.org"]
 
 
-def test_save_version_now_opens_the_description_editor(
-        qapp, tmp_path, monkeypatch):
-    dialog, store, model, _older, newer = _described_dialog(tmp_path)
-    monkeypatch.setattr(
-        "raptor.gui.ui.save_version_dialog.ask_save_version",
-        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice("named"))
-    dialog._snapshot_now()                  # unchanged: labels the newest
-    assert dialog._desc.editing and dialog._desc.snapshot_id == newer.id
-    dialog._desc.editor.setPlainText("why I saved this")
-    assert dialog._desc.save()
-    assert store.snapshot(model, newer.id).description == "why I saved this"
-
-
 def test_description_strings_are_translated_in_pt_br(qapp, tmp_path):
     from raptor.gui import i18n
     i18n.install(qapp, "pt_BR")
@@ -543,25 +348,3 @@ def test_description_strings_are_translated_in_pt_br(qapp, tmp_path):
         assert panel.hint.text().startswith("Markdown compat")
     finally:
         i18n.install(qapp, "en")
-
-
-def test_save_version_now_never_overwrites_an_existing_label(
-        qapp, tmp_path, monkeypatch):
-    model = tmp_path / "plant.rbds"
-    model.write_text(DC1.read_text(encoding="utf-8"), encoding="utf-8")
-    store = HistoryStore(tmp_path / "history")
-    store.record(model, reason="save")
-    dialog = HistoryDialog(None, model, store, save_current=lambda: True)
-    answers = iter(["A", "B"])
-    monkeypatch.setattr(
-        "raptor.gui.ui.save_version_dialog.ask_save_version",
-        lambda *a, **k: __import__("raptor.gui.ui.save_version_dialog", fromlist=["x"]).SaveVersionChoice(next(answers)))
-    dialog._snapshot_now()
-    assert "Named the newest version" in dialog._note.text()
-    dialog._desc.cancel()
-    dialog._snapshot_now()
-    assert "Added a version" in dialog._note.text()
-    assert "keeps its label" in dialog._note.text()
-    shots = store.snapshots(model)
-    assert [s.label for s in shots] == ["B", "A"]
-    assert dialog._selected_id() == shots[0].id

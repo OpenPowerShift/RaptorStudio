@@ -49,6 +49,11 @@ As `.rbds`.
   "display_unit": "...", "view_transform": {...}, "project_meta": {...},
   "targets": {"availability": 0.995, "capacity": 0.98},
   "currency": "€",
+  "versions": {
+    "format": "raptor-studio-versions", "version": 1,
+    "models": {"<sha256>": {...}},
+    "versions": [{"id": "...", "model_hash": "<sha256>", "...": "..."}]
+  },
   "results": {"summary.json": {...}, "final_results.txt": "..."}
 }
 ```
@@ -766,6 +771,50 @@ reads it, so changing it does not make a result look out of date. The
 default `"$"` is not written; a file without the key, or with an empty or
 unusable value, shows `$`. Legacy `.rbd` has no representation and drops it
 with a warning.
+
+## Model versions (`.rbds` only)
+
+An `.rbds` keeps its version history in the document, so the versions
+travel with the file. They are history metadata, never part of the model.
+The reader ignores the key; `raptor.core.fileio.rbds_versions` reads,
+writes and validates it.
+
+```json
+"versions": {
+  "format": "raptor-studio-versions",
+  "version": 1,
+  "models": {
+    "<sha256>": { "...an ordinary .rbds document..." }
+  },
+  "versions": [
+    {"id": "20261207T091500123456-ab12cd",
+     "saved_at": "2026-12-07T09:15:00+00:00",
+     "kind": "manual", "label": "Baseline",
+     "description": "Sent for review", "model_hash": "<sha256>"}
+  ]
+}
+```
+
+- `models` holds each distinct model once, keyed by its SHA-256; version
+  entries reference one. Naming or describing the same state twice adds no
+  model bytes.
+- A stored model is the document a save writes, without `versions`,
+  `results` and `save_results`. A version therefore **never keeps results**;
+  use an `.rbdz` for that.
+- `kind` is `manual` or `before_restore`. At most 10 unlabelled,
+  undescribed `before_restore` versions are kept per file.
+- `model_hash` is SHA-256 over canonical model JSON, ignoring `versions`,
+  `results`, `save_results`, `meta`, `view` and `view_transform`. It is the
+  same comparison the Version History window uses for its Current row.
+- An entry whose `model_hash` is missing, not a valid id, or names no model
+  is ignored when listing. A damaged model is refused on restore.
+- Adding a version and writing the model happen in one atomic replace.
+  An ordinary save keeps the versions already in the document.
+  An older reader reports `versions` as an unknown key, keeps it verbatim
+  and writes it back unchanged.
+- `.rbd` cannot hold this history. `.rbds` files remain plain, readable
+  JSON; because the versions are uncompressed, `.rbdz` is the better format
+  for many versions of a large model.
 
 ## Saved results (old files only)
 

@@ -1,11 +1,9 @@
-"""Save Version (an `.rbdz`): label, description, and whether the version
-keeps the results on screen.
+"""Save Version: label, description, and whether the version keeps the
+results on screen.
 
-An `.rbdz` keeps its versions inside the file, so saving a version writes
-the file: the model as it is on screen becomes the file's model, and the
-version is added beside it. The dialog says so when the document has
-unsaved changes. The results box starts at the file's "Save results in this
-file" setting and is disabled, with the reason, when there are no results.
+Every version is kept inside the file.  An `.rbdz` may keep the results on
+screen with the version; an `.rbds` version is model-only.  The dialog says
+when saving the version also saves the document's unsaved changes.
 """
 from __future__ import annotations
 
@@ -33,18 +31,18 @@ class SaveVersionDialog(QDialog):
     def __init__(self, parent: Any, *, file_name: str, runs: int,
                  size_text: str = "", default_include: bool = False,
                  dirty: bool = False, results_stale: bool = False,
-                 model_only: bool = False):
+                 keeps_results: bool = True, model_only: bool = False):
         super().__init__(parent)
+        # `model_only` is the older spelling used by tests and callers that
+        # only know the format cannot keep results.
+        keeps_results = keeps_results and not model_only
         self.setObjectName("SaveVersionDialog")
         self.setWindowTitle(i18n.tr("Save Version — {name}").format(
             name=file_name))
         lay = QVBoxLayout(self)
         lay.setSpacing(8)
-        intro = QLabel(
-            i18n.tr("The version is kept on this computer, not in the "
-                    "file.") if model_only else
-            i18n.tr("The version is kept inside {name}, so it travels with "
-                    "the file.").format(name=file_name))
+        intro = QLabel(i18n.tr("The version is saved inside {name}.").format(
+            name=file_name))
         intro.setWordWrap(True)
         lay.addWidget(intro)
         form = QFormLayout()
@@ -59,26 +57,18 @@ class SaveVersionDialog(QDialog):
             "Optional: why this version matters (Markdown)"))
         self.description_edit.setTabChangesFocus(True)
         self.description_edit.setFixedHeight(90)
-        if model_only:
-            # A version of an .rbds takes a label only (describe it in the
-            # History window afterwards).
-            self.description_edit.setParent(self)
-            self.description_edit.hide()
-        else:
-            form.addRow(i18n.tr("Description:"), self.description_edit)
+        form.addRow(i18n.tr("Description:"), self.description_edit)
         lay.addLayout(form)
-        if model_only:
-            # An .rbds's versions (History, on this computer) are the model
-            # only: no results box, just a note that they stay out.
-            self._add_model_only_note(lay)
-        else:
+        self.model_only_note: QLabel | None = None
+        if keeps_results:
             self._add_results(lay, runs, size_text, default_include)
             self._stale = bool(results_stale)
             self._sync_stale()
+        else:
+            self._add_model_only_note(lay)
         from raptor.gui.resources.design_tokens import active_colour
         self.dirty_note = QLabel(i18n.tr(
-            "{name} has unsaved changes. Saving the version also saves the "
-            "file, with the model as it is on screen.").format(
+            "This also saves your unsaved changes to {name}.").format(
                 name=file_name))
         self.dirty_note.setObjectName("SaveVersionDirtyNote")
         self.dirty_note.setWordWrap(True)
@@ -93,6 +83,7 @@ class SaveVersionDialog(QDialog):
         save.setDefault(True)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        lay.addStretch(1)
         lay.addSpacing(4)
         lay.addWidget(buttons)
         self.setMinimumWidth(480)
@@ -102,9 +93,8 @@ class SaveVersionDialog(QDialog):
         self.results_box = QCheckBox()      # never shown; choice() reads it
         self.results_box.setVisible(False)
         self.results_box.setEnabled(False)
-        self.model_only_note = QLabel(i18n.tr(
-            "Versions of an .rbds keep the model only. An .rbdz keeps "
-            "results with each version."))
+        self.model_only_note = QLabel(
+            i18n.tr("An .rbds version keeps the model only."))
         self.model_only_note.setObjectName("SaveVersionModelOnlyNote")
         self.model_only_note.setWordWrap(True)
         self.model_only_note.setStyleSheet(
@@ -129,8 +119,7 @@ class SaveVersionDialog(QDialog):
         from raptor.gui.resources.design_tokens import active_colour
         colours = active_colour()
         self.results_reason = QLabel(i18n.tr(
-            "There are no results on screen to keep. Run the model first to "
-            "keep its results with the version."))
+            "No results on screen — run the model to include them."))
         self.results_reason.setObjectName("SaveVersionResultsReason")
         self.results_reason.setWordWrap(True)
         self.results_reason.setStyleSheet(f"color: {colours['muted']};")
@@ -138,9 +127,7 @@ class SaveVersionDialog(QDialog):
         lay.addWidget(self.results_reason)
         self.results_reason.setVisible(not runs)
         self.stale_note = QLabel(i18n.tr(
-            "The results on screen were produced before your unsaved "
-            "edits, so they may not match the model saved with this "
-            "version."))
+            "These results predate your unsaved edits."))
         self.stale_note.setObjectName("SaveVersionStaleNote")
         self.stale_note.setWordWrap(True)
         self.stale_note.setStyleSheet(f"color: {colours['warn']};")

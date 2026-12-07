@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio.rbd import RbdFile, RbdSection
@@ -175,6 +176,9 @@ TOP_LEVEL_KEYS = frozenset({
     # the saved results and the setting that keeps them (read by
     # `read_saved_results`, never part of the model)
     "results", "save_results",
+    # model versions kept in the document (`rbds_versions`), never part of
+    # the model itself
+    "versions",
     # an early layout put the element lists at the top level; still read
     "blocks", "nodes", "events", "hierarchies"})
 
@@ -766,6 +770,10 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
         for r in (comment_section.rows if comment_section else [])
     ]
     for key, value in (getattr(rbd, "rbds_extra", None) or {}).items():
+        if key == "versions":
+            # History metadata is written explicitly by `rbds_versions`;
+            # never let a stale copy from an old reader duplicate the key.
+            continue
         doc.setdefault(key, value)      # unknown top-level keys, kept verbatim
     return json.dumps(doc, indent=1, ensure_ascii=False)
 
@@ -840,9 +848,35 @@ def read_saved_results(path: str) -> tuple[bool, dict[str, str]]:
     return (doc.get("save_results") is True or bool(texts)), texts
 
 
-def save_rbds(rbd: RbdFile, path: str, meta: dict | None = None) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(render_for_save(rbd, meta))
+def with_preserved_versions(path: str | Path, text: str) -> str:
+    """*text* with the `versions` block already in *path*, if any.
+
+    Ordinary saves rewrite the model but must keep the history stored in
+    the document.  A damaged versions block raises rather than being
+    silently dropped; the caller then leaves the file as it was.
+    """
+    target = Path(path)
+    if target.suffix.lower() != ".rbds" or not target.is_file():
+        return text
+    from raptor.core.fileio import rbds_versions
+    block = rbds_versions.prepare_versions(
+        target, None, json.loads(text), versions_from=target)
+    return rbds_versions.embed_versions(text, block)
+
+
+def write_saved_text(path: str | Path, text: str, *,
+                     preserve_versions: bool = True) -> None:
+    """Write an `.rbds` document atomically, keeping its in-file history."""
+    from raptor.core.history import _atomic_write
+    if preserve_versions:
+        text = with_preserved_versions(path, text)
+    _atomic_write(Path(path), text.encode("utf-8"))
+
+
+def save_rbds(rbd: RbdFile, path: str, meta: dict | None = None, *,
+              preserve_versions: bool = True) -> None:
+    write_saved_text(path, render_for_save(rbd, meta),
+                     preserve_versions=preserve_versions)
 
 
 # ---------------------------------------------------------------------------

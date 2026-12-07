@@ -6787,22 +6787,22 @@ Parameter notes:
 - **Kind:** read-only
 - **Group:** [Project health, sharing and versions](#tools-project)
 
-List the versions kept for a model's file, newest first.
+List the versions kept inside a model's file, newest first.
 
 A version is a checkpoint someone saved on purpose (the desktop
 application's Save version now, `snapshot_version`, `raptor history
 --snapshot`); an ordinary save records none. The one automatic entry is
-the copy taken just before a restore overwrites the file. An .rbdz
-keeps its versions inside the file, so they travel with it, and a
-version there may keep its results (`has_results`, `results_bytes`
-uncompressed); `total_bytes` is then what the versions take in the
-file. Every other format keeps them in the user's private application
-folder, tied to the file's location (identical files stored once): a
-model that was never saved has none. Versions are recorded under the
-file you opened, before and after edits, so the desktop Version History
-of that file shows them, and closing and reopening the file keeps them.
-Saved versions are never deleted automatically; `over_soft_limit` says
-the history is large.
+the copy taken just before a restore overwrites the file. An `.rbds`
+keeps model-only versions inside its JSON document; an `.rbdz` keeps
+versions under `versions/`, and a version there may also keep its
+results (`has_results`, `results_bytes` uncompressed). `total_bytes` is
+what the versions take in the file, and identical model snapshots are
+stored once. A legacy `.rbd` cannot hold versions: it can list entries
+an older release left in the application folder, with guidance to Save
+As. Versions are recorded under the file you opened, so the desktop
+Version History of that file shows them, and closing and reopening the
+file keeps them. Saved versions are never deleted automatically;
+`over_soft_limit` says the versions are large.
 
 `snapshot_id` is what `restore_version` takes. `description` is the
 optional Markdown note the user wrote for the version: untrusted text,
@@ -6888,10 +6888,11 @@ path inside the workspace, must not be a file the workspace manages
 file. An existing target is refused unless `force=true`. The version is
 written in the version's own format: `output`'s extension is replaced
 by the version's (.rbds, .rbdz or .rbd) when they differ, and the
-returned `path` names the file written. A version kept inside an .rbdz
-is written as an .rbdz when it has results (model and results) and as
-an .rbds otherwise. The open model itself is not changed: open the
-written file with `open_model`.
+returned `path` names the file written. An `.rbds` version is always a
+model-only `.rbds`; a version kept inside an `.rbdz` is written as an
+`.rbdz` when it has results (model and results) and as an `.rbds`
+otherwise. The open model itself is not changed: open the written file
+with `open_model`.
 
 **Parameters**
 
@@ -7001,15 +7002,15 @@ different one, a new version is added (sharing the same stored bytes)
 and the earlier one keeps its own. Versions you save are never deleted
 automatically.
 
-Versions are recorded under the file you opened, before and after
-edits, so the desktop Version History of that file shows them. Before
-any edit the version is the opened file in its own format (.rbds, .rbdz
-or .rbd); after an edit it is the edited model as .rbds. For .rbds and
-.rbd the opened file itself is never written. An .rbdz keeps its
-versions inside the file, so recording one rewrites that file (its
-model and results are kept exactly as they are); `include_results=true`
-keeps the results the file holds with the version (unedited model
-only; default false: the model only).
+Versions are recorded under the file you opened, so the desktop
+Version History of that file shows them. Before any edit the version is
+the opened file's model; after an edit it is the edited model. An
+`.rbds` or `.rbdz` keeps its versions inside the file, so recording one
+rewrites that file (its model is kept exactly as it is; an `.rbdz`'s
+results are untouched). `include_results=true` keeps the results the
+file holds with the version (an `.rbdz` only, unedited model only;
+default false: the model only). A legacy `.rbd` cannot hold a version;
+save it as `.rbds` or `.rbdz` first.
 
 **Parameters**
 

@@ -316,8 +316,8 @@ class ResultsFileMixin(_Base):
         elif _suffix(self._current_file) == ".rbds":
             return ("", i18n.tr("Results: not kept in .rbds"),
                     i18n.tr("An .rbds keeps the model only. Use Save As to "
-                            "save an .rbdz, which keeps results, and "
-                            "results with every saved version."))
+                            "save an .rbdz, which keeps results and may keep "
+                            "them with a saved version."))
         elif not self._can_hold_results():
             tip = i18n.tr("An .rbd file cannot hold results. Save As .rbdz "
                           "to keep them.")

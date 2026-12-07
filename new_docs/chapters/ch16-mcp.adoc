@@ -1076,11 +1076,13 @@ guides in `docs/` for the full story.
 
 | `snapshot_version`
 | Record the model's file as a version now, with an optional `label` and
-  Markdown `description`. Ordinary saves record none.
+  Markdown `description`. The version is saved inside an `.rbds` or
+  `.rbdz`; a legacy `.rbd` asks you to save as one of those first.
+  Ordinary saves record none.
 
 | `list_versions`
-| The versions kept for the model's file, newest first, with the history's
-  total size and whether it is over the 50 MB soft limit.
+| The versions kept inside the model's file, newest first, with the space
+  they take and whether they are over the file's soft limit.
 
 | `label_version`
 | Name a version or give it a Markdown description; the content is

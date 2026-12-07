@@ -1,14 +1,12 @@
 """Save As options: bring the versions along, save the results in the file.
 
-Versions live in the per-user history store, keyed on where the file is
-(`raptor.core.history`), or inside an `.rbdz` (`rbdz_versions`), so a file
-saved under a new name or format starts with none unless they are copied.
-Between two `.rbdz` files they keep their results; to another format they
-come along as models only, which the dialog says. An .rbds or .rbdz can carry the results on
-screen or only the model: the file's "Save results in this file" setting
-(`results_file_mixin`), which the checkbox shows and changes. This small
-dialog asks both questions, and only when one applies; otherwise Save As
-goes ahead with the defaults (versions copied, the setting unchanged).
+Versions live inside an `.rbds` or `.rbdz`, so a file saved under a new
+name or format starts with none unless they are copied.  Between two
+`.rbdz` files they keep their results; an `.rbds` keeps their models only,
+which the dialog says.  An `.rbdz` can also carry the results on screen;
+the file's "Save results in this file" setting (`results_file_mixin`)
+shows and changes that.  This small dialog asks only the questions that
+apply; otherwise Save As goes ahead with the defaults.
 """
 from __future__ import annotations
 
@@ -41,13 +39,16 @@ class SaveOptionsDialog(QDialog):
                  versions_results_dropped: bool = False,
                  versions_results_count: int = 0,
                  versions_results_bytes: int = 0,
-                 screen_results_dropped: bool = False):
+                 screen_results_dropped: bool = False,
+                 target_versions: int = 0):
         super().__init__(parent)
         self.setObjectName("SaveOptionsDialog")
         self.setWindowTitle(i18n.tr("Save Options"))
         lay = QVBoxLayout(self)
         lay.setSpacing(6)
         lay.addWidget(self._heading(new_name))
+        if target_versions:
+            self._add_target_warning(lay, new_name, target_versions)
         self.versions_box: QCheckBox | None = None
         self.versions_warning: QLabel | None = None
         self.versions_results_note: QLabel | None = None
@@ -106,6 +107,21 @@ class SaveOptionsDialog(QDialog):
         self.setMinimumWidth(460)
 
     @staticmethod
+    def _add_target_warning(lay: QVBoxLayout, new_name: str, count: int
+                            ) -> None:
+        text = (i18n.tr(
+            "{new} already holds 1 version; saving over it replaces that "
+            "version.") if count == 1 else i18n.tr(
+            "{new} already holds {n} versions; saving over it replaces "
+            "them."))
+        warn = QLabel(text.format(new=new_name, n=count))
+        warn.setWordWrap(True)
+        warn.setObjectName("SaveOptionsTargetVersionsWarning")
+        from raptor.gui.resources.design_tokens import active_colour
+        warn.setStyleSheet(f"color: {active_colour()['warn']};")
+        lay.addWidget(warn)
+
+    @staticmethod
     def _add_screen_results_note(lay: QVBoxLayout) -> QLabel:
         """Up front: the results on screen do not go into an .rbds."""
         from raptor.gui.resources.design_tokens import active_colour
@@ -137,13 +153,12 @@ class SaveOptionsDialog(QDialog):
         from raptor.core.history import format_bytes
         if count:
             text = (i18n.tr(
-                "{n} version keeps results ({size}). {new} cannot keep "
-                "them: it is brought along as a model only, and the "
-                "results are lost.") if count == 1 else i18n.tr(
-                "{n} versions keep results ({size}). {new} cannot keep "
-                "them: they are brought along as models only, and the "
-                "results are lost.")).format(
-                    n=count, size=format_bytes(size), new=new_name)
+                "{n} version keeps results ({size}). Its copy in {new} is "
+                "model only; the source file still has the results.")
+                    if count == 1 else i18n.tr(
+                "{n} versions keep results ({size}). Their copies in {new} "
+                "are model only; the source file still has the results.")
+                    ).format(n=count, size=format_bytes(size), new=new_name)
         else:
             text = i18n.tr(
                 "{new} cannot keep the results saved with versions: the "
@@ -195,7 +210,8 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                      versions_results_dropped: bool = False,
                      versions_results_count: int = 0,
                      versions_results_bytes: int = 0,
-                     screen_results_dropped: bool = False
+                     screen_results_dropped: bool = False,
+                     target_versions: int = 0
                      ) -> SaveOptions | None:
     """Ask what Save As takes along; None when the user cancels.
 
@@ -205,11 +221,13 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
     ask); `results_on` is the current setting, the box's starting state.
     `versions_results_dropped`: some of those versions keep results the
     new format cannot (an `.rbdz` brought to `.rbds`/`.rbd`); the dialog
-    says they come along as models only.
-    With neither question the defaults come back without a dialog, keeping
-    the setting as it is.
+    says they come along as models only. `target_versions` warns that
+    saving over the target replaces versions already in it.
+    With no question the defaults come back without a dialog, keeping the
+    setting as it is.
     """
-    if versions <= 0 and results_runs is None and not screen_results_dropped:
+    if versions <= 0 and results_runs is None and not screen_results_dropped \
+            and not target_versions:
         return SaveOptions(include_results=results_on)
     dialog = SaveOptionsDialog(parent, new_name=new_name, old_name=old_name,
                                versions=versions, results_runs=results_runs,
@@ -218,7 +236,8 @@ def ask_save_options(parent: Any, *, new_name: str, old_name: str,
                                    versions_results_dropped),
                                versions_results_count=versions_results_count,
                                versions_results_bytes=versions_results_bytes,
-                               screen_results_dropped=screen_results_dropped)
+                               screen_results_dropped=screen_results_dropped,
+                               target_versions=target_versions)
     try:
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None

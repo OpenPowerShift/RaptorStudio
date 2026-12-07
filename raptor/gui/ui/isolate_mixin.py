@@ -165,7 +165,9 @@ class IsolateMixin:
                     raise ValueError("\n".join(errors))
                 save_rbd(extracted, path)
             else:
-                save_rbds(extracted, path, meta={"file_name": extracted.file_name})
+                save_rbds(extracted, path,
+                          meta={"file_name": extracted.file_name},
+                          preserve_versions=False)
         except Exception as exc:       # noqa: BLE001 - shown to the user
             msgbox.critical(self, "Extract Hierarchy", f"Could not save:\n{exc}")
             return

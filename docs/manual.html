@@ -2857,13 +2857,13 @@ titled <strong>plant (copy of Baseline (…), not saved)</strong>.</p>
 </li>
 <li>
 <p><strong>File ▸ Save Version Now…</strong> and <strong>File ▸ Version History…</strong> — a <strong>version</strong>
-is a checkpoint you save on purpose; an ordinary Save records none. An
-<code>.rbdz</code> keeps its versions inside the file, each with its model and,
-if you choose, its results; you can delete a version or only its
-results, and <strong>Remove Results from File…</strong> can also remove the versions'
-results. Other formats keep their versions on this computer, models
-only. See <code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the MCP
-<code>snapshot_version</code> tool are the scripted equivalents.</p>
+is a checkpoint you save on purpose; an ordinary Save records none.
+An <code>.rbds</code> keeps model-only versions inside the document; an <code>.rbdz</code> keeps
+its versions inside the archive, each with its model and, if you choose,
+its results. You can delete a version or only an <code>.rbdz</code> version&#8217;s
+results. A legacy <code>.rbd</code> cannot hold versions; save as <code>.rbds</code> or <code>.rbdz</code>
+first. See <code>docs/VERSION_HISTORY.md</code>. <code>raptor history --snapshot</code> and the
+MCP <code>snapshot_version</code> tool are the scripted equivalents.</p>
 </li>
 <li>
 <p><code>.rbd</code> — the <strong>classic</strong> format (Latin-1 text,
@@ -4594,7 +4594,7 @@ documentation.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Save Version Now…</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Save the current state as a named version you can come back to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Save the current state as a named version inside this file</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>

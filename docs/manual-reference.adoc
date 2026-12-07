@@ -407,7 +407,7 @@ documentation.
 |Save |Save (Ctrl+S) |Ctrl+S
 |Save As |Save to a new .rbds, .rbdz (model + saved results) or .rbd file (Ctrl+Shift+S) |Ctrl+Shift+S
 |Remove Results from File… |Delete the results saved in this file; the model and the results on screen are not changed. An old .rbds that still holds earlier results is cleaned the same way. |
-|Save Version Now… |Save the current state as a named version you can come back to |
+|Save Version Now… |Save the current state as a named version inside this file |
 |Version History… |Browse the versions you saved with Save Version Now; open one as a copy or restore it to the file |
 |Close |Close the current model (with save prompt); with other models open, close this window and switch to another (Ctrl+W) |Ctrl+W
 |Quit |Quit RAPTOR Studio (Ctrl+Q) |Ctrl+Q

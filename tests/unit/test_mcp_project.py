@@ -44,6 +44,17 @@ def _open(workspace: Path) -> str:
     return _sc(open_model("block.rbd"))["model_id"]
 
 
+def _open_rbds(workspace: Path) -> str:
+    """The same model as an .rbds, the format that keeps versions."""
+    from raptor.core.fileio.model_file import load_model_file
+    from raptor.core.fileio.rbds import save_rbds
+    from raptor.mcp.tools_model import open_model
+    target = workspace / "block.rbds"
+    save_rbds(load_model_file(GOLDEN / "TwoBlockRedundancy" / "input.rbd"),
+              str(target), meta={"file_name": target.name})
+    return _sc(open_model("block.rbds"))["model_id"]
+
+
 def test_the_tools_are_registered():
     from raptor.mcp import tools_project  # noqa: F401
     from raptor.mcp.server import import_all_tool_modules, mcp
@@ -105,7 +116,7 @@ def test_versions_round_trip(workspace):
     from raptor.mcp import context
     from raptor.mcp.tools_project import (
         label_version, list_versions, restore_version, snapshot_version)
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
 
     empty = _sc(list_versions(model_id))
     assert empty["versions"] == []
@@ -131,7 +142,7 @@ def test_versions_round_trip(workspace):
 def test_versions_carry_a_markdown_description(workspace):
     from raptor.mcp.tools_project import (
         label_version, list_versions, snapshot_version)
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     first = _sc(snapshot_version(model_id, label="a", description="# Why\n\n- x"))
     version = first["version"]["snapshot_id"]
     assert first["version"]["description"] == "# Why\n\n- x"
@@ -150,7 +161,7 @@ def test_versions_carry_a_markdown_description(workspace):
 
 def test_an_unchanged_file_names_an_unlabelled_version_but_keeps_a_label(workspace):
     from raptor.mcp.tools_project import list_versions, snapshot_version
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     _sc(snapshot_version(model_id))
     named = _sc(snapshot_version(model_id, label="one"))
     assert named["created"] is False
@@ -164,7 +175,7 @@ def test_an_unchanged_file_names_an_unlabelled_version_but_keeps_a_label(workspa
 def test_restore_refuses_a_managed_path(workspace):
     from raptor.mcp.tools_project import (
         restore_version, snapshot_version)
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     version = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
     result = restore_version(model_id, version, "models/clobber.rbds")
     assert result.is_error
@@ -173,7 +184,7 @@ def test_restore_refuses_a_managed_path(workspace):
 
 def test_unknown_version_is_an_error(workspace):
     from raptor.mcp.tools_project import restore_version
-    result = restore_version(_open(workspace), "nope", "x.rbds")
+    result = restore_version(_open_rbds(workspace), "nope", "x.rbds")
     assert result.is_error
     assert "no version" in _text(result)
 
@@ -195,7 +206,7 @@ def test_read_only_refuses_the_share_safe_copy(workspace):
 
 def test_an_unchanged_snapshot_keeps_the_documented_shape(workspace):
     from raptor.mcp.tools_project import snapshot_version
-    mid = _open(workspace)
+    mid = _open_rbds(workspace)
     first = _sc(snapshot_version(mid))
     again = _sc(snapshot_version(mid, label="two"))
     assert set(first) == set(again) == {"created", "file", "version"}
@@ -225,7 +236,7 @@ def test_share_safe_copy_refuses_to_overwrite_its_source(workspace):
 def test_restore_version_refuses_the_open_models_file(workspace):
     from raptor.mcp import context
     from raptor.mcp.tools_project import restore_version, snapshot_version
-    mid = _open(workspace)
+    mid = _open_rbds(workspace)
     version = _sc(snapshot_version(mid))["version"]["snapshot_id"]
     handle = context.workspace().get(mid)
     source = Path(handle.source)
@@ -238,16 +249,16 @@ def test_restore_version_refuses_the_open_models_file(workspace):
 
 def test_restore_refuses_an_existing_target_unless_forced(workspace):
     from raptor.mcp.tools_project import restore_version, snapshot_version
-    mid = _open(workspace)
+    mid = _open_rbds(workspace)
     version = _sc(snapshot_version(mid))["version"]["snapshot_id"]
-    # The opened file is an .rbd, so its version is written as one.
-    out = workspace / "copy.rbd"
+    # The opened file is an .rbds, so its version is written as one.
+    out = workspace / "copy.rbds"
     out.write_bytes(b"already here")
     result = restore_version(mid, version, "copy.rbds")
     assert result.is_error
     assert "already exists" in _text(result)
     assert out.read_bytes() == b"already here"
-    forced = restore_version(mid, version, "copy.rbd", force=True)
+    forced = restore_version(mid, version, "copy.rbds", force=True)
     assert not forced.is_error
     assert out.read_bytes() != b"already here"
 
@@ -256,7 +267,7 @@ def test_saving_through_mcp_records_no_version_and_listing_reports_size(
         workspace):
     from raptor.mcp.tools_model import save_model_as
     from raptor.mcp.tools_project import list_versions, snapshot_version
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     assert not save_model_as(model_id, "saved.rbds").is_error
     assert not save_model_as(model_id, "block2.rbd", format="rbd").is_error
     empty = _sc(list_versions(model_id))
@@ -276,38 +287,46 @@ def test_versions_survive_an_edit_and_a_reopen(workspace):
     new model_id for the same file lists them again."""
     from raptor.mcp.tools_model import close_model, open_model, update_element
     from raptor.mcp.tools_project import list_versions, snapshot_version
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     _sc(snapshot_version(model_id, label="before"))
     assert not update_element(model_id, "Block:3",
                               {"fail_params": [1.5, 99.0, 0.0]}).is_error
     _sc(snapshot_version(model_id, label="after"))
     listed = _sc(list_versions(model_id))
     assert [v["label"] for v in listed["versions"]] == ["after", "before"]
-    assert listed["file"].endswith("block.rbd")
+    assert listed["file"].endswith("block.rbds")
     assert "models/" not in listed["file"]
     _sc(close_model(model_id))
-    reopened = _sc(open_model("block.rbd"))["model_id"]
+    reopened = _sc(open_model("block.rbds"))["model_id"]
     assert reopened != model_id
     again = _sc(list_versions(reopened))
     assert [v["label"] for v in again["versions"]] == ["after", "before"]
 
 
-def test_an_rbd_version_restores_as_rbd_and_an_edit_as_rbds(workspace):
+def test_an_rbds_version_is_model_only_and_restores_as_rbds(workspace):
+    from raptor.core.fileio.model_file import load_model_file
     from raptor.mcp.tools_model import update_element
     from raptor.mcp.tools_project import restore_version, snapshot_version
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     plain = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
     out = _sc(restore_version(model_id, plain, "plain.rbds"))
-    assert out["path"].endswith(".rbd")
-    assert (workspace / out["path"]).read_bytes() == \
-        (workspace / "block.rbd").read_bytes()
+    assert out["path"].endswith(".rbds")
+    load_model_file(str(workspace / out["path"]))
     assert not update_element(model_id, "Block:3",
                               {"fail_params": [1.5, 99.0, 0.0]}).is_error
     edited = _sc(snapshot_version(model_id))["version"]["snapshot_id"]
-    out = _sc(restore_version(model_id, edited, "edited.rbd"))
+    assert edited != plain
+    out = _sc(restore_version(model_id, edited, "edited.rbds"))
     assert out["path"].endswith(".rbds")
-    from raptor.core.fileio.model_file import load_model_file
     load_model_file(str(workspace / out["path"]))
+
+
+def test_an_rbd_refuses_new_versions_with_save_as_guidance(workspace):
+    from raptor.mcp.tools_project import snapshot_version
+    model_id = _open(workspace)
+    result = snapshot_version(model_id)
+    assert result.is_error
+    assert ".rbds" in _text(result) and ".rbdz" in _text(result)
 
 
 def test_an_rbdz_keeps_its_versions_inside_the_file(workspace):
@@ -370,6 +389,6 @@ def test_an_rbdz_keeps_its_versions_inside_the_file(workspace):
 
 def test_include_results_needs_an_rbdz(workspace):
     from raptor.mcp.tools_project import snapshot_version
-    model_id = _open(workspace)
+    model_id = _open_rbds(workspace)
     assert snapshot_version(model_id, include_results=True).is_error
     assert not snapshot_version(model_id).is_error

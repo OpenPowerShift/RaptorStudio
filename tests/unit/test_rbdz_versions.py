@@ -300,6 +300,19 @@ def _with_extra(path: Path, extra: dict[str, bytes], index: dict) -> None:
         zf.writestr(rv.INDEX_NAME, json.dumps(index))
 
 
+def test_record_data_does_not_nest_in_file_history(tmp_path):
+    from raptor.api import history
+    source = tmp_path / "plant.rbds"
+    source.write_text(_model(), encoding="utf-8")
+    history.record(source, label="inside")
+    archive = _archive(tmp_path)
+    shot = rv.ArchiveHistory().record(
+        archive, label="copy", data=source.read_bytes(), suffix=".rbds")
+    assert shot is not None
+    stored = json.loads(rv.read_version_model(archive, shot.id))
+    assert "versions" not in stored and "results" not in stored
+
+
 def test_the_index_and_the_entries_must_agree(tmp_path):
     path = _archive(tmp_path)
     shot = rv.ArchiveHistory().record(path, label="real")

@@ -11359,12 +11359,14 @@ guides in `docs/</code> for the full story.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>snapshot_version</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Record the model&#8217;s file as a version now, with an optional <code>label</code> and
-  Markdown <code>description</code>. Ordinary saves record none.</p></td>
+  Markdown <code>description</code>. The version is saved inside an <code>.rbds</code> or
+  <code>.rbdz</code>; a legacy <code>.rbd</code> asks you to save as one of those first.
+  Ordinary saves record none.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>list_versions</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The versions kept for the model&#8217;s file, newest first, with the history&#8217;s
-  total size and whether it is over the 50 MB soft limit.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The versions kept inside the model&#8217;s file, newest first, with the space
+  they take and whether they are over the file&#8217;s soft limit.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>label_version</code></p></td>

@@ -44,7 +44,7 @@ def save_normalized(rbd: Any, path: str | Path) -> None:
         save_rbd(rbd, str(path))
     else:
         from raptor.core.fileio.rbds import save_rbds
-        save_rbds(rbd, str(path))
+        save_rbds(rbd, str(path), preserve_versions=False)
 
 
 def read(path: str | Path) -> dict:
