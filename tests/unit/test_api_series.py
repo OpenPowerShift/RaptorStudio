@@ -14,7 +14,8 @@ import pytest
 
 from raptor.api.series import (
     capacity_envelope, decimate, mean_envelope, parse_and_decimate,
-    parse_ao_runs, parse_ao_text, parse_capacity_runs, parse_capacity_text,
+    parse_ao_lines, parse_ao_runs, parse_ao_text, parse_capacity_lines,
+    parse_capacity_runs, parse_capacity_text,
 )
 
 REPO = Path(__file__).resolve().parent.parent.parent
@@ -32,6 +33,22 @@ AO_TEXT = (
     "10.000000             0.800000  0.500000  0.300000  0.200000  0.800000\n"
     "100.000000            0.700000  0.500000  0.200000  0.100000\n"
 )
+
+
+def test_plot_parsers_pump_progress_at_each_run():
+    """A long recorded plot is parsed on the GUI thread; the parser calls
+    the window's pump after every run so the results page does not sit
+    frozen while a large plot is read."""
+    ao_calls: list[bool] = []
+    parse_ao_lines(AO_TEXT.splitlines(), progress=lambda: ao_calls.append(True))
+    assert ao_calls
+    cap_text = ("0.000000 2050 2050\n"
+                "******************************End_of_Run_1******************************\n"
+                "0.000000 2050 2050\n")
+    cap_calls: list[bool] = []
+    parse_capacity_lines(cap_text.splitlines(),
+                         progress=lambda: cap_calls.append(True))
+    assert cap_calls
 
 
 class TestParseAoTEXT:

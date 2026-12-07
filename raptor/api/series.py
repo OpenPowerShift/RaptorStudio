@@ -24,7 +24,7 @@ a run, so the rest are additive.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
 #: Substring that marks a run boundary in both the Ao and capacity sinks.
@@ -133,8 +133,10 @@ def _sample_ao_run(run: dict[str, Any], limit: int | None) -> dict[str, Any]:
     return {key: [values[i] for i in keep] for key, values in run.items()}
 
 
-def parse_ao_lines(lines: Iterable[str], *,
-                   max_points: int | None = None) -> list[dict[str, Any]]:
+def parse_ao_lines(lines: Iterable[str], *,  # noqa: C901
+                   max_points: int | None = None,
+                   progress: Callable[[], None] | None = None
+                   ) -> list[dict[str, Any]]:
     """Parse Ao rows into one run dict per run.
 
     `lines` may be a list or a file iterator.  With `max_points`, each run
@@ -144,8 +146,11 @@ def parse_ao_lines(lines: Iterable[str], *,
     """
     runs: list[dict[str, Any]] = []
     current: dict[str, list[Any]] | None = None
-
-    for line in lines:
+    # Pump the caller's UI every so many rows: a 2.6-million-row plot
+    # otherwise blocks the result page for many seconds while it parses.
+    for row, line in enumerate(lines):
+        if progress is not None and row and row % 16_384 == 0:
+            progress()
         stripped = line.strip()
         if not stripped:
             continue
@@ -153,6 +158,8 @@ def parse_ao_lines(lines: Iterable[str], *,
             if current is not None:
                 runs.append(_sample_ao_run(current, max_points))
                 current = None
+                if progress is not None:
+                    progress()
             continue
         if stripped.startswith("*") or stripped.startswith("#"):
             continue
@@ -203,9 +210,12 @@ def parse_ao_runs(text: str, *, max_points: int | None = None) -> list[dict[str,
 
 
 def parse_ao_file(path: str, *,
-                  max_points: int | None = None) -> list[dict[str, Any]]:
+                  max_points: int | None = None,
+                  progress: Callable[[], None] | None = None
+                  ) -> list[dict[str, Any]]:
     """Parse an availability plot file without joining it into one string."""
-    return parse_ao_lines(_iter_file(path), max_points=max_points)
+    return parse_ao_lines(_iter_file(path), max_points=max_points,
+                          progress=progress)
 
 
 def _interp(xs: list[float], ys: list[float], x: float) -> float:
@@ -331,13 +341,17 @@ def _sample_capacity_run(run: dict[str, Any], limit: int | None) -> dict[str, An
     return {key: [values[i] for i in keep] for key, values in run.items()}
 
 
-def parse_capacity_lines(lines: Iterable[str], *,
-                         max_points: int | None = None) -> list[dict[str, Any]]:
+def parse_capacity_lines(lines: Iterable[str], *,  # noqa: C901
+                         max_points: int | None = None,
+                         progress: Callable[[], None] | None = None
+                         ) -> list[dict[str, Any]]:
     """Parse capacity rows into one run per dict, with optional sampling."""
     runs: list[dict[str, list[float]]] = []
     current: dict[str, list[float]] | None = None
 
-    for line in lines:
+    for row, line in enumerate(lines):
+        if progress is not None and row and row % 16_384 == 0:
+            progress()
         stripped = line.strip()
         if not stripped:
             continue
@@ -347,6 +361,8 @@ def parse_capacity_lines(lines: Iterable[str], *,
             if current is not None:
                 runs.append(_sample_capacity_run(current, max_points))
                 current = None
+                if progress is not None:
+                    progress()
             continue
         if stripped.startswith("*") or stripped.startswith("#"):
             continue
@@ -390,9 +406,12 @@ def parse_capacity_runs(text: str, *,
 
 
 def parse_capacity_file(path: str, *,
-                        max_points: int | None = None) -> list[dict[str, Any]]:
+                        max_points: int | None = None,
+                        progress: Callable[[], None] | None = None
+                        ) -> list[dict[str, Any]]:
     """Parse a capacity plot file without joining it into one string."""
-    return parse_capacity_lines(_iter_file(path), max_points=max_points)
+    return parse_capacity_lines(_iter_file(path), max_points=max_points,
+                                progress=progress)
 
 
 def parse_capacity_text(text: str) -> dict[str, Any]:

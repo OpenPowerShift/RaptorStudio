@@ -115,13 +115,15 @@ class ResultsGraphsMixin(_Base):
         self._capacity_available = bool(available)
 
     @staticmethod
-    def _parse_plot(src, kind: str, points: int) -> list[dict]:
+    def _parse_plot(src, kind: str, points: int,
+                    progress=None) -> list[dict]:
         """Every run in a plot sink, each reduced for drawing, never just
         the first slice.
 
         A disk-backed `ResultStream` is read line by line from its file; a
         plain list (tests) is streamed from memory.  `kind` chooses the
-        availability or capacity columns."""
+        availability or capacity columns. `progress` is called while a long
+        plot is parsed so the results window can keep painting."""
         from raptor.api.series import (
             parse_ao_file, parse_ao_lines, parse_capacity_file,
             parse_capacity_lines,
@@ -131,22 +133,27 @@ class ResultsGraphsMixin(_Base):
         path = getattr(src, "path", None)
         if path and hasattr(src, "read_all_lines"):
             try:
-                return (parse_ao_file(path, max_points=points) if kind == "ao"
-                        else parse_capacity_file(path, max_points=points))
+                return (parse_ao_file(path, max_points=points,
+                                      progress=progress) if kind == "ao"
+                        else parse_capacity_file(path, max_points=points,
+                                                 progress=progress))
             except FileNotFoundError:
                 return []
         lines = src if isinstance(src, list) else [str(line) for line in src]
-        return (parse_ao_lines(lines, max_points=points) if kind == "ao"
-                else parse_capacity_lines(lines, max_points=points))
+        return (parse_ao_lines(lines, max_points=points,
+                               progress=progress) if kind == "ao"
+                else parse_capacity_lines(lines, max_points=points,
+                                          progress=progress))
 
     @staticmethod
-    def _parse_cost(src, end_of_run=None) -> list[dict]:
+    def _parse_cost(src, end_of_run=None, progress=None) -> list[dict]:
         """The interim cost report's cumulative snapshots, from disk or RAM,
         each run closed with its end-of-run cost totals when `end_of_run`
         (the End of Run report rows) is given -- the same series
         `cost_series.stored_runs` gives the MCP tools and the command line."""
         from raptor.api.insight.cost_series import (
-            close_runs, load_runs, parse_cost_lines, parse_final_lines,
+            close_runs, load_runs, parse_cost_file, parse_cost_lines,
+            parse_final_file, parse_final_lines,
         )
         if src is None:
             return []
@@ -158,13 +165,24 @@ class ResultsGraphsMixin(_Base):
         cost_path, final_path = disk(src), disk(end_of_run)
         if cost_path:
             try:
+                if progress is not None:
+                    # Bypass the chart cache: its parsed lists are useful
+                    # when several charts read the same file, but the GUI
+                    # must be able to yield while a huge report parses.
+                    runs = parse_cost_file(cost_path, progress=progress)
+                    if final_path:
+                        runs = close_runs(
+                            runs, parse_final_file(final_path))
+                    return runs
                 if end_of_run is None or final_path:
                     return load_runs(cost_path, final_path)
                 runs = load_runs(cost_path)
             except FileNotFoundError:
                 return []
         else:
-            runs = parse_cost_lines(src if isinstance(src, list) else list(src))
+            runs = parse_cost_lines(
+                src if isinstance(src, list) else list(src),
+                progress=progress)
         if not end_of_run or not runs:
             return runs
         rows = (end_of_run.read_all_lines() if hasattr(end_of_run, "read_all_lines")
@@ -179,11 +197,27 @@ class ResultsGraphsMixin(_Base):
         reduced to `_PLOT_POINTS_PER_RUN` points for drawing, with its
         extreme samples kept, so a thousand-run batch is represented by all
         of its runs rather than by the first few million rows."""
+        from PySide6.QtCore import QEventLoop
+        from PySide6.QtWidgets import QApplication
+
+        def pump() -> None:
+            app = QApplication.instance()
+            if app is not None:
+                app.processEvents(
+                    QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+
         points = getattr(self, "_PLOT_POINTS_PER_RUN", 240)
-        ao_runs = self._parse_plot(self._ao_lines, "ao", points)
-        cap_runs = self._parse_plot(getattr(self, "_cap_lines", None), "cap", points)
+        pump()
+        ao_runs = self._parse_plot(self._ao_lines, "ao", points,
+                                   progress=pump)
+        pump()
+        cap_runs = self._parse_plot(getattr(self, "_cap_lines", None), "cap",
+                                    points, progress=pump)
+        pump()
         cost_runs = self._parse_cost(getattr(self, "_cost_lines", None),
-                                     getattr(self, "_eor_lines", None))
+                                     getattr(self, "_eor_lines", None),
+                                     progress=pump)
+        pump()
         total = max(len(self._ao_lines or []),
                     len(getattr(self, "_cap_lines", None) or []))
         self._charts_page.set_series(ao_runs, cap_runs)
