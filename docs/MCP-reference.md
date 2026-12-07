@@ -6801,7 +6801,7 @@ keeps model-only versions inside its JSON document; an `.rbdz` keeps
 versions under `versions/`, and a version there may also keep its
 results (`has_results`, `results_bytes` uncompressed). `total_bytes` is
 what the versions take in the file, and identical model snapshots are
-stored once. A legacy `.rbd` cannot hold versions: it can list entries
+stored once. A classic `.rbd` cannot hold versions: it can list entries
 an older release left in the application folder, with guidance to Save
 As. Versions are recorded under the file you opened, so the desktop
 Version History of that file shows them, and closing and reopening the
@@ -7013,7 +7013,7 @@ the opened file's model; after an edit it is the edited model. An
 rewrites that file (its model is kept exactly as it is; an `.rbdz`'s
 results are untouched). `include_results=true` keeps the results the
 file holds with the version (an `.rbdz` only, unedited model only;
-default false: the model only). A legacy `.rbd` cannot hold a version;
+default false: the model only). A classic `.rbd` cannot hold a version;
 save it as `.rbds` or `.rbdz` first.
 
 **Parameters**
