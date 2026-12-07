@@ -213,4 +213,3 @@ def test_a_large_model_batch_retains_less_than_the_list_of_runs():
         assert after / runs < 100_000, after
     finally:
         after_sink.close()
-
