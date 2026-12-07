@@ -2207,15 +2207,31 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._restore_raw_view(previous_raw_tab, previous_raw_scroll)
         # Interim Cost tab only earns its place when there IS interim
         # cost text (models without cost analysis stay uncluttered).
-        has_cost = bool(self._stream_lines(getattr(self, "_cost_lines", None)))
+        cost_src = getattr(self, "_cost_lines", None)
+        count = getattr(cost_src, "count", None)
+        cost_total = count if isinstance(count, int) else 0
+        if not cost_total and cost_src is not None:
+            try:
+                cost_total = len(cost_src)
+            except TypeError:
+                cost_total = 0
+        has_cost = cost_total > 0
         idx = self._raw_tabs.indexOf(self._interim_cost_view)
         self._raw_tabs.setTabVisible(idx, has_cost)
         if has_cost:
-            cost_all = self._stream_lines(self._cost_lines)
-            shown = cost_all[:self._MAX_PARSE_ROWS]
+            # The interim report can be gigabytes. Read only the preview
+            # slice: read_all_lines() (used here before) built the whole
+            # file and then copied it again, which was the 6 GB transient
+            # at the end of a cost-plot run.
+            reader = getattr(cost_src, "read_preview", None)
+            if callable(reader):
+                shown = reader(self._MAX_PARSE_ROWS, 16_000_000)
+            else:
+                shown = (list(cost_src[:self._MAX_PARSE_ROWS])
+                         if cost_src is not None else [])
             text = "\n".join(shown)
-            if len(cost_all) > self._MAX_PARSE_ROWS:
-                text += (f"\n\n… ({len(cost_all):,} rows total — use the "
+            if len(shown) < cost_total:
+                text += (f"\n\n… ({cost_total:,} rows total — use the "
                          f"engine-side rpt_interim_cost export for the "
                          f"full set)")
             self._interim_cost_view.setPlainText(text)
