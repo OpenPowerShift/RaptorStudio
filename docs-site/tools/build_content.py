@@ -132,6 +132,7 @@ MD_PAGES: list[tuple[str, str, str]] = [
     ("docs/IEC61078.md", "analytical", "iec61078.adoc"),
     ("docs/design/analytic-solver.md", "analytical", "design-analytic-solver.adoc"),
     ("docs/design/canvas-scale-grid-annotations.md", "development", "design-canvas.adoc"),
+    ("docs/design/ui-guidelines.md", "development", "ui-guidelines.adoc"),
     ("docs/FEATURE_DECISIONS.md", "development", "feature-decisions.adoc"),
     ("CONTRIBUTING.md", "development", "contributing.adoc"),
     ("RELEASING.md", "development", "releasing.adoc"),

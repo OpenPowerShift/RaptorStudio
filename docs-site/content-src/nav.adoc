@@ -98,3 +98,4 @@
 ** xref:development:third-party-notices.adoc[Third-party notices]
 ** xref:development:feature-decisions.adoc[Feature decisions]
 ** xref:development:design-canvas.adoc[Design note: canvas scale, grid and annotations]
+** xref:development:ui-guidelines.adoc[UI guidelines: dialogs, buttons and selection]
