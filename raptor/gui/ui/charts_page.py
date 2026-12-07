@@ -1274,14 +1274,12 @@ class ChartsPage(QWidget):
                   if not item.isExpanded()}
         self._entries = {e.key: e for e in self._catalogue()}
         self._build_errors = {}
+        # Every chart used to be built here so its tooltip could carry the
+        # subtitle. On a large batch that was seconds of parsing after a
+        # run, for charts the reader may never open. Build the chart on
+        # screen now and the rest when their card or row needs one
+        # (`_static_spec`); an unbuilt row's tooltip is just its title.
         self._specs = {}
-        for entry in self._entries.values():
-            if self._partial is not None and entry.key != current:
-                continue            # built when shown (`_static_spec`)
-            if not entry.missing and entry.key not in timecharts.TIME_CHARTS:
-                spec = self._safe(entry)
-                if spec is not None:
-                    self._specs[entry.title] = spec
         palette = active_colour()
         self.nav.blockSignals(True)
         self.nav.clear()
@@ -1483,6 +1481,17 @@ class ChartsPage(QWidget):
         importance = i.get("importance")
         periods = i.get("periods")
         report_data = i.get("report_data") or []
+        # Catalogue decisions read only system-level scalars. A live batch
+        # hands in `RunRows`, whose iteration decodes each run's spooled
+        # detail; use the compact rows for those checks so building the
+        # chart list does not wait on every run's per-element maps.
+        compact = (report_data.compact_rows()
+                   if hasattr(report_data, "compact_rows") else None)
+        if compact is None:
+            scalar_rows = per_run
+        else:
+            from raptor.api.run import _rd_to_dict
+            scalar_rows = [_rd_to_dict(rd) for rd in compact]
         target, units = i.get("target"), i.get("units") or ""
         if attribution and units and not attribution.get("units"):
             # captions such as the overlay's "Intake caused 42.8 h" read the
@@ -1700,7 +1709,7 @@ class ChartsPage(QWidget):
                 return reason
         has_failure_counts = any(
             isinstance(row.get("num_component_failures"), (int, float))
-            for row in per_run)
+            for row in scalar_rows)
         add("component-failures", "Which components fail most often?",
             "Why it goes down",
             lambda: charts.component_failure_pareto(
@@ -1709,7 +1718,7 @@ class ChartsPage(QWidget):
                 "" if has_failure_counts else
                 "This result has no per-component failure counts."))
         a = source
-        operational = None if row is not None else _operational(per_run)
+        operational = None if row is not None else _operational(scalar_rows)
         # Phases: Mission only redraws the charts `run_chart(scope="mission")`
         # can, from the same mission-only attribution (`drivers.scoped`)
         mission = self._mission_attribution(attribution)
@@ -1800,7 +1809,7 @@ class ChartsPage(QWidget):
                 "Lost capacity", self._capacity_sankey_spec,
                 no_capacity or no_lost or no_overlap)
 
-        ends = [float(row["ending_sim_time"]) for row in per_run
+        ends = [float(row["ending_sim_time"]) for row in scalar_rows
                 if isinstance(row.get("ending_sim_time"), (int, float))]
         length = max(ends) if ends else None
         if periods and (periods.get("by_index")
@@ -1841,24 +1850,36 @@ class ChartsPage(QWidget):
             needs=years_needs or (() if (p.get("capacity") or {}).get("by_index")
                                   or not periods else ("capacity",)))
 
-        has_cost = any(getattr(rd, "cost", None) is not None for rd in report_data)
+        has_cost = any(getattr(rd, "cost", None) is not None
+                       for rd in (report_data.compact_rows()
+                                  if hasattr(report_data, "compact_rows")
+                                  else report_data))
         no_cost = "" if has_cost else ("Needs the cost analysis. "
                                        + run_needs.gui_hint("cost"))
         cost_needs = () if has_cost else ("cost",)
-        cost_rows = charts.element_costs(report_data)
         scope_row = row
-        if row is not None:
-            cost_rows = hier.cost_rows(cost_rows, row, source.get("elements") or [])
+
+        def cost_rows() -> list[dict[str, Any]]:
+            """The per-element cost rows, read when a cost chart is opened.
+
+            A live batch spools each run's per-element detail: reading it
+            while the chart list is built made every result set wait a
+            couple of seconds for charts the reader may never open."""
+            rows = charts.element_costs(report_data)
+            if row is not None:
+                rows = hier.cost_rows(rows, row, source.get("elements") or [])
+            return rows
+
         scoped_importance = (hier.importance_rows(importance, row,
                                                   source.get("elements") or [])
                              if row is not None else importance)
         add("cost-pareto", "Where the money goes", "Cost",
-            lambda: charts.cost_pareto(cost_rows, top=self._top("cost-pareto")),
+            lambda: charts.cost_pareto(cost_rows(), top=self._top("cost-pareto")),
             no_cost,
             needs=cost_needs)
         add("cost-treemap", "Cost treemap", "Cost",
             lambda: charts.cost_treemap(
-                cost_rows, depth=self._depth_value(), attribution=source,
+                cost_rows(), depth=self._depth_value(), attribution=source,
                 scope_row=scope_row), no_cost,
             needs=cost_needs)
         no_cost_runs = ("" if self._cost_runs else
@@ -2158,10 +2179,14 @@ class ChartsPage(QWidget):
         return spec
 
     def _static_spec(self, entry: _Entry) -> charts.ChartSpec | None:
-        """A chart that is not a chart over time, built on first need while
-        the results are partial (the list builds only the one on screen)."""
+        """A chart that is not a chart over time, built on first need.
+
+        The list rebuilds its catalogue every result set; building every
+        chart here as well made a big batch's results wait on charts that
+        were not on screen. A card's picture or the selected row builds
+        its own chart and keeps it for the next visit."""
         spec = self._specs.get(entry.title)
-        if (spec is None and self._partial is not None and not entry.missing
+        if (spec is None and not entry.missing
                 and entry.key not in timecharts.TIME_CHARTS
                 and entry.key not in self._build_errors):
             spec = self._safe(entry)
@@ -2378,7 +2403,12 @@ class ChartsPage(QWidget):
     def _hops_runs(self) -> int:
         entry = self._entries.get("hierarchy-hops")
         spec = self._specs.get(entry.title) if entry is not None else None
-        return int(spec.provenance.get("runs") or 0) if spec is not None else 0
+        if spec is not None:
+            return int(spec.provenance.get("runs") or 0)
+        # The animation controls are synced before the selected chart is
+        # built; the attribution already knows how many runs it holds.
+        return int((self._inputs.get("attribution") or {}).get("runs") or 0) \
+            if entry is not None else 0
 
     def sync_motion_setting(self) -> None:
         """Apply a changed Reduce motion setting: stop and disable Play."""

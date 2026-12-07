@@ -1429,6 +1429,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         """How many runs the result set on screen holds."""
         return len(self._report_data)
 
+    def _compact_report_rows(self) -> list:
+        """The per-run scalars without pulling every spooled detail back.
+
+        A live batch is a `RunBatch`: indexing it decodes that run's
+        per-element detail from disk. Overview cards, the Story and the
+        Advisor read only system-level scalars, so walking the sequence
+        would decode every run's details for nothing -- seconds on a large
+        batch, and the stall this avoids. Archive restores and tests hand
+        in a plain list, which is already compact."""
+        rows = self._report_data
+        return (rows.compact_rows() if hasattr(rows, "compact_rows")
+                else rows)
+
     def ran_without_event_log(self) -> bool:
         """The results on screen were made with Detailed event log off
         (from the run's own record, not the panel as it is now)."""
@@ -1485,11 +1498,16 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         manifest = self._manifest or {}
         return manifest_digest(manifest) if manifest else None
 
-    def archive_payload(self) -> dict[str, Any] | None:
+    def archive_payload(self, progress=None) -> dict[str, Any] | None:
         """The result files and summary an `.rbdz` save should carry.
 
         Returns None before a run.  Large sinks are passed as streams (the
         archive writer reads their files), never joined here.
+
+        `progress` is called once per run while the per-run rows are built:
+        the status chip estimates the saved size from this payload, and a
+        long batch's per-element details take seconds to convert.  The
+        estimate pumps through that callback so the window keeps painting.
         """
         if not self.has_results():
             return None
@@ -1547,8 +1565,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 for key in ("mission_green_percent", "mission_yellow_percent",
                             "mission_red_percent"):
                     row[key] = getattr(rd, key, None)
-                rows.append(row)
-            sources["per_run.json"] = json.dumps(rows)
+                # Encode each run as it is built (and pump between runs):
+                # one `json.dumps` of every run was a single unbroken
+                # second on a large batch.  The separator matches
+                # `json.dumps`'s own list form, so the saved bytes are the
+                # same.
+                rows.append(json.dumps(row))
+                if progress is not None:
+                    progress()
+            sources["per_run.json"] = "[" + ", ".join(rows) + "]"
         attribution = (self._drivers_page.attribution()
                        if hasattr(self, "_drivers_page") else None)
         if attribution:
@@ -2581,7 +2606,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         page = getattr(self, "_story_page", None)
         if page is None:
             return
-        data = self._report_data
+        data = self._compact_report_rows()
         if not data:
             page.set_story(None)
             return
@@ -2631,7 +2656,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _populate_overview(self):
         self._runs_table.clear()
         self._refresh_manifest_line()
-        data = self._report_data
+        data = self._compact_report_rows()
         self._refresh_story()
         self._refresh_charts()
         if not data:

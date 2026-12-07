@@ -42,6 +42,16 @@ def two_runs(qapp):
     return rbd, live
 
 
+def test_archive_payload_reports_progress_per_run(qapp, two_runs):
+    """The status chip estimates the saved size from this payload; the
+    callback is what keeps the window painting while a large batch's
+    per-element details are converted."""
+    _rbd, live = two_runs
+    seen: list[bool] = []
+    assert live.archive_payload(progress=lambda: seen.append(True))
+    assert len(seen) == live.run_count()
+
+
 def test_archive_round_trip_restores_the_overview_and_runs(
         qapp, two_runs, tmp_path):
     rbd, live = two_runs

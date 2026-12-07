@@ -159,7 +159,11 @@ class AdvisorMixin:
         from raptor.api.advisor import advise_run, ignore
         from raptor.api.run import _rd_to_dict
         report = getattr(results, "_report_data", [])
-        per_run = [_rd_to_dict(rd) for rd in report]
+        # The run rules read system-level scalars: take the compact rows
+        # rather than decoding every run's spooled per-element detail.
+        rows = (report.compact_rows() if hasattr(report, "compact_rows")
+                else report)
+        per_run = [_rd_to_dict(rd) for rd in rows]
         page = getattr(results, "_drivers_page", None)
         attribution = page.attribution() if page is not None else None
         found = advise_run(self._rbd, {}, per_run, attribution=attribution)

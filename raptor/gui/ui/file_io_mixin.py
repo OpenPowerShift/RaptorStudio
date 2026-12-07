@@ -968,10 +968,13 @@ class FileIoMixin(_Base):
             except Exception:  # noqa: BLE001 - retried by the next save
                 continue
 
-    def _screen_result_sources(self) -> dict[str, Any]:
+    def _screen_result_sources(self, progress=None) -> dict[str, Any]:
         """The result entries on screen, as a save would write them,
-        whatever the file's "Save results in this file" setting."""
-        sources = dict(self._results.archive_payload() or {})
+        whatever the file's "Save results in this file" setting.
+
+        `progress` is handed to `archive_payload`, which calls it per run
+        while it builds the per-run rows."""
+        sources = dict(self._results.archive_payload(progress=progress) or {})
         if getattr(self._results, "_archive_source", ""):
             for name, source in (getattr(self, "_archive_files", None)
                                  or {}).items():
