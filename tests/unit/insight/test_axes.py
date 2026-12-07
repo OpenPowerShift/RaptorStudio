@@ -30,9 +30,10 @@ def test_money_is_short():
 
 
 def test_a_narrow_money_axis_never_repeats_a_tick_label():
-    # Yabulu's annual operating cost stays within $30 of $3,004,700, so
-    # the axis steps by $10.  Three decimals of M could not tell those
-    # ticks apart and every label read "$3M" (issue #471).
+    # An annual operating cost near $3,004,700 can move by only $30
+    # across these ticks, so the axis steps by $10.  Three decimals of M
+    # could not tell those ticks apart and every label read "$3M"
+    # (issue #471).
     ticks = nice_ticks(*nice_range(3_004_692.0, 3_004_723.0, 5))
     labels = [tick_text(t, ticks, fmt="money") for t in ticks]
     assert labels == ["$3,004,690", "$3,004,700", "$3,004,710",
