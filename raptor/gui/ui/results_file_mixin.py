@@ -86,7 +86,7 @@ class ResultsFileMixin(_Base):
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         def _save_failed_text(self, exc: BaseException, path: str) -> str: ...
         def _save_file_as(self, suffix: str | None = ...) -> bool: ...
-        def _screen_result_sources(self) -> dict[str, Any]: ...
+        def _screen_result_sources(self, progress: Any = ...) -> dict[str, Any]: ...
         def _queue_version_edits(self, edits: Any) -> None: ...
 
     # -- the setting ---------------------------------------------------
@@ -155,7 +155,16 @@ class ResultsFileMixin(_Base):
         if cached is not None and cached[0] == key:
             return cached[1], False
         from raptor.core.fileio import result_entries as re_
-        sources = self._screen_result_sources()
+
+        def pump() -> None:
+            from PySide6.QtCore import QEventLoop
+            from PySide6.QtWidgets import QApplication
+            app = QApplication.instance()
+            if app is not None:
+                app.processEvents(
+                    QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+
+        sources = self._screen_result_sources(progress=pump)
         try:
             size = (re_.sources_payload_bytes(sources) if suffix == ".rbds"
                     else re_.estimate_compressed_sources(sources))

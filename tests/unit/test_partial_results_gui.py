@@ -194,6 +194,16 @@ def test_a_result_set_rebuilds_the_chart_list_once(qapp, monkeypatch):
         dock.set_results(logs, eor, fin, report_data=reports, units="hours",
                          rbd=rbd, attribution=attribution)
         assert len(calls) == 1
+        # One rebuild, one chart: the rest are built when their card or
+        # row is opened, not while the reader waits for the results.
+        page = dock._charts_page
+        unbuilt = [entry.title for entry in page._entries.values()
+                   if not entry.missing and entry.build is not None
+                   and entry.title not in page._specs]
+        assert unbuilt
+        page.select(unbuilt[0])
+        qapp.processEvents()
+        assert unbuilt[0] in page._specs
     finally:
         dock.deleteLater()
         qapp.processEvents()
