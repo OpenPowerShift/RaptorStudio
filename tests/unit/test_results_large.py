@@ -138,6 +138,20 @@ def test_set_results_does_not_materialise_the_cost_stream(
         stream.close()
 
 
+def test_archived_cost_preview_does_not_read_the_whole_file(
+        qapp, monkeypatch, tmp_path):
+    from raptor.core.fileio.rbdz import ArchivedLines
+    path = tmp_path / "cost.txt"
+    path.write_text("\n".join(f"cost row {i}" for i in range(5)),
+                    encoding="utf-8")
+    archived = ArchivedLines(path)
+    monkeypatch.setattr(archived, "read_all_lines", lambda: (_ for _ in ()).throw(
+        AssertionError("the archived cost file was read whole")))
+    dock = ResultsDock()
+    dock.set_results([], ["eor"], ["final"], cost_lines=archived)
+    assert "cost row 0" in dock._interim_cost_view.toPlainText()
+
+
 def test_empty_raw_input_shows_nothing_and_saves_nothing(qapp, monkeypatch,
                                                         tmp_path):
     dock = ResultsDock()
