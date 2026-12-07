@@ -419,8 +419,8 @@ def test_the_history_dialog_notes_once_that_results_were_removed(
     first = HistoryDialog(None, path, store)
     try:
         assert not first._results_note.isHidden()
-        assert "results are kept only in your model files" in \
-            first._results_note.text()
+        assert first._results_note.text() == \
+            "Older versions no longer keep results."
     finally:
         first.deleteLater()
     second = HistoryDialog(None, path, store)
@@ -556,7 +556,7 @@ def test_save_version_of_an_rbds_with_results_says_model_only(
     dialog = win._history_dialog()
     try:
         dialog._snapshot_now()
-        assert seen and seen[0]["model_only"] is True
+        assert seen and seen[0]["keeps_results"] is False
         assert "model only" in dialog._note.text()
     finally:
         dialog.deleteLater()
@@ -568,8 +568,7 @@ def test_the_save_version_dialog_note_for_an_rbds(qapp):
                                model_only=True)
     try:
         assert dialog.model_only_note.text() == (
-            "Versions of an .rbds keep the model only. An .rbdz keeps "
-            "results with each version.")
+            "An .rbds version keeps the model only.")
         assert not dialog.choice().include_results
     finally:
         dialog.deleteLater()

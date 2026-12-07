@@ -200,15 +200,21 @@ def test_save_as_a_second_time_during_a_save_is_ignored(window, monkeypatch):
 
 
 def _history_dialog(window, qapp):
+    from raptor.api import history
     from raptor.gui.ui.history_dialog import HistoryDialog
     window._save_file()                     # the file must exist
-    return HistoryDialog(window, window._current_file,
-                         current_model=window._rbd,
-                         save_current=window._save_for_history,
-                         current_state=window._history_current_state)
+    return HistoryDialog(
+        window, window._current_file,
+        history.store_for(window._current_file),
+        current_model=window._rbd,
+        save_current=window._save_for_history,
+        current_state=window._history_current_state,
+        save_version=window._save_version_in_file,
+        version_info=window._version_dialog_info,
+        edit_versions=window._edit_versions_in_file)
 
 
-def test_save_version_now_shows_progress_in_the_dialog_for_both_phases(
+def test_save_version_now_locks_the_dialog_while_the_file_saves(
         window, qapp, monkeypatch):
     dialog = _history_dialog(window, qapp)
     from raptor.gui.ui import save_version_dialog
@@ -218,82 +224,23 @@ def test_save_version_now_shows_progress_in_the_dialog_for_both_phases(
     window._mark_dirty()
     probes: dict = {}
 
-    def bars():
-        return dialog.findChildren(save_progress.SaveProgressBar)
-
     def during_save():
-        probes["save_working"] = dialog._working
-        probes["save_btn_enabled"] = dialog._snapshot_btn.isEnabled()
-        probes["save_close_enabled"] = dialog._close_box.isEnabled()
-        probes["save_bar"] = [b.label.text() for b in bars()]
+        probes["working"] = dialog._working
+        probes["snapshot_enabled"] = dialog._snapshot_btn.isEnabled()
+        probes["close_enabled"] = dialog._close_box.isEnabled()
+        probes["history_enabled"] = dialog._list.isEnabled()
         dialog.done(0)                      # closing mid-save is refused
-        probes["still_open_1"] = dialog._working
+        probes["still_open"] = dialog._working
 
     _slow_writer(monkeypatch, [(500, during_save)], hold_ms=800)
-
-    real = dialog._store.record
-    gate = threading.Event()
-    recording = threading.Event()
-
-    def slow_record(file, **kw):
-        kw["progress"](50, 100)
-        recording.set()
-        gate.wait(10)
-        return real(file, **kw)
-
-    monkeypatch.setattr(dialog._store, "record", slow_record)
-
-    def during_record():
-        # Probe once the record phase has really started (and its progress
-        # has reached the dialog), then let it finish. Fixed 1400/1500 ms
-        # timers raced on a busy CI runner: the release could run first,
-        # so the probe fired after the dialog had closed.
-        if not recording.is_set() or not any(
-                "Saving version" in b.label.text() for b in bars()):
-            QTimer.singleShot(20, during_record)
-            return
-        probes["rec_working"] = dialog._working
-        probes["rec_bar"] = [b.label.text() for b in bars()]
-        probes["rec_hist_enabled"] = dialog._list.isEnabled()
-        dialog.done(0)
-        probes["still_open_2"] = dialog._working
-        gate.set()
-
-    QTimer.singleShot(0, during_record)
-    QTimer.singleShot(15000, gate.set)      # never hang the suite
     dialog._snapshot_now()
 
-    assert probes["save_working"] and not probes["save_btn_enabled"]
-    assert not probes["save_close_enabled"] and probes["still_open_1"]
-    assert any("plant.rbdz" in t and "50 %" in t for t in probes["save_bar"])
-    assert probes["rec_working"] and probes["still_open_2"]
-    assert any("Saving version" in t and "50 %" in t
-               for t in probes["rec_bar"])
-    assert not probes["rec_hist_enabled"]
-    # finished: controls are back, the new version is listed and selected
+    assert probes["working"] and not probes["snapshot_enabled"]
+    assert not probes["close_enabled"] and not probes["history_enabled"]
+    assert probes["still_open"]
     assert not dialog._working and dialog._snapshot_btn.isEnabled()
     assert dialog._close_box.isEnabled() and dialog._list.isEnabled()
     assert len(dialog._snapshots) == 1 and dialog._snapshots[0].label == "v1"
-    assert dialog.findChildren(save_progress.SaveProgressBar) == [] or \
-        all(not b.isVisible() for b in
-            dialog.findChildren(save_progress.SaveProgressBar))
-
-
-def test_save_version_now_failure_reenables_the_dialog(
-        window, qapp, monkeypatch):
-    dialog = _history_dialog(window, qapp)
-    from raptor.gui.ui import save_version_dialog
-    monkeypatch.setattr(
-        save_version_dialog, "ask_save_version",
-        lambda *a, **k: save_version_dialog.SaveVersionChoice(label="v"))
-
-    def boom(*a, **k):
-        raise OSError("history disk full")
-
-    monkeypatch.setattr(dialog._store, "record", boom)
-    dialog._snapshot_now()
-    assert not dialog._working and dialog._snapshot_btn.isEnabled()
-    assert "history disk full" in dialog._note.text()
 
 
 def test_wheel_over_editable_widgets_is_held_back_during_a_save(

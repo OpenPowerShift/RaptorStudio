@@ -309,7 +309,8 @@ def test_reopening_refills_the_list_as_windows_come_and_go(two):
 
 
 def test_the_add_menu_offers_the_files_saved_versions(two, monkeypatch):
-    shot = two.store.record(two.paths[0], reason="manual", label="base")
+    from raptor.api import history
+    shot = history.record(two.paths[0], reason="manual", label="base")
     dlg = two.w1._open_compare_dialog()
     texts = _menu_texts(dlg)
     assert texts[:2] == ["From a file…", "Saved version of Hospital.rbds"]

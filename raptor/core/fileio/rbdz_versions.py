@@ -36,7 +36,6 @@ import atexit
 import hashlib
 import json
 import os
-import re
 import shutil
 import struct
 import tempfile
@@ -44,11 +43,14 @@ import uuid
 import zipfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio import rbdz as _z
+from raptor.core.fileio.version_edits import (
+    KIND_BEFORE_RESTORE, KIND_MANUAL, KINDS, NewVersion, VersionEdits,
+    new_id as _new_id, now as _now, valid_id)
 from raptor.core.history import (
     Snapshot, clean_description, clean_label, format_bytes)
 
@@ -59,9 +61,6 @@ INDEX_VERSION = 1
 VERSION_MODEL = "model.rbds"
 VERSION_RESULTS = "results/"
 
-KIND_MANUAL = "manual"
-KIND_BEFORE_RESTORE = "before_restore"
-KINDS = (KIND_MANUAL, KIND_BEFORE_RESTORE)
 #: Automatic "Before restore" versions kept per file (oldest dropped). One
 #: the user labelled or described is theirs and is never dropped.
 MAX_BEFORE_RESTORE = 10
@@ -70,7 +69,6 @@ MAX_INDEX_BYTES = 8 * 1024 * 1024
 #: Above this the History dialog and `list_versions` call the file large.
 SOFT_LIMIT_BYTES = 1024 * 1024 * 1024
 
-_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 _LOCAL_HEADER = struct.Struct("<4s2B4HL2L2H")
 _LOCAL_SIGNATURE = b"PK\x03\x04"
 #: ZIP general-purpose flags: encrypted, and "sizes in a data descriptor".
@@ -119,61 +117,6 @@ class ArchiveVersion:
                 and not self.description)
 
 
-@dataclass
-class NewVersion:
-    """A version to add in a write.
-
-    The model is, in order: `model_text` when given; else, with `from_disk`,
-    the model of the archive being replaced (``versions_from``); else the
-    model this write saves. Results: with `disk_results`, the replaced
-    archive's ``results/`` (copied raw); otherwise `results` (the same
-    sources `write_archive` takes), or none.
-    """
-    label: str = ""
-    description: str = ""
-    kind: str = KIND_MANUAL
-    model_text: str | None = None
-    results: dict[str, Any] | None = None
-    from_disk: bool = False
-    disk_results: bool = False
-    #: Keep this id/time (a version brought from elsewhere); a clash or an
-    #: invalid id gets a new one.
-    id: str | None = None
-    saved_at: str | None = None
-
-
-@dataclass
-class VersionEdits:
-    """Changes to an archive's versions, applied by the next write."""
-    add: list[NewVersion] = field(default_factory=list)
-    delete: set[str] = field(default_factory=set)
-    drop_results: set[str] = field(default_factory=set)
-    #: Remove the results of every version (Remove Results from File).
-    drop_all_results: bool = False
-    labels: dict[str, str] = field(default_factory=dict)
-    descriptions: dict[str, str] = field(default_factory=dict)
-    #: Another archive whose versions are copied in (raw, with their
-    #: results); a version whose id is already here is skipped.
-    import_from: str | None = None
-
-    def is_empty(self) -> bool:
-        return not (self.add or self.delete or self.drop_results
-                    or self.drop_all_results or self.labels
-                    or self.descriptions or self.import_from)
-
-    def merged(self, other: VersionEdits | None) -> VersionEdits:
-        if other is None:
-            return self
-        return VersionEdits(
-            add=[*self.add, *other.add],
-            delete=self.delete | other.delete,
-            drop_results=self.drop_results | other.drop_results,
-            drop_all_results=self.drop_all_results or other.drop_all_results,
-            labels={**self.labels, **other.labels},
-            descriptions={**self.descriptions, **other.descriptions},
-            import_from=other.import_from or self.import_from)
-
-
 @dataclass(frozen=True)
 class ArchiveUsage:
     """What an archive's bytes are spent on (sizes in the file)."""
@@ -182,25 +125,6 @@ class ArchiveUsage:
     version_results_bytes: int = 0
     count: int = 0
     with_results: int = 0
-
-
-def valid_id(vid: Any) -> bool:
-    return isinstance(vid, str) and bool(_ID_RE.fullmatch(vid)) \
-        and ".." not in vid
-
-
-def _new_id(model_hash: str, used: set[str]) -> str:
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
-    vid = f"{stamp}-{model_hash[:6] or uuid.uuid4().hex[:6]}"
-    n = 1
-    while vid in used:
-        n += 1
-        vid = f"{stamp}-{model_hash[:6]}-{n}"
-    return vid
-
-
-def _now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------------------
@@ -610,8 +534,12 @@ def _plan_new(new: NewVersion, used: set[str], own_model: _Item,
               disk: _Source | None) -> _Planned:
     kind = new.kind if new.kind in KINDS else KIND_MANUAL
     results: dict[str, _Item] = {}
-    if new.model_text is not None:
-        data = new.model_text.encode("utf-8")
+    model_text = new.model_text
+    if model_text is None and new.model_doc is not None:
+        model_text = json.dumps(new.model_doc, indent=1, ensure_ascii=False)
+    if model_text is not None:
+        model_text = _model_only_text(model_text)
+        data = model_text.encode("utf-8")
         if not data.strip():
             raise _z.RbdzError("a version's model is empty")
         model = _Item("", source=data)
@@ -1004,8 +932,8 @@ def _cache() -> Path:
 def _materialise(path: Path, version: ArchiveVersion) -> Path:
     key = hashlib.sha256(os.path.normcase(str(path.resolve()))
                          .encode("utf-8")).hexdigest()[:12]
-    folder = _cache() / key / f"{version.id}-{version.model_hash[:12]}"
-    out = folder / (path.stem + ".rbds")
+    folder = _cache() / key / version.id
+    out = folder / "model.rbds"
     if not out.is_file():
         folder.mkdir(parents=True, exist_ok=True)
         text = read_version_model(path, version.id)
@@ -1028,11 +956,28 @@ def to_snapshot(path: str | os.PathLike, version: ArchiveVersion
         results_stored_bytes=version.results_stored_bytes)
 
 
+def _model_only_text(text: str) -> str:
+    """*text* without its saved results and in-file history, if it is a
+    `.rbds` document. Other model text is returned unchanged."""
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return text
+    if not isinstance(doc, dict):
+        return text
+    for key in ("versions", "results", "save_results"):
+        doc.pop(key, None)
+    return json.dumps(doc, indent=1, ensure_ascii=False)
+
+
 def _model_text_of(path: Path) -> str:
     """Model text of a stored history file of any format, as `.rbds`."""
     suffix = path.suffix.lower()
     if suffix == ".rbds":
-        return path.read_text(encoding="utf-8-sig")
+        # An .rbds may now carry its own `versions` (and an old one its
+        # saved results): a version copied into an archive keeps the model
+        # only, so neither may be nested inside it.
+        return _model_only_text(path.read_text(encoding="utf-8-sig"))
     if suffix == ".rbdz" or zipfile.is_zipfile(path):
         return _z.read_archive(path, with_results=False).model_text
     from raptor.core.fileio.model_file import load_model_file
@@ -1057,6 +1002,7 @@ class ArchiveHistory:
     archive (its model and results copied raw), atomically.
     """
 
+    in_file = True
     max_bytes = SOFT_LIMIT_BYTES
     keeps_results = True
 
@@ -1154,6 +1100,7 @@ class ArchiveHistory:
                     text = _z._read_entry(zf, entries[_z.MODEL_NAME],
                                           what=_z.MODEL_NAME).decode(
                                               "utf-8-sig")
+            text = _model_only_text(text)
         digest = (hashlib.sha256(text.encode("utf-8")).hexdigest()
                   if text is not None else model_digest(path))
         holds = _z.has_result_entries(path)
@@ -1186,11 +1133,16 @@ class ArchiveHistory:
     def read(self, snapshot: Snapshot) -> bytes:
         from raptor.core.history import HistoryError
         try:
-            return read_version_model(snapshot.file, snapshot.id).encode(
+            payload = read_version_model(snapshot.file, snapshot.id).encode(
                 "utf-8")
         except (OSError, KeyError, _z.RbdzError) as exc:
             raise HistoryError(
                 f"version {snapshot.id} is no longer available") from exc
+        if snapshot.sha256 and hashlib.sha256(payload).hexdigest() \
+                != snapshot.sha256:
+            raise HistoryError(
+                f"version {snapshot.id} is damaged (checksum mismatch)")
+        return payload
 
     def restore(self, snapshot: Snapshot, target: str | os.PathLike | None
                 = None) -> Path:

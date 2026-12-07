@@ -439,10 +439,10 @@ def test_current_row_of_an_archive_ignores_the_results_on_screen(
             current_state=win._history_current_state)
 
     first = dialog()._list.item(0).text()
-    assert "same as " in first and "unsaved" not in first
+    assert "same model as " in first and "unsaved" not in first
     _new_run(win, rbd, runs=1)
     text = dialog()._list.item(0).text()
-    assert "same as " in text and "unsaved changes" in text
+    assert "same model as " in text and "unsaved changes" in text
 
 
 def test_a_run_finishing_during_a_save_leaves_the_window_unsaved(

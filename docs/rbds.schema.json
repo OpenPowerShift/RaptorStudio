@@ -2601,6 +2601,11 @@
     ]
    }
   },
+  "versions": {
+   "type": "object",
+   "description": "Model versions kept inside this document (raptor.core.fileio.rbds_versions). They are history metadata, never part of the model; the version reader validates them.",
+   "additionalProperties": true
+  },
   "comments": {
    "type": "array",
    "items": {

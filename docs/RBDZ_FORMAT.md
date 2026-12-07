@@ -79,8 +79,9 @@ can hold the same results under its `results` key
 ## Versions inside the archive
 
 An `.rbdz` keeps its own versions under `versions/`, so they travel with
-the file (`raptor.core.fileio.rbdz_versions`). Every other format keeps its
-versions on the user's computer (`raptor.core.history`), as models only.
+the file (`raptor.core.fileio.rbdz_versions`). An `.rbds` keeps model-only
+versions in its `versions` object (`rbds_versions`); a legacy `.rbd` cannot
+hold versions.
 
 ```json
 {
@@ -118,12 +119,13 @@ versions on the user's computer (`raptor.core.history`), as models only.
   10,000-entry and 4 GiB limits (a full read checks the whole archive), and
   a write that would pass either is refused, leaving the file as it was.
 - A version's results can be deleted on their own (the version keeps its
-  model), and so can a whole version. Saving to `.rbds` or `.rbd` brings the
-  versions to the computer's history as models only.
+  model), and so can a whole version. Saving to `.rbds` brings the versions
+  into that document as models only; a legacy `.rbd` cannot keep them.
 
-Version history on the computer (`raptor.core.history`) keeps models
-only: an `.rbdz` stored there (by older releases) is `model.rbds` and the
-manifest without `results` and the `results/` entries.
+Version history an older release left in the application folder
+(`raptor.core.history`) is migrated into the model file on the next save or
+snapshot. That old store kept models only: an `.rbdz` stored there is
+`model.rbds` and the manifest without `results/`.
 
 `run_id` is the short digest of the run manifest and `model_hash` is the
 hash of the model **as it was run**; the archive's own `model.sha256` is the

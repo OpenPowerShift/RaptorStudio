@@ -1490,7 +1490,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Save Version Now\u2026",
-   "tooltip": "Save the current state as a named version you can come back to.\n\nUnavailable: this model has not been saved yet \u2014 use Save As."
+   "tooltip": "Save the current state as a named version inside this file.\n\nUnavailable: open or create a model first."
   },
   "_select_action": {
    "checkable": true,
@@ -2258,7 +2258,7 @@
    "_save_action": true,
    "_save_as_action": true,
    "_save_results_action": false,
-   "_save_version_action": true,
+   "_save_version_action": false,
    "_select_action": true,
    "_select_all_action": true,
    "_sensitivity_action": true,

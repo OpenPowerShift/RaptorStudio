@@ -45,8 +45,9 @@ def add_parser(sub: Any) -> None:
         "history", help="list, save, describe or restore versions of a model",
         description="Version checkpoints: list, save (snapshot) with an "
                     "optional label and Markdown description, describe, or "
-                    "restore. Versions live in the user's private state "
-                    "folder, not beside the model.")
+                    "restore. Versions live inside .rbds and .rbdz files, "
+                    "so they travel with the model. A legacy .rbd cannot "
+                    "hold one; save it as .rbds or .rbdz first.")
     h.add_argument("model", metavar="MODEL")
     h.add_argument("--snapshot", action="store_true",
                    help="record the file as it is now")
@@ -219,6 +220,7 @@ def _history_list(model: Path, fmt: str) -> int:
     current = [s.id for s in shots if s.sha256 and s.sha256 == digest]
     if fmt == "json":
         emit_json({"schema": "raptor-history/1", "model": str(model),
+                   "in_file": history.in_file(model),
                    "current": digest or None,
                    "current_id": current[0] if current else None,
                    "total_bytes": total, "soft_limit_bytes": limit,
@@ -239,7 +241,8 @@ def _history_list(model: Path, fmt: str) -> int:
         mark = "*" if shot.id in current else " "
         print(f"{mark} {shot.id}  {shot.time_text()}  {shot.reason:<8} "
               f"{shot.size_text():>9}{label}")
-    print(f"{len(shots)} version(s), {format_bytes(total)} on disk "
+    where = "in the file" if history.in_file(model) else "on disk"
+    print(f"{len(shots)} version(s), {format_bytes(total)} {where} "
           "(identical files are stored once)")
     if total > limit:
         print(f"warning: this history is over {format_bytes(limit)}. Versions "

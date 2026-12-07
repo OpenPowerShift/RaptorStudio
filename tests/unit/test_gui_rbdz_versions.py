@@ -149,7 +149,8 @@ def test_save_version_with_the_results_on_screen(make_window, tmp_path,
         assert seen == [{"file_name": "plant.rbdz", "runs": 2,
                          "size_text": seen[0]["size_text"],
                          "default_include": True, "dirty": False,
-                         "results_stale": False}]
+                         "results_stale": False,
+                         "keeps_results": True}]
         assert seen[0]["size_text"].endswith(("KB", "MB"))
         versions = _versions(path)
         assert [(v.label, v.description, v.has_results)
@@ -528,7 +529,8 @@ def test_save_as_rbds_keeps_the_versions_as_models_only(
     assert saved
     assert asked[0]["versions"] == 2
     assert asked[0]["versions_results_dropped"] is True
-    shots = store.snapshots(new)
+    from raptor.api import history
+    shots = history.snapshots(new)
     assert sorted((s.label, s.description) for s in shots) == [
         ("with", "note"), ("without", "")]
     assert all(s.path.suffix == ".rbds" for s in shots)
@@ -1101,7 +1103,7 @@ def test_save_version_of_an_rbds_without_results_uses_the_same_dialog(
         dialog._snapshot_now()
     finally:
         dialog.deleteLater()
-    assert seen and seen[0]["model_only"] is True
+    assert seen and seen[0]["keeps_results"] is False
     assert save_version_dialog and "plant.rbds — Base (" in win.windowTitle()
 
 

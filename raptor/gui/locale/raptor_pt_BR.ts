@@ -238,8 +238,8 @@
       <translation>Salvar versão agora…</translation>
     </message>
     <message>
-      <source>Save the current state as a named version you can come back to</source>
-      <translation>Salva o estado atual como uma versão com nome, à qual você pode voltar</translation>
+      <source>Save the current state as a named version inside this file</source>
+      <translation>Salve o estado atual como uma versão nomeada dentro deste arquivo</translation>
     </message>
     <message>
       <source>Close</source>
@@ -4569,6 +4569,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Versões não alteradas</translation>
     </message>
     <message>
+      <source>The results saved in this file are removed when you save.</source>
+      <translation>Os resultados salvos neste arquivo são removidos quando você salvar.</translation>
+    </message>
+    <message>
       <source>Restore Failed</source>
       <translation>Falha ao restaurar</translation>
     </message>
@@ -4881,8 +4885,8 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
       <translation>Markdown compatível: **negrito**, *itálico*, listas, links e cabeçalhos. Ctrl+Enter salva, Esc cancela.</translation>
     </message>
     <message>
-      <source>No description. Press Edit to add one (Markdown supported).</source>
-      <translation>Nenhuma descrição. Pressione Editar para adicionar uma (Markdown compatível).</translation>
+      <source>No description.</source>
+      <translation>Nenhuma descrição.</translation>
     </message>
     <message>
       <source>Before restore</source>
@@ -4891,6 +4895,10 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
     <message>
       <source>Where versions are kept</source>
       <translation>Onde as versões são guardadas</translation>
+    </message>
+    <message>
+      <source>An .rbd cannot hold versions. Save As .rbds or .rbdz to keep them in the file.</source>
+      <translation>Um .rbd não pode conter versões. Use Salvar como .rbds ou .rbdz para mantê-las no arquivo.</translation>
     </message>
     <message>
       <source>Versions keep no results</source>
@@ -4903,10 +4911,6 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
     <message>
       <source>Model statistics</source>
       <translation>Estatísticas do modelo</translation>
-    </message>
-    <message>
-      <source>Add a description when you save a version.</source>
-      <translation>Adicione uma descrição ao salvar uma versão.</translation>
     </message>
     <message>
       <source>What this version contains</source>
@@ -4989,20 +4993,20 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
       <translation>auto</translation>
     </message>
     <message>
-      <source>Versions are snapshots you save yourself; saving the model does not add one, except an automatic Before restore version when you restore.</source>
-      <translation>As versões são instantâneos que você mesmo salva; salvar o modelo não adiciona uma, exceto uma versão automática Antes de restaurar quando você restaura.</translation>
+      <source>Older versions are kept on this computer. Save As .rbds or .rbdz to save new versions in the file.</source>
+      <translation>Versões antigas ficam neste computador. Use Salvar como .rbds ou .rbdz para salvar novas versões no arquivo.</translation>
     </message>
     <message>
-      <source>Saved versions no longer keep results; results are kept only in your model files.</source>
-      <translation>As versões salvas não guardam mais resultados; os resultados ficam só nos seus arquivos de modelo.</translation>
+      <source>Older versions no longer keep results.</source>
+      <translation>Versões antigas não guardam mais resultados.</translation>
     </message>
     <message>
       <source>The model file is missing; there is nothing to record</source>
       <translation>O arquivo do modelo está ausente; não há nada para registrar</translation>
     </message>
     <message>
-      <source>No versions yet. Save Version Now keeps the current state.</source>
-      <translation>Ainda não há versões. Salvar versão agora guarda o estado atual.</translation>
+      <source>No versions yet.</source>
+      <translation>Ainda não há versões.</translation>
     </message>
     <message>
       <source>Open as Copy</source>
@@ -5033,16 +5037,8 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
       <translation>Remover do arquivo os resultados desta versão; o modelo permanece</translation>
     </message>
     <message>
-      <source>History size: %1 for %2 version. Identical files are stored once.</source>
-      <translation>Tamanho do histórico: %1 para %2 versão. Arquivos idênticos são guardados uma só vez.</translation>
-    </message>
-    <message>
-      <source>History size: %1 for %2 versions. Identical files are stored once.</source>
-      <translation>Tamanho do histórico: %1 para %2 versões. Arquivos idênticos são guardados uma só vez.</translation>
-    </message>
-    <message>
-      <source>Current — the version list could not be read</source>
-      <translation>Atual — não foi possível ler a lista de versões</translation>
+      <source>Current — versions could not be read</source>
+      <translation>Atual — não foi possível ler as versões</translation>
     </message>
     <message>
       <source>Unsaved Description</source>
@@ -5125,8 +5121,12 @@ Salvá-las?</translation>
       <translation>Modelo:</translation>
     </message>
     <message>
-      <source>A version keeps the model only, not its results.</source>
-      <translation>Uma versão guarda só o modelo, não os seus resultados.</translation>
+      <source>Add a description when you save a version.</source>
+      <translation>Adicione uma descrição ao salvar uma versão.</translation>
+    </message>
+    <message>
+      <source>Save As .rbds or .rbdz to save a version.</source>
+      <translation>Use Salvar como .rbds ou .rbdz para salvar uma versão.</translation>
     </message>
     <message>
       <source>Open this version in a new window as an unsaved model</source>
@@ -5143,10 +5143,6 @@ Salvá-las?</translation>
     <message>
       <source>The open model could not be read for comparison.</source>
       <translation>Não foi possível ler o modelo aberto para comparação.</translation>
-    </message>
-    <message>
-      <source>No version to compare with yet. Save Version Now makes this the first one.</source>
-      <translation>Ainda não há versão para comparar. Salvar versão agora cria a primeira.</translation>
     </message>
     <message>
       <source>The model content is the same as the newest version (layout aside).</source>
@@ -5185,24 +5181,28 @@ Salvá-las?</translation>
       <translation>Histórico de versões — {name}</translation>
     </message>
     <message>
-      <source>Versions of {name} are kept inside the file: copying or emailing it takes them along. A version keeps the model, and its results when you choose; delete a version's results to make the file smaller.</source>
-      <translation>As versões de {name} são guardadas dentro do arquivo: copiá-lo ou enviá-lo por e-mail as leva junto. Uma versão guarda o modelo e, se você escolher, seus resultados; exclua os resultados de uma versão para deixar o arquivo menor.</translation>
+      <source>Versions may keep their results.</source>
+      <translation>As versões podem guardar os resultados.</translation>
     </message>
     <message>
-      <source>Versions of {name} are kept on this computer in your private RAPTOR Studio folder, tied to where the file is. They are not inside the file: copying or emailing it does not take them along, and Save As offers to bring them to the new file.</source>
-      <translation>As versões de {name} são guardadas neste computador, na sua pasta particular do RAPTOR Studio, ligadas ao local do arquivo. Elas não ficam dentro do arquivo: copiá-lo ou enviá-lo por e-mail não as leva junto, e Salvar como oferece trazê-las para o novo arquivo.</translation>
+      <source>Versions keep the model only.</source>
+      <translation>As versões guardam apenas o modelo.</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot hold versions; Save As .rbds or .rbdz to keep one in the file</source>
+      <translation>O formato .rbd não pode conter versões; use Salvar como .rbds ou .rbdz para manter uma no arquivo</translation>
     </message>
     <message>
       <source>with results ({size})</source>
       <translation>com resultados ({size})</translation>
     </message>
     <message>
-      <source>File size: {total}. Versions: {versions} ({n}), of which results: {results}.</source>
-      <translation>Tamanho do arquivo: {total}. Versões: {versions} ({n}), dos quais resultados: {results}.</translation>
+      <source>On this computer: {size} ({n})</source>
+      <translation>Neste computador: {size} ({n})</translation>
     </message>
     <message>
-      <source>Current — no versions yet. Use Save Version Now to keep this state.</source>
-      <translation>Atual — ainda não há versões. Use Salvar versão agora para guardar este estado.</translation>
+      <source>Current — not a version yet</source>
+      <translation>Atual — ainda não é uma versão</translation>
     </message>
     <message>
       <source>Current — not saved as a version</source>
@@ -5213,12 +5213,8 @@ Salvá-las?</translation>
       <translation>Só o layout difere.</translation>
     </message>
     <message>
-      <source>Load this version, and its results if it kept them, into the window; Save writes it to the file (asks first)</source>
-      <translation>Carregar esta versão, e seus resultados se os guardou, na janela; Salvar a grava no arquivo (pergunta antes)</translation>
-    </message>
-    <message>
-      <source>The model has not changed; no version was added.</source>
-      <translation>O modelo não foi alterado; nenhuma versão foi adicionada.</translation>
+      <source>Load this version into the window; Save writes it to the file (asks first)</source>
+      <translation>Carregue esta versão na janela; Salvar grava-a no arquivo (pergunta antes)</translation>
     </message>
     <message>
       <source>Results deleted.</source>
@@ -5241,16 +5237,24 @@ Salvá-las?</translation>
       <translation>Aberto agora</translation>
     </message>
     <message>
-      <source>This history is over %1. Versions you save are never deleted automatically; remove ones you no longer need with Delete version.</source>
-      <translation>Este histórico passou de %1. As versões que você salva nunca são apagadas automaticamente; remova as que não precisa mais com Excluir versão.</translation>
+      <source>Over {size}.</source>
+      <translation>Acima de {size}.</translation>
     </message>
     <message>
-      <source>File size: {total}. No saved versions.</source>
-      <translation>Tamanho do arquivo: {total}. Nenhuma versão salva.</translation>
+      <source>File size: {total}</source>
+      <translation>Tamanho do arquivo: {total}</translation>
     </message>
     <message>
-      <source>Current — same as %1</source>
-      <translation>Atual — igual a %1</translation>
+      <source>File: {total} · Versions: {versions} ({n})</source>
+      <translation>Arquivo: {total} · Versões: {versions} ({n})</translation>
+    </message>
+    <message>
+      <source>Versions are over {size}.</source>
+      <translation>As versões passam de {size}.</translation>
+    </message>
+    <message>
+      <source>Current — same model as %1</source>
+      <translation>Atual — mesmo modelo de %1</translation>
     </message>
     <message>
       <source>Could not compare with the newest version:</source>
@@ -5289,6 +5293,10 @@ O arquivo do modelo não é alterado.</translation>
       <translation>{name_file} tem alterações não salvas. Excluir salva o arquivo, incluindo suas alterações não salvas.</translation>
     </message>
     <message>
+      <source>Saved inside {name}.</source>
+      <translation>Salvo dentro de {name}.</translation>
+    </message>
+    <message>
       <source>with its results, if it kept them</source>
       <translation>com seus resultados, se os guardou</translation>
     </message>
@@ -5297,20 +5305,24 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Tem uma descrição</translation>
     </message>
     <message>
+      <source>File: {total} · Versions: {versions} ({n}) · Version results: {results}</source>
+      <translation>Arquivo: {total} · Versões: {versions} ({n}) · Resultados das versões: {results}</translation>
+    </message>
+    <message>
       <source>This version could not be read as a model:</source>
       <translation>Esta versão não pôde ser lida como modelo:</translation>
     </message>
     <message>
-      <source>The model has not changed since the version saved %1; that version is selected. Type a label to name it.</source>
-      <translation>O modelo não mudou desde a versão salva em %1; essa versão está selecionada. Digite um rótulo para nomeá-la.</translation>
-    </message>
-    <message>
-      <source>Named the newest version saved %1.</source>
-      <translation>Nomeada a versão mais recente, salva em %1.</translation>
-    </message>
-    <message>
       <source>Could not save the version: %1</source>
       <translation>Não foi possível salvar a versão: %1</translation>
+    </message>
+    <message>
+      <source>No new version: this matches {name}.</source>
+      <translation>Nenhuma versão nova: isto corresponde a {name}.</translation>
+    </message>
+    <message>
+      <source>Could not change the versions: %1</source>
+      <translation>Não foi possível alterar as versões: %1</translation>
     </message>
     <message>
       <source>Saved {when} — with results, {size}.</source>
@@ -5319,22 +5331,6 @@ O arquivo do modelo não é alterado.</translation>
     <message>
       <source>Saved {when} — model only.</source>
       <translation>Salva em {when} — somente o modelo.</translation>
-    </message>
-    <message>
-      <source>Could not change the versions: %1</source>
-      <translation>Não foi possível alterar as versões: %1</translation>
-    </message>
-    <message>
-      <source>Added a version (%1); the model has not changed, so the earlier one saved %2 keeps its label.</source>
-      <translation>Versão adicionada (%1); o modelo não mudou, então a anterior, salva em %2, mantém o rótulo.</translation>
-    </message>
-    <message>
-      <source>Saved %1 (%2, model only).</source>
-      <translation>Versão de %1 salva (%2, somente o modelo).</translation>
-    </message>
-    <message>
-      <source>Saved %1 (%2).</source>
-      <translation>Salva em %1 (%2).</translation>
     </message>
     <message>
       <source>Apply import</source>
@@ -7083,8 +7079,8 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Resultados: não mantidos no .rbds</translation>
     </message>
     <message>
-      <source>An .rbds keeps the model only. Use Save As to save an .rbdz, which keeps results, and results with every saved version.</source>
-      <translation>Um .rbds guarda apenas o modelo. Use Salvar como para gravar um .rbdz, que guarda os resultados e os resultados de cada versão salva.</translation>
+      <source>An .rbds keeps the model only. Use Save As to save an .rbdz, which keeps results and may keep them with a saved version.</source>
+      <translation>Um .rbds guarda apenas o modelo. Use Salvar como para salvar um .rbdz, que guarda resultados e pode guardá-los com uma versão salva.</translation>
     </message>
     <message>
       <source>An .rbd file cannot hold results. Save As .rbdz to keep them.</source>
@@ -7923,6 +7919,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Opções de salvamento</translation>
     </message>
     <message>
+      <source>{new} already holds 1 version; saving over it replaces that version.</source>
+      <translation>{new} já contém 1 versão; salvar por cima substitui essa versão.</translation>
+    </message>
+    <message>
+      <source>{new} already holds {n} versions; saving over it replaces them.</source>
+      <translation>{new} já contém {n} versões; salvar por cima substitui essas versões.</translation>
+    </message>
+    <message>
       <source>An .rbds keeps the model only: the results on screen are not saved in it.</source>
       <translation>Um .rbds guarda apenas o modelo: os resultados na tela não são salvos nele.</translation>
     </message>
@@ -7959,12 +7963,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>{new} não pode guardar os resultados salvos com versões: as versões são trazidas somente como modelos.</translation>
     </message>
     <message>
-      <source>{n} version keeps results ({size}). {new} cannot keep them: it is brought along as a model only, and the results are lost.</source>
-      <translation>{n} versão guarda resultados ({size}). {new} não pode guardá-los: ela vem apenas como modelo e os resultados são perdidos.</translation>
+      <source>{n} version keeps results ({size}). Its copy in {new} is model only; the source file still has the results.</source>
+      <translation>{n} versão guarda resultados ({size}). Sua cópia em {new} guarda apenas o modelo; o arquivo de origem ainda tem os resultados.</translation>
     </message>
     <message>
-      <source>{n} versions keep results ({size}). {new} cannot keep them: they are brought along as models only, and the results are lost.</source>
-      <translation>{n} versões guardam resultados ({size}). {new} não pode guardá-los: elas vêm apenas como modelos e os resultados são perdidos.</translation>
+      <source>{n} versions keep results ({size}). Their copies in {new} are model only; the source file still has the results.</source>
+      <translation>{n} versões guardam resultados ({size}). Suas cópias em {new} guardam apenas o modelo; o arquivo de origem ainda tem os resultados.</translation>
     </message>
     <message>
       <source>{new} will start with no versions. The version stays with {old} and appears again when you open it.</source>
@@ -8023,8 +8027,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Salvar versão</translation>
     </message>
     <message>
-      <source>Versions of an .rbds keep the model only. An .rbdz keeps results with each version.</source>
-      <translation>As versões de um .rbds guardam apenas o modelo. Um .rbdz guarda os resultados com cada versão.</translation>
+      <source>An .rbds version keeps the model only.</source>
+      <translation>Uma versão .rbds guarda apenas o modelo.</translation>
     </message>
     <message>
       <source>Include the results on screen ({runs:,} run, about {size})</source>
@@ -8035,16 +8039,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Incluir os resultados na tela ({runs:,} execuções, cerca de {size})</translation>
     </message>
     <message>
-      <source>There are no results on screen to keep. Run the model first to keep its results with the version.</source>
-      <translation>Não há resultados na tela para guardar. Execute o modelo primeiro para guardar seus resultados com a versão.</translation>
+      <source>No results on screen — run the model to include them.</source>
+      <translation>Nenhum resultado na tela — execute o modelo para incluí-los.</translation>
     </message>
     <message>
-      <source>The results on screen were produced before your unsaved edits, so they may not match the model saved with this version.</source>
-      <translation>Os resultados na tela foram produzidos antes das suas edições não salvas, então podem não corresponder ao modelo salvo com esta versão.</translation>
-    </message>
-    <message>
-      <source>The version is kept on this computer, not in the file.</source>
-      <translation>A versão fica guardada neste computador, não no arquivo.</translation>
+      <source>These results predate your unsaved edits.</source>
+      <translation>Estes resultados são anteriores às suas alterações não salvas.</translation>
     </message>
     <message>
       <source>Include the results on screen</source>
@@ -8055,12 +8055,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Salvar versão — {name}</translation>
     </message>
     <message>
-      <source>{name} has unsaved changes. Saving the version also saves the file, with the model as it is on screen.</source>
-      <translation>{name} tem alterações não salvas. Salvar a versão também salva o arquivo, com o modelo como está na tela.</translation>
+      <source>The version is saved inside {name}.</source>
+      <translation>A versão é salva dentro de {name}.</translation>
     </message>
     <message>
-      <source>The version is kept inside {name}, so it travels with the file.</source>
-      <translation>A versão é guardada dentro de {name}, então acompanha o arquivo.</translation>
+      <source>This also saves your unsaved changes to {name}.</source>
+      <translation>Isto também salva suas alterações não salvas em {name}.</translation>
     </message>
     <message>
       <source>Select Elements</source>

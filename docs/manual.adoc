@@ -2051,13 +2051,13 @@ the Help window stays usable, and can be closed, while a dialog is open.
   Baseline (…)* until you reopen the file. A version opened as a copy is
   titled *plant (copy of Baseline (…), not saved)*.
 * **File ▸ Save Version Now…** and **File ▸ Version History…** — a *version*
-  is a checkpoint you save on purpose; an ordinary Save records none. An
-  `.rbdz` keeps its versions inside the file, each with its model and,
-  if you choose, its results; you can delete a version or only its
-  results, and *Remove Results from File…* can also remove the versions'
-  results. Other formats keep their versions on this computer, models
-  only. See `docs/VERSION_HISTORY.md`. `raptor history --snapshot` and the MCP
-  `snapshot_version` tool are the scripted equivalents.
+  is a checkpoint you save on purpose; an ordinary Save records none.
+  An `.rbds` keeps model-only versions inside the document; an `.rbdz` keeps
+  its versions inside the archive, each with its model and, if you choose,
+  its results. You can delete a version or only an `.rbdz` version's
+  results. A legacy `.rbd` cannot hold versions; save as `.rbds` or `.rbdz`
+  first. See `docs/VERSION_HISTORY.md`. `raptor history --snapshot` and the
+  MCP `snapshot_version` tool are the scripted equivalents.
 * `.rbd` — the **classic** format (Latin-1 text,
   sectioned). Opens and round-trips; saving data the classic format cannot hold
   (annotations, for example) as `.rbd` drops it, with a warning

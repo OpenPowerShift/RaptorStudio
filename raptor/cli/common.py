@@ -335,4 +335,18 @@ def save_model_back(ws: Any, model_id: str, path: str, *,
     target = source.resolve()
     temp = target.with_name(target.stem + ".raptor-tmp" + target.suffix)
     result = ws.save_model_as(model_id, str(temp), fmt=fmt)
+    if fmt == "rbds":
+        # An ordinary save keeps the versions inside the file. The export
+        # above deliberately writes a fresh document to the temp path, so
+        # carry the original file's versions across before replacing it.
+        from raptor.api import history
+        history.copy_history(str(target), str(result["path"]))
     Path(result["path"]).replace(target)
+    if fmt == "rbds":
+        # Complete a legacy migration now that the real file holds the
+        # copies; an unreadable old entry stays where it is.
+        try:
+            from raptor.api import history
+            history.migrate_legacy(str(target))
+        except Exception:  # noqa: BLE001 - the edit itself succeeded
+            pass

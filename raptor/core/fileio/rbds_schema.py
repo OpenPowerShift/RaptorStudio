@@ -317,6 +317,13 @@ def build_schema() -> dict[str, Any]:
                 "additionalProperties": {
                     "type": ["string", "object", "array", "number",
                              "boolean", "null"]}},
+            "versions": {
+                "type": "object",
+                "description": "Model versions kept inside this document "
+                               "(raptor.core.fileio.rbds_versions). They "
+                               "are history metadata, never part of the "
+                               "model; the version reader validates them.",
+                "additionalProperties": True},
             "comments": {"type": "array", "items": {"type": "object", "properties": {
                 "type": {"type": "string"}, "id": {"type": ["string", "integer"]},
                 "name": {"type": "string"}, "text": {"type": "string"}}}},

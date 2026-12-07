@@ -171,8 +171,7 @@ class DescriptionPanel(QWidget):
         else:
             self.view.setHtml(
                 f"<p style='color:{c['muted']}'>"
-                + _escape(i18n.tr("No description. Press Edit to add one "
-                                  "(Markdown supported)."))
+                + _escape(i18n.tr("No description."))
                 + "</p>")
 
     # -- editing --------------------------------------------------------

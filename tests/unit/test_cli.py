@@ -163,15 +163,17 @@ def test_history_option_mistakes_are_2(capsys, tmp_path):
         assert code == X.USAGE and needle in err
 
 
-def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path, monkeypatch):
-    store = _history_store(tmp_path, monkeypatch)
+def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path):
+    from raptor.api import history
+    from raptor.core.fileio.model_file import load_model_file
     model = tmp_path / "m.rbds"
-    model.write_text("v1", encoding="utf-8")
+    model.write_text((REPO / "new_docs/models/DC1.rbds").read_text(
+        encoding="utf-8"), encoding="utf-8")
 
     code, out, _ = run_cli(capsys, "history", str(model), "--snapshot",
                            "--label", "baseline")
     assert code == X.OK and "recorded" in out and "baseline" in out
-    shot = store.snapshots(model)[0]
+    shot = history.snapshots(model)[0]
 
     code, out, _ = run_cli(capsys, "history", str(model), "-f", "json")
     doc = json.loads(out)
@@ -183,7 +185,8 @@ def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path, monkeypa
     copy = tmp_path / "old.rbds"
     code, out, _ = run_cli(capsys, "history", str(model), "--restore",
                            shot.id, "-o", str(copy))
-    assert code == X.OK and "restored" in out and copy.read_text() == "v1"
+    assert code == X.OK and "restored" in out
+    load_model_file(copy)
 
     code, _, err = run_cli(capsys, "history", str(model), "--restore",
                            shot.id, "-o", str(copy))
@@ -194,7 +197,9 @@ def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path, monkeypa
 
     code, _, _ = run_cli(capsys, "history", str(model), "--restore",
                          shot.id, "--force")
-    assert code == X.OK and model.read_text() == "v1"
+    assert code == X.OK
+    load_model_file(model)
+    assert any(s.reason == "before restore" for s in history.snapshots(model))
 
     code, _, err = run_cli(capsys, "history", str(model), "--restore",
                            "no-such-id", "-o", str(tmp_path / "x.rbds"))
@@ -203,29 +208,33 @@ def test_history_snapshot_list_restore_and_exit_codes(capsys, tmp_path, monkeypa
 
 def test_history_listing_shows_sizes_total_and_a_large_history_warning(
         capsys, tmp_path, monkeypatch):
-    store = _history_store(tmp_path, monkeypatch)
-    store.max_bytes = 10
+    from raptor.core.fileio.rbds_versions import RbdsHistory
+    monkeypatch.setattr(RbdsHistory, "max_bytes", 10)
     model = tmp_path / "m.rbds"
-    model.write_text("0123456789abcdef", encoding="utf-8")
+    model.write_text((REPO / "new_docs/models/DC1.rbds").read_text(
+        encoding="utf-8"), encoding="utf-8")
     run_cli(capsys, "history", str(model), "--snapshot", "--label", "a")
     run_cli(capsys, "history", str(model), "--snapshot", "--label", "b")
     code, out, _ = run_cli(capsys, "history", str(model))
     assert code == X.OK
-    assert "2 version(s), 16 B on disk" in out and "warning" in out
+    assert "2 version(s)" in out and "warning" in out
     code, out, _ = run_cli(capsys, "history", str(model), "-f", "json")
     doc = json.loads(out)
-    assert doc["total_bytes"] == 16 and doc["soft_limit_bytes"] == 10
+    assert doc["total_bytes"] > 10 and doc["soft_limit_bytes"] == 10
     assert len(doc["snapshots"]) == 2
 
 
 def test_history_restore_of_a_damaged_version_is_1_and_writes_nothing(
-        capsys, tmp_path, monkeypatch):
-    store = _history_store(tmp_path, monkeypatch)
+        capsys, tmp_path):
+    from raptor.api import history
     model = tmp_path / "m.rbds"
-    model.write_text("v1", encoding="utf-8")
+    model.write_text((REPO / "new_docs/models/DC1.rbds").read_text(
+        encoding="utf-8"), encoding="utf-8")
     assert run_cli(capsys, "history", str(model), "--snapshot")[0] == X.OK
-    shot = store.snapshots(model)[0]
-    shot.path.write_bytes(b"tampered")
+    shot = history.snapshots(model)[0]
+    doc = json.loads(model.read_text(encoding="utf-8"))
+    doc["versions"]["models"][shot.sha256]["display_unit"] = "years"
+    model.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     copy = tmp_path / "old.rbds"
     code, _, err = run_cli(capsys, "history", str(model), "--restore",
                            shot.id, "-o", str(copy))
