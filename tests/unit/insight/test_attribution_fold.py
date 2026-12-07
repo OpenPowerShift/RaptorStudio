@@ -4,7 +4,9 @@ result of replaying the whole batch afterwards (`attribute_batch` from the
 logs and the capacity sink): same dicts, compared with ``==``."""
 from __future__ import annotations
 
+import gc
 import threading
+import tracemalloc
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,7 @@ MODELS = {
     "capacity": "tests/golden/Capacity1/input.rbd",
     "cyclesim": "tests/golden/CYCLESIM/input.rbd",
     "cost": "tests/golden/NestedHierarchyCost/input.rbd",
+    "phasing3": "tests/golden/Phasing3/input.rbd",
 }
 RUNS = 3
 
@@ -64,6 +67,79 @@ def test_the_fold_keeps_outage_intervals_off_the_trial_objects():
     assert result is not None
     assert result["outage_durations"]["count"] >= 0
     fold.extras.close()
+
+
+def test_optional_rollups_do_not_keep_every_trial_map():
+    """Hierarchies and phases used to keep `initiated`/`initiator_cause`
+    and the phase maps on every trial (about 0.4 MB a run at 900 blocks).
+    Their roll-ups are folded as the runs land now."""
+    for name in ("hierarchy", "phasing3"):
+        rbd, fold, _logs, _cap = _batch(name, capacity=False)
+        for trial in fold.trials:
+            for attr in ("initiated", "holding", "initiator_cause",
+                         "own_time", "phase_time", "phase_red",
+                         "phase_initiated", "phase_cause",
+                         "phase_initiator_cause", "phase_started",
+                         "phase_failures"):
+                assert getattr(trial, attr) == {}
+        result = attribute_batch(rbd, None, folded=fold, units="h")
+        assert result is not None
+        if name == "hierarchy":
+            assert result["hierarchies"]
+        else:
+            assert result["phases"]
+        fold.extras.close()
+
+
+def _synthetic_trial(blocks: int):
+    from raptor.api.insight.attribution import Initiated, TrialAttribution
+
+    trial = TrialAttribution(span=87_600.0, red_time=100.0, outages=10,
+                             failure_outages=5, start=0.0, end=87_600.0)
+    for i in range(blocks):
+        key = ("block", 10 + i)
+        trial.names[key] = f"B{i}"
+        trial.initiated[key] = Initiated(outages=1, failures=1, red_time=1.0)
+        trial.holding[key] = 2.0
+        trial.own_time[key] = {"run": 87_500.0, "repair": 100.0}
+        trial.initiator_cause[key] = {"repair": 1.0}
+    trial.phase_time = {"Launch": 40.0, "Cruise": 60.0}
+    trial.phase_red = {"Launch": 4.0, "Cruise": 6.0}
+    trial.phase_initiated = {"Launch": {("block", 10): 4.0},
+                             "Cruise": {("block", 10): 6.0}}
+    trial.phase_cause = {"Launch": {"repair": 4.0},
+                         "Cruise": {"repair": 6.0}}
+    return trial
+
+
+def test_the_fold_does_not_grow_with_runs_times_elements():
+    from raptor.api.insight.attribution import AttributionFold
+
+    blocks = 300
+    hierarchy = {
+        "names": {1: "All"},
+        "parent": {1: 0},
+        "of": {("block", 10 + i): 1 for i in range(blocks)},
+    }
+    phases = [{"name": "Launch", "mission": True},
+              {"name": "Cruise", "mission": True}]
+    tracemalloc.start()
+    fold = AttributionFold(phases=phases, hierarchies=hierarchy)
+    try:
+        for _ in range(10):
+            fold.add(_synthetic_trial(blocks))
+        gc.collect()
+        after_ten = tracemalloc.get_traced_memory()[0]
+        for _ in range(30):
+            fold.add(_synthetic_trial(blocks))
+        gc.collect()
+        after_forty = tracemalloc.get_traced_memory()[0]
+    finally:
+        tracemalloc.stop()
+    per_run = (after_forty - after_ten) / 30.0
+    # The old per-element arrays and trial maps were ~15 KB a run here; the
+    # incremental fold is a few hundred bytes.
+    assert per_run < 3_000, per_run
 
 
 def test_no_event_log_gives_no_attribution_either_way():

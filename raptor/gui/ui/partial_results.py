@@ -64,6 +64,10 @@ class PartialResults:
     units: str = ""
     #: the model as it is being run (the run's own copy; read only)
     rbd: Any = None
+    #: the run_needs options this batch is producing (event log, plots,
+    #: analyses, importance). Absent/empty when not known, in which case a
+    #: chart cannot assume an option is on.
+    run_options: dict[str, bool] | None = None
 
     @property
     def per_run(self) -> Any:
@@ -96,6 +100,7 @@ class PartialPublisher:
 
     def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
                  fold: Any = None, units: str = "", rbd: Any = None,
+                 run_options: dict[str, bool] | None = None,
                  batch: Any = None,
                  stop_check: Callable[[], bool] | None = None) -> None:
         self._publish = publish
@@ -103,6 +108,7 @@ class PartialPublisher:
         self.fold = fold
         self.units = units
         self.rbd = rbd
+        self.run_options = dict(run_options or {})
         self._stop_check = stop_check
         from raptor.api.run import RunBatch
         # The engine's own RunBatch already holds every finished row (the
@@ -151,7 +157,8 @@ class PartialPublisher:
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
             report_data=_BatchSnapshot(self._rows, len(self._rows)),
-            attribution=attribution, units=self.units, rbd=self.rbd)
+            attribution=attribution, units=self.units, rbd=self.rbd,
+            run_options=dict(self.run_options))
 
 
 class ApplyThrottle:

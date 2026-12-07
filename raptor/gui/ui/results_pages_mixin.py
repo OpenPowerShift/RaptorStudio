@@ -1034,7 +1034,17 @@ class ResultsPagesMixin(_Base):
                              SPACING["md"], SPACING["md"])
         v.setSpacing(SPACING["sm"])
 
-        costs = [d.cost for d in self._report_data if d.cost is not None]
+        summary = getattr(self._report_data, "totals", None)
+        average = (summary.average_cost_report()
+                   if summary is not None
+                   and getattr(summary, "has_cost", False) else None)
+        if average is not None and summary is not None:
+            costs = [average]
+            run_count = int(getattr(summary.grand_total, "count", 0)
+                            or getattr(summary, "count", 0) or 1)
+        else:
+            costs = [d.cost for d in self._report_data if d.cost is not None]
+            run_count = len(costs)
         if not costs:
             if getattr(self, "_archive_source", ""):
                 msg = QLabel(i18n.tr(
@@ -1070,7 +1080,7 @@ class ResultsPagesMixin(_Base):
             f"System-wide totals — Grand total: {money(total)}   \u00b7   "
             f"System down cost: {money(down)}   \u00b7   "
             f"Lost flow cost: {money(lost)}"
-            f"   \u00b7   averaged over {len(costs)} run(s)")
+            f"   \u00b7   averaged over {run_count} run(s)")
         head.setObjectName("SummarySentence")
         head.setWordWrap(True)
         v.addWidget(head)

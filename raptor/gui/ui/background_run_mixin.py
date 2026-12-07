@@ -49,6 +49,7 @@ class BackgroundRunMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _BG_POLL_INTERVAL_DEFAULT: int
         _BG_POLL_INTERVAL_FLOOR: int
+        def _analysis_flags(self) -> dict[str, bool]: ...
         def _apply_hier_status(self, report_data: Any) -> None: ...
         def _apply_importance_progress(self, state: Any) -> None: ...
         _bg_baseline_presented: bool
@@ -65,6 +66,7 @@ class BackgroundRunMixin(_Base):
         def _checked_overlay_state(self) -> dict[str, bool]: ...
         def _clear_run_eta(self) -> None: ...
         _current_file: str | None
+        def _current_experiment(self) -> dict: ...
         def _current_units(self) -> Any: ...
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         def _disable_run_panel_for_run(self) -> None: ...
@@ -153,6 +155,23 @@ class BackgroundRunMixin(_Base):
         # Plain-data snapshots for the worker: QAction/QSettings reads
         # must stay on this thread.
         report_choices = self._report_choices()
+        # What this batch is producing, for the partial result's charts:
+        # without it a chart that reads a per-run analysis not yet handed
+        # over says "turn it on and run" while the run is still going.
+        analyses = self._analysis_flags()
+        importance_mode = str(
+            (self._current_experiment() or {}).get("importance", "none")
+            or "none")
+        run_options = {
+            "attribution": bool(report_choices.get("event_log")),
+            "availability_plot": bool(report_choices.get("ao_plot")),
+            "capacity_plot": bool(report_choices.get("capacity_plot")),
+            "cost_plot": bool(report_choices.get("cost_plot")),
+            "capacity": bool(analyses.get("capacityAnalysis")),
+            "cost": bool(analyses.get("costAnalysis")),
+            "weak_link": bool(analyses.get("weakAnalysis")),
+            "importance": importance_mode != "none",
+        }
         event_delay = self._effective_event_delay()
         state: dict = {"done": False, "progress": (0, num_runs),
                        "snapshot": None, "paused": False,
@@ -168,6 +187,7 @@ class BackgroundRunMixin(_Base):
         stop_ev = threading.Event()
         skip_ev = threading.Event()
         self._results.clear(keep_chart_state=True)   # fresh batch: no stale numbers
+        self._results.set_running(run_options)
         self._diagram_dock.view.clear_result_overlays()
         self._reset_live_log()
         state["resume_ev"] = resume_ev
@@ -257,6 +277,7 @@ class BackgroundRunMixin(_Base):
                 state["report_data"] = report_data
                 state["cap_lines"] = cap_lines
                 state["ao_lines"] = ao_lines
+                state["cost_lines"] = cost_lines
 
                 def progress(done, total):
                     state["progress"] = (done, total)
@@ -381,6 +402,7 @@ class BackgroundRunMixin(_Base):
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
                     total=num_runs, fold=fold, units=units, rbd=bg_model,
+                    run_options=run_options,
                     batch=report_data, stop_check=stop_check)
 
                 logs, eor, fin = run_simulation_with_reports(
@@ -739,7 +761,8 @@ class BackgroundRunMixin(_Base):
             started = time.monotonic()
             self._bg_partial_shown = snap
             self._results.show_partial(snap, ao_lines=state.get("ao_lines"),
-                                       cap_lines=state.get("cap_lines"))
+                                       cap_lines=state.get("cap_lines"),
+                                       cost_lines=state.get("cost_lines"))
             if not self._results_dock.isVisible():
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)

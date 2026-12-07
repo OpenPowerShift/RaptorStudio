@@ -226,6 +226,27 @@ def test_a_parallel_batch_fills_every_output_sink():
                    metadata_sink=meta)
     assert cap and ao
     assert len(meta["negative_draws"]) == 4
+    assert sum("End_of_Run_" in line for line in cap) == 4
+    assert sum(line.startswith("SimulationTime") for line in cap) == 1
+
+
+def test_a_worker_spools_its_capacity_rows_instead_of_returning_them(tmp_path):
+    """Capacity rows grow with runs x sample intervals; a worker must hand
+    back line counts and a file, not one list per run (the bug that made a
+    parallel long-horizon batch hold a chunk's whole capacity output)."""
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+
+    rbd = load_rbd(os.path.join(GOLD, "Capacity1", "input.rbd"))
+    payload = (render_rbds(rbd), 2, 1000, 10.0, 720.0, False, 0, "",
+               None, None, None, (str(tmp_path),))
+    result = runner._run_chunk_worker(payload)
+    assert result["cap"] == []
+    assert result["cap_path"]
+    assert sum(result["cap_counts"]) > 0
+    lines = pathlib.Path(result["cap_path"]).read_text().splitlines()
+    assert len(lines) == sum(result["cap_counts"])
+    os.remove(result["cap_path"])
 
 
 def test_a_worker_told_to_stop_hands_back_only_the_runs_it_finished(monkeypatch):

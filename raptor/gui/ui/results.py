@@ -204,6 +204,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         #: `.rbdz` — applied once instead of replaying the event log.
         self._precomputed_attribution: dict | None = None
         self._period_summary: dict | None = None
+        #: what the batch in flight is producing (run_needs keys), so the
+        #: Drivers page and Charts can say "still running" instead of
+        #: "turn the option on and run" while it is already on.
+        self._run_options: dict[str, bool] | None = None
         self._drivers_page.enable_requested.connect(self.enable_requested)
         self._tabs.addTab(self._drivers_page, "Drivers")
         self._tabs.currentChanged.connect(self._on_tab_shown_for_drivers)
@@ -979,7 +983,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # (under `IF costAnalysis`), so the GUI-side row is skipped
         # when the parsed Summary already carries one, rather than showing
         # it twice.
-        cost_vals = [d.cost.grand_total for d in self._report_data
+        report_rows = (self._report_data.compact_rows()
+                       if hasattr(self._report_data, "compact_rows")
+                       else self._report_data)
+        cost_vals = [d.cost.grand_total for d in report_rows
                      if d is not None and d.cost is not None]
         if cost_vals and len(cost_vals) == len(self._report_data):
             for t_i, (title, columns, rows) in enumerate(sections):
@@ -1176,7 +1183,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # The report line quotes the CONFIGURED term condition. A run
             # terminated early (Step ▸ Terminate) simulated less, so use
             # the per-run ending time when the run data carries it.
-            times = [d.ending_sim_time for d in self._report_data
+            rows = (self._report_data.compact_rows()
+                    if hasattr(self._report_data, "compact_rows")
+                    else self._report_data)
+            times = [d.ending_sim_time for d in rows
                      if getattr(d, "ending_sim_time", None)]
             if times and max(times) - min(times) < 1e-9:
                 shown = _pfmt(times[0], "num")
@@ -1982,6 +1992,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._archive_source = ""
         self._outages = None
         self._chart_hierarchy = 0
+        self._run_options = None
+        self._drivers_page.set_running(False)
         if hasattr(self, "_story_page"):
             self._story_page.set_story(None)
         self._event_logs = []
@@ -2086,6 +2098,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # manifest covers engineering content only.
         self._archive_source = ""
         self._manifest = dict(manifest) if manifest else None
+        # The batch is no longer "running": the Drivers page may show its
+        # real result (or the genuine "turn the log on" prompt) again.
+        self.set_running(None)
         #: An attribution that travels with the results (a run that worked it
         #: out up front, or an `.rbdz` that stored it) replaces the replay.
         self._precomputed_attribution = (
@@ -2428,13 +2443,22 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 per_run = partial.per_run
                 report_data = partial.report_data
                 attribution = partial.attribution
-                periods = importance = None
+                importance = None
+                # Year-by-year windows come from the attribution's outage
+                # record: the runs finished so far can draw them, as the
+                # final set does (the capacity series is the live one,
+                # parsed by `_update_graphs` before this call).
+                periods = self._partial_periods(attribution, partial.units)
                 rbd = partial.rbd
                 units = partial.units
                 manifest: dict = {}
                 drivers = "ready"
+                run_options = dict(
+                    getattr(partial, "run_options", None)
+                    or self._run_options or {})
             else:
                 from raptor.api.run import _rd_to_dict
+                run_options = None
                 from raptor.api.run import RunRows
                 per_run = (RunRows(self._report_data)  # type: ignore[arg-type]
                            if hasattr(self._report_data, "compact_rows")
@@ -2490,6 +2514,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 model_hierarchies=model_hier, model_phases=model_phases,
                 currency=getattr(rbd, "currency", None),
                 tags_changed=tags_changed,
+                run_options=run_options,
                 partial=(partial.done, partial.total) if partial is not None else None)
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
@@ -3019,26 +3044,79 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         avoids; the final `set_results` parse still covers everything."""
         self.show_partial(None, cap_lines=cap_lines)
 
-    def show_partial(self, snap, *, ao_lines=None, cap_lines=None) -> None:
+    def set_running(self, run_options: dict[str, bool] | None) -> None:
+        """Say what the batch in flight is producing (run_needs keys).
+
+        Until the first partial snapshot, the Drivers page would otherwise
+        offer "Turn on Detailed event log and run" even when the log is
+        already on: during the run the page has no attribution yet, not a
+        missing option. ``None`` ends the running state.
+        """
+        self._run_options = dict(run_options) if run_options is not None else None
+        page = getattr(self, "_drivers_page", None)
+        if page is not None:
+            page.set_running(
+                self._run_options is not None,
+                bool((self._run_options or {}).get("attribution")))
+
+    def _partial_periods(self, attribution, units) -> dict | None:
+        """Year-by-year windows from the runs finished so far.
+
+        The outage record in a partial attribution is the same one the
+        final result carries, and the capacity series has already been
+        parsed from the live sink, so the year charts can draw the batch
+        while it runs instead of waiting for every run.
+        """
+        if not attribution or not str(units or "").lower().startswith("hour"):
+            return None
+        outages = attribution.get("outages")
+        if not outages:
+            return None
+        try:
+            from raptor.api.insight.periods import (
+                HOURS_PER_YEAR, PeriodSpec, period_summary,
+            )
+            generated = float(
+                (attribution.get("capacity") or {}).get("generated") or 0.0)
+            sinks = (getattr(self._charts_page, "_cap_runs", None)
+                     if generated > 0 else None)
+            return period_summary(
+                outages, PeriodSpec(HOURS_PER_YEAR),
+                capacity_runs=sinks, generated=generated, rows=True,
+                units=str(units))
+        except Exception:  # noqa: BLE001 - a live view must not fail the batch
+            return None
+
+    def show_partial(self, snap, *, ao_lines=None, cap_lines=None,
+                     cost_lines=None) -> None:
         """Draw the Charts page from the runs a running batch has finished
         (`raptor.gui.ui.partial_results.PartialResults`), with the recorded
-        Ao and capacity rows so far: one chart-list rebuild for all of it.
+        Ao, capacity and cost rows so far: one chart-list rebuild for all
+        of it, and the Drivers page from the same attribution.
 
-        Only the Charts page changes: the Details tables, the raw report,
-        the Event Log and Importance wait for the final results, which
-        replace these (and clear the "Partial" mark) when the batch ends."""
+        Only the Charts and Drivers pages change: the Details tables, the
+        raw report, the Event Log and Importance wait for the final
+        results, which replace these (and clear the "Partial" mark) when
+        the batch ends."""
         page = getattr(self, "_charts_page", None)
         if page is None:
             return
         drawn = snap is not None and bool(snap.report_data)
         with page.deferred_rebuild():
-            if drawn:
-                self._refresh_charts(partial=snap)
             cap = self._take_live_lines("_cap_lines", cap_lines)
             ao = self._take_live_lines("_ao_lines", ao_lines)
-            if cap or ao:
+            cost = self._take_live_lines("_cost_lines", cost_lines)
+            if cap or ao or cost:
                 self._update_graphs()
-        if drawn or cap or ao:
+            if drawn:
+                self._refresh_charts(partial=snap)
+        if snap is not None and snap.attribution is not None:
+            # The Drivers page is a chart of the same runs: show the batch
+            # while it runs rather than its "enable the event log" state.
+            self._drivers_page.set_attribution(snap.attribution)
+            self._drivers_page.set_periods(
+                self._partial_periods(snap.attribution, snap.units))
+        if drawn or cap or ao or cost:
             self._placeholder.hide()
             self._tabs.show()
         self._live_autoswitch(cap=cap, ao=ao)
@@ -3054,7 +3132,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if not lines or len(lines) == 0:
             return False
         setattr(self, attr, lines)
-        row_count = getattr(lines, "count", len(lines))
+        row_count = getattr(lines, "count", None)
+        if not isinstance(row_count, int):
+            row_count = len(lines)
         if row_count > self._LIVE_CAP_REFRESH_ROWS:
             if not self._charts_page.note.isVisible():
                 self._charts_page.set_note(
@@ -3079,6 +3159,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         page = getattr(self, "_charts_page", None)
         if page is not None:
             page.end_partial()
+        self.set_running(None)
 
     def update_live_ao(self, ao_lines) -> None:
         """Availability-plot rows received so far during a batch run.
