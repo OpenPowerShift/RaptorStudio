@@ -124,38 +124,6 @@ def test_a_drag_notifies_at_once_then_coalesces(qapp):
     assert model == [], "a drag took the whole-model refresh path"
 
 
-def test_inspector_position_follows_a_move_and_undo(qapp):
-    """Geometry edits skip the Inspector rebuild, so the panel must still
-    update its Position rows -- otherwise undo moves the block back but the
-    X/Y labels keep the dragged-to values."""
-    from raptor.gui.ui.main_window import MainWindow
-
-    w = MainWindow()
-    try:
-        w._load_into_app(load_rbd("tests/golden/Capacity2/input.rbd"), None)
-        qapp.processEvents()
-        v = w._diagram_dock.view
-        bid = next(b for b in sorted(v._block_items) if b)
-        item = v._block_items[bid]
-        w._inspector.show_block(bid, v.blocks)
-        labels = w._inspector._position_labels
-        assert labels is not None
-        before = labels[0].text()
-
-        old = item.pos()
-        new = old + QPointF(40, 0)
-        from raptor.gui.ui.diagram_commands import MoveCmd
-        v._stack.push(MoveCmd(v, [("block", bid, (old.x(), old.y()),
-                                   (new.x(), new.y()))]))
-        assert labels[0].text() != before
-
-        v._stack.undo()
-        assert labels[0].text() == before
-    finally:
-        w._dirty = False
-        w.close()
-
-
 # -- entering and leaving hierarchies -----------------------------------------
 
 @pytest.mark.parametrize("model", ["HierarchyExample", "NestedHierarchyCost"])

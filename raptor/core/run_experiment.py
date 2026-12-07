@@ -63,9 +63,12 @@ RUN_DEFAULTS: dict[str, Any] = {
     "streams": "model",
     "recording": {
         "event_log": True,
-        # Keep the full event log for the first N runs only; every run still
-        # feeds downtime drivers while it is live. 0 keeps none. A 20,000-run
-        # batch's logs are otherwise hundreds of gigabytes.
+        #: Keep every run's event log (the default). The logs are
+        #: compressed to disk as they finish, so this costs disk, not RAM.
+        "event_log_all_runs": True,
+        #: When `event_log_all_runs` is off, keep the full log for the
+        #: first N runs only; every run still feeds downtime drivers while
+        #: it is live. 0 keeps none.
         "event_log_runs": 100,
         "ao_plot": False,
         "capacity_plot": False,
@@ -481,6 +484,13 @@ def _normalise_recording(record, out_rec: dict) -> None:
         return
     for key, _label, _hint in RECORDING_FIELDS:
         out_rec[key] = bool(record.get(key, out_rec[key]))
+    if "event_log_all_runs" in record:
+        out_rec["event_log_all_runs"] = bool(record["event_log_all_runs"])
+    elif "event_log_runs" in record:
+        # A file written before this flag existed only stored the cap when
+        # the user had changed it from the old default (100): that is a
+        # capped archive, not an all-runs one.
+        out_rec["event_log_all_runs"] = False
     for key, lo in (("ao_interval", 0.001), ("cost_interval", 0.001)):
         try:
             out_rec[key] = max(lo, float(record.get(key, out_rec[key])))

@@ -2463,6 +2463,23 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             return
         if (event.button() == Qt.MouseButton.LeftButton
                 and self.tool_mode == "select"):
+            # Shift+click adds to the selection, like Ctrl+click. Qt's
+            # item views give Shift a range meaning, but a free-form
+            # canvas has no range, so both modifiers mean "keep what is
+            # selected and add this". Handle it before super(): Qt's own
+            # press would otherwise replace the selection (it only reads
+            # Ctrl). An empty spot falls through to the band, which
+            # already treats both modifiers as additive.
+            if (event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+                    and not event.modifiers()
+                    & Qt.KeyboardModifier.ControlModifier):
+                hit = self._element_at(
+                    self.mapToScene(event.position().toPoint()))
+                if hit is not None:
+                    hit.setSelected(True)
+                    self.setFocus()
+                    event.accept()
+                    return
             # Capture pre-drag positions of the current selection (after
             # super() updates selection) so mouseReleaseEvent can push a
             # single MoveCmd for the whole gesture.

@@ -180,9 +180,14 @@ class ValidationMixin(_Base):
             """
             return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
-        from raptor.gui.ui.preflight import issue_line
+        from raptor.gui.ui.preflight import is_count_drift, issue_line
+        # Header-count drift is file bookkeeping, not a model problem:
+        # Save re-syncs it and .rbds does not store the counts. The cache
+        # holds `for_user`-worded issues, so is_count_drift recognises the
+        # window text as well as the library's raw message; without that
+        # the drift slipped through once per section as identical text.
         return [issue_line(i.element, user_text(i.message)) for i in api_issues
-                if i.severity == "warning"]
+                if i.severity == "warning" and not is_count_drift(i)]
 
     def _validate_model(self, quiet: bool = False):
         """Compute issues, refresh the badge; clicking the badge (or an
@@ -339,7 +344,7 @@ class ValidationMixin(_Base):
             cached = getattr(self, "_validation_cache", None)
         if cached is None or cached[0] != rev:
             return []
-        return [w for w in cached[2] if "WARN: header " not in w]
+        return list(cached[2])
 
     def _show_issues_dialog(self, issues: list[str],
                             warnings: list[str] | None = None):

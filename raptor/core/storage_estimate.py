@@ -229,7 +229,7 @@ def _event_log_item(rec: dict, runs: float, length: float | None,
     """The event-log item, capped at the runs whose full log is kept."""
     kept = runs
     keep_note = ""
-    if "event_log_runs" in rec:
+    if not rec.get("event_log_all_runs", True):
         kept = min(runs, max(0.0, _number(rec.get("event_log_runs"), 100.0)))
         if kept < runs:
             keep_note = ("; no event log text is kept"

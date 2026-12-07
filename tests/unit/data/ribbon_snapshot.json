@@ -973,6 +973,16 @@
    "text": "Jump",
    "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
+  "_library_toggle_action": {
+   "checkable": true,
+   "checked": true,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Library",
+   "tooltip": "Show the Part Library \u2014 reusable assemblies and part types, tabbed beside the Model Explorer"
+  },
   "_live_log_toggle_action": {
    "checkable": true,
    "checked": false,
@@ -2016,6 +2026,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
    "_lock_positions_action": false,
@@ -2199,6 +2210,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
    "_lock_positions_action": true,
@@ -2382,6 +2394,7 @@
    "_importance_overlay_action": false,
    "_inspector_toggle_action": true,
    "_jump_action": false,
+   "_library_toggle_action": true,
    "_live_log_toggle_action": false,
    "_live_sim_action": true,
    "_lock_positions_action": false,
@@ -3320,6 +3333,11 @@
       {
        "kind": "action",
        "large": false,
+       "text": "Library"
+      },
+      {
+       "kind": "action",
+       "large": false,
        "text": "Failure Effects"
       },
       {
@@ -3346,11 +3364,6 @@
        "kind": "action",
        "large": false,
        "text": "Data Tables"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Reset Layout"
       }
      ],
      "title": "Panels"

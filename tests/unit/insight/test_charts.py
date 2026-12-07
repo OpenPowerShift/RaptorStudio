@@ -359,6 +359,22 @@ def test_the_ensemble_ribbon_sorts_runs_and_keeps_red_intervals():
     assert "best" in spec.caption and "worst" in spec.caption
 
 
+def test_the_ensemble_ribbon_shows_partly_down_time_amber():
+    """Yellow is a real system state: the chart must distinguish it from
+    fully down (red), as the other results surfaces do."""
+    attribution = {"runs": 1, "outages": {"runs": [
+        {"start": 0, "end": 100, "red": [60, 70]}]}}
+    per_run = [{"color_timeline": [
+        (0.0, "Green"), (20.0, "Yellow"), (40.0, "Green"),
+        (60.0, "Red"), (70.0, "Green")]}]
+    spec = charts.ensemble_ribbon(attribution, per_run=per_run)
+    row = spec.series[0]
+    assert row["yellow"] == [[20.0, 40.0]]
+    assert row["red"] == [[60.0, 70.0]]
+    assert "partly down" in spec.subtitle
+    assert "fully down" in spec.subtitle
+
+
 def test_the_exceedance_curve_counts_runs_at_least_each_value():
     # By hand: of four runs, 1 reached 1.0, 3 reached at least 0.95 and all
     # 4 reached at least 0.90.

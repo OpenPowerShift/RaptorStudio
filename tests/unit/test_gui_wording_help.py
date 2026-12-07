@@ -152,7 +152,10 @@ def test_project_health_counts_and_empty_state(qapp):
 
 # ---- G2: the library's sync_counts advice never reaches the window --------
 
-def test_count_drift_is_worded_for_the_window(win):
+def test_count_drift_is_not_shown_in_the_window(win):
+    """Header-count drift is file bookkeeping: Save re-syncs it and .rbds
+    does not store the counts. It used to appear once per drifting section
+    as identical "element count is out of step" warnings."""
     from raptor.gui.ui.preflight import COUNT_DRIFT_TEXT
     sec = win._rbd.sections["BLOCK_DATA"]
     key = "Blocks"
@@ -161,14 +164,14 @@ def test_count_drift_is_worded_for_the_window(win):
     assert sec.rows
     win._validation_issues()
     warnings = win._validation_cache[2]
-    assert COUNT_DRIFT_TEXT in warnings
+    assert COUNT_DRIFT_TEXT not in warnings
     assert not any("sync_counts" in w for w in warnings)
-    # The Advisor shows the same finding, worded the same way, even when it
-    # refreshes before the window's own validation pass.
+    # The Advisor reads the same validation pass and must not surface it
+    # either.
     win._model_revision += 1
     win._refresh_advisor()
     messages = [f.message for f in win._advisor_panel._findings]
-    assert COUNT_DRIFT_TEXT in messages
+    assert COUNT_DRIFT_TEXT not in messages
     assert not any("sync_counts" in m for m in messages)
 
 

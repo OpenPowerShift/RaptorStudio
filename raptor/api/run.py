@@ -610,10 +610,11 @@ def run(
     as the run ends and then dropped, unless ``collect_events`` stores it
     (on disk, see `raptor.core.event_log_store`).
 
-    ``event_log_runs`` limits the stored event log to the first N runs
-    (default: the model's Recording setting, 100). Every run still feeds the
-    downtime fold; later runs' log text is not kept, which is what keeps a
-    20,000-run batch's disk use finite.
+    ``event_log_runs`` limits the stored event log to the first N runs.
+    When omitted, the model's Recording setting decides: all runs by
+    default, or its `event_log_runs` cap when ``event_log_all_runs`` is
+    off. Every run still feeds the downtime fold; the logs are compressed
+    to disk as they finish, so keeping all runs grows the file, not RAM.
 
     ``capacity_rule`` shares the lost flow of a capacity-analysis run among
     the elements that were down: ``proportional`` (default, sums to the
@@ -773,16 +774,23 @@ def run(
     eor_stream = ResultStream("end_of_run", directory=str(spool_dir))
     from raptor.core.event_log_store import DroppedLogs, EventLogStore
     # The attribution replays each run's log as the run ends; a run that
-    # does not also store the log keeps none of them. `event_log_runs`
-    # caps the archive: every run still feeds the fold, but a 20,000-run
-    # batch no longer writes 20,000 full logs.
-    if event_log_runs is None:
+    # does not also store the log keeps none of them. The archive keeps
+    # every run by default (`event_log_all_runs`); the explicit
+    # `event_log_runs` argument, or the stored cap when all-runs is off,
+    # stores the first N only. The logs are compressed to disk as they
+    # finish (EventLogStore), so "all runs" grows the file, not RAM: the
+    # store caches one run at a time.
+    event_log_keep: int | None
+    if event_log_runs is not None:
+        event_log_keep = max(0, int(event_log_runs))
+    elif record.get("event_log_all_runs", True):
+        event_log_keep = None
+    else:
         try:
-            event_log_runs = int(record.get("event_log_runs", 100))
+            event_log_keep = max(0, int(record.get("event_log_runs", 100)))
         except (TypeError, ValueError):
-            event_log_runs = 100
-    event_log_runs = max(0, int(event_log_runs))
-    logs_store: Any = (EventLogStore(str(spool_dir), keep=event_log_runs)
+            event_log_keep = 100
+    logs_store: Any = (EventLogStore(str(spool_dir), keep=event_log_keep)
                        if collect_events
                        else DroppedLogs() if attribution else None)
     t0 = time.monotonic()

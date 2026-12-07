@@ -1286,6 +1286,14 @@
       <translation>Inspetor</translation>
     </message>
     <message>
+      <source>Library</source>
+      <translation>Biblioteca</translation>
+    </message>
+    <message>
+      <source>Show the Part Library — reusable assemblies and part types, tabbed beside the Model Explorer</source>
+      <translation>Mostrar a Biblioteca de peças — conjuntos e tipos de peças reutilizáveis, em aba ao lado do Explorador de modelo</translation>
+    </message>
+    <message>
       <source>Show the Failure Effects panel — the live system state, failures, effects and capacity while Failure Effects View is open</source>
       <translation>Mostrar o painel Efeitos de falha — o estado ao vivo do sistema, falhas, efeitos e capacidade enquanto a Visualização de efeitos de falha está aberta</translation>
     </message>
@@ -2137,6 +2145,10 @@
       <translation>Abrir</translation>
     </message>
     <message>
+      <source>Show in File Manager</source>
+      <translation>Mostrar no gerenciador de arquivos</translation>
+    </message>
+    <message>
       <source>Remove from list</source>
       <translation>Remover da lista</translation>
     </message>
@@ -2643,6 +2655,10 @@
     <message>
       <source>Click to see this group's charts; click the arrow to fold or unfold it</source>
       <translation>Clique para ver os gráficos deste grupo; clique na seta para recolher ou expandir</translation>
+    </message>
+    <message>
+      <source>Perfection is not easy to achieve but you have done it!</source>
+      <translation>A perfeição não é fácil de alcançar, mas você conseguiu!</translation>
     </message>
     <message>
       <source>No chart matches the search.</source>
@@ -5429,14 +5445,6 @@ O arquivo do modelo não é alterado.</translation>
       <translation> px</translation>
     </message>
     <message>
-      <source>Break link</source>
-      <translation>Quebrar vínculo</translation>
-    </message>
-    <message>
-      <source>Stop following the target; the annotation stays where it is</source>
-      <translation>Deixe de seguir o alvo; a anotação permanece onde está</translation>
-    </message>
-    <message>
       <source>#RRGGBB</source>
       <translation>#RRGGBB</translation>
     </message>
@@ -5489,6 +5497,22 @@ O arquivo do modelo não é alterado.</translation>
       <translation>Clique e depois clique em um elemento ou outra anotação para ancorar esta anotação nele (Esc cancela)</translation>
     </message>
     <message>
+      <source>Break link</source>
+      <translation>Quebrar vínculo</translation>
+    </message>
+    <message>
+      <source>Stop following the target; the annotation stays where it is</source>
+      <translation>Deixe de seguir o alvo; a anotação permanece onde está</translation>
+    </message>
+    <message>
+      <source>Reset position</source>
+      <translation>Redefinir posição</translation>
+    </message>
+    <message>
+      <source>Put the annotation back at its anchored location (undoes where you dragged it)</source>
+      <translation>Devolva a anotação à sua posição ancorada (desfaz o arraste)</translation>
+    </message>
+    <message>
       <source>Anchored to:</source>
       <translation>Ancorado a:</translation>
     </message>
@@ -5499,14 +5523,6 @@ O arquivo do modelo não é alterado.</translation>
     <message>
       <source>Gap:</source>
       <translation>Espaço:</translation>
-    </message>
-    <message>
-      <source>Reset position</source>
-      <translation>Redefinir posição</translation>
-    </message>
-    <message>
-      <source>Put the annotation back at its anchored location (undoes where you dragged it)</source>
-      <translation>Devolva a anotação à sua posição ancorada (desfaz o arraste)</translation>
     </message>
     <message>
       <source>None</source>
@@ -5719,10 +5735,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Limite:</translation>
     </message>
     <message>
-      <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
-      <translation>Usado somente quando o bloco realiza Manutenção preventiva -- ative primeiro "Este bloco realiza Manutenção preventiva" na aba MP.</translation>
-    </message>
-    <message>
       <source>Initial stock:</source>
       <translation>Estoque inicial:</translation>
     </message>
@@ -5733,6 +5745,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Arrival interval:</source>
       <translation>Intervalo de chegada:</translation>
+    </message>
+    <message>
+      <source>Only used when the block performs Preventive Maintenance -- enable 'This block performs Preventive Maintenance' on the PM tab first.</source>
+      <translation>Usado somente quando o bloco realiza Manutenção preventiva -- ative primeiro "Este bloco realiza Manutenção preventiva" na aba MP.</translation>
     </message>
     <message>
       <source>k-out-of-n: this node needs at least k of its n input paths working for it to count as up (k=1 is a simple OR, k=n is a simple AND).</source>
@@ -5813,10 +5829,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>Comentário de texto livre armazenado com o modelo (Part #, fonte de dados etc.). Markdown é compatível e é renderizado quando o comentário é mostrado como anotação no diagrama. Confirmado quando você pausa ou sai da caixa.</translation>
-    </message>
-    <message>
-      <source>Markdown supported: **bold**, *italic*, lists, links and headings are rendered on linked canvas annotations.</source>
-      <translation>Markdown compatível: **negrito**, *itálico*, listas, links e cabeçalhos são renderizados em anotações vinculadas no diagrama.</translation>
     </message>
     <message>
       <source>Create a Markdown text annotation on the canvas from this comment, next to the element</source>
@@ -7859,8 +7871,16 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Com que frequência os totais de custo intermediário são gravados, nas unidades de tempo do modelo.</translation>
     </message>
     <message>
-      <source>Store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept, so a very long batch cannot fill the disk.</source>
-      <translation>Guarde o log de eventos completo apenas para esta quantidade de execuções (0 = nenhum). Cada execução ainda alimenta a análise de inatividade; o texto do log das execuções posteriores não é mantido, então um lote muito longo não pode encher o disco.</translation>
+      <source>When 'All runs' is off, store the full event log for this many runs only (0 = none). Every run still drives the downtime analysis; later runs' log text is not kept.</source>
+      <translation>Quando 'Todas as execuções' estiver desligado, armazene o log de eventos completo apenas para esta quantidade de execuções (0 = nenhum). Toda execução ainda alimenta a análise de indisponibilidade; o texto do log das execuções posteriores não é mantido.</translation>
+    </message>
+    <message>
+      <source>All runs</source>
+      <translation>Todas as execuções</translation>
+    </message>
+    <message>
+      <source>Keep every run's event log (the default). The log is written to disk as the batch runs, so this grows the file, not memory; the storage estimate below shows the size.</source>
+      <translation>Manter o log de eventos de todas as execuções (o padrão). O log é gravado em disco enquanto o lote executa, então isso aumenta o arquivo, não a memória; a estimativa de armazenamento abaixo mostra o tamanho.</translation>
     </message>
     <message>
       <source>Estimated size on disk</source>
@@ -7871,8 +7891,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Nota de unidade</translation>
     </message>
     <message>
-      <source>Keep full log for first</source>
-      <translation>Manter log completo para as primeiras</translation>
+      <source>First</source>
+      <translation>Primeiras</translation>
     </message>
     <message>
       <source>runs</source>
@@ -8661,8 +8681,12 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Intervalo de amostragem do custo intermediário</translation>
     </message>
     <message>
-      <source>Runs whose full event log is kept</source>
-      <translation>Execuções cujo log de eventos completo é mantido</translation>
+      <source>Keep the event log for every run</source>
+      <translation>Manter o log de eventos de todas as execuções</translation>
+    </message>
+    <message>
+      <source>Runs whose full event log is kept when All runs is off</source>
+      <translation>Execuções cujo log de eventos completo é mantido quando Todas as execuções está desligado</translation>
     </message>
     <message>
       <source>Flow generated</source>
@@ -8905,22 +8929,6 @@ Atraso pré-reparo = LDT antes de o reparo começar.
 Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a operar).</translation>
     </message>
     <message>
-      <source>Parent ID</source>
-      <translation>ID do nível superior</translation>
-    </message>
-    <message>
-      <source>Position</source>
-      <translation>Posição</translation>
-    </message>
-    <message>
-      <source>Inputs</source>
-      <translation>Entradas</translation>
-    </message>
-    <message>
-      <source>Outputs</source>
-      <translation>Saídas</translation>
-    </message>
-    <message>
       <source>Simulation</source>
       <translation>Simulação</translation>
     </message>
@@ -9061,14 +9069,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Sempre adicionar custo de conclusão ao final da execução</translation>
     </message>
     <message>
-      <source>X</source>
-      <translation>X</translation>
-    </message>
-    <message>
-      <source>Y</source>
-      <translation>Y</translation>
-    </message>
-    <message>
       <source>Yes</source>
       <translation>Sim</translation>
     </message>
@@ -9183,14 +9183,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Life already used at time 0. It adds to Start age.</source>
       <translation>Vida já consumida no instante 0. Soma-se à idade inicial.</translation>
-    </message>
-    <message>
-      <source>New spares/order</source>
-      <translation>Novos sobressalentes/pedido</translation>
-    </message>
-    <message>
-      <source>Arrival interval</source>
-      <translation>Intervalo de chegada</translation>
     </message>
     <message>
       <source>SLO level</source>
@@ -9337,6 +9329,10 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>A probabilidade de comutação automática deve ser maior que 0 e no máximo 1</translation>
     </message>
     <message>
+      <source>Parent ID</source>
+      <translation>ID do nível superior</translation>
+    </message>
+    <message>
       <source>No phases defined</source>
       <translation>Nenhuma fase definida</translation>
     </message>
@@ -9383,14 +9379,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Anchor</source>
       <translation>Âncora</translation>
-    </message>
-    <message>
-      <source>Each end can be attached to an element or another annotation: it then follows it and stops at its edge. Pick… chooses the target by clicking it; Remove frees that end where it is.</source>
-      <translation>Cada extremidade pode ser presa a um elemento ou a outra anotação: ela passa a segui-lo e para na sua borda. Escolher… define o alvo com um clique; Remover solta a extremidade onde ela está.</translation>
-    </message>
-    <message>
-      <source>Anchored, it moves with its target. Centre ignores the gap. Drag the annotation to place it where you like; it keeps following its target from there. Reset position returns it to its Location, Break link frees it. Use Pick on canvas… to choose the target by clicking it.</source>
-      <translation>Ancorada, ela se move com o alvo. Centro ignora o espaço. Arraste a anotação para colocá-la onde quiser; ela continua seguindo o alvo a partir dali. Redefinir posição a devolve à sua Posição, Romper vínculo a solta. Use Escolher no diagrama… para definir o alvo com um clique.</translation>
     </message>
     <message>
       <source>Solid</source>
@@ -10633,8 +10621,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>uma linha por tentativa, ordenadas por inatividade</translation>
     </message>
     <message>
-      <source>red = system down</source>
-      <translation>vermelho = sistema parado</translation>
+      <source>green = up, amber = partly down, red = fully down</source>
+      <translation>verde = ativo, âmbar = parcialmente inativo, vermelho = totalmente inativo</translation>
+    </message>
+    <message>
+      <source>green = up, red = fully down</source>
+      <translation>verde = ativo, vermelho = totalmente inativo</translation>
     </message>
     <message>
       <source>the share of time so far spent fully up, degraded and down</source>
@@ -10915,6 +10907,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>system up</source>
       <translation>sistema operando</translation>
+    </message>
+    <message>
+      <source>partly down</source>
+      <translation>parcialmente inativo</translation>
     </message>
     <message>
       <source>system down</source>
@@ -11717,8 +11713,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Acompanha uma interrupção típica: falha, espera e reparo. Esperas longas apontam falta de peças ou de equipes.</translation>
     </message>
     <message>
-      <source>Each row is a run, coloured when down. Lines of colour in the same place mean a common time.</source>
-      <translation>Cada linha é uma execução, colorida quando parada. Cores alinhadas no mesmo ponto indicam um momento comum.</translation>
+      <source>Each row is a run: green up, amber partly down, red fully down. Lines of colour in the same place mean a common time.</source>
+      <translation>Cada linha é uma execução: verde ativo, âmbar parcialmente inativo, vermelho totalmente inativo. Cores alinhadas no mesmo ponto indicam um momento comum.</translation>
     </message>
     <message>
       <source>Most outages short and a few very long? The long tail is where to look.</source>

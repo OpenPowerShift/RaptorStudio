@@ -151,13 +151,26 @@ class HelpMixin(_Base):
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
         body = (
-            "**RAPTOR Studio version:** " + version + "\n"
-            "**Platform:** " + platform.platform() + "\n"
-            "**Python:** " + platform.python_version() + "\n\n"
-            "**What happened?**\n\n\n"
-            "**Steps to reproduce:**\n\n\n"
-            "(Attach the `.rbds`/`.rbd` model if possible — it makes "
-            "reproducing much faster.)\n")
+            "## Summary\n\n"
+            "<!-- One or two sentences: what went wrong, and what it "
+            "stopped you doing. -->\n\n"
+            "## Steps to reproduce\n\n"
+            "1. \n"
+            "2. \n"
+            "3. \n\n"
+            "## Expected behaviour\n\n"
+            "<!-- What did you expect to happen? -->\n\n"
+            "## Actual behaviour\n\n"
+            "<!-- What happened instead? Include the exact message. -->\n\n"
+            "## Environment\n\n"
+            "- RAPTOR Studio version: " + version + "\n"
+            "- Platform: " + platform.platform() + "\n"
+            "- Python: " + platform.python_version() + "\n\n"
+            "## Attachments\n\n"
+            "If you can share the model, please attach it — it makes the "
+            "problem much faster to reproduce. GitHub does not accept "
+            "`.rbds`, `.rbd` or `.rbdz` files directly, so **zip the model "
+            "(and any results archive) and attach the `.zip`**.\n")
         url = QUrl(self.GITHUB_REPO_URL + "/issues/new?body="
                    + quote(body))
         QDesktopServices.openUrl(url)

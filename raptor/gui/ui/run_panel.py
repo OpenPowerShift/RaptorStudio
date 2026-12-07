@@ -1008,7 +1008,9 @@ class RunPanel(QWidget):
         holder = QWidget()
         lay = QHBoxLayout(holder)
         lay.setContentsMargins(self.INDENT, 0, 0, 0)
-        lay.addWidget(QLabel("Keep full log for first"))
+        lay.addWidget(self._event_log_all)
+        lay.addSpacing(8)
+        lay.addWidget(QLabel("First"))
         lay.addWidget(self._cap(self._event_log_runs, 80))
         lay.addWidget(QLabel("runs"))
         lay.addStretch(1)
@@ -1016,7 +1018,7 @@ class RunPanel(QWidget):
         grid.addWidget(note, row + 1, 0, 1, 2, top)
         return note, holder
 
-    def _build_recording_box(self) -> QGroupBox:
+    def _build_recording_box(self) -> QGroupBox:  # noqa: PLR0915
         box = QGroupBox("Recording")
         outer = QVBoxLayout(box)
         outer.setSpacing(2)
@@ -1049,12 +1051,17 @@ class RunPanel(QWidget):
         self._event_log_runs.setDecimals(0)
         self._event_log_runs.setRange(0, 1e9)
         self._event_log_runs.setToolTip(
-            "Store the full event log for this many runs only (0 = none). "
-            "Every run still drives the downtime analysis; later runs' "
-            "log text is not kept, so a very long batch cannot fill the "
-            "disk.")
+            "When 'All runs' is off, store the full event log for this many "
+            "runs only (0 = none). Every run still drives the downtime "
+            "analysis; later runs' log text is not kept.")
         self._event_log_runs.editingFinished.connect(
             self._on_event_log_runs)
+        self._event_log_all = QCheckBox("All runs")
+        self._event_log_all.setToolTip(
+            "Keep every run's event log (the default). The log is written "
+            "to disk as the batch runs, so this grows the file, not "
+            "memory; the storage estimate below shows the size.")
+        self._event_log_all.toggled.connect(self._on_event_log_all)
         # Each interval sits under its own plot and is shown only while
         # that plot is ticked: two greyed rows at the bottom of the box,
         # away from the boxes they belonged to, read as broken.
@@ -1128,8 +1135,10 @@ class RunPanel(QWidget):
             (self._scope_button, "Isolation options"),
             (self._ao_interval, "Availability plot sample interval"),
             (self._cost_interval, "Interim cost sample interval"),
+            (self._event_log_all,
+             "Keep the event log for every run"),
             (self._event_log_runs,
-             "Runs whose full event log is kept"),
+             "Runs whose full event log is kept when All runs is off"),
             (self._flow_gen, "Flow generated"),
             (self._system_red_cost_field, "System red cost"),
             (self._lost_flow_cost_field, "Cost of lost flow"),
@@ -1183,6 +1192,10 @@ class RunPanel(QWidget):
                 float(self._exp["recording"]["cost_interval"]))
             self._event_log_runs.setValue(
                 int(self._exp["recording"].get("event_log_runs", 100)))
+            all_runs = bool(
+                self._exp["recording"].get("event_log_all_runs", True))
+            self._event_log_all.setChecked(all_runs)
+            self._event_log_runs.setEnabled(all_runs is False and enabled)
             self._sync_importance_rows()
             mode_index = self._seed_mode.findData(self._exp["seed_mode"])
             self._seed_mode.setCurrentIndex(max(0, mode_index))
@@ -1493,7 +1506,7 @@ class RunPanel(QWidget):
                   self._precision_btn,
                   self._term_type, self._term_value, self._start_stats,
                   self._ao_interval, self._cost_interval,
-                  self._event_log_runs,
+                  self._event_log_runs, self._event_log_all,
                   self._flow_gen, self._system_red_cost_field,
                   self._lost_flow_cost_field,
                   self._importance_check, self._importance_mode,
@@ -1501,6 +1514,8 @@ class RunPanel(QWidget):
                   *self._analysis_checks.values(),
                   *self._recording_checks.values()):
             w.setEnabled(enabled)
+        self._event_log_runs.setEnabled(
+            enabled and not self._event_log_all.isChecked())
         self._refresh()
 
     def is_enabled(self) -> bool:
@@ -1686,6 +1701,16 @@ class RunPanel(QWidget):
         experiment["recording"]["event_log_runs"] = int(
             self._event_log_runs.value())
         self._exp = experiment
+        self._refresh_storage()
+        self.experiment_changed.emit(experiment)
+
+    def _on_event_log_all(self, checked: bool) -> None:
+        if self._loading or not self._enabled:
+            return
+        experiment = self.experiment()
+        experiment["recording"]["event_log_all_runs"] = bool(checked)
+        self._exp = experiment
+        self._event_log_runs.setEnabled(not checked)
         self._refresh_storage()
         self.experiment_changed.emit(experiment)
 

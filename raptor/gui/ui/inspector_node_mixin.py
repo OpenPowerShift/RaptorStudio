@@ -51,11 +51,10 @@ class InspectorNodeMixin(_Base):
         _current_node_id: int | None
         def _group(self, title: str, layout: Any) -> Any: ...
         _header: PySide6.QtWidgets.QLabel
+        def _id_parent_row(self, form: Any, element_id: int, parent_id: int) -> Any: ...
         def _int_row(self, form: Any, label: str, value: int, on_commit: Any, *, minimum: int = ..., maximum: int | None = ...) -> Any: ...
         def _name_edit(self, form: Any, current_name: str, on_commit: Any) -> Any: ...
         def _phasing_group(self, layout: Any, kind: str, oid: int, phased_now: bool, entries_now: list[tuple[str, float]]) -> Any: ...
-        _position_labels: Any  # None until set; really tuple | None
-        _position_source: Any  # None until set; really RBDNode | None
         def _raw_node_row(self, node_id: int) -> dict | None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _restore_tab(self) -> Any: ...
@@ -100,20 +99,10 @@ class InspectorNodeMixin(_Base):
         gb, fl = self._group("Identity", layout)
         node_id = node.id
         self._name_edit(fl, node.node_name, lambda new_name: self.node_renamed.emit(node_id, new_name))
-        self._row(fl, "ID", node.id)
         self._row(fl, "Type", type_names.get(node.type_node, f"Unknown ({node.type_node})"))
-        self._row(fl, "Parent ID", node.parent_id)
+        self._id_parent_row(fl, node.id, node.parent_id)
         self._comment_row(fl, "node", node_id, node.node_name)
         self._tags_row(fl, "node", node_id)
-
-        gb, fl = self._group("Position", layout)
-        self._position_source = node
-        self._position_labels = (
-            self._row(fl, "X", f"{node.x_position:.3f}"),
-            self._row(fl, "Y", f"{node.y_position:.3f}"))
-
-        gb, fl = self._group("Connections", layout)
-        self._row(fl, "Outputs", node.connect_out_of_num)
 
         gb, fl = self._group("K-out-of-N Logic", layout)
         gb.setToolTip(

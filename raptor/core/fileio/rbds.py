@@ -663,11 +663,18 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
         experiment.pop("seed", None)
     if experiment.get("streams", "model") == "model":
         experiment.pop("streams", None)
-    # The event-log cap is new; leaving its default out keeps every model
-    # written before it byte-identical, and a reader fills the default in.
+    # All-runs is the default: leaving both keys out keeps a default model
+    # byte-identical and a reader fills them in. Only a user who capped the
+    # archive writes the flag (and then a non-default cap).
     recording = experiment.get("recording")
-    if isinstance(recording, dict) and recording.get("event_log_runs") == 100:
-        recording.pop("event_log_runs", None)
+    if isinstance(recording, dict):
+        if recording.get("event_log_all_runs", True):
+            recording.pop("event_log_all_runs", None)
+            recording.pop("event_log_runs", None)
+        else:
+            recording["event_log_all_runs"] = False
+            if recording.get("event_log_runs") == 100:
+                recording.pop("event_log_runs", None)
     doc["experiment"] = experiment
 
     # The ID-0 rows are the defaults a new element starts from (Raptor 7's

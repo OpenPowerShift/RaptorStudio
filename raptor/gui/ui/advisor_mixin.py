@@ -106,6 +106,8 @@ class AdvisorMixin:
                 from raptor.api.validate import issues as api_validate
                 from raptor.gui.ui.preflight import for_user
                 validation = for_user(api_validate(self._rbd))
+            from raptor.gui.ui.preflight import is_count_drift
+            validation = [v for v in validation if not is_count_drift(v)]
             validation = list(validation) + self._window_only_issues(validation)
             run_findings = self._run_findings()
             findings = sort_findings(advise_model(self._rbd, validation=validation)

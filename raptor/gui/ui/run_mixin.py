@@ -912,8 +912,13 @@ class RunMixin(_Base):
                     rbd=run_model, attribution=attribution,
                     importance_total=importance_total)
                 importance = self._importance_for(run_model, report_data)
-            overlays = (self._checked_overlay_state()
-                        if baseline_presented else None)
+            # Keep the overlay the user was looking at across the new
+            # result set. `_sync_overlay_actions` clears it first (the old
+            # numbers are gone); `_reapply_checked_overlays` puts it back
+            # only if the new run still produced that data. Capturing only
+            # on the importance baseline left a Weak Link overlay off after
+            # every ordinary re-run, so changing Colour by did nothing.
+            overlays = self._checked_overlay_state()
             if baseline_presented and importance is not None:
                 # Same run, same baseline numbers: only the Importance tab
                 # is new. Rebuild that one page instead of parsing every

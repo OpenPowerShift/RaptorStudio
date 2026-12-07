@@ -185,11 +185,25 @@ class InspectorRowsMixin(_Base):
         form.addRow("Stream:", c)
 
     @staticmethod
+    def _readout_label(text: str) -> QLabel:
+        """A read-only value in a form whose other rows are line edits.
+
+        QLineEdit insets its text by its 1px border + 6px padding; a bare
+        QLabel starts at the field column's edge, so Mean/Std Dev and other
+        readouts sat a few pixels left of every editable number. Match the
+        input inset so the values line up down the form.
+        """
+        label = QLabel(text)
+        label.setContentsMargins(7, 0, 0, 0)
+        label.setWordWrap(True)
+        label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse)
+        return label
+
+    @staticmethod
     def _row(form: QFormLayout, label: str, value, tooltip: str = ""):
         text = f"{value:.4g}" if isinstance(value, float) else str(value)
-        vlabel = QLabel(text)
-        vlabel.setWordWrap(True)
-        vlabel.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        vlabel = InspectorRowsMixin._readout_label(text)
         form.addRow(label + ":", vlabel)
         if tooltip:
             vlabel.setToolTip(tooltip)
@@ -197,6 +211,29 @@ class InspectorRowsMixin(_Base):
             if key_label is not None:
                 key_label.setToolTip(tooltip)
         return vlabel
+
+    @staticmethod
+    def _id_parent_row(form: QFormLayout, element_id: int, parent_id: int):
+        """ID and parent ID on one row.
+
+        Both are short, read-only integers; two full form rows spent the
+        widest column in the Inspector on one digit each.
+        """
+        row = QWidget()
+        lay = QHBoxLayout(row)
+        lay.setContentsMargins(7, 0, 0, 0)
+        lay.setSpacing(18)
+        for label, value in (("ID", element_id), ("Parent ID", parent_id)):
+            cap = QLabel(label)
+            cap.setObjectName("SectionNote")
+            val = QLabel(str(value))
+            val.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse)
+            lay.addWidget(cap)
+            lay.addWidget(val)
+        lay.addStretch(1)
+        form.addRow(row)
+        return row
 
     def _distribution_params_row(self, form: QFormLayout, distro: int, use: str, values: list[float], on_commit,
                     addr_prefix: str | None = None,
@@ -493,7 +530,8 @@ class InspectorRowsMixin(_Base):
                     _refresh()
             enter_b.clicked.connect(open_entry)
             stats_labels["__btn"] = enter_b
-        mean_lbl = QLabel("—"); sd_lbl = QLabel("—")
+        mean_lbl = self._readout_label("—")
+        sd_lbl = self._readout_label("—")
         stats_labels["Mean"] = mean_lbl; stats_labels["Std Dev"] = sd_lbl
         if distro == 16:
             form.addRow("", enter_b)
@@ -702,18 +740,6 @@ class InspectorRowsMixin(_Base):
             "you pause or leave the box.")
         return edit
 
-    def _comment_markdown_hint(self, form: QFormLayout,
-                               edit: QWidget) -> QLabel:
-        """A visible reminder that comment text is rendered as Markdown."""
-        hint = QLabel(
-            "Markdown supported: **bold**, *italic*, lists, links and "
-            "headings are rendered on linked canvas annotations.")
-        hint.setObjectName("SectionNote")
-        hint.setWordWrap(True)
-        hint.setToolTip(edit.toolTip())
-        form.addRow("", hint)
-        return hint
-
     def _convert_comment_button(self, form: QFormLayout, etype: str,
                                 oid: int, edit: _CommentEdit) -> QPushButton:
         """General > Identity's comment -> canvas annotation action.
@@ -761,7 +787,6 @@ class InspectorRowsMixin(_Base):
             lambda txt: self.element_comment_changed.emit(etype, oid, txt))
         self._comment_edit = edit
         form.addRow("Comment:", edit)
-        self._comment_markdown_hint(form, edit)
         self._convert_comment_button(form, etype, oid, edit)
 
     def _tags_row(self, form: QFormLayout, kind: str, oid: int) -> None:

@@ -1570,6 +1570,10 @@ def _add_stats_rows(form, win, combo, spins, *, to_canonical=None):
     units = (win._current_units() if hasattr(win, "_current_units") else "") or ""
     suffix = f" ({units})" if units else ""
     mean_l, sd_l = QLabel("—"), QLabel("—")
+    # Match a spin box's text inset (border + padding), so the readout
+    # lines up with the parameter values above it.
+    mean_l.setContentsMargins(7, 0, 0, 0)
+    sd_l.setContentsMargins(7, 0, 0, 0)
     form.addRow(f"Mean{suffix}:", mean_l)
     form.addRow(f"Std Dev{suffix}:", sd_l)
 

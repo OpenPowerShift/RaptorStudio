@@ -35,6 +35,15 @@ _GLYPH_EXPAND = {"left": "▸", "right": "◂", "bottom": "▴"}
 _SIDE = ("left", "right")
 
 
+def _alive(widget: Any) -> bool:
+    """A QWidget whose C++ side has not been deleted."""
+    try:
+        widget.objectName()
+        return True
+    except RuntimeError:
+        return False
+
+
 def dock_id(dock: QDockWidget) -> str:
     """The dock's stable, English name.
 
@@ -95,6 +104,9 @@ class DockSlotChrome:
         self.glyph_collapse = _GLYPH_COLLAPSE[edge]
         self.glyph_expand = _GLYPH_EXPAND[edge]
         self.entries: list[dict[str, Any]] = [self._build_entry(d) for d in docks]
+        #: Other docks in the same area that this slot hid to collapse.
+        #: Restored when the slot expands (see `_hide_area_siblings`).
+        self._hidden_siblings: list[QDockWidget] = []
 
     # ---------------------------------------------------------------- build
 
@@ -363,19 +375,85 @@ class DockSlotChrome:
         if not self._restoring_chrome():
             e["docked_width"] = max(dock.width(), 1)
         e["titlebar"].adjustSize()
+        # A side slot that still has hidden/tabbed docks in its area keeps
+        # the area at their width: the collapsed Advisor left a blank strip
+        # (and a scrollbar) on the right. Hide those docks while the slot is
+        # collapsed, then restore them when it expands.
+        self._hide_area_siblings(dock, True)
         # Qt logs "Negative sizes" when setFixedWidth pairs the new width with a -1
         # height (dock not yet laid out), so clamp to the current height.
         dock.setFixedHeight(max(dock.height(), 1))
         dock.setFixedWidth(e["titlebar"].sizeHint().width())
 
+    def _hide_area_siblings(self, dock: QDockWidget, hide: bool) -> None:
+        """Hide/restore the tabs behind this dock while it is collapsed.
+
+        QMainWindow sizes a side area by every dock in it, including the
+        tabs that are not in front, so collapsing the Advisor to its
+        titlebar still reserved the hidden Inspector's 340 px and left a
+        blank strip. Only tab-mates are touched; a visible side-by-side
+        panel keeps its place. They are shown and re-tabified on restore.
+        """
+        if not hide:
+            siblings = [d for d in self._hidden_siblings
+                        if _alive(d)]
+            self._hidden_siblings = []
+            for sibling in siblings:
+                sibling.show()
+                if _alive(dock):
+                    self.win.tabifyDockWidget(dock, sibling)
+            # The collapsed dock must stay the active tab after the
+            # siblings come back.
+            if _alive(dock):
+                dock.show()
+                dock.raise_()
+            return
+        if self._hidden_siblings:
+            return                      # already collapsed
+        try:
+            # Left slots (Model Explorer | Part Library) want their tab bar
+            # kept: it is the way back to either panel. The right side's
+            # blank strip is the reported case.
+            if self.win._current_dock_edge(dock, self.edge) != "right":
+                return
+            siblings = [d for d in self.win.tabifiedDockWidgets(dock)
+                        if d is not dock and not d.isFloating()]
+        except (AttributeError, RuntimeError):
+            return
+        for sibling in siblings:
+            sibling.hide()
+            self._hidden_siblings.append(sibling)
+
     def _restore_side(self, e: dict[str, Any]) -> None:
         dock = e["dock"]
+        had_hidden = bool(self._hidden_siblings)
+        self._hide_area_siblings(dock, False)
         min_w = self.win._dock_min_dimension(e, "left")
         dock.setMaximumSize(_NO_MAX, _NO_MAX)
         self.win._set_dock_min_width(dock, min_w)
         dock.setMinimumHeight(0)
         dock.setMaximumHeight(_NO_MAX)
-        self.restore_side_extent(e, dock)
+        if had_hidden and int(e.get("docked_width") or 0):
+            # The tab-mates came back in this turn; `restore_side_extent`'s
+            # deficit correction then over-shoots (a 340 px Advisor became
+            # 501). The area is already the right shape, so ask for the
+            # remembered width directly.
+            width = int(e["docked_width"])
+            QTimer.singleShot(
+                0, lambda d=dock, w=width: self._set_side_width(d, w))
+            QTimer.singleShot(
+                10, lambda d=dock, w=width: self._set_side_width(d, w))
+        else:
+            self.restore_side_extent(e, dock)
+
+    def _set_side_width(self, dock: QDockWidget, width: int) -> None:
+        try:
+            if dock.isFloating() or not _alive(dock) or self._hidden_siblings:
+                return
+            self.win._resize_docks([dock], [width],
+                                   Qt.Orientation.Horizontal)
+        except (RuntimeError, TypeError):
+            return
 
     def _minimize_bottom(self, e: dict[str, Any]) -> None:
         dock = e["dock"]
@@ -489,6 +567,7 @@ class DockSlotChrome:
         """The rotated side stub cannot exist on a free window: restore normal
         chrome/content; a close request really closes the floating window."""
         dock = e["dock"]
+        self._hide_area_siblings(dock, False)
         e["closed"] = False
         e["minimized"] = False
         dock.setTitleBarWidget(e["titlebar"])
@@ -502,6 +581,8 @@ class DockSlotChrome:
 
     def _close_docked(self, e: dict[str, Any]) -> None:
         dock, stub = e["dock"], e["stub"]
+        # Closing a collapsed dock releases the tab-mates it hid.
+        self._hide_area_siblings(dock, False)
         edge_now = self.win._current_dock_edge(dock, e.get("edge"))
         if edge_now not in _SIDE:
             # A dock moved to the bottom has no usable rotated side stub: close it for
