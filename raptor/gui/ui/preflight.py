@@ -293,6 +293,19 @@ COUNT_DRIFT_TEXT = ("The model's element count is out of step with its "
                     "contents. Saving corrects it.")
 
 
+def is_count_drift(issue_or_message) -> bool:
+    """Whether a finding is the file header-count drift.
+
+    The drift is bookkeeping in the written file: Save re-syncs it, and
+    `.rbds` does not store the counts at all. It is not something the
+    window can report usefully (and it used to appear once per section,
+    three identical warnings), so every GUI surface filters it out.
+    """
+    message = str(getattr(issue_or_message, "message",
+                          issue_or_message) or "")
+    return message == COUNT_DRIFT_TEXT or bool(_COUNT_DRIFT.match(message))
+
+
 def for_user(issues: list) -> list:
     """`api.validate` issues as the window shows them: a finding written
     for library callers (the header-count drift) gets the sentence a
@@ -300,7 +313,7 @@ def for_user(issues: list) -> list:
     from dataclasses import replace
     out = []
     for issue in issues:
-        if _COUNT_DRIFT.match(issue.message or ""):
+        if is_count_drift(issue):
             issue = replace(issue, element="", message=COUNT_DRIFT_TEXT)
         out.append(issue)
     return out
@@ -333,7 +346,8 @@ def preflight_warnings(rbd) -> list[str]:
         return msg.split(" [RAPTOR Studio, ", 1)[0].rstrip()
 
     return [issue_line(i.element, user_text(i.message))
-            for i in for_user(issues(rbd)) if i.severity == "warning"]
+            for i in for_user(issues(rbd))
+            if i.severity == "warning" and not is_count_drift(i)]
 
 
 def run_dialog_text(issues: list[str], shown: int = 5) -> str:

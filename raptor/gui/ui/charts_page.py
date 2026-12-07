@@ -1751,7 +1751,7 @@ class ChartsPage(QWidget):
                 ("outage-anatomy", "What an outage looks like",
                  lambda: charts.outage_anatomy(a), ""),
                 ("ensemble-ribbon", "Run-to-run state ribbon",
-                 lambda: charts.ensemble_ribbon(a),
+                 lambda: charts.ensemble_ribbon(a, per_run=per_run),
                  scope_reason or ("" if not attribution or a.get("outages")
                                  else "No outage timeline was kept for this run.")),
                 ("outage-histogram", "How long is an outage?",
@@ -2283,8 +2283,32 @@ class ChartsPage(QWidget):
                 i18n.translate_source(entry.missing) if entry.missing else ""))
         return cards
 
+    def _group_blurb(self, name: str) -> str:
+        """A group's one-line description, with the perfect-availability
+        easter egg after The answer's when every run came back at 100 %."""
+        text = i18n.tr(chart_descriptions.GROUP_BLURBS.get(name, ""))
+        if name == "The answer" and self._availability_is_perfect():
+            text += "\n\n" + i18n.tr(
+                "Perfection is not easy to achieve but you have done it!")
+        return text
+
+    def _availability_is_perfect(self) -> bool:
+        """True when every completed system run reports exactly 100 %
+        availability. Scoped (hierarchy/tag) and partial views do not
+        qualify: their numbers are not the whole system's final answer."""
+        if self._scope is not None or self._partial is not None:
+            return False
+        rows = self._inputs.get("per_run") or []
+        values = [row.get("availability") for row in rows]
+        if not values:
+            return False
+        try:
+            return all(float(value) == 1.0 for value in values)
+        except (TypeError, ValueError):
+            return False
+
     def _show_overview(self, group: str) -> None:
-        blurb = i18n.tr(chart_descriptions.GROUP_BLURBS.get(group, ""))
+        blurb = self._group_blurb(group)
         self.chart.set_spec(None)
         if group == ALL_CHARTS:
             sections = []
@@ -2294,8 +2318,7 @@ class ChartsPage(QWidget):
                     continue
                 name = self._group_name(head)
                 sections.append(Section(
-                    i18n.tr(name),
-                    i18n.tr(chart_descriptions.GROUP_BLURBS.get(name, "")), cards))
+                    i18n.tr(name), self._group_blurb(name), cards))
             if not sections:
                 blurb = i18n.tr("No chart matches the search.")
             self.overview.show_sections(group, i18n.tr(group), blurb, sections)

@@ -3221,9 +3221,50 @@ def outage_anatomy(attribution: dict[str, Any], max_columns: int = 6,
                     "sequences": len(attribution.get("sequences") or [])})
 
 
-def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200
-                    ) -> ChartSpec:
-    """All trials as rows: green where up, red where down (C5/7.6.4)."""
+def _colour_intervals(timeline: Any, colour: str, start: float,
+                      end: float) -> list[list[float]]:
+    """The [a, b] stretches one run spent in `colour`.
+
+    `timeline` is a run's `color_timeline` (`(time, "Green"/"Yellow"/
+    "Red")`, starting at 0); a missing or malformed timeline has no
+    stretches. The state at `start` comes from the last transition at or
+    before it.
+    """
+    if not timeline:
+        return []
+    try:
+        points = [(float(t), str(c)) for t, c in timeline]
+    except (TypeError, ValueError):
+        return []
+    if not points:
+        return []
+    intervals: list[list[float]] = []
+    state = "Green"
+    cursor = start
+    for t, c in points:
+        if t <= start:
+            state = c
+            continue
+        if t >= end:
+            break
+        if state.casefold().startswith(colour.casefold()):
+            intervals.append([cursor, t])
+        cursor, state = t, c
+    if cursor < end and state.casefold().startswith(colour.casefold()):
+        intervals.append([cursor, end])
+    return intervals
+
+
+def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200,
+                    per_run: Any = None) -> ChartSpec:
+    """All trials as rows: green up, amber partly down, red fully down
+    (C5/7.6.4).
+
+    `per_run` supplies each run's `color_timeline`, which is where the
+    partly-down (Yellow) stretches come from. The outage record itself
+    holds only the fully-down intervals; an API caller without run rows
+    gets the up/down ribbon it always had.
+    """
     record = attribution.get("outages") or {}
     runs = list(record.get("runs") or ())
     if not runs:
@@ -3238,8 +3279,13 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200
         start, end = float(run.get("start", 0.0)), float(run.get("end", 0.0))
         red = [float(value) for value in run.get("red") or ()]
         pairs = list(zip(red[0::2], red[1::2], strict=False))
+        timeline = None
+        if per_run is not None and index < len(per_run):
+            timeline = per_run[index].get("color_timeline")
         rows.append({"run": index + 1, "start": start, "end": end,
                      "red": [list(pair) for pair in pairs],
+                     "yellow": _colour_intervals(
+                         timeline, "Yellow", start, end),
                      "downtime": sum(b - a for a, b in pairs),
                      "span": max(end - start, 1e-12)})
     rows.sort(key=lambda row: row["downtime"])
@@ -3255,11 +3301,14 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200
                      for i in range(max_runs)}
             rows = [rows[index] for index in sorted(picks)]
     units = str(attribution.get("units") or "")
-    subtitle = "one row per trial, sorted by downtime; red = system down"
+    degraded = any(row.get("yellow") for row in rows)
+    states = ("green = up, amber = partly down, red = fully down" if degraded
+              else "green = up, red = fully down")
+    subtitle = f"one row per trial, sorted by downtime; {states}"
     if len(rows) < total:
         # 200 rows were drawn for 205 runs without a word
         subtitle = (f"{len(rows)} of the {total:,} runs, evenly through the "
-                    "ranking, sorted by downtime; red = system down")
+                    f"ranking, sorted by downtime; {states}")
     return ChartSpec(
         "ribbon", "Run-to-run system state", subtitle,
         f"simulated time ({units})" if units else "simulated time", "runs",
@@ -3267,7 +3316,7 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200
         caption=(f"{runs_text(len(runs))}; best {pct_sigs([1 - best, 1 - worst])[0]} up, "
                  f"worst {pct_sigs([1 - best, 1 - worst])[1]} up."),
         provenance={"runs": attribution.get("runs", len(runs)),
-                    "shown": len(rows)})
+                    "shown": len(rows), "degraded": degraded})
 
 
 #: Chart kinds whose small items `fold_small` can gather into one row or cell.

@@ -1,0 +1,76 @@
+name: Bug report
+description: Report something that did not work as expected in RAPTOR Studio.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please do not attach
+        models directly: GitHub rejects `.rbds`, `.rbd` and `.rbdz`
+        files. Zip the model (and any results archive) and attach the
+        `.zip` instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences describing the problem and its impact.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence that shows the problem.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead? Include exact error messages.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RAPTOR Studio version
+      description: Help > About shows this.
+      placeholder: "0.11.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Operating system and version.
+      placeholder: "Windows 11, macOS 15, Ubuntu 24.04, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Attachments
+      description: |
+        Drag a zipped model or screenshots here. Do not attach `.rbds`,
+        `.rbd` or `.rbdz` files — GitHub will reject them; zip them first.
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that helps reproduce or understand the problem.
+    validations:
+      required: false

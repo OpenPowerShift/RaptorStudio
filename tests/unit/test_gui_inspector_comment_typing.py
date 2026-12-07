@@ -1000,7 +1000,9 @@ def test_focus_out_flushes_a_pending_comment(win, kind, oid):
     assert v._stack.count() == 1
 
 
-def test_comment_editor_advertises_markdown(win):
+def test_comment_editor_advertises_markdown_without_a_duplicate_hint(win):
+    """The placeholder and tooltip already say Markdown is supported; the
+    extra hint line under the box was removed as visual noise."""
     from PySide6.QtWidgets import QLabel
     _show(win, "block", 5)
     edit = win._inspector._comment_edit
@@ -1008,4 +1010,4 @@ def test_comment_editor_advertises_markdown(win):
     assert "Markdown" in edit.toolTip()
     hints = [lb.text() for lb in win._inspector.findChildren(QLabel)
              if "Markdown supported" in lb.text()]
-    assert hints, "the Comment field needs a visible Markdown hint"
+    assert not hints, "the placeholder is the Markdown hint"

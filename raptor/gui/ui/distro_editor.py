@@ -163,8 +163,13 @@ class DistroEditor(QWidget):
         self._error_label.setStyleSheet(f"color: {active_colour()['warn']}")
         form.addRow(self._error_label)
         # Labels don't survive a layout teardown, so always make fresh ones.
+        # The inset matches QLineEdit's border + padding, so Mean/Std Dev
+        # line up with the parameter values above rather than sitting a
+        # few pixels left of them.
         self._stats_labels = (QLabel("—"), QLabel("—"))
         mean_lbl, sd_lbl = self._stats_labels
+        for stat_label in self._stats_labels:
+            stat_label.setContentsMargins(7, 0, 0, 0)
         # The unit is in the label (the SHOWN unit, as the numbers are), so
         # the numbers carry none: "Mean (hours): 288", not "288 (hours)".
         form.addRow(f"Mean{self._shown_suffix()}:", mean_lbl)

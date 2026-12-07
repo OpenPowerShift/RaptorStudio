@@ -53,10 +53,12 @@ class ReportStreamsMixin(_Base):
         # a result.
         choices["capacity_for_drivers"] = bool(analyses.get("capacityAnalysis"))
         try:
-            choices["event_log_runs"] = int(
-                self._current_experiment()["recording"].get(
-                    "event_log_runs", 100))
+            rec = self._current_experiment()["recording"]
+            choices["event_log_all_runs"] = bool(
+                rec.get("event_log_all_runs", True))
+            choices["event_log_runs"] = int(rec.get("event_log_runs", 100))
         except (AttributeError, KeyError, TypeError, ValueError):
+            choices["event_log_all_runs"] = True
             choices["event_log_runs"] = 100
         for key, flag, label in (
                 ("capacity_plot", "capacityAnalysis", "Capacity"),
@@ -106,13 +108,14 @@ class ReportStreamsMixin(_Base):
         if choices.get("event_log"):
             # Every run's event log, one compressed block per run in a temp
             # file: a large batch's log is millions of lines, and the Event
-            # Log tab and exports read it back a run at a time. The first
-            # `event_log_runs` runs are stored in full; later runs only feed
-            # the downtime fold (a 20,000-run batch would otherwise write
-            # hundreds of gigabytes).
+            # Log tab and exports read it back a run at a time. All runs are
+            # kept by default (the disk estimate shows the size); the cap
+            # stores only the first `event_log_runs` and later runs only
+            # feed the downtime fold.
             from raptor.core.event_log_store import EventLogStore
-            streams["event_log"] = EventLogStore(
-                keep=int(choices.get("event_log_runs", 100)))
+            keep = (None if choices.get("event_log_all_runs", True)
+                    else int(choices.get("event_log_runs", 100)))
+            streams["event_log"] = EventLogStore(keep=keep)
         if choices.get("ao_plot"):
             # The engine writes its own file header once on first sight
             # of an empty sink (`if _ao_sink is not None and not _ao_-

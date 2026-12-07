@@ -12,7 +12,7 @@ from raptor.gui.ui.qtcompat import req
 from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget, QScrollArea, QLabel, QFormLayout, QHBoxLayout, QLineEdit,
+    QWidget, QScrollArea, QFormLayout, QHBoxLayout, QLineEdit,
     QSpinBox, QDoubleSpinBox, QComboBox, QPushButton,
     QToolButton, QSizePolicy,
 )
@@ -189,17 +189,6 @@ class InspectorAnnotationMixin(_Base):
         def name_of(box) -> str:
             return box.currentText().split(": ", 1)[-1]
 
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(0, 0, 0, 0)
-        break_link = QPushButton("Break link")
-        break_link.setToolTip("Stop following the target; the annotation "
-                              "stays where it is")
-        break_link.setEnabled(anchor is not None)
-        break_link.clicked.connect(
-            lambda _c=False: self.annotation_prop_changed.emit(
-                aid, {"anchor": None}))
-        buttons.addWidget(break_link)
-
         if kind == "arrow":
             tail = combo_for(anchor and anchor.get("from_ref"), anchor and anchor.get("from"),
                              "Free")
@@ -249,10 +238,6 @@ class InspectorAnnotationMixin(_Base):
             head.currentIndexChanged.connect(commit_ends)
             fl.addRow("From:", end_row(tail, "from"))
             fl.addRow("To:", end_row(head, "to"))
-            note = ("Each end can be attached to an element or another "
-                    "annotation: it then follows it and stops at its edge. "
-                    "Pick… chooses the target by clicking it; Remove frees "
-                    "that end where it is.")
         else:
             target = combo_for(anchor and anchor.get("ref"),
                                anchor and anchor.get("target"), "Not anchored")
@@ -285,12 +270,22 @@ class InspectorAnnotationMixin(_Base):
             pick.clicked.connect(
                 lambda _checked=False: self.annotation_anchor_pick_requested
                 .emit(int(aid)))
+            break_link = QPushButton("Break link")
+            break_link.setToolTip("Stop following the target; the annotation "
+                                  "stays where it is")
+            break_link.setEnabled(anchor is not None)
+            break_link.setSizePolicy(QSizePolicy.Policy.Fixed,
+                                     QSizePolicy.Policy.Fixed)
+            break_link.clicked.connect(
+                lambda _c=False: self.annotation_prop_changed.emit(
+                    aid, {"anchor": None}))
             target_row = QWidget()
             target_layout = QHBoxLayout(target_row)
             target_layout.setContentsMargins(0, 0, 0, 0)
             target_layout.setSpacing(4)
             target_layout.addWidget(target, 1)
             target_layout.addWidget(pick)
+            target_layout.addWidget(break_link)
 
             location = QComboBox()
             for key, label in self._ANCHOR_LOCATIONS:
@@ -325,14 +320,13 @@ class InspectorAnnotationMixin(_Base):
             location.currentIndexChanged.connect(sync_gap)
             location.currentIndexChanged.connect(commit)
             gap.editingFinished.connect(commit)
-            fl.addRow("Anchored to:", target_row)
-            fl.addRow("Location:", location)
-            fl.addRow("Gap:", gap)
             offset = bool(anchor and (anchor.get("dx") or anchor.get("dy")))
             reset = QPushButton("Reset position")
             reset.setToolTip("Put the annotation back at its anchored "
                              "location (undoes where you dragged it)")
             reset.setEnabled(offset)
+            reset.setSizePolicy(QSizePolicy.Policy.Fixed,
+                                QSizePolicy.Policy.Fixed)
 
             def reset_position():
                 self.annotation_prop_changed.emit(aid, {"anchor": {
@@ -340,19 +334,15 @@ class InspectorAnnotationMixin(_Base):
                     if k not in ("dx", "dy")}})
 
             reset.clicked.connect(lambda _c=False: reset_position())
-            buttons.addWidget(reset)
-            note = ("Anchored, it moves with its target. Centre ignores the "
-                    "gap. Drag the annotation to place it where you like; "
-                    "it keeps following its target from there. Reset "
-                    "position returns it to its Location, Break link frees "
-                    "it. Use Pick on canvas… to choose the target by "
-                    "clicking it.")
-        buttons.addStretch(1)
-        fl.addRow(buttons)
-        hint = QLabel(note)
-        hint.setWordWrap(True)
-        hint.setObjectName("SectionNote")
-        fl.addRow(hint)
+            location_row = QWidget()
+            location_layout = QHBoxLayout(location_row)
+            location_layout.setContentsMargins(0, 0, 0, 0)
+            location_layout.setSpacing(4)
+            location_layout.addWidget(location, 1)
+            location_layout.addWidget(reset)
+            fl.addRow("Anchored to:", target_row)
+            fl.addRow("Location:", location_row)
+            fl.addRow("Gap:", gap)
 
     def _colour_row(self, form: QFormLayout, label: str, current,
                     on_commit, allow_none: bool = False):

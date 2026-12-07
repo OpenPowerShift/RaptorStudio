@@ -38,7 +38,7 @@ DESCRIPTIONS: dict[str, str] = {
     "phase-downtime": "Tall bars are phases with the most downtime. Check whether it lands in a critical phase.",
     "phase-cause-heatmap": "Dark cells are a cause in a phase. Shows whether the same problem hits all phases or just one.",
     "outage-anatomy": "Follows one typical outage through failure, waiting and repair. Long waits mean spares or crews.",
-    "ensemble-ribbon": "Each row is a run, coloured when down. Lines of colour in the same place mean a common time.",
+    "ensemble-ribbon": "Each row is a run: green up, amber partly down, red fully down. Lines of colour in the same place mean a common time.",
     "outage-histogram": "Most outages short and a few very long? The long tail is where to look.",
     "frequency-duration": "Each bubble is an element: how often it takes the system down against how long each outage lasts.",
     "lost-capacity-pareto": "Bars show capacity each element lost. Differs from downtime when a failure only part-stops output.",

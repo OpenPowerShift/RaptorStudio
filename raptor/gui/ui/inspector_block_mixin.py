@@ -42,7 +42,6 @@ class InspectorBlockMixin(_Base):
         def _clear_tab(self, scroll: Any) -> Any: ...
         _comment_edit: Any
         def _comment_editor(self, etype: str, oid: int, name: str, on_commit: Any) -> Any: ...
-        def _comment_markdown_hint(self, form: Any, edit: Any) -> Any: ...
         _comment_setter: Any
         def _configure_tabs(self, kind: str) -> Any: ...
         def _convert_comment_button(self, form: Any, etype: str, oid: int, edit: Any) -> Any: ...
@@ -56,11 +55,10 @@ class InspectorBlockMixin(_Base):
         def _float_row(self, form: Any, label: str, value: float, on_commit: Any, is_time: bool = ...) -> Any: ...
         def _group(self, title: str, layout: Any) -> Any: ...
         _header: PySide6.QtWidgets.QLabel
+        def _id_parent_row(self, form: Any, element_id: int, parent_id: int) -> Any: ...
         def _name_edit(self, form: Any, current_name: str, on_commit: Any) -> Any: ...
         def _phasing_group(self, layout: Any, kind: str, oid: int, phased_now: bool, entries_now: list[tuple[str, float]]) -> Any: ...
         _populating_comment: bool
-        _position_labels: Any  # None until set; really tuple | None
-        _position_source: Any  # None until set; really RBDNode | None
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _restore_tab(self) -> Any: ...
         @staticmethod
@@ -129,10 +127,6 @@ class InspectorBlockMixin(_Base):
         self._header.setText(f"Block: {block.name}  (ID {block.id})")
         self._current_block_id = block.id
         self._current_node_id = None
-        # General (with the Position labels) may not be built now: until it
-        # is, there are no labels for this block to keep up to date.
-        self._position_source = None
-        self._position_labels = None
         # Only the tab that will be shown is built now; the rest are built when the user opens them. Building all
         # seven on every canvas click was most of the lag when selecting elements.
         blocks = getattr(self, "_blocks_source", None) or {}
@@ -175,8 +169,9 @@ class InspectorBlockMixin(_Base):
         _gb, fl = self._group("Identity", layout)
         block_id = block.id
         self._name_edit(fl, block.name, lambda new_name: self.block_renamed.emit(block_id, new_name))
-        self._row(fl, "ID", block.id)
-        self._row(fl, "Parent ID", block.parent_id)
+        # ID and parent share one row: two short numbers in a wide form
+        # wasted a row each, and neither is edited here.
+        self._id_parent_row(fl, block.id, block.parent_id)
         # Legacy Raptor 7 comment (Part #, data provenance…) — editable,
         # multi-line; '~' separators from the file become line breaks.
         # Debounced like every other kind's `_comment_row`: per-key
@@ -187,20 +182,9 @@ class InspectorBlockMixin(_Base):
             "block", block.id, block.name,
             lambda txt: self._comment_setter(txt))
         fl.addRow("Comment:", self._comment_edit)
-        self._comment_markdown_hint(fl, self._comment_edit)
         self._convert_comment_button(fl, "block", block.id,
                                      self._comment_edit)
         self._tags_row(fl, "block", block.id)
-
-        _gb, fl = self._group("Position", layout)
-        self._position_source = block
-        self._position_labels = (
-            self._row(fl, "X", f"{block.x_position:.3f}"),
-            self._row(fl, "Y", f"{block.y_position:.3f}"))
-
-        _gb, fl = self._group("Connections", layout)
-        self._row(fl, "Inputs", block.connect_into_num)
-        self._row(fl, "Outputs", block.connect_out_of_num)
 
         _gb, fl = self._group("Simulation", layout)
         start = _SIM_START.get(block.sim_start_type, f"Unknown ({block.sim_start_type})")
@@ -489,56 +473,42 @@ class InspectorBlockMixin(_Base):
             lambda: self.manage_pool_requested.emit("SPARE_POOL_DATA"))
         fl.addRow(manage_pools_btn)
 
-        if st in (SparingType.SPARE_POOL, SparingType.INFINITE, SparingType.CUSTOM):
+        # Stock only exists for Custom sparing. Infinite spares never run
+        # out (there is no stock to count) and a spare pool owns its own;
+        # showing "Initial stock 100" there read as if the block held it.
+        if st == SparingType.CUSTOM:
             gb, fl = self._group("Spare Stock", layout)
-            if st == SparingType.CUSTOM:
-                # Engine reads block.init_stock only for Custom sparing
-                # (block_lifecycle's spares_remaining; cost `sic`) --
-                # editing it on a Pooled block would be a silent no-op.
-                from PySide6.QtWidgets import QSpinBox
-                spin = QSpinBox()
-                spin.setRange(0, 999_999)
-                spin.setValue(int(block.init_stock))
-                last = {"v": int(block.init_stock)}
+            from PySide6.QtWidgets import QSpinBox
+            spin = QSpinBox()
+            spin.setRange(0, 999_999)
+            spin.setValue(int(block.init_stock))
+            last = {"v": int(block.init_stock)}
 
-                def commit_init():
-                    if spin.value() != last["v"]:
-                        last["v"] = spin.value()
-                        self.block_init_stock_changed.emit(block.id,
-                                                           spin.value())
-                spin.valueChanged.connect(commit_init)
-                fl.addRow("Initial stock:", spin)
-            else:
-                hint = " (pool-managed)" if st == SparingType.SPARE_POOL \
-                    else ""
-                self._row(fl, "Initial stock", f"{block.init_stock}{hint}")
-            if st == SparingType.CUSTOM:
-                # Same CUSTOM-gating as Initial stock above -- the engine
-                # reads new_spares/new_spares_arrival for its per-block
-                # arrival queue only under Custom sparing (`pool.py`'s
-                # block-scoped spare-cycle generator); editing
-                # these for Pooled/Infinite blocks would be a no-op.
-                from PySide6.QtWidgets import QSpinBox
-                count_spin = QSpinBox()
-                count_spin.setRange(0, 999_999)
-                count_spin.setValue(int(block.new_spares))
-                interval_spin = QDoubleSpinBox()
-                interval_spin.setRange(0.0, 1e9)
-                interval_spin.setDecimals(3)
-                interval_spin.setValue(float(block.new_spares_arrival))
+            def commit_init():
+                if spin.value() != last["v"]:
+                    last["v"] = spin.value()
+                    self.block_init_stock_changed.emit(block.id, spin.value())
+            spin.valueChanged.connect(commit_init)
+            fl.addRow("Initial stock:", spin)
+            # The engine reads new_spares/new_spares_arrival for its
+            # per-block arrival queue only under Custom sparing
+            # (`pool.py`'s block-scoped spare-cycle generator).
+            count_spin = QSpinBox()
+            count_spin.setRange(0, 999_999)
+            count_spin.setValue(int(block.new_spares))
+            interval_spin = QDoubleSpinBox()
+            interval_spin.setRange(0.0, 1e9)
+            interval_spin.setDecimals(3)
+            interval_spin.setValue(float(block.new_spares_arrival))
 
-                def _commit_new_spares(bid=block.id, cs=count_spin,
-                                       ivs=interval_spin):
-                    self.block_new_spares_changed.emit(
-                        bid, [cs.value(), ivs.value()])
-                count_spin.editingFinished.connect(_commit_new_spares)
-                interval_spin.editingFinished.connect(_commit_new_spares)
-                fl.addRow("New spares/order:", count_spin)
-                fl.addRow("Arrival interval:", interval_spin)
-            else:
-                self._row(fl, "New spares/order", block.new_spares)
-                self._row(fl, "Arrival interval",
-                          f"{block.new_spares_arrival:.3f}")
+            def _commit_new_spares(bid=block.id, cs=count_spin,
+                                   ivs=interval_spin):
+                self.block_new_spares_changed.emit(
+                    bid, [cs.value(), ivs.value()])
+            count_spin.editingFinished.connect(_commit_new_spares)
+            interval_spin.editingFinished.connect(_commit_new_spares)
+            fl.addRow("New spares/order:", count_spin)
+            fl.addRow("Arrival interval:", interval_spin)
 
         if st == SparingType.SPARE_POOL:
             gb, fl = self._group("Spare Ordering", layout)

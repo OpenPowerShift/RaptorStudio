@@ -401,7 +401,7 @@ class ChartWidget(QWidget):
                 add(row.get("cause"))
         return seen
 
-    def _key_entries(self, painter: QPainter, spec: ChartSpec,
+    def _key_entries(self, painter: QPainter, spec: ChartSpec,  # noqa: C901
                      palette: dict[str, str]) -> list[tuple[str, Callable[[QRectF], None]]]:
         """(label, swatch painter) for each thing the chart's key explains."""
         def solid(colour: str) -> Callable[[QRectF], None]:
@@ -432,8 +432,16 @@ class ChartWidget(QWidget):
                         for i, node in enumerate(roots)]
         if spec.kind == "pareto" and any(_number(r.get("sem")) for r in spec.series):
             entries.append((chart_i18n.word("± 2 standard errors"), whisker))
+        # Three states, like the rest of the results surfaces: green up,
+        # amber partly down/degraded, red fully down. Only name the amber
+        # state when this result set actually has a Yellow stretch (old
+        # saved results may predate color_timeline).
+        ribbon = [("system up", "result_green"), ("system down", "result_red")]
+        if spec.provenance.get("degraded") or any(
+                row.get("yellow") for row in spec.series):
+            ribbon.insert(1, ("partly down", "result_yellow"))
         solids = {"capacity_pareto": (("lost capacity", "accent"), ("downtime", "muted")),
-                  "ribbon": (("system up", "result_green"), ("system down", "result_red"))}
+                  "ribbon": tuple(ribbon)}
         for label, key in solids.get(spec.kind, ()):
             entries.append((chart_i18n.word(label), solid(palette[key])))
         if spec.kind == "timeline":
@@ -2421,17 +2429,20 @@ class ChartWidget(QWidget):
         self._zoom_frame = frame
         r = frame.rect
         height = r.height() / len(rows)
-        up, down = QColor(palette["result_green"]), QColor(palette["result_red"])
+        up = QColor(palette["result_green"])
+        degraded = QColor(palette["result_yellow"])
+        down = QColor(palette["result_red"])
         for i, row in enumerate(rows):
             y = r.top() + i * height
             painter.fillRect(QRectF(r.left(), y, r.width(), max(1.0, height - 0.4)), up)
-            for a, b in row.get("red") or []:
-                a, b = max(float(a), start), min(float(b), end)
-                if b < a:
-                    continue                      # outside the zoomed window
-                x0, x1 = frame.x(a), frame.x(b)
-                painter.fillRect(QRectF(x0, y, max(1.0, x1 - x0),
-                                        max(1.0, height - 0.4)), down)
+            for key, colour in (("yellow", degraded), ("red", down)):
+                for a, b in row.get(key) or []:
+                    a, b = max(float(a), start), min(float(b), end)
+                    if b < a:
+                        continue                  # outside the zoomed window
+                    x0, x1 = frame.x(a), frame.x(b)
+                    painter.fillRect(QRectF(x0, y, max(1.0, x1 - x0),
+                                            max(1.0, height - 0.4)), colour)
             if row.get("name"):
                 painter.setPen(QColor(palette["text"]))
                 painter.drawText(
@@ -2733,10 +2744,12 @@ def ask_chart_path(parent, caption: str, stem: str, label: str, ext: str) -> str
 
 def ribbon_reading(rows: Sequence[dict], index: int, t: float) -> str:
     """U17: what the run-to-run chart says at time `t` on row `index`:
-    the run, whether it is up or in an outage (with its start, end and
-    length), and how many of all the runs are down at that time."""
+    the run, whether it is up, partly down or in a full outage (with its
+    start, end and length), and how many of all the runs are fully down."""
     row = rows[index]
     outage = next(((float(a), float(b)) for a, b in row.get("red") or []
+                   if float(a) <= t <= float(b)), None)
+    partly = next(((float(a), float(b)) for a, b in row.get("yellow") or []
                    if float(a) <= t <= float(b)), None)
     down = sum(1 for other in rows
                if any(float(a) <= t <= float(b) for a, b in other.get("red") or []))
@@ -2752,8 +2765,14 @@ def ribbon_reading(rows: Sequence[dict], index: int, t: float) -> str:
         return (f"{head}: {state}\n{down} of {len(rows)} hierarchies down "
                 "at this time")
     head = f"run {row.get('run', '')}{up} at {_short(t)}"
-    state = (f"down from {_short(outage[0])} to {_short(outage[1])}, "
-             f"for {_short(outage[1] - outage[0])}" if outage else "up")
+    if outage:
+        state = (f"down from {_short(outage[0])} to {_short(outage[1])}, "
+                 f"for {_short(outage[1] - outage[0])}")
+    elif partly:
+        state = (f"partly down from {_short(partly[0])} to {_short(partly[1])}, "
+                 f"for {_short(partly[1] - partly[0])}")
+    else:
+        state = "up"
     return f"{head}: {state}\n{down} of {len(rows)} runs down at this time"
 
 

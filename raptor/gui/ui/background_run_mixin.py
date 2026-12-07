@@ -860,8 +860,10 @@ class BackgroundRunMixin(_Base):
                 self._results_float_action.setEnabled(bool(report_data))
                 self._apply_hier_status(report_data)
             else:
-                overlays = (self._checked_overlay_state()
-                            if baseline_presented else None)
+                # Preserve the chosen overlay across the new result set;
+                # `_reapply_checked_overlays` restores it only when the
+                # new run still has the data (see run_mixin's note).
+                overlays = self._checked_overlay_state()
                 self._set_results_with_progress(
                     logs, eor_source, fin, report_data=report_data,
                     units=units, notes=report_notes,

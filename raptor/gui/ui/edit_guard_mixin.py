@@ -122,11 +122,24 @@ class EditGuardMixin(_Base):
                 "them; they would no longer match the model.")
             keep_btn = None
             if can_revert:
+                # ResetRole is laid out on the left (the safe way out);
+                # AcceptRole is the action the user asked for and sits on
+                # the right. The roles, not add order, decide this: Qt
+                # reorders QMessageBox buttons by role for the platform.
                 keep_btn = box.addButton(
                     "Keep results (undo this edit)",
-                    QMessageBox.ButtonRole.NoRole)
+                    QMessageBox.ButtonRole.ResetRole)
             discard_btn = box.addButton(
-                "Discard results && edit", QMessageBox.ButtonRole.YesRole)
+                "Discard results && edit", QMessageBox.ButtonRole.AcceptRole)
+            # Say "this removes results", not "this is the primary action":
+            # the app's default-button accent made it look like the safe
+            # choice. The inline style wins over QPushButton:default.
+            from raptor.gui.resources.design_tokens import active_colour
+            c = active_colour()
+            stop = c["stop"]
+            discard_btn.setStyleSheet(
+                f"QPushButton {{ background: {stop}; color: {c['surface']}; "
+                f"border-color: {stop}; }}")
             # Enter keeps what the user just did. User testing: with Keep
             # as the default, a new user who pressed Enter to dismiss the
             # box lost the edit they had just typed.

@@ -413,10 +413,19 @@ The run settings live here and nowhere else:
   "start_stats": 0.0,
   "analyses": ["weak", "cost"],       // any of "weak", "cost", "capacity"
   "importance": "none",               // "none" | "improvement" | "risk" | "both"
-  "recording": {"event_log": true, "ao_plot": false, "capacity_plot": false,
+  "recording": {"event_log": true, "event_log_all_runs": true,
+                "event_log_runs": 100,
+                "ao_plot": false, "capacity_plot": false,
                 "cost_plot": false, "ao_interval": 10.0, "cost_interval": 720.0}
 }
 ```
+
+`event_log_all_runs` (default `true`) keeps every run's event log.
+`event_log_runs` applies only when it is `false`: store the full log for the
+first N runs (0 keeps none). The logs are compressed to disk as each run
+finishes, so all-runs grows the file, not memory; the Run panel's storage
+estimate shows the expected size. Both keys are omitted when they carry
+their defaults.
 
 `importance` switches on the Annex D importance estimate: `improvement` gives
 RRW and Vesely–Fussell, `risk` gives RAW and `both` adds Birnbaum. It costs one

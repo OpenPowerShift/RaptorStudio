@@ -1508,6 +1508,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="inspector_dock_icon:text",
         checkable=True),
     CommandSpec(
+        id="view.library_toggle",
+        attr="_library_toggle_action",
+        text="Library",
+        icon="library_dock_icon:text",
+        tooltip=(
+            "Show the Part Library — reusable assemblies and part types, "
+            "tabbed beside the Model Explorer"),
+        checkable=True),
+    CommandSpec(
         id="view.fev_inspector_toggle",
         attr="_fev_inspector_toggle_action",
         text="Failure Effects",
@@ -1834,15 +1843,16 @@ LAYOUT: tuple[Page, ...] = (
                       Btn("view.show_comment_notes")), priority=4),
        Group("Panels", (Btn("view.explorer_toggle"),
                         Btn("view.inspector_toggle"),
+                        Btn("view.library_toggle"),
                         Btn("view.fev_inspector_toggle"),
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
-                        # Tags has no button here: a tenth panel toggle
-                        # adds a column and shrank View ▸ Appearance at
-                        # 1280 px. Data ▸ Tags opens it; the command stays
-                        # for command search.
-                        Btn("view.data_tables"), Btn("view.reset_layout")),
+                        # Tags and Reset Layout have no button here: ten
+                        # panel controls add a column and shrink View ▸
+                        # Appearance at 1280 px. Data ▸ Tags opens Tags;
+                        # both commands stay for command search.
+                        Btn("view.data_tables")),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with
        # Preferences large the tab did not fit 1280 px on CI fonts

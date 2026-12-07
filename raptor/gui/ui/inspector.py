@@ -353,10 +353,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         #: into the same widget slot. (The slots are a shared pool.)
         self._deferred_tabs: dict[int, object] = {}
         self._read_only = False
-        #: The live typed object and its two Position labels, so a drag or
-        #: undo can update X/Y without rebuilding the whole Inspector.
-        self._position_source = None
-        self._position_labels = None
         self._tabs.setDocumentMode(True)
         self._tabs.currentChanged.connect(self._on_tab_changed)
         self._tabs.setTabPosition(QTabWidget.TabPosition.North)
@@ -681,23 +677,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     def current_target(self) -> tuple[str, object] | None:
         """The `(kind, id)` last shown, for a caller-driven refresh."""
         return getattr(self, "_current_target", None)
-
-    def refresh_position_display(self) -> None:
-        """Show the selected block/node's CURRENT X/Y.
-
-        Geometry edits take the light `layout_changed` path (no full
-        Inspector rebuild), so without this the Position rows kept the
-        coordinates they had when the element was selected -- most visible
-        after dragging and then undoing, when the canvas moved back but the
-        panel still showed the dragged-to position."""
-        target = self.current_target()
-        source = getattr(self, "_position_source", None)
-        labels = getattr(self, "_position_labels", None)
-        if (target is None or target[0] not in ("block", "node")
-                or source is None or not labels):
-            return
-        labels[0].setText(f"{source.x_position:.3f}")
-        labels[1].setText(f"{source.y_position:.3f}")
 
     def show_block(self, block_id: int, blocks: dict | None = None):
         """Populate all block tabs from one RBDBlock."""
@@ -1034,13 +1013,6 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         self.show_multi("block", ids, source, view)
 
     def _clear_tab(self, scroll: QScrollArea):
-        if scroll is getattr(self, "_scroll_general", None):
-            # The Position labels live on General and die with it. A block
-            # selected while another tab is open builds General only when
-            # it is opened, so a kept reference would point at deleted
-            # labels (and the previous element) until then.
-            self._position_source = None
-            self._position_labels = None
         w = scroll.widget()
         if w is None:
             return

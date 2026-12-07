@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.command_table import BACKSTAGE, BACKSTAGE_ACTIONS
+from raptor.gui.file_reveal import reveal_in_file_manager
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import (
     TYPE, active_colour, px as _scaled)
@@ -466,6 +467,11 @@ class Backstage(QWidget):
             btn.setToolTip(path)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda _c=False, p=path: self._open_path(p))
+            btn.setContextMenuPolicy(
+                Qt.ContextMenuPolicy.CustomContextMenu)
+            btn.customContextMenuRequested.connect(
+                lambda pos, p=path, b=btn: self._recent_menu(
+                    p, b.mapToGlobal(pos)))
             self._home_recent.addWidget(btn)
 
     def _open_path(self, path: str) -> None:
@@ -704,12 +710,23 @@ class Backstage(QWidget):
         if item is None:
             return
         path = item.data(NAME, Qt.ItemDataRole.UserRole)
+        self._recent_menu(
+            path, self._list.viewport().mapToGlobal(pos), item)
+
+    def _recent_menu(self, path: str, global_pos,
+                     item: QTreeWidgetItem | None = None) -> None:
+        """The recent-file menu, shared by the Recent page and the Home
+        rows. "Show in File Manager" is the one action that helps when the
+        file moved or its folder is what you need."""
         menu = QMenu(self)
-        menu.addAction("Open", lambda: self._open_item(item))
+        menu.addAction("Open", lambda: self._open_item(item) if item is not None
+                       else self._open_path(path))
+        menu.addAction("Show in File Manager",
+                       lambda: reveal_in_file_manager(path))
         menu.addAction("Remove from list", lambda: self._forget(path))
         menu.addSeparator()
         menu.addAction("Clear the whole list", self._clear_all)
-        menu.popup(self._list.viewport().mapToGlobal(pos))
+        menu.popup(global_pos)
 
     def _forget(self, path: str) -> None:
         self._win._forget_recent(path)

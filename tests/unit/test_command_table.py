@@ -38,6 +38,9 @@ OFF_RIBBON = {
     # Preferences and command search; a fourth toggle under Zoom and Show
     # added a column and shrank View ▸ Appearance at 1280 px on CI fonts.
     "view.state_legend",
+    # Command search. The Panels group keeps nine controls so the new
+    # Library toggle fits at 1280 px; Reset Layout is not a panel switch.
+    "view.reset_layout",
     # The canvas menu's Duplicate submenu and shortcuts (Ctrl+Alt+D,
     # Ctrl+Shift+V); on the ribbon they pushed Build off a 1280 px window.
     "home.duplicate_parallel", "home.array", "home.paste_data",

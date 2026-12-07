@@ -12,9 +12,10 @@ from raptor.api.insight.charts import ChartSpec
 
 
 def _spec() -> ChartSpec:
-    rows = [{"run": 1, "start": 0.0, "end": 100.0, "span": 100.0, "downtime": 0.0, "red": []},
+    rows = [{"run": 1, "start": 0.0, "end": 100.0, "span": 100.0, "downtime": 0.0,
+             "red": [], "yellow": [[20.0, 30.0]]},
             {"run": 2, "start": 0.0, "end": 100.0, "span": 100.0, "downtime": 10.0,
-             "red": [[40.0, 50.0]]}]
+             "red": [[40.0, 50.0]], "yellow": []}]
     return ChartSpec("ribbon", "Run-to-run system state", "", "time", "runs", series=rows)
 
 
@@ -24,6 +25,8 @@ def test_the_reading_names_the_outage_and_the_share_of_runs_down():
     text = ribbon_reading(rows, 1, 45.0)
     assert text.startswith("run 2 (90 % up) at 45: down from 40 to 50, for 10")
     assert "1 of 2 runs down at this time" in text
+    partly = ribbon_reading(rows, 0, 25.0)
+    assert "partly down from 20 to 30" in partly
     assert ribbon_reading(rows, 0, 45.0).startswith("run 1 (100 % up) at 45: up")
 
 

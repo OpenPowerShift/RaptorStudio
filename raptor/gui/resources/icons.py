@@ -307,7 +307,9 @@ def event_icon(colour: str) -> QIcon:
         f = QFont("sans-serif", 20)
         f.setBold(True)
         p.setFont(f)
-        p.drawText(7, 4, 34, 34, Qt.AlignmentFlag.AlignCenter, "E")
+        # Same rect as the rounded square, so the glyph is centred in it
+        # (the old y=4 lifted it three pixels).
+        p.drawText(7, 7, 34, 34, Qt.AlignmentFlag.AlignCenter, "E")
     return _icon("event", colour, draw)
 
 
@@ -2537,20 +2539,23 @@ def report_issue_icon(colour: str) -> QIcon:
 
 
 def model_info_icon(colour: str) -> QIcon:
-    """Project Settings: a sheet with a gear corner -- settings OF the
-    model, distinct from the app's Preferences."""
+    """Project Settings: a sheet with a gear -- settings OF the model,
+    distinct from the app's Preferences."""
     def draw(p: QPainter, c: QColor):
         _stroke(p, c, 3)
         _page(p, c, 6, 4, 26, 36)
         import math
+        # Gear centred on the sheet (the page spans x 6..32, y 4..40), not
+        # hung off its bottom-right corner.
+        cx, cy = 19.0, 22.0
         p.setPen(_pen(c, 3))
         p.setBrush(QColor(0, 0, 0, 0))
-        p.drawEllipse(QPointF(35, 34), 6, 6)
+        p.drawEllipse(QPointF(cx, cy), 5.5, 5.5)
         for a in range(0, 360, 60):
-            x1 = 35 + 7.5 * math.cos(math.radians(a))
-            y1 = 34 + 7.5 * math.sin(math.radians(a))
-            x2 = 35 + 11 * math.cos(math.radians(a))
-            y2 = 34 + 11 * math.sin(math.radians(a))
+            x1 = cx + 7 * math.cos(math.radians(a))
+            y1 = cy + 7 * math.sin(math.radians(a))
+            x2 = cx + 10 * math.cos(math.radians(a))
+            y2 = cy + 10 * math.sin(math.radians(a))
             p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
     return _icon("modelinfo", colour, draw)
 

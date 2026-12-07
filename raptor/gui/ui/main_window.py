@@ -1490,6 +1490,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Ribbon View > Docks toggles, kept in sync with the docks' own X
         # buttons in both directions.
         self._setup_dock_toggle(self._explorer_toggle_action, self._explorer_dock)
+        self._setup_tab_dock_toggle(self._library_toggle_action,
+                                    self._library_dock)
         self._setup_dock_toggle(self._inspector_toggle_action, self._inspector_dock)
         self._setup_dock_toggle(self._fev_inspector_toggle_action, self._fev_inspector_dock,
                                 manage_enabled=False)
@@ -1564,6 +1566,36 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Startup is an unrun model: Inspector front, Live Log parked
         # until a step session exists.
         self._reset_right_docks()
+
+    def _setup_tab_dock_toggle(self, action, dock) -> None:
+        """A View ▸ Panels toggle for a dock tabbed beside another.
+
+        The generic `_setup_dock_toggle` collapses the whole left slot
+        (a rotated stub), which is right for the Explorer but wrong for
+        its Part Library tab: unchecking the library must hide that tab,
+        not the Explorer too. A tabified dock can just be hidden/shown.
+        """
+        def sync(_visible=None) -> None:
+            open_ = bool(dock.isVisible()
+                         and not dock.widget().isHidden())
+            action.blockSignals(True)
+            action.setChecked(open_)
+            action.blockSignals(False)
+
+        def toggle(checked: bool) -> None:
+            if checked:
+                dock.show()
+                dock.raise_()
+            else:
+                dock.hide()
+            sync()
+
+        action.toggled.connect(toggle)
+        dock.visibilityChanged.connect(sync)
+        if self._dock_state_sync is None:
+            self._dock_state_sync = {}
+        self._dock_state_sync[dock] = sync
+        sync()
 
     #: `(dock attribute, icons.py factory, colour token)` for every dock
     #: that appears in a tab strip or a title bar.
@@ -2549,9 +2581,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         model."""
         self._dirty = True
         self._update_title()
-        # The canvas moved but the Inspector is not rebuilt on the light
-        # path; keep its Position rows in step (notably after undo/redo).
-        self._inspector.refresh_position_display()
         self._schedule_stack_check()
 
     def _schedule_stack_check(self) -> None:
@@ -2721,7 +2750,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 is None for layer in LAYERS}
         # A new result set invalidates every previous overlay: clear the
         # canvas before re-enabling/disabling actions, never leave old
-        # gauges/fills/tooltips behind.
+        # gauges/fills/tooltips behind. The caller may then reapply the
+        # one the user had on (`_reapply_checked_overlays`) if the new
+        # results still carry its data.
         self._diagram_dock.view.clear_result_overlays()
         self._cost_spread = False
         for attr, ok in have.items():
@@ -2835,13 +2866,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 for attr in self._OVERLAY_ACTION_ATTRS}
 
     def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None:
-        """Restore the overlays a same-run refresh cleared off the canvas.
+        """Restore the overlays a result refresh cleared off the canvas.
 
-        `_sync_overlay_actions` clears every overlay because a NEW result
-        set invalidates them. When the refresh is only the baseline being
-        completed with its Importance data, the numbers the user is looking
-        at are unchanged -- throwing away their Weak Link/Capacity view is
-        not a new-run decision.
+        `_sync_overlay_actions` clears every overlay because a new result
+        set invalidates the old numbers. This puts back the one the user
+        was looking at only where the new run still produced that data
+        (`action.isEnabled()`), so a Weak Link view survives an ordinary
+        re-run and quietly goes away when the analysis was switched off.
         """
         if not state:
             return
@@ -3411,14 +3442,33 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         buttons = QHBoxLayout()
         ok = QPushButton("OK")
         cancel = QPushButton("Cancel")
-        cancel.clicked.connect(dlg.reject)
+        before = v.transform().m11()
+        before_user_zoomed = v._user_zoomed
+        accepted = {"ok": False}
+
+        # Preview live: the old dialog changed nothing until OK, so a
+        # value that looked accepted but was not (or a value equal to the
+        # current one) read as "Zoom % does not change the view". Seeing
+        # the canvas respond while the box is open makes the control
+        # legible; Cancel puts the old zoom back.
+        spin.valueChanged.connect(
+            lambda value: v.set_zoom_percent(float(value)))
+
+        def restore():
+            if accepted["ok"]:
+                return
+            v.set_zoom_percent(before * 100.0)
+            v._user_zoomed = before_user_zoomed
 
         def accept():
+            accepted["ok"] = True
             if v.set_zoom_percent(spin.value()):
                 self._statusbar.showMessage(
                     f"Zoom set to {v.zoom_percent()}%", 4000)
             dlg.accept()
         ok.clicked.connect(accept)
+        cancel.clicked.connect(dlg.reject)
+        dlg.rejected.connect(restore)
         buttons.addStretch(1)
         buttons.addWidget(cancel)
         buttons.addWidget(ok)
