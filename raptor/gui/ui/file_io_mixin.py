@@ -85,8 +85,10 @@ class FileIoMixin(_Base):
         _dirty: bool
         _dock_extents_at_load_start: Any  # really dict[Any, Any] | None
         def _ensure_validation_timer(self) -> Any: ...
+        def _ensure_status_bar_visible(self) -> Any: ...
         _explorer: raptor.gui.ui.explorer.ExplorerDock
         def _find_combo_refresh(self, _filter_text: str = ...) -> Any: ...
+        def _fit_status_readouts(self) -> Any: ...
         def _give_canvas_room(self, *, force: bool = ...) -> Any: ...
         def _hide_phase_labels(self) -> None: ...
         _inspector: raptor.gui.ui.inspector.InspectorDock
@@ -1608,6 +1610,12 @@ class FileIoMixin(_Base):
         else:
             self._clear_archive_results_temp()
         self._update_results_indicator()
+        # Restoring results can grow the Results dock's minimum height and
+        # add/remove status items after the window was last laid out. On a
+        # maximised window no resize follows to trigger the usual self-heal,
+        # so ask for one here: the status bar must stay visible and sized.
+        QTimer.singleShot(0, self, self._ensure_status_bar_visible)
+        QTimer.singleShot(0, self, self._fit_status_readouts)
         return shown
 
 

@@ -4722,6 +4722,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._run_progress.setVisible(True)
         self._run_progress_label.setVisible(True)
         self._statusbar.showMessage("Processing results…")
+        fit = getattr(self, "_fit_status_readouts", None)
+        if fit is not None:
+            fit()
         QApplication.processEvents(
             QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
         try:
@@ -4735,6 +4738,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 self._run_progress_label.setText("100%")
                 self._run_progress.setVisible(False)
                 self._run_progress_label.setVisible(False)
+            fit = getattr(self, "_fit_status_readouts", None)
+            if fit is not None:
+                fit()
         return True, result
 
     def _set_results_with_progress(self, *args, follow_up: bool = False,

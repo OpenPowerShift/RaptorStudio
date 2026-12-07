@@ -12,6 +12,7 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QDockWidget,
+    QWidget,
 )
 
 from raptor.gui.resources.design_tokens import (
@@ -530,6 +531,10 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         self._update_dock_max_heights()
         QTimer.singleShot(0, self._ensure_status_bar_visible)
         self._fit_status_readouts()
+        # The bar itself is laid out after this event; re-fit once it has
+        # its new width so a maximise does not leave the readouts measured
+        # against the old one.
+        QTimer.singleShot(0, self, self._fit_status_readouts)
         QTimer.singleShot(0, self._apply_compact_layout)
 
     def _apply_compact_layout(self) -> None:
@@ -577,18 +582,56 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
             pass
 
     def _fit_status_readouts(self) -> None:
-        """Show the status-bar run readouts only when there is room."""
+        """Show the status-bar run readouts only when there is room.
+
+        The readouts are the only status-bar item that can step aside.
+        Their fixed-width cells cannot shrink gracefully, so when anything
+        else on the bar needs the width -- a run clock, a temporary
+        message, or a save/load progress bar and its file name -- they hide
+        whole rather than being squeezed and cut. They come back as soon
+        as the extra item is gone.
+        """
         ro = getattr(self, "_readouts", None)
-        if ro is not None:
-            temporary = bool(getattr(self._statusbar, "_temporary", False))
-            allowed = self.width() >= 1200 and not temporary
-            # A running batch's clock comes first: when its numbers and
-            # estimate cannot fit beside the readouts, the readouts step
-            # aside rather than be squeezed (`_fit_run_clock`).
-            fit_clock = getattr(self, "_fit_run_clock", None)
-            if fit_clock is not None:
-                allowed = fit_clock(allowed)
-            ro.setVisible(allowed)
+        if ro is None:
+            return
+        try:
+            # A deferred fit can outlive the window (tests close windows
+            # while a queued singleShot is still pending).
+            width = self.width()
+        except RuntimeError:
+            return
+        bar = self._statusbar
+        temporary = bool(getattr(bar, "_temporary", False))
+        allowed = width >= 1200 and not temporary
+        # A running batch's clock comes first: when its numbers and
+        # estimate cannot fit beside the readouts, the readouts step
+        # aside rather than be squeezed (`_fit_run_clock`).
+        fit_clock = getattr(self, "_fit_run_clock", None)
+        if fit_clock is not None:
+            allowed = fit_clock(allowed)
+        if allowed:
+            # The clock is fitted above; everything else the bar shows
+            # keeps its width and can arrive after the window was sized to
+            # the readouts -- most visibly the save/load progress bar
+            # added while an archive is opening or saving. Measure it here
+            # so the readouts step aside instead of the bar squeezing
+            # their cells (they are fixed-width and would be cut).
+            used = 0
+            for child in bar.children():
+                if (child is ro
+                        or child is getattr(self, "_run_clock", None)
+                        or not isinstance(child, QWidget)
+                        or child.isWindow()
+                        or not child.isVisibleTo(bar)):
+                    continue
+                # 6 px: the bar's spacing between items.
+                used += child.sizeHint().width() + 6
+            message = bar.currentMessage()
+            if message and not temporary:
+                used += bar.fontMetrics().horizontalAdvance(message) + 6
+            if ro.sizeHint().width() + used > bar.contentsRect().width():
+                allowed = False
+        ro.setVisible(allowed)
 
     def resizeDocks(self, docks, sizes, orientation) -> None:
         """Mark a size choice made outside this window's own layout code.

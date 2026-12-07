@@ -312,6 +312,37 @@ def test_a_temporary_message_covers_the_clock_and_the_next_tick_clears_it(win):
     assert win._run_clock.text() == "Run 1 of 10 · t = 2.000 · Running (1 core)"
 
 
+def test_a_load_progress_bar_steps_the_readouts_aside_instead_of_squeezing(
+        win):
+    """Opening an archive adds its progress bar while the window is
+    already sized. On a bar that was just wide enough the fixed-width
+    readouts used to be squeezed and cut; they now step aside whole while
+    the progress row is there and return when the load ends."""
+    from raptor.gui.ui.save_progress import SaveProgressBar, _WindowHost
+    bar = win._statusbar
+    bar.clearMessage()
+    win.resize(1200, 900)
+    _settle()
+    ro = win._readouts
+    assert ro.isVisibleTo(bar)
+    assert ro.width() >= ro.sizeHint().width()
+
+    progress = SaveProgressBar("a-long-archive-name.rbdz", kind="load")
+    host = _WindowHost(win)
+    host.add_progress_widget(progress)
+    progress.show()
+    _settle()
+    # Never present but narrower than its own fixed cells; stepping aside
+    # is the intended outcome when the row has no room.
+    assert not ro.isVisibleTo(bar)
+
+    host.remove_progress_widget(progress)
+    progress.deleteLater()
+    _settle()
+    assert ro.isVisibleTo(bar)
+    assert ro.width() >= ro.sizeHint().width()
+
+
 def test_tabular_figures_make_every_digit_the_same_width():
     """With a font whose digits are proportional by default (Cantarell's
     are), the `tnum` feature evens them out."""

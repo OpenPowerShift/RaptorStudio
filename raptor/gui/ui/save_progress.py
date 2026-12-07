@@ -281,11 +281,28 @@ class _WindowHost:
     def __getattr__(self, name: str) -> Any:
         return getattr(self.window, name)
 
+    def _refit_status_readouts(self) -> None:
+        """Let the status bar re-decide whether its readouts fit.
+
+        The save/load progress bar joins the permanent row while the work
+        runs; at widths where the row was already full it takes room the
+        fixed-width readouts would otherwise be squeezed into. The widget
+        is shown just after it is added, so measure again once the bar has
+        laid it out.
+        """
+        fit = getattr(self.window, "_fit_status_readouts", None)
+        if fit is None:
+            return
+        fit()
+        QTimer.singleShot(0, self.window, fit)
+
     def add_progress_widget(self, w: QWidget) -> None:
         self.window._statusbar.addPermanentWidget(w)
+        self._refit_status_readouts()
 
     def remove_progress_widget(self, w: QWidget) -> None:
         self.window._statusbar.removeWidget(w)
+        self._refit_status_readouts()
 
     def show_hint(self, text: str) -> None:
         self.window._statusbar.showMessage(text, 3000)
