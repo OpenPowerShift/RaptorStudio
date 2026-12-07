@@ -321,6 +321,9 @@ class _LinkItem(QGraphicsPathItem):
         """
         if grip not in self._grips:
             self._grips.append(grip)
+        # A restore arrives in reverse order; sort by the point's place in
+        # the route so the zig-zag is the one that was removed.
+        self._grips.sort(key=lambda g: getattr(g, "_order", 0))
         if getattr(grip, "_active", True):
             self._update_route()
 
@@ -379,15 +382,21 @@ class _LinkItem(QGraphicsPathItem):
         # (Auto Layout puts one at each end of a band hand-over) says which
         # side the link leaves or enters by. The crossing check below would
         # otherwise flip that port to avoid the straight line it assumes.
-        active = [g.pos() for g in self._grips
-                  if isValid(g) and getattr(g, "_active", True)]
-        pinned = False
+        active_items = [g for g in self._grips
+                        if isValid(g) and getattr(g, "_active", True)]
+        active = [g.pos() for g in active_items]
+        # A routing point moves the elbow, not the connection: the ports
+        # keep the sides the link would use without it. Choosing a side
+        # from the grip's position made dragging one across a block swap
+        # the port to the opposite edge, which read as "the link moved to
+        # a different block".
+        pinned = bool(active)
         if active:
-            # Each end leaves/enters by the side that faces the routing
-            # point next to it: directly beside the element it pins that
-            # edge, otherwise the same facing rule every link uses, with a
-            # little stickiness so dragging a point across a boundary does
-            # not make the end flicker between two sides.
+            # Each end leaves/enters by the side that faces its routing
+            # point (with stickiness so dragging across a boundary does not
+            # flicker). The path between the points is orthogonal (see the
+            # path build below), so a dog-leg no longer turns the whole
+            # link into a diagonal.
             prev_out, prev_in = self._grip_sides
             out_side = (self._side_beside(from_item, active[0])
                         or self._sticky_side(from_item, active[0], prev_out))
@@ -398,7 +407,6 @@ class _LinkItem(QGraphicsPathItem):
             p0 = self._port_point(from_item, exit_side)
             entry = in_side
             p3 = self._port_point(to_item, entry)
-            pinned = True
         else:
             self._grip_sides = (None, None)
         for _ in range(0 if pinned else 3):
@@ -437,12 +445,37 @@ class _LinkItem(QGraphicsPathItem):
         self.prepareGeometryChange()
         self._p0, self._p3 = p0, p3
         path = QPainterPath(p0)
-        if grips:
+        if grips and active_items and all(
+                getattr(g, "_handover", False) for g in active_items):
+            # Band hand-over: the points are placed so the straight run
+            # through them is already orthogonal (stub, run, stub).
             tip_from = p0
             for point in grips:
                 path.lineTo(point)
                 tip_from = point
             path.lineTo(p3)
+        elif grips:
+            # Route orthogonally through the routing points: a dog-leg is
+            # a right-angled detour, not a straight diagonal through the
+            # grip. The final leg enters the target's port square-on, and
+            # the first leaves the source's, so the ports stay put.
+            pts: list[QPointF] = []
+            prev = p0
+            for point in grips:
+                if abs(point.x() - prev.x()) > 0.5:
+                    pts.append(QPointF(point.x(), prev.y()))
+                if abs(point.y() - prev.y()) > 0.5:
+                    pts.append(QPointF(point.x(), point.y()))
+                prev = point
+            if entry in ("left", "right"):
+                if abs(prev.x() - p3.x()) > 0.5:
+                    pts.append(QPointF(prev.x(), p3.y()))
+            elif abs(prev.y() - p3.y()) > 0.5:
+                pts.append(QPointF(p3.x(), prev.y()))
+            pts.append(p3)
+            for point in pts:
+                path.lineTo(point)
+            tip_from = pts[-2] if len(pts) >= 2 else p0
         elif route is None:             # straight, or the router gave up
             tip_from = p0
             path.lineTo(p3)
@@ -1010,11 +1043,18 @@ class _RouteGripItem(QGraphicsEllipseItem):
     HIT_RADIUS = 9.0
 
     def __init__(self, link: _LinkItem, point: QPointF, *, entry_id: int,
-                 active: bool = True):
+                 active: bool = True, order: int = 0,
+                 handover: bool = False):
         r = self.RADIUS
         super().__init__(-r, -r, 2 * r, 2 * r)
         self._link = link
         self._entry_id = int(entry_id)
+        #: Where this point sits in the link's zig-zag. Undo restores the
+        #: points in reverse, so insertion order alone reversed the route.
+        self._order = int(order)
+        #: An Auto Layout band hand-over: its points say which sides the
+        #: link must leave and enter by, so the run between bands is short.
+        self._handover = bool(handover)
         #: A freshly inserted point sits on the unchanged link until the
         #: user actually drags it. Saved points start active so reopening
         #: a drawing keeps the dog-leg.
@@ -1044,6 +1084,27 @@ class _RouteGripItem(QGraphicsEllipseItem):
     def boundingRect(self):
         h = self.HIT_RADIUS + 1.0
         return QRectF(-h, -h, 2 * h, 2 * h)
+
+    def paint(self, painter, option, widget=None):
+        """Draw the dot at a size that reads against the elements.
+
+        The item ignores the view transform so its *hit area* stays
+        grabbable at any zoom, but that also kept the dot at a fixed ten
+        pixels while the whole diagram shrank: zoomed out, a routing point
+        loomed larger than the blocks it routes between. Shrink the drawn
+        dot with the zoom below the nominal scale (the hit area is
+        unchanged)."""
+        view = self.scene().views()[0] if self.scene() is not None \
+            and self.scene().views() else None
+        scale = abs(view.transform().m11()) if view is not None else 1.0
+        factor = max(0.4, min(1.0, scale / 0.6))
+        if factor >= 0.999:
+            super().paint(painter, option, widget)
+            return
+        painter.save()
+        painter.scale(factor, factor)
+        super().paint(painter, option, widget)
+        painter.restore()
 
     def itemChange(self, change, value):
         if (change == QGraphicsItem.GraphicsItemChange.ItemPositionChange

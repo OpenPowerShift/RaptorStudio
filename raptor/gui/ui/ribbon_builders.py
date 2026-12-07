@@ -690,7 +690,8 @@ class RibbonBuilders(_Base):
             "Max band: the most elements, one after another along the "
             "flow, that Auto Layout puts in one band before it starts a new "
             "band. Parallel branches share a place; Start and End markers "
-            "do not count. Auto: wrap at Raptor's canvas width.")
+            "do not count. Auto: choose a band width that keeps the diagram "
+            "readable instead of one very wide row.")
         self._layout_columns_spin.setRange(0, 64)
         self._layout_columns_spin.setSpecialValueText("Auto")
         self._layout_columns_spin.setValue(int(

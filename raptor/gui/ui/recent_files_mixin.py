@@ -177,6 +177,32 @@ class RecentFilesMixin(_Base):
         return [p for p in settings.get_list(self._RECENT_KEY)
                 if os.path.exists(p)]
 
+    def _copy_path_to_clipboard(self, path: str | None, label: str) -> None:
+        """Put `path` on the system clipboard and say so in the status bar.
+
+        One helper for the recent-file menu and the command palette: the
+        two write the same text, and the palette has no recent row to carry
+        the path, so it passes the current file instead."""
+        if not path:
+            self._statusbar.showMessage(
+                f"No {label.casefold()} to copy — save the model first", 5000)
+            return
+        QApplication.clipboard().setText(str(path))
+        self._statusbar.showMessage(f"{label} copied: {path}", 5000)
+
+    def _copy_current_file_path(self) -> None:
+        self._copy_path_to_clipboard(self._current_file, "File path")
+
+    def _copy_current_folder_path(self) -> None:
+        folder = os.path.dirname(self._current_file) if self._current_file else ""
+        self._copy_path_to_clipboard(folder, "Folder path")
+
+    def _copy_recent_file_path(self, path: str) -> None:
+        self._copy_path_to_clipboard(path, "File path")
+
+    def _copy_recent_folder_path(self, path: str) -> None:
+        self._copy_path_to_clipboard(os.path.dirname(path), "Folder path")
+
     def _remember_recent(self, path: str):
         if not path:
             return

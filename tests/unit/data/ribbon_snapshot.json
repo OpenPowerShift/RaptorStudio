@@ -385,6 +385,26 @@
    "text": "Copy",
    "tooltip": "Copy the selected elements.\n\nUnavailable: open or create a model first."
   },
+  "_copy_folder_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Copy Folder Path",
+   "tooltip": "Copy the folder this model is saved in to the clipboard.\n\nUnavailable: this model has not been saved yet \u2014 use Save As."
+  },
+  "_copy_path_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Copy File Path",
+   "tooltip": "Copy this model's full file path to the clipboard.\n\nUnavailable: this model has not been saved yet \u2014 use Save As."
+  },
   "_copy_view_action": {
    "checkable": false,
    "checked": false,
@@ -1969,6 +1989,8 @@
    "_compare_action": false,
    "_connect_tool": false,
    "_copy_action": false,
+   "_copy_folder_action": false,
+   "_copy_path_action": false,
    "_copy_view_action": false,
    "_cost_overlay_action": false,
    "_cut_action": false,
@@ -2153,6 +2175,8 @@
    "_compare_action": true,
    "_connect_tool": true,
    "_copy_action": false,
+   "_copy_folder_action": true,
+   "_copy_path_action": true,
    "_copy_view_action": true,
    "_cost_overlay_action": false,
    "_cut_action": false,
@@ -2337,6 +2361,8 @@
    "_compare_action": false,
    "_connect_tool": false,
    "_copy_action": false,
+   "_copy_folder_action": false,
+   "_copy_path_action": false,
    "_copy_view_action": false,
    "_cost_overlay_action": false,
    "_cut_action": false,

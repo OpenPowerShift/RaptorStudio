@@ -671,10 +671,15 @@ class _AnnoRect(_ShapeTextMixin, _AnnotationBase, QGraphicsRectItem):
         # Once selected, grab from anywhere inside -- a filled shape is
         # naturally dragged from its middle. While unselected only the
         # perimeter band hits, so clicks still fall through to any
-        # element underneath (see _perimeter_shape's own comment).
+        # element underneath (see _perimeter_shape's own comment) -- but a
+        # caption is the user's text, and clicking it must select the shape
+        # and double-click must edit it, not reach a block behind.
         if self.isSelected():
             return path
-        return self._perimeter_shape(path)
+        hit = self._perimeter_shape(path)
+        if str(self.props.get("text") or "").strip():
+            hit.addRect(self._caption_box())
+        return hit
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)
@@ -699,10 +704,14 @@ class _AnnoEllipse(_ShapeTextMixin, _AnnotationBase, QGraphicsEllipseItem):
         path = QPainterPath()
         path.addEllipse(self.rect())
         # Selected -> full interior; unselected -> perimeter only (see
-        # _AnnoRect.shape's own comment).
+        # _AnnoRect.shape's own comment), plus the caption area when there
+        # is text, which the user must be able to click and edit.
         if self.isSelected():
             return path
-        return self._perimeter_shape(path)
+        hit = self._perimeter_shape(path)
+        if str(self.props.get("text") or "").strip():
+            hit.addRect(self._caption_box())
+        return hit
 
     def paint(self, painter, option, widget=None):
         super().paint(painter, _anno_unselected_option(option), widget)

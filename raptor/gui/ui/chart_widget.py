@@ -62,6 +62,38 @@ _SCORECARD_FOOT = {
 }
 
 
+def _ribbon_coverage(intervals, n: int, t0: float, t1: float) -> list[float]:
+    """Time share of each of `n` pixel columns covered by `intervals`.
+
+    Sub-pixel outages contribute their true fraction instead of being
+    widened to a pixel, and overlapping slivers in one column add up (a
+    column can never be more than fully covered)."""
+    cov = [0.0] * n
+    span = t1 - t0
+    if span <= 0:
+        return cov
+    for pair in intervals or []:
+        try:
+            a, b = float(pair[0]), float(pair[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        a, b = max(a, t0), min(b, t1)
+        if b <= a:
+            continue
+        lo = (a - t0) / span * n
+        hi = (b - t0) / span * n
+        i0 = max(0, min(n - 1, int(lo)))
+        i1 = max(0, min(n - 1, math.ceil(hi) - 1))
+        if i0 == i1:
+            cov[i0] = min(1.0, cov[i0] + hi - lo)
+            continue
+        cov[i0] = min(1.0, cov[i0] + (i0 + 1 - lo))
+        for j in range(i0 + 1, i1):
+            cov[j] = 1.0
+        cov[i1] = min(1.0, cov[i1] + (hi - i1))
+    return cov
+
+
 @dataclass
 class _Frame:
     """A plot rectangle and the data range it maps."""
@@ -2435,15 +2467,9 @@ class ChartWidget(QWidget):
         down = QColor(palette["result_red"])
         for i, row in enumerate(rows):
             y = r.top() + i * height
-            painter.fillRect(QRectF(r.left(), y, r.width(), max(1.0, height - 0.4)), up)
-            for key, colour in (("yellow", degraded), ("red", down)):
-                for a, b in row.get(key) or []:
-                    a, b = max(float(a), start), min(float(b), end)
-                    if b < a:
-                        continue                  # outside the zoomed window
-                    x0, x1 = frame.x(a), frame.x(b)
-                    painter.fillRect(QRectF(x0, y, max(1.0, x1 - x0),
-                                            max(1.0, height - 0.4)), colour)
+            self._paint_ribbon_row(
+                painter, frame, r, y, max(1.0, height - 0.4), row,
+                up, degraded, down)
             if row.get("name"):
                 painter.setPen(QColor(palette["text"]))
                 painter.drawText(
@@ -2466,6 +2492,56 @@ class ChartWidget(QWidget):
                      ribbon_reading(rows, index, frame.value_at_x(px)))]
 
         self._probe = (frame, read)
+
+    @staticmethod
+    def _paint_ribbon_row(painter: QPainter, frame: _Frame, rect: QRectF,
+                          y: float, height: float, row: dict,
+                          up: QColor, degraded: QColor, down: QColor) -> None:
+        """One trial's row, rasterised at the plot's pixel resolution.
+
+        A run 98 % up can carry hundreds of outages, each a fraction of a
+        pixel wide at a whole-run scale. Painting every one with a
+        one-pixel minimum turned those slivers into a solid red band: the
+        chart said "worst 98 % up" while looking entirely down. Each
+        pixel instead takes the time-weighted share of the states that
+        fall in it, so the ribbon's colour area matches the caption at any
+        zoom (and zooming in still shows crisp blocks)."""
+        n = max(1, round(rect.width()))
+        if not row.get("red") and not row.get("yellow"):
+            painter.fillRect(rect, up)
+            return
+        t0 = frame.value_at_x(rect.left())
+        t1 = frame.value_at_x(rect.left() + rect.width())
+        if t1 <= t0:
+            painter.fillRect(rect, up)
+            return
+        cov_red = _ribbon_coverage(row.get("red"), n, t0, t1)
+        cov_yellow = _ribbon_coverage(row.get("yellow"), n, t0, t1)
+        base = (up.red(), up.green(), up.blue())
+        mid = (degraded.red(), degraded.green(), degraded.blue())
+        low = (down.red(), down.green(), down.blue())
+
+        def colour_at(i: int) -> tuple[int, int, int]:
+            red, yellow = cov_red[i], cov_yellow[i]
+            if red + yellow > 1.0:
+                total = red + yellow
+                red, yellow = red / total, yellow / total
+            green = max(0.0, 1.0 - red - yellow)
+            return (round(base[0] * green + mid[0] * yellow + low[0] * red),
+                    round(base[1] * green + mid[1] * yellow + low[1] * red),
+                    round(base[2] * green + mid[2] * yellow + low[2] * red))
+
+        start = 0
+        current = colour_at(0)
+        for px in range(1, n + 1):
+            nxt = colour_at(px) if px < n else None
+            if nxt != current:
+                painter.fillRect(
+                    QRectF(rect.left() + start, y, px - start, height),
+                    QColor(*current))
+                if nxt is None:
+                    break
+                start, current = px, nxt
 
     def _paint_drag_band(self, painter: QPainter, palette: dict[str, str],
                          rect: QRectF) -> None:

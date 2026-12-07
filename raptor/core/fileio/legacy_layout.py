@@ -230,7 +230,8 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
                                sizes=None, scale: float | None = None,
                                direction: str = "LR",
                                max_columns: int | None = None,
-                               spacing: float = 1.0):
+                               spacing: float = 1.0,
+                               auto_compact: bool = False):
     """Layered layout for ONE container, collision-refined.
 
     members: iterable of hashable keys ("kind", id); edges: (a, b)
@@ -263,7 +264,15 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
     the constrained series path.
 
     `spacing` scales every inter-element gap and band gap. 1.0 is the
-    nominal drawing; smaller values compact, larger values open it up."""
+    nominal drawing; smaller values compact, larger values open it up.
+
+    `auto_compact` (GUI Auto Layout) picks a band width from the number of
+    series layers instead of waiting for Raptor's 120-unit canvas: on a
+    long single flow that canvas fits every column, so the layout drew one
+    very wide row and the view had to zoom out until the blocks were
+    unreadable. The heuristic keeps the picture roughly 2.5 columns wide
+    per band (about a screen's aspect) and still snakes the bands, so the
+    hand-over stays a short link. An explicit `max_columns` always wins."""
     if deadline is None:
         deadline = time.monotonic() + refine_budget_s()
     if direction not in ("LR", "RL", "TB", "BT"):
@@ -308,6 +317,15 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
     by_layer: dict = {}
     for k in member_set:
         by_layer.setdefault(layer[k], []).append(k)
+    # A band width chosen from the flow's own depth: enough columns to
+    # show the series without one very wide row, and roughly a screen's
+    # 2.5:1 aspect once the bands stack. Short flows stay on one band.
+    explicit_bands = max_columns is not None
+    if (max_columns is None and auto_compact
+            and direction in ("LR", "RL")):
+        n_layers = (max(by_layer) + 1) if by_layer else 0
+        if n_layers > 8:
+            max_columns = math.ceil(math.sqrt(2.5 * n_layers))
     def kind_of(k):
         return k[0] if isinstance(k, tuple) else "block"
 
@@ -539,7 +557,7 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
     # An explicit `max_columns` keeps every band in the requested flow
     # direction; the link then returns down the leading edge (left for LR,
     # right for RL) as the deliberate Z/S the user asked for.
-    snake = max_columns is None
+    snake = not explicit_bands
     centre_of = {k: band_centre[col_band[col_of[k]]] for k in col_of}
     # Horizontal serpentine starts each short band where the previous one
     # ended, so the hand-over is a short vertical link (the Z/S bend)
@@ -813,7 +831,32 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
                      refine_budget_s())
     # snap everything to the grid (direction is already applied: flow and
     # cross axes were laid out along the requested orientation above)
-    return {k: (_snap(x), _snap(y)) for k, (x, y) in pos.items()}
+    snapped = {k: [_snap(x), _snap(y)] for k, (x, y) in pos.items()}
+    if wrapped:
+        # Two rows a fraction of a grid line apart snap onto the SAME line.
+        # The refine pass that would separate them is skipped for a
+        # wrapped layout (its band hand-overs are faults it cannot fix),
+        # so a parallel pair at a small spacing landed on one spot. Keep
+        # one and move the other to the nearest free line in its column.
+        by_column: dict[float, list] = {}
+        for k, (x, _y) in snapped.items():
+            by_column.setdefault(x, []).append(k)
+        for ks in by_column.values():
+            used: set[float] = set()
+            for k in sorted(ks, key=lambda q: snapped[q][1]):
+                y = snapped[k][1]
+                if y in used:
+                    step = GRID
+                    for n in range(1, 400):
+                        free = [c for c in (y + n * step, y - n * step)
+                                if c not in used
+                                and band_lo <= c <= band_hi]
+                        if free:
+                            y = free[0]
+                            break
+                used.add(y)
+                snapped[k][1] = y
+    return {k: (x, y) for k, (x, y) in snapped.items()}
 
 
 def _grid_rows(lo, hi):

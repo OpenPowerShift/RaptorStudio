@@ -53,7 +53,8 @@ class AutoLayoutMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
-        def _apply_route_grip(self, entry: dict, add: bool) -> None: ...
+        def _apply_route_grip(self, entry: dict, add: bool,
+                              index: int | None = ...) -> None: ...
         def _apply_scene_layout(self) -> Any: ...
         def _auto_layout_selection(self, selected: Any, members: Any, edges: Any, *, direction: str, max_columns: int | None, spacing: float, anchor: tuple[str, int] | None = ..., text: str = ...) -> None: ...
         _block_items: dict[int, raptor.gui.ui.diagram_item_core._BlockItem]
@@ -110,6 +111,13 @@ class AutoLayoutMixin(_Base):
         members, edges = self._layout_graph()
 
         selected = {k for k, it in members.items() if it.isSelected()}
+        # One selected element is not a request to lay out just that
+        # element: the user pressed Auto Layout with the canvas focused,
+        # and a lone block has no topology to lay out. Treat it as no
+        # selection and frame the whole level, as the rest of the ribbon's
+        # layout commands do.
+        if len(selected) <= 1:
+            selected = set()
         if selected and len(selected) < len(members):
             sink: Any = getattr(self, "status_message_sink", None)
             if sink is not None:
@@ -153,10 +161,16 @@ class AutoLayoutMixin(_Base):
         # leave several points sitting on top of each other after the
         # rebuild, so Auto Layout removes this level's points and draws
         # clean routes. They are restored by Undo with the positions.
-        removed_grips = [
-            dict(entry) for entry in getattr(self._rbd_ref, "link_grips", [])
-            if int(entry.get("parent", 0)) == self._current_parent]
-        for entry in removed_grips:
+        removed_grips: list[tuple[int, dict]] = []
+        _per_link: dict[int, int] = {}
+        for entry in getattr(self._rbd_ref, "link_grips", []):
+            if int(entry.get("parent", 0)) != self._current_parent:
+                continue
+            link_id = int(entry.get("link", 0))
+            order = _per_link.get(link_id, 0)
+            _per_link[link_id] = order + 1
+            removed_grips.append((order, dict(entry)))
+        for _order, entry in removed_grips:
             self._apply_route_grip(entry, False)
         self._loading = True
         # Disable drag-snap for this bulk placement: setPos() below fires
@@ -188,7 +202,8 @@ class AutoLayoutMixin(_Base):
                 pos = layout_container_positions(
                     members.keys(), edges, starts, pins=pins,
                     sizes=sizes, scale=REFERENCE_SCALE, direction=direction,
-                    max_columns=max_columns, spacing=spacing)
+                    max_columns=max_columns, spacing=spacing,
+                    auto_compact=True)
             for k, (mx, my) in pos.items():
                 if k not in moving:
                     continue
@@ -307,8 +322,9 @@ class AutoLayoutMixin(_Base):
             # rebuild cannot invalidate it. Its first redo is a no-op.
             stack.beginMacro("Auto Layout")
             try:
-                for entry in removed_grips:
-                    stack.push(RouteGripCmd(self, entry, add=False))
+                for order, entry in removed_grips:
+                    stack.push(RouteGripCmd(self, entry, add=False,
+                                            index=order))
                 stack.push(LayoutCmd(self, "Auto Layout", before,
                                      self._layout_state()))
                 if max_columns is not None:

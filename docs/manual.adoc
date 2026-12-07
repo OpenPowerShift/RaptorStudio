@@ -1115,7 +1115,7 @@ its heading always says the scope and cores (*More options: Whole model
 · 8 cores*), plus the seed and streams when they are not the default, and choosing a
 hierarchy opens it. While Animate is on the run uses one core, and the
 heading and the top line say *1 core (Animate)*. **Seed** chooses the
-random numbers: *Raptor 7 (fixed)*, *New each run* or *Number*;
+random numbers: *Fixed (Raptor 7)*, *New each run* or *Number*;
 **Streams** whether blocks share one random stream or each has its own
 for the run — see <<seeds-and-streams>>.
 
@@ -1281,7 +1281,7 @@ same marks.
 [cols="1,3",options="header"]
 |===
 |Setting |What a run does
-|Raptor 7 (fixed) |The default. Uses Raptor 7's seed table: every run of
+|Fixed (Raptor 7) |The default. Uses Raptor 7's seed table: every run of
 the same model gives the same numbers, and they match Raptor 7.
 |New each run |Draws a fresh seed every time you press *Run*, so each
 result is an independent sample. The seed is shown in the ready line

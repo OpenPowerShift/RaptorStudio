@@ -63,7 +63,7 @@ The *Seed* box under *More options* in the Run panel picks the dice:
 [cols="1,3"]
 |===
 |Setting |What it does
-|Raptor 7 (fixed) |The default: Raptor 7's own seed table. The same model
+|Fixed (Raptor 7) |The default: Raptor 7's own seed table. The same model
 always gives the same numbers, and they match Raptor 7.
 |New each run |A fresh seed every time you press *Run*. Use it to see
 how much a result moves between honest re-rolls.

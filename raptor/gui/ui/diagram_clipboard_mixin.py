@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from shiboken6 import isValid
 from PySide6.QtCore import (
-    QByteArray, QMimeData,
+    QByteArray, QMimeData, QRectF,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -175,9 +175,12 @@ class ClipboardMixin(_Base):
                             ) -> int:
         """Copy the selection and paste it one block step down-right.
 
-        Names get the next free suffix, internal links and dependencies are
-        remapped, and the whole gesture is one undo step. The clipboard is
-        untouched.
+        `offset` is a SCENE-pixel step (the canvas's unit, like
+        `array_selection`'s spacing); it is converted to the model units
+        `plan_paste` expects. Passing the pixel step straight through used
+        to move a copy by 108 MODEL units -- thousands of screen pixels at
+        a normal scale -- so it landed far outside the canvas and the
+        minimap, and dragged the derived scale with it on the next open.
         """
         if self._rbd_ref is None:
             return 0
@@ -189,12 +192,13 @@ class ClipboardMixin(_Base):
                            parent=self._current_parent)
         if not buffer:
             return 0
+        step_x, step_y = offset if offset else (BLOCK_W, BLOCK_H)
         plan = plan_paste(
             self._rbd_ref, buffer,
             {"block": self.blocks, "node": self.nodes,
              "event": self.events, "hier": self.hiers},
-            dx=offset[0] if offset else BLOCK_W,
-            dy=offset[1] if offset else BLOCK_H,
+            dx=step_x / self._scale,
+            dy=-step_y / self._scale,
             parent=self._current_parent,
             parent_level=(self.hiers[self._current_parent].level
                           if self._current_parent in self.hiers else None))
@@ -219,9 +223,14 @@ class ClipboardMixin(_Base):
         remap_dependencies(plan, keep_external=True)
         from raptor.core import tags as tag_model
         tagged = tag_model.pasted(
-            self._rbd_ref, tag_model.buffer_items(self._rbd_ref, buffer),
-            plan.id_maps)
+            self._rbd_ref, tag_model.buffer_items(self._rbd_ref, buffer)
+            + [(kind, dict(item)) for kind, item in buffer
+               if kind in ("tags", "taginfo")], plan.id_maps)
         comments = paste_special.comment_items(self._rbd_ref, buffer)
+        # An assembly saved in the Part Library carries comments as buffer
+        # items (they have no home in the element rows).
+        comments += [(kind, dict(item)) for kind, item in buffer
+                     if kind == "comment"]
         self._stack.beginMacro("Duplicate elements")
         try:
             for kind in ("block", "node", "event", "hier"):
@@ -234,6 +243,7 @@ class ClipboardMixin(_Base):
         finally:
             self._stack.endMacro()
         self._scene.clearSelection()
+        placed = QRectF()
         for kind, items in (("block", self._block_items),
                             ("node", self._node_items),
                             ("event", self._event_items),
@@ -242,6 +252,17 @@ class ClipboardMixin(_Base):
                 item = items.get(_safe_int(row.get("ID")))
                 if item is not None:
                     item.setSelected(True)
+                    rect = item.sceneBoundingRect()
+                    placed = rect if placed.isNull() else placed.united(rect)
+        # Keep the copy where the user can act on it: a duplicate at the
+        # edge of a scrolled level used to land outside the viewport, and
+        # the minimap showed it but would not select it. Panning (not
+        # zooming) only when the copy is not fully visible keeps the
+        # context of an ordinary duplicate.
+        if not placed.isNull():
+            visible = self.mapToScene(self.viewport().rect()).boundingRect()
+            if not visible.contains(placed):
+                self.centerOn(placed.center())
         return sum(len(rows) for rows in plan.new_rows.values())
 
     def array_selection(self, copies: int, direction: str,
@@ -648,12 +669,14 @@ class ClipboardMixin(_Base):
                 entry = next((a for a in getattr(self._rbd_ref, "link_grips", [])
                               if int(a.get("id", 0)) == grip._entry_id), None)
                 if entry is not None:
-                    self._stack.push(RouteGripCmd(self, entry, add=False))
+                    order = (grip._link._grips.index(grip)
+                             if grip._link is not None
+                             and grip in grip._link._grips else None)
+                    self._stack.push(RouteGripCmd(
+                        self, entry, add=False, index=order))
         sel_annos = {int(aid) for aid, it in
                      getattr(self, "_anno_items", {}).items()
                      if it.isSelected()}
-        anno_entries = [a for a in getattr(self, "annotations", [])
-                        if int(a.get("id", 0)) in sel_annos]
         # pushes one DeleteCmd that removes the underlying file rows,
         # so Save really deletes and Undo restores them.
         if self._rbd_ref is None:
@@ -669,6 +692,48 @@ class ClipboardMixin(_Base):
                        if it.isSelected()}
         dead_link_nums = {it._link_num for it in self._links
                           if it.isSelected() and it._link_num is not None}
+
+        # An annotation anchored to a deleted element goes with it. It used
+        # to stay behind and then warn "anchored to 'Block:22' but no Block
+        # with ID 22 ... no longer follows anything" -- a broken note in a
+        # file the user could not have made any other way. Chains of notes
+        # are followed to a fixed point (a note on a note).
+        annotations = list(getattr(self, "annotations", []))
+        dead_by_section = {
+            "BLOCK_DATA": dead_blocks, "NODE_DATA": dead_nodes,
+            "EVENT_DATA": dead_events}
+        dead_annos = set(sel_annos)
+
+        def _anchor_is_dead(ref: Any) -> bool:
+            text = str(ref)
+            head, _, rest = text.partition(":")
+            if head.strip().lower() == "annotation":
+                try:
+                    return int(rest.strip()) in dead_annos
+                except (TypeError, ValueError):
+                    return False
+            try:
+                from raptor.api.build import resolve_element
+                section, row = resolve_element(self._rbd_ref, ref)
+            except Exception:      # noqa: BLE001 - an unresolvable ref is not ours
+                return False
+            return _safe_int(row.get("ID")) in dead_by_section.get(section, ())
+
+        if dead_blocks or dead_nodes or dead_events:
+            from raptor.api.annotations import _annotation_refs
+            changed = True
+            while changed:
+                changed = False
+                for entry in annotations:
+                    aid = int(entry.get("id", 0) or 0)
+                    if not aid or aid in dead_annos:
+                        continue
+                    if any(_anchor_is_dead(ref)
+                           for ref in _annotation_refs(entry)):
+                        dead_annos.add(aid)
+                        changed = True
+        anno_entries = [a for a in annotations
+                        if int(a.get("id", 0) or 0) in dead_annos]
 
         # Selected hierarchy ovals: dissolve (children promote to the
         # enclosing level; oval + markers die; oval-referencing links

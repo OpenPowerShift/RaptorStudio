@@ -53,6 +53,7 @@ class ExplorerDock(QWidget):
         self._tree = QTreeWidget()
         self._tree.setHeaderHidden(True)
         self._tree.setIndentation(16)
+        self._tree.setIconSize(QSize(14, 14))
         self._tree.setSelectionMode(
             QTreeWidget.SelectionMode.ExtendedSelection)
         self._tree.itemClicked.connect(self._on_item_clicked)
@@ -156,12 +157,41 @@ class ExplorerDock(QWidget):
         self._expand_button.setIcon(icons.expand_all_icon(colour))
         self._collapse_button.setIcon(icons.collapse_all_icon(colour))
         self._select_button.setIcon(icons.select_all_icon(colour))
+        self._apply_type_icons()
         # An active search paints rows in the theme's accent/muted brushes;
         # repaint them in the new theme's colours.
         sw = getattr(self, "_search_widget", None)
         if getattr(self, "_tree", None) is not None and sw is not None \
                 and sw.text():
             self.filter_items(sw.text())
+
+    def _apply_type_icons(self) -> None:
+        """Give every row its element kind's icon.
+
+        A small block/node/event/hierarchy glyph makes the tree readable at
+        a glance: the bracketed ids say what a row is, but they all look
+        alike when scrolling a tall model. Model names are data, so the
+        icons are the only kind marker that survives a long name."""
+        from raptor.gui.resources import icons
+        from raptor.gui.resources.design_tokens import active_colour
+        colour = active_colour()["muted"]
+        glyphs = {
+            "block": icons.block_icon(colour),
+            "node": icons.node_icon(colour),
+            "event": icons.event_icon(colour),
+            "hier": icons.hierarchy_icon(colour),
+            "system": icons.model_info_icon(colour),
+        }
+        iterator = QTreeWidgetItemIterator(self._tree)
+        while iterator.value() is not None:
+            item = iterator.value()
+            role = item.data(0, Qt.ItemDataRole.UserRole)
+            if isinstance(role, str):
+                kind = role.split(":", 1)[0]
+                icon = glyphs.get(kind)
+                if icon is not None:
+                    item.setIcon(0, icon)
+            iterator += 1
 
     def set_search_widget(self, widget) -> None:
         """Install `widget` (MainWindow's own Find combo, built and wired
@@ -343,7 +373,7 @@ class ExplorerDock(QWidget):
             self._level_on_screen())
         if exec_dialog(dialog) != QDialog.DialogCode.Accepted:
             return
-        matches = dialog.matches()
+        matches = dialog.selected()
         if not matches:
             return
         refs = [f"{m['kind']}:{m['id']}" for m in matches]
@@ -627,11 +657,11 @@ class ExplorerDock(QWidget):
             bucket(parent, (f"[{t}] {name} ({nid})", f"node:{nid}",
                             f"Node ID {nid}: {name} (type={t})"))
         for eid, (name, parent, _t) in sorted(elements["event"].items()):
-            bucket(parent, (f"⬡ {name} ({eid})", f"event:{eid}",
+            bucket(parent, (f"{name} ({eid})", f"event:{eid}",
                             f"Event ID {eid}: {name}"))
         for hid in sorted(hiers):
             h = hiers[hid]
-            bucket(h.parent_id, (f"⬭ {h.name} ({hid})", f"hier:{hid}",
+            bucket(h.parent_id, (f"{h.name} ({hid})", f"hier:{hid}",
                                  f"Hierarchy ID {hid}: {h.name} "
                                  f"(level {h.level})"))
         # No link/wire rows: the diagram is the link's own presentation, and
@@ -663,6 +693,7 @@ class ExplorerDock(QWidget):
         root.addChild(system)
         build(0, root)
         self._tree.addTopLevelItem(root)
+        self._apply_type_icons()
         self._apply_default_expansion()
         # Re-apply Find and the group/tag view after a rebuild, so both
         # survive model edits and hierarchy navigation.

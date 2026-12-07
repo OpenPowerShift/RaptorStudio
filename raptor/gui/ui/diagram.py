@@ -942,10 +942,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._current_parent = 0
         log.debug("load_rbd: %d hierarchies parsed, entering _rebuild_scene",
                   len(self.hiers))
-        self._rebuild_scene()
-        # A different model: the minimap's fit was the old one's. An
-        # in-model reload (Quick Add, undo, Part Library) keeps its fit so
-        # the picture does not jump on every edit.
+        self._rebuild_scene(keep_view=keep_history)
         if not keep_history:
             self._reset_minimap_fit()
         self._refresh_accessible_summary()
@@ -959,7 +956,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         The undo stack is not touched: the caller's own command already
         records the before/after state.
         """
-        self._rebuild_scene()
+        self._rebuild_scene(keep_view=True)
         self.model_changed.emit()
 
     _LOCATE = {"block": ("BLOCK_DATA", "ParentId", "_block_items"),
@@ -1111,8 +1108,14 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             return self._hier_items.get(oid)
         return self._node_items.get(oid)   # "Node" and any other/blank ref
 
-    def _rebuild_scene(self):
-        """(Re)build every canvas item for `self._current_parent`."""
+    def _rebuild_scene(self, *, keep_view: bool = False):
+        """(Re)build every canvas item for `self._current_parent`.
+
+        `keep_view` keeps the current zoom and the scene point at the
+        viewport centre. An in-place edit (collapse, reparent, a part type
+        applied to rows) rebuilds the same level, and re-fitting it made
+        the canvas jump as if the user had pressed Fit; entering a
+        different level leaves it False so that level is framed."""
         self._clear_link_insert_hover()
         self._loading = True
         self._cancel_sublabel_fill()
@@ -1391,7 +1394,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                   len(self._block_items), len(self._node_items),
                   len(self._event_items), len(self._hier_items),
                   len(self._links))
-        self._apply_scene_layout()
+        self._apply_scene_layout(keep_view=keep_view)
         self._remember_render_extents()
         log.debug("_rebuild_scene: _apply_scene_layout done")
         self._apply_tool_cursor()       # the new items show the armed tool
@@ -1415,24 +1418,33 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # GUI-only routing grips ride in the annotation layer (so `.rbds`
         # round-trips them) but are not annotation items.
         self._route_grips = {}
+        self._grip_orders: dict[int, int] = {}
+        _grip_seq: dict[int, int] = {}
         for entry in getattr(self._rbd_ref, "link_grips", []):
             link_id = _safe_int(entry.get("link"))
             found = next((item for item in self._links
                           if item._link_num == link_id), None)
             if found is None:
                 continue
+            order = _grip_seq.get(link_id, 0)
+            _grip_seq[link_id] = order + 1
+            self._grip_orders[int(entry.get("id", 0))] = order
             link = cast(Any, found)
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))),
                 entry_id=int(entry.get("id", 0)),
-                active=bool(entry.get("active", True)))
+                active=bool(entry.get("active", True)), order=order,
+                handover=bool(entry.get("handover")))
             grip.setParentItem(link)
             link.add_grip(grip)
             self._route_grips.setdefault(link_id, []).append(grip)
 
         self._loading = False
-        self.reset_zoom()   # frame the model on open (zoom stays free)
+        if not keep_view:
+            self.reset_zoom()   # frame the model on open (zoom stays free)
+        # An in-place rebuild keeps the view the user had: reset_zoom()
+        # here made Collapse, a part-type apply and undo snap back to Fit.
 
 
     # --- annotation anchors ------------------------------------------------
@@ -2228,11 +2240,16 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
         self._apply_lod()
 
-    def _apply_scene_layout(self):
+    def _apply_scene_layout(self, *, keep_view: bool = False):
         # Measure elements only: strip old grids first, or the world-
         # sized grid from the previous build pollutes the bounding rect
         # and fitInView zooms out to ant-scale (blocks tiny, miles
         # apart).
+        saved = None
+        if keep_view:
+            saved = (self.transform(),
+                     self.mapToScene(self.viewport().rect().center()),
+                     self._user_zoomed)
         for it in list(self._scene.items()):
             if isinstance(it, _GridBackground):
                 self._scene.removeItem(it)
@@ -2304,8 +2321,16 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._scene.addItem(_GridBackground(world, x_grid, y_grid))
         log.debug("_apply_scene_layout: grid built, calling fitInView")
 
-        self._user_zoomed = False
-        self.fitInView(padded, Qt.AspectRatioMode.KeepAspectRatio)
+        if saved is not None:
+            # Same level, edited in place: the user's zoom and the place
+            # they were looking at stay put.
+            transform, centre, zoomed = saved
+            self.setTransform(transform)
+            self.centerOn(centre)
+            self._user_zoomed = zoomed
+        else:
+            self._user_zoomed = False
+            self.fitInView(padded, Qt.AspectRatioMode.KeepAspectRatio)
         # Fresh items were just built; forget the cached LOD state so
         # `_apply_lod` re-applies it to the new labels.
         self._lod_labels_visible = None

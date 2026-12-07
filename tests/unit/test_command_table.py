@@ -53,6 +53,9 @@ OFF_RIBBON = {
     # the single-type commands stay for the palette and shortcuts.
     "file.export_pdf", "file.export_xlsx", "file.export_ods",
     "file.export_svg", "file.export_png",
+    # Copy path/folder: command palette and the recent-file menu, not a
+    # ribbon button (the ribbon has no room and a path is a menu action).
+    "file.copy_path", "file.copy_folder",
 }
 
 #: Attributes of MainWindow that handlers may start from.

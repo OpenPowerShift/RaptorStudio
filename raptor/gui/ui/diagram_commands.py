@@ -1062,7 +1062,7 @@ class DissolveCmd(_ViewCmd):
                     row["pID"] = str(old)
             for r, idx in sorted(self.removed_links, key=lambda p: p[1]):
                 link_section.rows.insert(min(idx, len(link_section.rows)), dict(r))
-        v._rebuild_scene()
+        v._rebuild_scene(keep_view=True)
 
     def redo(self):
         self._apply(True)
@@ -1126,7 +1126,7 @@ class ReParentCmd(_ViewCmd):
             rows = rbd.sections["LINK_DATA"].rows
             for row, idx in sorted(self.removed_links, key=lambda p: p[1]):
                 rows.insert(min(idx, len(rows)), dict(row))
-        v._rebuild_scene()
+        v._rebuild_scene(keep_view=True)
 
     def redo(self):
         self._apply(True)
@@ -1147,18 +1147,23 @@ class RouteGripCmd(_ViewCmd):
     changed_signal = "layout_changed"
     needs_rule_check = False
 
-    def __init__(self, view, entry: dict, *, add: bool):
+    def __init__(self, view, entry: dict, *, add: bool,
+                 index: int | None = None):
         super().__init__(view, "Add routing point" if add
                          else "Remove routing point")
         self.entry = dict(entry)
         self.add = add
+        #: Where the point sat among its link's points, so undo restores
+        #: the original order. Several points on one link are undone in
+        #: reverse, and appending each one reversed the route's zig-zag.
+        self.index = index
 
     def redo(self):
-        self._v._apply_route_grip(self.entry, self.add)
+        self._v._apply_route_grip(self.entry, self.add, self.index)
         self._done()
 
     def undo(self):
-        self._v._apply_route_grip(self.entry, not self.add)
+        self._v._apply_route_grip(self.entry, not self.add, self.index)
         self._done()
 
 
@@ -1433,7 +1438,7 @@ class MoveOutCmd(_ViewCmd):
             rows = rbd.sections["LINK_DATA"].rows
             for row, idx in sorted(self.removed_links, key=lambda p: p[1]):
                 rows.insert(min(idx, len(rows)), dict(row))
-        v._rebuild_scene()
+        v._rebuild_scene(keep_view=True)
 
     def redo(self):
         self._apply(True)
@@ -1491,7 +1496,7 @@ class CollapseCmd(_ViewCmd):
                 link_ops=self.link_ops,
                 moved_annotations=self.moved_annotations,
                 level_moves=self.level_moves)
-        v._rebuild_scene()
+        v._rebuild_scene(keep_view=True)
 
     def redo(self):
         self._apply(True)
