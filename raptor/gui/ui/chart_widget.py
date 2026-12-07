@@ -1510,6 +1510,7 @@ class ChartWidget(QWidget):
             self._target_line(painter, palette, frame, target, horizontal=True,
                               label=label)
         self._event_marks(painter, spec, palette, frame, t_start, t_end)
+        self._paint_drag_band(painter, palette, frame.rect)
         self._probe = (frame, _timeline_reader(
             layers, fmt, str(spec.provenance.get("time_units") or ""), frame, pt))
 
@@ -2454,12 +2455,7 @@ class ChartWidget(QWidget):
             # the reading cursor says this and more; no second tooltip
             self._hit(QRectF(r.left(), y, r.width(), max(1.0, height)), "run",
                       f"run {row.get('run', '')}", "")
-        if self._drag_from is not None and self._cursor is not None:
-            band = QColor(palette["accent"])
-            band.setAlpha(60)
-            x0 = min(max(self._drag_from.x(), r.left()), r.right())
-            x1 = min(max(self._cursor.x(), r.left()), r.right())
-            painter.fillRect(QRectF(min(x0, x1), r.top(), abs(x1 - x0), r.height()), band)
+        self._paint_drag_band(painter, palette, r)
 
         def read(px: float) -> list[tuple[QPointF, str]]:
             cursor = self._cursor
@@ -2470,6 +2466,17 @@ class ChartWidget(QWidget):
                      ribbon_reading(rows, index, frame.value_at_x(px)))]
 
         self._probe = (frame, read)
+
+    def _paint_drag_band(self, painter: QPainter, palette: dict[str, str],
+                         rect: QRectF) -> None:
+        """Shade the stretch of time a drag over the plot would zoom into."""
+        if self._drag_from is None or self._cursor is None:
+            return
+        band = QColor(palette["accent"])
+        band.setAlpha(60)
+        x0 = min(max(self._drag_from.x(), rect.left()), rect.right())
+        x1 = min(max(self._cursor.x(), rect.left()), rect.right())
+        painter.fillRect(QRectF(min(x0, x1), rect.top(), abs(x1 - x0), rect.height()), band)
 
     # The reading cursor.
 
