@@ -261,8 +261,10 @@ class CapacityTracker:
             self._add(SYSTEM_KEY, lost, "other")
             if not self._no_element_noted:
                 self.out.note(
-                    "Some flow was lost while no element was down (a phase or "
-                    "a node change); it is shown as '(no single element)'.")
+                    "Some flow was lost while no element was down (the "
+                    "generated flow is more than the model can carry with "
+                    "everything up, or a phase or node change); it is shown as "
+                    "'(no single element)'.")
                 self._no_element_noted = True
             return
         charges, cause_of = self._groups(keys, state)
