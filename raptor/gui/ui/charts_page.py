@@ -22,6 +22,8 @@ import contextlib
 import copy
 import itertools
 import logging
+import os
+from collections import OrderedDict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -32,7 +34,8 @@ from PySide6.QtGui import (
     QPolygonF, QShortcut,
 )
 from PySide6.QtWidgets import (
-    QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton,
+    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
+    QLineEdit, QMenu, QPushButton,
     QSpinBox, QSplitter, QStackedWidget, QToolButton, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -43,6 +46,7 @@ from raptor.api.insight import charts, hierarchy as hier, ranking, timecharts
 from raptor.api.insight.axes import pct
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
+from raptor.gui.ui.chart_jobs import ChartJobs
 from raptor.gui.ui.chart_group_overview import (
     ASPECT, CardData, ChartGroupOverview, Section,
 )
@@ -75,6 +79,14 @@ GROUPS = ("The answer", "By hierarchy", "Over time", "Why it goes down",
 
 #: The smallest height the chart is drawn at; a shorter page scrolls.
 CHART_MIN_HEIGHT = 340
+#: How much built chart data the page keeps for revisits. Estimated from
+#: the number of series/interval points, not the number of charts, so a
+#: 10,000-run ribbon cannot pin hundreds of megabytes.
+_CHART_CACHE_POINTS = 500_000
+#: In tests the builders run synchronously: the assertions inspect the
+#: chart immediately after selecting it. The app (no such env var) uses
+#: the worker.
+_SYNC_CHARTS = "RAPTOR_CHARTS_SYNC"
 #: A ranking with many rows grows past the panel and scrolls (a bar row needs
 #: about this many pixels; a capacity bar pair twice that) rather than
 #: dropping the rows the panel is too short to label.
@@ -274,9 +286,25 @@ class ChartsPage(QWidget):
         self._chip_lay.setSpacing(SPACING["sm"])
         self.chip_row.hide()
         rlay.addWidget(self.chip_row)
+        self.busy_label = QLabel("")
+        self.busy_label.setObjectName("SectionNote")
+        self.busy_label.setWordWrap(True)
+        self.busy_label.hide()
+        rlay.addWidget(self.busy_label)
         self.stack = QStackedWidget()
         self.chart = ChartWidget()
         self.chart.locate_requested.connect(self.locate_requested)
+        self._jobs = ChartJobs(self)
+        self._jobs.ready.connect(self._on_chart_built)
+        self._chart_token = 0
+        #: raw `ChartSpec` cache: key -> (spec, estimated point cost)
+        self._chart_cache: OrderedDict[tuple, tuple[Any, int]] = OrderedDict()
+        self._chart_cache_cost = 0
+        self._cache_epoch = 0
+        self._busy_title = ""
+        self._chart_dim = QGraphicsOpacityEffect(self.chart)
+        self._chart_dim.setOpacity(1.0)
+        self.chart.setGraphicsEffect(self._chart_dim)
         # a short dock (1280 x 720) squashed the plot to about 100 px with
         # its legend taking a third: keep a readable height and scroll
         self.chart_scroll = self._scrolling(self.chart)
@@ -957,7 +985,7 @@ class ChartsPage(QWidget):
                             f"at most {limit}.").strip()
         return spec
 
-    def _hierarchy_map_spec(self) -> charts.ChartSpec:
+    def _hierarchy_map_spec(self, layout: str | None = None) -> charts.ChartSpec:
         """The one nested view, drawn as a treemap or a sunburst."""
         attribution = self._inputs.get("attribution") or {}
         nested_depth = None if not self._depth else self._depth
@@ -966,7 +994,8 @@ class ChartsPage(QWidget):
             # the nested map draws the chosen hierarchy as its first level;
             # "1 level down" means one level below it (#351)
             nested_depth += 1
-        if self.layout_box.currentData() == "sunburst":
+        layout = self.layout_box.currentData() if layout is None else layout
+        if layout == "sunburst":
             return charts.hierarchy_sunburst(
                 attribution, self._scope, depth=nested_depth)
         return charts.hierarchy_treemap(
@@ -980,7 +1009,24 @@ class ChartsPage(QWidget):
     #: the delivered branch, so the Sankey starts from the loss instead.
     SANKEY_SMALL_LOSS = 0.10
 
-    def _capacity_sankey_spec(self) -> charts.ChartSpec:
+    def _sync_sankey_auto(self) -> None:
+        """Make the Delivered button follow a very small lost share."""
+        if not self._sankey_auto:
+            return
+        attribution = self._inputs.get("attribution") or {}
+        capacity = attribution.get("capacity") or {}
+        lost = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
+        delivered = float((capacity.get("delivered_energy") or {})
+                          .get("mean") or 0.0)
+        share = lost / (lost + delivered) if lost + delivered > 0 else 1.0
+        want = share >= self.SANKEY_SMALL_LOSS
+        if want != self.sankey_delivered.isChecked():
+            self.sankey_delivered.blockSignals(True)
+            self.sankey_delivered.setChecked(want)
+            self.sankey_delivered.blockSignals(False)
+
+    def _capacity_sankey_spec(self, *, by_hierarchy: bool | None = None,
+                              shown: bool | None = None) -> charts.ChartSpec:
         """The lost-capacity Sankey with the grouping controls applied.
 
         Design: when the loss is under 10 % of the generated flow the
@@ -990,18 +1036,15 @@ class ChartsPage(QWidget):
         and the caption says so; clicking Delivered turns the whole flow
         back on and the choice sticks."""
         attribution = self._inputs.get("attribution") or {}
-        by_hierarchy = bool(self.sankey_box.currentData())
+        if by_hierarchy is None:
+            by_hierarchy = bool(self.sankey_box.currentData())
         capacity = attribution.get("capacity") or {}
         lost = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
         delivered = float((capacity.get("delivered_energy") or {}).get("mean") or 0.0)
         share = lost / (lost + delivered) if lost + delivered > 0 else 1.0
-        if self._sankey_auto:
-            want = share >= self.SANKEY_SMALL_LOSS
-            if want != self.sankey_delivered.isChecked():
-                self.sankey_delivered.blockSignals(True)
-                self.sankey_delivered.setChecked(want)
-                self.sankey_delivered.blockSignals(False)
-        shown = self.sankey_delivered.isChecked()
+        if shown is None:
+            self._sync_sankey_auto()
+            shown = self.sankey_delivered.isChecked()
         spec = charts.capacity_sankey(
             attribution, self._scope,
             None if self._scope is not None else (
@@ -1146,6 +1189,12 @@ class ChartsPage(QWidget):
                         "model_hierarchies": model_hierarchies,
                         "model_phases": model_phases,
                         "currency": currency, "tags_changed": tags_changed}
+        # New result data: every cached spec describes the old inputs.
+        self._cache_epoch += 1
+        self._chart_cache.clear()
+        self._chart_cache_cost = 0
+        self._chart_token += 1
+        self._set_busy(None)
         self._run_options = dict(run_options or {})
         self._set_partial(partial)
         self._sankey_auto = True
@@ -2066,10 +2115,12 @@ class ChartsPage(QWidget):
             self._build_errors[entry.key] = str(exc)
             return None
 
-    def _time_spec(self, key: str, *, quiet: bool = False) -> charts.ChartSpec | None:
+    def _time_spec(self, key: str, *, quiet: bool = False,
+                   run: int | None = None) -> charts.ChartSpec | None:
         """A recorded-plot chart; `quiet` returns None on failure instead of
         switching the page to the explanation (the overview's pictures)."""
-        run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
+        if run is None:
+            run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
         cache_key = (key, run, self._y_floor)
         if cache_key not in self._time_cache:
             i = self._inputs
@@ -2100,49 +2151,85 @@ class ChartsPage(QWidget):
             self.nav_combo.blockSignals(False)
         self._show_current()
 
-    def _show_current(self) -> None:  # noqa: C901, PLR0912 - one branch per chart shape
-        key = self.selected_key()
-        entry = self._entries.get(key or "")
-        self._sync_controls(entry)
-        self._sync_note()
-        group = self.selected_group()
-        if group is not None:
-            self._show_overview(group)
-            return
-        if entry is None:
-            self.chart.set_spec(None)
-            self.stack.setCurrentWidget(self.chart_scroll)
-            return
-        if entry.missing:
-            self._show_missing(i18n.tr(entry.title), entry.missing, entry.action)
-            return
-        spec: charts.ChartSpec | None
-        if entry.key == "hierarchy-map":
-            spec = self._hierarchy_map_spec()
-        elif entry.key == "capacity-sankey":
-            spec = self._capacity_sankey_spec()
-        elif entry.key == "hierarchy-hops":
-            static_spec = self._static_spec(entry)
-            spec = (charts.hops_frame(static_spec, self._hops_frame)
-                    if static_spec is not None else None)
-        elif entry.key == "hierarchy-ribbon":
-            try:
-                spec = charts.hierarchy_ribbon(
-                    self._inputs.get("attribution") or {},
-                    max(1, self.run_box.value()), depth=self._ranking_depth(),
-                    hierarchy=self._scope)
-            except ValueError:
-                spec = None
+    # -- background chart building and its boundary -----------------------
+
+    def _chart_cache_key(self, entry: _Entry) -> tuple:
+        """Everything that changes the *raw* spec for `entry`.
+
+        Fold and partial-result marks are applied after the cache, so they
+        are not part of this key; the control values a builder reads are.
+        """
+        per_run = entry.key in timecharts.PER_RUN_CHARTS \
+            or entry.key == "hierarchy-ribbon"
+        return (
+            self._cache_epoch, entry.key,
+            self.run_box.value() if per_run else 0,
+            int(self._depth or 0), self._scope, self._phase_scope,
+            self.target,
+            self._capacity_target, self._y_floor,
+            self._inputs.get("measure"), self._inputs.get("run_id"),
+            tuple(sorted(self._show.items())), tuple(self._selected),
+            self.layout_box.currentData() if entry.key == "hierarchy-map"
+            else None,
+            bool(self.sankey_box.currentData())
+            if entry.key == "capacity-sankey" else None,
+            self.sankey_delivered.isChecked()
+            if entry.key == "capacity-sankey" else None,
+            self._hops_frame if entry.key == "hierarchy-hops" else None,
+        )
+
+    @staticmethod
+    def _spec_points(spec: charts.ChartSpec) -> int:
+        """Rough retained-point count for the cache budget."""
+        cost = 64
+        for row in spec.series or ():
+            cost += 16
+            if isinstance(row, dict):
+                for key in ("red", "yellow", "hi", "lo", "values"):
+                    value = row.get(key)
+                    if isinstance(value, (list, tuple)):
+                        cost += len(value)
+        return cost
+
+    def _cache_get(self, key: tuple) -> charts.ChartSpec | None:
+        hit = self._chart_cache.pop(key, None)
+        if hit is None:
+            return None
+        self._chart_cache[key] = hit
+        return hit[0]
+
+    def _cache_put(self, key: tuple, spec: charts.ChartSpec) -> None:
+        cost = self._spec_points(spec)
+        old = self._chart_cache.pop(key, None)
+        if old is not None:
+            self._chart_cache_cost -= old[1]
+        self._chart_cache[key] = (spec, cost)
+        self._chart_cache_cost += cost
+        while (self._chart_cache_cost > _CHART_CACHE_POINTS
+               and len(self._chart_cache) > 1):
+            _key, (_spec, evicted) = self._chart_cache.popitem(last=False)
+            self._chart_cache_cost -= evicted
+
+    def _set_busy(self, title: str | None) -> None:
+        """Dim the previous chart and say which one is being regenerated."""
+        if title:
+            self._busy_title = title
+            # The chart's own title sits under the plot; repeating it here
+            # made the busy line long and noisy.
+            self.busy_label.setText(i18n.tr("Updating") + "…")
+            self.busy_label.show()
+            self._chart_dim.setOpacity(0.45)
         else:
-            spec = (self._time_spec(entry.key) if entry.key in timecharts.TIME_CHARTS
-                    else self._static_spec(entry))
-        if spec is None:
-            self._show_missing(
-                i18n.tr(entry.title),
-                self._build_errors.get(entry.key,
-                                       "This chart cannot be drawn from this "
-                                       "result."), "")
-            return
+            self._busy_title = ""
+            self.busy_label.hide()
+            self._chart_dim.setOpacity(1.0)
+
+    def _present_spec(self, entry: _Entry, spec: charts.ChartSpec) -> None:
+        """Apply the post-build UI controls and draw one raw spec."""
+        self._set_busy(None)
+        # The cached raw spec is shared by later visits; annotate/fold a
+        # copy so a caption note cannot leak back into the cache.
+        spec = copy.copy(spec)
         self.fold_box.setVisible(charts.foldable(spec))
         ranked = ranking.is_ranked(spec)
         self.items_button.setVisible(ranked)
@@ -2167,6 +2254,102 @@ class ChartsPage(QWidget):
         self.chart.set_spec(self._marked(chart_i18n.translate_spec(spec)))
         self.chart.setToolTip(spec.caption)
         self.stack.setCurrentWidget(self.chart_scroll)
+
+    def _build_chart_spec(self, entry: _Entry, run: int, layout: str | None,
+                          sankey_by: bool | None,
+                          sankey_shown: bool | None) -> charts.ChartSpec | None:
+        """The pure build call the worker runs (no Qt widget reads)."""
+        if entry.key == "hierarchy-map":
+            return self._hierarchy_map_spec(layout)
+        if entry.key == "capacity-sankey":
+            return self._capacity_sankey_spec(
+                by_hierarchy=sankey_by, shown=sankey_shown)
+        if entry.key == "hierarchy-hops":
+            static_spec = self._static_spec(entry)
+            return (charts.hops_frame(static_spec, self._hops_frame)
+                    if static_spec is not None else None)
+        if entry.key == "hierarchy-ribbon":
+            try:
+                return charts.hierarchy_ribbon(
+                    self._inputs.get("attribution") or {}, max(1, run),
+                    depth=self._ranking_depth(), hierarchy=self._scope)
+            except ValueError:
+                return None
+        if entry.key in timecharts.TIME_CHARTS:
+            return self._time_spec(entry.key, quiet=True, run=run)
+        return self._static_spec(entry)
+
+    def _on_chart_built(self, key: str, token: int,
+                        spec: charts.ChartSpec | None, error: str) -> None:
+        if token != self._chart_token:
+            return                      # the user moved on: drop stale work
+        entry = self._entries.get(key)
+        if entry is None:
+            self._set_busy(None)
+            return
+        if spec is None:
+            self._set_busy(None)
+            self._show_missing(
+                i18n.tr(entry.title),
+                error or self._build_errors.get(key,
+                                                "This chart cannot be drawn "
+                                                "from this result."), "")
+            return
+        self._cache_put(self._chart_cache_key(entry), spec)
+        self._present_spec(entry, spec)
+
+    def _show_current(self) -> None:
+        key = self.selected_key()
+        self._chart_token += 1
+        token = self._chart_token
+        entry = self._entries.get(key or "")
+        self._sync_controls(entry)
+        self._sync_note()
+        group = self.selected_group()
+        if group is not None:
+            self._set_busy(None)
+            self._show_overview(group)
+            return
+        if entry is None:
+            self._set_busy(None)
+            self.chart.set_spec(None)
+            self.stack.setCurrentWidget(self.chart_scroll)
+            return
+        if entry.missing:
+            self._set_busy(None)
+            self._show_missing(i18n.tr(entry.title), entry.missing, entry.action)
+            return
+        cache_key = self._chart_cache_key(entry)
+        cached = self._cache_get(cache_key)
+        if cached is not None:
+            self._present_spec(entry, cached)
+            return
+
+        run = self.run_box.value() if (
+            entry.key in timecharts.PER_RUN_CHARTS
+            or entry.key == "hierarchy-ribbon") else 0
+        layout = self.layout_box.currentData() \
+            if entry.key == "hierarchy-map" else None
+        if entry.key == "capacity-sankey":
+            self._sync_sankey_auto()
+        sankey_by = bool(self.sankey_box.currentData()) \
+            if entry.key == "capacity-sankey" else None
+        sankey_shown = self.sankey_delivered.isChecked() \
+            if entry.key == "capacity-sankey" else None
+
+        def build() -> charts.ChartSpec | None:
+            return self._build_chart_spec(
+                entry, run, layout, sankey_by, sankey_shown)
+
+        if os.environ.get(_SYNC_CHARTS):
+            spec = build()
+            self._on_chart_built(entry.key, token, spec,
+                                 "" if spec is not None
+                                 else self._build_errors.get(entry.key, ""))
+            return
+        self._set_busy(entry.title)
+        self._jobs.request(entry.key, token, build,
+                           self._inputs.get("currency"))
 
     def _marked(self, spec: charts.ChartSpec) -> charts.ChartSpec:
         """`spec` with the partial-results mark in its subtitle, if partial

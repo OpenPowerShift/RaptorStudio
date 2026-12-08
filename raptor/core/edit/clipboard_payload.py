@@ -222,8 +222,8 @@ def _fit_row(kind: str, row: dict, t: _Target) -> dict:
     return row
 
 
-def adapt_for_target(rbd: Any, payload: Payload, *, same_model: bool
-                     ) -> Adapted:
+def adapt_for_target(rbd: Any, payload: Payload, *, same_model: bool,
+                     keep_annotation_refs: bool = False) -> Adapted:
     """`payload.buffer` made to fit `rbd` (see the module docstring). A
     same-model paste is returned unchanged."""
     if same_model:
@@ -234,8 +234,13 @@ def adapt_for_target(rbd: Any, payload: Payload, *, same_model: bool
         if kind in ("tags", "taginfo", "comment"):
             out.append((kind, dict(row)))       # ids are mapped at paste
         elif kind == "annotation":
-            out.append((kind, {k: v for k, v in row.items()
-                               if k not in ("anchor", "comment_of")}))
+            if keep_annotation_refs:
+                # An assembly's notes point at elements inside the copied
+                # group; the paste path remaps them to the fresh ids.
+                out.append((kind, dict(row)))
+            else:
+                out.append((kind, {k: v for k, v in row.items()
+                                   if k not in ("anchor", "comment_of")}))
         else:
             out.append((kind, _fit_row(kind, row, t)))
     return Adapted(out, t.notes())

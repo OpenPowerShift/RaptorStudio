@@ -19,7 +19,7 @@ from raptor.core.edit import clipboard_payload
 from raptor.core.edit import paste_special
 from raptor.core.edit.clipboard_plan import (
     _NOT_ELEMENTS, count_elements, next_free_name, plan_copy, plan_paste,
-    remap_dependencies)
+    remap_annotation_refs, remap_dependencies)
 from raptor.gui.clipboard_data import set_mime_data
 from raptor.gui.ui.diagram_items import routing_batch
 from raptor.gui.ui.diagram_common import (
@@ -593,7 +593,7 @@ class ClipboardMixin(_Base):
                 # sitting on the canvas, and a later redo added a second
                 # one.
                 for a in anno_entries:
-                    a2 = dict(a)
+                    a2 = remap_annotation_refs(a, plan.id_maps, parent=parent)
                     used_a = {int(x.get("id", 0)) for x in self.annotations}
                     nid = max(used_a | {0}) + 1
                     a2["id"] = nid
@@ -604,7 +604,6 @@ class ClipboardMixin(_Base):
                         a2["y1"] = round(float(a.get("y1", 0)) + sdy, 2)
                         a2["x2"] = round(float(a.get("x2", 100)) + sdx, 2)
                         a2["y2"] = round(float(a.get("y2", 0)) + sdy, 2)
-                    a2["parent"] = parent
                     self._stack.push(AnnoCmd(self, a2, add=True))
                 from raptor.core import tags as tag_model
                 self._push_pasted_tags(

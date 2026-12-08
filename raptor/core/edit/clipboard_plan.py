@@ -425,3 +425,52 @@ def plan_paste_data(src_row: dict, dst_rows: Collection[dict],
                 changes.append({"row": row, "id": row.get("ID", ""),
                                 "column": column, "old": old, "new": new})
     return changes
+
+
+def remap_annotation_refs(entry: dict, id_maps: dict[str, dict[int, int]],
+                          *, parent: int | None = None,
+                          renamed: dict[str, str] | None = None) -> dict:
+    """A copy of an annotation with its anchor refs pointed at new ids.
+
+    Mediums: ``Block:3`` / ``Node:4`` / ``Event:5`` / ``Hier:6`` ids, the
+    separate arrow ``from``/``to`` ends, and ``comment_of``. A bare name
+    is not numbered; `renamed` maps a copied element's old name to the
+    new name an assembly insert gave it.
+    """
+    out = dict(entry)
+    maps = {str(kind).lower(): mapping
+            for kind, mapping in (id_maps or {}).items()}
+    names = renamed or {}
+
+    def one(value: Any) -> Any:
+        text = str(value or "")
+        head, sep, ident = text.partition(":")
+        if not sep:
+            return names.get(text, text)
+        mapping = maps.get(head.lower(), {})
+        try:
+            new = mapping.get(int(ident))
+        except (TypeError, ValueError):
+            new = None
+        return f"{head}:{new}" if new is not None else text
+
+    anchor = out.get("anchor")
+    if isinstance(anchor, dict):
+        anchor = dict(anchor)
+        for key in ("ref", "target", "from", "to", "from_ref", "to_ref"):
+            if anchor.get(key) is not None:
+                anchor[key] = one(anchor[key])
+        out["anchor"] = anchor
+    link = out.get("comment_of")
+    if isinstance(link, dict):
+        link = dict(link)
+        mapping = maps.get(str(link.get("type", "")).lower(), {})
+        try:
+            link["id"] = mapping.get(int(link.get("id", 0)), link.get("id"))
+        except (TypeError, ValueError):
+            pass
+        out["comment_of"] = link
+    if parent is not None:
+        old = int(out.get("parent", 0) or 0)
+        out["parent"] = (id_maps or {}).get("hier", {}).get(old, parent)
+    return out
