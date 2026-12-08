@@ -4791,10 +4791,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             return
         label = view.level_label()
         selected, total = view.layout_selection_count()
-        # Same rule as `DiagramView.auto_layout`: a partial selection is
-        # laid out on its own, otherwise the whole level.
-        count = selected if 0 < selected < total else total
-        what = _items_phrase(count, selected=0 < selected < total)
+        # Same rule as `DiagramView.auto_layout`: two or more selected
+        # elements are laid out on their own; one is treated as no
+        # selection, so the whole level is arranged.
+        selection_only = 1 < selected < total
+        count = selected if selection_only else total
+        what = _items_phrase(count, selected=selection_only)
         place = "on the top level" if label == "Home" else f"in {label}"
         self._statusbar.showMessage(f"Auto Layout — arranging {what} {place}…")
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -4819,10 +4821,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if view is None or action is None or getattr(view, "_loading", False):
             return
         selected, total = view.layout_selection_count()
-        if 0 < selected < total:
+        if 1 < selected < total:
             tip = (f"Auto Layout the {_items_phrase(selected, selected=True)}"
                    f" only, centred where they are now; nothing else moves."
                    f" (Ctrl+L)")
+        elif selected == 1:
+            tip = ("A single selected element is not laid out alone; the "
+                   "whole level will be arranged. (Ctrl+L)")
         else:
             tip = _AUTO_LAYOUT_TIP
         self._commands.set_tooltip(action, tip)

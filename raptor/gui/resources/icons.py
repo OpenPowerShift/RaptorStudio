@@ -949,6 +949,38 @@ def copy_icon(colour: str) -> QIcon:
     return _icon("copy", colour, draw)
 
 
+def copy_path_icon(colour: str) -> QIcon:
+    """Copy the file path: a sheet beside a routed connector."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 3)
+        _page(p, c, 4, 5, 18, 26)
+        p.setPen(_pen(c, 3))
+        p.drawPolyline(QPolygonF([
+            QPointF(26, 22), QPointF(40, 22), QPointF(40, 38),
+            QPointF(28, 38),
+        ]))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawEllipse(QPointF(26, 22), 3, 3)
+        p.drawEllipse(QPointF(28, 38), 3, 3)
+    return _icon("copypath", colour, draw)
+
+
+def copy_folder_icon(colour: str) -> QIcon:
+    """Copy the folder path: a folder with a small sheet behind it."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 3)
+        p.drawRect(16, 8, 18, 22)
+        p.drawPolygon(QPolygonF([
+            QPointF(6, 16), QPointF(21, 16), QPointF(24, 20),
+            QPointF(38, 20), QPointF(38, 40), QPointF(6, 40),
+        ]))
+        p.setPen(_pen(c, 2))
+        p.drawLine(31, 13, 36, 13)
+        p.drawLine(36, 13, 36, 20)
+    return _icon("copyfolder", colour, draw)
+
+
 def csv_icon(colour: str) -> QIcon:
     """A table with a downward arrow: save this table as CSV."""
     def draw(p: QPainter, c: QColor):
@@ -2546,16 +2578,18 @@ def model_info_icon(colour: str) -> QIcon:
         _page(p, c, 6, 4, 26, 36)
         import math
         # Gear centred on the sheet (the page spans x 6..32, y 4..40), not
-        # hung off its bottom-right corner.
+        # hung off its bottom-right corner. It stays well inside the page
+        # border: a ring that touched the sheet read as one blob at ribbon
+        # size rather than "a sheet with a gear".
         cx, cy = 19.0, 22.0
-        p.setPen(_pen(c, 3))
+        p.setPen(_pen(c, 2.4))
         p.setBrush(QColor(0, 0, 0, 0))
-        p.drawEllipse(QPointF(cx, cy), 5.5, 5.5)
+        p.drawEllipse(QPointF(cx, cy), 4.2, 4.2)
         for a in range(0, 360, 60):
-            x1 = cx + 7 * math.cos(math.radians(a))
-            y1 = cy + 7 * math.sin(math.radians(a))
-            x2 = cx + 10 * math.cos(math.radians(a))
-            y2 = cy + 10 * math.sin(math.radians(a))
+            x1 = cx + 5.6 * math.cos(math.radians(a))
+            y1 = cy + 5.6 * math.sin(math.radians(a))
+            x2 = cx + 7.4 * math.cos(math.radians(a))
+            y2 = cy + 7.4 * math.sin(math.radians(a))
             p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
     return _icon("modelinfo", colour, draw)
 

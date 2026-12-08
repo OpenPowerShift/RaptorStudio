@@ -60,6 +60,22 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Ctrl+Shift+S",
         enabled_when="model_open"),
     CommandSpec(
+        id="file.copy_path",
+        attr="_copy_path_action",
+        text="Copy File Path",
+        icon="copy_path_icon:text",
+        tooltip="Copy this model's full file path to the clipboard",
+        handler="_copy_current_file_path",
+        enabled_when="has_file"),
+    CommandSpec(
+        id="file.copy_folder",
+        attr="_copy_folder_action",
+        text="Copy Folder Path",
+        icon="copy_folder_icon:text",
+        tooltip="Copy the folder this model is saved in to the clipboard",
+        handler="_copy_current_folder_path",
+        enabled_when="has_file"),
+    CommandSpec(
         id="file.import_awb",
         attr="_import_awb_action",
         text="Import Availability Workbench…",

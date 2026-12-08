@@ -104,13 +104,22 @@ def test_a_selected_hierarchy_moves_in_whole(qapp, warnings, names, moved):
     w.close()
 
 
-def test_parallel_paths_without_their_split_and_join_are_refused(
+def test_parallel_paths_include_the_split_and_join_that_close_them(
         qapp, warnings):
-    """Utility_Grid and Generator_Bank are two paths: two links in, two out."""
+    """Utility_Grid and Generator_Bank are two paths: two links in and two
+    out, so the collapse includes the split/join that close the boundary
+    instead of refusing and asking the user to select them by hand."""
     w, v = _window()
     _select(v, ["Utility_Grid", "Generator_Bank"])
-    assert v.collapse_selection() is None
-    assert warnings and "entered by 2 link(s) and left by 2" in warnings[-1]
+    hid = v.collapse_selection()
+    assert hid is not None and not warnings
+    blocks = [r.get("blockName") for r in w._rbd.sections["BLOCK_DATA"].rows
+              if str(r.get("ParentId")) == str(hid)]
+    hiers = [r.get("hierarchyName")
+             for r in w._rbd.sections["HIERARCHY_DATA"].rows
+             if str(r.get("Parent")) == str(hid)]
+    assert "Utility_Grid" in blocks
+    assert "Generator_Bank" in hiers
     assert "Generator_Bank" in _hiers(w._rbd)
     w._dirty = False
     w.close()

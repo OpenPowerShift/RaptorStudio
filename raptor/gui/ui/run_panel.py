@@ -460,14 +460,14 @@ class RunPanel(QWidget):
         form.addRow(self._cores_note)
 
     def _build_seed_row(self, form: QFormLayout) -> None:
-        """'Seed: [Raptor 7 (fixed) ▾] [1234]' (#292).
+        """'Seed: [Fixed (Raptor 7) ▾] [1234]' (#292).
 
         Fixed is the default: runs repeat exactly, and paired studies (What
         If, Sensitivity) stay paired. New draws a seed for each run and the
         results' run-settings line shows it, so that run can be repeated."""
         self._seed_mode = QComboBox()
         for label, mode, tip in (
-                ("Raptor 7 (fixed)", "fixed",
+                ("Fixed (Raptor 7)", "fixed",
                  "Raptor 7's seed table: every run draws the same random "
                  "numbers and matches Raptor 7. Two runs are the same "
                  "experiment twice, not two independent samples."),

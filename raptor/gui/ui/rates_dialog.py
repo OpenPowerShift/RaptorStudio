@@ -70,7 +70,7 @@ class RatesCmd(QUndoCommand):
         changed = propagate_rates(self._rbd)
         if self._v is not None:
             if changed:
-                self._v._rebuild_scene()     # block faces show the values
+                self._v._rebuild_scene(keep_view=True)     # block faces show the values
             if not self._v._loading:
                 self._v.model_changed.emit()
 

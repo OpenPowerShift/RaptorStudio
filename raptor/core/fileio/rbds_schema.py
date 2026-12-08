@@ -270,6 +270,7 @@ def build_schema() -> dict[str, Any]:
                     "x": {"type": "number"},
                     "y": {"type": "number"},
                     "active": {"type": "boolean"},
+                    "handover": {"type": "boolean"},
                 }}},
             "rates": {"type": "array", "items": {"type": "object", "required": ["name"],
                       "properties": {"name": {"type": "string"}, "expr": {"type": "string"},

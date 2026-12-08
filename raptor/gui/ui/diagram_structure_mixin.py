@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
 import math
@@ -425,6 +426,156 @@ class StructureMixin(_Base):
                 self._stack.endMacro()
         return hid
 
+    def _close_collapse_boundary(self, sel_b: list[int], sel_n: list[int],
+                                 sel_e: list[int], sel_h: list[int]) -> list[str]:
+        """Add the branch node that closes a multi-link boundary, in place.
+
+        Returns the names of the nodes added. A selection that stops at a
+        split leaves two links out; a hierarchy can only join the parent
+        level with one. The nearest downstream node both branches reach
+        (the join closest to the end) closes the outgoing side; the
+        nearest upstream node both incoming branches come from (the split
+        closest to the start) closes the incoming side. Nothing is added
+        when no single branch node closes it: that collapse is still
+        refused, as it must be.
+        """
+        rbd = self._rbd_ref
+        section = rbd.sections.get("LINK_DATA") if rbd is not None else None
+        if section is None:
+            return []
+
+        def ref(row: dict, side: str) -> tuple[str, int]:
+            kind = str(row.get(f"{side}Type", "")).replace("RBD", "", 1)
+            return (kind, _safe_int(row.get(f"{side}ID")))
+
+        rows = [r for r in section.rows
+                if _safe_int(r.get("pID")) == self._current_parent]
+        succ: dict[tuple[str, int], set] = {}
+        pred: dict[tuple[str, int], set] = {}
+        for row in rows:
+            a, b = ref(row, "From"), ref(row, "To")
+            succ.setdefault(a, set()).add(b)
+            pred.setdefault(b, set()).add(a)
+
+        # Work on copies and commit only if the boundary really closes:
+        # a partial "help" would change the counts in the refusal message
+        # and leave the user with a selection they did not make.
+        chosen = {"Block": list(sel_b), "Node": list(sel_n),
+                  "Event": list(sel_e), "Hier": list(sel_h)}
+
+        def keys() -> set[tuple[str, int]]:
+            return {(kind, oid) for kind, ids in chosen.items()
+                    for oid in ids}
+
+        def boundary() -> tuple[list, list]:
+            inside = keys()
+            entering, leaving = [], []
+            for row in rows:
+                a, b = ref(row, "From"), ref(row, "To")
+                if b in inside and a not in inside:
+                    entering.append(a)
+                elif a in inside and b not in inside:
+                    leaving.append(b)
+            return entering, leaving
+
+        def nearest_common(starts: list, adj: dict) -> tuple[str, int] | None:
+            order: list[set] = []
+            dists: list[dict] = []
+            for start in dict.fromkeys(starts):
+                dist = {start: 0}
+                queue = deque([start])
+                while queue:
+                    here = queue.popleft()
+                    for nxt in adj.get(here, ()):
+                        if nxt not in dist:
+                            dist[nxt] = dist[here] + 1
+                            queue.append(nxt)
+                order.append(set(dist))
+                dists.append(dist)
+            if not order:
+                return None
+            if len(order) == 1:
+                # Both boundary links meet at the same node already: that
+                # node (the start of the one walk) is the join or split.
+                only = next(iter(dict.fromkeys(starts)))
+                return (only if only[0] == "Node" and only[1] in self.nodes
+                        and self.nodes[only[1]].type_node == 2 else None)
+            common = set.intersection(*order) - set(starts)
+            nodes = [k for k in common
+                     if k[0] == "Node" and k[1] in self.nodes
+                     and self.nodes[k[1]].type_node == 2]
+            if not nodes:
+                return None
+            return min(nodes, key=lambda k: (
+                max(d[k] for d in dists), k[0], k[1]))
+
+        def path_to(start: tuple[str, int],
+                    end: tuple[str, int], adj: dict) -> list:
+            """The elements from `start` to `end`, both included."""
+            previous: dict = {start: None}
+            queue = deque([start])
+            while queue:
+                here = queue.popleft()
+                if here == end:
+                    break
+                for nxt in adj.get(here, ()):
+                    if nxt not in previous:
+                        previous[nxt] = here
+                        queue.append(nxt)
+            if end not in previous:
+                return []
+            out = [end]
+            while out[-1] != start:
+                out.append(previous[out[-1]])
+            out.reverse()
+            return out
+
+        lists = chosen
+
+        def include(ref: tuple[str, int]) -> str | None:
+            kind, oid = ref
+            target = lists.get(kind)
+            if target is None or oid in target:
+                return None
+            if kind == "Node":
+                node = self.nodes.get(oid)
+                if node is None or node.type_node != 2:
+                    return None        # never pull a Start/End/In/Out in
+                target.append(oid)
+                return node.node_name
+            target.append(oid)
+            return None
+
+        added: list[str] = []
+        for _ in range(8):
+            entering, leaving = boundary()
+            if len(leaving) > 1:
+                adj, starts = succ, leaving
+            elif len(entering) > 1:
+                adj, starts = pred, entering
+            else:
+                break
+            close = nearest_common(starts, adj)
+            if close is None:
+                break
+            grew = False
+            for start in dict.fromkeys(starts):
+                for member in path_to(start, close, adj):
+                    name = include(member)
+                    if name is not None:
+                        added.append(name)
+                        grew = True
+            if not grew:
+                break
+        entering, leaving = boundary()
+        if len(entering) > 1 or len(leaving) > 1:
+            return []                   # cannot close it: leave the selection
+        sel_b[:] = chosen["Block"]
+        sel_n[:] = chosen["Node"]
+        sel_e[:] = chosen["Event"]
+        sel_h[:] = chosen["Hier"]
+        return added
+
     def collapse_selection(self, name: str | None = None) -> int | None:
         """Collapse every selected block/node/event into a new hierarchy
         on this level. Internal links move into it;
@@ -453,6 +604,18 @@ class StructureMixin(_Base):
                  if it.isSelected()]
         if not (sel_b or sel_n or sel_e or sel_h):
             return None
+        # Help the user close the boundary: a selection that stops at a
+        # split leaves two links out, and one that stops at a join leaves
+        # two in. A hierarchy has one of each, so include the nearest
+        # branch node that closes the boundary (the split closest to the
+        # start on the incoming side, the join closest to the end on the
+        # outgoing side). This is what the old refusal told the user to do
+        # by hand, after selecting the elements again.
+        added = self._close_collapse_boundary(sel_b, sel_n, sel_e, sel_h)
+        if added:
+            names = ", ".join(sorted(added))
+            _view_status(
+                self, f"Collapse: included {names} to close the boundary")
         keys = ({("Block", str(i)) for i in sel_b} | {("Node", str(i)) for i in sel_n}
                 | {("Event", str(i)) for i in sel_e}
                 | {("Hier", str(i)) for i in sel_h})
@@ -469,7 +632,11 @@ class StructureMixin(_Base):
             msgbox.warning(self, "Collapse Selection", problem)
             return None
         if not name:
-            name = f"Hierarchy_{len(self.hiers) + 1}"
+            used = {h.name for h in self.hiers.values()}
+            n = len(self.hiers) + 1
+            while f"Hierarchy_{n}" in used:
+                n += 1
+            name = f"Hierarchy_{n}"
 
         # Oval lands at the selection's centroid.
         points = []
@@ -544,6 +711,15 @@ class StructureMixin(_Base):
                                      parent_moves, link_ops,
                                      moved_annotations=moved_annos,
                                      level_moves=plan.level_moves))
+        _view_status(
+            self, f"Collapsed {len(sel_b) + len(sel_n) + len(sel_e) + len(sel_h)} "
+                  f"element(s) into {name}")
+        item = getattr(self, "_hier_items", {}).get(hid)
+        if item is not None:
+            self._scene.clearSelection()
+            item.setSelected(True)
+            self.ensureVisible(item.sceneBoundingRect(),
+                               10, 10)
         return hid
 
     def _insert_node(self, row: dict) -> int:
@@ -734,10 +910,12 @@ class StructureMixin(_Base):
                       if int(a.get("id", 0)) == grip._entry_id), None)
         if entry is None:
             return
-        self._stack.push(RouteGripCmd(self, entry, add=False))
+        self._stack.push(RouteGripCmd(self, entry, add=False,
+                                      index=getattr(grip, "_order", None)))
         _view_status(self, "Routing point removed")
 
-    def _apply_route_grip(self, entry: dict, add: bool) -> None:
+    def _apply_route_grip(self, entry: dict, add: bool,
+                          index: int | None = None) -> None:
         """Create or remove one GUI-only link grip (undo/redo body)."""
         aid = int(entry.get("id", 0))
         link_id = int(entry.get("link", 0))
@@ -745,9 +923,23 @@ class StructureMixin(_Base):
         if rbd is None:
             return
         if add:
+            orders: dict[int, int] = getattr(
+                self, "_grip_orders", None) or {}
+            self._grip_orders = orders
+            if index is not None:
+                order = int(index)
+            else:
+                order = sum(1 for a in getattr(rbd, "link_grips", [])
+                            if int(a.get("link", 0)) == link_id)
+            orders[aid] = order
             if not any(int(a.get("id", 0)) == aid
                        for a in getattr(rbd, "link_grips", [])):
                 rbd.link_grips.append(dict(entry))
+                # Keep the file order per link in the route order: a save
+                # reopened must draw the same zig-zag.
+                rbd.link_grips.sort(key=lambda a: (
+                    int(a.get("link", 0)),
+                    orders.get(int(a.get("id", 0)), 10 ** 9)))
             link = next((item for item in self._links
                          if item._link_num == link_id), None)
             if link is None:
@@ -755,10 +947,13 @@ class StructureMixin(_Base):
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))), entry_id=aid,
-                active=bool(entry.get("active", True)))
+                active=bool(entry.get("active", True)), order=order,
+                handover=bool(entry.get("handover")))
             grip.setParentItem(link)
             link.add_grip(grip)
-            self._route_grips.setdefault(link_id, []).append(grip)
+            grips = self._route_grips.setdefault(link_id, [])
+            if grip not in grips:
+                grips.append(grip)
         else:
             rbd.link_grips = [a for a in getattr(rbd, "link_grips", [])
                               if int(a.get("id", 0)) != aid]
@@ -799,6 +994,8 @@ class StructureMixin(_Base):
                     "parent": self._current_parent,
                     "link": link._link_num,
                     "x": x, "y": y, "active": True,
+                    # These pin the ports, unlike a user's dog-leg.
+                    "handover": True,
                 }
                 stack.push(RouteGripCmd(self, entry, add=True))
 

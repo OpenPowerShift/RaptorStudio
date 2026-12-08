@@ -202,6 +202,22 @@
       <translation>Salvar em um novo arquivo .rbds, .rbdz (modelo + resultados salvos) ou .rbd (Ctrl+Shift+S)</translation>
     </message>
     <message>
+      <source>Copy File Path</source>
+      <translation>Copiar Caminho do Arquivo</translation>
+    </message>
+    <message>
+      <source>Copy this model's full file path to the clipboard</source>
+      <translation>Copia o caminho completo deste modelo para a área de transferência</translation>
+    </message>
+    <message>
+      <source>Copy Folder Path</source>
+      <translation>Copiar Caminho da Pasta</translation>
+    </message>
+    <message>
+      <source>Copy the folder this model is saved in to the clipboard</source>
+      <translation>Copia a pasta em que este modelo está salvo para a área de transferência</translation>
+    </message>
+    <message>
       <source>Import Availability Workbench…</source>
       <translation>Importar Availability Workbench…</translation>
     </message>
@@ -2145,6 +2161,14 @@
       <translation>Abrir</translation>
     </message>
     <message>
+      <source>Copy file path</source>
+      <translation>Copiar caminho do arquivo</translation>
+    </message>
+    <message>
+      <source>Copy folder path</source>
+      <translation>Copiar caminho da pasta</translation>
+    </message>
+    <message>
       <source>Show in File Manager</source>
       <translation>Mostrar no gerenciador de arquivos</translation>
     </message>
@@ -3159,6 +3183,10 @@
     <message>
       <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
       <translation>Cortado — os caminhos deste evento são cortados na Visualização de efeitos de falha (losango preto).</translation>
+    </message>
+    <message>
+      <source>New hierarchy…</source>
+      <translation>Nova hierarquia…</translation>
     </message>
     <message>
       <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
@@ -7519,7 +7547,7 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Máximo de elementos em série por faixa no layout</translation>
     </message>
     <message>
-      <source>Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: wrap at Raptor's canvas width.</source>
+      <source>Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: choose a band width that keeps the diagram readable instead of one very wide row.</source>
       <translation>Faixa máxima: o maior número de elementos, um após o outro ao longo do fluxo, que o Layout automático coloca em uma faixa antes de iniciar outra. Ramos paralelos compartilham uma posição; os marcadores de Início e Fim não contam. Auto: quebra na largura do diagrama do Raptor.</translation>
     </message>
     <message>
@@ -8067,8 +8095,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Selecionar elementos</translation>
     </message>
     <message>
-      <source>Select elements by kind, tag and name. Use * for any text and ? for one character. The selected rows can then be inspected, mass-edited, tagged or located.</source>
-      <translation>Selecione elementos por tipo, etiqueta e nome. Use * para qualquer texto e ? para um caractere. As linhas selecionadas podem ser inspecionadas, editadas em massa, etiquetadas ou localizadas.</translation>
+      <source>Select elements by kind, tag and name. Use * for any text and ? for one character. Ticked rows are selected in the Model Explorer, ready to inspect, mass-edit, tag or locate.</source>
+      <translation>Selecione elementos por tipo, tag e nome. Use * para qualquer texto e ? para um caractere. As linhas marcadas são selecionadas no Explorador de modelo, prontas para inspecionar, editar em massa, marcar ou localizar.</translation>
     </message>
     <message>
       <source>Any tag</source>
@@ -8093,6 +8121,18 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Name pattern:</source>
       <translation>Padrão do nome:</translation>
+    </message>
+    <message>
+      <source>Tick all</source>
+      <translation>Marcar todos</translation>
+    </message>
+    <message>
+      <source>Untick all</source>
+      <translation>Desmarcar todos</translation>
+    </message>
+    <message>
+      <source>No elements match these filters.</source>
+      <translation>Nenhum elemento corresponde a estes filtros.</translation>
     </message>
     <message>
       <source>Invalid stream — independent 1..110, system A..J (antithetic stored as negative)</source>
@@ -8613,8 +8653,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>O início das estatísticas só faz sentido em uma execução terminada por tempo.</translation>
     </message>
     <message>
-      <source>Raptor 7 (fixed)</source>
-      <translation>Raptor 7 (fixa)</translation>
+      <source>Fixed (Raptor 7)</source>
+      <translation>Fixa (Raptor 7)</translation>
     </message>
     <message>
       <source>Raptor 7's seed table: every run draws the same random numbers and matches Raptor 7. Two runs are the same experiment twice, not two independent samples.</source>

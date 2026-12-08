@@ -53,6 +53,10 @@ class HierarchyMoveMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _block_items: dict[int, raptor.gui.ui.diagram_item_core._BlockItem]
         _current_parent: int
+        def _current_depth(self) -> int: ...
+        def scene_to_model(self, scene_pos: Any) -> tuple[float, float]: ...
+        def add_hierarchy(self, name: str, model_x: float,
+                          model_y: float) -> int: ...
         _event_items: dict[int, raptor.gui.ui.diagram_element_items._EventItem]
         _hier_items: dict[int, raptor.gui.ui.diagram_element_items._HierItem]
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
@@ -202,16 +206,76 @@ class HierarchyMoveMixin(_Base):
         """'Move to hierarchy' submenu: one action per hierarchy oval on
         the current level -- Raptor 7's drag-into-oval transport
         (`_reparent_into`) driven from a menu, so a selected group can be
-        moved into a hierarchy without a drag. None when this level has
-        no hierarchies to move into."""
-        if not getattr(self, "hiers", None):
+        moved into a hierarchy without a drag.
+
+        "New hierarchy…" comes first: wrapping a group in a fresh
+        hierarchy is the common case, and it used to mean Collapse
+        Selection (a different command, with its own boundary rules) or
+        Add Hierarchy, then move the selection in. None when this level
+        has no hierarchies to move into AND a new one cannot be made."""
+        moves = self._selected_moves()
+        if not moves:
             return None
         sub = menu.addMenu("Move to hierarchy")
+        from raptor.core.input_rules import MAX_HIERARCHY_DEPTH
+        at_limit = self._current_depth() >= MAX_HIERARCHY_DEPTH
+        new_act = sub.addAction("New hierarchy…",
+                                self._new_hierarchy_for_selection)
+        new_act.setEnabled(not at_limit)
+        if at_limit:
+            new_act.setToolTip(
+                f"Hierarchies can nest {MAX_HIERARCHY_DEPTH} deep")
+        if getattr(self, "hiers", None):
+            sub.addSeparator()
         for hid in sorted(self.hiers):
             h = self.hiers[hid]
             sub.addAction(h.name,
                           lambda hid2=hid: self._reparent_selection_into(hid2))
         return sub
+
+    def _new_hierarchy_for_selection(self) -> int:
+        """Create a hierarchy at the selection's centre and move the
+        selection into it, as one undo step."""
+        moves = self._selected_moves()
+        if not moves:
+            return 0
+        from PySide6.QtWidgets import QInputDialog
+        used = {h.name for h in getattr(self, "hiers", {}).values()}
+        n = len(getattr(self, "hiers", {})) + 1
+        while f"Hierarchy_{n}" in used:
+            n += 1
+        name, ok = QInputDialog.getText(
+            self, "New hierarchy", "Name:", text=f"Hierarchy_{n}")
+        name = str(name or "").strip()
+        if not ok or not name:
+            return 0
+        points = []
+        for kind, oid, _start, _now in moves:
+            table = (self._block_items if kind == "block"
+                     else self._node_items if kind == "node"
+                     else self._event_items)
+            item = table.get(oid)
+            if item is not None:
+                centre = item.sceneBoundingRect().center()
+                points.append(self.scene_to_model(centre))
+        if points:
+            mx = sum(p[0] for p in points) / len(points)
+            my = sum(p[1] for p in points) / len(points)
+        else:
+            mx, my = 50.0, 50.0
+        self._stack.beginMacro("Move into new hierarchy")
+        hid = 0
+        try:
+            hid = self.add_hierarchy(name, mx, my)
+            if hid:
+                self._reparent_into(hid, moves)
+        finally:
+            self._stack.endMacro()
+        if not hid:
+            return 0
+        _view_status(self, f"Moved {len(moves)} element(s) into {name}")
+        return hid
+
 
     def _reparent_selection_into(self, hid: int):
         moves = self._selected_moves()

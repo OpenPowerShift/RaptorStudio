@@ -721,6 +721,10 @@ class Backstage(QWidget):
         menu = QMenu(self)
         menu.addAction("Open", lambda: self._open_item(item) if item is not None
                        else self._open_path(path))
+        menu.addAction("Copy file path",
+                       lambda: self._win._copy_recent_file_path(path))
+        menu.addAction("Copy folder path",
+                       lambda: self._win._copy_recent_folder_path(path))
         menu.addAction("Show in File Manager",
                        lambda: reveal_in_file_manager(path))
         menu.addAction("Remove from list", lambda: self._forget(path))

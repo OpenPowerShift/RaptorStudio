@@ -384,19 +384,20 @@ def test_next_auto_layout_removes_the_hand_over_points_and_undo_restores():
     try:
         assert len(view._rbd_ref.link_grips) == 2
         view.auto_layout(direction="LR", max_columns=None)
-        assert not view._rbd_ref.link_grips
+        # Auto wrapping now pins its hand-overs too; the old points were
+        # removed and fresh ones added in the same macro step.
+        assert view._rbd_ref.link_grips
         view._stack.undo()
         assert len(view._rbd_ref.link_grips) == 2
     finally:
         _reset_flow()
 
 
-def test_automatic_snake_wrap_adds_no_hand_over_points():
-    """Without max_columns the bands alternate direction and the link
-    between bands is short, so nothing is pinned."""
+def test_automatic_snake_wrap_pins_its_hand_over():
+    """Automatic wrapping also gets the short, side-pinned hand-over."""
     view = _chain_view("Snake", 60, "LR", None)
     try:
-        assert not view._rbd_ref.link_grips
+        assert view._rbd_ref.link_grips
     finally:
         _reset_flow()
 

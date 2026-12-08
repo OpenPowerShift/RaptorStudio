@@ -531,6 +531,14 @@ class LibraryDock(QWidget):
             self.status.setText(f"Saved part type {part.name}; the block follows it.")
             return
         buffer = list(view.selection_buffer() or [])
+        # Comments live in their own section, not in the element row, so
+        # an assembly built from the rows alone lost them. Carry each
+        # selected element's comment in the assembly buffer, as a plain
+        # copy/paste does.
+        from raptor.core.edit import paste_special
+        buffer += paste_special.comment_items(rbd, buffer)
+        from raptor.core import tags as tag_model
+        buffer += tag_model.buffer_items(rbd, buffer)
         try:
             part = assembly_from_buffer(buffer, name=name,
                                         category=dialog.category.text().strip())

@@ -95,7 +95,8 @@ def test_explorer_double_click_descends_and_ascends(window):
         walk(w._explorer._tree.topLevelItem(0))
         return out
 
-    oval = next(iter(find(lambda t: t.startswith("\u2b2d")).values()))
+    oval = _tree_item_by_role_prefix(w._explorer, "hier:")
+    assert oval is not None
     w._explorer._on_item_double_clicked(oval, 0)
     assert v._current_parent == 23
     # Tree refreshed: this level's own Out marker is now listed.

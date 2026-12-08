@@ -143,28 +143,31 @@ def test_auto_layout_inside_hierarchy(qapp):
 
 
 def test_auto_layout_with_a_selection_leaves_the_neighbours_alone(qapp):
-    """With a selection, Auto Layout lays out only the selected elements
-    and keeps the group's centre (see `DiagramView.auto_layout`); it once
-    laid out the whole level, which this test used to require. The
-    neighbours stay where they were, and the selection survives."""
+    """With a multi-element selection, Auto Layout lays out only the
+    selected elements and keeps their group's centre (see
+    `DiagramView.auto_layout`); the neighbours stay where they were, and
+    the selection survives. A ONE-element selection is treated as no
+    selection (the level is laid out) -- see
+    `test_single_selection_auto_layouts_the_whole_level`. This test used
+    to pin the old one-element behaviour, which the user asked to change."""
     path = "tests/golden/TwoBlockRedundancy/input.rbd"
     v = DiagramView()
     v.load_rbd(load_rbd(path))
-    first_id = min(v._block_items)
+    ids = sorted(k for k in v._block_items if k != 0)
+    selected = set(ids[:2])
     before = {k: (round(it.pos().x()), round(it.pos().y()))
               for k, it in v._block_items.items()}
     v._scene.clearSelection()
-    v._block_items[first_id].setSelected(True)
+    for oid in selected:
+        v._block_items[oid].setSelected(True)
     v.auto_layout()
     # Re-fetch by id: auto_layout rebuilds the canvas, so items held from
     # before it are deleted.
     after = {k: (round(it.pos().x()), round(it.pos().y()))
              for k, it in v._block_items.items()}
-    assert v._block_items[first_id].isSelected()
-    assert {k: xy for k, xy in after.items() if k != first_id} == \
-        {k: xy for k, xy in before.items() if k != first_id}
-    # One block laid out on its own stays centred where it was.
-    assert after[first_id] == before[first_id]
+    assert all(v._block_items[oid].isSelected() for oid in selected)
+    assert {k: xy for k, xy in after.items() if k not in selected} == \
+        {k: xy for k, xy in before.items() if k not in selected}
 
 
 # ---------------------------------------------------------------------
