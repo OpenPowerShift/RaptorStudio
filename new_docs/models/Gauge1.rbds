@@ -8,7 +8,10 @@
  "system": {
   "red_cost": 0.0,
   "lost_cost": 0.0,
-  "flow_generated": 1
+  "flow_generated": 1,
+  "legacy": {
+   "zoomVal": "24.000000"
+  }
  },
  "experiment": {
   "trials": 1000,
@@ -100,8 +103,8 @@
     "id": 1,
     "name": "Solar_Panel",
     "parent": 0,
-    "x": 2.5,
-    "y": 100.0,
+    "x": 3.75,
+    "y": 92.5,
     "fail_params": [
      200000.0,
      0.0,
@@ -119,8 +122,8 @@
     "id": 2,
     "name": "Charge_Controller",
     "parent": 0,
-    "x": 5.0,
-    "y": 100.0,
+    "x": 6.25,
+    "y": 92.5,
     "fail_params": [
      60000.0,
      0.0,
@@ -138,8 +141,8 @@
     "id": 3,
     "name": "Battery",
     "parent": 0,
-    "x": 7.5,
-    "y": 100.0,
+    "x": 8.75,
+    "y": 92.5,
     "fail_params": [
      40000.0,
      0.0,
@@ -157,8 +160,8 @@
     "id": 4,
     "name": "Level_Logger",
     "parent": 0,
-    "x": 10.0,
-    "y": 100.0,
+    "x": 11.25,
+    "y": 92.5,
     "fail_params": [
      50000.0,
      0.0,
@@ -176,8 +179,8 @@
     "id": 5,
     "name": "Cell_Modem",
     "parent": 0,
-    "x": 12.5,
-    "y": 100.0,
+    "x": 13.75,
+    "y": 92.5,
     "fail_params": [
      15000.0,
      0.0,
@@ -198,8 +201,8 @@
     "name": "start",
     "type": 1,
     "parent": 0,
-    "x": 0.0,
-    "y": 100.0
+    "x": 1.25,
+    "y": 92.5
    },
    {
     "id": 15,
@@ -207,7 +210,7 @@
     "type": 3,
     "parent": 0,
     "x": 16.25,
-    "y": 100.0
+    "y": 92.5
    }
   ],
   "events": [],
@@ -234,13 +237,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "view_transform": {
-  "scale": 72.0,
-  "origin_x": 0.0,
-  "flip_base": 100.0,
-  "dx_min": 1.25,
-  "dy_min": 1.25
- },
  "comments": [],
  "x_layout": "fixed-grid-1"
 }
