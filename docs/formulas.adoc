@@ -689,6 +689,14 @@ have several definitions. `p_below` is a proportion, so it carries a
 Wilson interval.
 |===
 
+Flow lost while no element is down is charged to a system row and shown
+as **(no single element)** in the lost-capacity charts. It is not an
+element's contribution: the generated flow is more than the network can
+carry with everything up, or a phase or node change reduced the flow.
+An isolated hierarchy's extract generates the flow that enters the
+hierarchy in the whole model, so isolating a hierarchy does not create
+this shortfall by itself.
+
 == What a reliability block diagram cannot tell you
 
 * **Independence is assumed unless you model otherwise.** Two

@@ -846,17 +846,32 @@ def sankey(attribution: dict[str, Any] | None,  # noqa: C901, PLR0912, PLR0915 -
         lost_by_hier[int(row.get("id") or 0)] = sum(
             float((by_key[key].get("lost_energy") or {}).get("mean") or 0.0)
             for key in keys if key in by_key)
-    if not any(lost_by_hier.values()):
-        return [], []
     hier_column = lost_column + 1
     cause_column = hier_column + 1
     selected_total = sum(lost_by_hier.values())
-    remainder = max(0.0, total_lost - selected_total)
-    if remainder > 1e-9 * max(1.0, total_lost):  # not float noise
+    # The unassigned flow is two different things: loss charged to no
+    # element (the capacity tracker's system key) and loss at elements
+    # outside the chosen hierarchies. One "Not in this selection" node
+    # named them as one, so a run whose loss was mostly "(no single
+    # element)" looked like a selection bug.
+    loose = max(0.0, total_lost - selected_total)
+    no_element = min(loose, sum(
+        float((item.get("lost_energy") or {}).get("mean") or 0.0)
+        for item in elements if str(item.get("kind") or "").lower() == "system"))
+    outside = max(0.0, loose - no_element)
+    noise = 1e-9 * max(1.0, total_lost)
+    if selected_total <= noise and no_element <= noise and outside <= noise:
+        return [], []
+    if no_element > noise:
+        nodes.append({"id": "no-element", "name": "(no single element)",
+                      "column": hier_column, "value": no_element})
+        links.append({"source": "lost", "target": "no-element",
+                      "value": no_element, "cause": None})
+    if outside > noise:
         nodes.append({"id": "unattributed", "name": "Not in this selection",
-                      "column": hier_column, "value": remainder})
+                      "column": hier_column, "value": outside})
         links.append({"source": "lost", "target": "unattributed",
-                      "value": remainder, "cause": None})
+                      "value": outside, "cause": None})
     for row in chosen:
         hid = int(row.get("id") or 0)
         value = lost_by_hier.get(hid, 0.0)
