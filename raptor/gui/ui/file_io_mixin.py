@@ -393,6 +393,14 @@ class FileIoMixin(_Base):
             # re-reads its model entry to verify the manifest, which is
             # measurable on a large model.
             self._load_results_setting(path)
+            if path:
+                from raptor.api.fixed_grid import is_migrated
+                suffix = str(path).lower().rsplit(".", 1)[-1]
+                if suffix in ("rbds", "rbd", "rbdz") and not is_migrated(rbd):
+                    self._statusbar.showMessage(
+                        "This model predates the fixed grid; run Auto Layout "
+                        "or tools/migrate_fixed_grid.py to re-lay it out.",
+                        12000)
         finally:
             self._loading_model = False
             self._end_busy(busy)
