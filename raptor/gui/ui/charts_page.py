@@ -2255,7 +2255,9 @@ class ChartsPage(QWidget):
             self._busy_title = ""
             self.busy_label.hide()
             self._chart_dim.setOpacity(1.0)
-            self.export_button.setEnabled(True)
+            # The same rule as `_sync_controls`: a group overview or no
+            # selection has nothing to export.
+            self.export_button.setEnabled(bool(self.selected_key()))
 
     def _present_spec(self, entry: _Entry, spec: charts.ChartSpec) -> None:
         """Apply the post-build UI controls and draw one raw spec."""
