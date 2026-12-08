@@ -240,9 +240,12 @@ class HierarchyMoveMixin(_Base):
         if not moves:
             return 0
         from PySide6.QtWidgets import QInputDialog
+        used = {h.name for h in getattr(self, "hiers", {}).values()}
+        n = len(getattr(self, "hiers", {})) + 1
+        while f"Hierarchy_{n}" in used:
+            n += 1
         name, ok = QInputDialog.getText(
-            self, "New hierarchy", "Name:",
-            text=f"Hierarchy_{len(getattr(self, 'hiers', {})) + 1}")
+            self, "New hierarchy", "Name:", text=f"Hierarchy_{n}")
         name = str(name or "").strip()
         if not ok or not name:
             return 0

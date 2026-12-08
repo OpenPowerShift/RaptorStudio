@@ -8123,6 +8123,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Padrão do nome:</translation>
     </message>
     <message>
+      <source>Tick all</source>
+      <translation>Marcar todos</translation>
+    </message>
+    <message>
+      <source>Untick all</source>
+      <translation>Desmarcar todos</translation>
+    </message>
+    <message>
       <source>No elements match these filters.</source>
       <translation>Nenhum elemento corresponde a estes filtros.</translation>
     </message>

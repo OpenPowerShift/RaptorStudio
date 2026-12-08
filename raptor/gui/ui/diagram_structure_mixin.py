@@ -632,7 +632,11 @@ class StructureMixin(_Base):
             msgbox.warning(self, "Collapse Selection", problem)
             return None
         if not name:
-            name = f"Hierarchy_{len(self.hiers) + 1}"
+            used = {h.name for h in self.hiers.values()}
+            n = len(self.hiers) + 1
+            while f"Hierarchy_{n}" in used:
+                n += 1
+            name = f"Hierarchy_{n}"
 
         # Oval lands at the selection's centroid.
         points = []
@@ -707,6 +711,15 @@ class StructureMixin(_Base):
                                      parent_moves, link_ops,
                                      moved_annotations=moved_annos,
                                      level_moves=plan.level_moves))
+        _view_status(
+            self, f"Collapsed {len(sel_b) + len(sel_n) + len(sel_e) + len(sel_h)} "
+                  f"element(s) into {name}")
+        item = getattr(self, "_hier_items", {}).get(hid)
+        if item is not None:
+            self._scene.clearSelection()
+            item.setSelected(True)
+            self.ensureVisible(item.sceneBoundingRect(),
+                               10, 10)
         return hid
 
     def _insert_node(self, row: dict) -> int:

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import fnmatch
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QTreeWidget,
@@ -57,6 +57,13 @@ class SelectElementsDialog(QDialog):
         #: and widening the filters keeps the user's explicit choices.
         self._checked: set[str] = set()
         self._seen: set[str] = set()
+        #: filter result reused by selected()/checkbox clicks until a
+        #: filter actually changes; 10k-element models are why.
+        self._matches_cache: list[dict] | None = None
+        self._pattern_timer = QTimer(self)
+        self._pattern_timer.setSingleShot(True)
+        self._pattern_timer.setInterval(150)
+        self._pattern_timer.timeout.connect(self._refresh_list)
         self.setWindowTitle("Select Elements")
         self.setMinimumWidth(560)
         layout = QVBoxLayout(self)
@@ -99,6 +106,15 @@ class SelectElementsDialog(QDialog):
         self.count = QLabel("")
         self.count.setWordWrap(True)
         layout.addWidget(self.count)
+        choose = QHBoxLayout()
+        choose.addStretch(1)
+        tick_all = QPushButton("Tick all")
+        tick_none = QPushButton("Untick all")
+        tick_all.clicked.connect(lambda: self._check_all(True))
+        tick_none.clicked.connect(lambda: self._check_all(False))
+        choose.addWidget(tick_all)
+        choose.addWidget(tick_none)
+        layout.addLayout(choose)
 
         self.list = QTreeWidget()
         self.list.setHeaderLabels(["Name", "Kind"])
@@ -134,13 +150,23 @@ class SelectElementsDialog(QDialog):
         self.within.setChecked(False)
         self._current_level = int(current_level or 0)
         for widget in (self.kind, self.tag):
-            widget.currentIndexChanged.connect(self._refresh_list)
-        self.pattern.textChanged.connect(self._refresh_list)
-        self.within.toggled.connect(self._refresh_list)
+            widget.currentIndexChanged.connect(self._filters_changed)
+        self.pattern.textChanged.connect(self._pattern_changed)
+        self.within.toggled.connect(self._filters_changed)
         self._refresh_list()
         self.pattern.setFocus()
 
+    def _pattern_changed(self, *_args) -> None:
+        self._matches_cache = None
+        self._pattern_timer.start()
+
+    def _filters_changed(self, *_args) -> None:
+        self._matches_cache = None
+        self._refresh_list()
+
     def matches(self) -> list[dict]:
+        if self._matches_cache is not None:
+            return list(self._matches_cache)
         kind = str(self.kind.currentData() or "")
         tag = str(self.tag.currentData() or "")
         pattern = self.pattern.text()
@@ -156,7 +182,8 @@ class SelectElementsDialog(QDialog):
             if not wildcard_match(entry.get("name", ""), pattern):
                 continue
             out.append(entry)
-        return out
+        self._matches_cache = out
+        return list(out)
 
     def selected(self) -> list[dict]:
         """The currently matching rows the user has ticked."""
@@ -164,6 +191,7 @@ class SelectElementsDialog(QDialog):
                 if _ref(m) in self._checked]
 
     def _refresh_list(self, *_args) -> None:
+        self._matches_cache = None
         matches = self.matches()
         # Newly matching rows start ticked; a row the user cleared stays
         # cleared while it remains in view. Rebuilding the list with
@@ -202,6 +230,24 @@ class SelectElementsDialog(QDialog):
                 f"{n} matching element{'s' if n != 1 else ''}; "
                 f"{ticked} ticked.")
         self._ok.setEnabled(ticked > 0)
+
+    def _check_all(self, on: bool) -> None:
+        for item in self.matches():
+            ref = _ref(item)
+            if on:
+                self._checked.add(ref)
+            else:
+                self._checked.discard(ref)
+        block = self.list.blockSignals(True)
+        try:
+            for i in range(self.list.topLevelItemCount()):
+                item = self.list.topLevelItem(i)
+                item.setCheckState(
+                    0, Qt.CheckState.Checked if on
+                    else Qt.CheckState.Unchecked)
+        finally:
+            self.list.blockSignals(block)
+        self._refresh_list()
 
     def _on_item_changed(self, item: QTreeWidgetItem, _column: int) -> None:
         role = item.data(0, Qt.ItemDataRole.UserRole)
