@@ -40,15 +40,17 @@ class _Job(QRunnable):
 
 
 class ChartJobs(QObject):
-    """One reusable worker; requests are cheap and stale results ignored."""
+    """A small worker pool; requests are cheap and stale results ignored."""
 
     ready = Signal(str, int, object, str)
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._pool = QThreadPool(self)
-        # One build at a time keeps a large model's temporary lists from
-        # multiplying by the worker count; the token discards stale work.
+        # Two workers: a build the user has already left cannot be
+        # cancelled, so a second lets the new chart start without waiting
+        # for it. More would multiply a large model's temporary lists; the
+        # token discards the stale result.
         self._pool.setMaxThreadCount(2)
 
     def request(self, key: str, token: int, build: Callable[[], Any],
