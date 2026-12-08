@@ -186,14 +186,14 @@ app.processEvents()
 # 1. empty app, first launch look (after closing the start page)
 shot("app-first-look")
 
-# 2. lantern model loaded
-load("Lantern1")
-shot("lantern-loaded")
+# 2. river-gauge station loaded (ch-first-model)
+load("Gauge1")
+shot("gauge-loaded")
 
 # 3. run it, results dock
-trials(10)
+trials(1000)
 run()
-shot("lantern-results")
+shot("gauge-results")
 
 # 4. espresso redundancy diagram
 load("Espresso1")

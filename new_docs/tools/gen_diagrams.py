@@ -165,21 +165,27 @@ def plain(x1, y1, x2, y2):
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{INK}" stroke-width="1.8"/>'
 
 
-# ------------------------------------------------------ series-lantern.svg
-SW, SH = 720, 240
-t = f'<text x="{SW/2}" y="36" text-anchor="middle" font-size="18" font-weight="bold" fill="{INK}">Series: one break, whole lantern dies</text>'
+# -------------------------------------------------------- series-gauge.svg
+# ch-first-model: the river-gauge station, five parts in series, with each
+# part's 90-day reliability under its box and the product at the bottom.
+SW, SH = 900, 260
+t = f'<text x="{SW/2}" y="36" text-anchor="middle" font-size="18" font-weight="bold" fill="{INK}">Series: every part must work for the gauge to report</text>'
 cy = 118
-parts = [(120, 130, "Battery_Pack"), (310, 110, "Switch"), (480, 120, "LED_Panel")]
-t += node(40, cy, "S", "#27ae60") + node(SW - 40, cy, "E", "#c0392b")
-t += arrow(56, cy, parts[0][0], cy)
-for (xa, wa, _), (xb, _, _) in zip(parts, parts[1:]):
+parts = [(80, 120, "Solar_Panel", "0.989"), (235, 150, "Charge_Controller", "0.965"),
+         (420, 100, "Battery", "0.947"), (555, 120, "Level_Logger", "0.958"),
+         (710, 120, "Cell_Modem", "0.866")]
+t += node(36, cy, "S", "#27ae60") + node(SW - 30, cy, "E", "#c0392b")
+t += arrow(52, cy, parts[0][0], cy)
+for (xa, wa, _, _), (xb, _, _, _) in zip(parts, parts[1:]):
     t += arrow(xa + wa, cy, xb, cy)
-t += arrow(parts[-1][0] + parts[-1][1], cy, SW - 56, cy)
-for x, w, name in parts:
-    t += box(x, cy - 25, w, 50, name, size=14)
-t += (f'<text x="{SW/2}" y="205" text-anchor="middle" font-size="14" fill="#7b241c">'
-      'Any single failure = system down. Reliability multiplies.</text>')
-svg("series-lantern.svg", DEFS + t, SW, SH)
+t += arrow(parts[-1][0] + parts[-1][1], cy, SW - 46, cy)
+for x, w, name, r in parts:
+    t += box(x, cy - 25, w, 50, name, size=13)
+    t += (f'<text x="{x + w/2}" y="{cy + 46}" text-anchor="middle" font-size="13" '
+          f'fill="{INK}">R = {r}</text>')
+t += (f'<text x="{SW/2}" y="232" text-anchor="middle" font-size="14" fill="#7b241c">'
+      'R(gauge) = 0.989 × 0.965 × 0.947 × 0.958 × 0.866 ≈ 0.750 at day 90</text>')
+svg("series-gauge.svg", DEFS + t, SW, SH)
 
 
 # --------------------------------------------------------- kofn-drone.svg
