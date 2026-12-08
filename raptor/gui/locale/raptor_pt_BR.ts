@@ -8135,6 +8135,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Degraded</source>
+      <translation>Degradado</translation>
+    </message>
+    <message>
+      <source>Event armed</source>
+      <translation>Evento armado</translation>
+    </message>
+    <message>
       <source>Current system status (live):
 Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>Status atual do sistema (ao vivo):
