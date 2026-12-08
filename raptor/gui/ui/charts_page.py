@@ -877,6 +877,7 @@ class ChartsPage(QWidget):
         self._style_chips()
         self._style_bar()
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
 
     def _fallback_after_scope(self) -> None:
@@ -1065,6 +1066,7 @@ class ChartsPage(QWidget):
             self._update_scope_button()
             self._update_depth_menu()
             self._time_cache.clear()
+            self._invalidate_chart_cache()
             self._rebuild()
 
     def follow_hierarchy(self, hid: int | None) -> None:
@@ -1079,6 +1081,7 @@ class ChartsPage(QWidget):
         self._update_scope_button()
         self._update_depth_menu()
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
         self._fallback_after_scope()
 
@@ -1093,6 +1096,7 @@ class ChartsPage(QWidget):
         self._update_scope_button()
         self._update_depth_menu()         # its levels count from the scope
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
         self._fallback_after_scope()
 
@@ -1190,11 +1194,7 @@ class ChartsPage(QWidget):
                         "model_phases": model_phases,
                         "currency": currency, "tags_changed": tags_changed}
         # New result data: every cached spec describes the old inputs.
-        self._cache_epoch += 1
-        self._chart_cache.clear()
-        self._chart_cache_cost = 0
-        self._chart_token += 1
-        self._set_busy(None)
+        self._invalidate_chart_cache()
         self._run_options = dict(run_options or {})
         self._set_partial(partial)
         self._sankey_auto = True
@@ -1222,6 +1222,7 @@ class ChartsPage(QWidget):
         self._update_compare_button()
         self._update_depth_menu()
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
 
     def _set_partial(self, partial: tuple[int, int] | None) -> None:
@@ -1252,17 +1253,20 @@ class ChartsPage(QWidget):
         self._ao_runs = list(ao_runs or [])
         self._cap_runs = list(cap_runs or [])
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
 
     def set_cost_series(self, cost_runs: list[dict[str, Any]] | None) -> None:
         """The parsed interim cost report (cumulative cost snapshots)."""
         self._cost_runs = list(cost_runs or [])
+        self._invalidate_chart_cache()
         self._rebuild()
 
     def set_y_floor(self, value: float) -> None:
         """The model's saved axis floor (no signal: loading is not an edit)."""
         self._y_floor = max(0.0, min(0.999999, float(value)))
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._sync_floor_text()
         self._show_current()
 
@@ -2115,6 +2119,19 @@ class ChartsPage(QWidget):
             self._build_errors[entry.key] = str(exc)
             return None
 
+    def _build_time_spec(self, key: str, run: int) -> charts.ChartSpec:
+        """Build one recorded-plot chart without touching GUI caches."""
+        i = self._inputs
+        per_run = i.get("per_run") or []
+        ends = [row.get("ending_sim_time") for row in per_run]
+        return timecharts.time_chart(
+            key, ao_runs=self._ao_runs, cap_runs=self._cap_runs,
+            run=max(1, run), units=i.get("units") or "",
+            target=i.get("target"), y_floor=self._y_floor or None,
+            capacity_target=self._capacity_target,
+            generated=i.get("generated"),
+            ends=ends if any(e is not None for e in ends) else None)
+
     def _time_spec(self, key: str, *, quiet: bool = False,
                    run: int | None = None) -> charts.ChartSpec | None:
         """A recorded-plot chart; `quiet` returns None on failure instead of
@@ -2123,17 +2140,8 @@ class ChartsPage(QWidget):
             run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
         cache_key = (key, run, self._y_floor)
         if cache_key not in self._time_cache:
-            i = self._inputs
-            per_run = i.get("per_run") or []
-            ends = [row.get("ending_sim_time") for row in per_run]
             try:
-                self._time_cache[cache_key] = timecharts.time_chart(
-                    key, ao_runs=self._ao_runs, cap_runs=self._cap_runs,
-                    run=max(1, run), units=i.get("units") or "",
-                    target=i.get("target"), y_floor=self._y_floor or None,
-                    capacity_target=self._capacity_target,
-                    generated=i.get("generated"),
-                    ends=ends if any(e is not None for e in ends) else None)
+                self._time_cache[cache_key] = self._build_time_spec(key, run)
             except ValueError as exc:
                 if not quiet:
                     self._show_missing(self._entries[key].title, str(exc), "")
@@ -2152,6 +2160,14 @@ class ChartsPage(QWidget):
         self._show_current()
 
     # -- background chart building and its boundary -----------------------
+
+    def _invalidate_chart_cache(self) -> None:
+        """Any input change: raw specs and in-flight builds are obsolete."""
+        self._cache_epoch += 1
+        self._chart_cache.clear()
+        self._chart_cache_cost = 0
+        self._chart_token += 1
+        self._set_busy(None)
 
     def _chart_cache_key(self, entry: _Entry) -> tuple:
         """Everything that changes the *raw* spec for `entry`.
@@ -2218,11 +2234,16 @@ class ChartsPage(QWidget):
             # made the busy line long and noisy.
             self.busy_label.setText(i18n.tr("Updating") + "…")
             self.busy_label.show()
-            self._chart_dim.setOpacity(0.45)
+            self._chart_dim.setOpacity(0.6)
+            # Do not leave the card grid or the missing panel up while a
+            # chart is being built: show the (dimmed) chart pane.
+            self.stack.setCurrentWidget(self.chart_scroll)
+            self.export_button.setEnabled(False)
         else:
             self._busy_title = ""
             self.busy_label.hide()
             self._chart_dim.setOpacity(1.0)
+            self.export_button.setEnabled(True)
 
     def _present_spec(self, entry: _Entry, spec: charts.ChartSpec) -> None:
         """Apply the post-build UI controls and draw one raw spec."""
@@ -2265,7 +2286,7 @@ class ChartsPage(QWidget):
             return self._capacity_sankey_spec(
                 by_hierarchy=sankey_by, shown=sankey_shown)
         if entry.key == "hierarchy-hops":
-            static_spec = self._static_spec(entry)
+            static_spec = self._safe(entry)
             return (charts.hops_frame(static_spec, self._hops_frame)
                     if static_spec is not None else None)
         if entry.key == "hierarchy-ribbon":
@@ -2276,8 +2297,8 @@ class ChartsPage(QWidget):
             except ValueError:
                 return None
         if entry.key in timecharts.TIME_CHARTS:
-            return self._time_spec(entry.key, quiet=True, run=run)
-        return self._static_spec(entry)
+            return self._build_time_spec(entry.key, run)
+        return self._safe(entry)
 
     def _on_chart_built(self, key: str, token: int,
                         spec: charts.ChartSpec | None, error: str) -> None:
@@ -2296,6 +2317,8 @@ class ChartsPage(QWidget):
                                                 "from this result."), "")
             return
         self._cache_put(self._chart_cache_key(entry), spec)
+        if entry.key not in timecharts.TIME_CHARTS:
+            self._specs[entry.title] = spec
         self._present_spec(entry, spec)
 
     def _show_current(self) -> None:
@@ -2898,6 +2921,7 @@ class ChartsPage(QWidget):
             action.setChecked(key == self._capacity_axis_mode)
         self._sync_capacity_axis_text()
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._show_current()
 
     def _sync_capacity_axis_text(self) -> None:
@@ -3032,6 +3056,7 @@ class ChartsPage(QWidget):
             return
         self._inputs["target"] = value
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
         self._sync_target_text()
 
@@ -3049,6 +3074,7 @@ class ChartsPage(QWidget):
         self._capacity_target = value if value and 0 < value <= 1 else None
         self._sync_capacity_target_text()
         self._time_cache.clear()
+        self._invalidate_chart_cache()
         self._rebuild()
 
     def _ask_capacity_target(self) -> None:

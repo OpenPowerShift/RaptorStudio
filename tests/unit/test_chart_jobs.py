@@ -84,6 +84,15 @@ def test_revisiting_a_chart_uses_the_cache(page, qapp):
     assert page.chart.spec() is not None
 
 
+def test_series_updates_invalidate_the_spec_cache(page):
+    epoch = page._cache_epoch
+    page.set_series([], [])
+    assert page._cache_epoch > epoch
+    epoch = page._cache_epoch
+    page.set_cost_series([])
+    assert page._cache_epoch > epoch
+
+
 def test_a_stale_build_is_discarded(page, qapp):
     page.select("Run-to-run system state")
     page.select("Run-to-run outcome")
