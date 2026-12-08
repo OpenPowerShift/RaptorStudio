@@ -519,9 +519,17 @@ class DockSlotChrome:
                 if win._current_dock_edge(dock, e.get("edge")) not in _SIDE:
                     return
                 actual = dock.width()
-                if attempt and actual >= width - 4:
+                if actual > width + 4:
+                    return      # the user widened the slot meanwhile: leave it
+                if attempt == 0 and actual >= width - 4:
                     return
-                requested = width + (width - actual) if actual < width - 4 else width
+                # `resizeDocks` sizes the dock area, and asking for the width
+                # the area already has is a no-op -- the re-opened tab stayed at
+                # its minimum and the whole right slot shrank to the stub's
+                # height. Ask for one extra pixel on the first pass, then settle
+                # back to the remembered width; adding the full deficit instead
+                # made every close/reopen grow (340 -> 501 -> 823 -> ...).
+                requested = width + 1 if attempt == 0 else width
                 win._resize_docks([dock], [requested], Qt.Orientation.Horizontal)
             except (RuntimeError, TypeError):
                 return      # dock deleted, or a stub-only dock with no size yet

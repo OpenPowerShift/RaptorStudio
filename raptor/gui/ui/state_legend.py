@@ -1,21 +1,29 @@
 """The canvas's state-colour legend: a compact strip along the bottom edge
 of the canvas viewport while a Debug session or an animated run colours the
-blocks by state.
+elements by state.
 
 The colours are NOT defined here. They are read from
 `LiveOverlayMixin._LIVE_STATE_COLOURS` (itself derived from
-`APPENDIX_D_STATE_COLOURS`), the table the live colouring paints from, so
-the legend cannot drift from the canvas. Only the display order and the
-short translatable labels live here; a state in the table that is missing
-from `ORDER` is still listed (at the end) under its table key.
+`APPENDIX_D_STATE_COLOURS`), the table the live colouring paints blocks
+from, plus the node/hierarchy and event states whose colour no block state
+uses (a degraded hierarchy is pure yellow, not the block state Maintenance
+hold's gold; an armed phased event is its own blue-grey). Only the display
+order and the short translatable labels live here; a state in a table that
+is missing from the matching order is still listed (at the end) under its
+table key. Running's under/over-stress shades are deliberately not listed:
+they are variants of Running and the element's tooltip gives the stress.
 
-The widget is a child of the view's viewport, not a scene item: it does
-not pan or zoom, and diagram/PDF/SVG export (which render the scene) never
-include it.
+The widget is a child of the VIEW, not its viewport and not a scene item.
+`QGraphicsView` scrolls a viewport's child widgets with the scene, so a
+viewport child slid off the canvas on every pan and had to be reset by the
+next repaint (it looked like it disappeared when entering or leaving a
+hierarchy, which repaints). A child of the view stays put over the
+viewport and never pans or zooms; diagram/PDF/SVG export (which render
+the scene) never includes it either.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRect, Qt
+from PySide6.QtCore import QEvent, QRect, Qt
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
@@ -50,26 +58,64 @@ def state_labels() -> dict[str, str]:
 
 
 def legend_entries() -> list[tuple[str, str, str]]:
-    """(state key, label, colour) for every state in the live colour table."""
+    """(state key, label, colour) for every live colour the canvas uses.
+
+    The block states come first in `ORDER`; then the node/hierarchy and
+    event states whose colour no block state already shows. Most of those
+    share a block colour (a down node is the failing red), so only the
+    unique ones -- Degraded's yellow and an armed event's blue-grey -- are
+    added; deduplicating by colour keeps the strip compact.
+    """
     table = LiveOverlayMixin._LIVE_STATE_COLOURS
     labels = state_labels()
     keys = [k for k in ORDER if k in table]
     keys += [k for k in table if k not in ORDER]
-    return [(k, labels.get(k, k), table[k]) for k in keys]
+    entries = [(k, labels.get(k, k), table[k]) for k in keys]
+    seen = {QColor(colour).name() for _key, _label, colour in entries}
+    extra_sources = (
+        (LiveOverlayMixin._NODE_STATE_COLOURS,
+         {"Degraded": i18n.tr("Degraded")}),
+        (LiveOverlayMixin._EVENT_STATE_COLOURS,
+         {"Armed": i18n.tr("Event armed")}),
+    )
+    for extra_table, extra_labels in extra_sources:
+        for key, colour in extra_table.items():
+            if QColor(colour).name() in seen:
+                continue
+            seen.add(QColor(colour).name())
+            entries.append((key, extra_labels.get(key, key), colour))
+    return entries
 
 
 class StateLegend(QWidget):
     """Single-row (wrapping only if the canvas is narrow) colour key."""
 
     def __init__(self, view):
-        super().__init__(view.viewport())
+        # The view, not its viewport: QGraphicsView scrolls viewport
+        # children with the scene (see the module docstring).
+        super().__init__(view)
         self._view = view
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setObjectName("stateLegend")
+        # Scrollbars appearing/disappearing resize the viewport without a
+        # view resize, so follow that geometry too.
+        self._view.viewport().installEventFilter(self)
         self.entries: list[tuple[str, str, str]] = []
         self.refresh()
         self.hide()
+
+    def eventFilter(self, watched, event):
+        # Qt can deliver a queued event while the view (and its viewport)
+        # is being torn down; the Python wrapper then raises rather than
+        # returning a stale object.
+        try:
+            if (watched is self._view.viewport()
+                    and event.type() == QEvent.Type.Resize):
+                self.reposition()
+            return super().eventFilter(watched, event)
+        except RuntimeError:
+            return False
 
     # -- content ---------------------------------------------------------
     def refresh(self) -> None:
@@ -94,8 +140,13 @@ class StateLegend(QWidget):
         return rows, widths, fm.height()
 
     def reposition(self) -> None:
-        """Bottom-right of the viewport, sized to its entries."""
-        vp = self._view.viewport().rect()
+        """Bottom-right of the viewport, sized to its entries.
+
+        The parent is the view, so `viewport().geometry()` gives the
+        viewport's rectangle in the coordinates the legend's own geometry
+        uses (including the frame/scrollbar offset).
+        """
+        vp = self._view.viewport().geometry()
         avail = max(40, vp.width() - 2 * _MARGIN - 2 * _PAD)
         rows, widths, fh = self._rows(avail)
         row_h = max(fh, _SWATCH) + 2

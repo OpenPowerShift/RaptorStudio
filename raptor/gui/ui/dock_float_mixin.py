@@ -480,8 +480,10 @@ class DockFloatMixin(_Base):
                     actual = d.width()
                     if attempt and actual >= w - 4:
                         return
-                    requested = w + (w - actual) if actual < w - 4 else w
-                    self._resize_docks([d], [requested],
+                    # `resizeDocks` sizes the dock area, not this dock alone:
+                    # adding the deficit made each float/redock wider than the
+                    # last (the same ratchet as the close/reopen stub).
+                    self._resize_docks([d], [w],
                                        Qt.Orientation.Horizontal)
                 except (RuntimeError, TypeError):
                     return

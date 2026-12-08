@@ -204,14 +204,14 @@ def test_live_info_still_works_and_reads_status_dot(win):
     assert it._dsi_dot.isVisible()
     tip = it._dsi_dot.toolTip()
     assert tip == it.toolTip()
-    assert tip.startswith("Descendant Status Indicator (DSI): this hierarchy "
-                          "and the hierarchies inside it are up; at least "
+    assert tip.startswith("Descendant Status Indicator (DSI): the "
+                          "hierarchies inside it are up; at least "
                           "one is degraded")
     assert "(1/4 nodes down, 2 degraded)" in tip
     it.set_dsi({"state": "AllUp"})
     assert it._dsi_dot.toolTip() == (
-        "Descendant Status Indicator (DSI): this hierarchy and the "
-        "hierarchies inside it are up, and none is degraded.")
+        "Descendant Status Indicator (DSI): the hierarchies inside it "
+        "are up, and none of them is degraded.")
     it.set_dsi(None)
     assert not it._dsi_dot.isVisible()
     assert it._dsi_dot.toolTip() == "" and it.toolTip() == ""
