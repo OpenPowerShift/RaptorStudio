@@ -2387,10 +2387,19 @@ class ChartsPage(QWidget):
                 entry, run, layout, sankey_by, sankey_shown)
 
         if os.environ.get(_SYNC_CHARTS):
-            spec = build()
+            # Report a failed build as `ChartJobs` does: a builder's
+            # "cannot draw this" is shown on the page, not raised.
+            from raptor.api.insight.axes import currency
+            error = ""
+            try:
+                with currency(self._inputs.get("currency")):
+                    spec = build()
+            except Exception as exc:      # noqa: BLE001 - shown on the page
+                spec, error = None, str(exc)
             self._on_chart_built(entry.key, token, spec,
-                                 "" if spec is not None
-                                 else self._build_errors.get(entry.key, ""))
+                                 error or ("" if spec is not None
+                                           else self._build_errors.get(
+                                               entry.key, "")))
             return
         self._set_busy(entry.title)
         self._jobs.request(entry.key, token, build,
