@@ -193,12 +193,17 @@ class ClipboardMixin(_Base):
         if not buffer:
             return 0
         step_x, step_y = offset if offset else (BLOCK_W, BLOCK_H)
+        # Copies must land on the storage grid so a later drag snaps them
+        # where they already are; a sub-grid step left them between lines.
+        from raptor.core.fileio.legacy_layout import GRID
+        dx = max(GRID, round(step_x / self._scale / GRID) * GRID)
+        dy = -max(GRID, round(step_y / self._scale / GRID) * GRID)
         plan = plan_paste(
             self._rbd_ref, buffer,
             {"block": self.blocks, "node": self.nodes,
              "event": self.events, "hier": self.hiers},
-            dx=step_x / self._scale,
-            dy=-step_y / self._scale,
+            dx=dx,
+            dy=dy,
             parent=self._current_parent,
             parent_level=(self.hiers[self._current_parent].level
                           if self._current_parent in self.hiers else None))
@@ -692,6 +697,9 @@ class ClipboardMixin(_Base):
                        if it.isSelected()}
         dead_link_nums = {it._link_num for it in self._links
                           if it.isSelected() and it._link_num is not None}
+        sel_hiers = [hid for hid, it in
+                     getattr(self, "_hier_items", {}).items()
+                     if it.isSelected()]
 
         # An annotation anchored to a deleted element goes with it. It used
         # to stay behind and then warn "anchored to 'Block:22' but no Block
@@ -701,7 +709,7 @@ class ClipboardMixin(_Base):
         annotations = list(getattr(self, "annotations", []))
         dead_by_section = {
             "BLOCK_DATA": dead_blocks, "NODE_DATA": dead_nodes,
-            "EVENT_DATA": dead_events}
+            "EVENT_DATA": dead_events, "HIERARCHY_DATA": set(sel_hiers)}
         dead_annos = set(sel_annos)
 
         def _anchor_is_dead(ref: Any) -> bool:
@@ -738,9 +746,6 @@ class ClipboardMixin(_Base):
         # Selected hierarchy ovals: dissolve (children promote to the
         # enclosing level; oval + markers die; oval-referencing links
         # are cut). Handled as its own undoable command, one per hier.
-        sel_hiers = [hid for hid, it in
-                     getattr(self, "_hier_items", {}).items()
-                     if it.isSelected()]
         if sel_hiers and not (dead_blocks or dead_nodes or dead_events):
             # A hierarchy dissolve on its own. Delete any annotations in
             # the same selection first (not nested -- this is its own

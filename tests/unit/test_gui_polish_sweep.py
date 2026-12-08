@@ -22,7 +22,6 @@ from raptor.api.annotations import place_annotation  # noqa: E402
 from raptor.core.fileio.rbd import load_rbd  # noqa: E402
 from raptor.gui.ui import settings  # noqa: E402
 from raptor.gui.ui.diagram import DiagramView  # noqa: E402
-from raptor.gui.ui.diagram_common import BLOCK_H, BLOCK_W  # noqa: E402
 from raptor.gui.ui.main_window import MainWindow  # noqa: E402
 from raptor.gui.ui.select_elements import SelectElementsDialog  # noqa: E402
 
@@ -143,10 +142,11 @@ def test_duplicate_moves_one_block_step_not_one_model_hundred(view):
                if new_id not in (0, bid)
                and abs(block.x_position - old_xy[0]) < 20
                and abs(block.y_position - old_xy[1]) < 20)
-    assert new.x_position - old_xy[0] == pytest.approx(
-        BLOCK_W / view._scale, abs=1e-3)
-    assert old_xy[1] - new.y_position == pytest.approx(
-        BLOCK_H / view._scale, abs=1e-3)
+    dx = new.x_position - old_xy[0]
+    dy = old_xy[1] - new.y_position
+    assert dx > 0 and dy > 0
+    assert dx / 1.25 == pytest.approx(round(dx / 1.25), abs=1e-6)
+    assert dy / 1.25 == pytest.approx(round(dy / 1.25), abs=1e-6)
 
 
 def test_auto_layout_wraps_a_long_flow_into_bands():
@@ -300,3 +300,23 @@ def test_new_hierarchy_wraps_the_selection_and_undoes(win, view, monkeypatch):
     row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
                if int(float(r.get("ID", 0))) == bid)
     assert int(float(row.get("ParentId", 0))) == 0
+
+
+def test_single_selection_tooltip_and_status_say_whole_level(
+        win, view, monkeypatch):
+    bid = next(b for b in view.blocks if b != 0)
+    view._scene.clearSelection()
+    view._block_items[bid].setSelected(True)
+    win._sync_auto_layout_tooltip()
+    tip = win._auto_layout_action.toolTip()
+    assert "single selected element" in tip
+    assert "whole level" in tip
+
+    messages = []
+    monkeypatch.setattr(win._statusbar, "showMessage",
+                        lambda message, *a, **k: messages.append(message))
+    win._auto_layout()
+    arranging = next(m for m in messages if "arranging" in m)
+    assert "1 selected" not in arranging
+    _selected, total = view.layout_selection_count()
+    assert total > 1

@@ -327,8 +327,10 @@ class AutoLayoutMixin(_Base):
                                             index=order))
                 stack.push(LayoutCmd(self, "Auto Layout", before,
                                      self._layout_state()))
-                if max_columns is not None:
-                    self._push_handover_grips(stack, direction)
+                # Push pinned hand-over points for explicit AND automatic
+                # band wrapping; `handover_points` returns None when the
+                # pair is not across a band gap.
+                self._push_handover_grips(stack, direction)
             finally:
                 stack.endMacro()
         else:

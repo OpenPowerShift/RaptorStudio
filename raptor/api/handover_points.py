@@ -81,7 +81,10 @@ def _pin_handovers(rbd, link_rows, direction: str,
         for x, y in points or ():
             rbd.link_grips.append({
                 "kind": "route_grip", "id": next(ids), "parent": parent,
-                "link": _int(row.get("ID")), "x": x, "y": y, "active": True})
+                "link": _int(row.get("ID")), "x": x, "y": y, "active": True,
+                # Pins the ports to the sides facing the gap; a user's
+                # dog-leg uses the ordinary orthogonal path.
+                "handover": True})
             added += 1
     return added
 

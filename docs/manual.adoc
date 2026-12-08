@@ -488,12 +488,14 @@ The new links get *Connect*'s defaults, as in the note above.
 === Auto Layout a selection
 
 *Arrange → Auto Layout* (Ctrl+L) arranges the whole level shown, or, when
-some but not all of its elements are selected, only those, centred where
-they are now. Its tooltip says which: with three elements selected it
-reads "Auto Layout the 3 selected items only". When it finishes, the
-status bar says how many items it arranged and where, e.g. "Auto Layout
-done: 3 selected items on Home" or "Auto Layout done: 12 items in
-hierarchy Pumps".
+two or more but not all of its elements are selected, only those,
+centred where they are now. A single selected element is treated as no
+selection: the whole level is arranged. Its tooltip says which: with
+three elements selected it reads "Auto Layout the 3 selected items
+only"; with one it says the whole level will be arranged. When it
+finishes, the status bar says how many items it arranged and where, e.g.
+"Auto Layout done: 3 selected items on Home" or "Auto Layout done: 12
+items in hierarchy Pumps".
 
 [[input-rules]]
 == Elements on top of each other
