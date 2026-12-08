@@ -245,9 +245,10 @@ class SelectElementsDialog(QDialog):
         try:
             for i in range(self.list.topLevelItemCount()):
                 item = self.list.topLevelItem(i)
-                item.setCheckState(
-                    0, Qt.CheckState.Checked if on
-                    else Qt.CheckState.Unchecked)
+                if item is not None:
+                    item.setCheckState(
+                        0, Qt.CheckState.Checked if on
+                        else Qt.CheckState.Unchecked)
         finally:
             self.list.blockSignals(block)
         self._refresh_list()
