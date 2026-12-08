@@ -506,7 +506,8 @@ class StructureMixin(_Base):
                      and self.nodes[k[1]].type_node == 2]
             if not nodes:
                 return None
-            return min(nodes, key=lambda k: max(d[k] for d in dists))
+            return min(nodes, key=lambda k: (
+                max(d[k] for d in dists), k[0], k[1]))
 
         def path_to(start: tuple[str, int],
                     end: tuple[str, int], adj: dict) -> list:
