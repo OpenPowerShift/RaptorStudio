@@ -2142,6 +2142,8 @@ class ChartsPage(QWidget):
         if cache_key not in self._time_cache:
             try:
                 self._time_cache[cache_key] = self._build_time_spec(key, run)
+                while len(self._time_cache) > 200:
+                    self._time_cache.pop(next(iter(self._time_cache)))
             except ValueError as exc:
                 if not quiet:
                     self._show_missing(self._entries[key].title, str(exc), "")
