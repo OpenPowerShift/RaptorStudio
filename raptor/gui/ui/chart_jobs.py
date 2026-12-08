@@ -49,7 +49,7 @@ class ChartJobs(QObject):
         self._pool = QThreadPool(self)
         # One build at a time keeps a large model's temporary lists from
         # multiplying by the worker count; the token discards stale work.
-        self._pool.setMaxThreadCount(1)
+        self._pool.setMaxThreadCount(2)
 
     def request(self, key: str, token: int, build: Callable[[], Any],
                 currency: str | None = None) -> None:

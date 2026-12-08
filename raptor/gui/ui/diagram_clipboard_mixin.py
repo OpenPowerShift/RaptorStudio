@@ -592,11 +592,16 @@ class ClipboardMixin(_Base):
                 # elements beside it (or nothing at all) and left the note
                 # sitting on the canvas, and a later redo added a second
                 # one.
+                used_a = {int(x.get("id", 0)) for x in self.annotations}
+                next_id = max(used_a | {0}) + 1
+                anno_ids = {
+                    int(a.get("id", 0)): next_id + i
+                    for i, a in enumerate(anno_entries)}
                 for a in anno_entries:
-                    a2 = remap_annotation_refs(a, plan.id_maps, parent=parent)
-                    used_a = {int(x.get("id", 0)) for x in self.annotations}
-                    nid = max(used_a | {0}) + 1
-                    a2["id"] = nid
+                    a2 = remap_annotation_refs(
+                        a, plan.id_maps, parent=parent,
+                        annotation_ids=anno_ids)
+                    a2["id"] = anno_ids[int(a.get("id", 0))]
                     a2["x"] = round(float(a.get("x", 0)) + sdx, 2)
                     a2["y"] = round(float(a.get("y", 0)) + sdy, 2)
                     if a2.get("kind") == "arrow":

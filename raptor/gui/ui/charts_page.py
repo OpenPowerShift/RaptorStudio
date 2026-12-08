@@ -2166,6 +2166,7 @@ class ChartsPage(QWidget):
         self._cache_epoch += 1
         self._chart_cache.clear()
         self._chart_cache_cost = 0
+        self._build_errors.clear()
         self._chart_token += 1
         self._set_busy(None)
 
@@ -2192,19 +2193,28 @@ class ChartsPage(QWidget):
             self.sankey_delivered.isChecked()
             if entry.key == "capacity-sankey" else None,
             self._hops_frame if entry.key == "hierarchy-hops" else None,
+            id(self._baseline_rows),
         )
 
-    @staticmethod
-    def _spec_points(spec: charts.ChartSpec) -> int:
-        """Rough retained-point count for the cache budget."""
+    @classmethod
+    def _spec_points(cls, spec: charts.ChartSpec) -> int:
+        """Rough retained-point count for the cache budget.
+
+        Recurses into small-multiples facets: a 200-panel chart has an
+        empty top-level series, so counting only the headline spec let the
+        cache hold thousands of panels.
+        """
         cost = 64
         for row in spec.series or ():
             cost += 16
             if isinstance(row, dict):
-                for key in ("red", "yellow", "hi", "lo", "values"):
+                for key in ("red", "yellow", "hi", "lo", "values", "runs",
+                            "dots", "items", "marks", "children"):
                     value = row.get(key)
                     if isinstance(value, (list, tuple)):
                         cost += len(value)
+        for facet in getattr(spec, "facets", None) or ():
+            cost += cls._spec_points(facet)
         return cost
 
     def _cache_get(self, key: tuple) -> charts.ChartSpec | None:
@@ -2271,6 +2281,8 @@ class ChartsPage(QWidget):
             spec.caption = f"{spec.caption} {tag_note}".strip()
         if entry.key in ("capacity-through-run", "capacity-band"):
             spec = self._apply_capacity_axis(spec)
+        if entry.key == "hierarchy-hops" and self._hops_frame is not None:
+            spec = charts.hops_frame(spec, self._hops_frame)
         self.chart.setMinimumHeight(self._chart_height(spec))
         self.chart.set_spec(self._marked(chart_i18n.translate_spec(spec)))
         self.chart.setToolTip(spec.caption)
@@ -2280,25 +2292,31 @@ class ChartsPage(QWidget):
                           sankey_by: bool | None,
                           sankey_shown: bool | None) -> charts.ChartSpec | None:
         """The pure build call the worker runs (no Qt widget reads)."""
+        def stamped(spec: charts.ChartSpec | None) -> charts.ChartSpec | None:
+            # Every path, not just `_safe`, records the model's currency so
+            # an exported or later-rendered chart keeps matching captions.
+            return (charts.with_currency_stamp(spec)
+                    if spec is not None else None)
+
         if entry.key == "hierarchy-map":
-            return self._hierarchy_map_spec(layout)
+            return stamped(self._hierarchy_map_spec(layout))
         if entry.key == "capacity-sankey":
-            return self._capacity_sankey_spec(
-                by_hierarchy=sankey_by, shown=sankey_shown)
+            return stamped(self._capacity_sankey_spec(
+                by_hierarchy=sankey_by, shown=sankey_shown))
         if entry.key == "hierarchy-hops":
-            static_spec = self._safe(entry)
-            return (charts.hops_frame(static_spec, self._hops_frame)
-                    if static_spec is not None else None)
+            # The frame is applied cheaply on presentation; rebuilding the
+            # whole base spec every 500 ms starved the animation.
+            return stamped(self._safe(entry))
         if entry.key == "hierarchy-ribbon":
             try:
-                return charts.hierarchy_ribbon(
+                return stamped(charts.hierarchy_ribbon(
                     self._inputs.get("attribution") or {}, max(1, run),
-                    depth=self._ranking_depth(), hierarchy=self._scope)
+                    depth=self._ranking_depth(), hierarchy=self._scope))
             except ValueError:
                 return None
         if entry.key in timecharts.TIME_CHARTS:
-            return self._build_time_spec(entry.key, run)
-        return self._safe(entry)
+            return stamped(self._build_time_spec(entry.key, run))
+        return stamped(self._safe(entry))
 
     def _on_chart_built(self, key: str, token: int,
                         spec: charts.ChartSpec | None, error: str) -> None:

@@ -32,10 +32,17 @@ def test_an_assembly_carries_comment_tags_and_annotations():
                         "text": "note",
                         "anchor": {"target": "Pump", "ref": "Block:1",
                                    "location": "above", "gap": 12.0}}),
+        ("annotation", {"kind": "text", "id": 2, "parent": 0,
+                        "x": 120.0, "y": 120.0, "w": 120.0, "h": 40.0,
+                        "text": "chain",
+                        "anchor": {"target": "note", "ref": "Annotation:1",
+                                   "location": "above", "gap": 12.0}}),
     ]
     part = assembly_from_buffer(buffer, name="Pump assembly")
 
     target = _model("Spare")
+    # A target element with the same id must not lend its tags to the copy.
+    tag_model.add_tag(target, "block:1", "unrelated-target-tag")
     result = insert_assembly(target, part)
     assert result["count"] == 1
     new_id = int(result["elements"]["block"][0])
@@ -46,3 +53,5 @@ def test_an_assembly_carries_comment_tags_and_annotations():
                for r in comments)
     note = next(a for a in target.annotations if a.get("text") == "note")
     assert note["anchor"]["ref"] == f"Block:{new_id}"
+    chain = next(a for a in target.annotations if a.get("text") == "chain")
+    assert chain["anchor"]["ref"] == f"Annotation:{note['id']}"

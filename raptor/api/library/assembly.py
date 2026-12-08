@@ -218,10 +218,12 @@ def _apply_buffer_metadata(rbd: Any, buffer: Sequence[tuple[str, dict]],  # noqa
     from raptor.core.tags import parse_ref
 
     # Tags, including the tag colour/description a pasted tag brings.
+    # Only the assembly's own tag rows: reading tags from the target model
+    # by the source ids would copy an unrelated element's tags whenever
+    # the ids happen to collide.
     after = tag_model.pasted(
-        rbd, tag_model.buffer_items(rbd, buffer)
-        + [(kind, dict(row)) for kind, row in buffer
-           if kind in ("tags", "taginfo")], plan.id_maps)
+        rbd, [(kind, dict(row)) for kind, row in buffer
+              if kind in ("tags", "taginfo")], plan.id_maps)
     if after is not None:
         rbd.tags, rbd.tag_info = after
 
@@ -259,6 +261,8 @@ def _apply_buffer_metadata(rbd: Any, buffer: Sequence[tuple[str, dict]],  # noqa
         scale = ensure(rbd).scale
         used = {int(a.get("id", 0)) for a in getattr(rbd, "annotations", [])
                 or []}
+        used |= {int(g.get("id", 0))
+                 for g in getattr(rbd, "link_grips", []) or []}
         next_id = max(used, default=0) + 1
         for _kind, entry in entries:
             entry = remap_annotation_refs(
