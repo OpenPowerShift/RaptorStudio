@@ -620,6 +620,7 @@ class ExplorerDock(QWidget):
         return out
 
     def _refresh(self):
+        from raptor.gui import i18n
         # A rebuild deletes the items an in-progress Expand all still holds.
         self._cancel_expand()
         self._tree.clear()
@@ -682,13 +683,13 @@ class ExplorerDock(QWidget):
                 items.append(item)
             folder.addChildren(items)       # one insert per folder
 
-        root = QTreeWidgetItem(["Model"])
+        root = QTreeWidgetItem([i18n.tr("Model", "Page")])
         root.setData(0, Qt.ItemDataRole.UserRole, "root")
         font = root.font(0)
         font.setBold(True)
         root.setFont(0, font)
         # Project Settings stays a first-class entry.
-        system = QTreeWidgetItem(["Project Settings"])
+        system = QTreeWidgetItem([i18n.tr("Project Settings", "Command")])
         system.setData(0, Qt.ItemDataRole.UserRole, "system")
         root.addChild(system)
         build(0, root)

@@ -140,6 +140,13 @@ class CommandSearch(QDialog):
                 tip = action.toolTip()
                 reason = (tip.split("Unavailable:", 1)[-1].strip()
                           if "Unavailable:" in tip else "unavailable")
+                # The registry ends a reason with a full stop; look it up
+                # without the stop, then put Chinese punctuation back.
+                stem = reason.rstrip(".?!…")
+                suffix = reason[len(stem):]
+                reason = tr(stem)
+                if suffix and not reason.endswith(("。", "！", "？", "…")):
+                    reason += "。"
                 item.setToolTip(reason)
                 item.setText(f"{item.text()}    ({reason})")
             self.results.addItem(item)

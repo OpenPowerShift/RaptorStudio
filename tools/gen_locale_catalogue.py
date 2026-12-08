@@ -314,7 +314,68 @@ SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
                "k* Target", "not a number", "a priority from 1 to 99",
                # the ribbon's canvas-overlay combo, filled from a table
                "No canvas overlay", "Share of downtime", "Lost capacity",
-               "Weak link (own metric)", "Advisor findings")
+               "Weak link (own metric)", "Advisor findings",
+               # Data page: pool/rates actions whose labels come from a
+               # tuple, plus the Simulate page's Speed menu
+               "Spare Pools\u2026", "Resources\u2026", "Rates\u2026",
+               "Triggers\u2026", "Speed",
+               "Statistics start:",
+               # View page: link style and block-label controls, built
+               # from tuples so the AST scan cannot see them
+               "Labels", "Show Phase",
+               "Straight", "Angled", "Right-angle",
+               "Straight lines from port to port",
+               "A short stub out of each port, then a straight run",
+               "Right angles only, steering round other elements. Blocks "
+               "never move; a link that cannot be routed quickly stays "
+               "straight.",
+               # Preferences choices, Backstage buttons, Recent headers and
+               # the run-termination wording
+               "Muted (recommended)", "Raptor classic",
+               "Colour-blind (Okabe–Ito)", "High contrast",
+               "(native units)", "Quick check", "Steady state",
+               "Endurance / convergence", "Endgame",
+               "More examples", "All recent files",
+               "Folder", "Modified", "Today %1", "units: %1",
+               "✓ Model OK · %1 warning", "✓ Model OK · %1 warnings",
+               "Model validates cleanly",
+               "Ready", "%1 trial", "%1 trials", "about %1", "Warning: %1",
+               "system failures", "phase cycles",
+               "statistics start is not before the run length",
+               "✓ Model OK",
+               # Preferences help blocks built from conditional expressions
+               "Every confirmation is shown. A \"Don't ask again\" box on "
+               "one switches it off; this button brings them back.",
+               "View and enter time values in a different unit than this "
+               "model's own native one — years instead of hours, say. Pick "
+               "a listed unit (minutes to years) to convert, or type any "
+               "other name (miles, flight hours...) to relabel the unit "
+               "without converting. It never changes a stored number or the "
+               "model's native unit, only how fields show and accept values.",
+               "Shown in front of money in the cost charts, the Story and "
+               "the report: $, €, AUD or any symbol or code up to 8 "
+               "characters. It only labels the numbers; it never converts a "
+               "cost or changes the simulation.",
+               "Time simulation — finish at the run length",
+               "Failure simulation — finish after N system failures",
+               "Phase cycle simulation — finish after N phase cycles",
+               # Command Palette disabled reasons
+               "open or create a model first",
+               "a run is in progress — stop it first",
+               "the model has errors — see the ✗ badge in the status bar",
+               "save the model first — use Save As (.rbdz)",
+               "an .rbds keeps the model only. This one still holds earlier "
+               "results; Remove Results from File cleans it, or Save As "
+               ".rbdz to keep results",
+               "an .rbds keeps the model only. Save As .rbdz to keep results",
+               "an .rbd file cannot hold results — use Save As (.rbdz)",
+               "the results are already removed when you next save",
+               "an .rbds keeps the model only, so it holds no saved results. "
+               "Save As .rbdz to keep results",
+               "the file holds no saved results",
+               "(not offered here)",
+               "Unknown distribution code #%1 — showing the first entry "
+               "instead. Saving will replace it.")
 
 
 def _sweep_text(value: str) -> bool:

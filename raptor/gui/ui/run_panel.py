@@ -1841,8 +1841,9 @@ class RunPanel(QWidget):
             requires = rx.RECORDING_REQUIRES.get(key)
             blocked = bool(requires and requires[0]
                            not in experiment["analyses"])
-            cb.setText(f"{labels[key]} (needs {requires[1]})"
-                       if blocked and requires else labels[key])
+            label_text = (f"{labels[key]} (needs {requires[1]})"
+                          if blocked and requires else labels[key])
+            cb.setText(i18n.translate_source(label_text))
             self._describe(cb, (
                 f"Needs the {requires[1]} analysis, under Results to "
                 f"calculate. " if blocked and requires else "")

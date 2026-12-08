@@ -49,6 +49,7 @@ _EVER_TRANSLATED = False
 _SUPPORTED = {
     "en": "English",
     "pt_BR": "Português (Brasil)",
+    "zh_CN": "简体中文",
 }
 
 #: The context the source scan writes widget literals to. Data-driven
@@ -71,18 +72,26 @@ def _catalogue(locale: str) -> Path:
     return _LOCALE_DIR / f"raptor_{locale}.qm"
 
 
+#: Where a bare language falls back when no catalogue is named for it. The
+#: one Portuguese catalogue is Brazilian; the one Chinese catalogue is
+#: Simplified, so zh_TW still gets a readable UI rather than English.
+_LANGUAGE_FALLBACK = {"pt": "pt_BR", "zh": "zh_CN"}
+
+
 def _catalogue_candidates(wanted: str) -> list[str]:
     """Locales to try for *wanted*, most specific first.
 
     ``pt_BR`` finds its own catalogue; a bare ``pt`` (or a system locale with
     no catalogue) falls back to Brazilian Portuguese, the one Portuguese
-    catalogue shipped.  ``fr_CA`` would similarly fall back to ``fr``.
+    catalogue shipped.  A bare ``zh`` (or ``zh_SG``) falls back to Simplified
+    Chinese the same way, and an unknown ``fr_CA`` still tries ``fr``.
     """
     wanted = wanted.replace("-", "_")
+    language = wanted.split("_", 1)[0]
     out = [wanted]
     if "_" in wanted:
-        out.append(wanted.split("_", 1)[0])
-    out.append("pt_BR" if wanted.split("_", 1)[0] == "pt" else wanted)
+        out.append(language)
+    out.append(_LANGUAGE_FALLBACK.get(language, wanted))
     return list(dict.fromkeys(out))
 
 
@@ -173,8 +182,9 @@ def install(app: QApplication | None = None,  # noqa: C901
     """Install the catalogue for *locale* (or the user's preference).
 
     A catalogue is looked up by full locale (`pt_BR`) and then by language
-    (`pt`). A bare Portuguese locale falls back to Brazilian Portuguese.
-    English, or a missing catalogue, removes the translator.
+    (`pt`). A bare Portuguese locale falls back to Brazilian Portuguese, and
+    a bare Chinese one to Simplified Chinese. English, or a missing
+    catalogue, removes the translator.
     """
     global _TRANSLATOR, _QT_TRANSLATOR, _CURRENT, _EVER_TRANSLATED
     app = app or cast("QApplication | None", QApplication.instance())

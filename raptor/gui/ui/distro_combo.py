@@ -31,6 +31,7 @@ from typing import Any
 
 from raptor.core.distro_rules import OFFERED
 from raptor.core.distro_rules import DISTRO_NAMES
+from raptor.gui import i18n
 
 #: Distribution 18 is `None` in `DISTRO_NAMES`. As a REPAIR law it means
 #: the block can never be repaired, which is the more useful thing to tell
@@ -82,17 +83,20 @@ def fill_distro_combo(combo: Any, current: int | None, *,
     """
     codes = OFFERED[kind or ("failure" if is_failure else "repair")]
     for code in codes:
-        combo.addItem(distro_display_name(code, is_failure=is_failure), code)
+        combo.addItem(i18n.translate_source(
+            distro_display_name(code, is_failure=is_failure)), code)
     if current is not None and current not in codes and current in DISTRO_NAMES:
-        combo.addItem(distro_display_name(current, is_failure=is_failure)
-                      + " (not offered here)", current)
+        combo.addItem(
+            i18n.translate_source(
+                distro_display_name(current, is_failure=is_failure))
+            + " " + i18n.translate_source("(not offered here)"), current)
     if current is None:
         combo.setCurrentIndex(0)
         return combo
     idx = combo.findData(current)
     combo.setCurrentIndex(max(idx, 0))
     if idx < 0:
-        combo.setToolTip(
-            f"Unknown distribution code #{current} — showing the first "
-            "entry instead. Saving will replace it.")
+        combo.setToolTip(i18n.translate_source(
+            "Unknown distribution code #%1 — showing the first entry "
+            "instead. Saving will replace it.").replace("%1", str(current)))
     return combo

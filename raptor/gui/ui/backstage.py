@@ -53,7 +53,9 @@ def _when(path: str) -> str:
         return ""
     now = time.time()
     if now - t < 86400 and time.localtime(t).tm_yday == time.localtime(now).tm_yday:
-        return time.strftime("Today %H:%M", time.localtime(t))
+        from raptor.gui import i18n
+        return i18n.tr("Today %1").replace(
+            "%1", time.strftime("%H:%M", time.localtime(t)))
     return time.strftime("%d %b %Y", time.localtime(t))
 
 

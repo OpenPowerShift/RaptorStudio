@@ -70,25 +70,29 @@ left as written rather than half-substituted.
 
 ## What is translated now
 
-- **Brazilian Portuguese (`pt_BR`)** ships the full GUI catalogue:
-  ribbon, File view/backstage, Preferences, About/Issues/dialogs,
-  import/export, pools, phases, Run panel, Inspector, results tabs, menus,
-  buttons, tooltips and status messages. The source stays English.
+- **Brazilian Portuguese (`pt_BR`)** and **Simplified Chinese (`zh_CN`)**
+  ship the full GUI catalogue: ribbon, File view/backstage, Preferences,
+  About/Issues/dialogs, import/export, pools, phases, Run panel, Inspector,
+  results tabs, menus, buttons, tooltips and status messages. The source
+  stays English.
 - Preference: **Appearance ▸ Language**, `System language` or a shipped
   catalogue. A change applies on the next launch; the label includes the
   translated/total count whenever a catalogue is partial, so partial work
   is never presented as complete.
 - Qt's own standard buttons and file dialogs follow the language too
-  (`qtbase_pt_BR.qm`), and the installer bundles both catalogues.
+  (`qtbase_pt_BR.qm`, `qtbase_zh_CN.qm`), and the installer bundles both
+  catalogues.
 - The settings key is `appearance/language`; the CLI writes the same
   QSettings file as the GUI:
 
   ```sh
   raptor config set appearance/language pt_BR
+  raptor config set appearance/language zh_CN
   ```
 
-- Source catalogue: `raptor/gui/locale/raptor_pt_BR.ts`; compiled:
-  `raptor_pt_BR.qm`. Coverage is reported by
+- Source catalogues: `raptor/gui/locale/raptor_pt_BR.ts` and
+  `raptor/gui/locale/raptor_zh_CN.ts`; compiled:
+  `raptor_pt_BR.qm`, `raptor_zh_CN.qm`. Coverage is reported by
   `python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --coverage`
   and by `raptor.gui.i18n.coverage_report()`.
 
@@ -99,9 +103,12 @@ unfinished entries for new strings, and seeds them from
 `tools/locale_<code>.json`):
 
 ```sh
-python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --write
-pyside6-lrelease raptor/gui/locale/raptor_pt_BR.ts \
-                  -qm raptor/gui/locale/raptor_pt_BR.qm
+for code in pt_BR zh_CN; do
+  python tools/gen_locale_catalogue.py \
+      raptor/gui/locale/raptor_$code.ts --write
+  pyside6-lrelease raptor/gui/locale/raptor_$code.ts \
+                    -qm raptor/gui/locale/raptor_$code.qm
+done
 ```
 
 `--check` is the CI gate for a stale catalogue. Keep the locale code in the
@@ -134,7 +141,8 @@ catalogue entry for a numerus message needs `<numerusform>` children.
   `spares`, `repair hold` and `duty cycle` have precise meanings in this
   domain. The `pt_BR` glossary uses *sobressalentes* for spares,
   *ciclo de trabalho* for duty cycle, and keeps acronyms such as MTBDE,
-  BDD and RBD unchanged.
+  BDD and RBD unchanged. The `zh_CN` glossary uses 备件, 工作系数 and keeps
+  the same acronyms in Latin script.
 
 ## pt_BR glossary and reviewer notes
 
@@ -166,6 +174,46 @@ tables show them verbatim. Ribbon key tips are fixed letters in
 `raptor/gui/key_tips.py` and are not translated; the File button is `F`,
 so its tooltip says *Alt e depois F* even though the English source still
 says *then E*.
+
+## zh_CN glossary and reviewer notes
+
+`tools/locale_zh_CN.json` is the translation memory, laid out like the
+Portuguese one: one English source string, one Simplified Chinese
+translation. Context-specific overrides live in the `.ts` and survive
+regeneration. The catalogue follows mainland engineering usage and Qt's
+standard button vocabulary.
+
+| English | zh_CN | Note |
+| --- | --- | --- |
+| block / node / event / hierarchy | 块 / 节点 / 事件 / 层级 | fixed domain nouns |
+| run (noun and verb) | 运行 | one word covers both, as in English |
+| trial | 试验 | Monte Carlo replication, not 测试 |
+| failure / repair | 故障 / 修复 | the FEV command is 修复 |
+| spare / sparing / spare pool | 备件 / 备件配置 / 备件池 | |
+| downtime / outage | 停机时间 / 停运 | downtime is the duration; an outage is the event |
+| hold (repair / PM / logistics) | 等待 | 修复等待 / PM 等待 / 后勤保障等待 |
+| dependability | 可信性 | distinct from 可靠性 (reliability) |
+| PM | 预防性维修 (PM) | the acronym is kept after the first mention; its schedule is a PM 间隔, never a 频率 |
+| availability / target | 可用性 / 目标 | the ladder is 固有可用性 / 可达可用性 / 使用可用性 |
+| duty cycle | 工作系数 | a dimensionless multiplier; *rated duty* is 额定工作负荷 |
+| hazard rate | 失效率 | distinct from 故障率 (failure rate) |
+| criticality / RAW | 关键重要度 / 风险增加价值 | importance measures; acronyms stay Latin |
+| logistics / LDT | 后勤保障 / 后勤保障延迟时间 | support (spares, crews, transport), not commercial freight |
+| canvas | 画布 | 图 is the RBD drawing |
+| model / template | 模型 / 模板 | |
+| stream (random) | 流 / 随机流 | capacity *flow* is 流量 |
+| link / weak link | 连接 / 薄弱环节 | the feature is 薄弱环节 |
+| importance measures | 重要度度量 | Vesely–Fussell and Birnbaum stay Latin |
+
+The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
+and the `Start`/`End` marker names into results, FEV and data-table cells
+verbatim; those cells are not translated. Where the GUI uses the same
+words as labels (the Inspector's node kind, the state legend) the
+catalogue translates them, so the Inspector may read 开始/结束 while a
+results table still says `Start`/`End`, exactly as in `pt_BR`. The File
+button's key tip is still `F`, so the Chinese tooltip says *Alt，然后 F*
+even though the English source says *then E*. Acronyms such as MTBDE,
+MDT, MTTF, RBD, BDD, FEV and AWB are never transliterated.
 
 Known untranslated strings outside the catalogue: status messages built
 from f-strings keep their English fixed parts (see *Remaining gaps*).

@@ -181,28 +181,28 @@ class HelpMixin(_Base):
 
     def _show_about(self) -> None:
         import raptor
+        from raptor.gui import i18n
         version = getattr(raptor, "__version__", "dev")
-        msgbox.about(
-            self, "About RAPTOR Studio",
-            f"<h3>RAPTOR Studio {version}</h3>"
-            "<p>RAPTOR Studio is an open-source reliability simulation "
-            "tool for modelling systems as reliability block diagrams "
-            "and simulating thousands of mission trials to produce "
-            "Reliability, Availability, Maintainability and cost, "
-            "capacity, sparing and weak-link results.</p>"
-            "<p><b>Credits.</b> RAPTOR was originally created at ARINC "
-            "by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth "
-            "Grimes. Our thanks go to <b>Booz Allen Hamilton</b> for "
-            "releasing RAPTOR as open source, without which this port "
-            "would not exist.</p>"
-            f"<p><b>Licence.</b> The Raptor 7-derived material "
-            f"is licensed under the <b>Booz Allen Public License v1.0</b> "
-            f"(© ARINC / Booz Allen Hamilton); the new code in this port "
-            f"is licensed under the <b>Apache License 2.0</b> "
-            f"(© 2026 OpenPowerShift). Built with Qt for Python "
-            f"(LGPL-3.0). See LICENSE, NOTICE.md and "
-            f"THIRD_PARTY_NOTICES.md in the distribution.</p>"
-            f"<p><a href='{self.GITHUB_REPO_URL}'>{self.GITHUB_REPO_URL}</a></p>")
+        body = i18n.tr(
+            "<h3>RAPTOR Studio %1</h3>"
+            "<p>RAPTOR Studio is an open-source reliability simulation tool for "
+            "modelling systems as reliability block diagrams and simulating "
+            "thousands of mission trials to produce Reliability, Availability, "
+            "Maintainability and cost, capacity, sparing and weak-link results.</p>"
+            "<p><b>Credits.</b> RAPTOR was originally created at ARINC by Chuck "
+            "Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go "
+            "to <b>Booz Allen Hamilton</b> for releasing RAPTOR as open source, "
+            "without which this port would not exist.</p>"
+            "<p><b>Licence.</b> The Raptor 7-derived material is licensed under the "
+            "<b>Booz Allen Public License v1.0</b> (© ARINC / Booz Allen Hamilton); "
+            "the new code in this port is licensed under the "
+            "<b>Apache License 2.0</b> (© 2026 OpenPowerShift). Built with Qt for "
+            "Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md "
+            "in the distribution.</p>"
+            "<p><a href='%2'>%2</a></p>",
+            "Gui",
+        ).replace("%1", version).replace("%2", self.GITHUB_REPO_URL)
+        msgbox.about(self, "About RAPTOR Studio", body)
 
     def _open_context_help(self) -> None:
         """F1: open the reference manual at the section covering the

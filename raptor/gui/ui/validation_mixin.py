@@ -439,13 +439,17 @@ class ValidationMixin(_Base):
             ok, list(issues or []), list(warnings or []))
         c = active_colour()
         n_warn = len(warnings or [])
+        from raptor.gui import i18n
         if ok and n_warn:
+            template = ("✓ Model OK · %1 warning" if n_warn == 1
+                        else "✓ Model OK · %1 warnings")
             self._validation_badge.setText(
-                f"✓ Model OK · {n_warn} warning{'s' if n_warn > 1 else ''}")
+                i18n.translate_source(template).replace("%1", str(n_warn)))
             tip = "\n".join((warnings or [])[:6])
         elif ok:
-            self._validation_badge.setText("✓ Model OK")
-            tip = "Model validates cleanly"
+            self._validation_badge.setText(
+                i18n.translate_source("✓ Model OK"))
+            tip = i18n.translate_source("Model validates cleanly")
         else:
             n = len(issues or [])
             # Same words as the Advisor's summary and the Issues button:
