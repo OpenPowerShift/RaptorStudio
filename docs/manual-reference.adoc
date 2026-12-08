@@ -86,7 +86,7 @@ current value).
 |Snap to Grid |Align dragged/placed items to the grid (new work only — opened files are never reshuffled) |
 |Lock Positions |Fix where everything sits: no dragging of elements, annotations or link bends, and no nudge, align, flip or auto-layout, until you unlock. Selecting and editing still work. Saved with the model. |
 |Layout max series elements per band |Max band: the most elements, one after another along the flow, that Auto Layout puts in one band before it starts a new band. Parallel branches share a place; Start and End markers do not count. Auto: choose a band width that keeps the diagram readable instead of one very wide row. |number, now 0
-|Auto Layout spacing |Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the normal drawing; lower is tighter, higher more open. |number, now 1
+|Auto Layout spacing |Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it. |number, now 1
 |Layout direction |Auto Layout flow: left-to-right (default), right-to-left, top-to-bottom or bottom-to-top. |choice, now Left → right
 |Auto Layout label side |Where above/below labels go when the flow is top-to-bottom: Auto (right for TB, left for BT), Left or Right. |choice, now Auto
 |===

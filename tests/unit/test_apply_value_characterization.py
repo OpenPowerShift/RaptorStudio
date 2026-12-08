@@ -130,6 +130,10 @@ def observe() -> dict:
     win._load_into_app(load_rbd(str(FIXTURE)), str(FIXTURE))
     app.processEvents()
     v = win._diagram_dock.view
+    # The characterization records the block sub-label; at the fixed fit
+    # zoom of a tall fixture the label LOD is off, so use 100 %.
+    v.set_zoom_percent(100)
+    app.processEvents()
     ids = {"block": next(b for b in sorted(v.blocks) if b != 0),
            "node": next(iter(sorted(v.nodes))),
            "event": next(iter(sorted(v.events)))}

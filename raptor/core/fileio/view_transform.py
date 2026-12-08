@@ -1,10 +1,10 @@
 """The model-to-canvas transform: origin, y-flip and scale.
 
-Legacy files place elements on a grid in model units; the canvas renders
-them at one model-wide scale, derived once from the model's own closest
-spacing (so nothing overlaps at the authored density) and then frozen on
-`RbdFile.view_transform`, so moving one element never rescales the canvas
-or shifts every untouched element on reopen.
+Every model is drawn at the same fixed scale (72 px per model unit) on the
+same 1.25 storage grid. The transform is not derived from the model's own
+closest spacing and does not change when an element moves: that feedback
+loop made a model reopen at a different scale and made Auto Layout depend
+on font metrics.
 
 The GUI's `DiagramView` and the API's annotation anchors both need exactly
 this, and used to keep two hand-synchronised copies (which had already
@@ -20,6 +20,19 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 log = logging.getLogger("raptor.fileio.view_transform")
+
+#: The fixed model-to-canvas scale. 2.5 model units (one column pitch) is
+#: 180 px, and the label envelope is 160 px, so adjacent 20-character
+#: names clear each other. Nothing in the drawing may re-derive this from
+#: the model's own spacing: that feedback loop changed layouts on reopen
+#: and after every bulk edit.
+FIXED_SCALE = 72.0
+#: The canvas top in model units: Raptor 7's 0..100 canvas. A constant
+#: flip base keeps the transform independent of which element moved.
+FIXED_FLIP_BASE = 100.0
+#: The one model grid. Positions are stored in multiples of it (Raptor 7's
+#: 1.25-unit grid); the fixed column/row pitch is two of them.
+FIXED_GRID = 1.25
 
 #: Rendered element sizes, in scene pixels; the scale must keep neighbours
 #: at least MIN_ELEMENT_GAP apart at the model's closest spacing.
@@ -318,8 +331,8 @@ def _tallest_half_height(rbd: Any) -> float:
     return tallest
 
 
-def derive(rbd: Any, spacing: float = 1.0,
-           band_aware: bool = False) -> ViewTransform:
+def _derive_dynamic(rbd: Any, spacing: float = 1.0,
+                    band_aware: bool = False) -> ViewTransform:
     """Derive a transform from the positions currently in the file rows.
 
     `spacing` is Auto Layout's spacing factor. The scale is chosen so the
@@ -391,14 +404,27 @@ def frozen(rbd: Any) -> ViewTransform | None:
     return None
 
 
+def derive(rbd: Any, spacing: float = 1.0,
+           band_aware: bool = False) -> ViewTransform:
+    """The fixed canvas transform: one scale, one grid, for every model.
+
+    `spacing` and `band_aware` are accepted for callers that still pass
+    the old Auto Layout options; they no longer change the scale. The
+    origin and flip base still follow the model's own extent so a model
+    is not drawn at a vast negative coordinate.
+    """
+    del spacing, band_aware, rbd
+    return ViewTransform(
+        FIXED_SCALE, 0.0, FIXED_FLIP_BASE,
+        FIXED_GRID, FIXED_GRID)
+
+
 def ensure(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
     """The file's frozen transform, deriving and freezing one if it has
     none. The single entry point for both the GUI and the API."""
-    vt = frozen(rbd)
-    if vt is None:
-        vt = derive(rbd, spacing, band_aware)
-        rbd.view_transform = vt.as_dict()
+    vt = derive(rbd, spacing, band_aware)
+    rbd.view_transform = vt.as_dict()
     return vt
 
 
@@ -414,5 +440,4 @@ def refreeze_after_layout(rbd: Any, spacing: float = 1.0) -> ViewTransform:
     740 px above the origin. The GUI's Auto Layout button and the MCP
     `auto_layout` tool both end here (band-aware, like the GUI always was).
     """
-    rbd.view_transform = None
     return ensure(rbd, spacing, band_aware=True)

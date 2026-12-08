@@ -95,8 +95,11 @@ def test_vertical_flow_is_monotonic_within_each_band():
     assert band_one == sorted(band_one, reverse=True)
     assert band_two == sorted(band_two, reverse=True)
     assert pos[("node", 4)][0] != pos[("node", 5)][0]
-    # The hand-over returns to the top of the next band, one row away.
-    assert abs(pos[("node", 4)][1] - pos[("node", 5)][1]) <= 5.0
+    # The hand-over returns to the top of the next band: the span of the
+    # band's four column steps, at the fixed 2.5-unit row pitch.
+    from raptor.core.fileio.legacy_layout import ROW_PITCH
+    assert abs(pos[("node", 4)][1] - pos[("node", 5)][1]) <= \
+        4 * ROW_PITCH + 1e-9
 
 
 def test_a_narrow_node_chain_still_wraps_without_duplicates():

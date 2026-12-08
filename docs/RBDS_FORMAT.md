@@ -47,6 +47,7 @@ As `.rbds`.
   "rates": [...], "formulas": {...}, "annotations": [...],
   "tags": {"block:3": ["pumps"]}, "tag_info": {"pumps": {...}},
   "display_unit": "...", "view_transform": {...}, "project_meta": {...},
+  "x_layout": "fixed-grid-1",
   "targets": {"availability": 0.995, "capacity": 0.98},
   "currency": "€",
   "versions": {
@@ -874,25 +875,29 @@ them verbatim when it saves, so results it carried over can describe an
 older model; this reader recognises them and never mixes them into the
 model.
 
-## Frozen canvas transform (.rbds only)
+## Fixed canvas transform (.rbds only)
 
-`view_transform` remembers the diagram's canvas scale/origin so a model
-reopens on the same grid it was saved on. Without it, moving one element
-can shrink the model's global closest-spacing and rescale the whole canvas
-on reopen. Keys are all floats:
+Every model uses the same canvas transform: `scale` 72 px per model unit,
+`origin_x` 0, `flip_base` 100 and both grid pitches 1.25. Positions are
+stored on that 1.25 grid; Auto Layout places them on a 2.5-unit column and
+row pitch. `view_transform` is written for older readers, but readers of
+this version always use the fixed values -- it is not a per-model scale.
 
 ```json
 "view_transform": {
-  "scale": 24.0,
+  "scale": 72.0,
   "origin_x": 0.0,
-  "flip_base": 0.0,
-  "dx_min": 0.0,
-  "dy_min": 0.0
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
 }
 ```
 
-Legacy `.rbd` has no representation and re-derives a fresh transform on
-each load.
+`"x_layout": "fixed-grid-1"` marks a model whose positions have been
+migrated to the fixed grid. Files without it still open at the fixed
+transform but may carry arbitrary authored coordinates; use
+`tools/migrate_fixed_grid.py` to re-lay them. Legacy `.rbd` has no
+representation and uses the same fixed transform on each load.
 
 ## Schema and checking
 

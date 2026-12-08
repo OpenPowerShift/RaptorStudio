@@ -497,6 +497,14 @@ finishes, the status bar says how many items it arranged and where, e.g.
 "Auto Layout done: 3 selected items on Home" or "Auto Layout done: 12
 items in hierarchy Pumps".
 
+The drawing uses one fixed grid for every model: a 108 x 46 block body
+with a 160 px label envelope (about 20 characters, then the name is
+elided and its tooltip has the full text), a 2.5-model-unit column and
+row pitch, drawn at 72 px per unit. The *Spacing* factor can open that
+pitch but cannot shrink it below the label envelope; a note that does not
+fit opens the affected row by whole grid steps. Moving one element never
+rescales the diagram.
+
 [[input-rules]]
 == Elements on top of each other
 

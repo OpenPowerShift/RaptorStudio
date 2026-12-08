@@ -2,7 +2,7 @@
  "format": "raptor-studio",
  "version": 4,
  "meta": {
-  "generator": "RAPTOR Studio 0.9.0"
+  "generator": "RAPTOR Studio 0.12.0"
  },
  "system": {
   "red_cost": 300000.0,
@@ -474,7 +474,7 @@
     "id": 101,
     "name": "Utility_A",
     "parent": 20,
-    "x": 5.0,
+    "x": 6.25,
     "y": 93.75,
     "fail_params": [
      1000.0,
@@ -507,7 +507,7 @@
     "id": 103,
     "name": "Generator",
     "parent": 20,
-    "x": 5.0,
+    "x": 6.25,
     "y": 91.25,
     "fail_params": [
      600.0,
@@ -539,7 +539,7 @@
     "id": 104,
     "name": "UPS",
     "parent": 20,
-    "x": 10.0,
+    "x": 11.25,
     "y": 92.5,
     "fail_params": [
      80000.0,
@@ -572,8 +572,8 @@
     "id": 10,
     "name": "Switchgear_A",
     "parent": 20,
-    "x": 15.0,
-    "y": 93.75,
+    "x": 13.75,
+    "y": 87.5,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -615,8 +615,8 @@
     "id": 12,
     "name": "Switchgear_B",
     "parent": 20,
-    "x": 15.0,
-    "y": 91.25,
+    "x": 13.75,
+    "y": 85.0,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -649,7 +649,7 @@
     "id": 20,
     "name": "CRAC_A",
     "parent": 30,
-    "x": 5.0,
+    "x": 6.25,
     "y": 95.0,
     "fail_params": [
      2500.0,
@@ -683,7 +683,7 @@
     "id": 21,
     "name": "CRAC_B",
     "parent": 30,
-    "x": 5.0,
+    "x": 6.25,
     "y": 92.5,
     "fail_params": [
      2500.0,
@@ -717,7 +717,7 @@
     "id": 22,
     "name": "CRAC_C",
     "parent": 30,
-    "x": 5.0,
+    "x": 6.25,
     "y": 90.0,
     "fail_params": [
      2500.0,
@@ -751,7 +751,7 @@
     "id": 23,
     "name": "Chill_Pump",
     "parent": 30,
-    "x": 10.0,
+    "x": 11.25,
     "y": 92.5,
     "fail_params": [
      80000.0,
@@ -784,7 +784,7 @@
     "id": 30,
     "name": "PDU_A",
     "parent": 40,
-    "x": 5.0,
+    "x": 6.25,
     "y": 93.75,
     "fail_params": [
      50000.0,
@@ -817,7 +817,7 @@
     "id": 31,
     "name": "PDU_B",
     "parent": 40,
-    "x": 5.0,
+    "x": 6.25,
     "y": 91.25,
     "fail_params": [
      50000.0,
@@ -850,7 +850,7 @@
     "id": 32,
     "name": "Server_Row_1",
     "parent": 40,
-    "x": 10.0,
+    "x": 11.25,
     "y": 95.0,
     "fail_params": [
      1500.0,
@@ -883,7 +883,7 @@
     "id": 33,
     "name": "Server_Row_2",
     "parent": 40,
-    "x": 10.0,
+    "x": 11.25,
     "y": 92.5,
     "fail_params": [
      1500.0,
@@ -916,7 +916,7 @@
     "id": 34,
     "name": "Server_Row_3",
     "parent": 40,
-    "x": 10.0,
+    "x": 11.25,
     "y": 90.0,
     "fail_params": [
      1500.0,
@@ -961,7 +961,7 @@
     "name": "ATS_swap",
     "type": 2,
     "parent": 20,
-    "x": 7.5,
+    "x": 8.75,
     "y": 92.5,
     "k": 1,
     "cold_standby": true,
@@ -973,16 +973,16 @@
     "name": "out",
     "type": 5,
     "parent": 20,
-    "x": 20.0,
-    "y": 92.5
+    "x": 8.75,
+    "y": 86.25
    },
    {
     "id": 25,
     "name": "String_par",
     "type": 2,
     "parent": 20,
-    "x": 17.5,
-    "y": 92.5,
+    "x": 11.25,
+    "y": 86.25,
     "k": 1
    },
    {
@@ -990,7 +990,7 @@
     "name": "Str_mid",
     "type": 2,
     "parent": 20,
-    "x": 12.5,
+    "x": 13.75,
     "y": 92.5
    },
    {
@@ -1007,7 +1007,7 @@
     "name": "Cool_vote",
     "type": 2,
     "parent": 30,
-    "x": 7.5,
+    "x": 8.75,
     "y": 92.5,
     "k": 2
    },
@@ -1016,7 +1016,7 @@
     "name": "out",
     "type": 5,
     "parent": 30,
-    "x": 12.5,
+    "x": 13.75,
     "y": 92.5
    },
    {
@@ -1033,7 +1033,7 @@
     "name": "PDU_par",
     "type": 2,
     "parent": 40,
-    "x": 7.5,
+    "x": 8.75,
     "y": 92.5,
     "k": 1
    },
@@ -1042,7 +1042,7 @@
     "name": "Row_vote",
     "type": 2,
     "parent": 40,
-    "x": 12.5,
+    "x": 13.75,
     "y": 92.5,
     "k": 2
    },
@@ -1051,7 +1051,7 @@
     "name": "out",
     "type": 5,
     "parent": 40,
-    "x": 15.0,
+    "x": 16.25,
     "y": 92.5
    },
    {
@@ -1091,7 +1091,7 @@
     "name": "Split",
     "type": 2,
     "parent": 20,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    },
    {
@@ -1099,7 +1099,7 @@
     "name": "Split",
     "type": 2,
     "parent": 30,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    },
    {
@@ -1107,7 +1107,7 @@
     "name": "Split",
     "type": 2,
     "parent": 40,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    }
   ],
@@ -1186,5 +1186,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "comments": []
+ "comments": [],
+ "x_layout": "fixed-grid-1"
 }

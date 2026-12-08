@@ -1,4 +1,4 @@
-"""The shared model-to-canvas transform, with no Qt."""
+"""The fixed model-to-canvas transform, with no Qt."""
 from __future__ import annotations
 
 import subprocess
@@ -26,45 +26,36 @@ def test_module_needs_no_qt():
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
 
 
-def test_a_frozen_transform_is_reused_verbatim():
+def test_every_model_uses_the_one_fixed_scale():
+    assert vt.derive(_rbd([(0, 0), (10, 10)])).scale == vt.FIXED_SCALE
+    assert vt.derive(_rbd([(0, 0), (2, 0)])).scale == vt.FIXED_SCALE
+    assert vt.derive(_rbd([])).scale == vt.FIXED_SCALE
+
+
+def test_the_grid_is_the_storage_grid():
+    t = vt.derive(_rbd([(0, 0), (10, 5)]))
+    assert (t.dx_min, t.dy_min) == (vt.FIXED_GRID, vt.FIXED_GRID)
+
+
+def test_a_frozen_transform_is_ignored():
+    """A stale per-model scale from an old file must not survive."""
     r = _rbd([(0, 0), (10, 10)])
     r.view_transform = {"scale": 3.5, "origin_x": 1.25, "flip_base": 9.0,
                         "dx_min": 2.0, "dy_min": 4.0}
-    assert vt.ensure(r) == vt.ViewTransform(3.5, 1.25, 9.0, 2.0, 4.0)
+    assert vt.ensure(r).scale == vt.FIXED_SCALE
+    assert vt.ensure(r) == vt.derive(r)
 
 
-def test_ensure_freezes_what_it_derives():
+def test_moving_an_element_does_not_change_the_transform():
     r = _rbd([(0, 0), (10, 5)])
     first = vt.ensure(r)
-    assert r.view_transform == first.as_dict()
-    r.sections["BLOCK_DATA"].rows[0]["xPos"] = "3"     # moving an element
-    assert vt.ensure(r) == first                       # ... changes nothing
-
-
-def test_the_scale_keeps_the_closest_neighbours_apart():
-    # 2 units apart -> (108 + 52) / 2 = 80 px per unit
-    t = vt.derive(_rbd([(0, 0), (2, 0)]))
-    assert t.scale == 80.0
-    assert (t.origin_x, t.flip_base) == (0.0, 0.0)
-
-
-def test_an_incidental_small_gap_is_not_a_grid():
-    """Gaps of 10, 10 and 4: the smallest gap
-    is not a shared pitch, so no grid is claimed."""
-    t = vt.derive(_rbd([(0, 0), (10, 0), (20, 0), (24, 0)]))
-    assert t.dx_min == 0.0
-    t = vt.derive(_rbd([(0, 0), (10, 0), (20, 0), (30, 0)]))
-    assert t.dx_min == 10.0
-
-
-def test_a_degenerate_span_is_clamped():
-    t = vt.derive(_rbd([(0, 0), (0.0001, 0)]))
-    assert 4.0 <= t.scale <= 300.0
+    r.sections["BLOCK_DATA"].rows[0]["xPos"] = "3"
+    assert vt.ensure(r) == first
 
 
 def test_an_empty_model_still_has_a_usable_transform():
     t = vt.derive(_rbd([]))
-    assert t.scale == vt.LEGACY_SCALE and t.origin_x == 0.0
+    assert t.scale == vt.FIXED_SCALE and t.origin_x == 0.0
 
 
 def test_the_template_row_does_not_position_anything():
@@ -79,35 +70,6 @@ def test_the_api_and_the_gui_derive_the_same_transform():
     for p in sorted(GOLD.glob("*/input.rbd"))[:15]:
         r = load_rbd(str(p))
         assert derive_view_transform(r) == vt.derive(r).as_dict(), p.parent.name
-
-
-def _mixed(blocks, nodes):
-    """Blocks and nodes at (x, y), all on the home level."""
-    b = [{"ID": str(i + 1), "xPos": str(x), "yPos": str(y), "ParentId": "0"}
-         for i, (x, y) in enumerate(blocks)]
-    n = [{"ID": str(i + 1), "xPos": str(x), "yPos": str(y), "parent": "0"}
-         for i, (x, y) in enumerate(nodes)]
-    return SimpleNamespace(sections={"BLOCK_DATA": SimpleNamespace(rows=b),
-                                     "NODE_DATA": SimpleNamespace(rows=n)},
-                           view_transform=None)
-
-
-def test_two_nodes_need_less_room_than_two_blocks():
-    """A run of nodes used to be charged as two blocks, so it drew as long
-    empty links. Two nodes 1.25 apart need (18 + 18 + 40) / 1.25 px/unit."""
-    t = vt.derive(_mixed([], [(0, 0), (1.25, 0)]))
-    assert t.scale == (2 * vt.NODE_R + vt.NODE_GAP) / 1.25
-
-
-def test_a_node_beside_a_block_is_charged_as_one_of_each():
-    t = vt.derive(_mixed([(2.5, 0)], [(0, 0)]))
-    assert t.scale == (vt.NODE_R + vt.BLOCK_W / 2 + vt.MIN_ELEMENT_GAP) / 2.5
-
-
-def test_the_tightest_pair_decides():
-    # block-block 2.5 apart (64) beats node-block 2.5 apart (49.6)
-    t = vt.derive(_mixed([(2.5, 0), (5.0, 0)], [(0, 0)]))
-    assert t.scale == (vt.BLOCK_W + vt.MIN_ELEMENT_GAP) / 2.5
 
 
 def test_auto_layout_puts_neighbouring_node_columns_a_grid_step_apart():

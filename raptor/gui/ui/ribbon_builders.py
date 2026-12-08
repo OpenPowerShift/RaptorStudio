@@ -710,8 +710,8 @@ class RibbonBuilders(_Base):
         self._layout_spacing_spin.setAccessibleName("Auto Layout spacing")
         self._layout_spacing_spin.setToolTip(
             "Spacing: a multiplier on every gap Auto Layout leaves, between "
-            "elements and between bands (no unit). 1.00 × is the normal "
-            "drawing; lower is tighter, higher more open.")
+            "elements and between bands (no unit). 1.00 × is the fixed-grid "
+            "floor; lower cannot shrink the 2.5-unit pitch, higher opens it.")
         self._layout_spacing_spin.setSuffix(" ×")
         self._layout_spacing_spin.setRange(0.25, 3.0)
         self._layout_spacing_spin.setSingleStep(0.05)

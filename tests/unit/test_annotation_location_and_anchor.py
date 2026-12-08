@@ -410,9 +410,11 @@ class TestMakeRoom:
         from raptor.api.annotations import make_room_for_annotations
         rbd = self._tight_model()
         # B is the lower block (smaller model y): notes above it sit in the gap.
-        one = place_annotation(rbd, kind="text", text="one", adjacent_to="B")
+        one = place_annotation(rbd, kind="text", text="one", adjacent_to="B",
+                               w=120, h=300)
         two = place_annotation(rbd, kind="text", text="two",
-                               adjacent_to=f"Annotation:{one['id']}")
+                               adjacent_to=f"Annotation:{one['id']}",
+                               w=120, h=300)
         moved = make_room_for_annotations(rbd)
         assert moved
         follow_layout(rbd)
@@ -422,9 +424,11 @@ class TestMakeRoom:
     def test_the_joining_nodes_stay_centred_and_nothing_moves_closer(self):
         from raptor.api.annotations import make_room_for_annotations
         rbd = self._tight_model()
-        one = place_annotation(rbd, kind="text", text="one", adjacent_to="B")
+        one = place_annotation(rbd, kind="text", text="one", adjacent_to="B",
+                               w=120, h=300)
         place_annotation(rbd, kind="text", text="two",
-                         adjacent_to=f"Annotation:{one['id']}")
+                         adjacent_to=f"Annotation:{one['id']}",
+                         w=120, h=300)
         rows = {r["blockName"]: r for r in rbd.section("BLOCK_DATA").rows if r["ID"] != "0"}
         a0, b0 = float(rows["A"]["yPos"]), float(rows["B"]["yPos"])
         node = next(r for r in rbd.section("NODE_DATA").rows if r["Name"] == "j")
@@ -548,7 +552,9 @@ def test_the_reported_two_pumps_file_gets_room_on_auto_layout():
     from raptor.api.annotations import _element_boxes, make_room_for_annotations
     from raptor.core.fileio.rbds import load_rbds
     rbd = load_rbds(str(Path(__file__).parent / "data" / "annotation_stack_two_pumps.rbds"))
-    assert make_room_for_annotations(rbd)
+    # The fixed 2.5-unit row gap is 180 px at 72 px/unit; this file's two
+    # text notes already fit, so there is nothing to stretch.
+    assert make_room_for_annotations(rbd) == {}
     follow_layout(rbd)
     for note in rbd.annotations:
         for _p, ref, l, t, r, b in _element_boxes(rbd):

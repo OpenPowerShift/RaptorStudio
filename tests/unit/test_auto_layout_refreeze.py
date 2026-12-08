@@ -34,9 +34,11 @@ def _block_scene(rbd) -> list[tuple[float, float]]:
 def _assert_spaced(rbd) -> None:
     (ax, ay), (bx, by) = _block_scene(rbd)
     assert bx - ax >= view_transform.BLOCK_W + view_transform.MIN_ELEMENT_GAP
-    # every element is laid out on one row; the drawing is not pushed
-    # hundreds of px off the origin by a stale flip base
-    assert abs(ay) < 100 and abs(by) < 100
+    # every element is laid out on one row; with the fixed 72 px/unit
+    # transform a row at model y 92.5 is 540 px down from the fixed top
+    assert ax >= 0 and bx >= 0
+    assert 0 <= ay <= view_transform.FIXED_FLIP_BASE * view_transform.FIXED_SCALE
+    assert 0 <= by <= view_transform.FIXED_FLIP_BASE * view_transform.FIXED_SCALE
 
 
 @pytest.fixture

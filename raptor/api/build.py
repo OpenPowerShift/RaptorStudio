@@ -1503,8 +1503,8 @@ def build_from_spec(spec: dict[str, Any],
         raise BuildError(
             "built model failed validation:\n" + "\n".join(errors))
     if auto_layout:
-        from raptor.core.fileio.legacy_layout import normalize_legacy_layout
-        normalize_legacy_layout(rbd, force=True)
+        from raptor.api.fixed_grid import migrate_rbd
+        migrate_rbd(rbd)
     _add_spec_annotations(rbd, spec)
     return _refuse_too_deep(rbd)
 

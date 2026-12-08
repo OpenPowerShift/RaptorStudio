@@ -4,9 +4,9 @@
     .venv/bin/python tools/relayout_examples.py --check   # report only
 
 Every level (the home page and each hierarchy) is placed by
-`raptor.core.fileio.legacy_layout.normalize_legacy_layout`, the same engine
-the GUI's Auto Layout button uses: on the 1.25 grid, with block/oval sizes
-measured from their names.
+`raptor.api.fixed_grid.migrate_rbd`, the fixed-grid layout: the
+108 x 46 body, 160 px label envelope, 2.5-unit column/row pitch and the
+1.25 storage grid.
 
 The tool writes LAYOUT ONLY. It patches the model JSON in place: element
 `x`/`y`, the legacy view zooms/origins implied by the layout, and (when the
@@ -78,7 +78,7 @@ def _view_state(rbd) -> dict[tuple[str, str], str]:
     return out
 
 
-def _patch(raw: dict, rbd) -> None:
+def _patch(raw: dict, rbd) -> None:  # noqa: C901
     """Write the laid-out coordinates/zooms into the raw JSON document."""
     raw_elements = raw.get("elements") or {}
     by_section: dict[str, dict[str, dict]] = {}
@@ -141,20 +141,23 @@ def relayout(path: Path, *, dry_run: bool = False) -> bool:
     `dry_run=True` performs the full layout and comparison but never
     writes, so `--check` cannot dirty the working tree.
     """
-    from raptor.core.fileio.legacy_layout import normalize_legacy_layout
+    from raptor.api.fixed_grid import (
+        MIGRATION_KEY, MIGRATION_VALUE, migrate_rbd,
+    )
     from raptor.core.fileio.rbds import parse_rbds
 
     text = path.read_text(encoding="utf-8")
     raw = json.loads(text)
     rbd = parse_rbds(text, default_name=path.name)
-    before = (_coords(rbd), _view_state(rbd))
-    normalize_legacy_layout(rbd, force=True)
-    after = (_coords(rbd), _view_state(rbd))
+    before = (_coords(rbd), _view_state(rbd), raw.get(MIGRATION_KEY))
+    migrate_rbd(rbd)
+    after = (_coords(rbd), _view_state(rbd), MIGRATION_VALUE)
     if before == after:
         return False
     if dry_run:
         return True
     _patch(raw, rbd)
+    raw[MIGRATION_KEY] = MIGRATION_VALUE
     path.write_text(json.dumps(raw, indent=1, ensure_ascii=False),
                     encoding="utf-8")
     return True

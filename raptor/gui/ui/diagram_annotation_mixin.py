@@ -153,9 +153,20 @@ class AnnotationMixin(_Base):
 
         from raptor.gui.ui.diagram_item_core import _GridBackground
 
+        # Compare drawn bounding rectangles, children included: a block's
+        # label hangs below its body, and `items()` tests the body's shape
+        # so a note could land on the label. The pad covers the note's own
+        # frame and text padding.
+        pad = 8.0
+
         def clear(px: float, py: float) -> bool:
-            return not any(not isinstance(it, _GridBackground) and it.isVisible()
-                           for it in self._scene.items(QRectF(px, py, w, h)))
+            probe = QRectF(px - pad, py - pad, w + 2 * pad, h + 2 * pad)
+            for it in self._scene.items():
+                if isinstance(it, _GridBackground) or not it.isVisible():
+                    continue
+                if it.sceneBoundingRect().intersects(probe):
+                    return False
+            return True
         if clear(x, y):
             return x, y
         for ring in range(1, rings + 1):

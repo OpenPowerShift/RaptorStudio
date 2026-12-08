@@ -118,6 +118,12 @@ def test_describe_matches_sublabel_and_tooltip_in_every_mode():
 def _open(name: str) -> tuple[MainWindow, object]:
     w = MainWindow()
     w._load_into_app(load_rbd(os.path.join(GOLD, name, "input.rbd")), None)
+    # The fit and the deferred sub-label fill run on the event loop; the
+    # fixed canvas can fit a tall fixture below the label LOD threshold,
+    # so use a readable zoom for a test about the labels themselves.
+    QApplication.processEvents()
+    w._diagram_dock.view.set_zoom_percent(100)
+    QApplication.processEvents()
     return w, w._diagram_dock.view
 
 
