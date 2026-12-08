@@ -423,6 +423,11 @@ def ensure(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
     """The file's frozen transform, deriving and freezing one if it has
     none. The single entry point for both the GUI and the API."""
+    if getattr(rbd, "view_transform", None) and not getattr(
+            rbd, "_loaded_view_transform", None):
+        # Keep the opened file's old scale for a later migration; the
+        # canvas uses the fixed one and Save writes the fixed dict.
+        rbd._loaded_view_transform = dict(rbd.view_transform)  # type: ignore[attr-defined]
     vt = derive(rbd, spacing, band_aware)
     rbd.view_transform = vt.as_dict()
     return vt

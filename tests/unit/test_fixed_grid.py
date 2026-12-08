@@ -80,6 +80,20 @@ def test_migration_is_idempotent():
             for r in rbd.sections["BLOCK_DATA"].rows] == first
 
 
+def test_saving_a_migrated_model_keeps_its_saved_results(tmp_path):
+    from raptor.core.fileio.rbds import (
+        read_saved_results, render_for_save, save_rbds, with_results,
+    )
+    rbd = _chain()
+    path = tmp_path / "with_results.rbds"
+    text = with_results(render_for_save(rbd), {"run-1": "result text"},
+                        save_results=True)
+    path.write_text(text, encoding="utf-8")
+    assert read_saved_results(str(path))[1]
+    save_rbds(rbd, str(path))
+    assert read_saved_results(str(path))[1] == {"run-1": "result text"}
+
+
 def test_migration_marks_the_file_and_drops_the_old_transform():
     rbd = _chain()
     rbd.view_transform = {"scale": 12.0, "origin_x": 2.0,

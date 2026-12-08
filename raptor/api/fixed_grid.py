@@ -134,9 +134,10 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False,
     """
     if is_migrated(rbd) and not force:
         return {"levels": 0, "elements": 0}
-    old_vt = (ViewTransform.from_dict(rbd.view_transform)
-              if getattr(rbd, "view_transform", None)
-              else _derive_dynamic(rbd))
+    loaded = (getattr(rbd, "_loaded_view_transform", None)
+              or getattr(rbd, "view_transform", None))
+    old_vt = (ViewTransform.from_dict(loaded)
+              if loaded else _derive_dynamic(rbd))
     levels = _levels(rbd)
     counts: dict[str, int] = {"levels": 0, "elements": 0}
     flow = getattr(rbd, "flow_directions", None) or {}

@@ -31,10 +31,10 @@ def _models(targets: list[str]) -> list[Path]:
         path = Path(raw)
         if path.is_dir():
             out.extend(sorted(path.rglob("*.rbds")))
-        elif path.suffix.lower() == ".rbds":
+        elif path.suffix.lower() in (".rbds", ".rbd"):
             out.append(path)
         else:
-            print(f"skip (not .rbds): {path}", file=sys.stderr)
+            print(f"skip (not .rbds/.rbd): {path}", file=sys.stderr)
     return out
 
 
@@ -64,7 +64,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{path}: {action} {total} element(s) "
                   f"({', '.join(f'{k.lower()}={v}' for k, v in counts.items())})")
             if args.write and not args.dry_run:
-                save_rbds(rbd, str(path))
+                if path.suffix.lower() == ".rbd":
+                    from raptor.core.fileio.rbd import save_rbd
+                    save_rbd(rbd, str(path))
+                else:
+                    save_rbds(rbd, str(path))
         except Exception as exc:      # noqa: BLE001 - one bad file, keep going
             failed += 1
             print(f"{path}: FAILED {exc}", file=sys.stderr)

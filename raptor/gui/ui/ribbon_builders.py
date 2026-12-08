@@ -713,7 +713,7 @@ class RibbonBuilders(_Base):
             "elements and between bands (no unit). 1.00 × is the fixed-grid "
             "floor; lower cannot shrink the 2.5-unit pitch, higher opens it.")
         self._layout_spacing_spin.setSuffix(" ×")
-        self._layout_spacing_spin.setRange(0.25, 3.0)
+        self._layout_spacing_spin.setRange(1.0, 3.0)
         self._layout_spacing_spin.setSingleStep(0.05)
         self._layout_spacing_spin.setDecimals(2)
         self._layout_spacing_spin.setValue(float(
