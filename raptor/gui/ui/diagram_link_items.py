@@ -461,11 +461,19 @@ class _LinkItem(QGraphicsPathItem):
             # the first leaves the source's, so the ports stay put.
             pts: list[QPointF] = []
             prev = p0
-            for point in grips:
-                if abs(point.x() - prev.x()) > 0.5:
-                    pts.append(QPointF(point.x(), prev.y()))
-                if abs(point.y() - prev.y()) > 0.5:
-                    pts.append(QPointF(point.x(), point.y()))
+            for index, point in enumerate(grips):
+                # Leave a top/bottom port vertically before turning, not
+                # along the block edge; later elbows use horizontal first.
+                if index == 0 and exit_side in ("top", "bottom"):
+                    if abs(point.y() - prev.y()) > 0.5:
+                        pts.append(QPointF(prev.x(), point.y()))
+                    if abs(point.x() - prev.x()) > 0.5:
+                        pts.append(QPointF(point.x(), point.y()))
+                else:
+                    if abs(point.x() - prev.x()) > 0.5:
+                        pts.append(QPointF(point.x(), prev.y()))
+                    if abs(point.y() - prev.y()) > 0.5:
+                        pts.append(QPointF(point.x(), point.y()))
                 prev = point
             if entry in ("left", "right"):
                 if abs(prev.x() - p3.x()) > 0.5:

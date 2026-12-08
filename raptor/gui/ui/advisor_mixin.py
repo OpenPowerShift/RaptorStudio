@@ -44,6 +44,8 @@ class AdvisorMixin:
     _rbd: Any
     _diagram_dock: Any
     _statusbar: Any
+    _compact_minimized: set[str]
+    _dock_chrome: dict
 
     def _build_advisor_dock(self) -> None:
         from PySide6.QtCore import Qt
@@ -71,6 +73,24 @@ class AdvisorMixin:
         dock = getattr(self, "_advisor_dock", None)
         if dock is None:
             return
+        # A closed Advisor is a rotated stub and a minimised one is only its
+        # titlebar: both keep the QDockWidget "visible" while hiding its
+        # content, so show() alone left an empty panel. Restore the chrome
+        # first, as View > Panels and `_show_inspector_dock` do.
+        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
+                 .get(dock)) or {}
+        if entry.get("closed"):
+            stub = (getattr(self, "_dock_stubs", None) or {}).get(dock)
+            if stub is not None:
+                stub(False)
+        elif entry.get("minimized"):
+            try:
+                self._compact_minimized.discard("Advisor")
+            except AttributeError:
+                pass
+            chrome = (self._dock_chrome or {}).get("Advisor")
+            if chrome is not None:
+                chrome["set_minimized"](False)
         if not getattr(self, "_advisor_placed", False):
             self._advisor_placed = True
             inspector = getattr(self, "_inspector_dock", None)
@@ -145,7 +165,11 @@ class AdvisorMixin:
             return
         settings.set_value(ADVISOR_INTRODUCED, True)
         dock = getattr(self, "_advisor_dock", None)
-        if dock is not None and not dock.isVisible():
+        # A closed/minimised dock is still a visible QDockWidget, but its
+        # content is hidden. It counts as not open: the introduction must
+        # actually reveal the findings, not leave the user with a stub.
+        if dock is not None and (not dock.isVisible()
+                                 or dock.widget().isHidden()):
             self._show_advisor()
             self._statusbar.showMessage(
                 "The Advisor lists what this run found; "

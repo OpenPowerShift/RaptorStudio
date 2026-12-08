@@ -113,3 +113,9 @@ def test_a_hand_edited_detail_is_ignored_not_fatal():
     assert back["capacity"].nodes == {}
     assert back["cost"].blocks == {}
     assert "weak_stats" not in back
+
+
+def test_a_corrupt_weak_link_key_is_skipped_not_fatal():
+    back = restore_archive_detail(
+        {"weak_stats": {"3": {"a": 1}, "not-an-id": {"a": 2}}})
+    assert back["weak_stats"] == {3: {"a": 1}}

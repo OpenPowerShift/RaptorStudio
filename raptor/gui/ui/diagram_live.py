@@ -164,6 +164,24 @@ class LiveOverlayMixin:
                   "(orange)",
         "LinkDone": "Done — endpoint's life exhausted this trial (red)",
     }
+    #: Hover help for a hierarchy's OUTPUT boundary link, whose colour
+    #: follows the oval (see the boundary loop in `update_live_states`).
+    #: The words must name the colour the line actually gets: an engine
+    #: `LinkUp` tooltip on a sienna line was the tooltip/colour mismatch
+    #: users saw. Degraded is up-like (`ChangeNodeState`'s delta ladder
+    #: treats AllUp and Degraded the same), so it keeps the resting
+    #: colour, not Idle's sienna.
+    _BOUNDARY_LINK_HELP = {
+        "AllUp": "Up — the hierarchy is fully up "
+                 "(the normal, resting colour)",
+        "Degraded": "Up — the hierarchy is degraded but its output path "
+                    "is still up (the normal, resting colour)",
+        "NodeStandby": "Standby — the hierarchy is on standby (blue)",
+        "NodeIdle": "Idle — the hierarchy is down, constrained upstream "
+                    "(sienna/brown)",
+        "NodePM": "PM — the hierarchy is in preventive maintenance (orange)",
+        "Down": "Down — the hierarchy has failed (red)",
+    }
 
     def update_live_states(self: DiagramView, blocks, cap_data: tuple | None = None,  # type: ignore[misc]
                            model=None, phase: int | None = None,
@@ -378,17 +396,21 @@ class LiveOverlayMixin:
         # links have no ReconfigureNode driver in the engine (after
         # RunEFPA's fix-up no block's EFPAnode is a hierarchy's In node),
         # so colour them here at paint time, mirroring the oval: Down ->
-        # LinkDown red, Degraded/Idle -> LinkIdle sienna, PM -> PM
-        # orange, AllUp/Standby -> Up (the resting muted). Engine
-        # link.status is untouched -- display-only. Runs after the
-        # engine-status link loop above so this wins for boundary links.
-        # Keyed by the `_key()` string form (NodeStatus.value).
+        # LinkDown red, NodeIdle -> LinkIdle sienna, PM -> PM orange,
+        # Standby -> Standby blue, AllUp/Degraded -> Up (the resting
+        # muted). Degraded is UP-like in `ChangeNodeState` (the delta
+        # ladder treats AllUp and Degraded alike), so it must NOT take
+        # Idle's sienna: doing that painted a brown line whose engine
+        # state -- and tooltip -- was Up. Engine link.status is untouched
+        # -- display-only. Runs after the engine-status link loop above
+        # so this wins for boundary links. Keyed by the `_key()` string
+        # form (NodeStatus.value).
         boundary_map = {"Down": APPENDIX_D_STATE_COLOURS["repairing"],
                         "NodeIdle": APPENDIX_D_STATE_COLOURS["idle"],
                         "NodePM": APPENDIX_D_STATE_COLOURS["maintenance"],
-                        "Degraded": APPENDIX_D_STATE_COLOURS["idle"],
                         "NodeStandby": APPENDIX_D_STATE_COLOURS["warm_standby"],
-                        "AllUp": COLOUR["muted"]}
+                        "AllUp": COLOUR["muted"],
+                        "Degraded": COLOUR["muted"]}
         # Only the ovals ON SCREEN this level have boundary links in the
         # scene; scanning every hierarchy in the model (217 on the BESS
         # model) made each frame rescan 217 x 5,184 LINK_DATA rows.
@@ -403,6 +425,8 @@ class LiveOverlayMixin:
                 continue
             s_key = _key(getattr(hier, "status", None))
             colour = boundary_map.get(s_key, COLOUR["muted"])
+            help_txt = self._BOUNDARY_LINK_HELP.get(s_key)
+            name = getattr(hier, "name", "") or f"Hierarchy {hid}"
             for num in boundary_links.get(hid, ()):
                 link = links_by_num.get(num)
                 if link is None:
@@ -414,7 +438,9 @@ class LiveOverlayMixin:
                 if engine_key not in (None, "LinkUp"):
                     continue
                 for link_item in link_items.get(num, ()):
-                    link_item.set_live_fill(colour)
+                    link_item.set_live_fill(
+                        colour,
+                        f"{name} output — {help_txt}" if help_txt else None)
 
         # Live FLOW readout on the nodes (Raptor 7's `ShowFlow` /
         # `AnalyzeSystem`): the Start marker gets "Flow=26880"

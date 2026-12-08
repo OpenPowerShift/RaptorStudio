@@ -159,7 +159,9 @@ def _capacity_caption(rows: list[dict], attribution: dict,
                      for r in rows if r.get("name") in _NOT_A_CAUSE)
     if unassigned > 0:
         caption += (f" {pct(unassigned)} of the lost flow is not attributed "
-                    "to a single element.")
+                    "to a single element: flow was lost while no element was "
+                    "down (the generated flow is more than the model can carry "
+                    "with everything up, or a phase or node change).")
     return caption
 
 
@@ -2733,6 +2735,11 @@ def capacity_sankey(attribution: dict[str, Any],  # noqa: C901 - two shapes, one
                   f"; the largest cause is "
                   f"{max(named, key=lambda node: node['value'])['name'].lower()}."
                   if named else "."))
+    no_element = next((node["value"] for node in nodes
+                       if node["id"] == "no-element"), 0.0)
+    if no_element > 0 and lost > 0:
+        caption += (f" {pct(no_element / lost)} of the lost flow is not "
+                    "attributed to a single element.")
     remainder = next((node["value"] for node in nodes
                       if node["id"] == "unattributed"), 0.0)
     if remainder > 0 and lost > 0:
@@ -3137,20 +3144,29 @@ def lost_capacity_treemap(attribution: dict[str, Any], *, width: float = 1000.0,
              for row in capacity.get("elements") or []]
     scope = attribution.get("scope")
     total = sum(float(item["value"]) for item in items)
+    unassigned = sum(float(item["value"]) for item in items
+                     if str(item.get("kind") or "").lower() == "system")
     if scope and total:
         # scoped rows keep their share of the system's lost flow; the map
         # of one scope shows shares of that scope's own (as the downtime
         # treemap does), so the cells, caption and items table agree
         items = [{**item, "value": float(item["value"]) / total} for item in items]
+        unassigned = unassigned / total
     items = hier.roll_up(attribution, items, scope_row, depth)
     what = (f"{scope['name']}'s lost flow" if scope else "the lost flow")
-    return _treemap(items, title="Lost capacity treemap",
+    spec = _treemap(items, title="Lost capacity treemap",
                     subtitle=f"area = share of {what}; colour = main "
                              "cause; click a cell to locate",
                     fmt="percent", what=what,
                     runs=int(attribution.get("runs", 0) or 0),
                     width=width, height=height, top=top,
                     empty=_no_capacity(attribution))
+    if total and unassigned:
+        spec.caption += (
+            f" No element was down for {pct(unassigned)} of {what}: the "
+            "generated flow is more than the model can carry with everything "
+            "up, or a phase or node change reduced it.")
+    return spec
 
 
 def cost_treemap(costs: list[dict[str, Any]], *, width: float = 1000.0,

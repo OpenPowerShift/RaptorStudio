@@ -518,8 +518,13 @@ def restore_archive_detail(row: dict[str, Any]) -> dict[str, Any]:
         # The weak-link maps are read with `.get(...)`; they stay dicts,
         # only their integer element keys come back.
         if isinstance(row.get(key), dict):
-            out[key] = {int(k): dict(v) if isinstance(v, dict) else v
-                        for k, v in row[key].items()}
+            restored: dict[int, Any] = {}
+            for k, v in row[key].items():
+                try:
+                    restored[int(k)] = dict(v) if isinstance(v, dict) else v
+                except (TypeError, ValueError):
+                    continue        # a hand-edited or corrupt archive
+            out[key] = restored
     return out
 
 

@@ -292,3 +292,14 @@ def test_formula_list_repetition_is_refused_not_allocated():
     S._resolve_formulas(sheet)
     assert sheet.cell(0, 0).error
     assert "does not support" in sheet.cell(0, 0).error
+
+
+def test_formula_text_repetition_is_refused_not_allocated():
+    sheet = S.Sheet("calc", rows=[
+        [S.Cell(formula='="a"*2000000000'), S.Cell(value="ab"),
+         S.Cell(formula="=B1*3"), S.Cell(formula="=2*3*50%")],
+    ])
+    S._resolve_formulas(sheet)
+    assert "cannot be multiplied" in sheet.cell(0, 0).error
+    assert "cannot be multiplied" in sheet.cell(0, 2).error
+    assert sheet.value(0, 3) == pytest.approx(3.0)

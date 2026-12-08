@@ -12,8 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from raptor.api import isolate
+from raptor.api import build, isolate
+from raptor.api.insight import charts
+from raptor.api.insight.attribution import attribute_logs
+from raptor.api.insight.capacity_attribution import capacity_runs
 from raptor.api.validate import issues
+from raptor.core.engine.fev import FevSession
 from raptor.core.engine.runner import run_simulation
 from raptor.core.fileio.rbd import load_rbd
 from raptor.core.fileio.rbd import render_rbd
@@ -284,3 +288,94 @@ def test_an_isolated_hierarchy_agrees_with_the_same_hierarchy_in_the_whole_model
     iso = [d.availability for d in iso_rows]
     sem = math.sqrt(st.variance(full) / n + st.variance(iso) / n)
     assert abs(st.mean(full) - st.mean(iso)) < 3 * sem
+
+
+def _capacity_split_model():
+    """Two hierarchies fed half the model's flow each, with a capacity node
+    inside each so the extract's own limit is 50, not the model's 100."""
+    def fixed(name, bid, parent):
+        return {"name": name, "id": bid, "parent": parent,
+                "fail_dist": "Fixed", "fail_params": [20, 0, 0],
+                "repair_dist": "Fixed", "repair_params": [5, 0, 0]}
+
+    return {
+        "blocks": [fixed("A", 10, 1), fixed("B", 11, 2)],
+        "hierarchies": [
+            {"id": 1, "name": "H1", "in_id": 2, "out_id": 3, "level": 1},
+            {"id": 2, "name": "H2", "in_id": 4, "out_id": 5, "level": 1},
+        ],
+        "nodes": [
+            {"id": 1, "name": "Start", "type": 1},
+            {"id": 2, "name": "in1", "type": 4, "parent": 1},
+            {"id": 3, "name": "out1", "type": 5, "parent": 1},
+            {"id": 4, "name": "in2", "type": 4, "parent": 2},
+            {"id": 5, "name": "out2", "type": 5, "parent": 2},
+            {"id": 6, "name": "End", "type": 3, "full_flow": 0},
+            {"id": 7, "name": "J1", "type": 2, "n": 1, "k": 1,
+             "full_flow": 0, "parent": 1},
+            {"id": 8, "name": "J2", "type": 2, "n": 1, "k": 1,
+             "full_flow": 0, "parent": 2},
+            # H1's Out feeds a transparent node: its flow is recorded past
+            # the hierarchy, not on the boundary link itself.
+            {"id": 9, "name": "K1", "type": 2, "n": 1, "k": 1},
+        ],
+        "links": [
+            {"from": "Start", "to": "H1", "nom_flow": 50, "max_flow": 50},
+            {"from": "Start", "to": "H2", "nom_flow": 50, "max_flow": 50},
+            {"from": "in1", "to": "A", "pID": 1},
+            {"from": "A", "to": "J1", "pID": 1,
+             "nom_flow": 50, "max_flow": 50},
+            {"from": "J1", "to": "out1", "pID": 1},
+            {"from": "in2", "to": "B", "pID": 2},
+            {"from": "B", "to": "J2", "pID": 2,
+             "nom_flow": 50, "max_flow": 50},
+            {"from": "J2", "to": "out2", "pID": 2},
+            {"from": "out1", "to": "K1"},
+            {"from": "K1", "to": "End"},
+            {"from": "out2", "to": "End"},
+        ],
+        "system": {"capacity": True, "flow_generated": 100},
+        "experiment": {"trials": 1, "termination_type": "TimeSim",
+                       "term_condition": 100.0},
+    }
+
+
+def _capacity_by_element(model):
+    sink: list[str] = []
+    logs = run_simulation(model, 3, _capacity_sink=sink)
+    runs = capacity_runs(model, sink)
+    assert runs
+    return attribute_logs(logs, capacity=runs)["capacity"]
+
+
+def test_an_isolated_hierarchy_starts_at_the_flow_that_enters_it():
+    """A hierarchy fed half the model's flow used to show the other half as
+    a loss at every instant, with no element down: the extract's Start
+    generated the whole model's flowGenerated.  The capacity charts called
+    that "(no single element)" and it swamped them (SWBD1_33kV, 2026)."""
+    rbd = build.build_from_spec(_capacity_split_model())
+    x, record = isolate.extract(rbd, "H1")
+    assert float(x.sections["SYSTEM_DATA"].rows[0]["flowGenerated"]) == 50
+    assert any("flow that leaves H1" in note for note in record.notes)
+
+    # Nothing is lost with every element up, so no chart has a baseline
+    # loss to attribute to "(no single element)".
+    session = FevSession(x)
+    session.refresh_all()
+    capacity = session.capacity()
+    assert capacity is not None and capacity["lost"] == 0
+
+    whole = _capacity_by_element(rbd)
+    isolated = _capacity_by_element(x)
+    assert all(row["kind"] != "system" for row in isolated["elements"])
+    whole_a = next(row for row in whole["elements"] if row["name"] == "A")
+    iso_a = next(row for row in isolated["elements"] if row["name"] == "A")
+    assert iso_a["lost_energy"]["mean"] == pytest.approx(
+        whole_a["lost_energy"]["mean"])
+
+    # The chart that showed the artefact: no giant "(no single element)"
+    # cell, just the elements that really lost flow.
+    treemap = charts.lost_capacity_treemap(
+        {"capacity": isolated, "runs": 3})
+    assert [row["name"] for row in treemap.series] == ["A"]
+    assert "No element was down" not in treemap.caption
