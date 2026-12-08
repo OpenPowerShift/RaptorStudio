@@ -320,3 +320,83 @@ def test_single_selection_tooltip_and_status_say_whole_level(
     assert "1 selected" not in arranging
     _selected, total = view.layout_selection_count()
     assert total > 1
+
+
+def _hier_view(note_on: str) -> DiagramView:
+    """H1 (holding A) feeds C, with a note anchored to `note_on`."""
+    rbd = build.build_from_spec({
+        "blocks": [{"name": "A", "id": 10, "parent": 1},
+                   {"name": "C", "id": 11}],
+        "hierarchies": [{"id": 1, "name": "H1", "in_id": 2, "out_id": 3,
+                         "level": 1}],
+        "nodes": [{"id": 1, "name": "Start", "type": 1},
+                  {"id": 2, "name": "in1", "type": 4, "parent": 1},
+                  {"id": 3, "name": "out1", "type": 5, "parent": 1},
+                  {"id": 6, "name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "H1"},
+                  {"from": "in1", "to": "A", "pID": 1},
+                  {"from": "A", "to": "out1", "pID": 1},
+                  {"from": "H1", "to": "C"}, {"from": "C", "to": "End"}],
+        "system": {"term_condition": 100, "num_runs": 1},
+    })
+    place_annotation(rbd, kind="text", text="note", adjacent_to=note_on)
+    v = DiagramView()
+    v.load_rbd(rbd)
+    return v
+
+
+def test_deleting_a_hierarchy_deletes_its_anchored_annotation(qapp):
+    v = _hier_view("Hier:1")
+    v._hier_items[1].setSelected(True)
+    v.delete_selected()
+    QApplication.processEvents()
+    assert not v.annotations
+
+
+def test_deleting_a_note_deletes_a_note_anchored_to_it(qapp):
+    v = _hier_view("Block:11")
+    base = int(v.annotations[0]["id"])
+    place_annotation(v._rbd_ref, kind="text", text="on note",
+                     adjacent_to=f"Annotation:{base}")
+    v.load_rbd(v._rbd_ref, keep_history=True)
+    assert len(v.annotations) == 2
+    v._anno_items[base].setSelected(True)
+    v.delete_selected()
+    QApplication.processEvents()
+    assert not v.annotations
+
+
+def test_a_hierarchy_kept_by_a_mixed_delete_keeps_its_note(qapp):
+    """A selection with a block and an oval deletes the block only; the
+    oval survives, so the note anchored to it must stay too."""
+    v = _hier_view("Hier:1")
+    v._hier_items[1].setSelected(True)
+    v._block_items[11].setSelected(True)
+    v.delete_selected()
+    QApplication.processEvents()
+    assert 1 in v.hiers and 11 not in v.blocks
+    assert [a.get("text") for a in v.annotations] == ["note"]
+
+
+def test_deleting_several_route_points_undoes_in_route_order():
+    """Removing points shifts the later ones' list index; undo must still
+    put the zig-zag back in its original order, in one step."""
+    from raptor.gui.ui.diagram_commands import RouteGripCmd
+    v = _chain_view(4)
+    link = next(item for item in v._links if item._link_num)
+    p = link._p0
+    for i, (x, y) in enumerate([(p.x(), p.y()), (p.x(), p.y() + 40.0),
+                                (p.x() + 30.0, p.y() + 40.0)]):
+        v._stack.push(RouteGripCmd(v, {
+            "kind": "route_grip", "id": 100 + i, "parent": 0,
+            "link": link._link_num, "x": x, "y": y, "active": True},
+            add=True))
+    v._scene.clearSelection()
+    for grip in list(link._grips):
+        grip.setSelected(True)
+    v.delete_selected()
+    assert not link._grips
+    v._stack.undo()
+    QApplication.processEvents()
+    assert [g._entry_id for g in link._grips] == [100, 101, 102]
+    assert [a["id"] for a in v._rbd_ref.link_grips] == [100, 101, 102]

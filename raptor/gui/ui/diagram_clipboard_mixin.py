@@ -667,6 +667,7 @@ class ClipboardMixin(_Base):
         # context menu said "Delete N selected".
         # GUI-only routing grips first: they are layout state, not model
         # rows, and the annotation deletion path below does not know them.
+        grip_cmds = []
         for grips in list(getattr(self, "_route_grips", {}).values()):
             for grip in list(grips):
                 if not isValid(grip) or not grip.isSelected():
@@ -674,11 +675,20 @@ class ClipboardMixin(_Base):
                 entry = next((a for a in getattr(self._rbd_ref, "link_grips", [])
                               if int(a.get("id", 0)) == grip._entry_id), None)
                 if entry is not None:
-                    order = (grip._link._grips.index(grip)
-                             if grip._link is not None
-                             and grip in grip._link._grips else None)
-                    self._stack.push(RouteGripCmd(
-                        self, entry, add=False, index=order))
+                    # The point's place in the route, not its index in the
+                    # list: removing several shifts the later indices, and
+                    # undo then restored the zig-zag reversed.
+                    grip_cmds.append(RouteGripCmd(
+                        self, entry, add=False,
+                        index=getattr(grip, "_order", None)))
+        if len(grip_cmds) > 1:
+            self._stack.beginMacro("Remove routing points")
+        try:
+            for cmd in grip_cmds:
+                self._stack.push(cmd)
+        finally:
+            if len(grip_cmds) > 1:
+                self._stack.endMacro()
         sel_annos = {int(aid) for aid, it in
                      getattr(self, "_anno_items", {}).items()
                      if it.isSelected()}
@@ -707,9 +717,15 @@ class ClipboardMixin(_Base):
         # file the user could not have made any other way. Chains of notes
         # are followed to a fixed point (a note on a note).
         annotations = list(getattr(self, "annotations", []))
+        # Selected ovals are only removed (dissolved) when no block, node
+        # or event is selected with them; in a mixed selection they stay,
+        # and so do the notes anchored to them.
+        dead_hiers = (set(sel_hiers)
+                      if not (dead_blocks or dead_nodes or dead_events)
+                      else set())
         dead_by_section = {
             "BLOCK_DATA": dead_blocks, "NODE_DATA": dead_nodes,
-            "EVENT_DATA": dead_events, "HIERARCHY_DATA": set(sel_hiers)}
+            "EVENT_DATA": dead_events, "HIERARCHY_DATA": dead_hiers}
         dead_annos = set(sel_annos)
 
         def _anchor_is_dead(ref: Any) -> bool:
@@ -727,7 +743,8 @@ class ClipboardMixin(_Base):
                 return False
             return _safe_int(row.get("ID")) in dead_by_section.get(section, ())
 
-        if dead_blocks or dead_nodes or dead_events:
+        if dead_blocks or dead_nodes or dead_events or dead_hiers \
+                or dead_annos:
             from raptor.api.annotations import _annotation_refs
             changed = True
             while changed:
