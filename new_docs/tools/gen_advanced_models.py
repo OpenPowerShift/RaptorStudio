@@ -12,9 +12,8 @@ each one runs (`check_models.py` and the docs gate simulate every model in
 The numbers are typical published reliability figures rounded for
 readability, not data for any particular site.
 
-`build_from_spec` applies the shared size-aware auto-layout to every
-level, so the committed files and the thumbnails show the current engine's
-placement. `tools/relayout_examples.py` re-runs that pass without rebuilding
+`build_from_spec` applies the fixed-grid layout to every level, so the
+committed files and the thumbnails show the current placement. `tools/relayout_examples.py` re-runs that pass without rebuilding
 the models.
 """
 from __future__ import annotations

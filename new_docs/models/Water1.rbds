@@ -2,7 +2,7 @@
  "format": "raptor-studio",
  "version": 4,
  "meta": {
-  "generator": "RAPTOR Studio 0.9.0"
+  "generator": "RAPTOR Studio 0.12.0"
  },
  "system": {
   "red_cost": 0.0,
@@ -134,7 +134,7 @@
     "id": 1,
     "name": "Pump_A",
     "parent": 0,
-    "x": 5.0,
+    "x": 6.25,
     "y": 95.0,
     "fail_params": [
      500.0,
@@ -153,7 +153,7 @@
     "id": 2,
     "name": "Pump_B",
     "parent": 0,
-    "x": 5.0,
+    "x": 6.25,
     "y": 92.5,
     "fail_params": [
      500.0,
@@ -172,7 +172,7 @@
     "id": 3,
     "name": "Pump_C",
     "parent": 0,
-    "x": 5.0,
+    "x": 6.25,
     "y": 90.0,
     "fail_params": [
      500.0,
@@ -202,7 +202,7 @@
     "name": "Manifold",
     "type": 2,
     "parent": 0,
-    "x": 7.5,
+    "x": 8.75,
     "y": 92.5,
     "k": 1,
     "full_flow": 0,
@@ -213,7 +213,7 @@
     "name": "end",
     "type": 3,
     "parent": 0,
-    "x": 10.0,
+    "x": 11.25,
     "y": 92.5
    },
    {
@@ -221,7 +221,7 @@
     "name": "Split",
     "type": 2,
     "parent": 0,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    }
   ],
@@ -249,5 +249,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "comments": []
+ "comments": [],
+ "x_layout": "fixed-grid-1"
 }

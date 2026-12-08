@@ -43,7 +43,7 @@ def observe() -> dict:
         out[p.parent.name] = {
             "view": [round(getattr(v, k), 9) for k in KEYS],
             "stored": {k: round(x, 9) for k, x in rbd.view_transform.items()}}
-    # frozen branch: reuse verbatim
+    # A stale frozen transform must be replaced by the fixed one.
     rbd = load_rbd(str(_fixtures()[0]))
     rbd.view_transform = {"scale": 3.5, "origin_x": 1.25, "flip_base": 9.0,
                           "dx_min": 2.0, "dy_min": 4.0}
@@ -69,9 +69,11 @@ def test_transform_unchanged(observed):
 
 
 @pytest.mark.gui
-def test_golden_is_not_degenerate(observed):
-    scales = {tuple(v["view"]) for v in observed.values()}
-    assert len(scales) > 10
+def test_every_fixture_uses_the_fixed_scale_and_grid(observed):
+    for name, value in observed.items():
+        _origin_x, _flip_base, dx, dy, scale = value["view"]
+        assert scale == 72.0, name
+        assert (dx, dy) == (1.25, 1.25), name
 
 
 if __name__ == "__main__":

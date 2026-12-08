@@ -5,8 +5,8 @@ with:
 
     ../../.venv/bin/python gen_models.py     # from new_docs/tools
 
-Every level is then placed by the shared size-aware auto-layout (see
-`raptor.core.fileio.legacy_layout`), the same engine as the GUI's Auto
+Every level is then placed on the fixed drawing grid (see
+`raptor.api.fixed_grid`), the same layout as the GUI's Auto
 Layout button. `tools/relayout_examples.py` applies that engine to the
 committed files without rebuilding the models.
 
@@ -132,8 +132,8 @@ def write(fname, term, runs, units, blocks, nodes, links, analtype="Availability
         # as the GUI's Auto Layout button. The hand coordinates above are
         # only a starting sketch: names (and hierarchy ovals) differ in
         # width, and the old 1.5-unit pitches sat off the 1.25 grid.
-        from raptor.core.fileio.legacy_layout import normalize_legacy_layout
-        normalize_legacy_layout(rbd, force=True)
+        from raptor.api.fixed_grid import migrate_rbd
+        migrate_rbd(rbd)
     with open(path, "w", encoding="utf-8") as f:
         f.write(render_rbds(rbd, meta={"file_name": fname}))
     os.remove(tmp_legacy)

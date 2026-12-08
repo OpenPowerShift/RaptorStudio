@@ -215,7 +215,12 @@ def test_dog_legs_are_split_and_undo_restores_them(qapp):
     view = _view(rbd)
     view._snap_state["x"] = view._snap_state["y"] = 0.0
     link = _link_between(view, "A", "B")
-    for point in (QPointF(220.0, 30.0), QPointF(260.0, -30.0)):
+    # Place the dog-legs relative to the link: absolute scene pixels
+    # depend on the fixed canvas scale.
+    x1 = link._p0.x() + (link._p3.x() - link._p0.x()) * 0.35
+    x2 = link._p0.x() + (link._p3.x() - link._p0.x()) * 0.65
+    y = link._p0.y()
+    for point in (QPointF(x1, y + 30.0), QPointF(x2, y - 30.0)):
         mx, my = view.scene_to_model(point)
         grip = view.insert_routing_node(link._link_num, mx, my)
         grip._active = True
@@ -223,8 +228,8 @@ def test_dog_legs_are_split_and_undo_restores_them(qapp):
             if entry["id"] == grip._entry_id:
                 entry["active"] = True
     grips = link._grips
-    grips[0].setPos(220.0, 30.0)
-    grips[1].setPos(260.0, -30.0)
+    grips[0].setPos(x1, y + 30.0)
+    grips[1].setPos(x2, y - 30.0)
     link._update_route()
     old_entries = [dict(entry) for entry in rbd.link_grips]
 
@@ -246,9 +251,9 @@ def test_dog_legs_are_split_and_undo_restores_them(qapp):
         for entry in rbd.link_grips
     }
     assert moved[old_entries[0]["id"]]["link"] == upstream._link_num
-    assert moved[old_entries[0]["id"]]["x"] == pytest.approx(220.0)
+    assert moved[old_entries[0]["id"]]["x"] == pytest.approx(x1)
     assert moved[old_entries[1]["id"]]["link"] == downstream._link_num
-    assert moved[old_entries[1]["id"]]["x"] > 260.0
+    assert moved[old_entries[1]["id"]]["x"] > x2
     assert set(view._route_grips) == {
         upstream._link_num, downstream._link_num}
 

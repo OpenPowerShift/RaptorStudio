@@ -142,4 +142,7 @@ def build_new_model(file_name: str = "NewModel", *,
             if col in row:
                 row[col] = val
         rbd.experiment = profile_experiment
+    # A new model is laid out on the fixed drawing grid from the start.
+    from raptor.core.fileio.view_transform import mark_fixed_grid
+    mark_fixed_grid(rbd)
     return rbd

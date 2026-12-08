@@ -2,7 +2,7 @@
  "format": "raptor-studio",
  "version": 4,
  "meta": {
-  "generator": "RAPTOR Studio 0.9.0"
+  "generator": "RAPTOR Studio 0.12.0"
  },
  "system": {
   "red_cost": 0.0,
@@ -120,7 +120,7 @@
     "id": 1,
     "name": "Main_Oven",
     "parent": 0,
-    "x": 5.0,
+    "x": 6.25,
     "y": 93.75,
     "fail_params": [
      300.0,
@@ -138,7 +138,7 @@
     "id": 2,
     "name": "Standby_Oven",
     "parent": 0,
-    "x": 5.0,
+    "x": 6.25,
     "y": 91.25,
     "fail_params": [
      300.0,
@@ -156,7 +156,7 @@
     "id": 3,
     "name": "Power",
     "parent": 0,
-    "x": 10.0,
+    "x": 11.25,
     "y": 92.5,
     "fail_dist": 15,
     "fail_params": [
@@ -187,7 +187,7 @@
     "name": "Ovens_cold_swap",
     "type": 2,
     "parent": 0,
-    "x": 7.5,
+    "x": 8.75,
     "y": 92.5,
     "k": 1,
     "cold_standby": true,
@@ -199,7 +199,7 @@
     "name": "end",
     "type": 3,
     "parent": 0,
-    "x": 12.5,
+    "x": 13.75,
     "y": 92.5
    },
    {
@@ -207,7 +207,7 @@
     "name": "Split",
     "type": 2,
     "parent": 0,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    }
   ],
@@ -235,5 +235,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "comments": []
+ "comments": [],
+ "x_layout": "fixed-grid-1"
 }

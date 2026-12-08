@@ -65,12 +65,15 @@ def _layout_every_level(win, spacing: float) -> dict[str, float]:
     return out
 
 
-def test_gap_grows_with_the_spacing_factor_on_every_level(win):
+def test_spacing_only_opens_the_fixed_grid(win):
+    """The fixed grid is the floor: 0.5x cannot shrink a 2.5-unit pitch
+    (the 160 px label envelope needs it), while 2x still opens it."""
     small = _layout_every_level(win, 0.5)
     nominal = _layout_every_level(win, 1.0)
     large = _layout_every_level(win, 2.0)
     for level in nominal:
-        assert small[level] < nominal[level] < large[level], level
+        assert small[level] == pytest.approx(nominal[level]), level
+        assert nominal[level] < large[level], level
 
 
 def test_top_to_bottom_levels_are_drawn_at_one_spacing(win):

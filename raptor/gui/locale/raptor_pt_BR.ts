@@ -4589,6 +4589,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha ao criar novo modelo</translation>
     </message>
     <message>
+      <source>Converted to the fixed drawing grid, keeping the arrangement. Save to keep the conversion.</source>
+      <translation>Convertido para a grade de desenho fixa, mantendo a disposição. Salve para manter a conversão.</translation>
+    </message>
+    <message>
       <source>Import Failed</source>
       <translation>Falha na importação</translation>
     </message>
@@ -7559,7 +7563,7 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Espaçamento do Layout automático</translation>
     </message>
     <message>
-      <source>Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the normal drawing; lower is tighter, higher more open.</source>
+      <source>Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.</source>
       <translation>Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o desenho normal; menor é mais compacto, maior é mais aberto.</translation>
     </message>
     <message>

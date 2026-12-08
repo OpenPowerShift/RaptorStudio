@@ -222,7 +222,9 @@ _DEP_BADGE_D = 14.0
 #: A block grows wider to fit its name, up to this width; a longer name
 #: is cut short with an ellipsis (the whole name is on hover). Purely how
 #: it is drawn: the file keeps only the centre.
-BLOCK_MAX_W = 2 * BLOCK_W
+#: The fixed label envelope: 160 px is about 20 characters at the
+#: block-name font. A longer name elides (full name in the tooltip).
+BLOCK_MAX_W = 160
 
 
 _BLOCK_NAME_PAD = 8.0

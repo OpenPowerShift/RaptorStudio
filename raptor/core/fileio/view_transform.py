@@ -1,10 +1,16 @@
 """The model-to-canvas transform: origin, y-flip and scale.
 
-Legacy files place elements on a grid in model units; the canvas renders
-them at one model-wide scale, derived once from the model's own closest
-spacing (so nothing overlaps at the authored density) and then frozen on
-`RbdFile.view_transform`, so moving one element never rescales the canvas
-or shifts every untouched element on reopen.
+Every model is drawn at one fixed scale, 72 px per model unit, on the
+1.25 storage grid, and is marked `x_layout: "fixed-grid-1"`. Nothing about
+the transform is derived from the model's own spacing, so a model cannot
+reopen at a different scale after an edit.
+
+A model that predates the fixed grid was drawn at a scale of its own: the
+transform frozen on `RbdFile.view_transform`, or, for a file with none,
+one derived from its closest spacing. The first `ensure` converts it
+(`convert_to_fixed_grid`): positions are re-expressed in fixed-grid units
+and snapped to the 1.25 grid, keeping the arrangement, and routing points
+and notes (stored in canvas pixels) go with them.
 
 The GUI's `DiagramView` and the API's annotation anchors both need exactly
 this, and used to keep two hand-synchronised copies (which had already
@@ -20,6 +26,23 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 log = logging.getLogger("raptor.fileio.view_transform")
+
+#: The fixed model-to-canvas scale. 2.5 model units (one column pitch) is
+#: 180 px, and the label envelope is 160 px, so adjacent 20-character
+#: names clear each other. Nothing in the drawing may re-derive this from
+#: the model's own spacing: that feedback loop changed layouts on reopen
+#: and after every bulk edit.
+FIXED_SCALE = 72.0
+#: The canvas top in model units: Raptor 7's 0..100 canvas. A constant
+#: flip base keeps the transform independent of which element moved.
+FIXED_FLIP_BASE = 100.0
+#: The `.rbds` key (an `x_` extension the schema allows) and value that
+#: mark a model as laid out on the fixed grid.
+FIXED_GRID_KEY = "x_layout"
+FIXED_GRID_VALUE = "fixed-grid-1"
+#: The one model grid. Positions are stored in multiples of it (Raptor 7's
+#: 1.25-unit grid); the fixed column/row pitch is two of them.
+FIXED_GRID = 1.25
 
 #: Rendered element sizes, in scene pixels; the scale must keep neighbours
 #: at least MIN_ELEMENT_GAP apart at the model's closest spacing.
@@ -318,8 +341,8 @@ def _tallest_half_height(rbd: Any) -> float:
     return tallest
 
 
-def derive(rbd: Any, spacing: float = 1.0,
-           band_aware: bool = False) -> ViewTransform:
+def _derive_dynamic(rbd: Any, spacing: float = 1.0,
+                    band_aware: bool = False) -> ViewTransform:
     """Derive a transform from the positions currently in the file rows.
 
     `spacing` is Auto Layout's spacing factor. The scale is chosen so the
@@ -391,28 +414,176 @@ def frozen(rbd: Any) -> ViewTransform | None:
     return None
 
 
+def uses_fixed_grid(rbd: Any) -> bool:
+    """True when the model is laid out on the fixed drawing grid."""
+    extra = getattr(rbd, "rbds_extra", None)
+    return isinstance(extra, dict) and \
+        extra.get(FIXED_GRID_KEY) == FIXED_GRID_VALUE
+
+
+def mark_fixed_grid(rbd: Any) -> None:
+    """Mark the model as laid out on the fixed drawing grid."""
+    extra = getattr(rbd, "rbds_extra", None)
+    if not isinstance(extra, dict):
+        extra = {}
+        rbd.rbds_extra = extra
+    extra[FIXED_GRID_KEY] = FIXED_GRID_VALUE
+
+
+def fixed() -> ViewTransform:
+    """The fixed canvas transform: 72 px per unit, a constant origin and
+    flip base, and the 1.25 storage grid."""
+    return ViewTransform(FIXED_SCALE, 0.0, FIXED_FLIP_BASE,
+                         FIXED_GRID, FIXED_GRID)
+
+
+def derive(rbd: Any, spacing: float = 1.0,
+           band_aware: bool = False) -> ViewTransform:
+    """The transform this model's positions call for, ignoring any frozen
+    one and changing nothing.
+
+    A fixed-grid model always gets `fixed()`, whatever `spacing` and
+    `band_aware` say. A model that predates the fixed grid and has not been
+    converted yet gets the scale derived from its own closest spacing
+    (`_derive_dynamic`): the scale it is drawn at until `ensure` converts
+    it."""
+    if uses_fixed_grid(rbd):
+        return fixed()
+    return _derive_dynamic(rbd, spacing, band_aware)
+
+
+#: Two scene coordinates closer than this (px) are "the same line": a
+#: routing point aligned with an element's centre stays aligned with it.
+_ALIGNED_PX = 0.5
+
+
+def _snap(value: float, base: float = 0.0) -> float:
+    return base + round((value - base) / FIXED_GRID) * FIXED_GRID
+
+
+#: Element sections and the column that names each row's level.
+_PARENT_COLS = {"BLOCK_DATA": "ParentId", "NODE_DATA": "parent",
+                "EVENT_DATA": "ParentId", "HIERARCHY_DATA": "Parent"}
+
+#: Per level, (scene coordinate before the snap, snap delta in px).
+_Moves = dict[int, list[tuple[float, float]]]
+
+
+def _convert_elements(rbd: Any, source: ViewTransform,
+                      f: float) -> tuple[_Moves, _Moves]:
+    """Re-express and snap every element position; the snap moves made."""
+    x_moves: _Moves = {}
+    y_moves: _Moves = {}
+    taken: dict[int, set[tuple[float, float]]] = {}
+    for name, parent_col in _PARENT_COLS.items():
+        sec = rbd.sections.get(name)
+        for r in (sec.rows if sec else ()):
+            try:
+                if int(float(r.get("ID", 0))) == 0:
+                    continue          # the template row is not placed
+                x, y = float(r["xPos"]), float(r["yPos"])
+                parent = int(float(r.get(parent_col, 0) or 0))
+            except (TypeError, ValueError, KeyError):
+                continue
+            mx = (x - source.origin_x) * f
+            my = FIXED_FLIP_BASE - (source.flip_base - y) * f
+            point = (_snap(mx), _snap(my, FIXED_FLIP_BASE))
+            held = taken.setdefault(parent, set())
+            if point not in held:
+                held.add(point)
+                x_moves.setdefault(parent, []).append(
+                    (mx * FIXED_SCALE, (point[0] - mx) * FIXED_SCALE))
+                y_moves.setdefault(parent, []).append(
+                    ((FIXED_FLIP_BASE - my) * FIXED_SCALE,
+                     (my - point[1]) * FIXED_SCALE))
+                mx, my = point
+            r["xPos"], r["yPos"] = f"{mx:.6f}", f"{my:.6f}"
+    return x_moves, y_moves
+
+
+def _follow(value: float, moves: list[tuple[float, float]]) -> float:
+    """`value` moved with the element it is lined up with, if any."""
+    for at, delta in moves:
+        if abs(value - at) <= _ALIGNED_PX:
+            return value + delta
+    return value
+
+
+def _convert_grips(rbd: Any, k: float, x_moves: _Moves,
+                   y_moves: _Moves) -> None:
+    for grip in getattr(rbd, "link_grips", None) or []:
+        try:
+            gx, gy = float(grip["x"]) * k, float(grip["y"]) * k
+            parent = int(float(grip.get("parent", 0) or 0))
+        except (TypeError, ValueError, KeyError):
+            continue
+        grip["x"] = round(_follow(gx, x_moves.get(parent, [])), 2)
+        grip["y"] = round(_follow(gy, y_moves.get(parent, [])), 2)
+
+
+def _scale_annotations(rbd: Any, k: float) -> None:
+    if k == 1.0:
+        return
+    for entry in getattr(rbd, "annotations", None) or []:
+        for key in ("x", "y", "x1", "y1", "x2", "y2"):
+            if isinstance(entry.get(key), (int, float)):
+                entry[key] = round(float(entry[key]) * k, 2)
+
+
+def convert_to_fixed_grid(rbd: Any, spacing: float = 1.0,
+                          band_aware: bool = False) -> ViewTransform:
+    """Put a model that predates the fixed grid on it, keeping its drawing.
+
+    The model was drawn at `source`, its frozen transform or, without one,
+    the scale derived from its own spacing. Positions are re-expressed at
+    the fixed scale by a factor `f = max(source.scale, 72) / 72`:
+
+    * a model drawn at 72 px/unit or more keeps every element on the same
+      canvas pixel (its units grow by `f`, so neighbours one grid step
+      apart stay at least one fixed grid step apart);
+    * a model drawn tighter keeps its model units and is drawn larger by
+      `72 / source.scale`: shrinking its units would put neighbours closer
+      than one grid step, which Raptor 7 draws overlapping.
+
+    Each position is then snapped to the 1.25 grid unless that would put it
+    on a point another element of its level already holds. Routing points
+    and notes are stored in canvas pixels: they scale with the drawing, and
+    a routing point lined up with an element's centre moves with that
+    element's snap so the route stays straight. A model already on the
+    fixed grid is left alone."""
+    target = fixed()
+    if not uses_fixed_grid(rbd):
+        source = frozen(rbd) or _derive_dynamic(rbd, spacing, band_aware)
+        f = max(source.scale, FIXED_SCALE) / FIXED_SCALE
+        k = f * FIXED_SCALE / source.scale          # canvas magnification
+        x_moves, y_moves = _convert_elements(rbd, source, f)
+        _convert_grips(rbd, k, x_moves, y_moves)
+        _scale_annotations(rbd, k)
+        mark_fixed_grid(rbd)
+        if hasattr(rbd, "_render_extents"):
+            rbd._render_extents = {}
+    rbd.view_transform = target.as_dict()
+    return target
+
+
 def ensure(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
-    """The file's frozen transform, deriving and freezing one if it has
-    none. The single entry point for both the GUI and the API."""
-    vt = frozen(rbd)
-    if vt is None:
-        vt = derive(rbd, spacing, band_aware)
-        rbd.view_transform = vt.as_dict()
-    return vt
+    """The model's transform: always the fixed one. The single entry point
+    for both the GUI and the API.
+
+    A model that predates the fixed grid is converted on the way
+    (`convert_to_fixed_grid`); `spacing` and `band_aware` only matter for
+    deriving the scale such a model was drawn at when it has none frozen."""
+    return convert_to_fixed_grid(rbd, spacing, band_aware)
 
 
 def refreeze_after_layout(rbd: Any, spacing: float = 1.0) -> ViewTransform:
-    """Drop the frozen transform and derive a fresh one from the positions
-    an Auto Layout just wrote.
+    """The transform after an Auto Layout: the fixed one.
 
-    The frozen transform exists so ONE moved element does not rescale the
-    whole canvas; a layout replaces the whole geometry, so the old scale is
-    stale by construction. A model whose elements all sat at one point
-    freezes the floor scale (8) and a flip base of 0, and kept them after
-    the layout: blocks 2.5 units apart drew 20 px apart (overlapping) and
-    740 px above the origin. The GUI's Auto Layout button and the MCP
-    `auto_layout` tool both end here (band-aware, like the GUI always was).
+    A layout writes its positions at the fixed pitch, so the scale never
+    follows them (a model whose elements all sat at one point used to
+    freeze the floor scale and draw a fresh layout with its blocks on top
+    of each other). The GUI's Auto Layout button and the MCP `auto_layout`
+    tool both end here.
     """
-    rbd.view_transform = None
     return ensure(rbd, spacing, band_aware=True)

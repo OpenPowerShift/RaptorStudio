@@ -621,7 +621,15 @@ class Workspace:
     @staticmethod
     def _load_any(path: str) -> RbdFile:
         from raptor.core.fileio.model_file import load_model_file
-        return load_model_file(path)
+        from raptor.core.fileio.view_transform import uses_fixed_grid
+        rbd = load_model_file(path)
+        if not uses_fixed_grid(rbd):
+            # Opening converts a model that predates the fixed grid, as the
+            # GUI does: an edit made through the API before the first
+            # render must not be in the old scale's units or pixels.
+            from raptor.api.fixed_grid import migrate_rbd
+            migrate_rbd(rbd)
+        return rbd
 
     def register_model(self, rbd: RbdFile, *, name: str,
                        source: str = "") -> dict[str, Any]:

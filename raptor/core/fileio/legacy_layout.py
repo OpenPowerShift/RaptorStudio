@@ -47,9 +47,13 @@ GRID = 1.25
 #: column pitch between topological layers, stored units (Raptor 7 files:
 #: adjacent blocks/nodes 1.25-2.5 apart; 2.5 keeps icons clear)
 LAYER_PITCH = 2.5
-#: column pitch between two columns that hold only nodes, stored units
-NODE_PITCH = 1.25
-#: row pitch within a column, stored units
+#: column pitch between two columns that hold only nodes, stored units.
+#: The fixed grid uses one pitch for nodes and blocks: 1.25 put two long
+#: "x_of_n" node labels on top of each other (HospitalPower).
+NODE_PITCH = 2.5
+#: row pitch within a column, stored units. 1.25 (90 px) overlaps a
+#: block's two label lines (the drawn box is taller than its 46 px body);
+#: 2.5 (180 px) is the fixed grid's safe row.
 ROW_PITCH = 2.5
 #: rows per wrapped column chunk before x advances
 ROW_CHUNK = 12
@@ -285,9 +289,12 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
         raise ValueError("spacing must be a positive number") from None
     if not math.isfinite(spacing) or spacing <= 0.0:
         raise ValueError("spacing must be a positive number")
-    row_pitch = ROW_PITCH * spacing
-    layer_pitch = LAYER_PITCH * spacing
-    node_pitch = NODE_PITCH * spacing
+    # The fixed grid is the floor: a smaller user factor may tighten gaps
+    # inside a column but cannot shrink the pitch below one label envelope.
+    pitch = max(1.0, spacing)
+    row_pitch = ROW_PITCH * pitch
+    layer_pitch = LAYER_PITCH * pitch
+    node_pitch = NODE_PITCH * pitch
     member_set = sorted(set(members))      # deterministic order (ids are unique)
     if not member_set:
         return {}

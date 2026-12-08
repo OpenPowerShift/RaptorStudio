@@ -1,60 +1,59 @@
 {
  "ComplexModel:edited": {
   "changed": [
-   "HIERARCHY_DATA[0].xPos=11.562500"
+   "HIERARCHY_DATA[0].xPos=18.125000"
   ],
-  "digest": "4ed93dfd3121a18c86296095f3e0d95d241d753eb249f3eff78db796817a69e5",
+  "digest": "20532cc481e66ba017873a330dccd70f3766f3240ffd291fec7a2d85b5ad8e70",
   "idempotent": true,
   "renamed": 2
  },
  "ComplexModel:untouched": {
   "changed": [],
-  "digest": "09ace82631cd3293fbd3f27594d859c538dd92a986311ace5f1b4a46b3704135",
+  "digest": "d0c818d5879f2bb0f04904e8761f2dff99dfb54b8f91d89f56e615178904ff0e",
   "idempotent": true,
   "renamed": 0
  },
  "EventDepProbe:edited": {
   "changed": [
-   "EVENT_DATA[0].xPos=3.437500",
-   "EVENT_DATA[0].yPos=-2.500000"
+   "EVENT_DATA[0].xPos=-0.625000"
   ],
-  "digest": "fa8a7eb48673f8d713e527c3b8e437c5c142fdc05f8ef4340afa26cec9ca0c33",
+  "digest": "579c60ade1dd662769ba8c2782d8d3cd65736ca500f67f106be98e78150e2441",
   "idempotent": true,
   "renamed": 2
  },
  "EventDepProbe:untouched": {
   "changed": [],
-  "digest": "3d9b6c7b7f1ab780b6f0834781f745489caf4cc487cd6cde60df3da633e5c1ae",
+  "digest": "972e9adfb3a2c8e6fc61f72b0e7e2750d768694546da2c57e813f7329935f75f",
   "idempotent": true,
   "renamed": 0
  },
  "Phasing3:edited": {
   "changed": [
-   "EVENT_DATA[0].xPos=9.062500",
-   "EVENT_DATA[1].xPos=9.062500",
-   "HIERARCHY_DATA[0].xPos=11.562500",
-   "HIERARCHY_DATA[1].xPos=11.562500",
-   "HIERARCHY_DATA[2].xPos=11.562500"
+   "EVENT_DATA[0].xPos=14.375000",
+   "EVENT_DATA[1].xPos=14.375000",
+   "HIERARCHY_DATA[0].xPos=18.125000",
+   "HIERARCHY_DATA[1].xPos=18.125000",
+   "HIERARCHY_DATA[2].xPos=18.125000"
   ],
-  "digest": "58714fc457ceefafb94f00b5f63c0ab8783e1fc0c0c5df53130c3ce7c2b62405",
+  "digest": "9634116fb343f6e020d2f1bc332c98460a899e46e0d7524b67b0e226a62a5d97",
   "idempotent": true,
   "renamed": 2
  },
  "Phasing3:untouched": {
   "changed": [],
-  "digest": "5d5303cfd27da54665cb04b45b7aebf47c52532420e630e370a78de708223ef6",
+  "digest": "4a32eb81be9928da4391721a02ab578831efea4b31006831450dd7d2d8080df5",
   "idempotent": true,
   "renamed": 0
  },
  "TwoBlockRedundancy:edited": {
   "changed": [],
-  "digest": "13f21b1feb5a9e5590b1270aa79910dbc96d39f1dc5847af699021c285017f5f",
+  "digest": "903caa5fdc125b1f70f6bb3f2e0b75ba6f7336c0866587b0551fa9e9f3998a67",
   "idempotent": true,
   "renamed": 2
  },
  "TwoBlockRedundancy:untouched": {
   "changed": [],
-  "digest": "f119873a8c72898cfd15c69678708be9cb2e94ea54334b4a1a4ff742503bb387",
+  "digest": "50e88fabd4c78c7fb89dcee8733c2af83b2ee084f85c10a4f6635cb3913c3a3e",
   "idempotent": true,
   "renamed": 0
  }

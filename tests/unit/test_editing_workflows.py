@@ -590,6 +590,10 @@ def test_shape_two_click_placement_ghost_and_undo(qapp, mode, cls_name):
     v = DiagramView()
     v.load_rbd(load_rbd(os.path.join(GOLD, "TwoBlockRedundancy",
                                      "input.rbd")))
+    # Scene points are mapped through viewport pixels; at a low fit zoom
+    # one pixel is several scene units and the ghost size is quantised
+    # beyond the test's 1.5-unit tolerance.
+    v.set_zoom_percent(100)
     v.tool_mode = mode
     p1 = _scene_pt(v, 50, 50)
     v._handle_tool_click(p1)
@@ -1888,6 +1892,10 @@ def test_cut_works_on_every_annotation_kind(qapp, kind, mode, clicks):
     v = DiagramView()
     v.load_rbd(load_rbd(os.path.join(GOLD, "TwoBlockRedundancy",
                                      "input.rbd")))
+    # Scene points are mapped through viewport pixels; at a low fit zoom
+    # one pixel is several scene units and the ghost size is quantised
+    # beyond the test's 1.5-unit tolerance.
+    v.set_zoom_percent(100)
     v.tool_mode = mode
     for i in range(clicks):
         if mode == "anno_arrow":

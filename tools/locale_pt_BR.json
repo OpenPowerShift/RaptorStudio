@@ -3282,7 +3282,6 @@
   "Shared random-number streams. Each letter's number picks which of Raptor 7's seeded streams it uses; every element set to that letter draws from it in turn, so they share one sequence (not the same values). Antithetic draws 1 − u in place of u (the mirror of each draw), for pairing runs to reduce variance.": "Fluxos aleatórios compartilhados. O número de cada letra escolhe qual dos fluxos semeados do Raptor 7 ela usa; todo elemento ligado a essa letra sorteia dele em sequência, de modo que compartilham uma sequência (não os mesmos valores). Antitético sorteia 1 − u no lugar de u (o espelho de cada sorteio), para parear execuções e reduzir a variância.",
   "Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut.": "Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado.",
   "Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.": "Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado. Desabilitado quando o modelo não tem fases.",
-  "Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the normal drawing; lower is tighter, higher more open.": "Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o desenho normal; menor é mais compacto, maior é mais aberto.",
   "%1 is mostly %2 (%3 of its downtime).": "%1 é principalmente %2 (%3 da sua inatividade).",
   "All of %1's downtime is %2.": "Toda a inatividade de %1 é %2.",
   "Each cell is a share of that row's downtime.": "Cada célula é uma parcela da inatividade daquela linha.",
@@ -3408,5 +3407,7 @@
   "No elements match these filters.": "Nenhum elemento corresponde a estes filtros.",
   "Tick all": "Marcar todos",
   "Untick all": "Desmarcar todos",
-  "Updating": "Atualizando"
+  "Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.": "Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o piso da grade fixa; menor não reduz o passo de 2,5 unidades, maior o abre.",
+  "Updating": "Atualizando",
+  "Converted to the fixed drawing grid, keeping the arrangement. Save to keep the conversion.": "Convertido para a grade de desenho fixa, mantendo a disposição. Salve para manter a conversão."
 }

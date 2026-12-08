@@ -9,7 +9,7 @@ from typing import Any
 
 from raptor.gui.ui.diagram_items import routing_batch
 from raptor.gui.layout_options import (
-    element_extents, grid_gap, layout_seeds, normalise_layout_options)
+    grid_gap, layout_seeds, normalise_layout_options)
 from raptor.gui.ui import settings as app_settings
 from raptor.gui.ui.diagram_item_core import refuse_if_locked
 from raptor.gui.ui.diagram_common import (
@@ -191,17 +191,16 @@ class AutoLayoutMixin(_Base):
                 GUI_REFINE_BUDGET_S, layout_container_positions,
                 refine_budget, LAYER_PITCH, ROW_PITCH,
             )
-            from raptor.core.fileio.element_size import REFERENCE_SCALE
-            rects = {key: item.sceneBoundingRect() for key, item in members.items()}
-            sizes, render_extents = element_extents(
-                {key: (r.width(), r.height()) for key, r in rects.items()},
-                REFERENCE_SCALE)
+            from raptor.core.fileio.view_transform import FIXED_SCALE
+            # The fixed 108 x 46 body and its 160 px label envelope are
+            # the layout's own boxes; no font metrics feed back into the
+            # pitch, so the same model lays out identically every time.
             # This blocks the UI thread: the shorter GUI budget, not the
             # engine's default.
             with refine_budget(GUI_REFINE_BUDGET_S):
                 pos = layout_container_positions(
                     members.keys(), edges, starts, pins=pins,
-                    sizes=sizes, scale=REFERENCE_SCALE, direction=direction,
+                    scale=FIXED_SCALE, direction=direction,
                     max_columns=max_columns, spacing=spacing,
                     auto_compact=True)
             for k, (mx, my) in pos.items():
@@ -237,49 +236,12 @@ class AutoLayoutMixin(_Base):
         # `self._scale`.
         self._model_dx_min = x_step
         self._model_dy_min = y_step
-        # Re-derive the view transform, because a global re-layout is
-        # exactly the case the frozen transform is NOT meant to cover.
-        #
-        # The transform is frozen at load so that moving ONE element --
-        # which changes the model's global closest-spacing -- does not
-        # rescale the whole canvas and shift every untouched element on
-        # reopen (`RbdFile.view_transform`, and `_compute_model_transform`
-        # above). Auto Layout is the opposite of an incidental edit: it
-        # replaces the entire geometry, so the frozen scale is stale by
-        # construction.
-        #
-        # The failure this fixes, reported as "it doesn't space
-        # adequately even though it gives a small separation": a file
-        # whose blocks all share one coordinate (every stored position
-        # identical) derives a closest-spacing of 0, so the scale falls to
-        # its floor of 8.0 and freezes there. The layout then correctly
-        # places blocks 2.5 model units apart, which at scale 8.0 renders
-        # as 20 scene px between 108 px blocks -- every block overlapping
-        # its neighbour. Re-deriving gives the scale that pitch needs,
-        # and the same layout then reads as ~268 px apart.
-        #
-        # The model is the source, and it takes two steps to get there:
-        # `sync_model_positions` above wrote the TYPED objects and the
-        # `_pos_overrides` overlay, while `_compute_model_transform`
-        # reads the SECTION ROWS. So the rows must be written back before
-        # the transform is re-derived, or the derivation still sees the
-        # file's original zeros. `write_back_to_rbd` costs nothing extra
-        # here: Auto Layout is an edit, so the model is dirty either way
-        # and Save writes the same rows.
+        # The transform is fixed; Auto Layout only needs the rows written
+        # back so a rebuild and Save read the new model positions.
         rbd = self._rbd_ref
         if rbd is not None:
             self.write_back_to_rbd(rbd)
             old_transform = dict(rbd.view_transform) if rbd.view_transform else None
-            # Exact drawn extents for this layout. `view_transform.derive`
-            # uses them for the scale; without this it would reserve the
-            # fixed 108 px block and let a 216 px name overlap.
-            # Merged with the other levels' extents seen so far: the scale
-            # is file-wide, so a level laid out later must not forget how
-            # wide the rest are drawn, or its scale (and every level's
-            # spacing with it) would depend on which level was laid out last.
-            rbd._render_extents = {  # type: ignore[attr-defined]
-                **getattr(rbd, "_render_extents", {}), **render_extents}
-            # The same re-derivation the MCP `auto_layout` tool uses.
             from raptor.core.fileio.view_transform import (
                 refreeze_after_layout,
             )
@@ -288,12 +250,12 @@ class AutoLayoutMixin(_Base):
             # Annotations go with the diagram: anchored ones next to their
             # element again, the others at the same place in the model.
             from raptor.api.annotations import (
-                follow_layout,
-                make_room_for_annotations,
+                follow_layout, make_room_for_annotations,
             )
-            # Stretch gaps so anchored notes fit between stacked elements,
-            # and tell the position overlay (a rebuild reads it, not the
-            # rows) about every element that moved.
+            # A note that does not fit the fixed 2.5-unit row gap opens it
+            # by whole grid steps. This is the one exception that may make
+            # a pitch wider; it never makes it smaller, so the grid stays
+            # the floor and a note cannot overlap a neighbour.
             kinds = {"BLOCK_DATA": "block", "NODE_DATA": "node",
                      "EVENT_DATA": "event", "HIERARCHY_DATA": "hier"}
             for (section, oid), xy in make_room_for_annotations(rbd).items():

@@ -1503,8 +1503,13 @@ def build_from_spec(spec: dict[str, Any],
         raise BuildError(
             "built model failed validation:\n" + "\n".join(errors))
     if auto_layout:
-        from raptor.core.fileio.legacy_layout import normalize_legacy_layout
-        normalize_legacy_layout(rbd, force=True)
+        from raptor.api.fixed_grid import migrate_rbd
+        migrate_rbd(rbd, relayout=True)
+    else:
+        # A model built here is new: it is drawn on the fixed grid even
+        # when its positions are left for a later Auto Layout.
+        from raptor.core.fileio.view_transform import mark_fixed_grid
+        mark_fixed_grid(rbd)
     _add_spec_annotations(rbd, spec)
     return _refuse_too_deep(rbd)
 

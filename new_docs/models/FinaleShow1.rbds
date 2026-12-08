@@ -2,7 +2,7 @@
  "format": "raptor-studio",
  "version": 4,
  "meta": {
-  "generator": "RAPTOR Studio 0.9.0"
+  "generator": "RAPTOR Studio 0.12.0"
  },
  "system": {
   "red_cost": 0.0,
@@ -178,7 +178,7 @@
     "name": "Finale_vote",
     "type": 2,
     "parent": 0,
-    "x": 6.25,
+    "x": 8.75,
     "y": 92.5,
     "k": 3
    },
@@ -187,7 +187,7 @@
     "name": "end",
     "type": 3,
     "parent": 0,
-    "x": 8.75,
+    "x": 11.25,
     "y": 92.5
    },
    {
@@ -195,7 +195,7 @@
     "name": "Split",
     "type": 2,
     "parent": 0,
-    "x": 2.5,
+    "x": 3.75,
     "y": 92.5
    }
   ],
@@ -204,7 +204,7 @@
     "id": 1,
     "name": "Shell_1",
     "parent": 0,
-    "x": 3.75,
+    "x": 6.25,
     "y": 97.5,
     "prob": 0.8
    },
@@ -212,7 +212,7 @@
     "id": 2,
     "name": "Shell_2",
     "parent": 0,
-    "x": 3.75,
+    "x": 6.25,
     "y": 95.0,
     "prob": 0.8
    },
@@ -220,7 +220,7 @@
     "id": 3,
     "name": "Shell_3",
     "parent": 0,
-    "x": 3.75,
+    "x": 6.25,
     "y": 92.5,
     "prob": 0.8
    },
@@ -228,7 +228,7 @@
     "id": 4,
     "name": "Shell_4",
     "parent": 0,
-    "x": 3.75,
+    "x": 6.25,
     "y": 90.0,
     "prob": 0.8
    },
@@ -236,7 +236,7 @@
     "id": 5,
     "name": "Shell_5",
     "parent": 0,
-    "x": 3.75,
+    "x": 6.25,
     "y": 87.5,
     "prob": 0.8
    }
@@ -263,5 +263,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "comments": []
+ "comments": [],
+ "x_layout": "fixed-grid-1"
 }

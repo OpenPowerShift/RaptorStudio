@@ -12,6 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.fileio.phase_edit import phase_problems
+from raptor.core.fileio import view_transform
 from raptor.core.fileio.rbd import load_rbd
 from raptor.gui.ui.main_window import MainWindow
 from raptor.gui.ui.phasing_dialog import PhasingDialog
@@ -32,6 +33,14 @@ def win(qapp):
     return w
 
 
+def _real(name: str):
+    """Raptor 7's own save, converted to the fixed grid as opening the
+    input in the window converts it, so only the phase edits differ."""
+    rbd = load_rbd(str(DATA / name))
+    view_transform.ensure(rbd)
+    return rbd
+
+
 def _snap(rbd):
     return {n: ([*rbd.sections[n].columns], [dict(r) for r in rbd.sections[n].rows]) for n in SECTIONS}
 
@@ -43,7 +52,7 @@ def test_insert_matches_real_and_undo_restores_everything(win):
     dlg._define.selectRow(0)
     dlg._insert_phase()
     assert phase_problems(win._rbd) == [] and win._rbd.counts["Phases"] == 6
-    real = load_rbd(str(DATA / "real_ins1.rbd"))
+    real = _real("real_ins1.rbd")
     for n in ("BLOCK_DATA", "EVENT_DATA", "NODE_DATA"):
         assert win._rbd.sections[n].rows == real.sections[n].rows, n
     assert dlg._define.rowCount() == 6
@@ -56,7 +65,7 @@ def test_insert_matches_real_and_undo_restores_everything(win):
 def test_add_delete_clear_through_the_dialog(win):
     dlg = PhasingDialog(win)
     dlg._add_phase()
-    real_add = load_rbd(str(DATA / "real_add.rbd"))
+    real_add = _real("real_add.rbd")
     assert win._rbd.sections["NODE_DATA"].rows == real_add.sections["NODE_DATA"].rows
     dlg._define.selectRow(5)
     dlg._delete_phase()

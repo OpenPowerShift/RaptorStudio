@@ -330,7 +330,12 @@ def archive_window(qapp, two_runs, tmp_path, monkeypatch):
     monkeypatch.setattr(api_history, "default_store", lambda: store)
     rbd, live = two_runs
     archive = tmp_path / "plant.rbdz"
-    rbdz.write_archive(archive, rbds_io.render_for_save(load_rbd(FIXTURE)),
+    # An archive saved by this version: on the fixed grid already, so
+    # opening it does not convert (and so change) the model.
+    from raptor.core.fileio import view_transform
+    model = load_rbd(FIXTURE)
+    view_transform.ensure(model)
+    rbdz.write_archive(archive, rbds_io.render_for_save(model),
                        results=live.archive_payload())
     settings.set_value("startup/show_start_page", False)
     win = MainWindow()

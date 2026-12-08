@@ -387,12 +387,19 @@ class FileIoMixin(_Base):
         try:
             busy = self._begin_busy(
                 f"Opening {Path(path).name}…" if path else "Creating model…")
+            from raptor.core.fileio.view_transform import uses_fixed_grid
+            # Loading converts a model that predates the fixed grid.
+            converted = bool(path) and not uses_fixed_grid(rbd)
             self._apply_loaded_model(rbd, path)
             # The setting, and the results the file holds, come from the
             # file. Read them while the indicator is still up: an `.rbdz`
             # re-reads its model entry to verify the manifest, which is
             # measurable on a large model.
             self._load_results_setting(path)
+            if converted:
+                self._statusbar.showMessage(
+                    "Converted to the fixed drawing grid, keeping the "
+                    "arrangement. Save to keep the conversion.", 12000)
         finally:
             self._loading_model = False
             self._end_busy(busy)

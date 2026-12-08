@@ -47,6 +47,7 @@ As `.rbds`.
   "rates": [...], "formulas": {...}, "annotations": [...],
   "tags": {"block:3": ["pumps"]}, "tag_info": {"pumps": {...}},
   "display_unit": "...", "view_transform": {...}, "project_meta": {...},
+  "x_layout": "fixed-grid-1",
   "targets": {"availability": 0.995, "capacity": 0.98},
   "currency": "€",
   "versions": {
@@ -874,25 +875,40 @@ them verbatim when it saves, so results it carried over can describe an
 older model; this reader recognises them and never mixes them into the
 model.
 
-## Frozen canvas transform (.rbds only)
+## Canvas transform and the fixed grid (.rbds only)
 
-`view_transform` remembers the diagram's canvas scale/origin so a model
-reopens on the same grid it was saved on. Without it, moving one element
-can shrink the model's global closest-spacing and rescale the whole canvas
-on reopen. Keys are all floats:
+Every model is drawn at the same transform: `scale` 72 px per model unit,
+`origin_x` 0, `flip_base` 100 and both grid pitches 1.25. Auto Layout
+places positions on a 2.5-unit column and row pitch on the 1.25 grid.
+`"x_layout": "fixed-grid-1"` marks a model whose positions are in these
+units. `view_transform` is written for older readers; readers of this
+version use the fixed values. Keys are all floats.
 
 ```json
 "view_transform": {
-  "scale": 24.0,
+  "scale": 72.0,
   "origin_x": 0.0,
-  "flip_base": 0.0,
-  "dx_min": 0.0,
-  "dy_min": 0.0
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
 }
 ```
 
-Legacy `.rbd` has no representation and re-derives a fresh transform on
-each load.
+A file without the marker predates the fixed grid: its positions were
+drawn at the scale and origin in its `view_transform`, or, when it has
+none, at one derived from its own closest spacing. Opening it converts
+it, keeping the arrangement. A model drawn at 72 px per unit or more keeps
+every element on the same canvas pixel; one drawn tighter keeps its model
+units and is drawn larger, because shrinking them would put neighbours
+closer than one grid step. Positions are then snapped to the 1.25 grid.
+Routing points and notes are stored in canvas pixels and scale with the
+drawing; a routing point lined up with an element stays lined up with it.
+Saving writes the converted positions and the marker.
+`tools/migrate_fixed_grid.py` applies the same conversion to files on
+disk, or with `--relayout` re-lays them on the 2.5-unit pitch.
+
+Legacy `.rbd` has no representation for either: it derives a transform
+from its positions and is converted on each load.
 
 ## Schema and checking
 

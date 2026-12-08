@@ -222,17 +222,20 @@ class TestOpenIsReadOnly:
                 assert xy == original[key], key
         assert workspace.get(mid).layout_notice is None
 
-    def test_genuinely_crammed_model_is_left_alone_and_warned_about(
+    def test_a_crammed_old_model_is_spaced_out_by_converting_it(
         self, workspace,
     ):
         """The guide's data centre as it was first authored, at sub-grid
-        pitch (0.5 on a 1.25 grid). An edit used to re-lay it out on save;
-        now nothing moves without an explicit Auto Layout, and validation
-        says Raptor 7 would draw it overlapping. (The shipped DC2 has since
-        been laid out; this keeps the old file.)"""
+        pitch (0.5 on a 1.25 grid), drawn at the 248 px/unit its spacing
+        called for. Opening converts it to the fixed grid, keeping that
+        drawing, so its neighbours end up at least a grid step apart and
+        Raptor 7 no longer draws them overlapping. An edit then moves
+        nothing: only an explicit Auto Layout does. (The shipped DC2 has
+        since been laid out; this keeps the old file.)"""
         from raptor.api.validate import issues
         src = (Path(__file__).resolve().parents[1] / "fixtures"
                / "CrammedDataCentre" / "input.rbds")
+        assert any(i.element == "layout" for i in issues(load_rbds(str(src))))
         info = workspace.open_model(src)
         mid = info["model_id"]
         before = self._coords(workspace.get(mid).rbd)
@@ -242,7 +245,8 @@ class TestOpenIsReadOnly:
         after = self._coords(load_rbds(str(workspace.get(mid).path)))
         assert all(after[k] == xy for k, xy in before.items())
         assert workspace.get(mid).layout_notice is None
-        assert any(i.element == "layout" for i in issues(workspace.get(mid).rbd))
+        assert not any(i.element == "layout"
+                       for i in issues(workspace.get(mid).rbd))
 
     def test_edit_then_save_preserves_layout(self, workspace):
         """The harm only materialises on edit-and-save, so pin the
