@@ -887,8 +887,16 @@ def write_saved_text(path: str | Path, text: str, *,
 
 def save_rbds(rbd: RbdFile, path: str, meta: dict | None = None, *,
               preserve_versions: bool = True) -> None:
-    write_saved_text(path, render_for_save(rbd, meta),
-                     preserve_versions=preserve_versions)
+    text = render_for_save(rbd, meta)
+    # A model rewrite (migration, bulk edit) must not drop results the file
+    # already carries: with_results is the only writer that keeps them.
+    try:
+        save_results, texts = read_saved_results(path)
+    except OSError:
+        save_results, texts = False, {}
+    if texts or save_results:
+        text = with_results(text, texts, save_results=save_results or bool(texts))
+    write_saved_text(path, text, preserve_versions=preserve_versions)
 
 
 # ---------------------------------------------------------------------------

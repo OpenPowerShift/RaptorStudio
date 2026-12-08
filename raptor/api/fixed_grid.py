@@ -17,7 +17,7 @@ from __future__ import annotations
 from typing import Any
 
 from raptor.core.fileio.view_transform import (
-    ViewTransform, _derive_dynamic, derive as fixed_derive,
+    ViewTransform, _derive_dynamic,
 )
 
 #: Marker written into `.rbds` (an `x_` key the schema allows) so a file
@@ -118,25 +118,8 @@ def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
     return len(pos)
 
 
-def _migrate_annotations(rbd: Any, old_vt: ViewTransform,
-                         new_vt: ViewTransform) -> None:
-    """Keep note sizes proportional to the blocks.
-
-    Their positions are handled by `follow_layout` (which knows the old
-    and new transforms and re-anchors notes to their targets). Note
-    geometry is stored in scene pixels, so w/h must be scaled here or a
-    note shrinks relative to the blocks when the scene scale changes.
-    """
-    ratio = new_vt.scale / old_vt.scale if old_vt.scale else 1.0
-    for entry in getattr(rbd, "annotations", None) or []:
-        for key in ("w", "h"):
-            try:
-                entry[key] = round(float(entry.get(key, 0) or 0) * ratio, 2)
-            except (TypeError, ValueError):
-                pass
-
-
-def migrate_rbd(rbd: Any, *, dry_run: bool = False) -> dict[str, int]:
+def migrate_rbd(rbd: Any, *, dry_run: bool = False,
+                force: bool = False) -> dict[str, int]:
     """Put every hierarchy level on the fixed grid, in place.
 
     Returns counts for the migration report. `dry_run` reports what would
@@ -144,7 +127,13 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False) -> dict[str, int]:
     dropped (the fixed transform is re-derived on the next open), routing
     points are removed (the layout invalidates them), and the migration
     marker is set.
+
+    A file already carrying the marker is left alone unless `force=True`:
+    running a folder twice used to treat the fixed transform as an "old"
+    one and move coordinate notes again on every pass.
     """
+    if is_migrated(rbd) and not force:
+        return {"levels": 0, "elements": 0}
     old_vt = (ViewTransform.from_dict(rbd.view_transform)
               if getattr(rbd, "view_transform", None)
               else _derive_dynamic(rbd))
@@ -165,8 +154,6 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False) -> dict[str, int]:
     if dry_run:
         return counts
 
-    new_vt = fixed_derive(rbd)
-    _migrate_annotations(rbd, old_vt, new_vt)
     # The layout invalidates hand-drawn dog-legs; anchored notes follow
     # their elements, the rest keep the place they had in the model.
     rbd.link_grips = []

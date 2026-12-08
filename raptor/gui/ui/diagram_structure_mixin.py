@@ -1073,7 +1073,9 @@ class StructureMixin(_Base):
         from raptor.core.fileio.legacy_layout import (
             GUI_REFINE_BUDGET_S, layout_container_positions, refine_budget,
         )
-        from raptor.core.fileio.element_size import REFERENCE_SCALE
+        from raptor.core.fileio.view_transform import (
+            FIXED_GRID, FIXED_SCALE,
+        )
 
         selected = set(selected)
         inner = [(a, b) for a, b in edges if a in selected and b in selected]
@@ -1081,54 +1083,41 @@ class StructureMixin(_Base):
         entries = [k for k in selected if k not in predecessors]
         if not entries:
             entries = [sorted(selected)[0]]
-        sizes = {}
-        for key in sorted(selected):
-            rect = members[key].sceneBoundingRect()
-            sizes[key] = (max(rect.width() / 2.0 / REFERENCE_SCALE, 0.1),
-                          max(rect.height() / 2.0 / REFERENCE_SCALE, 0.1))
         with refine_budget(GUI_REFINE_BUDGET_S):
             new_pos = layout_container_positions(
-                selected, inner, entries, pins=set(), sizes=sizes,
-                scale=REFERENCE_SCALE, direction=direction,
+                selected, inner, entries, pins=set(),
+                scale=FIXED_SCALE, direction=direction,
                 max_columns=max_columns, spacing=spacing)
-        # The layout is in units of REFERENCE_SCALE pixels, and it is
-        # placed on the canvas at that scale, as offsets from a fixed
-        # point. Converting it with the view's own transform squeezed it
-        # wherever the canvas draws at another scale: the full Auto Layout
-        # gets away with that because it re-derives the transform after,
-        # but this one keeps it, and on a Blank model (8 px per unit, not
-        # 64) Duplicate in Parallel overlapped its copies and put the split
-        # and join nodes on top of the blocks.
+        # Keep the group's centre, then snap every position to the fixed
+        # storage grid: the shared engine lays out in model units already,
+        # and a sub-grid selection layout would violate the canvas
+        # contract (a later drag would move the element it "snapped").
         old_pts = [_LinkItem._true_centre(members[key]) for key in selected]
-        old_x = [p.x() for p in old_pts]
-        old_y = [p.y() for p in old_pts]
-        new_x = [p[0] for p in new_pos.values()]
-        new_y = [p[1] for p in new_pos.values()]
-        ref_sx = (min(old_x) + max(old_x)) / 2.0
-        ref_sy = (min(old_y) + max(old_y)) / 2.0
-        ref_mx = (min(new_x) + max(new_x)) / 2.0
-        ref_my = (min(new_y) + max(new_y)) / 2.0
-        if anchor is not None and anchor in new_pos:
-            # Keep one element exactly where it was instead of the group's
-            # centre (insert-in-parallel pins its split node, so the link
-            # into the group stays straight).
-            centre = _LinkItem._true_centre(members[anchor])
-            ref_sx, ref_sy = centre.x(), centre.y()
-            ref_mx, ref_my = new_pos[anchor]
-
-        def to_scene(mx: float, my: float) -> tuple[float, float]:
-            # model y grows up the page, scene y down it
-            return (ref_sx + (mx - ref_mx) * REFERENCE_SCALE,
-                    ref_sy - (my - ref_my) * REFERENCE_SCALE)
+        new_pts = [self._vt.to_scene(mx, my) for mx, my in new_pos.values()]
+        shift_x = ((min(p.x() for p in old_pts)
+                    + max(p.x() for p in old_pts))
+                   - (min(p[0] for p in new_pts)
+                      + max(p[0] for p in new_pts))) / 2.0
+        shift_y = ((min(p.y() for p in old_pts)
+                    + max(p.y() for p in old_pts))
+                   - (min(p[1] for p in new_pts)
+                      + max(p[1] for p in new_pts))) / 2.0
+        # `shift` is scene pixels; convert through the fixed transform.
+        shift_mx = shift_x / self._scale
+        shift_my = -shift_y / self._scale
+        snapped = {
+            key: (round((mx + shift_mx) / FIXED_GRID) * FIXED_GRID,
+                  round((my + shift_my) / FIXED_GRID) * FIXED_GRID)
+            for key, (mx, my) in new_pos.items()}
 
         before = self._layout_state()
         self._loading = True
         saved_snap = (self._snap_state["x"], self._snap_state["y"])
         self._snap_state["x"] = self._snap_state["y"] = 0.0
         try:
-            for key, (mx, my) in new_pos.items():
+            for key, (mx, my) in snapped.items():
                 item = members[key]
-                sx, sy = to_scene(mx, my)
+                sx, sy = self._vt.to_scene(mx, my)
                 if isinstance(item, _BlockItem):
                     item.setPos(sx - BLOCK_W / 2, sy - BLOCK_H / 2)
                 else:

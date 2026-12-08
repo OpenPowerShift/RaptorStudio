@@ -1,6 +1,8 @@
 """Layout direction and maximum-column wrapping."""
 from __future__ import annotations
 
+import itertools
+
 from raptor.core.fileio.legacy_layout import layout_container_positions
 
 
@@ -327,7 +329,11 @@ def test_lr_band_handover_is_pinned_bottom_to_top_by_saved_points():
         assert abs(start.y() - BLOCK_H) < 1.0
         assert abs(start.x() - BLOCK_W / 2) < 1.0
         assert abs(end.y()) < 1.0 and abs(end.x() - BLOCK_W / 2) < 1.0
-        assert len(_path_points(link)) == 4, "stub, run, stub"
+        # stub, an orthogonal corner if the two points differ, run, stub
+        assert 4 <= len(_path_points(link)) <= 6
+        for a, b in itertools.pairwise(_path_points(link)):
+            assert (abs(a[0] - b[0]) < 0.5
+                    or abs(a[1] - b[1]) < 0.5), (a, b)
         for item in view._block_items.values():
             if item in (link._from, link._to):
                 continue

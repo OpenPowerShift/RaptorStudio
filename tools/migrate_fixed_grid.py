@@ -45,18 +45,19 @@ def main(argv: list[str] | None = None) -> int:
                         help="write the migrated file (default: report only)")
     parser.add_argument("--dry-run", action="store_true",
                         help="count elements without changing positions")
-    parser.add_argument("--skip-migrated", action="store_true",
-                        help="leave files that already carry the marker")
+    parser.add_argument("--force", action="store_true",
+                        help="re-migrate files that already carry the marker")
     args = parser.parse_args(argv)
 
     failed = 0
     for path in _models(args.targets):
         try:
             rbd = load_model_file(path)
-            if args.skip_migrated and is_migrated(rbd):
+            if is_migrated(rbd) and not args.force:
                 print(f"{path}: already migrated")
                 continue
-            counts = migrate_rbd(rbd, dry_run=args.dry_run)
+            counts = migrate_rbd(rbd, dry_run=args.dry_run,
+                                 force=args.force)
             total = sum(counts.values())
             action = "would migrate" if (args.dry_run or not args.write) \
                 else "migrated"

@@ -447,13 +447,20 @@ class _LinkItem(QGraphicsPathItem):
         path = QPainterPath(p0)
         if grips and active_items and all(
                 getattr(g, "_handover", False) for g in active_items):
-            # Band hand-over: the points are placed so the straight run
-            # through them is already orthogonal (stub, run, stub).
-            tip_from = p0
-            for point in grips:
+            # Band hand-over: stubs at each end, but the run between the
+            # two points is orthogonal too. Joining them straight drew a
+            # diagonal across the whole band when their x differed.
+            points = [p0, grips[0]]
+            for point in grips[1:]:
+                prev = points[-1]
+                if abs(point.x() - prev.x()) > 0.5 and \
+                        abs(point.y() - prev.y()) > 0.5:
+                    points.append(QPointF(prev.x(), point.y()))
+                points.append(point)
+            points.append(p3)
+            for point in points[1:]:
                 path.lineTo(point)
-                tip_from = point
-            path.lineTo(p3)
+            tip_from = points[-2] if len(points) >= 2 else p0
         elif grips:
             # Route orthogonally through the routing points: a dog-leg is
             # a right-angled detour, not a straight diagonal through the

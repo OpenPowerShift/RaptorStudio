@@ -51,7 +51,9 @@ LAYER_PITCH = 2.5
 #: The fixed grid uses one pitch for nodes and blocks: 1.25 put two long
 #: "x_of_n" node labels on top of each other (HospitalPower).
 NODE_PITCH = 2.5
-#: row pitch within a column, stored units
+#: row pitch within a column, stored units. 1.25 (90 px) overlaps a
+#: block's two label lines (the drawn box is taller than its 46 px body);
+#: 2.5 (180 px) is the fixed grid's safe row.
 ROW_PITCH = 2.5
 #: rows per wrapped column chunk before x advances
 ROW_CHUNK = 12

@@ -70,11 +70,14 @@ def test_migration_is_idempotent():
     migrate_rbd(rbd)
     first = [(str(r["ID"]), r["xPos"], r["yPos"])
              for r in rbd.sections["BLOCK_DATA"].rows]
-    assert migrate_rbd(rbd)["elements"] > 0
+    assert migrate_rbd(rbd)["elements"] == 0     # marker: leave it alone
     second = [(str(r["ID"]), r["xPos"], r["yPos"])
               for r in rbd.sections["BLOCK_DATA"].rows]
     assert second == first
     assert is_migrated(rbd)
+    migrate_rbd(rbd, force=True)
+    assert [(str(r["ID"]), r["xPos"], r["yPos"])
+            for r in rbd.sections["BLOCK_DATA"].rows] == first
 
 
 def test_migration_marks_the_file_and_drops_the_old_transform():
