@@ -235,8 +235,8 @@ class SelectElementsDialog(QDialog):
         self._ok.setEnabled(ticked > 0)
 
     def _check_all(self, on: bool) -> None:
-        for item in self.matches():
-            ref = _ref(item)
+        for entry in self.matches():
+            ref = _ref(entry)
             if on:
                 self._checked.add(ref)
             else:
