@@ -1101,8 +1101,8 @@ class StructureMixin(_Base):
                    - (min(p[1] for p in new_pts)
                       + max(p[1] for p in new_pts))) / 2.0
         # `shift` is scene pixels; convert through the fixed transform.
-        shift_mx = shift_x / self._scale
-        shift_my = -shift_y / self._scale
+        shift_mx = shift_x / FIXED_SCALE
+        shift_my = -shift_y / FIXED_SCALE
         snapped = {
             key: (round((mx + shift_mx) / FIXED_GRID) * FIXED_GRID,
                   round((my + shift_my) / FIXED_GRID) * FIXED_GRID)

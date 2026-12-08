@@ -1,16 +1,16 @@
 """One-way migration to the fixed drawing grid.
 
 Model positions are drawing state, not simulation data. Old `.rbds` files
-carry arbitrary coordinates authored against a per-model derived scale;
-the fixed grid stores every position on the 1.25 model grid at a fixed
-2.5-unit column/row pitch, so every model draws at the same scale.
+carry coordinates authored against a per-model derived scale; on the fixed
+grid every model draws at 72 px per model unit.
 
-`migrate_rbd` is the offline/CLI path (the bundled examples and a user's
-own file). It re-lays each hierarchy level with the shared layout engine
-using the fixed 108 x 46 body and 160 px label envelope, then drops the
-obsolete view transform and routing points. It does not run on every open:
-a saved model keeps its positions, and the scale it was drawn at, until it
-is explicitly migrated, so opening a model never silently rearranges it.
+`migrate_rbd` converts a model: every position is re-expressed at the fixed
+scale so the drawing looks exactly as it did (the same conversion every
+open applies, `view_transform.convert_to_fixed_grid`). With
+`relayout=True` it instead re-lays each hierarchy level with the shared
+layout engine on the 2.5-unit pitch, using the fixed 108 x 46 body and
+160 px label envelope, and removes routing points the new layout
+invalidates: the bundled examples and `build_from_spec` use that.
 """
 from __future__ import annotations
 
@@ -119,22 +119,35 @@ def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
     return len(pos)
 
 
-def migrate_rbd(rbd: Any, *, dry_run: bool = False,
+def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
                 force: bool = False) -> dict[str, int]:
-    """Put every hierarchy level on the fixed grid, in place.
+    """Put the model on the fixed grid, in place.
+
+    By default the drawing is kept: positions are converted to the fixed
+    scale and nothing else moves. `relayout=True` re-lays every hierarchy
+    level instead; routing points are then removed (the layout invalidates
+    them) and the saved `view_transform` is dropped.
 
     Returns counts for the migration report. `dry_run` reports what would
-    change without writing a position. The saved `view_transform` is
-    dropped (the fixed transform is re-derived on the next open), routing
-    points are removed (the layout invalidates them), and the migration
-    marker is set.
+    change without writing a position. The migration marker is set.
 
-    A file already carrying the marker is left alone unless `force=True`:
-    running a folder twice used to treat the fixed transform as an "old"
-    one and move coordinate notes again on every pass.
+    A file already carrying the marker is left alone unless `force=True`
+    (only meaningful with `relayout`): running a folder twice used to treat
+    the fixed transform as an "old" one and move coordinate notes again on
+    every pass.
     """
     if is_migrated(rbd) and not force:
         return {"levels": 0, "elements": 0}
+    if not relayout:
+        by_level = _levels(rbd)
+        n_elements = sum(len(rows) for members in by_level.values()
+                         for rows in members.values())
+        if not dry_run:
+            from raptor.core.fileio.view_transform import (
+                convert_to_fixed_grid,
+            )
+            convert_to_fixed_grid(rbd)
+        return {"levels": len(by_level), "elements": n_elements}
     # The scale the model was drawn at: notes placed by coordinate keep
     # their place on the canvas relative to it.
     if uses_fixed_grid(rbd):
@@ -161,13 +174,15 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False,
     # The layout invalidates hand-drawn dog-legs; anchored notes follow
     # their elements, the rest keep the place they had in the model.
     rbd.link_grips = []
+    # Marked first: the note helpers below read the transform, and an
+    # unmarked model would be converted again from the new positions.
+    rbd.view_transform = None
+    mark_fixed_grid(rbd)
     from raptor.api.annotations import (
         follow_layout, make_room_for_annotations,
     )
     make_room_for_annotations(rbd)
     follow_layout(rbd, old_vt.as_dict(), direction="LR")
-    rbd.view_transform = None
-    mark_fixed_grid(rbd)
     if hasattr(rbd, "_render_extents"):
         rbd._render_extents = {}      # type: ignore[attr-defined]
     return counts

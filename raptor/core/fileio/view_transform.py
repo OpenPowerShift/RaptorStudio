@@ -1,18 +1,16 @@
 """The model-to-canvas transform: origin, y-flip and scale.
 
-A model on the fixed drawing grid (marked `x_layout: "fixed-grid-1"`, which
-every new model and every migrated file carries) is drawn at one fixed
-scale, 72 px per model unit, on the 1.25 storage grid. Nothing about it is
-derived from the model's own spacing, so it cannot reopen at a different
-scale after an edit.
+Every model is drawn at one fixed scale, 72 px per model unit, on the
+1.25 storage grid, and is marked `x_layout: "fixed-grid-1"`. Nothing about
+the transform is derived from the model's own spacing, so a model cannot
+reopen at a different scale after an edit.
 
-A model that predates the fixed grid keeps the scale it was authored
-against until it is migrated (`raptor.api.fixed_grid.migrate_rbd`): the
-transform frozen on `RbdFile.view_transform`, or, for a file that has
-none, one derived once from the model's own closest spacing and then
-frozen. Drawing such a model at the fixed scale would put its elements on
-top of each other, and saving it would lose the scale a later migration
-needs to move its coordinate notes.
+A model that predates the fixed grid was drawn at a scale of its own: the
+transform frozen on `RbdFile.view_transform`, or, for a file with none,
+one derived from its closest spacing. The first `ensure` converts it
+(`convert_to_fixed_grid`): every element position is re-expressed in
+fixed-grid units so it lands on the same canvas pixel as before. Routing
+points and notes are stored in canvas pixels, so the drawing is unchanged.
 
 The GUI's `DiagramView` and the API's annotation anchors both need exactly
 this, and used to keep two hand-synchronised copies (which had already
@@ -441,52 +439,73 @@ def fixed() -> ViewTransform:
 
 def derive(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
-    """The transform this model's positions call for, ignoring any frozen one.
+    """The transform this model's positions call for, ignoring any frozen
+    one and changing nothing.
 
     A fixed-grid model always gets `fixed()`, whatever `spacing` and
-    `band_aware` say. A model that predates the fixed grid gets the scale
-    derived from its own closest spacing (`_derive_dynamic`)."""
+    `band_aware` say. A model that predates the fixed grid and has not been
+    converted yet gets the scale derived from its own closest spacing
+    (`_derive_dynamic`): the scale it is drawn at until `ensure` converts
+    it."""
     if uses_fixed_grid(rbd):
         return fixed()
     return _derive_dynamic(rbd, spacing, band_aware)
 
 
+def convert_to_fixed_grid(rbd: Any, spacing: float = 1.0,
+                          band_aware: bool = False) -> ViewTransform:
+    """Put a model that predates the fixed grid on it, keeping its drawing.
+
+    Each block, node, event and hierarchy position is re-expressed from the
+    scale the model was drawn at (its frozen transform, else the one derived
+    from its own spacing) in fixed-grid units, so it lands on the same
+    canvas pixel. Routing points and notes are stored in canvas pixels and
+    need no change. Positions are not snapped to the 1.25 grid: snapping
+    would move elements away from their routing points and notes, and Auto
+    Layout puts a level on the grid when asked. A model already on the
+    fixed grid is left alone."""
+    target = fixed()
+    if not uses_fixed_grid(rbd):
+        source = frozen(rbd) or _derive_dynamic(rbd, spacing, band_aware)
+        if source != target:
+            for name in (*_SECTIONS, "EVENT_DATA"):
+                sec = rbd.sections.get(name)
+                if not sec:
+                    continue
+                for r in sec.rows:
+                    try:
+                        if int(float(r.get("ID", 0))) == 0:
+                            continue      # the template row is not placed
+                        x, y = float(r["xPos"]), float(r["yPos"])
+                    except (TypeError, ValueError, KeyError):
+                        continue
+                    mx, my = target.to_model(*source.to_scene(x, y))
+                    r["xPos"], r["yPos"] = f"{mx:.6f}", f"{my:.6f}"
+        mark_fixed_grid(rbd)
+        if hasattr(rbd, "_render_extents"):
+            rbd._render_extents = {}
+    rbd.view_transform = target.as_dict()
+    return target
+
+
 def ensure(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
-    """The model's transform, freezing it on the file. The single entry
-    point for both the GUI and the API.
+    """The model's transform: always the fixed one. The single entry point
+    for both the GUI and the API.
 
-    A fixed-grid model gets the fixed transform even if the file holds a
-    stale one. A model that predates the fixed grid reuses the transform
-    frozen on the file verbatim, and derives and freezes one only if it has
-    none."""
-    if uses_fixed_grid(rbd):
-        vt = fixed()
-        rbd.view_transform = vt.as_dict()
-        return vt
-    saved = frozen(rbd)
-    if saved is not None:
-        return saved
-    vt = _derive_dynamic(rbd, spacing, band_aware)
-    rbd.view_transform = vt.as_dict()
-    return vt
+    A model that predates the fixed grid is converted on the way
+    (`convert_to_fixed_grid`); `spacing` and `band_aware` only matter for
+    deriving the scale such a model was drawn at when it has none frozen."""
+    return convert_to_fixed_grid(rbd, spacing, band_aware)
 
 
 def refreeze_after_layout(rbd: Any, spacing: float = 1.0) -> ViewTransform:
-    """Drop the frozen transform and derive a fresh one from the positions
-    an Auto Layout just wrote.
+    """The transform after an Auto Layout: the fixed one.
 
-    The frozen transform exists so ONE moved element does not rescale the
-    whole canvas; a layout replaces the whole geometry, so the old scale is
-    stale by construction. A model whose elements all sat at one point
-    freezes the floor scale (8) and a flip base of 0, and kept them after
-    the layout: blocks 2.5 units apart drew 20 px apart (overlapping) and
-    740 px above the origin. The GUI's Auto Layout button and the MCP
-    `auto_layout` tool both end here (band-aware, like the GUI always was).
-
-    A fixed-grid model keeps the fixed transform: the layout wrote its
-    positions at the fixed pitch.
+    A layout writes its positions at the fixed pitch, so the scale never
+    follows them (a model whose elements all sat at one point used to
+    freeze the floor scale and draw a fresh layout with its blocks on top
+    of each other). The GUI's Auto Layout button and the MCP `auto_layout`
+    tool both end here.
     """
-    if not uses_fixed_grid(rbd):
-        rbd.view_transform = None
     return ensure(rbd, spacing, band_aware=True)

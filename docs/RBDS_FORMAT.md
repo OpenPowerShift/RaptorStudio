@@ -877,14 +877,12 @@ model.
 
 ## Canvas transform and the fixed grid (.rbds only)
 
-`"x_layout": "fixed-grid-1"` marks a model laid out on the fixed drawing
-grid. Every new model carries it, and `tools/migrate_fixed_grid.py` adds it
-when it re-lays an older file. Such a model is always drawn at the same
-transform: `scale` 72 px per model unit, `origin_x` 0, `flip_base` 100 and
-both grid pitches 1.25. Positions are stored on that 1.25 grid, and Auto
-Layout places them on a 2.5-unit column and row pitch. Its
-`view_transform` is written for older readers; readers of this version
-use the fixed values.
+Every model is drawn at the same transform: `scale` 72 px per model unit,
+`origin_x` 0, `flip_base` 100 and both grid pitches 1.25. Auto Layout
+places positions on a 2.5-unit column and row pitch on the 1.25 grid.
+`"x_layout": "fixed-grid-1"` marks a model whose positions are in these
+units. `view_transform` is written for older readers; readers of this
+version use the fixed values. Keys are all floats.
 
 ```json
 "view_transform": {
@@ -896,17 +894,17 @@ use the fixed values.
 }
 ```
 
-A model without the marker predates the fixed grid. `view_transform` then
-remembers the scale and origin it was drawn at, so it reopens on the same
-grid it was saved on; without it, moving one element could shrink the
-model's closest spacing and rescale the whole canvas on reopen. A file
-with no `view_transform` derives one from its own closest spacing on
-load, and saving freezes it. The migration reads this transform to keep
-notes placed by coordinate where they were on the canvas. Keys are all
-floats.
+A file without the marker predates the fixed grid: its positions were
+drawn at the scale and origin in its `view_transform`, or, when it has
+none, at one derived from its own closest spacing. Opening it converts
+every element position to fixed-grid units so it lands on the same canvas
+pixel; routing points and notes are stored in canvas pixels and do not
+change. Saving writes the converted positions and the marker.
+`tools/migrate_fixed_grid.py` applies the same conversion to files on
+disk, or with `--relayout` re-lays them on the 2.5-unit pitch.
 
-Legacy `.rbd` has no representation for either: it re-derives a transform
-from its positions on each load.
+Legacy `.rbd` has no representation for either: it derives a transform
+from its positions and is converted on each load.
 
 ## Schema and checking
 

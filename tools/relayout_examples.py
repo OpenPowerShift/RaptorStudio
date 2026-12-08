@@ -150,7 +150,7 @@ def relayout(path: Path, *, dry_run: bool = False) -> bool:
     raw = json.loads(text)
     rbd = parse_rbds(text, default_name=path.name)
     before = (_coords(rbd), _view_state(rbd), raw.get(MIGRATION_KEY))
-    migrate_rbd(rbd, force=True)
+    migrate_rbd(rbd, relayout=True, force=True)
     after = (_coords(rbd), _view_state(rbd), MIGRATION_VALUE)
     if before == after:
         return False

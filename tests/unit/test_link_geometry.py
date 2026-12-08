@@ -594,25 +594,10 @@ class TestAutoLayoutSpacing:
                 row["yPos"] = "0.000000"
         return rbd
 
-    def test_scale_is_re_derived_not_left_frozen(self, qapp):
-        """A model that predates the fixed grid keeps its own scale, so a
-        full re-layout re-derives it from the new positions."""
+    def test_layout_never_changes_the_fixed_scale(self, qapp):
+        from raptor.core.fileio.view_transform import FIXED_SCALE
         v = DiagramView()
         v.load_rbd(self._degenerate_model())
-        degenerate_scale = v._scale
-        v.auto_layout()
-        assert v._scale > degenerate_scale, (
-            f"a full re-layout must not keep the scale derived from "
-            f"degenerate input ({v._scale} vs {degenerate_scale})")
-
-    def test_layout_never_changes_the_fixed_scale(self, qapp):
-        from raptor.core.fileio.view_transform import (
-            FIXED_SCALE, mark_fixed_grid,
-        )
-        rbd = self._degenerate_model()
-        mark_fixed_grid(rbd)
-        v = DiagramView()
-        v.load_rbd(rbd)
         assert v._scale == FIXED_SCALE
         v.auto_layout()
         assert v._scale == FIXED_SCALE

@@ -26,16 +26,25 @@ def test_module_needs_no_qt():
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
 
 
-def test_a_frozen_transform_is_reused_verbatim():
+def test_a_frozen_transform_is_where_the_conversion_starts():
+    """An old model's frozen scale is the one it was drawn at: converting
+    keeps every element on the same canvas pixel at the fixed scale."""
     r = _rbd([(0, 0), (10, 10)])
     r.view_transform = {"scale": 3.5, "origin_x": 1.25, "flip_base": 9.0,
                         "dx_min": 2.0, "dy_min": 4.0}
-    assert vt.ensure(r) == vt.ViewTransform(3.5, 1.25, 9.0, 2.0, 4.0)
+    old = vt.ViewTransform(3.5, 1.25, 9.0, 2.0, 4.0)
+    before = [old.to_scene(0, 0), old.to_scene(10, 10)]
+    assert vt.ensure(r) == vt.fixed()
+    after = [vt.fixed().to_scene(float(row["xPos"]), float(row["yPos"]))
+             for row in r.sections["BLOCK_DATA"].rows]
+    for (bx, by), (ax, ay) in zip(before, after):
+        assert abs(ax - bx) < 1e-3 and abs(ay - by) < 1e-3
 
 
-def test_ensure_freezes_what_it_derives():
+def test_ensure_freezes_the_fixed_transform():
     r = _rbd([(0, 0), (10, 5)])
     first = vt.ensure(r)
+    assert first == vt.fixed()
     assert r.view_transform == first.as_dict()
     r.sections["BLOCK_DATA"].rows[0]["xPos"] = "3"     # moving an element
     assert vt.ensure(r) == first                       # ... changes nothing

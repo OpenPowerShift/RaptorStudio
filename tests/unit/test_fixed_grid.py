@@ -55,24 +55,63 @@ def test_a_fixed_grid_model_uses_the_fixed_transform():
     assert rbd.view_transform == vt.fixed().as_dict()
 
 
-def test_an_unmigrated_model_keeps_its_saved_scale():
-    """Drawing an old model at 72 px/unit put its blocks on top of each
-    other, and Save then lost the scale its migration needs."""
+def _scene(rbd, transform):
+    out = {}
+    for name in ("BLOCK_DATA", "NODE_DATA", "HIERARCHY_DATA", "EVENT_DATA"):
+        sec = rbd.sections.get(name)
+        for r in (sec.rows if sec else ()):
+            if str(r.get("ID")) in ("0", ""):
+                continue
+            out[(name, str(r["ID"]))] = transform.to_scene(
+                float(r["xPos"]), float(r["yPos"]))
+    return out
+
+
+def _assert_same_drawing(before, after):
+    assert before.keys() == after.keys()
+    for key, (x, y) in before.items():
+        assert after[key] == pytest.approx((x, y), abs=1e-3), key
+
+
+def test_opening_an_old_model_converts_it_and_keeps_the_drawing():
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
     saved = {"scale": 30.0, "origin_x": 1.25, "flip_base": 91.25,
              "dx_min": 1.25, "dy_min": 1.25}
     rbd.view_transform = dict(saved)
-    assert vt.ensure(rbd) == vt.ViewTransform.from_dict(saved)
-    assert rbd.view_transform == saved
-    assert not is_migrated(rbd)
+    before = _scene(rbd, vt.ViewTransform.from_dict(saved))
+    assert vt.ensure(rbd) == vt.fixed()
+    assert is_migrated(rbd)
+    assert rbd.view_transform == vt.fixed().as_dict()
+    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
 
 
-def test_an_unmigrated_model_without_a_saved_scale_derives_one():
+def test_an_old_model_without_a_saved_scale_keeps_its_derived_drawing():
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
     rbd.view_transform = None
-    t = vt.ensure(rbd)
-    assert t == vt._derive_dynamic(rbd)
-    assert rbd.view_transform == t.as_dict()
+    before = _scene(rbd, vt._derive_dynamic(rbd))
+    assert vt.ensure(rbd) == vt.fixed()
+    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
+
+
+def test_conversion_leaves_routing_points_and_notes_alone():
+    """Both are stored in canvas pixels, so they stay with the drawing."""
+    rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
+    rbd.view_transform = {"scale": 30.0, "origin_x": 0.0, "flip_base": 90.0,
+                          "dx_min": 1.25, "dy_min": 1.25}
+    rbd.link_grips = [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
+    rbd.annotations = [{"id": 1, "kind": "text", "text": "n",
+                        "x": 300.0, "y": 60.0, "w": 80, "h": 20}]
+    vt.ensure(rbd)
+    assert rbd.link_grips == [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
+    assert (rbd.annotations[0]["x"], rbd.annotations[0]["y"]) == (300.0, 60.0)
+
+
+def test_conversion_happens_once():
+    rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
+    vt.ensure(rbd)
+    first = _scene(rbd, vt.fixed())
+    vt.ensure(rbd)
+    assert _scene(rbd, vt.fixed()) == first
 
 
 def test_auto_layout_keeps_a_fixed_grid_model_fixed():
@@ -92,7 +131,7 @@ def test_a_saved_fixed_grid_model_reopens_on_the_fixed_grid(tmp_path):
     from raptor.core.fileio.model_file import load_model_file
     from raptor.core.fileio.rbds import save_rbds
     rbd = _chain()
-    migrate_rbd(rbd)
+    migrate_rbd(rbd, relayout=True)
     path = tmp_path / "fixed.rbds"
     save_rbds(rbd, str(path))
     again = load_model_file(path)
@@ -100,19 +139,32 @@ def test_a_saved_fixed_grid_model_reopens_on_the_fixed_grid(tmp_path):
     assert vt.ensure(again) == vt.fixed()
 
 
-def test_migration_starts_from_the_saved_scale():
+def test_relayout_starts_from_the_saved_scale():
     """Notes placed by coordinate move relative to the scale the model was
-    drawn at, so the migration must read the saved transform."""
+    drawn at, so a re-layout must read the saved transform."""
     from unittest import mock
     rbd = _chain()
     saved = {"scale": 30.0, "origin_x": 0.0, "flip_base": 50.0,
              "dx_min": 1.25, "dy_min": 1.25}
     rbd.view_transform = dict(saved)
-    vt.ensure(rbd)                       # opening the model keeps it
     with mock.patch("raptor.api.annotations.follow_layout") as follow:
-        migrate_rbd(rbd)
+        migrate_rbd(rbd, relayout=True)
     assert follow.call_args.args[1] == saved
     assert vt.ensure(rbd) == vt.fixed()
+
+
+def test_migration_keeps_the_drawing_by_default():
+    rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
+    saved = {"scale": 30.0, "origin_x": 1.25, "flip_base": 91.25,
+             "dx_min": 1.25, "dy_min": 1.25}
+    rbd.view_transform = dict(saved)
+    rbd.link_grips = [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
+    before = _scene(rbd, vt.ViewTransform.from_dict(saved))
+    counts = migrate_rbd(rbd)
+    assert counts["elements"] > 0
+    assert is_migrated(rbd)
+    assert rbd.link_grips              # kept: the drawing did not change
+    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
 
 
 def test_block_label_envelope_is_160_pixels():
@@ -120,9 +172,9 @@ def test_block_label_envelope_is_160_pixels():
     assert BLOCK_MAX_W == 160
 
 
-def test_migration_puts_positions_on_the_storage_grid():
+def test_relayout_puts_positions_on_the_storage_grid():
     rbd = _chain()
-    migrate_rbd(rbd)
+    migrate_rbd(rbd, relayout=True)
     rows = [r for r in rbd.sections["BLOCK_DATA"].rows
             if str(r.get("ID")) != "0"]
     for row in rows:
@@ -132,17 +184,17 @@ def test_migration_puts_positions_on_the_storage_grid():
                 round(value / vt.FIXED_GRID), abs=1e-6)
 
 
-def test_migration_is_idempotent():
+def test_relayout_is_idempotent():
     rbd = _chain()
-    migrate_rbd(rbd)
+    migrate_rbd(rbd, relayout=True)
     first = [(str(r["ID"]), r["xPos"], r["yPos"])
              for r in rbd.sections["BLOCK_DATA"].rows]
-    assert migrate_rbd(rbd)["elements"] == 0     # marker: leave it alone
+    assert migrate_rbd(rbd, relayout=True)["elements"] == 0   # marker
     second = [(str(r["ID"]), r["xPos"], r["yPos"])
               for r in rbd.sections["BLOCK_DATA"].rows]
     assert second == first
     assert is_migrated(rbd)
-    migrate_rbd(rbd, force=True)
+    migrate_rbd(rbd, relayout=True, force=True)
     assert [(str(r["ID"]), r["xPos"], r["yPos"])
             for r in rbd.sections["BLOCK_DATA"].rows] == first
 
@@ -167,10 +219,10 @@ def test_the_migration_tool_keeps_saved_results(tmp_path):
     assert is_migrated(load_model_file(path))
 
 
-def test_migration_marks_the_file_and_drops_the_old_transform():
+def test_relayout_marks_the_file_and_drops_the_old_transform():
     rbd = _chain()
     rbd.view_transform = {"scale": 12.0, "origin_x": 2.0,
                           "flip_base": 90.0, "dx_min": 1.0, "dy_min": 1.0}
-    migrate_rbd(rbd)
+    migrate_rbd(rbd, relayout=True)
     assert rbd.rbds_extra[MIGRATION_KEY] == MIGRATION_VALUE
-    assert rbd.view_transform is None
+    assert rbd.view_transform in (None, vt.fixed().as_dict())

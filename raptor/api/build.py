@@ -1504,7 +1504,7 @@ def build_from_spec(spec: dict[str, Any],
             "built model failed validation:\n" + "\n".join(errors))
     if auto_layout:
         from raptor.api.fixed_grid import migrate_rbd
-        migrate_rbd(rbd)
+        migrate_rbd(rbd, relayout=True)
     else:
         # A model built here is new: it is drawn on the fixed grid even
         # when its positions are left for a later Auto Layout.

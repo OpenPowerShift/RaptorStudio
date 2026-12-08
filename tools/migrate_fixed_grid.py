@@ -3,11 +3,14 @@
 
     python tools/migrate_fixed_grid.py new_docs/models --write
     python tools/migrate_fixed_grid.py one.rbds --dry-run
+    python tools/migrate_fixed_grid.py one.rbds --write --relayout
 
-Positions are drawing state, not simulation data: the migration snaps each
-hierarchy level's columns/rows to the fixed 2.5-unit pitch, keeps their
-order, and drops the obsolete per-model view transform. A migration marker
-is written so a file is migrated once.
+Opening a model in RAPTOR Studio already converts it; this tool does the
+same for files or folders without opening them. By default each position
+is converted to the fixed scale so the drawing looks exactly as it did.
+`--relayout` instead re-lays every hierarchy level on the fixed 2.5-unit
+pitch and removes routing points. A migration marker is written so a file
+is migrated once.
 """
 from __future__ import annotations
 
@@ -61,6 +64,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="write the migrated file (default: report only)")
     parser.add_argument("--dry-run", action="store_true",
                         help="count elements without changing positions")
+    parser.add_argument("--relayout", action="store_true",
+                        help="re-lay every level instead of keeping the "
+                             "drawing")
     parser.add_argument("--force", action="store_true",
                         help="re-migrate files that already carry the marker")
     args = parser.parse_args(argv)
@@ -72,8 +78,8 @@ def main(argv: list[str] | None = None) -> int:
             if is_migrated(rbd) and not args.force:
                 print(f"{path}: already migrated")
                 continue
-            counts = migrate_rbd(rbd, dry_run=args.dry_run,
-                                 force=args.force)
+            counts = migrate_rbd(rbd, relayout=args.relayout,
+                                 dry_run=args.dry_run, force=args.force)
             total = sum(counts.values())
             action = "would migrate" if (args.dry_run or not args.write) \
                 else "migrated"
