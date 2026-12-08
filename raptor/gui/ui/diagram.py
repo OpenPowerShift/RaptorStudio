@@ -169,6 +169,18 @@ from raptor.gui.ui.diagram_nudge_mixin import _NUDGEABLE_TYPES, NudgeMixin
 
 
 
+
+def _place_anchored_notes(rbd) -> None:
+    """Put anchored notes next to their targets again after a model was
+    converted to the fixed grid (the conversion moved its elements)."""
+    if not getattr(rbd, "annotations", None):
+        return
+    from raptor.api.annotations import follow_layout
+    try:
+        follow_layout(rbd)
+    except Exception:  # noqa: BLE001 - a bad anchor must not stop the open
+        log.warning("could not re-place anchored notes", exc_info=True)
+
 class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                   PhaseKeyedMixin, HierarchyMoveMixin, ZoomMixin,
                   LinkInsertMixin, ClipboardMixin, StructureMixin,
@@ -871,7 +883,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # replaced (Close/New/Open all end here). Flush before the swap.
         self.level_about_to_change.emit()
         self._loading = True
+        converting = not view_transform.uses_fixed_grid(rbd)
         self._compute_model_transform(rbd)
+        if converting:
+            _place_anchored_notes(rbd)
         # annotations belong to this model (.rbds only)
         # Alias the model's list so appends/edits from the canvas
         # land on the RbdFile that Save serialises

@@ -3408,5 +3408,6 @@
   "Tick all": "Marcar todos",
   "Untick all": "Desmarcar todos",
   "Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.": "Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o piso da grade fixa; menor não reduz o passo de 2,5 unidades, maior o abre.",
-  "Updating": "Atualizando"
+  "Updating": "Atualizando",
+  "Converted to the fixed drawing grid, keeping the arrangement. Save to keep the conversion.": "Convertido para a grade de desenho fixa, mantendo a disposição. Salve para manter a conversão."
 }

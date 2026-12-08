@@ -67,43 +67,97 @@ def _scene(rbd, transform):
     return out
 
 
-def _assert_same_drawing(before, after):
+#: The most a snap to the 1.25 grid moves an element, in canvas px.
+HALF_STEP_PX = vt.FIXED_GRID * vt.FIXED_SCALE / 2
+
+
+def _assert_same_arrangement(before, after, k=1.0):
+    """Every element where it was, drawn `k` times larger, give or take
+    the snap to the grid."""
     assert before.keys() == after.keys()
     for key, (x, y) in before.items():
-        assert after[key] == pytest.approx((x, y), abs=1e-3), key
+        ax, ay = after[key]
+        assert abs(ax - x * k) <= HALF_STEP_PX + 1e-6, key
+        assert abs(ay - y * k) <= HALF_STEP_PX + 1e-6, key
 
 
-def test_opening_an_old_model_converts_it_and_keeps_the_drawing():
+def _on_grid(rbd):
+    for _key, (x, y) in _scene(rbd, vt.fixed()).items():
+        mx, my = vt.fixed().to_model(x, y)
+        assert mx / vt.FIXED_GRID == pytest.approx(round(mx / vt.FIXED_GRID))
+        assert my / vt.FIXED_GRID == pytest.approx(round(my / vt.FIXED_GRID))
+
+
+def test_opening_a_wide_old_model_keeps_every_element_in_place():
+    """Drawn at more than 72 px/unit: the canvas does not change size."""
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
-    saved = {"scale": 30.0, "origin_x": 1.25, "flip_base": 91.25,
+    saved = {"scale": 90.0, "origin_x": 1.25, "flip_base": 91.25,
              "dx_min": 1.25, "dy_min": 1.25}
     rbd.view_transform = dict(saved)
     before = _scene(rbd, vt.ViewTransform.from_dict(saved))
     assert vt.ensure(rbd) == vt.fixed()
     assert is_migrated(rbd)
     assert rbd.view_transform == vt.fixed().as_dict()
-    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
+    _assert_same_arrangement(before, _scene(rbd, vt.fixed()))
+    _on_grid(rbd)
+
+
+def test_opening_a_tight_old_model_draws_it_larger():
+    """Drawn at less than 72 px/unit: shrinking its units would put
+    neighbours closer than one grid step (a .rbd viewer draws them
+    overlapping), so its units are kept and it is drawn larger."""
+    from raptor.api.validate import layout_warning
+    rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
+    saved = {"scale": 30.0, "origin_x": 1.25, "flip_base": 91.25,
+             "dx_min": 1.25, "dy_min": 1.25}
+    rbd.view_transform = dict(saved)
+    before = _scene(rbd, vt.ViewTransform.from_dict(saved))
+    assert layout_warning(rbd) is None
+    vt.ensure(rbd)
+    _assert_same_arrangement(before, _scene(rbd, vt.fixed()), k=72 / 30)
+    _on_grid(rbd)
+    assert layout_warning(rbd) is None
 
 
 def test_an_old_model_without_a_saved_scale_keeps_its_derived_drawing():
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
     rbd.view_transform = None
-    before = _scene(rbd, vt._derive_dynamic(rbd))
+    derived = vt._derive_dynamic(rbd)
+    before = _scene(rbd, derived)
     assert vt.ensure(rbd) == vt.fixed()
-    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
+    k = max(derived.scale, vt.FIXED_SCALE) / derived.scale
+    _assert_same_arrangement(before, _scene(rbd, vt.fixed()), k=k)
 
 
-def test_conversion_leaves_routing_points_and_notes_alone():
-    """Both are stored in canvas pixels, so they stay with the drawing."""
+def test_routing_points_and_notes_scale_with_the_drawing():
+    """Both are stored in canvas pixels, so they grow with the drawing."""
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
-    rbd.view_transform = {"scale": 30.0, "origin_x": 0.0, "flip_base": 90.0,
+    rbd.view_transform = {"scale": 36.0, "origin_x": 0.0, "flip_base": 90.0,
                           "dx_min": 1.25, "dy_min": 1.25}
-    rbd.link_grips = [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
+    rbd.link_grips = [{"id": 1, "link": 1, "x": 121.0, "y": 47.0}]
     rbd.annotations = [{"id": 1, "kind": "text", "text": "n",
-                        "x": 300.0, "y": 60.0, "w": 80, "h": 20}]
+                        "x": 301.0, "y": 61.0, "w": 80, "h": 20}]
     vt.ensure(rbd)
-    assert rbd.link_grips == [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
-    assert (rbd.annotations[0]["x"], rbd.annotations[0]["y"]) == (300.0, 60.0)
+    assert (rbd.link_grips[0]["x"], rbd.link_grips[0]["y"]) == (242.0, 94.0)
+    note = rbd.annotations[0]
+    assert (note["x"], note["y"], note["w"], note["h"]) == (602.0, 122.0, 80, 20)
+
+
+def test_a_routing_point_lined_up_with_an_element_stays_lined_up():
+    rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
+    saved = {"scale": 100.0, "origin_x": 0.3, "flip_base": 91.0,
+             "dx_min": 1.25, "dy_min": 1.25}
+    rbd.view_transform = dict(saved)
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if str(r.get("ID")) != "0")
+    old = vt.ViewTransform.from_dict(saved)
+    bx, by = old.to_scene(float(row["xPos"]), float(row["yPos"]))
+    parent = int(float(row.get("ParentId", 0) or 0))
+    rbd.link_grips = [{"id": 1, "link": 1, "parent": parent,
+                       "x": bx, "y": by + 200.0}]
+    vt.ensure(rbd)
+    nx, _ny = vt.fixed().to_scene(float(row["xPos"]), float(row["yPos"]))
+    assert rbd.link_grips[0]["x"] == pytest.approx(nx, abs=0.01)
 
 
 def test_conversion_happens_once():
@@ -153,9 +207,9 @@ def test_relayout_starts_from_the_saved_scale():
     assert vt.ensure(rbd) == vt.fixed()
 
 
-def test_migration_keeps_the_drawing_by_default():
+def test_migration_keeps_the_arrangement_by_default():
     rbd = load_rbd(str(GOLD / "TwoBlockRedundancy" / "input.rbd"))
-    saved = {"scale": 30.0, "origin_x": 1.25, "flip_base": 91.25,
+    saved = {"scale": 90.0, "origin_x": 1.25, "flip_base": 91.25,
              "dx_min": 1.25, "dy_min": 1.25}
     rbd.view_transform = dict(saved)
     rbd.link_grips = [{"id": 1, "link": 1, "x": 120.0, "y": 45.0}]
@@ -163,8 +217,8 @@ def test_migration_keeps_the_drawing_by_default():
     counts = migrate_rbd(rbd)
     assert counts["elements"] > 0
     assert is_migrated(rbd)
-    assert rbd.link_grips              # kept: the drawing did not change
-    _assert_same_drawing(before, _scene(rbd, vt.fixed()))
+    assert rbd.link_grips              # kept: the arrangement did not change
+    _assert_same_arrangement(before, _scene(rbd, vt.fixed()))
 
 
 def test_block_label_envelope_is_160_pixels():

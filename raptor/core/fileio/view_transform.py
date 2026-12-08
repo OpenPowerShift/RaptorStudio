@@ -8,9 +8,9 @@ reopen at a different scale after an edit.
 A model that predates the fixed grid was drawn at a scale of its own: the
 transform frozen on `RbdFile.view_transform`, or, for a file with none,
 one derived from its closest spacing. The first `ensure` converts it
-(`convert_to_fixed_grid`): every element position is re-expressed in
-fixed-grid units so it lands on the same canvas pixel as before. Routing
-points and notes are stored in canvas pixels, so the drawing is unchanged.
+(`convert_to_fixed_grid`): positions are re-expressed in fixed-grid units
+and snapped to the 1.25 grid, keeping the arrangement, and routing points
+and notes (stored in canvas pixels) go with them.
 
 The GUI's `DiagramView` and the API's annotation anchors both need exactly
 this, and used to keep two hand-synchronised copies (which had already
@@ -452,35 +452,113 @@ def derive(rbd: Any, spacing: float = 1.0,
     return _derive_dynamic(rbd, spacing, band_aware)
 
 
+#: Two scene coordinates closer than this (px) are "the same line": a
+#: routing point aligned with an element's centre stays aligned with it.
+_ALIGNED_PX = 0.5
+
+
+def _snap(value: float, base: float = 0.0) -> float:
+    return base + round((value - base) / FIXED_GRID) * FIXED_GRID
+
+
+#: Element sections and the column that names each row's level.
+_PARENT_COLS = {"BLOCK_DATA": "ParentId", "NODE_DATA": "parent",
+                "EVENT_DATA": "ParentId", "HIERARCHY_DATA": "Parent"}
+
+#: Per level, (scene coordinate before the snap, snap delta in px).
+_Moves = dict[int, list[tuple[float, float]]]
+
+
+def _convert_elements(rbd: Any, source: ViewTransform,
+                      f: float) -> tuple[_Moves, _Moves]:
+    """Re-express and snap every element position; the snap moves made."""
+    x_moves: _Moves = {}
+    y_moves: _Moves = {}
+    taken: dict[int, set[tuple[float, float]]] = {}
+    for name, parent_col in _PARENT_COLS.items():
+        sec = rbd.sections.get(name)
+        for r in (sec.rows if sec else ()):
+            try:
+                if int(float(r.get("ID", 0))) == 0:
+                    continue          # the template row is not placed
+                x, y = float(r["xPos"]), float(r["yPos"])
+                parent = int(float(r.get(parent_col, 0) or 0))
+            except (TypeError, ValueError, KeyError):
+                continue
+            mx = (x - source.origin_x) * f
+            my = FIXED_FLIP_BASE - (source.flip_base - y) * f
+            point = (_snap(mx), _snap(my, FIXED_FLIP_BASE))
+            held = taken.setdefault(parent, set())
+            if point not in held:
+                held.add(point)
+                x_moves.setdefault(parent, []).append(
+                    (mx * FIXED_SCALE, (point[0] - mx) * FIXED_SCALE))
+                y_moves.setdefault(parent, []).append(
+                    ((FIXED_FLIP_BASE - my) * FIXED_SCALE,
+                     (my - point[1]) * FIXED_SCALE))
+                mx, my = point
+            r["xPos"], r["yPos"] = f"{mx:.6f}", f"{my:.6f}"
+    return x_moves, y_moves
+
+
+def _follow(value: float, moves: list[tuple[float, float]]) -> float:
+    """`value` moved with the element it is lined up with, if any."""
+    for at, delta in moves:
+        if abs(value - at) <= _ALIGNED_PX:
+            return value + delta
+    return value
+
+
+def _convert_grips(rbd: Any, k: float, x_moves: _Moves,
+                   y_moves: _Moves) -> None:
+    for grip in getattr(rbd, "link_grips", None) or []:
+        try:
+            gx, gy = float(grip["x"]) * k, float(grip["y"]) * k
+            parent = int(float(grip.get("parent", 0) or 0))
+        except (TypeError, ValueError, KeyError):
+            continue
+        grip["x"] = round(_follow(gx, x_moves.get(parent, [])), 2)
+        grip["y"] = round(_follow(gy, y_moves.get(parent, [])), 2)
+
+
+def _scale_annotations(rbd: Any, k: float) -> None:
+    if k == 1.0:
+        return
+    for entry in getattr(rbd, "annotations", None) or []:
+        for key in ("x", "y", "x1", "y1", "x2", "y2"):
+            if isinstance(entry.get(key), (int, float)):
+                entry[key] = round(float(entry[key]) * k, 2)
+
+
 def convert_to_fixed_grid(rbd: Any, spacing: float = 1.0,
                           band_aware: bool = False) -> ViewTransform:
     """Put a model that predates the fixed grid on it, keeping its drawing.
 
-    Each block, node, event and hierarchy position is re-expressed from the
-    scale the model was drawn at (its frozen transform, else the one derived
-    from its own spacing) in fixed-grid units, so it lands on the same
-    canvas pixel. Routing points and notes are stored in canvas pixels and
-    need no change. Positions are not snapped to the 1.25 grid: snapping
-    would move elements away from their routing points and notes, and Auto
-    Layout puts a level on the grid when asked. A model already on the
+    The model was drawn at `source`, its frozen transform or, without one,
+    the scale derived from its own spacing. Positions are re-expressed at
+    the fixed scale by a factor `f = max(source.scale, 72) / 72`:
+
+    * a model drawn at 72 px/unit or more keeps every element on the same
+      canvas pixel (its units grow by `f`, so neighbours one grid step
+      apart stay at least one fixed grid step apart);
+    * a model drawn tighter keeps its model units and is drawn larger by
+      `72 / source.scale`: shrinking its units would put neighbours closer
+      than one grid step, which Raptor 7 draws overlapping.
+
+    Each position is then snapped to the 1.25 grid unless that would put it
+    on a point another element of its level already holds. Routing points
+    and notes are stored in canvas pixels: they scale with the drawing, and
+    a routing point lined up with an element's centre moves with that
+    element's snap so the route stays straight. A model already on the
     fixed grid is left alone."""
     target = fixed()
     if not uses_fixed_grid(rbd):
         source = frozen(rbd) or _derive_dynamic(rbd, spacing, band_aware)
-        if source != target:
-            for name in (*_SECTIONS, "EVENT_DATA"):
-                sec = rbd.sections.get(name)
-                if not sec:
-                    continue
-                for r in sec.rows:
-                    try:
-                        if int(float(r.get("ID", 0))) == 0:
-                            continue      # the template row is not placed
-                        x, y = float(r["xPos"]), float(r["yPos"])
-                    except (TypeError, ValueError, KeyError):
-                        continue
-                    mx, my = target.to_model(*source.to_scene(x, y))
-                    r["xPos"], r["yPos"] = f"{mx:.6f}", f"{my:.6f}"
+        f = max(source.scale, FIXED_SCALE) / FIXED_SCALE
+        k = f * FIXED_SCALE / source.scale          # canvas magnification
+        x_moves, y_moves = _convert_elements(rbd, source, f)
+        _convert_grips(rbd, k, x_moves, y_moves)
+        _scale_annotations(rbd, k)
         mark_fixed_grid(rbd)
         if hasattr(rbd, "_render_extents"):
             rbd._render_extents = {}

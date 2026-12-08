@@ -897,9 +897,13 @@ version use the fixed values. Keys are all floats.
 A file without the marker predates the fixed grid: its positions were
 drawn at the scale and origin in its `view_transform`, or, when it has
 none, at one derived from its own closest spacing. Opening it converts
-every element position to fixed-grid units so it lands on the same canvas
-pixel; routing points and notes are stored in canvas pixels and do not
-change. Saving writes the converted positions and the marker.
+it, keeping the arrangement. A model drawn at 72 px per unit or more keeps
+every element on the same canvas pixel; one drawn tighter keeps its model
+units and is drawn larger, because shrinking them would put neighbours
+closer than one grid step. Positions are then snapped to the 1.25 grid.
+Routing points and notes are stored in canvas pixels and scale with the
+drawing; a routing point lined up with an element stays lined up with it.
+Saving writes the converted positions and the marker.
 `tools/migrate_fixed_grid.py` applies the same conversion to files on
 disk, or with `--relayout` re-lays them on the 2.5-unit pitch.
 

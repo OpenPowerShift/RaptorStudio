@@ -4589,6 +4589,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha ao criar novo modelo</translation>
     </message>
     <message>
+      <source>Converted to the fixed drawing grid, keeping the arrangement. Save to keep the conversion.</source>
+      <translation>Convertido para a grade de desenho fixa, mantendo a disposição. Salve para manter a conversão.</translation>
+    </message>
+    <message>
       <source>Import Failed</source>
       <translation>Falha na importação</translation>
     </message>
@@ -4631,10 +4635,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Versions not copied</source>
       <translation>Versões não copiadas</translation>
-    </message>
-    <message>
-      <source>This model predates the fixed grid; run Auto Layout or tools/migrate_fixed_grid.py to re-lay it out.</source>
-      <translation type="unfinished" />
     </message>
     <message>
       <source>Restore {which} and its results?</source>

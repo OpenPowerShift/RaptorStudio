@@ -1100,6 +1100,13 @@ class StructureMixin(_Base):
                     + max(p.y() for p in old_pts))
                    - (min(p[1] for p in new_pts)
                       + max(p[1] for p in new_pts))) / 2.0
+        if anchor is not None and anchor in new_pos:
+            # Keep one element exactly where it was instead of the group's
+            # centre (insert-in-parallel pins its split node, so the link
+            # into the group stays straight).
+            centre = _LinkItem._true_centre(members[anchor])
+            ax, ay = self._vt.to_scene(*new_pos[anchor])
+            shift_x, shift_y = centre.x() - ax, centre.y() - ay
         # `shift` is scene pixels; convert through the fixed transform.
         shift_mx = shift_x / FIXED_SCALE
         shift_my = -shift_y / FIXED_SCALE

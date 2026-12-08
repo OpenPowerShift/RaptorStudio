@@ -27,18 +27,17 @@ def test_module_needs_no_qt():
 
 
 def test_a_frozen_transform_is_where_the_conversion_starts():
-    """An old model's frozen scale is the one it was drawn at: converting
-    keeps every element on the same canvas pixel at the fixed scale."""
+    """An old model's frozen transform is the one it was drawn at. Drawn
+    tighter than 72 px/unit, its units are kept (shifted to the fixed
+    origin and flip base) and snapped to the 1.25 grid."""
     r = _rbd([(0, 0), (10, 10)])
     r.view_transform = {"scale": 3.5, "origin_x": 1.25, "flip_base": 9.0,
                         "dx_min": 2.0, "dy_min": 4.0}
-    old = vt.ViewTransform(3.5, 1.25, 9.0, 2.0, 4.0)
-    before = [old.to_scene(0, 0), old.to_scene(10, 10)]
     assert vt.ensure(r) == vt.fixed()
-    after = [vt.fixed().to_scene(float(row["xPos"]), float(row["yPos"]))
-             for row in r.sections["BLOCK_DATA"].rows]
-    for (bx, by), (ax, ay) in zip(before, after):
-        assert abs(ax - bx) < 1e-3 and abs(ay - by) < 1e-3
+    got = [(float(row["xPos"]), float(row["yPos"]))
+           for row in r.sections["BLOCK_DATA"].rows]
+    # x - 1.25 and 100 - (9 - y), each on the 1.25 grid
+    assert got == [(-1.25, 91.25), (8.75, 101.25)]
 
 
 def test_ensure_freezes_the_fixed_transform():

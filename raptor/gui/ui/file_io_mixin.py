@@ -398,8 +398,8 @@ class FileIoMixin(_Base):
             self._load_results_setting(path)
             if converted:
                 self._statusbar.showMessage(
-                    "Converted to the fixed drawing grid; the diagram looks "
-                    "the same. Save to keep the conversion.", 12000)
+                    "Converted to the fixed drawing grid, keeping the "
+                    "arrangement. Save to keep the conversion.", 12000)
         finally:
             self._loading_model = False
             self._end_busy(busy)

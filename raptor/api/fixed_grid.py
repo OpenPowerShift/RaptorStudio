@@ -119,6 +119,21 @@ def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
     return len(pos)
 
 
+def _convert(rbd: Any, *, dry_run: bool) -> dict[str, int]:
+    """Convert positions to the fixed scale, keeping the arrangement."""
+    by_level = _levels(rbd)
+    counts = {"levels": len(by_level),
+              "elements": sum(len(rows) for members in by_level.values()
+                              for rows in members.values())}
+    if not dry_run:
+        from raptor.core.fileio.view_transform import convert_to_fixed_grid
+        convert_to_fixed_grid(rbd)
+        if getattr(rbd, "annotations", None):
+            from raptor.api.annotations import follow_layout
+            follow_layout(rbd)
+    return counts
+
+
 def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
                 force: bool = False) -> dict[str, int]:
     """Put the model on the fixed grid, in place.
@@ -139,15 +154,7 @@ def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
     if is_migrated(rbd) and not force:
         return {"levels": 0, "elements": 0}
     if not relayout:
-        by_level = _levels(rbd)
-        n_elements = sum(len(rows) for members in by_level.values()
-                         for rows in members.values())
-        if not dry_run:
-            from raptor.core.fileio.view_transform import (
-                convert_to_fixed_grid,
-            )
-            convert_to_fixed_grid(rbd)
-        return {"levels": len(by_level), "elements": n_elements}
+        return _convert(rbd, dry_run=dry_run)
     # The scale the model was drawn at: notes placed by coordinate keep
     # their place on the canvas relative to it.
     if uses_fixed_grid(rbd):

@@ -552,7 +552,9 @@ def test_the_reported_two_pumps_file_gets_room_on_auto_layout():
     from raptor.api.annotations import _element_boxes, make_room_for_annotations
     from raptor.core.fileio.rbds import load_rbds
     rbd = load_rbds(str(Path(__file__).parent / "data" / "annotation_stack_two_pumps.rbds"))
-    assert make_room_for_annotations(rbd)
+    # Opening converts it to the fixed grid, which draws this compact file
+    # larger: both notes already fit, so there is nothing to stretch.
+    assert make_room_for_annotations(rbd) == {}
     follow_layout(rbd)
     for note in rbd.annotations:
         for _p, ref, l, t, r, b in _element_boxes(rbd):

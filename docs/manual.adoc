@@ -505,10 +505,12 @@ pitch but cannot shrink it below the label envelope; a note that does not
 fit opens the affected row by whole grid steps. Moving one element never
 rescales the diagram.
 
-Opening a model saved before the fixed grid converts it: every element
-keeps its place on the canvas, so the diagram looks the same, and the
-status bar says so. Save the model to keep the conversion. Run Auto Layout
-if you also want it on the grid's even column and row pitch.
+Opening a model saved before the fixed grid converts it, keeping its
+arrangement: every element goes on the nearest grid point, and routing
+points and notes go with them. A model that was drawn very compactly
+opens larger, so that no two elements are closer than one grid step. The
+status bar says the model was converted; save it to keep the conversion.
+Run Auto Layout if you also want the grid's even column and row pitch.
 
 [[input-rules]]
 == Elements on top of each other
