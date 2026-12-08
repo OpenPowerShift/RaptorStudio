@@ -187,6 +187,112 @@ def _label(kind: str, row: dict) -> str:
     return f"{kind} {name or row.get('ID')}"
 
 
+def _input_flow(rbd: RbdFile, hier: dict) -> float | None:
+    """The flow that leaves `hier` in the whole model with every element up.
+
+    Capacity analysis conserves flow through a hierarchy, so this is the
+    flow its input supplies.  An isolated extract used to generate the
+    source model's whole `flowGenerated` at its Start: a hierarchy fed with
+    half the model's flow then showed the other half as a loss at every
+    instant while no element was down, and the capacity charts named it
+    "(no single element)".  None when the model has no capacity analysis,
+    the hierarchy delivers nothing, or the model cannot be evaluated.
+    """
+    from raptor.api.insight.capacity_attribution import (
+        capacity_analysis_on, flow_generated_of)
+    if not capacity_analysis_on(rbd):
+        return None
+    generated = flow_generated_of(rbd)
+    if generated <= 0:
+        return None
+
+    def flow_of(session: Any) -> float:
+        if session.capacity() is None:
+            return 0.0
+        hid = _int(hier.get("ID"))
+        out_id = _int(hier.get("out"))
+        direct = 0.0
+        for link in session.model.links_by_id.values():
+            source = str(link.connect_f_ref or "").lower()
+            from_hierarchy = (source in ("rbdhier", "hier")
+                              and _int(link.connect_from_id) == hid)
+            if not from_hierarchy and _int(link.connect_from_id) != out_id:
+                continue
+            direct += max(0.0, float(link.actual_flow or 0.0))
+        marker = session.model.nodes_by_id.get(out_id)
+        return max(direct, float(getattr(marker, "node_flow", 0) or 0.0))
+
+    try:
+        from raptor.core.engine.fev import FevSession
+        session = FevSession(rbd)
+        session.refresh_all()
+        flow = flow_of(session)
+        marker = session.model.nodes_by_id.get(_int(hier.get("out")))
+        if marker is None or marker.full_flow:
+            # The out link can be transparent (the flow is recorded at the
+            # first capacity boundary past it, shared with other paths).
+            # Make the Out marker the boundary in a copy so its node flow is
+            # this hierarchy's own input, not a partial sum of its out links.
+            marked = copy.deepcopy(rbd)
+            for row in marked.sections["NODE_DATA"].rows:
+                if _int(row.get("ID")) == _int(hier.get("out")):
+                    row["fullflow"] = "0"
+            session = FevSession(marked)
+            session.refresh_all()
+            flow = max(flow, flow_of(session))
+    except Exception:  # noqa: BLE001 - an unrunnable model has no input flow
+        return None
+    return min(flow, generated) if flow > 0 else None
+
+
+def _extract_flow(out: RbdFile) -> float | None:
+    """The flow the extract delivers with every element up, or None."""
+    try:
+        from raptor.core.engine.fev import FevSession
+        session = FevSession(out)
+        session.refresh_all()
+        capacity = session.capacity()
+    except Exception:  # noqa: BLE001 - no model, no measurement
+        return None
+    delivered = float((capacity or {}).get("delivered") or 0.0)
+    return delivered if delivered > 0 else None
+
+
+def _apply_capacity_flow(rbd: RbdFile, out: RbdFile, hier: dict,
+                         notes: list[str]) -> None:
+    """Give an isolated capacity run the flow that actually enters `hier`.
+
+    The extract's Start replaces the hierarchy's In marker.  Generating the
+    whole model's flow there made a hierarchy fed with less show a loss at
+    every instant while no element was down; the capacity charts named it
+    "(no single element)".
+    """
+    system_row = out.sections["SYSTEM_DATA"].rows[0]
+    if not _int(system_row.get("capacityAnalysis")):
+        return
+    from raptor.api.insight.capacity_attribution import flow_generated_of
+    source_flow = _input_flow(rbd, hier)
+    flow = source_flow if source_flow is not None else _extract_flow(out)
+    if flow is None:
+        notes.append(
+            "Capacity analysis: the extract's Start generates the model's "
+            "flowGenerated unless it is changed (system.flow); the "
+            "hierarchy's real input flow may be less.")
+        return
+    builder.set_fields(system_row, flowGenerated=max(1, round(flow)))
+    if source_flow is not None:
+        where = (f"the flow that leaves "
+                 f"{hier.get('hierarchyName', 'the hierarchy')} with every "
+                 f"element up")
+    else:
+        where = "the flow the extract delivers with every element up"
+    notes.append(
+        f"Capacity analysis: the extract's Start generates "
+        f"{_int(flow_generated_of(out)):,} — {where}. The source model "
+        f"generates {_int(flow_generated_of(rbd)):,}; change system.flow to "
+        f"study another input rate.")
+
+
 # ---------------------------------------------------------------------------
 # Scan
 # ---------------------------------------------------------------------------
@@ -454,9 +560,7 @@ def extract(rbd: RbdFile, hierarchy: str | int,
     _name_the_extract(out, hier)
     notes.append("Costs, weak-link and capacity results describe the extract only. "
                  "FailSim and CycleSim count the hierarchy's failures, not the system's.")
-    if _int(out.sections["SYSTEM_DATA"].rows[0].get("capacityAnalysis")):
-        notes.append("Capacity analysis: the extract's Start generates the model's flowGenerated "
-                     "unless it is changed (system.flow); the hierarchy's real input flow may be less.")
+    _apply_capacity_flow(rbd, out, hier, notes)
     if not (p.blocks or p.events or p.hiers):
         raise IsolationError(f"hierarchy {hier.get('hierarchyName')!r} contains no blocks, events or hierarchies")
     # The extract keeps its elements' ids, so their tags stand as they are;

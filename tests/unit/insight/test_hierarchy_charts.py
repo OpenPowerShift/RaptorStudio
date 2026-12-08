@@ -299,6 +299,66 @@ def test_capacity_sankey_adds_an_unattributed_remainder_for_a_scope():
     assert nodes["unattributed"]["value"] == pytest.approx(8.0)
 
 
+def test_capacity_sankey_names_no_element_loss_apart_from_outside_elements():
+    """A "(no single element)" loss and a loss at an element outside the
+    chosen hierarchies are different: one had no element down at all, the
+    other is a selection remainder. One "Not in this selection" node made a
+    no-element run look like a selection bug (SWBD1_33kV, 2026)."""
+    attribution = _attribution()
+    attribution["capacity"]["lost_energy"] = {"mean": 35}
+    attribution["capacity"]["elements"] += [
+        {"kind": "system", "id": 0, "name": "(no single element)",
+         "lost_energy": {"mean": 10}, "share": {"mean": 10 / 35},
+         "causes": {"other": 1.0}, "main_cause": "other"},
+        {"kind": "block", "id": 3, "name": "Valve",
+         "lost_energy": {"mean": 5}, "share": {"mean": 5 / 35},
+         "causes": {"repair": 1.0}, "main_cause": "repair"},
+    ]
+    spec = charts.capacity_sankey(attribution)
+    nodes = {node["id"]: node for node in spec.provenance["nodes"]}
+    assert nodes["no-element"]["name"] == "(no single element)"
+    assert nodes["no-element"]["value"] == pytest.approx(10.0)
+    assert nodes["unattributed"]["name"] == "Not in this selection"
+    assert nodes["unattributed"]["value"] == pytest.approx(5.0)
+    assert sum(link["value"] for link in spec.series
+               if link["source"] == "lost") == pytest.approx(35.0)
+    assert "not attributed to a single element" in spec.caption
+    assert "not inside these hierarchies" in spec.caption
+
+
+def test_capacity_sankey_still_draws_when_only_no_element_lost_flow():
+    attribution = _attribution()
+    attribution["capacity"]["lost_energy"] = {"mean": 10}
+    attribution["capacity"]["elements"] = [
+        {"kind": "system", "id": 0, "name": "(no single element)",
+         "lost_energy": {"mean": 10}, "share": {"mean": 1.0},
+         "causes": {"other": 1.0}, "main_cause": "other"},
+    ]
+    spec = charts.capacity_sankey(attribution)
+    nodes = {node["id"]: node for node in spec.provenance["nodes"]}
+    assert nodes["lost"]["value"] == pytest.approx(10.0)
+    assert nodes["no-element"]["value"] == pytest.approx(10.0)
+    assert "not attributed to a single element" in spec.caption
+
+
+def test_lost_capacity_treemap_explains_a_no_element_cell():
+    attribution = _attribution()
+    attribution["capacity"]["elements"] = [
+        {"kind": "system", "id": 0, "name": "(no single element)",
+         "lost_energy": {"mean": 21}, "share": {"mean": 0.6},
+         "causes": {"other": 1.0}, "main_cause": "other"},
+        {"kind": "block", "id": 1, "name": "Pump",
+         "lost_energy": {"mean": 10.5}, "share": {"mean": 0.3},
+         "causes": {"repair": 1.0}, "main_cause": "repair"},
+        {"kind": "block", "id": 2, "name": "Filter",
+         "lost_energy": {"mean": 3.5}, "share": {"mean": 0.1},
+         "causes": {"pm": 1.0}, "main_cause": "pm"},
+    ]
+    spec = charts.lost_capacity_treemap(attribution)
+    assert spec.series[0]["name"] == "(no single element)"
+    assert "No element was down for 60 % of the lost flow" in spec.caption
+
+
 def test_sunburst_with_no_downtime_is_an_explanation_not_an_error():
     attribution = _nested()
     for row in attribution["hierarchies"]:

@@ -425,3 +425,76 @@ def plan_paste_data(src_row: dict, dst_rows: Collection[dict],
                 changes.append({"row": row, "id": row.get("ID", ""),
                                 "column": column, "old": old, "new": new})
     return changes
+
+
+def remap_annotation_refs(entry: dict, id_maps: dict[str, dict[int, int]],  # noqa: C901
+                          *, parent: int | None = None,
+                          renamed: dict[str, str] | None = None,
+                          annotation_ids: dict[int, int] | None = None,
+                          drop_unmapped: bool = False) -> dict:
+    """A copy of an annotation with its anchor refs pointed at new ids.
+
+    Mediums: ``Block:3`` / ``Node:4`` / ``Event:5`` / ``Hier:6`` ids, the
+    separate arrow ``from``/``to`` ends, and ``comment_of``. A bare name
+    is not numbered; `renamed` maps a copied element's old name to the
+    new name an assembly insert gave it.
+    """
+    out = dict(entry)
+    maps = {str(kind).lower(): mapping
+            for kind, mapping in (id_maps or {}).items()}
+    names = renamed or {}
+
+    def one(value: Any) -> Any:
+        text = str(value or "")
+        head, sep, ident = text.partition(":")
+        if not sep:
+            return names.get(text, text)
+        if head.strip().lower() == "annotation":
+            try:
+                new = (annotation_ids or {}).get(int(ident))
+            except (TypeError, ValueError):
+                new = None
+            if new is None:
+                return None if drop_unmapped else text
+            return f"{head}:{new}"
+        mapping = maps.get(head.lower(), {})
+        try:
+            new = mapping.get(int(ident))
+        except (TypeError, ValueError):
+            new = None
+        if new is None:
+            return None if drop_unmapped else text
+        return f"{head}:{new}"
+
+    anchor = out.get("anchor")
+    if isinstance(anchor, dict):
+        anchor = dict(anchor)
+        for key in ("ref", "target", "from", "to", "from_ref", "to_ref"):
+            if anchor.get(key) is not None:
+                mapped = one(anchor[key])
+                if mapped is None:
+                    anchor.pop(key, None)
+                else:
+                    anchor[key] = mapped
+        if any(anchor.get(k) is not None
+               for k in ("ref", "target", "from", "to")):
+            out["anchor"] = anchor
+        else:
+            out.pop("anchor", None)
+    link = out.get("comment_of")
+    if isinstance(link, dict):
+        link = dict(link)
+        mapping = maps.get(str(link.get("type", "")).lower(), {})
+        try:
+            new = mapping.get(int(link.get("id", 0)))
+        except (TypeError, ValueError):
+            new = None
+        if new is None and drop_unmapped:
+            out.pop("comment_of", None)
+        else:
+            link["id"] = new if new is not None else link.get("id")
+            out["comment_of"] = link
+    if parent is not None:
+        old = int(out.get("parent", 0) or 0)
+        out["parent"] = (id_maps or {}).get("hier", {}).get(old, parent)
+    return out

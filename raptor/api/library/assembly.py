@@ -96,7 +96,8 @@ def adapted_buffer(rbd: Any, part: PartType) -> tuple[list[tuple[str, dict]],
     model resets them.  Returns (buffer, notes)."""
     from raptor.core.edit.clipboard_payload import Payload, adapt_for_target
     adapted = adapt_for_target(rbd, Payload(buffer=buffer_of(part)),
-                               same_model=False)
+                               same_model=False,
+                               keep_annotation_refs=True)
     return adapted.buffer, list(adapted.notes)
 
 
@@ -178,9 +179,12 @@ def insert_assembly(rbd: Any, part: PartType, *,
                       parent_level=level)
     remap_dependencies(plan, keep_external=False)
     _append(rbd, plan)
+    # Comments, tags and annotations live outside the element rows, so a
+    # plain plan_paste/append would silently leave them behind.
+    annotations = _apply_buffer_metadata(
+        rbd, buffer, plan, dx, dy, parent, renamed)
     made = {kind: [row.get("ID") for row in rows]
             for kind, rows in plan.new_rows.items() if rows}
-    annotations = [dict(row) for kind, row in buffer if kind == "annotation"]
     count = sum(len(ids) for ids in made.values())
     links = len(plan.link_rows)
     notes = list(notes)
@@ -199,6 +203,82 @@ def insert_assembly(rbd: Any, part: PartType, *,
             "links": links,
             "count": count,
             "renamed": renamed, "annotations": annotations, "notes": notes}
+
+
+def _apply_buffer_metadata(rbd: Any, buffer: Sequence[tuple[str, dict]],  # noqa: C901, PLR0912, PLR0915
+                           plan: Any, dx: float, dy: float, parent: int,
+                           renamed: dict[str, str]) -> list[dict]:
+    """Give the inserted copies their comments, tags and annotations.
+
+    Returns the annotation entries added (the insert result's own list)."""
+    from raptor.core import tags as tag_model
+    from raptor.core.edit.clipboard_plan import remap_annotation_refs
+    from raptor.core.fileio.rbdlib import COMMENT_COLS, RbdSection
+    from raptor.core.fileio.view_transform import ensure
+    from raptor.core.tags import parse_ref
+
+    # Tags, including the tag colour/description a pasted tag brings.
+    # Only the assembly's own tag rows: reading tags from the target model
+    # by the source ids would copy an unrelated element's tags whenever
+    # the ids happen to collide.
+    after = tag_model.pasted(
+        rbd, [(kind, dict(row)) for kind, row in buffer
+              if kind in ("tags", "taginfo")], plan.id_maps)
+    if after is not None:
+        rbd.tags, rbd.tag_info = after
+
+    # Comments: keyed by the fresh element id, not the copied one.
+    comments = [(kind, dict(row)) for kind, row in buffer if kind == "comment"]
+    if comments:
+        sec = rbd.sections.get("COMMENTS")
+        if sec is None:
+            sec = RbdSection("COMMENTS", list(COMMENT_COLS), [])
+            rbd.sections["COMMENTS"] = sec
+        names: dict[tuple[str, str], str] = {}
+        for kind, rows in plan.new_rows.items():
+            name_col = {"block": "blockName", "node": "Name",
+                        "event": "eventName", "hier": "hierarchyName"}.get(kind)
+            if name_col:
+                for row in rows:
+                    names[(kind, str(row.get("ID")))] = str(
+                        row.get(name_col) or "")
+        for _kind, item in comments:
+            parsed = parse_ref(item.get("ref"))
+            new_id = (plan.id_maps.get(parsed[0], {}).get(parsed[1])
+                      if parsed is not None else None)
+            if parsed is None or new_id is None:
+                continue
+            sec.rows.append({
+                "Type": parsed[0], "ID": str(new_id),
+                "Name": names.get((parsed[0], str(new_id)), ""),
+                "Comment": str(item.get("text") or ""),
+            })
+
+    # Annotations: fresh ids, shifted with the copy, anchors remapped.
+    entries = [(kind, dict(row)) for kind, row in buffer if kind == "annotation"]
+    inserted: list[dict] = []
+    if entries:
+        scale = ensure(rbd).scale
+        used = {int(a.get("id", 0)) for a in getattr(rbd, "annotations", [])
+                or []}
+        used |= {int(g.get("id", 0))
+                 for g in getattr(rbd, "link_grips", []) or []}
+        next_id = max(used, default=0) + 1
+        for _kind, entry in entries:
+            entry = remap_annotation_refs(
+                entry, plan.id_maps, parent=parent, renamed=renamed)
+            entry["id"] = next_id
+            next_id += 1
+            if entry.get("kind") == "arrow":
+                for xk, yk in (("x1", "y1"), ("x2", "y2")):
+                    entry[xk] = round(float(entry.get(xk, 0)) + dx * scale, 2)
+                    entry[yk] = round(float(entry.get(yk, 0)) - dy * scale, 2)
+            else:
+                entry["x"] = round(float(entry.get("x", 0)) + dx * scale, 2)
+                entry["y"] = round(float(entry.get("y", 0)) - dy * scale, 2)
+            rbd.annotations.append(entry)
+            inserted.append(entry)
+    return inserted
 
 
 def add_local_part(rbd: Any, part: PartType) -> None:

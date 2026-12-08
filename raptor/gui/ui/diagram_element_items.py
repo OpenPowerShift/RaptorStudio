@@ -278,6 +278,26 @@ class _HierItem(QGraphicsEllipseItem):
         # thinks is already painted, so a stale one left the item plain
         # when the same colour came back (Weak Link off and on again).
         self._live_colour: str | None = None
+        #: The body-state help from `set_live_fill`, kept so the DSI
+        #: tooltip can be composed WITH it rather than replacing it.
+        self._live_help = ""
+
+    def _sync_tooltips(self, body: str | None = None) -> None:
+        """Set the oval and name tooltips from the body-state help and the
+        DSI text.
+
+        The DSI describes the hierarchies INSIDE this one, so on its own
+        it contradicted the body colour: a yellow (Degraded) oval said
+        "everything is up, none is degraded". In a live view the body
+        state is the headline and the DSI is the detail below it; the
+        triangles keep the DSI-only tooltip so pointing at the marker
+        explains the marker.
+        """
+        body = self._live_help if body is None else body
+        dsi = (self._dsi_text(self._dsi_info) if self._dsi_info else "")
+        text = f"{body}\n\n{dsi}" if body and dsi else (body or dsi)
+        self.setToolTip(text)
+        self._label.setToolTip(text)
 
     @staticmethod
     def _dsi_triangles() -> QPainterPath:
@@ -309,8 +329,9 @@ class _HierItem(QGraphicsEllipseItem):
         if not info:
             self._dsi_dot.setVisible(False)
             self._dsi_dot.setToolTip("")
-            self._label.setToolTip("")
-            self.setToolTip("")
+            # Keep a live body-state help (if any): clearing the DSI must
+            # not also erase why the oval is coloured.
+            self._sync_tooltips()
             self._relayout_labels()
             return
         c = c or COLOUR
@@ -332,11 +353,13 @@ class _HierItem(QGraphicsEllipseItem):
         self._dsi_dot.setPen(QPen(Qt.PenStyle.NoPen))
         self._dsi_dot.setVisible(True)
         self._relayout_labels()
-        tip = self._dsi_text(info)
-        self._dsi_dot.setToolTip(tip)
+        self._dsi_dot.setToolTip(self._dsi_text(info))
         # The name is outside the body but still part of the element.
-        self._label.setToolTip(tip)
-        self.setToolTip(tip)
+        # Compose with the body-state help: in a live view the oval's
+        # colour is the hierarchy's own state, the triangles are its
+        # descendants' -- replacing one tooltip with the other hid the
+        # reason for the colour.
+        self._sync_tooltips()
 
     @staticmethod
     def _dsi_text(info: dict) -> str:
@@ -359,19 +382,21 @@ class _HierItem(QGraphicsEllipseItem):
                     f"colour is this hierarchy's status; the triangles are "
                     f"the worst status of the hierarchies inside it.")
         state = info.get("state", "")
+        # The DSI counts the hierarchies INSIDE this one; the oval's own
+        # state is the body colour. Saying "this hierarchy ... is up" here
+        # contradicted a yellow (Degraded) or red (Down) oval whenever its
+        # descendants were healthy.
         words = {
-            "AllUp": "this hierarchy and the hierarchies inside it are up, "
-                     "and none is degraded",
-            "Degraded": "this hierarchy and the hierarchies inside it are "
-                        "up; at least one is degraded",
-            "NodeStandby": "this hierarchy and the hierarchies inside it are "
-                           "up; at least one is on standby",
-            "Down": "this hierarchy or at least one hierarchy inside it is "
-                    "down",
-            "NodeIdle": "this hierarchy or at least one hierarchy inside it "
-                        "is idle",
-            "NodePM": "this hierarchy or at least one hierarchy inside it is "
-                      "down for preventive maintenance",
+            "AllUp": "the hierarchies inside it are up, and none of them "
+                     "is degraded",
+            "Degraded": "the hierarchies inside it are up; at least one is "
+                        "degraded",
+            "NodeStandby": "the hierarchies inside it are up; at least one "
+                           "is on standby",
+            "Down": "at least one hierarchy inside it is down",
+            "NodeIdle": "at least one hierarchy inside it is idle",
+            "NodePM": "at least one hierarchy inside it is down for "
+                      "preventive maintenance",
             "Linked": "this hierarchy's output is Linked (Failure Effects)",
             "Cut": "this hierarchy's output is Cut (Failure Effects)",
         }.get(state, state or "unknown")
@@ -479,6 +504,7 @@ class _HierItem(QGraphicsEllipseItem):
         # thinks is already painted, so a stale one left the item plain
         # when the same colour came back (Weak Link off and on again).
         self._live_colour = None
+        self._live_help = ""
         self.setPen(QPen(QColor(c["accent"] if selected else c["relationship"]),
                          3 if selected else 2))
         self.setBrush(QBrush(QColor(c["group_header"])))
@@ -490,6 +516,8 @@ class _HierItem(QGraphicsEllipseItem):
         # stale tint
         if getattr(self, "_dsi_info", None):
             self.set_dsi(self._dsi_info, c)
+        else:
+            self._sync_tooltips()
 
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):
         """Solid state colour during the live simulation view (Appendix
@@ -499,9 +527,12 @@ class _HierItem(QGraphicsEllipseItem):
         `DiagramView.retheme` restores the themed fill/pen afterwards,
         this class included."""
         colour = QColor(colour_hex)
+        if tooltip:
+            self._live_help = tooltip
         if getattr(self, "_live_colour", None) == colour.name():
-            if tooltip:
-                self.setToolTip(tooltip)
+            # The colour is unchanged but the help may not be; the DSI
+            # text (if any) stays composed below it.
+            self._sync_tooltips()
             return
         self._live_colour = colour.name()
         self.setBrush(QBrush(colour))
@@ -511,8 +542,7 @@ class _HierItem(QGraphicsEllipseItem):
         # colour is showing the name is on the canvas below the oval, so
         # it keeps the themed text colour.
         self._relayout_labels()
-        if tooltip:
-            self.setToolTip(tooltip)
+        self._sync_tooltips()
 
     def set_phased(self, phased: bool):
         """See `_BlockItem.set_phased` -- Raptor 7's hatched marker

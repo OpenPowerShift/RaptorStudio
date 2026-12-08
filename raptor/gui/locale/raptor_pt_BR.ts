@@ -2689,6 +2689,10 @@
       <translation>Nenhum gráfico corresponde à pesquisa.</translation>
     </message>
     <message>
+      <source>Updating</source>
+      <translation>Atualizando</translation>
+    </message>
+    <message>
       <source>All</source>
       <translation>Todos</translation>
     </message>
@@ -4627,6 +4631,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Versions not copied</source>
       <translation>Versões não copiadas</translation>
+    </message>
+    <message>
+      <source>This model predates the fixed grid; run Auto Layout or tools/migrate_fixed_grid.py to re-lay it out.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -8173,6 +8181,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Done</source>
       <translation>Concluído</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>Degradado</translation>
+    </message>
+    <message>
+      <source>Event armed</source>
+      <translation>Evento armado</translation>
     </message>
     <message>
       <source>Current system status (live):

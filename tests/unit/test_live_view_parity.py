@@ -17,10 +17,14 @@ from PySide6.QtWidgets import (
     QApplication, QGraphicsEllipseItem, QGraphicsPathItem,
 )
 
+from PySide6.QtGui import QColor
+
 from raptor.core.fileio.rbd import load_rbd
-from raptor.core.model import NodeStatus
+from raptor.core.model import LinkStatus, NodeStatus
 from raptor.gui.ui.diagram import DiagramView
-from raptor.gui.resources.design_tokens import COLOUR
+from raptor.gui.resources.design_tokens import (
+    APPENDIX_D_STATE_COLOURS, COLOUR,
+)
 from raptor.gui.ui.diagram_live import _flow_label
 from raptor.gui.ui.window_support import _live_state_signature
 
@@ -99,6 +103,86 @@ def test_boundary_link_map_is_cached_and_invalidated(qapp):
         "every frame must reuse the map, not rescan LINK_DATA"
     v._invalidate_live_caches()
     assert v._hier_boundary_links() is not first
+
+
+def _home_view(qapp):
+    """HierarchyExample on its home level, every engine link up."""
+    v = DiagramView()
+    v.load_rbd(load_rbd(MODEL))
+    for link in v.links:
+        link.status = LinkStatus.UP
+    return v
+
+
+def _boundary_item(view, hier_id):
+    nums = set(view._hier_boundary_link_nums(hier_id))
+    return next(it for it in view._links if it._link_num in nums)
+
+
+def test_a_degraded_hierarchy_keeps_its_output_link_up(qapp):
+    """Raptor's `ChangeNodeState` delta ladder treats AllUp and Degraded
+    alike, so a yellow (Degraded) hierarchy has not failed its output path:
+    the boundary line stays the resting colour, not Idle's sienna. The old
+    sienna override is what made a brown line show an "Up" tooltip."""
+    v = _home_view(qapp)
+    v.hiers[23].status = NodeStatus.DEGRADED
+    v.update_live_states(v.blocks)
+    item = _boundary_item(v, 23)
+    assert item.pen().color().name() == QColor(COLOUR["muted"]).name()
+    assert "Up —" in item.toolTip()
+    assert "sienna" not in item.toolTip()
+
+
+def test_a_failed_hierarchy_turns_its_boundary_link_red(qapp):
+    v = _home_view(qapp)
+    v.hiers[23].status = NodeStatus.DOWN
+    v.update_live_states(v.blocks)
+    item = _boundary_item(v, 23)
+    assert item.pen().color().name() == \
+        QColor(APPENDIX_D_STATE_COLOURS["repairing"]).name()
+    assert "failed" in item.toolTip() and "red" in item.toolTip()
+
+
+def test_a_live_hierarchy_tooltip_keeps_its_body_state(qapp):
+    """The oval's colour is its OWN state; the DSI text describes what is
+    inside. Replacing one with the other made a yellow oval say "everything
+    is up, none is degraded"."""
+    v = _home_view(qapp)
+    hier = v.hiers[23]
+    hier.status = NodeStatus.DEGRADED
+    hier.dsi_state = NodeStatus.ALL_UP
+    v.update_live_states(v.blocks)
+    item = v._hier_items[23]
+    assert item.brush().color().name() == \
+        QColor(APPENDIX_D_STATE_COLOURS["degraded"]).name()
+    tip = item.toolTip()
+    assert "Degraded" in tip
+    assert "Descendant Status Indicator" in tip
+    assert "none of them is degraded" in tip   # the DSI detail survives
+    assert item._label.toolTip() == tip
+    assert "Descendant Status Indicator" in item._dsi_dot.toolTip()
+    assert "Degraded" not in item._dsi_dot.toolTip()
+
+
+def test_fev_recolours_only_the_failed_paths_not_every_link_at_a_node(qapp):
+    """Raptor's `ChangeLinkStatus` colours a link by ITS path status. A
+    failed path turns red; the still-up inputs to the same (now degraded)
+    node stay black. This is the rule to check before expecting every line
+    touching a red node to be red."""
+    from raptor.core.engine.fev import FevSession
+    rbd = load_rbd(MODEL)
+    session = FevSession(rbd)
+    v = DiagramView()
+    v.load_rbd(rbd)
+    v.set_fev_view_open(True)
+    session.click_block(1)                     # SolarP_500W fails
+    v.update_live_states(session.model.blocks_by_id, model=session.model)
+    by_num = {it._link_num: it for it in v._links}
+    red = QColor(APPENDIX_D_STATE_COLOURS["repairing"]).name()
+    muted = QColor(COLOUR["muted"]).name()
+    assert by_num[22].pen().color().name() == red      # 500path -> Power
+    assert by_num[23].pen().color().name() == muted    # 650path -> Power
+    assert by_num[24].pen().color().name() == muted    # 900path -> Power
 
 
 def _sig(block_status="Running", node_status=NodeStatus.ALL_UP,

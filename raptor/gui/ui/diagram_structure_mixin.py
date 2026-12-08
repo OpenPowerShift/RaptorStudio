@@ -910,10 +910,8 @@ class StructureMixin(_Base):
                       if int(a.get("id", 0)) == grip._entry_id), None)
         if entry is None:
             return
-        order = (grip._link._grips.index(grip)
-                 if grip._link is not None and grip in grip._link._grips
-                 else None)
-        self._stack.push(RouteGripCmd(self, entry, add=False, index=order))
+        self._stack.push(RouteGripCmd(self, entry, add=False,
+                                      index=getattr(grip, "_order", None)))
         _view_status(self, "Routing point removed")
 
     def _apply_route_grip(self, entry: dict, add: bool,

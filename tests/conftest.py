@@ -12,6 +12,10 @@ import pytest
 
 # Tests read inspector fields on any tab, so build every tab on selection (the application builds only the shown one).
 os.environ.setdefault("RAPTOR_INSPECTOR_EAGER_TABS", "1")
+# Chart builds run in a worker in the app; tests inspect the chart right
+# after selecting it, so build synchronously there. The async path has its
+# own test (test_chart_jobs.py).
+os.environ.setdefault("RAPTOR_CHARTS_SYNC", "1")
 # Headless unless asked otherwise. Run from a desktop terminal, Qt picked
 # the real display: windows flashed up on screen, and the window manager
 # would not make a test's window active, so every test that needs an

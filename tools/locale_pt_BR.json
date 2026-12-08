@@ -677,6 +677,7 @@
   "Defer PM until a non-mission phase occurs": "Adiar a MP até ocorrer uma fase fora da missão",
   "Defer PM until a spare or resources are available": "Adiar a MP até haver sobressalente ou recursos",
   "Define Phases…": "Definir fases…",
+  "Degraded": "Degradado",
   "Delays": "Atrasos",
   "Delete": "Excluir",
   "Delete Group": "Excluir grupo",
@@ -860,6 +861,7 @@
   "Estimated size on disk": "Tamanho estimado em disco",
   "Event": "Evento",
   "Event Log": "Registro de eventos",
+  "Event armed": "Evento armado",
   "Event availability": "Disponibilidade dos eventos",
   "Event cost": "Custo de eventos",
   "Event dependability": "Dependabilidade dos eventos",
@@ -3405,5 +3407,6 @@
   "No elements match these filters.": "Nenhum elemento corresponde a estes filtros.",
   "Tick all": "Marcar todos",
   "Untick all": "Desmarcar todos",
-  "Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.": "Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o piso da grade fixa; menor não reduz o passo de 2,5 unidades, maior o abre."
+  "Spacing: a multiplier on every gap Auto Layout leaves, between elements and between bands (no unit). 1.00 × is the fixed-grid floor; lower cannot shrink the 2.5-unit pitch, higher opens it.": "Espaçamento: um multiplicador de todos os vãos que o Layout automático deixa, entre elementos e entre faixas (sem unidade). 1,00 × é o piso da grade fixa; menor não reduz o passo de 2,5 unidades, maior o abre.",
+  "Updating": "Atualizando"
 }
