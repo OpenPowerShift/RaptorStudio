@@ -1,330 +1,510 @@
 [[ch-first-model]]
-== Your First Model: The Camping Lantern
+== Your First Model: The River Gauge
 
-*Time: about 20 minutes.*
-*New ideas: blocks, a series chain, Start and End, the Run button,
-reliability.*
+*Time: about 30 minutes.*
+*New ideas: reliability and the series system.*
 
 === You will learn
 
-* What a *block* is and what a *link* is.
-* How a *series* connection behaves.
-* How to run a simulation and read one number: *reliability*.
+* State a reliability requirement completely: the job, the conditions and
+  the time.
+* Draw a system in which every part must work as a *series* system of
+  blocks and links.
+* Give a part a mean life, and say what a mean life does not promise.
+* Run a simulation, read its reliability, and check it with a calculation.
+* Find the part that causes most of the failures.
 
 === You need
 
-* <<ch-welcome>> finished — you know your way around the window.
-* The file `models/Lantern1.rbds`, or the patience to build it yourself.
-+
-opsmodel:Lantern1[]
+* <<ch-welcome>> finished. You know your way around the window.
+* About 15 minutes more if you build the model yourself.
 
 === The story
 
-You are going camping for the weekend. Your trip lasts **48 hours**.
-Your lantern has three parts:
+A flood-warning service runs 40 river gauges in remote valleys. Each gauge
+is a small steel cabinet on a pole. Every 15 minutes it measures the water
+level and sends the reading to the warning centre. A technician visits each
+gauge every **90 days**, cleans it and replaces anything that has failed.
+Between visits, nobody touches it.
 
-* a **battery pack** — it dies of old age, usually near 60 hours of use,
-* a **switch** — cheap part, on average it survives about 200 hours,
-* an **LED panel** — very reliable, typically lives past 100 hours.
+A gauge that stops sending readings is more than an inconvenience. During a
+flood, it is a gap in the warning map. The service manager asks you two
+questions:
 
-If *any* part dies, the lantern is dark. You want to know: *what is the
-chance my lantern is still burning at hour 48?*
+. What is the chance that a gauge still sends readings at day 90?
+. Of the 40 gauges, how many do we expect to find silent at each round of
+  visits?
 
-=== One new idea: a series chain
+Each gauge has five parts:
 
-When parts are connected so that every part must work, engineers call
-it a **series** connection. Think of old Christmas lights: one dead
-bulb killed the whole string.
+[cols="2,5",options="header"]
+|===
+|Part |What it does
+|Solar panel |Makes power during the day.
+|Charge controller |Charges the battery safely from the panel.
+|Battery |Keeps the gauge running at night and on cloudy days.
+|Level logger |The level sensor and the data logger that reads it and
+stores the readings.
+|Cellular modem |Sends the readings to the warning centre.
+|===
 
-image::series-lantern.svg[A series chain of three blocks]
+=== Predict first
 
-Rules to remember:
+Before you read further, write down your answer to the first question. Is
+the chance that a gauge sends readings at day 90 nearer 0.95, 0.85, 0.75 or
+0.65? You will check your guess later in this chapter.
 
-* A **block** is one part that can fail.
-* An arrow between blocks is a **link**. It says "power flows here".
-* Every model starts at a green dot (**Start**) and finishes at a red
-  dot (**End**). The End point *is* the whole system.
-* In a series chain, the system works only while *every* block works.
+=== New idea: reliability
+
+*Reliability* is the probability that an item does its job without failure,
+under stated conditions, for a stated time.
+
+All parts of that sentence matter:
+
+* *Its job.* Here: send a level reading every 15 minutes. A gauge that
+  measures but cannot send has failed, because the warning centre gets
+  nothing.
+* *Without failure.* The item must work for the whole time, not only at the
+  end. Here the two are the same, because nobody repairs a gauge between
+  visits. A failed gauge stays silent until the technician comes.
+* *Stated conditions.* An outdoor river bank, all year. The same modem
+  lasts longer in an office.
+* *A stated time.* Here: 90 days, or 2,160 hours. A reliability without a
+  time has no meaning, because every gauge fails eventually.
+
+Engineers call the stated time the *mission*. A reliability is a number
+from 0 to 1. A reliability of 0.9 at 90 days means: of many gauges like this
+one, about 9 in 10 send readings for the full 90 days.
+
+=== New idea: the series system
+
+Ask this question about each part: *if this part fails, does the gauge stop
+sending readings?* For all five parts the answer is yes.
+
+When every part must work, the system is a *series* system. We draw it as a
+chain of blocks:
+
+image::series-gauge.svg[Five blocks in series from Start to End, with the 90-day reliability of each part]
+
+The rules of the drawing are:
+
+* A *block* is one part that can fail.
+* An arrow between two blocks is a *link*. Read it as "the job continues
+  through here".
+* Every diagram starts at a green *Start* point and finishes at a red *End*
+  point. The End point is the whole system.
+* The system works while there is at least one unbroken path from Start to
+  End. A series system has only one path, so every block must work.
+
+This drawing is a *reliability block diagram* (RBD). An RBD shows the
+*logic* of success, not the wiring. The logger is not physically "after"
+the battery, but the gauge needs both.
 
 [TIP]
 ====
-A good mental model: water flows from Start to End. If any pipe is
-broken, no water reaches End, and the system is down.
+Ask "what must work?", not "how is it wired?". Two parts that are wired in
+parallel can be in series in an RBD, if the system needs both of them.
 ====
 
-=== Open the model
+=== The tool you need: mean life and the exponential law
 
-. In RAPTOR Studio, pick *File → Open* (Ctrl+O).
-. Choose `models/Lantern1.rbds`.
-+
-opsmodel:Lantern1[]
-. Pick *View → Fit* (Ctrl+0) if the diagram looks small.
+To simulate a part, RAPTOR Studio must know how long the part lasts.
+Identical parts fail at different ages, so we describe the spread of lives
+with a *life law*. A life law is a probability distribution.
 
-image::lantern-loaded.png[Lantern1 loaded: three blocks in a row]
+This chapter uses the simplest life law, the *exponential* law. It says
+that a part that still works has the same chance of failing in the next
+hour, whatever its age. An old part is no worse than a new one. This law
+fits parts that fail from outside events, such as lightning, hail or a
+software fault. It does not fit parts that wear out.
 
-You see three blocks in a row between Start and End. That is the whole
-model.
+The exponential law needs one number: the *mean life*, θ (theta). The
+chance that the part survives to time _t_ is:
 
-=== Or build it yourself
+****
+R(t) = e^(−t/θ)^
+****
 
-The rest of this chapter uses the ready-made file, but it is only three
-blocks, and building one is worth doing once before the models get
-bigger. There are two ways; both end with the same diagram.
+Two facts about this law surprise most new engineers:
 
-[TIP]
-====
-Follow one of these, not both. If you use an assistant with the RAPTOR MCP
-server connected (<<ch-mcp>>), take the *With an assistant* route — it is
-two tool calls and it doubles as your introduction to the MCP tools. The
-GUI route is the one you will use for everything else in the book.
-====
-
-==== With an assistant
-
-Ask for the model by name. A session looks like this (each line is a tool
-call the assistant makes; you do not type them yourself):
-
-[source,text]
-----
-build_model  name="Lantern1" spec={
-  "nodes": [
-    {"name": "start", "type": "start"},
-    {"name": "end",   "type": "end"}
-  ],
-  "blocks": [
-    {"name": "Battery_Pack", "fail_dist": 15, "fail_params": [1.5, 60, 0]},
-    {"name": "Switch",       "fail_dist": 4,  "fail_params": [200, 0]},
-    {"name": "LED_Panel",    "fail_dist": 8,  "fail_params": [100, 10]}
-  ],
-  "links": [
-    {"from": "start", "to": "Battery_Pack"},
-    {"from": "Battery_Pack", "to": "Switch"},
-    {"from": "Switch", "to": "LED_Panel"},
-    {"from": "LED_Panel", "to": "end"}
-  ]
-}
-----
-
-That builds the same diagram as `models/Lantern1.rbds`, so the numbers
-later in this chapter apply to what you just built.
-
-Two things in that spec are worth noticing, because `build_model` will
-refuse to build without them:
-
-* **The Start and End nodes are declared explicitly.** Unlike *File → New*,
-  a spec has no implied Start or End, so `links` that refer to them cannot
-  resolve until they are listed in `nodes`.
-* **`fail_params` is in the distribution's own parameter order**, not a
-  mean and a spread. A Weibull is `(shape, scale, location)`, so
-  `[1.5, 60, 0]` is "shape 1.5, scale 60 h" (the scale is the
-  characteristic life, a little above the mean). Ask
-  `list_distributions` when you are unsure; getting the order wrong is
-  the single easiest way to build a model that runs but says nothing.
-
-`build_model` assigns the ids, wires the links, syncs the element counts
-and tidies the layout in one call.
-
-To place the blocks *one at a time* instead — which is how you add to a
-model that already exists — the order matters:
-
-. Add every block and event first, then add the nodes, then connect.
-  Nodes are what fan-out and fan-in route through, so deciding where they
-  go is a separate decision from placing components.
-. Call `add_block` once per component. Leave `fail_dist` out and the block
-  takes the model's defaults; set `fail_dist` (a code from
-  `list_distributions`) and `fail_params` together, or not at all.
-. Call `add_node` for each node, setting `k` explicitly. A node's `n`
-  counts its *incoming links*, so wire the blocks into it before you
-  expect `n` to mean anything.
-. Call `connect` to wire them up. A block takes at most one link in and
-  one link out — where flow splits or rejoins, route through a Node
-  rather than adding a second link to a block.
-. Call `auto_layout` once at the end. This is the only step that arranges
-  the diagram; `render_diagram` draws the positions as they stand.
-
-Then check your work: `validate_model` reports anything illegal, and
-`render_diagram` shows you the picture.
-
-==== With the GUI
-
-. Pick *File → New* (or the *Blank model* card on the File page). You get
-  a Start, an End and one block, Block_1, wired between them.
-. Select Block_1 and, in the *Inspector*, rename it **Battery_Pack**.
-. Click the link from Battery_Pack to End and press *Del*: the two new
-  blocks go in between.
-. Click *Model → Add Block*, then click two empty spots on the canvas. The
-  tool stays on until you press *Q* (or right-click), so one click on the
-  button places as many blocks as you need. Rename them **Switch** and
-  **LED_Panel**.
-. Click *Model → Connect*, then click the source and then the target:
-  Battery_Pack → Switch, Switch → LED_Panel, LED_Panel → End. Right-click
-  empty canvas to cancel a connection in progress.
-+
-TIP: Once you know the steps, there is a shortcut. With *Add Block* on,
-point at a link: it lights up, and a click puts the new block in series
-on it, splitting the link in two and making room. The
-xref:reference:manual.adoc#canvas-editing[manual] has the details.
-. Give each block its failure rule from the table below, in the
-  *Inspector*'s *Failure* tab: pick the distribution, then fill in its
-  parameters. Take the parameter order from the field labels, not from
-  habit — a Weibull's first parameter is its *shape*, not its mean life.
-  On the *Repair* tab choose **None**: a new block comes with a repair
-  rule, and a lantern part that dies stays dead.
-. In the *Run* panel (bottom), set *Run length* to **48** hours and
-  *Trials* to **10**. A new model runs for 1,000 hours, which no lantern
-  survives.
-. Pick *Arrange → Auto Layout* (Ctrl+L) to arrange the diagram.
-. Check the *Issues* button on the Model tab (F7): a tick means the model
-  can run.
-
-You did not add a node, and you did not need one. A block takes one link
-in and one link out, so a plain chain of blocks wires up directly. You
-reach for a Node the moment flow *splits or rejoins* — the redundancy in
-<<ch-redundancy>> is the first place that happens.
-
-The two ordering rules worth remembering, because they are what makes a
-model work rather than merely look right:
-
-* *Place all your blocks, events and hierarchies first, then connect
-  them using nodes and links.*
-* *If you have two components, only one of which is required, put a node
-  near them.* That node is what says "one of these two will do".
-
-=== Read the data
-
-Open the **Data Tables** panel (*View* ribbon tab, *Panels* group). The *Blocks* tab
-shows each block's failure rule:
-
-[cols="3,2,2,2,2",options="header"]
-|===
-|Block |Failure dist |Param 1 |Param 2 |Repair
-|Battery_Pack |Weibull |1.5 |60 |None
-|Switch |Exponential |200 |— |None
-|LED_Panel |Normal |100 |10 |None
-|===
-
-What does this say?
-
-* *Failure dist* picks the dice the engine rolls for "how long until
-  this part dies". <<ch-distributions>> explains the different dice. For now:
-  Weibull and Exponential are classic lifetime curves; Normal is the
-  familiar bell curve.
-* *Repair* says `None` for all three. When one of these parts dies, it
-  stays dead. There is no repair shop in the woods.
-* The run settings (in the *Run panel*, *Simulate → Run Settings…*)
-  say: stop at **48 hours**, do **10 trials**.
-
-=== Run it
-
-Press **F5**, or pick *Simulate → Run*. Watch the Results panel.
-
-image::lantern-results.png[After the run: results appear below]
-
-In the Results panel, open the *Final Results* tab and find the summary
-table. Look at the **Reliability** row, *Mean* column.
-
-With these exact files and 10 trials you should see something like:
-
-[cols="4,2",options="header"]
-|===
-|Measure |Typical value
-|Reliability (Mean) |about 0.3 to 0.5
-|System Failures (Mean) |about 0.5 to 0.7 per trial
-|===
-
-==== From the command line
-
-The same run without the window, from the `new_docs` folder:
-
-[source,bash]
-----
-raptor run models/Lantern1.rbds --metrics Reliability,System_Failures
-----
-
-It prints one row per measure: mean, min, max, standard deviation and
-the standard error of the mean (`sem`). `raptor info models/Lantern1.rbds`
-lists the blocks and links you just read on the canvas.
-
-=== What just happened
-
-The simulator played your camping trip **10 times**. Each play is one
-*trial*. In each trial:
-
-. Each block rolled its own private dice for its death time.
-. If a block died before hour 48, the flow stopped there, and the
-   lantern counted as failed.
-. At hour 48, the engine wrote down: did the lantern survive?
-
-**Reliability** = (number of trials alive at hour 48) ÷ 10.
-
-Our long-run answer (thousands of trials) is close to **0.38**. So on
-roughly 4 trips out of 10, this lantern dies before the weekend ends.
-Time for a better battery pack!
+* At _t_ = θ, only *37 %* of parts survive, because e^−1^ = 0.37. So the
+  mean life is not a guaranteed life. With this law, most parts fail before
+  their mean life.
+* When the mission is short compared with θ, the chance of failure is about
+  t/θ. A modem with a mean life of 15,000 h has a chance of about
+  2,160 / 15,000 = 14 % of failing in 90 days. (The exact value is 13 %.)
 
 [NOTE]
 ====
-Why is your number maybe not 0.38? Ten trials is a tiny sample. One
-extra lucky trip changes the answer by 0.1. <<ch-trials>> shows exactly
-how many trials you need.
+*Mean life and MTBF.* Data sheets often give a *mean time between failures*
+(MTBF). A data sheet MTBF is not a life. It is usually calculated for mild
+reference conditions, not for a cabinet on a river bank. Use it as a
+starting point and adjust it for your conditions.
 ====
+
+<<ch-distributions>> shows parts that wear out, such as batteries, and the
+life laws that describe them.
+
+=== The part data
+
+The gauge's designers give these mean lives. The *Why* column shows the
+kind of reason that you should expect behind every number in a real study.
+
+[cols="3,2,6",options="header"]
+|===
+|Block |Mean life |Why this value
+
+|Solar_Panel |200,000 h
+|Panels rarely fail. The failures come from hail, vandalism or a bad
+connector, which are random events.
+
+|Charge_Controller |60,000 h
+|Small power electronics outdoors: about 7 years.
+
+|Battery |40,000 h
+|A deliberate simplification. Real sealed batteries in a hot cabinet wear
+out in 3 to 5 years. Here we count only random cell defects in a young
+battery. <<ch-distributions>> adds the wear-out.
+
+|Level_Logger |50,000 h
+|The logger board is reliable. The pressure sensor in the river and its long
+cable are not: silt, debris and surges damage them.
+
+|Cell_Modem |15,000 h
+|Includes the antenna, its cable and water in the connector, and firmware
+faults that a watchdog reset cannot clear. It is the weakest part.
+|===
+
+All five blocks use the exponential law. Nobody repairs a part between
+visits, so each block has *no repair*. When a block fails in a simulation,
+it stays failed until the end of the mission.
+
+=== Open the model
+
+. In RAPTOR Studio, select *File → Open* (kbd:[Ctrl+O]).
+. Select `models/Gauge1.rbds`.
++
+opsmodel:Gauge1[]
+. If the diagram is small, select *View → Fit* (kbd:[Ctrl+0]).
+. Select *File → Save As* and save a copy under a new name. You will change
+  the copy in the exercises, and the original stays as it is.
+
+image::gauge-loaded.png[Gauge1 loaded: five blocks in a row between Start and End]
+
+Select a block. The *Inspector* on the right shows its data. On the
+*Failure* tab, the law is *Exponential* and the mean life is in the *Mean*
+field.
+
+=== Build the model yourself (optional)
+
+Build the model once yourself. It takes about 15 minutes, and every larger
+model in this book uses the same steps. In this book, you *select* a
+command or an item, you *click* a point on the canvas and you *press* a key.
+
+. Select *File → New*, or the *Blank model* card on the File page. You get a
+  Start, an End and one block, *Block_1*, between them.
+. Select Block_1. In the *Inspector*, change its name to **Solar_Panel**.
+. Select *Model → Add Block*.
+. Click four empty points on the canvas. Each click adds a block.
+. Press kbd:[Q] to stop adding blocks.
+. Name the new blocks **Charge_Controller**, **Battery**, **Level_Logger**
+  and **Cell_Modem**.
+. Select the link from Solar_Panel to End and press kbd:[Del].
+. Select *Model → Connect*.
+. For each link, click the source block and then the target block. Make
+  these links: Solar_Panel → Charge_Controller → Battery → Level_Logger →
+  Cell_Modem → End.
+. Select a block. On the *Failure* tab of the *Inspector*, select
+  **Exponential**.
+. Type the mean life from the table into *Mean*.
+. On the *Repair* tab, select **None**. (A new block comes with a repair
+  law. No part of this gauge gets a repair during the mission.)
+. Do the last three steps again for each block.
+. In the *Run* panel, set *Run length* to **2160** hours.
+. Set *Trials* to **1000**. A *trial* is one simulated 90-day mission.
+. Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
+. Select *Issues* on the *Model* tab (kbd:[F7]). A tick means that the model
+  can run.
+
+TIP: When *Add Block* is on, you can point at a link. The link lights up,
+and a click puts a new block on the link, in series. The
+xref:reference:manual.adoc#canvas-editing[Reference Manual] gives the
+details.
+
+You did not add a *node*. A block has one link in and one link out, so a
+chain of blocks connects directly. You need a node when the path splits or
+joins. <<ch-redundancy>> shows the first node.
+
+[NOTE]
+====
+*Units.* RAPTOR Studio does not convert units. Use one unit, here hours, for
+every number in a model. The unit name in *Project Settings* is only a
+label.
+====
+
+=== Run the model and read the reliability
+
+Press kbd:[F5], or select *Simulate → Run*. The simulator does 1,000
+trials. In each trial:
+
+. Each block gets a random life from its life law.
+. If a block fails before hour 2,160, the path from Start to End breaks,
+  and the gauge fails at that moment.
+. At hour 2,160, the simulator records whether the gauge still works.
+
+The reliability is the fraction of trials in which the gauge worked to the
+end.
+
+image::gauge-results.png[After the run: the Results panel shows the key numbers]
+
+The *Results* panel opens on the *Overview* tab. Find the *Reliability*
+card. With this file it shows about **0.73**.
+
+The Overview has other cards, such as *Availability* and *MTBDE*, and the
+*Advisor* panel may open beside the canvas. Ignore them for now. Later
+chapters explain them.
+
+Compare the result with your prediction. Most people guess too high. Each
+part on its own looks good, but five good parts in a chain make a weaker
+system.
+
+=== Check it by calculation
+
+You do not have to trust a simulator. A series system survives only if
+every part survives. When the parts fail independently, the probabilities
+multiply:
+
+****
+R~gauge~ = R~Solar_Panel~ × R~Charge_Controller~ × R~Battery~ × R~Level_Logger~ × R~Cell_Modem~
+****
+
+[cols="3,2,2",options="header"]
+|===
+|Block |e^(−2160/θ)^ |R(2,160 h)
+|Solar_Panel |e^−0.0108^ |0.989
+|Charge_Controller |e^−0.036^ |0.965
+|Battery |e^−0.054^ |0.947
+|Level_Logger |e^−0.0432^ |0.958
+|Cell_Modem |e^−0.144^ |0.866
+|*Gauge* | |*0.750*
+|===
+
+The calculation gives 0.750. The simulation gave about 0.73. Is the
+difference a problem?
+
+No. A simulation of 1,000 trials is a sample, and a sample is never exact.
+A difference of this size is normal sampling noise. <<ch-trials>> shows how
+to measure the noise, and how many trials you need for a given accuracy.
+
+=== Answer the manager
+
+. *The chance that a gauge sends readings at day 90 is about 0.75.*
+. *About 40 × 0.25 = 10 gauges are silent at each round of visits.* That is
+  the average. On one round, any number from about 5 to 15 is normal. Some
+  of the silent gauges stopped weeks before the visit.
+
+Now find where the failures come from. Each part's share of the failures is
+its share of the total failure rate, and the rate of a part is 1/θ:
+
+[cols="3,2,2",options="header"]
+|===
+|Block |Rate (per million hours) |Share
+|Cell_Modem |66.7 |50 %
+|Battery |25.0 |19 %
+|Level_Logger |20.0 |15 %
+|Charge_Controller |16.7 |13 %
+|Solar_Panel |5.0 |4 %
+|*Gauge* |*133.3* |*100 %*
+|===
+
+Half of the silent gauges have a dead modem. If you want a better gauge,
+start with the modem. The part that causes most of the failures is the
+*weak link*. <<ch-weaklink>> turns this idea into a method for larger
+systems.
 
 .Limits of this model
 [NOTE]
 ====
-The engine rolls one private die per block: the battery's death and
-the switch's death are drawn independently. That is a modelling choice,
-not a fact about lanterns. If the real battery pack sometimes leaks
-and corrodes the switch contacts, the two parts' failures are
-*correlated* — and a model that assumes independence will always be
-too optimistic about how often "both fail together" happens. Series
-logic (any one death kills the system) is still exactly right here;
-it is the *independent dice* assumption underneath it that a real
-study must check.
+Every model leaves things out. Write the limits beside the answer, so the
+person who uses the number knows what it does not include.
+
+* *Independent failures.* The model gives each part its own random life.
+  In reality, one storm can damage the modem and the logger at the same
+  time. It can also damage many gauges at the same time, and floods come
+  with storms. So silent gauges come in groups, at the worst moment. This
+  is *common-cause failure*. <<ch-dependency>> returns to it.
+* *Uncertain data.* The mean lives are estimates. If the modem's true mean
+  life is half or double 15,000 h, the gauge reliability is about 0.65 or
+  0.81. <<ch-what-if>> shows how to find the inputs that matter most.
+* *Constant failure rate.* The exponential law says that a battery is as
+  good on day 89 as on day 1. That is wrong for an old battery.
+* *Energy.* The model has no weather. A week of dark days can empty a good
+  battery with no part failed.
+* *Good as new after a visit.* The technician replaces only failed parts.
+  With the exponential law, a part that still works is as good as new, so
+  each 90-day mission starts the same. With wear-out parts this is not
+  true.
 ====
 
-=== Check yourself
+=== Change one thing
 
-[cols="1,4"]
-|===
-|1 |In a series chain of 5 blocks, how many blocks may fail and still
-leave the system working?
-|2 |What does one *trial* mean?
-|3 |Where does the engine write the reliability number?
-|===
+The manager has two proposals and money for one:
 
-.Answers
-[%collapsible]
-====
-. Zero. Series means every block must work.
-. One simulated play of the mission — 48 lantern hours with fresh
-   dice rolls.
-. In the Results panel, *Final Results* tab, Reliability row.
-====
+* *A:* visit each gauge every **60 days** instead of every 90. A visit costs
+  $400.
+* *B:* fit a better modem to every gauge, with a mean life of **30,000 h**,
+  and keep the 90-day visits. A modem costs $600 and lasts about 5 years.
 
-=== Exercise
+The warning centre cares most about the time that gauges are silent. A
+silent gauge can miss a flood. So compare the proposals by *silent
+gauge-days per year*: the number of days that a gauge is silent, added over
+all 40 gauges.
 
-Change the battery pack's Param 1 from `1.5` to `1.1` in the Data
-Tables (keep Param 2 = 60). Run again with more trials: set the run
-count (*Trials* in the *Run* panel) to 100 first.
-
-*Hint:* a smaller shape parameter means failures spread out more, with
-many early deaths. Does reliability go up or down?
+. Predict which proposal gives fewer silent gauge-days.
+. Run proposal A. Set *Run length* to **1440** and run.
+. Run proposal B. Set *Run length* back to **2160**. Select Cell_Modem and
+  set *Mean* to **30000** in the *Inspector*. Run again.
+. For each run, read the *Availability* card. In a model with no repair, it
+  is the fraction of the mission in which the gauge worked. One minus the
+  availability is the silent fraction.
 
 .Answer
 [%collapsible]
 ====
-Reliability drops, but only a little: about 0.35 against 0.38 (with
-100 trials either figure can be off by about 0.05, so run 2,000 to see the
-difference clearly). With shape 1.1 the battery produces more early
-deaths, and the chain has no spare parts.
+The calculated values are below. Your simulated values differ a little,
+because of sampling noise.
+
+[cols="2,2,2,3,3",options="header"]
+|===
+|Proposal |R at next visit |Silent fraction |Silent gauge-days a year |Cost a year
+|Now (90 days) |0.75 |13 % |about 1,900 |—
+|A (60 days) |0.83 |9 % |about 1,300 |about $32,000 (81 extra visits)
+|B (better modem) |0.81 |10 % |about 1,450 |about $4,800 ($24,000 over 5 years)
+|===
+
+* A gives the larger improvement: about 600 fewer silent gauge-days a year,
+  against about 450 for B. A shorter time between visits also shortens the
+  time that a dead gauge stays silent.
+* B gives much better value: about $11 for each silent gauge-day saved,
+  against about $54 for A.
+
+Neither answer is "right" without the service's budget and its target. A
+reliability number becomes useful when it compares choices in the units
+that the decision-maker uses: days silent and money.
+
+There is a third option. A gauge reports every 15 minutes, so the warning
+centre knows at once when a gauge goes silent. The service can send a
+technician when a gauge fails, not only on a fixed schedule. That makes the
+gauge a *repaired* system, and repaired systems are the subject of
+<<ch-repair>>.
 ====
+
+=== Check your understanding
+
+. A series system has 5 blocks. How many blocks can fail before the system
+  fails?
+. A part has an exponential life with a mean of 10,000 h. What is the chance
+  that it survives 10,000 h?
+. A gauge has a reliability of 0.75 at 90 days. A colleague says "so it
+  works for 75 % of the 90 days". What is wrong?
+. Why is "the reliability of this gauge is 0.75" an incomplete statement?
+. Add a sixth part in series, with R = 0.99 at 90 days. Does the gauge
+  reliability go up or down? By how much?
+. *In the tool:* in your copy of the model, set the Battery's *Mean* to
+  **20,000** h. Predict the new reliability, then run the model. Does the
+  result agree with your prediction?
+
+.Answers
+[%collapsible]
+====
+. None. In a series system, the first failure stops the system.
+. e^−1^ = 0.37. With the exponential law, most parts fail before their mean
+  life.
+. Reliability is a probability over many gauges, not a fraction of time.
+  About 75 in 100 gauges work for the full 90 days. The other 25 fail at
+  some time before day 90. (The fraction of time that a system works is its
+  *availability*. You use it in "Change one thing" and meet it fully in
+  <<ch-repair>>.)
+. It gives no time and no conditions. "0.75 for 90 days, on an outdoor river
+  bank" is complete.
+. Down: 0.750 × 0.99 = 0.743. Each part that you add in series makes a
+  series system less reliable, even a very good part.
+. The battery's R falls from e^−0.054^ = 0.947 to e^−0.108^ = 0.898. The
+  gauge falls to 0.750 × 0.898 / 0.947 = 0.71. Your simulation gives a value
+  near 0.71.
+====
+
+=== Going further
+
+==== The exact answer from RAPTOR Studio
+
+You calculated 0.750 by hand. RAPTOR Studio can also calculate it, without
+simulation, for any system that is made only of series and parallel parts
+with known life laws. From the `new_docs` folder:
+
+[source,bash]
+----
+raptor analytic models/Gauge1.rbds
+----
+
+It prints the exact reliability at the end of the mission (0.750) and the
+mean time to failure of the whole gauge (7,500 h). <<ch-exact>> explains the
+rest of its output.
+
+==== A shortcut: failure rates add
+
+For exponential parts in series, there is a faster calculation. The total
+failure rate is the sum of the part rates, and the whole system also follows
+the exponential law:
+
+****
+λ~gauge~ = 1/200,000 + 1/60,000 + 1/40,000 + 1/50,000 + 1/15,000 = 1/7,500 per hour
+****
+
+So the mean life of the gauge is 7,500 hours, about 10 months, and
+R(2,160) = e^(−2160/7500)^ = e^−0.288^ = 0.750, as before.
+
+==== From the command line
+
+You can run the model without the window:
+
+[source,bash]
+----
+raptor run models/Gauge1.rbds --metrics Reliability
+raptor info models/Gauge1.rbds
+----
+
+`raptor run` prints the mean of each measure, with its minimum, maximum,
+standard deviation and standard error. `raptor info` lists the blocks and
+links. A later chapter shows how to automate whole studies with these
+commands.
+
+==== With an AI assistant
+
+If an AI assistant is connected to the RAPTOR Studio MCP server
+(<<ch-mcp>>), you can ask it to build this gauge. It calls `build_model`
+with the blocks, their life laws and the links, and then `simulate`. Two
+details cause most first-time errors:
+
+* A model spec must list its Start and End nodes. *File → New* adds them
+  for you, but a spec does not.
+* `fail_params` uses the parameter order of the life law. For the
+  exponential law it is `[mean]`. For the Weibull law it is
+  `[shape, scale]`. Ask the assistant to call `list_distributions` when
+  you are not sure.
 
 === What you learned
 
-* A model is blocks plus links plus failure rules.
-* Series means: all blocks must work.
-* Reliability counts trials that reach the mission end alive.
-* Few trials give wobbly answers.
+* Reliability is the probability of doing the job without failure, under
+  stated conditions, for a stated time.
+* An RBD shows the logic of success. In a *series* system every block must
+  work, and the reliabilities multiply.
+* The exponential law needs one number, the mean life. Only 37 % of parts
+  survive to their mean life.
+* A simulation is a sample. Check it with a calculation when you can, and
+  expect a small difference.
+* The part with the largest share of the failure rate is the weak link.
+  Improve it first, and compare choices in days and money.
 
-Next chapter: how to make a machine that keeps working even when a part
-dies.
+Next chapter: the modem is the weak link. You add a second, different modem
+so that the gauge can still send its readings when one modem fails.

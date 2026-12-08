@@ -151,6 +151,23 @@ series_model(
     ],
 )
 
+# ------------------------------------------------------------------ Gauge1
+# River-gauge telemetry station (ch-first-model): five parts in series,
+# visited every 90 days (2,160 h), nothing repaired in between. All
+# exponential so the reader can check R(2160) = exp(-2160/7500) = 0.750
+# by hand (the rates add to 1/7,500 per hour). Level_Logger is the data
+# logger with its level sensor. Data rationale: devdocs/user-guide-models.md.
+series_model(
+    "Gauge1.rbds", term=2160, runs=1000,
+    blocks=[
+        ("Solar_Panel", D_EXPO, (200000.0,), *no_repair()),
+        ("Charge_Controller", D_EXPO, (60000.0,), *no_repair()),
+        ("Battery", D_EXPO, (40000.0,), *no_repair()),
+        ("Level_Logger", D_EXPO, (50000.0,), *no_repair()),
+        ("Cell_Modem", D_EXPO, (15000.0,), *no_repair()),
+    ],
+)
+
 # --------------------------------------------------------------- Espresso1
 # Coffee cart: Pump_A and Pump_B in parallel (either one keeps pressure),
 # then Boiler in series. No repair.

@@ -1,0 +1,189 @@
+# User Guide models: specifications
+
+All systems, names and numbers are invented for teaching. The magnitudes
+are typical of published field experience, so a practitioner should find
+them believable. Times are in hours unless stated (8,760 h = 1 year,
+2,160 h = 90 days). Costs are generic dollars. Models are produced only by
+`new_docs/tools/gen_models.py` (T0, one-offs) and
+`new_docs/tools/gen_advanced_models.py` (T1–T4).
+
+Each value has a *why*. Chapters quote the why, so the reader learns how
+to choose data, not just how to type it.
+
+---
+
+## T0 — River-gauge telemetry station (Part I)
+
+A solar-powered station on a river bank measures water level every 15
+minutes and sends it to the flood-warning centre. A technician visits every
+**90 days (2,160 h)**. Between visits nothing is repaired, so the question
+is *mission reliability*: will the station still report at day 90?
+
+### Gauge1 — series (ch-first-model)
+
+Start → Solar_Panel → Charge_Controller → Battery → Data_Logger →
+Cell_Modem → End. No repair. Run: 2,160 h, 1,000 trials.
+
+| Block | Law | Mean life | R(2,160 h) | Why |
+|---|---|---|---|---|
+| Solar_Panel | exponential | 200,000 h | 0.989 | Panels rarely fail. Failures are mostly hail, vandalism or connector faults, and they are random. |
+| Charge_Controller | exponential | 60,000 h | 0.965 | Small power electronics, outdoors, about 7 years. |
+| Battery | exponential | 40,000 h | 0.947 | In its first years, a sealed battery fails mostly from random cell defects. Wear-out returns in ch-distributions. |
+| Data_Logger | exponential | 100,000 h | 0.979 | An industrial logger is a sealed, low-power board. |
+| Cell_Modem | exponential | 15,000 h | 0.866 | Radio front ends suffer lightning surges and firmware lock-ups. It is the weakest part. |
+
+Hand check: total failure rate λ = Σ 1/θ = 1.233 × 10⁻⁴ /h, so
+R(2,160) = e^(−0.266) ≈ **0.766** and the station MTTF = 1/λ ≈ 8,100 h
+(about 11 months). The modem contributes 54 % of λ.
+
+### Gauge2 — redundancy (ch-redundancy)
+
+Add **Sat_Modem**, a satellite modem in parallel with Cell_Modem (exponential,
+25,000 h; R = 0.917; a different technology with its own antenna). The
+radio pair is a 1-of-2 node.
+R(radios) = 1 − (0.134)(0.083) ≈ 0.989, so the station ≈ 0.766 / 0.866 ×
+0.989 ≈ **0.875**.
+
+### Gauge3 — dependency (ch-dependency)
+
+Both modems take 12 V from one **DC_DC_Converter** (exponential, 50,000 h,
+R = 0.958). Drawn honestly, the converter is in series. It is easy to draw
+it inside only the cellular branch and forget that the satellite modem
+depends on it too. Both models are shipped: the wrong drawing overstates
+reliability, and the honest one gives ≈ 0.875 × 0.958 ≈ 0.84. The Advisor
+and Failure Effects View expose the mistake.
+
+### Gauge4 — distributions (ch-distributions)
+
+Same structure as Gauge3, with realistic life laws:
+
+- Battery: Weibull, shape 4, scale 13,000 h (mean ≈ 11,800 h). Wear-out:
+  a battery that is 1.3 years old is near the end of its life.
+- Charge_Controller: lognormal (mean 60,000 h, sd 45,000 h). Its life
+  depends on stress, so the spread is wide.
+- Cell_Modem: Weibull, shape 0.7, scale 12,000 h. Infant mortality: units
+  that are going to fail tend to fail early.
+
+The chapter asks the same question at day 90 and at 15 months, and shows
+why "the same mean" gives different answers. In *Going further*, the
+reader estimates the battery's law from experience ("by 12 months, 5 %
+had failed; by 18 months, 60 %").
+
+### Gauge5 — trials and exact (ch-many-trials, ch-exact)
+
+Gauge2 and Gauge3 are reused. Gauge2 is coherent and exponential, so the
+exact solver gives 0.875… and the simulated value converges to it.
+
+---
+
+## One-off — Survey hexacopter (ch-voting)
+
+**Hexa1**: six motor/ESC units vote **5 of 6** (the flight controller can
+land on five motors), in series with the Flight_Controller, GNSS and Battery.
+A 1.5 h survey flight; no repair in flight.
+
+| Block | Law | Mean life | Why |
+|---|---|---|---|
+| Motor_1…6 (motor + ESC) | exponential | 1,500 h | Brushless motors are robust; the ESC dominates. |
+| Flight_Controller | exponential | 20,000 h | |
+| GNSS | exponential | 10,000 h | |
+| Battery_Pack | Weibull, shape 5, scale 3.0 h | | A pack is almost exhausted after one flight. Fly 1.5 h of a 2.7 h mean endurance. |
+
+Exercise: an octocopter needing 6 of 8, and a quadcopter (4 of 4: no
+tolerance). The binomial hand check is taught.
+
+---
+
+## T1 — Hillside Wind Farm (Parts II–III, capstone C1)
+
+An onshore farm of **12 turbines, 3.6 MW each (43.2 MW)**. The turbines are
+split over two 33 kV collector feeders (6 turbines each), which feed one
+substation transformer and the grid connection. Run length: 1 year
+(8,760 h) unless stated.
+
+### Turbine (one hierarchy, saved as a library assembly in ch-hierarchy)
+
+| Block | Failure law | Repair (hands-on) | Why |
+|---|---|---|---|
+| Pitch_System | exponential 4,400 h (≈ 2 per year) | lognormal mean 6 h, sd 3 | The most frequent fault on modern turbines, usually fixed by one visit. |
+| Converter | exponential 8,800 h | lognormal 12 h, sd 6 | Power-module failures; modules are held as spares. |
+| Control_System | exponential 6,000 h | lognormal 3 h, sd 2 | Many faults are cleared by a remote or local reset. |
+| Yaw_System | exponential 22,000 h | lognormal 16 h, sd 8 | |
+| Generator | Weibull 1.3, scale 90,000 h | lognormal 120 h, sd 48 | A rewind or replacement needs a crane (ch-crews). |
+| Gearbox | Weibull 2.5, scale 70,000 h (mean ≈ 7 years) | lognormal 240 h, sd 72 | Bearing wear-out. Replacement needs a crane and a spare with a long lead time (ch-sparing). The main PM target (ch-pm). |
+| Main_Bearing | Weibull 2.0, scale 150,000 h | lognormal 200 h, sd 60 | |
+
+### Balance of plant
+
+| Block | Failure law | Repair | Why |
+|---|---|---|---|
+| Feeder_A, Feeder_B | exponential 35,000 h | lognormal 24 h, sd 12 | Cable joint and switchgear faults. |
+| Substation_TX | exponential 260,000 h | lognormal 1,000 h, sd 300 (no on-site spare) | Rare, but takes the whole farm out for about 6 weeks. The capstone weighs buying a spare. |
+| Grid_Connection | exponential 4,400 h | lognormal 4 h, sd 3 | Network outages, about 2 per year, outside the owner's control. |
+
+### Structure (before capacity is taught)
+
+Start → Grid_Connection → Substation_TX → split → Feeder_A → split_A → T1…T6, and
+Feeder_B → split_B → T7…T12. All 12 turbines link into **Farm_OK, 9 of
+12**: the power purchase agreement counts the farm as available when 75 %
+of its turbines can export. A feeder fault leaves at most 6 → farm
+down. This makes the weak-link story work: pitch faults are frequent, but
+feeders, the transformer and the grid cause the outages.
+
+### Growth by chapter
+
+| Model | Chapter | Adds |
+|---|---|---|
+| WindFarm1 | ch-repair | One turbine (flat), then the farm with flat turbines: repair only. Turbine Ao ≈ 0.98 expected. |
+| WindFarm2 | ch-transients | Turbines start new. Delayed statistics. |
+| WindFarm3 | ch-sparing | Gearbox pool: 0 or 1 on site, 16-week lead time, emergency order 4 weeks at +$150k. Converter-module pool. |
+| WindFarm4 | ch-crews | Crane resource (1, mobilisation 72 h pre-delay), 2 technician crews; weather access delay (lognormal 18 h, sd 24) before every repair. |
+| WindFarm5 | ch-pm | Gearbox oil and filter, plus bearing inspection every 4,380 h (restores 50 % of age); a staggered PM plan. |
+| WindFarm6 | ch-hierarchy | Turbine as a hierarchy and a library assembly; 12 instances; tags *rotating*, *electrical*, *balance-of-plant*. |
+| WindFarm7 | ch-capacity | Flows: each turbine 3.6 MW nominal; the feeder max is 21.6 MW; demand is the full output. Energy-based availability. Capacity factor through duty cycle. |
+| WindFarm8 | ch-cost | Lost energy $60/MWh × 3.6 MW × capacity factor 0.35 ≈ $75 per turbine-hour; repair, crane and spare costs. |
+| WindFarm9 | ch-weaklink … ch-testing-fixes; C1 | The full model used for analysis and the capstone. |
+
+---
+
+## T2 — Hospital emergency power (ch-standby, ch-advisor, ch-debugger, ch-events, C2)
+
+The grid feeds the essential bus through an automatic transfer switch
+(ATS). Three 1 MW diesel generators sit in cold standby; **2 of 3** carry
+the essential load. A UPS covers the operating theatres for the 10–15 s
+start gap. A day tank and a transfer pump feed fuel to each generator.
+
+| Element | Data | Why |
+|---|---|---|
+| Grid supply | exponential 2,200 h, repair lognormal 2 h, sd 3 | About 4 interruptions per year. |
+| Generator (each) | running: exponential 1,500 h; repair lognormal 24 h, sd 12 | Running hours are few, so a running failure is rare per year. |
+| Generator start (event) | p(start) = 0.985 | A fail-to-start probability of 1–3 % per demand is typical. |
+| ATS | event p(transfer) = 0.998; block exponential 50,000 h | |
+| Fuel transfer pump | exponential 20,000 h, standby | Dependency: generators idle without fuel after the day tank (8 h) runs out. |
+| UPS | exponential 60,000 h; battery Weibull | |
+
+The target is 99.995 % essential-supply availability (about 26 min a
+year). Capstone C2 compares N, N+1 and 2N designs.
+
+---
+
+## T3 — Regional airliner flight (ch-phasing, C3)
+
+Builds on the existing `AirlinerMission.rbds` and `Flight1`. Phases are
+Taxi (0.2 h), Take-off/Climb (0.3 h), Cruise (1.3 h) and Approach/Landing
+(0.2 h). Dual flight computers (1 of 2); 2 engines (both needed for
+take-off, 1 for cruise: phased k); 3 hydraulic systems (2 of 3 for landing).
+The outputs are mission reliability, and dispatch reliability compared with
+in-flight loss.
+
+---
+
+## T4 — Desert solar farm (capstone C4, open brief)
+
+A 50 MW single-axis tracking plant: 20 inverter blocks of 2.5 MW, each with
+strings, combiner boxes and trackers; one main transformer. Phases are
+**Day (13 h)** and **Night (11 h)**, and failures that occur at night cost
+no energy. Soiling reduces output until cleaning (PM every 30 days). The
+reader is given only a written description and data sheet, then builds,
+checks, sweeps the inverter-spares strategy with the CLI, and exports a
+report.

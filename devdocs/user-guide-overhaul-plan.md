@@ -1,0 +1,212 @@
+# User Guide overhaul plan — *Break It Before It Breaks*, second edition
+
+Status: approved direction, 2026-12-09; Phase 1 pilot in progress. Writing rules: `.claude/skills/reliability-teaching/SKILL.md`.
+
+## 1. Why
+
+The book (`new_docs/`, 26 chapters, ~54k words) follows the Raptor 7
+workbook's order and teaches the basics well. Three problems:
+
+1. **Toy examples.** Lantern, espresso pumps, toaster, vending machine,
+   taco truck, bakery oven, car care, car wash, fireworks. They are
+   friendly, but readers cannot see their own work in them, and some are
+   physically wrong. The delivery van "votes 3 of 4 tyres", and a van does
+   not drive on three wheels. The drone answer says "k = 1, any single
+   motor keeps it airborne (physically silly)".
+2. **The newer capabilities sit at the back.** Importance measures,
+   sensitivity, the optimisers, Trials to Precision, Estimate from
+   experience, part library and assemblies, tags, Out of service, Check
+   part of a model, version history, diff, `.rbdz`, spreadsheet import,
+   reports and the 40-chart page, and AWB/Raptor 7 interchange are taught
+   only in the MCP chapter (`ch16`, 9.8k words) or the catch-all `ch18`
+   (4k words). Several are not taught at all.
+3. **No continuity.** Every chapter has a new gadget, so the reader never
+   sees one system's number improve step by step. That was the Raptor 7
+   workbook's strongest device: the space station's availability of 0.928
+   carried from chapter to chapter.
+
+Training benchmark. Commercial RBD courses (for example HBK/ReliaSoft
+BlockSim: statistical concepts → data types → metrics → life
+distributions → system RBDs → repairable systems → maintenance and
+spares) and university notes (Politecnico di Milano's Monte Carlo
+reliability/availability course; MIT OCW 22.38) follow the same order.
+They add two things the book lacks: **where the data comes from**, and
+**hand calculations that check a simulation**. The new edition keeps the
+workbook's order and adds both.
+
+## 2. Design principles (summary of the skill)
+
+- One problem drives each chapter. At most two new ideas per chapter.
+  The reader predicts a result, runs the model, then reads why.
+- **Three anchor systems** grow across the book, plus a short beginner
+  thread. One-off examples are kept only where they make a single point.
+- Every example is physically plausible, and every data value has a
+  one-line reason.
+- Each chapter ends with a decision in hours, output or money, then an
+  optional **Going further** box that shows one advanced capability.
+- GUI first. CLI and MCP are short side routes.
+- Results are reported honestly: "about", the trial count, the
+  uncertainty, and which measure answers the question.
+
+## 3. The cast of systems (decided 2026-12-09)
+
+| Thread | System | Why it is real | Chapters |
+|---|---|---|---|
+| **T0** | **River-gauge telemetry station**: solar panel, charge controller, battery, data logger, radio. Visited every 90 days, so nothing is repaired between visits. | Unattended remote sites are a classic non-repairable mission. | Part I |
+| **One-off** | **Survey hexacopter**: needs 5 of its 6 motors. Flight controllers really do fly on with one motor out. | k-of-n with real hardware | ch-voting |
+| **T1** | **Hillside Wind Farm**: 12 turbines (each a hierarchy of pitch, gearbox, generator, converter, yaw and control), 2 collector feeders, 1 substation transformer and the grid connection; one crane contract; weather limits access. | Wind O&M is a standard RAM case: long-lead gearboxes, crane waits, weather windows, energy-based availability. | Part II, Part III, capstone C1 |
+| **T2** | **Hospital emergency power**: grid supply, 3 diesel generators (2 of 3 carry the essential load), automatic transfer switch, day tanks, UPS. | Standby, fail-to-start on demand, targets of five nines. | ch-standby, ch-advisor, ch-debugger, ch-events, capstone C2 |
+| **T3** | **Regional airliner flight**: taxi, take-off, climb, cruise, approach and landing, with dual flight computers, 2 engines and 3 hydraulic systems. | Phased missions | ch-phasing, capstone C3 |
+| **T4** | **Desert solar farm**: an open brief. The reader builds it from a written description: strings, combiners, inverters, trackers, transformer; output only in daylight (phases); soiling and cleaning PM. | Tests everything, including automation. | capstone C4 |
+
+Retired from the main path: Lantern, Espresso, Toaster, Vendo, TacoTruck,
+Bakery, CarCare, Van, Water, CarWash, FinaleShow, ProdLine and DC. Their
+files stay as test fixtures (§6). An everyday analogy may appear in a TIP
+box.
+
+## 4. Chapter map
+
+★ new chapter, ✎ rewritten. *GF* = Going further box. The full
+feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
+
+### Part I — Will it last the deployment? (no repair; T0)
+
+| # | Chapter (id) | Story | New ideas | GF |
+|---|---|---|---|---|
+| 0 | Welcome (`ch-welcome`) ✎ | The three questions an engineer is asked | RBD, reliability vs availability, a tour | command search, themes, accessibility |
+| 1 | The River Gauge (`ch-first-model`) ✎ | Will the station still report after 90 days? | block, series, mission reliability; hand check | `raptor run`, `info` |
+| 2 | Two Ways to Call Home (`ch-redundancy`) ✎ | Add a satellite modem beside the cellular one | node, parallel; 1 − Π(1 − R) | annotations, diagram export |
+| 3 | The Backup That Wasn't (`ch-dependency`) ✎ | Both modems are fed by one DC–DC converter | dependency, common cause | first Advisor finding; Failure Effects View |
+| 4 | Five Motors of Six (`ch-voting`) ✎ | The survey hexacopter | k-of-n, binomial check, degraded state | octocopter exercise |
+| 5 | Same Mean, Different Luck (`ch-distributions`) ✎ | Battery, logger and radio, all with the same mean life | life laws, hazard, data sources | Estimate from experience, Rates |
+| 6 | How Sure Are You? (`ch-many-trials`) ✎ | Is 0.87 really 0.87? | seed, SEM, CI | Trials to Precision, estimate, cores |
+| 7 | Checking by Calculation (`ch-exact`) ✎ | Prove the simulation right | exact solver; structural importance | `raptor analytic` |
+
+### Part II — Keeping a Wind Farm Turning (repairable systems; T1, plus T2 for standby)
+
+| # | Chapter | Story | New ideas | GF |
+|---|---|---|---|---|
+| 8 | The Farm's First Year (`ch-repair`) ✎ | One turbine, then the farm, with repair | availability, MTBDE, MDT, time- vs failure-truncated; A = MTBF/(MTBF + MTTR) | Block Defaults, first look at the Story |
+| 9 | The Commissioning Honeymoon (`ch-transients`) ✎ | New turbines look too good | transients, delayed statistics, start age | Recording, availability plot |
+| 10 | Gearboxes Don't Come Next Day (`ch-sparing`) ✎ | Lead times and stock-outs | spare pools, reorder, emergency shipping | `optimise spares` |
+| 11 | One Crane, Twelve Turbines ★ (`ch-crews`) | Waiting for the crane and the weather | resources, logistics delays, queues | `optimise resources` |
+| 12 | The Generators in the Basement (`ch-standby`) ✎ | The hospital's standby generators (T2 starts) | cold standby, switching, priority | standby stress |
+| 13 | Change the Oil Before the Gearbox Goes (`ch-pm`) ✎ | Gearbox bearings wear out; controls do not | PM, triggers, restoration | `optimise pm`, growth/decay |
+| 14 | Twelve Turbines, One Drawing (`ch-hierarchy`) ✎ | Make the turbine an assembly; place 12 of them | hierarchy, library, tags, bulk edit | spreadsheet import, Extract Hierarchy |
+| 15 | Megawatts, Not Just Up or Down (`ch-capacity`) ✎ | A feeder fault loses 6 turbines' output | flow, lost energy | Sankey, capacity target |
+| 16 | What an Outage Costs (`ch-cost`) ✎ | Lost revenue per MWh against O&M spending | cost fields, life-cycle cost | cost treemap |
+| C1 | Capstone: The O&M Contract (`ch-capstone-windfarm`) ✎ | Own a crane or call one out? How many spare gearboxes? Energy availability ≥ 97 %. | — | report |
+
+### Part III — Why Is It Down, and What Should We Change? (T1, T2)
+
+| # | Chapter | Story | New ideas | GF |
+|---|---|---|---|---|
+| 17 | Blame the Right Part (`ch-weaklink`) ✎ | "Pitch faults all the time!" vs "the transformer cost us a month" | frequency vs importance, node domain | importance overlay |
+| 18 | What Took It Down? (`ch-drivers`) ✎ | The year's downtime explained | Story, Drivers by cause, All charts | report export |
+| 19 | Prove the Fix Before You Pay ★ (`ch-testing-fixes`) | Three upgrade proposals and one budget | Recommend, What If, sensitivity | sweeps, compare, Out of service |
+| 20 | Is My Model Right? (`ch-advisor`) ✎ | A colleague's hospital model with five mistakes | Advisor, Project Health | ignore with reason |
+| 21 | Watch It Fail, Step by Step (`ch-debugger`) ✎ | Trace a grid outage | stepping, Failure Effects, single points | `raptor step`, `spf` |
+| C2 | Capstone: Five Nines for the Theatres (`ch-capstone`) ✎ | Hospital to 99.995 %, N / N+1 / 2N | — | — |
+
+### Part IV — Missions and Demands (T2, T3)
+
+| # | Chapter | Story | New ideas |
+|---|---|---|---|
+| 22 | When the Lights Go Out (`ch-events`) ✎ | A generator fails to start on demand; the transfer switch fails to transfer | events, demand failures |
+| 23 | Taxi, Take-off, Cruise, Land (`ch-phasing`) ✎ | Flight phases, each needing different equipment | phases, mission reliability vs dispatch |
+| C3 | Capstone: The Flight (`ch-capstone-flight`) ✎ | Open brief | — |
+
+### Part V — At Scale and With Others
+
+| # | Chapter | New ideas |
+|---|---|---|
+| 24 | Automate the Study ★ (`ch-cli`) | CLI, JSON, sweeps in scripts, CI, notebooks |
+| 25 | Keep, Compare and Share ★ (`ch-model-management`) | version history, Differences, `.rbdz`, share-safe copy, Raptor 7 and AWB interchange |
+| 26 | Working with an AI Assistant (`ch-mcp`) ✎ | MCP: concepts and recipes (tool listings move to the reference) |
+| C4 | Capstone: The Solar Farm ★ (`ch-capstone-solar`) | Open brief: build from a description, phases for day and night, cleaning PM, sweep the inverter strategy, report to the board |
+| App. | Glossary; ★ Hand-check formulas; IEC 61078; developer options | |
+
+Net: 31 chapters plus 4 appendices, 1.5–2.5k words each, with
+capstones up to 3.5k.
+
+## 5. Concept ladder (nothing used before it is taught)
+
+reliability and the mission → series → exponential law and mean life →
+parallel → common cause and dependency → k-of-n → life laws, hazard and
+data sources → sampling error and confidence → exact check and structural
+importance → repair, availability, MTBDE and MDT → steady state → spares →
+crews and delays → standby → PM and restoration → hierarchy and reuse →
+capacity → cost → weak links → attribution → paired comparison and
+sensitivity → model checking → stepping and failure effects → events and
+demand failures → phasing → automation → model management.
+
+## Progress
+
+- 2026-12-09: Phase 0 done (capability matrix, model specs). Phase 1:
+  ch-first-model rewritten around Gauge1, with screenshots, diagram and
+  number registered; docs gates pass. Not yet done: Antora build (no
+  node/pandoc on this machine; CI builds it), start-page example still
+  points at Lantern1 (Phase 3), ch-repair pilot (WindFarm1).
+
+## 6. Engineering constraints
+
+- **48 test/code files reference current model names** (for example
+  `tests/unit/test_analytical_*`, `raptor/gui/examples.py`,
+  `raptor/api/advisor/rules_model/spares.py`). Decision: keep the old
+  `.rbds` files as test fixtures (move them under `tests/data/models/` if
+  the book drops them) rather than editing 48 files. Start-page examples
+  in `examples.py` move to the new anchor models.
+- Models come only from `new_docs/tools/gen_models.py` and
+  `gen_advanced_models.py`. Add one generator function per model step
+  (for example `Gauge1` … `Gauge7`, `WindFarm1` … `WindFarm9`).
+- Every quoted number is registered in `check_numbers.py`. Update the
+  README verified-numbers table.
+- Rename chapter files only when the topic changes. Update
+  `book.adoc`, `CHAPTER_MODULES` in `docs-site/tools/build_content.py`,
+  `help_viewer.py` F1 anchors and MCP `read_doc` indexes together.
+- Screenshots are recaptured with `capture_screens.py` after each part.
+- Every UI, CLI or MCP name is checked against the code before it is
+  written.
+
+## 7. Execution with subagents
+
+**Phase 0 — groundwork (one agent, sequential).**
+1. Capability inventory: list every GUI command, CLI subcommand and MCP
+   tool, and the chapter that will teach it. No feature may be left
+   unassigned. Output: `devdocs/user-guide-capability-matrix.md`.
+2. Anchor model specs: data tables with a rationale per value, and the
+   chapter-by-chapter growth of T0–T3. Output:
+   `devdocs/user-guide-models.md`. **User review.**
+
+**Phase 1 — pilot (one agent).** Rewrite ch01 (telemetry station) and
+ch08 (wind farm repair) end to end: generator, model, numbers, prose,
+screenshots, gates. **User review** to calibrate tone and depth before
+scaling up.
+
+**Phase 2 — parallel by part (one agent per part, each in its own
+worktree).** Each agent gets the skill, the capability matrix, the model
+spec for its thread, and the concept ladder. Parts I, II and IV can run in
+parallel. Part III depends on the Part II models. Part V is independent.
+Each agent finishes only when the gates pass and it has a self-review
+against the skill's checklist.
+
+**Phase 3 — integration (one agent).** Cross-chapter xrefs, the Antora map,
+F1 anchors, start-page examples, README numbers, full `npm run build`,
+`npm run check` and `pytest -m long`. Then a "fresh reader" review agent
+reads the book in order and flags any concept used before it is taught.
+
+## 8. Decisions
+
+Made 2026-12-09:
+
+- Add a wind farm (main repairable anchor) and a solar farm (capstone).
+  The water works is dropped.
+- Retire the toys where a better, coherent example exists.
+- Use several capstones (four).
+- Chapters, titles and count may change.
+- Costs are generic ($).
+- Prose is Simplified Technical English. The book is a tutorial for both
+  reliability engineering and the software.
+
+Open: file renaming (proposal: keep ids, rename files to `NN-slug.adoc` in
+Phase 3 only).
