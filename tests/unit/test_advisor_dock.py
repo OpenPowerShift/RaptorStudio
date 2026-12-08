@@ -147,6 +147,63 @@ def test_dock_lists_the_models_findings_and_titles_the_problem_count(window):
         f"Advisor ({problems})" if problems else "Advisor")
 
 
+def test_closing_and_reopening_the_advisor_keeps_its_size(window, qapp):
+    """User report: "each time I open the Advisor panel it seems to get
+    larger". The stub restore added the missing width on top of the target,
+    so every close/reopen ratcheted the right-hand slot wider."""
+    dock = window._advisor_dock
+    for _ in range(10):
+        qapp.processEvents()
+    width, height = dock.width(), dock.height()
+    for _ in range(4):
+        window._advisor_toggle_action.trigger()      # close to the stub
+        for _ in range(10):
+            qapp.processEvents()
+        window._advisor_toggle_action.trigger()      # open again
+        for _ in range(10):
+            qapp.processEvents()
+    assert dock.width() <= width + 8, (dock.width(), width)
+    assert dock.height() >= height - 8, (dock.height(), height)
+
+
+def test_show_advisor_restores_a_collapsed_panel(window, qapp):
+    """The stub keeps the QDockWidget "visible" while hiding its content:
+    show() alone left the Advisor empty until the next click."""
+    dock = window._advisor_dock
+    window._advisor_toggle_action.trigger()
+    for _ in range(10):
+        qapp.processEvents()
+    entry = window._dock_chrome_entries[dock]
+    assert entry["closed"] and dock.widget().isHidden()
+
+    window._show_advisor()
+    for _ in range(10):
+        qapp.processEvents()
+    assert not entry["closed"]
+    assert not dock.widget().isHidden()
+    assert window._advisor_panel.cards
+
+
+def test_the_introduction_reopens_a_collapsed_advisor(window, qapp):
+    """On an upgrade the saved layout may hold the Advisor as a stub while
+    the introduction setting is still unset; opening it must show the
+    findings, not leave the stub (the setting is then consumed)."""
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.advisor_mixin import ADVISOR_INTRODUCED
+    dock = window._advisor_dock
+    window._advisor_toggle_action.trigger()
+    for _ in range(10):
+        qapp.processEvents()
+    assert dock.widget().isHidden()
+
+    settings.set_value(ADVISOR_INTRODUCED, False)
+    window._introduce_advisor()
+    for _ in range(10):
+        qapp.processEvents()
+    assert not dock.widget().isHidden()
+    assert window._advisor_toggle_action.isChecked()
+
+
 def test_advisor_status_bar_and_badge_count_the_same_problems(window):
     """G3: the Advisor's "N problems", its dock title and the status bar's
     Invalid badge all count errors (what stops a run); warnings separately."""
