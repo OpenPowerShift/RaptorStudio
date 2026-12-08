@@ -149,6 +149,7 @@ def split_ref(ref: str) -> tuple[int, int]:
 _ALLOWED_CALLS = {
     "SUM", "MIN", "MAX", "AVERAGE", "ABS", "ROUND", "IF", "AND", "OR",
     "NOT", "SQRT", "EXP", "LN", "LOG", "LOG10", "POWER", "CELL", "RANGE",
+    "_MUL",
 }
 
 
@@ -179,18 +180,25 @@ def _flatten(values: Any) -> list[float]:
 
 
 class _PowToPower(ast.NodeTransformer):
-    """Rewrite ``a ** b`` (translated from `a ^ b`) as ``POWER(a, b)``.
+    """Rewrite ``a ** b`` (translated from `a ^ b`) as ``POWER(a, b)`` and
+    ``a * b`` as ``_MUL(a, b)``.
 
     Python's ``int ** int`` builds an integer as large as the exponent asks:
     ``=9^9^9`` would hang and exhaust memory before any check could run.
     `POWER` converts to float, so an absurd exponent raises OverflowError,
     which the evaluator reports as a `FormulaError`.
+
+    Python's ``str * int`` repeats the text: ``="a"*2000000000`` would
+    allocate about 2 GB. `_MUL` refuses a text operand instead.
     """
 
     def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
         self.generic_visit(node)
         if isinstance(node.op, ast.Pow):
             return ast.Call(func=ast.Name(id="POWER", ctx=ast.Load()),
+                            args=[node.left, node.right], keywords=[])
+        if isinstance(node.op, ast.Mult):
+            return ast.Call(func=ast.Name(id="_MUL", ctx=ast.Load()),
                             args=[node.left, node.right], keywords=[])
         return node
 
@@ -279,7 +287,7 @@ class _Formula:
                          "IF": _fn_if, "AND": _fn_and, "OR": _fn_or,
                          "NOT": _fn_not, "SQRT": _fn_sqrt, "EXP": _fn_exp,
                          "LN": _fn_ln, "LOG": _fn_log, "LOG10": _fn_log10,
-                         "POWER": _fn_power})
+                         "POWER": _fn_power, "_MUL": _fn_mul})
         except FormulaError:
             raise
         except (ArithmeticError, ValueError, TypeError, NameError,
@@ -459,6 +467,12 @@ def _fn_log(value: Any, base: float = 10.0) -> float:
 
 def _fn_log10(value: Any) -> float:
     return math.log10(float(value))
+
+
+def _fn_mul(left: Any, right: Any) -> Any:
+    if isinstance(left, str) or isinstance(right, str):
+        raise FormulaError("a text value cannot be multiplied")
+    return left * right
 
 
 def _fn_power(value: Any, power: Any) -> float:
