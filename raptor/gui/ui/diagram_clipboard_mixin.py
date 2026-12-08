@@ -19,7 +19,7 @@ from raptor.core.edit import clipboard_payload
 from raptor.core.edit import paste_special
 from raptor.core.edit.clipboard_plan import (
     _NOT_ELEMENTS, count_elements, next_free_name, plan_copy, plan_paste,
-    remap_dependencies)
+    remap_annotation_refs, remap_dependencies)
 from raptor.gui.clipboard_data import set_mime_data
 from raptor.gui.ui.diagram_items import routing_batch
 from raptor.gui.ui.diagram_common import (
@@ -592,11 +592,16 @@ class ClipboardMixin(_Base):
                 # elements beside it (or nothing at all) and left the note
                 # sitting on the canvas, and a later redo added a second
                 # one.
+                used_a = {int(x.get("id", 0)) for x in self.annotations}
+                next_id = max(used_a | {0}) + 1
+                anno_ids = {
+                    int(a.get("id", 0)): next_id + i
+                    for i, a in enumerate(anno_entries)}
                 for a in anno_entries:
-                    a2 = dict(a)
-                    used_a = {int(x.get("id", 0)) for x in self.annotations}
-                    nid = max(used_a | {0}) + 1
-                    a2["id"] = nid
+                    a2 = remap_annotation_refs(
+                        a, plan.id_maps, parent=parent,
+                        annotation_ids=anno_ids)
+                    a2["id"] = anno_ids[int(a.get("id", 0))]
                     a2["x"] = round(float(a.get("x", 0)) + sdx, 2)
                     a2["y"] = round(float(a.get("y", 0)) + sdy, 2)
                     if a2.get("kind") == "arrow":
@@ -604,7 +609,6 @@ class ClipboardMixin(_Base):
                         a2["y1"] = round(float(a.get("y1", 0)) + sdy, 2)
                         a2["x2"] = round(float(a.get("x2", 100)) + sdx, 2)
                         a2["y2"] = round(float(a.get("y2", 0)) + sdy, 2)
-                    a2["parent"] = parent
                     self._stack.push(AnnoCmd(self, a2, add=True))
                 from raptor.core import tags as tag_model
                 self._push_pasted_tags(

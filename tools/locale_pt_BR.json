@@ -3407,5 +3407,6 @@
   "Select elements by kind, tag and name. Use * for any text and ? for one character. Ticked rows are selected in the Model Explorer, ready to inspect, mass-edit, tag or locate.": "Selecione elementos por tipo, tag e nome. Use * para qualquer texto e ? para um caractere. As linhas marcadas são selecionadas no Explorador de modelo, prontas para inspecionar, editar em massa, marcar ou localizar.",
   "No elements match these filters.": "Nenhum elemento corresponde a estes filtros.",
   "Tick all": "Marcar todos",
-  "Untick all": "Desmarcar todos"
+  "Untick all": "Desmarcar todos",
+  "Updating": "Atualizando"
 }

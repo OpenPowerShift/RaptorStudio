@@ -2689,6 +2689,10 @@
       <translation>Nenhum gráfico corresponde à pesquisa.</translation>
     </message>
     <message>
+      <source>Updating</source>
+      <translation>Atualizando</translation>
+    </message>
+    <message>
       <source>All</source>
       <translation>Todos</translation>
     </message>
