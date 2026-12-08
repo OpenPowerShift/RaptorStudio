@@ -394,13 +394,15 @@ class FileIoMixin(_Base):
             # measurable on a large model.
             self._load_results_setting(path)
             if path:
-                from raptor.api.fixed_grid import is_migrated
+                from raptor.core.fileio.view_transform import uses_fixed_grid
                 suffix = str(path).lower().rsplit(".", 1)[-1]
-                if suffix in ("rbds", "rbd", "rbdz") and not is_migrated(rbd):
+                if suffix in ("rbds", "rbdz") and not uses_fixed_grid(rbd):
+                    # Drawn at its own saved scale; only an explicit
+                    # migration moves it, so say how.
                     self._statusbar.showMessage(
-                        "This model predates the fixed grid; run Auto Layout "
-                        "or tools/migrate_fixed_grid.py to re-lay it out.",
-                        12000)
+                        "This model predates the fixed drawing grid and "
+                        "keeps its own scale; tools/migrate_fixed_grid.py "
+                        "moves it onto the grid.", 12000)
         finally:
             self._loading_model = False
             self._end_busy(busy)

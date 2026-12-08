@@ -875,13 +875,16 @@ them verbatim when it saves, so results it carried over can describe an
 older model; this reader recognises them and never mixes them into the
 model.
 
-## Fixed canvas transform (.rbds only)
+## Canvas transform and the fixed grid (.rbds only)
 
-Every model uses the same canvas transform: `scale` 72 px per model unit,
-`origin_x` 0, `flip_base` 100 and both grid pitches 1.25. Positions are
-stored on that 1.25 grid; Auto Layout places them on a 2.5-unit column and
-row pitch. `view_transform` is written for older readers, but readers of
-this version always use the fixed values -- it is not a per-model scale.
+`"x_layout": "fixed-grid-1"` marks a model laid out on the fixed drawing
+grid. Every new model carries it, and `tools/migrate_fixed_grid.py` adds it
+when it re-lays an older file. Such a model is always drawn at the same
+transform: `scale` 72 px per model unit, `origin_x` 0, `flip_base` 100 and
+both grid pitches 1.25. Positions are stored on that 1.25 grid, and Auto
+Layout places them on a 2.5-unit column and row pitch. Its
+`view_transform` is written for older readers; readers of this version
+use the fixed values.
 
 ```json
 "view_transform": {
@@ -893,11 +896,17 @@ this version always use the fixed values -- it is not a per-model scale.
 }
 ```
 
-`"x_layout": "fixed-grid-1"` marks a model whose positions have been
-migrated to the fixed grid. Files without it still open at the fixed
-transform but may carry arbitrary authored coordinates; use
-`tools/migrate_fixed_grid.py` to re-lay them. Legacy `.rbd` has no
-representation and uses the same fixed transform on each load.
+A model without the marker predates the fixed grid. `view_transform` then
+remembers the scale and origin it was drawn at, so it reopens on the same
+grid it was saved on; without it, moving one element could shrink the
+model's closest spacing and rescale the whole canvas on reopen. A file
+with no `view_transform` derives one from its own closest spacing on
+load, and saving freezes it. The migration reads this transform to keep
+notes placed by coordinate where they were on the canvas. Keys are all
+floats.
+
+Legacy `.rbd` has no representation for either: it re-derives a transform
+from its positions on each load.
 
 ## Schema and checking
 

@@ -1505,6 +1505,11 @@ def build_from_spec(spec: dict[str, Any],
     if auto_layout:
         from raptor.api.fixed_grid import migrate_rbd
         migrate_rbd(rbd)
+    else:
+        # A model built here is new: it is drawn on the fixed grid even
+        # when its positions are left for a later Auto Layout.
+        from raptor.core.fileio.view_transform import mark_fixed_grid
+        mark_fixed_grid(rbd)
     _add_spec_annotations(rbd, spec)
     return _refuse_too_deep(rbd)
 

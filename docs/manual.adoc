@@ -505,6 +505,11 @@ pitch but cannot shrink it below the label envelope; a note that does not
 fit opens the affected row by whole grid steps. Moving one element never
 rescales the diagram.
 
+A model saved before the fixed grid keeps the scale it was drawn at, so it
+opens looking as it did; the status bar says so when it opens.
+`tools/migrate_fixed_grid.py` re-lays such a file on the fixed grid (it
+moves every element, so keep a copy if you want the old arrangement).
+
 [[input-rules]]
 == Elements on top of each other
 

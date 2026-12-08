@@ -9,21 +9,22 @@ the fixed grid stores every position on the 1.25 model grid at a fixed
 own file). It re-lays each hierarchy level with the shared layout engine
 using the fixed 108 x 46 body and 160 px label envelope, then drops the
 obsolete view transform and routing points. It does not run on every open:
-a saved model keeps its positions until it is explicitly migrated, so
-opening a model never silently rearranges it.
+a saved model keeps its positions, and the scale it was drawn at, until it
+is explicitly migrated, so opening a model never silently rearranges it.
 """
 from __future__ import annotations
 
 from typing import Any
 
 from raptor.core.fileio.view_transform import (
-    ViewTransform, _derive_dynamic,
+    FIXED_GRID_KEY, FIXED_GRID_VALUE, _derive_dynamic, fixed, frozen,
+    mark_fixed_grid, uses_fixed_grid,
 )
 
 #: Marker written into `.rbds` (an `x_` key the schema allows) so a file
 #: is migrated at most once.
-MIGRATION_KEY = "x_layout"
-MIGRATION_VALUE = "fixed-grid-1"
+MIGRATION_KEY = FIXED_GRID_KEY
+MIGRATION_VALUE = FIXED_GRID_VALUE
 
 #: (section, parent column, layout kind)
 _SECTIONS = (
@@ -134,10 +135,12 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False,
     """
     if is_migrated(rbd) and not force:
         return {"levels": 0, "elements": 0}
-    loaded = (getattr(rbd, "_loaded_view_transform", None)
-              or getattr(rbd, "view_transform", None))
-    old_vt = (ViewTransform.from_dict(loaded)
-              if loaded else _derive_dynamic(rbd))
+    # The scale the model was drawn at: notes placed by coordinate keep
+    # their place on the canvas relative to it.
+    if uses_fixed_grid(rbd):
+        old_vt = fixed()
+    else:
+        old_vt = frozen(rbd) or _derive_dynamic(rbd)
     levels = _levels(rbd)
     counts: dict[str, int] = {"levels": 0, "elements": 0}
     flow = getattr(rbd, "flow_directions", None) or {}
@@ -164,15 +167,11 @@ def migrate_rbd(rbd: Any, *, dry_run: bool = False,
     make_room_for_annotations(rbd)
     follow_layout(rbd, old_vt.as_dict(), direction="LR")
     rbd.view_transform = None
-    extra = getattr(rbd, "rbds_extra", None)
-    if not isinstance(extra, dict):
-        extra = rbd.rbds_extra = {}
-    extra[MIGRATION_KEY] = MIGRATION_VALUE
+    mark_fixed_grid(rbd)
     if hasattr(rbd, "_render_extents"):
         rbd._render_extents = {}      # type: ignore[attr-defined]
     return counts
 
 
 def is_migrated(rbd: Any) -> bool:
-    extra = getattr(rbd, "rbds_extra", None) or {}
-    return extra.get(MIGRATION_KEY) == MIGRATION_VALUE
+    return uses_fixed_grid(rbd)

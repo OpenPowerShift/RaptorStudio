@@ -22,7 +22,9 @@ from raptor.api.fixed_grid import (  # noqa: E402
     is_migrated, migrate_rbd,
 )
 from raptor.core.fileio.model_file import load_model_file  # noqa: E402
-from raptor.core.fileio.rbds import save_rbds  # noqa: E402
+from raptor.core.fileio.rbds import (  # noqa: E402
+    read_saved_results, render_for_save, with_results, write_saved_text,
+)
 
 
 def _models(targets: list[str]) -> list[Path]:
@@ -36,6 +38,20 @@ def _models(targets: list[str]) -> list[Path]:
         else:
             print(f"skip (not .rbds/.rbd): {path}", file=sys.stderr)
     return out
+
+
+def _save_keeping_results(rbd, path: Path) -> None:
+    """Write the migrated model, keeping the results the file carries.
+
+    Positions are not simulation data, so results saved with the model are
+    still its results after the migration; a plain `save_rbds` would drop
+    them."""
+    text = render_for_save(rbd)
+    save_results, texts = read_saved_results(str(path))
+    if texts or save_results:
+        text = with_results(text, texts,
+                            save_results=save_results or bool(texts))
+    write_saved_text(str(path), text)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -68,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
                     from raptor.core.fileio.rbd import save_rbd
                     save_rbd(rbd, str(path))
                 else:
-                    save_rbds(rbd, str(path))
+                    _save_keeping_results(rbd, path)
         except Exception as exc:      # noqa: BLE001 - one bad file, keep going
             failed += 1
             print(f"{path}: FAILED {exc}", file=sys.stderr)

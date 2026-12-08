@@ -1,10 +1,18 @@
 """The model-to-canvas transform: origin, y-flip and scale.
 
-Every model is drawn at the same fixed scale (72 px per model unit) on the
-same 1.25 storage grid. The transform is not derived from the model's own
-closest spacing and does not change when an element moves: that feedback
-loop made a model reopen at a different scale and made Auto Layout depend
-on font metrics.
+A model on the fixed drawing grid (marked `x_layout: "fixed-grid-1"`, which
+every new model and every migrated file carries) is drawn at one fixed
+scale, 72 px per model unit, on the 1.25 storage grid. Nothing about it is
+derived from the model's own spacing, so it cannot reopen at a different
+scale after an edit.
+
+A model that predates the fixed grid keeps the scale it was authored
+against until it is migrated (`raptor.api.fixed_grid.migrate_rbd`): the
+transform frozen on `RbdFile.view_transform`, or, for a file that has
+none, one derived once from the model's own closest spacing and then
+frozen. Drawing such a model at the fixed scale would put its elements on
+top of each other, and saving it would lose the scale a later migration
+needs to move its coordinate notes.
 
 The GUI's `DiagramView` and the API's annotation anchors both need exactly
 this, and used to keep two hand-synchronised copies (which had already
@@ -30,6 +38,10 @@ FIXED_SCALE = 72.0
 #: The canvas top in model units: Raptor 7's 0..100 canvas. A constant
 #: flip base keeps the transform independent of which element moved.
 FIXED_FLIP_BASE = 100.0
+#: The `.rbds` key (an `x_` extension the schema allows) and value that
+#: mark a model as laid out on the fixed grid.
+FIXED_GRID_KEY = "x_layout"
+FIXED_GRID_VALUE = "fixed-grid-1"
 #: The one model grid. Positions are stored in multiples of it (Raptor 7's
 #: 1.25-unit grid); the fixed column/row pitch is two of them.
 FIXED_GRID = 1.25
@@ -404,31 +416,58 @@ def frozen(rbd: Any) -> ViewTransform | None:
     return None
 
 
+def uses_fixed_grid(rbd: Any) -> bool:
+    """True when the model is laid out on the fixed drawing grid."""
+    extra = getattr(rbd, "rbds_extra", None)
+    return isinstance(extra, dict) and \
+        extra.get(FIXED_GRID_KEY) == FIXED_GRID_VALUE
+
+
+def mark_fixed_grid(rbd: Any) -> None:
+    """Mark the model as laid out on the fixed drawing grid."""
+    extra = getattr(rbd, "rbds_extra", None)
+    if not isinstance(extra, dict):
+        extra = {}
+        rbd.rbds_extra = extra
+    extra[FIXED_GRID_KEY] = FIXED_GRID_VALUE
+
+
+def fixed() -> ViewTransform:
+    """The fixed canvas transform: 72 px per unit, a constant origin and
+    flip base, and the 1.25 storage grid."""
+    return ViewTransform(FIXED_SCALE, 0.0, FIXED_FLIP_BASE,
+                         FIXED_GRID, FIXED_GRID)
+
+
 def derive(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
-    """The fixed canvas transform: one scale, one grid, for every model.
+    """The transform this model's positions call for, ignoring any frozen one.
 
-    `spacing` and `band_aware` are accepted for callers that still pass
-    the old Auto Layout options; they no longer change the scale. The
-    origin and flip base still follow the model's own extent so a model
-    is not drawn at a vast negative coordinate.
-    """
-    del spacing, band_aware, rbd
-    return ViewTransform(
-        FIXED_SCALE, 0.0, FIXED_FLIP_BASE,
-        FIXED_GRID, FIXED_GRID)
+    A fixed-grid model always gets `fixed()`, whatever `spacing` and
+    `band_aware` say. A model that predates the fixed grid gets the scale
+    derived from its own closest spacing (`_derive_dynamic`)."""
+    if uses_fixed_grid(rbd):
+        return fixed()
+    return _derive_dynamic(rbd, spacing, band_aware)
 
 
 def ensure(rbd: Any, spacing: float = 1.0,
            band_aware: bool = False) -> ViewTransform:
-    """The file's frozen transform, deriving and freezing one if it has
-    none. The single entry point for both the GUI and the API."""
-    if getattr(rbd, "view_transform", None) and not getattr(
-            rbd, "_loaded_view_transform", None):
-        # Keep the opened file's old scale for a later migration; the
-        # canvas uses the fixed one and Save writes the fixed dict.
-        rbd._loaded_view_transform = dict(rbd.view_transform)  # type: ignore[attr-defined]
-    vt = derive(rbd, spacing, band_aware)
+    """The model's transform, freezing it on the file. The single entry
+    point for both the GUI and the API.
+
+    A fixed-grid model gets the fixed transform even if the file holds a
+    stale one. A model that predates the fixed grid reuses the transform
+    frozen on the file verbatim, and derives and freezes one only if it has
+    none."""
+    if uses_fixed_grid(rbd):
+        vt = fixed()
+        rbd.view_transform = vt.as_dict()
+        return vt
+    saved = frozen(rbd)
+    if saved is not None:
+        return saved
+    vt = _derive_dynamic(rbd, spacing, band_aware)
     rbd.view_transform = vt.as_dict()
     return vt
 
@@ -444,5 +483,10 @@ def refreeze_after_layout(rbd: Any, spacing: float = 1.0) -> ViewTransform:
     the layout: blocks 2.5 units apart drew 20 px apart (overlapping) and
     740 px above the origin. The GUI's Auto Layout button and the MCP
     `auto_layout` tool both end here (band-aware, like the GUI always was).
+
+    A fixed-grid model keeps the fixed transform: the layout wrote its
+    positions at the fixed pitch.
     """
+    if not uses_fixed_grid(rbd):
+        rbd.view_transform = None
     return ensure(rbd, spacing, band_aware=True)
