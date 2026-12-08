@@ -22,7 +22,7 @@ table.
 | Node domain, Domains… | ch-weaklink |
 | Cold/warm standby, priority return, switch probability, auto/manual switch time, k*, standby stress | ch-standby |
 | Events (Bernoulli), fail on demand, re-firing | ch-events |
-| Hierarchy, Collapse Selection, Home/Up, DSI, nesting limit | ch-hierarchy |
+| Hierarchy, Collapse Selection, Home/Up, DSI, nesting limit | ch-hierarchy (Part I, gauges) |
 | Phases, phased blocks/nodes/events/hierarchies, Go To Phase, cycle-terminated runs | ch-phasing |
 | Capacity: nominal/max flow, flow generated, lost flow | ch-capacity |
 | Out of service (cut/linked) | ch-testing-fixes |
@@ -40,9 +40,9 @@ table.
 | Restoration factor (good as new vs bad as old) | ch-pm |
 | Growth/decay | ch-pm GF |
 | Block Defaults, Project Settings, units, display unit, currency | ch-repair (defaults), ch-first-model (units), ch-cost (currency) |
-| Data Tables, filtering, multi-row edit | ch-first-model (read), ch-hierarchy (edit) |
-| Mass Edit / Bulk Edit, Find and Replace | ch-hierarchy |
-| Spreadsheet import, Data Table Template (`raptor import-table`) | ch-hierarchy GF |
+| Data Tables, filtering, multi-row edit | ch-first-model (read), ch-big-models (edit) |
+| Mass Edit / Bulk Edit, Find and Replace | ch-big-models |
+| Spreadsheet import, Data Table Template (`raptor import-table`) | ch-big-models GF |
 
 ## Logistics and maintenance
 
@@ -103,7 +103,7 @@ table.
 | Failure Effects View (first look) | ch-dependency |
 | Failure Effects View (full), Single-Point Failures (`raptor spf`, `raptor fev`) | ch-debugger |
 | Stepping debugger, breakpoints, Run to time, Live Log (`raptor step`) | ch-debugger |
-| Extract Hierarchy (`raptor extract`) | ch-hierarchy GF |
+| Extract Hierarchy (`raptor extract`) | ch-big-models GF |
 
 ## Building efficiently
 
@@ -111,10 +111,10 @@ table.
 |---|---|
 | Command search (Run a Command…), key tips, keyboard shortcuts | ch-welcome |
 | Themes, interface scale, high contrast, language | ch-welcome |
-| Auto Layout, Align, Snap, Lock Positions, mini-map | ch-redundancy (layout), ch-hierarchy (big models) |
-| Copy/Paste, Paste Special, Array…, Duplicate | ch-hierarchy |
-| Part library: part types, assemblies, sync, import/export library | ch-hierarchy |
-| Tags, tag colours, Explorer filter, chart scope | ch-hierarchy (apply), ch-drivers (scope results) |
+| Auto Layout, Align, Snap, Lock Positions, mini-map | ch-redundancy (layout), ch-repair (Max band), ch-big-models |
+| Copy/Paste, Paste Special, Array…, Duplicate | ch-hierarchy (copy), ch-big-models (Array, Paste Special) |
+| Part library: part types, assemblies, sync, import/export library | ch-hierarchy (assemblies), ch-big-models (sync, import/export) |
+| Tags, tag colours, Explorer filter, chart scope | ch-big-models (apply), ch-drivers (scope results) |
 | Annotations, comments | ch-redundancy |
 | Export diagram (SVG/PNG/PDF), Print, `raptor render` | ch-redundancy GF |
 

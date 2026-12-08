@@ -135,6 +135,13 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
     raw.pop("view_transform", None)
 
 
+#: Examples laid out with a fixed Auto Layout *Max band* instead of the
+#: automatic band width. The automatic width folds WindFarm1's flow back
+#: on itself, so the 9-of-12 node and End sit behind the turbine column.
+#: The tutorial generator uses the same value.
+MAX_BAND = {"WindFarm1.rbds": 12}
+
+
 def relayout(path: Path, *, dry_run: bool = False) -> bool:
     """Re-lay one model. Returns True when its layout differs.
 
@@ -150,7 +157,8 @@ def relayout(path: Path, *, dry_run: bool = False) -> bool:
     raw = json.loads(text)
     rbd = parse_rbds(text, default_name=path.name)
     before = (_coords(rbd), _view_state(rbd), raw.get(MIGRATION_KEY))
-    migrate_rbd(rbd, relayout=True, force=True)
+    migrate_rbd(rbd, relayout=True, force=True,
+                max_columns=MAX_BAND.get(path.name))
     after = (_coords(rbd), _view_state(rbd), MIGRATION_VALUE)
     if before == after:
         return False

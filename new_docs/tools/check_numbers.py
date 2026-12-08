@@ -69,6 +69,10 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 REGISTRY = [
     ("Lantern1.rbds", "Reliability", 0.38, 0.02, 2000, "README: reliability @48h"),
     ("Gauge1.rbds", "Reliability", 0.73, 0.01, None, "ch-first-model: reliability @2160h, 1000 trials (exact 0.750)"),
+    ("Turbine1.rbds", "Availability", 0.995, 0.001, None, "ch-repair: one turbine, hands-on repair only (1000 runs)"),
+    ("Turbine1.rbds", "System_Failures", 4.9, 0.15, None, "ch-repair: about 4.9 stops a year"),
+    ("WindFarm1.rbds", "Availability", 0.992, 0.003, None, "ch-repair: farm, 9 of 12, turbine hierarchies (1000 runs; heavy transformer tail)"),
+    ("WindFarm1.rbds", "System_Failures", 2.5, 0.1, None, "ch-repair: about 2.5 farm outages a year"),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h"),

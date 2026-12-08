@@ -21,7 +21,7 @@ is *mission reliability*: will the station still report at day 90?
 
 ### Gauge1 — series (ch-first-model)
 
-Start → Solar_Panel → Charge_Controller → Battery → Data_Logger →
+Start → Solar_Panel → Charge_Controller → Battery → Level_Logger →
 Cell_Modem → End. No repair. Run: 2,160 h, 1,000 trials.
 
 | Block | Law | Mean life | R(2,160 h) | Why |
@@ -29,12 +29,13 @@ Cell_Modem → End. No repair. Run: 2,160 h, 1,000 trials.
 | Solar_Panel | exponential | 200,000 h | 0.989 | Panels rarely fail. Failures are mostly hail, vandalism or connector faults, and they are random. |
 | Charge_Controller | exponential | 60,000 h | 0.965 | Small power electronics, outdoors, about 7 years. |
 | Battery | exponential | 40,000 h | 0.947 | In its first years, a sealed battery fails mostly from random cell defects. Wear-out returns in ch-distributions. |
-| Data_Logger | exponential | 100,000 h | 0.979 | An industrial logger is a sealed, low-power board. |
+| Level_Logger | exponential | 50,000 h | 0.958 | The level sensor and its logger: a sealed board, but the sensor sits in the river. |
 | Cell_Modem | exponential | 15,000 h | 0.866 | Radio front ends suffer lightning surges and firmware lock-ups. It is the weakest part. |
 
-Hand check: total failure rate λ = Σ 1/θ = 1.233 × 10⁻⁴ /h, so
-R(2,160) = e^(−0.266) ≈ **0.766** and the station MTTF = 1/λ ≈ 8,100 h
-(about 11 months). The modem contributes 54 % of λ.
+Hand check: total failure rate λ = Σ 1/θ = 1/7,500 = 1.333 × 10⁻⁴ /h, so
+R(2,160) = e^(−0.288) ≈ **0.750** and the station MTTF = 7,500 h
+(about 10 months). The modem contributes 50 % of λ. Simulated (1,000
+trials): 0.73, within two SE.
 
 ### Gauge2 — redundancy (ch-redundancy)
 
@@ -52,6 +53,18 @@ it inside only the cellular branch and forget that the satellite modem
 depends on it too. Both models are shipped: the wrong drawing overstates
 reliability, and the honest one gives ≈ 0.875 × 0.958 ≈ 0.84. The Advisor
 and Failure Effects View expose the mistake.
+
+### GaugeNet1 — hierarchy (ch-hierarchy, Part I)
+
+Three gauges on one river (Upper, Middle, Lower). The flood warning needs
+**2 of 3** gauges reporting. Each gauge is a hierarchy holding two
+sub-hierarchies, *Power* (Solar_Panel, Charge_Controller, Battery) and
+*Comms* (Level_Logger, Cell_Modem), with Gauge1's data. The reader builds
+one gauge, saves it as a library assembly and inserts it three times.
+No repair; run 2,160 h. Hand check: R_gauge = 0.750, so
+R(2 of 3) = 3R² − 2R³ = 0.844. Lesson: hierarchy changes the drawing,
+not the answer; the warning is better than any one gauge, but a flood
+that silences all three (common cause) is not in the model.
 
 ### Gauge4 — distributions (ch-distributions)
 
@@ -101,7 +114,7 @@ split over two 33 kV collector feeders (6 turbines each), which feed one
 substation transformer and the grid connection. Run length: 1 year
 (8,760 h) unless stated.
 
-### Turbine (one hierarchy, saved as a library assembly in ch-hierarchy)
+### Turbine (Turbine1 flat; in WindFarm1 each turbine is a hierarchy T01…T12)
 
 | Block | Failure law | Repair (hands-on) | Why |
 |---|---|---|---|
@@ -110,23 +123,24 @@ substation transformer and the grid connection. Run length: 1 year
 | Control_System | exponential 6,000 h | lognormal 3 h, sd 2 | Many faults are cleared by a remote or local reset. |
 | Yaw_System | exponential 22,000 h | lognormal 16 h, sd 8 | |
 | Generator | Weibull 1.3, scale 90,000 h | lognormal 120 h, sd 48 | A rewind or replacement needs a crane (ch-crews). |
-| Gearbox | Weibull 2.5, scale 70,000 h (mean ≈ 7 years) | lognormal 240 h, sd 72 | Bearing wear-out. Replacement needs a crane and a spare with a long lead time (ch-sparing). The main PM target (ch-pm). |
+| Gearbox | Weibull 2.5, scale 70,000 h (mean ≈ 7 years; pessimistic for modern units, kept for the PM story) | lognormal 240 h, sd 72 | Bearing wear-out. Replacement needs a crane and a spare with a long lead time (ch-sparing). The main PM target (ch-pm). |
 | Main_Bearing | Weibull 2.0, scale 150,000 h | lognormal 200 h, sd 60 | |
 
 ### Balance of plant
 
 | Block | Failure law | Repair | Why |
 |---|---|---|---|
-| Feeder_A, Feeder_B | exponential 35,000 h | lognormal 24 h, sd 12 | Cable joint and switchgear faults. |
-| Substation_TX | exponential 260,000 h | lognormal 1,000 h, sd 300 (no on-site spare) | Rare, but takes the whole farm out for about 6 weeks. The capstone weighs buying a spare. |
+| Feeder_A, Feeder_B | exponential 35,000 h | lognormal 48 h, sd 24 | Cable joint and switchgear faults: locate, excavate, joint, test. |
+| Substation_TX | exponential 260,000 h | lognormal 1,000 h, sd 300 (repair in place or utility-pool loan unit; a new unit takes 12–24 months) | A major fault about once in 30 years (3–6× CIGRE rates, kept for teaching). Takes the farm out for about 6 weeks. A spare on site: swap 240 h, sd 72. |
 | Grid_Connection | exponential 4,400 h | lognormal 4 h, sd 3 | Network outages, about 2 per year, outside the owner's control. |
 
 ### Structure (before capacity is taught)
 
-Start → Grid_Connection → Substation_TX → split → Feeder_A → split_A → T1…T6, and
-Feeder_B → split_B → T7…T12. All 12 turbines link into **Farm_OK, 9 of
-12**: the power purchase agreement counts the farm as available when 75 %
-of its turbines can export. A feeder fault leaves at most 6 → farm
+Start → Grid_Connection → Substation_TX → split → Feeder_A → Turbines_A → T01…T06, and
+Feeder_B → Turbines_B → T07…T12. All 12 turbines link into **Farm_9_of_12**:
+a simple teaching definition (the farm is available when 75 % of its
+turbines can export). Real contracts (IEC 61400-26) average time or energy
+over turbines and excuse grid outages. A feeder fault leaves at most 6 → farm
 down. This makes the weak-link story work: pitch faults are frequent, but
 feeders, the transformer and the grid cause the outages.
 
@@ -134,12 +148,12 @@ feeders, the transformer and the grid cause the outages.
 
 | Model | Chapter | Adds |
 |---|---|---|
-| WindFarm1 | ch-repair | One turbine (flat), then the farm with flat turbines: repair only. Turbine Ao ≈ 0.98 expected. |
+| WindFarm1 | ch-repair | Turbine1 (flat), then the farm with 12 turbine hierarchies: repair only. Turbine A ≈ 0.995 (hands-on repair only); farm A ≈ 0.992, median year 0.998, ~2.5 outages a year. |
 | WindFarm2 | ch-transients | Turbines start new. Delayed statistics. |
 | WindFarm3 | ch-sparing | Gearbox pool: 0 or 1 on site, 16-week lead time, emergency order 4 weeks at +$150k. Converter-module pool. |
 | WindFarm4 | ch-crews | Crane resource (1, mobilisation 72 h pre-delay), 2 technician crews; weather access delay (lognormal 18 h, sd 24) before every repair. |
 | WindFarm5 | ch-pm | Gearbox oil and filter, plus bearing inspection every 4,380 h (restores 50 % of age); a staggered PM plan. |
-| WindFarm6 | ch-hierarchy | Turbine as a hierarchy and a library assembly; 12 instances; tags *rotating*, *electrical*, *balance-of-plant*. |
+| WindFarm6 | ch-big-models | Tags *rotating*, *electrical*, *balance-of-plant*; bulk edit of the 84 turbine parts; turbine assembly sync. |
 | WindFarm7 | ch-capacity | Flows: each turbine 3.6 MW nominal; the feeder max is 21.6 MW; demand is the full output. Energy-based availability. Capacity factor through duty cycle. |
 | WindFarm8 | ch-cost | Lost energy $60/MWh × 3.6 MW × capacity factor 0.35 ≈ $75 per turbine-hour; repair, crane and spare costs. |
 | WindFarm9 | ch-weaklink … ch-testing-fixes; C1 | The full model used for analysis and the capstone. |
