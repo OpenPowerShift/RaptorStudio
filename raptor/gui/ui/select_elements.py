@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem, QVBoxLayout,
 )
 
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING
 
 #: (value, label) in the kind selector.
@@ -204,9 +205,11 @@ class SelectElementsDialog(QDialog):
                 if ref not in self._seen:
                     self._seen.add(ref)
                     self._checked.add(ref)
+                kind = _KIND_LABELS.get(
+                    str(entry.get("kind")), str(entry.get("kind")))
                 item = QTreeWidgetItem([
                     str(entry.get("name", "") or f"{ref}"),
-                    _KIND_LABELS.get(str(entry.get("kind")), str(entry.get("kind")))])
+                    i18n.tr(kind)])
                 item.setData(0, Qt.ItemDataRole.UserRole, ref)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
