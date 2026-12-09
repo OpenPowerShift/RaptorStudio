@@ -568,6 +568,6 @@ failure-truncated run.
 * A rare, long failure can be half of the average downtime and all of the
   bad years. Look at the spread, not only at the mean.
 
-Next chapter: new turbines start with no wear. The first years of a farm
+Next chapter: new turbines start with no wear, so a turbine's first years
 look better than the years that follow. <<ch-transients>> shows how to
-measure a farm that has settled.
+measure a turbine that has settled, and why the farm hardly notices.

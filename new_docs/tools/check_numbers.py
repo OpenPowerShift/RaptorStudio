@@ -12,7 +12,8 @@ default run count; a model may appear more than once when the book quotes
 more than one headline number. Not covered, because each needs a
 non-default run or config to reproduce the chapter's comparison:
 CarWash1 (Availability and Dependability read together), Laundromat1
-(naive vs 2200h-delayed-stats comparison).
+(naive vs 2200h-delayed-stats comparison; a fixture since ch-transients
+moved to Turbine1).
 
 Usage (from repo root): .venv/bin/python new_docs/tools/check_numbers.py
 """
@@ -29,6 +30,12 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 #  for Units_Produced, dollars for Grand_Total), absolute tolerance,
 #  run-count override or None to use the file's own shipped NumRuns,
 #  source note)
+#
+# An optional seventh field is a dict of run-setting overrides, for a
+# number the chapter gets by changing the Run panel or the Inspector
+# rather than from a file of its own (ch-transients):
+#   {"length": hours, "stats_start": hours, "start_age": {block: hours}}
+# They change the loaded copy only, as the reader's Save As copy does.
 #
 # The run-count override matters: several tutorial files ship with a
 # small trial count (a teaching default) while README.md's quoted number
@@ -93,6 +100,15 @@ REGISTRY = [
     ("Turbine1.rbds", "System_Failures", 4.9, 0.15, None, "ch-repair: about 4.9 stops a year"),
     ("WindFarm1.rbds", "Availability", 0.992, 0.003, None, "ch-repair: farm, 9 of 12, turbine hierarchies (1000 runs; heavy transformer tail); 1 core 0.9921, SEM 0.00075; 8 cores 0.9930, SEM 0.00067; steady-state exact 0.9925 (raptor analytic --mode availability)"),
     ("WindFarm1.rbds", "System_Failures", 2.5, 0.1, None, "ch-repair: about 2.5 farm outages a year"),
+    ("Turbine1.rbds", "Availability", 0.9904, 0.0005, None, "ch-transients: 20-year life (175,200 h), 1000 runs, 1 core 0.9904, SEM 0.00006; about 0.990 (life average; 20 SE above the long run)", {"length": 175200}),
+    ("Turbine1.rbds", "Availability", 0.9894, 0.0005, None, "ch-transients: Statistics from 10 years, run 20 years, 1 core 0.9894, SEM 0.00009; about 0.989 against exact 0.9893 (1 SE)", {"length": 175200, "stats_start": 87600}),
+    ("Turbine1.rbds", "Availability", 0.9894, 0.0005, None, "ch-transients: warm-up check, Statistics from 15 years, run 25 years, 1 core 0.98940, SEM 0.00009 (same as the 10-year warm-up)", {"length": 219000, "stats_start": 131400}),
+    ("Turbine1.rbds", "Availability", 0.9888, 0.0010, None, "ch-transients: average 8-year-old turbine, 9 years with Statistics from 8, 1 core 0.9888, SEM 0.0004; about 0.989", {"length": 78840, "stats_start": 70080}),
+    ("Turbine1.rbds", "Availability", 0.9860, 0.0010, None, "ch-transients: Ridgeway T07, start age 70,080 h on Gearbox, Main_Bearing, Generator, 1 year, 1 core 0.9860, SEM 0.00046; hand 0.985 (about 1.5 SE)", {"start_age": {"Gearbox": 70080, "Main_Bearing": 70080, "Generator": 70080}}),
+    ("Turbine1.rbds", "Availability", 0.9910, 0.0010, None, "ch-transients Q6: T03, Gearbox start age 17,520 h, Main_Bearing and Generator 70,080 h, 1 core 0.9910", {"start_age": {"Gearbox": 17520, "Main_Bearing": 70080, "Generator": 70080}}),
+    ("Turbine1.rbds", "Availability", 0.9905, 0.0005, None, "ch-transients Q7: service contract years 3 to 12 (Statistics from 17,520 h, run 105,120 h), 1 core 0.9905, SEM 0.00009", {"length": 105120, "stats_start": 17520}),
+    ("Turbine1.rbds", "Availability", 0.9952, 0.0003, 10000, "ch-transients Q2: one year, 10,000 runs, 1 core 0.9952, SEM 0.00005", None),
+    ("WindFarm1.rbds", "Availability", 0.9924, 0.001, 200, "ch-transients: farm, Statistics from 10 years, run 20 years; 1000 runs 1 core 0.9923, SEM 0.0002 (quoted about 0.992; exact 0.9925); the gate uses 200 runs, 0.9924, SEM 0.0005", {"length": 175200, "stats_start": 87600}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -122,7 +138,23 @@ REGISTRY = [
 ]
 
 
-def run_summary(path, runs_override=None):
+def _apply_overrides(f, overrides):
+    """Change the run length, the Statistics from time and block start ages
+    on the loaded copy (see the REGISTRY comment)."""
+    row = f.sections["SYSTEM_DATA"].rows[0]
+    if "length" in overrides:
+        row["TermCondition"] = f"{float(overrides['length']):.6f}"
+    if "stats_start" in overrides:
+        row["StartStats"] = f"{float(overrides['stats_start']):.6f}"
+    ages = dict(overrides.get("start_age", {}))
+    for block in f.sections["BLOCK_DATA"].rows:
+        if block.get("blockName") in ages:
+            block["_StartAge"] = f"{float(ages.pop(block['blockName'])):.6f}"
+    if ages:
+        raise KeyError(f"no block named {', '.join(sorted(ages))}")
+
+
+def run_summary(path, runs_override=None, overrides=None):
     """Load and run a model (native .rbds or legacy .rbd), return
     {metric_name: mean_float} parsed from the Final_Results_Report's
     ***SUMMARY*** table plus the report's scalar rows (`Grand_Total`,
@@ -139,6 +171,8 @@ def run_summary(path, runs_override=None):
     with open(path, encoding="utf-8", errors="ignore") as fh:
         first_char = fh.read(1)
     f = load_rbds(path) if first_char == "{" else load_rbd(path)
+    if overrides:
+        _apply_overrides(f, overrides)
     runs = runs_override or int(float(f.sections["SYSTEM_DATA"].rows[0]["NumRuns"]))
     # `collect_logs=False`: this function reads only the report tables,
     # and the Final_Results_Report is built from the per-run report rows,
@@ -188,11 +222,12 @@ def check_one(entry):
     pytest case can assert on directly (each takes a few seconds, not
     the whole registry's ~1 minute, so it comfortably fits under this
     suite's 25s per-test watchdog -- see tests/conftest.py)."""
-    fname, metric, expected, tol, runs_override, note = entry
+    fname, metric, expected, tol, runs_override, note, *rest = entry
+    overrides = rest[0] if rest else None
     path = os.path.join(MODELS, fname)
     if not os.path.isfile(path):
         return f"{fname}: file not found (registry entry stale?)"
-    summary = run_summary(path, runs_override)
+    summary = run_summary(path, runs_override, overrides)
     actual = summary.get(metric)
     if actual is None:
         return f"{fname}: no {metric} row in its report"

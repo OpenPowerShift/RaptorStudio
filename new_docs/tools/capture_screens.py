@@ -237,12 +237,6 @@ shot("finale-loaded")
 load("CarWash1")
 shot("carwash-loaded")
 
-# 11. ch-transients: naive 200h run's Overview tab (Availability ~0.96).
-load("Laundromat1")
-trials(200)
-run()
-shot("laundromat-naive")
-
 # 12. ch-capstone-line: the 14-station bottling line, just-loaded diagram.
 load("ProdLine1")
 shot("prodline-loaded")
@@ -621,6 +615,53 @@ _settle(0.5)
 _exp.grab().save(os.path.join(IMG, "gauge4-experience.png"), "PNG")
 print("shot gauge4-experience")
 _exp.close()
+v.scene().clearSelection()
+
+# 45-47. ch-transients: Turbine1 over a 20-year life (175,200 h) with the
+# availability plot sampled every 8,760 h and the detailed event log off, 1,000 trials on one core
+# (Availability 0.9904). The Charts tab's "Availability across all runs";
+# then the Run panel with Statistics from 10 years (87,600 h), as the
+# chapter sets it next; then Gearbox selected with Start age 70,080 h on
+# its General tab. Kept last: it changes run settings in memory only.
+load("Turbine1")
+trials(1000)
+w._set_exp_field("term_condition", 175200.0)
+w._show_run_panel()
+_panel = w._run_panel
+_panel._recording_checks["event_log"].setChecked(False)
+_panel._recording_checks["ao_plot"].setChecked(True)
+_panel._ao_interval.setValue(8760.0)
+_panel._on_ao_interval()
+run()
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w._results_dock.raise_()
+w._results._charts_page.select("availability-band")
+# A chart in the first-load dock height is too flat to read: give the
+# Results most of the window, as dragging the splitter up would.
+from PySide6.QtCore import Qt as _Qt  # noqa: E402
+w.resizeDocks([w._results_dock], [720], _Qt.Orientation.Vertical)
+_settle(0.5)
+shot("turbine-life-band")
+w._give_canvas_room(force=True)
+w._clear_results_action.trigger()
+w._set_exp_field("start_stats", 87600.0)
+w._show_run_panel()
+_settle(0.5)
+shot("turbine-run-settings")
+load("Turbine1")
+v = w._diagram_dock.view
+_gb = next(bid for bid in v.blocks if v.blocks[bid].name == "Gearbox")
+v.set_block_start_age(_gb, 70080.0)
+v.scene().clearSelection()
+v._block_items[_gb].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "General" in _tabs.tabText(i)))
+_settle(0.5)
+shot("turbine-start-age")
 v.scene().clearSelection()
 
 if CHECK:
