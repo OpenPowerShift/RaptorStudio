@@ -44,6 +44,16 @@ def zh(qapp):
         i18n.install(qapp, "en")
 
 
+@pytest.fixture
+def ja(qapp):
+    """Install Japanese for one test, then restore English."""
+    i18n.install(qapp, "ja")
+    try:
+        yield
+    finally:
+        i18n.install(qapp, "en")
+
+
 def test_the_brazilian_catalogue_is_shipped_and_translates_key_strings(
         qapp, pt):
     locales = dict(i18n.available_locales())
@@ -82,6 +92,25 @@ def test_the_chinese_catalogue_is_shipped_and_translates_key_strings(
         "Not translated anywhere"
 
 
+def test_the_japanese_catalogue_is_shipped_and_translates_key_strings(
+        qapp, ja):
+    locales = dict(i18n.available_locales())
+    assert "ja" in locales
+    assert locales["ja"].startswith("日本語")
+    assert i18n.current_locale() == "ja"
+    assert i18n.tr("Run", "Command") == "実行"
+    assert i18n.tr("Model", "Page") == "モデル"
+    assert i18n.tr("Data", "Page") == "データ"
+    assert i18n.tr("Preferences", "Gui") == "環境設定"
+    assert i18n.tr("Open", "Command") == "開く"
+    assert i18n.tr("Repair hold", "Gui") == "修復待ち"
+    assert i18n.tr("Hazard rate", "Gui") == "ハザード率"
+    assert i18n.translate_source("✓ Model OK") == "✓ モデル正常"
+    # A missing entry falls back to the source language, never blank.
+    assert i18n.tr("Not translated anywhere", "Command") == \
+        "Not translated anywhere"
+
+
 def test_distribution_choices_follow_the_language(qapp, zh):
     from PySide6.QtWidgets import QComboBox
     from raptor.gui.ui.distro_combo import fill_distro_combo
@@ -91,14 +120,25 @@ def test_distribution_choices_follow_the_language(qapp, zh):
     assert "威布尔" in texts
 
 
+def test_distribution_choices_follow_the_language_in_japanese(qapp, ja):
+    from PySide6.QtWidgets import QComboBox
+    from raptor.gui.ui.distro_combo import fill_distro_combo
+    combo = fill_distro_combo(QComboBox(), 0, is_failure=True)
+    texts = [combo.itemText(i) for i in range(combo.count())]
+    assert "指数" in texts
+    assert "ワイブル" in texts
+
+
 def test_french_is_gone_and_only_catalogues_with_sources_are_offered():
     assert not list(LOCALE.glob("raptor_fr.*"))
     assert (LOCALE / "raptor_pt_BR.ts").is_file()
     assert (LOCALE / "raptor_pt_BR.qm").is_file()
     assert (LOCALE / "raptor_zh_CN.ts").is_file()
     assert (LOCALE / "raptor_zh_CN.qm").is_file()
+    assert (LOCALE / "raptor_ja.ts").is_file()
+    assert (LOCALE / "raptor_ja.qm").is_file()
     codes = [code for code, _name in i18n.available_locales()]
-    assert codes == ["en", "pt_BR", "zh_CN"]
+    assert codes == ["en", "ja", "pt_BR", "zh_CN"]
 
 
 def test_a_bare_portuguese_locale_uses_the_brazilian_catalogue(qapp):
@@ -113,6 +153,14 @@ def test_a_bare_chinese_locale_uses_the_simplified_catalogue(qapp):
     try:
         assert i18n.install(qapp, "zh") == "zh_CN"
         assert i18n.tr("Run", "Command") == "运行"
+    finally:
+        i18n.install(qapp, "en")
+
+
+def test_a_japanese_system_locale_uses_the_japanese_catalogue(qapp):
+    try:
+        assert i18n.install(qapp, "ja_JP") == "ja"
+        assert i18n.tr("Run", "Command") == "実行"
     finally:
         i18n.install(qapp, "en")
 
@@ -159,6 +207,27 @@ def test_the_window_builds_its_ribbon_in_chinese(qapp):
             assert w._save_action.text() == "保存"
             assert w._ribbon.tab_bar.tabText(w._model_page_index) == "模型"
             assert w._ribbon.tab_bar.tabText(w._data_page_index) == "数据"
+        finally:
+            w._dirty = False
+            w.close()
+    finally:
+        settings.set_value("appearance/language", old)
+        i18n.install(qapp, "en")
+
+
+def test_the_window_builds_its_ribbon_in_japanese(qapp):
+    from raptor.gui.ui import settings
+    from raptor.gui.ui.main_window import MainWindow
+    old = settings.get("appearance/language", "system")
+    settings.set_value("startup/show_start_page", False)
+    settings.set_value("appearance/language", "ja")
+    try:
+        w = MainWindow()
+        try:
+            assert w._run_action.text() == "実行"
+            assert w._save_action.text() == "保存"
+            assert w._ribbon.tab_bar.tabText(w._model_page_index) == "モデル"
+            assert w._ribbon.tab_bar.tabText(w._data_page_index) == "データ"
         finally:
             w._dirty = False
             w.close()
@@ -272,7 +341,7 @@ def test_the_command_palette_finds_translated_names_and_keywords(qapp):
         i18n.install(qapp, "en")
 
 
-@pytest.mark.parametrize("locale", ["pt_BR", "zh_CN"])
+@pytest.mark.parametrize("locale", ["pt_BR", "zh_CN", "ja"])
 def test_the_catalogue_is_generated_from_data_and_source_and_fresh(locale):
     import subprocess
     import sys
@@ -309,6 +378,9 @@ def test_coverage_is_reported_and_never_claims_a_partial_file_is_complete(
     assert report["zh_CN"]["total"] == report["pt_BR"]["total"]
     assert report["zh_CN"]["complete"] is True
     assert report["zh_CN"]["percent"] == 100.0
+    assert report["ja"]["total"] == report["pt_BR"]["total"]
+    assert report["ja"]["complete"] is True
+    assert report["ja"]["percent"] == 100.0
 
     # The label says how much is covered when a catalogue is partial.
     monkeypatch.setattr(i18n, "coverage_report", lambda: [{
@@ -327,6 +399,7 @@ def test_the_installer_bundles_both_catalogues():
 @pytest.mark.parametrize("locale,cancel", [
     ("pt_BR", "Cancelar"),
     ("zh_CN", "取消"),
+    ("ja", "キャンセル"),
 ])
 def test_qt_standard_buttons_follow_the_language(qapp, locale, cancel):
     from PySide6.QtWidgets import QDialogButtonBox
@@ -408,7 +481,7 @@ def test_every_report_column_header_the_gui_builds_has_a_translation():
         for _title, columns, _rows in parse_final_sections(lines):
             labels.update(humanise(c) for c in columns if c)
     assert labels, "no golden report tables found"
-    for code in ("pt_BR", "zh_CN"):
+    for code in ("pt_BR", "zh_CN", "ja"):
         catalogue = {}
         root = ET.parse(LOCALE / f"raptor_{code}.ts").getroot()
         for context in root.findall("context"):
