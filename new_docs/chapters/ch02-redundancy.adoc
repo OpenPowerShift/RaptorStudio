@@ -1,198 +1,446 @@
 [[ch-redundancy]]
-== Redundancy: Two Pumps Are Better Than One
+== Two Ways to Call Home
 
-*Time: about 20 minutes.*
-*New ideas: parallel branches, the OR node, why redundancy helps.*
+*Time: about 40 minutes.*
+*New ideas: the node and the parallel system.*
 
 === You will learn
 
-* What a *redundant* connection is.
-* How to split and rejoin branches with a node.
-* What the node rule "need 1 of 2" means.
+* Split a path and join it again with a *node*, and set how many paths in
+  the node needs.
+* Draw two parts in *parallel*, so that the system works while at least
+  one of them works.
+* Calculate the reliability of a parallel pair by hand, and check the
+  simulation with it.
+* Explain why a second radio cannot make the gauge better than the parts
+  in series with it.
 
 === You need
 
-* <<ch-first-model>> finished.
-* The file `models/Espresso1.rbds`.
-+
-opsmodel:Espresso1[]
+* <<ch-first-model>> finished. You know the river gauge, its five parts
+  and its reliability of 0.750 at day 90.
+* The model `models/Gauge2.rbds`.
 
 === The story
 
-You run an espresso cart. Your machine has one boiler and one water
-pump. When the pump dies mid-morning, you sell nothing until it is
-fixed. Painful.
+Recall the river gauge from <<ch-first-model>>. The flood-warning service
+runs 40 of them, and a technician visits each one every 90 days. At day 90,
+a gauge still sends readings with a probability of 0.750, so the
+technicians find about 10 silent gauges at each round of visits. The
+cellular modem is the weak link: it causes half of the failure rate.
 
-So you buy a second pump. Now the machine works while *at least one*
-pump still lives. Engineers call this **redundancy**: extra copies of a
-part so one failure does not kill the system.
+The service manager reads your report and asks a new question:
 
-Question for the simulator: *how much does the second pump really buy
-me?* Mission: survive a **500-hour** season without any downtime.
+[quote]
+____
+If one radio causes half of the failure rate, can we fit a second radio?
+How many silent gauges would we find then?
+____
 
-=== One new idea: the OR node
+The designers propose a different technology: a small *satellite modem*
+with its own antenna and cable. It costs $1,200 fitted, and a low-use
+backup data plan costs $10 a month. Both modems are on all the time. The
+logger sends each reading through the cellular modem, and through the
+satellite modem when the cellular modem does not answer.
 
-A series chain cannot express "either pump is fine". We need a
-junction. In RAPTOR Studio a junction is called a **node**.
+[cols="3,2,6",options="header"]
+|===
+|Block |Mean life |Why this value
 
-image::parallel-pumps.svg[Two pumps in parallel, joined by an OR node]
+|Sat_Modem |25,000 h
+|A field mean life for the whole radio path: modem, short cable, flat
+antenna on the cabinet roof, firmware faults and surges. It is well below
+the vendor's MTBF, which counts only the modem board in mild conditions.
+Exponential law, no repair.
+|===
 
-Our model:
+The other five parts keep the data from <<ch-first-model>>.
 
-. Flow leaves **Start** and reaches the *split* node.
-. The split node feeds two branches: **Pump_A** and **Pump_B**.
-. Both branches flow into the node **Either_pump**.
-. **Either_pump** has the rule *"need 1 of 2"*: it stays up while at
-   least one input branch works.
-. From there, flow passes through the **Boiler**, then to **End**.
+=== Predict first
 
-[TIP]
-====
-Read nodes as voting rules. "Need 1 of 2" is an OR gate. "Need 2 of 2"
-is an AND gate. <<ch-voting>> generalizes this to votes like "need 4 of 6".
-====
+Write down two guesses before you read further:
+
+. The chance that the *radios* (one or both modems) still work at day 90.
+  Is it nearer 0.92, 0.95 or 0.99?
+. The chance that the whole *gauge* still sends readings at day 90. Is it
+  nearer 0.99, 0.95, 0.86 or 0.80?
+
+=== New idea: the node
+
+A second radio gives the readings a second path. After the
+Level_Logger, the path *splits* into two branches, one through each
+modem. Before End, the branches *join* again. An RBD uses a *node* for
+each split and each join.
+
+A *node* is a point where links meet. It does not fail. It has one rule:
+the number of its paths in that must work. RAPTOR Studio calls this
+number *k*. The number of paths in is *n*.
+
+* *k = 1, n = 2* means "need 1 of 2". The node is up while at least one
+  path in works.
+* *k = 2, n = 2* means "need 2 of 2". Both paths in must work. This is the
+  same as series.
+
+TIP: Read a node as a vote: "need 1 of 2" is an OR, "need 2 of 2" an
+AND. <<ch-voting>> uses other votes, such as "need 5 of 6".
+
+=== New idea: the parallel system
+
+When the system works while *at least one* of several parts works, the
+parts are in *parallel*. The extra part is a *redundant* part. The system
+does not need it while the other part works. It keeps the system up when
+the other part fails.
+
+image::parallel-gauge.svg[Four blocks in series, then Cell_Modem and Sat_Modem in parallel between the split node Radio_Split and the join node Either_Radio, need 1 of 2, then End]
+
+The circle after Level_Logger is the split node, *Radio_Split*. The circle
+before End is the join node, *Either_Radio*. It shows its rule, need 1 of
+2, as *1/2*. If Cell_Modem fails, the gauge still sends readings while
+Sat_Modem works. If any of the other four parts fails, the gauge stops.
+
+A parallel pair fails only when *both* parts fail. When the parts fail
+independently, the chances of failure multiply:
+
+****
+R~radios~ = 1 − (1 − R~Cell_Modem~) × (1 − R~Sat_Modem~)
+****
+
+Compare the two rules:
+
+* *Series:* multiply the reliabilities. Each part makes the system
+  weaker.
+* *Parallel:* multiply the **un**reliabilities. Each part makes the system
+  stronger.
 
 === Open the model
 
-Open `models/Espresso1.rbds`. Compare the canvas with the diagram above.
+. Select *File → Open* (kbd:[Ctrl+O]).
+. Select `models/Gauge2.rbds`.
++
+opsmodel:Gauge2[]
+. If the diagram is small, select *View → Fit* (kbd:[Ctrl+0]).
+. Select *File → Save As* and save a copy under a new name, for the
+  exercises.
 
-image::espresso-loaded.png[Espresso1 loaded: Pump_A and Pump_B in parallel, then Boiler in series]
+image::gauge2-loaded.png[Gauge2 loaded: four blocks in series, then Cell_Modem and Sat_Modem in parallel between two nodes]
 
-Select the green **Either_pump** node and look at the Inspector: the
-node type is *Regular*, with k = 1 (need) out of n = 2 (inputs).
+Select the node *Either_Radio*. The *Inspector* shows it on its *General*
+tab. The *Type* is *Regular*. Under *K-out-of-N Logic*, *Required good
+(k)* is 1 and *Total paths (n)* is 2.
 
-The block data:
+=== Build the model yourself (optional)
 
-[cols="3,2,2,2,2",options="header"]
-|===
-|Block |Failure dist |Param 1 |Param 2 |Repair
-|Pump_A |Exponential |400 |— |None
-|Pump_B |Exponential |400 |— |None
-|Boiler |Weibull |2.0 |900 |None
-|===
+Start from Gauge1 and add the second radio.
 
-Mission settings: stop at **500 hours**, 10 trials.
+. Open `models/Gauge1.rbds`, or your copy from <<ch-first-model>>.
+. Select *File → Save As* and save it as a new model.
+. Select *Model → Add Node*.
+. Point at the link from Level_Logger to Cell_Modem, and click it when it
+  lights up. RAPTOR Studio puts a node on the link, in series.
+. Click the link from Cell_Modem to End. This puts a second node on it.
+. Press kbd:[Q] to stop adding nodes.
+. Select *Model → Add Block*.
+. Click an empty point below Cell_Modem.
+. Press kbd:[Q].
+. Select the new block. In the *Inspector*, change its name to
+  **Sat_Modem**.
+. On the *Failure* tab, select **Exponential**.
+. Type **25000** into *Mean*.
+. On the *Repair* tab, select **None**.
+. Select *Model → Connect*.
+. Click the first node, then Sat_Modem.
+. Click Sat_Modem, then the second node.
+. Press kbd:[Q].
+. Name the first node **Radio_Split**.
+. Name the second node **Either_Radio**.
+. Select Either_Radio. On the *General* tab, make sure that *Required good
+  (k)* is **1** and *Total paths (n)* is **2**.
+. Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
+. Select *Issues* on the *Model* tab (kbd:[F7]). A tick means that the
+  model can run.
 
-=== Run it
+A new node needs one good path (k = 1). You do not type *n*: RAPTOR Studio
+counts the links into the node.
 
-Set the run count to 10 on the *Simulate* tab and press F5.
+TIP: There is a shortcut. When *Add Block* is on, click a *block*, not a
+link. RAPTOR Studio adds the new block in parallel with it, and adds a
+split node and a join node if they are not there.
 
-Look at **Reliability (Mean)** in *Final Results*. With many trials the
-long-run answer settles near **0.36**.
+=== Run the model and read the reliability
 
-Now do the comparison that makes the lesson stick. Delete Pump_B
-(select it, press Del), connect Pump_A straight to Either_pump's
-position so the model is a plain series chain again, and run again.
-One-pump reliability lands near **0.21**.
+. In the *Run* panel, check that *Run length* is **2160** hours and
+  *Trials* is **1000**.
+. Press kbd:[F5], or select *Simulate → Run*.
+
+image::gauge2-results.png[After the run: the Results panel shows the key numbers for Gauge2]
+
+On the *Overview* tab of the *Results* panel, the *Reliability* card shows
+about **0.86**. In <<ch-first-model>>, the gauge gave about 0.73.
+
+=== Check it by calculation
+
+First the radios. At day 90 the cellular modem fails with a chance of
+1 − 0.866 = 0.134, and the satellite modem with a chance of
+1 − e^(−2160/25000)^ = 0.083. Both fail with a chance of
+0.134 × 0.083 = 0.011.
+
+****
+R~radios~ = 1 − 0.134 × 0.083 = 1 − 0.011 = 0.989
+****
+
+The radios are in series with the other four parts, so multiply:
 
 [cols="3,2",options="header"]
 |===
-|Machine |Chance to survive 500 h
-|One pump (series) |about 0.21
-|Two pumps (parallel) |about 0.36
+|Part of the gauge |R(2,160 h)
+|Solar_Panel |0.989
+|Charge_Controller |0.965
+|Battery |0.947
+|Level_Logger |0.958
+|Radios (either modem) |0.989
+|*Gauge* |*0.856*
 |===
 
-Almost double — from one €40 part.
+The calculation gives 0.856, and the simulation gave about 0.86. Now
+check your predictions. The radios reach 0.989, as many people guess. The
+surprise is that the gauge does not: it reaches only 0.856.
 
-[NOTE]
+=== Why the number is what it is
+
+The product of the first four rows is
+0.989 × 0.965 × 0.947 × 0.958 = 0.866: the gauge with *perfect* radios.
+No extra radio can take the gauge above 0.866. The radios now take only
+0.866 − 0.856 = 0.010 from the gauge reliability. The modem caused half
+of the failure rate. If the modem never fails, you remove only half of
+the failure rate.
+
+[TIP]
 ====
-Why not 0.21 × 2 = 0.42? Redundancy never doubles reliability. While
-both pumps live, the spare one just idles. It only pays when the first
-one dies — and both die eventually. The engine counts every one of
-those stories.
+A system that contains a parallel pair can never be more reliable than
+the parts in series with the pair. Before you duplicate a part, calculate
+this ceiling.
 ====
 
-=== Watch one trial
+=== Answer the manager
 
-The Results panel's *Event Log* tab shows one trial as a list of
-moments. Find a trial where both pumps died. You will see lines like:
+. *With the satellite modem, a gauge sends readings at day 90 with a
+  chance of about 0.86, against 0.75 today.*
+. *About 40 × 0.144 = 6 gauges are silent at each round of visits, against
+  about 10 today.* On one round, any number from about 2 to 10 is normal.
 
-----
-241.299072   Block  Pump_A   Failed    Operating_time=241.299072
-241.299072   Block  Pump_A   Done      No_repair
-241.299072   Node   Either_pump   Degraded   1-1/2 ...
-----
+Now read the *Availability* card: about **0.92** (calculated 0.928). With no repair, the
+availability is the average fraction of the 90 days in which a gauge
+sends readings. It is higher than the reliability, because a gauge that
+fails on day 80 still worked for 80 days. One minus the availability is
+the average silent fraction: 7 %. The model assumes that each visit makes
+the gauge as good as new.
 
-Read it like a story: Pump_A dies at hour 241. The node notices it lost
-one of its two inputs, but keeps flowing — *Degraded*, not dead. The
-system shrugs and carries on. Later, if Pump_B also dies, the node goes
-*Bad*, and End goes down with it.
+*Silent gauge-days fall from about 1,900 to about 1,050 a year. The
+satellite modems save about 850 gauge-days for about $14,400 a year.*
 
-This ripple — part fails, node re-checks, system re-checks — is how
-every event in every model travels.
+That is more than the 60-day visits from <<ch-first-model>> (about 600),
+at less than half the cost a year: about $14,400 against $32,000.
 
-==== From the command line
+Now find the new weak link. A parallel pair does not follow the
+exponential law, so you cannot add failure rates for it. Use the chance
+of failure by day 90 of each part of the gauge instead:
 
-`raptor step` plays one trial a state change at a time and stops when a
-block you name changes status:
+[cols="3,2,2",options="header"]
+|===
+|Part of the gauge |Chance of failure by day 90 |Share
+|Battery |0.053 |35 %
+|Level_Logger |0.042 |28 %
+|Charge_Controller |0.035 |23 %
+|Radios (either modem) |0.011 |7 %
+|Solar_Panel |0.011 |7 %
+|===
 
-[source,bash]
-----
-raptor run models/Espresso1.rbds -n 1000 --metrics Reliability
-raptor step models/Espresso1.rbds --break Pump_A -f text
-----
+The chances add to 0.152, a little more than the true 0.144, because one
+gauge can have two failed parts. For shares, that does not matter.
 
-The first command gives the long-run reliability. The second prints the
-moment Pump_A dies, the event-log lines above, and the node going
-*Degraded*. `raptor run ... -r events -o DIR` writes the whole event
-log of every trial to `DIR/rpt_events_Espresso1.txt`.
+The weak link has moved. The radios were half of the failure rate; now
+they are 7 %. The next step is a better battery or level sensor, not a
+third radio.
 
 .Limits of this model
 [NOTE]
 ====
-The 0.36-vs-0.21 result only holds because Pump_A and Pump_B fail
-*independently* — the engine draws each one's death time from its own
-private stream. Real twin pumps often share a power supply, a water
-line, or a mounting bracket. If a surge fries both pumps at once, that
-shared cause is invisible to this model — it would need dependency
-between the blocks to capture, which this book reaches only in a later
-chapter. Never trust a redundancy number until you have asked what the
-two parts have in common besides the job they share.
+* *Independent failures.* Lightning on the mast, a flood in the cabinet,
+  a failed 12 V supply that feeds both modems, or a vandal can stop both
+  modems. These *common-cause failures* are not in the model, so 0.989
+  for the radios is an upper bound.
+* *Perfect switching.* The model assumes that the logger always finds the
+  modem that works. Real software must detect a dead cellular link, and
+  it can fail or wait too long.
+* *Hidden failure of the backup.* While the cellular modem works, nobody
+  sees a dead satellite modem. It needs a test at each visit, or a regular
+  test message. Without one, the backup can be dead for months.
+* *Both radios on.* An always-on satellite modem adds load to a small
+  solar supply. Real designs often switch it on only to send. A part that
+  is switched on only when needed is a *standby* part; <<ch-standby>>
+  models standby.
 ====
 
-=== Check yourself
+=== Change one thing
 
-[cols="1,4"]
-|===
-|1 |What node rule models "the system works while at least one of its
-two parts works"?
-|2 |Your cart has two pumps AND one boiler. Why did we not put a
-second boiler in?
-|3 |In the event log, what is the difference between a *Degraded* node
-and a *Bad* node?
-|===
+The designers have a second proposal. Fit a second *cellular* modem, on a
+SIM card from a different mobile network, in place of the satellite
+modem. It has the same data as Cell_Modem: mean life 15,000 h. It costs
+$600 fitted and $5 a month. Both kinds of modem last about 5 years.
 
-.Answers
-[%collapsible]
-====
-. A node with k = 1, n = 2 — "need 1 of 2".
-. The boiler is in series: a second boiler would help, but the point
-   of the lesson is the OR node. Also: one boiler, two pumps matches
-   the cart's actual plumbing.
-. *Degraded*: the node lost inputs but still has enough to pass flow.
-   *Bad*: not enough inputs remain; flow stops and the system goes red.
-====
-
-=== Exercise
-
-Make the pumps unequal: set Pump_B's failure Param 1 from `400` to
-`150` (a cheap, weak pump). Predict first: does 500-hour reliability go
-up or down, and by roughly how much? Then run 100 trials and check.
+. Predict: is the gauge with two cellular modems much worse, a little
+  worse, or better than the gauge with the satellite modem?
+. In your copy of Gauge2, select Sat_Modem and set *Mean* to **15000**.
+  The results of the last run are still on screen, so the *Results on
+  screen* window asks what to do. Select *Discard results & edit*.
+. Run the model and read the *Reliability* and *Availability* cards.
 
 .Answer
 [%collapsible]
 ====
-down. A 150-hour pump is near-dead by hour 500
-(survival ≈ 3.6%), so the second pump almost never rescues a season.
-Expect roughly 0.23 to 0.24 (against 0.36 with two good pumps): barely
-more than Pump_A would manage on its own.
+Calculated values; your simulated values differ a little. Option B from
+<<ch-first-model>> (one modem of 30,000 h) is added for comparison.
+
+[cols="3,2,2,2,3,2",options="header"]
+|===
+|Choice |R radios |R gauge |Silent gauge-days a year |Cost a year (40 gauges) |Cost per gauge-day saved
+|One radio (Gauge1) |0.866 |0.750 |about 1,900 |— |—
+|One better modem (option B) |0.931 |0.81 |about 1,450 |about $4,800 |about $11
+|Satellite modem |0.989 |0.856 |about 1,050 |about $14,400 |about $17
+|Second cellular modem |0.982 |0.850 |about 1,080 |about $7,200 |about $9
+|===
+
+The costs do not include the cost of replacing failed modems.
+
+The second cellular modem is almost as good as the satellite modem, for
+half the cost. The satellite modem costs more for each gauge-day saved
+than option B, but it saves almost twice as many gauge-days.
+
+Now look at what the model leaves out. A firmware fault, or a storm that
+stops the mobile network in the valley, can stop two cellular modems
+together. Check first that the
+second network covers the site. In remote valleys, networks often share
+the same masts and the same power at the mast. A dual-SIM modem gives two
+networks, but no protection against a hardware failure. Redundancy with
+two *different* technologies is *diverse* redundancy. Its value is in the
+common causes that the parallel rule ignores.
+
+So tell the manager: "On paper the two choices are nearly equal. The
+satellite modem costs about $7,000 a year more, for protection against
+common causes that this model does not include."
+<<ch-dependency>> shows how to put a shared cause into the model. With the
+same method you can give two cellular modems a common network outage, and
+the difference becomes a number.
 ====
+
+=== Check your understanding
+
+. Two pumps work in parallel, and either one can supply the flow. Each has
+  R = 0.90 for the mission. What is the reliability of the pair?
+. The service fits a *third* radio in parallel: another cellular modem
+  with R = 0.866. What is the reliability of the three radios? Of the
+  gauge?
+. A designer proposes to connect the satellite modem to the cellular
+  modem's antenna, to save money. Why is the parallel drawing then wrong?
+. *In the tool:* in your copy of Gauge2, set Sat_Modem's *Mean* back to
+  **25000**. Then set *Required good (k)* of Either_Radio to **2**.
+  Predict the reliability, then run the model. Is the gauge better or
+  worse than Gauge1?
+. *Stretch:* what mean life must Sat_Modem have for the gauge to reach
+  0.86?
+
+.Answers
+[%collapsible]
+====
+. 1 − 0.10 × 0.10 = 0.99. Each pump has a chance of failure of 0.10, and
+  the pair fails only when both fail.
+. For _n_ parts in parallel, one needed, multiply all the chances of
+  failure:
++
+****
+R = 1 − (1 − R~1~) × (1 − R~2~) × … × (1 − R~n~)
+****
++
+Radios: 1 − 0.134 × 0.134 × 0.083 = 0.9985. Gauge: 0.866 (the other four
+parts) × 0.9985 = 0.865. The third radio adds less than 0.01. The new modem's
+0.866 (Cell_Modem) equals the ceiling, 0.866 (the other four parts), only
+by coincidence.
+. A shared antenna (and its cable) is a part that both radios need. When
+  it fails, both modems are silent. The parallel rule then gives a number
+  that is too good.
+. With k = 2, both modems must work. That is series:
+  0.866 (Cell_Modem) × 0.917 = 0.794 for the radios, and 0.866 (the other
+  four parts) × 0.794 = 0.69 for the gauge. Your simulation gives a value
+  near 0.69. That is *worse* than Gauge1 (0.750), because the gauge now has
+  one more part that must work. The node rule, not the drawing, decides
+  whether two parts are a redundant pair.
+. The radios must reach 0.86 / 0.866 = 0.993. So Sat_Modem must fail with
+  a chance of only (1 − 0.993) / 0.134 = 0.051, which is R = 0.949. Then
+  θ = 2160 / −ln(0.949) ≈ 41,000 h. A modem with a mean life 1.6 times
+  longer adds only 0.004 to the gauge.
+====
+
+=== Going further
+
+==== Write the assumptions on the diagram
+
+Put the assumptions on the diagram with an *annotation*: text or a shape
+that is saved in the model but is not part of the system.
+
+. On the *Model* tab, in the *Annotate* group, select *Text*.
+. Click an empty point near Sat_Modem. Double-click the new text and type
+  a note, for example: "Own antenna and cable. Both modems on all the
+  time. Common cause not modelled."
+. With the text selected, select *Pick on canvas…* in the *Anchor* group
+  of the *Inspector*, and click Sat_Modem. The note now moves with the
+  block.
+
+==== Export the diagram for a report
+
+Select *File → Export…* (kbd:[Ctrl+E]) and select the file type *Diagram
+as SVG* or *Diagram as PNG*. The export shows the level of the diagram
+that is on the canvas, with its annotations.
+
+[source,bash]
+----
+raptor render models/Gauge2.rbds -o gauge2.svg
+----
+
+==== See the node at work
+
+. On the *Results* panel, select the *Event Log* tab.
+. Type **Cell_Modem** into *Filter*.
+. In the *Run* box, select Run 2, Run 3 and so on until the log shows a
+  line `Cell_Modem  Failed`.
+. Clear the filter and read the lines at that time.
+
+At the time of the failure, the node Either_Radio has the state
+*Degraded*: it has lost one of its two paths in, but it needs only one,
+so the gauge still works. If Sat_Modem also fails, the node goes *Bad*
+and the gauge goes silent. The *Detail* column holds short codes for the
+debugger (<<ch-debugger>>).
+
+==== The exact answer from the command line
+
+[source,bash]
+----
+raptor analytic models/Gauge2.rbds
+----
+
+It prints the exact reliability (0.856) and the mean time to failure of
+the whole gauge: about 11,100 h, against 7,500 h for Gauge1.
 
 === What you learned
 
-* Parallel branches plus a "need 1 of n" node give redundancy.
-* Redundancy helps a lot, but never doubles reliability.
-* Nodes re-check themselves after each failure and pass the news on.
+* A *node* splits or joins paths. Its rule *k* is the number of paths in
+  that must work. A new node needs 1.
+* In a *parallel* system, the system works while at least one part works.
+  The unreliabilities multiply: R = 1 − (1 − R~1~)(1 − R~2~).
+* A system that contains a parallel pair can never be more reliable than
+  the parts in series with the pair. Calculate the ceiling first.
+* After a fix, the weak link moves. Find it again.
+* The parallel rule assumes independent failures. Two parts of the same
+  kind share more common causes than two different parts.
 
-Next chapter: what happens to that math when the "backup" secretly
-answers to the primary.
+Next chapter: both modems take their 12 V supply from one DC–DC
+converter. The backup is not as independent as the drawing says.

@@ -260,6 +260,13 @@ image::gauge-results.png[After the run: the Results panel shows the key numbers]
 The *Results* panel opens on the *Overview* tab. Find the *Reliability*
 card. With this file it shows about **0.73**.
 
+[NOTE]
+====
+The *Cores* setting (on the *Simulate* tab, and in the *Run* panel)
+changes which random numbers each trial uses. So your cards can differ a
+little from the numbers in this book, by up to about two standard errors.
+====
+
 The Overview has other cards, such as *Availability* and *MTBDE*, and the
 *Advisor* panel may open beside the canvas. Ignore them for now. Later
 chapters explain them.

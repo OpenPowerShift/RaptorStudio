@@ -137,9 +137,10 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
 
 #: Examples laid out with a fixed Auto Layout *Max band* instead of the
 #: automatic band width. The automatic width folds WindFarm1's flow back
-#: on itself, so the 9-of-12 node and End sit behind the turbine column.
+#: on itself, so the 9-of-12 node and End sit behind the turbine column,
+#: and folds Gauge2 (ch-redundancy) so the radio pair hangs below the row.
 #: The tutorial generator uses the same value.
-MAX_BAND = {"WindFarm1.rbds": 12}
+MAX_BAND = {"WindFarm1.rbds": 12, "Gauge2.rbds": 12}
 
 
 def relayout(path: Path, *, dry_run: bool = False) -> bool:

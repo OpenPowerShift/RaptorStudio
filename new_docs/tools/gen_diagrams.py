@@ -188,6 +188,53 @@ t += (f'<text x="{SW/2}" y="232" text-anchor="middle" font-size="14" fill="#7b24
 svg("series-gauge.svg", DEFS + t, SW, SH)
 
 
+# ------------------------------------------------------- parallel-gauge.svg
+# ch-redundancy: Gauge2. The four power and sensing parts stay in series;
+# the cellular and satellite modems are in parallel between a split node
+# and the 1-of-2 node Either_Radio. 90-day reliability under each name.
+PW, PH = 1000, 340
+t = (f'<text x="{PW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">Parallel: the gauge reports while either modem works</text>')
+cy = 150
+chain = [(70, 112, "Solar_Panel", "0.989"), (204, 146, "Charge_Controller", "0.965"),
+         (372, 90, "Battery", "0.947"), (484, 114, "Level_Logger", "0.958")]
+t += node(34, cy, "S", "#27ae60") + node(PW - 26, cy, "E", "#c0392b")
+t += arrow(50, cy, chain[0][0], cy)
+for (xa, wa, _, _), (xb, _, _, _) in zip(chain, chain[1:]):
+    t += arrow(xa + wa, cy, xb, cy)
+split_x = 622
+t += arrow(chain[-1][0] + chain[-1][1], cy, split_x - 9, cy)
+for x, w_, name, r in chain:
+    t += box(x, cy - 25, w_, 50, name, f"R = {r}", size=13)
+rad_x, rad_w, rad_dy = 660, 116, 50
+trunk = 800
+t += plain(split_x, cy - rad_dy, split_x, cy + rad_dy)
+t += plain(trunk, cy - rad_dy, trunk, cy + rad_dy)
+for dy, name, r in ((-rad_dy, "Cell_Modem", "0.866"), (rad_dy, "Sat_Modem", "0.917")):
+    y = cy + dy
+    t += arrow(split_x, y, rad_x, y) + plain(rad_x + rad_w, y, trunk, y)
+    t += box(rad_x, y - 22, rad_w, 44, name, f"R = {r}", size=13)
+t += f'<circle cx="{split_x}" cy="{cy}" r="9" fill="#fff" stroke="{INK}" stroke-width="2"/>'
+t += (f'<text x="{split_x - 6}" y="{cy + 42}" text-anchor="end" font-size="11" '
+      f'fill="{INK}">Radio_Split</text>')
+# The join node as the canvas draws it: a circle showing its rule, 1/2.
+join_x, join_r = 870, 18
+t += arrow(trunk, cy, join_x - join_r, cy)
+t += (f'<circle cx="{join_x}" cy="{cy}" r="{join_r}" fill="#d5f5e3" stroke="#1e8449" '
+      f'stroke-width="2"/><text x="{join_x}" y="{cy + 4.5}" text-anchor="middle" '
+      f'font-size="13" font-weight="bold" fill="#145a32">1/2</text>')
+t += (f'<text x="{join_x}" y="{cy + 38}" text-anchor="middle" font-size="12" '
+      f'fill="#145a32">Either_Radio</text>'
+      f'<text x="{join_x}" y="{cy + 53}" text-anchor="middle" font-size="11" '
+      f'fill="#145a32">need 1 of 2</text>')
+t += arrow(join_x + join_r, cy, PW - 42, cy)
+t += (f'<text x="{PW/2}" y="268" text-anchor="middle" font-size="14" fill="#145a32">'
+      'R(radios) = 1 − (1 − 0.866) × (1 − 0.917) = 1 − 0.134 × 0.083 ≈ 0.989</text>')
+t += (f'<text x="{PW/2}" y="298" text-anchor="middle" font-size="14" fill="#7b241c">'
+      'R(gauge) = 0.989 × 0.965 × 0.947 × 0.958 × 0.989 ≈ 0.856 at day 90</text>')
+svg("parallel-gauge.svg", DEFS + t, PW, PH)
+
+
 # --------------------------------------------------------- kofn-drone.svg
 KW, KH = 760, 400
 t = f'<text x="{KW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="{INK}">Vote (4 of 6): lose two motors, keep flying</text>'
