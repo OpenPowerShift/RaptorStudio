@@ -235,6 +235,86 @@ t += (f'<text x="{PW/2}" y="298" text-anchor="middle" font-size="14" fill="#7b24
 svg("parallel-gauge.svg", DEFS + t, PW, PH)
 
 
+# ---------------------------------------------------- shared-converter.svg
+# ch-dependency: the same gauge drawn twice. The four series parts are one
+# box (their product, 0.866). Top: the colleague's drawing, with the DC-DC
+# converter inside the cellular branch only, so the satellite modem seems
+# not to need it. Bottom: the honest drawing, the converter in series.
+CW, CH = 900, 520
+RED, GREEN = "#7b241c", "#145a32"
+
+
+def join_node(x, y, r=17):
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="#d5f5e3" stroke="#1e8449" '
+            f'stroke-width="2"/><text x="{x}" y="{y + 4.5}" text-anchor="middle" '
+            f'font-size="12" font-weight="bold" fill="{GREEN}">1/2</text>')
+
+
+def split_node(x, y):
+    return f'<circle cx="{x}" cy="{y}" r="8" fill="#fff" stroke="{INK}" stroke-width="2"/>'
+
+
+def gauge_row(cy, converter_in_series):
+    out = node(34, cy, "S", "#27ae60") + node(CW - 26, cy, "E", "#c0392b")
+    four_x, four_w = 68, 150
+    out += arrow(50, cy, four_x, cy)
+    out += box(four_x, cy - 25, four_w, 50, "Other four parts", "R = 0.866", size=13)
+    x = four_x + four_w
+    conv_w = 140
+    if converter_in_series:
+        conv_x = x + 34
+        out += arrow(x, cy, conv_x, cy)
+        out += box(conv_x, cy - 25, conv_w, 50, "DC_DC_Converter", "R = 0.958",
+                   fill="#fdebd0", edge="#b9770e", size=12)
+        x = conv_x + conv_w
+    split_x = x + 40
+    out += arrow(x, cy, split_x - 8, cy) + split_node(split_x, cy)
+    dy = 48
+    out += plain(split_x, cy - dy, split_x, cy - 8) + plain(split_x, cy + 8, split_x, cy + dy)
+    join_x = CW - 110
+    trunk = join_x - 50
+    out += plain(trunk, cy - dy, trunk, cy + dy)
+    rad_w = 112
+    rad_x = trunk - 30 - rad_w
+    top = cy - dy
+    if not converter_in_series:
+        conv_x = split_x + 30
+        out += arrow(split_x, top, conv_x, top)
+        out += box(conv_x, top - 21, conv_w, 42, "DC_DC_Converter", "R = 0.958",
+                   fill="#fdebd0", edge="#b9770e", size=12)
+        out += arrow(conv_x + conv_w, top, rad_x, top)
+    else:
+        out += arrow(split_x, top, rad_x, top)
+    out += box(rad_x, top - 21, rad_w, 42, "Cell_Modem", "R = 0.866", size=12)
+    out += plain(rad_x + rad_w, top, trunk, top)
+    bot = cy + dy
+    out += arrow(split_x, bot, rad_x, bot)
+    out += box(rad_x, bot - 21, rad_w, 42, "Sat_Modem", "R = 0.917", size=12)
+    out += plain(rad_x + rad_w, bot, trunk, bot)
+    out += arrow(trunk, cy, join_x - 17, cy) + join_node(join_x, cy)
+    out += arrow(join_x + 17, cy, CW - 42, cy)
+    return out
+
+
+t = (f'<text x="{CW/2}" y="32" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">One converter feeds both modems: two drawings</text>')
+t += (f'<text x="24" y="66" font-size="14" font-weight="bold" fill="{RED}">'
+      'Wrong: the converter drawn in the cellular branch only</text>')
+t += gauge_row(140, converter_in_series=False)
+t += (f'<text x="{CW/2}" y="232" text-anchor="middle" font-size="14" fill="{RED}">'
+      'R = 0.866 × (1 − (1 − 0.866 × 0.958) × (1 − 0.917)) ≈ 0.854: '
+      'the satellite modem seems to cover a dead converter</text>')
+t += f'<line x1="24" y1="262" x2="{CW - 24}" y2="262" stroke="#d5d8dc" stroke-width="1.5"/>'
+t += (f'<text x="24" y="296" font-size="14" font-weight="bold" fill="{GREEN}">'
+      'Honest: the converter in series, because both modems need it</text>')
+t += gauge_row(370, converter_in_series=True)
+t += (f'<text x="{CW/2}" y="462" text-anchor="middle" font-size="14" fill="{GREEN}">'
+      'R = 0.866 × 0.958 × (1 − 0.134 × 0.083) ≈ 0.820</text>')
+t += (f'<text x="{CW/2}" y="492" text-anchor="middle" font-size="13" fill="{INK}">'
+      'A dead converter silences both modems. Only the bottom drawing says so.</text>')
+svg("shared-converter.svg", DEFS + t, CW, CH)
+
+
 # --------------------------------------------------------- kofn-drone.svg
 KW, KH = 760, 400
 t = f'<text x="{KW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="{INK}">Vote (4 of 6): lose two motors, keep flying</text>'

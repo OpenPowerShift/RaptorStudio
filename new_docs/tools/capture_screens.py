@@ -233,40 +233,6 @@ trials(1000)
 run()
 shot("windfarm-results")
 
-# 8. ch-dependency: Pump_B's dependency badge, hovered, showing the
-# dashed connector to Pump_A (block ids 2 and 1 -- see gen_models.py's
-# espresso_dep()). Zoomed and recentred on the pair so the badge glyph
-# and the connector are both legible at book image size.
-try:
-    w._clear_results_action.trigger()  # reclaim canvas height from WindFarm1's run
-except Exception as e:
-    print("clear results skip:", e)
-load("EspressoDep1")
-v = w._diagram_dock.view
-pump_a_item = v._block_items.get(1)
-pump_b_item = v._block_items.get(2)
-if pump_a_item is not None and pump_b_item is not None:
-    v._on_dep_hover(pump_b_item, True)
-    app.processEvents()
-    w._fit_action.trigger()
-    app.processEvents()
-    from PySide6.QtCore import QPointF
-    mid = QPointF((pump_a_item.pos().x() + pump_b_item.pos().x()) / 2,
-                  (pump_a_item.pos().y() + pump_b_item.pos().y()) / 2)
-    v.scale(1.4, 1.4)
-    v.centerOn(mid)
-    # Zoomed in on purpose, so the app rightly shows the minimap -- over
-    # Pump_B. This close-up is about the badge, not navigation: hide the
-    # minimap (and pause its poll, which would re-show it) for this shot.
-    _mm = w._diagram_dock._minimap
-    _mm._timer.stop()
-    _mm.setVisible(False)
-    app.processEvents()
-    shot("espressodep-badge")
-    _mm._timer.start()
-else:
-    print("espressodep-badge skip: block items not found")
-
 # 9. ch-events: five Shell hexagons feeding a need-3-of-5 vote node.
 load("FinaleShow1")
 shot("finale-loaded")
@@ -431,6 +397,89 @@ app.processEvents()
 shot("fev-panel")
 w._leave_fev()
 app.processEvents()
+
+# 34-36. ch-dependency: the river gauge whose two modems share one DC-DC
+# converter. Kept last: the Advisor shot opens the Advisor dock, which
+# must not change the shots above.
+def _settle(sec):
+    import time
+    deadline = time.monotonic() + sec
+    while time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.02)
+
+
+def _zoom_on(view, names, factor=1.8):
+    """Zoom the canvas on the named blocks, with the minimap hidden (it
+    would cover them)."""
+    from PySide6.QtCore import QPointF
+    items = [it for bid, it in view._block_items.items()
+             if view.blocks[bid].name in names]
+    view.scale(factor, factor)
+    view.centerOn(QPointF(sum(i.pos().x() for i in items) / len(items),
+                          sum(i.pos().y() for i in items) / len(items)))
+    mm = w._diagram_dock._minimap
+    mm._timer.stop()
+    mm.setVisible(False)
+    app.processEvents()
+    return mm
+
+
+# 34. The colleague's drawing in Failure Effects View: DC_DC_Converter
+# failed, the gauge only Yellow (the satellite modem seems to carry on).
+# The shots above leave the docks rearranged (the Advisor, which an
+# earlier run opened, and the Failure Effects panel split the right-hand
+# column): put back the first-launch layout and close the Advisor, so the
+# Inspector and the Failure Effects panel have the full height.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Gauge3Wrong")
+tab("_debug_page_index")
+w._enter_fev()
+app.processEvents()
+_conv = next(bid for bid, b in w._fev.model.blocks_by_id.items()
+             if b.name == "DC_DC_Converter")
+w._fev_apply("fail", "block", _conv, "DC_DC_Converter")
+app.processEvents()
+_mm = _zoom_on(w._diagram_dock.view, {"DC_DC_Converter", "Cell_Modem", "Sat_Modem"})
+shot("gauge3wrong-fev")
+_mm._timer.start()
+w._leave_fev()
+app.processEvents()
+
+# 35. Gauge3Dep: Sat_Modem selected, its Deps tab, and the dashed
+# connector from its dependency badge to DC_DC_Converter.
+load("Gauge3Dep")
+v = w._diagram_dock.view
+_sat = next(it for bid, it in v._block_items.items()
+            if v.blocks[bid].name == "Sat_Modem")
+v.scene().clearSelection()
+_sat.setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Deps" in _tabs.tabText(i)))
+_settle(0.5)
+v._on_dep_hover(_sat, True)
+_mm = _zoom_on(v, {"DC_DC_Converter", "Cell_Modem", "Sat_Modem"})
+shot("gauge3dep-deps")
+_mm._timer.start()
+v._on_dep_hover(_sat, False)
+v.scene().clearSelection()
+
+# 36. Going further: a copy of Gauge3 with Sat_Modem made dependent on
+# Cell_Modem (block 7 on block 6), and the Advisor's static warning.
+load("Gauge3")
+w._inspector.block_dep_master_changed.emit(7, 6, "RBDBlock")
+_settle(1.0)
+w._show_advisor()
+w._refresh_advisor()
+w._inspector_dock.hide()        # the Advisor gets the right-hand column
+_settle(0.5)
+shot("gauge3-advisor-warning")
+w._inspector_dock.show()
 
 if CHECK:
     stale = []

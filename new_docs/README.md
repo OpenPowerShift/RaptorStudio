@@ -120,10 +120,14 @@ as "about", never as exact:
 | Lantern1 | reliability @48 h | ≈ 0.38 |
 | Gauge1 | reliability @2160 h (1000 runs) | ≈ 0.73 (exact 0.750) |
 | Gauge2 | reliability / availability @2160 h (1000 runs) | ≈ 0.86 (exact 0.856; radios 1 of 2 ≈ 0.989) / ≈ 0.93 (calc 0.928) |
+| Gauge3Wrong | reliability @2160 h (1000 runs) | ≈ 0.85 (exact 0.854: converter drawn in the cellular branch only; also the model of option B, satellite modem fed from the battery) |
+| Gauge3 | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820 = 0.866 × 0.958 × 0.989; calc availability 0.909, ≈ 1,330 silent gauge-days a year) |
+| Gauge3Dep | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820), identical to Gauge3 run for run (Sat_Modem dependent on DC_DC_Converter, 100 % Idle; `raptor analytic` refuses the dependency) |
+| Gauge3Mast / Gauge3TwoCell | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.813) / ≈ 0.72 (exact 0.720): a shared valley mast (17,520 h, no repair) priced for the satellite design and for two cellular modems; reliability = chance of at least one gap > 6 h in 90 days; do not read availability (the real mast repairs itself) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |
 | Espresso1 | reliability @500 h | ≈ 0.36 |
-| EspressoDep1 | reliability @500 h | ≈ 0.21 (collapses to the single-pump figure — see ch-dependency) |
+| EspressoDep1 | reliability @500 h | ≈ 0.21 (collapses to the single-pump figure; a test fixture since ch-dependency moved to Gauge3) |
 | Drone1 | reliability @48 h | ≈ 0.59 |
 | FinaleShow1 | reliability (need 3 of 5, p=0.8 each) | ≈ 0.94 (analytic 0.94208; Availability always 1.000, MTBDE/MDT N/A — see ch-events) |
 | CarWash1 | availability / dependability @480 min (1000 runs) | ≈ 0.70 / ≈ 0.98 (Reliability is NOT trustworthy for this model — see ch-phasing's Limits box) |
