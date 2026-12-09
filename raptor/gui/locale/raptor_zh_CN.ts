@@ -2021,6 +2021,10 @@
       <translation>动画已关闭 — 运行将以全速进行</translation>
     </message>
     <message>
+      <source>Stopping ({threads})</source>
+      <translation>正在停止（{threads}）</translation>
+    </message>
+    <message>
       <source>Simulation Failed</source>
       <translation>仿真失败</translation>
     </message>
@@ -2049,6 +2053,14 @@
       <translation>速度：最大</translation>
     </message>
     <message>
+      <source>Paused ({threads})</source>
+      <translation>已暂停（{threads}）</translation>
+    </message>
+    <message>
+      <source>Running ({threads})</source>
+      <translation>正在运行（{threads}）</translation>
+    </message>
+    <message>
       <source>Out of Disk Space</source>
       <translation>磁盘空间不足</translation>
     </message>
@@ -2059,6 +2071,10 @@
     <message>
       <source>Stopped before any run completed — no results</source>
       <translation>在任何运行完成之前已停止 — 无结果</translation>
+    </message>
+    <message>
+      <source>{now} of {pool} cores</source>
+      <translation>{pool} 个核心中的 {now} 个</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
@@ -2191,6 +2207,10 @@
     <message>
       <source>Today %1</source>
       <translation>今天 %1</translation>
+    </message>
+    <message>
+      <source>its shortcut</source>
+      <translation>其快捷键</translation>
     </message>
     <message>
       <source>Trials (replications) at every point</source>
@@ -4189,8 +4209,68 @@
       <translation>布局已重置</translation>
     </message>
     <message>
+      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
+      <translation>离对角线越远，说明停机时间高估或低估了它造成的能量损失。</translation>
+    </message>
+    <message>
+      <source>Where the downtime goes</source>
+      <translation>停机时间去向</translation>
+    </message>
+    <message>
+      <source>What starts the outages (share of system downtime)</source>
+      <translation>停运的起因（占系统停机时间的比例）</translation>
+    </message>
+    <message>
+      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
+      <translation>逐期观察：糟糕时期的样子（线 = 典型值，带 = 80% 和 90% 区间，点 = 最差值）</translation>
+    </message>
+    <message>
+      <source>share of downtime →</source>
+      <translation>停机时间占比 →</translation>
+    </message>
+    <message>
+      <source>share of lost capacity →</source>
+      <translation>容量损失占比 →</translation>
+    </message>
+    <message>
+      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
+      <translation>停运的形态（起始于 → 然后 → 然后；高度 = 停机时间占比）</translation>
+    </message>
+    <message>
+      <source>Who loses the capacity, not just the uptime</source>
+      <translation>谁损失了容量，而不仅仅是运行时间</translation>
+    </message>
+    <message>
+      <source>share of the lost flow</source>
+      <translation>损失流量的占比</translation>
+    </message>
+    <message>
+      <source>some of it lost through blocks that depend on it</source>
+      <translation>其中一部分通过依赖它的块损失</translation>
+    </message>
+    <message>
+      <source>shared in proportion among the failed elements</source>
+      <translation>在故障元素之间按比例分摊</translation>
+    </message>
+    <message>
+      <source>each element's own effect</source>
+      <translation>每个元素自身的影响</translation>
+    </message>
+    <message>
+      <source>all to the first element to fail</source>
+      <translation>全部归因于第一个故障元素</translation>
+    </message>
+    <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>批次仍在运行：停机因素会在每次运行完成时计算，并在运行期间填入此处。</translation>
+    </message>
+    <message>
+      <source> ({how})</source>
+      <translation>（{how}）</translation>
+    </message>
+    <message>
+      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
+      <translation>{runs} 次运行 · 每次运行平均停机 {time} {unit}，平均每次 {outages} 次停机 · 误差条为 ± 2 个标准误</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -6159,6 +6239,18 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>实时事件日志</translation>
     </message>
     <message>
+      <source> (finished)</source>
+      <translation>（已完成）</translation>
+    </message>
+    <message>
+      <source> (stepping)</source>
+      <translation>（单步执行中）</translation>
+    </message>
+    <message>
+      <source>Run {number} of {total}</source>
+      <translation>第 {number} 次运行，共 {total} 次</translation>
+    </message>
+    <message>
       <source>Fine Move Up</source>
       <translation>微移向上</translation>
     </message>
@@ -6915,6 +7007,10 @@ Continue?</source>
       <translation>单次运行停机时间</translation>
     </message>
     <message>
+      <source>about once per run</source>
+      <translation>每次运行约一次</translation>
+    </message>
+    <message>
       <source>No results yet — click Run (F5).</source>
       <translation>尚无结果——单击运行 (F5)。</translation>
     </message>
@@ -7003,6 +7099,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>例如 Failed、块名称…</translation>
     </message>
     <message>
+      <source>about {count} times per run</source>
+      <translation>每次运行约 {count} 次</translation>
+    </message>
+    <message>
+      <source>min {low} · max {high}</source>
+      <translation>最小 {low} · 最大 {high}</translation>
+    </message>
+    <message>
       <source>Importance</source>
       <translation>重要度</translation>
     </message>
@@ -7027,8 +7131,36 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>没有运行清单——此结果集的设置未被记录。</translation>
     </message>
     <message>
+      <source>run settings recorded</source>
+      <translation>已记录运行设置</translation>
+    </message>
+    <message>
       <source>Run the simulation to see the summary.</source>
       <translation>运行仿真以查看摘要。</translation>
+    </message>
+    <message>
+      <source>Fully working</source>
+      <translation>完全运行</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>降级</translation>
+    </message>
+    <message>
+      <source>Fully down</source>
+      <translation>完全停机</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation>（任务时间）</translation>
+    </message>
+    <message>
+      <source>Complete</source>
+      <translation>完成</translation>
+    </message>
+    <message>
+      <source>about once every {count:,} runs</source>
+      <translation>大约每 {count:,} 次运行一次</translation>
     </message>
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
@@ -7039,12 +7171,124 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>本次运行没有可显示的事件。</translation>
     </message>
     <message>
+      <source>sequential streams</source>
+      <translation>顺序流</translation>
+    </message>
+    <message>
+      <source>model: {name}</source>
+      <translation>模型：{name}</translation>
+    </message>
+    <message>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>每次运行仿真了 {time}{unit}。</translation>
+    </message>
+    <message>
+      <source>{count} run</source>
+      <translation>{count} 次运行</translation>
+    </message>
+    <message>
+      <source>{count} runs</source>
+      <translation>{count} 次运行</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>任何运行中系统都未完全停机。</translation>
+    </message>
+    <message>
+      <source>Run {count} of {total} complete</source>
+      <translation>已完成 {count}/{total} 次运行</translation>
+    </message>
+    <message>
+      <source>{runs} of {time}{unit} each</source>
+      <translation>{runs}，每次 {time}{unit}</translation>
+    </message>
+    <message>
+      <source>Run {number}</source>
+      <translation>第 {number} 次运行</translation>
+    </message>
+    <message>
+      <source>analyses: {what}</source>
+      <translation>分析：{what}</translation>
+    </message>
+    <message>
+      <source>parallel streams</source>
+      <translation>并行流</translation>
+    </message>
+    <message>
+      <source>seed {seed}</source>
+      <translation>种子 {seed}</translation>
+    </message>
+    <message>
+      <source>   (model {model}, run {run})</source>
+      <translation>   （模型 {model}，运行 {run}）</translation>
+    </message>
+    <message>
+      <source>   (model {model})</source>
+      <translation>   （模型 {model}）</translation>
+    </message>
+    <message>
+      <source>engine: {version}</source>
+      <translation>引擎：{version}</translation>
+    </message>
+    <message>
+      <source>seeds: {strategy}</source>
+      <translation>种子：{strategy}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>在 {runs}中，系统在 {green} 的时间里完全运行，在 {yellow} 的时间里仍部分工作但已降级，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>在 {runs}中，系统在 {green} 的时间里在运行，在 {red} 的时间里完全停机。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — 大约每 {every}{unit} 的运行时间发生一次</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>系统完全停机的频率为{how}{between}。</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>没有系统故障的运行（可靠性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>{state}{suffix}: {percent}% of the time</source>
+      <translation>{state}{suffix}：{percent}% 的时间</translation>
+    </message>
+    <message>
+      <source>{runs}, {time}{unit} each on average</source>
+      <translation>{runs}，平均每次 {time}{unit}</translation>
+    </message>
+    <message>
       <source>{n:,} trial</source>
       <translation>{n:,} 次试验</translation>
     </message>
     <message>
       <source>{n:,} trials</source>
       <translation>{n:,} 次试验</translation>
+    </message>
+    <message>
+      <source>stop: {what} at {value}</source>
+      <translation>停止条件：{what}，{value}</translation>
+    </message>
+    <message>
+      <source>stop: {what}</source>
+      <translation>停止条件：{what}</translation>
+    </message>
+    <message>
+      <source>recorded: {what}</source>
+      <translation>记录：{what}</translation>
+    </message>
+    <message>
+      <source>{count} streams</source>
+      <translation>{count} 个流</translation>
+    </message>
+    <message>
+      <source>…{count} more</source>
+      <translation>…还有 {count} 项</translation>
     </message>
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
@@ -7697,6 +7941,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>t =</translation>
     </message>
     <message>
+      <source>{current} of {total}</source>
+      <translation>{current} / {total}</translation>
+    </message>
+    <message>
       <source>run complete</source>
       <translation>运行完成</translation>
     </message>
@@ -8211,10 +8459,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Done</source>
       <translation>已完成</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>降级</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -9841,6 +10085,104 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Unknown distribution code #%1 — showing the first entry instead. Saving will replace it.</source>
       <translation>未知分布代码 #%1——改为显示第一项。保存时将替换它。</translation>
+    </message>
+    <message>
+      <source>fraction of time working (full precision)</source>
+      <translation>工作时间占比（完整精度）</translation>
+    </message>
+    <message>
+      <source>average of each run's time between outages</source>
+      <translation>各次运行停运间隔的平均值</translation>
+    </message>
+    <message>
+      <source>avg. time fully down</source>
+      <translation>完全停机的平均时间</translation>
+    </message>
+    <message>
+      <source>avg. time between maintenance</source>
+      <translation>维修间隔平均值</translation>
+    </message>
+    <message>
+      <source>avg. maintenance duration</source>
+      <translation>平均维修持续时间</translation>
+    </message>
+    <message>
+      <source>full failures per run</source>
+      <translation>每次运行的系统故障数</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>系统故障</translation>
+    </message>
+    <message>
+      <source>&gt; rough estimate: not every run gave a value</source>
+      <translation>&gt; 粗略估计：并非每次运行都提供了值</translation>
+    </message>
+    <message>
+      <source>Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>注：标有大于号的参数很可能是较差的估计值。</translation>
+    </message>
+    <message>
+      <source>Note: Some parameter calculations are based on less than the specified number of trials.</source>
+      <translation>注：某些参数计算所依据的试验次数少于指定次数。</translation>
+    </message>
+    <message>
+      <source>some runs had no downing event — the system stayed up for the whole run — so the true value is at least this large.</source>
+      <translation>有些运行没有发生停运事件——系统在整个运行期间保持运行——因此真实值至少为此值。</translation>
+    </message>
+    <message>
+      <source>some runs had no maintenance event, so the true value is at least this large.</source>
+      <translation>有些运行没有发生维修事件，因此真实值至少为此值。</translation>
+    </message>
+    <message>
+      <source>some runs produced no value for this measure, so the true value is at least this large.</source>
+      <translation>有些运行没有为此指标提供值，因此真实值至少为此值。</translation>
+    </message>
+    <message>
+      <source>"&gt;" marks a rough estimate: some runs gave no value for this measure (for example, the system never went fully down in them), so the average comes from fewer runs than were simulated, or from a fallback. Run more trials, or a longer run, for a firmer figure.
+
+Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>“&gt;”表示粗略估计：有些运行没有为此指标提供值（例如系统在这些运行中从未完全停机），因此平均值所依据的运行次数少于模拟次数，或来自备用值。请增加试验次数或延长运行时间，以获得更可靠的数字。
+
+注：标有大于号的参数很可能是较差的估计量。</translation>
+    </message>
+    <message>
+      <source>Click a Block or Node row to select it on the diagram.
+Colours: green = working · amber = degraded/standby · red = failed/down.</source>
+      <translation>单击“块”或“节点”行可在图上选择它。
+颜色：绿色 = 运行中 · 琥珀色 = 降级/待机 · 红色 = 故障/停机。</translation>
+    </message>
+    <message>
+      <source>Every required path is working</source>
+      <translation>所有必需的路径都正常工作</translation>
+    </message>
+    <message>
+      <source>The system is degraded: enough is working to stay up</source>
+      <translation>系统已降级：仍有足够多的部分在运行以维持系统</translation>
+    </message>
+    <message>
+      <source>The system is fully down</source>
+      <translation>系统完全停机</translation>
+    </message>
+    <message>
+      <source>No failed, induced, idle, PM, cut or linked elements</source>
+      <translation>没有故障、诱发故障、空闲、PM、切断或链接的元素</translation>
+    </message>
+    <message>
+      <source>No down or degraded nodes/subsystems</source>
+      <translation>没有停机或降级的节点/子系统</translation>
+    </message>
+    <message>
+      <source>The system never went Red in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>在 {runs:,} 次运行中系统从未变为红色，但仍有部分需求未得到满足：容量损失如下。</translation>
+    </message>
+    <message>
+      <source>No system outage occurred in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 次运行中未发生系统停运，因此没有可解释的停机时间。</translation>
+    </message>
+    <message>
+      <source>Working out the downtime drivers was cancelled. Open this tab again to work them out from the event log this run recorded.</source>
+      <translation>停机主因计算已取消。再次打开此选项卡，即可根据本次运行记录的事件日志进行计算。</translation>
     </message>
     <message>
       <source>This block draws from a spare pool -- its cost comes from the POOL's own fields (Spares tab -&gt; Manage Spare Pools…), not this one.</source>
@@ -12665,6 +13007,182 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Needs the Cost analysis, under Results to calculate. Off: the cost-over-time chart (Charts) will be empty.</source>
       <translation>需要“要计算的结果”中的成本分析。关闭时：随时间变化的成本图表（图表）将为空。</translation>
+    </message>
+    <message>
+      <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
+      <translation>按 {shortcut} 并输入你想做的事：按名称查找功能区中的每个命令，用方向键选择。</translation>
+    </message>
+    <message>
+      <source>An .rbds keeps the model only. Save as .rbdz to keep results, and results with every saved version.</source>
+      <translation>.rbds 仅保留模型。另存为 .rbdz 可保留结果，并保留每个已保存版本的结果。</translation>
+    </message>
+    <message>
+      <source>Right-click a block, event or hierarchy ▸ Out of Service to cut it (down all run) or link it (never fails) for a what-if, without touching its data. Every result then says so.</source>
+      <translation>右键单击块、事件或层级 ▸ Out of Service，可在不改动数据的情况下，为假设分析将其切断（整个运行期间停机）或链接（永不故障）。之后所有结果都会注明这一点。</translation>
+    </message>
+    <message>
+      <source>What If compares changes against your model with the same random numbers, pair by pair, so a small difference is a real one.</source>
+      <translation>“假设分析”使用相同的随机数逐对比较更改与模型，因此很小的差异也是真实差异。</translation>
+    </message>
+    <message>
+      <source>Not sure how many trials are enough? Trials to Precision keeps running until the answer is as tight as you ask for.</source>
+      <translation>不确定多少次试验才够？“试验次数到精度”会持续运行，直到答案达到你要求的精度。</translation>
+    </message>
+    <message>
+      <source>Recommend tries a tested change for each block that drives downtime and tells you what each one would gain.</source>
+      <translation>“推荐”会为每个导致停机时间的块尝试一项经过验证的更改，并告诉你每项更改能带来多少收益。</translation>
+    </message>
+    <message>
+      <source>Sensitivity shows which inputs move the answer most, so you know which numbers are worth getting right.</source>
+      <translation>“敏感性”显示哪些输入对答案影响最大，让你知道哪些数值值得弄准。</translation>
+    </message>
+    <message>
+      <source>Export ({shortcut}) saves the report, the tables or the diagram from one window: pick PDF, Excel, OpenDocument, SVG or PNG.</source>
+      <translation>“导出” ({shortcut}) 在一个窗口中保存报告、表格或图：可选择 PDF、Excel、OpenDocument、SVG 或 PNG。</translation>
+    </message>
+    <message>
+      <source>After a run, Show on Canvas colours the diagram by a result. Hierarchies take the total of what is inside them, so the costliest group stands out before you open it.</source>
+      <translation>运行后，“在画布上显示”会按结果给图上色。层级会汇总其中的元素，因此最昂贵的组会在展开前就凸显出来。</translation>
+    </message>
+    <message>
+      <source>On the run-to-run chart, drag across a stretch of time to zoom into it, hover to read who is down, and double-click to zoom out.</source>
+      <translation>在逐次运行图表上，拖动一段时间范围可放大，悬停可查看谁处于停机状态，双击可缩小。</translation>
+    </message>
+    <message>
+      <source>The Advisor finds likely mistakes as you build. Ignore a finding with a reason and it is kept with the model, so the next person knows why.</source>
+      <translation>Advisor 会在你建模时发现可能的错误。填写理由忽略某个发现项后，它会随模型保存，让下一个人知道原因。</translation>
+    </message>
+    <message>
+      <source>Right-click a block ▸ Duplicate ▸ Duplicate in Parallel adds a redundant copy, with the split and join nodes it needs.</source>
+      <translation>右键单击块 ▸ 创建副本 ▸ 并联创建副本可添加冗余副本，并附带所需的分流和汇合节点。</translation>
+    </message>
+    <message>
+      <source>Select a block and press Space: Quick Add repeats it in series, or in parallel as 1 of 2, 2 of 3 or 1 of 3, wired in where it is.</source>
+      <translation>选择一个块并按空格键：“快速添加”会按串联重复它，或按并联添加为 2 中取 1、3 中取 2、3 中取 1，并接入原位置。</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy saves one hierarchy as a model of its own, to check that part on its own.</source>
+      <translation>“提取层级”会将一个层级保存为独立模型，以便单独检查该部分。</translation>
+    </message>
+    <message>
+      <source>Compare two result sets side by side, or two models with Diff, to see exactly what a change did.</source>
+      <translation>并排比较两组结果，或用“差异”比较两个模型，准确查看某项更改造成了什么影响。</translation>
+    </message>
+    <message>
+      <source>Press Alt to see a key for every ribbon button, and {shortcut} for the full list of shortcuts.</source>
+      <translation>按 Alt 可查看每个功能区按钮的按键，按 {shortcut} 可查看完整快捷键列表。</translation>
+    </message>
+    <message>
+      <source>Your first model: parts in series</source>
+      <translation>你的第一个模型：串联部件</translation>
+    </message>
+    <message>
+      <source>Redundancy: two pumps are better than one</source>
+      <translation>冗余：两台泵胜过一台</translation>
+    </message>
+    <message>
+      <source>Voting: survive losing motors</source>
+      <translation>表决：在失去电机时仍能运行</translation>
+    </message>
+    <message>
+      <source>Cold standby: the second oven</source>
+      <translation>冷待机：第二台烤箱</translation>
+    </message>
+    <message>
+      <source>Capacity: flow through the network</source>
+      <translation>容量：网络中的流量</translation>
+    </message>
+    <message>
+      <source>Generators, UPS and PM; every figure from Rates</source>
+      <translation>发电机、UPS 和 PM；所有数字均来自速率库</translation>
+    </message>
+    <message>
+      <source>Four stages, voting pumps, shared spare motors</source>
+      <translation>四个阶段、表决泵、共享备用电机</translation>
+    </message>
+    <message>
+      <source>Power, cooling and IT halls with pooled CRAC spares</source>
+      <translation>电力、冷却和 IT 机房，共享 CRAC 备件池</translation>
+    </message>
+    <message>
+      <source>Phases change what is needed: both engines for take-off</source>
+      <translation>阶段改变所需条件：起飞时需要两台发动机</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the baseline with no schedule</source>
+      <translation>预防性维修：无计划的基线</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the same engine on a PM plan</source>
+      <translation>预防性维修：同一发动机采用 PM 计划</translation>
+    </message>
+    <message>
+      <source>Phasing: different reliability in each wash cycle</source>
+      <translation>阶段：每个洗涤循环的可靠性不同</translation>
+    </message>
+    <message>
+      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
+      <translation>层级：电力、冷却和 IT 作为独立子系统</translation>
+    </message>
+    <message>
+      <source>Dependencies: a barista failure idles the machine</source>
+      <translation>依赖关系：咖啡师故障会使机器空闲</translation>
+    </message>
+    <message>
+      <source>Events: a one-shot mission event with a probability</source>
+      <translation>事件：带概率的一次性任务事件</translation>
+    </message>
+    <message>
+      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
+      <translation>阶段、层级、冷待机和调度事件共同作用</translation>
+    </message>
+    <message>
+      <source>Transients: Weibull wear-out and a statistics start time</source>
+      <translation>瞬态：威布尔磨损和统计开始时间</translation>
+    </message>
+    <message>
+      <source>Spares and resource limits in a long series line</source>
+      <translation>长串联生产线中的备件和资源限制</translation>
+    </message>
+    <message>
+      <source>The same line after an ops review and spares changes</source>
+      <translation>经过运营审查和备件调整后的同一生产线</translation>
+    </message>
+    <message>
+      <source>Custom sparing: stock, replenishment and emergency shipping</source>
+      <translation>自定义备件配置：库存、补货和紧急运输</translation>
+    </message>
+    <message>
+      <source>Distributions: a constant life, no spread</source>
+      <translation>分布：恒定寿命，无离散度</translation>
+    </message>
+    <message>
+      <source>Distributions: constant failure rate, wide spread</source>
+      <translation>分布：恒定失效率，离散度较大</translation>
+    </message>
+    <message>
+      <source>Distributions: wear-out with shape and scale</source>
+      <translation>分布：带形状和尺度的磨损</translation>
+    </message>
+    <message>
+      <source>Hierarchies: subsystems inside the vehicle</source>
+      <translation>层级：车辆内部的子系统</translation>
+    </message>
+    <message>
+      <source>The same van without hierarchy, for comparison</source>
+      <translation>不带层级的同一辆厢式车，用于比较</translation>
+    </message>
+    <message>
+      <source>Repair laws: different repair distributions by failure</source>
+      <translation>修复规律：不同故障采用不同修复分布</translation>
+    </message>
+    <message>
+      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
+      <translation>成本分析：采购、修复、停机时间和损失流量</translation>
+    </message>
+    <message>
+      <source>chance of no outage of any kind, planned maintenance included</source>
+      <translation>不发生任何类型停运的概率，包括计划维修</translation>
     </message>
     <message>
       <source>Failure params:</source>

@@ -9,6 +9,7 @@ from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
 
 from raptor.gui.ui.qtcompat import req
 
+from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
 import threading
@@ -702,8 +703,16 @@ class BackgroundRunMixin(_Base):
             pool = state.get("workers", 1)
             now = state.get("workers_now", pool)
             threads = (self._threads_label(pool) if now >= pool else
-                       f"{now} of {pool} cores")
+                       i18n.tr("{now} of {pool} cores").format(
+                           now=now, pool=pool))
             self._track_paused_eta(paused)
+            if stopping:
+                mode = i18n.tr("Stopping ({threads})")
+            elif paused:
+                mode = i18n.tr("Paused ({threads})")
+            else:
+                mode = i18n.tr("Running ({threads})")
+            mode = mode.format(threads=i18n.translate_source(threads))
             # Only repaint when the count (or paused state) actually
             # changed -- the poll runs at 10 Hz and would otherwise
             # rewrite the same status text many times per batch.
@@ -716,14 +725,11 @@ class BackgroundRunMixin(_Base):
                 # batch is not the user's concern, and "Background (8
                 # cores) (PAUSED)" crowded the readouts on a 1280 px window.
                 self._show_run_clock(
-                    f"{'Stopping' if stopping else 'Paused' if paused else 'Running'} ({threads})",
-                    min(done + 1, total), total, done=done, t=t)
+                    mode, min(done + 1, total), total, done=done, t=t)
                 self._bg_last_progress = key
             elif key != getattr(self, "_bg_last_progress", None):
                 self._bg_last_progress = key
-                self._show_run_clock(
-                    f"{'Stopping' if stopping else 'Paused' if paused else 'Running'} ({threads})",
-                    done, total, complete=True)
+                self._show_run_clock(mode, done, total, complete=True)
             if (done, total) != getattr(self, "_bg_last_bar", None):
                 self._bg_last_bar = (done, total)
                 pct = 100 * done // max(total, 1)

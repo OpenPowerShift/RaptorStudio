@@ -184,7 +184,7 @@ class DriversChart(QWidget):
     def _paint_causes(self, p: QPainter, y: float) -> float:
         """One bar: all downtime split by cause, with its legend."""
         x0, w = self._x0, self._w
-        y = self._heading(p, y, "Where the downtime goes")
+        y = self._heading(p, y, i18n.tr("Where the downtime goes"))
         causes = (self._attribution or {}).get("causes") or {}
         shown = [c for c in CAUSES if causes.get(c, 0.0) > 0]
         x = x0
@@ -210,7 +210,8 @@ class DriversChart(QWidget):
     def _paint_rows(self, p: QPainter, y: float) -> float:
         """The elements that start the outages, each bar split by cause."""
         x0, w, fm = self._x0, self._w, self._fm
-        y = self._heading(p, y, "What starts the outages (share of system downtime)")
+        y = self._heading(
+            p, y, i18n.tr("What starts the outages (share of system downtime)"))
         name_w = min(170.0, max((fm.horizontalAdvance(r["name"]) for r in self._rows),
                                 default=60) + 10)
         value_w = 110.0
@@ -258,8 +259,10 @@ class DriversChart(QWidget):
         summary = self._periods or {}
         rows = [r for r in summary["by_index"] if r.get("n")]
         x0, w = self._x0 + 52, self._w - 60
-        y = self._heading(p, y, "Period by period: what a bad one looks like "
-                                "(line = typical, bands = 8 in 10 and 9 in 10, dots = worst)")
+        y = self._heading(
+            p, y, i18n.tr("Period by period: what a bad one looks like "
+                          "(line = typical, bands = 8 in 10 and 9 in 10, "
+                          "dots = worst)"))
         threshold = summary.get("threshold")
         lows = [r["min"] for r in rows] + ([threshold] if threshold is not None else [])
         lo, hi = min(lows), max(r["max"] for r in rows)
@@ -313,16 +316,21 @@ class DriversChart(QWidget):
         rule = str(capacity.get("rule") or "")
         rows = list(capacity.get("elements") or [])[:CAPACITY_ROWS]
         # the rule name read as "(split by proportional)"
-        how = {"proportional": "shared in proportion among the failed elements",
-               "marginal": "each element's own effect",
-               "first_failed": "all to the first element to fail"}.get(rule, "")
-        y = self._heading(p, y, "Who loses the capacity, not just the uptime"
-                                + (f" ({how})" if how else ""))
+        how = {
+            "proportional": i18n.tr(
+                "shared in proportion among the failed elements"),
+            "marginal": i18n.tr("each element's own effect"),
+            "first_failed": i18n.tr(
+                "all to the first element to fail")}.get(rule, "")
+        y = self._heading(
+            p, y, i18n.tr("Who loses the capacity, not just the uptime")
+            + (i18n.tr(" ({how})").format(how=how) if how else ""))
         via = any((row.get("through_dependents") or {}).get("mean") for row in rows)
         x = self._x0
         p.setPen(self._muted)
-        for label, key in (("share of the lost flow", "accent"),
-                           ("some of it lost through blocks that depend on it", "warn")):
+        for label, key in ((i18n.tr("share of the lost flow"), "accent"),
+                           (i18n.tr("some of it lost through blocks that "
+                                    "depend on it"), "warn")):
             if key == "warn" and not via:
                 continue
             p.fillRect(QRectF(x, y + 3, 12, 12), QColor(active_colour()[key]))
@@ -371,13 +379,14 @@ class DriversChart(QWidget):
         p.setPen(QPen(self._border, 1, Qt.PenStyle.DashLine))
         p.drawLine(int(left), int(top + size), int(left + size), int(top))
         p.setPen(self._muted)
-        p.drawText(QRectF(left, top + size + 2, size, 16), Qt.AlignmentFlag.AlignCenter,
-                   "share of downtime →")
+        p.drawText(QRectF(left, top + size + 2, size, 16),
+                   Qt.AlignmentFlag.AlignCenter,
+                   i18n.tr("share of downtime →"))
         p.save()
         p.translate(left - 6, top + size)
         p.rotate(-90)
         p.drawText(QRectF(0, -16, size, 16), Qt.AlignmentFlag.AlignCenter,
-                   "share of lost capacity →")
+                   i18n.tr("share of lost capacity →"))
         p.restore()
         small = QFont(self.font())
         small.setPointSizeF(max(7.0, self.font().pointSizeF() - 1.5))
@@ -411,8 +420,9 @@ class DriversChart(QWidget):
         for _off, px, py, name in sorted(points, reverse=True)[:3]:
             p.drawText(QRectF(px + 5, py - 9, 120, 16), Qt.AlignmentFlag.AlignLeft,
                        fm.elidedText(name, Qt.TextElideMode.ElideRight, 116))
-        note = ("Far from the diagonal: downtime overstates or understates the "
-                "energy it costs.")
+        note = i18n.tr(
+            "Far from the diagonal: downtime overstates or understates the "
+            "energy it costs.")
         if capacity.get("notes"):
             note = str(capacity["notes"][0])
         p.setPen(self._muted)
@@ -424,7 +434,8 @@ class DriversChart(QWidget):
         """Every outage as a path: started by, then, then."""
         x0, w, fm = self._x0, self._w, self._fm
         y = self._heading(
-            p, y, "What the outages look like (started by → then → then; height = share of downtime)")
+            p, y, i18n.tr("What the outages look like (started by → then → "
+                          "then; height = share of downtime)"))
         col = w / (max(c.depth for c in self._cells) + 1)
         centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         for cell in self._cells:
@@ -570,9 +581,11 @@ class DriversPage(QWidget):
                         "here during the run.")
                 if waiting else EMPTY_TEXT)
         elif not has_outages and not has_capacity:
-            self.caption.setText(NO_OUTAGE_TEXT.format(runs=attribution["runs"]))
+            self.caption.setText(i18n.translate_source(
+                NO_OUTAGE_TEXT).format(runs=attribution["runs"]))
         elif not has_outages:
-            self.caption.setText(NO_OUTAGE_CAPACITY_TEXT.format(runs=attribution["runs"]))
+            self.caption.setText(i18n.translate_source(
+                NO_OUTAGE_CAPACITY_TEXT).format(runs=attribution["runs"]))
         else:
             self.caption.setText(caption(attribution))
         self.chart.set_attribution(attribution if (has_outages or has_capacity) else None)
@@ -580,10 +593,14 @@ class DriversPage(QWidget):
         if has_outages and attribution is not None:
             units = attribution.get("units") or ""
             system = attribution["system"]
-            self.footer.setText(
-                f"{attribution['runs']:,} runs · system down {system['red_time']['mean']:,.4g} "
-                f"{units} a run in {system['outages']['mean']:,.3g} outages · error bars are "
-                f"± 2 standard errors".replace("  ", " "))
+            self.footer.setText(i18n.tr(
+                "{runs} runs · system down {time} {unit} a run in {outages} "
+                "outages · error bars are ± 2 standard errors").format(
+                    runs=f"{attribution['runs']:,}",
+                    time=f"{system['red_time']['mean']:,.4g}",
+                    unit=i18n.translate_unit(units),
+                    outages=f"{system['outages']['mean']:,.3g}"
+                ).replace("  ", " "))
         else:
             self.footer.setText("")
 
@@ -597,7 +614,7 @@ class DriversPage(QWidget):
         self._running = False
         self.set_attribution(None)
         self.turn_on.setVisible(False)
-        self.caption.setText(text)
+        self.caption.setText(i18n.translate_source(text))
 
     def set_highlight(self, kind: str, element_id: int) -> None:
         """Mark one element row as selected on the canvas."""

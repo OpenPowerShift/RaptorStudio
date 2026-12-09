@@ -375,7 +375,52 @@ SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
                "the file holds no saved results",
                "(not offered here)",
                "Unknown distribution code #%1 — showing the first entry "
-               "instead. Saving will replace it.")
+               "instead. Saving will replace it.",
+               # Results: the metric cards' captions and range wording, the
+               # report's censoring footnotes, and the Event Log's header
+               # tip -- all built in modules the call whitelist cannot see.
+               "fraction of time working (full precision)",
+               "average of each run's time between outages",
+               "avg. time fully down",
+               "avg. time between maintenance",
+               "avg. maintenance duration",
+               "full failures per run",
+               "System Failures",
+               "> rough estimate: not every run gave a value",
+               "Note: Parameters marked with a greater than sign are likely "
+               "to be poor estimators.",
+               "Note: Some parameter calculations are based on less than the "
+               "specified number of trials.",
+               "some runs had no downing event — the system stayed up for "
+               "the whole run — so the true value is at least this large.",
+               "some runs had no maintenance event, so the true value is at "
+               "least this large.",
+               "some runs produced no value for this measure, so the true "
+               "value is at least this large.",
+               "\">\" marks a rough estimate: some runs gave no value for "
+               "this measure (for example, the system never went fully down "
+               "in them), so the average comes from fewer runs than were "
+               "simulated, or from a fallback. Run more trials, or a longer "
+               "run, for a firmer figure.\n\n"
+               "Note: Parameters marked with a greater than sign are likely "
+               "to be poor estimators.",
+               "Click a Block or Node row to select it on the diagram.\n"
+               "Colours: green = working · amber = degraded/standby · "
+               "red = failed/down.",
+               # Failure Effects: the meanings the live table spells out.
+               "Every required path is working",
+               "The system is degraded: enough is working to stay up",
+               "The system is fully down",
+               "No failed, induced, idle, PM, cut or linked elements",
+               "No down or degraded nodes/subsystems",
+               # Drivers: the empty and cancelled explanations.
+               "The system never went Red in {runs:,} runs, but some demand "
+               "was still not delivered: the capacity loss is below.",
+               "No system outage occurred in {runs:,} runs, so there is no "
+               "downtime to explain.",
+               "Working out the downtime drivers was cancelled. Open this "
+               "tab again to work them out from the event log this run "
+               "recorded.")
 
 
 def _sweep_text(value: str) -> bool:

@@ -26,6 +26,7 @@ from PySide6.QtGui import QColor
 # and the on-screen log from ever disagreeing about a line's shape.
 from raptor.api.tables import (EVENT_LOG_HEADERS as HEADERS,
                               parse_event_log_line as parse_log_line)
+from raptor.gui import i18n
 
 #: Shown when hovering any column header.
 HEADER_TIP = ("Click a Block or Node row to select it on the diagram.\n"
@@ -149,7 +150,7 @@ class EventLogModel(QAbstractTableModel):
                 or not (0 <= section < len(HEADERS)):
             return None
         if role == Qt.ItemDataRole.DisplayRole:
-            return HEADERS[section]
+            return i18n.translate_source(HEADERS[section])
         if role == Qt.ItemDataRole.ToolTipRole:
-            return HEADER_TIP
+            return i18n.translate_source(HEADER_TIP)
         return None

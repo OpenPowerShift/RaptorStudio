@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from raptor.core.engine.fmeca import fmeca_entries
 from raptor.core.engine.system_status import SystemColor
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui.contrast import readable_text_colour
 
@@ -200,13 +201,13 @@ class FevInspectorDock(QWidget):
         colour = session.system_color
         word = _SYSTEM_WORD.get(colour, colour.value)
         rows = [
-            (*_section("SYSTEM"), None),
+            (*_section(i18n.tr("SYSTEM")), None),
             *self._system_rows(session, colour, word, show_criticality),
-            (*_section("FAILURES"), None),
+            (*_section(i18n.tr("FAILURES")), None),
             *self._failure_rows(entries),
-            (*_section("EFFECTS"), None),
+            (*_section(i18n.tr("EFFECTS")), None),
             *self._effect_rows(entries),
-            (*_section("CAPACITY"), None),
+            (*_section(i18n.tr("CAPACITY")), None),
             *self._capacity_rows(capacity),
         ]
         self._headline.setText(self._headline_text(session, lists))
@@ -218,7 +219,8 @@ class FevInspectorDock(QWidget):
     def _system_rows(session: Any, colour: SystemColor, word: str,
                      show_criticality: bool) -> list[_Row]:
         rows: list[_Row] = [
-            ("System", "Status", word, _SYSTEM_HELP.get(colour, ""), None)]
+            ("System", "Status", word,
+             i18n.translate_source(_SYSTEM_HELP.get(colour, "")), None)]
         if session.phased:
             phase = session.model.phases[session.phase_number - 1]
             rows.append(("System", "Phase",
@@ -240,8 +242,8 @@ class FevInspectorDock(QWidget):
                 # Raptor 7's list name, the visible Detail what it means.
                 rows.append((category, name, state, detail, (kind, oid)))
         return rows or [
-            ("Failures", "None", "",
-             "No failed, induced, idle, PM, cut or linked elements", None)]
+            ("Failures", "None", "", i18n.translate_source(
+                "No failed, induced, idle, PM, cut or linked elements"), None)]
 
     @staticmethod
     def _effect_rows(entries: dict[str, list[tuple[str, str, int]]]) -> list[_Row]:
@@ -250,8 +252,8 @@ class FevInspectorDock(QWidget):
             for name, kind, oid in entries.get(key, []):
                 rows.append((category, name, state, detail, (kind, oid)))
         return rows or [
-            ("Effects", "None", "", "No down or degraded nodes/subsystems",
-             None)]
+            ("Effects", "None", "", i18n.translate_source(
+                "No down or degraded nodes/subsystems"), None)]
 
     @staticmethod
     def _capacity_rows(capacity: dict[str, Any] | None) -> list[_Row]:

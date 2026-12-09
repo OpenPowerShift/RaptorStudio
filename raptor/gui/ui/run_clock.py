@@ -278,11 +278,11 @@ class RunClock(QWidget):
             sample = f"{total:,} of {total:,}"
             self._run.setFixedWidth(
                 widest_width(self._run.fontMetrics(), sample) + 2)
-        # Untranslated, like the run mode beside it: the catalogue has "Run"
-        # only as the verb (Executar).
-        self._run_caption.setText("Run")
+        # The noun, not the ribbon verb: the Results context has it.
+        self._run_caption.setText(i18n.tr("Run", "Results"))
         self._complete = complete
-        self._run.setText(f"{int(current):,} of {total:,}")
+        self._run.setText(i18n.tr("{current} of {total}").format(
+            current=f"{int(current):,}", total=f"{total:,}"))
         self._run_after.setText(
             "" if not complete else i18n.tr("run complete") if total == 1
             else i18n.tr("runs complete"))

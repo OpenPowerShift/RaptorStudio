@@ -429,6 +429,17 @@ def dynamic_sources() -> list[str]:
                    for lab in labs if lab})
     out += ["Rate", "Mu", "Sigma", "None (unrepairable)"]
     out += run_panel_sources()
+    # The Start page's tips and the example cards' one-line ideas are
+    # data, not widget literals: the scan cannot see them, so a language
+    # would leave the most-read page half English.
+    from raptor.gui.tips import TIPS
+    out += [tip.text for tip in TIPS]
+    from raptor.gui.examples import EXAMPLES, TUTORIALS
+    out += [example.idea for example in (*EXAMPLES, *TUTORIALS)]
+    # Reliability's qualifier comes from the API, but it is the caption
+    # under a Results card, not model data.
+    from raptor.api.insight.charts import RELIABILITY_QUALIFIER
+    out += [RELIABILITY_QUALIFIER]
     # The five laws a block carries, named in the sentences built around
     # them ("Enter data... (Failure)").  Spelt out, not composed: each
     # reads differently in other languages.
