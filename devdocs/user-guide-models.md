@@ -41,9 +41,21 @@ trials): 0.73, within two SE.
 
 Add **Sat_Modem**, a satellite modem in parallel with Cell_Modem (exponential,
 25,000 h; R = 0.917; a different technology with its own antenna). The
-radio pair is a 1-of-2 node.
-R(radios) = 1 − (0.134)(0.083) ≈ 0.989, so the station ≈ 0.766 / 0.866 ×
-0.989 ≈ **0.875**.
+radio pair is a 1-of-2 node: a split node **Radio_Split** after
+Level_Logger and the join node **Either_Radio** (k = 1, n = 2) before End.
+Built by `new_docs/tools/gen_tutorial_models.py Gauge2`.
+R(radios) = 1 − (0.134)(0.083) ≈ 0.989. The other four parts together give
+0.866 (their rates add to 1/15,000 per hour, the same as the cell modem's),
+so the station ≈ 0.866 × 0.989 ≈ **0.856** (`raptor analytic`: 0.8563,
+MTTF 11,106 h; 1,000 trials simulate about 0.86 (0.847 with 8 cores); availability 0.928 calculated, 0.923 simulated).
+Silent gauges per 90-day round: 40 × 0.144 ≈ 6 (Gauge1: 10). The ceiling
+with perfect radios is 0.866. After the change, the weak links are the
+Battery (≈ 35 % of the 90-day failure probability), Level_Logger (≈ 28 %)
+and Charge_Controller (≈ 23 %); the radio pair is ≈ 7 %.
+Chapter alternative (calculated only): a second *cellular* modem
+(15,000 h) instead gives radios 0.982 and station 0.850, nearly the same
+on paper, but same-technology redundancy is exposed to common cause
+(ch-dependency).
 
 ### Gauge3 — dependency (ch-dependency)
 
@@ -51,7 +63,7 @@ Both modems take 12 V from one **DC_DC_Converter** (exponential, 50,000 h,
 R = 0.958). Drawn honestly, the converter is in series. It is easy to draw
 it inside only the cellular branch and forget that the satellite modem
 depends on it too. Both models are shipped: the wrong drawing overstates
-reliability, and the honest one gives ≈ 0.875 × 0.958 ≈ 0.84. The Advisor
+reliability, and the honest one gives ≈ 0.856 × 0.958 ≈ 0.820. The Advisor
 and Failure Effects View expose the mistake.
 
 ### GaugeNet1 — hierarchy (ch-hierarchy, Part I)
@@ -85,7 +97,7 @@ had failed; by 18 months, 60 %").
 ### Gauge5 — trials and exact (ch-many-trials, ch-exact)
 
 Gauge2 and Gauge3 are reused. Gauge2 is coherent and exponential, so the
-exact solver gives 0.875… and the simulated value converges to it.
+exact solver gives 0.856… and the simulated value converges to it.
 
 ---
 

@@ -195,9 +195,13 @@ trials(1000)
 run()
 shot("gauge-results")
 
-# 4. espresso redundancy diagram
-load("Espresso1")
-shot("espresso-loaded")
+# 4. ch-redundancy: the gauge with a satellite modem beside the cellular
+# one (a 1-of-2 node), loaded and then run
+load("Gauge2")
+shot("gauge2-loaded")
+trials(1000)
+run()
+shot("gauge2-results")
 
 # 5. drone vote node
 load("Drone1")

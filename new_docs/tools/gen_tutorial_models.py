@@ -1,5 +1,6 @@
-"""Build the second-edition tutorial models (wind farm, and later the
-hospital, airliner and solar farm threads).
+"""Build the second-edition tutorial models (the river gauge from Gauge2
+on, the wind farm, and later the hospital, airliner and solar farm
+threads). Gauge1 is still written by gen_models.py.
 
     .venv/bin/python new_docs/tools/gen_tutorial_models.py [NAME ...]
 
@@ -42,6 +43,50 @@ def _rep(mean: float, sd: float) -> dict:
 def _system(runs: int, length: float = YEAR) -> dict:
     return {"units": "hours", "termination_type": "TimeSim",
             "term_condition": length, "num_runs": runs}
+
+
+# -------------------------------------------------------------- Gauge2
+# ch-redundancy: Gauge1 (gen_models.py) with a satellite modem beside the
+# cellular one. The two radios are a 1-of-2 node: the gauge reports while
+# either modem works. A different technology with its own antenna and
+# cable, so the two fail independently (the model's assumption; the next
+# chapter, ch-dependency, breaks it with a shared DC-DC converter).
+# Still no repair between the 90-day visits. Hand check:
+# R = 0.866 (the other four parts) * (1 - 0.134 * 0.083) = 0.856 at 2,160 h.
+GAUGE_CHAIN = [
+    ("Solar_Panel", 200000),
+    ("Charge_Controller", 60000),
+    ("Battery", 40000),
+    ("Level_Logger", 50000),
+]
+
+
+def gauge2() -> dict:
+    def part(name: str, mean: float) -> dict:
+        return {"name": name, "fail_dist": EXP, "fail_params": [mean],
+                "repair_dist": "None", "repair_params": [1.0]}
+
+    chain = [n for n, _ in GAUGE_CHAIN]
+    return {
+        "name": "Gauge2",
+        "system": _system(1000, 2160),
+        "blocks": [*(part(n, m) for n, m in GAUGE_CHAIN),
+                   part("Cell_Modem", 15000), part("Sat_Modem", 25000)],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Radio_Split", "type": "regular"},
+                  {"id": 3, "name": "Either_Radio", "type": "regular",
+                   "k": 1, "n": 2},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": [
+            *({"from": a, "to": b}
+              for a, b in pairwise(["start", *chain, "Radio_Split"])),
+            {"from": "Radio_Split", "to": "Cell_Modem"},
+            {"from": "Radio_Split", "to": "Sat_Modem"},
+            {"from": "Cell_Modem", "to": "Either_Radio"},
+            {"from": "Sat_Modem", "to": "Either_Radio"},
+            {"from": "Either_Radio", "to": "end"},
+        ],
+    }
 
 
 # ------------------------------------------------------------ Turbine1
@@ -139,7 +184,7 @@ def windfarm1() -> dict:
             "nodes": nodes, "hierarchies": hiers, "links": links}
 
 
-MODELS = {"Turbine1": turbine1, "WindFarm1": windfarm1}
+MODELS = {"Gauge2": gauge2, "Turbine1": turbine1, "WindFarm1": windfarm1}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

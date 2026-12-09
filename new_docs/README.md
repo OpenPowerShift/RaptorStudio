@@ -119,6 +119,7 @@ as "about", never as exact:
 |---|---|---|
 | Lantern1 | reliability @48 h | ≈ 0.38 |
 | Gauge1 | reliability @2160 h (1000 runs) | ≈ 0.73 (exact 0.750) |
+| Gauge2 | reliability / availability @2160 h (1000 runs) | ≈ 0.86 (exact 0.856; radios 1 of 2 ≈ 0.989) / ≈ 0.93 (calc 0.928) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |
 | Espresso1 | reliability @500 h | ≈ 0.36 |
