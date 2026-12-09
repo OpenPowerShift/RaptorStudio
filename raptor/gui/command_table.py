@@ -369,7 +369,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="quick_add_icon:accent",
         tooltip="Repeat the selected block in series or parallel, or add a "
                 "copy or a part type (Space or / on the canvas)",
-        handler="_diagram_dock.view.show_quick_add"),
+        handler="_diagram_dock.view.show_quick_add",
+        enabled_when="model_open"),
     CommandSpec(
         id="view.command_search",
         attr="_command_search_action",

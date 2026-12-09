@@ -1263,7 +1263,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Quick Add",
-   "tooltip": "Repeat the selected block in series or parallel, or add a copy or a part type (Space or / on the canvas)"
+   "tooltip": "Repeat the selected block in series or parallel, or add a copy or a part type (Space or / on the canvas)\n\nUnavailable: open or create a model first."
   },
   "_quit_action": {
    "checkable": false,
@@ -2073,7 +2073,7 @@
    "_prefs_action": true,
    "_preview_awb_action": false,
    "_print_action": false,
-   "_quick_add_action": true,
+   "_quick_add_action": false,
    "_quit_action": true,
    "_rates_action": false,
    "_recommend_action": false,
@@ -2445,7 +2445,7 @@
    "_prefs_action": true,
    "_preview_awb_action": false,
    "_print_action": false,
-   "_quick_add_action": true,
+   "_quick_add_action": false,
    "_quit_action": true,
    "_rates_action": false,
    "_recommend_action": false,

@@ -728,6 +728,11 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self.selection_changed.emit()
 
     def clear_model(self):
+        # The popup acts on the model that is about to go away; a Qt.Popup
+        # can stay visible when the file closes programmatically.
+        popup = getattr(self, "_quick_add", None)
+        if popup is not None:
+            popup.close()
         # Before the scene is cleared: clearing deletes every item and emits a
         # selection change for a selected one, and the enable-state refresh it
         # triggers reads `_anno_items` (issue #2: "_AnnoText already deleted").
@@ -3429,7 +3434,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
 
     def show_quick_add(self, at_scene: Any = None) -> None:
         """Open the Quick Add popup at the cursor or a scene point."""
-        if self._rbd_ref is None:
+        # `_rbd_ref` holds the empty placeholder after File > Close, so it
+        # is not enough to test for None: `has_model` is the "a document is
+        # open" flag (set by load_rbd, cleared with the placeholder).
+        if self._rbd_ref is None or not getattr(self, "has_model", False):
             return
         from PySide6.QtGui import QCursor
         from raptor.gui.ui.quick_add import QuickAdd
