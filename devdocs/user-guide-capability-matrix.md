@@ -16,9 +16,9 @@ table.
 | Capability | Chapter |
 |---|---|
 | Block, link, Start/End, series | ch-first-model |
-| Node, parallel (1 of n), Duplicate in Parallel, Quick Add | ch-redundancy |
+| Node, parallel (1 of n), Quick Add | ch-redundancy |
 | Dependency: system, local and elemental; idle/PM/fail states | ch-dependency |
-| k-of-n voting, degraded (yellow) state | ch-voting |
+| k-of-n voting, degraded (yellow) state, Duplicate in Parallel (GF) | ch-voting |
 | Node domain, Domains… | ch-weaklink |
 | Cold/warm standby, priority return, switch probability, auto/manual switch time, k*, standby stress | ch-standby |
 | Events (Bernoulli), fail on demand, re-firing | ch-events |

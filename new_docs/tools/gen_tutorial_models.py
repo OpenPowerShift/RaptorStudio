@@ -175,6 +175,61 @@ def gauge3_two_cell() -> dict:
                    [[CELL], [("Cell_Modem_2", 15000)]])
 
 
+# ------------------------------------------------- Quad1, Hexa1, Octo1
+# ch-voting: a survey multirotor on one 30-minute flight (0.5 h, no
+# repair in flight). Three parts in series (power, flight controller,
+# navigation), then the arms between Arm_Split and the k-of-n node
+# Enough_Arms. One arm is the voting unit: its ESC, motor and propeller.
+# Success is a controlled landing, not a finished survey: a hexacopter
+# whose controller supports motor-out lands on 5 of 6 arms; an octocopter
+# on 7 of 8; a quadcopter needs 4 of 4. Generic engineering-judgement
+# data (devdocs/user-guide-models.md), exponential, flight hours:
+# arm 2,000 h, power 10,000 h, flight controller 20,000 h, navigation
+# 10,000 h. Hand check (per flight): q_arm = 1 - e^(-0.5/2000) = 0.00025;
+# series R = e^(-0.5/4000) = 0.999875. Losses per 1,000 flights: quad
+# 1.124, hexa 0.126, octo 0.125 (exact: raptor analytic). 10,000 trials,
+# because a loss is rare: one flight in about 8,000 for the hexa.
+FLIGHT = 0.5
+AIRCRAFT_SERIES = [("Power", 10000), ("Flight_Controller", 20000),
+                   ("Navigation", 10000)]
+ARM_MEAN = 2000
+
+
+def _multirotor(name: str, arms: int, k: int) -> dict:
+    part = _gauge_part          # exponential, no repair in flight
+    arm_names = [f"Arm_{i}" for i in range(1, arms + 1)]
+    chain = ["start", *(n for n, _ in AIRCRAFT_SERIES), "Arm_Split"]
+    links = [{"from": a, "to": b} for a, b in pairwise(chain)]
+    for arm in arm_names:
+        links += [{"from": "Arm_Split", "to": arm},
+                  {"from": arm, "to": "Enough_Arms"}]
+    links.append({"from": "Enough_Arms", "to": "end"})
+    return {
+        "name": name,
+        "system": _system(10000, FLIGHT),
+        "blocks": [*(part(n, m) for n, m in AIRCRAFT_SERIES),
+                   *(part(a, ARM_MEAN) for a in arm_names)],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Arm_Split", "type": "regular"},
+                  {"id": 3, "name": "Enough_Arms", "type": "regular",
+                   "k": k, "n": arms},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+    }
+
+
+def quad1() -> dict:
+    return _multirotor("Quad1", 4, 4)
+
+
+def hexa1() -> dict:
+    return _multirotor("Hexa1", 6, 5)
+
+
+def octo1() -> dict:
+    return _multirotor("Octo1", 8, 7)
+
+
 # ------------------------------------------------------------ Turbine1
 # ch-repair, part 1: one 3.6 MW turbine as seven parts in series, each
 # repaired by a technician on site. Hands-on repair only: no waiting for
@@ -273,6 +328,7 @@ def windfarm1() -> dict:
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
+          "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1}
 
 def main(names: list[str]) -> None:

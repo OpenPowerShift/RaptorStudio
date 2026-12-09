@@ -421,5 +421,5 @@ To reset the copy, select *Independent* on the *Deps* tab.
 * Failure Effects View tests a model against the hardware.
 * Diverse redundancy is worth the common causes that it avoids.
 
-Next chapter: a node that needs more than one of its paths. A survey drone
-keeps flying after it loses a motor.
+Next chapter: a node that needs more than one of its paths. A survey
+hexacopter lands safely after it loses a motor.

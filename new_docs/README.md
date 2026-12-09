@@ -124,11 +124,12 @@ as "about", never as exact:
 | Gauge3 | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820 = 0.866 × 0.958 × 0.989; calc availability 0.909, ≈ 1,330 silent gauge-days a year) |
 | Gauge3Dep | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820), identical to Gauge3 run for run (Sat_Modem dependent on DC_DC_Converter, 100 % Idle; `raptor analytic` refuses the dependency) |
 | Gauge3Mast / Gauge3TwoCell | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.813) / ≈ 0.72 (exact 0.720): a shared valley mast (17,520 h, no repair) priced for the satellite design and for two cellular modems; reliability = chance of at least one gap > 6 h in 90 days; do not read availability (the real mast repairs itself) |
+| Quad1 / Hexa1 / Octo1 | reliability @0.5 h, one survey flight (10,000 runs) | ≈ 0.9990 / ≈ 0.9998 / ≈ 0.9999 (exact 0.99888 / 0.99987 / 0.99987: 1.12 / 0.126 / 0.127 losses per 1,000 flights); arms 4 of 4 / 5 of 6 / 7 of 8; Hexa1 Degraded ≈ 0.06 % of time; Hexa1 with k = 6 exact 0.99838 (1.62 per 1,000) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |
 | Espresso1 | reliability @500 h | ≈ 0.36 |
 | EspressoDep1 | reliability @500 h | ≈ 0.21 (collapses to the single-pump figure; a test fixture since ch-dependency moved to Gauge3) |
-| Drone1 | reliability @48 h | ≈ 0.59 |
+| Drone1 | reliability @48 h | ≈ 0.59 (a test fixture since ch-voting moved to Hexa1) |
 | FinaleShow1 | reliability (need 3 of 5, p=0.8 each) | ≈ 0.94 (analytic 0.94208; Availability always 1.000, MTBDE/MDT N/A — see ch-events) |
 | CarWash1 | availability / dependability @480 min (1000 runs) | ≈ 0.70 / ≈ 0.98 (Reliability is NOT trustworthy for this model — see ch-phasing's Limits box) |
 | Laundromat1 | availability, naive 200h vs 2200h+2000h-delayed (2000 runs) | ≈ 0.96 (new-machine honeymoon) vs ≈ 0.94 (steady state) — see ch-transients |

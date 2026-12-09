@@ -125,19 +125,30 @@ exact solver gives 0.856… and the simulated value converges to it.
 
 ## One-off — Survey hexacopter (ch-voting)
 
-**Hexa1**: six motor/ESC units vote **5 of 6** (the flight controller can
-land on five motors), in series with the Flight_Controller, GNSS and Battery.
-A 1.5 h survey flight; no repair in flight.
+**Quad1, Hexa1, Octo1** (`gen_tutorial_models.py`): one 30-minute survey
+flight (run length 0.5 h, 10,000 trials, no repair in flight). Power,
+Flight_Controller and Navigation in series (every arm needs them), then
+the arms between Arm_Split and the k-of-n node Enough_Arms: 4 of 4
+(quadcopter: a motor-out is a crash), **5 of 6** (hexacopter whose
+controller supports motor-out), 7 of 8 (octocopter, the exercise).
+Success = a controlled landing, not a finished survey. All exponential;
+generic engineering judgement, flight hours.
 
 | Block | Law | Mean life | Why |
 |---|---|---|---|
-| Motor_1…6 (motor + ESC) | exponential | 1,500 h | Brushless motors are robust; the ESC dominates. |
-| Flight_Controller | exponential | 20,000 h | |
-| GNSS | exponential | 10,000 h | |
-| Battery_Pack | Weibull, shape 5, scale 3.0 h | | A pack is almost exhausted after one flight. Fly 1.5 h of a 2.7 h mean endurance. |
+| Arm_1…n (ESC + motor + propeller) | exponential | 2,000 h | The ESC dominates in-flight failures (power stage, lost sync), then cracked propellers and connectors; bearings are replaced by flight hours, so only random failures remain. |
+| Power (pack in use, main connector, distribution board) | exponential | 10,000 h | Cell failure, burnt connector, latch; weak packs are caught pre-flight and retired by cycles. Running out of energy is a planning error, not modelled. |
+| Flight_Controller | exponential | 20,000 h | Board, motion sensors, firmware. |
+| Navigation (GNSS + compass) | exponential | 10,000 h | Out of the pilot's sight, a bad fix near the ground can crash; pessimistic for flights in sight. |
 
-Exercise: an octocopter needing 6 of 8, and a quadcopter (4 of 4: no
-tolerance). The binomial hand check is taught.
+Per flight: q_arm = 0.00025, series R = 0.999875. Losses per 1,000
+flights (exact): quad 1.124, hexa 0.126, octo 0.127 (octo 6 of 8: 0.125;
+hexa with k = 6, i.e. heavy payload in wind: 1.62). Motor-out landings per
+1,000 flights: hexa 1.5, octo 2.0. Fleet: 2,000 flights a year; loss
+$50,000, motor-out landing $1,000; aircraft $20k / $32k / $42k over 4
+years: about $112,000 / $27,600 / $38,700 a year. The binomial hand check
+is taught. (The first spec, a 1.5 h flight with a wear-out battery, was
+replaced: survey flights last 20–40 minutes.)
 
 ---
 

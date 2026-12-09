@@ -315,30 +315,92 @@ t += (f'<text x="{CW/2}" y="492" text-anchor="middle" font-size="13" fill="{INK}
 svg("shared-converter.svg", DEFS + t, CW, CH)
 
 
-# --------------------------------------------------------- kofn-drone.svg
-KW, KH = 760, 400
-t = f'<text x="{KW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="{INK}">Vote (4 of 6): lose two motors, keep flying</text>'
-ys = [88 + 46 * i for i in range(6)]
+# ---------------------------------------------------------- kofn-hexa.svg
+# ch-voting: Hexa1. Power, Flight_Controller and Navigation in series (every
+# arm needs them), then six arms (ESC, motor and propeller each) between
+# Arm_Split and the 5-of-6 node Enough_Arms. Chance of failure in one
+# 30-minute flight under each part.
+KW, KH = 1000, 460
+t = (f'<text x="{KW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">k-of-n: the hexacopter lands safely while 5 of its 6 arms work</text>')
+ys = [92 + 44 * i for i in range(6)]
 cy = (ys[0] + ys[-1]) / 2
-bat_x, bat_w = 70, 80
-mot_x, mot_w, mot_h = 232, 96, 34
-vote_x, vote_w = 410, 124
-fc_x, fc_w = 580, 110
-t += node(30, cy, "S", "#27ae60") + node(KW - 30, cy, "E", "#c0392b")
-t += arrow(46, cy, bat_x, cy)
-trunk_l, trunk_r = 190, 372
-t += plain(bat_x + bat_w, cy, trunk_l, cy) + plain(trunk_l, ys[0], trunk_l, ys[-1])
+t += node(30, cy, "S", "#27ae60") + node(KW - 26, cy, "E", "#c0392b")
+chain = [(66, 96, "Power", "0.00005"), (190, 146, "Flight_Controller", "0.000025"),
+         (364, 112, "Navigation", "0.00005")]
+t += arrow(46, cy, chain[0][0], cy)
+for (xa, wa, _, _), (xb, _, _, _) in zip(chain, chain[1:]):
+    t += arrow(xa + wa, cy, xb, cy)
+for x, w_, name, q in chain:
+    t += box(x, cy - 25, w_, 50, name, f"q = {q}", size=13)
+split_x = 528
+t += arrow(chain[-1][0] + chain[-1][1], cy, split_x - 8, cy)
+arm_x, arm_w, arm_h = 576, 112, 34
+trunk = 740
+t += plain(split_x, ys[0], split_x, cy - 8) + plain(split_x, cy + 8, split_x, ys[-1])
+t += plain(trunk, ys[0], trunk, ys[-1])
 for i, y in enumerate(ys):
-    t += arrow(trunk_l, y, mot_x, y)
-    t += plain(mot_x + mot_w, y, trunk_r, y)
-    t += box(mot_x, y - mot_h / 2, mot_w, mot_h, f"Motor_{i+1}", size=12)
-t += plain(trunk_r, ys[0], trunk_r, ys[-1]) + arrow(trunk_r, cy, vote_x, cy)
-t += box(bat_x, cy - 23, bat_w, 46, "Battery")
-t += box(vote_x, cy - 28, vote_w, 56, "Motors_need_4", "need 4 of 6",
-         fill="#d5f5e3", edge="#1e8449", ink="#145a32")
-t += arrow(vote_x + vote_w, cy, fc_x, cy)
-t += box(fc_x, cy - 23, fc_w, 46, "Flight_Controller", size=12)
-t += arrow(fc_x + fc_w, cy, KW - 46, cy)
-t += (f'<text x="{KW/2}" y="378" text-anchor="middle" font-size="14" fill="#145a32">'
-      'Down only when a third motor dies.</text>')
-svg("kofn-drone.svg", DEFS + t, KW, KH)
+    t += arrow(split_x, y, arm_x, y) + plain(arm_x + arm_w, y, trunk, y)
+    t += box(arm_x, y - arm_h / 2, arm_w, arm_h, f"Arm_{i + 1}", size=13)
+t += f'<circle cx="{split_x}" cy="{cy}" r="8" fill="#fff" stroke="{INK}" stroke-width="2"/>'
+t += (f'<text x="{split_x}" y="{ys[-1] + 34}" text-anchor="middle" font-size="11" '
+      f'fill="{INK}">Arm_Split</text>')
+t += (f'<text x="{arm_x + arm_w / 2}" y="{ys[-1] + 34}" text-anchor="middle" font-size="12" '
+      f'fill="{INK}">each arm: q = 0.00025</text>')
+join_x, join_r = 830, 20
+t += arrow(trunk, cy, join_x - join_r, cy)
+t += (f'<circle cx="{join_x}" cy="{cy}" r="{join_r}" fill="#d5f5e3" stroke="#1e8449" '
+      f'stroke-width="2"/><text x="{join_x}" y="{cy + 4.5}" text-anchor="middle" '
+      f'font-size="13" font-weight="bold" fill="#145a32">5/6</text>')
+t += (f'<text x="{join_x}" y="{cy + 40}" text-anchor="middle" font-size="12" '
+      f'fill="#145a32">Enough_Arms</text>'
+      f'<text x="{join_x}" y="{cy + 55}" text-anchor="middle" font-size="11" '
+      f'fill="#145a32">need 5 of 6</text>')
+t += arrow(join_x + join_r, cy, KW - 42, cy)
+t += (f'<text x="{KW/2}" y="386" text-anchor="middle" font-size="14" fill="#145a32">'
+      'Arms: lost only when 2 or more of the 6 fail, about 15 × 0.00025² ≈ 0.0000009 a flight</text>')
+t += (f'<text x="{KW/2}" y="414" text-anchor="middle" font-size="14" fill="#7b241c">'
+      'Series parts: 0.00005 + 0.000025 + 0.00005 ≈ 0.000125 a flight, over 100 times more</text>')
+t += (f'<text x="{KW/2}" y="442" text-anchor="middle" font-size="12" fill="{INK}">'
+      'q = chance of failure in one 30-minute flight</text>')
+svg("kofn-hexa.svg", DEFS + t, KW, KH)
+
+
+# -------------------------------------------------------- hexa-margin.svg
+# ch-voting: the degraded state. Three views of the hexacopter from above:
+# six arms working (margin 1), one arm failed (degraded, margin 0), two
+# arms failed (down).
+MW, MH = 900, 330
+
+
+def rotor_ring(cx, cy, failed, colour):
+    out = ""
+    pts = [(cx + 62 * math.cos(math.radians(90 + 60 * i)),
+            cy - 62 * math.sin(math.radians(90 + 60 * i))) for i in range(6)]
+    for i, (x, y) in enumerate(pts):
+        out += f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#7f8c8d" stroke-width="5"/>'
+    out += f'<circle cx="{cx}" cy="{cy}" r="16" fill="{colour}" stroke="{INK}" stroke-width="2"/>'
+    for i, (x, y) in enumerate(pts):
+        if i in failed:
+            out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="19" fill="#ecf0f1" stroke="#95a5a6" '
+                    f'stroke-width="2" stroke-dasharray="4 3"/>'
+                    f'<text x="{x:.1f}" y="{y + 6:.1f}" text-anchor="middle" font-size="18" '
+                    f'font-weight="bold" fill="#c0392b">×</text>')
+        else:
+            out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="19" fill="#eaf2f8" stroke="{INK}" '
+                    f'stroke-width="2"/><text x="{x:.1f}" y="{y + 4.5:.1f}" text-anchor="middle" '
+                    f'font-size="12" fill="{INK}">{i + 1}</text>')
+    return out
+
+
+t = (f'<text x="{MW/2}" y="32" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">Margin: how many more arms can fail (need 5 of 6)</text>')
+panels = [(150, set(), "#27ae60", "6 of 6 work: Green", "margin 1: fly the survey"),
+          (450, {2}, "#f1c40f", "5 of 6 work: Yellow, degraded", "margin 0: land now"),
+          (750, {2, 4}, "#c0392b", "4 of 6 work: Red, down", "control is lost")]
+for cx, failed, colour, line1, line2 in panels:
+    t += rotor_ring(cx, 150, failed, colour)
+    t += (f'<text x="{cx}" y="268" text-anchor="middle" font-size="14" font-weight="bold" '
+          f'fill="{INK}">{line1}</text>'
+          f'<text x="{cx}" y="292" text-anchor="middle" font-size="13" fill="{INK}">{line2}</text>')
+svg("hexa-margin.svg", DEFS + t, MW, MH)

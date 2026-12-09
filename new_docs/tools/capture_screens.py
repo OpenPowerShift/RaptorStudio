@@ -203,10 +203,6 @@ trials(1000)
 run()
 shot("gauge2-results")
 
-# 5. drone vote node
-load("Drone1")
-shot("drone-loaded")
-
 # 6. ch-repair: one turbine with repairs, then the wind farm
 load("Turbine1")
 trials(1000)
@@ -480,6 +476,49 @@ w._inspector_dock.hide()        # the Advisor gets the right-hand column
 _settle(0.5)
 shot("gauge3-advisor-warning")
 w._inspector_dock.show()
+
+# 37-39. ch-voting: the survey hexacopter. Kept after the ch-dependency
+# shots, with the first-launch layout and the Advisor closed again.
+w._inspector_dock.show()
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hexa1")
+v = w._diagram_dock.view
+_vote = next(it for nid, it in v._node_items.items()
+             if v.nodes[nid].node_name == "Enough_Arms")
+v.scene().clearSelection()
+_vote.setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs   # the Gauge3Dep shot left it on Deps
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "General" in _tabs.tabText(i)))
+_settle(0.5)
+shot("hexa1-loaded")
+v.scene().clearSelection()
+
+# One arm failed in Failure Effects View: the hexacopter Yellow, the node
+# Enough_Arms Degraded (5 of 6 up, no margin left).
+tab("_debug_page_index")
+w._enter_fev()
+app.processEvents()
+_arm = next(bid for bid, b in w._fev.model.blocks_by_id.items()
+            if b.name == "Arm_3")
+w._fev_apply("fail", "block", _arm, "Arm_3")
+app.processEvents()
+_settle(0.3)
+shot("hexa1-fev")
+w._leave_fev()
+app.processEvents()
+
+# 10,000 flights on one core, Overview tab.
+load("Hexa1")
+trials(10000)
+run()
+w._results._tabs.setCurrentIndex(0)    # Overview (an earlier shot left Charts)
+_settle(0.3)
+shot("hexa1-results")
 
 if CHECK:
     stale = []
