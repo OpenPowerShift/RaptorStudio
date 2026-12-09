@@ -15,7 +15,7 @@
 *** xref:user-guide-modelling:ch06-many-trials.adoc[How Sure Are You?]
 *** xref:user-guide-modelling:ch-exact.adoc[Checking by Calculation]
 *** xref:user-guide-modelling:ch05-repair.adoc[The Wind Farm's First Year]
-*** xref:user-guide-modelling:ch-transients.adoc[Transients: The Honeymoon Every New Machine Gets]
+*** xref:user-guide-modelling:ch-transients.adoc[The Commissioning Honeymoon]
 ** xref:user-guide-operations:index.adoc[Operations and systems]
 *** xref:user-guide-operations:ch07-sparing.adoc[Sparing: The Taco Truck's Propane Shelf]
 *** xref:user-guide-operations:ch08-standby.adoc[Cold Standby: The Bakery's Second Oven]

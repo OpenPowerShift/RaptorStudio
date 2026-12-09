@@ -536,3 +536,93 @@ t += small(EW / 2, 392, "Five parts in series: 0.9893 × 0.9646 × 0.99999 × 0.
 t += small(EW / 2, 420, "Reports = route A + route B = 0.875 × 0.7400 + 0.875 × 0.2600 × 0.9172 "
            "≈ 0.648 + 0.209 = 0.856", fill="#145a32", size=14)
 svg("exact-gauge4.svg", DEFS + t, EW, EH)
+
+
+# --------------------------------------------------- turbine-honeymoon.svg
+# ch-transients: Turbine1 (hands-on repair only) over a 20-year life, from
+# a real run: 1,000 trials on one core, the availability plot sampled
+# every 8,760 h, so each sample is one year's availability. Dots: the mean
+# of each year over the 1,000 turbines, with +/- 1.96 standard errors.
+# Line: the average from year 1 to that year, which is what the
+# Availability card shows for a run of that many years. Dashed: the exact
+# long-run value 0.9893 (`raptor analytic --mode availability`). The run
+# settings are written into a copy of the model (the CLI's -n and -t
+# would put the sample interval back to 10 h).
+TB_EXACT, TB_YEARS, TB_RUNS = 0.98930, 20, 1000
+
+
+def _turbine_years():
+    from raptor.api.series import parse_ao_file
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(_ROOT, "new_docs", "models", "Turbine1.rbds"),
+                  encoding="utf-8") as fh:
+            model = json.load(fh)
+        exp = model["experiment"]
+        exp["term_condition"] = float(TB_YEARS * YR)
+        exp["trials"] = TB_RUNS
+        exp["recording"].update(event_log=False, ao_plot=True, ao_interval=YR)
+        path = os.path.join(tmp, "Turbine1.rbds")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(model, fh)
+        subprocess.run([sys.executable, "-m", "raptor.cli", "run", path, "-j", "1",
+                        "-r", "ao-plot", "-o", tmp, "-f", "none", "--progress", "none"],
+                       check=True, cwd=_ROOT)
+        runs = parse_ao_file(os.path.join(tmp, "rpt_availability_plot_Turbine1.txt"))
+    out = []
+    for year in range(TB_YEARS):
+        vals = [r["interval"][year] for r in runs]
+        mean = sum(vals) / len(vals)
+        sd = math.sqrt(sum((v - mean) ** 2 for v in vals) / (len(vals) - 1))
+        out.append((year + 1, mean, sd / math.sqrt(len(vals))))
+    return out
+
+
+sys.path.insert(0, _ROOT)
+TB = _turbine_years()
+TV_LO, TV_HI = 0.986, 0.997
+tx0, ty0, tx1, ty1 = 92, 330, 690, 70
+
+
+def tpx(year):
+    return tx0 + (year - 0.5) / TB_YEARS * (tx1 - tx0)
+
+
+def tpy(v):
+    return ty0 - (v - TV_LO) / (TV_HI - TV_LO) * (ty0 - ty1)
+
+
+t3 = axes(tx0, ty0, tx1, ty1, "year of the turbine's life", "availability")
+t3 = t3.replace(f'x="{tx0-44}"', f'x="{tx0-62}"').replace(f'rotate(-90 {tx0-44}', f'rotate(-90 {tx0-62}')
+for g in (0.986, 0.988, 0.990, 0.992, 0.994, 0.996):
+    t3 += (f'<line x1="{tx0}" y1="{tpy(g):.1f}" x2="{tx1}" y2="{tpy(g):.1f}" stroke="#e4e1d8"/>'
+           f'<text x="{tx0-8}" y="{tpy(g)+4:.1f}" text-anchor="end" font-size="12" fill="{AX}">{g:.3f}</text>')
+for yr in (1, 5, 10, 15, 20):
+    t3 += (f'<line x1="{tpx(yr):.1f}" y1="{ty0}" x2="{tpx(yr):.1f}" y2="{ty0+5}" stroke="{AX}"/>'
+           f'<text x="{tpx(yr):.1f}" y="{ty0+20}" text-anchor="middle" font-size="12" fill="{AX}">{yr}</text>')
+t3 += (f'<line x1="{tx0}" y1="{tpy(TB_EXACT):.1f}" x2="{tx1}" y2="{tpy(TB_EXACT):.1f}" '
+       f'stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>')
+avg, total = [], 0.0
+for year, mean, _se in TB:
+    total += mean
+    avg.append((year, total / year))
+t3 += ('<polyline points="' + " ".join(f"{tpx(y):.1f},{tpy(v):.1f}" for y, v in avg)
+       + '" fill="none" stroke="#f47230" stroke-width="2.2"/>')
+for year, mean, se in TB:
+    x = tpx(year)
+    t3 += (f'<line x1="{x:.1f}" y1="{tpy(mean + 1.96 * se):.1f}" x2="{x:.1f}" '
+           f'y2="{tpy(mean - 1.96 * se):.1f}" stroke="#257de0" stroke-width="1.4"/>'
+           f'<circle cx="{x:.1f}" cy="{tpy(mean):.1f}" r="4" fill="#257de0"/>')
+first = TB[0][1]
+t3 += small(tpx(1) + 12, tpy(first) - 8, f"year 1: {first:.4f}", "start", size=12)
+lx, ly = tx0 + 300, ty1 + 14
+t3 += (f'<rect x="{lx-10}" y="{ly-14}" width="300" height="72" fill="#fffdf7" stroke="{AX}" stroke-width="0.6"/>'
+       f'<circle cx="{lx+15}" cy="{ly}" r="4" fill="#257de0"/>'
+       f'<line x1="{lx+15}" y1="{ly-7}" x2="{lx+15}" y2="{ly+7}" stroke="#257de0" stroke-width="1.4"/>'
+       f'<text x="{lx+38}" y="{ly+4}" font-size="12" fill="{INK}">each year on its own (± 1.96 SE)</text>'
+       f'<line x1="{lx}" y1="{ly+22}" x2="{lx+30}" y2="{ly+22}" stroke="#f47230" stroke-width="2.2"/>'
+       f'<text x="{lx+38}" y="{ly+26}" font-size="12" fill="{INK}">average from year 1 (the card)</text>'
+       f'<line x1="{lx}" y1="{ly+44}" x2="{lx+30}" y2="{ly+44}" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>'
+       f'<text x="{lx+38}" y="{ly+48}" font-size="12" fill="{INK}">exact long-run value, 0.9893</text>')
+t3 += (f'<text x="{W/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
+       f'fill="{INK}">Turbine1: the first year is the best year (1,000 turbines)</text>')
+svg("turbine-honeymoon.svg", t3)

@@ -132,12 +132,13 @@ as "about", never as exact:
 | Quad1 / Hexa1 / Octo1 | reliability @0.5 h, one survey flight (10,000 runs) | ≈ 0.9990 / ≈ 0.9998 / ≈ 0.9999 (exact 0.99888 / 0.99987 / 0.99987: 1.12 / 0.126 / 0.127 losses per 1,000 flights); arms 4 of 4 / 5 of 6 / 7 of 8; Hexa1 Degraded ≈ 0.06 % of time; Hexa1 with k = 6 exact 0.99838 (1.62 per 1,000) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h; steady-state exact 0.9893 (gearbox A 0.99615): the first year of new wear-out parts is better than the long run |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995; steady-state exact 0.9925 (1 core 0.9921 SEM 0.00075; 8 cores 0.9930 SEM 0.00067) |
+| Turbine1 / WindFarm1 (ch-transients) | availability, Run panel and start-age changes (1000 runs, 1 core) | Turbine1 20 years (175,200 h) ≈ 0.990 (0.9904, SEM 0.00006); each year (availability plot every 8,760 h): year 1 0.9953, year 2 0.9946, year 5 0.9914, near the exact 0.9893 from about year 8; Statistics from 10 years ≈ 0.989 (0.9894, SEM 0.00009, 1 SE from exact); 9 years with statistics from 8 ≈ 0.989 (0.9888); start age 70,080 h on Gearbox, Main_Bearing, Generator ≈ 0.986 (0.9860, SEM 0.00046; hand 0.985 = 1 − 129/8,760); Gearbox 17,520 h instead 0.991; years 3–12 0.9905; one year at 10,000 runs 0.9952. Hand: year 1 42 h down (0.995), long run 94 h (0.989), honeymoon 52 h a turbine-year; 0.1 % = 132 MWh ≈ $8,000 a year for the farm. WindFarm1 20 years, statistics from 10 ≈ 0.992 (0.9923, SEM 0.0002; exact 0.9925): no farm honeymoon |
 | Espresso1 | reliability @500 h | ≈ 0.36 |
 | EspressoDep1 | reliability @500 h | ≈ 0.21 (collapses to the single-pump figure; a test fixture since ch-dependency moved to Gauge3) |
 | Drone1 | reliability @48 h | ≈ 0.59 (a test fixture since ch-voting moved to Hexa1) |
 | FinaleShow1 | reliability (need 3 of 5, p=0.8 each) | ≈ 0.94 (analytic 0.94208; Availability always 1.000, MTBDE/MDT N/A — see ch-events) |
 | CarWash1 | availability / dependability @480 min (1000 runs) | ≈ 0.70 / ≈ 0.98 (Reliability is NOT trustworthy for this model — see ch-phasing's Limits box) |
-| Laundromat1 | availability, naive 200h vs 2200h+2000h-delayed (2000 runs) | ≈ 0.96 (new-machine honeymoon) vs ≈ 0.94 (steady state) — see ch-transients |
+| Laundromat1 | availability, naive 200h vs 2200h+2000h-delayed (2000 runs) | ≈ 0.96 (new-machine honeymoon) vs ≈ 0.94 (steady state); a test fixture since ch-transients moved to Turbine1 |
 | Toaster_Fixed | reliability @600 h | 1.00 (Toaster models: test fixtures since ch-distributions moved to Gauge4) |
 | Toaster_Expo | reliability @600 h | ≈ 0.55 |
 | Toaster_Weibull | reliability @600 h | ≈ 0.67 |

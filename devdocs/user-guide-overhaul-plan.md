@@ -88,7 +88,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | # | Chapter | Story | New ideas | GF |
 |---|---|---|---|---|
 | 8 | The Farm's First Year (`ch-repair`) ✎ | One turbine, then the farm, with repair | availability, MTBDE, MDT, time- vs failure-truncated; A = MTBF/(MTBF + MTTR) | Block Defaults, first look at the Story |
-| 9 | The Commissioning Honeymoon (`ch-transients`) ✎ | New turbines look too good | transients, delayed statistics, start age | Recording, availability plot |
+| 9 | The Commissioning Honeymoon (`ch-transients`) ✎ | New turbines look too good | transients, delayed statistics (start age reused from ch-distributions, now with repair) | Recording, availability plot |
 | 10 | Gearboxes Don't Come Next Day (`ch-sparing`) ✎ | Lead times and stock-outs | spare pools, reorder, emergency shipping | `optimise spares` |
 | 11 | One Crane, Twelve Turbines ★ (`ch-crews`) | Waiting for the crane and the weather | resources, logistics delays, queues | `optimise resources` |
 | 12 | The Generators in the Basement (`ch-standby`) ✎ | The hospital's standby generators (T2 starts) | cold standby, switching, priority | standby stress |
@@ -330,3 +330,42 @@ Made 2026-12-09:
 
 Open: file renaming (proposal: keep ids, rename files to `NN-slug.adoc` in
 Phase 3 only).
+
+- 2026-12-10: ch-transients rewritten as "The Commissioning Honeymoon"
+  around Turbine1 and WindFarm1, with no new model (Run panel and
+  Inspector changes only; `check_numbers.py` rows now take run-setting and
+  start-age overrides). The bank's question: 99.5 % in year 1 against the
+  exact 0.9893; 20-year life average 0.990 (about $40,000 a year, $0.8 M
+  over the loan); each year from the availability plot (figure
+  `turbine-honeymoon.svg`, from a real run): settled near 0.9893 from
+  about year 8; *Statistics from* 10 years 0.989 (1 SE from exact). Start
+  age: Ridgeway T07 with original 8-year-old parts 0.986 (hand 0.985)
+  against an average 8-year-old turbine 0.989 (delayed statistics).
+  WindFarm1 has no honeymoon (0.992 for years 11-20). Laundromat1 is now
+  a fixture; `laundromat-naive.png` deleted. Follow-ups:
+  - Code: `raptor run -n N` (and `-t`) makes the run ignore the model's
+    `recording.ao_interval`; the availability plot falls back to 10 h.
+    Without `-n`/`-t` the model's interval is used.
+  - `raptor/gui/examples.py` still offers Laundromat1 as the
+    "Transients" start-page example.
+  - A 20-year Turbine1 run with the detailed event log is about 595 MB on
+    disk; the chapter unticks the log.
+- 2026-12-10: ch-transients writing, training and reliability reviews
+  applied. Start age is no longer a new idea (ch-distributions taught it):
+  the section is "Start age, now with repair". Decision for the bank: the
+  year-by-year curve (about 0.995 in year 2, 0.989 from year 8; years 2-20
+  average 0.990; P10 of a 12-turbine farm year about 0.985). Warm-up
+  checked with a 15/25-year run (0.9894). Gearbox overshoot (about 8 %
+  above its long-run rate in years 8-10) recorded in the models spec.
+  Follow-ups:
+  - Code: `raptor run -n/-t` ignores the model's `recording.ao_interval`
+    (the availability plot falls back to 10 h).
+  - `raptor/gui/examples.py` still offers Laundromat1 as the "Transients"
+    start-page example.
+  - Feature idea: a chart of the per-year mean availability (the app's
+    over-time charts show availability so far or one run; the reader
+    cannot draw the chapter's warm-up figure in the app; *Year by year*
+    shows percentiles and needs the event log).
+  - A future uncertainty/sensitivity chapter for doubt in the data
+    (parameter uncertainty, not simulation noise).
+  - The new_docs/README Layout section is stale (chapter and model counts).
