@@ -206,6 +206,20 @@ def gauge4() -> dict:
                    deps={"Battery": BATTERY_WEAR, "Cell_Modem": MODEM_EARLY})
 
 
+# Gauge4Sealed (ch-trials): Gauge4 after the installation fix that
+# ch-distributions recommends (seal and check the antenna connector, burn
+# in each new modem board), modelled as in its question 6: the modem has
+# no early failures left, Weibull shape 1 (the exponential law) with the
+# records' mean of 15,000 h. Exact 0.866 (`raptor analytic`), against
+# Gauge4's 0.856: the gap that 1,000 trials cannot see.
+MODEM_SEALED = {"fail_dist": WEIB, "fail_params": [1.0, 15000.0]}
+
+
+def gauge4_sealed() -> dict:
+    return _gauge3("Gauge4Sealed", [CONVERTER], [[CELL], [SAT]],
+                   deps={"Battery": BATTERY_WEAR, "Cell_Modem": MODEM_SEALED})
+
+
 def gauge4_old() -> dict:
     return _gauge3("Gauge4Old", [CONVERTER], [[CELL], [SAT]],
                    deps={"Battery": {**BATTERY_WEAR, "start_age": 4 * YEAR},
@@ -487,6 +501,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
           "Gauge4": gauge4, "Gauge4Old": gauge4_old,
+          "Gauge4Sealed": gauge4_sealed,
           "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1}

@@ -51,9 +51,9 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch03-voting",
         "ch-gauge-network",
         "ch04-distributions",
-        "ch05-repair",
         "ch06-many-trials",
         "ch-exact",
+        "ch05-repair",
         "ch-transients",
     ],
     "user-guide-operations": [

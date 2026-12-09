@@ -14,7 +14,7 @@ statistics gathering.*
 
 === You need
 
-* <<ch-first-model>> through <<ch-trials>> finished.
+* <<ch-first-model>> through <<ch-repair>> finished.
 * The file `models/Laundromat1.rbds`.
 +
 opsmodel:Laundromat1[]
@@ -35,8 +35,8 @@ was "how good is this thing, most of the time, for years to come?"
 Open `models/Laundromat1.rbds`. One block, `Washer`, Weibull wear-out
 (shape 2.5, scale 200 hours), repaired in about 12 hours when it
 breaks. The file ships set to a 200-hour mission — one wear cycle,
-roughly the kind of mission length <<ch-first-model>> through
-<<ch-trials>> have all used. Press F5 at 200 trials.
+roughly the kind of mission length the earlier chapters have all
+used. Press F5 at 200 trials.
 
 [cols="3,2",options="header"]
 |===

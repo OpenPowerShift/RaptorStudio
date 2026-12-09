@@ -190,10 +190,34 @@ boards. Going further: Estimate from experience with "10 % by 26,280 h,
 4 years" gives shape 6.5, "half by 5 years" 3.7. Rates moved to
 ch-big-models.
 
-### Gauge5 — trials and exact (ch-many-trials, ch-exact)
+### Gauge4, Gauge4Sealed — trials (ch-trials, `ch06-many-trials.adoc`)
 
-Gauge2 and Gauge3 are reused. Gauge2 is coherent and exponential, so the
-exact solver gives 0.856… and the simulated value converges to it.
+No Gauge5. The chapter reuses **Gauge4** (the new gauge of
+ch-distributions, exact 0.856) and adds **Gauge4Sealed**
+(`gen_tutorial_models.py Gauge4Sealed`): Gauge4 after the installation
+fix ch-distributions recommends (sealed antenna connector, burn-in), with
+Cell_Modem Weibull shape 1 / 15,000 h, exact 0.866 (ch-distributions Q6).
+
+Story: the river authority funds 20 more gauges if a new gauge reports at
+its first visit with a chance of at least 0.85. The office computer (all
+cores) shows 0.868, a laptop on one core 0.849: the same fixed seed, a
+different sample. Numbers (all `raptor run -j 1` unless stated):
+
+| Case | Result |
+|---|---|
+| Gauge4, 1,000 trials | 0.849, SEM 0.0113 (hand √(0.856 × 0.144 / 1000) = 0.011); 95 % 0.827–0.871. Several cores 0.868, SEM 0.0107, 0.847–0.889 |
+| 40 seeds × 1,000 trials | 0.836–0.886, sd 0.010; 27 of 40 within 0.01 of 0.856; 38 of 40 intervals (each with its own SEM) contain 0.856, one missing by 0.0002 |
+| 4,000 / 16,000 trials | 0.861 (SEM 0.0055) / 0.860 (SEM 0.0027, 0.855–0.866; several cores 0.862) |
+| Trials needed to show ≥ 0.85 | 1.96² × 0.123 / 0.006² ≈ 13,000: a 1 in 2 chance of showing it; 16,000 about 2 in 3; ≈ 24,000 for 4 in 5 (one-sided claim; uses the exact 0.856) |
+| Trials to Precision, Reliability within 4 % (of 1 − R) | 16,025 trials (1 core), 17,112 (several); within 10 %: 2,829 |
+| Gauge4Sealed, 1,000 trials | 0.863 (several cores 0.877); exact gap 0.009; gap noise 1.96 × √2 × 0.011 ≈ 0.031; ≈ 11,500 trials each to make 2 SE of the gap 0.009, ≈ 23,000 for a 4 in 5 chance of a clear result. In the chapter the reader edits Gauge4 in place (card: "was 0.8490 · no clear change") |
+| Paired (`raptor whatif`, same seed, 1,000) | Reliability +1.4 points ± 0.37: the SE of the gap falls from 0.016 (two separate runs) to 0.0037, about 94 % less variance, worth about 18 times the separate trials (no repair: each block draws one life a trial from the same random number). whatif's "Pairing cut the variance by 97.2 %" is the availability figure |
+| Separate streams, 1,000 | 0.853 |
+| Data limits (exact) | Level_Logger mean from ≈ 42 failures: −25 % / +40 % (95 %) gives 0.844 (37,500 h) to 0.867 (70,000 h); 40,000 h gives 0.847; modem shape 0.6, same mean: 0.852 |
+| Hexa1 rare event | q = 0.000126; SE at 10,000 flights 0.00011; ±10 % needs ≈ 3 million flights; 1,000,000 flights on 16 cores (≈ 6 min): 123 losses, 0.123 per 1,000, ±18 % (exact Poisson interval 0.102–0.147); no loss in 10,000 flights: rule of three, up to 3 in 10,000 |
+
+ch-exact (still the old Lantern text) should move to Gauge2 / Gauge4:
+coherent and non-repairable, so the exact solver checks the simulation.
 
 ---
 

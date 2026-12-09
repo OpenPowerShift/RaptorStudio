@@ -25,9 +25,9 @@ opsmodel:Lantern1[]
 
 === The story
 
-In <<ch-trials>> you ran the lantern 1000 times. The answer settled
-"near 0.38", and the chapter called that the long-run truth. But how do
-you know the truth is 0.38? Every simulation result is a measurement,
+In <<ch-trials>> you ran Gauge4 16,000 times, and the answer settled
+near 0.86. A simulation of a lantern model settles "near 0.38". But how
+do you know the truth is 0.38? Every simulation result is a measurement,
 and a measurement has noise.
 
 For a simple model, you do not have to measure. You can *calculate*.
@@ -77,7 +77,7 @@ figures. Hold the pointer over a card for the exact value.
 
 
 * *Reliability at 48 hours: 0.3846.* The chance that a lantern works
-  for the whole 48-hour trip. <<ch-trials>> measured "near 0.38". Now
+  for the whole 48-hour trip. A simulation measures "near 0.38". Now
   you have the exact value.
 * *MTTF: 43.14 hours.* The mean time to the first failure of the
   lantern. A 48-hour simulation cannot measure this directly. It stops
@@ -132,7 +132,7 @@ over a number to see all its digits.
 
 === Use the exact answer to check a simulation
 
-Now check the simulation from <<ch-trials>>.
+Now check a simulation of the lantern, with the SEM from <<ch-trials>>.
 
 . Close the solver window.
 . Set *Trials* to 2000 and click *Run*.
@@ -157,8 +157,7 @@ Use this rule:
 |===
 
 Here the difference is 0.66 SEM, so the two agree. The model and the
-simulation give the same answer, and the solver confirms the number in
-<<ch-trials>>.
+simulation give the same answer.
 
 Why does the rule use 2 × SEM? About 95% of simulations land within
 2 × SEM of the truth. So a difference of less than 2 × SEM is the
@@ -167,10 +166,12 @@ in fewer than 3 runs in 1000.
 
 === Availability: the long-run fraction of time up
 
+NOTE: Come back to this section after <<ch-repair>>.
+
 Reliability mode assumes no repairs: one failure and the system is
 finished. For a repairable system, use availability mode.
 
-. Open `Vendo1.rbds`, the vending machine from <<ch-repair>>.
+. Open `models/Vendo1.rbds`, a vending machine with repair.
 . Click *Analyse ▸ Analytical…*.
 . Set *Mode* to *Availability — steady state*.
 . Click *Compute*.
@@ -201,6 +202,8 @@ answers are different, and both are correct. They answer different
 questions.
 
 === When they disagree: what the gap tells you
+
+NOTE: Come back to this section after <<ch-repair>>.
 
 Open `WaterTreatment.rbds` and the solver. Click *Compute*.
 
@@ -391,7 +394,7 @@ raptor analytic models/Vendo1.rbds --mode both --xlsx .
 
 === Exercise
 
-Open `Espresso1.rbds` from <<ch-trials>>. Get the exact reliability for
+Open `models/Espresso1.rbds`, a coffee cart with two pumps and a boiler. Get the exact reliability for
 the 500-hour season. Then simulate 2000 trials. Calculate the difference
 in SEMs. Do the two agree?
 
@@ -400,7 +403,7 @@ in SEMs. Do the two agree?
 ====
 The exact reliability is 0.3606. A run of 2000 trials gave 0.374 with an
 SEM of 0.0108: a difference of 0.0134, which is 1.2 SEM. They agree.
-<<ch-trials>> quoted "about 0.36": the exact value, rounded.
+A quoted "about 0.36" is the exact value, rounded.
 ====
 
 === What you learned
@@ -417,3 +420,6 @@ SEM of 0.0108: a difference of 0.0134, which is 1.2 SEM. They agree.
 * The solver does not model PM, spares, crews, flow or common causes. It
   assumes every part fails independently. Use simulation for those, and
   use the solver to check the parts it can do.
+
+Next chapter: a wind farm, where a technician repairs each turbine as
+soon as it fails.
