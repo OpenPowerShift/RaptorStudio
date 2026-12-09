@@ -70,29 +70,30 @@ left as written rather than half-substituted.
 
 ## What is translated now
 
-- **Brazilian Portuguese (`pt_BR`)** and **Simplified Chinese (`zh_CN`)**
-  ship the full GUI catalogue: ribbon, File view/backstage, Preferences,
-  About/Issues/dialogs, import/export, pools, phases, Run panel, Inspector,
-  results tabs, menus, buttons, tooltips and status messages. The source
-  stays English.
+- **Brazilian Portuguese (`pt_BR`)**, **Simplified Chinese (`zh_CN`)** and
+  **Japanese (`ja`)** ship the full GUI catalogue: ribbon, File
+  view/backstage, Preferences, About/Issues/dialogs, import/export, pools,
+  phases, Run panel, Inspector, results tabs, menus, buttons, tooltips and
+  status messages. The source stays English.
 - Preference: **Appearance ▸ Language**, `System language` or a shipped
   catalogue. A change applies on the next launch; the label includes the
   translated/total count whenever a catalogue is partial, so partial work
   is never presented as complete.
 - Qt's own standard buttons and file dialogs follow the language too
-  (`qtbase_pt_BR.qm`, `qtbase_zh_CN.qm`), and the installer bundles both
-  catalogues.
+  (`qtbase_pt_BR.qm`, `qtbase_zh_CN.qm`, `qtbase_ja.qm`), and the installer
+  bundles all the catalogues.
 - The settings key is `appearance/language`; the CLI writes the same
   QSettings file as the GUI:
 
   ```sh
   raptor config set appearance/language pt_BR
   raptor config set appearance/language zh_CN
+  raptor config set appearance/language ja
   ```
 
-- Source catalogues: `raptor/gui/locale/raptor_pt_BR.ts` and
-  `raptor/gui/locale/raptor_zh_CN.ts`; compiled:
-  `raptor_pt_BR.qm`, `raptor_zh_CN.qm`. Coverage is reported by
+- Source catalogues: `raptor/gui/locale/raptor_pt_BR.ts`,
+  `raptor/gui/locale/raptor_zh_CN.ts` and `raptor/gui/locale/raptor_ja.ts`;
+  compiled: `raptor_pt_BR.qm`, `raptor_zh_CN.qm`, `raptor_ja.qm`. Coverage is reported by
   `python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --coverage`
   and by `raptor.gui.i18n.coverage_report()`.
 
@@ -103,7 +104,7 @@ unfinished entries for new strings, and seeds them from
 `tools/locale_<code>.json`):
 
 ```sh
-for code in pt_BR zh_CN; do
+for code in pt_BR zh_CN ja; do
   python tools/gen_locale_catalogue.py \
       raptor/gui/locale/raptor_$code.ts --write
   pyside6-lrelease raptor/gui/locale/raptor_$code.ts \
@@ -142,7 +143,8 @@ catalogue entry for a numerus message needs `<numerusform>` children.
   domain. The `pt_BR` glossary uses *sobressalentes* for spares,
   *ciclo de trabalho* for duty cycle, and keeps acronyms such as MTBDE,
   BDD and RBD unchanged. The `zh_CN` glossary uses 备件, 工作系数 and keeps
-  the same acronyms in Latin script.
+  the same acronyms in Latin script. The `ja` glossary uses 予備品,
+  デューティ比, ディペンダビリティ and the same Latin acronyms.
 
 ## pt_BR glossary and reviewer notes
 
@@ -214,6 +216,51 @@ results table still says `Start`/`End`, exactly as in `pt_BR`. The File
 button's key tip is still `F`, so the Chinese tooltip says *Alt，然后 F*
 even though the English source says *then E*. Acronyms such as MTBDE,
 MDT, MTTF, RBD, BDD, FEV and AWB are never transliterated.
+
+## ja glossary and reviewer notes
+
+`tools/locale_ja.json` is the translation memory, laid out like the
+Portuguese and Chinese ones: one English source string, one Japanese
+translation. Context-specific overrides live in the `.ts` and survive
+regeneration. The catalogue uses natural technical Japanese for a desktop
+engineering tool; commands are imperative and explanations use です・ます.
+
+| English | ja | Note |
+| --- | --- | --- |
+| block / node / event / hierarchy | ブロック / ノード / イベント / 階層 | fixed domain nouns; イベント is the software/UI term (some FTA standards use 事象) |
+| run (noun and verb) | 実行 | one word covers both |
+| trial | 試行 | Monte Carlo replication |
+| failure / repair | 故障 / 修復 | the FEV command is 故障させる |
+| spare / sparing / spare pool | 予備品 / 予備品供給 / 予備品プール | sparing is the supply policy, not where spares are stored |
+| downtime / outage | ダウンタイム / 停止事象 | downtime is the accumulated duration; an outage is the event |
+| dependability | ディペンダビリティ | distinct from 信頼性 (reliability) |
+| PM | 予防保全 (PM) | the acronym is kept after the first mention; its schedule is a PM 間隔 |
+| availability / target | 可用性 / 目標 | the ladder is 固有可用性 / 達成可用性 / 運用可用性 |
+| unavailability | 不稼働率 | the complement of 可用性; do not use 非可用性 |
+| duty cycle | 負荷率 | a load multiplier relative to rated load; *rated duty* is 定格負荷 |
+| hazard rate | ハザード率 | distinct from 故障率 (failure rate) |
+| failure mean / repair mean | 平均故障時間 / 平均修復時間 | standard word order; the deviation is 故障時間の標準偏差 / 修復時間の標準偏差 |
+| operating cost | 運用コスト | the cost-table column `Operating` is 運用費, not 稼働中 |
+| maintenance state | 予防保全 | the FEV state is preventive maintenance; the analysis command stays 保全 |
+| criticality / RAW | クリティカリティ重要度 / リスク増加価値 | importance measures; acronyms stay Latin |
+| logistics / LDT | ロジスティクス / ロジスティクス遅延時間 | support timing (spares, crews, transport) |
+| capacity / flow | 容量 / フロー | capacity is a throughput limit (処理能力); flow is a rate (流量) in the capacity analysis |
+| canvas | キャンバス | 図 is the RBD drawing |
+| model / template | モデル / テンプレート | |
+| stream (random) | ストリーム / 乱数ストリーム | capacity *flow* is フロー |
+| link / weak link | リンク / 弱点 | the feature is 弱点 |
+| importance measures | 重要度指標 | Vesely–Fussell and Birnbaum stay Latin |
+| armed (event state) | 準備完了 | standby-ready; distinct from 待機 (standby) |
+
+The engine writes state values (`Running`, `Repairing`, `Idle`, `Done`)
+and the `Start`/`End` marker names into results, FEV and data-table cells
+verbatim; those cells are not translated. Where the GUI uses the same
+words as labels (the Inspector's node kind, the state legend) the
+catalogue translates them. The File button's key tip is still `F`, so the
+Japanese tooltip says *Alt、次に F* even though the English source says
+*then E*. Acronyms such as MTBDE, MDT, MTTF, RBD, BDD, FEV and AWB are
+never transliterated. Japanese has no grammatical plural, so singular and
+plural sources use the same translation.
 
 Known untranslated strings outside the catalogue: status messages built
 from f-strings keep their English fixed parts (see *Remaining gaps*).

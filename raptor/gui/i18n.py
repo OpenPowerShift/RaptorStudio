@@ -48,6 +48,7 @@ _CURRENT = "en"
 _EVER_TRANSLATED = False
 _SUPPORTED = {
     "en": "English",
+    "ja": "日本語",
     "pt_BR": "Português (Brasil)",
     "zh_CN": "简体中文",
 }
@@ -74,7 +75,8 @@ def _catalogue(locale: str) -> Path:
 
 #: Where a bare language falls back when no catalogue is named for it. The
 #: one Portuguese catalogue is Brazilian; the one Chinese catalogue is
-#: Simplified, so zh_TW still gets a readable UI rather than English.
+#: Simplified, so zh_TW still gets a readable UI rather than English. A
+#: Japanese catalogue needs no regional fallback: ja_JP tries ja.
 _LANGUAGE_FALLBACK = {"pt": "pt_BR", "zh": "zh_CN"}
 
 
