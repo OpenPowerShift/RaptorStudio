@@ -40,6 +40,7 @@ class SelectionMixin(_Base):
         _pending_inspector_selection: tuple[str, int] | None
         _statusbar: PySide6.QtWidgets.QStatusBar
         def _open_project_settings(self) -> None: ...
+        def _schedule_view_refresh(self) -> None: ...
 
     def _queue_inspector_selection(self, kind: str, oid: int) -> None:
         """Queue one Inspector rebuild on the debounce timer (see
@@ -311,27 +312,36 @@ class SelectionMixin(_Base):
                 f"{n} {kind}s are now named '{name}'. That is allowed, but selectors, searches and reports that "
                 f"use the name will match all of them.", 9000)
 
+    def _defer_rename_refresh(self) -> None:
+        """Refresh the Inspector and Explorer after a rename, on the next
+        event-loop turn -- never from inside the name editor's
+        `editingFinished`.
+
+        That signal fires while the QLineEdit is losing focus. Rebuilding
+        the Inspector there calls `_clear_tab`, which unparents and deletes
+        the focused editor; Qt then continues the focus chain through a
+        deleted widget and crashes in `QWidget::setFocus`.
+        `_schedule_view_refresh` runs after the focus change has finished.
+        """
+        self._schedule_view_refresh()
+
     def _on_block_renamed(self, block_id: int, new_name: str):
         v = self._diagram_dock.view
         v.rename_block(block_id, new_name)  # Also marks the model dirty (model_changed).
         self._note_shared_name('block', new_name, (v.blocks, 'name'))
-        self._explorer.set_view(v)
-        self._inspector.show_block(block_id, v.blocks)
+        self._defer_rename_refresh()
 
     def _on_node_renamed(self, node_id: int, new_name: str):
         v = self._diagram_dock.view
         v.rename_node(node_id, new_name)  # Also marks the model dirty (model_changed).
         self._note_shared_name('node', new_name, (v.nodes, 'node_name'))
-        self._explorer.set_view(v)
-        self._inspector.show_node(node_id, v.nodes)
+        self._defer_rename_refresh()
 
     def _on_event_renamed(self, eid: int, new_name: str):
         v = self._diagram_dock.view
         v.rename_event(eid, new_name)
         self._note_shared_name('event', new_name, (v.events, 'name'))
-        self._explorer.refresh()
-        if eid in v.events:
-            self._inspector.show_event(v.events[eid])
+        self._defer_rename_refresh()
 
     def _on_event_field_changed(self, eid: int, field: str, value: float):
         self._diagram_dock.view.set_event_field(eid, field, value)
@@ -348,8 +358,7 @@ class SelectionMixin(_Base):
         v = self._diagram_dock.view
         v.rename_hier(hier_id, new_name)
         self._note_shared_name('hierarchy', new_name, (v.hiers, 'name'))
-        self._explorer.refresh()
-        self._inspector.show_hier(v.hiers[hier_id])
+        self._defer_rename_refresh()
 
     def _on_block_dist_type_changed(self, bid: int, which: str, code: int):
         """Inspector distribution change. The parameters used to stay as
