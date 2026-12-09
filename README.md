@@ -58,7 +58,7 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
 - **Interchange with Availability Workbench.** `raptor convert` reads and writes Isograph AWB 5.0 `.awb` projects and
   prints a summary of the features either side cannot represent — capacity products, PM tasks, spares, cost models
   and the rest — so a conversion never loses something silently. See [`docs/AWB_FORMAT.md`](docs/AWB_FORMAT.md).
-- **Documentation that ships with it.** _Break It Before It Breaks_, a 26-chapter tutorial book with a model for each
+- **Documentation that ships with it.** _Break It Before It Breaks_, a 27-chapter tutorial book with a model for each
   chapter that opens from the page, a field-by-field reference manual, and a formulas page. **F1** opens the right
   section.
 
@@ -255,7 +255,7 @@ The app opens on its File page with a blank model, worked examples (from the gui
 emergency power, a water-treatment works, a data centre and a phased airliner flight) and links to the
 built-in documentation, which the **Help** ribbon tab also opens:
 
-- **User Guide** — the tutorial book _Break It Before It Breaks_: 26 chapters, from a three-block lantern to a
+- **User Guide** — the tutorial book _Break It Before It Breaks_: 27 chapters, from a five-part river gauge to a
   phased airliner flight, with companion `.rbds` models you can open straight from the book (the `opsmodel` buttons).
 - **Reference Manual** — field-by-field reference; **F1** jumps to the section for the focused panel or dialog.
 - **Formulas** — every metric, the importance measures and the distribution table as equations, on one page.
