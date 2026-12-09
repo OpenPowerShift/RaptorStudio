@@ -16,7 +16,7 @@ is quietly failing.*
 
 === You need
 
-* <<ch-first-model>> through <<ch-hierarchy>> finished.
+* <<ch-first-model>> through <<ch-big-models>> finished.
 * The file `models/Water1.rbds`.
 +
 opsmodel:Water1[]

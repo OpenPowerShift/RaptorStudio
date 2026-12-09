@@ -1,0 +1,499 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "GaugeUpper.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 2160.0,
+  "start_stats": 0.0,
+  "analyses": [],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 8,
+   "from": [
+    "Node",
+    100
+   ],
+   "to": [
+    "Hier",
+    11
+   ]
+  },
+  {
+   "id": 9,
+   "from": [
+    "Hier",
+    11
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 13,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Hier",
+    12
+   ]
+  },
+  {
+   "id": 14,
+   "from": [
+    "Hier",
+    12
+   ],
+   "to": [
+    "Node",
+    101
+   ]
+  },
+  {
+   "id": 15,
+   "from": [
+    "Node",
+    102
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 16,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 17,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 18,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    103
+   ]
+  },
+  {
+   "id": 19,
+   "from": [
+    "Node",
+    104
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 20,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Node",
+    106
+   ]
+  },
+  {
+   "id": 21,
+   "from": [
+    "Node",
+    106
+   ],
+   "to": [
+    "Block",
+    6
+   ]
+  },
+  {
+   "id": 22,
+   "from": [
+    "Node",
+    106
+   ],
+   "to": [
+    "Block",
+    7
+   ]
+  },
+  {
+   "id": 23,
+   "from": [
+    "Block",
+    6
+   ],
+   "to": [
+    "Node",
+    107
+   ]
+  },
+  {
+   "id": 24,
+   "from": [
+    "Block",
+    7
+   ],
+   "to": [
+    "Node",
+    107
+   ]
+  },
+  {
+   "id": 25,
+   "from": [
+    "Node",
+    107
+   ],
+   "to": [
+    "Node",
+    105
+   ]
+  },
+  {
+   "id": 26,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Hier",
+    10
+   ]
+  },
+  {
+   "id": 27,
+   "from": [
+    "Hier",
+    10
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Solar_Panel",
+    "parent": 11,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     200000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Charge_Controller",
+    "parent": 11,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     60000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Battery",
+    "parent": 11,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     40000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Level_Logger",
+    "parent": 10,
+    "x": 7.5,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 5,
+    "name": "DC_DC_Converter",
+    "parent": 12,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Cell_Modem",
+    "parent": 12,
+    "x": 8.75,
+    "y": 93.75,
+    "fail_params": [
+     15000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Sat_Modem",
+    "parent": 12,
+    "x": 8.75,
+    "y": 91.25,
+    "fail_params": [
+     25000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 6.25,
+    "y": 92.5
+   },
+   {
+    "id": 100,
+    "name": "Upper_In",
+    "type": 4,
+    "parent": 10,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 101,
+    "name": "Upper_Out",
+    "type": 5,
+    "parent": 10,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 102,
+    "name": "Power_In",
+    "type": 4,
+    "parent": 11,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 103,
+    "name": "Power_Out",
+    "type": 5,
+    "parent": 11,
+    "x": 11.25,
+    "y": 92.5
+   },
+   {
+    "id": 104,
+    "name": "Comms_In",
+    "type": 4,
+    "parent": 12,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 105,
+    "name": "Comms_Out",
+    "type": 5,
+    "parent": 12,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 106,
+    "name": "Radio_Split",
+    "type": 2,
+    "parent": 12,
+    "x": 6.25,
+    "y": 92.5
+   },
+   {
+    "id": 107,
+    "name": "Either_Radio",
+    "type": 2,
+    "parent": 12,
+    "x": 11.25,
+    "y": 92.5,
+    "k": 1
+   }
+  ],
+  "events": [],
+  "hierarchies": [
+   {
+    "id": 10,
+    "name": "Upper",
+    "parent": 0,
+    "in_id": 100,
+    "out_id": 101,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "10",
+     "extraInt2": "10"
+    }
+   },
+   {
+    "id": 11,
+    "name": "Power",
+    "parent": 10,
+    "in_id": 102,
+    "out_id": 103,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "11",
+     "extraInt2": "11"
+    }
+   },
+   {
+    "id": 12,
+    "name": "Comms",
+    "parent": 10,
+    "in_id": 104,
+    "out_id": 105,
+    "x": 11.25,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "12",
+     "extraInt2": "12"
+    }
+   }
+  ]
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

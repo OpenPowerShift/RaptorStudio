@@ -88,17 +88,55 @@ cellular modems, pessimistic for the satellite design); their
 availability is not meaningful. The 90/10 Effects (%) mix (surge reaching
 both modems; 0.810 exact) was cut from the chapter and noted for ch-events.
 
-### GaugeNet1 — hierarchy (ch-hierarchy, Part I)
+### GaugeUpper, GaugeNet1 — hierarchy (ch-hierarchy, `ch-gauge-network.adoc`, Part I)
 
-Three gauges on one river (Upper, Middle, Lower). The flood warning needs
-**2 of 3** gauges reporting. Each gauge is a hierarchy holding two
-sub-hierarchies, *Power* (Solar_Panel, Charge_Controller, Battery) and
-*Comms* (Level_Logger, Cell_Modem), with Gauge1's data. The reader builds
-one gauge, saves it as a library assembly and inserts it three times.
-No repair; run 2,160 h. Hand check: R_gauge = 0.750, so
-R(2 of 3) = 3R² − 2R³ = 0.844. Lesson: hierarchy changes the drawing,
-not the answer; the warning is better than any one gauge, but a flood
-that silences all three (common cause) is not in the model.
+Three gauges on one river (Upper, Middle, Lower). The warning centre warns
+only when **2 of 3** gauges confirm the rise (one gauge can read falsely:
+debris, silt, a logger fault). Today there are two gauges (Upper, Lower),
+so the rule is 2 of 2. About three warning-level rises a year.
+
+**Gauge design: Gauge3** (R = 0.820), not Gauge1. Gauge1 (0.750) is the
+pre-satellite station; the story since ch-dependency has every gauge with
+both modems and the shared converter, and ch-voting Q2 already computes
+the warning from Gauge3 ("RAPTOR Studio checks your 0.914"). The
+ch-dependency fixes (option B, better converter) are not assumed fitted:
+the better converter is this chapter's "improve each gauge" alternative.
+The old spec's Gauge1 numbers (R(2 of 3) = 0.844) are dropped.
+
+Each gauge is a hierarchy holding *Power* (Solar_Panel, Charge_Controller,
+Battery), Level_Logger on the gauge level, and *Comms* (DC_DC_Converter,
+which feeds only the modems, then Radio_Split, Cell_Modem, Sat_Modem,
+Either_Radio). This is Gauge3's own order, so the reader collapses it in
+place. The reader saves Upper as the assembly *River_Gauge* and inserts
+it twice; the generator does the same through
+`raptor.api.library.assembly` (names Battery_2, Power_2, … for Middle and
+_3 for Lower, as the GUI gives them; the assembly is kept in the model).
+Home level: start → Gauge_Split → Upper/Middle/Lower → Flood_Warning (k = 2,
+n = 3) → end (a Start node may have only one link out). No repair; 2,160 h,
+1,000 trials.
+
+| Model / case | Exact R(2,160 h) | Simulated (1 core / 8 cores) | Availability (calc) |
+|---|---|---|---|
+| GaugeUpper (Gauge3 as one hierarchy) | 0.8201 | 0.814 / 0.832, identical to Gauge3 | 0.909 |
+| GaugeNet1, 2 of 3 | 0.9145 (`raptor analytic`, follows hierarchies) | 0.919 / 0.918 | 0.970 (sim 0.970) |
+| 2 gauges, 2 of 2 (calc) | 0.672 | — | 0.828 |
+| 2 gauges, better converters (200,000 h), 2 of 2 (calc) | 0.717 | — | 0.854 |
+| GaugeNet1, three better converters | 0.937 | 0.940 / 0.943 | 0.978 |
+| GaugeNet1, k = 3 | 0.551 | 0.551 / 0.572 | 0.758 |
+| GaugeNet1, k = 1 | 0.994 | 0.993 / 0.995 | 0.998 |
+
+MTTF: one gauge 9,244 h, network 7,977 h (2 of 3 wins only in a short
+mission). Overview at 1 core: fully working 57.1 %, degraded 39.9 %, down
+3.0 %. Decision (missed warnings = 3 × (1 − A)): now 0.51/yr; better
+converters 0.44 ($80/yr, ≈ $1,000 per warning avoided); Middle gauge 0.09
+($4,100/yr: $30,000 over 15 years, 4 visits × $400, $500 data; ≈ $9,700);
+both 0.065 ($4,220/yr; ≈ $9,400); a second, different level sensor at each
+gauge, rule 1 of 2: R 0.968, A 0.989, 0.03 ($1,500 fitted, 10 years:
+$300/yr; ≈ $600; rejected because it shares the gauge's site, logger,
+power and radios and gives no lead time). A "missed warning" is a rise
+with no confirmed automatic warning (late or missed). Degraded 40 %:
+about 21 % one gauge silent, 19 % a gauge down to one radio. Common cause
+(all three silenced once in 20 years): R 0.914 → 0.903.
 
 ### Gauge4 — distributions (ch-distributions)
 

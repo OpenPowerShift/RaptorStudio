@@ -520,6 +520,28 @@ w._results._tabs.setCurrentIndex(0)    # Overview (an earlier shot left Charts)
 _settle(0.3)
 shot("hexa1-results")
 
+# 40-42. ch-hierarchy: three river gauges, each a hierarchy, and a 2-of-3
+# flood warning. The home level; inside Upper with the Part Library (it
+# holds the River_Gauge assembly) raised beside the Model Explorer; then
+# 1,000 trials on one core, Overview tab, at the home level.
+load("GaugeNet1")
+shot("gaugenet1-home")
+descend("Upper")
+w._library_dock.show()
+w._library_dock.raise_()
+_settle(0.5)
+shot("gaugenet1-upper")
+w._diagram_dock.view.go_home()
+app.processEvents()
+w._fit_action.trigger()
+w._library_dock.hide()
+load("GaugeNet1")
+trials(1000)
+run()
+w._results._tabs.setCurrentIndex(0)
+_settle(0.3)
+shot("gaugenet1-results")
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):

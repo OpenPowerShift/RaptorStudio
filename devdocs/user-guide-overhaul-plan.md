@@ -78,7 +78,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 2 | Two Ways to Call Home (`ch-redundancy`) ✎ | Add a satellite modem beside the cellular one | node, parallel; 1 − Π(1 − R) | annotations, diagram export |
 | 3 | The Backup That Wasn't (`ch-dependency`) ✎ | Both modems are fed by one DC–DC converter | dependency, common cause | first Advisor finding; Failure Effects View |
 | 4 | Five Motors of Six (`ch-voting`) ✎ | The survey hexacopter | k-of-n, binomial check, degraded state | octocopter exercise |
-| 4a | A Network of Gauges (`ch-hierarchy`) ✎ | Three gauges on one river; a flood warning needs 2 of 3. Each gauge is a hierarchy (Power, Comms inside), saved as a library assembly and placed three times | hierarchy, Home/Up, part library and assemblies | Collapse Selection, nesting |
+| 4a | A Network of Gauges (`ch-hierarchy`, `ch-gauge-network.adoc`) ★ | Three Gauge3 stations on one river; the warning needs 2 of 3 (today 2 of 2 with two gauges). Each gauge is a hierarchy (Power, Comms inside), saved as a library assembly and placed three times. Third gauge or better converters? | hierarchy (Collapse Selection, Home/Up, nesting), Part Library assemblies | Model scope: isolated hierarchy run |
 | 5 | Same Mean, Different Luck (`ch-distributions`) ✎ | Battery, logger and radio, all with the same mean life | life laws, hazard, data sources | Estimate from experience, Rates |
 | 6 | How Sure Are You? (`ch-many-trials`) ✎ | Is 0.87 really 0.87? | seed, SEM, CI | Trials to Precision, estimate, cores |
 | 7 | Checking by Calculation (`ch-exact`) ✎ | Prove the simulation right | exact solver; structural importance | `raptor analytic` |
@@ -176,6 +176,35 @@ demand failures → phasing → automation → model management.
     ch14-capstone, ch-capstone-flight and ch-events.
   - The ch-voting Q2 (2 of 3 gauges, 0.914) is the hand check that
     ch-hierarchy (4a) should confirm in the tool.
+
+- 2026-12-09: ch-hierarchy (4a) drafted as `ch-gauge-network.adoc`
+  around GaugeUpper / GaugeNet1 (three Gauge3 hierarchies, 2 of 3; the
+  ch-voting Q2 0.914 confirmed by `raptor analytic`). The old van chapter
+  `ch10-hierarchy.adoc` now carries the `ch-big-models` id (content to be
+  rewritten); xrefs in ch11, ch13, ch14-capstone and ch16-mcp repointed.
+  Code fixes found on the way:
+  - Copy/paste and Part Library assemblies of a hierarchy with
+    hierarchies inside it dropped every link to the inner ovals ("Hier"
+    link ends), so the inserted copy could not run
+    (`raptor/core/edit/clipboard_plan.py`, test in
+    `tests/unit/test_clipboard_plan.py`).
+  - A model with a saved assembly drew the validation warning
+    "part_links: unknown key" (`rbds_schema.py`, `docs/rbds.schema.json`).
+  Writing, training and reliability reviews applied (second level sensor
+  added as a priced option; "late or missed warning" defined; Limits
+  extended). Follow-ups:
+  - The old ch10 (now `ch-big-models`) still has the van title and story,
+    and its note that a node's Bad state does not cross an Out marker
+    looks out of date (GaugeNet1 has nodes inside Comms and matches the
+    exact answer).
+  - The nav title for the old ch10 is still "Hierarchies: The Delivery
+    Van, Tidied Up".
+  - The Results panel has no per-hierarchy view of a reliability run
+    (only the isolated Model scope run, taught as Going further).
+  - `plan_paste` can give a new hierarchy an id equal to a node or block
+    id on another level (pre-existing, harmless so far).
+  - A GUI-inserted copy keeps its node names (Radio_Split three times),
+    which `build_from_spec` would refuse.
 
 ## 6. Engineering constraints
 

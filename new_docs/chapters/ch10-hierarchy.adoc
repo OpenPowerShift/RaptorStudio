@@ -1,4 +1,4 @@
-[[ch-hierarchy]]
+[[ch-big-models]]
 == Hierarchies: The Delivery Van, Tidied Up
 
 *Time: about 25 minutes.*

@@ -49,6 +49,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch02-redundancy",
         "ch-dependency",
         "ch03-voting",
+        "ch-gauge-network",
         "ch04-distributions",
         "ch05-repair",
         "ch06-many-trials",

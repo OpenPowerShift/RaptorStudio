@@ -475,5 +475,5 @@ arms. With the lidar in wind, the hexacopter loses 1.62 aircraft per
 * For rare events, calculate. A simulation of 10,000 flights sees about
   one loss, or none.
 
-Next chapter: back to the river gauge. Its battery, logger and radio can
-have the same mean life and still fail in very different ways.
+Next chapter: back to the river gauge, three times over. A flood warning
+will need 2 of 3 gauges, and each gauge becomes a hierarchy.

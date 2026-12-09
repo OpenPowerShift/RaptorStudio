@@ -124,6 +124,8 @@ as "about", never as exact:
 | Gauge3 | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820 = 0.866 × 0.958 × 0.989; calc availability 0.909, ≈ 1,330 silent gauge-days a year) |
 | Gauge3Dep | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820), identical to Gauge3 run for run (Sat_Modem dependent on DC_DC_Converter, 100 % Idle; `raptor analytic` refuses the dependency) |
 | Gauge3Mast / Gauge3TwoCell | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.813) / ≈ 0.72 (exact 0.720): a shared valley mast (17,520 h, no repair) priced for the satellite design and for two cellular modems; reliability = chance of at least one gap > 6 h in 90 days; do not read availability (the real mast repairs itself) |
+| GaugeUpper | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820): Gauge3 drawn as the hierarchy Upper (Power, Level_Logger, Comms); identical to Gauge3 run for run |
+| GaugeNet1 | reliability @2160 h (1000 runs) | ≈ 0.92 (exact 0.914 = 3R² − 2R³ with R = 0.820; 1 core 0.919, 8 cores 0.918); availability ≈ 0.97 (calc 0.970); three Gauge3 hierarchies, Flood_Warning 2 of 3; with 200,000 h converters exact 0.937; 3 of 3 exact 0.551 |
 | Quad1 / Hexa1 / Octo1 | reliability @0.5 h, one survey flight (10,000 runs) | ≈ 0.9990 / ≈ 0.9998 / ≈ 0.9999 (exact 0.99888 / 0.99987 / 0.99987: 1.12 / 0.126 / 0.127 losses per 1,000 flights); arms 4 of 4 / 5 of 6 / 7 of 8; Hexa1 Degraded ≈ 0.06 % of time; Hexa1 with k = 6 exact 0.99838 (1.62 per 1,000) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |

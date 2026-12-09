@@ -328,6 +328,15 @@ def build_schema() -> dict[str, Any]:
             "comments": {"type": "array", "items": {"type": "object", "properties": {
                 "type": {"type": "string"}, "id": {"type": ["string", "integer"]},
                 "name": {"type": "string"}, "text": {"type": "string"}}}},
+            "part_links": {
+                "type": "object",
+                "description": "The Part Library entries kept in this model "
+                               "(assemblies and part types, under 'parts') "
+                               "and which elements follow a part type "
+                               "(raptor.api.library.links). Every model with "
+                               "a saved assembly has it; it was reported as "
+                               "an unknown key.",
+                "additionalProperties": True},
         },
         "patternProperties": {_EXTENSION: {}},
         "additionalProperties": False,

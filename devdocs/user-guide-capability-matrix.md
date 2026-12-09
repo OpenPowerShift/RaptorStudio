@@ -22,7 +22,9 @@ table.
 | Node domain, Domains… | ch-weaklink |
 | Cold/warm standby, priority return, switch probability, auto/manual switch time, k*, standby stress | ch-standby |
 | Events (Bernoulli), fail on demand, re-firing | ch-events |
-| Hierarchy, Collapse Selection, Home/Up, DSI, nesting limit | ch-hierarchy (Part I, gauges) |
+| Hierarchy, Collapse Selection, Home/Up, Out marker, nesting (limit 8), Model Explorer levels | ch-hierarchy (Part I, `ch-gauge-network.adoc`, GaugeNet1) |
+| Add Hierarchy tool, DSI triangles, Go to hierarchy box | ch-big-models |
+| Model scope: isolated hierarchy run (`raptor run --hierarchy`) | ch-hierarchy GF |
 | Phases, phased blocks/nodes/events/hierarchies, Go To Phase, cycle-terminated runs | ch-phasing |
 | Capacity: nominal/max flow, flow generated, lost flow | ch-capacity |
 | Out of service (cut/linked) | ch-testing-fixes |
@@ -112,8 +114,8 @@ table.
 | Command search (Run a Command…), key tips, keyboard shortcuts | ch-welcome |
 | Themes, interface scale, high contrast, language | ch-welcome |
 | Auto Layout, Align, Snap, Lock Positions, mini-map | ch-redundancy (layout), ch-repair (Max band), ch-big-models |
-| Copy/Paste, Paste Special, Array…, Duplicate | ch-hierarchy (copy), ch-big-models (Array, Paste Special) |
-| Part library: part types, assemblies, sync, import/export library | ch-hierarchy (assemblies), ch-big-models (sync, import/export) |
+| Copy/Paste, Paste Special, Array…, Duplicate | ch-voting (Duplicate in Parallel), ch-big-models (copy, Array, Paste Special) |
+| Part library: part types, assemblies, sync, import/export library | ch-hierarchy (Save selection…, assembly, Insert), ch-big-models (part types, sync, import/export) |
 | Tags, tag colours, Explorer filter, chart scope | ch-big-models (apply), ch-drivers (scope results) |
 | Annotations, comments | ch-redundancy |
 | Export diagram (SVG/PNG/PDF), Print, `raptor render` | ch-redundancy GF |
