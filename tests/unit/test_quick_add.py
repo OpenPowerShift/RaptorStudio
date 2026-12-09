@@ -64,6 +64,24 @@ def test_space_opens_quick_add_and_enter_adds_a_copy(win):
     assert _blocks(win) == before + 1
 
 
+def test_quick_add_needs_an_open_model(win, qapp):
+    """File > Close leaves an empty placeholder model in the view, so the
+    old `_rbd_ref is None` guard still let Space open Quick Add (and the
+    ribbon button stayed enabled) with no document open."""
+    view = win._diagram_dock.view
+    win._dirty = False
+    win._close_current_file()
+    qapp.processEvents()
+    assert win._rbd is None
+    assert not win._quick_add_action.isEnabled()
+
+    view.setFocus()
+    QTest.keyClick(view, Qt.Key.Key_Space)
+    qapp.processEvents()
+    popup = getattr(view, "_quick_add", None)
+    assert popup is None or not popup.isVisible()
+
+
 def test_no_element_kinds_the_ribbon_already_has(win):
     """User testing: Block, Node, Event and Hierarchy rows repeated the
     ribbon's Add buttons."""

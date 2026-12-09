@@ -3429,7 +3429,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
 
     def show_quick_add(self, at_scene: Any = None) -> None:
         """Open the Quick Add popup at the cursor or a scene point."""
-        if self._rbd_ref is None:
+        # `_rbd_ref` holds the empty placeholder after File > Close, so it
+        # is not enough to test for None: `has_model` is the "a document is
+        # open" flag (set by load_rbd, cleared with the placeholder).
+        if self._rbd_ref is None or not getattr(self, "has_model", False):
             return
         from PySide6.QtGui import QCursor
         from raptor.gui.ui.quick_add import QuickAdd
