@@ -1,296 +1,425 @@
 [[ch-dependency]]
-== Dependency: The Backup That Wasn't
+== The Backup That Wasn't
 
-*Time: about 25 minutes.*
-*New ideas: dependency, the idle state, why a diagram can lie about
-redundancy.*
+*Time: about 40 minutes.*
+*New ideas: common cause and dependency.*
 
 === You will learn
 
-* What it means for one block to *depend* on another.
-* Why a dependent block's own failure clock can pause.
-* How to catch redundancy that exists on the page but not in practice.
+* Recognise a *common cause*: one event or one part that can stop two
+  redundant parts together.
+* Draw a shared part where it really acts, and see how a wrong drawing
+  overstates the reliability.
+* Ask a model "what if this part fails?" with Failure Effects View.
+* Make one block *depend* on another, and recognise a dependency on the
+  canvas.
+* Put a number on the difference between two cellular modems and a
+  satellite backup.
 
 === You need
 
-* <<ch-first-model>> and <<ch-redundancy>> finished.
-* The file `models/EspressoDep1.rbds`.
-+
-opsmodel:EspressoDep1[]
+* <<ch-redundancy>> finished. You know Gauge2: a cellular and a satellite
+  modem in parallel, need 1 of 2, and a reliability of 0.856 at day 90.
+* The models `models/Gauge3Wrong.rbds`, `models/Gauge3.rbds` and
+  `models/Gauge3Dep.rbds`. The exercise also uses `models/Gauge3Mast.rbds`
+  and `models/Gauge3TwoCell.rbds`.
 
 === The story
 
-Remember the espresso cart from <<ch-redundancy>>? Two pumps, either one
-keeps the pressure up, reliability climbed from about 0.21 to about
-0.36. The cart has been running for a season now, and the mechanic who
-serviced it made one small change to save a part: instead of wiring
-Pump_B's activation relay to its own switch, she spliced it into
-Pump_A's control board. Cheaper. Fewer wires. The diagram in the shop
-manual still shows two independent pumps.
+The service fitted satellite modems to its 40 gauges, for about 6 silent
+gauges at each round of visits instead of 10. On the next round, a
+technician opens a silent gauge. Both modems are
+dark, and neither modem has failed. The fault is a small *DC–DC
+converter* on the cabinet's DIN rail. It turns the battery's 11–14.5 V
+into the steady 12 V that the cellular modem needs. (The satellite
+modem's data sheet allows a wider input range, but the installer used the
+converter's spare output because it was there.) So one converter feeds
+both modems.
 
-Is it still two independent pumps?
+A colleague adds the converter to the model. In the wiring list it is
+part of the cellular modem's kit, so she draws it in the cellular branch.
 
-=== One new idea: dependency
-
-Every block you have built so far answers to nothing but its own dice.
-Real parts are not always so private. A **dependent** block watches
-another element and reacts to it: when the thing it depends on goes
-down, the dependent block is pulled into an **Idle** state — not
-failed, not running, just paused. Its own failure clock stops counting.
-The moment the depended-upon element comes back, the dependent block
-picks up exactly where it left off.
-
-Open `models/EspressoDep1.rbds`. On the canvas it is pixel-for-pixel
-Espresso1: Pump_A and Pump_B feed **Either_pump** ("need 1 of 2"), then
-the Boiler, same as before. Look closely at Pump_B's box, though — a
-small blue circle sits in its bottom-left corner. Hover over the block
-and a dashed line appears, running straight to Pump_A:
-
-image::espressodep-badge.png[Pump_B's dependency badge, hovered: a dashed line points to Pump_A]
-
-That badge and its connector are how a dependency shows on the canvas:
-without them it would have *no* visual feedback at all, and you would
-have to keep a separate hand-drawn dependency diagram just to avoid
-losing track of it. RAPTOR Studio draws the link for you — but only
-if you notice the badge. Two boxes, two links into a vote node: at a
-glance, this diagram still looks exactly like chapter 2's independent
-pair, which is precisely how the mechanic's wiring shortcut goes
-unnoticed until someone hovers, clicks, or opens the Inspector.
-
-[TIP]
-====
-This is the simplest of three dependency flavors the full engine
-recognizes — an *elemental* dependency, one block depending on one
-named other block (badge glyph **D**). *Local* dependency ties a block
-to its own downstream node instead (glyph **L**), and *system*
-dependency ties it to the whole model's up/down status (glyph **S**).
-This chapter's model, and the mechanism verified below, is the
-elemental case.
-====
-
-=== Open the Inspector
-
-Select Pump_B and check its **Deps** tab. The *Dependency* group has
-**Dependent on:** selected, with the combo pointing at `Pump_A block -
-001`. Underneath, the *Effects (%)* group reads:
-
-[cols="3,2",options="header"]
+[cols="3,2,6",options="header"]
 |===
-|Field |Value
-|Nothing % |0.00
-|Idle % |100.00
-|PM % |0.00
-|Failure % |0.00
+|Block |Mean life |Why this value
+
+|DC_DC_Converter |50,000 h
+|Engineering judgement: a mean life of about 6 years. That is well below
+the data-sheet MTBF, because the cabinet is hot in summer and surges from
+the panel side reach the converter. Exponential law, no repair.
+R(2,160 h) = 0.958.
 |===
 
-100% Idle, no other outcome possible: Pump_B is set to go Idle, every
-time, the instant Pump_A is down. Select Pump_A and its own Dependency
-group shows **Independent** — it answers to nothing. Both pumps still
-use the same dice as before — Exponential, mean 400 hours, no repair.
+The service manager asks two questions. *How much does the shared
+converter cost us? And what should we do about it?*
 
-=== Run it
+=== Predict first
 
-Press F5 at 10 trials, then raise it to 2000 for the long-run number.
-Watch one trial's event log for the moment it happens:
+Gauge2 gave 0.856. The converter has R = 0.958. Write down a guess: does
+the converter lower the gauge by almost nothing, by about 0.01, or by
+about 0.04?
 
-----
-0.000000     Block   Pump_A         Good        InitializeStress=1.000000
-0.000000     Block   Pump_B         Good        InitializeStress=1.000000
-241.299072   Block   Pump_A         Failed      Operating_time=241.299072
-241.299072   Block   Pump_A         Done        No_repair
-241.299072   Block   Pump_B         Idle        Dependence
-241.299072   Node    Either_pump    Degraded    1-1/2_ur4_di5
-241.299072   Node    Either_pump    Idle        0-1/2_df4_di5
-----
+=== Open the colleague's model
 
-Read the last four lines slowly. Pump_A dies. Pump_B — perfectly
-healthy, still well inside its own 400-hour mean — is yanked into
-`Idle` on the very same line, tagged `Dependence`. The node briefly
-shows `Degraded` (one of two branches still reads as up) and then
-immediately drops to `Idle` once it notices Pump_B's branch went with
-it. The two-branch vote never actually had two independent branches to
-vote on.
+. Select *File → Open* (kbd:[Ctrl+O]).
+. Select `models/Gauge3Wrong.rbds`.
++
+opsmodel:Gauge3Wrong[]
+. Press kbd:[F5].
 
-[cols="4,2",options="header"]
+On the *Overview* tab, the *Reliability* card shows about *0.85* (exact
+0.854). On this drawing, the converter costs almost nothing. The
+technician does not believe it. "When that converter dies, both modems go
+dark."
+
+=== Ask the model what happens
+
+*Failure Effects View* lets you fail parts by hand and see what the
+system does. Nothing is simulated.
+
+. Select the *Debug* tab.
+. Select *Failure Effects*.
+. Click *DC_DC_Converter*. It turns red: it has failed.
+
+image::gauge3wrong-fev.png[Failure Effects View on Gauge3Wrong: DC_DC_Converter failed, Either_Radio degraded, the system Yellow]
+
+The *Failure Effects* panel says *Yellow · 1 failed block*, and the node
+Either_Radio is *Degraded*. The model says that the gauge still reports
+through the satellite modem. The technician saw the opposite. *The model
+and the hardware disagree, so the model is wrong.*
+
+Click DC_DC_Converter again to put it back. Then select *Failure Effects*
+again to leave the view. <<ch-debugger>> uses this view to step through a
+whole outage.
+
+TIP: Test every redundant pair in this way: fail each part in turn, and
+check that the model does what the hardware does.
+
+=== New idea: common cause
+
+The parallel rule in <<ch-redundancy>> multiplies the chances of failure.
+That is only true when the two parts fail *independently*. A *common
+cause* is one event or one part that can stop several redundant parts
+together. For the gauge's modems: shared power, a lightning surge, a
+flood in the cabinet, damage to the pole.
+
+Standards split this idea in two. A shared part, such as the converter,
+is a *dependency* that you can draw. *Common cause failure* is the failure
+of separate, similar parts from one root cause, such as two modems of one
+type with the same firmware fault. It is often modelled with a *beta
+factor*, β, typically 2–10 %: that share of each part's failure rate
+stops all the similar parts at once.
+
+You can model both:
+
+* *A shared part.* Draw it once, in series with everything that it
+  stops. The converter stops both modems, so it goes before the split.
+* *A shared cause that is not a part.* A lightning strike has no box in
+  the cabinet. Give it a block of its own, a *cause block*. Its mean life
+  is the mean time between such events. Put it in series with everything
+  that the event stops. For a beta factor, the cause block has the rate
+  β/θ, and each similar part keeps the rate (1 − β)/θ.
+
+To model a common cause, use a cause block or a dependency. You meet
+dependencies later in this chapter.
+
+image::shared-converter.svg[Two drawings of Gauge3. Top, wrong: the converter only in the cellular branch, R about 0.854. Bottom, honest: the converter in series before the split, R about 0.820]
+
+=== Fix the drawing
+
+. Open `models/Gauge3.rbds`. The converter is now in series, before
+  Radio_Split.
++
+opsmodel:Gauge3[]
+. Select *File → Save As*, and save a copy for *Going further*.
+. Do the Failure Effects test again. Now the panel says *Red*.
+. Leave Failure Effects View.
+. Press kbd:[F5].
+
+The *Reliability* card shows about *0.81* (exact 0.820).
+
+=== Check it by calculation
+
+Everything before the split is in series, so multiply:
+
+****
+R~gauge~ = 0.866 (other four parts) × 0.958 (converter) × 0.989 (radios) = 0.820
+****
+
+The wrong drawing gives:
+
+****
+R = 0.866 × (1 − (1 − 0.866 × 0.958) × (1 − 0.917)) = 0.854
+****
+
+`raptor analytic` gives 0.8201 and 0.8537. The shared converter lowers the
+reliability by 0.036, from 0.856 to 0.820.
+
+If you guessed about 0.04, you thought like the technician: the honest
+drawing costs 0.036. If you guessed almost nothing, you thought like the
+colleague's drawing.
+
+=== Why the number is what it is
+
+The converter fails by day 90 with a chance of 0.042. In the wrong
+drawing, the satellite modem "covers" that failure, except when the
+satellite modem (0.083) has also failed and the other four parts (0.866)
+still work. So the converter seems to cost under 0.004. In the honest
+drawing, nothing covers it: it costs 0.042 × 0.856 = 0.036.
+
+The converter is a *single point of failure*: one part whose failure
+alone stops the gauge, like the battery or the logger.
+
+=== New idea: dependency
+
+There is a second honest way to draw the gauge. Keep the converter in the
+cellular branch, where the wiring has it, and tell the satellite modem
+that it needs the converter. In RAPTOR Studio this is a *dependency*.
+
+A *dependent* block follows another element, its *master*. When the
+master goes down, the dependent block goes *Idle*: not failed, but not
+working. An Idle block breaks the path through it, and its own failure
+clock stops. When the master comes back, the dependent block goes on from
+where it stopped. That is close to what a modem does when its power goes:
+it stops, and it wears much less while it is off. It is not zero: an
+unpowered board still ages, and a cold cabinet collects condensation.
+Here it makes no difference, because the converter is not repaired before
+the visit.
+
+. Open `models/Gauge3Dep.rbds`.
++
+opsmodel:Gauge3Dep[]
+. Select Sat_Modem.
+. In the *Inspector*, select the *Deps* tab.
+
+image::gauge3dep-deps.png[Gauge3Dep: Sat_Modem selected, its Deps tab shows Dependent on DC_DC_Converter, Idle 100 %, and a dashed line joins Sat_Modem to DC_DC_Converter]
+
+In the *Dependency* group, *Dependent on:* is selected, with
+*DC_DC_Converter block - 005*. Under *Effects (%)*, *Idle %* is 100: each
+time the converter goes down, Sat_Modem goes Idle. Sat_Modem has a small
+*D* badge in its lower-left corner. Point at the block, and a dashed line
+joins it to its master. The other choices on this tab, *Locally
+dependent* and *System dependent*, matter for repairable systems
+(<<ch-standby>>).
+
+WARNING: On the canvas, a dependency shows only as that small badge.
+Look for badges before you trust a parallel pair.
+
+*Going further* shows the steps to make a dependency yourself. Now test
+this one:
+
+. Do the Failure Effects test on DC_DC_Converter. The gauge is *Red*, and
+  Sat_Modem is hatched: the dependency, not a failure, has stopped it.
+. Leave the view.
+. Press kbd:[F5].
+
+The *Reliability* card shows about *0.81* (exact 0.820), the same as
+Gauge3 to every digit. The two models draw the same random lives, and
+they differ only while the converter is dead. Then both say "silent".
+
+Draw the shared part in series when you can: then the exact solver can
+check it. Use a dependency when the shared part feeds only some of the
+paths.
+
+=== Answer the manager
+
+*The shared converter lowers the reliability by 0.036, from 0.856 to
+0.820. That is about 7 silent gauges at each round of visits, not 6.*
+Silent gauge-days rise from about 1,050 to about 1,330 a year.
+
+There are four fixes. Each is fitted at a planned visit, so there is no
+extra visit.
+
+[cols="5,2,2,2,3,2",options="header"]
 |===
-|Model |Reliability at 500 h
-|Espresso1 (independent pumps, <<ch-redundancy>>) |about 0.36
-|EspressoDep1 (Pump_B depends on Pump_A) |about 0.21
+|Choice |R gauge |Silent per round |Silent gauge-days a year |Cost a year (40 gauges, spread over 5 years) |Cost per gauge-day saved
+|Now: one converter for both |0.820 |about 7 |about 1,330 |— |—
+|A: a second converter, one for each modem ($250 fitted) |0.848 |about 6 |about 1,100 |about $2,000 |about $8
+|A better converter: 200,000 h, derated ($200 fitted) |0.847 |about 6 |about 1,120 |about $1,600 |about $8
+|B: the satellite modem fed from the battery ($100 fitted) |0.854 |about 6 |about 1,070 |about $800 |about $3
+|No converter: both modems fed from the battery ($100 fitted) |0.856 |about 6 |about 1,050 |about $800 |about $3
 |===
 
-That second number is not a new figure. It is <<ch-redundancy>>'s own
-*single-pump* result, to three digits. Wiring Pump_B's relay off Pump_A
-did not weaken the redundancy a little. It deleted it. Pump_B can be in
-perfect health for the entire mission — it never once gets the chance
-to matter, because the moment it would matter (Pump_A being down) is
-exactly the moment it is forced to sit out.
+The values are calculated. The silent gauge-days come from the
+availability, as in <<ch-redundancy>>.
 
-[NOTE]
-====
-Why so exact? Whenever Pump_A is up, the "need 1 of 2" node is already
-satisfied by Pump_A alone — Pump_B's own state is irrelevant. Whenever
-Pump_A is down, Pump_B is forced Idle by the dependency, so it can
-never be the one covering. There is no scenario left in which Pump_B's
-health changes the outcome. Two parallel boxes on the canvas, one
-working system underneath.
-====
+Option A treats two identical converters as independent; with a beta
+factor of 10 % it gives 0.845. Option B's model is the colleague's
+drawing, Gauge3Wrong, which is now true. If the cellular modem also
+accepts the battery's voltage, remove the converter and get back Gauge2's
+0.856.
 
-=== Check yourself
+Options B and "no converter" cost the least for each gauge-day saved, far
+less than the satellite modem itself (about $17, <<ch-redundancy>>). But a
+modem fed from the battery must cover up to about 15 V during charging in
+cold weather, and the dip in a dull spell. Wire it through the charge
+controller's load output, with its low-voltage disconnect, and fit a fuse
+and surge protection at the modem. If the modem cannot accept this,
+choose A.
 
-[cols="1,4"]
-|===
-|1 |Pump_B is healthy and Pump_A is Repairing. What state is Pump_B in,
-and why?
-|2 |A colleague says "the numbers can't be right — Pump_B still shows
-up in the diagram working fine most of the time." Is that consistent
-with reliability collapsing to the single-pump figure? Why?
-|3 |Name the one change to `EspressoDep1.rbds` that would restore
-Espresso1's original ~0.36.
-|===
-
-.Answers
-[%collapsible]
-====
-. Idle, tagged `Dependence` — the dependency forces it into Idle the
-   instant Pump_A (what it depends on) is anything but Running, and
-   Pump_A entering Repairing counts.
-. Yes. Pump_B being "healthy" only means it hasn't independently
-   failed — it says nothing about whether it's ever actually covering
-   for Pump_A. Since Pump_B is forced Idle for the entire time it
-   would need to cover, its own health never once changes the
-   system's outcome.
-. Clear Pump_B's dependency fields (`DepNum=0`, `DepType=None`) so it
-   goes back to answering only its own dice — that is exactly
-   Espresso1 from <<ch-redundancy>>.
-====
-
-=== Exercise
-
-Before running anything: if you rewired the *other* way — Pump_A's
-relay spliced onto Pump_B's control board instead, so Pump_A is now the
-dependent one — would reliability end up higher, lower, or about the
-same as this chapter's ~0.21? Write down your answer. Then edit the
-file (swap which pump carries the `depnum`/`depType`/`depIdle` fields),
-run 2000 trials, and check yourself. What does the result tell you
-about whether it was ever really about which *pump* was better?
-
-.Answer
-[%collapsible]
-====
-About the same, ~0.21–0.22 either way. Both pumps draw from
-the identical Exponential(400) distribution, so it makes no difference
-which one is nominated as "the real one" — the system's reliability is
-always whichever pump is independent, alone.
-====
+<<ch-redundancy>>'s other comparison changes too. With a shared mobile
+mast, the satellite design keeps about 0.81, but two cellular modems fall
+to about 0.72 (*Change one thing*).
 
 .Limits of this model
 [NOTE]
 ====
-This chapter used the simplest dependency: 100% Idle, one block
-depending on one other block. A dependent block can also be set to go
-Idle only *some* of the time (and otherwise keep running, be sent for
-maintenance, or be induced to fail outright), using the percentages in
-its dependency settings; this chapter does not demonstrate those mixes.
-In the field, dependency is also
-easy to introduce by accident: a shared power rail, a shared control
-signal, a single technician who can only be in one place. None of
-those show up as a **D** badge
-unless someone has already told the model about them — the badge
-warns you about dependency you declared, not dependency you forgot to
-notice in the first place.
+* *Other common causes.* Lightning on the pole, a flooded cabinet and
+  vandals can still stop both modems together, so 0.820 is still
+  optimistic.
+* *Similar parts.* Two identical parts share design faults. A beta factor
+  puts a number on this; this model has none.
+* *Outages that end on their own.* A cause block with no repair keeps the
+  outage to the visit, so the availability overstates its cost. Repair
+  comes in <<ch-repair>>.
+* *Correlated weather.* Storms bring floods, surges and mast outages
+  together; the model treats them as independent.
+* *Constant failure rate.* The converter's capacitors wear out in heat.
+  <<ch-distributions>> shows life laws for wear-out.
+* *Dependencies and the exact solver.* `raptor analytic` cannot follow a
+  dependency; check the series drawing, Gauge3, instead.
 ====
 
-=== When a dependency helps
+=== Change one thing: two cellular modems, one mast
 
-The Espresso example shows a dependency that hurts: the backup is Idle
-exactly when it is needed. A dependency can also be the right model.
+<<ch-redundancy>> compared the satellite modem with a second *cellular*
+modem on a different network: 0.856 against 0.850 on paper, at half the
+cost. Now put the common cause into that comparison.
 
-Suppose a cooling pump cannot fail while its power supply is down: with
-no power there is nothing to overheat and no failure can occur. Put a
-block on the power path to represent the supply, make the pump depend on
-that block, and set the dependency to **100% Idle**. While power is up
-the pump runs normally; while the supply block is down the pump is Idle
-and its failure clock stops. When power returns, the pump resumes where
-it left off. That is not redundancy — it is the physical constraint,
-stated in the model.
+In the valleys, both mobile networks use one mast. When the mast loses
+power for longer than its batteries last, or a storm damages it, both
+networks stop. This is an *outage*. During an outage, each gauge that
+needs the mast has a *gap*: missing readings. The logger keeps its
+readings through a short gap, so count only outages of more than
+6 hours: about *once in 2 years*. Model the mast as a cause block,
+**Valley_Mast**, exponential, mean 17,520 h.
 
+A real outage ends after about a day. Valley_Mast has no repair, because
+for reliability only the first outage counts. So the reliability here is
+the chance of at least one gap of more than 6 hours in 90 days. For two
+cellular modems that is exact; for the satellite design it is a little
+pessimistic, the safe side. Do not read the *Availability* card for these
+two models: the real mast comes back, and the model's does not.
 
-=== A dependent block also breaks the path it sits on
+* `models/Gauge3Mast.rbds`: the satellite design. Valley_Mast stops only
+  the cellular modem, so it is in the cellular branch.
++
+opsmodel:Gauge3Mast[]
+* `models/Gauge3TwoCell.rbds`: two cellular modems. Valley_Mast stops
+  both, so it is in series before the split.
++
+opsmodel:Gauge3TwoCell[]
 
-Idle does not mean "out of the way". An Idle block is not carrying
-anything, so **the path through it is broken for as long as it is Idle**.
-That is the whole point in the backup story above (the backup is Idle
-exactly when it is needed), and it has a second use.
+. Predict: how far apart are the two designs now?
+. Open Gauge3Mast.
+. Press kbd:[F5] and read the *Reliability* card.
+. Open Gauge3TwoCell.
+. Press kbd:[F5] and read the *Reliability* card.
 
-Suppose one physical item appears in two places on the diagram, and
-when it is down both places must be down. Draw the item once as a
-normal block. At the second place, draw a block that **never fails** (a
-very large time to failure, such as `9e8`, which is under the 999,999,999.999999 limit)
-and make it depend on the first block with **100% Idle**. While the
-first block is down, the second is Idle and its path is broken; while
-the first is up, the second never fails, so it adds no failures of its
-own.
-
-For example, with block X working in parallel with W, followed in series
-by a never-failing Twin that depends on X (100% Idle): failing X alone
-leaves the system Yellow without the Twin (W carries the load), and
-turns it **Red** with it, because Twin goes Idle in series.
-
-[WARNING]
+.Answer
+[%collapsible]
 ====
-A dependent block is **not independent redundancy**. Used as a
-stand-in for the same item it is exactly what you want; used as a
-"backup" it sits Idle exactly when the thing it follows is down. Check
-which of the two you are drawing before you trust the result, and read
-the dependency badge (**D**) on the canvas to see what a block follows.
-====
+Calculated values. Both designs have the shared converter.
 
-[[ch-dependency-demand]]
-=== A dependency that helps: demand failure
-
-Some equipment only has to work when it is called on. A diesel generator
-is the common case: it sits ready while the normal supply is up, and it
-must start when the supply fails. Its failure is a *probability of
-failing to start*, not a time-based failure rate that ticks while it is
-waiting.
-
-Model it with a dependency:
-
-. Put a normally-running block on the normal-supply path after the
-  automatic transfer switch or protection, so it goes down when the
-  normal supply is lost.
-. Make the diesel block depend on that supply block.
-. Set the diesel block's dependency mix to **Nothing 85%**, **Idle 0%**,
-  **PM 0%**, **Failure 15%**. Set the block's own failure distribution to
-  **Fixed** with a time beyond the run, such as `9e8`, so the only
-  failures it has are the induced start failures.
-
-[cols="2,3",options="header"]
+[cols="4,2,2",options="header"]
 |===
-|Dependency field |Value
-|Nothing |85
-|Idle |0
-|PM |0
-|Failure |15
+|Model |Satellite backup |Second cellular modem
+|<<ch-redundancy>>, on paper |0.856 |0.850
+|With the shared converter |0.820 |0.814
+|With the shared converter and the valley mast |0.813 |0.720
+|Chance of at least one gap in 90 days (40 gauges) |about 7.5 |about 11
 |===
 
-The result is one 15% chance of a failed start per normal-supply outage,
-not a 15% time-based failure rate. The limitation is that repeated start
-attempts are not modelled: each outage gives one start attempt, and a
-failed attempt leaves the generator failed until it is repaired.
+The simulations give about 0.81 (exact 0.813) and about 0.72 (exact
+0.720).
+
+The converter is in series with both designs. The mast is different: in
+the satellite design it sits in a branch with a backup and costs only
+0.007; for two cellular modems it is a single point of failure and costs
+0.094.
+
+So with the satellite modem, about 3.7 fewer gauges in 40 have a gap at
+some time in each 90 days, about 15 gaps a year fewer, for about $7,200 a
+year more: about $500 for each gap avoided. Most mast gaps last about a
+day, so they add few silent gauge-days. Their cost is *when* they come:
+in storms, when floods come. The warning service exists for that day.
+The value of *diverse* redundancy is the common causes that it avoids.
+====
+
+=== Check your understanding
+
+. Which of these are common causes for the two modems? (a) The
+  DC–DC converter. (b) Water in the cellular antenna's connector. (c) A
+  flood in the cabinet. (d) A lightning strike on the pole.
+. With good surge protection, a close lightning strike destroys both
+  modems about once in 50 years at each gauge (mean 438,000 h). Draw it,
+  and calculate the reliability of Gauge3 with it.
+. A colleague says: "In Gauge3Dep the satellite modem stops wearing while
+  the converter is dead. So Gauge3Dep must be a little better than
+  Gauge3." Is that right?
+. In Gauge3, suppose Sat_Modem depended on Cell_Modem (100 % Idle)
+  instead of being independent. Calculate the reliability.
+. *Stretch:* calculate the reliability of option A (two converters) by
+  hand.
+
+.Answers
+[%collapsible]
+====
+. (a), (c) and (d). Each can stop both modems together. (a) is a shared
+  part, strictly a dependency. (b) stops only the cellular modem, so the
+  parallel rule already covers it.
+. A cause block in series, with R = e^(−2160/438000)^ = 0.995. The gauge:
+  0.820 × 0.995 = 0.816. Even a once-in-50-years cause costs 0.004.
+. No. When the converter is dead, the gauge is silent until the visit,
+  whatever the satellite modem does. Its later life cannot change this
+  mission.
+. Each time Cell_Modem fails, Sat_Modem goes Idle, so the backup is never
+  there when it is needed. The pair is only as good as Cell_Modem alone:
+  0.866 × 0.958 × 0.866 = 0.718. That is worse than Gauge1 (0.750).
+. Each branch has a converter: R~cell~ = 0.866 × 0.958 = 0.830 and
+  R~sat~ = 0.917 × 0.958 = 0.878. Radios: 1 − 0.170 × 0.122 = 0.979. Gauge:
+  0.866 × 0.979 = 0.848.
+====
+
+=== Going further: the Advisor checks a model you did not draw
+
+The *Advisor* panel lists what looks wrong or unwise in a model. It finds
+some dependency mistakes at once, with no run. Make the mistake from
+question 4 on purpose:
+
+. Select *File → Open* (kbd:[Ctrl+O]).
+. Select your copy of Gauge3.
+. Select Sat_Modem.
+. In the *Inspector*, select the *Deps* tab.
+. Select *Dependent on:*. RAPTOR Studio at once makes the block depend on
+  the first block in the list (Solar_Panel).
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Open the list under *Dependent on:*.
+. Select *Cell_Modem block - 006*.
+. If the Advisor is not open, select *Advisor* on the *View* tab.
+
+image::gauge3-advisor-warning.png[The Advisor warns: Backup depends on the unit it backs up, with the fix Remove the dependency]
+
+The Advisor warns: *Backup depends on the unit it backs up*, "so the pair
+gives no redundancy". It offers the fix *Remove the dependency*. You can
+ignore its other findings for now; <<ch-advisor>> explains them.
+
+The Advisor checks the model against itself. It did not find the shared
+converter in Gauge3Wrong, because that model has no hint of it. It helps
+with a model that someone else drew, where a dependency is only a badge.
+
+To reset the copy, select *Independent* on the *Deps* tab.
 
 === What you learned
 
-* A dependent block pauses (Idle) while what it depends on is down,
-  and its failure clock resumes exactly where it left off.
-* Dependency has its own small badge and hover connector — real,
-  useful, and easy to miss on a diagram that otherwise looks ordinary.
-* An Idle block breaks the path through it, so a never-failing block that
-  depends on another at 100% Idle is a way to show one item in two places.
-* A redundant-looking diagram can hide a single point of failure: if
-  the backup depends on the primary, the system's real reliability is
-  the primary's alone, no matter how good the backup is.
-* A dependency can also be the right model: a demand failure uses the
-  master going down to trigger a start attempt, not a time-based rate.
+* A *common cause* can stop both parts of a redundant pair together.
+* Draw a shared part once, in series with everything that it stops, and
+  give a shared cause its own *cause block*.
+* A *dependent* block goes Idle while its master is down, and shows only
+  as a *D* badge.
+* Failure Effects View tests a model against the hardware.
+* Diverse redundancy is worth the common causes that it avoids.
 
-Next chapter: voting with more than two — six motors, four needed.
+Next chapter: a node that needs more than one of its paths. A survey drone
+keeps flying after it loses a motor.

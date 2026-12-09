@@ -60,11 +60,33 @@ on paper, but same-technology redundancy is exposed to common cause
 ### Gauge3 — dependency (ch-dependency)
 
 Both modems take 12 V from one **DC_DC_Converter** (exponential, 50,000 h,
-R = 0.958). Drawn honestly, the converter is in series. It is easy to draw
-it inside only the cellular branch and forget that the satellite modem
-depends on it too. Both models are shipped: the wrong drawing overstates
-reliability, and the honest one gives ≈ 0.856 × 0.958 ≈ 0.820. The Advisor
-and Failure Effects View expose the mistake.
+R = 0.958). Built by `new_docs/tools/gen_tutorial_models.py` (Max band 14):
+
+| Model | Drawing | Exact R(2,160 h) | 1,000 trials (1 core / 8 cores) |
+|---|---|---|---|
+| Gauge3Wrong | converter in the cellular branch only | 0.854 | 0.848 / 0.856 |
+| Gauge3 | converter in series before Radio_Split | 0.820 (= 0.866 × 0.958 × 0.989) | 0.814 / 0.832 |
+| Gauge3Dep | as Gauge3Wrong, Sat_Modem dependent on the converter, 100 % Idle | (analytic refuses) | identical to Gauge3 |
+| Gauge3Mast | Gauge3 + Valley_Mast (17,520 h, no repair) in the cellular branch | 0.813 | 0.806 / 0.827 |
+| Gauge3TwoCell | Gauge3 with Cell_Modem_2 (15,000 h) for Sat_Modem, Valley_Mast in series | 0.720 | 0.723 / 0.729 |
+
+Failure Effects View exposes the wrong drawing (fail the converter: Yellow,
+not Red). The Advisor says nothing about Gauge3Wrong (it cannot know the
+wiring); the chapter's Going further makes Sat_Modem depend on Cell_Modem
+in a copy of Gauge3 to show the static M-STR-002 warning (hand value 0.718).
+Decision (calculated, silent gauge-days from the mission-average
+availability): now 0.820 (availability 0.909), ≈ 1,330 gauge-days a year;
+A, a second converter ($250): 0.848 (0.845 with a 10 % beta factor),
+≈ 1,100; a better converter (200,000 h, $200): 0.847, ≈ 1,120; B, the
+satellite modem fed from the battery via the charge controller's load
+output ($100): 0.854 (= Gauge3Wrong), ≈ 1,070; no converter (both modems
+on the battery): 0.856 (= Gauge2), ≈ 1,050. Valley_Mast: shared mast off
+the air for more than 6 h about once in 2 years; no repair because only
+the first outage counts for reliability, so Gauge3Mast/Gauge3TwoCell
+reliability is the chance of at least one gap in 90 days (exact for two
+cellular modems, pessimistic for the satellite design); their
+availability is not meaningful. The 90/10 Effects (%) mix (surge reaching
+both modems; 0.810 exact) was cut from the chapter and noted for ch-events.
 
 ### GaugeNet1 — hierarchy (ch-hierarchy, Part I)
 

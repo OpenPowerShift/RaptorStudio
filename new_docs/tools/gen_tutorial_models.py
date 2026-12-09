@@ -61,11 +61,14 @@ GAUGE_CHAIN = [
 ]
 
 
-def gauge2() -> dict:
-    def part(name: str, mean: float) -> dict:
-        return {"name": name, "fail_dist": EXP, "fail_params": [mean],
-                "repair_dist": "None", "repair_params": [1.0]}
+def _gauge_part(name: str, mean: float, **extra) -> dict:
+    """An exponential gauge part with no repair between visits."""
+    return {"name": name, "fail_dist": EXP, "fail_params": [mean],
+            "repair_dist": "None", "repair_params": [1.0], **extra}
 
+
+def gauge2() -> dict:
+    part = _gauge_part
     chain = [n for n, _ in GAUGE_CHAIN]
     return {
         "name": "Gauge2",
@@ -87,6 +90,89 @@ def gauge2() -> dict:
             {"from": "Either_Radio", "to": "end"},
         ],
     }
+
+
+# -------------------------------------------------------------- Gauge3
+# ch-dependency: both modems take 12 V from one DC-DC converter
+# (exponential, 50,000 h: a small DIN-rail converter in a hot cabinet,
+# about 6 years; R(2,160 h) = 0.958). Five drawings of the same gauge:
+#
+# * Gauge3Wrong: the converter drawn inside the cellular branch only,
+#   where it sits in the wiring. The satellite modem looks independent of
+#   it. R = 0.866 * (1 - (1 - 0.866 * 0.958) * 0.083) = 0.854. This is
+#   also the honest model of option B (satellite modem fed straight from
+#   the battery).
+# * Gauge3: the honest drawing, the converter in series before the radio
+#   pair. R = 0.866 * 0.958 * 0.989 = 0.820.
+# * Gauge3Dep: Gauge3Wrong plus a dependency: Sat_Modem is dependent on
+#   DC_DC_Converter, 100 % Idle. Same answer as Gauge3 (simulated; the
+#   exact solver does not follow dependencies).
+# * Gauge3Mast, Gauge3TwoCell: the exercise that prices common cause.
+#   Valley_Mast stands for the shared mobile mast in the valley being off
+#   the air for more than 6 hours (power cut longer than its batteries,
+#   storm damage, a cut backhaul link): about once in 2 years, exponential
+#   17,520 h. No repair, on purpose: for reliability only the first gap
+#   counts, so a mast that comes back after a day gives the same answer
+#   for two cellular modems (and a slightly pessimistic one for the
+#   satellite design). Gauge3Mast: the mast in the cellular branch,
+#   R = 0.813. Gauge3TwoCell: a second cellular modem (15,000 h) in place
+#   of Sat_Modem; the mast stops both, so it is in series: R = 0.720.
+CONVERTER = ("DC_DC_Converter", 50000)
+MAST = ("Valley_Mast", 17520)
+RADIO_NODES = [{"id": 1, "name": "start", "type": "start"},
+               {"id": 2, "name": "Radio_Split", "type": "regular"},
+               {"id": 3, "name": "Either_Radio", "type": "regular",
+                "k": 1, "n": 2},
+               {"id": 4, "name": "end", "type": "end"}]
+
+
+def _gauge3(name: str, before_split: list[tuple[str, float]],
+            branches: list[list[tuple[str, float]]],
+            deps: dict[str, dict] | None = None) -> dict:
+    """The gauge chain, then *before_split* in series, then one branch per
+    radio between Radio_Split and Either_Radio (need 1 of 2). *deps* maps
+    a block name to its dependency fields."""
+    deps = deps or {}
+    parts = [*GAUGE_CHAIN, *before_split, *(p for b in branches for p in b)]
+    blocks = [_gauge_part(n, m, **deps.get(n, {})) for n, m in parts]
+    series = ["start", *(n for n, _ in GAUGE_CHAIN),
+              *(n for n, _ in before_split), "Radio_Split"]
+    links = [{"from": a, "to": b} for a, b in pairwise(series)]
+    for branch in branches:
+        path = ["Radio_Split", *(n for n, _ in branch), "Either_Radio"]
+        links += [{"from": a, "to": b} for a, b in pairwise(path)]
+    links.append({"from": "Either_Radio", "to": "end"})
+    return {"name": name, "system": _system(1000, 2160), "blocks": blocks,
+            "nodes": [dict(n) for n in RADIO_NODES], "links": links}
+
+
+CELL, SAT = ("Cell_Modem", 15000), ("Sat_Modem", 25000)
+
+
+def gauge3() -> dict:
+    return _gauge3("Gauge3", [CONVERTER], [[CELL], [SAT]])
+
+
+def gauge3_wrong() -> dict:
+    return _gauge3("Gauge3Wrong", [], [[CONVERTER, CELL], [SAT]])
+
+
+def gauge3_dep() -> dict:
+    # Block ids follow the order of the parts: the four chain parts are
+    # 1-4, so DC_DC_Converter is block 5.
+    follow = {"dep_type": "Block", "dep_num": 5, "dep_nothing": 0,
+              "dep_idle": 100, "dep_pm": 0, "dep_fail": 0}
+    return _gauge3("Gauge3Dep", [], [[CONVERTER, CELL], [SAT]],
+                   deps={"Sat_Modem": follow})
+
+
+def gauge3_mast() -> dict:
+    return _gauge3("Gauge3Mast", [CONVERTER], [[MAST, CELL], [SAT]])
+
+
+def gauge3_two_cell() -> dict:
+    return _gauge3("Gauge3TwoCell", [CONVERTER, MAST],
+                   [[CELL], [("Cell_Modem_2", 15000)]])
 
 
 # ------------------------------------------------------------ Turbine1
@@ -184,7 +270,10 @@ def windfarm1() -> dict:
             "nodes": nodes, "hierarchies": hiers, "links": links}
 
 
-MODELS = {"Gauge2": gauge2, "Turbine1": turbine1, "WindFarm1": windfarm1}
+MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
+          "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
+          "Gauge3TwoCell": gauge3_two_cell,
+          "Turbine1": turbine1, "WindFarm1": windfarm1}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):
