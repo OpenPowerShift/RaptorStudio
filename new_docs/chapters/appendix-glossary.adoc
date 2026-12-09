@@ -11,9 +11,9 @@ Words an engineer uses, in plain form.
 |A complete second copy of a chain, either alone able to carry the
 load. The strongest redundancy badge — and the most expensive.
 
-|Analytical solver
+|Analytical solver (exact solver)
 |The tool that calculates an exact answer from the diagram and the
-failure distributions, with no trials (*Analyse ▸ Analytical…*). It
+failure distributions, with no trials (*Analyse → Analytical…*). It
 handles a simpler set of models than simulation. Use it to check a
 simulation. See <<ch-exact>>.
 
@@ -37,8 +37,8 @@ now, on average?"
 |One part of the model that can fail. Drawn as a box.
 
 |BX life (B10, B50)
-|The time by which X% of systems have failed. B10 = 9 hours means one
-lantern in ten is dead after 9 hours.
+|The time by which X% of systems have failed. B10 = 1,509 hours means
+that one new river gauge (Gauge4) in ten has failed after 1,509 hours.
 
 |Capacity analysis
 |Simulation that tracks *how much* flow reaches the end, not just
@@ -118,14 +118,18 @@ the parent diagram sees only one oval.
 clock stopped, not counted as a breakdown. Reached via dependency or
 a Cut mission phase.
 
-|Importance measures (Birnbaum, RAW, RRW, Vesely–Fussell)
-|Numbers that say *which block to improve*. Each is estimated by
+|Importance measures (Birnbaum, RAW, RRW, Fussell–Vesely)
+|Numbers that say *which block to improve*. The exact solver calculates
+them (see <<ch-exact>>); a simulation can also estimate them by
 re-simulating the model with one block made unable to fail and again with
-it dead. Birnbaum: how far the system moves when the block's own
-availability moves. RAW (risk achievement worth): how much worse things are
-if the block is dead. RRW (risk reduction worth): how much better if it
-never failed. Vesely–Fussell: the block's share of the downtime. Each is
-reported with its sampling error.
+it dead, each with its sampling error. Birnbaum (the *reliability
+importance*): how far the system moves when the block's own reliability
+or availability moves. (Textbooks keep *structural importance* for the
+Birnbaum value with every block at 0.5.) RAW (risk achievement worth): how much worse things
+are if the block is dead. RRW (risk reduction worth): how much better if it
+never failed. Fussell–Vesely: the block's share of the failures or the
+downtime. Criticality: the share of system failures in which the block has
+failed and the system would work if this block alone were working.
 
 |In / Out marker
 |The two doors of a hierarchy: where flow enters and where it leaves.

@@ -485,3 +485,54 @@ for cx, failed, colour, line1, line2 in panels:
           f'fill="{INK}">{line1}</text>'
           f'<text x="{cx}" y="292" text-anchor="middle" font-size="13" fill="{INK}">{line2}</text>')
 svg("hexa-margin.svg", DEFS + t, MW, MH)
+
+
+# ------------------------------------------------------- exact-gauge4.svg
+# ch-exact: how the exact solver works out Gauge4 at day 90. It asks about
+# one part at a time; every "no" on a series part ends in Silent, and the
+# modems give two routes to Reports. Part reliabilities at 2,160 h from
+# `raptor analytic models/Gauge4.rbds` (the Elements tab).
+EW, EH = 1154, 450
+SILENT_FILL, SILENT_EDGE = "#fadbd8", "#922b21"
+OK_FILL, OK_EDGE = "#d5f5e3", "#1e8449"
+
+
+def small(x, y, text, anchor="middle", fill=INK, size=11):
+    return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" '
+            f'fill="{fill}">{text}</text>')
+
+
+t = (f'<text x="{EW/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">The exact solver asks about one part at a time (Gauge4, day 90)</text>')
+cy, bw, bh = 120, 132, 50
+series = [("Solar_Panel", "0.9893"), ("Charge_Controller", "0.9646"), ("Battery", "0.99999"),
+          ("Level_Logger", "0.9577"), ("DC_DC_Converter", "0.9577")]
+xs = [24 + 156 * i for i in range(len(series))]
+silent_y = 318
+for i, (x, (name, r)) in enumerate(zip(xs, series)):
+    t += box(x, cy - bh / 2, bw, bh, f"{name}?", f"works: {r}", size=12)
+    if i + 1 < len(xs):
+        t += arrow(x + bw, cy, xs[i + 1], cy) + small(x + bw + 12, cy - 8, "yes")
+    t += arrow(x + bw / 2, cy + bh / 2, x + bw / 2, silent_y) + small(x + bw / 2 + 6, cy + 52, "no", "start")
+cell_x = xs[-1] + 156
+t += arrow(xs[-1] + bw, cy, cell_x, cy) + small(xs[-1] + bw + 12, cy - 8, "yes")
+t += box(cell_x, cy - bh / 2, bw, bh, "Cell_Modem?", "works: 0.7400", size=12)
+sat_cy = 222
+t += box(cell_x, sat_cy - bh / 2, bw, bh, "Sat_Modem?", "works: 0.9172", size=12)
+t += arrow(cell_x + bw / 2, cy + bh / 2, cell_x + bw / 2, sat_cy - bh / 2)
+t += small(cell_x + bw / 2 + 6, cy + 50, "no: 0.2600", "start")
+t += arrow(cell_x + bw / 2, sat_cy + bh / 2, cell_x + bw / 2, silent_y)
+t += small(cell_x + bw / 2 + 6, sat_cy + 50, "no", "start")
+rep_x, rep_w = cell_x + bw + 64, 130
+for y, route in ((cy, "route A"), (sat_cy, "route B")):
+    t += arrow(cell_x + bw, y, rep_x, y) + small(cell_x + bw + 30, y - 7, "yes")
+    t += box(rep_x, y - bh / 2, rep_w, bh, "Reports", route, fill=OK_FILL, edge=OK_EDGE,
+             ink="#145a32", size=14)
+t += (f'<rect x="24" y="{silent_y}" width="{rep_x + rep_w - 24}" height="40" rx="6" '
+      f'fill="{SILENT_FILL}" stroke="{SILENT_EDGE}" stroke-width="2"/>')
+t += small((24 + rep_x + rep_w) / 2, silent_y + 25, "Silent at the visit", fill="#7b241c", size=14)
+t += small(EW / 2, 392, "Five parts in series: 0.9893 × 0.9646 × 0.99999 × 0.9577 × 0.9577 = 0.875",
+           size=14)
+t += small(EW / 2, 420, "Reports = route A + route B = 0.875 × 0.7400 + 0.875 × 0.2600 × 0.9172 "
+           "≈ 0.648 + 0.209 = 0.856", fill="#145a32", size=14)
+svg("exact-gauge4.svg", DEFS + t, EW, EH)

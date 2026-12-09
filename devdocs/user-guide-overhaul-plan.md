@@ -245,6 +245,29 @@ demand failures → phasing → automation → model management.
   - Sweep and Compare need their full chapter (ch-testing-fixes); ch-trials
     keeps only one sentence on Compare.
 
+- 2026-12-09: ch-exact rewritten as "Checking by Calculation" around
+  Gauge4 (the reviewer's two questions: prove 0.856, and is the battery the
+  part to fund?), Gauge3Dep (refusal; up 0.854 / down 0.718 bracket the
+  true 0.820) and GaugeNet1 (battery Birnbaum 0.255 in the network, 0.866
+  alone). New ideas: the exact solver (BDD, Equation hand check, agreement
+  within 2 SE) and importance measures (Birnbaum and criticality). Decision:
+  the money belongs on the converter (option B 0.892 for $100 a gauge; no
+  converter 0.894; better converter 0.885), not on longer-life batteries
+  (no gain at the first visit). Steady-state availability moved to
+  ch-repair as a short "Check it with the exact solver" subsection
+  (WindFarm1 0.9925 agrees; Turbine1 0.9893 against about 0.995 in year 1,
+  explained by wear-out parts). The Birnbaum tooltip now says "reliability
+  importance". Writing, training and reliability reviews applied.
+  Follow-ups:
+  - ch-events lines 125 and 141 cite Vendo1 in ch-repair.
+  - The new_docs/README Layout section is stale (24 chapters, 27 models).
+  - ch01, ch02 and ch05 write *Mean* where the GUI label is *Failure Mean
+    (hours)*.
+  - Code: the Fussell–Vesely tooltip says "unavailability" in reliability
+    mode.
+  - Lantern1, Espresso1, Vendo1 and WaterTreatment no longer have a
+    chapter; they stay as fixtures.
+
 ## 6. Engineering constraints
 
 - **48 test/code files reference current model names** (for example

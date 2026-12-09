@@ -716,7 +716,6 @@ EXPLICIT_MODEL_CHAPTERS = {
     "CarCare0": "ch09-preventive.adoc",
     "DC1": "ch14-capstone.adoc",
     "ProdLine0": "ch-capstone-line.adoc",
-    "WaterTreatment": "ch-exact.adoc",
 }
 
 
