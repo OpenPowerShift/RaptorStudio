@@ -134,7 +134,14 @@ def plan_copy(rbd: Any, hiers: Mapping[int, Any], *, blocks: list[int],
         buffer += [("hier", dict(r)) for r in _rows(rbd, "HIERARCHY_DATA")
                    if _int(r.get("ID")) in cone]
     allowed = {str(parent)} | {str(h) for h in cone}
-    moved = {"Block": all_b, "Node": all_n, "Event": all_e}
+    # A link may end on a hierarchy oval (the "Hier" form Raptor 7 uses
+    # for a link into or out of a hierarchy): one inside the copied cone,
+    # including a selected oval beside the copied blocks (the cone holds
+    # every selected hierarchy), is internal too. Without
+    # "Hier" here a gauge copied with Power and Comms inside it lost every
+    # link to those two ovals, and its Out marker was left with no input.
+    moved = {"Block": all_b, "Node": all_n, "Event": all_e,
+             "Hier": set(cone)}
     buffer += [("link", r) for r in _internal_links(rbd, moved, allowed)]
     return buffer
 
@@ -217,9 +224,13 @@ def _remap_links(buffer: Buffer, id_maps: dict[str, dict[int, int]],
         used.add(next_num)
         next_num += 1
         for side in ("From", "To"):
+            old = _int(row.get(side + "ID"))
+            if row.get(side + "Type", "") == "Hier":
+                # a link that ends on a copied hierarchy oval follows it
+                nr[side + "ID"] = str(id_maps.get("hier", {}).get(old, old))
+                continue
             k = ref_kind.get(row.get(side + "Type", ""))
             if k:
-                old = _int(row.get(side + "ID"))
                 nr[side + "ID"] = str(id_maps.get(k, {}).get(old, old))
         # a link inside a copied hierarchy stays inside its copy
         nr["pID"] = str(hier_id_map.get(_int(row.get("pID")), parent))
@@ -274,11 +285,11 @@ def plan_paste(rbd: Any, buffer: Buffer, live: Mapping[str, Collection[int]],
         _remap_parent(nr, hier_id_map, parent)
         id_maps.setdefault(kind, {})[_int(row.get("ID"))] = new_id
         plan.new_rows[kind].append(nr)
-    plan.link_rows = _remap_links(buffer, id_maps, link_ids, parent,
-                                  hier_id_map)
     plan.id_maps = {**id_maps, "hier": {
         _int(r.get("ID")): hier_id_map[_int(r.get("ID"))]
         for k, r in elements if k == "hier"}}
+    plan.link_rows = _remap_links(buffer, plan.id_maps, link_ids, parent,
+                                  hier_id_map)
     # Hierarchy rows point at their markers via in/out: remap to the fresh
     # marker ids. The copy's top hierarchy goes under the level pasted into;
     # a nested one stays under its own copied parent.

@@ -146,6 +146,12 @@ _DOC_ALIASES: dict[str, Path] = {
     "61078": IEC61078_DOC,
     "dependency": CHAPTERS / "ch-dependency.adoc",
     "dependencies": CHAPTERS / "ch-dependency.adoc",
+    # the concept chapter; the big-model tools are in ch10-hierarchy.adoc
+    "hierarchy": CHAPTERS / "ch-gauge-network.adoc",
+    "hierarchies": CHAPTERS / "ch-gauge-network.adoc",
+    "assembly": CHAPTERS / "ch-gauge-network.adoc",
+    "assemblies": CHAPTERS / "ch-gauge-network.adoc",
+    "part-library": CHAPTERS / "ch-gauge-network.adoc",
     "mcp": MCP_GUIDE,
     "mcp-guide": MCP_GUIDE,
     "mcp_guide": MCP_GUIDE,

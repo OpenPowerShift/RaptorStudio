@@ -14,7 +14,7 @@ weak link and meeting the next one.*
 
 === You need
 
-* <<ch-first-model>> through <<ch-hierarchy>> finished.
+* <<ch-first-model>> through <<ch-big-models>> finished.
 * The file `models/VanFlat.rbds` and its event log habit from <<ch-redundancy>>.
 +
 opsmodel:VanFlat[]

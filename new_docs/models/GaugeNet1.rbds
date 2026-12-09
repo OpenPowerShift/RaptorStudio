@@ -1,0 +1,2616 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "GaugeNet1.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 2160.0,
+  "start_stats": 0.0,
+  "analyses": [],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 8,
+   "from": [
+    "Node",
+    100
+   ],
+   "to": [
+    "Hier",
+    11
+   ]
+  },
+  {
+   "id": 9,
+   "from": [
+    "Hier",
+    11
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 13,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Hier",
+    12
+   ]
+  },
+  {
+   "id": 14,
+   "from": [
+    "Hier",
+    12
+   ],
+   "to": [
+    "Node",
+    101
+   ]
+  },
+  {
+   "id": 15,
+   "from": [
+    "Node",
+    102
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 16,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 17,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 18,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    103
+   ]
+  },
+  {
+   "id": 19,
+   "from": [
+    "Node",
+    104
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 20,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Node",
+    106
+   ]
+  },
+  {
+   "id": 21,
+   "from": [
+    "Node",
+    106
+   ],
+   "to": [
+    "Block",
+    6
+   ]
+  },
+  {
+   "id": 22,
+   "from": [
+    "Node",
+    106
+   ],
+   "to": [
+    "Block",
+    7
+   ]
+  },
+  {
+   "id": 23,
+   "from": [
+    "Block",
+    6
+   ],
+   "to": [
+    "Node",
+    107
+   ]
+  },
+  {
+   "id": 24,
+   "from": [
+    "Block",
+    7
+   ],
+   "to": [
+    "Node",
+    107
+   ]
+  },
+  {
+   "id": 25,
+   "from": [
+    "Node",
+    107
+   ],
+   "to": [
+    "Node",
+    105
+   ]
+  },
+  {
+   "id": 26,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  },
+  {
+   "id": 27,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    10
+   ]
+  },
+  {
+   "id": 28,
+   "from": [
+    "Hier",
+    10
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 29,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 30,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Hier",
+    109
+   ]
+  },
+  {
+   "id": 31,
+   "from": [
+    "Hier",
+    109
+   ],
+   "to": [
+    "Block",
+    11
+   ]
+  },
+  {
+   "id": 32,
+   "from": [
+    "Block",
+    11
+   ],
+   "to": [
+    "Hier",
+    110
+   ]
+  },
+  {
+   "id": 33,
+   "from": [
+    "Hier",
+    110
+   ],
+   "to": [
+    "Node",
+    6
+   ]
+  },
+  {
+   "id": 34,
+   "from": [
+    "Node",
+    7
+   ],
+   "to": [
+    "Block",
+    8
+   ]
+  },
+  {
+   "id": 35,
+   "from": [
+    "Block",
+    8
+   ],
+   "to": [
+    "Block",
+    9
+   ]
+  },
+  {
+   "id": 36,
+   "from": [
+    "Block",
+    9
+   ],
+   "to": [
+    "Block",
+    10
+   ]
+  },
+  {
+   "id": 37,
+   "from": [
+    "Block",
+    10
+   ],
+   "to": [
+    "Node",
+    8
+   ]
+  },
+  {
+   "id": 38,
+   "from": [
+    "Node",
+    9
+   ],
+   "to": [
+    "Block",
+    12
+   ]
+  },
+  {
+   "id": 39,
+   "from": [
+    "Block",
+    12
+   ],
+   "to": [
+    "Node",
+    11
+   ]
+  },
+  {
+   "id": 40,
+   "from": [
+    "Node",
+    11
+   ],
+   "to": [
+    "Block",
+    13
+   ]
+  },
+  {
+   "id": 41,
+   "from": [
+    "Node",
+    11
+   ],
+   "to": [
+    "Block",
+    14
+   ]
+  },
+  {
+   "id": 42,
+   "from": [
+    "Block",
+    13
+   ],
+   "to": [
+    "Node",
+    12
+   ]
+  },
+  {
+   "id": 43,
+   "from": [
+    "Block",
+    14
+   ],
+   "to": [
+    "Node",
+    12
+   ]
+  },
+  {
+   "id": 44,
+   "from": [
+    "Node",
+    12
+   ],
+   "to": [
+    "Node",
+    10
+   ]
+  },
+  {
+   "id": 45,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    108
+   ]
+  },
+  {
+   "id": 46,
+   "from": [
+    "Hier",
+    108
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 47,
+   "from": [
+    "Node",
+    13
+   ],
+   "to": [
+    "Hier",
+    112
+   ]
+  },
+  {
+   "id": 48,
+   "from": [
+    "Hier",
+    112
+   ],
+   "to": [
+    "Block",
+    18
+   ]
+  },
+  {
+   "id": 49,
+   "from": [
+    "Block",
+    18
+   ],
+   "to": [
+    "Hier",
+    113
+   ]
+  },
+  {
+   "id": 50,
+   "from": [
+    "Hier",
+    113
+   ],
+   "to": [
+    "Node",
+    14
+   ]
+  },
+  {
+   "id": 51,
+   "from": [
+    "Node",
+    15
+   ],
+   "to": [
+    "Block",
+    15
+   ]
+  },
+  {
+   "id": 52,
+   "from": [
+    "Block",
+    15
+   ],
+   "to": [
+    "Block",
+    16
+   ]
+  },
+  {
+   "id": 53,
+   "from": [
+    "Block",
+    16
+   ],
+   "to": [
+    "Block",
+    17
+   ]
+  },
+  {
+   "id": 54,
+   "from": [
+    "Block",
+    17
+   ],
+   "to": [
+    "Node",
+    16
+   ]
+  },
+  {
+   "id": 55,
+   "from": [
+    "Node",
+    17
+   ],
+   "to": [
+    "Block",
+    19
+   ]
+  },
+  {
+   "id": 56,
+   "from": [
+    "Block",
+    19
+   ],
+   "to": [
+    "Node",
+    19
+   ]
+  },
+  {
+   "id": 57,
+   "from": [
+    "Node",
+    19
+   ],
+   "to": [
+    "Block",
+    20
+   ]
+  },
+  {
+   "id": 58,
+   "from": [
+    "Node",
+    19
+   ],
+   "to": [
+    "Block",
+    21
+   ]
+  },
+  {
+   "id": 59,
+   "from": [
+    "Block",
+    20
+   ],
+   "to": [
+    "Node",
+    20
+   ]
+  },
+  {
+   "id": 60,
+   "from": [
+    "Block",
+    21
+   ],
+   "to": [
+    "Node",
+    20
+   ]
+  },
+  {
+   "id": 61,
+   "from": [
+    "Node",
+    20
+   ],
+   "to": [
+    "Node",
+    18
+   ]
+  },
+  {
+   "id": 62,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    111
+   ]
+  },
+  {
+   "id": 63,
+   "from": [
+    "Hier",
+    111
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Solar_Panel",
+    "parent": 11,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     200000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Charge_Controller",
+    "parent": 11,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     60000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Battery",
+    "parent": 11,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     40000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Level_Logger",
+    "parent": 10,
+    "x": 7.5,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 5,
+    "name": "DC_DC_Converter",
+    "parent": 12,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Cell_Modem",
+    "parent": 12,
+    "x": 8.75,
+    "y": 93.75,
+    "fail_params": [
+     15000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Sat_Modem",
+    "parent": 12,
+    "x": 8.75,
+    "y": 91.25,
+    "fail_params": [
+     25000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Solar_Panel_2",
+    "parent": 109,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     200000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 9,
+    "name": "Charge_Controller_2",
+    "parent": 109,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     60000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 10,
+    "name": "Battery_2",
+    "parent": 109,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     40000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 11,
+    "name": "Level_Logger_2",
+    "parent": 108,
+    "x": 7.5,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 12,
+    "name": "DC_DC_Converter_2",
+    "parent": 110,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 13,
+    "name": "Cell_Modem_2",
+    "parent": 110,
+    "x": 8.75,
+    "y": 93.75,
+    "fail_params": [
+     15000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 14,
+    "name": "Sat_Modem_2",
+    "parent": 110,
+    "x": 8.75,
+    "y": 91.25,
+    "fail_params": [
+     25000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 15,
+    "name": "Solar_Panel_3",
+    "parent": 112,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     200000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 16,
+    "name": "Charge_Controller_3",
+    "parent": 112,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     60000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 17,
+    "name": "Battery_3",
+    "parent": 112,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     40000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 18,
+    "name": "Level_Logger_3",
+    "parent": 111,
+    "x": 7.5,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 19,
+    "name": "DC_DC_Converter_3",
+    "parent": 113,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     50000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 20,
+    "name": "Cell_Modem_3",
+    "parent": 113,
+    "x": 8.75,
+    "y": 93.75,
+    "fail_params": [
+     15000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": 21,
+    "name": "Sat_Modem_3",
+    "parent": 113,
+    "x": 8.75,
+    "y": 91.25,
+    "fail_params": [
+     25000.0,
+     0.0,
+     0.0
+    ],
+    "repair_dist": 18,
+    "repair_params": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 11.25,
+    "y": 92.5
+   },
+   {
+    "id": 3,
+    "name": "Flood_Warning",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 92.5,
+    "k": 2
+   },
+   {
+    "id": 4,
+    "name": "Gauge_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 3.75,
+    "y": 92.5
+   },
+   {
+    "id": 100,
+    "name": "Upper_In",
+    "type": 4,
+    "parent": 10,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 101,
+    "name": "Upper_Out",
+    "type": 5,
+    "parent": 10,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 102,
+    "name": "Power_In",
+    "type": 4,
+    "parent": 11,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 103,
+    "name": "Power_Out",
+    "type": 5,
+    "parent": 11,
+    "x": 11.25,
+    "y": 92.5
+   },
+   {
+    "id": 104,
+    "name": "Comms_In",
+    "type": 4,
+    "parent": 12,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 105,
+    "name": "Comms_Out",
+    "type": 5,
+    "parent": 12,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 106,
+    "name": "Radio_Split",
+    "type": 2,
+    "parent": 12,
+    "x": 6.25,
+    "y": 92.5
+   },
+   {
+    "id": 107,
+    "name": "Either_Radio",
+    "type": 2,
+    "parent": 12,
+    "x": 11.25,
+    "y": 92.5,
+    "k": 1
+   },
+   {
+    "id": 5,
+    "name": "Upper_In",
+    "type": 4,
+    "parent": 108,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 6,
+    "name": "Upper_Out",
+    "type": 5,
+    "parent": 108,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 7,
+    "name": "Power_In",
+    "type": 4,
+    "parent": 109,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 8,
+    "name": "Power_Out",
+    "type": 5,
+    "parent": 109,
+    "x": 11.25,
+    "y": 92.5
+   },
+   {
+    "id": 9,
+    "name": "Comms_In",
+    "type": 4,
+    "parent": 110,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 10,
+    "name": "Comms_Out",
+    "type": 5,
+    "parent": 110,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 11,
+    "name": "Radio_Split",
+    "type": 2,
+    "parent": 110,
+    "x": 6.25,
+    "y": 92.5
+   },
+   {
+    "id": 12,
+    "name": "Either_Radio",
+    "type": 2,
+    "parent": 110,
+    "x": 11.25,
+    "y": 92.5,
+    "k": 1
+   },
+   {
+    "id": 13,
+    "name": "Upper_In",
+    "type": 4,
+    "parent": 111,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 14,
+    "name": "Upper_Out",
+    "type": 5,
+    "parent": 111,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 15,
+    "name": "Power_In",
+    "type": 4,
+    "parent": 112,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 16,
+    "name": "Power_Out",
+    "type": 5,
+    "parent": 112,
+    "x": 11.25,
+    "y": 92.5
+   },
+   {
+    "id": 17,
+    "name": "Comms_In",
+    "type": 4,
+    "parent": 113,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 18,
+    "name": "Comms_Out",
+    "type": 5,
+    "parent": 113,
+    "x": 13.75,
+    "y": 92.5
+   },
+   {
+    "id": 19,
+    "name": "Radio_Split",
+    "type": 2,
+    "parent": 113,
+    "x": 6.25,
+    "y": 92.5
+   },
+   {
+    "id": 20,
+    "name": "Either_Radio",
+    "type": 2,
+    "parent": 113,
+    "x": 11.25,
+    "y": 92.5,
+    "k": 1
+   }
+  ],
+  "events": [],
+  "hierarchies": [
+   {
+    "id": 10,
+    "name": "Upper",
+    "parent": 0,
+    "in_id": 100,
+    "out_id": 101,
+    "x": 6.25,
+    "y": 95.0,
+    "legacy": {
+     "extraInt1": "10",
+     "extraInt2": "10"
+    }
+   },
+   {
+    "id": 11,
+    "name": "Power",
+    "parent": 10,
+    "in_id": 102,
+    "out_id": 103,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "11",
+     "extraInt2": "11"
+    }
+   },
+   {
+    "id": 12,
+    "name": "Comms",
+    "parent": 10,
+    "in_id": 104,
+    "out_id": 105,
+    "x": 11.25,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "12",
+     "extraInt2": "12"
+    }
+   },
+   {
+    "id": 108,
+    "name": "Middle",
+    "parent": 0,
+    "in_id": 5,
+    "out_id": 6,
+    "x": 6.25,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "10",
+     "extraInt2": "10"
+    }
+   },
+   {
+    "id": 109,
+    "name": "Power_2",
+    "parent": 108,
+    "in_id": 7,
+    "out_id": 8,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "11",
+     "extraInt2": "11"
+    }
+   },
+   {
+    "id": 110,
+    "name": "Comms_2",
+    "parent": 108,
+    "in_id": 9,
+    "out_id": 10,
+    "x": 11.25,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "12",
+     "extraInt2": "12"
+    }
+   },
+   {
+    "id": 111,
+    "name": "Lower",
+    "parent": 0,
+    "in_id": 13,
+    "out_id": 14,
+    "x": 6.25,
+    "y": 90.0,
+    "legacy": {
+     "extraInt1": "10",
+     "extraInt2": "10"
+    }
+   },
+   {
+    "id": 112,
+    "name": "Power_3",
+    "parent": 111,
+    "in_id": 15,
+    "out_id": 16,
+    "x": 3.75,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "11",
+     "extraInt2": "11"
+    }
+   },
+   {
+    "id": 113,
+    "name": "Comms_3",
+    "parent": 111,
+    "in_id": 17,
+    "out_id": 18,
+    "x": 11.25,
+    "y": 92.5,
+    "legacy": {
+     "extraInt1": "12",
+     "extraInt2": "12"
+    }
+   }
+  ]
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "comments": [],
+ "x_layout": "fixed-grid-1",
+ "part_links": {
+  "blocks": {},
+  "elements": {},
+  "parts": {
+   "asm-river-gauge": {
+    "id": "asm-river-gauge",
+    "name": "River_Gauge",
+    "fields": {
+     "items": [
+      [
+       "block",
+       {
+        "blockName": "Solar_Panel",
+        "ID": "1",
+        "xPos": "6.250000",
+        "yPos": "92.500000",
+        "ParentId": "11",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "200000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "Charge_Controller",
+        "ID": "2",
+        "xPos": "8.750000",
+        "yPos": "92.500000",
+        "ParentId": "11",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "60000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "Battery",
+        "ID": "3",
+        "xPos": "11.250000",
+        "yPos": "92.500000",
+        "ParentId": "11",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "40000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "Level_Logger",
+        "ID": "4",
+        "xPos": "6.250000",
+        "yPos": "92.500000",
+        "ParentId": "10",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "50000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "DC_DC_Converter",
+        "ID": "5",
+        "xPos": "6.250000",
+        "yPos": "92.500000",
+        "ParentId": "12",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "50000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "Cell_Modem",
+        "ID": "6",
+        "xPos": "8.750000",
+        "yPos": "92.500000",
+        "ParentId": "12",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "15000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "block",
+       {
+        "blockName": "Sat_Modem",
+        "ID": "7",
+        "xPos": "11.250000",
+        "yPos": "92.500000",
+        "ParentId": "12",
+        "In": "1",
+        "Out": "1",
+        "Phasing": "0",
+        "SimStart": "3",
+        "AmtExhausted": "0.000000",
+        "FDist": "4",
+        "#FParam": "2",
+        "FStream": "203",
+        "FParam1": "25000.000000",
+        "FParam2": "0.000000",
+        "FParam3": "0.000000",
+        "RDist": "18",
+        "#RParam": "1",
+        "RStream": "203",
+        "RParam1": "1.000000",
+        "RParam2": "0.000000",
+        "RParam3": "0.000000",
+        "SBStress": "0.000",
+        "GDType": "0",
+        "GDRate": "1.000000",
+        "GDLimit": "1.000000",
+        "SparePoolName": "unnamed",
+        "SpType": "Infinite",
+        "RSO": "1",
+        "Stock": "100",
+        "NewSp": "1",
+        "ArriveEvery": "720.000000",
+        "ESO": "1",
+        "EmerTime": "24.000000",
+        "SLO": "0",
+        "Level": "0",
+        "Quan": "1",
+        "SLOTime": "24.000000",
+        "Pre-LDTDist": "19",
+        "Param1#1": "0.000000",
+        "Param2#1": "0.000000",
+        "Param3#1": "0.000000",
+        "Post-LDTDist": "19",
+        "Param1#2": "0.000000",
+        "Param2#2": "0.000000",
+        "Param3#2": "0.000000",
+        "NumRes": "0",
+        "#Res1Rep": "1",
+        "#Res1pmRep": "1",
+        "Resource1Name": "None",
+        "usesPM": "0",
+        "PMSpare": "1",
+        "PMRefresh": "1",
+        "PMMisDefer": "0",
+        "PMFailReset": "1",
+        "PMReqDefer": "1",
+        "PMStaggerTime": "0.000000",
+        "PMFreq": "100.000000",
+        "pmTriggered": "0",
+        "pmTrig": "none",
+        "Dist": "19",
+        "Param1#3": "1.000000",
+        "Param2#3": "0.000000",
+        "Param3#3": "0.000000",
+        "DepNum": "0",
+        "DepNothing": "0.00",
+        "DepIdle": "100.00",
+        "DepPM": "0.00",
+        "DepFail": "0.00",
+        "DepPMThresh": "75.00",
+        "defDepStateIdle": "0",
+        "DepType": "None",
+        "initial": "1.00",
+        "Running": "1.00",
+        "standby": "1.00",
+        "idle": "1.00",
+        "repHold": "1.00",
+        "repPerTime": "1.00",
+        "repFixed": "1.00",
+        "donePerTime": "1.00",
+        "doneFixed": "1.00",
+        "pmHoldCost": "1.00",
+        "pmCost": "1.00",
+        "pmFixedCost": "1.00",
+        "perSpare": "1.00",
+        "emerShipping": "1.00",
+        "addDone": "0",
+        "_DutyCycle": "1.000000",
+        "_StartAge": "0.000000",
+        "_RestoreFactor": "0.000000",
+        "_RestoreType": "0"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Upper_In",
+        "ID": "100",
+        "xPos": "1.250000",
+        "yPos": "92.500000",
+        "parent": "10",
+        "Type": "4",
+        "k": "-1",
+        "n": "0",
+        "Out": "1",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Upper_Out",
+        "ID": "101",
+        "xPos": "16.250000",
+        "yPos": "92.500000",
+        "parent": "10",
+        "Type": "5",
+        "k": "-1",
+        "n": "1",
+        "Out": "0",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Power_In",
+        "ID": "102",
+        "xPos": "1.250000",
+        "yPos": "92.500000",
+        "parent": "11",
+        "Type": "4",
+        "k": "-1",
+        "n": "0",
+        "Out": "1",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Power_Out",
+        "ID": "103",
+        "xPos": "13.750000",
+        "yPos": "92.500000",
+        "parent": "11",
+        "Type": "5",
+        "k": "-1",
+        "n": "1",
+        "Out": "0",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Comms_In",
+        "ID": "104",
+        "xPos": "1.250000",
+        "yPos": "92.500000",
+        "parent": "12",
+        "Type": "4",
+        "k": "-1",
+        "n": "0",
+        "Out": "1",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Comms_Out",
+        "ID": "105",
+        "xPos": "13.750000",
+        "yPos": "92.500000",
+        "parent": "12",
+        "Type": "5",
+        "k": "-1",
+        "n": "1",
+        "Out": "0",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Radio_Split",
+        "ID": "106",
+        "xPos": "16.250000",
+        "yPos": "92.500000",
+        "parent": "12",
+        "Type": "2",
+        "k": "-1",
+        "n": "1",
+        "Out": "2",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "node",
+       {
+        "Name": "Either_Radio",
+        "ID": "107",
+        "xPos": "18.750000",
+        "yPos": "92.500000",
+        "parent": "12",
+        "Type": "2",
+        "k": "1",
+        "n": "2",
+        "Out": "1",
+        "Cold": "0",
+        "PR": "0",
+        "Autos": "1",
+        "k*": "0",
+        "Phases": "0",
+        "depNum": "0",
+        "depType": "None",
+        "divFlow": "1",
+        "fullflow": "1",
+        "repCap": "0",
+        "repNA": "1"
+       }
+      ],
+      [
+       "hier",
+       {
+        "hierarchyName": "Upper",
+        "ID": "10",
+        "xPos": "6.250000",
+        "yPos": "92.500000",
+        "Parent": "0",
+        "In": "1",
+        "Out": "1",
+        "isCNd": "1",
+        "zoom": "14.00",
+        "xCenter": "0.000000",
+        "yCenter": "0.000000",
+        "in": "100",
+        "out": "101",
+        "level": "1",
+        "Phs": "0",
+        "xOrigin": "0.000000",
+        "yOrigin": "80.000000",
+        "myDepth": "0",
+        "extraInt1": "10",
+        "extraInt2": "10",
+        "extraReal1": "0.000000",
+        "extraReal2": "80.000000"
+       }
+      ],
+      [
+       "hier",
+       {
+        "hierarchyName": "Power",
+        "ID": "11",
+        "xPos": "10.000000",
+        "yPos": "92.500000",
+        "Parent": "10",
+        "In": "1",
+        "Out": "1",
+        "isCNd": "1",
+        "zoom": "14.00",
+        "xCenter": "0.000000",
+        "yCenter": "0.000000",
+        "in": "102",
+        "out": "103",
+        "level": "2",
+        "Phs": "0",
+        "xOrigin": "0.000000",
+        "yOrigin": "80.000000",
+        "myDepth": "0",
+        "extraInt1": "11",
+        "extraInt2": "11",
+        "extraReal1": "0.000000",
+        "extraReal2": "80.000000"
+       }
+      ],
+      [
+       "hier",
+       {
+        "hierarchyName": "Comms",
+        "ID": "12",
+        "xPos": "13.750000",
+        "yPos": "92.500000",
+        "Parent": "10",
+        "In": "1",
+        "Out": "1",
+        "isCNd": "1",
+        "zoom": "14.00",
+        "xCenter": "0.000000",
+        "yCenter": "0.000000",
+        "in": "104",
+        "out": "105",
+        "level": "2",
+        "Phs": "0",
+        "xOrigin": "0.000000",
+        "yOrigin": "80.000000",
+        "myDepth": "0",
+        "extraInt1": "12",
+        "extraInt2": "12",
+        "extraReal1": "0.000000",
+        "extraReal2": "80.000000"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "8",
+        "FromType": "Node",
+        "FromID": "100",
+        "ToType": "Hier",
+        "ToID": "11",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "9",
+        "FromType": "Hier",
+        "FromID": "11",
+        "ToType": "Block",
+        "ToID": "4",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "13",
+        "FromType": "Block",
+        "FromID": "4",
+        "ToType": "Hier",
+        "ToID": "12",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "14",
+        "FromType": "Hier",
+        "FromID": "12",
+        "ToType": "Node",
+        "ToID": "101",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "15",
+        "FromType": "Node",
+        "FromID": "102",
+        "ToType": "Block",
+        "ToID": "1",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "16",
+        "FromType": "Block",
+        "FromID": "1",
+        "ToType": "Block",
+        "ToID": "2",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "17",
+        "FromType": "Block",
+        "FromID": "2",
+        "ToType": "Block",
+        "ToID": "3",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "18",
+        "FromType": "Block",
+        "FromID": "3",
+        "ToType": "Node",
+        "ToID": "103",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "19",
+        "FromType": "Node",
+        "FromID": "104",
+        "ToType": "Block",
+        "ToID": "5",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "20",
+        "FromType": "Block",
+        "FromID": "5",
+        "ToType": "Node",
+        "ToID": "106",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "21",
+        "FromType": "Node",
+        "FromID": "106",
+        "ToType": "Block",
+        "ToID": "6",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "22",
+        "FromType": "Node",
+        "FromID": "106",
+        "ToType": "Block",
+        "ToID": "7",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "23",
+        "FromType": "Block",
+        "FromID": "6",
+        "ToType": "Node",
+        "ToID": "107",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "24",
+        "FromType": "Block",
+        "FromID": "7",
+        "ToType": "Node",
+        "ToID": "107",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ],
+      [
+       "link",
+       {
+        "ID": "25",
+        "FromType": "Node",
+        "FromID": "107",
+        "ToType": "Node",
+        "ToID": "105",
+        "pID": "0",
+        "ColdPri": "50",
+        "AProb": "1.000000",
+        "AutoTime": "0.000000",
+        "ManTime": "0.000000",
+        "CapPri": "50",
+        "nomFlow": "-2",
+        "MaxFlow": "-1"
+       }
+      ]
+     ]
+    },
+    "category": "",
+    "description": "",
+    "source": "",
+    "basis": "experience",
+    "updated": "",
+    "kind": "assembly",
+    "version": "4aa4ff42296b"
+   }
+  }
+ }
+}

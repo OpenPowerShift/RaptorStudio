@@ -22,6 +22,8 @@ include::chapters/ch-dependency.adoc[]
 
 include::chapters/ch03-voting.adoc[]
 
+include::chapters/ch-gauge-network.adoc[]
+
 include::chapters/ch04-distributions.adoc[]
 
 include::chapters/ch05-repair.adoc[]

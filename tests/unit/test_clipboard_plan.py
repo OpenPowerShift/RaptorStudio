@@ -122,6 +122,62 @@ def test_a_copy_includes_hierarchies_nested_in_it_and_their_links():
         {outer} | inner
 
 
+def _nested_model():
+    """Start -> Outer -> End; inside Outer: In -> Inner -> B -> Out;
+    inside Inner: In -> A -> Out. Links to Inner are "Hier" links."""
+    from raptor.api.build import build_from_spec
+    part = {"fail_dist": 4, "fail_params": [1000], "repair_dist": "None",
+            "repair_params": [1.0]}
+    rbd = build_from_spec({
+        "name": "Nested",
+        "blocks": [{"name": "A", "parent": 11, **part},
+                   {"name": "B", "parent": 10, **part}],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "end", "type": "end"},
+                  {"id": 3, "name": "O_In", "type": "in", "parent": 10},
+                  {"id": 4, "name": "O_Out", "type": "out", "parent": 10},
+                  {"id": 5, "name": "I_In", "type": "in", "parent": 11},
+                  {"id": 6, "name": "I_Out", "type": "out", "parent": 11}],
+        "hierarchies": [{"id": 10, "name": "Outer", "in_id": 3, "out_id": 4},
+                        {"id": 11, "name": "Inner", "in_id": 5, "out_id": 6,
+                         "parent": 10}],
+        "links": [{"from": "start", "to": "Outer"},
+                  {"from": "Outer", "to": "end"},
+                  {"from": "O_In", "to": "Inner"},
+                  {"from": "Inner", "to": "B"},
+                  {"from": "B", "to": "O_Out"},
+                  {"from": "I_In", "to": "A"},
+                  {"from": "A", "to": "I_Out"}]})
+    hiers = {int(r["ID"]): hier_from_row(r)
+             for r in rbd.sections["HIERARCHY_DATA"].rows}
+    return rbd, hiers
+
+
+def test_links_to_nested_hierarchy_ovals_are_copied_and_follow_the_copy():
+    """The links into and out of a hierarchy nested in the copied one
+    (FromType/ToType "Hier") are internal to the copy. They were dropped,
+    so a pasted copy, or an inserted assembly, had an inner oval with
+    nothing connected to it and an Out marker with no input."""
+    rbd, hiers = _nested_model()
+    hier_links = {r["ID"] for r in rbd.sections["LINK_DATA"].rows
+                  if (r.get("FromType") == "Hier" and r["FromID"] == "11")
+                  or (r.get("ToType") == "Hier" and r["ToID"] == "11")}
+    assert len(hier_links) == 2
+    buf = plan_copy(rbd, hiers, blocks=[], nodes=[], events=[],
+                    sel_hiers=[10], parent=0)
+    copied = [r for k, r in buf if k == "link"]
+    assert hier_links <= {r["ID"] for r in copied}
+    # links to Outer itself are outside the copy
+    assert not [r for r in copied if "10" in (r["FromID"], r["ToID"])
+                and "Hier" in (r["FromType"], r["ToType"])]
+    plan = plan_paste(rbd, buf, _live(rbd, hiers), dx=0, dy=0, parent=0)
+    new_inner = plan.id_maps["hier"][11]
+    ends = [(r["FromType"], r["FromID"], r["ToType"], r["ToID"])
+            for r in plan.link_rows]
+    assert sum(1 for e in ends if ("Hier", str(new_inner)) in
+               ((e[0], e[1]), (e[2], e[3]))) == 2
+
+
 def test_a_pasted_hierarchy_is_reparented_and_points_at_its_new_markers():
     rbd, hiers = _model("NestedHierarchyCost")
     outer = next(i for i, h in hiers.items() if not h.parent_id)
@@ -152,3 +208,20 @@ def test_loose_elements_belong_to_the_level_pasted_into():
                     sel_hiers=[], parent=0)
     plan = plan_paste(rbd, buf, _live(rbd, hiers), dx=0, dy=0, parent=26)
     assert {r["ParentId"] for r in plan.new_rows["block"]} == {"26"}
+
+
+def test_a_link_from_a_selected_oval_to_a_selected_block_is_copied():
+    """Inner and B selected together inside Outer: the link Inner -> B is
+    internal to the selection (the cone holds every selected hierarchy)."""
+    rbd, hiers = _nested_model()
+    # the GUI files a link on its level (pID); the spec builder leaves 0
+    for r in rbd.sections["LINK_DATA"].rows:
+        if r["FromType"] == "Hier" and r["FromID"] == "11":
+            r["pID"] = "10"
+    b = next(int(r["ID"]) for r in rbd.sections["BLOCK_DATA"].rows
+             if r.get("blockName") == "B")
+    buf = plan_copy(rbd, hiers, blocks=[b], nodes=[], events=[],
+                    sel_hiers=[11], parent=10)
+    assert any(r["FromType"] == "Hier" and r["FromID"] == "11"
+               and r["ToType"] == "Block" and r["ToID"] == str(b)
+               for k, r in buf if k == "link")

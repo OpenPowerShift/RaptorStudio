@@ -325,16 +325,141 @@ def windfarm1() -> dict:
             "nodes": nodes, "hierarchies": hiers, "links": links}
 
 
+# ---------------------------------------------- GaugeUpper, GaugeNet1
+# ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
+# hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
+# controller, battery), then Level_Logger, then the sub-hierarchy Comms
+# (the DC-DC converter, which feeds only the modems, and the radio pair).
+# That is Gauge3's own order, so the reader can collapse it in place.
+#
+# * GaugeUpper: one gauge, the hierarchy Upper, between Start and End.
+#   Same blocks, data and order as Gauge3, so the same answer: the
+#   hierarchy changes the drawing, not the result.
+# * GaugeNet1: three gauges on one river. The flood warning works while
+#   at least 2 of the 3 gauges report (node Flood_Warning, k = 2). Middle
+#   and Lower carry the names the Part Library gives an inserted copy of
+#   Upper (Solar_Panel_2, Power_2, ...; the reader renames only the two
+#   gauge ovals). Gauges fail independently (the model's assumption; the
+#   chapter's Limits box says why that is optimistic). Hand check:
+#   R = 3 * 0.820^2 - 2 * 0.820^3 = 0.914 (raptor analytic: 0.9145).
+GAUGE_SITES = ("Upper", "Middle", "Lower")
+
+
+def _upper_gauge() -> tuple[list, list, list, list]:
+    """The gauge hierarchy Upper: its hierarchies, blocks, nodes, links."""
+    gid, pid, cid = 10, 11, 12
+    hiers = [
+        {"id": gid, "name": "Upper", "in_id": 100, "out_id": 101},
+        {"id": pid, "name": "Power", "in_id": 102, "out_id": 103,
+         "parent": gid},
+        {"id": cid, "name": "Comms", "in_id": 104, "out_id": 105,
+         "parent": gid},
+    ]
+    nodes = [
+        {"id": 100, "name": "Upper_In", "type": "in", "parent": gid},
+        {"id": 101, "name": "Upper_Out", "type": "out", "parent": gid},
+        {"id": 102, "name": "Power_In", "type": "in", "parent": pid},
+        {"id": 103, "name": "Power_Out", "type": "out", "parent": pid},
+        {"id": 104, "name": "Comms_In", "type": "in", "parent": cid},
+        {"id": 105, "name": "Comms_Out", "type": "out", "parent": cid},
+        {"id": 106, "name": "Radio_Split", "type": "regular", "parent": cid},
+        {"id": 107, "name": "Either_Radio", "type": "regular",
+         "k": 1, "n": 2, "parent": cid},
+    ]
+    power = [n for n, _ in GAUGE_CHAIN[:3]]
+    blocks = ([_gauge_part(n, m, parent=pid) for n, m in GAUGE_CHAIN[:3]]
+              + [_gauge_part(*GAUGE_CHAIN[3], parent=gid)]
+              + [_gauge_part(n, m, parent=cid)
+                 for n, m in (CONVERTER, CELL, SAT)])
+    chain = lambda names: [{"from": a, "to": b}  # noqa: E731
+                           for a, b in pairwise(names)]
+    links = [
+        *chain(["Upper_In", "Power", "Level_Logger", "Comms", "Upper_Out"]),
+        *chain(["Power_In", *power, "Power_Out"]),
+        *chain(["Comms_In", CONVERTER[0], "Radio_Split"]),
+        {"from": "Radio_Split", "to": CELL[0]},
+        {"from": "Radio_Split", "to": SAT[0]},
+        {"from": CELL[0], "to": "Either_Radio"},
+        {"from": SAT[0], "to": "Either_Radio"},
+        {"from": "Either_Radio", "to": "Comms_Out"},
+    ]
+    return hiers, blocks, nodes, links
+
+
+def _gauge_spec(name: str, home_links: list[dict],
+                home_nodes: list[dict]) -> dict:
+    hiers, blocks, nodes, links = _upper_gauge()
+    return {"name": name, "system": _system(1000, 2160), "blocks": blocks,
+            "nodes": [{"id": 1, "name": "start", "type": "start"},
+                      {"id": 2, "name": "end", "type": "end"},
+                      *home_nodes, *nodes],
+            "hierarchies": hiers, "links": [*links, *home_links]}
+
+
+def gauge_upper() -> dict:
+    return _gauge_spec("GaugeUpper", [{"from": "start", "to": "Upper"},
+                                      {"from": "Upper", "to": "end"}], [])
+
+
+def _add_two_gauges(rbd) -> None:
+    """Do what the chapter's reader does: save Upper as an assembly,
+    insert it twice, rename the copies Middle and Lower, and link them
+    from Gauge_Split (Start may have only one link out) to Flood_Warning."""
+    from raptor.api.build import _fix_link_counts, next_id, sync_counts, validate
+    from raptor.api.library.assembly import (
+        add_local_part, assembly_from_elements, insert_assembly,
+    )
+    from raptor.core.fileio.rbdlib import make_link_row
+
+    gauge = assembly_from_elements(rbd, ["Hier:10"], name="River_Gauge")
+    add_local_part(rbd, gauge)          # listed in the Part Library
+    hier_rows = rbd.section("HIERARCHY_DATA").rows
+    for site in GAUGE_SITES[1:]:
+        made = insert_assembly(rbd, gauge)
+        top = next(r for r in hier_rows
+                   if str(r["ID"]) in map(str, made["elements"]["hier"])
+                   and r.get("Parent") in ("0", 0))
+        top["hierarchyName"] = site
+        hid = int(top["ID"])
+        for ftype, fid, ttype, tid in (("Node", 4, "Hier", hid),
+                                       ("Hier", hid, "Node", 3)):
+            rbd.section("LINK_DATA").rows.append(make_link_row(
+                next_id(rbd, "LINK_DATA"), ftype, fid, ttype, tid))
+    _fix_link_counts(rbd)
+    sync_counts(rbd)
+    errors = [i for i in validate(rbd) if i.startswith("ERROR")]
+    if errors:
+        raise RuntimeError("GaugeNet1: " + "; ".join(errors))
+
+
+def gauge_net1() -> dict:
+    spec = _gauge_spec(
+        "GaugeNet1",
+        [{"from": "start", "to": "Gauge_Split"},
+         {"from": "Gauge_Split", "to": "Upper"},
+         {"from": "Upper", "to": "Flood_Warning"},
+         {"from": "Flood_Warning", "to": "end"}],
+        [{"id": 3, "name": "Flood_Warning", "type": "regular",
+          "k": 2, "n": 3},
+         {"id": 4, "name": "Gauge_Split", "type": "regular"}])
+    spec["_post"] = _add_two_gauges
+    return spec
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
+          "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):
         spec = MODELS[name]()
+        post = spec.pop("_post", None)
         rbd = build_from_spec(spec)
+        if post is not None:
+            post(rbd)
         path = os.path.join(OUT, spec["name"] + ".rbds")
         save_rbds(rbd, path, meta={"file_name": spec["name"] + ".rbds"})
         # Finish with the example layout pass (and its Max band list), then

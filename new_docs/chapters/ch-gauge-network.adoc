@@ -1,0 +1,493 @@
+[[ch-hierarchy]]
+== A Network of Gauges
+
+*Time: about 50 minutes.*
+*New ideas: the hierarchy, and reuse with the Part Library.*
+
+=== You will learn
+
+* Put a group of parts into a *hierarchy*, go into it and come back out,
+  and put one hierarchy inside another.
+* Show that a hierarchy changes the drawing, not the answer.
+* Save a hierarchy as an *assembly* in the Part Library, and insert copies
+  of it.
+* Join three gauges with a 2-of-3 node, and check the result with
+  3__p__^2^ − 2__p__^3^.
+* Decide between a third gauge and better gauges, in missed warnings and
+  money.
+
+=== You need
+
+* <<ch-dependency>> finished. You know Gauge3: the honest drawing with the
+  shared DC–DC converter, and a reliability of 0.820 at day 90.
+* <<ch-voting>> finished. You know the k-of-n node and the binomial check.
+* The model `models/Gauge3.rbds`, or your copy of it. The finished models
+  are `models/GaugeUpper.rbds` and `models/GaugeNet1.rbds`.
++
+opsmodel:Gauge3[]
+
+=== The story
+
+Below the valley there is a market town on the river. The flood-warning
+service has two gauges above the town: *Upper*, in the hills, and *Lower*,
+far enough above the town that the rise passes it several hours before it
+reaches the houses. Both are Gauge3 stations.
+
+The warning centre has a rule: *it issues an automatic warning only when
+two gauges confirm the rise.* One gauge alone can be wrong. A log against
+the sensor, silt on it or a fault in the logger can show a rise that is
+not there. A false warning costs money and trust: people move cars and
+goods, close roads, and next time they believe the warning less. With
+only one gauge, the duty officer must first check the reading (a camera,
+the rain radar, a call to a flood warden), and the warning is late.
+
+With two gauges, the rule needs both of them, so the warning is 2 of 2: a
+series system. On this river, about *three rises a year* reach the
+warning level. In this chapter a *missed warning* is a rise with no
+confirmed automatic warning: a late or missed warning.
+
+The service's plan always had a third gauge, *Middle*, between the two.
+With three gauges, the rule becomes 2 of 3. This year there is money for
+one main change. The service manager asks:
+
+[quote]
+____
+Do we build the Middle gauge, or do we make the two gauges we have more
+reliable? How many warnings do we miss each way, and what does it cost?
+____
+
+You have the data. Each gauge is a Gauge3 with the same parts and the
+same 90-day visits. The new work is the drawing. Three gauges of 7 blocks
+and 2 nodes each are hard to read on one canvas. That is the job of a
+hierarchy.
+
+=== Predict first
+
+Each gauge has R = 0.820 at day 90. Write down two guesses:
+
+. With two gauges and the 2-of-2 rule, is the warning still ready at day
+  90 with a chance nearer 0.82, 0.67 or 0.50?
+. With three gauges and the 2-of-3 rule, is it nearer 0.82, 0.91 or 0.99?
+
+=== New idea: the hierarchy
+
+A *hierarchy* is a box that holds part of a diagram. On the level above,
+the whole box shows as one *oval*. Inside, it is an ordinary diagram with
+two special nodes: the *In* marker, where the path enters, and the *Out*
+marker, where it leaves. Like a block, an oval takes one link in and one
+link out.
+
+A hierarchy can hold other hierarchies. Here, each gauge holds two:
+
+* *Power*: Solar_Panel, Charge_Controller and Battery, in series.
+* *Comms*: the DC_DC_Converter and the radio pair. The converter feeds only
+  the modems (<<ch-dependency>>), so it belongs to the communications kit.
+
+Level_Logger sits between them, on the gauge's own level. So the river
+has three levels: the *home level* with the gauges, each gauge, and Power
+and Comms inside each gauge. RAPTOR Studio allows up to eight levels of
+hierarchy below the home level.
+
+A hierarchy is a drawing tool. The simulation sees the same blocks, links
+and nodes, wherever they are drawn. So a hierarchy changes the drawing,
+not the answer. You test this claim below.
+
+=== Build one gauge as a hierarchy
+
+Start from Gauge3. Its blocks are already in a useful order: Power, then
+Level_Logger, then Comms.
+
+. Select *File → Open* (kbd:[Ctrl+O]) and open `models/Gauge3.rbds`, or
+  your copy.
+. Select *File → Save As* and save it under a new name, for example
+  `MyGaugeNet`.
+. Drag a box around Solar_Panel, Charge_Controller and Battery to select
+  them.
+. On the *Model* tab, select *Collapse Selection* (kbd:[Ctrl+G]).
+  RAPTOR Studio moves the three blocks into a new hierarchy, named
+  *Hierarchy_1*, and draws one oval where they were.
+. Select the oval. In the *Inspector*, change its *Name* to **Power**.
+. Drag a box around DC_DC_Converter, Radio_Split, Cell_Modem, Sat_Modem
+  and Either_Radio.
+. Select *Collapse Selection*.
+. Name the new oval **Comms**.
+. Select the Power oval, Level_Logger and the Comms oval: everything
+  between Start and End.
+. Select *Collapse Selection*.
+. Name the new oval **Upper**.
+
+The home level now shows Start, one oval and End.
+
+TIP: A hierarchy takes one link in and one out. If you select only
+DC_DC_Converter and the two modems, the paths enter and leave the
+selection three times, and RAPTOR Studio refuses: "Include the node where
+the paths split and the node where they join". Select the two nodes too.
+
+=== Go in and come back out
+
+. Double-click the Upper oval. You see the Power oval, Level_Logger and
+  the Comms oval between the In and Out markers. The status bar says
+  *Viewing hierarchy level: Upper*.
+. Double-click Comms. You are one level deeper.
+. Select *Up* on the *Model* tab, in the *Hierarchy* group. You are back
+  in Upper. (A double-click on the Out marker does the same.)
+. Select *Home*. You are back on the home level.
+
+The *Model Explorer* shows every level as a tree. Use it to find a part
+without opening each oval.
+
+=== Run it: has anything changed?
+
+Predict: Gauge3 gave about 0.81 in <<ch-dependency>>. Is the gauge drawn
+as a hierarchy better, worse or the same?
+
+If you did not build it, open `models/GaugeUpper.rbds`. It is the same
+model.
+
+opsmodel:GaugeUpper[]
+
+. Press kbd:[F5].
+. Read the *Reliability* card.
+
+The card shows about *0.81* (exact 0.820), the same as Gauge3. The two
+runs are not only close: every result is the same, to the last digit,
+with the same *Cores* setting. The simulation gives each block the same
+random lives, whatever the drawing. *The hierarchy changed the drawing,
+not the answer.* (Your card may differ a little from the book; see the
+*Cores* note in <<ch-first-model>>.)
+
+=== New idea: reuse with the Part Library
+
+You need two more gauges. You could draw them, but a copy is quicker and
+safer. The *Part Library* keeps reusable parts. An *assembly* is a saved
+copy of a selection: here, the Upper hierarchy with everything inside it.
+The assembly is saved in the model file. You can insert it as many times
+as you need.
+
+. Select *View → Library*. The *Part Library* opens as a tab beside the
+  Model Explorer.
+. Go to the home level, and select the Upper oval.
+. In the Part Library, select *Save selection…*.
+. In the *Save to Part Library* window, change *Name* to **River_Gauge**.
+  *Assembly* is already selected.
+. Select *Save*. The library lists *River_Gauge — 3 hierarchies, 7 blocks,
+  8 nodes, 15 links*.
+. Select River_Gauge.
+. Select *Insert*. A copy appears at the centre of the view, and the
+  library says *Inserted River_Gauge (18 element(s)); connect it in*.
+. Select *Insert* again for the third gauge.
+. Drag each copy to an empty place below Upper.
+. The new ovals are called Upper_2 and Upper_3. Rename Upper_2 to
+  **Middle** and Upper_3 to **Lower**.
+
+When it inserts an assembly, RAPTOR Studio gives each copy's blocks and
+hierarchies new names, so that no two have the same name. The second
+gauge has *Battery_2*, *Power_2* and *Comms_2*, and the third has
+*Battery_3* and so on. The original keeps the plain names.
+
+The copies are independent. If you change Battery_2, the other batteries
+do not change, and neither does the assembly. A later chapter shows how to
+change many parts at once.
+
+=== Join the gauges: 2 of 3
+
+Now draw the warning rule. A Start node may have only one link out and an
+End node only one link in, so the paths split after Start and join before
+End.
+
+. Select *Model → Add Node*.
+. Click the link from Start to Upper. RAPTOR Studio puts a node on it.
+. Click the link from Upper to End. This puts a second node on it.
+. Press kbd:[Q] to stop adding nodes.
+. Name the first node **Gauge_Split** and the second **Flood_Warning**.
+. Select *Model → Connect*.
+. Click Gauge_Split, then Middle.
+. Click Gauge_Split, then Lower.
+. Click Middle, then Flood_Warning.
+. Click Lower, then Flood_Warning.
+. Press kbd:[Q].
+. Select Flood_Warning. On the *General* tab, set *Required good (k)* to
+  **2**. *Total paths (n)* shows 3.
+. Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
+. Select *Issues* on the *Model* tab (kbd:[F7]) and check that the model
+  can run.
+
+The finished model is `models/GaugeNet1.rbds`.
+
+opsmodel:GaugeNet1[]
+
+image::gaugenet1-home.png[GaugeNet1 at the home level: Start, Gauge_Split, three ovals Upper, Middle and Lower, the 2/3 node Flood_Warning, and End]
+
+Three ovals, one node and the rule fit on one screen. Double-click Upper:
+
+image::gaugenet1-upper.png[Inside Upper: the In marker, the Power oval, Level_Logger, the Comms oval and the Out marker. The Part Library tab beside the Model Explorer lists the River_Gauge assembly]
+
+=== Run the network and read the answer
+
+. In the *Run* panel, check that *Run length* is **2160** hours and
+  *Trials* is **1000**.
+. Press kbd:[F5].
+
+image::gaugenet1-results.png[After 1,000 trials of GaugeNet1: Availability 0.970, Reliability 0.919. The first line says the system was fully working 57.1 % of the time, degraded 39.9 % and down 3.0 %]
+
+The *Reliability* card shows about *0.92* (exact 0.914). That is the
+chance that, at day 90, at least two gauges still report. The
+*Availability* card shows about *0.97*: the average fraction of the 90 days
+in which the warning is ready.
+
+The first line of the *Overview* tab splits the time three ways. The
+network is fully working about 57 % of the time and down about 3 %. It is
+*degraded* about 40 % of the time: at least one part has failed, but the
+warning still works. For about half of that time, one gauge is silent,
+and the other two carry the warning with no margin. For the rest, a gauge
+has lost one radio and still reports. In <<ch-voting>> the degraded state
+lasted minutes; here it lasts weeks, until the next visit.
+
+The results describe the whole network, the top level of the model. For
+the numbers of one gauge on its own, see *Going further*.
+
+=== Check it by calculation
+
+The gauges have the same R and fail independently, so use the binomial
+formula from <<ch-voting>>, with _p_ = 0.820 and _q_ = 0.180. The warning
+works when all three gauges report, or exactly two:
+
+****
+R~warning~ = _p_^3^ + 3 × _p_^2^ × _q_ = 0.551 + 0.363 = 0.914
+****
+
+Put _q_ = 1 − _p_ and the formula becomes a short one for 2 of 3:
+
+****
+R = 3__p__^2^ − 2__p__^3^ = 3 × 0.672 − 2 × 0.551 = 0.914
+****
+
+This is your answer to question 2 in <<ch-voting>>. Now RAPTOR Studio
+checks it. The exact solver follows hierarchies:
+
+. Select *Analyse → Analytical…*. The solver window opens.
+. Click *Compute*.
+
+The *Summary* tab gives a reliability at 2,160 hours of *0.9145*. From the
+command line:
+
+[source,bash]
+----
+raptor analytic models/GaugeNet1.rbds
+----
+
+The simulation gave about 0.92. That is well within the simulation's
+noise; <<ch-trials>> explains how close is close enough.
+
+With two gauges and the 2-of-2 rule, both must report: R = 0.820^2^ =
+0.672. Check your first prediction.
+
+=== Why the number is what it is
+
+Each gauge alone fails by day 90 with a chance of 0.180. The 2-of-3
+warning fails only when two gauges fail. That chance is about 3 × _q_^2^,
+three pairs, minus the small overlap when all three fail:
+0.097 − 0.012 = 0.086. Now two gauges must fail, not one, before the
+warning fails, as with the hexacopter's spare arm.
+
+The 2-of-2 rule does the opposite. Each gauge is a single point of
+failure for the warning, so the warning is worse than one gauge. A rule
+that needs two confirmations needs at least three gauges to be more
+reliable than one gauge.
+
+=== Answer the manager
+
+The town cares about a rise that comes when the warning is not ready. A
+rise can come at any time, so use the *availability*: the average
+fraction of the time in which the warning can be confirmed.
+
+The choices this year:
+
+* *The Middle gauge.* About $30,000 installed, for about 15 years: $2,000
+  a year. Four visits a year at $400, and data plans of about $500 a year.
+  In all, about $4,100 a year. It also gives the town more lead time, a
+  check of the travel time of the rise between the gauges, and a reading
+  for the stretch between Upper and Lower.
+* *Better converters* in the gauges that exist: the 200,000 h derated
+  converter from <<ch-dependency>> (R = 0.847 for the gauge), $200 fitted
+  at a planned visit, for about 5 years: $40 a year per gauge.
+* *A second level sensor* of a different type at each gauge (for example,
+  a radar sensor beside the pressure sensor). Each gauge can then confirm
+  its own reading, so one gauge is enough: the rule becomes 1 of 2. You
+  price this option in question 2.
+
+[cols="4,2,2,2,2,2",options="header"]
+|===
+|Choice |R at day 90 |Ready (availability) |Late or missed warnings a year |Cost a year |Cost per late or missed warning avoided
+|Now: 2 gauges, 2 of 2 |0.672 |0.828 |about 0.5 |— |—
+|Better converters in both gauges |0.717 |0.854 |about 0.44 |about $80 |about $1,000
+|The Middle gauge, 2 of 3 |0.914 |0.970 |about 0.09 |about $4,100 |about $9,700
+|The Middle gauge and better converters in all three |0.937 |0.978 |about 0.065 |about $4,220 |about $9,400
+|===
+
+The values are calculated. Late or missed warnings = 3 rises a year ×
+(1 − availability).
+
+*Build the Middle gauge. Today about one rise in two years has no
+confirmed automatic warning. With the third gauge, about one in eleven
+years.* Better converters alone save less than a fifth of that, because
+the 2-of-2 rule keeps both gauges in series. They are cheap, so fit them
+at the next visits as well: about one late or missed warning in 15 years.
+At about $120 a year (three converters), they fit any budget. A late
+flood warning can cost the town far more than $9,700 in damage that a
+warning in time would have prevented.
+
+The second sensor looks better on paper (question 2). But it shares the
+gauge's site, logger, power and radios. It does not catch a blocked
+stilling well, a silted site or a silent gauge, and it gives no lead time
+and no second place on the river. So the service still prefers the
+Middle gauge, and keeps the second sensor for the next budget.
+
+.Limits of this model
+[NOTE]
+====
+* *Independent gauges.* The model gives each gauge its own random lives.
+  Three gauges on one river are not independent. They share the storms
+  that bring the floods, lightning in the same thunderstorms, the same
+  satellite service and, in the valley, perhaps the same mobile mast
+  (<<ch-dependency>>). They have the same design everywhere: a firmware
+  fault, a bad batch of batteries or one wrong setting can be in all
+  three. The same flood reaches all three within hours. A cause that
+  silences all three about once in 20 years would lower the 90-day
+  reliability from 0.914 to about 0.903. If that cause strikes during
+  storms, as most do, it removes much of the third gauge's gain.
+* *The flood attacks the gauge.* A rise is the worst moment for a gauge:
+  debris, a flooded cabinet, scour round the pole, lightning, little sun
+  and an overloaded network. So the figures for late or missed warnings
+  are optimistic.
+* *The same gauge three times.* Middle may be in a worse place (more
+  debris, a weaker signal). Use its own data when you have it.
+* *No repair between visits.* A gauge reports every 15 minutes, so the
+  centre sees a silent gauge within minutes and fixes it in days. The
+  absolute figures are an upper bound, but the ranking of the choices
+  holds. Repair comes in <<ch-repair>>.
+* *The warning chain is not in the model.* The telemetry server, the alarm
+  system, the duty officer and the alerting of the town are single points
+  after the gauges.
+* *Equipment only.* Wrong thresholds, a sensor that reads a wrong level
+  without going silent, and staff errors are not in the model.
+====
+
+=== Change one thing: better converters in all three gauges
+
+The assembly made three independent copies, so a change to one gauge must
+be made three times.
+
+. Predict: with R = 0.847 for each gauge, what is the 2-of-3 reliability?
+. Save a copy of your network (or of GaugeNet1) under a new name.
+. In the Model Explorer, find DC_DC_Converter (inside Upper, in Comms).
+. Select it.
+. On the *Failure* tab, set *Mean* to **200000**.
+. Do the same for DC_DC_Converter_2 and DC_DC_Converter_3.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Press kbd:[F5] and read the *Reliability* card.
+
+.Answer
+[%collapsible]
+====
+The card shows about 0.94 (exact 0.937 = 3 × 0.847^2^ − 2 × 0.847^3^).
+The availability is about 0.98. If you changed only one converter, the
+result is between 0.914 and 0.937: the copies do not follow each other.
+
+Now put the model back: set *Mean* to **50000** in all three converters,
+and discard the results again if the window asks.
+====
+
+=== Check your understanding
+
+. A colleague says: "I put the radios into a hierarchy, and the gauge got
+  more reliable." What do you check?
+. A second, different level sensor at each gauge costs about $1,500
+  fitted and lasts about 10 years. With it, each gauge confirms its own
+  rise, so the rule is 1 of 2. Calculate the reliability at day 90, and
+  the cost per late or missed warning avoided. The availability is 0.989.
+. `raptor analytic` gives a mean time to failure of about 9,240 h for one
+  gauge, but about 7,980 h for the 2-of-3 network. How can the network be
+  more reliable at day 90 and have a shorter mean life?
+. You see a block named *Sat_Modem_3*. Which gauge is it in?
+. *In the tool:* use GaugeNet1 with the 2-of-3 rule. Predict the
+  reliability if the centre needed all three gauges (3 of 3). Then:
+.. Select Flood_Warning.
+.. Set *Required good (k)* to **3**.
+.. If the *Results on screen* window opens, select *Discard results &
+   edit*.
+.. Press kbd:[F5] and read the *Reliability* card.
+.. Set *Required good (k)* back to **2**, and discard the results again if
+   the window asks.
+
+.Answers
+[%collapsible]
+====
+. Check what else changed. A hierarchy cannot change the answer. Ask for
+  the runs before and after. If the numbers differ, something else
+  changed, such as a link that now bypasses a part, a node's k, or a
+  block's data.
+. R = 1 − 0.180^2^ = 0.968. Late or missed warnings: 3 × (1 − 0.989) =
+  about 0.03 a year. Two sensors cost about $300 a year, so about $600
+  for each late or missed warning avoided: on paper the best value in the
+  table. The sensor's own failures are left out. The limit is what it
+  shares with the gauge: a blocked stilling well, a silted site or a
+  silent gauge still stops that gauge. Without the second sensor, a 1-of-2
+  rule is worse: a single false reading then sends a false warning to the
+  town. The rule is part of the design: k depends on what success means
+  (<<ch-voting>>).
+. The mean life is an average over the whole life, up to the last
+  failure, long after day 90. After one gauge fails, the network needs
+  both of the other two, so it is a series system of two gauges. In the
+  first months, the spare gauge makes the network much better. For
+  identical exponential units, the 2-of-3 MTTF is 5/6 of one unit's. A
+  mission of 90 days between visits is where 2 of 3 pays. Always compare
+  designs at the mission time.
+. In Lower, the third copy. The suffix shows the copy, not the oval's
+  name.
+. About 0.55 (exact 0.820^3^ = 0.551). Three gauges in series are worse
+  than one. Put k back to 2.
+====
+
+=== Going further: run one gauge on its own
+
+The results of a run describe the whole model. To see the numbers of one
+hierarchy, run it on its own.
+
+. In the *Run* panel, open *More options*.
+. Set *Model scope* to **Upper**.
+. Press kbd:[F5].
+
+The results are labelled *Isolated run of Upper*. The *Reliability* card
+shows about 0.81 (exact 0.820): the same as Gauge3 and GaugeUpper, again
+to the last digit with the same *Cores* setting. An isolated run assumes
+that the input of the hierarchy is always available (*Isolation options…*
+explains more).
+
+Set *Model scope* back to *Whole model* before the next run. From the
+command line:
+
+[source,bash]
+----
+raptor run models/GaugeNet1.rbds --hierarchy Upper
+----
+
+=== What you learned
+
+* A *hierarchy* holds part of a diagram and shows as one oval, with In and
+  Out markers inside. Hierarchies can hold hierarchies.
+* Double-click an oval to go in; *Up*, *Home* or the Out marker bring you
+  back. The Model Explorer shows every level.
+* A hierarchy changes the drawing, not the answer. Run before and after to
+  check.
+* An *assembly* in the Part Library is a saved copy that you can insert
+  many times. Copies get new names and are independent.
+* 2 of 3 gives R = 3__p__^2^ − 2__p__^3^. A rule that needs two
+  confirmations needs a third gauge; with only two, each gauge is a single
+  point of failure.
+* Three gauges on one river share causes, so the independent answer is a
+  best case.
+
+Next chapter: back to one gauge. Its battery, logger and radio can have
+the same mean life and still fail in very different ways.
