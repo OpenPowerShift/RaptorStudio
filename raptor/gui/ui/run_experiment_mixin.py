@@ -45,6 +45,7 @@ from PySide6.QtWidgets import QSpinBox
 from raptor.core import run_experiment
 from raptor.core import run_manifest
 from raptor.core.fileio.rbd import RbdFile
+from raptor.gui import i18n
 from raptor.gui.ui import settings
 from raptor.gui.ui.diagram_commands import apply_row_edits
 from raptor import __version__
@@ -677,8 +678,10 @@ class RunExperimentMixin:
         issues = [] if valid else self._validation_issues()
         experiment = self._current_experiment()
         trials = int(experiment['trials'])
-        summary = (f"{trials:,} trial{'s' if trials != 1 else ''} · "
-                   f"{self._term_words(experiment)}")
+        trials_label = i18n.tr(
+            "%1 trial" if trials == 1 else "%1 trials").replace(
+                "%1", f"{trials:,}")
+        summary = f"{trials_label} · {self._term_words(experiment)}"
         if getattr(self, "_run_or_step_active", lambda: False)():
             stepped = (getattr(self, "_step_session", None) is not None
                        and not getattr(self, "_run_in_progress", False))
@@ -739,15 +742,16 @@ class RunExperimentMixin:
         extra = panel.importance_runs()
         if extra:
             summary = summary.replace(
-                f"{trials:,} trial{'s' if trials != 1 else ''}",
-                f"{trials:,} trial{'s' if trials != 1 else ''} + importance "
-                f"(about {extra:,} runs)", 1)
-        text = f"✔ Ready · {summary} · {scope_cores}"
+                trials_label,
+                i18n.tr("%1 + importance (about %2 runs)").replace(
+                    "%1", trials_label).replace("%2", f"{extra:,}"), 1)
+        text = f"✔ {i18n.tr('Ready')} · {summary} · {scope_cores}"
         if size:
-            text += f" · about {format_bytes(size)}"
+            text += " · " + i18n.tr("about %1").replace(
+                "%1", format_bytes(size))
         text += "."
         if warn:
-            text += f" Warning: {warn}"
+            text += " " + i18n.tr("Warning: %1").replace("%1", i18n.tr(warn))
         panel.set_readiness(not (warn and stats_start_is_blocking()), text)
 
     def _term_words(self, experiment: dict) -> str:
@@ -755,10 +759,11 @@ class RunExperimentMixin:
         t = experiment["termination_type"]
         n = experiment["term_condition"]
         if t == "TimeSim":
-            return f"{n:g} {units or 'time units'}"
+            unit = i18n.translate_unit(units) if units else i18n.tr("time units")
+            return f"{n:g} {unit}"
         if t == "FailSim":
-            return f"{n:g} system failures"
-        return f"{n:g} phase cycles"
+            return f"{n:g} {i18n.tr('system failures')}"
+        return f"{n:g} {i18n.tr('phase cycles')}"
 
     def _on_run_count_spin_edited(self):
         """Ribbon "Trials" spinner -> the run experiment.

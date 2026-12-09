@@ -461,6 +461,8 @@ class _SectionPages(QWidget):
         self._wanted: dict[int, bool] = {}
 
     def addTab(self, page: QWidget, title: str) -> int:
+        from raptor.gui import i18n
+        title = i18n.tr(title)
         head = QLabel(title)
         head.setObjectName("PreferencesSectionTitle")
         font = head.font()
@@ -1225,8 +1227,11 @@ def show_preferences(win):
             win._update_readiness()
             shown = new_du or win._current_units()
             if hasattr(win, "_units_chip"):
-                win._units_chip.setText(f" units: {shown} "
-                                        if shown else "")
+                shown = (_i18n.translate_unit(shown)
+                         if shown else "")
+                win._units_chip.setText(
+                    f" {_i18n.tr('units: %1').replace('%1', shown)} "
+                    if shown else "")
             win._mark_dirty()
             win._refresh_inspector()
     _settings.set_value("appearance/language", str(language.currentData()))
@@ -1273,6 +1278,7 @@ def show_system_config(win):
     except (ValueError, KeyError):
         return
     from raptor.core.units_conv import native_to_display
+    from raptor.gui import i18n
     from raptor.gui.ui.inspector import RAPTOR7_UNITS
 
     dlg = QDialog(win)
@@ -1286,13 +1292,14 @@ def show_system_config(win):
     native_units = cfg.units
     display_unit = getattr(win._rbd, "display_unit", None)
     shown_units = display_unit or native_units
+    shown_unit_text = i18n.translate_unit(shown_units) if shown_units else ""
     term_words = dict(_TERMINATION_CHOICES)
     timed = cfg.termination_type == "TimeSim"
     length = (native_to_display(cfg.term_condition, native_units,
                                 display_unit) if timed
               else cfg.term_condition)
     if timed:
-        length_text = f"{length:g} {shown_units}".strip()
+        length_text = f"{length:g} {shown_unit_text}".strip()
     else:
         length_text = f"{length:g}"
     start = native_to_display(cfg.start_stats, native_units, display_unit)
@@ -1301,7 +1308,7 @@ def show_system_config(win):
             ("Stop at:", term_words.get(cfg.termination_type,
                                         cfg.termination_type)),
             ("Run length:" if timed else "Count:", length_text),
-            ("Statistics start:", f"{start:g} {shown_units}".strip()),
+            ("Statistics start:", f"{start:g} {shown_unit_text}".strip()),
             ("Trials:", f"{cfg.num_runs:,}")):
         value = QLabel(text)
         value.setObjectName("ProjectSettingsRunValue")

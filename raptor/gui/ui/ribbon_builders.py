@@ -636,8 +636,8 @@ class RibbonBuilders(_Base):
         combo.blockSignals(True)
         combo.clear()
         for key, label, icon_fn, tip in self._LINK_STYLES:
-            combo.addItem(getattr(icons, icon_fn)(colour), label, key)
-            combo.setItemData(combo.count() - 1, tip,
+            combo.addItem(getattr(icons, icon_fn)(colour), i18n.tr(label), key)
+            combo.setItemData(combo.count() - 1, i18n.tr(tip),
                               Qt.ItemDataRole.ToolTipRole)
         idx = combo.findData(current or "straight")
         combo.setCurrentIndex(max(idx, 0))
@@ -801,7 +801,7 @@ class RibbonBuilders(_Base):
         combo = self._block_phase_combo
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("Model (no phase)", -1)
+        combo.addItem(i18n.tr("Model (no phase)"), -1)
         rbd = getattr(self, "_rbd", None)
         sec = rbd.sections.get("PHASES") if rbd is not None else None
         phase_rows = list(getattr(sec, "rows", []) or [])

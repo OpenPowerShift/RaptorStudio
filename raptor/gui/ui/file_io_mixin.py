@@ -455,7 +455,9 @@ class FileIoMixin(_Base):
         except (ValueError, KeyError, IndexError, AttributeError):
             u = ""
         if hasattr(self, "_units_chip"):
-            self._units_chip.setText(f" units: {u} " if u else "")
+            shown = i18n.translate_unit(u) if u else ""
+            self._units_chip.setText(
+                f" {i18n.tr('units: %1').replace('%1', shown)} " if shown else "")
         try:
             self._results.set_y_axis_min(cfg.graph_ymin)
         except (NameError, AttributeError, UnboundLocalError):

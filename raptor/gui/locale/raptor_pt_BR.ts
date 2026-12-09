@@ -2189,6 +2189,10 @@
       <translation>Ainda não há arquivos recentes. Os arquivos que você abrir ou salvar aparecem aqui; use Procurar… para abrir um.</translation>
     </message>
     <message>
+      <source>Today %1</source>
+      <translation>Hoje %1</translation>
+    </message>
+    <message>
       <source>Trials (replications) at every point</source>
       <translation>Ensaios (replicações) em cada ponto</translation>
     </message>
@@ -4083,6 +4087,10 @@
     <message>
       <source>Preferences saved</source>
       <translation>Preferências salvas</translation>
+    </message>
+    <message>
+      <source>units: %1</source>
+      <translation>unidades: %1</translation>
     </message>
     <message>
       <source>Differences</source>
@@ -7591,10 +7599,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado.</translation>
     </message>
     <message>
-      <source>Model (no phase)</source>
-      <translation>Modelo (sem fase)</translation>
-    </message>
-    <message>
       <source>Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases.</source>
       <translation>Mostrar fase: de qual fase são os dados que os rótulos dos blocos descrevem. 'Modelo (sem fase)' mostra os dados próprios do modelo, sem fase; uma fase mostra o tempo até a falha ajustado pelo estresse dessa fase, ou que o bloco está cortado. Desabilitado quando o modelo não tem fases.</translation>
     </message>
@@ -7679,6 +7683,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Lado do rótulo</translation>
     </message>
     <message>
+      <source>Model (no phase)</source>
+      <translation>Modelo (sem fase)</translation>
+    </message>
+    <message>
       <source>Green/Yellow must be above Yellow/Red and at most 1.0</source>
       <translation>Verde/Amarelo deve ficar acima de Amarelo/Vermelho e no máximo 1,0</translation>
     </message>
@@ -7721,6 +7729,34 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>As configurações de execução ficam bloqueadas enquanto a execução está em andamento</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Pronto</translation>
+    </message>
+    <message>
+      <source>time units</source>
+      <translation>unidades de tempo</translation>
+    </message>
+    <message>
+      <source>phase cycles</source>
+      <translation>ciclos de fase</translation>
+    </message>
+    <message>
+      <source>system failures</source>
+      <translation>falhas do sistema</translation>
+    </message>
+    <message>
+      <source>about %1</source>
+      <translation>cerca de %1</translation>
+    </message>
+    <message>
+      <source>Warning: %1</source>
+      <translation>Aviso: %1</translation>
+    </message>
+    <message>
+      <source>%1 + importance (about %2 runs)</source>
+      <translation>%1 + importância (cerca de %2 execuções)</translation>
     </message>
     <message>
       <source>Long simulation</source>
@@ -7889,10 +7925,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Statistics gathering starts here, so start-up transients are excluded from the reported numbers. Must be earlier than the run length.</source>
       <translation>A coleta de estatísticas começa aqui, então transientes de inicialização são excluídos dos números relatados. Deve ser anterior à duração da execução.</translation>
-    </message>
-    <message>
-      <source>time units</source>
-      <translation>unidades de tempo</translation>
     </message>
     <message>
       <source>Statistics from:</source>
@@ -8579,10 +8611,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>This issue is about the model as a whole, not one element</source>
       <translation>Este problema se refere ao modelo como um todo, não a um elemento</translation>
-    </message>
-    <message>
-      <source>✓ Model OK</source>
-      <translation>✓ Modelo OK</translation>
     </message>
     <message>
       <source>The block the preset changes: type part of a name to find it</source>
@@ -9607,6 +9635,214 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Advisor findings</source>
       <translation>Constatações do Advisor</translation>
+    </message>
+    <message>
+      <source>Spare Pools…</source>
+      <translation>Pools de sobressalentes…</translation>
+    </message>
+    <message>
+      <source>Resources…</source>
+      <translation>Recursos…</translation>
+    </message>
+    <message>
+      <source>Rates…</source>
+      <translation>Taxas…</translation>
+    </message>
+    <message>
+      <source>Triggers…</source>
+      <translation>Gatilhos…</translation>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation>Velocidade</translation>
+    </message>
+    <message>
+      <source>Statistics start:</source>
+      <translation>Instante de início das estatísticas:</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>Rótulos</translation>
+    </message>
+    <message>
+      <source>Show Phase</source>
+      <translation>Mostrar fase</translation>
+    </message>
+    <message>
+      <source>Straight</source>
+      <translation>Reto</translation>
+    </message>
+    <message>
+      <source>Angled</source>
+      <translation>Angulado</translation>
+    </message>
+    <message>
+      <source>Right-angle</source>
+      <translation>Ângulo reto</translation>
+    </message>
+    <message>
+      <source>Straight lines from port to port</source>
+      <translation>Linhas retas de porta a porta</translation>
+    </message>
+    <message>
+      <source>A short stub out of each port, then a straight run</source>
+      <translation>Um pequeno trecho de cada porta e depois um trajeto reto</translation>
+    </message>
+    <message>
+      <source>Right angles only, steering round other elements. Blocks never move; a link that cannot be routed quickly stays straight.</source>
+      <translation>Somente ângulos retos, desviando de outros elementos. Os blocos nunca se movem; uma ligação que não pode ser roteada rapidamente permanece reta.</translation>
+    </message>
+    <message>
+      <source>Muted (recommended)</source>
+      <translation>Suave (recomendado)</translation>
+    </message>
+    <message>
+      <source>Raptor classic</source>
+      <translation>Raptor clássico</translation>
+    </message>
+    <message>
+      <source>Colour-blind (Okabe–Ito)</source>
+      <translation>Daltonismo (Okabe–Ito)</translation>
+    </message>
+    <message>
+      <source>High contrast</source>
+      <translation>Alto contraste</translation>
+    </message>
+    <message>
+      <source>(native units)</source>
+      <translation>(unidades nativas)</translation>
+    </message>
+    <message>
+      <source>Quick check</source>
+      <translation>Verificação rápida</translation>
+    </message>
+    <message>
+      <source>Steady state</source>
+      <translation>Regime permanente</translation>
+    </message>
+    <message>
+      <source>Endurance / convergence</source>
+      <translation>Resistência / convergência</translation>
+    </message>
+    <message>
+      <source>Endgame</source>
+      <translation>Fase final</translation>
+    </message>
+    <message>
+      <source>More examples</source>
+      <translation>Mais exemplos</translation>
+    </message>
+    <message>
+      <source>All recent files</source>
+      <translation>Todos os arquivos recentes</translation>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation>Pasta</translation>
+    </message>
+    <message>
+      <source>Modified</source>
+      <translation>Modificado</translation>
+    </message>
+    <message>
+      <source>✓ Model OK · %1 warning</source>
+      <translation>✓ Modelo OK · %1 aviso</translation>
+    </message>
+    <message>
+      <source>✓ Model OK · %1 warnings</source>
+      <translation>✓ Modelo OK · %1 avisos</translation>
+    </message>
+    <message>
+      <source>Model validates cleanly</source>
+      <translation>O modelo valida sem problemas</translation>
+    </message>
+    <message>
+      <source>%1 trial</source>
+      <translation>%1 ensaio</translation>
+    </message>
+    <message>
+      <source>%1 trials</source>
+      <translation>%1 ensaios</translation>
+    </message>
+    <message>
+      <source>statistics start is not before the run length</source>
+      <translation>o início das estatísticas não é anterior ao comprimento da execução</translation>
+    </message>
+    <message>
+      <source>✓ Model OK</source>
+      <translation>✓ Modelo OK</translation>
+    </message>
+    <message>
+      <source>Every confirmation is shown. A "Don't ask again" box on one switches it off; this button brings them back.</source>
+      <translation>Todas as confirmações são mostradas. Uma caixa "Não perguntar novamente" numa delas a desliga; este botão as traz de volta.</translation>
+    </message>
+    <message>
+      <source>View and enter time values in a different unit than this model's own native one — years instead of hours, say. Pick a listed unit (minutes to years) to convert, or type any other name (miles, flight hours...) to relabel the unit without converting. It never changes a stored number or the model's native unit, only how fields show and accept values.</source>
+      <translation>Ver e inserir valores de tempo numa unidade diferente da unidade nativa deste modelo — anos em vez de horas, por exemplo. Escolha uma unidade da lista (minutos a anos) para converter, ou escreva qualquer outro nome (milhas, horas de voo...) para renomear a unidade sem converter. Nunca altera um número armazenado nem a unidade nativa do modelo, apenas como os campos mostram e aceitam valores.</translation>
+    </message>
+    <message>
+      <source>Shown in front of money in the cost charts, the Story and the report: $, €, AUD or any symbol or code up to 8 characters. It only labels the numbers; it never converts a cost or changes the simulation.</source>
+      <translation>Mostrado antes dos valores monetários nos gráficos de custo, na Story e no relatório: $, €, AUD ou qualquer símbolo ou código até 8 caracteres. Apenas rotula os números; nunca converte um custo nem altera a simulação.</translation>
+    </message>
+    <message>
+      <source>Time simulation — finish at the run length</source>
+      <translation>Simulação por tempo — termina no comprimento da execução</translation>
+    </message>
+    <message>
+      <source>Failure simulation — finish after N system failures</source>
+      <translation>Simulação por falha — termina após N falhas do sistema</translation>
+    </message>
+    <message>
+      <source>Phase cycle simulation — finish after N phase cycles</source>
+      <translation>Simulação por ciclos de fase — termina após N ciclos de fase</translation>
+    </message>
+    <message>
+      <source>open or create a model first</source>
+      <translation>abra ou crie um modelo primeiro</translation>
+    </message>
+    <message>
+      <source>a run is in progress — stop it first</source>
+      <translation>há uma execução em andamento — pare-a primeiro</translation>
+    </message>
+    <message>
+      <source>the model has errors — see the ✗ badge in the status bar</source>
+      <translation>o modelo tem erros — veja o símbolo ✗ na barra de status</translation>
+    </message>
+    <message>
+      <source>save the model first — use Save As (.rbdz)</source>
+      <translation>salve o modelo primeiro — use Salvar como (.rbdz)</translation>
+    </message>
+    <message>
+      <source>an .rbds keeps the model only. This one still holds earlier results; Remove Results from File cleans it, or Save As .rbdz to keep results</source>
+      <translation>.rbds guarda apenas o modelo. Este ainda contém resultados anteriores; Remover resultados do arquivo os limpa, ou Salve como .rbdz para manter os resultados</translation>
+    </message>
+    <message>
+      <source>an .rbds keeps the model only. Save As .rbdz to keep results</source>
+      <translation>.rbds guarda apenas o modelo. Salve como .rbdz para manter os resultados</translation>
+    </message>
+    <message>
+      <source>an .rbd file cannot hold results — use Save As (.rbdz)</source>
+      <translation>um arquivo .rbd não pode guardar resultados — use Salvar como (.rbdz)</translation>
+    </message>
+    <message>
+      <source>the results are already removed when you next save</source>
+      <translation>os resultados já serão removidos na próxima gravação</translation>
+    </message>
+    <message>
+      <source>an .rbds keeps the model only, so it holds no saved results. Save As .rbdz to keep results</source>
+      <translation>.rbds guarda apenas o modelo, portanto não contém resultados salvos. Salve como .rbdz para manter os resultados</translation>
+    </message>
+    <message>
+      <source>the file holds no saved results</source>
+      <translation>o arquivo não contém resultados salvos</translation>
+    </message>
+    <message>
+      <source>(not offered here)</source>
+      <translation>(não oferecido aqui)</translation>
+    </message>
+    <message>
+      <source>Unknown distribution code #%1 — showing the first entry instead. Saving will replace it.</source>
+      <translation>Código de distribuição desconhecido #%1 — mostrando a primeira entrada. Salvar irá substituí-lo.</translation>
     </message>
     <message>
       <source>This block draws from a spare pool -- its cost comes from the POOL's own fields (Spares tab -&gt; Manage Spare Pools…), not this one.</source>
@@ -12923,6 +13159,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Save Diagram as PNG</source>
       <translation>Salvar diagrama como PNG</translation>
+    </message>
+    <message>
+      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is an open-source reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR as open source, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
+      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;O RAPTOR Studio é uma ferramenta de simulação de confiabilidade de código aberto para modelar sistemas como diagramas de blocos de confiabilidade e simular milhares de ensaios de missão para produzir resultados de confiabilidade, disponibilidade, mantenabilidade, custo, capacidade, provisão de sobressalentes e elo fraco.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Créditos.&lt;/b&gt; O RAPTOR foi originalmente criado na ARINC por Chuck Carter, Steve Brown, Tony Malerich e Elizabeth Grimes. Agradecemos à &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; por liberar o RAPTOR como código aberto, sem o que este porte não existiria.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licença.&lt;/b&gt; O material derivado do Raptor 7 é licenciado sob a &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); o novo código deste porte é licenciado sob a &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Criado com Qt for Python (LGPL-3.0). Consulte LICENSE, NOTICE.md e THIRD_PARTY_NOTICES.md na distribuição.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
   </context>
   <context>
