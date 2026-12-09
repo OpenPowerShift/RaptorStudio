@@ -1,204 +1,588 @@
 [[ch-distributions]]
-== Distributions: Same Average, Different Luck
+== Same Mean, Different Luck
 
-*Time: about 25 minutes.*
-*New ideas: failure distributions, why the shape matters, the warranty
-trap.*
+*Time: about 50 minutes.*
+*New ideas: the hazard and the Weibull law, and where the numbers come from.*
 
 === You will learn
 
-* What a failure distribution is and how to read its parameters.
-* Why two parts with the *same average life* behave totally differently.
-* How to pick a distribution without fooling yourself.
+* Read the *hazard* of a part: falling, flat or rising with age.
+* Describe a life with the *Weibull* law, and calculate
+  R(_t_) = exp[−(_t_/η)^β^] by hand.
+* See why parts with the same mean life give different answers at day
+  90, at 15 months and in year 4.
+* Judge a number by its source: field records, a data sheet, a handbook
+  or engineering judgement.
+* Decide whether to replace a part on a schedule, in silent gauge-days
+  and money.
 
 === You need
 
-* <<ch-first-model>>, <<ch-redundancy>> and <<ch-voting>> finished.
-* The three files `models/Toaster_Fixed.rbds`, `models/Toaster_Expo.rbds`,
-+
-opsmodel:Toaster_Expo[]
-  and `models/Toaster_Weibull.rbds`.
+* <<ch-dependency>> finished. You know Gauge3: the river gauge with a
+  cellular and a satellite modem behind one shared DC–DC converter, and a
+  reliability of 0.820 at day 90.
+* The models `models/Gauge3.rbds` (or your copy), `models/Gauge4.rbds` and
+  `models/Gauge4Old.rbds`.
 
 === The story
 
-Three factories sell heating elements. All three claim: *"average life
-about 1000 hours."* You run a toaster warranty service. Your warranty:
-**600 hours, full refund**.
+The flood-warning service has now run its 40 river gauges for six years.
+Most of them were installed in the first two years. At every visit, the
+technicians log each part that they replace, with its age. The service's
+reliability engineer compares six years of these records with the mean
+lives in the model.
 
-Same promise, three contracts. But averages hide the shape of the
-risk. One factory builds parts that die like clockwork at exactly
-1000 hours. One builds parts where any hour is equally dangerous. One
-builds parts that usually live long but sometimes fail in the first
-weeks (a bad batch from a dirty oven — it happens).
+The means agree. The ages at failure do not:
 
-Question: *which factory costs us the least in refunds?*
-
-=== One new idea: the failure distribution
-
-A **failure distribution** is the dice the engine rolls for each
-block's death time. You already met three of them. Now look under the
-hood:
-
-image::dist-shapes.svg[Three distributions, same average, different shapes]
-
-[cols="3,2,3",options="header"]
+[cols="2,2,6",options="header"]
 |===
-|Distribution |Parameters |Character
-|Fixed |life |Dies on schedule. Zero surprise.
-|Exponential |mean |No memory. Every hour carries the same risk, so many very early failures.
-|Weibull |shape, scale |Tunable. Shape > 1 means parts wear out; early failures get rare.
+|Part |Mean life in the model |What the records show
+|Battery |40,000 h |About the same mean, about 4.5 years. But almost no
+battery fails in its first two years (1 in 40). Most fail between years
+3 and 6.
+|Cell_Modem |15,000 h |About the same mean. But one new modem in four
+fails before its first visit. A modem that has worked for a year fails in
+the next 90 days only about one time in eight.
+|Level_Logger |50,000 h |About the same mean. The failures are spread
+evenly: in each round, about 4 % of the working loggers fail, young or
+old.
 |===
 
-How to read the curves above:
+The service manager asks:
 
-* **Red spike (Fixed):** nothing happens for 1000 hours, then the part
-  dies. Within your 600-hour warranty: never.
-* **Blue curve (Exponential):** highest risk is right now, at age
-  zero. A scary share of parts die young even though the average is
-  still 1000 hours.
-* **Green curve (Weibull, shape 1.5):** risk starts low, grows with
-  age. Fewer early deaths than Exponential.
+[quote]
+____
+If the means are right, is the model right? Does 0.820 still hold? And
+many of our gauges still have their first battery. Do we replace those
+batteries before they die, and then every few years?
+____
 
-[TIP]
-====
-The Exponential's "no memory" property is real physics for electronics:
-a transistor does not know how old it is. It is terrible physics for
-toaster elements, which clearly wear out. Choose dice that match the
-physics, not dice that match the spreadsheet.
-====
+A dead battery silences a gauge until the next visit, about 45 days on
+average. During a flood, a silent gauge means a late or missed warning.
 
-=== Run the trio
+=== Predict first
 
-Open each file and press F5. All three use 40 trials and stop at
-600 hours. Then raise the run count to 500 for smoother numbers.
+Write down two guesses. Gauge3 says 0.820 at day 90, for any gauge.
 
-[cols="4,2,2",options="header"]
+. A *new* gauge, every part new. With the ages from the records, is its
+  reliability at day 90 higher than 0.820, lower, or the same?
+. A gauge at its visit in *year 4*, with its first battery still in it.
+  Higher, lower, or the same as the new gauge?
+
+=== New idea: the hazard
+
+Up to now, each part had one number, the mean life. The records show that
+the mean is not enough. You also need to know *when* in its life a part
+fails.
+
+The *hazard* of a part at age _t_ is the chance per hour that the part
+fails now, given that it still works at age _t_. Engineers also call it
+the *failure rate*. It is the "rate" in <<ch-first-model>>: there, the
+Cell_Modem's rate was 66.7 per million hours, at every age.
+
+The hazard can change with age in three ways:
+
+* *Falling: early failures.* Weak units and installation faults fail
+  first. The units that survive them are good, so the hazard falls with
+  age. This is the new modem.
+* *Flat: random failures.* Failures come from outside events (a surge, a
+  log in the river, a software fault), so age does not matter. This is
+  the logger.
+* *Rising: wear-out.* The part uses up its life. The older it is, the
+  more likely it fails in the next hour. This is the battery.
+
+Many products have all three in turn: early failures, a long flat middle
+and then wear-out. Engineers call this the *bathtub curve* (not drawn
+here).
+
+image::hazard-shapes.svg[Left: the hazard in failures per million hours against age in years, for three parts with a mean life of 40,000 hours. One falls from a high start, one is flat at 25 per million hours, one rises from zero to 150 per million hours by year 6. Right: the share still working. At first the rising-hazard part is best; after about 5.5 years it is worst]
+
+All three parts in the figure have the same mean life, 40,000 h. Read the
+right-hand panel at three ages:
+
+[cols="3,2,2,2",options="header"]
 |===
-|Element |Reliability at 600 h |Refund rate
-|Toaster_Fixed |1.00 |0%
-|Toaster_Weibull |about 0.67 |about 33%
-|Toaster_Expo |about 0.55 |about 45%
-|===
-
-About one in ten toasters from the Exponential factory dies before 100
-hours — 1 − e^(−100/1000) ≈ 9.5% — while its brochure still says
-"average 1000 hours". The Fixed
-factory never pays a refund but also never surprises anyone. This gap
-between *average* and *early-failure risk* is called the **warranty
-trap**, and whole product lines have died in it.
-
-=== Where these names come from
-
-You will meet more dice later (Normal, Gamma, Lognormal, Triangular,
-Empirical). Two rules cover most choices:
-
-. If parts fail from *random events, not wear* (electronics, software,
-   power cuts): Exponential.
-. If parts *wear out* (bearings, belts, heating elements, tires):
-   Weibull with shape between 1.5 and 3.
-
-When you have real repair records, the *Empirical* distribution uses
-your data directly as the dice — no guessing about families at all.
-
-[NOTE]
-====
-**Very large means.** RAPTOR Studio, like Raptor 7, rejects a mean (or
-scale, or constant) of 999,999,999.999999 or more in the model's time
-unit. Very reliable parts can exceed that: a mean time to failure of
-4×10^9^ hours is over the limit. The way round it is the model's **time
-unit**, not the number: switch the unit to days (or weeks, months or
-years) and convert the other times in the model to match. The
-validation message names the smallest larger unit that brings the value
-in range. For a block that should never fail, any value below the limit
-that is far longer than the run (for example `9e8`) does the job.
-====
-
-=== One more idea: the hazard function and the bathtub curve
-
-There is a name for "how risky is this part *right now*, given it has
-survived this long": the **hazard function**. It is not the same
-question as "what's the average life" — a part can have a long average
-life and still be extremely risky at this exact moment.
-
-Three shapes cover almost every real component, and they stack into
-the classic **bathtub curve**:
-
-[cols="2,3,3",options="header"]
-|===
-|Life stage |Hazard shape |Matches
-
-|Infant mortality |falling — early failures thin out |Weibull, shape < 1
-|Useful life |flat — memoryless, age does not matter |Exponential
-|Wear-out |rising — risk grows with age |Weibull, shape > 1
+|Share still working, mean life 40,000 h |Falling hazard |Flat hazard |Rising hazard
+|Day 90 |0.858 |0.947 |1.000
+|15 months |0.621 |0.761 |0.996
+|6 years |0.240 |0.269 |0.134
 |===
 
-This is *why* the toaster factories' shapes matter so much: Exponential
-sits permanently in the flat middle of the bathtub (constant risk,
-forever), while Weibull-1.5 starts in the falling-risk zone and slides
-into the rising one. Burn-in testing exists to walk a part past the
-falling-early-life knee before it ships to you. <<ch-pm>> exists to pull
-a wear-out part off the rising edge *before* it climbs too high, by
-resetting its clock on a schedule.
+At day 90 and at 15 months, the part that wears out is by far the best.
+After about 5.5 years, it is the worst. *The mean life alone does not
+tell you the chance of failure in a given mission.* You need the shape
+too.
 
-The full 22-distribution table — every mean formula and when to reach
-for each family — lives in the
-xref:formulas:formulas.adoc#dist-means[Formulas quick reference];
-this chapter only needed the three that make the shape argument.
+=== The tool you need: the Weibull law
+
+The *Weibull law* covers all three shapes with two numbers. Here
+exp[_x_] means e^_x_^:
+
+****
+R(_t_) = exp[−(_t_/η)^β^]
+****
+
+* The *shape*, β (beta), sets how the hazard changes. Below 1, it falls.
+  Equal to 1, it is flat: the Weibull law *is* the exponential law, with
+  η as the mean. Above 1, it rises. From about 3 upwards, the lives
+  cluster round one age, as the battery's do.
+* The *scale*, η (eta), is an age in hours. At _t_ = η, R = e^−1^ =
+  0.37, whatever the shape: 63 % of the parts have failed by the scale.
+
+The mean life depends on both numbers. You do not have to calculate it:
+the Inspector shows it.
+
+*Why did the earlier chapters use the exponential law?* It needs only
+one number, and it is right for parts that fail from outside events. It
+was a fair guess for the fleet as a whole, not for any one part. Over a
+fleet of spread-out ages, it gives about the right number of failures per
+round. For a new gauge, it was wrong for both parts that change here. It
+made a new battery fail 5 % of the time in 90 days instead of almost
+never. It made a new modem fail half as often as it does. The two errors
+almost cancel, so 0.820 looked right. The exponential law cannot tell a
+new part from an old one. So it cannot show that a replacement on a
+schedule helps.
+
+<<ch-first-model>> promised to add wear-out here. The records change that
+plan. Gauge4 does not add wear-out to the old law. It replaces the old
+law, and the whole mean comes from wear-out. <<ch-first-model>> said
+that the 40,000 h counted random defects in a young battery. That reason
+was wrong: with that law, about 1 battery in 3 would fail by year 2. The
+records show about 1 in 40.
+
+=== Where the numbers come from
+
+A number in a model is only as good as its source. There are four kinds:
+
+[cols="2,3,4",options="header"]
+|===
+|Source |What it gives |What to watch for
+|*Field records* (your own repair and replacement logs) |Your parts, in
+your conditions. With enough failures, the shape as well as the mean.
+|You need many failures to see a shape: dozens, not a handful. Units that
+still work are data too ("survived 4 years"); do not leave them out. The
+telemetry's last report gives the time of failure; without it, you know
+the failure only to within the 90-day round. Records describe the past: a
+new supplier or a new installer can change the future.
+|*Data sheets* (the maker's MTBF) |A mean, often very high. |Calculated
+or tested in mild reference conditions, and rarely counts installation,
+cables or firmware. Never a shape.
+|*Reliability handbooks* (for example Telcordia SR-332, FIDES, or the
+older MIL-HDBK-217F, last revised in 1991) |A failure rate per million
+hours for each type of component, with factors for temperature and
+environment. |A constant rate by construction, so an exponential law.
+None covers battery wear-out, firmware or installation faults. Good for
+comparing designs before there is field data.
+|*Engineering judgement* (the people who maintain the system) |Answers
+such as "one in ten is dead by 3 years". |Write down who said it and why.
+*Going further* turns such answers into a law.
+|===
+
+=== The part data
+
+Gauge4 is Gauge3 with the laws from the records. Only two parts change.
+
+[cols="3,2,2,2,6",options="header"]
+|===
+|Block |Law |Parameters |Mean |Why
+
+|Battery |Weibull |shape 4, scale 44,000 h |39,880 h
+|Fitted to six years of records at 40 gauges: about 25 failed batteries
+and about 40 still working, counted as survivors (*censored* lives). The
+fit gives the mean. An average of the failure ages alone would be far
+too short. A sealed lead-acid battery in a cabinet that reaches 50 °C on
+summer afternoons loses capacity every year. It fails when it can no
+longer carry the gauge through a run of dull winter days. Shape 4: few
+fail before year 2, most between years 3 and 6. Scale 44,000 h, 5 years:
+by then 63 % have failed.
+
+|Cell_Modem |Weibull |shape 0.7, scale 12,000 h |15,190 h
+|Fitted to the modem replacements. The early failures are water in an
+antenna connector that was not sealed well, weak boards, and firmware
+faults on the first network change. One new modem in four is high. It is
+an installation fault, not a property of modems, and the service should
+fix the sealing now. The scale gives the records' mean, about the 15,000
+h of <<ch-first-model>>.
+
+|Level_Logger, Solar_Panel, Charge_Controller, DC_DC_Converter, Sat_Modem
+|Exponential |as Gauge3 |as Gauge3
+|No pattern with age in the records, or too few failures to see one. Keep
+the exponential law and the mean lives.
+|===
+
+All parts still have no repair between visits.
+
+=== Give the battery its law
+
+Make the change yourself, from Gauge3. The finished model is
+`models/Gauge4.rbds`.
+
+. Select *File → Open* (kbd:[Ctrl+O]) and open `models/Gauge3.rbds`, or
+  your copy.
+. Select *File → Save As* and save it under a new name, for example
+  `MyGauge4`.
+. Select the Battery block.
+. In the *Inspector*, select the *Failure* tab.
+. In the *Type* list, select *Weibull*.
++
+RAPTOR Studio fills in *Failure Shape* 1 and *Failure Scale (hours)*
+40000: the same law as before, now written as a Weibull. *Mean (hours)*
+still shows 40,000.
+. Set *Failure Shape* to **4**.
++
+*Mean (hours)* falls to 36,260: with a shape of 4, the same scale gives a
+shorter mean.
+. Set *Failure Scale (hours)* to **44000**.
++
+*Mean (hours)* shows 39,880.
+. Select Cell_Modem.
+. In the *Type* list, select *Weibull*.
+. Set *Failure Shape* to **0.7**.
+. Set *Failure Scale (hours)* to **12000**.
++
+*Mean (hours)* shows 15,190.
+. Press kbd:[Ctrl+S] to save your copy.
+
+opsmodel:Gauge4[]
+
+image::gauge4-battery.png[Gauge4 with Battery selected. On the Failure tab of the Inspector: Type Weibull, Failure Shape 4, Failure Scale (hours) 44000, Failure Location (hours) 0, Mean (hours) 39,880, Std Dev (hours) 11,190, and the button Estimate from experience]
+
+*Failure Location (hours)* stays 0. A location above 0 means that no part
+can fail before that age, which is rare in real life.
+
+The *Type* list offers many other laws, such as lognormal for repair
+times (<<ch-repair>>), triangular for judgement given as least, most
+likely and most, and *Empirical* for a list of lives that you have
+recorded. The xref:formulas:formulas.adoc#dist-means[Formulas reference]
+gives the mean of each law and when to use it.
+
+TIP: A number field also takes a formula. Type `5 * 8760` for 5 years in
+hours. Text after a `#` is kept as a note, for example
+`5 * 8760  # 5 years, battery records`.
+
+=== Run the new gauge
+
+The run length is still 2,160 hours and the trials 1,000. Every part
+starts new.
+
+. Press kbd:[F5].
+. Read the *Reliability* card.
+
+The card shows about *0.85* (exact 0.856). That is *higher* than
+Gauge3's 0.820, with the same means. This answers your first guess:
+higher. (Your card may differ a little; see the *Cores* note in
+<<ch-first-model>>.)
+
+=== Check it by calculation
+
+****
+With _t_ = 2,160 h:
+
+* Battery: (2,160 / 44,000)^4^ = 0.0000058, so R = 0.99999.
+* Cell_Modem: (2,160 / 12,000)^0.7^ = 0.18^0.7^ = 0.301, so R =
+  e^−0.301^ = 0.740.
+* The radio pair: 1 − (1 − 0.740) × (1 − 0.917) = 0.978.
+* The other four parts in series: 0.989 × 0.965 × 0.958 × 0.958 = 0.875.
+
+R~gauge~ = 0.875 × 0.99999 × 0.978 = 0.856
+****
+
+A new battery almost never fails before its first visit; the exponential
+law gave 0.947. A new modem is worse than the exponential law's 0.866.
+The battery gains 0.053 and the modem loses 0.126, but the modem has the
+satellite modem beside it, so the radio pair loses only 0.011. So the new
+gauge is better.
+
+The exact solver agrees, and it works with the Weibull law and most
+other laws in the list:
+
+. Select *Analyse → Analytical…*.
+. Click *Compute*.
+
+The *Summary* tab gives a reliability at 2,160 hours of *0.8564*. From
+the command line: `raptor analytic models/Gauge4.rbds`.
+
+=== The gauge in year 4
+
+Now the second question. `models/Gauge4Old.rbds` is the same gauge at its
+visit in year 4. Its battery is the first one, 4 years old. Its cellular
+modem was fitted a year ago, after the first one failed.
+
+. Select *File → Open* (kbd:[Ctrl+O]) and open `models/Gauge4Old.rbds`.
++
+opsmodel:Gauge4Old[]
+. Select the Battery block.
+. In the *Inspector*, select the *General* tab.
+
+In the *Simulation* group, *Start age* shows 35040: the battery is 35,040
+hours old at the start of the run. RAPTOR Studio draws its life as the
+life of a battery that has already survived 4 years. (Leave *Amount
+exhausted* at 0.) Cell_Modem has a start age of 8760. The other parts
+have a start age of 0. With the exponential law, age does not matter, so
+0 is right for them.
+
+. Press kbd:[F5].
+. Read the *Reliability* card.
+
+The card shows about *0.78* (exact 0.777).
+
+Same parts, same means, same model: the gauge in year 4 is much worse
+than the new gauge, and worse than the 0.820 that the exponential law
+gives at every age. Your second guess: lower.
+
+=== Why the number is what it is
+
+For a part that has survived to age _a_, the chance that it also
+survives the next 90 days is R(_a_ + 2,160) / R(_a_).
+
+****
+* Battery at 4 years:
+  exp[−(37,200/44,000)^4^] / exp[−(35,040/44,000)^4^] = e^−0.109^ = 0.897.
+* Cell_Modem at 1 year:
+  exp[−(10,920/12,000)^0.7^] / exp[−(8,760/12,000)^0.7^] = e^−0.134^ =
+  0.875. The radio pair: 0.990.
+* The gauge: 0.875 × 0.897 × 0.990 = 0.777.
+****
+
+[cols="3,2,2,2",options="header"]
+|===
+|At day 90 |Gauge3 (exponential, any age) |Gauge4 (new) |Gauge4Old (year 4)
+|Battery |0.947 |1.000 |0.897
+|Cell_Modem |0.866 |0.740 |0.875
+|Radio pair |0.989 |0.978 |0.990
+|*Gauge* |*0.820* |*0.856* |*0.777*
+|===
+
+The battery's hazard rises with age to the power 3 (the shape minus 1).
+It passes the exponential law's flat 25 per million hours at about 3.3
+years. After that, an old battery is worse than the exponential law
+says, and it gets worse every round. The modem goes the other way. Its
+early failures are behind it, so a seasoned modem is better than the
+exponential law says.
+
+=== Answer the manager
+
+*Gauge3's 0.820 is about right on average over a fleet whose ages are
+spread out. This fleet's batteries are bunched near 4 to 6 years, so
+today it is nearer 0.80. A new gauge is about 0.86, a gauge with a
+4-year-old battery about 0.78.*
+
+Now the batteries. The chance that a battery fails in the next 90 days
+depends on its age:
+
+[cols="3,1,1,1,1,1,1",options="header"]
+|===
+|Battery age at the visit |1 year |2 years |3 years |4 years |5 years |6 years
+|Fails before the next visit (Weibull) |0.2 % |1.5 % |4.6 % |10 % |19 % |30 %
+|The exponential law, every age 6+|5.3 %
+|===
+
+Many first batteries are now 4 to 6 years old. About one in five of
+them will fail before the next visit. *Replace every battery that is 4
+years old or more at the next visit.* That stops a wave of failures that
+has already started.
+
+Then choose a rule for the future. Compare three rules for the 40 gauges.
+A battery costs about $300 fitted, and the technician fits it at a
+planned visit, so there is no extra trip.
+
+[cols="4,2,2,2,2,2",options="header"]
+|===
+|Rule |Batteries a year |Failures in service a year |Cost a year |Silent gauge-days a year from batteries |Extra cost per gauge-day saved
+|Replace only when found dead |about 8.6 |about 8.6 |about $2,570 |about 385 |—
+|Also replace at the visit nearest 5 years of age |about 9.3 |about 5.7 |about $2,800 |about 250 |about $1.7
+|Also replace at the visit nearest 4 years of age |about 10.8 |about 3.4 |about $3,230 |about 150 |about $2.8
+|===
+
+The values are calculated over many years of visits, not simulated.
+Silent gauge-days = battery failures in service × 45 days: for example,
+8.6 × 45 ≈ 385.
+
+*Replace each battery at 4 years. It saves about 235 silent gauge-days a
+year, about 60 % of those from batteries, for about $670 a year.* At
+about $2.8 for each gauge-day saved, it costs less than the best
+converter fix in <<ch-dependency>> and much less than the satellite
+modem. The 5-year rule is cheaper per gauge-day saved, but saves only
+about 135 a year, and in year 5 one battery in five already fails in a
+round. <<ch-pm>> finds the best age with the tool.
+
+The exponential model could not give this answer. With it, a new battery
+is no better than an old one, so the replacements cost money and save
+nothing.
+
+Do not replace working modems on a schedule. A new modem is *worse* than
+one that has worked a year: 0.740 against 0.875 over the next 90 days.
+For a part with a falling hazard, the fix is upstream. Seal and check the
+connector at installation, and run each new board in the workshop for a
+few weeks before fitting it (*burn-in*), so that weak boards fail there
+and not on the river bank.
 
 .Limits of this model
 [NOTE]
 ====
-Choosing Fixed, Exponential or Weibull for these toasters was a
-*modelling decision*, not a measurement. With only a handful of real
-field failures, several distribution families can fit the data about
-equally well while implying very different early-life risk — exactly
-the gap this chapter is built around. A small sample tells you less
-about the *shape* of the risk than it feels like it should.
+* *A fitted law is an estimate.* Six years at 40 gauges give about 25
+  battery failures and about 40 batteries still working. That is enough
+  to show that the hazard rises (a shape between about 3 and 5.5), not to
+  fix it. The decision holds across that range: the 4-year rule costs
+  about $3.8, $2.8 and $2.2 per gauge-day saved for shapes 3, 4 and 5.3
+  with the same mean (see the xref:formulas:formulas.adoc#data-honesty[Formulas
+  reference: data honesty]).
+* *Battery life depends on temperature.* Roughly half the life for every
+  8–10 °C hotter. Sunny and shaded cabinets follow different laws.
+* *Mixed populations.* A shape below 1 often means a few badly sealed
+  modems among good ones. Fix the cause and the law changes.
+* *The past is not the future.* A new battery type, a new supplier or a
+  better installer changes the law. Watch the records after any change.
+* *Batteries are not tested.* A technician can measure a battery's
+  capacity at each visit and replace only the weak ones. That
+  *condition-based* replacement can beat any fixed age.
+* *Batteries of one age fail together.* Gauges installed in the same
+  year wear out in the same years, so silent gauges come in groups. The
+  figures above are long-run averages.
+* *Outside the model.* A run follows each part only to its first failure
+  in the 90 days, so the rule figures were calculated over many rounds
+  outside the model. They count only battery silence: a gauge that is
+  silent for another reason at the same time is counted twice, so the
+  savings are a little high.
 ====
 
-=== Check yourself
+=== Change one thing: a new battery at the year-4 visit
 
-[cols="1,4"]
-|===
-|1 |Two parts have equal mean life. Can one be much worse inside a
-short warranty? How?
-|2 |Which distribution has no memory?
-|3 |Your bearings crack from metal fatigue, which gets worse with
-age. Which family fits: Exponential or Weibull with shape 2?
-|===
+The rule says: at the year-4 visit, fit a new battery. Show it in the
+model.
 
-.Answers
-[%collapsible]
-====
-. Yes. Give one part a distribution with heavy early risk — for
-   example Exponential — while the other is Fixed or a wear-out
-   Weibull. Equal averages, very different early-failure rates.
-. Exponential.
-. Weibull with shape 2: risk grows with age, which is what fatigue
-   does.
-====
-
-=== Exercise
-
-The warranty office proposes cutting the warranty to 400 hours. For
-`Toaster_Expo`, compute the expected refund rate by hand:
-P(die before t) = 1 − e^(−t/1000). Check your answer against a 500-trial
-run.
+. Predict the new reliability of Gauge4Old.
+. Select *File → Save As* and save a copy of Gauge4Old.
+. Select the Battery block.
+. On the *General* tab, set *Start age* to **0**.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Press kbd:[F5] and read the *Reliability* card.
 
 .Answer
 [%collapsible]
 ====
-1 − e^(−400/1000) = 1 − 0.670 ≈ 33%. The simulation agrees
-(about 0.33 at 500 trials).
+The card shows about 0.86 (exact 0.866 = 0.875 × 0.99999 × 0.990). The
+new battery and the seasoned modem make this the best gauge in the
+chapter, a little better than a new gauge (exact 0.856), because its
+modem is past its early failures. A run of 1,000 trials cannot separate
+0.856 from 0.866; compare the exact values.
+
+Now put the copy back: set *Start age* to **35040**, and discard the
+results again if the window asks.
 ====
+
+=== Check your understanding
+
+. A part's hazard falls with age. Should you replace it on a schedule?
+. Calculate by hand the chance that a battery of 4.5 years (39,420 h)
+  fails before the next visit. Use shape 4 and scale 44,000 h.
+. The modem's data sheet gives an MTBF of 500,000 h. Why is the model's
+  15,000 h so different, and which number do you use?
+. A colleague has no records. A technician says: "About one battery in
+  ten is dead by 3 years." The colleague fits an exponential law to this
+  answer and gets a mean of 249,000 h. What went wrong?
+. <<ch-dependency>> said that the DC–DC converter's capacitors wear out
+  in heat. Which law would you try, and what would it change for a new
+  gauge and for a 6-year-old one?
+. *In the tool:* open your copy of Gauge4. Predict the reliability if the
+  modem had no early failures: an exponential law with its mean of
+  15,000 h. Then:
+.. Select Cell_Modem.
+.. On the *Failure* tab, set *Failure Shape* to **1**.
+.. Set *Failure Scale (hours)* to **15000**.
+.. If the *Results on screen* window opens, select *Discard results &
+   edit*.
+.. Press kbd:[F5] and read the *Reliability* card.
+.. Set *Failure Shape* back to **0.7** and *Failure Scale (hours)* to
+   **12000**, and discard the results again if the window asks.
+
+.Answers
+[%collapsible]
+====
+. No. A new part is worse than the old one that you take out. Spend the
+  money on the early failures instead: better installation, or a
+  burn-in test before the part goes into service.
+. (41,580 / 44,000)^4^ = 0.797 and (39,420 / 44,000)^4^ = 0.644. R =
+  exp[−(0.797 − 0.644)] = e^−0.153^ = 0.858, so the chance of failure is
+  about 0.14: one in seven.
+. The data sheet's MTBF is for the modem board alone, at a mild reference
+  temperature. The model's block also holds the antenna, its cable, the
+  connector and firmware faults, on a river bank. Use the field records;
+  use the data sheet only to compare modems before you have records.
+. The answer describes wear-out, but the exponential law has no
+  wear-out. With a flat hazard, 10 % by 3 years means a mean of
+  26,280 / −ln(0.9) = 249,000 h, which says that most batteries last
+  decades. One answer cannot show the shape. Ask a second question ("by
+  when is half of them dead?") and fit a Weibull law, as in *Going
+  further*.
+. A Weibull law with a shape above 1, from the converter's records or the
+  capacitor maker's life data at the cabinet's temperature. A new gauge
+  would look better than 0.820 at day 90, and a gauge with a 6-year-old
+  converter worse. The converter might then join the battery in the
+  replacement rule.
+. The card shows about 0.86 (exact 0.866): higher than 0.856, because the
+  new modem no longer has early failures. With shape 1, the Weibull law
+  is the exponential law. Put the shape and scale back.
+====
+
+=== Going further: estimate a law from experience
+
+Suppose that the service had no records yet. The technicians still know
+a lot. Ask them two questions about the batteries, and they say: "About
+one in ten is dead by 3 years, and about half by four and a half."
+RAPTOR Studio turns these answers into a law.
+
+. Open your copy of Gauge4.
+. Select the Battery block.
+. On the *Failure* tab, select *Estimate from experience…*.
++
+The window *Estimate failure law from experience* opens, with *Law* set
+to *Weibull: lives that wear out*.
+. In the row with *Share failed (%)* 10, type **26280** under *By this
+  age (hours)*. That is 3 years.
+. In the row with 50, type **39420**. That is 4.5 years.
+
+image::gauge4-experience.png[The Estimate failure law from experience window for Battery: Weibull, answers 10 % by 26,280 hours and 50 % by 39,420 hours, the fitted curve through the two dots, and the summary shape 4.646, scale 4.266e+04, mean 3.9e+04 hours. Wears out: planned maintenance can help]
+
+The chart shows the fitted chance of having failed by each age, with the
+answers as dots. The summary gives a shape of 4.65 and a scale of about
+42,660 h, with a mean of about 39,000 h, and says *Wears out: planned
+maintenance can help*. Six years of records later, the fit gave shape 4
+and scale 44,000 h. Here judgement came close; it need not.
+
+Two answers fix a Weibull law exactly, with no check. "Half by 4 years"
+would give a shape of 6.5, and "half by 5 years" a shape of 3.7. Treat
+the result as a starting point, and ask a third question (the 90 % row)
+as a check.
+
+*Use as Battery's failure law* writes the law into the block as one
+undo step. If you use it, press kbd:[Ctrl+Z] (Undo) afterwards to put
+back the records' law. From the command line, the same fit is:
+
+[source,bash]
+----
+raptor fit --law weibull --quantile 0.1=26280 --quantile 0.5=39420 --block Battery
+----
+
+It also prints the `raptor set` line that writes the law into a model.
+The xref:reference:manual.adoc#experience[Reference Manual] gives the
+details.
 
 === What you learned
 
-* Distributions are dice; parameters set their shape, not just their
-  average.
-* Equal averages do not mean equal risk, especially early in life.
-* Match the dice to the physics: random shocks → Exponential,
-  wear-out → Weibull.
+* The *hazard* is the chance per hour that a working part fails now. It
+  falls (early failures), stays flat (random failures) or rises
+  (wear-out) with age.
+* The *Weibull law*, R(_t_) = exp[−(_t_/η)^β^], covers all three. Shape
+  1 is the exponential law.
+* Parts with the same mean life can give very different answers for one
+  mission. The shape and the part's age matter.
+* Field records beat data sheets and handbooks for your own conditions;
+  engineering judgement fills the gaps. Write the source beside every
+  number.
+* Replace on a schedule only a part whose hazard rises. Here: each
+  battery at 4 years, for about $2.8 per silent gauge-day saved.
 
-Next chapter: parts that get repaired. Availability, MTBF, and why a
-machine that always breaks can still be a good machine.
+Next chapter: a wind farm, where a technician repairs each turbine as
+soon as it fails.

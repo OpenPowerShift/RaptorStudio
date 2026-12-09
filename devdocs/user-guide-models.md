@@ -138,21 +138,57 @@ with no confirmed automatic warning (late or missed). Degraded 40 %:
 about 21 % one gauge silent, 19 % a gauge down to one radio. Common cause
 (all three silenced once in 20 years): R 0.914 → 0.903.
 
-### Gauge4 — distributions (ch-distributions)
+### Gauge4, Gauge4Old — distributions (ch-distributions)
 
-Same structure as Gauge3, with realistic life laws:
+Built on **Gauge3** (shared DC_DC_Converter, Cell_Modem and Sat_Modem
+through Either_Radio, exact 0.820), not Gauge1, because every gauge has had
+both modems since ch-dependency. Story: six years of replacement records
+for 40 gauges. The records keep every *mean* life of the model but show
+the shapes. Built by `new_docs/tools/gen_tutorial_models.py Gauge4
+Gauge4Old`. Only two laws change (the old spec's lognormal charge
+controller was dropped: one new law is enough, and lognormal is taught
+with repair times in ch-repair):
 
-- Battery: Weibull, shape 4, scale 13,000 h (mean ≈ 11,800 h). Wear-out:
-  a battery that is 1.3 years old is near the end of its life.
-- Charge_Controller: lognormal (mean 60,000 h, sd 45,000 h). Its life
-  depends on stress, so the spread is wide.
-- Cell_Modem: Weibull, shape 0.7, scale 12,000 h. Infant mortality: units
-  that are going to fail tend to fail early.
+| Block | Law | Mean | Why |
+|---|---|---|---|
+| Battery | Weibull, shape 4, scale 44,000 h | 39,880 h (≈ the 40,000 h of Gauge1) | Sealed lead-acid in a hot cabinet wears out: 1 in 40 by 2 years, 12 % by 3, 63 % by 5 (the scale), 87 % by 6. |
+| Cell_Modem | Weibull, shape 0.7, scale 12,000 h | 15,190 h (≈ 15,000 h) | Early failures (badly sealed antenna connectors, weak boards, first firmware faults): a new modem fails before its first visit 26 % of the time; one that has worked a year, 12.5 %. |
+| the rest | exponential, as Gauge3 | | No pattern with age in the records. |
 
-The chapter asks the same question at day 90 and at 15 months, and shows
-why "the same mean" gives different answers. In *Going further*, the
-reader estimates the battery's law from experience ("by 12 months, 5 %
-had failed; by 18 months, 60 %").
+The old spec (battery scale 13,000 h, mean ≈ 11,800 h) contradicted
+Gauge1's 40,000 h and the chapter's "same mean" premise; it was replaced.
+
+| Model / case | Exact R(2,160 h) | Simulated (1 core / 8 cores) |
+|---|---|---|
+| Gauge4: new gauge, every part new | 0.856 (= 0.875 × 0.99999 × 0.978) | 0.849 / 0.868 |
+| Gauge4Old: the year-4 visit, Battery start age 35,040 h, Cell_Modem 8,760 h | 0.777 (= 0.875 × 0.897 × 0.990; `raptor analytic` honours start ages) | 0.775 / 0.776 |
+| Gauge4Old with a new battery (start age 0) | 0.866 | 0.855 / 0.863 |
+| Gauge4 with an exponential modem (Weibull 1 / 15,000) | 0.866 | 0.863 / 0.877 |
+
+Concept figure (`hazard-shapes.svg`): three laws with mean 40,000 h
+(Weibull 0.7 / exponential / Weibull 4): share working at day 90
+0.858 / 0.947 / 1.000, at 15 months 0.621 / 0.761 / 0.996, at 6 years
+0.240 / 0.269 / 0.134. Battery hazard passes 25 per million hours at
+3.3 years.
+
+Decision (calculated by renewal over the 90-day visits, checked by Monte
+Carlo; battery $300 fitted at a planned visit, 40 gauges): run to failure
+8.6 batteries/yr, $2,570, 385 battery silent gauge-days/yr (the exponential
+gives 387: same long-run rate); replace at the 20th visit (≈ 5 years) 9.3,
+$2,800, 249 (5.7 failures in service; ≈ $1.7 per gauge-day saved); at the
+16th visit (≈ 4 years) 10.8, $3,230, 148 (3.4 failures; +$670/yr,
+≈ $2.8 per gauge-day saved; shapes 3 / 4 / 5.3 at the same mean give
+$3.8 / $2.8 / $2.2). Check: silent days ≈ failures × 45 days. Battery
+90-day failure chance by age 1–6 years: 0.2, 1.5, 4.6, 10, 19, 30 %
+(exponential 5.3 % at every age; exponential 40,000 h fails 35 % by
+year 2 against 2.5 %). Fleet today (gauges aged 4–6 years, batteries and
+modems replaced when found dead; Monte Carlo): mean R ≈ 0.806.
+Records: about 25 battery failures and about 40 survivors (censored).
+Modems: never replace a working one; seal the connector, burn-in the
+boards. Going further: Estimate from experience with "10 % by 26,280 h,
+50 % by 39,420 h" gives Weibull 4.65 / 42,656 h (mean 39,000); "half by
+4 years" gives shape 6.5, "half by 5 years" 3.7. Rates moved to
+ch-big-models.
 
 ### Gauge5 — trials and exact (ch-many-trials, ch-exact)
 

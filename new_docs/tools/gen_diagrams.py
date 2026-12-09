@@ -35,53 +35,81 @@ def axes(x0, y0, x1, y1, xlab, ylab):
     return t
 
 
-# ------------------------------------------------------- dist_shapes.svg
-x0, y0, x1, y1 = 70, 320, 660, 70
-t = axes(x0, y0, x1, y1, "life of one part (hours)", "how likely")
-xmax = 2000.0
-ymax_plot = 100  # pixel row of the top of the plot area (must be above y0)
+# ------------------------------------------------------ hazard-shapes.svg
+# ch-distributions: three parts with the same mean life, 40,000 h. Left,
+# the hazard (per million hours) against age; right, the share still
+# working. Weibull shape 0.7 (scale 31,600 h), exponential (mean 40,000 h),
+# Weibull shape 4 (scale 44,130 h): each scale gives the mean 40,000 h.
+YR = 8760.0
+LAWS = [  # (label, colour, dash, shape, scale)
+    ("Falling: early failures (Weibull, shape 0.7)", "#f47230", "3 5",
+     0.7, 40000.0 / math.gamma(1 + 1 / 0.7)),
+    ("Flat: random failures (exponential)", "#257de0", None, 1.0, 40000.0),
+    ("Rising: wear-out (Weibull, shape 4)", "#00b894", "10 5",
+     4.0, 40000.0 / math.gamma(1.25)),
+]
 
 
-def poly(points, color, dash=None):
-    pts = " ".join(f"{x0 + fx / xmax * (x1 - x0):.1f},{y0 - fy * (y0 - ymax_plot):.1f}"
-                   for fx, fy in points)
+def _hazard(age, k, lam):
+    return k / lam * (age / lam) ** (k - 1)
+
+
+def _surv(age, k, lam):
+    return math.exp(-((age / lam) ** k))
+
+
+def _panel(px0, title, ylab, yticks, ymax, fn):
+    """One panel: x is age 0-6 years, y from 0 to ymax."""
+    pw, top, bot = 290, 92, 330
+    out = (f'<text x="{px0 + pw / 2}" y="{top - 16}" text-anchor="middle" '
+           f'font-size="15" font-weight="bold" fill="{INK}">{title}</text>')
+    for v in yticks:                                   # recessive grid
+        yy = bot - v / ymax * (bot - top)
+        out += (f'<line x1="{px0}" y1="{yy:.1f}" x2="{px0 + pw}" y2="{yy:.1f}" '
+                f'stroke="#e4e1d8" stroke-width="1"/>'
+                f'<text x="{px0 - 8}" y="{yy + 4:.1f}" text-anchor="end" '
+                f'font-size="12" fill="{AX}">{v:g}</text>')
+    for yr in range(7):
+        xx = px0 + yr / 6 * pw
+        out += (f'<text x="{xx:.1f}" y="{bot + 18}" text-anchor="middle" '
+                f'font-size="12" fill="{AX}">{yr}</text>')
+    out += (f'<line x1="{px0}" y1="{bot}" x2="{px0 + pw}" y2="{bot}" stroke="{AX}" stroke-width="1.5"/>'
+            f'<line x1="{px0}" y1="{bot}" x2="{px0}" y2="{top}" stroke="{AX}" stroke-width="1.5"/>'
+            f'<text x="{px0 + pw / 2}" y="{bot + 38}" text-anchor="middle" font-size="13" '
+            f'fill="{INK}">age (years)</text>'
+            f'<text x="{px0 - 42}" y="{(top + bot) / 2}" text-anchor="middle" font-size="13" '
+            f'fill="{INK}" transform="rotate(-90 {px0 - 42} {(top + bot) / 2})">{ylab}</text>')
+    for _label, colour, dash, k, lam in LAWS:
+        pts = []
+        for i in range(1, 601):     # dense near 0, where the falling hazard is steep
+            age = 6 * YR * (i / 600) ** 2
+            v = min(fn(age, k, lam), ymax)
+            pts.append(f"{px0 + age / (6 * YR) * pw:.1f},{bot - v / ymax * (bot - top):.1f}")
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        out += (f'<polyline points="{" ".join(pts)}" fill="none" stroke="{colour}" '
+                f'stroke-width="2.5" stroke-linecap="round"{d}/>')
+    return out
+
+
+t = (f'<text x="380" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
+     f'fill="{INK}">Three parts, one mean life: 40,000 hours</text>')
+t += _panel(80, "Hazard: failures per million hours", "per million working hours",
+            (0, 25, 50, 75, 100, 125, 150), 150,
+            lambda a, k, lam: _hazard(a, k, lam) * 1e6)
+t += _panel(450, "Share still working", "share of parts", (0, 0.25, 0.5, 0.75, 1.0), 1.0,
+            _surv)
+for i, (label, colour, dash, _k, _lam) in enumerate(LAWS):   # legend, text in ink
+    lx, ly = (40, 290, 520)[i], 396
     d = f' stroke-dasharray="{dash}"' if dash else ""
-    return (f'<polyline points="{pts}" fill="none" stroke="{color}" '
-            f'stroke-width="3"{d}/>')
+    t += (f'<line x1="{lx}" y1="{ly - 4}" x2="{lx + 30}" y2="{ly - 4}" stroke="{colour}" '
+          f'stroke-width="3" stroke-linecap="round"{d}/>'
+          f'<text x="{lx + 36}" y="{ly}" font-size="12" fill="{INK}">{label.split(" (")[0]}</text>'
+          f'<text x="{lx + 36}" y="{ly + 15}" font-size="11" fill="{AX}">({label.split(" (")[1]}</text>')
+svg("hazard-shapes.svg", t, W=760, H=430)
 
-
-# Fixed at 1000 h: one vertical line
-spike_x = x0 + 1000 / xmax * (x1 - x0)
-t += f'<line x1="{spike_x}" y1="{y0}" x2="{spike_x}" y2="{ymax_plot+10}" stroke="#c0392b" stroke-width="3"/>'
-t += (f'<text x="{spike_x}" y="{ymax_plot}" text-anchor="middle" font-size="14" '
-      f'fill="#c0392b">Fixed: dies at 1000 h, never before</text>')
-
-# Exponential mean 1000: pdf f(t) = lam*exp(-lam*t), peak at 0
-pts = []
-for i in range(201):
-    tt = xmax * i / 200
-    fy = math.exp(-tt / 1000.0)  # pdf x 1000, so the peak is 1.0
-    pts.append((tt, fy))
-t += poly(pts, "#2980b9")
-t += (f'<text x="{x0+130}" y="{y0-205}" font-size="14" fill="#2980b9">Exponential:</text>'
-      f'<text x="{x0+130}" y="{y0-187}" font-size="13" fill="#2980b9">many early deaths,</text>'
-      f'<text x="{x0+130}" y="{y0-170}" font-size="13" fill="#2980b9">long thin tail</text>')
-
-# Weibull shape 1.5 scale 1100
-def weib_pdf(tt, k=1.5, lam=1100.0):
-    return (k / lam) * (tt / lam) ** (k - 1) * math.exp(-((tt / lam) ** k))
-
-pts = []
-for i in range(201):
-    tt = xmax * i / 200
-    pts.append((tt, weib_pdf(tt) * 1000.0))  # same scale as the exponential
-t += poly(pts, "#27ae60", dash="8 5")
-t += (f'<text x="{x0+400}" y="{y0-120}" font-size="14" fill="#27ae60">Weibull (shape 1.5):</text>'
-      f'<text x="{x0+400}" y="{y0-102}" font-size="13" fill="#27ae60">fewer very early deaths</text>')
-
-t += (f'<text x="{W/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
-      f'fill="{INK}">Three ways to die near an average of 1000 hours</text>')
-svg("dist-shapes.svg", t)
+# Plot frame shared by the next figure.
+x0, y0, x1, y1 = 70, 320, 660, 70
+ymax_plot = 100  # pixel row of the top of the plot area (must be above y0)
 
 
 # ----------------------------------------------------- runs_converge.svg

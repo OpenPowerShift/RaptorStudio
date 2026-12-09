@@ -131,7 +131,8 @@ def _gauge3(name: str, before_split: list[tuple[str, float]],
             deps: dict[str, dict] | None = None) -> dict:
     """The gauge chain, then *before_split* in series, then one branch per
     radio between Radio_Split and Either_Radio (need 1 of 2). *deps* maps
-    a block name to its dependency fields."""
+    a block name to extra block fields: a dependency, or (Gauge4) a life
+    law and a start age."""
     deps = deps or {}
     parts = [*GAUGE_CHAIN, *before_split, *(p for b in branches for p in b)]
     blocks = [_gauge_part(n, m, **deps.get(n, {})) for n, m in parts]
@@ -173,6 +174,42 @@ def gauge3_mast() -> dict:
 def gauge3_two_cell() -> dict:
     return _gauge3("Gauge3TwoCell", [CONVERTER, MAST],
                    [[CELL], [("Cell_Modem_2", 15000)]])
+
+
+# -------------------------------------------------------------- Gauge4
+# ch-distributions: Gauge3 with the life laws that six years of field
+# records give (devdocs/user-guide-models.md). The mean lives do not
+# change; the shapes do:
+#
+# * Battery: Weibull, shape 4, scale 44,000 h (mean 39,900 h, about the
+#   40,000 h of Gauge1). A sealed lead-acid battery in a hot cabinet wears
+#   out: few fail before year 2, most between years 3 and 6.
+# * Cell_Modem: Weibull, shape 0.7, scale 12,000 h (mean 15,200 h, about
+#   the 15,000 h of Gauge1). Early failures: badly sealed antenna
+#   connectors, weak boards and first-week firmware faults show up in the
+#   first months after fitting; a modem that survives them lasts.
+# * Everything else stays exponential: the records show its failures
+#   spread evenly over age (the logger's sensor in the river, the panel,
+#   the controller, the converter, the satellite modem).
+#
+# Gauge4 is a new gauge (every part new). Gauge4Old is the same gauge at a
+# visit in year 4: the Battery is the original one, 4 years old (start age
+# 35,040 h), and the Cell_Modem was fitted a year ago (start age 8,760 h).
+# Hand checks (exact, `raptor analytic` for Gauge4): Gauge4 0.856,
+# Gauge4Old 0.778; Gauge3 (all exponential) 0.820 at any age.
+BATTERY_WEAR = {"fail_dist": WEIB, "fail_params": [4.0, 44000.0]}
+MODEM_EARLY = {"fail_dist": WEIB, "fail_params": [0.7, 12000.0]}
+
+
+def gauge4() -> dict:
+    return _gauge3("Gauge4", [CONVERTER], [[CELL], [SAT]],
+                   deps={"Battery": BATTERY_WEAR, "Cell_Modem": MODEM_EARLY})
+
+
+def gauge4_old() -> dict:
+    return _gauge3("Gauge4Old", [CONVERTER], [[CELL], [SAT]],
+                   deps={"Battery": {**BATTERY_WEAR, "start_age": 4 * YEAR},
+                         "Cell_Modem": {**MODEM_EARLY, "start_age": YEAR}})
 
 
 # ------------------------------------------------- Quad1, Hexa1, Octo1
@@ -449,6 +486,7 @@ def gauge_net1() -> dict:
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
+          "Gauge4": gauge4, "Gauge4Old": gauge4_old,
           "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1}
