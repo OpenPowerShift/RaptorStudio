@@ -203,27 +203,38 @@ shot("espresso-loaded")
 load("Drone1")
 shot("drone-loaded")
 
-# 6. vendo results with repairs (availability plot)
-load("Vendo1")
-trials(20)
+# 6. ch-repair: one turbine with repairs, then the wind farm
+load("Turbine1")
+trials(1000)
 run()
-shot("vendo-results")
+shot("turbine-results")
 
-# 7. data tables dock (Vendo1 still loaded)
+# 7. data tables dock (Turbine1 still loaded): failure and repair laws
 try:
     w._data_tables_dock.show()
     w._data_tables_dock.raise_()
     app.processEvents()
-    shot("vendo-data-tables")
+    shot("turbine-data-tables")
 except Exception as e:
     print("data tables skip:", e)
+
+load("WindFarm1")
+# The whole farm at a readable size: a canvas shot of 12 hierarchies is too
+# small to read. `raptor render` draws the saved diagram headless.
+import subprocess
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "WindFarm1.rbds"),
+                "-o", os.path.join(IMG, "windfarm-diagram.png")], check=True)
+trials(1000)
+run()
+shot("windfarm-results")
 
 # 8. ch-dependency: Pump_B's dependency badge, hovered, showing the
 # dashed connector to Pump_A (block ids 2 and 1 -- see gen_models.py's
 # espresso_dep()). Zoomed and recentred on the pair so the badge glyph
 # and the connector are both legible at book image size.
 try:
-    w._clear_results_action.trigger()  # reclaim canvas height from Vendo1's run
+    w._clear_results_action.trigger()  # reclaim canvas height from WindFarm1's run
 except Exception as e:
     print("clear results skip:", e)
 load("EspressoDep1")

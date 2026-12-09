@@ -1,195 +1,525 @@
 [[ch-repair]]
-== Repair: The Vending Machine That Keeps Getting Up
+== The Wind Farm's First Year
 
-*Time: about 25 minutes.*
-*New ideas: repair distributions, availability versus reliability,
-MTBDE, MDT.*
+*Time: about 40 minutes.*
+*New ideas: repair and availability.*
 
 === You will learn
 
-* How to give a block a repair rule.
-* Why *availability*, not reliability, is the right measure when things
-  get fixed.
-* What MTBDE and MDT tell you about your maintenance game.
+* Give a part a repair law, and say why most repairs are short but a few
+  are very long.
+* Calculate the availability of a repaired part from its mean life and its
+  mean time to repair.
+* Explain why a good repaired system can have a reliability near zero.
+* Calculate the downtime of a system from the frequency and the duration of
+  its failures.
+* Explain why the average year and the typical year can be very different,
+  and read the spread of years in RAPTOR Studio.
 
 === You need
 
-* <<ch-first-model>> through <<ch-distributions>> finished.
-* The file `models/Vendo1.rbds`.
-+
-opsmodel:Vendo1[]
+* <<ch-first-model>>, <<ch-redundancy>>, <<ch-voting>>, <<ch-hierarchy>>
+  and <<ch-distributions>> finished. This chapter uses the series system,
+  the k-of-n node, hierarchies and the Weibull law.
+* <<ch-trials>> is useful.
 
 === The story
 
-A soda vending machine stands on a school corridor. It has two parts
-that matter:
+Hillside Wind Farm has **12 turbines of 3.6 MW** on a ridge. The turbines
+connect to two underground cables, the *collector feeders* Feeder_A and
+Feeder_B, with six turbines on each. The feeders join at the farm's
+substation. There, one *transformer* raises the voltage, and the *grid
+connection* takes the power away.
 
-* the **Compressor** — fails about every 400 hours, but the repair
-  technician fixes it in about 4 hours,
-* the **Keypad** — fails about every 600 hours, and the replacement
-  part ships slowly: a fixed 12 hours of waiting.
+In <<ch-first-model>> nobody repaired a gauge between visits. A wind farm is
+different. A technician is on site every day and repairs a failed part at
+once. Every turbine fails several times a year. So "does it work all year
+without a failure?" is the wrong question. The owner asks:
 
-The machine serves for a full school year: **8760 hours**. It *will*
-break many times — that is fine. The question is not "will it fail?"
-but *"how much of the year is it actually selling soda?"*
+. For what fraction of the year can a turbine generate?
+. For what fraction of the year is the farm available?
+. How bad can a bad year be?
 
-=== One new idea: the repair rule
+This chapter uses two words. A turbine that is down has a *stop*. The farm
+that is down has an *outage*.
 
-Until now, every block had Repair = None: die once, stay dead. Real
-machines get repaired. Give a block a **repair distribution** and the
-engine sends it to a repair queue when it fails:
+=== Predict first
 
-. Block fails. The event log writes `Failed`, then `Repairing`.
-. The engine rolls the repair dice for the fix duration.
-. The block returns to service and starts a fresh failure clock.
+Turbine manufacturers usually guarantee that a turbine can generate for 95 %
+to 98 % of the year. Write down your guesses:
 
-Open `models/Vendo1.rbds` and its **Data Tables** panel (<<ch-first-model>>'s
-spreadsheet-like view of every block, one row each):
+* If the only downtime is the hands-on repair work, for what fraction of
+  the year can one turbine generate: 95 %, 97 % or 99.5 %?
+* Is a bad year for the farm a little worse than the average year, or much
+  worse?
 
-image::vendo-data-tables.png[Data Tables dock: Vendo1's blocks, fail and repair distributions in one grid]
+=== New idea: repair
 
-The same numbers, read off that grid:
+A *repaired* part returns to work after a repair. In RAPTOR Studio, a block
+has two laws:
 
-[cols="3,2,2,2,2,2",options="header"]
-|===
-|Block |Fail dist |F P1 |Repair |R P1 |R P2
-|Compressor |Exponential |400 |Lognormal |4 |1.5
-|Keypad |Exponential |600 |Fixed |12 |—
-|===
+* the *failure* law: how long the part works before it fails, and
+* the *repair* law: how long the part is down each time.
 
-Mission: stop at **8760 hours**, 20 trials.
+This chapter uses the *lognormal* law for repairs. With this law, most
+repairs are short, but a few take much longer: the part is hard to reach,
+the first fix does not work, or the job needs a second visit. The law needs
+two numbers, the *mean* and the *standard deviation*. The mean repair time
+is the *mean time to repair* (MTTR).
 
-=== Run it and meet the numbers
+Here the repair time is only the hands-on work. A technician is always free,
+the spare part is always on the shelf, and the weather is always good.
+Later chapters remove these assumptions one at a time.
 
-Press F5. The Results *Overview* tab now shows the repair-era metrics
-(image from a 20-trial run):
+=== New idea: availability
 
-image::vendo-results.png[Vendo1 results: availability, MTBDE, MDT]
+When parts are repaired, the useful question is: *what fraction of the time
+does the system work?* That fraction is the *availability*.
 
-[cols="3,5",options="header"]
-|===
-|Metric |Meaning
-|Availability |fraction of the year the machine sells soda (here about 0.97)
-|MTBDE |Mean Time Between Downs — about 237 hours between full stoppages
-|MDT |Mean Down Time — about 7 hours per stoppage
-|System Failures |about 35 stoppages per year
-|===
+Each failure of a part starts a cycle. The part works for a time, then it
+is down for a repair. On average the cycle lasts MTTF + MTTR, where MTTF is
+the mean life (mean time to failure). The part works for MTTF of it. So the
+long-run availability of one part is:
 
-Sanity check: 35 stoppages × 7 hours ≈ 245 down hours ≈ 2.8% of the
-year. Availability ≈ 97.2%. The numbers agree with each other — a habit
-worth copying.
+****
+A = MTTF ÷ (MTTF + MTTR)
+****
 
-=== Reliability vs availability: the exam question
+Engineers call this the *inherent availability*: the value with no waiting
+and no maintenance. A part with a mean life of 4,400 h and an MTTR of 6 h
+has A = 4,400 ÷ 4,406 = 0.9986. It is down about 12 hours a year.
 
-Scroll to the *Final Results* tab. **Reliability is 0.00.** Correct!
-The chance of surviving a whole year without a single stoppage is
-essentially zero.
-
-This is the most common beginner mistake in reliability work:
+Availability and reliability answer different questions:
 
 [cols="2,4,4",options="header"]
 |===
-| |Reliability |Availability
-|Question |"Did it run non-stop to the end?" |"What fraction of time did it work?"
-|Right when |failure is one-shot (spacecraft, fire alarm) |repair exists (cars, servers, vending machines)
-|Our vending machine |0.00 |0.97
+|
+|Reliability
+|Availability
+
+|Question
+|Does it work for the whole mission without failure?
+|What fraction of the time does it work?
+
+|Use it when
+|nobody can repair a failure during the mission: a gauge between visits,
+an aircraft in flight
+|failed parts are repaired: a turbine, a pump, a server
 |===
 
-A machine with reliability 0.00 and availability 0.97 is a *good*
-machine. A fire alarm with those numbers is a criminal offense. Pick
-the measure that matches the mission.
+=== Part 1: one turbine
 
-[TIP]
-====
-Two levers raise availability: fail *less often* (better parts,
-redundancy — <<ch-redundancy>>, <<ch-voting>>) or stay down *less long* (faster repairs,
-spares on the shelf). MDT tells you which lever is yours to pull. Here
-the 12-hour keypad wait is the biggest single contributor.
-====
+==== Open the model
 
-=== One more idea: five letters that get mixed up constantly
+. Select *File → Open* and open `models/Turbine1.rbds`.
++
+opsmodel:Turbine1[]
+. Select *File → Save As* and save a copy. You change the copy later.
 
-MTBDE and MDT are *system*-level numbers — this report's own words for
-"how the whole vending machine behaves". Reliability conversation also
-uses three *component*-level letters, and confusing the two levels is
-the most common mix-up in the field:
+The turbine is seven parts in series. If any part fails, the turbine stops.
+Open the *Data Tables* panel to see a failure law and a repair law for each
+block:
 
-[cols="2,5",options="header"]
+image::turbine-data-tables.png[Turbine1 in the Data Tables: a failure law and a repair law for each block]
+
+[cols="3,3,3,6",options="header"]
 |===
-|Term |Meaning
+|Block |Failure law |Repair: mean, sd |Why
 
-|MTTF
-|Mean Time To Failure — one part's own average life (the Compressor's
-Exponential mean, 400 h, *is* its MTTF)
+|Pitch_System |Exponential, mean 4,400 h |6 h, 3 h
+|The most frequent fault on modern turbines: about twice a year. One visit
+usually fixes it.
 
-|MTTR
-|Mean Time To Repair — one part's own average fix time (the Keypad's
-Fixed 12 h *is* its MTTR)
+|Converter |Exponential, 8,800 h |12 h, 6 h
+|Power-module faults. Replacement modules are on site.
 
-|MTBF
-|Mean Time Between Failures — MTTF + MTTR for one repaired part, so
-it only equals MTTF when repair is instant
+|Control_System |Exponential, 6,000 h |3 h, 2 h
+|Many faults clear with a reset.
+
+|Yaw_System |Exponential, 22,000 h |16 h, 8 h
+|The motors and brakes that turn the turbine into the wind.
+
+|Generator |Weibull, shape 1.3, scale 90,000 h |120 h, 48 h
+|Rare, but a rewind or a change is a large job.
+
+|Gearbox |Weibull, shape 2.5, scale 70,000 h |240 h, 72 h
+|Wears out. A new gearbox almost never fails in its first year.
+
+|Main_Bearing |Weibull, shape 2.0, scale 150,000 h |200 h, 60 h
+|Wears out slowly.
 |===
 
-The system's MTBDE is *not* the smallest component's MTBF, and it is
-not their sum either — it depends on the whole diagram (series parts
-each contribute a chance to bring the system down; redundant parts
-mostly don't). Reach for the exact formulas in the
-xref:formulas:formulas.adoc[Formulas quick reference] rather than
-guessing from a part's datasheet number.
+The model runs for **one year (8,760 h)** with **1,000 trials**. Each trial
+is one possible first year of the turbine. RAPTOR Studio calls a trial a
+*run*.
 
-.Limits of this model
+==== Run the model
+
+Press kbd:[F5], or select *Simulate → Run*. Read these cards on the
+*Overview* tab:
+
+image::turbine-results.png[Turbine1 results: availability about 0.995 and about 4.9 stops a year]
+
+[cols="3,2,5",options="header"]
+|===
+|Card |Value |Meaning
+|Availability |about 0.995 |The turbine can generate for 99.5 % of the
+year. It is down about 40 hours.
+|System Failures |about 4.9 |The turbine stops about 5 times a year.
+|MDT |about 8 h |The *mean down time*: the average length of one stop.
+|Reliability |about 0.00 |Almost no turbine runs a whole year without a
+stop.
+|===
+
+A reliability near zero looks alarming, but it is correct. A turbine that
+stops five times a year for 8 hours each time is a good turbine. A fire
+alarm that fails five times a year is not. Choose the measure that fits the
+question.
+
+The Overview also shows *MTBM* and *MMT*. They describe maintenance, and you
+meet them in <<ch-pm>>.
+
+==== Check it by calculation
+
+When each part is down only a small fraction of the time, the downtimes of
+parts in series add. For each part:
+
+****
+downtime a year = failures a year × MTTR
+****
+
+[cols="3,2,2,2",options="header"]
+|===
+|Block |Failures a year |MTTR (h) |Downtime a year (h)
+|Pitch_System |8,760 ÷ 4,400 = 1.99 |6 |12
+|Converter |1.00 |12 |12
+|Control_System |1.46 |3 |4
+|Yaw_System |0.40 |16 |6
+|Generator, Gearbox, Main_Bearing |about 0.06 together |120 to 240 |8
+|*Turbine* |*about 4.9* | |*about 42*
+|===
+
+Availability ≈ 1 − 42 ÷ 8,760 = **0.995**. MDT ≈ 42 ÷ 4.9 ≈ 8.6 h. The
+simulation agrees. The MDT card shows a little less, because it averages
+the MDT of each run.
+
+Look at the last column. The pitch system fails twice as often as the
+converter, but a converter repair takes twice as long. So the two cause the
+same downtime. *Downtime is frequency × duration.* The part that fails most
+often is not always the part that matters most.
+
+==== Answer the owner's first question
+
+If you guessed 99.5 %, you were right for this model. Real turbines usually
+reach about 97 %. The difference is the time that this model leaves out:
+waiting for a spare part, for a crane, for a technician who is busy at
+another turbine, or for the wind to drop. <<ch-sparing>>
+adds spares and repair crews. A model with only the hands-on repair time gives an upper
+limit.
+
+=== Part 2: the farm
+
+==== Open the model
+
+Open `models/WindFarm1.rbds` and save a copy.
+
+opsmodel:WindFarm1[]
+
+image::windfarm-diagram.png[The farm: grid connection, transformer, two feeders of six turbines each, and the 9-of-12 node before End]
+
+Read the diagram from Start to End:
+
+* *Grid_Connection* and *Substation_TX* (the transformer) are in series. If
+  either fails, the whole farm stops.
+* The *Busbar* node splits the path to *Feeder_A* and *Feeder_B*.
+* The nodes *Turbines_A* and *Turbines_B* each split one feeder to its six
+  turbines.
+* Each turbine, *T01* to *T12*, is a hierarchy. Double-click *T01*: it holds
+  the same seven parts as Turbine1. Select *Home* to go back.
+* All 12 turbines join at the node *Farm_9_of_12*, a k-of-n node with k = 9.
+  In this model the farm is *available* while at least 9 turbines can send
+  power to the grid.
+
+A turbine can send power only if its feeder works. So when a feeder fails,
+six turbines are cut off and the farm has an outage.
+
 [NOTE]
 ====
-This model assumes a repair technician (or a replacement keypad) is
-available the instant a part fails — there is no queue, no waiting for
-a busy crew, no competition with other machines in the corridor for
-the same spare part. <<ch-sparing>> starts to relax that assumption by
-giving a part its own private stock of spares; a shared repair crew or
-a shared spares warehouse across many machines needs the Resource
-pooling this book only mentions in passing.
+"9 of 12" is a simple definition for teaching. Real availability contracts,
+for example those based on IEC 61400-26, average the time or the energy over
+all turbines. They usually do not count grid outages against the owner.
+<<ch-capacity>> measures energy.
 ====
 
-=== Check yourself
-
-[cols="1,4"]
+[cols="3,3,3,6",options="header"]
 |===
-|1 |Availability is 0.97 for a 8760-hour year. Roughly how many hours
-was the machine down?
-|2 |Why is reliability the wrong headline number here?
-|3 |Which repair in this model is deterministic, and how do you know
-from the table?
+|Block |Failure law |Repair: mean, sd |Why
+
+|Grid_Connection |Exponential, 4,400 h |4 h, 3 h
+|About two network outages a year, outside the owner's control.
+
+|Substation_TX |Exponential, 260,000 h |1,000 h, 300 h
+|A major fault about once in 30 years. A repair in place, or a loan unit
+from a utility pool, takes about six weeks. A new transformer takes a year
+or more.
+
+|Feeder_A, Feeder_B |Exponential, 35,000 h |48 h, 24 h
+|A cable or switchgear fault: find it, dig, make a new joint, test.
+
+|Seven parts in each turbine |As in Turbine1 |As in Turbine1
+|The same turbine, twelve times.
 |===
 
-.Answers
-[%collapsible]
-====
-. About 260 hours (3% of 8760).
-. Because the machine is repaired and will surely fail sometime in a
-   year; the useful question is what fraction of time it works.
-. The Keypad: its repair is *Fixed*, one number, 12 hours, no spread.
-====
+==== Run the model
 
-=== Exercise
+Press kbd:[F5] and read the Overview:
 
-Buy a spare keypad so repairs take 2 hours instead of 12: change the
-Keypad's Repair Param 1 from `12` to `2`. Predict the new availability
-*before* running. Run 100 trials. Was the spare shelf worth it?
+[cols="3,2,5",options="header"]
+|===
+|Card |Value |Meaning
+|Availability |about 0.992 |The farm is available for 99.2 % of the year.
+|System Failures |about 2.5 |About two or three farm outages a year.
+|MDT |about 28 h |The average farm outage.
+|Reliability |about 0.08 |About one year in 12 has no farm outage.
+|===
+
+image::windfarm-results.png[WindFarm1 results on the Overview tab]
+
+The *>* sign on the MDT and MTBDE cards means "a rough estimate". About 8 %
+of the runs had no outage, so they give no value for these cards. The
+section <<ch-repair-mtbde>> explains it.
+
+The sentence above the cards also says that the farm was *degraded* for part
+of the time. That is time when one or more turbines had a stop but the farm
+was still available. The 9-of-12 node lets the farm continue when a few
+turbines stop.
+
+==== Check it by calculation
+
+For a farm outage caused by turbines, four turbines must stop at the same
+time. Each turbine is down only 0.5 % of the time, so that almost never
+happens. The farm's downtime comes from the parts in series and the
+feeders:
+
+[cols="3,2,2,2",options="header"]
+|===
+|Block |Failures a year |MTTR (h) |Downtime a year (h)
+|Grid_Connection |1.99 |4 |8
+|Feeder_A and Feeder_B |0.50 together |48 |24
+|Substation_TX |0.034 |1,000 |34
+|*Farm* |*about 2.5* | |*about 66*
+|===
+
+Availability ≈ 1 − 66 ÷ 8,760 = **0.992**. The simulation agrees.
+
+=== How bad can a bad year be?
+
+Look at the transformer line again. It fails in about one year in 30. But
+when it fails, the farm is down for about six weeks. Those few years hold
+about half of the farm's average downtime.
+
+You can see this in RAPTOR Studio in three places:
+
+* The *Availability* card shows the *min*: the worst simulated year.
+* In the *Results* panel, select the *Charts* tab, then *The answer*, then
+  *Chance of reaching a value*. Read across from an availability to the
+  share of years that reached it.
+* *Run-to-run outcome*, in the same group, shows one dot for each year.
+
+With the 1,000 trials in the file:
+
+[cols="3,2",options="header"]
+|===
+|Measure over the simulated years |Value
+|Average availability |about 0.992 (about 70 h down)
+|Median year (half of the years are better) |about 0.998 (about 15 h down)
+|Years below 0.95 |about 4 in 100
+|Worst year |about 0.75
+|===
+
+So a *typical* year has about 15 hours of farm downtime, much better than
+the average. About one year in 30 is very bad. If the owner pays a penalty
+when a year falls below 95 %, the average hides the risk. Always look at the
+spread, not only at the mean.
+
+The cost of a bad year is easy to estimate. The farm's 43.2 MW produce on
+average about 35 % of that, about 15 MW. A six-week outage loses about
+1,000 h × 15 MW = 15,000 MWh. At $60 per MWh that is about $900,000.
+
+=== Change one thing: a spare transformer
+
+A spare transformer on the site costs a lot of money. With a spare, the
+repair is a swap: move, connect, fill with oil and test. That takes about
+10 days (240 h).
+
+Rare events need many trials, so use 10,000 trials for this exercise. A run
+takes about a minute.
+
+. In the *Run* panel (the *Run* tab at the bottom), set *Trials* to
+  **10000**. Run the model and note the results.
+. Select *Clear Results* on the *Results* tab of the ribbon, so that you can
+  edit the model.
+. Select *Substation_TX*. On the *Repair* tab of the *Inspector*, set *Mean*
+  to **240** and *Standard Dev* to **72**.
+. Run the model again. Compare the Availability card, its *min* and the
+  *Chance of reaching a value* chart.
+. Now try the opposite. No loan unit is available, and a repair takes
+  **2,000 h**, standard deviation **600 h**. Run again.
+. Set the repair back to **1,000 h** and **300 h**, and *Trials* back to
+  **1000**.
 
 .Answer
 [%collapsible]
 ====
-Availability rises to roughly 0.985–0.99. The keypad's share
-of downtime shrinks by a factor of 6, so MDT drops from about 7 hours
-to about 4 and the machine sells soda nearly all year.
+With 10,000 trials:
+
+[cols="3,2,2,2,2",options="header"]
+|===
+|Transformer repair
+|Average availability
+|Average downtime a year
+|Years below 0.95
+|Worst year
+
+|1,000 h (repair in place or loan unit)
+|about 0.993
+|about 65 h
+|about 3 in 100
+|about 0.68
+
+|240 h (spare on site)
+|about 0.995
+|about 40 h
+|about 2 in 1,000
+|about 0.92
+
+|2,000 h (no loan unit)
+|about 0.989
+|about 95 h
+|about 3 in 100
+|about 0.42
+|===
+
+The spare reduces the average downtime by about 25 hours a year. That is
+about 380 MWh, or about $23,000 a year at $60 per MWh. As an average, it
+does not pay for a transformer. But the spare almost removes the bad years.
+It protects against a loss of about $900,000 in one year. A spare is
+insurance against the bad year, and the average availability does not show
+its value. <<ch-cost>> puts all of this in money.
 ====
+
+.Limits of this model
+[NOTE]
+====
+* *No waiting.* Every repair starts at once, with a technician, a spare and
+  good weather. <<ch-sparing>> adds the waiting.
+* *Time, not energy.* The farm is "available" while 9 turbines can export.
+  A stop when there is no wind costs no energy. A year with one turbine
+  always down counts as fully available. <<ch-capacity>> measures energy.
+* *Grid outages count.* Real contracts usually exclude them.
+* *Independent failures.* This model does not include a storm that stops
+  several turbines and a feeder at the same time, or a turbine fault that
+  trips its whole feeder.
+* *One-year window.* A transformer failure late in the year continues into
+  the next year. Each run stops at hour 8,760, so the model does not count
+  that part of the outage.
+* *Rare events.* The transformer fails in only about 30 of 1,000 simulated
+  years. Results that depend on it need many trials.
+====
+
+=== Check your understanding
+
+. A pump has a mean life of 2,000 h and an MTTR of 20 h. What is its
+  availability? About how many hours a year is it down?
+. A turbine has a reliability of 0.00 for one year and an availability of
+  0.995. Is it a bad turbine? Explain.
+. In Turbine1, which two parts cause the most downtime? Why is the pitch
+  system not alone at the top, although it fails most often?
+. Why does the farm almost never have an outage because of the turbines,
+  although each turbine stops about five times a year?
+. The repair law of a part has a mean of 10 h. Is a 10 h repair the most
+  common repair time? Explain.
+. *In the tool:* set the Grid_Connection's mean life to **2,200 h** (four
+  outages a year). Predict the change in farm availability, then run. Set it
+  back to 4,400 h afterwards.
+
+.Answers
+[%collapsible]
+====
+. A = 2,000 ÷ 2,020 = 0.990. It is down 8,760 × 20 ÷ 2,020 ≈ 87 hours a
+  year.
+. No. Reliability asks whether it runs the whole year without a stop. With
+  about five stops a year, it almost never does. Availability asks for what
+  fraction of the year it works: 99.5 %. For a repaired system,
+  availability is usually the measure that matters.
+. The pitch system and the converter, about 12 hours each. The pitch system
+  fails twice as often, but a converter repair takes twice as long.
+  Downtime is frequency × duration.
+. The farm needs 9 of 12 turbines. A turbine is down only 0.5 % of the time,
+  so four turbines down at the same time is very rare. The k-of-n node lets
+  the farm continue when a few turbines stop.
+. No. The lognormal law has a long tail to the right. Most repairs are
+  shorter than the mean, and a few long repairs pull the mean up.
+. The grid then causes about 8 more hours of downtime a year: about 2 more
+  outages of 4 h. Availability falls by about 0.001. With 1,000 trials,
+  that change is near the sampling noise. <<ch-trials>> shows how to tell a
+  real change from noise.
+====
+
+=== Going further
+
+[[ch-repair-mtbde]]
+==== Time between outages: MTBDE
+
+The *MTBDE* card gives the *mean time between downing events*: the working
+time between outages. RAPTOR Studio calculates it in each run and then
+averages the runs. That average is too high when outages are rare:
+
+* A run with one outage near its start scores almost the whole year.
+* A run with no outage has no "time between outages". It counts its whole
+  length, and the card shows a *>* sign.
+
+The sentence above the cards gives a better estimate: "roughly once every …
+hours of working time". It divides all the working time by all the
+outages, over all the runs. For WindFarm1 it is about 3,500 h, close to the
+calculation 8,760 ÷ 2.5. The MTBDE card shows about 4,700 h.
+
+To measure the time to an outage directly, in the *Run* panel set *Stop at*
+to **System failures** after **1**. Each run then continues until the first
+outage. This is a *failure-truncated* run. A run that stops at a fixed time
+is *time-truncated*. <<ch-trials>> returns to both.
+
+==== Block Defaults
+
+Every new block takes its laws from the *Block Defaults*. When most parts of
+a new model share a repair law, set it once in *Block Defaults…* before you
+add the blocks. Then change only the exceptions.
+
+==== From the command line
+
+[source,bash]
+----
+raptor run models/WindFarm1.rbds --metrics Availability,MDT,System_Failures
+raptor run models/WindFarm1.rbds --runs 10000 -j 8 --set 'block:Substation_TX.repair_params=240,72'
+raptor run models/WindFarm1.rbds --stop failures=1 --metrics MTBDE
+----
+
+The second command changes one value for that run only, without changing
+the file, and uses 8 processor cores. The third command is the
+failure-truncated run.
 
 === What you learned
 
-* A repair distribution turns a one-death story into a break–fix loop.
-* Availability measures time-working fraction; reliability measures
-  no-break-at-all odds.
-* MTBDE and MDT split the problem into "fails too often" versus
-  "stays down too long".
+* A repaired part has a failure law and a repair law. Repair times usually
+  have a long tail: most are short, and a few are very long.
+* Availability is the fraction of time that a system works. For one part,
+  the inherent availability is MTTF ÷ (MTTF + MTTR).
+* For a repaired system, a reliability near zero can be normal. Use the
+  measure that answers the question.
+* Downtime is frequency × duration.
+* A rare, long failure can be half of the average downtime and all of the
+  bad years. Look at the spread, not only at the mean.
 
-Next chapter: how many trials make a number you can trust.
+Next chapter: new turbines start with no wear. The first years of a farm
+look better than the years that follow. <<ch-transients>> shows how to
+measure a farm that has settled.

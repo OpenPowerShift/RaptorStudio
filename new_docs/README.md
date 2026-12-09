@@ -119,6 +119,8 @@ as "about", never as exact:
 |---|---|---|
 | Lantern1 | reliability @48 h | ≈ 0.38 |
 | Gauge1 | reliability @2160 h (1000 runs) | ≈ 0.73 (exact 0.750) |
+| Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
+| WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |
 | Espresso1 | reliability @500 h | ≈ 0.36 |
 | EspressoDep1 | reliability @500 h | ≈ 0.21 (collapses to the single-pump figure — see ch-dependency) |
 | Drone1 | reliability @48 h | ≈ 0.59 |

@@ -99,7 +99,7 @@ def _seeds(rbd: Any, parent: int, members: dict[str, list[dict]]
 
 
 def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
-                    direction: str) -> int:
+                    direction: str, max_columns: int | None = None) -> int:
     from raptor.core.fileio.legacy_layout import layout_container_positions
     keys = {(kind, _int(row.get("ID")))
             for kind, rows in members.items() for row in rows}
@@ -108,7 +108,7 @@ def _relayout_level(rbd: Any, parent: int, members: dict[str, list[dict]],
     starts, pins = _seeds(rbd, parent, members)
     pos = layout_container_positions(
         keys, _edges(rbd, parent), starts, pins=pins,
-        direction=direction, auto_compact=True)
+        direction=direction, auto_compact=True, max_columns=max_columns)
     by_kind = {kind: {_int(r.get("ID")): r for r in rows}
                for kind, rows in members.items()}
     for key, (x, y) in pos.items():
@@ -135,7 +135,8 @@ def _convert(rbd: Any, *, dry_run: bool) -> dict[str, int]:
 
 
 def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
-                force: bool = False) -> dict[str, int]:
+                force: bool = False,
+                max_columns: int | None = None) -> dict[str, int]:
     """Put the model on the fixed grid, in place.
 
     By default the drawing is kept: positions are converted to the fixed
@@ -150,6 +151,10 @@ def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
     (only meaningful with `relayout`): running a folder twice used to treat
     the fixed transform as an "old" one and move coordinate notes again on
     every pass.
+
+    `max_columns` (only with `relayout`) is Auto Layout's *Max band*: the
+    most series elements in one band before a new band starts. None keeps
+    the automatic band width.
     """
     if is_migrated(rbd) and not force:
         return {"levels": 0, "elements": 0}
@@ -173,7 +178,7 @@ def migrate_rbd(rbd: Any, *, relayout: bool = False, dry_run: bool = False,
         if direction not in ("LR", "RL", "TB", "BT"):
             direction = "LR"
         counts["elements"] += _relayout_level(
-            rbd, parent, members, direction)
+            rbd, parent, members, direction, max_columns)
         counts["levels"] += 1
     if dry_run:
         return counts
