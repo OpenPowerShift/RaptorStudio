@@ -166,6 +166,16 @@ demand failures → phasing → automation → model management.
   - ch-capstone-flight still says dependencies are all-or-nothing (false)
     and refers to the old pumps; ch06-many-trials and ch-exact still cite
     Espresso1 as from chapter 2; gen_models.py comments on 100 % Idle.
+- 2026-12-09: ch-voting rewritten around Quad1 / Hexa1 / Octo1 (survey
+  company, losses per 1,000 flights). Follow-ups noted:
+  - Code: Duplicate in Parallel's form writes its own k (of the copies
+    only) onto the reused join node, so a 5-of-6 node becomes 1/8. It
+    should keep the node's k or ask for the node's new k.
+  - Stale references to the old drone or van vote: ch00-welcome ("a
+    delivery drone"), ch13-weaklink (3-of-4 van flats), ch10-hierarchy,
+    ch14-capstone, ch-capstone-flight and ch-events.
+  - The ch-voting Q2 (2 of 3 gauges, 0.914) is the hand check that
+    ch-hierarchy (4a) should confirm in the tool.
 
 ## 6. Engineering constraints
 
