@@ -101,11 +101,17 @@ def _how_often_down(per_run: float) -> str:
     that rounds to 2 or more: 0.7 a run read "about once every 1 runs"."""
     every_n = round(1 / per_run)
     if every_n >= 2:
-        return f"about once every {every_n:,} runs"
+        return i18n.tr("about once every {count:,} runs").format(
+            count=every_n)
     count = _fmt_count(per_run)
     if count == "1":
-        return "about once per run"
-    return f"about {count} times per run"
+        return i18n.tr("about once per run")
+    return i18n.tr("about {count} times per run").format(count=count)
+
+
+def _min_max_text(low: str, high: str) -> str:
+    """The card's min/max line, with the two labels translated."""
+    return i18n.tr("min {low} · max {high}").format(low=low, high=high)
 
 
 def _pooled_time_between_downings(data) -> float | None:
@@ -935,7 +941,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                         reason = ("some runs produced no value for this "
                                   "measure, so the true value is at least "
                                   "this large.")
-                    item.setToolTip(_GT_NOTE + "\n\n" + reason)
+                    item.setToolTip(
+                        i18n.translate_source(_GT_NOTE) + "\n\n"
+                        + i18n.translate_source(reason))
         # A long table (one row per block in a big model) can be filtered
         # by column; a short one is read at a glance and gets no bar. The
         # bar also composes with the hierarchy scope, so its own passes
@@ -1179,7 +1187,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         m = re.match(r"Results from (\d+) runs? of sim time ([\d.]+)", line)
         if m:
             runs = int(m.group(1))
-            unit = f" {self._units}" if self._units else ""
+            unit = (f" {i18n.translate_unit(self._units)}"
+                    if self._units else "")
             # The report line quotes the CONFIGURED term condition. A run
             # terminated early (Step ▸ Terminate) simulated less, so use
             # the per-run ending time when the run data carries it.
@@ -1188,17 +1197,23 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     else self._report_data)
             times = [d.ending_sim_time for d in rows
                      if getattr(d, "ending_sim_time", None)]
+            run_phrase = (
+                i18n.tr("{count} run").format(count=f"{runs:,}")
+                if runs == 1 else
+                i18n.tr("{count} runs").format(count=f"{runs:,}"))
             if times and max(times) - min(times) < 1e-9:
                 shown = _pfmt(times[0], "num")
-                line = (f"{runs:,} run{'s' if runs != 1 else ''} of "
-                        f"{shown}{unit} each")
+                line = i18n.tr("{runs} of {time}{unit} each").format(
+                    runs=run_phrase, time=shown, unit=unit)
             elif times:
                 shown = _pfmt(sum(times) / len(times), "num")
-                line = (f"{runs:,} run{'s' if runs != 1 else ''}, "
-                        f"{shown}{unit} each on average")
+                line = i18n.tr(
+                    "{runs}, {time}{unit} each on average").format(
+                        runs=run_phrase, time=shown, unit=unit)
             else:
-                line = (f"{runs:,} run{'s' if runs != 1 else ''} of "
-                        f"{_pfmt(m.group(2), 'num')}{unit} each")
+                line = i18n.tr("{runs} of {time}{unit} each").format(
+                    runs=run_phrase, time=_pfmt(m.group(2), 'num'),
+                    unit=unit)
         hdr = QLabel(line)
         hdr.setObjectName("SectionTitle")
         hdr.setWordWrap(True)
@@ -1232,7 +1247,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         Raptor 7), under the Summary table,
         once each (the builder emits one per measure row)."""
         for note_text in dict.fromkeys(self._notes):
-            note = QLabel(note_text)
+            note = QLabel(i18n.translate_source(note_text))
             note.setObjectName("SectionNote")
             note.setWordWrap(True)
             v.addWidget(note)
@@ -2279,8 +2294,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
         self._run_selector.blockSignals(True)
         self._run_selector.clear()
-        self._run_selector.addItems([f"Run {i + 1}"
-                                     for i in range(len(event_logs))])
+        self._run_selector.addItems(
+            [i18n.tr("Run {number}").format(number=i + 1)
+             for i in range(len(event_logs))])
         self._run_selector.blockSignals(False)
 
         # Event Log tab: explain an empty tab when the run(s) carried no
@@ -2455,35 +2471,52 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 bits.append(i18n.tr("{n:,} trials").format(n=trials))
         if m.get("termination_type"):
             cond = m.get("term_condition")
-            bits.append(f"stop: {m['termination_type']}"
-                        + (f" at {cond:g}" if isinstance(cond, (int, float))
-                           else ""))
+            if isinstance(cond, (int, float)):
+                bits.append(i18n.tr("stop: {what} at {value}").format(
+                    what=m["termination_type"], value=f"{cond:g}"))
+            else:
+                bits.append(i18n.tr("stop: {what}").format(
+                    what=m["termination_type"]))
         if m.get("analyses"):
-            bits.append("analyses: " + ", ".join(m["analyses"]))
+            bits.append(i18n.tr("analyses: {what}").format(
+                what=", ".join(m["analyses"])))
         if m.get("streams"):
-            # one core and several give different, equally valid numbers
-            bits.append(f"{m['streams']} streams")
+            # one core and several give different, equally valid numbers;
+            # the manifest stores "sequential"/"independent" instead.
+            streams = m["streams"]
+            if streams == "sequential":
+                bits.append(i18n.tr("sequential streams"))
+            elif streams == "parallel":
+                bits.append(i18n.tr("parallel streams"))
+            else:
+                bits.append(i18n.tr("{count} streams").format(count=streams))
         if m.get("seed"):
-            bits.append(f"seed {m['seed']}")
+            bits.append(i18n.tr("seed {seed}").format(seed=m["seed"]))
         record = m.get("recording") or {}
         if record:
             on = [k for k in ("event_log", "ao_plot", "capacity_plot",
                               "cost_plot") if record.get(k)]
             if on:
-                bits.append("recorded: " + ", ".join(on))
-        line = "  ·  ".join(bits) if bits else "run settings recorded"
+                bits.append(i18n.tr("recorded: {what}").format(
+                    what=", ".join(on)))
+        line = "  ·  ".join(bits) if bits else i18n.tr("run settings recorded")
         if m.get("model_hash"):
-            line += f"   (model {m['model_hash']}"
             if m.get("digest"):
-                line += f", run {m['digest']}"
-            line += ")"
+                line += i18n.tr("   (model {model}, run {run})").format(
+                    model=m["model_hash"], run=m["digest"])
+            else:
+                line += i18n.tr("   (model {model})").format(
+                    model=m["model_hash"])
         lbl.setText(line)
         lbl.setVisible(True)
-        tip = [f"model: {m.get('model_name', '?')}"]
+        tip = [i18n.tr("model: {name}").format(
+            name=m.get('model_name', '?'))]
         if m.get("engine_version"):
-            tip.append(f"engine: {m['engine_version']}")
+            tip.append(i18n.tr("engine: {version}").format(
+                version=m['engine_version']))
         if m.get("seed_strategy"):
-            tip.append(f"seeds: {m['seed_strategy']}")
+            tip.append(i18n.tr("seeds: {strategy}").format(
+                strategy=m['seed_strategy']))
         if m.get("streams"):
             from raptor.api.run import streams_note
             tip.append(streams_note(m))
@@ -2681,7 +2714,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return
 
         u = self._units
-        time_u = f" {u}" if u else ""
+        time_u = f" {i18n.translate_unit(u)}" if u else ""
 
         def stat(field_getter, fmt=_fmt) -> tuple[float | None, float | None, float | None]:
             """(mean, min, max) of a per-run quantity."""
@@ -2746,15 +2779,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # would hide the digits reliability work turns on.
         self._cards["Availability"].set_value(
             probability_text(avail_m),
-            f"min {probability_text(avail_lo)} · "
-            f"max {probability_text(avail_hi)}")
+            _min_max_text(probability_text(avail_lo),
+                          probability_text(avail_hi)))
         # Reliability card: same full-precision treatment as the
         # Availability card.
         if rel_m is not None:
             self._cards["Reliability"].set_value(
                 probability_text(rel_m),
-                f"min {probability_text(rel_lo)} · "
-                f"max {probability_text(rel_hi)}")
+                _min_max_text(probability_text(rel_lo),
+                              probability_text(rel_hi)))
         # the qualifier, and why when planned maintenance took most of it
         self._cards["Reliability"].set_title(
             "Reliability", reliability_note(data, u))
@@ -2766,15 +2799,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # cross-checking, not a headline glance.
         self._cards["MTBDE"].set_value(
             (_fmt_si(mtbde_m) + time_u) if mtbde_m is not None else "N/A",
-            f"min {_fmt_si(mtbde_lo)}{time_u} · "
-            f"max {_fmt_si(mtbde_hi)}{time_u}"
+            _min_max_text(f"{_fmt_si(mtbde_lo)}{time_u}",
+                          f"{_fmt_si(mtbde_hi)}{time_u}")
             if mtbde_lo is not None else "N/A",
             censored=bool(mtbde_m is not None and censored(
                 lambda d: d.mtbde, "mtbde_suspected")))
         self._cards["MDT"].set_value(
             (_fmt_si(mdt_m) + time_u) if mdt_m is not None else "N/A",
-            f"min {_fmt_si(mdt_lo)}{time_u} · "
-            f"max {_fmt_si(mdt_hi)}{time_u}"
+            _min_max_text(f"{_fmt_si(mdt_lo)}{time_u}",
+                          f"{_fmt_si(mdt_hi)}{time_u}")
             if mdt_lo is not None else "N/A",
             censored=bool(mdt_m is not None and censored(lambda d: d.mdt)))
         self._cards["MTBM"].set_value(
@@ -2785,7 +2818,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             (_fmt_si(mmt_m) + time_u) if mmt_m is not None else "N/A")
         self._cards["System_Failures"].set_value(
             _fmt_count(fails_m),
-            f"min {fails_lo:,.0f} · max {fails_hi:,.0f}")
+            _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}"))
 
         from raptor.gui.ui.result_change import figure
         avail_key = "Dependability" if use_dependability else "Availability"
@@ -2834,16 +2867,23 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
 
         _unit_note = f" ({u})" if u else ""
         sim_time = _mean([d.ending_sim_time for d in data])
-        time_phrase = (f" Each run simulated {_fmt(sim_time)}{time_u}."
-                       if sim_time else "")
-        runs = f"{len(data)} run{'s' if len(data) != 1 else ''}"
+        time_phrase = (
+            i18n.tr("Each run simulated {time}{unit}.").format(
+                time=_fmt(sim_time), unit=time_u) if sim_time else "")
+        runs = (i18n.tr("{count} run").format(count=len(data))
+                if len(data) == 1 else
+                i18n.tr("{count} runs").format(count=len(data)))
         if y and y > 0:
-            parts = [f"Across {runs}, the system was fully working {_pct(g)} of the "
-                     f"time, still partially working but degraded {_pct(y)}, and "
-                     f"completely down {_pct(r)}."]
+            parts = [i18n.tr(
+                "Across {runs}, the system was fully working {green} of the "
+                "time, still partially working but degraded {yellow}, and "
+                "completely down {red}.").format(
+                    runs=runs, green=_pct(g), yellow=_pct(y), red=_pct(r))]
         else:      # "degraded 0.0 %" on a model with no degraded state
-            parts = [f"Across {runs}, the system was working {_pct(g)} of the time "
-                     f"and completely down {_pct(r)}."]
+            parts = [i18n.tr(
+                "Across {runs}, the system was working {green} of the time "
+                "and completely down {red}.").format(
+                    runs=runs, green=_pct(g), red=_pct(r))]
         if fails_m and fails_m > 0:
             how_often = _how_often_down(fails_m)
             # Pooled over the runs: the MTBDE card's mean is a lower bound
@@ -2853,15 +2893,20 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             between = ""
             if pooled:
                 every = f"{pooled:,.0f}" if pooled >= 100 else _fmt(pooled)
-                between = f" — roughly once every {every}{time_u} of working time"
-            parts.append(f"It went fully down {how_often}{between}.")
+                between = i18n.tr(
+                    " — roughly once every {every}{unit} of working time"
+                ).format(every=every, unit=time_u)
+            parts.append(i18n.tr("It went fully down {how}{between}.").format(
+                how=how_often, between=between))
         elif fails_m == 0:
-            parts.append("It never went fully down in any run.")
-        parts.append(time_phrase)
+            parts.append(i18n.tr("It never went fully down in any run."))
+        if time_phrase:
+            parts.append(time_phrase)
         rel = _mean([d.reliability for d in data])
         if rel is not None and rel > 0:
-            parts.append(f"Runs with no system failure (reliability): "
-                         f"{rel * 100:.1f}%.")
+            parts.append(i18n.tr(
+                "Runs with no system failure (reliability): {percent}%."
+            ).format(percent=f"{rel * 100:.1f}"))
         self._summary_sentence.setText(" ".join(parts))
 
         for d in data:
@@ -2919,22 +2964,25 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                    "failed": c["result_red"]}
         widths = {"operating": g / total, "degraded": y / total,
                   "failed": r / total}
-        meanings = {"operating": "Fully working", "degraded": "Degraded",
-                    "failed": "Fully down"}
-        suffix = " (mission time)" if mission else ""
+        meanings = {"operating": i18n.tr("Fully working"),
+                    "degraded": i18n.tr("Degraded"),
+                    "failed": i18n.tr("Fully down")}
+        suffix = i18n.tr(" (mission time)") if mission else ""
         for key, frac in widths.items():
             seg = segments[key]
             seg.setStyleSheet(
                 f"QFrame#{bar_object}_{key} {{ background: {colours[key]};"
                 f" border: none; border-radius: 3px; }}")
-            seg.setToolTip(
-                f"{meanings[key]}{suffix}: {frac * 100:.1f}% of the time")
+            seg.setToolTip(i18n.tr(
+                "{state}{suffix}: {percent}% of the time").format(
+                    state=meanings[key], suffix=suffix,
+                    percent=f"{frac * 100:.1f}"))
             layout.setStretchFactor(seg, max(1, round(frac * 200)))
             seg.setVisible(frac > 0.0005)
         legend_texts = {
-            "green": f"■ Fully working — {_pct_short(g)}",
-            "yellow": f"■ Degraded — {_pct_short(y)}",
-            "red": f"■ Fully down — {_pct_short(r)}",
+            "green": f"{meanings['operating']} — {_pct_short(g)}",
+            "yellow": f"{meanings['degraded']} — {_pct_short(y)}",
+            "red": f"{meanings['failed']} — {_pct_short(r)}",
         }
         legend_colours = {"green": colours["operating"],
                           "yellow": colours["degraded"],
@@ -2947,7 +2995,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # contrast for readable text.
             lbl.setText(
                 f"<span style='color:{legend_colours[key]}'>&#9632;</span>"
-                f" {html.escape(text.split(chr(32), 1)[1])}")
+                f" {html.escape(text)}")
             # No `background: transparent` here (see _update_status_
             # summary in main_window.py: an unscoped background
             # declaration on a widget also paints the tooltip window
@@ -2996,13 +3044,16 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._run_selector.blockSignals(True)
         self._run_selector.clear()
         self._run_selector.addItems(
-            [f"Run {i + 1}" for i in range(count)] +
-            ([f"…{total_runs - count} more"] if count < total_runs else []))
+            [i18n.tr("Run {number}").format(number=i + 1)
+             for i in range(count)] +
+            ([i18n.tr("…{count} more").format(count=total_runs - count)]
+             if count < total_runs else []))
         self._run_selector.blockSignals(False)
         self._run_selector.setCurrentIndex(max(0, count - 1))
         self._statusbar_hint = (
-            f"Run {count} of {total_runs} complete" if count < total_runs
-            else "Complete")
+            i18n.tr("Run {count} of {total} complete").format(
+                count=count, total=total_runs) if count < total_runs
+            else i18n.tr("Complete"))
         # Only the newest completed run's log is shown; the selector keeps
         # the earlier ones reachable.
         self._log_model.set_lines(logs_so_far[-1] if logs_so_far else [])

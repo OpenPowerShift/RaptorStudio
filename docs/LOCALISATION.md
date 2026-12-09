@@ -75,6 +75,14 @@ left as written rather than half-substituted.
   view/backstage, Preferences, About/Issues/dialogs, import/export, pools,
   phases, Run panel, Inspector, results tabs, menus, buttons, tooltips and
   status messages. The source stays English.
+- Runtime-generated chrome is catalogued too: the Backstage tips and
+  example descriptions; the Results summary paragraph, metric cards and
+  health legend; the Final Results heading and notes; the Drivers
+  headings and footer; the Event Log headers and run selector; the
+  status-bar cores chip and run clock; and the Failure Effects section
+  headings and help. These are built from `i18n.tr` templates or from
+  sources listed in `i18n.dynamic_sources()`, so a catalogue can translate
+  them without a widget-tree pass.
 - Preference: **Appearance ▸ Language**, `System language` or a shipped
   catalogue. A change applies on the next launch; the label includes the
   translated/total count whenever a catalogue is partial, so partial work
@@ -130,9 +138,12 @@ catalogue entry for a numerus message needs `<numerusform>` children.
 
 ## Remaining gaps
 
-- F-strings with runtime values (file names, counts, element names) are not
-  translated as whole sentences; their fixed parts are not substituted.
-  A catalogue entry exists for the static form of common status messages.
+- F-strings with runtime values (file names, counts, element names) are
+  translated only where the GUI composes the sentence from a catalogued
+  template (`i18n.tr("{count} runs...")`, `i18n.translate_source()` for a
+  dynamic source). Text the engine or API writes itself — report row
+  labels, Advisor findings, engine state values, manifest keys such as
+  `event_log` — stays English.
 - Dynamic data displayed in a label that exactly matches a UI source string
   can be translated by the tree pass (for example a block named "Model");
   this is rare and harmless, but it is why the pass only runs once per

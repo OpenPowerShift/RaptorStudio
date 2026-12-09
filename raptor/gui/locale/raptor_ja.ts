@@ -2021,6 +2021,10 @@
       <translation>アニメーションはオフです — 実行はフルスピードで進みます</translation>
     </message>
     <message>
+      <source>Stopping ({threads})</source>
+      <translation>停止中（{threads}）</translation>
+    </message>
+    <message>
       <source>Simulation Failed</source>
       <translation>シミュレーション失敗</translation>
     </message>
@@ -2049,6 +2053,14 @@
       <translation>速度：最大</translation>
     </message>
     <message>
+      <source>Paused ({threads})</source>
+      <translation>一時停止中（{threads}）</translation>
+    </message>
+    <message>
+      <source>Running ({threads})</source>
+      <translation>実行中（{threads}）</translation>
+    </message>
+    <message>
       <source>Out of Disk Space</source>
       <translation>ディスク容量不足</translation>
     </message>
@@ -2059,6 +2071,10 @@
     <message>
       <source>Stopped before any run completed — no results</source>
       <translation>実行が 1 つも完了しないうちに停止しました — 結果はありません</translation>
+    </message>
+    <message>
+      <source>{now} of {pool} cores</source>
+      <translation>{pool} コア中 {now} コア</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
@@ -2191,6 +2207,10 @@
     <message>
       <source>Today %1</source>
       <translation>今日 %1</translation>
+    </message>
+    <message>
+      <source>its shortcut</source>
+      <translation>ショートカット</translation>
     </message>
     <message>
       <source>Trials (replications) at every point</source>
@@ -4189,8 +4209,68 @@
       <translation>レイアウトをリセットしました</translation>
     </message>
     <message>
+      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
+      <translation>対角線から離れているほど、ダウンタイムが実際のエネルギー損失を過大または過小に評価していることを示します。</translation>
+    </message>
+    <message>
+      <source>Where the downtime goes</source>
+      <translation>ダウンタイムの内訳</translation>
+    </message>
+    <message>
+      <source>What starts the outages (share of system downtime)</source>
+      <translation>停止事象の発生源（システムダウンタイム占有率）</translation>
+    </message>
+    <message>
+      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
+      <translation>期間ごとの推移：悪い期間の姿（線 = 典型値、帯 = 10 回中 8 回と 10 回中 9 回、点 = 最悪値）</translation>
+    </message>
+    <message>
+      <source>share of downtime →</source>
+      <translation>ダウンタイム占有率 →</translation>
+    </message>
+    <message>
+      <source>share of lost capacity →</source>
+      <translation>容量損失の割合 →</translation>
+    </message>
+    <message>
+      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
+      <translation>停止事象の形態（発生元 → 次 → 次。高さ = ダウンタイム占有率）</translation>
+    </message>
+    <message>
+      <source>Who loses the capacity, not just the uptime</source>
+      <translation>稼働時間だけでなく、容量を失うのは誰か</translation>
+    </message>
+    <message>
+      <source>share of the lost flow</source>
+      <translation>損失フローの占有率</translation>
+    </message>
+    <message>
+      <source>some of it lost through blocks that depend on it</source>
+      <translation>依存するブロック経由で失われた分</translation>
+    </message>
+    <message>
+      <source>shared in proportion among the failed elements</source>
+      <translation>故障した要素間で比例配分</translation>
+    </message>
+    <message>
+      <source>each element's own effect</source>
+      <translation>各要素自身の影響</translation>
+    </message>
+    <message>
+      <source>all to the first element to fail</source>
+      <translation>最初に故障した要素にすべて</translation>
+    </message>
+    <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>バッチはまだ実行中です。ダウンタイムの要因は各実行が終了するたびに計算され、実行中にここへ順次表示されます。</translation>
+    </message>
+    <message>
+      <source> ({how})</source>
+      <translation>（{how}）</translation>
+    </message>
+    <message>
+      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
+      <translation>{runs} 回の実行・1 回あたり平均 {time} {unit} ダウン、1 回あたり停止 {outages} 回・誤差範囲は ± 2 標準誤差</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -6159,6 +6239,18 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ライブイベントログ</translation>
     </message>
     <message>
+      <source> (finished)</source>
+      <translation>（完了）</translation>
+    </message>
+    <message>
+      <source> (stepping)</source>
+      <translation>（ステップ実行中）</translation>
+    </message>
+    <message>
+      <source>Run {number} of {total}</source>
+      <translation>実行 {number} / {total}</translation>
+    </message>
+    <message>
       <source>Fine Move Up</source>
       <translation>上へ微調整</translation>
     </message>
@@ -6915,6 +7007,10 @@ Continue?</source>
       <translation>実行あたりのダウンタイム</translation>
     </message>
     <message>
+      <source>about once per run</source>
+      <translation>実行あたり約 1 回</translation>
+    </message>
+    <message>
       <source>No results yet — click Run (F5).</source>
       <translation>まだ結果がありません — 実行 (F5) をクリックしてください。</translation>
     </message>
@@ -7003,6 +7099,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>例：Failed、ブロック名…</translation>
     </message>
     <message>
+      <source>about {count} times per run</source>
+      <translation>1 回の実行あたり約 {count} 回</translation>
+    </message>
+    <message>
+      <source>min {low} · max {high}</source>
+      <translation>最小 {low} · 最大 {high}</translation>
+    </message>
+    <message>
       <source>Importance</source>
       <translation>重要度</translation>
     </message>
@@ -7027,8 +7131,36 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>実行マニフェストがありません — この結果セットの設定は記録されていません。</translation>
     </message>
     <message>
+      <source>run settings recorded</source>
+      <translation>実行設定を記録済み</translation>
+    </message>
+    <message>
       <source>Run the simulation to see the summary.</source>
       <translation>シミュレーションを実行すると概要が表示されます。</translation>
+    </message>
+    <message>
+      <source>Fully working</source>
+      <translation>完全稼働</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>劣化</translation>
+    </message>
+    <message>
+      <source>Fully down</source>
+      <translation>完全ダウン</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation>（ミッション時間）</translation>
+    </message>
+    <message>
+      <source>Complete</source>
+      <translation>完了</translation>
+    </message>
+    <message>
+      <source>about once every {count:,} runs</source>
+      <translation>約 {count:,} 回の実行に 1 回</translation>
     </message>
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
@@ -7039,12 +7171,124 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>この実行に表示するイベントはありません。</translation>
     </message>
     <message>
+      <source>sequential streams</source>
+      <translation>順次ストリーム</translation>
+    </message>
+    <message>
+      <source>model: {name}</source>
+      <translation>モデル：{name}</translation>
+    </message>
+    <message>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>各実行のシミュレーション時間は {time}{unit}です。</translation>
+    </message>
+    <message>
+      <source>{count} run</source>
+      <translation>{count} 回の実行</translation>
+    </message>
+    <message>
+      <source>{count} runs</source>
+      <translation>{count} 回の実行</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>どの実行でも完全ダウンは発生しませんでした。</translation>
+    </message>
+    <message>
+      <source>Run {count} of {total} complete</source>
+      <translation>実行 {count} / {total} 完了</translation>
+    </message>
+    <message>
+      <source>{runs} of {time}{unit} each</source>
+      <translation>{runs}・各 {time}{unit}</translation>
+    </message>
+    <message>
+      <source>Run {number}</source>
+      <translation>実行 {number}</translation>
+    </message>
+    <message>
+      <source>analyses: {what}</source>
+      <translation>分析：{what}</translation>
+    </message>
+    <message>
+      <source>parallel streams</source>
+      <translation>並列ストリーム</translation>
+    </message>
+    <message>
+      <source>seed {seed}</source>
+      <translation>シード {seed}</translation>
+    </message>
+    <message>
+      <source>   (model {model}, run {run})</source>
+      <translation>   （モデル {model}、実行 {run}）</translation>
+    </message>
+    <message>
+      <source>   (model {model})</source>
+      <translation>   （モデル {model}）</translation>
+    </message>
+    <message>
+      <source>engine: {version}</source>
+      <translation>エンジン：{version}</translation>
+    </message>
+    <message>
+      <source>seeds: {strategy}</source>
+      <translation>シード：{strategy}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>{runs}を通じて、システムが完全稼働だった時間は {green}、劣化して一部稼働していた時間は {yellow}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>{runs}を通じて、システムが稼働していた時間は {green}、完全ダウンだった時間は {red} でした。</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — 稼働時間でおよそ {every}{unit} に 1 回</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>完全ダウンは、{how}{between}発生しました。</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>システム故障がなかった実行（信頼性）：{percent}%。</translation>
+    </message>
+    <message>
+      <source>{state}{suffix}: {percent}% of the time</source>
+      <translation>{state}{suffix}：{percent}% の時間</translation>
+    </message>
+    <message>
+      <source>{runs}, {time}{unit} each on average</source>
+      <translation>{runs}・平均 {time}{unit}（1 回あたり）</translation>
+    </message>
+    <message>
       <source>{n:,} trial</source>
       <translation>{n:,} 回の試行</translation>
     </message>
     <message>
       <source>{n:,} trials</source>
       <translation>{n:,} 回の試行</translation>
+    </message>
+    <message>
+      <source>stop: {what} at {value}</source>
+      <translation>停止条件：{what}（{value}）</translation>
+    </message>
+    <message>
+      <source>stop: {what}</source>
+      <translation>停止条件：{what}</translation>
+    </message>
+    <message>
+      <source>recorded: {what}</source>
+      <translation>記録：{what}</translation>
+    </message>
+    <message>
+      <source>{count} streams</source>
+      <translation>{count} ストリーム</translation>
+    </message>
+    <message>
+      <source>…{count} more</source>
+      <translation>…他 {count} 件</translation>
     </message>
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
@@ -7699,6 +7943,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>t =</translation>
     </message>
     <message>
+      <source>{current} of {total}</source>
+      <translation>{current} / {total}</translation>
+    </message>
+    <message>
       <source>run complete</source>
       <translation>実行完了</translation>
     </message>
@@ -8213,10 +8461,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Done</source>
       <translation>完了</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>劣化</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -9843,6 +10087,104 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Unknown distribution code #%1 — showing the first entry instead. Saving will replace it.</source>
       <translation>不明な分布コード #%1 — 代わりに最初の項目を表示しています。保存すると置き換えられます。</translation>
+    </message>
+    <message>
+      <source>fraction of time working (full precision)</source>
+      <translation>稼働時間の割合（完全精度）</translation>
+    </message>
+    <message>
+      <source>average of each run's time between outages</source>
+      <translation>各実行の停止間隔の平均</translation>
+    </message>
+    <message>
+      <source>avg. time fully down</source>
+      <translation>完全ダウンの平均時間</translation>
+    </message>
+    <message>
+      <source>avg. time between maintenance</source>
+      <translation>保全間隔の平均</translation>
+    </message>
+    <message>
+      <source>avg. maintenance duration</source>
+      <translation>保全時間の平均</translation>
+    </message>
+    <message>
+      <source>full failures per run</source>
+      <translation>1 回の実行あたりのシステム故障数</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>システム故障</translation>
+    </message>
+    <message>
+      <source>&gt; rough estimate: not every run gave a value</source>
+      <translation>&gt; 概算：すべての実行で値が得られたわけではありません</translation>
+    </message>
+    <message>
+      <source>Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>注記：「&gt;」記号が付いたパラメータは、推定精度が低い可能性があります。</translation>
+    </message>
+    <message>
+      <source>Note: Some parameter calculations are based on less than the specified number of trials.</source>
+      <translation>注記：一部のパラメータ計算は、指定した試行数より少ない試行に基づいています。</translation>
+    </message>
+    <message>
+      <source>some runs had no downing event — the system stayed up for the whole run — so the true value is at least this large.</source>
+      <translation>一部の実行ではシステムダウンが発生せず、実行中ずっと稼働していたため、真の値はこの値以上です。</translation>
+    </message>
+    <message>
+      <source>some runs had no maintenance event, so the true value is at least this large.</source>
+      <translation>一部の実行では保全イベントが発生しなかったため、真の値はこの値以上です。</translation>
+    </message>
+    <message>
+      <source>some runs produced no value for this measure, so the true value is at least this large.</source>
+      <translation>一部の実行ではこの指標の値が得られなかったため、真の値はこの値以上です。</translation>
+    </message>
+    <message>
+      <source>"&gt;" marks a rough estimate: some runs gave no value for this measure (for example, the system never went fully down in them), so the average comes from fewer runs than were simulated, or from a fallback. Run more trials, or a longer run, for a firmer figure.
+
+Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>「&gt;」は概算を示します。一部の実行ではこの指標の値が得られなかったため（たとえば、その実行でシステムが完全ダウンしなかった場合）、平均はシミュレーションした実行数より少ないデータ、またはフォールバック値に基づいています。より確かな値が必要なら、試行数を増やすか実行時間を長くしてください。
+
+注記：「&gt;」記号が付いたパラメータは、推定精度が低い可能性があります。</translation>
+    </message>
+    <message>
+      <source>Click a Block or Node row to select it on the diagram.
+Colours: green = working · amber = degraded/standby · red = failed/down.</source>
+      <translation>ブロックまたはノードの行をクリックすると、図上のその要素を選択できます。
+色：緑 = 稼働中 · 琥珀 = 劣化/待機 · 赤 = 故障/ダウン。</translation>
+    </message>
+    <message>
+      <source>Every required path is working</source>
+      <translation>必要な経路はすべて正常に動作しています</translation>
+    </message>
+    <message>
+      <source>The system is degraded: enough is working to stay up</source>
+      <translation>システムは劣化しています：稼働を維持するのに十分な要素が動作しています</translation>
+    </message>
+    <message>
+      <source>The system is fully down</source>
+      <translation>システムは完全にダウンしています</translation>
+    </message>
+    <message>
+      <source>No failed, induced, idle, PM, cut or linked elements</source>
+      <translation>故障、誘発、アイドル、PM、カット、リンクの要素はありません</translation>
+    </message>
+    <message>
+      <source>No down or degraded nodes/subsystems</source>
+      <translation>ダウンまたは劣化したノード/サブシステムはありません</translation>
+    </message>
+    <message>
+      <source>The system never went Red in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>{runs:,} 回の実行でシステムが赤になったことはありませんが、一部の需要は依然として満たされていません：容量損失は以下に示します。</translation>
+    </message>
+    <message>
+      <source>No system outage occurred in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>{runs:,} 回の実行でシステム停止は発生しなかったため、説明すべきダウンタイムはありません。</translation>
+    </message>
+    <message>
+      <source>Working out the downtime drivers was cancelled. Open this tab again to work them out from the event log this run recorded.</source>
+      <translation>ダウンタイム要因の計算はキャンセルされました。このタブをもう一度開くと、この実行で記録されたイベントログから計算します。</translation>
     </message>
     <message>
       <source>This block draws from a spare pool -- its cost comes from the POOL's own fields (Spares tab -&gt; Manage Spare Pools…), not this one.</source>
@@ -12667,6 +13009,182 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Needs the Cost analysis, under Results to calculate. Off: the cost-over-time chart (Charts) will be empty.</source>
       <translation>「計算する結果」のコスト分析が必要です。オフ：時系列のコストグラフ（グラフページ）は空になります。</translation>
+    </message>
+    <message>
+      <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
+      <translation>{shortcut} を押してやりたいことを入力してください。リボンのすべてのコマンドを名前で検索でき、矢印キーで選択できます。</translation>
+    </message>
+    <message>
+      <source>An .rbds keeps the model only. Save as .rbdz to keep results, and results with every saved version.</source>
+      <translation>.rbds はモデルのみを保持します。結果を保持するには .rbdz として保存してください。保存済みバージョンにも結果を保持できます。</translation>
+    </message>
+    <message>
+      <source>Right-click a block, event or hierarchy ▸ Out of Service to cut it (down all run) or link it (never fails) for a what-if, without touching its data. Every result then says so.</source>
+      <translation>ブロック、イベント、階層を右クリックして ▸ Out of Service を選ぶと、データを変更せずに、その実行中ずっとダウンさせる（カット）か、故障しないようにリンクする（リンク）ことができます。以降のすべての結果にその旨が表示されます。</translation>
+    </message>
+    <message>
+      <source>What If compares changes against your model with the same random numbers, pair by pair, so a small difference is a real one.</source>
+      <translation>What If 分析は、同じ乱数を使って変更案をモデルと 1 対 1 で比較するため、小さな差でも実際の差として判断できます。</translation>
+    </message>
+    <message>
+      <source>Not sure how many trials are enough? Trials to Precision keeps running until the answer is as tight as you ask for.</source>
+      <translation>試行数が足りているか不安ですか？「精度に基づく試行数」は、指定した精度に達するまで実行を続けます。</translation>
+    </message>
+    <message>
+      <source>Recommend tries a tested change for each block that drives downtime and tells you what each one would gain.</source>
+      <translation>「推奨」は、ダウンタイムを生む各ブロックについて検証済みの変更を試し、それぞれの改善量を知らせます。</translation>
+    </message>
+    <message>
+      <source>Sensitivity shows which inputs move the answer most, so you know which numbers are worth getting right.</source>
+      <translation>「感度」は、どの入力が答えを最も大きく動かすかを示すので、どの数値を正確にすべきかが分かります。</translation>
+    </message>
+    <message>
+      <source>Export ({shortcut}) saves the report, the tables or the diagram from one window: pick PDF, Excel, OpenDocument, SVG or PNG.</source>
+      <translation>エクスポート ({shortcut}) は、レポート、表、図を 1 つのウィンドウから保存します。PDF、Excel、OpenDocument、SVG、PNG を選択できます。</translation>
+    </message>
+    <message>
+      <source>After a run, Show on Canvas colours the diagram by a result. Hierarchies take the total of what is inside them, so the costliest group stands out before you open it.</source>
+      <translation>実行後、「キャンバスに表示」で結果に応じて図を色分けできます。階層は内部の合計を取るため、最もコストの高いグループが開く前に一目で分かります。</translation>
+    </message>
+    <message>
+      <source>On the run-to-run chart, drag across a stretch of time to zoom into it, hover to read who is down, and double-click to zoom out.</source>
+      <translation>実行ごとのグラフでは、時間範囲をドラッグして拡大し、ホバーでダウンしている要素を確認し、ダブルクリックで縮小できます。</translation>
+    </message>
+    <message>
+      <source>The Advisor finds likely mistakes as you build. Ignore a finding with a reason and it is kept with the model, so the next person knows why.</source>
+      <translation>Advisor はモデル作成中に起こりやすい誤りを見つけます。理由を付けて指摘を無視すると、その指摘が理由とともにモデルに保存され、次の担当者に理由が伝わります。</translation>
+    </message>
+    <message>
+      <source>Right-click a block ▸ Duplicate ▸ Duplicate in Parallel adds a redundant copy, with the split and join nodes it needs.</source>
+      <translation>ブロックを右クリック ▸ 複製 ▸ 並列に複製を選ぶと、必要な分流ノードと合流ノードを備えた冗長コピーが追加されます。</translation>
+    </message>
+    <message>
+      <source>Select a block and press Space: Quick Add repeats it in series, or in parallel as 1 of 2, 2 of 3 or 1 of 3, wired in where it is.</source>
+      <translation>ブロックを選択して Space を押します。「クイック追加」はそれを直列に繰り返すか、2 台中 1 台、3 台中 2 台、3 台中 1 台の並列として、その場に配線して追加します。</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy saves one hierarchy as a model of its own, to check that part on its own.</source>
+      <translation>「階層の抽出」は 1 つの階層を独立したモデルとして保存し、その部分だけを検証できます。</translation>
+    </message>
+    <message>
+      <source>Compare two result sets side by side, or two models with Diff, to see exactly what a change did.</source>
+      <translation>2 つの結果セットを並べて比較するか、2 つのモデルを「差分」で比較して、変更が何をもたらしたかを正確に確認できます。</translation>
+    </message>
+    <message>
+      <source>Press Alt to see a key for every ribbon button, and {shortcut} for the full list of shortcuts.</source>
+      <translation>Alt を押すとリボンの各ボタンのキーが表示され、{shortcut} でショートカットの完全な一覧が表示されます。</translation>
+    </message>
+    <message>
+      <source>Your first model: parts in series</source>
+      <translation>最初のモデル：直列の部品</translation>
+    </message>
+    <message>
+      <source>Redundancy: two pumps are better than one</source>
+      <translation>冗長化：ポンプ 2 台のほうが 1 台より良い</translation>
+    </message>
+    <message>
+      <source>Voting: survive losing motors</source>
+      <translation>投票：モーターが故障しても飛行を続ける</translation>
+    </message>
+    <message>
+      <source>Cold standby: the second oven</source>
+      <translation>コールドスタンバイ：2 台目のオーブン</translation>
+    </message>
+    <message>
+      <source>Capacity: flow through the network</source>
+      <translation>容量：ネットワーク内のフロー</translation>
+    </message>
+    <message>
+      <source>Generators, UPS and PM; every figure from Rates</source>
+      <translation>発電機、UPS、PM。数値はすべてレートから</translation>
+    </message>
+    <message>
+      <source>Four stages, voting pumps, shared spare motors</source>
+      <translation>4 段階、投票式ポンプ、共有の予備モーター</translation>
+    </message>
+    <message>
+      <source>Power, cooling and IT halls with pooled CRAC spares</source>
+      <translation>電力・冷却・IT の各ホールと、プールした CRAC 予備品</translation>
+    </message>
+    <message>
+      <source>Phases change what is needed: both engines for take-off</source>
+      <translation>フェーズで必要なものが変わる：離陸には両エンジン</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the baseline with no schedule</source>
+      <translation>予防保全：計画なしのベースライン</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the same engine on a PM plan</source>
+      <translation>予防保全：同じエンジンを PM 計画で運用</translation>
+    </message>
+    <message>
+      <source>Phasing: different reliability in each wash cycle</source>
+      <translation>フェーズ：洗浄サイクルごとに異なる信頼性</translation>
+    </message>
+    <message>
+      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
+      <translation>階層：電力・冷却・IT が独立したサブシステム</translation>
+    </message>
+    <message>
+      <source>Dependencies: a barista failure idles the machine</source>
+      <translation>依存関係：バリスタの故障でマシンがアイドル状態になる</translation>
+    </message>
+    <message>
+      <source>Events: a one-shot mission event with a probability</source>
+      <translation>イベント：確率付きの 1 回限りのミッションイベント</translation>
+    </message>
+    <message>
+      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
+      <translation>フェーズ、階層、コールドスタンバイ、出発許可イベントを組み合わせ</translation>
+    </message>
+    <message>
+      <source>Transients: Weibull wear-out and a statistics start time</source>
+      <translation>過渡状態：ワイブル摩耗と統計開始時刻</translation>
+    </message>
+    <message>
+      <source>Spares and resource limits in a long series line</source>
+      <translation>長い直列ラインでの予備品とリソース制限</translation>
+    </message>
+    <message>
+      <source>The same line after an ops review and spares changes</source>
+      <translation>運用レビューと予備品変更後の同じライン</translation>
+    </message>
+    <message>
+      <source>Custom sparing: stock, replenishment and emergency shipping</source>
+      <translation>カスタム予備品供給：在庫、補充、緊急配送</translation>
+    </message>
+    <message>
+      <source>Distributions: a constant life, no spread</source>
+      <translation>分布：一定寿命、ばらつきなし</translation>
+    </message>
+    <message>
+      <source>Distributions: constant failure rate, wide spread</source>
+      <translation>分布：一定故障率、大きなばらつき</translation>
+    </message>
+    <message>
+      <source>Distributions: wear-out with shape and scale</source>
+      <translation>分布：形状と尺度を持つ摩耗</translation>
+    </message>
+    <message>
+      <source>Hierarchies: subsystems inside the vehicle</source>
+      <translation>階層：車両内のサブシステム</translation>
+    </message>
+    <message>
+      <source>The same van without hierarchy, for comparison</source>
+      <translation>比較用：階層なしの同じバン</translation>
+    </message>
+    <message>
+      <source>Repair laws: different repair distributions by failure</source>
+      <translation>修復法則：故障ごとに異なる修復分布</translation>
+    </message>
+    <message>
+      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
+      <translation>コスト分析：購入、修復、ダウンタイム、損失フロー</translation>
+    </message>
+    <message>
+      <source>chance of no outage of any kind, planned maintenance included</source>
+      <translation>あらゆる停止事象が発生しない確率（計画保全を含む）</translation>
     </message>
     <message>
       <source>Failure params:</source>

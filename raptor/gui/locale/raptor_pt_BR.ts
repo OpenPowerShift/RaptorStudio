@@ -2021,6 +2021,10 @@
       <translation>A animação está desligada — a execução vai na velocidade máxima</translation>
     </message>
     <message>
+      <source>Stopping ({threads})</source>
+      <translation>Parando ({threads})</translation>
+    </message>
+    <message>
       <source>Simulation Failed</source>
       <translation>Falha na simulação</translation>
     </message>
@@ -2049,6 +2053,14 @@
       <translation>Velocidade: máx.</translation>
     </message>
     <message>
+      <source>Paused ({threads})</source>
+      <translation>Pausado ({threads})</translation>
+    </message>
+    <message>
+      <source>Running ({threads})</source>
+      <translation>Em execução ({threads})</translation>
+    </message>
+    <message>
       <source>Out of Disk Space</source>
       <translation>Sem espaço em disco</translation>
     </message>
@@ -2059,6 +2071,10 @@
     <message>
       <source>Stopped before any run completed — no results</source>
       <translation>Parou antes de concluir qualquer execução — sem resultados</translation>
+    </message>
+    <message>
+      <source>{now} of {pool} cores</source>
+      <translation>{now} de {pool} núcleos</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
@@ -2191,6 +2207,10 @@
     <message>
       <source>Today %1</source>
       <translation>Hoje %1</translation>
+    </message>
+    <message>
+      <source>its shortcut</source>
+      <translation>seu atalho</translation>
     </message>
     <message>
       <source>Trials (replications) at every point</source>
@@ -4189,8 +4209,68 @@
       <translation>Layout redefinido</translation>
     </message>
     <message>
+      <source>Far from the diagonal: downtime overstates or understates the energy it costs.</source>
+      <translation>Longe da diagonal: a inatividade superestima ou subestima a energia que ela custa.</translation>
+    </message>
+    <message>
+      <source>Where the downtime goes</source>
+      <translation>Para onde vai a inatividade</translation>
+    </message>
+    <message>
+      <source>What starts the outages (share of system downtime)</source>
+      <translation>O que inicia as interrupções (parcela da inatividade do sistema)</translation>
+    </message>
+    <message>
+      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
+      <translation>Período a período: como é um período ruim (linha = típica, faixas = 8 em 10 e 9 em 10, pontos = pior)</translation>
+    </message>
+    <message>
+      <source>share of downtime →</source>
+      <translation>parcela da inatividade →</translation>
+    </message>
+    <message>
+      <source>share of lost capacity →</source>
+      <translation>parcela da capacidade perdida →</translation>
+    </message>
+    <message>
+      <source>What the outages look like (started by → then → then; height = share of downtime)</source>
+      <translation>Como são as interrupções (iniciadas por → depois → depois; altura = parcela da inatividade)</translation>
+    </message>
+    <message>
+      <source>Who loses the capacity, not just the uptime</source>
+      <translation>Quem perde capacidade, não apenas tempo de atividade</translation>
+    </message>
+    <message>
+      <source>share of the lost flow</source>
+      <translation>parcela do fluxo perdido</translation>
+    </message>
+    <message>
+      <source>some of it lost through blocks that depend on it</source>
+      <translation>parte perdida por meio de blocos que dependem dele</translation>
+    </message>
+    <message>
+      <source>shared in proportion among the failed elements</source>
+      <translation>compartilhada proporcionalmente entre os elementos com falha</translation>
+    </message>
+    <message>
+      <source>each element's own effect</source>
+      <translation>efeito próprio de cada elemento</translation>
+    </message>
+    <message>
+      <source>all to the first element to fail</source>
+      <translation>tudo atribuído ao primeiro elemento que falhar</translation>
+    </message>
+    <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>O lote ainda está em execução: os causadores do tempo de inatividade são calculados à medida que cada execução termina e aparecem aqui durante a execução.</translation>
+    </message>
+    <message>
+      <source> ({how})</source>
+      <translation> ({how})</translation>
+    </message>
+    <message>
+      <source>{runs} runs · system down {time} {unit} a run in {outages} outages · error bars are ± 2 standard errors</source>
+      <translation>{runs} execuções · sistema inativo {time} {unit} por execução em {outages} interrupções · barras de erro são ± 2 erros padrão</translation>
     </message>
     <message>
       <source>Results discarded — the model was edited (Edit ▸ Undo takes the edit back)</source>
@@ -6159,6 +6239,18 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Registro de eventos ao vivo</translation>
     </message>
     <message>
+      <source> (finished)</source>
+      <translation> (concluída)</translation>
+    </message>
+    <message>
+      <source> (stepping)</source>
+      <translation> (passo a passo)</translation>
+    </message>
+    <message>
+      <source>Run {number} of {total}</source>
+      <translation>Execução {number} de {total}</translation>
+    </message>
+    <message>
       <source>Fine Move Up</source>
       <translation>Mover levemente para cima</translation>
     </message>
@@ -6915,6 +7007,10 @@ Continuar?</translation>
       <translation>Inatividade por execução</translation>
     </message>
     <message>
+      <source>about once per run</source>
+      <translation>cerca de uma vez por execução</translation>
+    </message>
+    <message>
       <source>No results yet — click Run (F5).</source>
       <translation>Ainda sem resultados — clique em Executar (F5).</translation>
     </message>
@@ -7003,6 +7099,14 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>por exemplo, Falhou, nome de um bloco…</translation>
     </message>
     <message>
+      <source>about {count} times per run</source>
+      <translation>cerca de {count} vezes por execução</translation>
+    </message>
+    <message>
+      <source>min {low} · max {high}</source>
+      <translation>mín. {low} · máx. {high}</translation>
+    </message>
+    <message>
       <source>Importance</source>
       <translation>Importância</translation>
     </message>
@@ -7027,8 +7131,36 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Sem manifesto de execução — as configurações deste conjunto de resultados não foram registradas.</translation>
     </message>
     <message>
+      <source>run settings recorded</source>
+      <translation>configurações da execução registradas</translation>
+    </message>
+    <message>
       <source>Run the simulation to see the summary.</source>
       <translation>Execute a simulação para ver o resumo.</translation>
+    </message>
+    <message>
+      <source>Fully working</source>
+      <translation>Totalmente em operação</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>Degradado</translation>
+    </message>
+    <message>
+      <source>Fully down</source>
+      <translation>Totalmente inativo</translation>
+    </message>
+    <message>
+      <source> (mission time)</source>
+      <translation> (tempo de missão)</translation>
+    </message>
+    <message>
+      <source>Complete</source>
+      <translation>Concluído</translation>
+    </message>
+    <message>
+      <source>about once every {count:,} runs</source>
+      <translation>cerca de uma vez a cada {count:,} execuções</translation>
     </message>
     <message>
       <source>The archive carries the model and run settings it was made with.</source>
@@ -7039,12 +7171,124 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Nenhum evento a mostrar nesta execução.</translation>
     </message>
     <message>
+      <source>sequential streams</source>
+      <translation>fluxos sequenciais</translation>
+    </message>
+    <message>
+      <source>model: {name}</source>
+      <translation>modelo: {name}</translation>
+    </message>
+    <message>
+      <source>Each run simulated {time}{unit}.</source>
+      <translation>Cada execução simulou {time}{unit}.</translation>
+    </message>
+    <message>
+      <source>{count} run</source>
+      <translation>{count} execução</translation>
+    </message>
+    <message>
+      <source>{count} runs</source>
+      <translation>{count} execuções</translation>
+    </message>
+    <message>
+      <source>It never went fully down in any run.</source>
+      <translation>O sistema nunca ficou totalmente inativo em nenhuma execução.</translation>
+    </message>
+    <message>
+      <source>Run {count} of {total} complete</source>
+      <translation>{count} de {total} execuções concluídas</translation>
+    </message>
+    <message>
+      <source>{runs} of {time}{unit} each</source>
+      <translation>{runs} de {time}{unit} cada</translation>
+    </message>
+    <message>
+      <source>Run {number}</source>
+      <translation>Execução {number}</translation>
+    </message>
+    <message>
+      <source>analyses: {what}</source>
+      <translation>análises: {what}</translation>
+    </message>
+    <message>
+      <source>parallel streams</source>
+      <translation>fluxos paralelos</translation>
+    </message>
+    <message>
+      <source>seed {seed}</source>
+      <translation>semente {seed}</translation>
+    </message>
+    <message>
+      <source>   (model {model}, run {run})</source>
+      <translation>   (modelo {model}, execução {run})</translation>
+    </message>
+    <message>
+      <source>   (model {model})</source>
+      <translation>   (modelo {model})</translation>
+    </message>
+    <message>
+      <source>engine: {version}</source>
+      <translation>motor de simulação: {version}</translation>
+    </message>
+    <message>
+      <source>seeds: {strategy}</source>
+      <translation>sementes: {strategy}</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was fully working {green} of the time, still partially working but degraded {yellow}, and completely down {red}.</source>
+      <translation>Em {runs}, o sistema ficou totalmente em operação {green} do tempo, ainda parcialmente operacional mas degradado {yellow}, e totalmente inativo {red}.</translation>
+    </message>
+    <message>
+      <source>Across {runs}, the system was working {green} of the time and completely down {red}.</source>
+      <translation>Em {runs}, o sistema ficou em operação {green} do tempo e totalmente inativo {red}.</translation>
+    </message>
+    <message>
+      <source> — roughly once every {every}{unit} of working time</source>
+      <translation> — cerca de uma vez a cada {every}{unit} de tempo em operação</translation>
+    </message>
+    <message>
+      <source>It went fully down {how}{between}.</source>
+      <translation>O sistema ficou totalmente inativo {how}{between}.</translation>
+    </message>
+    <message>
+      <source>Runs with no system failure (reliability): {percent}%.</source>
+      <translation>Execuções sem falha do sistema (confiabilidade): {percent}%.</translation>
+    </message>
+    <message>
+      <source>{state}{suffix}: {percent}% of the time</source>
+      <translation>{state}{suffix}: {percent}% do tempo</translation>
+    </message>
+    <message>
+      <source>{runs}, {time}{unit} each on average</source>
+      <translation>{runs}, {time}{unit} em média cada uma</translation>
+    </message>
+    <message>
       <source>{n:,} trial</source>
       <translation>{n:,} ensaio</translation>
     </message>
     <message>
       <source>{n:,} trials</source>
       <translation>{n:,} ensaios</translation>
+    </message>
+    <message>
+      <source>stop: {what} at {value}</source>
+      <translation>parada: {what} em {value}</translation>
+    </message>
+    <message>
+      <source>stop: {what}</source>
+      <translation>parada: {what}</translation>
+    </message>
+    <message>
+      <source>recorded: {what}</source>
+      <translation>registrado: {what}</translation>
+    </message>
+    <message>
+      <source>{count} streams</source>
+      <translation>{count} fluxos</translation>
+    </message>
+    <message>
+      <source>…{count} more</source>
+      <translation>…mais {count}</translation>
     </message>
     <message>
       <source>Lowest and highest value observed across the individual runs.</source>
@@ -7699,6 +7943,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>t =</translation>
     </message>
     <message>
+      <source>{current} of {total}</source>
+      <translation>{current} / {total}</translation>
+    </message>
+    <message>
       <source>run complete</source>
       <translation>execução concluída</translation>
     </message>
@@ -8213,10 +8461,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Done</source>
       <translation>Concluído</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>Degradado</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -9843,6 +10087,104 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Unknown distribution code #%1 — showing the first entry instead. Saving will replace it.</source>
       <translation>Código de distribuição desconhecido #%1 — mostrando a primeira entrada. Salvar irá substituí-lo.</translation>
+    </message>
+    <message>
+      <source>fraction of time working (full precision)</source>
+      <translation>fração do tempo em operação (precisão total)</translation>
+    </message>
+    <message>
+      <source>average of each run's time between outages</source>
+      <translation>média do tempo entre interrupções de cada execução</translation>
+    </message>
+    <message>
+      <source>avg. time fully down</source>
+      <translation>tempo médio de inatividade total</translation>
+    </message>
+    <message>
+      <source>avg. time between maintenance</source>
+      <translation>tempo médio entre manutenções</translation>
+    </message>
+    <message>
+      <source>avg. maintenance duration</source>
+      <translation>duração média da manutenção</translation>
+    </message>
+    <message>
+      <source>full failures per run</source>
+      <translation>falhas do sistema por execução</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>Falhas do sistema</translation>
+    </message>
+    <message>
+      <source>&gt; rough estimate: not every run gave a value</source>
+      <translation>&gt; estimativa aproximada: nem toda execução forneceu um valor</translation>
+    </message>
+    <message>
+      <source>Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>Nota: parâmetros marcados com um sinal de maior que provavelmente são maus estimadores.</translation>
+    </message>
+    <message>
+      <source>Note: Some parameter calculations are based on less than the specified number of trials.</source>
+      <translation>Nota: alguns cálculos de parâmetros se baseiam em menos ensaios do que o número especificado.</translation>
+    </message>
+    <message>
+      <source>some runs had no downing event — the system stayed up for the whole run — so the true value is at least this large.</source>
+      <translation>algumas execuções não tiveram evento de interrupção — o sistema permaneceu ativo durante toda a execução — portanto o valor verdadeiro é pelo menos este.</translation>
+    </message>
+    <message>
+      <source>some runs had no maintenance event, so the true value is at least this large.</source>
+      <translation>algumas execuções não tiveram evento de manutenção, portanto o valor verdadeiro é pelo menos este.</translation>
+    </message>
+    <message>
+      <source>some runs produced no value for this measure, so the true value is at least this large.</source>
+      <translation>algumas execuções não produziram valor para esta medida, portanto o valor verdadeiro é pelo menos este.</translation>
+    </message>
+    <message>
+      <source>"&gt;" marks a rough estimate: some runs gave no value for this measure (for example, the system never went fully down in them), so the average comes from fewer runs than were simulated, or from a fallback. Run more trials, or a longer run, for a firmer figure.
+
+Note: Parameters marked with a greater than sign are likely to be poor estimators.</source>
+      <translation>"&gt;" marca uma estimativa aproximada: algumas execuções não forneceram valor para esta medida (por exemplo, o sistema nunca ficou totalmente inativo nelas), então a média vem de menos execuções do que as simuladas, ou de um valor de reserva. Execute mais ensaios, ou uma execução mais longa, para um número mais firme.
+
+Nota: parâmetros marcados com um sinal de maior provavelmente são estimadores ruins.</translation>
+    </message>
+    <message>
+      <source>Click a Block or Node row to select it on the diagram.
+Colours: green = working · amber = degraded/standby · red = failed/down.</source>
+      <translation>Clique em uma linha de Bloco ou Nó para selecionar o elemento no diagrama.
+Cores: verde = em operação · âmbar = degradado/em espera · vermelho = falhado/inativo.</translation>
+    </message>
+    <message>
+      <source>Every required path is working</source>
+      <translation>Todos os caminhos necessários estão funcionando</translation>
+    </message>
+    <message>
+      <source>The system is degraded: enough is working to stay up</source>
+      <translation>O sistema está degradado: ainda há o suficiente em funcionamento para mantê-lo ativo</translation>
+    </message>
+    <message>
+      <source>The system is fully down</source>
+      <translation>O sistema está totalmente inativo</translation>
+    </message>
+    <message>
+      <source>No failed, induced, idle, PM, cut or linked elements</source>
+      <translation>Nenhum elemento falhado, induzido, ocioso, em MP, cortado ou vinculado</translation>
+    </message>
+    <message>
+      <source>No down or degraded nodes/subsystems</source>
+      <translation>Nenhum nó/subsistema inativo ou degradado</translation>
+    </message>
+    <message>
+      <source>The system never went Red in {runs:,} runs, but some demand was still not delivered: the capacity loss is below.</source>
+      <translation>O sistema nunca ficou Vermelho em {runs:,} execuções, mas parte da demanda ainda não foi entregue: a perda de capacidade está abaixo.</translation>
+    </message>
+    <message>
+      <source>No system outage occurred in {runs:,} runs, so there is no downtime to explain.</source>
+      <translation>Não ocorreu nenhuma interrupção do sistema em {runs:,} execuções, portanto não há inatividade a explicar.</translation>
+    </message>
+    <message>
+      <source>Working out the downtime drivers was cancelled. Open this tab again to work them out from the event log this run recorded.</source>
+      <translation>O cálculo dos responsáveis pelo tempo de inatividade foi cancelado. Abra esta aba novamente para calculá-los a partir do registro de eventos gravado nesta execução.</translation>
     </message>
     <message>
       <source>This block draws from a spare pool -- its cost comes from the POOL's own fields (Spares tab -&gt; Manage Spare Pools…), not this one.</source>
@@ -12667,6 +13009,182 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Needs the Cost analysis, under Results to calculate. Off: the cost-over-time chart (Charts) will be empty.</source>
       <translation>Requer a análise de Custo, em Resultados a calcular. Desligado: o gráfico de custo ao longo do tempo (Gráficos) ficará vazio.</translation>
+    </message>
+    <message>
+      <source>Press {shortcut} and type what you want to do: every command in the ribbon, found by name, with the arrow keys to pick one.</source>
+      <translation>Pressione {shortcut} e digite o que deseja fazer: todos os comandos da faixa, encontrados pelo nome, com as setas para escolher um.</translation>
+    </message>
+    <message>
+      <source>An .rbds keeps the model only. Save as .rbdz to keep results, and results with every saved version.</source>
+      <translation>Um .rbds guarda apenas o modelo. Salve como .rbdz para guardar os resultados, e os resultados de cada versão salva.</translation>
+    </message>
+    <message>
+      <source>Right-click a block, event or hierarchy ▸ Out of Service to cut it (down all run) or link it (never fails) for a what-if, without touching its data. Every result then says so.</source>
+      <translation>Clique com o botão direito em um bloco, evento ou hierarquia ▸ Out of Service para cortá-lo (inativo durante toda a execução) ou vinculá-lo (nunca falha) em uma análise "e se", sem alterar os dados. Todos os resultados passarão a indicar isso.</translation>
+    </message>
+    <message>
+      <source>What If compares changes against your model with the same random numbers, pair by pair, so a small difference is a real one.</source>
+      <translation>O "E se" compara alterações com o seu modelo usando os mesmos números aleatórios, par a par, para que uma diferença pequena seja real.</translation>
+    </message>
+    <message>
+      <source>Not sure how many trials are enough? Trials to Precision keeps running until the answer is as tight as you ask for.</source>
+      <translation>Não sabe quantos ensaios são suficientes? Ensaios para precisão continua executando até a resposta ficar tão precisa quanto você pedir.</translation>
+    </message>
+    <message>
+      <source>Recommend tries a tested change for each block that drives downtime and tells you what each one would gain.</source>
+      <translation>Recomendar testa uma alteração para cada bloco que causa inatividade e informa o ganho de cada uma.</translation>
+    </message>
+    <message>
+      <source>Sensitivity shows which inputs move the answer most, so you know which numbers are worth getting right.</source>
+      <translation>Sensibilidade mostra quais entradas mais afetam a resposta, para você saber quais números vale a pena acertar.</translation>
+    </message>
+    <message>
+      <source>Export ({shortcut}) saves the report, the tables or the diagram from one window: pick PDF, Excel, OpenDocument, SVG or PNG.</source>
+      <translation>Exportar ({shortcut}) salva o relatório, as tabelas ou o diagrama em uma única janela: escolha PDF, Excel, OpenDocument, SVG ou PNG.</translation>
+    </message>
+    <message>
+      <source>After a run, Show on Canvas colours the diagram by a result. Hierarchies take the total of what is inside them, so the costliest group stands out before you open it.</source>
+      <translation>Após uma execução, Mostrar no diagrama colore os elementos conforme um resultado. As hierarquias somam o que está dentro delas, então o grupo mais custoso se destaca antes de você abri-lo.</translation>
+    </message>
+    <message>
+      <source>On the run-to-run chart, drag across a stretch of time to zoom into it, hover to read who is down, and double-click to zoom out.</source>
+      <translation>No gráfico de execução a execução, arraste sobre um intervalo de tempo para ampliá-lo, passe o mouse para ver quem está inativo e clique duas vezes para reduzir o zoom.</translation>
+    </message>
+    <message>
+      <source>The Advisor finds likely mistakes as you build. Ignore a finding with a reason and it is kept with the model, so the next person knows why.</source>
+      <translation>O Advisor encontra prováveis erros enquanto você monta o modelo. Ignore uma constatação com um motivo e ela fica guardada com o modelo, para a próxima pessoa saber por quê.</translation>
+    </message>
+    <message>
+      <source>Right-click a block ▸ Duplicate ▸ Duplicate in Parallel adds a redundant copy, with the split and join nodes it needs.</source>
+      <translation>Clique com o botão direito em um bloco ▸ Duplicar ▸ Duplicar em paralelo para adicionar uma cópia redundante, com os nós de divisão e junção necessários.</translation>
+    </message>
+    <message>
+      <source>Select a block and press Space: Quick Add repeats it in series, or in parallel as 1 of 2, 2 of 3 or 1 of 3, wired in where it is.</source>
+      <translation>Selecione um bloco e pressione Espaço: Adição rápida o repete em série, ou em paralelo como 1 de 2, 2 de 3 ou 1 de 3, conectado no lugar em que está.</translation>
+    </message>
+    <message>
+      <source>Extract Hierarchy saves one hierarchy as a model of its own, to check that part on its own.</source>
+      <translation>Extrair hierarquia salva uma hierarquia como um modelo próprio, para verificar essa parte isoladamente.</translation>
+    </message>
+    <message>
+      <source>Compare two result sets side by side, or two models with Diff, to see exactly what a change did.</source>
+      <translation>Compare dois conjuntos de resultados lado a lado, ou dois modelos com Diferenças, para ver exatamente o que uma alteração fez.</translation>
+    </message>
+    <message>
+      <source>Press Alt to see a key for every ribbon button, and {shortcut} for the full list of shortcuts.</source>
+      <translation>Pressione Alt para ver a tecla de cada botão da faixa e {shortcut} para a lista completa de atalhos.</translation>
+    </message>
+    <message>
+      <source>Your first model: parts in series</source>
+      <translation>Seu primeiro modelo: peças em série</translation>
+    </message>
+    <message>
+      <source>Redundancy: two pumps are better than one</source>
+      <translation>Redundância: duas bombas são melhores que uma</translation>
+    </message>
+    <message>
+      <source>Voting: survive losing motors</source>
+      <translation>Votação: sobreviver à perda de motores</translation>
+    </message>
+    <message>
+      <source>Cold standby: the second oven</source>
+      <translation>Espera fria: o segundo forno</translation>
+    </message>
+    <message>
+      <source>Capacity: flow through the network</source>
+      <translation>Capacidade: fluxo pela rede</translation>
+    </message>
+    <message>
+      <source>Generators, UPS and PM; every figure from Rates</source>
+      <translation>Geradores, UPS e MP; todos os números das Taxas</translation>
+    </message>
+    <message>
+      <source>Four stages, voting pumps, shared spare motors</source>
+      <translation>Quatro estágios, bombas com votação, motores sobressalentes compartilhados</translation>
+    </message>
+    <message>
+      <source>Power, cooling and IT halls with pooled CRAC spares</source>
+      <translation>Salas de energia, refrigeração e TI com um pool de sobressalentes de CRAC</translation>
+    </message>
+    <message>
+      <source>Phases change what is needed: both engines for take-off</source>
+      <translation>As fases mudam o necessário: os dois motores para a decolagem</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the baseline with no schedule</source>
+      <translation>Manutenção preventiva: a referência sem programação</translation>
+    </message>
+    <message>
+      <source>Preventive maintenance: the same engine on a PM plan</source>
+      <translation>Manutenção preventiva: o mesmo motor com um plano de MP</translation>
+    </message>
+    <message>
+      <source>Phasing: different reliability in each wash cycle</source>
+      <translation>Faseamento: confiabilidade diferente em cada ciclo de lavagem</translation>
+    </message>
+    <message>
+      <source>Hierarchies: power, cooling and IT as separate subsystems</source>
+      <translation>Hierarquias: energia, refrigeração e TI como subsistemas separados</translation>
+    </message>
+    <message>
+      <source>Dependencies: a barista failure idles the machine</source>
+      <translation>Dependências: uma falha do barista deixa a máquina ociosa</translation>
+    </message>
+    <message>
+      <source>Events: a one-shot mission event with a probability</source>
+      <translation>Eventos: um evento de missão que ocorre uma única vez, com uma probabilidade</translation>
+    </message>
+    <message>
+      <source>Phases, hierarchy, cold standby and a dispatch event together</source>
+      <translation>Fases, hierarquia, espera fria e um evento de despacho juntos</translation>
+    </message>
+    <message>
+      <source>Transients: Weibull wear-out and a statistics start time</source>
+      <translation>Transientes: desgaste de Weibull e o instante de início das estatísticas</translation>
+    </message>
+    <message>
+      <source>Spares and resource limits in a long series line</source>
+      <translation>Sobressalentes e limites de recursos em uma longa linha em série</translation>
+    </message>
+    <message>
+      <source>The same line after an ops review and spares changes</source>
+      <translation>A mesma linha após uma revisão operacional e mudanças de sobressalentes</translation>
+    </message>
+    <message>
+      <source>Custom sparing: stock, replenishment and emergency shipping</source>
+      <translation>Provisão personalizada: estoque, reabastecimento e envio de emergência</translation>
+    </message>
+    <message>
+      <source>Distributions: a constant life, no spread</source>
+      <translation>Distribuições: vida constante, sem dispersão</translation>
+    </message>
+    <message>
+      <source>Distributions: constant failure rate, wide spread</source>
+      <translation>Distribuições: taxa de falha constante, grande dispersão</translation>
+    </message>
+    <message>
+      <source>Distributions: wear-out with shape and scale</source>
+      <translation>Distribuições: desgaste com forma e escala</translation>
+    </message>
+    <message>
+      <source>Hierarchies: subsystems inside the vehicle</source>
+      <translation>Hierarquias: subsistemas dentro do veículo</translation>
+    </message>
+    <message>
+      <source>The same van without hierarchy, for comparison</source>
+      <translation>A mesma van sem hierarquia, para comparação</translation>
+    </message>
+    <message>
+      <source>Repair laws: different repair distributions by failure</source>
+      <translation>Leis de reparo: distribuições de reparo diferentes por falha</translation>
+    </message>
+    <message>
+      <source>Cost analysis: purchase, repair, downtime and lost flow</source>
+      <translation>Análise de custos: compra, reparo, inatividade e fluxo perdido</translation>
+    </message>
+    <message>
+      <source>chance of no outage of any kind, planned maintenance included</source>
+      <translation>chance de nenhuma interrupção de qualquer tipo, incluindo manutenção planejada</translation>
     </message>
     <message>
       <source>Failure params:</source>

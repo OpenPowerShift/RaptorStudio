@@ -12,6 +12,7 @@ from typing import Any
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.engine.errors import RunAborted
+from raptor.gui import i18n
 from raptor.gui.ui.window_support import _live_state_signature
 
 
@@ -78,9 +79,11 @@ class ForegroundRun:
                 blocks, cap_data=cap_data, model=model,
                 phase=getattr(system_state, "current_phase", None))
         # While Live Sim is on this is the sole writer of the status text.
-        w._show_run_clock(f"Running ({w._threads_label(1)})",
-                          self.runs_done + 1, self.num_runs,
-                          done=self.runs_done, t=float(scheduler.time))
+        w._show_run_clock(
+            i18n.tr("Running ({threads})").format(
+                threads=i18n.translate_source(w._threads_label(1))),
+            self.runs_done + 1, self.num_runs,
+            done=self.runs_done, t=float(scheduler.time))
         QApplication.processEvents()
         if self._stop_requested():
             raise RunAborted()
@@ -118,8 +121,10 @@ class ForegroundRun:
             raise RunAborted()
         pct = 100 * completed // max(total, 1)
         if not self.live_view:
-            w._show_run_clock(f"Running ({w._threads_label(1)})",
-                              completed, total, complete=True)
+            w._show_run_clock(
+                i18n.tr("Running ({threads})").format(
+                    threads=i18n.translate_source(w._threads_label(1))),
+                completed, total, complete=True)
         w._run_progress.setValue(pct)
         w._run_progress.setVisible(True)
         w._run_progress_label.setText(f"{pct}%")

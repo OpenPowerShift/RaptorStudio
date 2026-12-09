@@ -304,10 +304,11 @@ class RibbonBuilders(_Base):
         chip = getattr(self, "_cores_chip", None)
         if chip is not None:
             n = 1 if animate else cores.chosen()
-            chip.setText(f"{n}/{cores.available()} cores"
-                         + (" (Animate)" if animate else ""))
-            chip.setToolTip(cores.describe(animate)
-                            + ". Change it in the Run panel.")
+            chip.setText(i18n.translate_source(
+                f"{n}/{cores.available()} cores"
+                + (" (Animate)" if animate else "")))
+            chip.setToolTip(i18n.translate_source(
+                cores.describe(animate) + ". Change it in the Run panel."))
         started_with = int(state.get("workers", 1)) if state else 1
         why = (i18n.tr("Animate is on: an animated run uses one core.")
                if animate

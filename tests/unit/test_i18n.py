@@ -111,6 +111,113 @@ def test_the_japanese_catalogue_is_shipped_and_translates_key_strings(
         "Not translated anywhere"
 
 
+@pytest.mark.parametrize("locale, expected", [
+    ("pt_BR", {
+        "tip": "Um .rbds guarda apenas o modelo. Salve como .rbdz para "
+               "guardar os resultados, e os resultados de cada versão salva.",
+        "example": "Seu primeiro modelo: peças em série",
+        "caption": "fração do tempo em operação (precisão total)",
+        "drivers": "Para onde vai a inatividade",
+        "system": "SISTEMA",
+        "time_header": "Tempo",
+        "green": "Totalmente em operação",
+        "run": "Execução",
+        "failures": "Falhas do sistema",
+        "failures_caption": "falhas do sistema por execução",
+        "rough": "estimativa aproximada",
+    }),
+    ("zh_CN", {
+        "tip": ".rbds 仅保留模型。另存为 .rbdz 可保留结果，并保留每个已保存"
+               "版本的结果。",
+        "example": "你的第一个模型：串联部件",
+        "caption": "工作时间占比（完整精度）",
+        "drivers": "停机时间去向",
+        "system": "系统",
+        "time_header": "时间",
+        "green": "完全运行",
+        "run": "运行",
+        "failures": "系统故障",
+        "failures_caption": "每次运行的系统故障数",
+        "rough": "粗略估计",
+    }),
+    ("ja", {
+        "tip": ".rbds はモデルのみを保持します。結果を保持するには .rbdz と"
+               "して保存してください。保存済みバージョンにも結果を保持でき"
+               "ます。",
+        "example": "最初のモデル：直列の部品",
+        "caption": "稼働時間の割合（完全精度）",
+        "drivers": "ダウンタイムの内訳",
+        "system": "システム",
+        "time_header": "時間",
+        "green": "完全稼働",
+        "run": "実行",
+        "failures": "システム故障",
+        "failures_caption": "1 回の実行あたりのシステム故障数",
+        "rough": "概算",
+    }),
+])
+def test_runtime_generated_chrome_follows_the_language(qapp, locale, expected):
+    """Results, tips, examples, the event log and the run clock are built
+    from strings no widget scan sees; a language must cover them too."""
+    from PySide6.QtCore import Qt
+    from raptor.gui.examples import EXAMPLES
+    from raptor.gui.tips import TIPS
+    from raptor.gui.ui.event_log_model import EventLogModel
+    from raptor.gui.ui.results_common import _GT_NOTE, _GT_XRUNS_NOTE, _MetricCard
+    from raptor.gui.ui.run_clock import RunClock
+
+    i18n.install(qapp, locale)
+    try:
+        assert i18n.translate_source(TIPS[1].text) == expected["tip"]
+        assert i18n.translate_source(EXAMPLES[0].idea) == expected["example"]
+        assert i18n.translate_source(
+            "fraction of time working (full precision)") == expected["caption"]
+        assert i18n.translate_source("Where the downtime goes") == \
+            expected["drivers"]
+        assert i18n.translate_source("Every required path is working") != \
+            "Every required path is working"
+        assert i18n.tr("SYSTEM") == expected["system"]
+        assert i18n.translate_source(_GT_NOTE) != _GT_NOTE
+        assert i18n.translate_source(_GT_XRUNS_NOTE) != _GT_XRUNS_NOTE
+        assert i18n.tr("sequential streams") != "sequential streams"
+        assert i18n.tr("stop: {what} at {value}").format(
+            what="TimeSim", value="720") != "stop: TimeSim at 720"
+        assert i18n.tr("{runs} of {time}{unit} each").format(
+            runs="10 runs", time="720", unit=" hours") != \
+            "10 runs of 720 hours each"
+
+        model = EventLogModel(lambda _state: None)
+        assert model.headerData(0, Qt.Orientation.Horizontal) == \
+            expected["time_header"]
+        assert i18n.tr("Run {number}").format(number=1) != "Run 1"
+
+        card = _MetricCard("System_Failures", "full failures per run")
+        assert card._title.text() == expected["failures"]
+        assert card._caption.text() == expected["failures_caption"]
+        card.set_value("3", "min 1 · max 7", censored=True)
+        assert expected["rough"] in card._range.text()
+        card.deleteLater()
+
+        summary = i18n.tr(
+            "Across {runs}, the system was fully working {green} of the "
+            "time, still partially working but degraded {yellow}, and "
+            "completely down {red}.").format(
+                runs=i18n.tr("{count} runs").format(count=10),
+                green="97.7%", yellow="2.0%", red="0.4%")
+        assert expected["green"].lower() in summary.lower()
+        assert "Across" not in summary
+
+        clock = RunClock()
+        mode = i18n.tr("Running ({threads})").format(
+            threads=i18n.translate_source("1 core"))
+        clock.show_run(mode, 3, 10, t=1234.5)
+        assert expected["run"] in clock.text()
+        assert " / " in clock.text()
+        clock.deleteLater()
+    finally:
+        i18n.install(qapp, "en")
+
+
 def test_distribution_choices_follow_the_language(qapp, zh):
     from PySide6.QtWidgets import QComboBox
     from raptor.gui.ui.distro_combo import fill_distro_combo

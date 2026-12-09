@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.tables import parse_event_log_line
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 
 #: Most rows the tree holds for one run (the newest are kept).
@@ -238,11 +239,10 @@ class LiveLogPanel(QWidget):
         self.run_combo.clear()
         n = self.current_index + 1
         for i in range(n):
-            label = f"Run {i + 1} of {self._total}"
-            if i < n - 1:
-                label += " (finished)"
-            else:
-                label += " (stepping)"
+            label = i18n.tr("Run {number} of {total}").format(
+                number=i + 1, total=self._total)
+            label += (i18n.tr(" (finished)") if i < n - 1
+                      else i18n.tr(" (stepping)"))
             self.run_combo.addItem(label, i)
         self._building = False
         self._set_combo_index(self._shown)

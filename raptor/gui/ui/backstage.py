@@ -212,6 +212,9 @@ class Backstage(QWidget):
     def _card(self, title: str, idea: str, on_click, example=None) -> QPushButton:
         """A gallery card: a picture of the model, its name, what it
         teaches. `example` None is the Blank model card."""
+        from raptor.gui import i18n
+        idea = i18n.translate_source(idea)
+        title = i18n.translate_source(title)
         card = QPushButton()
         card.setObjectName("BackstageCard")
         card.setFixedSize(_scaled(CARD_W + 2), _scaled(CARD_H + 66))
@@ -365,6 +368,7 @@ class Backstage(QWidget):
         return card
 
     def _show_tip(self, index: int) -> None:
+        from raptor.gui import i18n
         from raptor.gui.tips import TIPS
         self._tip_index = index % len(TIPS)
         tip = TIPS[self._tip_index]
@@ -373,7 +377,8 @@ class Backstage(QWidget):
         if tip.command and tip.command in self._win._commands.specs:
             action = self._win._commands.action(tip.command)
             shortcut = action.shortcut().toString() or ""
-        text = tip.text.replace("{shortcut}", shortcut or "its shortcut")
+        text = i18n.translate_source(tip.text).replace(
+            "{shortcut}", shortcut or i18n.tr("its shortcut"))
         self._tip_text.setText(text)
         self._tip_count.setText(f"  {self._tip_index + 1} of {len(TIPS)}")
         # Only when it would do something: a greyed button that "needs a

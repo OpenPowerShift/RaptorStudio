@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.insight import measures
+from raptor.api.insight.charts import RELIABILITY_QUALIFIER
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 
 
@@ -451,6 +453,16 @@ class _SortItem(QTableWidgetItem):
         return cast(str, a_val) < cast(str, b_val)
 
 
+def _caption_text(caption: str) -> str:
+    """Translate a card caption; Reliability may append an English reason
+    after the catalogued qualifier, so translate that prefix and keep the
+    engine's extra sentence as written."""
+    if caption.startswith(RELIABILITY_QUALIFIER):
+        return (i18n.translate_source(RELIABILITY_QUALIFIER)
+                + caption[len(RELIABILITY_QUALIFIER):])
+    return i18n.translate_source(caption)
+
+
 class _MetricCard(QFrame):
     """One headline number: acronym, big value, plain-English caption,
     and a min–max range across runs."""
@@ -466,7 +478,7 @@ class _MetricCard(QFrame):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(SPACING["md"], SPACING["sm"], SPACING["md"], SPACING["sm"])
         lay.setSpacing(2)
-        self._title = QLabel(acronym.replace("_", " "))
+        self._title = QLabel(i18n.translate_source(acronym.replace("_", " ")))
         self._title.setObjectName("MetricTitle")
         lay.addWidget(self._title)
         self._value = QLabel("—")
@@ -487,7 +499,7 @@ class _MetricCard(QFrame):
         self._change.setWordWrap(True)
         self._change.setVisible(False)
         lay.addWidget(self._change)
-        self._caption = QLabel(caption)
+        self._caption = QLabel(_caption_text(caption))
         self._caption.setObjectName("MetricCaption")
         self._caption.setWordWrap(True)
         lay.addWidget(self._caption)
@@ -510,11 +522,12 @@ class _MetricCard(QFrame):
             self._value.setText(
                 f"<span style='color: {active_colour()['result_red']}; "
                 f"font-weight: 700;'>&gt;</span>&nbsp; {text}")
-            self._value.setToolTip(_GT_EXPLAINED)
+            self._value.setToolTip(i18n.translate_source(_GT_EXPLAINED))
             # Said on the card, not only on hover: a red ">" alone read
             # as a mistake.
             range_text = (f"{range_text} · " if range_text else "") + \
-                "> rough estimate: not every run gave a value"
+                i18n.translate_source(
+                    "> rough estimate: not every run gave a value")
         else:
             self._value.setTextFormat(Qt.TextFormat.PlainText)
             self._value.setText(text)
@@ -544,7 +557,8 @@ class _MetricCard(QFrame):
         Availability/Dependability card switches between the two based
         on the model's configured `nodeAnalType`. The two metrics are
         genuinely different numbers."""
-        self._title.setText(acronym.replace("_", " "))
+        self._title.setText(
+            i18n.translate_source(acronym.replace("_", " ")))
         self.setToolTip(GLOSSARY.get(acronym, acronym))
         if caption is not None:
-            self._caption.setText(caption)
+            self._caption.setText(_caption_text(caption))
