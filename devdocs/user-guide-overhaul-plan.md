@@ -80,7 +80,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 4 | Five Motors of Six (`ch-voting`) ✎ | The survey hexacopter | k-of-n, binomial check, degraded state | octocopter exercise |
 | 4a | A Network of Gauges (`ch-hierarchy`, `ch-gauge-network.adoc`) ★ | Three Gauge3 stations on one river; the warning needs 2 of 3 (today 2 of 2 with two gauges). Each gauge is a hierarchy (Power, Comms inside), saved as a library assembly and placed three times. Third gauge or better converters? | hierarchy (Collapse Selection, Home/Up, nesting), Part Library assemblies | Model scope: isolated hierarchy run |
 | 5 | Same Mean, Different Luck (`ch-distributions`) ✎ | Battery, logger and radio, all with the same mean life | life laws, hazard, data sources | Estimate from experience |
-| 6 | How Sure Are You? (`ch-many-trials`) ✎ | Is 0.87 really 0.87? | seed, SEM, CI | Trials to Precision, estimate, cores |
+| 6 | How Sure Are You? (`ch-trials`, `ch06-many-trials.adoc`) ✎ | Is 0.87 really 0.87? | seed, SEM, CI | Trials to Precision, estimate, cores |
 | 7 | Checking by Calculation (`ch-exact`) ✎ | Prove the simulation right | exact solver; structural importance | `raptor analytic` |
 
 ### Part II — Keeping a Wind Farm Turning (repairable systems; T1, plus T2 for standby)
@@ -220,6 +220,30 @@ demand failures → phasing → automation → model management.
   - ch-events still uses this chapter's old terms (warranty trap,
     bathtub).
   - ch16-mcp says 22 distributions, but the failure Type list has 19.
+
+- 2026-12-09: ch-trials (`ch06-many-trials.adoc`) rewritten around Gauge4
+  and Gauge4Sealed (the 0.85 funding standard; 0.868 on several cores
+  against 0.849 on one; 16,000 trials give 0.855–0.866). Book order now
+  distributions → trials → exact → repair (book.adoc, `CHAPTER_MODULES`,
+  nav). Writing, training and reliability reviews applied. Follow-ups:
+  - Rewrite ch-exact around the gauge (reliability, structural
+    importance); it was patched only (no lantern or Espresso1 "from
+    ch-trials" lines; its availability and WaterTreatment sections carry
+    "Come back to this section after ch-repair").
+  - Move steady-state availability A = MTTF/(MTTF + MTTR) into ch-repair.
+  - ch05-repair belongs to Part II: consider moving it to the
+    user-guide-operations module later (it stays in modelling now, to
+    keep its URL).
+  - ch05-repair should pair its numbers with an SE.
+  - Code: `raptor whatif` and the MCP what-if tool report "Pairing cut
+    the variance by …" only for availability; report it for the chosen
+    metric (for Gauge4Sealed's reliability it is about 94 %, not 97.2 %).
+  - Book-wide: image alt text that contains a comma is cut short at the
+    comma; put it in double quotes (about 41 images).
+  - ch-capstone-flight line 90 cites "<<ch-trials>>'s own rule" for 2000
+    trials; ch-trials has no such rule.
+  - Sweep and Compare need their full chapter (ch-testing-fixes); ch-trials
+    keeps only one sentence on Compare.
 
 ## 6. Engineering constraints
 

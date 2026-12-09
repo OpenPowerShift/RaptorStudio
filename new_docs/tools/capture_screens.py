@@ -328,28 +328,75 @@ shot("step-ribbon")
 w._terminate_action.trigger()
 app.processEvents()
 
-# 28-29. ch06: the Simulate tab with the Cores box, and a finished Sweep.
-load("Espresso1")
+# 28-31. ch-trials: Gauge4. The Simulate tab with the Cores box; Final
+# Results after 1,000 trials on one core (Reliability 0.849, SEM 0.0113);
+# the Run panel with More options open and Seed set to New each run (put
+# back to Fixed afterwards); Trials to Precision watching Reliability
+# within 4 %, on one worker (about 16,000 trials, as `raptor run
+# --precision 4% --precision-metric system.r -j 1`).
+import time as _time  # noqa: E402
+
+
+def _wait(sec):
+    deadline = _time.monotonic() + sec
+    while _time.monotonic() < deadline:
+        app.processEvents()
+        _time.sleep(0.02)
+
+
+load("Gauge4")
 w._live_sim_action.setChecked(False)
 tab("_simulate_page_index")
 shot("simulate-cores")
-sweep = w._open_sweep_dialog()
-sweep.select("Block  Pump_A", "Failure") or sweep.select("Block", "Failure")
-sweep._points.setValue(5)
-sweep._trials.setValue(200)
-# One worker for the capture itself: this script has no __main__ guard,
-# and spawned workers would re-run it. The plan line keeps "8 of 8".
-_chosen = _cores.chosen
-_cores.chosen = lambda: 1
-sweep._start()
-while not sweep._job.done:
-    app.processEvents()
-sweep._poll()
-_cores.chosen = _chosen
+trials(1000)
+run()
+w._results._tabs.setCurrentIndex(2)        # Final Results
+_wait(0.3)
+# The Summary table is taller than the dock: scroll its Reliability row
+# into view, so the shot shows the Mean and SEM the chapter quotes.
+from PySide6.QtWidgets import QTableWidget  # noqa: E402
+for _t in w._results.findChildren(QTableWidget):
+    if not _t.isVisible():
+        continue
+    for _r in range(_t.rowCount()):
+        _it = _t.item(_r, 0)
+        if _it is not None and _it.text().startswith("Reliability"):
+            _t.scrollToItem(_it)
+            _t.selectRow(_r)
+            _t.window().ensurePolished()
+            _area = _t.parent()
+            while _area is not None and not hasattr(_area, "ensureWidgetVisible"):
+                _area = _area.parent()
+            if _area is not None:
+                _rect = _t.visualItemRect(_it)
+                _area.ensureVisible(0, _t.mapTo(_area.widget(), _rect.center()).y(), 0, 60)
+            break
+_wait(0.3)
+shot("gauge4-final-results")
+w._results._tabs.setCurrentIndex(0)
+w._show_run_panel()
+_panel = w._run_panel
+_panel._more_button.setChecked(True)
+_panel._seed_mode.setCurrentIndex(_panel._seed_mode.findData("new"))
+_wait(0.3)
+shot("gauge4-run-options")
+_panel._seed_mode.setCurrentIndex(_panel._seed_mode.findData("fixed"))
+_panel._more_button.setChecked(False)
+w._results_dock.raise_()
 app.processEvents()
-sweep.grab().save(os.path.join(IMG, "sweep-dialog.png"), "PNG")
-print("shot sweep-dialog")
-sweep.close()
+from raptor.gui.ui.precision_dialog import open_precision  # noqa: E402
+_chosen = _cores.chosen
+_cores.chosen = lambda: 1       # one worker: no __main__ guard here
+_prec = open_precision(w)
+_prec._metric.setCurrentIndex(_prec._metric.findData("system.r"))
+_prec._target.setValue(4.0)
+_prec.start()
+_prec.finish()
+_cores.chosen = _chosen
+_wait(0.3)
+_prec.grab().save(os.path.join(IMG, "gauge4-precision.png"), "PNG")
+print("shot gauge4-precision")
+_prec.close()
 
 # 30-32. ch-exact: the analytical solver on Lantern1 (Summary, Elements)
 # and its refusal of WaterTreatment, which has repairs, PM and spares.

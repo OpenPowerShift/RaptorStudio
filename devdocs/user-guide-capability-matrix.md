@@ -64,8 +64,8 @@ table.
 |---|---|
 | Run panel, run length, trials, Animate, Run/Pause/Stop | ch-first-model |
 | Time- vs failure-truncated runs, MTBDE ">" floor | ch-repair |
-| Seed, repeatability, SEM, 95 % CI, convergence | ch-many-trials |
-| Trials to Precision, `raptor estimate`, cores (`-j`), Separate Streams | ch-many-trials |
+| Seed, repeatability, SEM, 95 % CI, convergence | ch-trials |
+| Trials to Precision, `raptor estimate`, cores (`-j`), Separate Streams | ch-trials |
 | Analytical (exact) solver, `raptor analytic` | ch-exact |
 | Importance measures (Birnbaum, RAW, RRW, F-V) — structural | ch-exact |
 | Importance overlay, weak-link colour thresholds | ch-weaklink |

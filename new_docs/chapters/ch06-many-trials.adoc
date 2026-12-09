@@ -1,290 +1,432 @@
 [[ch-trials]]
-== How Many Trials? Trusting Your Numbers
+== How Sure Are You?
 
-*Time: about 20 minutes.*
-*New ideas: seeds and repeatability, convergence, the standard error
-(SEM).*
+*Time: about 45 minutes.*
+*New ideas: the seed, the standard error and the confidence interval.*
 
 === You will learn
 
-* Why running the same model twice can give different numbers — and
-  when it cannot.
-* How to watch an estimate settle down as trials pile up.
-* How to use SEM to decide when to stop.
+* Explain why two runs of one model give different numbers, and repeat a
+  run exactly with a seed.
+* Calculate the standard error of a reliability by hand, and read it in
+  *Final Results*.
+* Give a result as a 95 % confidence interval, and say when a difference
+  is only noise.
+* Choose how many trials a stated accuracy needs, and check the choice
+  with *Trials to Precision*.
 
 === You need
 
-* <<ch-first-model>> through <<ch-repair>> finished.
-* `models/Lantern1.rbds` again.
+* <<ch-distributions>> finished. You know Gauge4: the new river gauge with
+  a wear-out battery and a modem with early failures. Its exact
+  reliability at day 90 is 0.856.
+* The model `models/Gauge4.rbds`.
 +
-opsmodel:Lantern1[]
+opsmodel:Gauge4[]
 
 === The story
 
-In <<ch-first-model>>, your ten camping trips gave a reliability somewhere near
-0.4 — maybe 0.3, maybe 0.5. A colleague runs the same model and gets
-a *different* number. Someone asks the awkward question:
+The flood-warning service wants 20 more gauges on the river. The river
+authority that pays for them has set a standard: *a new gauge must still
+report at its first 90-day visit with a chance of at least 0.85.* The
+service must show in its funding report that the Gauge4 design meets it.
 
-> *Which answer is true?*
+On the office computer, Gauge4's *Reliability* card says *0.868*, and
+the draft report says "0.87: the standard is met". The manager has set
+*Cores* to 1 on the laptop, to match this book. The same file gives
+*0.849*: below the standard. The manager asks:
 
-The honest answer: neither, exactly. Each is a measurement of the same
-underlying truth, made with noisy dice. This chapter turns "trust me"
-into arithmetic.
+[quote]
+____
+Which number is right? Do we meet 0.85 or not? And how sure are you?
+____
 
-=== One new idea: seeds make dice repeatable
+If the report claims too much, the reviewers can reject it and the 20
+gauges wait a year. If it is too careful, a good design looks weak.
 
-The engine's randomness is not truly random. Every block's dice come
-from a **seeded generator**: the same seed produces the same sequence,
-always. That gives you two superpowers:
+=== Predict first
 
-. **Repeatability.** Run the same model with the same settings twice,
-   digit for digit identical results. Engineers debug with this.
-. **Independence between trials.** Each trial keeps drawing from the
-   stream, so trial 2 differs from trial 1 — like re-dealing a deck.
+Write down three guesses.
 
-There is a third superpower worth knowing about even before you need
-it: **fair comparisons.** If you want to know whether a design change
-actually helped, run the old and the new model on the *same* seeds.
-Sharing seeds is called *common random numbers* — both models start
-from the same run of "luck", so the difference between their results is
-more the change you made and less noise. Be honest with yourself about
-how much: RAPTOR's random streams run on from one trial into the next
-(as Raptor 7's do), so once the change moves one failure or repair the
-two models are drawing different numbers. The pairing is exact at the
-start and fades after it; in practice it removes a few per cent of the
-noise, sometimes none. The comparison is still fair, and its standard
-error is computed from the paired differences, so it does not flatter
-the result; What If reports how much the pairing actually cut.
+. The two cards say 0.868 and 0.849. Which one is right: the first, the
+  second, or neither?
+. You run four times as many trials. Does the noise in the answer get
+  four times smaller, two times smaller, or stay the same?
+. About how many trials do you need to show "at least 0.85" with
+  confidence: 1,000, 3,000, 15,000 or 100,000?
 
-==== Choosing the seed
+=== New idea: the seed
 
-The *Seed* box under *More options* in the Run panel picks the dice:
+A simulation draws its "dice" from a *random number generator*: a
+formula that makes a long list of numbers that look random. The *seed*
+chooses where the list starts. The same seed gives the same list, so the
+same model gives the same answer, digit for digit.
 
-[cols="1,3"]
+The seed is fixed by default (*Fixed (Raptor 7)*). The two computers
+disagree because of *Cores*. On one core, RAPTOR Studio uses Raptor 7's
+own list. On two or more, each share of the trials gets its own list: a
+different sample of the same model, equally valid. Any number of cores
+from two up gives this same sample. This is the *Cores* note in
+<<ch-first-model>>.
+
+So neither card is "the" answer: each measures the same quantity with
+1,000 throws of the dice. The exact answer, from <<ch-distributions>>,
+is 0.856. Both cards missed it, one up and one down. That answers your
+first guess: neither.
+
+See it yourself:
+
+. Select *File → Open* (kbd:[Ctrl+O]) and open `models/Gauge4.rbds`.
+. Select the *Run* tab at the bottom of the window. The *Run* panel
+  opens.
+. Click *More options*. The section opens.
+. In the *Seed* list, select *New each run*.
+. Press kbd:[F5].
+. Read the *Reliability* card.
+. Press kbd:[F5] four more times, and write down each value.
+
+image::gauge4-run-options.png["The Run panel for Gauge4: Trials 1000, Stop at Time after 2160 hours, and More options open with Model scope, Cores 8 of 8, Seed set to New each run, and Streams set to As in the model"]
+
+Your five values are different each time, and different from the book's.
+The author ran 40 seeds on one core: the cards went from 0.836 to 0.886,
+and two-thirds were within 0.01 of 0.856.
+
+The *Seed* list has three settings:
+
+[cols="1,3",options="header"]
 |===
 |Setting |What it does
-|Fixed (Raptor 7) |The default: Raptor 7's own seed table. The same model
-always gives the same numbers, and they match Raptor 7.
-|New each run |A fresh seed every time you press *Run*. Use it to see
-how much a result moves between honest re-rolls.
-|Number |A seed you choose, saved with the model. The same number
-repeats the run exactly.
+|*Fixed (Raptor 7)* |The default. The same model gives the same numbers
+every time, and the one-core numbers match Raptor 7.
+|*New each run* |A new seed for each run. Use it to see how much a
+result moves from one honest run to the next.
+|*Number* |A seed that you type. It is saved with the model, and the
+same number repeats the run exactly. After a *New each run* run, select
+*Number*: the box fills in the seed that run used.
 |===
 
-The seed used is in the ready line ("seed 1234") and in the results'
-run-settings line. After a *New each run* run, choosing *Number* fills in
-the seed that run used, so a result you like can be repeated.
+IMPORTANT: Two runs with the fixed seed are the same experiment twice.
+Identical numbers say nothing about how sure you are.
 
-Two runs on the fixed seed are *not* two independent experiments: they
-are the same experiment twice. To check that a result is stable, re-run
-it with *New each run* and see how far it moves. What If, Sensitivity,
-Recommend and the optimisers use the same setting, with one seed for the
-whole study, so the base and every variant stay paired.
+Now put the seed back: in the *Seed* list, select *Fixed (Raptor 7)*.
 
-The command line and the AI Assistant can repeat a GUI result exactly:
-`raptor run --seed 1234 -j 1` matches seed 1234 on one core, and `-j 2`
-matches it on any number of cores (MCP: `seed=1234`, `workers=1` or
-`2`). Point at the results' run-settings line to see the command for
-that run.
+=== New idea: the standard error
 
-==== Giving each block its own streams
+Each trial of Gauge4 is a yes or a no: the gauge reports at day 90, or it
+does not. The card is the share of yeses. If the true chance is _p_ and
+you run _n_ trials, the typical error of the share is the *standard
+error* (SE):
 
-By default every block draws from one shared stream, as in Raptor 7.
-That is statistically sound, but a change to one block shifts the draws
-of every block after it, which adds noise to a comparison.
-*Run panel ▸ More options ▸ Streams ▸ Separate for each block* gives
-every block its own failure and repair streams for the run, without
-editing the model: switch back to *As in the model* and Raptor 7's
-numbers return. To keep separate streams in the model itself, use
-*Data ▸ Bulk Edit ▸ Separate Streams* (*Undo* puts them back). In a
-model with hierarchies, keep *In all hierarchies* ticked so the whole
-model is planned once, instead of repeating the same pairs on each level.
-To give each block you add, paste or duplicate its own streams from the start,
-turn on *Preferences ▸ Working ▸ New blocks*; Raptor Studio remembers
-the setting.
+****
+SE = √( _p_ × (1 − _p_) ÷ _n_ )
 
-There are 49 pairs of streams. From the 50th block the pairs are reused,
-least-used first, and the status bar says how many blocks share one —
-still sound, and better than one stream for everything. A run with separate
-streams no longer reproduces Raptor 7's numbers.
+For Gauge4: SE = √( 0.856 × 0.144 ÷ 1,000 ) = √0.000123 = *0.011*
+****
 
-=== Watching the wobble shrink
+So a card from 1,000 trials is typically about 0.011 away from the true
+value. The 40 seeds above agree: their spread was 0.010.
 
-Run `Lantern1.rbds` with these run counts: 10, then 50, then 200, then
-1000 (set *Trials* in the **Run** panel each time — the dock at the
-bottom of the window, next to Results). Note Reliability (Mean) after
-each run:
+You do not have to calculate it. RAPTOR Studio does it for every
+measure:
 
-[cols="4,4",options="header"]
+. In *More options*, set *Cores* to **1** (on the same row as *Model
+  scope*), so that your numbers match the book's.
+. Press kbd:[F5].
+. In the *Results* panel, select the *Final Results* tab.
+. Find the *Reliability* row. Read the *Mean* and *SEM* columns.
+
+image::gauge4-final-results.png["Final Results for Gauge4 after 1,000 trials on one core: the Reliability row shows Mean 0.849 and SEM 0.0113"]
+
+The *Mean* is 0.849, the card. The *SEM* (standard error of the mean) is
+0.0113, the hand value. Point at a column heading for its definition.
+
+The SE shrinks with the *square root* of the trials. Four times as many
+trials make it two times smaller: your second guess. The figure shows two
+runs of Gauge4, each of 16,000 trials, one on one core and one on
+several, as the trials add up:
+
+image::gauge4-converge.svg["The running reliability of Gauge4 against the number of trials on a log scale, from 10 to 16,000. Two lines, one core and several cores, jump about early, then settle inside a funnel-shaped band around the exact 0.856. At 1,000 trials the one-core line is just below the 0.85 standard; by 16,000 both lines are near 0.86, inside a narrow band above 0.85"]
+
+[cols="1,1,1,2",options="header"]
 |===
-|Trials |What you see
-|10 |jumps around: 0.2 … 0.6 depending on the day
-|50 |still moves, but less
-|200 |usually within ±0.05 of the truth
-|1000 |pinned near 0.38
+|Trials (one core) |Card |SEM |Time on one core
+|1,000 |0.849 |0.011 |under 1 s
+|4,000 |0.861 |0.0055 |about 3 s
+|16,000 |0.860 |0.0027 |about 10–15 s
 |===
 
-image::runs_converge.svg[The estimate wobbles early, then settles]
+Precision is expensive: each extra decimal place costs 100 times the
+trials.
 
-The purple line is the running answer as trials accumulate; the red
-dashed line is the long-run truth (about 0.38). Early estimates are
-wild because one trip is 10% of the whole sample at ten trials. At a
-thousand trials, one trip barely moves the needle.
+=== New idea: the confidence interval
 
-This pattern has a name: **convergence**. Simulation does not remove
-uncertainty — it shrinks it in a predictable way.
+A mean with its SE becomes a range: the *confidence interval*. For about
+95 % confidence:
 
-=== One more idea: let the report tell you when to stop
+****
+interval = mean ± 1.96 × SE (often rounded to ± 2 × SE)
+****
 
-Open *Final Results* after any run and find the summary table. The
-last column of the statistics block is **SEM** — standard error of the
-mean. Read it as the size of your remaining doubt:
+[cols="2,1,1,2",options="header"]
+|===
+|Run of 1,000 trials |Card |SEM |95 % interval
+|Laptop (one core) |0.849 |0.0113 |0.827 to 0.871
+|Office computer (several cores) |0.868 |0.0107 |0.847 to 0.889
+|===
 
-> *Answer ≈ Mean, plus or minus about 2 × SEM.*
+The two intervals overlap, and both contain the exact 0.856. The cards
+do not disagree; they are both too vague. Both intervals also contain
+0.85. With 1,000 trials, *you cannot say whether the gauge meets the
+standard*.
 
-For a proportion like reliability, SEM ≈ √(p(1−p)/n), where n is the
-number of trials. Two consequences worth memorizing:
+"95 % confidence" means this: if you make many runs and an interval from
+each, about 95 in 100 of the intervals contain the true value. Of the
+author's 40 seeds, 38 intervals contained 0.856 (one missed by 0.0002).
+That is what 95 % predicts: 38 of 40. The interval from one run does not
+tell you whether you have one of the unlucky ones.
 
-* 4× more trials → 2× smaller error. Precision costs square law rent:
-  the last decimal place is always the most expensive.
-* Decide your tolerance first. "I need reliability within ±0.02" sets
-  n for you; do not guess it.
+=== Answer the manager
 
-[TIP]
+To show "at least 0.85", the lower end of the interval must be above
+0.85. The claim is one-sided: you need only the lower end. The lower end
+of a 95 % interval is a bound that you can trust 97.5 % of the time. If
+the true value is 0.856, the half-width must be less than 0.006:
+
+****
+1.96 × √( 0.856 × 0.144 ÷ _n_ ) < 0.006, so _n_ > 1.96² × 0.123 ÷ 0.006² ≈ 13,000
+****
+
+This is the count at which a run that lands exactly on 0.856 just clears
+0.85. Half of all runs land lower, so with 13,000 trials you show the
+standard only about half the time; with 16,000, about 2 in 3; for a 4 in
+5 chance, plan about 24,000. The calculation also used the true 0.856,
+which you know here only from the exact solver. Your third guess: about
+15,000 is the least, and more is safer. Run 16,000 and check:
+
+. On the *Run* panel, set *Trials* to **16000**. Keep *Cores* at 1.
+. Press kbd:[F5].
+
+The card shows about *0.860*, and *Final Results* gives an SEM of about
+0.0027. The 95 % interval is 0.860 ± 0.005: *0.855 to 0.866*. The lower
+end is above 0.85. (On several cores: about 0.862, the same conclusion.)
+
+*Write in the report: "The chance that a new gauge reports at its first
+visit is 0.856 (exact value), above the standard by 0.006. A
+16,000-trial simulation agrees (95 % interval 0.855 to 0.866). The
+margin is smaller than the uncertainty in the logger's field data;
+first-visit failures will be recorded to confirm it."* Do not write
+"0.87": that was one sample, and its own interval went down to 0.847.
+
+.Limits: what the standard error does not measure
+[NOTE]
 ====
-A good habit: run small, look at SEM, multiply trials until 2 × SEM
-is inside your tolerance. For engineering decisions, ±0.03 on
-reliability is often plenty — your failure data itself was never that
-clean.
+* *Only sampling noise.* The SE says how far the simulation may be from
+  *the model's* answer, not whether the model is right. More trials
+  converge on a wrong model just as surely.
+* *Data error.* A logger mean life from about 40 recorded failures is
+  uncertain by about −25 % to +40 % (95 %): the exact answer could be
+  0.844 to 0.867. A logger mean of 40,000 h instead of 50,000 h gives
+  0.847. That moves the answer by 0.009, almost twice the half-width of
+  the 16,000-trial interval (0.005). A modem shape of 0.6 instead of 0.7,
+  with the same mean, gives 0.852: a move as big as the half-width, which
+  leaves the gauge only just above 0.85.
+* *Model error.* A lightning strike that takes out the modem and the
+  logger together (<<ch-dependency>>) is not in the model. No trial count
+  can find it.
+* *The field cannot check it soon.* The 20 new gauges give only 20 first
+  visits. A share from 20 visits has an SE of about 0.08.
+* *Rare events.* The ± SE rule assumes a bell-shaped spread. Near 0 or 1
+  it fails: with no losses in 10,000 flights it gives 0 ± 0. Use an exact
+  (Clopper-Pearson) interval, and size the run by relative precision
+  (see below).
+
+The honest headline: *the simulation is now precise enough; the data is
+the weaker part.*
 ====
 
-=== One more warning: "±2×SEM" gets worse near the edges
+=== Change one thing: can 1,000 trials tell two designs apart?
 
-The Mean ± 2×SEM interval is a *normal approximation* — it assumes the
-estimate's own uncertainty looks like a bell curve. That is a fine
-assumption when the answer is somewhere in the comfortable middle, say
-0.3 to 0.7. It quietly breaks down near 0 or 1 — exactly where a
-"99.98% availability" target lives. Chasing a rare event (a four-nines
-target is really asking the simulator to pin down a probability near
-10⁻⁴) needs *dramatically* more trials than chasing an ordinary one:
-halving the target unavailability roughly doubles the trials needed
-for the same relative precision. The
-xref:formulas:formulas.adoc#rare-events[Formulas quick reference] has
-the trial counts by target; the data centre in the book's capstone runs
-straight into this problem.
+<<ch-distributions>> recommended a fix for the new modems: seal and check
+the antenna connector at installation, and burn in each board in the
+workshop. With the fix, the modem has no early failures left. Model it
+as <<ch-distributions>> did: a Weibull shape of 1 (the exponential law)
+with the records' mean of 15,000 h. The exact answer rises from 0.856 to
+0.866. The finished model is `models/Gauge4Sealed.rbds`.
+
+opsmodel:Gauge4Sealed[]
+
+. Predict: with 1,000 trials, will the card show the fix as better? Will
+  it say the change is clear?
+. On the *Run* panel, set *Trials* to **1000**. Keep *Cores* at 1.
+. Press kbd:[F5]. The card shows 0.8490 again.
+. Select Cell_Modem.
+. On the *Failure* tab of the *Inspector*, set *Failure Shape* to **1**.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Set *Failure Scale (hours)* to **15000**.
+. Press kbd:[F5] and read the *Reliability* card.
+
+.Answer
+[%collapsible]
+====
+The card shows about 0.863, and under it: "was 0.8490 · no clear
+change". The order is right, but the gap is noise-sized. Two separate
+runs of 1,000 trials each have an SE of the gap of
+√(0.011² + 0.011²) = 0.016. A gap must be more than about
+1.96 × 0.016 = 0.031 before the runs show it. The real gap is 0.009
+(exact 0.866 − 0.856).
+
+To make 2 × SE of the gap as small as 0.009, each run needs about 11,500
+trials. Then a real gap of that size shows clearly only about half the
+time. To see it reliably, plan about 23,000 trials for each design (a 4
+in 5 chance of a clear result). This is what <<ch-distributions>> meant
+by "a run of 1,000 trials cannot separate 0.856 from 0.866".
+
+Now put Gauge4 back: press kbd:[Ctrl+Z] until Cell_Modem shows shape 0.7
+and scale 12,000 again, or close the file without saving.
+====
+
+Put the run back too: in *More options*, set *Cores* to the highest
+number (for example 8 of 8). The setting is remembered for every model.
+
+TIP: Comparing both designs trial by trial, with the *same* seed, needs
+far fewer trials. Each part draws one life a trial from the same random
+number, so a modem that survives in Gauge4 survives in the sealed design
+too. 1,000 such *paired* trials give +1.4 points ± 0.37 (a point is
+0.01): the SE of the gap falls from 0.016 to 0.0037, worth about 18
+times the trials. <<ch-what-if>> teaches it with *What If*.
+
+A bold number in *Compare* can be noise: check the SEM.
+
+=== Rare events: when the answer is near 0 or 1
+
+The rule "± 2 × SE" works when the answer is in the middle. In
+<<ch-voting>>, the hexacopter is lost on about 1 flight in 7,900
+(_q_ = 0.000126). With 10,000 flights:
+
+****
+SE = √( 0.000126 × 0.999874 ÷ 10,000 ) = 0.00011
+****
+
+The SE is almost as big as the answer. Such a run can show anything
+from 0 to about 0.35 losses per 1,000 (95 %). More than one run in four
+has no loss, and the card says 1.0000. Even then, the loss rate can be up
+to about 3 in 10,000 (the *rule of three*: 3 ÷ the trials).
+
+For a rare event, ask for a *relative* precision: the half-width as a
+share of _q_. For ±10 % at 95 %:
+
+****
+_n_ ≈ 1.96² × (1 − _q_) ÷ (0.1² × _q_) ≈ 3,000,000 flights
+****
+
+A run of 1,000,000 flights gave 0.123 losses per 1,000 (exact 0.126),
+±18 % (exact interval 0.102 to 0.147). A reliability usually needs more
+trials than an availability, because each trial adds only a yes or a
+no. When the exact solver can do the model, use it.
+
+=== Check your understanding
+
+. A run of 250 trials gives an SEM of 0.022. What SEM do you expect from
+  1,000 trials, and from 4,000?
+. In <<ch-first-model>>, 1,000 trials of Gauge1 gave 0.73, and the hand
+  calculation gave 0.750. Is the difference more than noise?
+. In <<ch-hierarchy>>, 1,000 trials of GaugeNet1 gave 0.919, and the
+  exact answer is 0.9145. Is that "close enough"?
+. A colleague runs Gauge4 at 1,000 trials twice on the same computer and
+  gets the same number to the last digit. Does that make the number more
+  certain?
+. The authority wants ±0.01 on the reliability of a new gauge, at 95 %.
+  How many trials?
+. *In the tool:* open Gauge4. Predict how far apart three runs of 4,000
+  trials will be. Then:
+.. In *More options*, set *Seed* to *New each run*.
+.. Set *Trials* to **4000**.
+.. Press kbd:[F5] three times and note the *Reliability* card each time.
+.. Set *Seed* back to *Fixed (Raptor 7)*.
+.. Set *Trials* back to **1000**.
+
+.Answers
+[%collapsible]
+====
+. 0.011 and 0.0055. Four times the trials halve the SEM.
+. No. SE = √(0.75 × 0.25 ÷ 1,000) = 0.014, so the gap of 0.020 is about
+  1.5 SE: inside 2 SE, normal noise.
+. Yes. SE = √(0.9145 × 0.0855 ÷ 1,000) = 0.009. The gap of 0.0045 is half
+  an SE.
+. No. With the fixed seed, the second run repeats the first. The
+  uncertainty is still about ±0.022 (95 %).
+. 1.96 × √(0.856 × 0.144 ÷ _n_) = 0.01 gives _n_ ≈ 4,700.
+. The SE at 4,000 trials is about 0.0055, so 95 % of cards fall between
+  about 0.845 and 0.867. Your three values differ from the author's.
+====
+
+=== Going further: let RAPTOR Studio size the run
+
+*Trials to Precision.* Instead of a trial count, state a precision.
+
+. Select *Simulate → Trials to Precision…*. The window opens.
+. In the *Watch* list, select *Reliability*.
+. Set *Within* to **4 %**.
+. Keep *Confidence* at 95 %.
+. Click *Run*.
+
+image::gauge4-precision.png["The Trials to Precision window for Gauge4: Watch Reliability, Within 4 %, Confidence 95 %, At most 20,000. The table lists the batches; the last line reaches the target at 16,025 trials, with 1 − reliability 0.1396 ± 0.0054"]
+
+The window runs a copy of the model in growing batches until the
+interval is narrow enough. For a reliability it watches the part that is
+*lost*, 1 − R. "Within 4 %" means 4 % of 0.14, about ±0.0056; the window
+stops a little inside it, at ±0.0054, after about 16,000 trials on one
+core (17,000 on several). *Use these trials* sets *Trials* for the next
+run. For the hexacopter, set *Within* to 10 % and *At most* to a few
+million.
+
+*The run estimate.* Before a long run, the window *Long simulation* may
+give an estimate from the model's last run. `raptor estimate` times a
+short pilot and gives the time per trial; multiply by the trials. For
+Gauge4 on one core: 0.6 ms × 16,000 ≈ 10 s.
+
+*Cores.* With *Animate* off, *Run* splits the trials over the cores in
+*More options*. The *Simulate* tab shows the same count, for example "8
+of 8".
+
+image::simulate-cores.png["The Simulate tab with Gauge4 open: Run, Animate, Trials 1,000, the Cores box reading 8 of 8 and Trials to Precision; the Run panel below shows More options: Whole model · 8 cores"]
+
+During a run on several cores, you can lower *Cores* to free the
+computer; that run's numbers do not change. The next run uses the new
+setting. *Streams* in *More
+options* can give each block its own random numbers; see the
+xref:reference:manual.adoc#seeds-and-streams[Reference Manual].
 
 ==== From the command line
 
 [source,bash]
 ----
-raptor run models/Lantern1.rbds -n 200 --seed 7 --metrics Reliability
-raptor run models/Lantern1.rbds --precision 10% --precision-metric system.reliability
+raptor run models/Gauge4.rbds -j 1 --metrics Reliability
+raptor run models/Gauge4.rbds -n 16000 -j 1 --metrics Reliability
+raptor run models/Gauge4.rbds --seed new --metrics Reliability
+raptor run models/Gauge4.rbds --precision 4% --precision-metric system.r -j 1
+raptor estimate models/Gauge4.rbds
 ----
 
-`-n` sets the trial count and `--seed` re-rolls the dice reproducibly:
-the same seed gives the same numbers every time. `--precision 10%`
-keeps adding batches of trials until the watched result is known to
-within about a tenth, then stops (*Precision…* beside Trials in the Run
-panel does the same and sets the trial count). Two details matter. For a
-probability such as reliability or availability it watches the part that
-is *lost*, 1 minus the value, because a tenth of 99.9 % says nothing
-useful while a tenth of the 0.1 % lost does; a time such as mean downtime
-is watched as itself. And the interval is Student's *t* at 95 %
-confidence (`--precision-confidence` changes it), with the stopping rule
-half-width ≤ r/(1+r) × mean for a target r, which keeps the true relative
-error within r. The default watched result is availability
-(`--precision-metric`). `-j 4` runs on four cores, and `raptor sweep`
-and `raptor compare` are the command-line Sweep and Compare.
-
-=== Check yourself
-
-[cols="1,4"]
-|===
-|1 |You double your trials from 400 to 1600. What happens to the SEM?
-|2 |Same model, same file, run twice: why are the outputs identical?
-|3 |Your result is 0.75 with SEM 0.01. State your confidence interval.
-|===
-
-.Answers
-[%collapsible]
-====
-. It halves. SEM shrinks with the square root of trials: 4× trials,
-   2× error.
-. The dice are seeded generators: the same seed replays the same
-   sequence, so the run is exactly repeatable.
-. 0.75 ± 0.02, that is, roughly 0.73 to 0.77.
-====
-
-=== Using every core
-
-More trials cost time, and a modern computer has several processor
-cores. *Run* uses them: with *Animate* off it runs at full speed in the
-background, splitting the trials across the cores shown in the *Cores*
-box beside it on the Simulate tab ("8 of 8": automatic uses them all).
-The same count is in the status bar
-and in the Run panel's ready line.
-
-If the computer is needed for something else while a long run is going, lower
-the *Cores* field under *More options* in the Run panel: the run carries on, on fewer cores, within
-a run or two, and the numbers are the same. Raise it again, up to the number it
-started with, to spread out once more.
-
-image::simulate-cores.png[The Simulate tab: Run, Animate, Trials and the Cores box reading 8 of 8]
-
-*Animate* is the other way to run: one core, every event drawn on the
-diagram as it happens. Its numbers are the exact sequence Raptor 7
-produces. A full-speed run gives each slice of trials its own fresh
-dice, so its numbers differ slightly from the one-core run, but they
-are statistically the same answer, and the same on any machine
-whatever the *Cores* setting. To repeat a result exactly, run it the
-same way again.
-
-=== Asking "what if?": Sweep and Compare
-
-Two buttons on the Analyse tab run the model many times at full speed,
-on a copy (the open model is never changed):
-
-* *Sweep* changes one number over a range — a block's MTBF, a rate,
-  how many paths a k-of-n node needs — runs the model at each value and
-  plots the result with its ±2×SEM band. Sweep a rate to move every
-  block that uses it at once.
-* *Compare* runs this model beside other model files with the same
-  number of trials, and puts the results side by side with the best
-  value in each row in bold.
-
-Both show the trials and cores they will use before you press *Run*.
-Sweep's *Columns…* chooses the measures in the table (Reliability is
-there by default); its one *Export* button writes exactly those columns
-as CSV or XLSX. Compare exports a CSV too.
-
-image::sweep-dialog.png[Sweeping Pump_A's mean time to failure from 200 to 600 hours: availability rises, with its ±2×SEM band]
-
-=== Exercise
-
-Take `Espresso1.rbds`. Your boss needs season-survival probability to
-±0.02. Start at 25 trials and grow the count until 2 × SEM ≤ 0.02.
-Record how many trials it took. Compare with a classmate: did you both
-land near the same count?
-
-.Answer
-[%collapsible]
-====
-Expect a few hundred trials — typically 300–600. Different
-people stop at slightly different counts; both answers sit inside
-±0.02 of the same truth (about 0.36).
-====
+The table gives the *sem* of every measure. `-j 1` matches *Cores* 1,
+and `-j 2` or more matches any higher count. `--seed 1234` repeats *Seed*
+*Number* 1234; `--seed new` prints the seed it drew.
 
 === What you learned
 
-* Seeded generators give exact repeatability plus fresh dice per trial.
-* Estimates converge; error shrinks with the square root of trials.
-* SEM converts "looks stable" into "known to ±this much".
-* Run uses every core; Animate is the one-core run you watch;
-  Sweep and Compare ask "what if?" at full speed.
+* A simulation result is a sample. The *seed* makes a run repeatable;
+  the *Cores* setting changes the sample, not the answer.
+* The *standard error* of a reliability is √(_p_(1 − _p_) ÷ _n_):
+  four times the trials, half the error. *Final Results* shows it as
+  *SEM*.
+* A *95 % confidence interval* is the mean ± about 2 SE. Two results
+  differ only when the gap is bigger than about 2 SE of the gap.
+* Choose the trials from the accuracy you need. Here, 16,000 trials
+  confirmed that the new gauge meets 0.85 (0.855 to 0.866); 1,000 could
+  not.
+* The interval measures only sampling noise, not data or model error.
+  For rare events, ask for a relative precision.
 
-You now have the core toolkit: structure (<<ch-first-model>>–<<ch-voting>>),
-failure physics (<<ch-distributions>>), repair economics
-(<<ch-repair>>), and statistical honesty (this chapter). The next
-chapter, <<ch-exact>>, calculates the lantern's exact answer and uses it
-to check the simulation. The chapters after it put the toolkit to work
-on logistics, standby, maintenance, and whole systems.
+Next chapter: <<ch-exact>> shows what the exact solver can check, and
+what it cannot.

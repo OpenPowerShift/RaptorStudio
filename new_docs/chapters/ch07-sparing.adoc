@@ -13,8 +13,7 @@ spares for good.*
 
 === You need
 
-* <<ch-first-model>> through <<ch-repair>> finished. <<ch-trials>>
-  helps but is not required.
+* <<ch-first-model>> through <<ch-repair>> finished.
 * The file `models/TacoTruck1.rbds`.
 +
 opsmodel:TacoTruck1[]

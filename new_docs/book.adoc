@@ -26,11 +26,11 @@ include::chapters/ch-gauge-network.adoc[]
 
 include::chapters/ch04-distributions.adoc[]
 
-include::chapters/ch05-repair.adoc[]
-
 include::chapters/ch06-many-trials.adoc[]
 
 include::chapters/ch-exact.adoc[]
+
+include::chapters/ch05-repair.adoc[]
 
 include::chapters/ch-transients.adoc[]
 

@@ -112,51 +112,104 @@ x0, y0, x1, y1 = 70, 320, 660, 70
 ymax_plot = 100  # pixel row of the top of the plot area (must be above y0)
 
 
-# ----------------------------------------------------- runs_converge.svg
-# Reliability estimate vs number of trials for a Lantern-style p≈0.39 coin.
-p_true = 0.385
-seed = 12345
+# ---------------------------------------------------- gauge4-converge.svg
+# ch-trials: the running reliability of Gauge4 (a new gauge, day 90) over
+# 16,000 trials, from two real runs with the fixed seed: one core (the
+# book's numbers; 0.849 at 1,000 trials) and several cores (the GUI's
+# default; the same for any 2 or more). The band is the exact 0.856
+# (`raptor analytic`) +/- 1.96 standard errors: where 95 % of running
+# answers should be at each trial count.
+import json  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+import tempfile  # noqa: E402
+
+G4_EXACT, G4_STANDARD, G4_N = 0.8564, 0.85, 16000
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def rnd(state):
-    state[0] = (1103515245 * state[0] + 12345) % (1 << 31)
-    return state[0] / (1 << 31)
+def _per_run_reliability(jobs):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "g4.json")
+        subprocess.run([sys.executable, "-m", "raptor.cli", "run",
+                        os.path.join(_ROOT, "new_docs", "models", "Gauge4.rbds"),
+                        "-n", str(G4_N), "-j", str(jobs), "--json", out,
+                        "-f", "none", "--progress", "none"],
+                       check=True, cwd=_ROOT)
+        with open(out, encoding="utf-8") as fh:
+            return [r["reliability"] for r in json.load(fh)["runs"]]
 
-state = [seed]
-succ = 0
-pts = [(0, 0)]
-for n in range(1, 501):
-    succ += 1 if rnd(state) < p_true else 0
-    if n >= 5:
-        pts.append((float(n), succ / n))
 
-N_LO, N_HI, V_MAX = 5.0, 500.0, 0.8
-def px(n): return x0 + (math.log10(n) - math.log10(N_LO)) / (math.log10(N_HI) - math.log10(N_LO)) * (x1 - x0)
-def py(v): return y0 - v / V_MAX * (y0 - ymax_plot)
+def _running(values):
+    pts, total = [], 0.0
+    for n, v in enumerate(values, start=1):
+        total += v
+        if n >= 10:
+            pts.append((n, total / n))
+    return pts
 
-seg = " ".join(f"{px(n):.1f},{py(v):.1f}" for n, v in pts[1:])
-# +/- one standard error around the true value: the funnel the wobble settles into
-up = [(n, p_true + math.sqrt(p_true * (1 - p_true) / n)) for n in range(5, 501, 5)]
-dn = [(n, p_true - math.sqrt(p_true * (1 - p_true) / n)) for n in range(5, 501, 5)]
-band = " ".join(f"{px(n):.1f},{py(v):.1f}" for n, v in up + dn[::-1])
-t2 = axes(x0, y0, x1, y1, "number of trials (log scale)", "answer so far")
+
+N_LO, N_HI, V_LO, V_HI = 10.0, float(G4_N), 0.70, 1.00
+cx0, cy0, cx1, cy1 = 80, 330, 660, 70
+
+
+def px(n):
+    return cx0 + (math.log10(n) - math.log10(N_LO)) / (math.log10(N_HI) - math.log10(N_LO)) * (cx1 - cx0)
+
+
+def py(v):
+    return cy0 - (v - V_LO) / (V_HI - V_LO) * (cy0 - cy1)
+
+
+def _thin(pts):
+    """One point per pixel column is plenty for the line."""
+    out, last = [], None
+    for n, v in pts:
+        x = round(px(n), 1)
+        if x != last or n == pts[-1][0]:
+            out.append((n, v))
+            last = x
+    return out
+
+
+one = _thin(_running(_per_run_reliability(1)))
+many = _thin(_running(_per_run_reliability(2)))
+ns = sorted({int(round(10 ** (1 + k * (math.log10(G4_N) - 1) / 120))) for k in range(121)})
+se = lambda n: math.sqrt(G4_EXACT * (1 - G4_EXACT) / n)  # noqa: E731
+band = " ".join(f"{px(n):.1f},{py(min(V_HI, G4_EXACT + 1.96 * se(n))):.1f}" for n in ns)
+band += " " + " ".join(f"{px(n):.1f},{py(max(V_LO, G4_EXACT - 1.96 * se(n))):.1f}" for n in ns[::-1])
+t2 = axes(cx0, cy0, cx1, cy1, "trials so far (log scale)", "reliability so far")
 t2 += f'<polygon points="{band}" fill="#8e44ad" fill-opacity="0.12"/>'
-for g in (0.0, 0.2, 0.4, 0.6, 0.8):
-    t2 += (f'<line x1="{x0-5}" y1="{py(g):.1f}" x2="{x0}" y2="{py(g):.1f}" stroke="{AX}"/>'
-           f'<text x="{x0-9}" y="{py(g)+4:.1f}" text-anchor="end" font-size="12" fill="{AX}">{g:.1f}</text>')
-t2 += f'<polyline points="{seg}" fill="none" stroke="#8e44ad" stroke-width="2.5"/>'
-t2 += (f'<line x1="{x0}" y1="{py(p_true):.1f}" x2="{x1}" y2="{py(p_true):.1f}" '
-       f'stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5"/>')
-t2 += (f'<text x="{x1-8}" y="{py(p_true)+24:.1f}" text-anchor="end" font-size="14" '
-       f'fill="#c0392b">true answer \u2248 0.39</text>')
-t2 += (f'<text x="{px(7):.1f}" y="{py(0.74):.1f}" font-size="13" fill="#8e44ad">'
-       f'shaded band: the typical wobble, one standard error</text>')
-for g in (5, 10, 50, 100, 250, 500):
-    t2 += (f'<line x1="{px(g):.1f}" y1="{y0}" x2="{px(g):.1f}" y2="{y0+5}" stroke="{AX}"/>'
-           f'<text x="{px(g):.1f}" y="{y0+20}" text-anchor="middle" font-size="12" fill="{AX}">{g}</text>')
+for g in (0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00):
+    t2 += (f'<line x1="{cx0-5}" y1="{py(g):.1f}" x2="{cx0}" y2="{py(g):.1f}" stroke="{AX}"/>'
+           f'<text x="{cx0-9}" y="{py(g)+4:.1f}" text-anchor="end" font-size="12" fill="{AX}">{g:.2f}</text>')
+t2 += (f'<line x1="{cx0}" y1="{py(G4_STANDARD):.1f}" x2="{cx1}" y2="{py(G4_STANDARD):.1f}" '
+       f'stroke="{AX}" stroke-width="1.2" stroke-dasharray="2 4"/>')
+t2 += (f'<line x1="{cx0}" y1="{py(G4_EXACT):.1f}" x2="{cx1}" y2="{py(G4_EXACT):.1f}" '
+       f'stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>')
+t2 += ('<polyline points="' + " ".join(f"{px(n):.1f},{py(min(V_HI, max(V_LO, v))):.1f}" for n, v in many)
+       + '" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="6 3"/>')
+t2 += ('<polyline points="' + " ".join(f"{px(n):.1f},{py(min(V_HI, max(V_LO, v))):.1f}" for n, v in one)
+       + '" fill="none" stroke="#257de0" stroke-width="2.2"/>')
+for g in (10, 100, 1000, 4000, 16000):
+    t2 += (f'<line x1="{px(g):.1f}" y1="{cy0}" x2="{px(g):.1f}" y2="{cy0+5}" stroke="{AX}"/>'
+           f'<text x="{px(g):.1f}" y="{cy0+20}" text-anchor="middle" font-size="12" fill="{AX}">{g:,}</text>')
+# legend, bottom right: the lines are above 0.84 there
+lx, ly = cx0 + 250, cy0 - 100
+t2 += (f'<rect x="{lx-10}" y="{ly-14}" width="330" height="110" fill="#fffdf7" stroke="{AX}" stroke-width="0.6"/>'
+       f'<line x1="{lx}" y1="{ly}" x2="{lx+30}" y2="{ly}" stroke="#257de0" stroke-width="2.2"/>'
+       f'<text x="{lx+38}" y="{ly+4}" font-size="12" fill="{INK}">one core (0.849 at 1,000; 0.860 at 16,000)</text>'
+       f'<line x1="{lx}" y1="{ly+20}" x2="{lx+30}" y2="{ly+20}" stroke="#f47230" stroke-width="2" stroke-dasharray="6 3"/>'
+       f'<text x="{lx+38}" y="{ly+24}" font-size="12" fill="{INK}">several cores, the same fixed seed</text>'
+       f'<rect x="{lx}" y="{ly+34}" width="30" height="10" fill="#8e44ad" fill-opacity="0.12"/>'
+       f'<text x="{lx+38}" y="{ly+44}" font-size="12" fill="{INK}">exact ± 1.96 standard errors (95 %)</text>'
+       f'<line x1="{lx}" y1="{ly+60}" x2="{lx+30}" y2="{ly+60}" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="8 5"/>'
+       f'<text x="{lx+38}" y="{ly+64}" font-size="12" fill="{INK}">exact answer, 0.856</text>'
+       f'<line x1="{lx}" y1="{ly+80}" x2="{lx+30}" y2="{ly+80}" stroke="{AX}" stroke-width="1.2" stroke-dasharray="2 4"/>'
+       f'<text x="{lx+38}" y="{ly+84}" font-size="12" fill="{INK}">the standard, 0.85</text>')
 t2 += (f'<text x="{W/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
-       f'fill="{INK}">More trials, less wobble</text>')
-svg("runs_converge.svg", t2)
+       f'fill="{INK}">Gauge4: more trials, less wobble</text>')
+svg("gauge4-converge.svg", t2)
 
 
 # ------------------------------------------------ block-diagram helpers

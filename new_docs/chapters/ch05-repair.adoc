@@ -18,10 +18,9 @@
 
 === You need
 
-* <<ch-first-model>>, <<ch-redundancy>>, <<ch-voting>>, <<ch-hierarchy>>
-  and <<ch-distributions>> finished. This chapter uses the series system,
-  the k-of-n node, hierarchies and the Weibull law.
-* <<ch-trials>> is useful.
+* <<ch-first-model>> through <<ch-exact>> finished. This chapter uses the
+  series system, the k-of-n node, hierarchies, the Weibull law and the
+  standard error from <<ch-trials>>.
 
 === The story
 
@@ -462,8 +461,8 @@ its value. <<ch-cost>> puts all of this in money.
   shorter than the mean, and a few long repairs pull the mean up.
 . The grid then causes about 8 more hours of downtime a year: about 2 more
   outages of 4 h. Availability falls by about 0.001. With 1,000 trials,
-  that change is near the sampling noise. <<ch-trials>> shows how to tell a
-  real change from noise.
+  that change is near the sampling noise. Compare it with the standard
+  error, as in <<ch-trials>>, before you call it real.
 ====
 
 === Going further
@@ -487,7 +486,8 @@ calculation 8,760 ÷ 2.5. The MTBDE card shows about 4,700 h.
 To measure the time to an outage directly, in the *Run* panel set *Stop at*
 to **System failures** after **1**. Each run then continues until the first
 outage. This is a *failure-truncated* run. A run that stops at a fixed time
-is *time-truncated*. <<ch-trials>> returns to both.
+is *time-truncated*. Every measure of either kind has its own SEM in
+*Final Results*, as in <<ch-trials>>: read it before you quote the MTBDE.
 
 ==== Block Defaults
 

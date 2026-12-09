@@ -584,5 +584,5 @@ details.
 * Replace on a schedule only a part whose hazard rises. Here: each
   battery at 4 years, for about $2.8 per silent gauge-day saved.
 
-Next chapter: a wind farm, where a technician repairs each turbine as
-soon as it fails.
+Next chapter: the new gauge's 0.86 goes into a report. <<ch-trials>> asks
+how sure you are of it.
