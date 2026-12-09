@@ -69,17 +69,22 @@ def test_quick_add_needs_an_open_model(win, qapp):
     old `_rbd_ref is None` guard still let Space open Quick Add (and the
     ribbon button stayed enabled) with no document open."""
     view = win._diagram_dock.view
+    view.show_quick_add()
+    qapp.processEvents()
+    popup = view._quick_add
+    assert popup.isVisible()
+
     win._dirty = False
     win._close_current_file()
     qapp.processEvents()
     assert win._rbd is None
     assert not win._quick_add_action.isEnabled()
+    assert not popup.isVisible(), "Quick Add survived File > Close"
 
     view.setFocus()
     QTest.keyClick(view, Qt.Key.Key_Space)
     qapp.processEvents()
-    popup = getattr(view, "_quick_add", None)
-    assert popup is None or not popup.isVisible()
+    assert not popup.isVisible()
 
 
 def test_no_element_kinds_the_ribbon_already_has(win):
