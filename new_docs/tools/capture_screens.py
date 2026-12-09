@@ -542,6 +542,38 @@ w._results._tabs.setCurrentIndex(0)
 _settle(0.3)
 shot("gaugenet1-results")
 
+# 43-44. ch-distributions: Gauge4 with Battery selected and the Failure
+# tab (Weibull, shape 4, scale 44,000 h, Mean 39,880); then Estimate from
+# experience for the battery, with the technicians' two answers typed into
+# the 10 % and 50 % rows (the 90 % row left empty, as the steps say).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Gauge4")
+v = w._diagram_dock.view
+_bat = next(it for bid, it in v._block_items.items()
+            if v.blocks[bid].name == "Battery")
+v.scene().clearSelection()
+_bat.setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Failure" in _tabs.tabText(i)))
+_settle(0.5)
+shot("gauge4-battery")
+from raptor.gui.ui.experience_dialog import open_experience  # noqa: E402
+from PySide6.QtWidgets import QTableWidgetItem  # noqa: E402
+_bid = next(bid for bid in v.blocks if v.blocks[bid].name == "Battery")
+_exp = open_experience(w, _bid, "fail")
+for _row, _age in ((0, "26280"), (1, "39420")):
+    _exp.table.setItem(_row, 1, QTableWidgetItem(_age))
+_settle(0.5)
+_exp.grab().save(os.path.join(IMG, "gauge4-experience.png"), "PNG")
+print("shot gauge4-experience")
+_exp.close()
+v.scene().clearSelection()
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):

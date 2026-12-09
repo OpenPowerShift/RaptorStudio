@@ -79,7 +79,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 3 | The Backup That Wasn't (`ch-dependency`) ✎ | Both modems are fed by one DC–DC converter | dependency, common cause | first Advisor finding; Failure Effects View |
 | 4 | Five Motors of Six (`ch-voting`) ✎ | The survey hexacopter | k-of-n, binomial check, degraded state | octocopter exercise |
 | 4a | A Network of Gauges (`ch-hierarchy`, `ch-gauge-network.adoc`) ★ | Three Gauge3 stations on one river; the warning needs 2 of 3 (today 2 of 2 with two gauges). Each gauge is a hierarchy (Power, Comms inside), saved as a library assembly and placed three times. Third gauge or better converters? | hierarchy (Collapse Selection, Home/Up, nesting), Part Library assemblies | Model scope: isolated hierarchy run |
-| 5 | Same Mean, Different Luck (`ch-distributions`) ✎ | Battery, logger and radio, all with the same mean life | life laws, hazard, data sources | Estimate from experience, Rates |
+| 5 | Same Mean, Different Luck (`ch-distributions`) ✎ | Battery, logger and radio, all with the same mean life | life laws, hazard, data sources | Estimate from experience |
 | 6 | How Sure Are You? (`ch-many-trials`) ✎ | Is 0.87 really 0.87? | seed, SEM, CI | Trials to Precision, estimate, cores |
 | 7 | Checking by Calculation (`ch-exact`) ✎ | Prove the simulation right | exact solver; structural importance | `raptor analytic` |
 
@@ -93,7 +93,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 11 | One Crane, Twelve Turbines ★ (`ch-crews`) | Waiting for the crane and the weather | resources, logistics delays, queues | `optimise resources` |
 | 12 | The Generators in the Basement (`ch-standby`) ✎ | The hospital's standby generators (T2 starts) | cold standby, switching, priority | standby stress |
 | 13 | Change the Oil Before the Gearbox Goes (`ch-pm`) ✎ | Gearbox bearings wear out; controls do not | PM, triggers, restoration | `optimise pm`, growth/decay |
-| 14 | Working with Big Models (`ch-big-models`) ★ | Tag and edit 84 turbine parts at once; import a parts list | tags, bulk edit, Find and Replace, Data Tables multi-row edit | spreadsheet import, Extract Hierarchy, assembly sync |
+| 14 | Working with Big Models (`ch-big-models`) ★ | Tag and edit 84 turbine parts at once; import a parts list | tags, bulk edit, Find and Replace, Data Tables multi-row edit, Rates (one value for many parts) | spreadsheet import, Extract Hierarchy, assembly sync |
 | 15 | Megawatts, Not Just Up or Down (`ch-capacity`) ✎ | A feeder fault loses 6 turbines' output | flow, lost energy | Sankey, capacity target |
 | 16 | What an Outage Costs (`ch-cost`) ✎ | Lost revenue per MWh against O&M spending | cost fields, life-cycle cost | cost treemap |
 | C1 | Capstone: The O&M Contract (`ch-capstone-windfarm`) ✎ | Own a crane or call one out? How many spare gearboxes? Energy availability ≥ 97 %. | — | report |
@@ -205,6 +205,21 @@ demand failures → phasing → automation → model management.
     id on another level (pre-existing, harmless so far).
   - A GUI-inserted copy keeps its node names (Radio_Split three times),
     which `build_from_spec` would refuse.
+
+- 2026-12-09: ch-distributions rewritten around Gauge4 / Gauge4Old
+  (Gauge3 with Battery Weibull 4 / 44,000 h and Cell_Modem Weibull
+  0.7 / 12,000 h; the year-4 visit through start ages; exact 0.856 and
+  0.777). Decision: replace batteries at 4 years (≈ $2.8 per gauge-day
+  saved); ch-pm finds the best age. Writing, training and reliability
+  reviews applied. The Rates library moved out of this chapter to
+  ch-big-models (one value for many parts). Follow-ups:
+  - The Estimate-from-experience window formats numbers as 4.266e+04
+    and cuts off its axis labels (6.222e+).
+  - Block faces show "MTTF 3.988e+04 hours".
+  - ch00-welcome still mentions a toaster.
+  - ch-events still uses this chapter's old terms (warranty trap,
+    bathtub).
+  - ch16-mcp says 22 distributions, but the failure Type list has 19.
 
 ## 6. Engineering constraints
 

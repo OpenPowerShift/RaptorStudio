@@ -126,6 +126,7 @@ as "about", never as exact:
 | Gauge3Mast / Gauge3TwoCell | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.813) / ≈ 0.72 (exact 0.720): a shared valley mast (17,520 h, no repair) priced for the satellite design and for two cellular modems; reliability = chance of at least one gap > 6 h in 90 days; do not read availability (the real mast repairs itself) |
 | GaugeUpper | reliability @2160 h (1000 runs) | ≈ 0.81 (exact 0.820): Gauge3 drawn as the hierarchy Upper (Power, Level_Logger, Comms); identical to Gauge3 run for run |
 | GaugeNet1 | reliability @2160 h (1000 runs) | ≈ 0.92 (exact 0.914 = 3R² − 2R³ with R = 0.820; 1 core 0.919, 8 cores 0.918); availability ≈ 0.97 (calc 0.970); three Gauge3 hierarchies, Flood_Warning 2 of 3; with 200,000 h converters exact 0.937; 3 of 3 exact 0.551 |
+| Gauge4 / Gauge4Old | reliability @2160 h (1000 runs) | ≈ 0.85 (exact 0.856; 1 core 0.849, 8 cores 0.868) / ≈ 0.78 (exact 0.777; 1 core 0.775, 8 cores 0.776): Gauge3 with Battery Weibull shape 4, scale 44,000 h (mean 39,880) and Cell_Modem Weibull shape 0.7, scale 12,000 h (mean 15,190); Gauge4Old has start ages Battery 35,040 h, Cell_Modem 8,760 h (the year-4 visit); Gauge4Old with a new battery exact 0.866; Gauge4 with an exponential modem exact 0.866; battery rules (calculated): run to failure 385 silent gauge-days/yr, replace at 5 years 249, at 4 years 148 (+$670/yr) |
 | Quad1 / Hexa1 / Octo1 | reliability @0.5 h, one survey flight (10,000 runs) | ≈ 0.9990 / ≈ 0.9998 / ≈ 0.9999 (exact 0.99888 / 0.99987 / 0.99987: 1.12 / 0.126 / 0.127 losses per 1,000 flights); arms 4 of 4 / 5 of 6 / 7 of 8; Hexa1 Degraded ≈ 0.06 % of time; Hexa1 with k = 6 exact 0.99838 (1.62 per 1,000) |
 | Turbine1 | availability @8760 h (1000 runs) | ≈ 0.995, ~4.9 stops a year, MDT ≈ 8 h |
 | WindFarm1 | availability @8760 h (1000 runs) | ≈ 0.992 (median year ≈ 0.998, worst ≈ 0.75), ~2.5 outages a year, MDT ≈ 28 h; 10,000 runs: 0.993, spare (240 h) 0.995 |
@@ -135,7 +136,7 @@ as "about", never as exact:
 | FinaleShow1 | reliability (need 3 of 5, p=0.8 each) | ≈ 0.94 (analytic 0.94208; Availability always 1.000, MTBDE/MDT N/A — see ch-events) |
 | CarWash1 | availability / dependability @480 min (1000 runs) | ≈ 0.70 / ≈ 0.98 (Reliability is NOT trustworthy for this model — see ch-phasing's Limits box) |
 | Laundromat1 | availability, naive 200h vs 2200h+2000h-delayed (2000 runs) | ≈ 0.96 (new-machine honeymoon) vs ≈ 0.94 (steady state) — see ch-transients |
-| Toaster_Fixed | reliability @600 h | 1.00 |
+| Toaster_Fixed | reliability @600 h | 1.00 (Toaster models: test fixtures since ch-distributions moved to Gauge4) |
 | Toaster_Expo | reliability @600 h | ≈ 0.55 |
 | Toaster_Weibull | reliability @600 h | ≈ 0.67 |
 | Vendo1 | availability (year) | ≈ 0.97, ~35 stoppages/run |

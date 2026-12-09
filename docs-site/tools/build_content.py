@@ -712,8 +712,6 @@ def write_module_index(module: str, pages: list[Page]) -> None:
 #: explicit because a bare mention in another chapter is not the place to
 #: send a reader who wants to learn the model.
 EXPLICIT_MODEL_CHAPTERS = {
-    "Toaster_Fixed": "ch04-distributions.adoc",
-    "Toaster_Weibull": "ch04-distributions.adoc",
     "Van1": "ch10-hierarchy.adoc",
     "CarCare0": "ch09-preventive.adoc",
     "DC1": "ch14-capstone.adoc",

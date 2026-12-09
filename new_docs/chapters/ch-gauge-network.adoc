@@ -489,5 +489,5 @@ raptor run models/GaugeNet1.rbds --hierarchy Upper
 * Three gauges on one river share causes, so the independent answer is a
   best case.
 
-Next chapter: back to one gauge. Its battery, logger and radio can have
-the same mean life and still fail in very different ways.
+Next chapter: back to one gauge. Its battery, logger and radio keep the
+mean lives you gave them, and still fail in very different ways.
