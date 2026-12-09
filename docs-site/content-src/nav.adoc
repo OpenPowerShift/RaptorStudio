@@ -13,7 +13,7 @@
 *** xref:user-guide-modelling:ch-gauge-network.adoc[A Network of Gauges]
 *** xref:user-guide-modelling:ch04-distributions.adoc[Same Mean, Different Luck]
 *** xref:user-guide-modelling:ch06-many-trials.adoc[How Sure Are You?]
-*** xref:user-guide-modelling:ch-exact.adoc[Exact Answers: Checking a Simulation with the Analytical Solver]
+*** xref:user-guide-modelling:ch-exact.adoc[Checking by Calculation]
 *** xref:user-guide-modelling:ch05-repair.adoc[The Wind Farm's First Year]
 *** xref:user-guide-modelling:ch-transients.adoc[Transients: The Honeymoon Every New Machine Gets]
 ** xref:user-guide-operations:index.adoc[Operations and systems]

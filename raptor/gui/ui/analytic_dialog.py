@@ -58,7 +58,7 @@ _READY_BODY = ("Check the settings above, then press Compute. A small model "
 
 _MEASURE_HELP = {
     "Birnbaum": "How far the system moves if this element's probability "
-                "moves (the element's structural importance).",
+                "moves (the element's reliability importance).",
     "RAW": "Risk achievement worth: how much worse the system is with this "
            "element failed for certain.",
     "RRW": "Risk reduction worth: how much better the system could be if "

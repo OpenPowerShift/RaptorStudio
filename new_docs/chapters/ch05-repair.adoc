@@ -9,7 +9,8 @@
 * Give a part a repair law, and say why most repairs are short but a few
   are very long.
 * Calculate the availability of a repaired part from its mean life and its
-  mean time to repair.
+  mean time to repair, and check a system's long-run availability with
+  the exact solver.
 * Explain why a good repaired system can have a reliability near zero.
 * Calculate the downtime of a system from the frequency and the duration of
   its failures.
@@ -19,8 +20,9 @@
 === You need
 
 * <<ch-first-model>> through <<ch-exact>> finished. This chapter uses the
-  series system, the k-of-n node, hierarchies, the Weibull law and the
-  standard error from <<ch-trials>>.
+  series system, the k-of-n node, hierarchies, the Weibull law, the
+  standard error from <<ch-trials>> and the exact solver from
+  <<ch-exact>>.
 
 === The story
 
@@ -310,6 +312,52 @@ feeders:
 |===
 
 Availability ≈ 1 − 66 ÷ 8,760 = **0.992**. The simulation agrees.
+
+==== Check it with the exact solver
+
+The exact solver of <<ch-exact>> has a second mode for repaired systems.
+*Availability — steady state* gives each part A = MTTF ÷ (MTTF + MTTR),
+then combines the parts through the diagram, as it combined
+reliabilities. *Steady state* means "in the long run": the average over
+many years.
+
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. Click *Compute*.
+
+The *Availability* card shows *0.9925*. The simulation gave about 0.992,
+with an SEM of about 0.0007 on *Final Results*. The gap is less than 1 SE:
+they agree. The *Elements* tab now shows each part's MTTF, MTTR and
+availability.
+
+. Open `models/Turbine1.rbds`.
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. Click *Compute*.
+
+The solver gives *0.9893*, but the simulation gave about 0.995, with an
+SEM of about 0.00014: more than 40 SE apart.
+
+.Why one turbine disagrees
+[NOTE]
+====
+Both answers are right, because they answer different questions. The
+gearbox and the main bearing wear out, and the generator a little. In the
+first year they are new: the gearbox and the bearing almost never fail,
+and the generator fails about half as often as in the long run. In the
+long run the gearbox alone is down about 34 hours a year (A = 0.99615).
+The simulation measures the first year; the solver gives the long-run
+average.
+
+The farm needs only 9 of its 12 turbines, so a few stops hardly matter,
+and the parts that stop the farm (the grid, the transformer and the
+feeders) follow the exponential law, so their first year is the same as
+the long run. So the two agree for the farm. <<ch-transients>> shows how
+long the farm takes to reach its long-run value.
+====
+
+The solver adds no waiting for spares or crews: it refuses them unless you
+tick *Ignore*, and then it gives the availability with perfect support.
 
 === How bad can a bad year be?
 

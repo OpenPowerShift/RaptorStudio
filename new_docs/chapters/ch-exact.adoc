@@ -1,425 +1,501 @@
 [[ch-exact]]
-== Exact Answers: Checking a Simulation with the Analytical Solver
+== Checking by Calculation
 
-*Time: about 30 minutes.*
-*New ideas: the exact (analytical) solver, checking a simulation against
-it, steady-state availability, what the solver cannot do.*
+*Time: about 45 minutes.*
+*New ideas: the exact solver and importance measures (Birnbaum and
+criticality).*
 
 === You will learn
 
-* How to get an exact answer for a simple model, with no trials and no
-  noise.
-* How to check a simulation against the exact answer, with the SEM from
-  <<ch-trials>>.
-* What a difference between the two tells you.
-* What the solver cannot model, and when only simulation will do.
+* Say in plain words how the exact solver calculates a reliability, and
+  check its answer by hand.
+* Show that a simulation agrees with the exact answer, with the standard
+  error from <<ch-trials>>.
+* Read the Birnbaum importance and the criticality of each part, and use
+  them to choose the upgrade that helps most.
+* Say when the solver refuses a model, and what its answer then means.
 
 === You need
 
-* <<ch-trials>> finished. You use the SEM (standard error of the mean)
-  from that chapter.
-* `models/Lantern1.rbds`, `models/Vendo1.rbds` and
-  `models/WaterTreatment.rbds`.
+* <<ch-trials>> finished. You use the standard error (SE) and the rule
+  "a gap of less than about 2 SE is noise".
+* The models `models/Gauge4.rbds`, `models/Gauge4Old.rbds`,
+  `models/Gauge3Dep.rbds` and `models/GaugeNet1.rbds`.
 +
-opsmodel:Lantern1[]
+opsmodel:Gauge4[]
++
+opsmodel:Gauge4Old[]
++
+opsmodel:Gauge3Dep[]
++
+opsmodel:GaugeNet1[]
 
 === The story
 
-In <<ch-trials>> you ran Gauge4 16,000 times, and the answer settled
-near 0.86. A simulation of a lantern model settles "near 0.38". But how
-do you know the truth is 0.38? Every simulation result is a measurement,
-and a measurement has noise.
+The funding report from <<ch-trials>> has gone to the river authority. Its
+reviewer, a reliability engineer, sends two questions back:
 
-For a simple model, you do not have to measure. You can *calculate*.
-RAPTOR Studio has a second tool for this, the **analytical solver**. It
-works out the answer from the diagram and the failure distributions
-directly. There are no trials, so there is no noise.
+[quote]
+____
+You write that 0.856 is the "exact value" and that your simulation agrees.
+Exact from what? Show me how the number is calculated, and show me that the
+two methods really agree.
 
-That gives you a reference. If the simulation and the exact answer
-agree, you can trust the model and the simulation more. If they do not
-agree, something is different, and you can find out what.
+You also ask for $12,000 for longer-life batteries in the 20 new gauges,
+because the battery is the part you replace most. Is the battery the part
+that matters most at the first visit? If not, spend the money where it
+does.
+____
 
-=== One new idea: measure or calculate
+The margin over the 0.85 standard is only 0.006, smaller than the
+uncertainty in the field data (<<ch-trials>>, *Limits*). An upgrade that
+widens it makes the report safe. One that does not wastes $12,000.
 
-Think of a coin. To find the chance of heads, you can toss it 1000
-times and count. That is a simulation. Or you can say "two sides, equal
-chance, so 0.5". That is a calculation.
+The batteries cost $600 more a gauge. Two other proposals are on the
+table:
 
-The calculation is exact, but only when its assumptions are true. If
-the coin is bent, the calculation is wrong and the tosses are right.
+* *Modem fix:* seal and check the antenna connector at installation, and
+  run each new modem board in the workshop for three weeks first. About
+  $100 a gauge. <<ch-distributions>> suggested it.
+* *Better converter:* the derated 200,000 h DC–DC converter from
+  <<ch-dependency>>. About $200 a gauge.
 
-The solver and the simulation work the same way:
+=== Predict first
+
+Write down two guesses.
+
+. In a new Gauge4, which part causes the most silent gauges at the first
+  visit: the battery, the cellular modem, the DC–DC converter or the
+  logger?
+. Which of the three upgrades raises 0.856 the most?
+
+=== New idea: the exact solver
+
+A simulation *measures* the reliability: it tries the gauge many times
+with random lives and counts. The *exact solver* calculates it, from the
+diagram and the life laws, with no random numbers. You used it once in
+<<ch-distributions>>, for the 0.856. This section shows how it gets that
+number.
+
+Each of Gauge4's 7 parts works or has failed at day 90: 2^7^ = 128
+combinations. For each combination, the diagram says whether the gauge
+reports. The chance of one combination is the product of the chances of
+its parts, because the parts fail independently. Add the chances of all
+the combinations in which the gauge reports, and you have the exact
+reliability.
+
+The solver gets the same sum with less work. It asks about one part at a
+time, and it stops as soon as the answer is known. A dead solar panel
+silences the gauge, whatever the other parts do, so that branch needs no
+more questions. The map of questions is a *binary decision diagram* (BDD).
+For Gauge4 the finished map has 7 questions, one for each part, against
+128 combinations. (`raptor analytic` reports 16 nodes: it also counts the
+two answers and the small maps that it builds on the way.)
+
+image::exact-gauge4.svg["The exact solver's questions for Gauge4 at day 90: the five series parts each lead to Silent on no; then Cell_Modem, yes to Reports (route A), no to Sat_Modem, yes to Reports (route B), no to Silent. Route A is 0.875 × 0.7400, route B is 0.875 × 0.2600 × 0.9172, and their sum is 0.856"]
+
+Each route to *Reports* is one way the gauge can work. The routes never
+overlap, so their chances add. The order of the questions does not change
+the answer.
 
 [cols="2,3,3",options="header"]
 |===
-| |Simulation |Analytical solver
-|How |Runs the system many times with random failures |Calculates from the diagram and the distributions
-|Answer |An estimate, with an SEM |Exact, no SEM
-|Models |Everything: repairs, PM, spares, crews, standby, phases |A simpler subset (see <<exact-limits>>)
-|Speed |Seconds to hours |Usually under a second; minutes for a very large model
+| |Simulation |Exact solver
+|How |Tries the system many times with random lives |Calculates from the diagram and the life laws
+|Answer |An estimate, with an SE |Exact, no SE
+|Models |Everything: repairs, spares, crews, standby, phases |A subset (see the *Limits* box)
+|Speed |Seconds to hours |Usually under a second
 |===
 
-Use each one to check the other.
+=== Get the exact answer
 
-=== Your first exact answer
-
-. Open `Lantern1.rbds`.
-. Click *Analyse ▸ Analytical…*. The solver window opens. It does not
-  solve yet.
+. Open `models/Gauge4.rbds`.
+. Select *Analyse → Analytical…*. The *Analytical Analysis* window opens.
+  It does not solve yet.
 . Look at the settings. *Mode* is *Reliability — no repairs, R(t)*.
-  *Mission time* is 48 hours, the model's run length.
+  *Mission time* is 2160 hours, the model's run length. *BX life (%)* is
+  10. *Importance measures* is ticked.
+. Tick *Equation*.
 . Click *Compute*.
 
-image::exact-summary.png[The solver window for Lantern1: reliability at 48 hours 0.3846, MTTF 43.14 hours, B10 life 9.154 hours]
+image::gauge4-exact-summary.png["The Analytical Analysis window for Gauge4, Summary tab: Reliability at 2160 hours 0.8564, MTTF 11,040 hours, hazard rate, failure density and B10 life 1,509 hours"]
 
 The *Summary* tab shows one card for each result, to four significant
-figures. Hold the pointer over a card for the exact value.
+figures. Point at a card for its exact value and its meaning.
 
-
-* *Reliability at 48 hours: 0.3846.* The chance that a lantern works
-  for the whole 48-hour trip. A simulation measures "near 0.38". Now
-  you have the exact value.
-* *MTTF: 43.14 hours.* The mean time to the first failure of the
-  lantern. A 48-hour simulation cannot measure this directly. It stops
-  at 48 hours, so it never sees the lanterns that fail later.
-* *B10 life: 9.154 hours.* By this time, 10% of lanterns have failed.
-* *Hazard rate* and *Failure density* describe how fast failures happen
-  at 48 hours. You do not need them in this chapter.
+* *Reliability at 2160 hours: 0.8564.* The number in the report.
+* *MTTF: 11,040 hours.* The mean time to the first gauge failure, about
+  15 months. A 90-day simulation cannot measure it: it stops at day 90.
+* *B10 life: 1,509 hours.* By this time, 10 % of new gauges have failed.
 
 The window never changes your model. You can try settings freely.
 
-=== Check the solver by hand
+=== Check it by hand
 
-The solver is not a black box. For a series system you can check it
-with a calculator.
+Select the *Equation* tab. It writes the gauge's reliability out in full
+(wrapped here):
 
-The lantern is three blocks in series: Battery_Pack, Switch and
-LED_Panel. The lantern works only if all three work. So the system
-reliability is the product of the three block reliabilities. Open the
-*Elements* tab to see each one:
+----
+(R_Cell_Modem * R_DC_DC_Converter * R_Level_Logger * R_Battery
+   * R_Charge_Controller * R_Solar_Panel)
++ ((1 - R_Cell_Modem) * R_Sat_Modem * R_DC_DC_Converter * R_Level_Logger
+   * R_Battery * R_Charge_Controller * R_Solar_Panel)
+----
 
-[cols="3,2",options="header"]
-|===
-|Block |Reliability at 48 h
-|Battery_Pack (Weibull, shape 1.5, scale 60 h) |0.4889
-|Switch (Exponential, mean 200 h) |0.7866
-|LED_Panel (Normal, mean 100 h, SD 10 h) |0.9999999
-|*Lantern (product)* |*0.4889 × 0.7866 × 1.0 = 0.3846*
-|===
+These are the two routes of the figure. The first term is route A: the
+cellular modem works. The second is route B: the cellular modem has
+failed, and the satellite modem works. Each part's reliability at day 90 is
+on the *Elements* tab. With them:
 
-image::exact-elements.png[The Elements tab for Lantern1: each block's reliability and MTTF, with the Birnbaum, RAW, RRW, Fussell–Vesely and criticality importance measures]
+****
+Five parts in series: 0.9893 × 0.9646 × 0.99999 × 0.9577 × 0.9577 = 0.875
 
-The product is the solver's answer. For parallel, k-out-of-n and
-bridge diagrams the algebra is longer, but the solver does it exactly
-in the same way.
+R~gauge~ = 0.875 × 0.7400 + 0.875 × 0.2600 × 0.9172 = 0.648 + 0.209 = 0.856
+****
 
-The *Elements* tab also shows **importance measures**. They tell you
-which block matters most. The simplest is *Birnbaum*: how much the
-system reliability changes when this block goes from failed to perfect.
-For a series system, the Birnbaum value of a block is the product of
-the *other* blocks' reliabilities:
+The solver does nothing that you cannot do on paper, but it does it for
+diagrams too large for paper.
 
-* Battery_Pack: 0.7866 × 1.0 = 0.7866.
-* Switch: 0.4889 × 1.0 = 0.4889.
+=== Check the simulation against it
 
-*Criticality* sorts the table. Battery_Pack is first, with 0.65: it
-causes about two thirds of the lantern failures. LED_Panel is last.
-It almost never fails within 48 hours. If you want a better lantern,
-improve the battery first.
-
-TIP: Hover over a column heading to read what the measure means. Hover
-over a number to see all its digits.
-
-=== Use the exact answer to check a simulation
-
-Now check a simulation of the lantern, with the SEM from <<ch-trials>>.
+Now compare the two methods.
 
 . Close the solver window.
-. Set *Trials* to 2000 and click *Run*.
-. Read *Reliability (Mean)* and its SEM in the Results panel.
+. Press kbd:[F5].
+. In the *Results* panel, select the *Final Results* tab. Read the *Mean*
+  and the *SEM* of *Reliability*.
 
-A run of 2000 trials gave 0.3775 with an SEM of 0.0108. Your numbers
-can be slightly different. Compare the simulation with the exact value:
+On several cores, 1,000 trials give about 0.868, with an SEM of 0.0107.
+In <<ch-trials>>, one core gave 0.849 and 16,000 trials gave 0.860:
 
-----
-difference = 0.3846 - 0.3775 = 0.0071
-in SEMs    = 0.0071 / 0.0108 = 0.66
-----
-
-Use this rule:
-
-[cols="2,5",options="header"]
+[cols="3,2,2,2,2",options="header"]
 |===
-|Difference |What it means
-|Up to 2 × SEM |They agree. This is normal noise.
-|2 to 3 × SEM |Probably noise. Run more trials and look again.
-|More than 3 × SEM |A real difference. Find out why.
+|Run |Mean |SEM |Gap from 0.8564 |Gap in SE
+|1,000 trials, several cores |0.868 |0.0107 |0.012 |1.1
+|1,000 trials, one core |0.849 |0.0113 |0.007 |0.7
+|16,000 trials, one core |0.860 |0.0027 |0.004 |1.4
 |===
 
-Here the difference is 0.66 SEM, so the two agree. The model and the
-simulation give the same answer.
+Use the rule from <<ch-trials>>: a gap of less than about 2 SE is normal
+noise. All three runs agree. This is the evidence that the reviewer asked
+for. The two methods share only the model file. One draws random lives,
+the other multiplies and adds. When they agree, both read the model the
+same way. That does not show that the *model* is right (see the *Limits*
+box).
 
-Why does the rule use 2 × SEM? About 95% of simulations land within
-2 × SEM of the truth. So a difference of less than 2 × SEM is the
-noise you expect. A difference of more than 3 × SEM happens by chance
-in fewer than 3 runs in 1000.
+=== New idea: Birnbaum importance
 
-=== Availability: the long-run fraction of time up
+Now the second question: which part matters most?
 
-NOTE: Come back to this section after <<ch-repair>>.
-
-Reliability mode assumes no repairs: one failure and the system is
-finished. For a repairable system, use availability mode.
-
-. Open `models/Vendo1.rbds`, a vending machine with repair.
-. Click *Analyse ▸ Analytical…*.
-. Set *Mode* to *Availability — steady state*.
+. Select *Analyse → Analytical…*.
 . Click *Compute*.
+. Select the *Elements* tab.
 
-The result is *Availability 0.970685*. Again you can check it by hand.
-For one block with repair, the long-run availability is
+image::gauge4-exact-elements.png["The Elements tab for Gauge4: each part's reliability and MTTF, with the Birnbaum, RAW, RRW, Fussell–Vesely and criticality importance measures, sorted by criticality; DC_DC_Converter and Level_Logger at the top, Battery at the bottom"]
 
-----
-A = MTTF / (MTTF + MTTR)
-----
+Two columns answer the question.
+
+The *Birnbaum importance* (also called *reliability importance*) is the
+reliability of the gauge if the part always works, minus the reliability
+if the part has already failed. It says how much the gauge depends on the
+part. It comes from where the part is in the diagram and from the other
+parts, not from the part itself. Check two values by hand:
+
+* *DC_DC_Converter* is in series. If it works, the gauge reports with the
+  chance of all the other parts, 0.8564 ÷ 0.9577 = 0.894. If it has
+  failed, the gauge is silent: 0. Birnbaum = 0.894.
+* *Cell_Modem* matters only when the satellite modem has failed too:
+  0.875 × (1 − 0.9172) = 0.072. The backup hides it.
+
+NOTE: Textbooks use the name *structural importance* for the Birnbaum
+value with every part at a reliability of 0.5: the diagram alone. RAPTOR
+Studio's Birnbaum column uses the parts' real reliabilities at the mission
+time.
+
+*Criticality* is the share of the gauge's failures in which the part has
+failed and the gauge would report if this part alone were working. It is
+the Birnbaum value × the part's chance of failure ÷ the gauge's chance of
+failure. For the converter: 0.894 × 0.0423 ÷ 0.1436 = 0.263. When both
+modems have failed, the failure counts for each of them, so the shares
+add to a little more than 100 %. This is the "share" table of
+<<ch-redundancy>>, now exact.
 
 [cols="3,2,2,2",options="header"]
 |===
-|Block |MTTF |MTTR |Availability
-|Keypad |600 h |12 h |600 / 612 = 0.98039
-|Compressor |400 h |4 h |400 / 404 = 0.99010
-|*Machine (series, product)* | | |*0.98039 × 0.99010 = 0.97069*
+|Part |Reliability at day 90 |Birnbaum |Criticality
+|DC_DC_Converter |0.958 |0.894 |0.263
+|Level_Logger |0.958 |0.894 |0.263
+|Charge_Controller |0.965 |0.888 |0.219
+|Cell_Modem |0.740 |0.072 |0.131
+|Sat_Modem |0.917 |0.228 |0.131
+|Solar_Panel |0.989 |0.866 |0.065
+|Battery |0.99999 |0.856 |0.00003
 |===
 
-A simulation of 200 trials gave 0.97098 with an SEM of 0.00041. The
-difference is 0.00029, which is 0.7 SEM. They agree.
+Check your first prediction. The converter and the logger tie at the top:
+each causes about 26 % of the silent gauges. The battery is last. It is in
+series, so the gauge depends on it completely (Birnbaum 0.856), but a new
+wear-out battery almost never fails in its first 90 days. The cellular
+modem is the opposite: the least reliable part, but the satellite modem
+covers most of its failures.
 
-NOTE: *Steady state* means "after a long time". The solver gives the
-fraction of time up when the system has run for a very long time. A
-simulation of one year includes the start, when every part is new.
-When the run is short compared with the MTTF of the parts, the two
-answers are different, and both are correct. They answer different
-questions.
+The other three columns (RAW, RRW, Fussell–Vesely) are other views of the
+same question. Point at a heading for its meaning; the manual defines
+them.
 
-=== When they disagree: what the gap tells you
+=== Answer the reviewer
 
-NOTE: Come back to this section after <<ch-repair>>.
+In the equation, each term holds a part's reliability at most once. So
+the gauge's reliability is a straight line in each part's reliability.
+For one part at a time, a change changes the gauge by exactly:
 
-Open `WaterTreatment.rbds` and the solver. Click *Compute*.
+****
+gain = Birnbaum × (the rise in the part's reliability at day 90)
+****
 
-image::exact-refused.png[The solver refuses WaterTreatment: block 1 Intake_Screen has a repair distribution, but reliability mode means non-repairable]
+For two upgrades together, compute again.
 
-The solver refuses the model. It lists each feature it cannot handle,
-with the first block that uses it, and says why. This plant has repairs, preventive maintenance (PM) on its
-six pumps, and a small pool of spare motors: 2 in stock, a new one every
-4380 hours (six months), or an emergency order in 96 hours. The solver
-cannot model PM or spares.
+. *Longer-life battery:* the battery's reliability rises from 0.999994 to
+  almost 1. Gain: 0.856 × 0.000006, less than 0.00001.
+. *Modem fix:* the modem loses its early failures (Weibull shape 1, mean
+  15,000 h, as in `models/Gauge4Sealed.rbds` from <<ch-trials>>). Its
+  reliability rises from 0.740 to 0.866. Gain: 0.072 × 0.126 = 0.009. This
+  is the best case: burn-in alone raises the modem only to about 0.787.
+. *Better converter:* its reliability rises from 0.958 to 0.989. Gain:
+  0.894 × 0.031 = 0.028.
 
-You can tell the solver to leave these things out. It then gives the
-answer for a simpler plant:
+Check your second prediction. The battery, the part you replace most,
+gains nothing; the converter, which you never replace, gains most. The
+logger matters as much, but no better logger is on offer: a logger with a
+200,000 h mean life would give the same +0.028.
 
-. Set *Mode* to *Availability — steady state*.
-. Tick *Ignore ▸ Preventive maintenance*, *Spares* and *Resources*.
+Now let the solver confirm the converter:
+
+. Close the solver window.
+. Select DC_DC_Converter.
+. On the *Failure* tab of the *Inspector*, set *Failure Mean (hours)* to
+  **200000**.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Select *Analyse → Analytical…*.
+. Click *Compute*. The reliability is *0.8847*: 0.8564 + 0.028.
+. Close the window.
+. Press kbd:[Ctrl+Z] until DC_DC_Converter shows 50,000 h again.
+
+[cols="5,2,2,2,2",options="header"]
+|===
+|Upgrade for the 20 new gauges |R at day 90 |Silent gauges at the first visit |Silent gauge-days in the first 90 days |Cost
+|None |0.856 |about 2.9 |about 130 |—
+|Longer-life battery |0.856 |about 2.9 |about 130 |$12,000
+|Modem fix |0.866 |about 2.7 |about 120 |$2,000
+|Better converter |0.885 |about 2.3 |about 100 |$4,000
+|Modem fix and better converter |0.894 |about 2.1 |about 95 |$6,000
+|Feed the satellite modem from the battery (option B, <<ch-dependency>>) |0.892 |about 2.2 |about 94 |$2,000
+|No converter: both modems on the battery |0.894 |about 2.1 |about 93 |$2,000
+|===
+
+The values are exact. Silent gauges = 20 × (1 − R). Silent gauge-days come
+from the average of the solver's reliability curve over the 90 days, as
+the *Availability* card does in <<ch-redundancy>>.
+
+*Do not buy the longer-life batteries; for the first visit they change
+nothing. The money belongs on the converter. The cheapest fix is the one
+from <<ch-dependency>>: feed the satellite modem from the battery through
+the charge controller's load output ($100 a gauge): 0.892. If the cellular
+modem also accepts the battery's voltage, remove the converter: 0.894. If
+neither modem can, fit the better converter ($200): 0.885. Each raises the
+margin from 0.006 to about 0.035–0.044, more than the uncertainty in the
+data.* Removing the converter is the same as making it perfect, so the
+gauge needs no converter: R = 0.8564 ÷ 0.9577 = 0.894.
+
+Importance changes with age. `models/Gauge4Old.rbds` is the same gauge at
+its year-4 visit:
+
+. Open `models/Gauge4Old.rbds`.
+. Select *Analyse → Analytical…*.
+. Click *Compute* and select the *Elements* tab.
+
+The battery is now at the top, with a criticality of 0.40. A longer-life battery is a question about years 4 and
+later: is it cheaper than replacing the battery at 4 years
+(<<ch-distributions>>)? <<ch-pm>> answers that. For the first visit, which
+the reviewer asked about, it buys nothing.
+
+=== When the solver says no
+
+The solver answers only what it can answer exactly.
+
+. Open `models/Gauge3Dep.rbds` from <<ch-dependency>>. The satellite modem
+  has a dependency on the converter.
+. Select *Analyse → Analytical…*.
 . Click *Compute*.
 
-The solver gives 0.99785. The *Assumptions* tab lists what it left
-out. This is the availability of the same plant with no PM and a spare
-motor always on the shelf.
+image::gauge3dep-exact-refused.png["The solver refuses Gauge3Dep: This model is outside the static solver. Block 7 Sat_Modem has a dependency; choose whether dependencies are up or down. A button reads Choose a dependency treatment"]
 
-A simulation of the real plant (1000 trials) gave 0.99425, with an SEM
-of 0.00005. The difference is 0.0036, which is about 70 SEM. That is a
-real difference, not noise. It is 0.36% of the time, or about 31 hours
-of downtime a year.
+The solver names the first part that stops it, and says why. It cannot
+follow a dependency, because then the parts no longer fail independently.
 
-What causes the gap? The solver cannot tell you, but simulation can.
-Simulate copies of the plant, each with one thing removed:
+. Click *Choose a dependency treatment…*.
+. Pick *Treat as up*. The solver computes at once.
+. Set *Dependencies* to *Treat as down*.
+. Click *Compute*.
 
-[cols="5,2,3",options="header"]
-|===
-|Copy of the plant |Simulated availability |Difference from 0.99785
-|As built |0.99425 |+0.0036 (70 SEM)
-|No PM |0.99791 |-0.00006 (1.4 SEM): agrees
-|PM, but unlimited spare motors |0.99577 |+0.0021 (46 SEM)
-|No PM, unlimited spare motors |0.99789 |-0.00004 (1.0 SEM): agrees
-|No PM, unlimited spares, 10-year run |0.99787 |-0.00002 (1.3 SEM): agrees
-|===
+The two answers:
 
-The table tells the story:
+* *Treat as up:* the dependency is ignored. The answer is 0.854, the
+  colleague's drawing from <<ch-dependency>>.
+* *Treat as down:* the satellite modem is removed. The answer is 0.718.
 
-* *PM causes the whole gap.* With PM switched off, the simulation agrees
-  with the exact answer.
-* *Part of the PM cost is spares.* Each PM uses a spare motor. With only
-  2 in stock, a pump that fails after a PM often waits for a motor.
-  Unlimited motors recover about 40% of the gap. The rest is the PM
-  downtime itself.
-* *Spares alone do not matter.* With PM off, unlimited motors change
-  nothing.
-* *The start of the run does not matter here.* A 10-year run gives the
-  same answer as a 1-year run, so the new-plant start-up is not part of
-  the gap.
+The true answer is 0.820, the exact answer for Gauge3, which draws the
+shared converter in series. Up is always the best case and down the
+worst, so the choices always bracket the truth; the bracket can be wide
+(here 0.718–0.854).
 
-So the fix is to look at the PM plan, or to stock more motors, not to
-buy better pumps.
-
-NOTE: PM does not always lower availability. For parts that wear out,
-PM can raise it, because it replaces a part before it fails. The solver
-cannot tell you which way PM goes. Simulation can.
-
-When you see a real difference, do this:
-
-. Read the *Assumptions* tab. List everything the solver left out or
-  treated differently.
-. Ask: "Do I expect these things to change the answer?" Waiting for
-  spares or crews lowers availability. PM, standby and phases can move
-  it either way.
-. If you expect *no* difference, look for a mistake in the model. Check
-  the distributions and their units, the links, and the k-out-of-n
-  values.
-. To find the cause, simulate copies of the model with one feature
-  removed at a time, as in the table above. When the simulation agrees
-  with the exact answer, you have found what causes the gap.
-
-[[exact-limits]]
-=== What the solver cannot do
-
-The solver gives exact answers only for a subset of models. It refuses
-a model it cannot solve, and it names the first block or node that
-stops it. It never gives an approximate answer without telling you.
-
-[cols="3,4,4",options="header"]
-|===
-|Feature |What the solver does |What to do
-|Repairs, reliability mode |Refuses. Reliability mode means no repairs. |Tick *Ignore ▸ Repairs* for the reliability up to the first failure, or use availability mode.
-|Preventive maintenance, spares, crews |Refuses. |Tick *Ignore* for the answer with perfect support. Simulate for the real answer.
-|Cold standby |Refuses until you choose. |Choose *Standby*: treat the standby paths as always in service, or as absent. *Absent* is a lower limit. *Always in service* is not an upper limit: a cold spare does not age while it waits, so the real system can be better. Switching delays and switch failures make it worse. Simulate for the real answer.
-|Phases |Refuses until you choose. |Choose one *Phase*: the solver assumes the system stays in that phase all the time. Or choose *All phases, one at a time*: it solves each phase on its own, and *Showing phase* above the results picks one to see. It does not model the changes from phase to phase.
-|Dependencies |Refuses until you choose. |Choose *Dependencies*: up (ignore the dependency) or down (remove the dependent parts). See <<ch-dependency>>.
-|Capacity and flow |Ignores them, with a warning. |Success means "a path from Start to End works". Simulate for flow.
-|Events other than a fixed success probability |Refuses. |Simulate.
-|Start-up behaviour |Availability mode gives the steady state only. |Simulate for a short mission.
-|===
-
-The most important limit is **independence**. The solver assumes that
-every part fails on its own. A real system can have a *common cause*:
-one power feed, one flood, one bad batch of parts. If two parallel pumps
-share a power feed, they can fail together. The solver does not see
-this. For parallel parts, its answer is then *too optimistic*. The
-simulation has the same limit unless you model the common cause, for
-example with a dependency or a shared block.
-
-=== A checklist for checking a simulation
-
-Use this list when you build a new model, or when a result surprises
-you.
-
-. Make a simple version of the model that the solver accepts. Often you
-  only tick *Ignore* boxes. Sometimes you solve one hierarchy at a time
-  (see <<exact-large>>).
-. Get the exact answer.
-. Simulate the same simple version with enough trials to make the SEM
-  small.
-. Compare them with the 2 × SEM rule. They must agree. If they do not
-  agree, the model has a mistake, or the simulation does something the
-  solver does not.
-. Simulate the full model. Explain the gap from the exact answer with
-  the features the solver left out.
-. Read the importance measures. The most critical parts must make
-  engineering sense. A surprise in the importance table often shows a
-  wrong distribution or a wrong link.
-
-[[exact-large]]
-=== Large models
-
-The solver builds a *decision diagram* of the model. For most models
-this takes less than a second. When the paths through a model share
-many blocks, the diagram can grow very large.
-
-* The progress bar beside *Compute* shows one percentage for the whole
-  solve, with the stage and the time left.
-* *Cancel*, or closing the window, stops the solve.
-* If the diagram grows past its limit, the solver stops and tells you.
-  It offers a larger limit, and shows how much memory that needs.
-* For a very large model, choose one *Hierarchy* in the settings and
-  solve it on its own. The solver treats the hierarchy's input as always
-  available.
-
-=== Keep and export the results
-
-The window keeps every result you calculate while it is open. If you
-change a setting and then change it back, the earlier result shows
-again at once.
-
-*Export ▸ This result…* saves the result as a spreadsheet. *Export ▸
-Reliability and availability…* saves both modes with the same settings
-in one workbook. If you have not calculated the other mode, the solver
-calculates it first. The page still shows your result. The file name
-tells you what is in it, for example
-`Vendo1_analytical_reliability_availability.xlsx`.
-
-The same solver is on the command line and in the AI assistant
-(<<ch-mcp>>):
-
-----
-raptor analytic models/Vendo1.rbds --mode both --xlsx .
-----
-
-=== Check yourself
-
-. A simulation of the lantern gives 0.40 with an SEM of 0.01. The exact
-  answer is 0.3846. Do they agree?
-. Why does the solver refuse `WaterTreatment.rbds` in reliability
-  mode?
-. For WaterTreatment, the solver gives 0.99785 and the simulation gives
-  0.99426 ± 0.00011. Which answer is correct?
-. Two pumps in parallel share one power feed. The solver says the pair
-  has a reliability of 0.99. Is the real value higher or lower?
-
-.Answers
-[%collapsible]
+.Limits: what the exact solver cannot do
+[NOTE]
 ====
-. Yes. The difference is 0.0154, which is 1.5 SEM. That is less than
-  2 SEM, so it is normal noise.
-. Its blocks have repair distributions. Reliability mode means "no
-  repairs", so the solver will not pretend that the repairs do not
-  exist. Tick *Ignore ▸ Repairs* to get the reliability up to the first
-  failure, or use availability mode.
-. Both, for different questions. The solver answers "what if there were
-  no PM and a spare always on the shelf?" The simulation answers "what
-  does the real plant do?" The gap is the effect of PM and the spares
-  it uses.
-. Lower, or at best the same. The shared feed can fail both pumps
-  together, and the solver assumes the pumps fail independently. For
-  parallel parts the independent answer is optimistic.
+* *Independence.* Every result assumes that the parts fail independently.
+  A lightning strike that kills the modem and the logger together is not in
+  the answer, and a parallel pair then looks too good. The simulation has
+  the same blind spot unless you model the common cause. When the two
+  agree, both read the model the same way; wrong data stays wrong in both.
+* *Repairs.* *Reliability* mode has no repairs: it refuses a model with
+  repair laws, unless you tick *Ignore ▸ Repairs*. Then it gives the
+  reliability up to the first failure, as if no part were repaired.
+  *Availability — steady state* mode handles repaired parts, in the long
+  run only; <<ch-repair>> uses it.
+* *Maintenance and logistics.* Preventive maintenance, spares and crews
+  are refused. Tick the *Ignore* boxes for the answer with perfect
+  support, then simulate for the real answer.
+* *Dependencies, cold standby and phases.* Refused until you choose a
+  treatment: dependencies up or down, standby paths in service or absent,
+  one phase (or *All phases, one at a time*). Each choice is a simpler
+  model, not the real one.
+* *Other features.* Growth/decay, standby stress and (in availability
+  mode) partial restoration are refused. Capacity is ignored, with a
+  warning: "up" means a path from Start to End. Events must have a fixed
+  chance of success. A very large diagram can grow past the solver's
+  limit; the solver then stops and offers a larger limit, and never gives
+  a rough answer in silence. *Cancel* stops a long solve, and you can
+  solve one *Hierarchy* on its own.
+
+The solver *does* handle hierarchies, k-of-n nodes, almost every life
+law, start ages and duty cycles.
 ====
 
-=== Exercise
+=== Change one thing: the same battery in the network
 
-Open `models/Espresso1.rbds`, a coffee cart with two pumps and a boiler. Get the exact reliability for
-the 500-hour season. Then simulate 2000 trials. Calculate the difference
-in SEMs. Do the two agree?
+In <<ch-hierarchy>>, three Gauge3 stations give the flood warning, and 2 of
+3 must report. In Gauge3 alone (the gauge before <<ch-distributions>>,
+with an exponential battery), the battery has a Birnbaum value of 0.866.
+
+. Predict the Birnbaum value of the Upper gauge's battery in the network:
+  higher, the same, or lower?
+. Open `models/GaugeNet1.rbds`.
+. Select *Analyse → Analytical…*.
+. Click *Compute*.
+. Select the *Elements* tab and find *Battery*, the Upper gauge's battery
+  (Battery_2 and Battery_3 are in Middle and Lower).
+. In the *Hierarchy* list, select *Upper*.
+. Click *Compute* again and find *Battery*.
+. Set *Hierarchy* back to *Whole model*.
 
 .Answer
 [%collapsible]
 ====
-The exact reliability is 0.3606. A run of 2000 trials gave 0.374 with an
-SEM of 0.0108: a difference of 0.0134, which is 1.2 SEM. They agree.
-A quoted "about 0.36" is the exact value, rounded.
+In the network, Battery has a Birnbaum value of 0.255, about a third of
+0.866. The Upper gauge decides the warning only when exactly one of the
+other two gauges reports: 2 × 0.820 × 0.180 = 0.295. Then its battery
+decides the gauge: 0.295 × 0.866 = 0.255. The third gauge protects the
+warning from each battery.
+
+With *Hierarchy* set to *Upper*, the solver treats the Upper gauge as a
+model on its own: 0.820, and the battery's Birnbaum value is 0.866 again.
+Importance belongs to a part *in its system*, not to the part.
 ====
+
+=== Check your understanding
+
+. In Gauge2 (<<ch-redundancy>>), the four parts in series have a
+  reliability of 0.866 together, and the cellular modem 0.866. What is the
+  Birnbaum value of Sat_Modem?
+. A colleague runs Gauge4 with 1,000 trials and a new seed, and gets 0.830
+  with an SEM of 0.012. Does that disagree with 0.856?
+. Why does Cell_Modem, the least reliable part of Gauge4, have the lowest
+  Birnbaum value?
+. Charge_Controller's Birnbaum value is 0.888. A better controller raises
+  its reliability at day 90 from 0.965 to 0.985. What is the gain?
+. The solver gives 0.99 for two pumps in parallel, drawn without their
+  shared power feed. Is the real value higher or lower?
+. *In the tool:* open Gauge4. Predict the reliability if Sat_Modem had a
+  mean life of 50,000 h instead of 25,000 h. Its Birnbaum value is 0.228.
+  Then:
+.. Select Sat_Modem.
+.. On the *Failure* tab of the *Inspector*, set *Failure Mean (hours)* to
+   **50000**.
+.. Select *Analyse → Analytical…*.
+.. Click *Compute* and read the reliability.
+.. Close the window.
+.. Press kbd:[Ctrl+Z] until Sat_Modem shows 25,000 h again.
+
+.Answers
+[%collapsible]
+====
+. 0.866 × (1 − 0.866) = 0.116. The satellite modem decides the gauge only
+  when the four parts work and the cellular modem has failed.
+. The gap is 0.026, which is 2.2 SE: just outside the rule. By chance
+  alone, about one run in 30 lands this far away. Do not call it a real
+  difference yet: run more trials and look again.
+. Birnbaum measures how much the gauge depends on the part. The gauge
+  depends on the cellular modem only when the satellite modem has failed
+  (8 %) and the other five parts work: 0.875 × 0.083 = 0.072.
+. 0.888 × 0.020 ≈ 0.018: the gauge rises from 0.856 to about 0.875.
+. Lower, or at best the same. The shared feed can stop both pumps
+  together, and the solver assumes that they fail independently.
+. Its reliability at day 90 rises from 0.9172 to 0.9577: gain
+  0.228 × 0.0405 = 0.009. The solver gives 0.8657.
+====
+
+=== Going further: the exact answer from the command line
+
+<<ch-first-model>> promised to explain the rest of this output. From the
+`new_docs` folder:
+
+[source,bash]
+----
+raptor analytic models/Gauge4.rbds
+----
+
+* `Solver size: 16 BDD nodes` is the size of the decision diagram, with
+  the two answers and the maps built on the way.
+* `reliability`, `MTTF` and `BX life` are the *Summary* cards. `pdf` is the
+  *Failure density* and `hazard` the *Hazard rate*: how fast gauges fail
+  at day 90.
+* `Assumptions` is the solver's *Assumptions* tab: what every result takes
+  for granted.
+* `Importance` is the *Elements* tab, sorted by criticality.
+
+Useful options: `--equation`, `--times 0,720,1440,2160` (the curve),
+`--dependencies up`, `--ignore pm,spares`, `-f json` (every digit, for a
+script) and `--xlsx .` (a workbook). `--bx 15` gives the B15 life: the
+longest first visit interval that still meets 0.85, about 94 days now and
+116 with the better converter. In the window, *Export ▸ This result…*
+saves the same workbook, and *Copy* copies the result as text.
 
 === What you learned
 
-* The analytical solver calculates an exact answer from the diagram,
-  with no trials and no noise.
-* For simple diagrams you can check it by hand: a product of block
-  reliabilities in series, `MTTF / (MTTF + MTTR)` for one repaired block.
-* A simulation agrees with the exact answer when the difference is less
-  than 2 × SEM. More than 3 × SEM is a real difference.
-* A real difference is the effect of what the solver left out, or a
-  mistake in the model. The *Assumptions* tab lists what was left out.
-  Simulate copies with one feature removed at a time to find which.
-* The solver does not model PM, spares, crews, flow or common causes. It
-  assumes every part fails independently. Use simulation for those, and
-  use the solver to check the parts it can do.
+* The exact solver adds the chances of every combination of parts in which
+  the system works, with a decision diagram. You can check its *Equation*
+  by hand.
+* A simulation agrees with the exact answer when the gap is less than
+  about 2 SE. Agreement shows that both read the model the same way, not
+  that the model is right.
+* The *Birnbaum importance* says how much the system depends on a part.
+  *Criticality* says what share of the failures the part decides. Gain
+  from one upgrade = Birnbaum × the rise in the part's reliability.
+* Importance depends on the structure and on age. Here the converter, not
+  the battery, is where the money belongs.
+* The solver refuses what it cannot do exactly, and says why. Its
+  treatments give simpler models, not the real one.
 
-Next chapter: a wind farm, where a technician repairs each turbine as
-soon as it fails.
+Next chapter: a wind farm, where technicians repair each failure. In
+<<ch-repair>> the solver's *Availability* mode checks the farm.

@@ -398,8 +398,9 @@ _prec.grab().save(os.path.join(IMG, "gauge4-precision.png"), "PNG")
 print("shot gauge4-precision")
 _prec.close()
 
-# 30-32. ch-exact: the analytical solver on Lantern1 (Summary, Elements)
-# and its refusal of WaterTreatment, which has repairs, PM and spares.
+# 30-32. ch-exact: the analytical solver on Gauge4 (Summary with the
+# Equation ticked, Elements sorted by criticality) and its refusal of
+# Gauge3Dep, whose satellite modem depends on the converter.
 from raptor.gui.ui.analytic_dialog import open_analytic_dialog  # noqa: E402
 
 
@@ -411,20 +412,21 @@ def analytic_shot(name, dialog, page=None):
     print("shot", name)
 
 
-load("Lantern1")
+load("Gauge4")
 exact = open_analytic_dialog(w)
 exact.resize(960, 760)
+exact._equation.setChecked(True)
 exact.compute()
 exact.wait_for_result()
-analytic_shot("exact-summary", exact, exact._tab_summary)
-analytic_shot("exact-elements", exact, exact._tab_elements)
+analytic_shot("gauge4-exact-summary", exact, exact._tab_summary)
+analytic_shot("gauge4-exact-elements", exact, exact._tab_elements)
 exact.close()
-load("WaterTreatment")
+load("Gauge3Dep")
 exact = open_analytic_dialog(w)
 exact.resize(960, 760)
 exact.compute()
 exact.wait_for_result()
-analytic_shot("exact-refused", exact)
+analytic_shot("gauge3dep-exact-refused", exact)
 exact.close()
 
 # 33. ch15: Failure Effects View on Bakery1 with Power failed, and the
