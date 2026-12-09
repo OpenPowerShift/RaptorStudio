@@ -355,6 +355,19 @@ def _initialize_blocks_and_events(self: SingleRunDriver):
     return start_cond_by_block, initial_fail_time_left_by_block
 
 
+def _ao_interval_availability(d_g: float, d_y: float, d_r: float) -> float:
+    """Availability within one Ao-plot interval, from the change in the
+    Green/Yellow/Red totals since the previous sample.
+
+    A sample can land on the instant of a colour change, so no G/Y/R time
+    has elapsed since the last one: the interval's own share is then
+    undefined. Raptor 7 writes 1.000000 (every zero-delay interval in the
+    legacy availability captures is 1.000000), the same value the first
+    sample uses when no colour time exists yet."""
+    d_total = d_g + d_y + d_r
+    return (d_g + d_y) / d_total if d_total > 0.0 else 1.0
+
+
 def _build_pools(self: SingleRunDriver):
     """Kickoff: this run's pools, reset to full --
     one queue per resource and spare pool, the Custom-sparing registry,
@@ -899,7 +912,7 @@ def _start_system_processes(self: SingleRunDriver, _phase_first):
                     append(ao_time_column(t)
                            + f"{ao_value((g + y) / total)}  {ao_value(g / total)}  "
                            + f"{ao_value(y / total)}  {ao_value(r / total)}  "
-                           + f"{ao_value((d_g + d_y) / (d_g + d_y + d_r))}")
+                           + f"{ao_value(_ao_interval_availability(d_g, d_y, d_r))}")
                 else:
                     append(ao_time_column(t) + "1.000000  " * 4 + "1.000000")
         scheduler.schedule_process(ao_plot_process(), owner_key=_SYS)
