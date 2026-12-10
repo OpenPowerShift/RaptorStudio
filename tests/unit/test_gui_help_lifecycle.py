@@ -37,6 +37,7 @@ class _FakeHelpViewer:
         self.closed = False
         self.visible = False
         self.theme = None
+        self.sessions = 0
         self.shutdown_called = False
 
     def set_owner(self, owner):
@@ -52,6 +53,9 @@ class _FakeHelpViewer:
 
     def refresh_theme(self, dark):
         self.theme = dark
+
+    def start_help_session(self):
+        self.sessions += 1
 
     def close(self):
         self.closed = True
@@ -126,6 +130,23 @@ def test_closing_one_window_leaves_help_open_and_the_next_reuses_it(two_windows)
     assert viewer.closed
     assert viewer.shutdown_called
     assert not viewer.isVisible()
+
+
+def test_a_help_action_starts_a_theme_session_only_when_help_is_hidden(
+        two_windows):
+    w1, w2, _service = two_windows
+    viewer = _viewer_of(w1)
+    assert viewer.sessions == 1
+
+    # Help is already on screen: another Help action keeps the reader's
+    # in-session theme choice.
+    w2._show_help_viewer("manual.html")
+    assert viewer.sessions == 1
+
+    # Closed/hidden Help is a new session: the app theme wins again.
+    viewer.visible = False
+    w2._show_help_viewer("manual.html")
+    assert viewer.sessions == 2
 
 
 def test_the_window_keeps_only_a_weak_compatibility_reference(two_windows):
