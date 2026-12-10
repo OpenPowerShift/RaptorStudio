@@ -1,0 +1,331 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "Hospital2.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 175200.0,
+  "start_stats": 0.0,
+  "analyses": [
+   "weak"
+  ],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "event_log_all_runs": false,
+   "event_log_runs": 1,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 6,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 7,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 8,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 10
+  },
+  {
+   "id": 9,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 10,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 20,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 11,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 12,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 30,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 13,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 14,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Node",
+    3
+   ],
+   "cold_pri": 40,
+   "a_prob": 0.97,
+   "auto_time": 0.002778,
+   "man_time": 1.0
+  },
+  {
+   "id": 15,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 16,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Mains",
+    "parent": 0,
+    "x": 6.25,
+    "y": 96.25,
+    "fail_params": [
+     2190.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     2.0,
+     3.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Gen_A",
+    "parent": 0,
+    "x": 6.25,
+    "y": 93.75,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Gen_B",
+    "parent": 0,
+    "x": 6.25,
+    "y": 91.25,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Gen_C",
+    "parent": 0,
+    "x": 6.25,
+    "y": 88.75,
+    "fail_params": [
+     1000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     24.0,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": 5,
+    "name": "ATS",
+    "parent": 0,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     150000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     8.0,
+     4.0,
+     0.0
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 2,
+    "name": "Supply_Split",
+    "type": 2,
+    "parent": 0,
+    "x": 3.75,
+    "y": 92.5
+   },
+   {
+    "id": 3,
+    "name": "Source_Select",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 92.5,
+    "k": 1,
+    "cold_standby": true,
+    "priority_return": true,
+    "k_star": 1
+   },
+   {
+    "id": 4,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 13.75,
+    "y": 92.5
+   }
+  ],
+  "events": [],
+  "hierarchies": []
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [],
+ "resources": [],
+ "triggers": [],
+ "phases": [],
+ "view_transform": {
+  "scale": 72.0,
+  "origin_x": 0.0,
+  "flip_base": 100.0,
+  "dx_min": 1.25,
+  "dy_min": 1.25
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

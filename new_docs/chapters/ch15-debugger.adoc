@@ -14,7 +14,8 @@ on a paused simulation.*
 
 === You need
 
-* <<ch-first-model>> through <<ch-standby>> finished (the bakery returns for a cameo).
+* <<ch-first-model>> through <<ch-standby>> finished. This chapter uses a
+  small bakery model: one oven bakes, a second waits in cold standby.
 * The file `models/Bakery1.rbds`.
 +
 opsmodel:Bakery1[]
@@ -57,8 +58,8 @@ colour change. Watch three things move together:
 * the **status bar** — plain words about the event you just witnessed,
   e.g. `Node end → Bad  (t = 180.974304)`.
 
-Step about thirty times and you reach the moment <<ch-standby>> made
-famous: `Main_Oven Failed` at t = 180.974304. The oven's box turns
+Step about thirty times and you reach the moment a cold standby is
+built for: `Main_Oven Failed` at t = 180.974304. The oven's box turns
 red, the swap node goes Bad, the **end** dot goes red, the system
 line logs `State_change Red`:
 
@@ -68,7 +69,7 @@ Half an hour of model time later, the
 next step wakes `Standby_Oven` — its box shifts from blue standby to
 green running, the end dot returns to life, and the system, still
 yellow until the main oven is repaired, limps on. You have now
-*witnessed* the wake-up gap that <<ch-standby>> only reported as a number.
+*witnessed* the switchover gap that <<ch-standby>> only reported as a number.
 
 [NOTE]
 ====

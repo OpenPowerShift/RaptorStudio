@@ -305,22 +305,66 @@ feeders, the transformer and the grid cause the outages.
 
 ## T2 — Hospital emergency power (ch-standby, ch-advisor, ch-debugger, ch-events, C2)
 
-The grid feeds the essential bus through an automatic transfer switch
-(ATS). Three 1 MW diesel generators sit in cold standby; **2 of 3** carry
-the essential load. A UPS covers the operating theatres for the 10–15 s
-start gap. A day tank and a transfer pump feed fuel to each generator.
+Northvale Hospital (320 beds). The mains feeds the essential bus (theatres,
+intensive care, life-safety lighting, alarms, lifts: about 750 kW) through
+an automatic transfer switch (ATS). Diesel generators of 1 MW wait in cold
+standby in the basement; in ch-standby either one carries the essential
+load. A UPS covers the theatres for the 10 s start gap (not modelled yet).
+Later chapters may grow the load so that 2 of 3 sets are needed (C2: N,
+N+1, 2N), and add day tanks, the fuel transfer pump and the UPS.
+
+### Hospital1, Hospital2 — cold standby (ch-standby)
+
+Built by `new_docs/tools/gen_tutorial_models.py Hospital1 Hospital2`.
+Start → Supply_Split → Mains, Gen_A, Gen_B → node **Source_Select** (k = 1,
+k* = 1, cold standby, priority return, try automatic switchover before
+manual) → **ATS** → End. Run: 20 years (175,200 h), 1,000 trials, Weak
+Link analysis on, event log of the first trial. Hospital2 adds Gen_C
+(priority 40).
 
 | Element | Data | Why |
 |---|---|---|
-| Grid supply | exponential 2,200 h, repair lognormal 2 h, sd 3 | About 4 interruptions per year. |
-| Generator (each) | running: exponential 1,500 h; repair lognormal 24 h, sd 12 | Running hours are few, so a running failure is rare per year. |
-| Generator start (event) | p(start) = 0.985 | A fail-to-start probability of 1–3 % per demand is typical. |
-| ATS | event p(transfer) = 0.998; block exponential 50,000 h | |
-| Fuel transfer pump | exponential 20,000 h, standby | Dependency: generators idle without fuel after the day tank (8 h) runs out. |
-| UPS | exponential 60,000 h; battery Weibull | |
+| Mains | exponential 2,190 h; repair lognormal 2 h, sd 3 | About 4 interruptions a year; most short, a storm makes a few long. |
+| Gen_A, Gen_B (Gen_C) | exponential 1,000 h of running; repair lognormal 24 h, sd 12 | Fail to run about once in 1,000 running hours; the service firm repairs in about a day. Cold: no ageing while waiting. |
+| Link Mains → Source_Select | priority 10, Auto Prob 1, Auto Time 0 | The normal source; retransfer is planned. |
+| Links Gen → Source_Select | priority 20 / 30 (/ 40), Auto Prob 0.97, Auto Time 0.002778 h (10 s), Manual Time 1 h | Fail to start 3 % a demand (monthly-tested commercial sets: 1 % on demand + hidden faults 5.5 × 10⁻⁵ /h × 730/2); 10 s is the usual code limit; the duty engineer starts a set by hand in about an hour. |
+| ATS | exponential 150,000 h; repair lognormal 8 h, sd 4 | About once in 17 years; the bus is dark until it is repaired. Bypass-isolation option: repair 0.5 h, sd 0.25. |
 
-The target is 99.995 % essential-supply availability (about 26 min a
-year). Capstone C2 compares N, N+1 and 2N designs.
+Results (1 core; minutes dark a year = (1 − A) × 525,600):
+Hospital1 1,000 trials 0.999937 (SEM 0.0000017) = 33 min ± 0.9, 4.0 system
+failures a year (the 10 s switch at each outage); Gen_A runs 0.065 % of the
+time (about 6 h a year), Gen_B 0.025 %. Hand: ATS 28.0 + gaps 0.7 +
+independent double start failure 4 × 0.03² × 47 min = 0.2 → 28.9 (47 min =
+E[min(mains repair, 1 h)] for the lognormal). Exact (`raptor analytic
+--mode availability --standby active|absent`): in service 0.999946 (28 min,
+the ATS alone), absent 0.999034 (8.5 h). The 4-minute excess (5 SE) is
+RAPTOR's switch rule: a unit's next switch (auto or manual) is drawn when it
+goes to standby (Raptor 7 `Link.SetSwitchTime` from `ChangeLinkStatus`), so
+with Try-autos-first a set whose start will fail is skipped and stays so
+until both sets' starts fail (trial 1: Gen_A skipped from year 4.3 to 8.6,
+21 outages carried by Gen_B). 200-trial comparisons: today 32.3 (1.9); hot
+(cold off) 26.9 (1.9), each set Running 97.7 %, 170 failures in 20 years;
+bypass ATS 6.2 (0.27; hand 2.6; Auto Prob 1 gives 2.3); third set 30.0
+(2.1); weekly tests (Auto Prob 0.985) 28.6 (2.0); bypass + weekly 3.6
+(0.20); bypass + third set 4.6 (0.24); bypass with no priority return 4.8
+(0.24), each set Running about 15.5 %; bypass with Try-autos-first off 8.2
+(0.33; one-set hand 8.0); bypass with standby stress 0.05 3.7 (0.20), 0.44
+standby failures a set a year; stress 1 2.9 (0.15). The stress gain is an
+artefact of the switch rule: with Auto Prob 1, stress 0.05 gives 2.5 (0.15)
+against 2.3 (0.12). With per-demand independent starts the gains of weekly
+tests and a third set after the bypass ATS would be only 0.1 and 0.2 min.
+Storm check (72 h, no repairs, Auto Time 0): perfect switch 20,000 trials
+0.99785 (Erlang e^−0.072 × 1.072 = 0.9975; hot pair and exact in service
+0.9952).
+Decision: bypass-isolation ATS ($90k) meets the 10-minute target; weekly
+tests next; a third set ($650k) only for load growth.
+
+Planned for later T2 chapters (not yet built): the ATS's failure to
+transfer on demand (ch-events, p(transfer) about 0.998); a fuel transfer
+pump (exponential 20,000 h; generators idle without fuel when the 8 h day
+tank runs out: dependency); the UPS (exponential 60,000 h; battery
+Weibull). The capstone target is 99.995 % essential-supply availability
+(about 26 min a year); C2 compares N, N+1 and 2N designs.
 
 ---
 

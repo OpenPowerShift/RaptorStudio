@@ -433,3 +433,50 @@ Phase 3 only).
   - ProdLine0's Custom blocks still get emergency orders (24 h) although
     ch-capstone-line's table says ESO is off; that chapter needs a check.
   - `raptor/gui/examples.py` still offers TacoTruck1 and Laundromat1.
+
+- 2026-12-10: ch-standby (`ch08-standby.adoc`) drafted as "The Generators
+  in the Basement" around Hospital1 / Hospital2 (thread T2 starts:
+  Northvale Hospital; mains, two 1 MW cold-standby sets, node
+  Source_Select with priority return and try-autos-first, ATS in series;
+  20 years). Essential bus dark 33 ± 0.9 min a year (1,000 runs); hand
+  28.9 (ATS 28.0); exact in service 28 min, absent 8.5 h. Decision: the
+  bypass-isolation ATS ($90k, 6.2 min) meets the 10-minute target; weekly
+  tests next; a third set only for load growth. Taught on the way:
+  RAPTOR's switch rule (a unit's next switch is drawn when it goes to
+  standby, so a skipped set's failed start stays hidden; figure
+  `hidden-start.svg` from trial 1). Storm hand check (Erlang) 0.9975
+  against 0.9979 simulated. Bakery1 is now a fixture (ch-debugger still
+  uses it); `bakery-loaded.png` deleted. Three reviews applied: the
+  hidden-start passage now says the model never tries a failed start
+  (Raptor 7: `SetSwitchTime` drawn in `ChangeLinkStatus`; `RunColdLogic`
+  skips "manual" links with try-autos-first), so it is pessimistic by
+  about 3.5 of the 6 min with the bypass ATS; the weekly-test and
+  third-set gains after the ATS are mostly this rule (independent
+  per-demand starts: 0.1 and 0.2 min); the standby-stress gain is an
+  artefact (control with Auto Prob 1: 2.5 against 2.3 min).
+  Follow-ups:
+  - **ch-pm (row 13) must include the hospital's monthly test run**; the
+    ch-standby text promises it ("this term falls to about half a
+    minute"). Working recipe: Gen_A/Gen_B standby stress 0.001 plus PM
+    every 730 h (fixed 0.5 h) with the bypass ATS gives 2.97 min
+    (reviewer) / about 3.1 (my 200-run check). The stress is needed
+    because PM counts only while the block is stressed: PM on a cold unit
+    with standby stress 0 never occurs (Raptor 7 behaviour).
+  - Code (confirmed bug): a cold node with k* = 0 (or no `k_star` in a
+    `build_from_spec` spec) only warns in validation
+    (`input_rules.py:684` k_vs_kstar), then the run aborts with "Error in
+    node status logic (cold logic)". Make it an error, or default k* to
+    k, also in `build_from_spec`.
+  - PM on cold units with standby stress 0 never occurs (Raptor 7
+    behaviour): add an Advisor warning or a manual note.
+  - The switchover rule (a failed start is never tried, so no alarm or
+    repair): Raptor 7 behaviour. Consider an opt-in per-demand mode.
+  - GUI: on the Standby tab the *Incoming link switchover* group box is
+    empty and the table sits below it (`inspector_node_mixin.py`
+    `_standby_table`).
+  - `new_docs/tools/gen_diagrams.py` writes a different
+    `turbine-honeymoon.svg` on every run (non-deterministic).
+  - `raptor/gui/examples.py` still offers Bakery1 as the "Cold standby"
+    start-page example.
+  - ch-events should model the ATS's failure to transfer on demand, which
+    is common to all sets (Auto Prob is drawn per link).

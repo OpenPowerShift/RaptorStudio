@@ -55,8 +55,8 @@ image::dc-loaded.png[DC1 home level: Power_sub, Cooling_sub, IT_sub in series]
 Step inside each oval (double-click, as in <<ch-hierarchy>>):
 
 * **Power_sub** — the grid feed `Utility_A` with a cold-standby
-  `Generator` behind the automatic transfer switch (<<ch-standby>>'s
-  pattern: the ATS needs 0.1 h to wake the genset), then `UPS`, then
+  `Generator` behind the automatic transfer switch (the cold-standby
+  pattern of <<ch-standby>>: the ATS needs 0.1 h to wake the genset), then `UPS`, then
   `Switchgear`.
 * **Cooling_sub** — three `CRAC` units voting 2-of-3 (N+1 cooling),
   feeding a `Chill_Pump`. All three CRACs draw replacement parts from
