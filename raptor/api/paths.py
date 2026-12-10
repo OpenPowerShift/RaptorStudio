@@ -46,7 +46,8 @@ _ELEMENT_KINDS = {
 _AUX_KINDS: dict[str, tuple[str, dict[str, str]]] = {
     "pool": ("SPARE_POOL_DATA", {"stock": "Stock",
                                   "new_spares": "NewSp",
-                                  "arrive_every": "ArriveEvery"}),
+                                  "arrive_every": "ArriveEvery",
+                                  "level": "Level"}),
     "resource": ("RESOURCE_DATA", {"units": "NumIn", "num_in": "NumIn"}),
 }
 
@@ -95,7 +96,8 @@ class ParsedPath:
 
 
 def _parse_aux(kind: str, rest: str, text: str) -> ParsedPath:
-    """`pool:NAME.stock` / `resource:NAME.units`."""
+    """`pool:NAME.stock` (or `.level`, `.new_spares`, `.arrive_every`) /
+    `resource:NAME.units`."""
     fields = _AUX_KINDS[kind][1]
     if "." not in rest:
         raise PathError(

@@ -389,9 +389,9 @@ runs on. A *Custom stock* shelf with no ordering ends the same way.
 When you have finished, set Gearbox_01's *Pool* back to *Gearboxes*. The
 copy is then the two-spare farm again.
 
-NOTE: The *Type* *None — repair in place* also ends in *Done No_spares*
-at the first failure: the block is not repaired. For a part that is
-repaired without a spare, use *Infinite spares*.
+NOTE: The *Type* *None — no spare (block stays failed)* also ends in
+*Done No_spares* at the first failure: the block is never repaired. For a
+part that is repaired without a spare, use *Infinite spares*.
 
 .Limits of this model
 [NOTE]
@@ -409,10 +409,6 @@ repaired without a spare, use *Infinite spares*.
   orders late; two spares are then not enough.
 * *ESO with SLO.* With both ticked, the stock can climb above the order
   level.
-* *The pool table counts from hour 0.* In this version the *Spare pools*
-  table on the *Sparing* tab (*New spares*, *Delays*, *Avg stock*) does
-  not restart at *Statistics from*. Read the turbines' availability and
-  the *Spare use* table instead.
 * *Cranes and crews are not modelled here.* Each change also needs a
   crane and a crew. Here they are ready on the day the gearbox arrives.
 * *Time, not energy*, as in <<ch-repair>>: the turbine-hour is valued at
@@ -467,7 +463,7 @@ repaired without a spare, use *Infinite spares*.
 . Worse: about 0.984 (SE about 0.0002), against 0.988, or about 30 more
   hours a turbine a year. The pool orders nothing until the shelf is
   empty, so for a while the farm owns only one spare. The stock also
-  creeps above two: in the *Spare pools* table, *Max stock* is about 3.1.
+  creeps above two: in the *Spare pools* table, *Max stock* is about 2.9.
 ====
 
 === Going further: optimise spares
@@ -488,18 +484,20 @@ when its lower 95 % bound does. The table lists *Stock*, *Holding cost*,
 *Availability* and *Lower bound*, with today's stock in the first row.
 *Apply* writes the chosen stock into the pool.
 
-With 200 trials, no stock meets 99.2 %. The best, *Gearboxes 3*, gives
-99.28 % with a lower bound of 99.19 %, and the search stops at 7 spares.
-With 1,000 trials it recommends *Gearboxes 2*: 99.29 %, lower bound
-99.25 %. Read the result with care:
+With 200 trials it recommends *Gearboxes 3*: 99.30 %, with a lower bound
+of 99.20 %. With 1,000 trials it recommends *Gearboxes 4*: 99.25 %, lower
+bound 99.20 %. Read the result with care:
 
 * The target is the system's availability: here the farm's 9 of 12. With
   infinite spares the farm reaches only 0.9923, so 99.2 % is at its
-  ceiling, and the farm's number cannot pick the stock.
-* The optimiser changes only *Initial stock*, not *Order level*, so a
-  stock of 3 with level 1 is not three spares reordered one for one. Read
-  rows above your order level + 1 with care. The row *Gearboxes 0* shows
-  0, because an empty SLO pool never orders.
+  ceiling. At 1,000 trials, two, three and four spares give the farm the
+  same availability to within 0.01 %, and two and three miss the target
+  by less than that. The farm's number cannot pick the stock.
+* The pool uses stock-level ordering, so each row sets *Order level* to
+  the stock − 1 together with the stock: every row is that many spares,
+  reordered one for one. *Apply* writes both.
+* There is no row for 0 spares. With 0, the order level would be below 0
+  and the pool would never order. The line above the table says so.
 * *Holding cost* is the stock × *Spare purchase cost*: the money on the
   shelf, not a cost a year.
 

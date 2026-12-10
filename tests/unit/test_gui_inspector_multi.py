@@ -107,3 +107,14 @@ def test_mixed_values_show_an_empty_mixed_box(win):
              .findChildren(QLineEdit) if e.placeholderText() == "Mixed"]
     assert edits, "a differing shared value must be marked Mixed"
     assert edits[0].text() == ""
+
+
+def test_multi_edit_sparing_none_label_says_the_block_stays_failed(win):
+    """The multi-block Sparing combo uses the same truthful label as the
+    single-block Spares tab (see test_gui_block_properties)."""
+    _select_blocks(win)
+    combos = win._inspector._scroll_general.widget().findChildren(QComboBox)
+    spare = next(c for c in combos if c.findData("NONE") >= 0
+                 and c.findData("INFINITE") >= 0)
+    assert spare.itemText(spare.findData("NONE")) == (
+        "None — no spare (block stays failed)")

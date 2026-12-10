@@ -30,16 +30,45 @@ class PoolSpec:
     demand: float            # failures per unit time among its users
     lead_time: float         # ordering lead time, same unit
     max_stock: int = 20
+    #: Stock-level ordering (SLO) is on. Its *Order level* then moves with
+    #: the stock (see `assignments`), and stock below `quantity` is not
+    #: tried (see `min_stock`).
+    slo: bool = False
+    #: SLO *Order quantity* (`Quan`); read only when `slo`.
+    quantity: int = 1
+    #: SLO *Order level* (`Level`) the model holds today; read only when `slo`.
+    level: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        return {**asdict(self), "min_stock": self.min_stock}
 
     @property
     def label(self) -> str:
         return f"pool:{self.name}.stock"
 
+    @property
+    def min_stock(self) -> int:
+        """Least stock a candidate may hold. With SLO on, a stock below the
+        order quantity would need an order level below 0 (not a valid
+        Level): the pool would never order, so the point is not tried."""
+        return self.quantity if self.slo else 0
+
+    def order_level(self, stock: int) -> int:
+        """The SLO order level that keeps `stock` spares owned, on the shelf
+        or on order: an order of `quantity` goes out each time the stock
+        falls `quantity` below it. With quantity 1 this is one for one."""
+        return stock - self.quantity
+
     def assignments(self, stock: int) -> list[str]:
-        return [f"{self.label}={stock}"]
+        out = [f"{self.label}={stock}"]
+        if self.slo:
+            out.append(f"pool:{self.name}.level={self.order_level(stock)}")
+        return out
+
+    def changes_from_today(self, stock: int) -> bool:
+        """Whether `stock` needs an edit to the model as it is today."""
+        return stock != self.stock or (
+            self.slo and self.order_level(stock) != self.level)
 
 
 def poisson_ebo(demand_over_lead: float, stock: int) -> float:
@@ -90,7 +119,7 @@ def pools_from_model(rbd: Any, names: Sequence[str] | None = None
     Demand is the summed failure rate (duty cycle applied) of the blocks
     that draw on the pool.
     """
-    from raptor.api.advisor.context import ModelContext
+    from raptor.api.advisor.context import ModelContext, on
 
     ctx = ModelContext(rbd)
     wanted = set(names or ())
@@ -112,11 +141,34 @@ def pools_from_model(rbd: Any, names: Sequence[str] | None = None
         try:
             stock = int(float(pool.get("stock") or 0))
             cost = float(pool.get("spare_cost") or 1)
+            quantity = max(1, int(float(pool.get("quantity") or 1)))
+            level = int(float(pool.get("level") or 0))
         except (TypeError, ValueError):
             continue
         lead, _rule = lead_time(pool, ctx.run_length)
+        slo = on(pool.get("slo"))
         out.append(PoolSpec(name, stock, cost if cost > 0 else 1.0,
-                            demand, lead, _stock_ceiling(demand * lead, stock)))
+                            demand, lead, _stock_ceiling(demand * lead, stock),
+                            slo=slo, quantity=quantity if slo else 1,
+                            level=level))
+    return out
+
+
+def slo_notes(selected: Sequence[PoolSpec]) -> list[str]:
+    """One line per pool with stock-level ordering: what each point sets,
+    and which stocks are not tried."""
+    out: list[str] = []
+    for pool in selected:
+        if not pool.slo:
+            continue
+        skipped = ("stock 0 is" if pool.quantity == 1
+                   else f"stocks 0 to {pool.quantity - 1} are")
+        out.append(
+            f"{pool.name}: stock-level ordering is on, so each point sets "
+            f"Order level = stock − {pool.quantity} (the order quantity) "
+            f"with the stock. {skipped[0].upper()}{skipped[1:]} not tried: "
+            f"the order level would be below 0 and the pool would never "
+            f"order.")
     return out
 
 
@@ -176,9 +228,10 @@ def analytic_path(pools: Sequence[PoolSpec],
     """Greedy one-unit increments, largest EBO reduction per unit cost first,
     until every pool is at its ceiling or no unit can reduce the expected
     shortfall measurably (`max_add` caps the total units added)."""
-    stocks = {pool.name: 0 for pool in pools}
+    stocks = {pool.name: pool.min_stock for pool in pools}
     path: list[dict[str, Any]] = []
-    budget = max_add if max_add is not None else sum(pool.max_stock for pool in pools)
+    budget = (max_add if max_add is not None
+              else sum(pool.max_stock - pool.min_stock for pool in pools))
     for _ in range(max(budget, 0)):
         best = None
         for pool in pools:
@@ -263,6 +316,7 @@ def optimise_spares(  # noqa: C901, PLR0912
         raise ValueError(" ".join(["no finite spare pool with demand in this "
                                    "model whose stock can change the result.",
                                    *warnings]))
+    warnings += slo_notes(selected)
     path = analytic_path(selected)
     from raptor.api.batch import Deadline
     abort = Deadline(abort, timeout_s)
@@ -270,7 +324,8 @@ def optimise_spares(  # noqa: C901, PLR0912
                           trials=trials, seed=seed, workers=workers,
                           timeout_s=timeout_s, abort=abort)
     base_mean, base_sem, base_lower = _stat(base_rows, metric, confidence)
-    zero = {pool.name: 0 for pool in selected}
+    # The least stock each pool may hold: 0, or the order quantity with SLO.
+    zero = {pool.name: pool.min_stock for pool in selected}
     candidates = [zero] + [entry["stocks"] for entry in path]
     points, evaluations, recommended = _walk(
         workspace, model_id, selected, candidates,
@@ -326,14 +381,15 @@ def optimise_spares(  # noqa: C901, PLR0912
                                selected)},
         "points": points,
         "recommended": recommended,
-        # PATH=VALUE edits that give the model the recommended stock; a pool
-        # already at it is left out (it used to be "changed" to its own stock)
+        # PATH=VALUE edits that give the model the recommended stock (and,
+        # with SLO, its order level); a pool already there is left out (it
+        # used to be "changed" to its own stock)
         "changes": _assignments(
             (recommended or {}).get("stocks") or {},
             [pool for pool in selected
-             if (recommended or {}).get("stocks", {}).get(pool.name,
-                                                          pool.stock)
-             != pool.stock]),
+             if pool.changes_from_today(
+                 (recommended or {}).get("stocks", {}).get(pool.name,
+                                                           pool.stock))]),
         "evaluations": evaluations,
         "max_evaluations": max_evaluations,
         "costs_default": costs_default,

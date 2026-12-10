@@ -154,7 +154,10 @@ def _print_optimise(result: dict[str, Any]) -> None:
         mark = "*" if point is result.get("recommended") else " "
         print(f" {mark} {stocks:<32} {point['mean']:.5g} "
               f"(lower {point['lower']:.5g})  cost {point['cost']:.6g}")
-    print(f"\n{result['caption']}")
+    print()
+    for line in result.get("warnings") or []:
+        print(line)
+    print(result["caption"])
     print(result["note"])
 
 

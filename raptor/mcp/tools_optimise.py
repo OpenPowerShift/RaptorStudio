@@ -67,12 +67,17 @@ async def optimise_spares(
     ('availability' or 'mdt'; an MDT target is met by the upper bound);
     `mode="curve"` returns the whole evaluated frontier. `pools` limits the
     search to those spare pools (default: every finite pool with demand).
-    `max_evaluations` caps the number of points simulated.
+    `max_evaluations` caps the number of points simulated. For a pool with
+    stock-level ordering (SLO), each point sets the order level to stock
+    minus the order quantity together with the stock, so the stock is
+    reordered one for one; a stock below the order quantity is not tried
+    (it would never order), and `warnings` says so.
 
     Returns the base point, every evaluated point ({stocks, cost, mean,
     lower, upper, changes}), the `recommended` point, `target_met`, and
-    `changes`: the PATH=VALUE edits for the recommended stock (apply them
-    with `manage_spare_pools` or `raptor set`). `stopped_by` says why the
+    `changes`: the PATH=VALUE edits for the recommended stock, and for an
+    SLO pool its order level (apply them with `manage_spare_pools` or
+    `raptor set`). `stopped_by` says why the
     search ended (`target met`, `search ceiling`, `evaluation limit`,
     `cancelled`, `time limit`, `no further gain`) and `stopped_because`
     says it in a sentence, e.g. that the target is already met at stock 0. A point that misses the
