@@ -106,7 +106,8 @@ another shape.
 
 - **Esc** or **right-click** cancels a placement in progress (the first
   corner, or an arrow's tail) and puts nothing on the canvas. Esc also
-  cancels *Pick on canvas…* anchoring from the Inspector.
+  cancels *Pick on canvas…* anchoring or dependency-master picking from the
+  Inspector.
 - Right-click *anywhere* else on the canvas opens the context menu.
 
 ## Anchoring annotations

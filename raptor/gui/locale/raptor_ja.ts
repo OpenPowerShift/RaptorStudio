@@ -5923,6 +5923,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>1 つの指定要素（マスター）に依存：その要素がダウンすると、この要素はアイドルになります。故障ではなく一時停止で、自身の故障クロックも停止します。マスターが復旧すると、中断したところから再開します。</translation>
     </message>
     <message>
+      <source>Master block</source>
+      <translation>マスターブロック</translation>
+    </message>
+    <message>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
+      <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。上のリストでは他の階層のブロックも引き続き選択できます。</translation>
+    </message>
+    <message>
       <source>No incoming links</source>
       <translation>入力リンクなし</translation>
     </message>

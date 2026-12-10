@@ -17,7 +17,9 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from raptor.gui.ui import help_targets
-from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QRadioButton
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QComboBox, QPushButton, QRadioButton,
+)
 
 from raptor.core.fileio.rbd import load_rbd, save_rbd
 from raptor.core.fileio.typed import block_from_row
@@ -203,6 +205,36 @@ def test_inspector_block_deps_tab_reuses_shared_widget_not_node_signal(v):
     radios["System dependent"].setChecked(True)
     assert block_captured == [(bid, -2, "")]
     assert node_captured == []
+
+    # The block tab's Pick on canvas… names the BLOCK and its id, so the
+    # canvas chooses that block's master, not a node's.
+    picks = []
+    dock.dependency_master_pick_requested.connect(
+        lambda kind, oid: picks.append((kind, oid)))
+    pick = next(b for b in page.findChildren(QPushButton)
+                if "Pick on canvas" in b.text())
+    pick.click()
+    assert picks == [("block", bid)]
+
+
+def test_inspector_node_dep_tab_pick_button_emits_node_kind(v):
+    from raptor.core.fileio.typed import node_from_row
+    dock = InspectorDock()
+    dock.set_rbd(v._rbd_ref)
+    node = next(n for n in map(node_from_row,
+                               v._rbd_ref.sections["NODE_DATA"].rows)
+                if n.type_node == 2)
+    dock.show_node(node.id, v.nodes)
+    dock.ensure_all_tabs_built()
+    QApplication.processEvents()
+    page = dock._scroll_deps.widget()
+    picks = []
+    dock.dependency_master_pick_requested.connect(
+        lambda kind, oid: picks.append((kind, oid)))
+    pick = next(b for b in page.findChildren(QPushButton)
+                if "Pick on canvas" in b.text())
+    pick.click()
+    assert picks == [("node", node.id)]
 
 
 # ---------------------------------------------------------------------

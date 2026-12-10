@@ -79,6 +79,7 @@ class AnnotationMixin(_Base):
         _anchor_leader: Any  # really PySide6.QtWidgets.QGraphicsLineItem | None
         _anchor_pick_end: str | None
         _anchor_pick_for: int | None
+        _dependency_pick_for: tuple[str, int] | None
         _anno_items: dict[int, Any]
         def _anno_state(self, aid: int) -> dict | None: ...
         def _apply_tool_cursor(self) -> Any: ...
@@ -106,6 +107,8 @@ class AnnotationMixin(_Base):
         nodes: dict[int, raptor.core.model.RBDNode]
         def paste(self, at_model: Any = ..., offset: Any = ..., buffer: Any = ...) -> Any: ...
         def set_annotation_props(self, aid: int, changes: dict) -> None: ...
+        def set_block_dep_master(self, block_id: int, dependency_num: int, dep_type: str) -> None: ...
+        def set_node_dep(self, node_id: int, dependency_num: int, dep_type: str) -> None: ...
 
     # -------------------------------------------------- annotations --
     def _next_anno_id(self) -> int:
@@ -513,6 +516,7 @@ class AnnotationMixin(_Base):
         arrow `end` says which end ("from" or "to") the click attaches."""
         if int(aid) not in self._anno_items:
             return
+        self.cancel_dependency_pick()
         self._anchor_pick_end = end if end in ("from", "to") else None
         self._anchor_pick_for = int(aid)
         self.viewport().setCursor(Qt.CursorShape.CrossCursor)
@@ -527,6 +531,67 @@ class AnnotationMixin(_Base):
         self._apply_tool_cursor()
         if message:
             _view_status(self, message)
+
+    def start_dependency_pick(self, kind: str, oid: int) -> None:
+        """Arm click-to-pick for a dependency master (block or node).
+
+        Same interaction as the annotation anchor picker: the next canvas
+        click chooses the master block instead of selecting or moving it.
+        The Inspector's list still covers blocks on other levels; this is
+        for the common case where the master is visible."""
+        if kind not in ("block", "node") or self._rbd_ref is None:
+            return
+        source = self.blocks.get(int(oid)) if kind == "block" \
+            else self.nodes.get(int(oid))
+        if source is None:
+            return          # the Inspector target is no longer on this level
+        self.cancel_anchor_pick()
+        self.cancel_dependency_pick()
+        self._dependency_pick_for = (kind, int(oid))
+        self.viewport().setCursor(Qt.CursorShape.CrossCursor)
+        _view_status(self, "Click the block that should be the master "
+                     "(Esc to cancel)")
+
+    def cancel_dependency_pick(self, message: str | None = None) -> None:
+        if getattr(self, "_dependency_pick_for", None) is None:
+            return
+        self._dependency_pick_for = None
+        self._apply_tool_cursor()
+        if message:
+            _view_status(self, message)
+
+    def _handle_dependency_pick(self, scene_pos: QPointF) -> None:
+        target = getattr(self, "_dependency_pick_for", None)
+        if target is None:
+            return
+        kind, oid = target
+        item = self._element_at(scene_pos)
+        if not isinstance(item, _BlockItem):
+            _view_status(self, "Click a block to make it the master "
+                         "(Esc to cancel)")
+            return
+        master = int(item._block_id)
+        if kind == "block" and master == oid:
+            _view_status(self, "A block cannot depend on itself — click "
+                         "another block (Esc to cancel)")
+            return
+        name = self._anchor_element_name("block", master)
+        if not name.strip():
+            _view_status(self, "That block has no name — name it before "
+                         "using it as a master (Esc to cancel)")
+            return
+        if master not in self.blocks:
+            _view_status(self, "That block is no longer on this level — "
+                         "click another block (Esc to cancel)")
+            return
+        # Cancel before the command: its synchronous model_changed cascade
+        # must not see this pick still armed.
+        self.cancel_dependency_pick()
+        if kind == "block":
+            self.set_block_dep_master(oid, master, "RBDBlock")
+        else:
+            self.set_node_dep(oid, master, "RBDBlock")
+        _view_status(self, f"Dependent on {name} (block {master:03d})")
 
     def _anchor_pick_target(self, scene_pos: QPointF):
         """Topmost annotation at `scene_pos`, else the topmost element (with

@@ -5923,6 +5923,14 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Dependente de um elemento nomeado (mestre): quando ESSE elemento cai, este elemento fica ocioso -- não falha, apenas pausa, e o relógio de falha dele é interrompido -- e continua de onde parou quando o mestre volta.</translation>
     </message>
     <message>
+      <source>Master block</source>
+      <translation>Bloco mestre</translation>
+    </message>
+    <message>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
+      <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista acima ainda abrange blocos em outros níveis.</translation>
+    </message>
+    <message>
       <source>No incoming links</source>
       <translation>Nenhum vínculo de entrada</translation>
     </message>

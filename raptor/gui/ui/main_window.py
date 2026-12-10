@@ -2394,6 +2394,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.node_dep_changed.connect(
             lambda nid, dn, dt: self._diagram_dock.view.set_node_dep(
                 nid, dn, dt))
+        self._inspector.dependency_master_pick_requested.connect(
+            lambda kind, oid: self._diagram_dock.view.start_dependency_pick(
+                kind, oid))
         self._inspector.event_costs_changed.connect(
             lambda eid, vals: self._diagram_dock.view.set_event_costs(
                 eid, vals))
