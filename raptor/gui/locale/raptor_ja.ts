@@ -5749,8 +5749,8 @@ PM リフレッシュがチェックされている場合、PM は常に新品�
       <translation>信頼性の成長または減衰：故障のたびにブロックの各寿命が長く（成長。例：設計改善）または短く（減衰。例：修復では取り除けない摩耗）なります。</translation>
     </message>
     <message>
-      <source>Replacement strategy: none (repair in place), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
-      <translation>交換方式：なし（その場で修復）、予備品プール（プールから取得）、無制限（予備品が常に利用可能）、カスタム（このブロック独自の在庫と入荷スケジュール）</translation>
+      <source>Replacement strategy: none (no spare: the block stays failed from its first failure; for a repair that needs no spare, choose Infinite spares), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
+      <translation>交換方式：なし（予備品なし：最初の故障からブロックは故障したまま。予備品が不要な修理には「予備品無制限」を選択）、予備品プール（プールから取得）、無制限（予備品が常に利用可能）、カスタム（このブロック独自の在庫と入荷スケジュール）</translation>
     </message>
     <message>
       <source>Spare pool this block draws from</source>
@@ -9225,8 +9225,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>選択したすべての要素で共有されるフィールド。編集は 1 回の元に戻す操作としてすべてに適用されます</translation>
     </message>
     <message>
-      <source>None — repair in place</source>
-      <translation>なし — その場で修復</translation>
+      <source>None — no spare (block stays failed)</source>
+      <translation>なし — 予備品なし（ブロックは故障したまま）</translation>
     </message>
     <message>
       <source>Infinite spares</source>

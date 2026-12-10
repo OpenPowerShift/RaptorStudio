@@ -914,13 +914,17 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
         # holds Resource or Cold pool (the loader drops them), and Spare
         # pool needs a pool name, which is chosen per block; it is listed
         # only when every selected block already uses it (left unchanged).
-        labels = [("None — repair in place", "NONE"),
+        labels = [("None — no spare (block stays failed)", "NONE"),
                   ("Infinite spares", "INFINITE"),
                   ("Custom stock", "CUSTOM")]
         if common_spare is not None and common_spare.name == "SPARE_POOL":
             labels.insert(1, ("Spare pool", "SPARE_POOL"))
         for label, name in labels:
             spare_combo.addItem(label, name)
+        # A long None label must not widen the dock (see the Spares tab).
+        spare_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        spare_combo.setMinimumContentsLength(16)
         if common_spare is not None:
             index = spare_combo.findData(common_spare.name)
             if index < 0:

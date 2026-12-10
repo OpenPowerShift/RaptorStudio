@@ -240,3 +240,72 @@ def test_a_search_says_why_it_stopped(tmp_path):
                            max_evaluations=60, trials=2, seed=2)
     assert hard["stopped_because"].startswith(
         "It reached the search ceiling (max_stock: Seals ")
+
+
+# ---- stock-level ordering: the order level moves with the stock ------------
+
+SLO_SPEC = {
+    **SPEC,
+    "blocks": [{"name": "Pump", "fail_dist": "Exponential",
+                "fail_params": [100, 0, 0], "repair_dist": "Fixed",
+                "repair_params": [1, 0, 0],
+                "spare_pool": "Seals", "sp_type": "Pooled"}],
+    "spare_pools": [{"name": "Seals", "stock": 1, "slo": 1, "level": 0,
+                     "quantity": 1, "slo_time": 150.0}],
+}
+
+
+def test_an_slo_point_sets_the_order_level_with_the_stock():
+    """One for one: each spare that leaves the shelf is reordered, so the
+    order level is the stock less the order quantity."""
+    one = PoolSpec("G", 2, 1.0, 0.01, 100.0, slo=True, quantity=1, level=1)
+    assert one.assignments(3) == ["pool:G.stock=3", "pool:G.level=2"]
+    assert one.min_stock == 1
+    two = PoolSpec("G", 2, 1.0, 0.01, 100.0, slo=True, quantity=2, level=0)
+    assert two.assignments(4) == ["pool:G.stock=4", "pool:G.level=2"]
+    assert two.min_stock == 2
+    plain = PoolSpec("G", 2, 1.0, 0.01, 100.0)
+    assert plain.assignments(3) == ["pool:G.stock=3"]
+    assert plain.min_stock == 0
+
+
+def test_an_slo_pool_path_starts_at_its_order_quantity():
+    path = analytic_path([PoolSpec("G", 1, 1.0, 0.02, 100.0, slo=True)])
+    assert path and min(entry["stocks"]["G"] for entry in path) >= 2
+
+
+def test_the_order_level_path_is_applied(tmp_path):
+    from raptor.api.paths import apply_assignment
+    ws = Workspace(tmp_path)
+    mid = ws.register_model(build.build_from_spec(SLO_SPEC), name="m")["model_id"]
+    apply_assignment(ws, mid, "pool:Seals.level=3")
+    row = ws.get(mid).rbd.section("SPARE_POOL_DATA").rows[0]
+    assert int(float(row["Level"])) == 3
+
+
+def test_an_slo_search_moves_the_order_level_and_skips_stock_0(tmp_path):
+    """Before the fix every point kept Order level 0: stock 0 never ordered
+    (availability 0) and stock 3 with level 0 was not one for one."""
+    ws = Workspace(tmp_path)
+    mid = ws.register_model(build.build_from_spec(SLO_SPEC), name="m")["model_id"]
+    result = optimise_spares(ws, mid, mode="curve", max_evaluations=5,
+                             trials=4, seed=1)
+    assert result["points"]
+    for point in result["points"]:
+        stock = point["stocks"]["Seals"]
+        assert stock >= 1
+        assert f"pool:Seals.level={stock - 1}" in point["changes"]
+        assert point["mean"] > 0.3          # every point orders
+    assert any("Stock 0 is not tried" in w for w in result["warnings"])
+    rec = result["recommended"]["stocks"]["Seals"]
+    if rec != 1:
+        assert f"pool:Seals.level={rec - 1}" in result["changes"]
+
+
+def test_slo_changes_include_a_level_that_differs_from_today():
+    """Today's stock with an order level that is not one for one still
+    needs an edit: the point was simulated with the moved level."""
+    spec = PoolSpec("G", 2, 1.0, 0.01, 100.0, slo=True, quantity=1, level=0)
+    assert spec.changes_from_today(2) is True
+    assert PoolSpec("G", 2, 1.0, 0.01, 100.0, slo=True,
+                    level=1).changes_from_today(2) is False

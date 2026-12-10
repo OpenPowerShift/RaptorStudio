@@ -382,18 +382,27 @@ Phase 3 only).
   reworded. Promise: ch-sparing and ch05-repair say "cranes and crews come
   later"; ch-crews must model the crane, crews and weather for WindFarm.
   Code follow-ups (not fixed in the docs PR):
-  - (a) `kickoff.py` ~998–1000: TimeSim/FailSim *Statistics from* calls
+  - (a) FIXED (fix/spares-stats-label-optimiser): `kickoff.py` ~998–1000:
+    TimeSim/FailSim *Statistics from* calls
     `cascade.reset_all_statistics`, not `self._reset_all_statistics`, so
     spare pool (and resource, custom) statistics are not reset;
-    `pool.py`'s `mean_stock` also divides by the whole run length.
-  - (b) The sparing type label "None — repair in place"
+    `pool.py`'s `mean_stock` also divides by the whole run length. Now the
+    driver's reset runs on every path, a pool reset sets the initial stock
+    again, and the mean covers only the statistics window. All 50 pool rows
+    of `CycleSimStartStatsCapacityProbe`'s Raptor 7 End_Of_Run capture now
+    match (`tests/unit/test_pool_stats_reset.py`); availability unchanged.
+  - (b) FIXED: The sparing type label "None — repair in place"
     (`inspector_block_mixin.py:432`, `inspector.py:917`, locale files) is
     wrong: the block is Done "No_spares" at its first failure and stays
-    failed.
-  - (c) `optimise spares` varies only the pool's stock, not its SLO order
+    failed. Now "None — no spare (block stays failed)", tooltip points to
+    *Infinite spares*; pt_BR, zh_CN and ja catalogues updated. Engine
+    unchanged.
+  - (c) FIXED: `optimise spares` varies only the pool's stock, not its SLO order
     level, so stock 3 with level 1 is not three spares one for one; and
     stock 0 under SLO only gives availability 0 (an empty SLO pool never
-    orders).
+    orders). Now each point of an SLO pool sets *Order level* = stock −
+    order quantity with the stock (`pool:NAME.level` path), stock below the
+    order quantity is not tried, and `warnings` says so.
   - (d) ESO with SLO lets the stock creep above the order level (Raptor 7
     behaviour; propose an Advisor warning). The SLO rule (order only when a
     spare is handed to a block) is also Raptor 7 behaviour.

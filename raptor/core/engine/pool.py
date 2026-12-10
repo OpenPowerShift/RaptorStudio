@@ -81,6 +81,10 @@ class ResourceQueue:
     max_stock: int = 0
     _area: float = 0.0
     _last_t: float = 0.0
+    #: Start of the statistics window: 0 (the run start) unless a delayed
+    #: `ResetAllStatistics` moved it. `mean_stock` divides by the window,
+    #: not the whole run.
+    _stats_start: float = 0.0
 
     def begin_run(self, initial: int, now: float = 0.0) -> None:
         """Reset for a new run -- source's own per-run `currInitNumber[i]
@@ -99,17 +103,27 @@ class ResourceQueue:
         self.min_stock, self.max_stock = _UNSET_MIN, _UNSET_MAX
         self._area = 0.0
         self._last_t = now
+        self._stats_start = now
 
     def reset_statistics(self, now: float = 0.0) -> None:
-        """Delayed `ResetAllStatistics` for a pool:
-        reset the stock monitor (Min/Max/time-weighted area) and the
-        wait/arrival counters, without altering the physical allocation
-        (`resources`/`_queue`)."""
+        """Delayed `ResetAllStatistics` for a pool (IRunsim.mod's
+        `ASK PoolMon[i] TO Reset; currNumWaits:=0; currNumArrivals:=0;
+        currInitNumber:=...Resources`, and the CustSpareMon twin):
+        reset the stock monitor (Min/Max/time-weighted area), the
+        wait/arrival counters and the initial stock, without altering the
+        physical allocation (`resources`/`_queue`).
+
+        The monitor is a timed one, so after the reset its mean covers only
+        the time since `now`: `mean_stock` divides by that window. Checked
+        against `CycleSimStartStatsCapacityProbe`'s Raptor 7 End_Of_Run
+        capture (see `tests/unit/test_pool_stats_reset.py`)."""
+        self.init_stock = self.resources
         self.arrivals = 0
         self.waits = 0
         self.min_stock, self.max_stock = _UNSET_MIN, _UNSET_MAX
         self._area = 0.0
         self._last_t = now
+        self._stats_start = now
 
     def _accrue(self) -> None:
         """Close the current stock level's time slice. Called on EVERY
@@ -158,14 +172,18 @@ class ResourceQueue:
             self.max_stock = self.resources
 
     def mean_stock(self, run_length: float) -> float:
-        """Time-weighted mean over the whole run -- `AveNumSpares`. Time-weighted,
-        not observation-weighted: `tests/golden/SLOTest2`'s `Cells` pool
-        alternates 0<->1 all run and reports `AveStock 0.09`, where an
-        observation-based mean of the same history is ~0.5."""
+        """Time-weighted mean over the statistics window -- `AveNumSpares`.
+        The window runs from the run start, or from the last
+        `reset_statistics` (*Statistics from*), to `run_length` (the run's
+        end time). Time-weighted, not observation-weighted:
+        `tests/golden/SLOTest2`'s `Cells` pool alternates 0<->1 all run and
+        reports `AveStock 0.09`, where an observation-based mean of the same
+        history is ~0.5."""
         area = self._area
         if self.time_fn is not None:
             area += self.resources * (run_length - self._last_t)
-        return area / run_length if run_length > 0 else 0.0
+        window = run_length - self._stats_start
+        return area / window if window > 0 else 0.0
 
     def request(self, block_id: int, amount: int, *, kind: str = "repair") -> bool:
         """Returns `True` if `amount` units were granted immediately (the

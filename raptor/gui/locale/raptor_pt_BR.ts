@@ -5749,8 +5749,8 @@ Com a atualização de MP marcada, uma MP é sempre como novo.</translation>
       <translation>Crescimento ou decaimento da confiabilidade: após cada falha, as vidas do bloco ficam mais longas (crescimento, por exemplo correções de projeto) ou mais curtas (decaimento, por exemplo desgaste que os reparos não removem).</translation>
     </message>
     <message>
-      <source>Replacement strategy: none (repair in place), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
-      <translation>Estratégia de substituição: nenhuma (reparo no local), um pool de sobressalentes (retirar de um pool), infinito (um sobressalente está sempre disponível), personalizado (estoque e cronograma de chegada próprios deste bloco)</translation>
+      <source>Replacement strategy: none (no spare: the block stays failed from its first failure; for a repair that needs no spare, choose Infinite spares), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
+      <translation>Estratégia de substituição: nenhuma (sem sobressalente: o bloco permanece em falha desde a primeira falha; para um reparo que não precisa de sobressalente, escolha Sobressalentes infinitos), um pool de sobressalentes (retirar de um pool), infinito (um sobressalente está sempre disponível), personalizado (estoque e cronograma de chegada próprios deste bloco)</translation>
     </message>
     <message>
       <source>Spare pool this block draws from</source>
@@ -9225,8 +9225,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Campos compartilhados por todos os elementos selecionados; uma edição se aplica a todos em uma única etapa de desfazer</translation>
     </message>
     <message>
-      <source>None — repair in place</source>
-      <translation>Nenhum — reparo no local</translation>
+      <source>None — no spare (block stays failed)</source>
+      <translation>Nenhum — sem sobressalente (o bloco permanece em falha)</translation>
     </message>
     <message>
       <source>Infinite spares</source>

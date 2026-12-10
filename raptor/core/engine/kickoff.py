@@ -997,7 +997,11 @@ def _start_system_processes(self: SingleRunDriver, _phase_first):
         # the phase-cycle-count reset instead (`start_stats_cycles`).
         def _delayed_stats_start() -> Process:
             yield model.stats_start_time
-            cascade.reset_all_statistics(scheduler.time)
+            # The driver's reset, not the cascade's alone: it also resets
+            # every pool's stock monitor and counters (IRunsim.mod's
+            # ResetAllStatistics, the `totalPools>0` loop), as the CycleSim
+            # and phase paths above already do.
+            self._reset_all_statistics(scheduler.time)
 
         scheduler.schedule_process(_delayed_stats_start(), owner_key=_SYS)
 

@@ -1212,8 +1212,8 @@ capacity = "24:e55b674a6238fdbaba81"
 
 [model."tests/golden/CycleSimStartStatsCapacityProbe/input.rbd"]
 events = "52612:5d28ce95da4b57b1131b"
-eor = "2182:011f8266bcf55c882e6d"
-fr = "221:2514a3d2055b29535be6"
+eor = "2182:c3fa78fe0a400f725c71"
+fr = "221:c2d7b14bb9dabe6be1f9"
 fr_ext = "45:d8b33514346e2a2c6aac"
 sd = "13308:ab9c2d4e2d003eac592b"
 capacity = "2086:55b69b61c052a3113eca"

@@ -5749,8 +5749,8 @@ With PM refresh ticked, a PM is always as good as new.</source>
       <translation>可靠性增长或衰减：每次故障后，块的寿命会变长（增长，例如设计修正）或变短（衰减，例如修复无法消除的磨损）。</translation>
     </message>
     <message>
-      <source>Replacement strategy: none (repair in place), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
-      <translation>更换策略：无（就地修复）、备件池（从池中取用）、无限（始终有可用备件）、自定义（此块自己的库存和到货计划）</translation>
+      <source>Replacement strategy: none (no spare: the block stays failed from its first failure; for a repair that needs no spare, choose Infinite spares), a spare pool (draw from a pool), infinite (a spare is always available), custom (this block's own stock and arrival schedule)</source>
+      <translation>更换策略：无（无备件：块从首次故障起保持故障；如修理不需要备件，请选择“无限备件”）、备件池（从池中取用）、无限（始终有可用备件）、自定义（此块自己的库存和到货计划）</translation>
     </message>
     <message>
       <source>Spare pool this block draws from</source>
@@ -9223,8 +9223,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>所有选中元素共有的字段；一次编辑会作为一个撤销步骤应用到全部元素</translation>
     </message>
     <message>
-      <source>None — repair in place</source>
-      <translation>无 — 原位修复</translation>
+      <source>None — no spare (block stays failed)</source>
+      <translation>无 — 无备件（块保持故障）</translation>
     </message>
     <message>
       <source>Infinite spares</source>

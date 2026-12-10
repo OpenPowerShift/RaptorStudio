@@ -675,3 +675,27 @@ def test_block_defaults_dialog_title_says_what_it_covers(qapp, monkeypatch):
     _defaults_dialog_probe(win, monkeypatch, lambda dlg: seen.update(title=dlg.windowTitle()))
     assert seen["title"] == "New block: failure, repair and sparing"
     assert help_target(seen["title"]) == (help_targets.MANUAL, "block-defaults")
+
+
+# ---------------------------------------------------------------------
+# Sparing type None: the label tells the truth
+# ---------------------------------------------------------------------
+
+def test_sparing_none_label_says_the_block_stays_failed(v):
+    """The engine ports Raptor 7's `CheckForSpare` `sparingType=None`
+    branch: the block goes Done "No_spares" at its first failure and is
+    never repaired. The choice was labelled "None — repair in place", the
+    opposite of what it does. Label and tooltip must say no spare."""
+    bid = sorted(v.blocks)[0]
+    v.blocks[bid].sparing_type = SparingType.NONE
+    dock = InspectorDock()
+    dock.set_rbd(v._rbd_ref)
+    dock._populate_block(v.blocks[bid])
+    QApplication.processEvents()
+    combo = next(c for c in dock._scroll_spares.widget().findChildren(QComboBox)
+                 if c.findData("NONE") >= 0)
+    label = combo.itemText(combo.findData("NONE"))
+    assert label == "None — no spare (block stays failed)"
+    assert "repair in place" not in combo.toolTip()
+    assert "stays failed" in combo.toolTip()
+    assert "Infinite spares" in combo.toolTip()

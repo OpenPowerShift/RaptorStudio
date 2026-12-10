@@ -429,17 +429,27 @@ class InspectorBlockMixin(_Base):
         bid2 = block.id
         type_combo = QComboBox()
         # Words a user reads, not the enum's names (NONE, SPARE_POOL).
-        for label, type_name in (("None — repair in place", "NONE"),
+        # NONE is Raptor 7's `sparingType=None` (CheckForSpare): the block
+        # goes Done "No_spares" at its first failure and is never repaired.
+        # Raptor 7's own dialog never offered it; the label must say so.
+        for label, type_name in (("None — no spare (block stays failed)", "NONE"),
                              ("Spare pool", "SPARE_POOL"),
                              ("Infinite spares", "INFINITE"),
                              ("Custom stock", "CUSTOM")):
             type_combo.addItem(label, type_name)
+        # The None label is long (longer still in pt_BR): size the box to a
+        # short minimum so it cannot widen the dock; the list shows it whole.
+        type_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        type_combo.setMinimumContentsLength(16)
         ti = type_combo.findData(st.name)
         type_combo.setCurrentIndex(max(ti, 0))
         type_combo.setToolTip(
-            "Replacement strategy: none (repair in place), a spare pool "
-            "(draw from a pool), infinite (a spare is always available), "
-            "custom (this block's own stock and arrival schedule)")
+            "Replacement strategy: none (no spare: the block stays failed "
+            "from its first failure; for a repair that needs no spare, "
+            "choose Infinite spares), a spare pool (draw from a pool), "
+            "infinite (a spare is always available), custom (this block's "
+            "own stock and arrival schedule)")
         type_combo.activated.connect(
             lambda _i, b=bid2, cmb=type_combo:
             self.sparing_type_changed.emit(b, cmb.currentData()))
