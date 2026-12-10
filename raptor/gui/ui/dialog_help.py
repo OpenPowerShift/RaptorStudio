@@ -17,15 +17,15 @@ from raptor.gui.ui import help_targets
 #: Dialog window title -> (bundled doc, anchor). Titles, because a dialog
 #: is already found by its title for F1 (`HelpMixin._open_context_help`).
 #: The manual's `_reliability_data` / `_bulk_edit` ids are its generated
-#: ribbon reference (one line per Data-tab command): Resources, Rates and
-#: Project Health have no section of their own yet.
+#: ribbon reference (one line per Data-tab command): Rates and Project
+#: Health have no section of their own yet.
 DIALOG_HELP: dict[str, tuple[str, str]] = {
     "Preferences": (help_targets.MANUAL, "preferences"),
     "Project Settings": (help_targets.MANUAL, "system-settings"),
     "New block: failure, repair and sparing": (help_targets.MANUAL, "block-defaults"),
     "Mass Edit": (help_targets.MANUAL, "mass-edit"),
     "Spare Pools": (help_targets.SPARING, ""),
-    "Resource Pools": (help_targets.MANUAL, "_reliability_data"),
+    "Resource Pools": (help_targets.CREWS, ""),
     "Triggers": (help_targets.PREVENTIVE, ""),
     "Phases": (help_targets.PHASING, ""),
     "Rates": (help_targets.MANUAL, "_reliability_data"),

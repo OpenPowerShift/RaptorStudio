@@ -236,7 +236,8 @@ Against the adviser's 99.5 %, the difference is 0.005 of each year: about
 
 All three values have the hands-on repair time only. Waiting for spares,
 cranes and weather lowers each of them. <<ch-sparing>> adds the wait for
-spares.
+spares, and <<ch-crews>> the wait for the crane, the crews and the
+weather.
 
 ==== And the farm?
 

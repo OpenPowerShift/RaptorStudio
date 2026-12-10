@@ -268,6 +268,30 @@ demand failures → phasing → automation → model management.
   - Lantern1, Espresso1, Vendo1 and WaterTreatment no longer have a
     chapter; they stay as fixtures.
 
+- 2026-12-10: ch-crews written as "One Crane, Twelve Turbines" around
+  WindFarm3 (WindFarm2 with two gearbox spares one for one; resource pools
+  Crane 1 and Crews 2; crane jobs wait 336 h + exponential 48 h, with the
+  336 h a rate *Crane_mobilisation*, then 24 h recommissioning; crew jobs
+  wait lognormal 18 / 24 h). Turbines 0.964 (hand 0.963; exact with every
+  delay 0.9655), crane ρ 0.082. Decision at $76 a turbine-hour: the
+  framework contract (72 h) +$33k a year; a second crane −$15.5k (the
+  queue is only about 3 h a turbine); a crane on site −$814k. New ideas:
+  resources and their queue, logistics delays; a rate is used in passing
+  (capability matrix: ch-crews uses and changes one rate, ch-big-models
+  makes them). Writing, training and reliability reviews applied; the
+  stale ch-repair sentence ("The solver adds no waiting… perfect
+  support") now says that the solver does add pre- and post-repair
+  delays. Follow-ups:
+  - Code: `build_from_spec` stores a delay parameter's rate link under
+    `block:N:Param2#1`, but the Inspector and the Rates window read
+    `block:N:PreLDTParam2` (and `PostLDTParam…`, `PMParam…`), so a
+    spec-built model shows a number, not `@Rate`.
+    `gen_tutorial_models.py` renames the keys for WindFarm3.
+  - Code: `raptor optimise resources` labels every resource's sizes
+    "crews" (e.g. "1 crews" for the crane).
+  - The optimiser sizes against the system metric only; for a k-of-n
+    farm its curve is flat within noise (taught in Going further).
+
 ## 6. Engineering constraints
 
 - **48 test/code files reference current model names** (for example

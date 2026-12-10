@@ -34,6 +34,7 @@ DOC_SOURCES = {
     ),
     help_targets.GUIDE: (REPO / "new_docs" / "chapters" / "ch00-welcome.adoc",),
     help_targets.SPARING: (REPO / "new_docs" / "chapters" / "ch07-sparing.adoc",),
+    help_targets.CREWS: (REPO / "new_docs" / "chapters" / "ch-crews.adoc",),
     help_targets.PREVENTIVE: (REPO / "new_docs" / "chapters" / "ch09-preventive.adoc",),
     help_targets.PHASING: (REPO / "new_docs" / "chapters" / "ch-phasing.adoc",),
 }

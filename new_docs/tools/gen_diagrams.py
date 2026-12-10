@@ -696,3 +696,81 @@ for week in range(0, WK1 + 1, 4):
            + small(wx(week), sy0 + 44, str(week), fill=AX, size=11))
 t4 += small((px0 + px1) / 2, sy0 + 58, "weeks", size=12)
 svg("pool-timeline.svg", t4, PW, PH + 20)
+
+
+# ------------------------------------------------------- crane-queue.svg
+# ch-crews: two turbines need the one crane at the same time. From a real
+# run: WindFarm3, run 1 on one core (`raptor run -n 1 -j 1 -r events`),
+# hours 172,717.88 to 173,427.47 (year 20). Generator_05 fails; 2.5 days
+# later Generator_08 fails. Each waits its pre-repair delay (mobilisation
+# 336 h plus a lift window: 396.47 h and 354.73 h). T05's delay ends
+# first and takes the crane (143.66 h); T08's ends 0.8 days later and
+# queues for 124.79 h until the crane is free, then repairs (145.46 h).
+# Each ends with the 24 h recommissioning, after the crane has gone.
+QW, QH = 900, 330
+Q0 = 172717.882413
+Q_EVENTS = {
+    "T05": (172717.882413, 173114.354889, 173114.354889, 173258.013362, 173282.013362),
+    "T08": (172778.494157, 173133.222350, 173258.013362, 173403.473788, 173427.473788),
+}
+D0, D1 = 0, 32
+qx0, qx1 = 150, 870
+
+
+def qx(hour):
+    day = (hour - Q0) / 24.0
+    return qx0 + (day - D0) / (D1 - D0) * (qx1 - qx0)
+
+
+DELAY_FILL, QUEUE_FILL, CRANE_FILL, POST_FILL = "#d6e4f5", "#fadbd8", "#f5b041", "#e8f6ef"
+t5 = (f'<text x="{QW/2}" y="30" text-anchor="middle" font-size="18" font-weight="bold" '
+      f'fill="{INK}">One crane, two generator changes (WindFarm3, one run, year 20)</text>')
+
+
+def seg(x0, x1, y, fill, edge, label=None, ink=INK):
+    s = (f'<rect x="{x0:.1f}" y="{y}" width="{max(x1 - x0, 1):.1f}" height="30" rx="3" '
+         f'fill="{fill}" stroke="{edge}"/>')
+    if label:
+        s += small((x0 + x1) / 2, y + 20, label, fill=ink, size=11)
+    return s
+
+
+for row, (turbine, (fail, ready, start, done, back)) in enumerate(Q_EVENTS.items()):
+    y = 62 + row * 62
+    t5 += small(qx0 - 12, y + 14, f"{turbine}", "end", size=13)
+    t5 += small(qx0 - 12, y + 28, "Generator", "end", fill=AX, size=11)
+    t5 += (f'<path d="M{qx(fail):.1f},{y - 6} L{qx(fail) + 7:.1f},{y + 6} L{qx(fail) - 7:.1f},{y + 6} Z" '
+           f'fill="#c0392b"/>')
+    t5 += seg(qx(fail), qx(ready), y, DELAY_FILL, "#5d7fa3",
+              f"pre-repair delay {(ready - fail) / 24:.1f} days")
+    if start > ready:
+        t5 += seg(qx(ready), qx(start), y, QUEUE_FILL, "#922b21",
+                  f"queue {(start - ready) / 24:.1f} d", ink="#7b241c")
+    t5 += seg(qx(start), qx(done), y, CRANE_FILL, "#9c640c", f"crane {(done - start) / 24:.1f} d")
+    t5 += seg(qx(done), qx(back), y, POST_FILL, "#1e8449")
+# the crane's own lane
+cy = 62 + 2 * 62 + 6
+t5 += small(qx0 - 12, cy + 20, "Crane", "end", size=13)
+t5 += (f'<rect x="{qx0}" y="{cy}" width="{qx1 - qx0}" height="30" fill="#f4f2ec" stroke="#e4e1d8"/>')
+t5 += seg(qx(Q_EVENTS["T05"][2]), qx(Q_EVENTS["T05"][3]), cy, CRANE_FILL, "#9c640c", "at T05")
+t5 += seg(qx(Q_EVENTS["T08"][2]), qx(Q_EVENTS["T08"][3]), cy, CRANE_FILL, "#9c640c", "at T08")
+t5 += small(qx(Q_EVENTS["T05"][1]) - 6, cy + 20, "free", "end", fill=AX, size=11)
+# legend
+ly = cy + 52
+for i, (fill, edge, text) in enumerate((
+        (DELAY_FILL, "#5d7fa3", "mobilisation and lift window"),
+        (QUEUE_FILL, "#922b21", "waiting for the crane"),
+        (CRANE_FILL, "#9c640c", "repair with the crane"),
+        (POST_FILL, "#1e8449", "recommissioning, 1 day"))):
+    lx = qx0 + i * 180
+    t5 += (f'<rect x="{lx}" y="{ly}" width="16" height="12" fill="{fill}" stroke="{edge}"/>'
+           + small(lx + 22, ly + 10, text, "start", size=11))
+# day axis
+ay = ly + 36
+t5 += f'<line x1="{qx0}" y1="{ay}" x2="{qx1}" y2="{ay}" stroke="{AX}" stroke-width="1.2"/>'
+for day in range(D0, D1 + 1, 4):
+    xd = qx0 + (day - D0) / (D1 - D0) * (qx1 - qx0)
+    t5 += (f'<line x1="{xd:.1f}" y1="{ay}" x2="{xd:.1f}" y2="{ay + 5}" stroke="{AX}"/>'
+           + small(xd, ay + 18, str(day), fill=AX, size=11))
+t5 += small((qx0 + qx1) / 2, ay + 34, "days after T05's generator fails", size=12)
+svg("crane-queue.svg", t5, QW, QH + 20)

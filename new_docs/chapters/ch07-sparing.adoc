@@ -410,7 +410,8 @@ part that is repaired without a spare, use *Infinite spares*.
 * *ESO with SLO.* With both ticked, the stock can climb above the order
   level.
 * *Cranes and crews are not modelled here.* Each change also needs a
-  crane and a crew. Here they are ready on the day the gearbox arrives.
+  crane and a crew. Here they are ready on the day the gearbox arrives;
+  <<ch-crews>> adds them.
 * *Time, not energy*, as in <<ch-repair>>: the turbine-hour is valued at
   the average wind. A gearbox that waits through the windy winter costs
   more.
@@ -526,5 +527,5 @@ An assistant can use the MCP tools `manage_spare_pools`,
   holding cost: two spares, at about $161,000 a year, beat waiting at
   $323,000.
 
-Next chapter: spares that are not parts on a shelf but whole machines that
-wait, switched off, to take over.
+Next chapter: the gearbox is on the shelf, but the crane is two weeks away.
+<<ch-crews>> adds the crane, the crews and the weather.

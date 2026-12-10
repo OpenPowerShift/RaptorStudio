@@ -35,11 +35,14 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # number the chapter gets by changing the Run panel or the Inspector
 # rather than from a file of its own (ch-transients):
 #   {"length": hours, "stats_start": hours, "start_age": {block: hours},
-#    "pool": {pool name: {column: value}}}
+#    "pool": {pool name: {column: value}},
+#    "resource": {resource name: {column: value}}, "rate": {name: value}}
 # They change the loaded copy only, as the reader's Save As copy does.
 # "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
 # Level, Quan, SLOTime, ...), as the reader's Spare Pools window does
-# (ch-sparing).
+# (ch-sparing); "resource" a resource pool's (NumIn), as the Resource
+# Pools window does; "rate" a rate's new value, carried to every field
+# linked to it, as Apply in the Rates window does (ch-crews).
 #
 # Besides the SUMMARY metrics, the metric "Hierarchy_Availability" is the
 # mean of the hierarchies' AoMean column in the Hierarchy Availability
@@ -127,6 +130,12 @@ REGISTRY = [
     ("WindFarm2.rbds", "Hierarchy_Availability", 0.9844, 0.001, 200, "ch-sparing Q4: 2 spares ordered two at a time (level 0, quantity 2); 1000 runs 1 core 0.9844, SE 0.0001 (quoted about 0.984); gate 200 runs 0.9844", {"pool": {"Gearboxes": {"Stock": 2, "ESO": 0, "SLO": 1, "Level": 0, "Quan": 2, "SLOTime": 2688}}}),
     ("WindFarm2.rbds", "Hierarchy_Availability", 0.9840, 0.001, 200, "ch-sparing Q3: 2 spares, 26-week lead (SLOTime 4368); 1000 runs 1 core 0.98386, SE 0.00017 (quoted about 0.984, 48 h; Poisson 50 h); gate 200 runs 0.9840", {"pool": {"Gearboxes": {"Stock": 2, "ESO": 0, "SLO": 1, "Level": 1, "Quan": 1, "SLOTime": 4368}}}),
     ("WindFarm2.rbds", "Hierarchy_Availability", 0.9894, 0.0005, 200, "ch-sparing: baseline with (in effect) infinite spares, stock 50 one for one; 1000 runs 1 core 0.98940, SE 0.00003 (quoted 0.9894; exact 0.9893); gate 200 runs 0.9894", {"pool": {"Gearboxes": {"Stock": 50, "ESO": 0, "SLO": 1, "Level": 49, "Quan": 1, "SLOTime": 2688}}}),
+    ("WindFarm3.rbds", "Hierarchy_Availability", 0.9639, 0.001, 200, "ch-crews: one crane (mobilisation 336 h + lift window, exponential mean 48 h), two crews (lognormal 18/24 h), recommissioning 24 h, two gearbox spares one for one; mean of T01-T12 AoMean; 1000 runs 1 core 0.96401, SE about 0.0001 (quoted about 0.964; hand 0.963; exact with every delay but no queue or spare wait 0.9655); gate 200 runs 0.9639", None),
+    ("WindFarm3.rbds", "Availability", 0.9918, 0.002, 200, "ch-crews: farm card; 1000 runs 1 core 0.99210, SEM 0.00022 (quoted about 0.992); gate 200 runs 0.9918; exact (ignore spares, resources) 0.9920", None),
+    ("WindFarm3.rbds", "Hierarchy_Availability", 0.9646, 0.001, 200, "ch-crews: a second crane (Crane NumIn 2); 200 runs 1 core 0.96464 against 0.96390 (+6.5 h, SE of the difference about 2.5 h; quoted about 0.9646, 6 h); 1000 runs 0.96458 (+5.0 h); event log of 1000 runs: the queue is 2.7 h a turbine-year (hand 3 h)", {"resource": {"Crane": {"NumIn": 2}}}),
+    ("WindFarm3.rbds", "Hierarchy_Availability", 0.9734, 0.001, 200, "ch-crews: framework contract, Crane_mobilisation 72 h; 200 runs 1 core 0.97336 (quoted about 0.9734, 83 h; hand 82 h); 1000 runs 0.97319 (table 0.9732)", {"rate": {"Crane_mobilisation": 72}}),
+    ("WindFarm3.rbds", "Hierarchy_Availability", 0.9749, 0.001, 200, "ch-crews: crane on site, Crane_mobilisation 24 h; 200 runs 1 core 0.97490 (quoted about 0.9749); 1000 runs 0.97483 (table 0.9748)", {"rate": {"Crane_mobilisation": 24}}),
+    ("WindFarm3.rbds", "Hierarchy_Availability", 0.9637, 0.001, 200, "ch-crews Q5: one crew (Crews NumIn 1); 200 runs 1 core 0.96370 against 0.96390 (quoted about 0.9637)", {"resource": {"Crews": {"NumIn": 1}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -156,7 +165,7 @@ REGISTRY = [
 ]
 
 
-def _apply_overrides(f, overrides):
+def _apply_overrides(f, overrides):  # noqa: C901
     """Change the run length, the Statistics from time and block start ages
     on the loaded copy (see the REGISTRY comment)."""
     row = f.sections["SYSTEM_DATA"].rows[0]
@@ -170,6 +179,21 @@ def _apply_overrides(f, overrides):
         if name not in pools:
             raise KeyError(f"no spare pool named {name}")
         pools[name].update({key: str(value) for key, value in columns.items()})
+    resources = {row.get("PoolName"): row
+                 for row in getattr(f.sections.get("RESOURCE_DATA"), "rows", [])}
+    for name, columns in overrides.get("resource", {}).items():
+        if name not in resources:
+            raise KeyError(f"no resource pool named {name}")
+        resources[name].update({key: str(value) for key, value in columns.items()})
+    if overrides.get("rate"):
+        from raptor.api.rates import propagate_rates
+        rates = {r["name"]: r for r in (f.rates or [])}
+        for name, value in overrides["rate"].items():
+            if name not in rates:
+                raise KeyError(f"no rate named {name}")
+            rates[name]["expr"] = str(value)
+            rates[name]["value"] = float(value)
+        propagate_rates(f)
     ages = dict(overrides.get("start_age", {}))
     for block in f.sections["BLOCK_DATA"].rows:
         if block.get("blockName") in ages:

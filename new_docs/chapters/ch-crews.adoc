@@ -1,0 +1,483 @@
+[[ch-crews]]
+== One Crane, Twelve Turbines
+
+*Time: about 50 minutes, with six runs.*
+*New ideas: resources and their queue, and logistics delays (and, in
+passing, a rate: one named value that many fields use).*
+
+=== You will learn
+
+* Give a repair a *resource*, such as a crew or a crane, that it borrows
+  and gives back, and see repairs queue when the resource is busy.
+* Put waiting that is not repair work into a *pre-repair delay* or a
+  *post-repair delay*: mobilisation, weather and recommissioning.
+* Check a queue by hand: the crane's *utilisation* ρ, and the chance that
+  a job finds the crane busy.
+* Find which wait costs the most, and choose a crane contract in hours,
+  MWh and money.
+
+=== You need
+
+* <<ch-sparing>> finished. This chapter uses WindFarm2, the turbine table
+  (*Availability_Data* by *Hierarchy*) and that chapter's decision: two
+  spare gearboxes, reordered one for one.
+* The SE from <<ch-trials>> and the exact solver from <<ch-exact>>.
+* The model `models/WindFarm3.rbds`: WindFarm2 with two spares, a crane,
+  two technician crews and the delays of this chapter.
++
+opsmodel:WindFarm3[]
+
+=== The story
+
+Hillside Wind Farm bought its two spare gearboxes. The model of
+<<ch-sparing>> now gives each turbine about 98.8 % of the year; the
+farm's records say about 96 %. The site manager's log shows the waiting
+that the model leaves out:
+
+* A gearbox, main bearing or generator change needs a large mobile crane.
+  The manager hires one for each job: in about **2 weeks** the crane firm
+  finds a free crane, trucks it in and rigs it. Then the lift waits for
+  light wind, often a day or two.
+* The firm sends **one crane** at a time. Last winter one turbine waited
+  for another's change.
+* After a change, the turbine's maker recommissions it in about **1 day**.
+* The farm's **two technician crews** fix the small faults: pitch,
+  converter, control and yaw. A Friday-night fault can wait for Monday.
+
+The owner has three offers:
+
+* *A second crane*: a second firm promises a crane on the same two-week
+  terms, for a standby fee of **$20,000 a year**.
+* *A framework contract*: the first firm gives the farm first call on its
+  cranes and promises one rigged within **3 days**, for **$40,000 a
+  year**.
+* *A crane on site*: the owner leases a crane with its operator and keeps
+  it at the farm, rigged within **1 day**, for about **$900,000 a year**.
+
+The price of each lift is the same in every option, so the comparison
+leaves it out. (A crane on site would also save the mobilisation charge
+of each hire, perhaps $50,000–100,000 a job, so $200,000–350,000 a year.
+That is still far short of its lease.) As in <<ch-sparing>>, a
+turbine-hour lost is 1.26 MWh, about $76.
+
+=== Predict first
+
+Write down three guesses.
+
+. With one crane for 12 turbines, how often does a crane job find the
+  crane busy: about 1 in 3, 1 in 12 or 1 in 50?
+. Which costs a turbine the most hours a year: the queue for the crane,
+  the crane's mobilisation, or the crews' response?
+. Which offer would you buy?
+
+=== New idea: resources and their queue
+
+A spare is used up. A crane is not: a repair borrows it and gives it back
+when the repair ends. RAPTOR Studio calls such a thing a *resource*. A
+*resource pool* holds a number of identical resources: one crane, or two
+crews. A repair holds the number it needs, usually 1, for the hands-on
+repair time only. A repair uses one pool: here a heavy change borrows the
+crane, and the crane firm's lifting team comes with it.
+
+If too few resources are free when a repair is ready to start, the block
+waits, failed, in a *queue*. The queue is first come, first served.
+
+The fraction of the time that a resource is in use is its *utilisation*,
+ρ (the Greek letter rho):
+
+****
+ρ = jobs a year × hours each job holds the resource ÷ 8,760 h
+****
+
+=== New idea: logistics delays
+
+Some waiting is for neither a part nor a resource. It is a *logistics
+delay* (LDT), drawn from a law like a repair time. A block has two: a
+*pre-repair delay* after the failure (mobilisation, a crew's drive out)
+and a *post-repair delay* after the repair (recommissioning).
+
+When a gearbox fails, its pre-repair delay starts at once, and a spare
+ordered then can arrive during it. When the delay ends, the repair waits
+for the spare if it has not come, then for a free crane. The crane goes
+back to its pool when the hands-on repair ends, so it can start the next
+job while this turbine is recommissioned.
+
+=== Open the model
+
+. Select *File → Open* and open `models/WindFarm3.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm3.rbds`. You
+  change the copy.
+. Select *Data → Resources…*. The *Resource Pools* window opens. It holds
+  *Crane* (*Number in pool* 1) and *Crews* (*Number in pool* 2). The cost
+  fields are 0; <<ch-cost>> adds costs.
+. Click *Close*.
+. Double-click turbine T01.
+. Select Gearbox_01.
+. In the *Inspector*, select the *Spares* tab.
+. Scroll down to the *Logistical Constraints* and *Resources* groups.
+
+image::windfarm3-gearbox.png["The Inspector for Gearbox_01. Logistical Constraints: Pre-repair delay (LDT) Exponential, Pre-LDT Mean (hours) 48, Pre-LDT Location (hours) @Crane_mobilisation, Mean (hours) 384; Post-repair delay (LDT) Fixed, Post-LDT Constant (hours) 24. Resources: Pool Crane, Needed for repair 1"]
+
+The pre-repair delay is an *Exponential* law with a *Location*. In
+<<ch-distributions>> a location meant that no part fails before that
+age. Here it means that no lift starts before the crane is rigged: 336
+hours. The exponential part, mean 48 hours, is the wait for light wind
+after that: most waits are short, a few are long. The Inspector shows the
+whole mean, 336 + 48 = 384 hours (16 days).
+
+The *Location* shows *@Crane_mobilisation*: a *rate*, one named value
+that all 36 crane blocks use. To try another crane contract you change
+the rate, not 36 fields; <<ch-big-models>> shows how to make rates.
+
+. Select *Data → Rates…*. *Used by* for *Crane_mobilisation* counts 36
+  links. Click *Close*.
+
+[cols="3,2,3,2,5",options="header"]
+|===
+|Repairs |Resource |Pre-repair delay |Post-repair delay |Why
+|Gearbox, Main_Bearing, Generator (36 blocks) |Crane, 1 |336 h plus
+exponential, mean 48 h |Fixed, 24 h |Two weeks to hire and rig a crane,
+then a lift window. The maker recommissions the turbine after a change.
+|Pitch, Converter, Control, Yaw (48 blocks) |Crews, 1 |Lognormal, mean
+18 h, sd 24 h |none |The next shift, the drive out, and wind low enough to
+climb. Most faults wait hours; a storm makes a few wait days.
+|Grid, transformer, feeders |none |none |none |The network operator and
+cable contractors, as in <<ch-repair>>.
+|===
+
+The run is that of <<ch-sparing>>: 20 years with *Statistics from* 10
+years, 1,000 trials, *Weak Link* analysis on.
+
+=== Run it and read the answer
+
+Press kbd:[F5]. The run takes about 2 minutes on 8 cores, and 4 to 8
+minutes on one core.
+
+Read the turbines as in <<ch-sparing>>: the *Report Text* tab, its *Final
+Results* tab, the *Availability_Data* table by *Hierarchy*. Each turbine's
+*AoMean* is about *0.964* (the average of the 12 has an SE of about
+0.0001), against 0.988 with no waiting. The waiting costs each turbine
+about 210 hours a year: for the farm, about 2,500 turbine-hours, 3,200 MWh
+and **$190,000 a year**. The model now agrees with the farm's records.
+
+The farm's *Availability* card shows about *0.992* (SEM about 0.0002). As
+in <<ch-sparing>>, the 9-of-12 farm hides waiting that happens one
+turbine at a time.
+
+Now look at the queue. In the *Results* panel, select its own *Final
+Results* tab (not the one in *Report Text*), then select the *Resources*
+tab.
+
+image::windfarm3-resources.png["The Final Results Resources tab after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
+
+*Avg available* is the average number free over the 10 years of
+statistics: the crane is busy about 8 % of the time, ρ ≈ 0.08. *Delays*
+counts the jobs that had to wait: about 2.7 crane jobs in 10 years, out of
+about 37. (*Initial* is the number free at year 10, so it can be below 1.)
+Your first guess: about 1 job in 14 waits. That is below 1 in 12 partly
+because a job never queues behind its own turbine: a stopped turbine
+sends no second job.
+
+To see one queue, select the *Event Log* tab and type **Generator** in
+*Filter*. The log keeps the first trial only, so your lines differ. These
+are from a one-core run:
+
+----
+173114.35  Block  Generator_05  Repairing     1Crane
+173133.22  Block  Generator_08  End_Pre-LDT   Time=354.728193
+173258.01  Block  Generator_05  Repaired      MaintTime=143.658473
+173258.01  Block  Generator_08  Sparing       Obtained_1_Resource(s)
+173258.01  Block  Generator_08  Repairing     1Crane
+----
+
+image::crane-queue.svg["A timeline of the two generator changes over 32 days. T05 fails on day 0 and T08 on day 2.5. T05's pre-repair delay ends on day 16.5 and it has the crane for 6.0 days. T08's delay ends on day 17.3; it waits 5.2 days in the queue until the crane leaves T05, then has the crane for 6.1 days. Each ends with a 1-day recommissioning after the crane has gone"]
+
+Two generators fail 2.5 days apart. T05's delay ends first, and it takes
+the crane (*1Crane*). T08 is ready 0.8 days later, but the crane is busy.
+It waits 125 hours, then gets the crane (*Obtained_1_Resource(s)*) while
+T05 is recommissioned.
+
+=== Why the number is what it is
+
+Each wait adds jobs a year × hours each, as the downtime did in
+<<ch-repair>>. For one turbine, with the long-run failure rates of
+<<ch-transients>>:
+
+[cols="4,2,2,2",options="header"]
+|===
+|Wait |Jobs a turbine a year |Hours each |Hours a turbine a year
+|Crews' response (pre-repair delay) |4.84 |18 |87
+|Crane mobilisation and lift window (pre-repair delay) |0.31 |384 |120
+|Recommissioning (post-repair delay) |0.31 |24 |7
+|Queue for the crane |0.31 |about 9 |3
+|*Total* | | |*217*
+|===
+
+****
+0.988 − 217 ÷ 8,760 = 0.988 − 0.025 = 0.963
+****
+
+The simulation gives 0.964, about 7 hours better: as in <<ch-sparing>>, a
+stopped turbine does not fail, so a turbine that waits more fails a
+little less. Your second guess: the crane's mobilisation costs the most,
+then the crews' response. The queue costs the least.
+
+==== Check the queue by hand
+
+The crane holds a gearbox for 240 hours on average, a main bearing for
+200 and a generator for 120:
+
+****
+Crane-hours a year = 12 × (0.141 × 240 + 0.066 × 200 + 0.105 × 120)
+= 12 × 59.6 = 716 h
+
+ρ = 716 ÷ 8,760 = 0.082
+****
+
+The *Resources* tab gave 0.08. A job finds the crane busy with a chance
+of about ρ, 1 in 12, and then waits for the rest of the job in progress:
+about 110 hours on average, because a long gearbox change is more likely
+to be in progress than a short one. Each crane job waits about 0.08 × 110
+≈ 9 hours, and the queue costs a turbine about 0.31 × 9 ≈ 3 hours a year.
+The crews are much less busy: ρ = 0.024 for each.
+
+==== Check it with the exact solver
+
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. In *Ignore*, tick *Spares*.
+. In *Ignore*, tick *Resources*.
+. Set *Hierarchy* to *T01*.
+. Click *Compute*.
+
+The *Availability* card shows *0.9655*: the long-run turbine with every
+delay, but with a spare and a crane always free. The simulation's 0.964
+is about 13 hours a year lower: the waits that only a simulation gives,
+about 11 hours for a spare and 3 for the crane. (The solver also lets
+parts fail while the turbine is stopped, which costs it about 2 hours.)
+
+=== Change one thing: a second crane
+
+The comparison runs need fewer trials:
+
+. In the *Run* panel, set *Trials* to **200**.
+. Press kbd:[F5]. Each run now takes about 20 seconds on 8 cores.
+. Note the turbines' average: about 0.9639.
+
+Predict: how many hours a year does a second crane save each turbine?
+
+. Select *Data → Resources…*.
+. Select *Crane*.
+. Set *Number in pool* to **2**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+
+The turbines' average moves to about 0.9646: about 6 hours a turbine a
+year. With 200 trials the difference has an SE of about 3 hours, so it
+agrees with the hand check of 3 hours; 1,000 trials give 5 ± 1 hours. In
+the *Resources* tab, the crane's *Delays* falls from about 2.7 to almost
+0. The second crane comes on the same two-week terms, so it cannot touch
+the 120 hours of mobilisation.
+
+. Select *Data → Resources…*.
+. Select *Crane*.
+. Set *Number in pool* back to **1**.
+. Click *Apply*.
+. Click *Close*.
+
+=== Change one thing: a shorter mobilisation
+
+Predict: with the framework contract (72 hours instead of 336), how many
+hours a year does each turbine gain?
+
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*.
+. Set *Expression* to **72**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+
+The turbines' average is about *0.9734*: about 83 hours a turbine a year
+better. The hand check is 0.31 jobs × (336 − 72) h = 82 hours. Now try a
+crane on site:
+
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*.
+. Set *Expression* to **24**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+
+The average is about *0.9749*: another 13 hours. Reset the rate:
+
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*.
+. Set *Expression* back to **336**.
+. Click *Apply*.
+. Click *Close*.
+
+=== Answer the owner
+
+Each option against today, for the whole farm, each year, from 1,000-trial
+runs:
+
+[cols="3,2,2,2,2,2",options="header"]
+|===
+|Option |Turbine availability |Waiting saved, turbine-hours
+|Energy saved, $ |Fee, $ |Net, $
+|Today: hire per job, 2 weeks |0.9640 |0 |0 |0 |0
+|A second crane on call |0.9646 |60 |4,500 |20,000 |*−15,500*
+|Framework contract, 3 days |0.9732 |965 |73,000 |40,000 |*+33,000*
+|A crane on site, 1 day |0.9748 |1,140 |86,000 |900,000 |*−814,000*
+|===
+
+****
+Waiting saved = (option − 0.9640) × 8,760 h × 12 turbines.
+
+Energy saved = waiting saved × 1.26 MWh × $60.
+****
+
+With 1,000 trials the SE of each difference is about 1 hour a turbine a
+year, about $1,000 a year for the farm, so the ranking is not noise.
+
+Recommend the framework contract: about 965 turbine-hours (1,220 MWh) and
+$33,000 a year after its fee. The crane on site saves only about 18 %
+more, at more than 20 times the price. The decision is about the
+mobilisation, not the number of cranes.
+
+The answer depends on the number of crane jobs. The contract saves 264
+hours, about $20,000, on each job. A farm with half as many crane jobs,
+about 1.8 a year, would only break even. Put the other way: at 3.7 jobs a
+year the contract pays for any fee up to about $74,000 a year.
+
+The crews' response is now the largest wait: 87 hours a turbine a year,
+about $79,000 a year for the farm. Question 3 prices a faster response.
+
+.Limits of this model
+[NOTE]
+====
+* *The crane is held only for the hands-on repair.* A real crane is also
+  tied up while it is rigged, while it waits for the wind and while it is
+  de-rigged and moved. Its real utilisation may be nearer 0.15, so the
+  model's queue is on the short side (see Question 4). Even at twice the
+  load the queue costs about 6 hours a turbine a year.
+* *Other customers.* The crane firm also serves other farms and building
+  sites; in summer, its building season, cranes are scarcest.
+* *Independent weather.* Each job draws its own lift window, but a stormy
+  week stops every lift and climb at the farm, and winter has the long
+  waits. Real waits come in clusters and seasons.
+* *Wind during the lift.* A lift that the wind stops half way is not
+  modelled.
+* *A delay for every job*, even when the crane is already at the farm.
+* *No early warning.* Condition monitoring can book the crane weeks
+  before a failing gearbox stops the turbine; the model starts every
+  delay at the failure.
+* *First come, first served.* There is no repair priority.
+* *Crews do more than repairs.* Real crews also do planned maintenance
+  (<<ch-pm>>), and a gearbox change needs technicians as well as the
+  crane, but a repair uses one pool. Real crews are busier.
+* *The optimiser targets the farm*: see Going further.
+====
+
+=== Check your understanding
+
+. A spare gearbox and the crane are both shared by the 12 turbines. What
+  is the difference between a spare pool and a resource pool?
+. Ridgeway, the 12-turbine farm on the next hill (<<ch-transients>>),
+  asks to share the crane. About how often would a crane job find the
+  crane busy, and about how long would it wait?
+. A 24-hour crew rota would cut the crews' mean response from 18 hours to
+  8 hours. By hand: how many turbine-hours a year does it save, and what is
+  that worth?
+. While a lift waits for light wind, the crane is rigged at the turbine
+  and cannot work elsewhere. The model does not hold the crane during the
+  pre-repair delay. Is the model's queue too short or too long?
+. *In the tool:* a manager suggests one crew instead of two. Predict the
+  hours a turbine a year that it costs. Then, in your copy, with 200
+  trials:
+.. Select *Data → Resources…*.
+.. Select *Crews*.
+.. Set *Number in pool* to **1**.
+.. Click *Apply*.
+.. Click *Close*.
+.. Press kbd:[F5].
+.. Read the turbines' *AoMean* and the *Resources* tab.
+.. Select *Data → Resources…*.
+.. Select *Crews*.
+.. Set *Number in pool* back to **2**.
+.. Click *Apply*.
+.. Click *Close*.
+
+.Answers
+[%collapsible]
+====
+. A spare is used up, and the pool must order a new one. A resource is
+  borrowed and given back. A spare pool runs short for weeks; a resource
+  pool only while jobs overlap.
+. About 1 in 6, for about 20 hours a job. With 24 turbines, ρ = 2 × 0.082
+  = 0.16, so the chance of a busy crane is about 0.16, and the wait about
+  0.16 × 110 h ≈ 18 hours a job, about 21 with jobs waiting behind
+  others. Twice the load more than doubles the queue, but about 6 hours a
+  turbine a year is still small next to the mobilisation.
+. About 580 turbine-hours a year: 4.84 jobs × 10 hours × 12 turbines.
+  That is 730 MWh, or about $44,000 a year. Compare it with the cost of
+  the extra shifts.
+. Too short. A lift window of 48 hours on average would hold the crane
+  too: about 3.7 × 48 ≈ 180 more crane-hours a year, so ρ rises from
+  0.082 to about 0.10, and the queue from about 3 to about 5 hours a
+  turbine a year. Rigging and moving the crane add more.
+. Almost nothing: about 0.9637 against 0.9639, about 2 hours a turbine a
+  year, less than its SE. One crew is still free 95 % of the time (*Avg
+  available* 0.95), although about 27 jobs in 10 years now wait. The
+  response delay costs the hours, not the number of crews. Real crews also
+  do planned maintenance, so do not cut a crew on this model alone.
+====
+
+=== Going further: optimise resources
+
+The optimiser searches for the smallest number of each resource that
+meets an availability target. In `MyWindFarm3.rbds`:
+
+. Select *Analyse → Crews…* (in the *Optimise* group). The *Optimise
+  crews* window opens.
+. Set *Availability* to **99.0**.
+. Set *Trials* to **200**.
+. Click *Run*. On 8 cores it takes about 4 minutes.
+. Read the table, then click *Close*; do not click *Apply*.
+
+It starts at each pool's offered load (the ρ of this chapter) rounded up,
+at least 1, and simulates a few sizes above it. It recommends *Crane* 1
+and *Crews* 1: the smallest sizes whose lower 95 % bound meets 99.0 %.
+But the target is the farm's 9-of-12 availability, which moves only from
+99.17 % to 99.21 % between 1 and 4 cranes (hold the pointer over a row to
+see every size). The farm cannot see a turbine's waiting, and the
+optimiser sizes pools, not delays. Use it to find candidates, then price
+them turbine by turbine.
+
+From the command line:
+
+[source,bash]
+----
+raptor optimise resources MyWindFarm3.rbds --target "system.ao>=0.99" -n 200 -j 8
+raptor run MyWindFarm3.rbds -n 200 -j 8 --set rate:Crane_mobilisation=72
+raptor analytic MyWindFarm3.rbds --mode availability --ignore spares,resources --hierarchy T01
+----
+
+An assistant can use the MCP tools `manage_resources` and
+`optimise_resources` (<<ch-mcp>>).
+
+=== What you learned
+
+* A resource is borrowed for the hands-on repair; when too few are free,
+  repairs wait in a first-come, first-served queue.
+* A logistics delay is waiting before the repair (mobilisation, weather,
+  a crew's response) or after it (recommissioning).
+* Utilisation ρ = jobs a year × hours each ÷ 8,760 is also about the
+  chance that a job finds the resource busy.
+* Price each wait in hours, MWh and money: here the mobilisation costs
+  far more than the queue, so a faster crane contract beats a second
+  crane.
+
+Next chapter: spares that are not parts on a shelf but whole machines that
+wait, switched off, to take over (<<ch-standby>>).

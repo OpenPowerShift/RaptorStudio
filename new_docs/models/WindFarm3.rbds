@@ -1,0 +1,4426 @@
+{
+ "format": "raptor-studio",
+ "version": 4,
+ "meta": {
+  "generator": "RAPTOR Studio 0.12.0",
+  "file_name": "WindFarm3.rbds"
+ },
+ "system": {
+  "red_cost": 0.0,
+  "lost_cost": 0.0,
+  "flow_generated": 1
+ },
+ "experiment": {
+  "trials": 1000,
+  "termination_type": "TimeSim",
+  "term_condition": 175200.0,
+  "start_stats": 87600.0,
+  "analyses": [
+   "weak"
+  ],
+  "importance": "none",
+  "recording": {
+   "event_log": true,
+   "event_log_all_runs": false,
+   "event_log_runs": 1,
+   "ao_plot": false,
+   "capacity_plot": false,
+   "cost_plot": false,
+   "ao_interval": 10.0,
+   "cost_interval": 720.0
+  }
+ },
+ "links": [
+  {
+   "id": 89,
+   "from": [
+    "Node",
+    1002
+   ],
+   "to": [
+    "Block",
+    5
+   ]
+  },
+  {
+   "id": 90,
+   "from": [
+    "Block",
+    5
+   ],
+   "to": [
+    "Block",
+    6
+   ]
+  },
+  {
+   "id": 91,
+   "from": [
+    "Block",
+    6
+   ],
+   "to": [
+    "Block",
+    7
+   ]
+  },
+  {
+   "id": 92,
+   "from": [
+    "Block",
+    7
+   ],
+   "to": [
+    "Block",
+    8
+   ]
+  },
+  {
+   "id": 93,
+   "from": [
+    "Block",
+    8
+   ],
+   "to": [
+    "Block",
+    9
+   ]
+  },
+  {
+   "id": 94,
+   "from": [
+    "Block",
+    9
+   ],
+   "to": [
+    "Block",
+    10
+   ]
+  },
+  {
+   "id": 95,
+   "from": [
+    "Block",
+    10
+   ],
+   "to": [
+    "Block",
+    11
+   ]
+  },
+  {
+   "id": 96,
+   "from": [
+    "Block",
+    11
+   ],
+   "to": [
+    "Node",
+    1003
+   ]
+  },
+  {
+   "id": 97,
+   "from": [
+    "Node",
+    1004
+   ],
+   "to": [
+    "Block",
+    12
+   ]
+  },
+  {
+   "id": 98,
+   "from": [
+    "Block",
+    12
+   ],
+   "to": [
+    "Block",
+    13
+   ]
+  },
+  {
+   "id": 99,
+   "from": [
+    "Block",
+    13
+   ],
+   "to": [
+    "Block",
+    14
+   ]
+  },
+  {
+   "id": 100,
+   "from": [
+    "Block",
+    14
+   ],
+   "to": [
+    "Block",
+    15
+   ]
+  },
+  {
+   "id": 113,
+   "from": [
+    "Block",
+    15
+   ],
+   "to": [
+    "Block",
+    16
+   ]
+  },
+  {
+   "id": 114,
+   "from": [
+    "Block",
+    16
+   ],
+   "to": [
+    "Block",
+    17
+   ]
+  },
+  {
+   "id": 115,
+   "from": [
+    "Block",
+    17
+   ],
+   "to": [
+    "Block",
+    18
+   ]
+  },
+  {
+   "id": 116,
+   "from": [
+    "Block",
+    18
+   ],
+   "to": [
+    "Node",
+    1005
+   ]
+  },
+  {
+   "id": 117,
+   "from": [
+    "Node",
+    1006
+   ],
+   "to": [
+    "Block",
+    19
+   ]
+  },
+  {
+   "id": 118,
+   "from": [
+    "Block",
+    19
+   ],
+   "to": [
+    "Block",
+    20
+   ]
+  },
+  {
+   "id": 119,
+   "from": [
+    "Block",
+    20
+   ],
+   "to": [
+    "Block",
+    21
+   ]
+  },
+  {
+   "id": 120,
+   "from": [
+    "Block",
+    21
+   ],
+   "to": [
+    "Block",
+    22
+   ]
+  },
+  {
+   "id": 121,
+   "from": [
+    "Block",
+    22
+   ],
+   "to": [
+    "Block",
+    23
+   ]
+  },
+  {
+   "id": 122,
+   "from": [
+    "Block",
+    23
+   ],
+   "to": [
+    "Block",
+    24
+   ]
+  },
+  {
+   "id": 123,
+   "from": [
+    "Block",
+    24
+   ],
+   "to": [
+    "Block",
+    25
+   ]
+  },
+  {
+   "id": 124,
+   "from": [
+    "Block",
+    25
+   ],
+   "to": [
+    "Node",
+    1007
+   ]
+  },
+  {
+   "id": 125,
+   "from": [
+    "Node",
+    1008
+   ],
+   "to": [
+    "Block",
+    26
+   ]
+  },
+  {
+   "id": 126,
+   "from": [
+    "Block",
+    26
+   ],
+   "to": [
+    "Block",
+    27
+   ]
+  },
+  {
+   "id": 127,
+   "from": [
+    "Block",
+    27
+   ],
+   "to": [
+    "Block",
+    28
+   ]
+  },
+  {
+   "id": 128,
+   "from": [
+    "Block",
+    28
+   ],
+   "to": [
+    "Block",
+    29
+   ]
+  },
+  {
+   "id": 129,
+   "from": [
+    "Block",
+    29
+   ],
+   "to": [
+    "Block",
+    30
+   ]
+  },
+  {
+   "id": 130,
+   "from": [
+    "Block",
+    30
+   ],
+   "to": [
+    "Block",
+    31
+   ]
+  },
+  {
+   "id": 131,
+   "from": [
+    "Block",
+    31
+   ],
+   "to": [
+    "Block",
+    32
+   ]
+  },
+  {
+   "id": 132,
+   "from": [
+    "Block",
+    32
+   ],
+   "to": [
+    "Node",
+    1009
+   ]
+  },
+  {
+   "id": 133,
+   "from": [
+    "Node",
+    1010
+   ],
+   "to": [
+    "Block",
+    33
+   ]
+  },
+  {
+   "id": 134,
+   "from": [
+    "Block",
+    33
+   ],
+   "to": [
+    "Block",
+    34
+   ]
+  },
+  {
+   "id": 135,
+   "from": [
+    "Block",
+    34
+   ],
+   "to": [
+    "Block",
+    35
+   ]
+  },
+  {
+   "id": 136,
+   "from": [
+    "Block",
+    35
+   ],
+   "to": [
+    "Block",
+    36
+   ]
+  },
+  {
+   "id": 137,
+   "from": [
+    "Block",
+    36
+   ],
+   "to": [
+    "Block",
+    37
+   ]
+  },
+  {
+   "id": 138,
+   "from": [
+    "Block",
+    37
+   ],
+   "to": [
+    "Block",
+    38
+   ]
+  },
+  {
+   "id": 139,
+   "from": [
+    "Block",
+    38
+   ],
+   "to": [
+    "Block",
+    39
+   ]
+  },
+  {
+   "id": 140,
+   "from": [
+    "Block",
+    39
+   ],
+   "to": [
+    "Node",
+    1011
+   ]
+  },
+  {
+   "id": 141,
+   "from": [
+    "Node",
+    1012
+   ],
+   "to": [
+    "Block",
+    40
+   ]
+  },
+  {
+   "id": 142,
+   "from": [
+    "Block",
+    40
+   ],
+   "to": [
+    "Block",
+    41
+   ]
+  },
+  {
+   "id": 143,
+   "from": [
+    "Block",
+    41
+   ],
+   "to": [
+    "Block",
+    42
+   ]
+  },
+  {
+   "id": 144,
+   "from": [
+    "Block",
+    42
+   ],
+   "to": [
+    "Block",
+    43
+   ]
+  },
+  {
+   "id": 145,
+   "from": [
+    "Block",
+    43
+   ],
+   "to": [
+    "Block",
+    44
+   ]
+  },
+  {
+   "id": 146,
+   "from": [
+    "Block",
+    44
+   ],
+   "to": [
+    "Block",
+    45
+   ]
+  },
+  {
+   "id": 147,
+   "from": [
+    "Block",
+    45
+   ],
+   "to": [
+    "Block",
+    46
+   ]
+  },
+  {
+   "id": 148,
+   "from": [
+    "Block",
+    46
+   ],
+   "to": [
+    "Node",
+    1013
+   ]
+  },
+  {
+   "id": 149,
+   "from": [
+    "Node",
+    1014
+   ],
+   "to": [
+    "Block",
+    47
+   ]
+  },
+  {
+   "id": 150,
+   "from": [
+    "Block",
+    47
+   ],
+   "to": [
+    "Block",
+    48
+   ]
+  },
+  {
+   "id": 151,
+   "from": [
+    "Block",
+    48
+   ],
+   "to": [
+    "Block",
+    49
+   ]
+  },
+  {
+   "id": 152,
+   "from": [
+    "Block",
+    49
+   ],
+   "to": [
+    "Block",
+    50
+   ]
+  },
+  {
+   "id": 153,
+   "from": [
+    "Block",
+    50
+   ],
+   "to": [
+    "Block",
+    51
+   ]
+  },
+  {
+   "id": 154,
+   "from": [
+    "Block",
+    51
+   ],
+   "to": [
+    "Block",
+    52
+   ]
+  },
+  {
+   "id": 155,
+   "from": [
+    "Block",
+    52
+   ],
+   "to": [
+    "Block",
+    53
+   ]
+  },
+  {
+   "id": 156,
+   "from": [
+    "Block",
+    53
+   ],
+   "to": [
+    "Node",
+    1015
+   ]
+  },
+  {
+   "id": 157,
+   "from": [
+    "Node",
+    1016
+   ],
+   "to": [
+    "Block",
+    54
+   ]
+  },
+  {
+   "id": 158,
+   "from": [
+    "Block",
+    54
+   ],
+   "to": [
+    "Block",
+    55
+   ]
+  },
+  {
+   "id": 159,
+   "from": [
+    "Block",
+    55
+   ],
+   "to": [
+    "Block",
+    56
+   ]
+  },
+  {
+   "id": 160,
+   "from": [
+    "Block",
+    56
+   ],
+   "to": [
+    "Block",
+    57
+   ]
+  },
+  {
+   "id": 161,
+   "from": [
+    "Block",
+    57
+   ],
+   "to": [
+    "Block",
+    58
+   ]
+  },
+  {
+   "id": 162,
+   "from": [
+    "Block",
+    58
+   ],
+   "to": [
+    "Block",
+    59
+   ]
+  },
+  {
+   "id": 163,
+   "from": [
+    "Block",
+    59
+   ],
+   "to": [
+    "Block",
+    60
+   ]
+  },
+  {
+   "id": 164,
+   "from": [
+    "Block",
+    60
+   ],
+   "to": [
+    "Node",
+    1017
+   ]
+  },
+  {
+   "id": 165,
+   "from": [
+    "Node",
+    1018
+   ],
+   "to": [
+    "Block",
+    61
+   ]
+  },
+  {
+   "id": 166,
+   "from": [
+    "Block",
+    61
+   ],
+   "to": [
+    "Block",
+    62
+   ]
+  },
+  {
+   "id": 167,
+   "from": [
+    "Block",
+    62
+   ],
+   "to": [
+    "Block",
+    63
+   ]
+  },
+  {
+   "id": 168,
+   "from": [
+    "Block",
+    63
+   ],
+   "to": [
+    "Block",
+    64
+   ]
+  },
+  {
+   "id": 169,
+   "from": [
+    "Block",
+    64
+   ],
+   "to": [
+    "Block",
+    65
+   ]
+  },
+  {
+   "id": 170,
+   "from": [
+    "Block",
+    65
+   ],
+   "to": [
+    "Block",
+    66
+   ]
+  },
+  {
+   "id": 171,
+   "from": [
+    "Block",
+    66
+   ],
+   "to": [
+    "Block",
+    67
+   ]
+  },
+  {
+   "id": 172,
+   "from": [
+    "Block",
+    67
+   ],
+   "to": [
+    "Node",
+    1019
+   ]
+  },
+  {
+   "id": 173,
+   "from": [
+    "Node",
+    1020
+   ],
+   "to": [
+    "Block",
+    68
+   ]
+  },
+  {
+   "id": 174,
+   "from": [
+    "Block",
+    68
+   ],
+   "to": [
+    "Block",
+    69
+   ]
+  },
+  {
+   "id": 175,
+   "from": [
+    "Block",
+    69
+   ],
+   "to": [
+    "Block",
+    70
+   ]
+  },
+  {
+   "id": 176,
+   "from": [
+    "Block",
+    70
+   ],
+   "to": [
+    "Block",
+    71
+   ]
+  },
+  {
+   "id": 177,
+   "from": [
+    "Block",
+    71
+   ],
+   "to": [
+    "Block",
+    72
+   ]
+  },
+  {
+   "id": 178,
+   "from": [
+    "Block",
+    72
+   ],
+   "to": [
+    "Block",
+    73
+   ]
+  },
+  {
+   "id": 179,
+   "from": [
+    "Block",
+    73
+   ],
+   "to": [
+    "Block",
+    74
+   ]
+  },
+  {
+   "id": 180,
+   "from": [
+    "Block",
+    74
+   ],
+   "to": [
+    "Node",
+    1021
+   ]
+  },
+  {
+   "id": 181,
+   "from": [
+    "Node",
+    1022
+   ],
+   "to": [
+    "Block",
+    75
+   ]
+  },
+  {
+   "id": 182,
+   "from": [
+    "Block",
+    75
+   ],
+   "to": [
+    "Block",
+    76
+   ]
+  },
+  {
+   "id": 183,
+   "from": [
+    "Block",
+    76
+   ],
+   "to": [
+    "Block",
+    77
+   ]
+  },
+  {
+   "id": 184,
+   "from": [
+    "Block",
+    77
+   ],
+   "to": [
+    "Block",
+    78
+   ]
+  },
+  {
+   "id": 185,
+   "from": [
+    "Block",
+    78
+   ],
+   "to": [
+    "Block",
+    79
+   ]
+  },
+  {
+   "id": 186,
+   "from": [
+    "Block",
+    79
+   ],
+   "to": [
+    "Block",
+    80
+   ]
+  },
+  {
+   "id": 187,
+   "from": [
+    "Block",
+    80
+   ],
+   "to": [
+    "Block",
+    81
+   ]
+  },
+  {
+   "id": 188,
+   "from": [
+    "Block",
+    81
+   ],
+   "to": [
+    "Node",
+    1023
+   ]
+  },
+  {
+   "id": 189,
+   "from": [
+    "Node",
+    1024
+   ],
+   "to": [
+    "Block",
+    82
+   ]
+  },
+  {
+   "id": 190,
+   "from": [
+    "Block",
+    82
+   ],
+   "to": [
+    "Block",
+    83
+   ]
+  },
+  {
+   "id": 191,
+   "from": [
+    "Block",
+    83
+   ],
+   "to": [
+    "Block",
+    84
+   ]
+  },
+  {
+   "id": 192,
+   "from": [
+    "Block",
+    84
+   ],
+   "to": [
+    "Block",
+    85
+   ]
+  },
+  {
+   "id": 193,
+   "from": [
+    "Block",
+    85
+   ],
+   "to": [
+    "Block",
+    86
+   ]
+  },
+  {
+   "id": 194,
+   "from": [
+    "Block",
+    86
+   ],
+   "to": [
+    "Block",
+    87
+   ]
+  },
+  {
+   "id": 195,
+   "from": [
+    "Block",
+    87
+   ],
+   "to": [
+    "Block",
+    88
+   ]
+  },
+  {
+   "id": 196,
+   "from": [
+    "Block",
+    88
+   ],
+   "to": [
+    "Node",
+    1025
+   ]
+  },
+  {
+   "id": 197,
+   "from": [
+    "Node",
+    1
+   ],
+   "to": [
+    "Block",
+    1
+   ]
+  },
+  {
+   "id": 198,
+   "from": [
+    "Block",
+    1
+   ],
+   "to": [
+    "Block",
+    2
+   ]
+  },
+  {
+   "id": 199,
+   "from": [
+    "Block",
+    2
+   ],
+   "to": [
+    "Node",
+    2
+   ]
+  },
+  {
+   "id": 200,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    3
+   ]
+  },
+  {
+   "id": 201,
+   "from": [
+    "Node",
+    2
+   ],
+   "to": [
+    "Block",
+    4
+   ]
+  },
+  {
+   "id": 202,
+   "from": [
+    "Block",
+    3
+   ],
+   "to": [
+    "Node",
+    3
+   ]
+  },
+  {
+   "id": 203,
+   "from": [
+    "Block",
+    4
+   ],
+   "to": [
+    "Node",
+    4
+   ]
+  },
+  {
+   "id": 204,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    101
+   ]
+  },
+  {
+   "id": 205,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    102
+   ]
+  },
+  {
+   "id": 206,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    103
+   ]
+  },
+  {
+   "id": 207,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    104
+   ]
+  },
+  {
+   "id": 208,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    105
+   ]
+  },
+  {
+   "id": 209,
+   "from": [
+    "Node",
+    3
+   ],
+   "to": [
+    "Hier",
+    106
+   ]
+  },
+  {
+   "id": 210,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    107
+   ]
+  },
+  {
+   "id": 211,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    108
+   ]
+  },
+  {
+   "id": 212,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    109
+   ]
+  },
+  {
+   "id": 213,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    110
+   ]
+  },
+  {
+   "id": 214,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    111
+   ]
+  },
+  {
+   "id": 215,
+   "from": [
+    "Node",
+    4
+   ],
+   "to": [
+    "Hier",
+    112
+   ]
+  },
+  {
+   "id": 216,
+   "from": [
+    "Hier",
+    101
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 217,
+   "from": [
+    "Hier",
+    102
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 218,
+   "from": [
+    "Hier",
+    103
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 219,
+   "from": [
+    "Hier",
+    104
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 220,
+   "from": [
+    "Hier",
+    105
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 221,
+   "from": [
+    "Hier",
+    106
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 222,
+   "from": [
+    "Hier",
+    107
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 223,
+   "from": [
+    "Hier",
+    108
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 224,
+   "from": [
+    "Hier",
+    109
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 225,
+   "from": [
+    "Hier",
+    110
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 226,
+   "from": [
+    "Hier",
+    111
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 227,
+   "from": [
+    "Hier",
+    112
+   ],
+   "to": [
+    "Node",
+    5
+   ]
+  },
+  {
+   "id": 228,
+   "from": [
+    "Node",
+    5
+   ],
+   "to": [
+    "Node",
+    6
+   ]
+  }
+ ],
+ "elements": {
+  "blocks": [
+   {
+    "id": 1,
+    "name": "Grid_Connection",
+    "parent": 0,
+    "x": 3.75,
+    "y": 85.0,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     4.0,
+     3.0,
+     0.0
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Substation_TX",
+    "parent": 0,
+    "x": 6.25,
+    "y": 85.0,
+    "fail_params": [
+     260000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     1000.0,
+     300.0,
+     0.0
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Feeder_A",
+    "parent": 0,
+    "x": 11.25,
+    "y": 86.25,
+    "fail_params": [
+     35000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Feeder_B",
+    "parent": 0,
+    "x": 11.25,
+    "y": 83.75,
+    "fail_params": [
+     35000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     48.0,
+     24.0,
+     0.0
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Pitch_01",
+    "parent": 101,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 6,
+    "name": "Converter_01",
+    "parent": 101,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 7,
+    "name": "Control_01",
+    "parent": 101,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 8,
+    "name": "Yaw_01",
+    "parent": 101,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 9,
+    "name": "Generator_01",
+    "parent": 101,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 10,
+    "name": "Gearbox_01",
+    "parent": 101,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 11,
+    "name": "Bearing_01",
+    "parent": 101,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 12,
+    "name": "Pitch_02",
+    "parent": 102,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 13,
+    "name": "Converter_02",
+    "parent": 102,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 14,
+    "name": "Control_02",
+    "parent": 102,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 15,
+    "name": "Yaw_02",
+    "parent": 102,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 16,
+    "name": "Generator_02",
+    "parent": 102,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 17,
+    "name": "Gearbox_02",
+    "parent": 102,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 18,
+    "name": "Bearing_02",
+    "parent": 102,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 19,
+    "name": "Pitch_03",
+    "parent": 103,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 20,
+    "name": "Converter_03",
+    "parent": 103,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 21,
+    "name": "Control_03",
+    "parent": 103,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 22,
+    "name": "Yaw_03",
+    "parent": 103,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 23,
+    "name": "Generator_03",
+    "parent": 103,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 24,
+    "name": "Gearbox_03",
+    "parent": 103,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 25,
+    "name": "Bearing_03",
+    "parent": 103,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 26,
+    "name": "Pitch_04",
+    "parent": 104,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 27,
+    "name": "Converter_04",
+    "parent": 104,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 28,
+    "name": "Control_04",
+    "parent": 104,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 29,
+    "name": "Yaw_04",
+    "parent": 104,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 30,
+    "name": "Generator_04",
+    "parent": 104,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 31,
+    "name": "Gearbox_04",
+    "parent": 104,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 32,
+    "name": "Bearing_04",
+    "parent": 104,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 33,
+    "name": "Pitch_05",
+    "parent": 105,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 34,
+    "name": "Converter_05",
+    "parent": 105,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 35,
+    "name": "Control_05",
+    "parent": 105,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 36,
+    "name": "Yaw_05",
+    "parent": 105,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 37,
+    "name": "Generator_05",
+    "parent": 105,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 38,
+    "name": "Gearbox_05",
+    "parent": 105,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 39,
+    "name": "Bearing_05",
+    "parent": 105,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 40,
+    "name": "Pitch_06",
+    "parent": 106,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 41,
+    "name": "Converter_06",
+    "parent": 106,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 42,
+    "name": "Control_06",
+    "parent": 106,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 43,
+    "name": "Yaw_06",
+    "parent": 106,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 44,
+    "name": "Generator_06",
+    "parent": 106,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 45,
+    "name": "Gearbox_06",
+    "parent": 106,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 46,
+    "name": "Bearing_06",
+    "parent": 106,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 47,
+    "name": "Pitch_07",
+    "parent": 107,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 48,
+    "name": "Converter_07",
+    "parent": 107,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 49,
+    "name": "Control_07",
+    "parent": 107,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 50,
+    "name": "Yaw_07",
+    "parent": 107,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 51,
+    "name": "Generator_07",
+    "parent": 107,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 52,
+    "name": "Gearbox_07",
+    "parent": 107,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 53,
+    "name": "Bearing_07",
+    "parent": 107,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 54,
+    "name": "Pitch_08",
+    "parent": 108,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 55,
+    "name": "Converter_08",
+    "parent": 108,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 56,
+    "name": "Control_08",
+    "parent": 108,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 57,
+    "name": "Yaw_08",
+    "parent": 108,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 58,
+    "name": "Generator_08",
+    "parent": 108,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 59,
+    "name": "Gearbox_08",
+    "parent": 108,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 60,
+    "name": "Bearing_08",
+    "parent": 108,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 61,
+    "name": "Pitch_09",
+    "parent": 109,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 62,
+    "name": "Converter_09",
+    "parent": 109,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 63,
+    "name": "Control_09",
+    "parent": 109,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 64,
+    "name": "Yaw_09",
+    "parent": 109,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 65,
+    "name": "Generator_09",
+    "parent": 109,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 66,
+    "name": "Gearbox_09",
+    "parent": 109,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 67,
+    "name": "Bearing_09",
+    "parent": 109,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 68,
+    "name": "Pitch_10",
+    "parent": 110,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 69,
+    "name": "Converter_10",
+    "parent": 110,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 70,
+    "name": "Control_10",
+    "parent": 110,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 71,
+    "name": "Yaw_10",
+    "parent": 110,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 72,
+    "name": "Generator_10",
+    "parent": 110,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 73,
+    "name": "Gearbox_10",
+    "parent": 110,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 74,
+    "name": "Bearing_10",
+    "parent": 110,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 75,
+    "name": "Pitch_11",
+    "parent": 111,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 76,
+    "name": "Converter_11",
+    "parent": 111,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 77,
+    "name": "Control_11",
+    "parent": 111,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 78,
+    "name": "Yaw_11",
+    "parent": 111,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 79,
+    "name": "Generator_11",
+    "parent": 111,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 80,
+    "name": "Gearbox_11",
+    "parent": 111,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 81,
+    "name": "Bearing_11",
+    "parent": 111,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 82,
+    "name": "Pitch_12",
+    "parent": 112,
+    "x": 3.75,
+    "y": 92.5,
+    "fail_params": [
+     4400.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     6.0,
+     3.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 83,
+    "name": "Converter_12",
+    "parent": 112,
+    "x": 6.25,
+    "y": 92.5,
+    "fail_params": [
+     8800.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     12.0,
+     6.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 84,
+    "name": "Control_12",
+    "parent": 112,
+    "x": 8.75,
+    "y": 92.5,
+    "fail_params": [
+     6000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     3.0,
+     2.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 85,
+    "name": "Yaw_12",
+    "parent": 112,
+    "x": 11.25,
+    "y": 92.5,
+    "fail_params": [
+     22000.0,
+     0.0,
+     0.0
+    ],
+    "repair_params": [
+     16.0,
+     8.0,
+     0.0
+    ],
+    "pre_ldt_dist": 7,
+    "pre_ldt_params": [
+     18.0,
+     24.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crews"
+   },
+   {
+    "id": 86,
+    "name": "Generator_12",
+    "parent": 112,
+    "x": 13.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     1.3,
+     90000.0,
+     0.0
+    ],
+    "repair_params": [
+     120.0,
+     48.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 87,
+    "name": "Gearbox_12",
+    "parent": 112,
+    "x": 16.25,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.5,
+     70000.0,
+     0.0
+    ],
+    "repair_params": [
+     240.0,
+     72.0,
+     0.0
+    ],
+    "sparing_type": "Pooled",
+    "spare_pool": "Gearboxes",
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   },
+   {
+    "id": 88,
+    "name": "Bearing_12",
+    "parent": 112,
+    "x": 18.75,
+    "y": 92.5,
+    "fail_dist": 15,
+    "fail_params": [
+     2.0,
+     150000.0,
+     0.0
+    ],
+    "repair_params": [
+     200.0,
+     60.0,
+     0.0
+    ],
+    "pre_ldt_dist": 4,
+    "pre_ldt_params": [
+     48.0,
+     336.0,
+     0.0
+    ],
+    "post_ldt_params": [
+     24.0,
+     0.0,
+     0.0
+    ],
+    "num_resources": 1,
+    "resource_name": "Crane"
+   }
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "name": "start",
+    "type": 1,
+    "parent": 0,
+    "x": 1.25,
+    "y": 85.0
+   },
+   {
+    "id": 2,
+    "name": "Busbar",
+    "type": 2,
+    "parent": 0,
+    "x": 8.75,
+    "y": 85.0
+   },
+   {
+    "id": 3,
+    "name": "Turbines_A",
+    "type": 2,
+    "parent": 0,
+    "x": 13.75,
+    "y": 86.25
+   },
+   {
+    "id": 4,
+    "name": "Turbines_B",
+    "type": 2,
+    "parent": 0,
+    "x": 13.75,
+    "y": 83.75
+   },
+   {
+    "id": 5,
+    "name": "Farm_9_of_12",
+    "type": 2,
+    "parent": 0,
+    "x": 18.75,
+    "y": 85.0,
+    "k": 9
+   },
+   {
+    "id": 6,
+    "name": "end",
+    "type": 3,
+    "parent": 0,
+    "x": 21.25,
+    "y": 85.0
+   },
+   {
+    "id": 1002,
+    "name": "T01_In",
+    "type": 4,
+    "parent": 101,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1003,
+    "name": "T01_Out",
+    "type": 5,
+    "parent": 101,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1004,
+    "name": "T02_In",
+    "type": 4,
+    "parent": 102,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1005,
+    "name": "T02_Out",
+    "type": 5,
+    "parent": 102,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1006,
+    "name": "T03_In",
+    "type": 4,
+    "parent": 103,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1007,
+    "name": "T03_Out",
+    "type": 5,
+    "parent": 103,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1008,
+    "name": "T04_In",
+    "type": 4,
+    "parent": 104,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1009,
+    "name": "T04_Out",
+    "type": 5,
+    "parent": 104,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1010,
+    "name": "T05_In",
+    "type": 4,
+    "parent": 105,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1011,
+    "name": "T05_Out",
+    "type": 5,
+    "parent": 105,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1012,
+    "name": "T06_In",
+    "type": 4,
+    "parent": 106,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1013,
+    "name": "T06_Out",
+    "type": 5,
+    "parent": 106,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1014,
+    "name": "T07_In",
+    "type": 4,
+    "parent": 107,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1015,
+    "name": "T07_Out",
+    "type": 5,
+    "parent": 107,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1016,
+    "name": "T08_In",
+    "type": 4,
+    "parent": 108,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1017,
+    "name": "T08_Out",
+    "type": 5,
+    "parent": 108,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1018,
+    "name": "T09_In",
+    "type": 4,
+    "parent": 109,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1019,
+    "name": "T09_Out",
+    "type": 5,
+    "parent": 109,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1020,
+    "name": "T10_In",
+    "type": 4,
+    "parent": 110,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1021,
+    "name": "T10_Out",
+    "type": 5,
+    "parent": 110,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1022,
+    "name": "T11_In",
+    "type": 4,
+    "parent": 111,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1023,
+    "name": "T11_Out",
+    "type": 5,
+    "parent": 111,
+    "x": 21.25,
+    "y": 92.5
+   },
+   {
+    "id": 1024,
+    "name": "T12_In",
+    "type": 4,
+    "parent": 112,
+    "x": 1.25,
+    "y": 92.5
+   },
+   {
+    "id": 1025,
+    "name": "T12_Out",
+    "type": 5,
+    "parent": 112,
+    "x": 21.25,
+    "y": 92.5
+   }
+  ],
+  "events": [],
+  "hierarchies": [
+   {
+    "id": 101,
+    "name": "T01",
+    "parent": 0,
+    "in_id": 1002,
+    "out_id": 1003,
+    "x": 16.25,
+    "y": 98.75,
+    "legacy": {
+     "extraInt1": "101",
+     "extraInt2": "101"
+    }
+   },
+   {
+    "id": 102,
+    "name": "T02",
+    "parent": 0,
+    "in_id": 1004,
+    "out_id": 1005,
+    "x": 16.25,
+    "y": 96.25,
+    "legacy": {
+     "extraInt1": "102",
+     "extraInt2": "102"
+    }
+   },
+   {
+    "id": 103,
+    "name": "T03",
+    "parent": 0,
+    "in_id": 1006,
+    "out_id": 1007,
+    "x": 16.25,
+    "y": 93.75,
+    "legacy": {
+     "extraInt1": "103",
+     "extraInt2": "103"
+    }
+   },
+   {
+    "id": 104,
+    "name": "T04",
+    "parent": 0,
+    "in_id": 1008,
+    "out_id": 1009,
+    "x": 16.25,
+    "y": 91.25,
+    "legacy": {
+     "extraInt1": "104",
+     "extraInt2": "104"
+    }
+   },
+   {
+    "id": 105,
+    "name": "T05",
+    "parent": 0,
+    "in_id": 1010,
+    "out_id": 1011,
+    "x": 16.25,
+    "y": 88.75,
+    "legacy": {
+     "extraInt1": "105",
+     "extraInt2": "105"
+    }
+   },
+   {
+    "id": 106,
+    "name": "T06",
+    "parent": 0,
+    "in_id": 1012,
+    "out_id": 1013,
+    "x": 16.25,
+    "y": 86.25,
+    "legacy": {
+     "extraInt1": "106",
+     "extraInt2": "106"
+    }
+   },
+   {
+    "id": 107,
+    "name": "T07",
+    "parent": 0,
+    "in_id": 1014,
+    "out_id": 1015,
+    "x": 16.25,
+    "y": 83.75,
+    "legacy": {
+     "extraInt1": "107",
+     "extraInt2": "107"
+    }
+   },
+   {
+    "id": 108,
+    "name": "T08",
+    "parent": 0,
+    "in_id": 1016,
+    "out_id": 1017,
+    "x": 16.25,
+    "y": 81.25,
+    "legacy": {
+     "extraInt1": "108",
+     "extraInt2": "108"
+    }
+   },
+   {
+    "id": 109,
+    "name": "T09",
+    "parent": 0,
+    "in_id": 1018,
+    "out_id": 1019,
+    "x": 16.25,
+    "y": 78.75,
+    "legacy": {
+     "extraInt1": "109",
+     "extraInt2": "109"
+    }
+   },
+   {
+    "id": 110,
+    "name": "T10",
+    "parent": 0,
+    "in_id": 1020,
+    "out_id": 1021,
+    "x": 16.25,
+    "y": 76.25,
+    "legacy": {
+     "extraInt1": "110",
+     "extraInt2": "110"
+    }
+   },
+   {
+    "id": 111,
+    "name": "T11",
+    "parent": 0,
+    "in_id": 1022,
+    "out_id": 1023,
+    "x": 16.25,
+    "y": 73.75,
+    "legacy": {
+     "extraInt1": "111",
+     "extraInt2": "111"
+    }
+   },
+   {
+    "id": 112,
+    "name": "T12",
+    "parent": 0,
+    "in_id": 1024,
+    "out_id": 1025,
+    "x": 16.25,
+    "y": 71.25,
+    "legacy": {
+     "extraInt1": "112",
+     "extraInt2": "112"
+    }
+   }
+  ]
+ },
+ "defaults": {
+  "blocks": {
+   "id": 0,
+   "name": "unnamed",
+   "parent": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "duty_cycle": 1.0,
+   "start_age": 0.0,
+   "restoration_factor": 0.0,
+   "restoration_type": 0,
+   "growth_decay_limit": 1.0,
+   "rso": 1,
+   "eso": 1,
+   "pm_spare": true,
+   "pm_refresh": true,
+   "pm_fail_reset": true,
+   "pm_req_defer": true
+  }
+ },
+ "spare_pools": [
+  {
+   "name": "Gearboxes",
+   "stock": 2,
+   "arrive_every": 8760.0,
+   "emer_time": 2688.0,
+   "slo": 1,
+   "level": 1,
+   "slo_time": 2688.0,
+   "spare_cost": 500000.0,
+   "emer_ship_cost": 0.0
+  }
+ ],
+ "resources": [
+  {
+   "name": "Crane",
+   "spare_cost": 0.0,
+   "fixed_per_use": 0.0,
+   "per_time_unit": 0.0
+  },
+  {
+   "name": "Crews",
+   "num_in": 2.0,
+   "spare_cost": 0.0,
+   "fixed_per_use": 0.0,
+   "per_time_unit": 0.0
+  }
+ ],
+ "triggers": [],
+ "phases": [],
+ "rates": [
+  {
+   "name": "Crane_mobilisation",
+   "expr": "336",
+   "description": "Call to crane rigged at the turbine, hours (spot hire: about 2 weeks)"
+  }
+ ],
+ "formulas": {
+  "block:9:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:10:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:11:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:16:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:17:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:18:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:23:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:24:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:25:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:30:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:31:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:32:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:37:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:38:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:39:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:44:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:45:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:46:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:51:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:52:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:53:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:58:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:59:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:60:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:65:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:66:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:67:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:72:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:73:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:74:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:79:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:80:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:81:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:86:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:87:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  },
+  "block:88:PreLDTParam2": {
+   "rate": "Crane_mobilisation"
+  }
+ },
+ "comments": [],
+ "x_layout": "fixed-grid-1"
+}

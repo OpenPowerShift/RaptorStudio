@@ -215,8 +215,8 @@ If you guessed 99.5 %, you were right for this model. Real turbines usually
 reach about 97 %. The difference is the time that this model leaves out:
 waiting for a spare part, for a crane, for a technician who is busy at
 another turbine, or for the wind to drop. <<ch-sparing>> adds the wait
-for spares; cranes and crews come later. A model with only the hands-on repair time gives an upper
-limit.
+for spares, and <<ch-crews>> the wait for the crane, the crews and the
+weather. A model with only the hands-on repair time gives an upper limit.
 
 === Part 2: the farm
 
@@ -356,8 +356,10 @@ the long run. So the two agree for the farm. <<ch-transients>> shows how
 long the farm takes to reach its long-run value.
 ====
 
-The solver adds no waiting for spares or crews: it refuses them unless you
-tick *Ignore*, and then it gives the availability with perfect support.
+The solver adds no wait for a spare or a crew: it refuses spare and
+resource pools unless you tick *Ignore*, and then it assumes that both are
+always free. It does add a block's pre- and post-repair delays
+(<<ch-crews>>).
 
 === How bad can a bad year be?
 
@@ -459,7 +461,7 @@ its value. <<ch-cost>> puts all of this in money.
 [NOTE]
 ====
 * *No waiting.* Every repair starts at once, with a technician, a spare and
-  good weather. <<ch-sparing>> adds the waiting.
+  good weather. <<ch-sparing>> and <<ch-crews>> add the waiting.
 * *Time, not energy.* The farm is "available" while 9 turbines can export.
   A stop when there is no wind costs no energy. A year with one turbine
   always down counts as fully available. <<ch-capacity>> measures energy.
