@@ -578,8 +578,20 @@ def _phase_of(item, scope: Scope) -> tuple[str, float] | None:
     return item.phase_type[index].strip().upper()[:1], float(value)
 
 
+def _permanently_failed(block: RBDBlock) -> bool:
+    """A down-start that can never repair is out of the success path for the
+    whole run (the out-of-service "cut" translation, and the same model by
+    hand)."""
+    return (block.sim_start_type in (4, 5, 6)
+            and block.repair_distro == int(RngDistribution.NONE))
+
+
 def _gate_block(block: RBDBlock, *, mode: str, scope: Scope) -> None:  # noqa: C901, PLR0912, PLR0915
     name = f"block {block.id} {block.name!r}"
+    if _permanently_failed(block):
+        # A forced-down block contributes no success path: its distribution,
+        # PM, pools and dependency cannot matter.
+        return
     if block.active_status != ActiveStatus.ACTIVE:
         raise NotApplicable(f"{name} is not Active")
     phase = _phase_of(block, scope)
@@ -1195,8 +1207,8 @@ def _block_info(block: RBDBlock, variable: int, *, mode: str,  # noqa: C901
                 scope: Scope) -> BlockInfo:
     perfect = block.fail_distro == int(RngDistribution.NONE)
     duty = block.duty_cycle
-    forced_down = False
-    state = ""
+    forced_down = _permanently_failed(block)
+    state = "starts failed and is not repaired" if forced_down else ""
     phase = _phase_of(block, scope)
     if phase is not None:
         kind, value = phase

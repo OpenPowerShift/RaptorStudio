@@ -284,6 +284,8 @@ def analyse_rbd(
     treated as Start and its Out node as End, so its input is assumed always
     available, and everything outside it is left out (see
     `raptor.api.isolate`). Raptor 7 has no equivalent."""
+    from raptor.core.fileio.out_of_service import note as _oos_note
+    oos_note = _oos_note(rbd)
     if hierarchy is not None:
         from raptor.api.isolate import extract
         # Pass the dependency choice into extraction: an outside dependency
@@ -310,6 +312,8 @@ def analyse_rbd(
         if hierarchy is not None:
             result.setdefault("scope", {})["hierarchy"] = record.hierarchy
             result["hierarchy"] = record.hierarchy
+        if oos_note:
+            result.setdefault("warnings", []).append(oos_note)
         return result
     except RecursionError as exc:
         raise NotApplicable(

@@ -169,7 +169,12 @@ Dependencies with no treatment and non-Bernoulli events are always refused.
 
 - Acyclic RBDs with one Start and one End node.
 - Series, parallel, mixed, k-out-of-n and bridge/reconvergent networks.
-- Hierarchies, flattened to their internal in/out boundary.
+- Hierarchies, flattened to their internal in/out boundary. A hierarchy
+  taken out of service is resolved before the extract, so its cut/linked
+  state still reaches everything inside it.
+- Out-of-service elements: **cut** is a component that is failed for the
+  whole run; **linked** is a perfect component. A hierarchy's state spreads
+  to its contents, and an element's own state wins over its hierarchy's.
 - Bernoulli events with a constant success probability.
 - All supported continuous life distributions: Fixed, Exponential, Weibull,
   Normal, Lognormal, Gamma, Erlang, Beta, Chi-square, Uniform real, Triangular,
@@ -194,8 +199,9 @@ Duty cycle scales effective age in reliability mode and the calendar MTTF in
 availability mode. A block with a start age is treated as having already
 survived to that age (start condition 3), so its reliability is conditional
 on that; other start conditions, and a non-zero amount already consumed,
-are refused in reliability mode. Start age does not affect steady-state
-availability.
+are refused in reliability mode, except a down-start that can never repair
+(conditions 4-6 with no repair), which is treated as a cut element. Start
+age does not affect steady-state availability.
 
 ### Progress and limits
 

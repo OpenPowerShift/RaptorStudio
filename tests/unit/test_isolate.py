@@ -60,6 +60,25 @@ def test_in_becomes_start_and_out_becomes_end_and_ids_are_kept():
     assert [i for i in issues(x) if i.severity == "error"] == []
 
 
+def test_extract_keeps_a_cut_or_linked_hierarchys_state_on_its_contents():
+    from raptor.core.fileio import out_of_service as oos
+    rbd = load_rbd(str(HIER))
+    hid = int(next(r["ID"] for r in _rows(rbd, "HIERARCHY_DATA")
+                   if r["hierarchyName"] == "500path"))
+    inside = {int(r["ID"]) for r in _rows(rbd, "BLOCK_DATA")
+              if int(float(r.get("ParentId", 0))) == hid}
+    oos.set_state(rbd, "hier", hid, "cut")
+    x, record = isolate.extract(rbd, hid)
+    extracted = {int(r["ID"]) for r in _rows(x, "BLOCK_DATA")}
+    cut = {int(key.partition(":")[2]) for key, state in x.out_of_service.items()
+           if key.startswith("block:") and state == "cut"}
+    assert inside & extracted
+    assert inside & extracted <= cut
+    assert any("Out of service" in note for note in record.notes)
+    # The source still carries only the hierarchy key.
+    assert rbd.out_of_service == {f"hier:{hid}": "cut"}
+
+
 def test_a_hierarchy_free_of_hazards_equals_a_hand_made_model():
     """The extract of 650path is Start -> its blocks -> End; running it equals
     running the same rows assembled by hand without going through `extract`."""

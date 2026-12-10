@@ -59,6 +59,21 @@ def states(rbd: Any) -> dict[str, str]:
     return out
 
 
+def prune(rbd: Any) -> None:
+    """Drop keys whose element no longer exists (after an extract/delete)."""
+    current = states(rbd)
+    if not current:
+        return
+    valid = {
+        "block": {_id(r) for r in rbd.sections["BLOCK_DATA"].rows},
+        "event": {_id(r) for r in rbd.sections["EVENT_DATA"].rows},
+        "hier": {_id(r) for r in rbd.sections["HIERARCHY_DATA"].rows},
+    }
+    rbd.out_of_service = {
+        key: state for key, state in current.items()
+        if int(key.partition(":")[2]) in valid[key.partition(":")[0]]}
+
+
 def set_state(rbd: Any, kind: str, oid: int, state: str | None) -> None:
     """Put an element in `state` ("cut"/"linked"), or back in service (None)."""
     if kind not in KINDS:
@@ -120,22 +135,33 @@ def effective(rbd: Any) -> tuple[dict[int, str], dict[int, str]]:
     return out[0], out[1]
 
 
+def apply_states(rbd: Any, blocks: dict[int, str],
+                 events: dict[int, str]) -> Any:
+    """Turn already-resolved per-element states into row data, in place.
+
+    `isolate.extract` uses this after it has selected the rows for one
+    hierarchy: the states were resolved against the whole source model
+    first, so a cut/linked selected hierarchy still reaches its children
+    even though its own row is removed by the extract."""
+    for row in rbd.sections["BLOCK_DATA"].rows:
+        state = blocks.get(_id(row))
+        if state:
+            row.update(_LINKED_BLOCK if state == "linked" else _CUT_BLOCK)
+    for row in rbd.sections["EVENT_DATA"].rows:
+        state = events.get(_id(row))
+        if state:
+            row.update({"failVal": "1" if state == "linked" else "0",
+                        "Phasing": "F"})
+    return rbd
+
+
 def apply(rbd: Any) -> Any:
     """`rbd` itself when nothing is out of service, else a copy with the
     out-of-service elements turned into plain data (see module docstring)."""
     blocks, events = effective(rbd)
     if not blocks and not events:
         return rbd
-    out = copy.deepcopy(rbd)
-    for row in out.sections["BLOCK_DATA"].rows:
-        state = blocks.get(_id(row))
-        if state:
-            row.update(_LINKED_BLOCK if state == "linked" else _CUT_BLOCK)
-    for row in out.sections["EVENT_DATA"].rows:
-        state = events.get(_id(row))
-        if state:
-            row.update({"failVal": "1" if state == "linked" else "0", "Phasing": "F"})
-    return out
+    return apply_states(copy.deepcopy(rbd), blocks, events)
 
 
 def describe(rbd: Any) -> list[dict[str, str]]:
