@@ -146,6 +146,11 @@ The COST report's per-block bottom line.
 |Link
 |An arrow between elements. It carries flow from Start toward End.
 
+|Logistics delay (LDT)
+|Waiting that is neither repair work nor a queue: a pre-repair delay
+(mobilisation, weather, a crew's response) or a post-repair delay
+(recommissioning). The block is down meanwhile. See <<ch-crews>>.
+
 |Lost flow
 |Demand the system could not deliver: thirst minus what survived the
 pipes. Availability never sees it; the capacity report does.
@@ -208,6 +213,10 @@ how much.
 (in the circuit, no stress) differently in each one; a phase itself
 can be flagged Mission or non-Mission for Dependability's own clock.
 
+|Queue
+|Repairs waiting, first come, first served, for a resource that is in
+use. See <<ch-crews>>.
+
 |RBD
 |Reliability Block Diagram. The picture itself; also the `.rbds` file
 format.
@@ -222,6 +231,11 @@ format.
 |Repair distribution
 |The dice for "how long does the fix take". Repair = None means the
 part never comes back.
+
+|Resource (resource pool)
+|A crew, a crane or a tool that a repair borrows and gives back when it
+ends, unlike a spare, which is used up. A pool holds a number of
+identical resources. See <<ch-crews>>.
 
 |Run / trial
 |One play-through of the mission with fresh dice rolls.
@@ -255,6 +269,11 @@ behaviour.
 |System failures
 |How many times per run the whole system went fully down. A count,
 so a longer run has more; compare MTBDE for a rate.
+
+|Utilisation (ρ)
+|The fraction of the time a resource is in use: jobs a year × hours
+each ÷ 8,760. It is also about the chance that a new job finds it busy.
+See <<ch-crews>>.
 
 |Validation
 |Checking that the *model* matches reality — the question no amount

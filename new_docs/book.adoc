@@ -36,6 +36,8 @@ include::chapters/ch-transients.adoc[]
 
 include::chapters/ch07-sparing.adoc[]
 
+include::chapters/ch-crews.adoc[]
+
 include::chapters/ch08-standby.adoc[]
 
 include::chapters/ch09-preventive.adoc[]

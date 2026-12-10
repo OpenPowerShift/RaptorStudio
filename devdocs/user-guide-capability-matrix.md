@@ -36,7 +36,7 @@ table.
 | Failure distributions (exponential, Weibull, lognormal, normal, gamma, triangular, uniform, empirical, fixed, …) | ch-distributions |
 | Where data comes from (handbook, field fit, judgement) | ch-distributions |
 | Estimate from experience (`raptor fit`, MCP `fit_from_experience`) | ch-distributions GF |
-| Rates library (named value expressions linked into fields) | ch-big-models (one value for many parts; moved from ch-distributions 2026-12-09) |
+| Rates library (named value expressions linked into fields) | ch-crews (use and change one rate), ch-big-models (make rates; one value for many parts; moved from ch-distributions 2026-12-09) |
 | Start age, duty cycle | ch-transients (start age), ch-capacity (duty cycle) |
 | Repair distributions, None vs zero repair | ch-repair |
 | Restoration factor (good as new vs bad as old) | ch-pm |

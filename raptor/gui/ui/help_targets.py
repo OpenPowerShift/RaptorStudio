@@ -20,5 +20,6 @@ MCP = "site/raptor-studio/mcp/mcp-guide.html"
 
 #: Individual chapters used by dialog-specific Help buttons.
 SPARING = "site/raptor-studio/user-guide-operations/ch07-sparing.html"
+CREWS = "site/raptor-studio/user-guide-operations/ch-crews.html"
 PREVENTIVE = "site/raptor-studio/user-guide-operations/ch09-preventive.html"
 PHASING = "site/raptor-studio/user-guide-analysis/ch-phasing.html"

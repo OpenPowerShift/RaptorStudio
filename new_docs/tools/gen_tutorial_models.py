@@ -417,6 +417,86 @@ def windfarm2() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ WindFarm3
+# ch-crews: WindFarm2 after ch-sparing's decision (two spare gearboxes,
+# reordered one for one), with the waiting for people, the crane and the
+# weather. Two resource pools, borrowed for the hands-on repair only:
+#
+# * Crane (1): the large mobile crane that a gearbox, main-bearing or
+#   generator change needs. Each such repair first waits a pre-repair
+#   delay: the crane firm's mobilisation (the rate Crane_mobilisation,
+#   336 h = 2 weeks on the spot market: find a free crane, truck it in,
+#   rig it at the turbine) plus a lift window (exponential, mean 48 h:
+#   a big crane may lift only in light wind). Then the job queues for the
+#   crane, first come, first served. After the change, a post-repair
+#   delay of 24 h: the turbine is recommissioned (bolt torque checks, a
+#   test run, the maker's sign-off) after the crane has gone.
+# * Crews (2): the farm's two technician crews, for the pitch, converter,
+#   control and yaw faults. Each waits a pre-repair delay, lognormal mean
+#   18 h, sd 24: the next shift, the drive out, and wind low enough to
+#   climb. Most waits are short; a storm makes a few very long.
+#
+# Balance of plant (grid, transformer, feeders) is repaired by the
+# network operator and cable contractors, so it keeps WindFarm2's data.
+# All 36 crane blocks link their delay's Location to one rate, so a
+# different crane contract is one edit (Data > Rates).
+# Hand check (long run, per turbine a year): hands-on 94 h, spares 13 h,
+# crews 4.84 x 18 = 87 h, crane jobs 0.31 x (336 + 48 + 24) = 128 h,
+# crane queue about 3 h: about 325 h, A = 0.963. Crane utilisation
+# rho = 12 x 59.6 h / 8,760 h = 0.082.
+CRANE_PARTS = ("Gearbox", "Bearing", "Generator")
+CREW_PARTS = ("Pitch", "Converter", "Control", "Yaw")
+CRANE_MOBILISATION = 336   # 2 weeks, spot hire
+CRANE_WEATHER = 48         # mean wait for a lift window after rigging
+
+
+def windfarm3() -> dict:
+    spec = windfarm2()
+    spec["name"] = "WindFarm3"
+    spec["spare_pools"][0].update(stock=2, eso=0, slo=1, level=1,
+                                  quantity=1)
+    spec["rates"] = [{
+        "name": "Crane_mobilisation", "expr": str(CRANE_MOBILISATION),
+        "description": "Call to crane rigged at the turbine, hours "
+                       "(spot hire: about 2 weeks)"}]
+    spec["resources"] = [
+        {"name": "Crane", "num_in": 1, "spare_cost": 0,
+         "fixed_per_use": 0, "per_time_unit": 0},
+        {"name": "Crews", "num_in": 2, "spare_cost": 0,
+         "fixed_per_use": 0, "per_time_unit": 0},
+    ]
+    for block in spec["blocks"]:
+        part = block["name"].rsplit("_", 1)[0]
+        if part in CRANE_PARTS:
+            block.update(resource_name="Crane", num_resources=1,
+                         repair_resources_needed=1,
+                         pre_ldt_dist=EXP,
+                         pre_ldt_params=[CRANE_WEATHER, "@Crane_mobilisation"],
+                         post_ldt_dist=19, post_ldt_params=[24])
+        elif part in CREW_PARTS:
+            block.update(resource_name="Crews", num_resources=1,
+                         repair_resources_needed=1,
+                         pre_ldt_dist=LOGN, pre_ldt_params=[18, 24])
+    spec["_post"] = _inspector_formula_keys
+    return spec
+
+
+def _inspector_formula_keys(rbd) -> None:
+    """Key the delay's rate links as the Inspector does. build_from_spec
+    records a pre-repair delay parameter under its file column
+    ("block:7:Param2#1"); the Inspector reads and writes
+    "block:7:PreLDTParam2", so without this it showed 336, not
+    @Crane_mobilisation. propagate_rates understands both."""
+    suffix = {"#1": "PreLDTParam", "#2": "PostLDTParam", "#3": "PMParam"}
+    fixed = {}
+    for key, record in (rbd.formulas or {}).items():
+        kind, elem, col = key.split(":", 2)
+        if col.startswith("Param") and col[-2:] in suffix:
+            col = suffix[col[-2:]] + col[len("Param"):-2]
+        fixed[f"{kind}:{elem}:{col}"] = record
+    rbd.formulas = fixed
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -546,7 +626,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1,
-          "WindFarm2": windfarm2}
+          "WindFarm2": windfarm2, "WindFarm3": windfarm3}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

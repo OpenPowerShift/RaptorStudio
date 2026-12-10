@@ -701,6 +701,70 @@ _settle(0.5)
 shot("windfarm2-turbines")
 w._give_canvas_room(force=True)
 
+# 50-51. ch-crews: WindFarm3, the farm with one crane, two crews and the
+# logistics delays. Gearbox_01 in T01 with the Inspector's Spares tab
+# scrolled to Logistical Constraints and Resources (the delay's Location
+# linked to the rate Crane_mobilisation); then the 20-year run (1,000
+# trials on one core, several minutes) and the Final Results tab's
+# Resources table (the crane's Avg available and Delays).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm3")
+descend("T01")
+v = w._diagram_dock.view
+_gb = next(bid for bid in v.blocks if v.blocks[bid].name == "Gearbox_01")
+v.scene().clearSelection()
+v._block_items[_gb].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Spares" in _tabs.tabText(i)))
+_settle(0.5)
+_sb = w._inspector._scroll_spares.verticalScrollBar()
+_sb.setValue(_sb.maximum())
+_settle(0.5)
+# Only the two groups the chapter reads: the Inspector itself, from the
+# block's name to the bottom of Resources, with the Spare Ordering group
+# above them left out (for a pooled block it shows the block's own,
+# unused ordering fields, not the pool's).
+from PySide6.QtCore import QPoint  # noqa: E402
+from PySide6.QtWidgets import QGroupBox  # noqa: E402
+_page = w._inspector._scroll_spares.widget()
+_groups = {g.title(): g for g in _page.findChildren(QGroupBox)}
+_top = _groups["Logistical Constraints"].mapTo(w, QPoint(0, 0)).y() - 4
+_res = _groups["Resources"]
+_bottom = _res.mapTo(w, QPoint(0, _res.height())).y() + 8
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_head = w._inspector._header.mapTo(w, QPoint(0, 0)).y()
+_hh = w._inspector._header.height()
+_width = w._inspector.width()
+from PySide6.QtGui import QImage, QPainter  # noqa: E402
+_full = w.grab()
+_img = QImage(_width, _hh + _bottom - _top, QImage.Format.Format_ARGB32)
+_p = QPainter(_img)
+_p.drawPixmap(0, 0, _full, _left, _head, _width, _hh)
+_p.drawPixmap(0, _hh, _full, _left, _top, _width, _bottom - _top)
+_p.end()
+_img.save(os.path.join(IMG, "windfarm3-gearbox.png"), "PNG")
+print("shot windfarm3-gearbox")
+v.scene().clearSelection()
+v.go_home()
+app.processEvents()
+trials(1000)
+run(timeout=1800)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Final Results"))
+w._results_dock.raise_()
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Resources"))
+_settle(0.5)
+shot("windfarm3-resources")
+w._give_canvas_room(force=True)
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):

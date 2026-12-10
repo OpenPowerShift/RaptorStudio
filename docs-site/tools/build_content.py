@@ -58,6 +58,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
     ],
     "user-guide-operations": [
         "ch07-sparing",
+        "ch-crews",
         "ch08-standby",
         "ch09-preventive",
         "ch10-hierarchy",
