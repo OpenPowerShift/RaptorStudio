@@ -255,10 +255,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 17. ch-standby: the bakery's two ovens and the cold-swap node.
-load("Bakery1")
-shot("bakery-loaded")
-
 # 18. ch-preventive: CarCare1 at 20 trials, Overview tab.
 load("CarCare1")
 trials(20)
@@ -763,6 +759,60 @@ _det.setCurrentIndex(next(i for i in range(_det.count())
                           if _det.tabText(i) == "Resources"))
 _settle(0.5)
 shot("windfarm3-resources")
+w._give_canvas_room(force=True)
+
+# 52-54. ch-standby: Hospital1, the mains and two cold-standby generators
+# behind the node Source_Select and the ATS. The canvas; then the node
+# selected with the Inspector's Standby tab (its switchover settings and
+# the incoming-link table), cropped to the Inspector; then the 20-year run
+# (1,000 trials on one core, about 25 s) and the Report Text tab's Final
+# Results at the blocks' State_Data table (Weak Link analysis is on).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Hospital1")
+shot("hospital1-loaded")
+v = w._diagram_dock.view
+_sel = next(nid for nid in v.nodes if v.nodes[nid].node_name == "Source_Select")
+v.scene().clearSelection()
+v._node_items[_sel].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Standby" in _tabs.tabText(i)))
+# Wide enough for every column of the switchover table, so it needs no
+# horizontal scroll bar (which hid the Gen_B row); put it back after.
+_insp_width = w._inspector_dock.width()
+w.resizeDocks([w._inspector_dock], [620], _Qt.Orientation.Horizontal)
+_settle(0.5)
+_full = w.grab()
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+_insp = _full.copy(_left, _top, w._inspector.width(), w._inspector.height())
+_insp.save(os.path.join(IMG, "hospital1-standby.png"), "PNG")
+print("shot hospital1-standby")
+w.resizeDocks([w._inspector_dock], [_insp_width], _Qt.Orientation.Horizontal)
+v.scene().clearSelection()
+trials(1000)
+run(timeout=900)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Report Text"))
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [720], _Qt.Orientation.Vertical)
+_settle(0.5)
+_raw = w._results._raw_views["Final Results"]
+w._results._raw_tabs.setCurrentWidget(_raw)
+_text = _raw.toPlainText()
+_block = _raw.document().findBlockByNumber(
+    _text[:_text.index("State_Data\nBlock")].count("\n"))
+_cur = QTextCursor(_block)
+_raw.moveCursor(QTextCursor.MoveOperation.End)
+_raw.setTextCursor(_cur)
+_raw.ensureCursorVisible()
+_settle(0.5)
+shot("hospital1-states")
 w._give_canvas_room(force=True)
 
 if CHECK:

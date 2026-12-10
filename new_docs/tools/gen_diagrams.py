@@ -774,3 +774,74 @@ for day in range(D0, D1 + 1, 4):
            + small(xd, ay + 18, str(day), fill=AX, size=11))
 t5 += small((qx0 + qx1) / 2, ay + 34, "days after T05's generator fails", size=12)
 svg("crane-queue.svg", t5, QW, QH + 20)
+
+
+# ------------------------------------------------------ hidden-start.svg
+# ch-standby: which generator carried each mains outage in one real run:
+# Hospital1, trial 1 on one core (`raptor run -n 1 -j 1 -r events`), the
+# hour of each "Prior=Standby" start. Gen_A's start was drawn as failing
+# when it went back to standby after the outage at 37,839 h; the
+# controller then started Gen_B at every outage until 75,095 h, when
+# Gen_B's start failed too and the bus waited 1 h for a start by hand.
+# Dark spells longer than the 10 s switch: 75,095.9 h (1 h),
+# 123,316 h (1 h) and 155,985 h (0.15 h: the mains came back first).
+HS_DEMANDS = (
+    (1321.1, "A"), (2977.8, "A"), (9199.4, "A"), (12791.9, "A"), (13777.0, "A"),
+    (15127.2, "A"), (18112.2, "A"), (24936.8, "A"), (27323.4, "A"), (30515.3, "A"),
+    (36571.1, "A"), (37839.4, "A"), (40877.7, "B"), (42637.4, "B"), (43494.7, "B"),
+    (44351.2, "B"), (44961.5, "B"), (49904.1, "B"), (49919.5, "B"), (50901.3, "B"),
+    (52010.7, "B"), (52945.5, "B"), (55101.6, "B"), (58470.0, "B"), (60103.6, "B"),
+    (64320.6, "B"), (64471.5, "B"), (64637.1, "B"), (66081.9, "B"), (70258.2, "B"),
+    (71141.6, "B"), (73106.1, "B"), (73614.8, "B"), (75096.9, "A"), (77365.2, "A"),
+    (77866.8, "A"), (81216.3, "A"), (82474.2, "A"), (87978.6, "A"), (89752.2, "A"),
+    (92805.7, "A"), (94518.8, "A"), (99342.3, "A"), (100842.0, "A"), (104583.7, "A"),
+    (111446.0, "A"), (111480.2, "A"), (112428.7, "A"), (117507.1, "A"), (121831.8, "A"),
+    (123316.9, "A"), (125977.7, "A"), (128781.5, "A"), (128934.6, "A"), (131472.6, "A"),
+    (133371.6, "A"), (135929.5, "A"), (136788.8, "A"), (138230.8, "A"), (141324.7, "A"),
+    (144623.6, "A"), (145973.9, "A"), (148721.2, "A"), (150133.6, "A"), (153269.7, "A"),
+    (156078.2, "A"), (156551.9, "A"), (161959.7, "A"), (165587.8, "A"), (167186.6, "A"),
+    (170589.6, "A"), (170874.9, "A"), (171460.8, "A"), (171674.9, "A"), (174828.4, "A"),
+)
+HS_DARK = ((75095.9, "1 h"), (123316.0, "1 h"), (155985.0, "9 min"))
+HW, HH = 900, 300
+hx0, hx1 = 120, 870
+
+
+def hx(hour):
+    return hx0 + hour / 175200.0 * (hx1 - hx0)
+
+
+t6 = (f'<text x="{HW/2}" y="30" text-anchor="middle" font-size="18" font-weight="bold" '
+      f'fill="{INK}">Which generator carried each mains outage (Hospital1, one run, 20 years)</text>')
+rows = {"A": 78, "B": 138}
+for gen, y in rows.items():
+    t6 += small(hx0 - 14, y + 5, f"Gen_{gen}", "end", size=13)
+    t6 += f'<line x1="{hx0}" y1="{y}" x2="{hx1}" y2="{y}" stroke="#e4e1d8" stroke-width="1"/>'
+# the stretch when Gen_A's next start was already decided to fail
+sk0, sk1 = hx(37839.4), hx(75096.9)
+t6 += (f'<rect x="{sk0:.1f}" y="{rows["A"] - 16}" width="{sk1 - sk0:.1f}" height="32" rx="4" '
+       f'fill="#fadbd8" stroke="#922b21"/>')
+t6 += small((sk0 + sk1) / 2, rows["A"] - 22, "Gen_A's next start will fail, and nobody knows (4.3 years)",
+            fill="#7b241c", size=12)
+for hour, gen in HS_DEMANDS:
+    y = rows[gen]
+    t6 += (f'<line x1="{hx(hour):.1f}" y1="{y - 10}" x2="{hx(hour):.1f}" y2="{y + 10}" '
+           f'stroke="#1f618d" stroke-width="2"/>')
+# dark spells longer than the switch
+dy = 196
+t6 += small(hx0 - 14, dy + 5, "Bus dark", "end", size=13)
+t6 += small(hx0 - 14, dy + 19, "over 10 s", "end", fill=AX, size=11)
+for hour, label in HS_DARK:
+    t6 += (f'<path d="M{hx(hour):.1f},{dy - 9} L{hx(hour) + 8:.1f},{dy + 7} L{hx(hour) - 8:.1f},{dy + 7} Z" '
+           f'fill="#c0392b"/>')
+    t6 += small(hx(hour), dy + 24, label, fill="#7b241c", size=11)
+# year axis
+ay = 238
+t6 += f'<line x1="{hx0}" y1="{ay}" x2="{hx1}" y2="{ay}" stroke="{AX}" stroke-width="1.2"/>'
+for year in range(0, 21, 2):
+    xd = hx(year * 8760)
+    t6 += (f'<line x1="{xd:.1f}" y1="{ay}" x2="{xd:.1f}" y2="{ay + 5}" stroke="{AX}"/>'
+           + small(xd, ay + 18, str(year), fill=AX, size=11))
+t6 += small((hx0 + hx1) / 2, ay + 36, "years; each blue tick is one mains outage and the set that took the load",
+            size=12)
+svg("hidden-start.svg", t6, HW, HH)

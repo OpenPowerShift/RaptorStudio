@@ -618,6 +618,88 @@ def gauge_net1() -> dict:
     return spec
 
 
+# ----------------------------------------------- Hospital1, Hospital2
+# ch-standby: Northvale Hospital's emergency power (thread T2 starts).
+# The mains feeds the essential bus through an automatic transfer switch
+# (ATS). Two 1 MW diesel generators wait in the basement in cold
+# standby; either one carries the essential load (about 750 kW). The
+# node Source_Select is the standby logic: k = 1, k* = 1, cold standby,
+# priority return (the ATS goes back to the mains when it returns) and
+# "try automatic switchover before manual" (the controller starts the
+# lag set when the lead set will not start).
+#
+# * Mains: exponential 2,190 h, about 4 interruptions a year; repair
+#   lognormal mean 2 h, sd 3 (most are short, a storm makes a few long).
+# * Gen_A, Gen_B: the running failure (fail to run), exponential
+#   1,000 h of running; repair lognormal 24 h, sd 12 (the service firm's
+#   call-out and parts). A cold set does not age while it waits.
+# * Link switch data: Mains priority 10, Auto Prob 1, no switch time.
+#   Gen_A priority 20, Gen_B 30: Auto Prob 0.97 (fail to start 3 % a
+#   demand, typical of monthly-tested commercial sets), Auto Time 10 s
+#   (start, reach speed, transfer: the usual code limit), Manual Time
+#   1 h (the duty engineer starts the set by hand at its panel).
+# * ATS: the switch hardware, in series: exponential 150,000 h (about
+#   once in 17 years: controller, sensing or contactor faults); repair
+#   lognormal 8 h, sd 4, with the essential bus dark meanwhile. A
+#   bypass-isolation ATS (the chapter's option) lets the engineer put
+#   the load on the bypass in about 0.5 h (repair lognormal 0.5, 0.25).
+#
+# Run: 20 years, 1,000 trials, Weak Link analysis on (block states).
+# Hand check, minutes a year: ATS 8,760/150,000 x 8 h = 28.0; switching
+# gaps 4 x 10 s = 0.7; start failures with one set 4 x 0.03 x 60 = 7.2,
+# with two (independent) 4 x 0.03^2 x 60 = 0.2. The simulation's start
+# failures cost more (about 3.5 min with two sets): RAPTOR draws a set's
+# next switch (automatic or manual) when it goes to standby, so a set
+# whose start would fail is skipped and stays so until both are needed.
+# Hospital2: the same with a third set Gen_C (priority 40).
+HOSPITAL_GEN = {"fail_dist": EXP, "fail_params": [1000], **_rep(24, 12)}
+GEN_START = {"a_prob": 0.97, "auto_time": 10 / 3600, "man_time": 1}
+
+
+def _hospital(name: str, sets: int) -> dict:
+    gens = [f"Gen_{c}" for c in "ABC"[:sets]]
+    links = [{"from": "start", "to": "Supply_Split"},
+             {"from": "Supply_Split", "to": "Mains"},
+             {"from": "Mains", "to": "Source_Select", "cold_pri": 10,
+              "a_prob": 1, "auto_time": 0, "man_time": 0}]
+    for i, gen in enumerate(gens):
+        links += [{"from": "Supply_Split", "to": gen},
+                  {"from": gen, "to": "Source_Select",
+                   "cold_pri": 20 + 10 * i, **GEN_START}]
+    links += [{"from": "Source_Select", "to": "ATS"},
+              {"from": "ATS", "to": "end"}]
+    return {
+        "name": name,
+        "system": _system(1000, 20 * YEAR),
+        "experiment": {"analyses": ["weak"],
+                       "recording": {"event_log": True,
+                                     "event_log_all_runs": False,
+                                     "event_log_runs": 1}},
+        "blocks": [
+            {"name": "Mains", "fail_dist": EXP, "fail_params": [2190],
+             **_rep(2, 3)},
+            *({"name": g, **HOSPITAL_GEN} for g in gens),
+            {"name": "ATS", "fail_dist": EXP, "fail_params": [150000],
+             **_rep(8, 4)},
+        ],
+        "nodes": [{"id": 1, "name": "start", "type": "start"},
+                  {"id": 2, "name": "Supply_Split", "type": "regular"},
+                  {"id": 3, "name": "Source_Select", "type": "regular",
+                   "k": 1, "n": 1 + sets, "k_star": 1, "cold": 1,
+                   "pr": 1, "autos": 1},
+                  {"id": 4, "name": "end", "type": "end"}],
+        "links": links,
+    }
+
+
+def hospital1() -> dict:
+    return _hospital("Hospital1", 2)
+
+
+def hospital2() -> dict:
+    return _hospital("Hospital2", 3)
+
+
 MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge3Dep": gauge3_dep, "Gauge3Mast": gauge3_mast,
           "Gauge3TwoCell": gauge3_two_cell,
@@ -626,7 +708,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1,
-          "WindFarm2": windfarm2, "WindFarm3": windfarm3}
+          "WindFarm2": windfarm2, "WindFarm3": windfarm3,
+          "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

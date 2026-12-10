@@ -1,158 +1,475 @@
 [[ch-standby]]
-== Cold Standby: The Bakery's Second Oven
+== The Generators in the Basement
 
-*Time: about 25 minutes.*
-*New ideas: cold standby, switch priority, the cost of waking up.*
+*Time: about 50 minutes, with six runs.*
+*New ideas: cold standby, and switchover (priority, switchover time,
+chance of an automatic start).*
 
 === You will learn
 
-* What *cold standby* means and how it differs from parallel running.
-* How the engine picks which unit runs and which sleeps.
-* Why a switch takes time, and what that costs you.
+* How a *cold standby* unit differs from the hot unit of
+  <<ch-redundancy>>: it does not age while it waits, but it must be
+  switched in.
+* How to set up a standby node: priority, switchover time, the chance
+  of an automatic start, and the return to the main supply.
+* How to read a switchover in the *Event Log*, and check the result by
+  hand and with the exact solver.
 
 === You need
 
-* <<ch-first-model>> through <<ch-sparing>> finished.
-* The file `models/Bakery1.rbds`.
+* <<ch-repair>> (availability, repair) and <<ch-trials>> (the SE).
+* <<ch-exact>>, for the exact solver.
+* The models `models/Hospital1.rbds` (mains and two generators) and
+  `models/Hospital2.rbds` (the same with a third generator).
 +
-opsmodel:Bakery1[]
+opsmodel:Hospital1[]
++
+opsmodel:Hospital2[]
 
 === The story
 
-A bakery cannot sell bread without one working oven. Running *two*
-ovens side by side would work — that is <<ch-redundancy>>. But two
-full ovens burning all day is expensive, and both wear out twice as
-collectively fast.
+For one chapter we leave the wind farm. A hospital shows standby more
+clearly than any turbine.
 
-Instead: **one oven bakes, one oven waits in the cold**. The standby
-oven does not age while it waits. When the main oven fails, the baker
-switches over. Waking a cold oven takes about half an hour — you
-cannot bake during that gap.
+Northvale Hospital has 320 beds. Its *essential bus* feeds the loads
+that must never stop: operating theatres, intensive care, emergency
+lighting, fire alarms and lifts, about 750 kW. The mains fails about
+**4 times a year**, usually for an hour or two.
 
-Mission: one **720-hour** month. How often is the bakery dark?
+Two 1 MW diesel generator sets (*sets*) wait in the basement, switched
+off. Either one can carry the load. When the mains fails, an *automatic
+transfer switch* (ATS) starts the lead set and moves the bus onto it.
+Hospital building codes allow about **10 seconds** for this.
 
-=== One new idea: the cold node
+Last month a set failed its monthly test run: its starter battery was
+flat. The board sets a target, the essential bus dark for no more than
+**10 minutes a year** (99.998 %), and asks you to choose one offer:
 
-<<ch-redundancy>>'s OR node kept *both* pumps running. A **cold standby node**
-keeps exactly one input running and holds the rest asleep:
+* *A third generator*: $650,000 installed.
+* *A bypass-isolation ATS*: $90,000. If the ATS fails, an electrician
+  moves the load onto its built-in bypass in about half an hour.
+* *Weekly tests* instead of monthly: about $15,000 a year.
 
-image::bakery-loaded.png[Bakery1: two ovens feeding a cold-swap node]
+=== Predict first
 
-Open `models/Bakery1.rbds`. The pieces:
+Write down three guesses.
 
-[cols="3,6",options="header"]
-|===
-|Piece |Setting
-|Main_Oven |Exponential failures, mean 300 h; Lognormal repair ≈ 6 h
-|Standby_Oven |same dice as Main_Oven
-|Ovens_cold_swap (node) |need 1 of 2, **Cold** on, one active slot
-|Link priorities |Main_Oven priority 25, Standby_Oven priority 50 — lower number wins the active slot
-|Switch time |automatic switch after 0.5 h
-|Power |series block behind the ovens, as always
-|===
+. Which causes most of the dark time: a set that will not start, a set
+  that stops while it runs, the 10-second switchover, or the ATS?
+. Would a third generator halve the dark time?
+. If both sets ran all the time, beside the mains, would the bus be
+  dark more or less?
 
-[TIP]
-====
-Read "cold" literally: a sleeping machine collects no operating hours,
-so its failure clock stands still. That is the whole economic argument
-for standby over hot redundancy.
-====
+=== New idea: cold standby
 
-=== Run it and read the story
+In <<ch-redundancy>> both modems worked all the time. That is *hot*
+redundancy: the second unit is ready at once, but it ages as fast as the
+first. A set that ran all year would fail several times a year.
 
-Press F5. Then open the *Event Log* for trial 1. It opens like this:
+A *cold standby* unit waits switched off. Its failure clock stops, so it
+does not age. But it must be switched in, and this *switchover* has
+three properties:
 
-----
-0.000000   Block  Standby_Oven   Standby   Too_many_on
-180.974    Block  Main_Oven      Failed    Operating_time=180.974304
-180.974    Node   Ovens_cold_swap  Bad     0/2 ...
-181.474    Block  Standby_Oven   Good      Prior=Standby
-185.791    Block  Main_Oven      Repaired
-----
+* *Priority*: the order in which units are brought in. The lowest
+  number goes first.
+* *Time*: a set needs about 10 seconds to start and take the load. The
+  bus is dark meanwhile.
+* *Chance*: the automatic start can fail. Then someone starts the set by
+  hand, which takes longer.
 
-Four beats, worth naming:
-
-. **Kickoff (hour 0).** Both ovens start running; the node notices
-   only one may, and puts Standby_Oven to sleep (`Too_many_on`).
-. **Failure.** Main_Oven dies at hour 181. The node has zero live
-   inputs — the bakery goes red.
-. **The wake-up gap.** Half an hour later the standby wakes. Note its
-   log line says `Prior=Standby`: it slept, so it aged zero hours.
-. **Repair race.** The main oven gets fixed ~5 h later and returns.
-   Now the node has two candidates again — it keeps the running one
-   and sends the repaired oven to the shelf.
-
-Typical numbers at 20 trials: availability about **0.997**, about 3
-stoppage events per month.
+These are the perfect switching and hidden backup failure that
+<<ch-redundancy>>'s Limits box warned of.
 
 [NOTE]
 ====
-Compare with a hot-redundant pair of the same ovens (<<ch-redundancy>> style):
-no wake-up gap ever, but both ovens burn hours from minute zero. Cold
-standby trades a short dark gap at every switchover for a much longer
-total service life. Which wins depends on how much a dark half hour
-costs your bakery.
+The *Deps* tab (<<ch-dependency>>) has two other ways to stop a block's
+clock: *System dependent* pauses it while the whole system is down, and
+*Locally dependent* while the next node is down. Use them for machines
+that stop when their line stops; the sets do not need them.
 ====
+
+=== Open the model
+
+. Select *File → Open* and open `models/Hospital1.rbds`.
+. Select *File → Save As* and save a copy as `MyHospital1.rbds`. You
+  change the copy.
+
+image::hospital1-loaded.png["Hospital1: Mains, Gen_A and Gen_B in parallel into the node Source_Select, then the ATS block, then End"]
+
+The node *Source_Select* is the standby logic: it decides which source
+feeds the bus. The *ATS* block after it is the hardware, which
+can itself fail.
+
+. Select the node *Source_Select*.
+. In the *Inspector*, select the *Standby* tab.
+
+image::hospital1-standby.png["The Inspector for Source_Select, Standby tab: Engage standby logic for this node, Return alternates to standby once the primary is repaired and Try automatic switchover before manual are ticked; k* is 1; the switchover table gives Mains priority 10, Gen_A 20 and Gen_B 30, Auto Prob 1, 0.97 and 0.97, Auto Time 0, 0.002778 and 0.002778, Manual Time 0, 1 and 1"]
+
+* *Engage standby logic for this node*: the inputs are cold standby.
+* `+k*+` (in the `+k* Target+` group): the most inputs that may run at
+  once, 1. *Required good (k)* (*General* tab) is also 1.
+* *Return alternates to standby once the primary is repaired*: when the
+  mains returns, the bus goes back to it and the set stops. This is
+  *priority return*.
+* *Try automatic switchover before manual*: if the lead set will not
+  start by itself, start the next one that will.
+
+The table under *Incoming link switchover* holds one row for each input:
+
+[cols="2,3,5",options="header"]
+|===
+|Input |Switchover data |Why
+|Mains |*Priority* 10, *Auto Prob* 1, *Auto Time* 0 |The normal source.
+|Gen_A, Gen_B |*Priority* 20 and 30, *Auto Prob* 0.97, *Auto Time*
+0.002778 h (10 s), *Manual Time* 1 h |Sets tested monthly fail to start
+on about 3 % of demands. Then the duty engineer starts one by hand.
+|===
+
+[cols="2,4,4",options="header"]
+|===
+|Block |Data |Why
+|Mains |Exponential, mean 2,190 h; repair lognormal, mean 2 h, sd 3 h
+|Half the outages last under about an hour; about 1 in 30 lasts more
+than 8 hours.
+|Gen_A, Gen_B |Exponential, mean 1,000 h of running; repair lognormal,
+mean 24 h, sd 12 h |The service firm repairs a set in about a day.
+|ATS |Exponential, mean 150,000 h; repair lognormal, mean 8 h, sd 4 h
+|A controller or contactor fault about once in 17 years.
+|===
+
+The values are rounded from published field data, not from a real
+product. The run is 20 years with 1,000 trials.
+
+=== Run it and read the answer
+
+Press kbd:[F5]. The run takes about 25 seconds on one core.
+
+The *Availability* card shows about *0.999937*. For its SEM, select the
+*Report Text* tab, then *Final Results*, and find
+*Availability_Measures*: about 0.0000017. A year has 525,600 minutes:
+
+****
+Dark time = (1 − 0.999937) × 525,600 ≈ 33 minutes a year (SE 1)
+****
+
+That is more than three times the target. The run counts about 4 system
+failures a year: one 10-second switchover at each mains outage.
+
+Select the *Event Log* tab. It keeps the first trial only, so your lines
+differ; these are from a one-core run:
+
+----
+   0.000000  Block  Gen_A          Standby   Too_many_on
+   0.000000  Block  Gen_B          Standby   Too_many_on
+1321.112418  Block  Mains          Failed    Operating_time=1321.112418
+1321.112418  Node   Source_Select  Bad       0/3_df3_dsw5_s7
+1321.115196  Block  Gen_A          Good      Prior=StandbyStress=1.000000
+1321.115196  Node   Source_Select  Degraded  1/3_df3_up5_s7
+1321.846069  Block  Mains          Repaired  MaintTime=0.733651
+1321.846069  Block  Gen_A          Standby   Too_many_on
+----
+
+* *Hour 0.* The node needs one source, so it puts both sets to standby
+  (*Too_many_on*).
+* *Hour 1,321.11.* The mains fails. No input runs (*0/3*), and the bus
+  is dark. Ignore the code after *0/3*.
+* *10 seconds later* Gen_A runs. The last field is two fields joined:
+  *Prior=Standby* (it came from standby) and *Stress=1* (its load now).
+  Its *Standby stress* is 0, so it aged nothing while it waited.
+* The node is *Degraded*: it works, but one of its inputs (the mains)
+  has failed.
+* *44 minutes later* the mains is repaired. Priority return sends Gen_A
+  back to standby.
+
+In the same *Final Results* text, find *State_Data* under
+*BLOCK_ANALYSIS*.
+
+image::hospital1-states.png["The Final Results text at the block State_Data table: Gen_A Running 0.06 %, Standby 99.93 %; Gen_B Running 0.03 %, Standby 99.97 %; Mains Running 99.91 %; ATS Running 99.99 %"]
+
+Gen_A runs about 6 hours a year and Gen_B about 2. In 20 years a set
+fails while it runs about 0.1 times: one plant in ten sees one such
+failure.
+
+To count failures, find *Spares_Utilization* under *SPARING*. These
+blocks have *Infinite spares* (<<ch-sparing>>), and each repair takes
+one spare, so *AveUsed* is the number of repairs in one 20-year run.
+
+=== Why the number is what it is
+
+[cols="4,3,2,2",options="header"]
+|===
+|Cause |Events a year |Minutes each |Minutes a year
+|ATS failure, repaired |8,760 ÷ 150,000 = 0.058 |480 |28.0
+|The 10-second switchover |4.0 |0.17 |0.7
+|Both starts fail, if independent |4.0 × 0.03² = 0.0036 |47 |0.2
+|A running set fails |4 × 2 h ÷ 1,000 h = 0.008 |0.17 |0.0
+|*Total* | | |*28.9*
+|===
+
+A start by hand takes 1 hour, but the mains often returns first: for
+this repair law the bus waits 47 minutes on average.
+
+Your first guess: the ATS causes almost all of it. One device in series
+beats two sets in parallel (<<ch-first-model>>). The ATS fails about once
+in 17 years, and the bus is dark for about 8 hours.
+
+But the simulation gives 33 minutes (SE 1), 4 minutes above the hand
+total. That is 5 SE: not noise. You find the cause after the bypass-ATS
+change, in *Why a failed start stays hidden*.
+
+==== Check it with the exact solver
+
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. Click *Compute*. The solver refuses: *Source_Select* uses cold
+  standby.
+. Set *Standby* to *Treat as fully in service*.
+. Click *Compute*.
+. Set *Standby* to *Treat as absent*.
+. Click *Compute*.
+
+[cols="3,2,2,4",options="header"]
+|===
+|Treatment |Availability |Minutes a year |What it assumes
+|Fully in service |0.999946 |28 |A hot pair: no switchover
+|Absent |0.999034 |508 |No sets
+|Simulation |0.999937 |33 |The real switchover
+|===
+
+Neither treatment is the hospital; here they bracket it. *In service*
+makes the sets the hot pair of <<ch-redundancy>>, so only the ATS is
+left: 28 minutes.
+
+==== Check the cold pair by hand: the storm
+
+Take a storm: the mains is down from the start for 72 hours. Run the
+model for 72 hours with no repairs, a perfect ATS and *Auto Time* 0. The
+bus stays up while the running set has failed at most once (Poisson,
+λt = 72 ÷ 1,000 = 0.072):
+
+****
+R~cold~ = e^−λt^ (1 + λt) = 0.9305 × 1.072 = 0.9975
+
+R~hot~ = 1 − (1 − e^−λt^)² = 1 − 0.0695² = 0.9952
+****
+
+With 20,000 trials the simulation gives 0.9979 (SE 0.0003): the cold
+value, because Gen_B is new when it starts. The solver's *in service*
+treatment gives the hot value.
+
+=== Change one thing: run them hot
+
+. In the *Run* panel, set *Trials* to **200**.
+. Press kbd:[F5]. Each run now takes about 5 seconds: about 32 minutes
+  (SE 2).
+. Select *Source_Select*. On the *Standby* tab, untick *Engage standby
+  logic for this node*.
+. Press kbd:[F5].
+
+The bus is dark about 27 minutes a year (SE 2): 5 (SE 3) minutes less.
+Only about 1 minute of that is real (the switchover gaps 0.7 and the
+double failed starts 0.2). The rest is noise and RAPTOR Studio's
+switchover rule, which you meet below. Your third guess: probably a
+little less; 200 trials cannot be sure.
+
+But each set is *Running* 97.7 % of the time, and *AveUsed* shows about
+170 repairs of each set in 20 years. No hospital runs its sets like
+that.
+
+. Tick *Engage standby logic for this node* again.
+
+=== Change one thing: a bypass-isolation ATS
+
+. Select the *ATS* block. On the *Repair* tab, set *Repair Mean (hours)*
+  to **0.5**.
+. Set *Repair Standard Dev (hours)* to **0.25**.
+. Press kbd:[F5].
+
+The bus is dark about 6.2 minutes a year (SE 0.3). By hand it is now
+1.7 + 0.7 + 0.2 = 2.6 minutes, 13 SE below. With both sets' *Auto Prob*
+set to 1, the run gives 2.3 minutes: the gap is in the starts.
+
+==== Why a failed start stays hidden
+
+RAPTOR Studio decides whether a unit's *next* switchover is automatic or
+manual when the unit *goes to standby*, with the chance *Auto Prob*. The
+decision stays until the unit is switched in. With *Try automatic
+switchover before manual*, a set whose start will fail is skipped, and
+the other set takes the load.
+
+image::hidden-start.svg["Which generator carried each mains outage in one 20-year run of Hospital1. Gen_A carries every outage until year 4.3; then Gen_B carries every outage until year 8.6, while Gen_A's next start would fail; at year 8.6 Gen_B's start fails too and the bus is dark for 1 hour, after which Gen_A carries again. The bus is dark for over 10 seconds three times: 1 hour at years 8.6 and 14.1, and 9 minutes at year 17.8"]
+
+In this run, Gen_A's next start was set to fail at year 4.3. Gen_B
+carried the next 21 outages. At year 8.6 both starts failed, and the bus
+waited an hour for a start by hand. Filter the *Event Log* for *Gen_B*:
+each *Prior=Standby* line is an outage that Gen_A did not carry. Your
+trial 1 differs from the figure; your run may have no *Prior=Standby*
+lines for Gen_B.
+
+A real ATS would try Gen_A at the next outage. The start would fail, and
+an alarm would call for a repair. RAPTOR Studio (like Raptor 7) skips
+Gen_A without trying it, so the fault is never seen. The *Auto Prob* of
+0.97 was meant as a chance for each demand. In this model it becomes a
+fault that stays until both starts fail. So the model is pessimistic:
+about 3.5 of the 6 minutes with the bypass ATS. In <<ch-pm>> you add the
+monthly test run, and this term falls to about half a minute.
+
+=== Answer the board
+
+Each option, 200 trials on one core, 20 years:
+
+[cols="4,2,3",options="header"]
+|===
+|Option |Cost |Dark minutes a year (SE)
+|Today |— |32 (1.9)
+|A third generator (open `Hospital2.rbds`) |$650,000 |30 (2.1)
+|Weekly tests (*Auto Prob* 0.985) |$15,000 a year |29 (2.0)
+|A bypass-isolation ATS |$90,000 |6.2 (0.3)
+|Bypass ATS and weekly tests |$90,000 + $15,000 a year |3.6 (0.2)
+|Bypass ATS and a third generator |$740,000 |4.6 (0.2)
+|===
+
+All blocks draw from one random-number stream, so each change gives new
+random numbers. The SE of a difference is √(SE~1~² + SE~2~²): the third
+generator alone gains 2.3 minutes (SE 2.8). That is noise.
+
+.Weekly tests by hand
+****
+p = 1 % on demand + hidden faults at 5.5 × 10^−5^ an hour × half the test interval T
+
+Monthly (T = 730 h): p = 0.01 + 5.5 × 10^−5^ × 730 ÷ 2 = 0.030
+
+Weekly (T = 168 h): p = 0.01 + 5.5 × 10^−5^ × 168 ÷ 2 = 0.015, so *Auto Prob* = 0.985
+****
+
+Your second guess: a third generator cannot touch the ATS. Recommend the
+bypass-isolation ATS: 32 minutes become about 6 for $90,000, inside the
+target. It removes an 8-hour blackout about once in 17 years.
+
+After the ATS, weekly tests save about 2.6 minutes (SE 0.3) and a third
+generator about 1.6 minutes (SE 0.4). Both gains come mostly from the
+switchover rule above. Without it (starts that fail independently at
+each demand), weekly tests save about 0.1 minute and a third set about
+0.2. Choose weekly tests for what real tests find, not for this number.
+Buy a third set for load growth.
 
 .Limits of this model
 [NOTE]
 ====
-The two ovens fail independently, and the switch itself never fails —
-this chapter's Cold node always succeeds at waking the standby unit
-within its 0.5 h. Real kitchens have shared risks a cold-standby
-diagram does not draw: a grease fire or a breaker trip can take out
-both ovens at once, and the transfer switch itself is a physical part
-that can jam. RAPTOR Studio can model an imperfect switch — a chance
-the transfer itself fails, not covered in this book — to relax the
-second assumption; shared physical
-risk to both units needs dependency modelling to relax the first.
+* *ATS fail-to-transfer.* A real ATS fails to transfer on about 0.2 % of
+  demands. That is common to all sets, so it cannot go into *Auto Prob*.
+  It is not modelled.
+* *Failed starts are never tried.* No alarm and no repair follow a
+  failed start until both starts fail. This adds about 3.5 minutes a
+  year.
+* *Every ATS fault is dark.* The ATS rate drives the decision, and this
+  is on the pessimistic side: many real faults leave the load where it
+  is.
+* *One ATS.* Real hospitals split the essential bus into branches.
+* *Load step.* A set that takes 750 kW at once can stall.
+* *Tests can cause faults*, for example a breaker left open.
+* *Common cause.* One fuel tank, a flooded basement, the start batteries
+  and their charger can stop both sets. Real outages cluster in storms.
+* *One load.* Either set carries all of it, and the 10-second gaps count
+  as dark though a UPS covers the theatres. If the load grows past one
+  set, the plant needs 2 of 3 (<<ch-voting>>).
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |While Standby_Oven sleeps, what happens to its failure clock?
-|2 |Why did the system flash red between the failure (hour 181.0) and
-the wake-up (hour 181.5)?
-|3 |If both ovens had priority 25, which would run first?
-|===
+. Why does a cold standby set not wear out while it waits, and what
+  does it pay for that?
+. Why are the exact solver's *in service* (0.999946) and *absent*
+  (0.999034) both wrong for this hospital?
+. A hospital has *one* set and the bypass-isolation ATS. By hand, about
+  how many minutes a year is the bus dark?
+. Both sets have *Priority* 20. Which one starts first?
+. *In the tool:* your copy still has the bypass-isolation ATS. Predict
+  how long each set runs without priority return. Then, with 200 trials:
+.. Select *Source_Select*. On the *Standby* tab, untick *Return
+   alternates to standby once the primary is repaired*.
+.. Press kbd:[F5].
+.. Read each set's *Running* in *State_Data*.
+.. Tick *Return alternates to standby once the primary is repaired*
+   again.
 
 .Answers
 [%collapsible]
 ====
-. Nothing — a sleeping unit collects no operating hours, so its
-   failure clock is frozen until it wakes.
-. The node had zero live inputs during the switch: the standby could
-   not take over instantly. Those 0.5 hours are real dark time for
-   the bakery, visible as a red blip in the timeline.
-. Tie on priority number; the engine keeps whichever input reached it
-   first in link order — here Main_Oven, since its link was defined
-   first. Ties are legal but sloppy; always give distinct priorities.
+. Switched off, it collects no running hours. It pays with the
+  switchover: a 10-second gap at every outage, and a start that can
+  fail.
+. *In service* is a hot pair with no switchover, so it is optimistic.
+  *Absent* has no sets. The plant is between them. For a long outage
+  with no repairs, *in service* is pessimistic: a hot pair ages both
+  sets.
+. ATS 1.7 + gaps 0.7 + failed starts (4 × 0.03 × 47 = 5.6) = 8.0
+  minutes. The two-set model with the bypass-isolation ATS and *Try
+  automatic switchover before manual* unticked gives about 8.2 minutes
+  (SE 0.3): the node waits for Gen_A by hand.
+. RAPTOR Studio does not promise one. Give every input its own
+  priority.
+. About 15 % of the year each, with about 1.4 repairs a set a year. The
+  bus stays on a set until that set fails. The bus is dark about 4.8
+  minutes a year (SE 0.2), against 6.2: the sets go to standby less
+  often, so fewer failed starts wait hidden. The fuel bill and the wear
+  rise a lot.
 ====
 
-=== Exercise
+=== Going further: standby stress (warm standby)
 
-Baker's nightmare: make the switch *manual* instead of automatic. In
-each oven→node link set AProb from `1` to `0.9`, AutoTime to `0`,
-ManTime to `3`. Now 10% of switches need the owner to drive in:
-3 extra dark hours each time. Run 50 trials before and after, and
-compare availability.
+A standby set is not quite cold: its battery, hoses and fuel age while
+it waits. *Standby stress* gives a block a failure rate while it waits,
+as a multiple of its running rate: 0 is cold, between 0 and 1 is *warm*,
+1 is as fast as running.
 
-.Answer
-[%collapsible]
-====
-Availability drops noticeably — typically from ~0.997 to
-~0.98–0.985 at 50 trials. Each switchover now risks a 3-hour manual
-drive-in, and with several failures per month those extra hours pile
-up fast.
-====
+In your copy, with the bypass-isolation ATS:
+
+. Select *Gen_A*. On the *Failure* tab, in the *Advanced* group, set
+  *Standby stress* to **0.05** and press kbd:[Tab].
+. Do the same for *Gen_B*.
+. Press kbd:[F5].
+
+Each set now fails in standby about 0.44 times a year (*AveUsed* about
+8.8 in 20 years). The bus is dark about 3.7 minutes a year (SE 0.2),
+less than the 6.2 without stress. RAPTOR Studio finds a standby failure
+at once and repairs it, and the repaired set's next start is decided
+again, so a hidden starter fault is cleared too. The gain is an artefact
+of the switchover rule.
+
+Check it: set *Auto Prob* to 1 on both sets. Now stress 0.05 makes the
+bus dark no shorter: 2.5 minutes (SE 0.15) against 2.3 (SE 0.12). By
+hand it adds about 0.01 minute, as a failure rate in standby should.
+
+The exact solver ignores standby stress once you choose a *Standby*
+treatment. Set *Standby stress* back to 0
+and *Auto Prob* back to 0.97 on both sets.
+
+From the command line (it reads the saved file, so save first):
+
+[source,bash]
+----
+raptor run MyHospital1.rbds -n 200 -j 1 --set 'block:ATS.repair_params=0.5,0.25'
+raptor run MyHospital1.rbds -n 200 -j 1 --set node:Source_Select.cold=false
+raptor analytic MyHospital1.rbds --mode availability --standby active
+----
+
+An assistant changes the same fields with the MCP tool `update_element`
+(<<ch-mcp>>).
 
 === What you learned
 
-* A cold node keeps k = 1 units running and parks the rest.
-* Link priority numbers decide who runs; ties break by order.
-* Sleeping units do not age; waking them costs a visible gap.
+* A cold standby unit does not age while it waits, but it must be
+  switched in: a priority, a switchover time and a chance of an
+  automatic start.
+* A standby node runs only the inputs it needs (`+k*+`), in priority
+  order, and with priority return goes back to the main source.
+* RAPTOR Studio decides a unit's next switchover when it goes to
+  standby: the model of a backup that is never tested and whose failed
+  starts raise no alarm.
+* For availability, the exact solver's two treatments bracket the plant
+  here; only the simulation has the switchover.
+* One device in series, the ATS, outweighed any number of sets.
 
-Next chapter: stop waiting for things to break. Service them on a
-schedule.
+Next chapter: back on the wind farm, work done on a calendar before
+something breaks, and the hospital's monthly test run (<<ch-pm>>).

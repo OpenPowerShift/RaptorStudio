@@ -36,13 +36,19 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # rather than from a file of its own (ch-transients):
 #   {"length": hours, "stats_start": hours, "start_age": {block: hours},
 #    "pool": {pool name: {column: value}},
-#    "resource": {resource name: {column: value}}, "rate": {name: value}}
+#    "resource": {resource name: {column: value}}, "rate": {name: value},
+#    "block": {block name: {column: value}}, "node": {node name: {column: value}},
+#    "link": {block name: {column: value}}}
 # They change the loaded copy only, as the reader's Save As copy does.
 # "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
 # Level, Quan, SLOTime, ...), as the reader's Spare Pools window does
 # (ch-sparing); "resource" a resource pool's (NumIn), as the Resource
 # Pools window does; "rate" a rate's new value, carried to every field
-# linked to it, as Apply in the Rates window does (ch-crews).
+# linked to it, as Apply in the Rates window does (ch-crews). "block" and
+# "node" take an element's file columns (RParam1, SBStress, Cold, PR,
+# Autos, k*, ...) as the Inspector does; "link" the columns (AProb,
+# AutoTime, ManTime, ...) of the one link that leaves the named block, as
+# the Standby tab's switchover table does (ch-standby).
 #
 # Besides the SUMMARY metrics, the metric "Hierarchy_Availability" is the
 # mean of the hierarchies' AoMean column in the Hierarchy Availability
@@ -136,6 +142,24 @@ REGISTRY = [
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9734, 0.001, 200, "ch-crews: framework contract, Crane_mobilisation 72 h; 200 runs 1 core 0.97336 (quoted about 0.9734, 83 h; hand 82 h); 1000 runs 0.97319 (table 0.9732)", {"rate": {"Crane_mobilisation": 72}}),
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9749, 0.001, 200, "ch-crews: crane on site, Crane_mobilisation 24 h; 200 runs 1 core 0.97490 (quoted about 0.9749); 1000 runs 0.97483 (table 0.9748)", {"rate": {"Crane_mobilisation": 24}}),
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9637, 0.001, 200, "ch-crews Q5: one crew (Crews NumIn 1); 200 runs 1 core 0.96370 against 0.96390 (quoted about 0.9637)", {"resource": {"Crews": {"NumIn": 1}}}),
+    # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
+    # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
+    ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
+    ("Hospital1.rbds", "System_Failures", 80.5, 1.0, None, "ch-standby: about 4 dark spells a year (80.5 in 20 years), one 10 s gap at each mains outage"),
+    ("Hospital1.rbds", "Availability", 0.9999386, 0.000002, 200, "ch-standby: 200 runs 1 core, 32.3 min +- 1.9"),
+    ("Hospital1.rbds", "Availability", 0.9999489, 0.000002, 200, "ch-standby: run hot (Engage standby logic unticked), 26.9 min +- 1.9; each set fails about 8.5 times a year and runs 97.7 % of the time", {"node": {"Source_Select": {"Cold": 0}}}),
+    ("Hospital1.rbds", "Availability", 0.9999882, 0.000002, 200, "ch-standby: bypass-isolation ATS (repair 0.5 h), 6.2 min +- 0.27 (hand with independent starts 2.6)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}}),
+    ("Hospital1.rbds", "Availability", 0.9999456, 0.000002, 200, "ch-standby: weekly tests (Auto Prob 0.985), 28.6 min +- 2.0", {"link": {"Gen_A": {"AProb": 0.985}, "Gen_B": {"AProb": 0.985}}}),
+    ("Hospital1.rbds", "Availability", 0.9999932, 0.000002, 200, "ch-standby: bypass ATS and weekly tests, 3.6 min +- 0.20", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}, "link": {"Gen_A": {"AProb": 0.985}, "Gen_B": {"AProb": 0.985}}}),
+    ("Hospital1.rbds", "Availability", 0.9999956, 0.000002, 200, "ch-standby: bypass ATS, starts never fail (Auto Prob 1), 2.3 min +- 0.12 (hand 2.4)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}, "link": {"Gen_A": {"AProb": 1}, "Gen_B": {"AProb": 1}}}),
+    ("Hospital2.rbds", "Availability", 0.9999429, 0.000002, 200, "ch-standby: a third set (Hospital2), 30.0 min +- 2.1"),
+    ("Hospital2.rbds", "Availability", 0.9999912, 0.000002, 200, "ch-standby: a third set and the bypass ATS, 4.6 min +- 0.24", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}}),
+    ("Hospital1.rbds", "Availability", 0.9999909, 0.000002, 200, "ch-standby Q5: bypass ATS, no priority return, 4.8 min +- 0.24; each set runs about 15.5 % of the year, about 28 repairs in 20 years", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}, "node": {"Source_Select": {"PR": 0}}}),
+    ("Hospital1.rbds", "Availability", 0.9999845, 0.000002, 200, "ch-standby Q: bypass ATS, Try automatic switchover before manual unticked, 8.2 min +- 0.33 (hand as one set: 5.6 + 1.6 + 0.7)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}, "node": {"Source_Select": {"Autos": 0}}}),
+    ("Hospital1.rbds", "Availability", 0.9999930, 0.000002, 200, "ch-standby GF: bypass ATS, standby stress 0.05, 3.7 min +- 0.20; about 0.44 standby failures a set a year", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"SBStress": 0.05}, "Gen_B": {"SBStress": 0.05}}}),
+    ("Hospital1.rbds", "Availability", 0.9999944, 0.000002, 200, "ch-standby GF: bypass ATS, standby stress 1, 2.9 min +- 0.15; about 8.5 failures a set a year", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"SBStress": 1}, "Gen_B": {"SBStress": 1}}}),
+    ("Hospital1.rbds", "Availability", 0.9999952, 0.000002, 200, "ch-standby GF control: bypass ATS, Auto Prob 1, standby stress 0.05, 2.5 min +- 0.15 (against 2.3 +- 0.12 without stress; hand +0.01)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"SBStress": 0.05}, "Gen_B": {"SBStress": 0.05}}, "link": {"Gen_A": {"AProb": 1}, "Gen_B": {"AProb": 1}}}),
+    ("Hospital1.rbds", "Reliability", 0.9979, 0.0005, 20000, "ch-standby: a 72 h storm outage, no repairs, perfect switch: 20,000 runs 0.99785 +- 0.00033 (Erlang hand 0.99753; hot pair and exact Standby in service 0.99517)", {"length": 72, "block": {"Mains": {"FDist": 19, "FParam1": 0.001, "RDist": 18}, "Gen_A": {"RDist": 18}, "Gen_B": {"RDist": 18}, "ATS": {"FParam1": 999999999, "RDist": 18}}, "link": {"Gen_A": {"AProb": 1, "AutoTime": 0}, "Gen_B": {"AProb": 1, "AutoTime": 0}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -194,12 +218,37 @@ def _apply_overrides(f, overrides):  # noqa: C901
             rates[name]["expr"] = str(value)
             rates[name]["value"] = float(value)
         propagate_rates(f)
+    _apply_element_overrides(f, overrides)
     ages = dict(overrides.get("start_age", {}))
     for block in f.sections["BLOCK_DATA"].rows:
         if block.get("blockName") in ages:
             block["_StartAge"] = f"{float(ages.pop(block['blockName'])):.6f}"
     if ages:
         raise KeyError(f"no block named {', '.join(sorted(ages))}")
+
+
+def _apply_element_overrides(f, overrides):
+    """"block" and "node" take file columns by element name; "link" takes
+    the columns of the link that leaves the named block (the standby
+    switch data of a cold-standby node's input), as the Inspector does
+    (ch-standby)."""
+    blocks = {row.get("blockName"): row for row in f.sections["BLOCK_DATA"].rows}
+    nodes = {row.get("Name"): row for row in f.sections["NODE_DATA"].rows}
+    for kind, rows, table in (("block", blocks, overrides.get("block", {})),
+                              ("node", nodes, overrides.get("node", {}))):
+        for name, columns in table.items():
+            if name not in rows:
+                raise KeyError(f"no {kind} named {name}")
+            rows[name].update({key: str(value) for key, value in columns.items()})
+    for name, columns in overrides.get("link", {}).items():
+        if name not in blocks:
+            raise KeyError(f"no block named {name}")
+        bid = blocks[name]["ID"]
+        links = [row for row in f.sections["LINK_DATA"].rows
+                 if row.get("FromType") == "Block" and row.get("FromID") == bid]
+        if len(links) != 1:
+            raise KeyError(f"block {name} has {len(links)} links out, not 1")
+        links[0].update({key: str(value) for key, value in columns.items()})
 
 
 def run_summary(path, runs_override=None, overrides=None):
