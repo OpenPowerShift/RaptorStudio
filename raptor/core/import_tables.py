@@ -100,10 +100,10 @@ def map_headers(headers: list[str]) -> tuple[dict[int, str], list[str]]:
         if canonical is None:
             # A header with a unit suffix after the alias still maps: the
             # reader strips a parenthetical, this covers "fail_param_1_hours".
-            for alias, field in _ALIAS_LOOKUP.items():
+            for alias, canonical_name in _ALIAS_LOOKUP.items():
                 if (key.startswith(alias + "_")
                         and key[len(alias) + 1:] in _UNIT_SUFFIXES):
-                    canonical = field
+                    canonical = canonical_name
                     break
         if canonical is None:
             problems.append(f"column {col + 1} ({header!r}) is not a field "
