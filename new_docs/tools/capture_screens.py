@@ -122,7 +122,7 @@ def trials(n):
     w._set_exp_field("trials", n)
 
 
-def run():
+def run(timeout=300):
     """Simulate and wait for the results. A run goes to the background and
     returns at once, so the "-results" shots used to be taken before any
     result arrived ("No results yet"). One worker: this script has no
@@ -132,7 +132,7 @@ def run():
     _cores.chosen = lambda: 1
     try:
         w._run_simulation()
-        deadline = time.monotonic() + 300
+        deadline = time.monotonic() + timeout
         while time.monotonic() < deadline and (
                 getattr(w, "_run_in_progress", False)
                 or getattr(w, "_results_populating", False)):
@@ -254,10 +254,6 @@ shot("flight1-loaded")
 trials(2000)
 run()
 shot("flight1-results")
-
-# 16. ch-sparing: the taco truck.
-load("TacoTruck1")
-shot("tacotruck-loaded")
 
 # 17. ch-standby: the bakery's two ovens and the cold-swap node.
 load("Bakery1")
@@ -663,6 +659,47 @@ _tabs.setCurrentIndex(next(i for i in range(_tabs.count())
 _settle(0.5)
 shot("turbine-start-age")
 v.scene().clearSelection()
+
+# 48-49. ch-sparing: WindFarm2, the 12 gearboxes on one shared spare pool.
+# The Spare Pools window as the file ships it (no stock; an order placed
+# when a failure finds the pool empty, 16 weeks); then the 20-year run
+# (Statistics from 10 years, 1,000 trials on one core: several minutes)
+# and the Report Text tab's Final Results at the per-turbine availability
+# table (Weak Link analysis is on in the file).
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm2")
+from raptor.gui.ui.pool_dialogs import _EntityDialog  # noqa: E402
+_pool = _EntityDialog(w, "SPARE_POOL_DATA")
+_pool.resize(900, _pool.wanted_height())
+_pool.show()
+_settle(0.8)
+_pool.grab().save(os.path.join(IMG, "windfarm2-pool.png"), "PNG")
+print("shot windfarm2-pool")
+_pool.close()
+trials(1000)
+run(timeout=1800)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Report Text"))
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [720], _Qt.Orientation.Vertical)
+_settle(0.5)
+_raw = w._results._raw_views["Final Results"]
+w._results._raw_tabs.setCurrentWidget(_raw)
+_text = _raw.toPlainText()
+_block = _raw.document().findBlockByNumber(
+    _text[:_text.index("Availability_Data\nHierarchy")].count("\n"))
+from PySide6.QtGui import QTextCursor  # noqa: E402
+_cur = QTextCursor(_block)
+_raw.moveCursor(QTextCursor.MoveOperation.End)
+_raw.setTextCursor(_cur)
+_raw.ensureCursorVisible()
+_settle(0.5)
+shot("windfarm2-turbines")
+w._give_canvas_room(force=True)
 
 if CHECK:
     stale = []

@@ -142,7 +142,7 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
 #: The Gauge3 drawings (ch-dependency) are one block longer; folded, the
 #: wrong drawing's link to Sat_Modem ran through DC_DC_Converter, as if
 #: the converter fed it. The tutorial generator uses the same value.
-MAX_BAND = {"WindFarm1.rbds": 12, "Gauge2.rbds": 12,
+MAX_BAND = {"WindFarm1.rbds": 12, "WindFarm2.rbds": 12, "Gauge2.rbds": 12,
             **{f"{name}.rbds": 14 for name in (
                 "Gauge3", "Gauge3Wrong", "Gauge3Dep", "Gauge3Mast",
                 "Gauge3TwoCell")}}

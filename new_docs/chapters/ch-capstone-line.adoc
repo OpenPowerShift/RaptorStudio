@@ -10,8 +10,8 @@ reading a cost comparison instead of an availability comparison.*
 
 * Why a pure series chain collapses ch13's *frequency* table and
   *importance* table into one — and how to use that shortcut.
-* What "Routine Spare Ordering" actually does, and why <<ch-sparing>>'s
-  Taco Truck never got to show you the other half of it.
+* What "Routine Spare Ordering" actually does: the one way of
+  restocking that <<ch-sparing>> did not try.
 * How to ask "did this investment pay for itself," using a real
   Grand_Total, not just an Availability number.
 
@@ -74,14 +74,11 @@ stations.
 
 === One new idea: RSO turns "has spares" into "has a plan"
 
-<<ch-sparing>>'s Taco Truck kept three propane tanks on a shelf that
-nobody ever restocked — when the fourth failure came, the truck closed
-for the season. That chapter's whole point was showing you what
-happens *without* a resupply plan. Open `ProdLine0.rbds` and select
-**Filler**: it is Custom-spared, stock 3, exactly like Propane_Tank,
-right down to the field that made the truck's ending permanent —
-`RSO=0`, no routine spare ordering. Capper carries the same setup,
-stock 2.
+<<ch-sparing>>'s last-time-buy gearbox sat on a shelf with no
+ordering of any kind — when the shelf was empty, the next failure
+stopped the turbine for good (*Done No_spares*). Open `ProdLine0.rbds`
+and select **Filler**: it is on *Custom stock*, stock 3, with `RSO=0`,
+no routine spare ordering. Capper carries the same setup, stock 2.
 
 Now open `ProdLine1.rbds` and select the same block:
 

@@ -1,173 +1,532 @@
 [[ch-sparing]]
-== Sparing: The Taco Truck's Propane Shelf
+== Gearboxes Don't Come Next Day
 
-*Time: about 25 minutes.*
-*New ideas: spare parts on the shelf, custom sparing, running out of
-spares for good.*
+*Time: about 60 minutes, with seven runs.*
+*New ideas: the spare pool and one-for-one reordering.*
 
 === You will learn
 
-* What a *sparing type* is.
-* How a block consumes spares from its own stock.
-* Why "out of spares" is a different kind of death.
+* Put a shared shelf of spares, a *spare pool*, behind 12 identical parts,
+  and read the waiting it causes in each turbine's availability.
+* Estimate the waiting by hand: failures a year × lead time, and the
+  Poisson chance that the shelf is empty.
+* Compare three answers to a long lead time: wait, pay for emergency
+  shipping, or hold spares that are reordered one for one.
+* Choose a stock level in hours, MWh and money, including the cost of
+  holding the spares.
+* Recognise a block that has run out of spares for good (*Done
+  No_spares*) in the *Event Log*.
 
 === You need
 
-* <<ch-first-model>> through <<ch-repair>> finished.
-* The file `models/TacoTruck1.rbds`.
+* <<ch-transients>> finished. This chapter uses Hillside Wind Farm, the
+  long-run turbine availability 0.9893 and *Statistics from*.
+* The exact solver from <<ch-exact>>, and the SE from <<ch-trials>>.
+* The model `models/WindFarm2.rbds`. It is WindFarm1 from <<ch-repair>>,
+  with the 12 gearboxes on one spare pool.
 +
-opsmodel:TacoTruck1[]
+opsmodel:WindFarm2[]
 
 === The story
 
-Your taco truck grills with propane. A tank lasts about **200 hours**
-of service, and swapping an empty tank takes **2 hours** — you carry
-spares, so this is no disaster.
+Hillside Wind Farm is in its eleventh year. Its 12 turbines have passed
+their honeymoon, and the farm sees about 1.7 gearbox changes a year
+(<<ch-transients>>). Each change so far had its gearbox in the depot, so
+the turbine was back in about 10 days.
 
-But your shelf holds exactly **3 spare tanks**. Nobody delivers to the
-festival grounds. When the fourth tank runs empty, the truck closes
-for the season. Mission: a **1000-hour** season. Will the shelf last?
+Last month the supplier wrote: gearboxes for this turbine are now built to
+order. The lead time is **16 weeks** (2,688 hours), and a gearbox costs
+**$500,000**. The farm holds no spare. For an extra **$100,000** the
+supplier can ship one in **4 weeks** (672 hours) from another customer's
+stock.
 
-=== One new idea: the sparing type
+The owner has three options:
 
-Until now every repairable block had an invisible assumption: infinite
-spares. Repairs always found what they needed. RAPTOR Studio makes
-this explicit. Each block has a *sparing* setting:
+* *Wait*: order a gearbox when one fails.
+* *Express*: order it with emergency shipping each time.
+* *Shelf*: buy spare gearboxes now, and reorder one each time one is
+  used.
 
-[cols="3,5",options="header"]
-|===
-|Sparing type |Meaning
-|Infinite |repair never wants for parts
-|Custom |the block owns a fixed pile of spares; each repair takes one
-|Pooled |several blocks share one restocked pool (Spare Pools tab)
-|Resource |repairs share a pooled crew/equipment resource, cost per use (Resources tab)
-|===
+The finance team charges **15 % a year** to hold a spare: the capital, the
+storage, the preservation and the insurance. That is $75,000 a year for
+each gearbox on the shelf or on order.
 
-NOTE: This chapter only builds *Custom* sparing — one block, one
-private shelf, no restocking — because it is the simplest case to
-reason about first. Pooled and Resource sparing use the Data Tables'
-*Spare Pools* and *Resources* tabs and are covered later.
+The stakes are those of <<ch-transients>>. A turbine-hour lost is 1.26 MWh
+(3.6 MW at the farm's average 35 % of full output), or about $76 at $60
+per MWh.
 
-A pooled shelf's *Spare Pools* row carries its *Initial stock*, the
-*New spares per order* each routine order brings, *New spares arrive
-every* (the routine interval), the emergency order and its shipping
-time, and the stock-level order's trigger level, quantity and *SLO
-delivery time*. The pool's purchase and emergency-shipping costs live
-beside them; a Pooled block reads those, not its own.
+=== Predict first
 
-Open `models/TacoTruck1.rbds` and select **Propane_Tank**. In the Data
-Tables or Inspector you see:
+Write down three guesses.
 
-[cols="3,2",options="header"]
-|===
-|Setting |Value
-|Failure dist |Exponential, mean 200 h
-|Repair dist |Fixed, 2 h
-|Sparing type |Custom
-|Stock |3
-|===
+. With no spare and a 16-week lead time, how many hours a year does an
+  average turbine wait for gearboxes: tens, hundreds or thousands?
+. How many spare gearboxes does the farm need so that a turbine almost
+  never waits: 1, 2, 4 or 12?
+. The farm's own availability counts the farm as up while 9 of the 12
+  turbines run (<<ch-repair>>). Does it show the waiting?
 
-The second block, **Grill**, is ordinary: Weibull wear-out, Lognormal
-repair, infinite spares.
+=== New idea: the spare pool
 
-image::tacotruck-loaded.png[TacoTruck1 loaded: Propane_Tank and Grill in series]
+Until now every repair found its part at once. RAPTOR Studio calls this
+*Infinite spares*, and it is the default. A *spare pool* is one shelf that
+several blocks share. Each repair takes one spare from it. If the shelf is
+empty, the block waits, failed, until a spare arrives. A pool is refilled
+in up to three ways: an *emergency order* (ESO) for each failure that
+finds the shelf empty; a *stock-level order* (SLO) when a spare leaves the
+shelf and the stock falls to the *Order level*; and a *routine order*
+(RSO) on a fixed schedule. With none of them ticked, the shelf is never
+refilled.
 
-Mission settings: stop at **1000 hours**, 20 trials.
+Each block's *Type*, on the *Spares* tab of the *Inspector*, says where
+its spares come from: *Infinite spares*, *Spare pool* (*Pooled* in the
+file), or *Custom stock*. Custom stock is a private shelf for one block.
+In the Inspector you set its stock and a routine delivery (*New
+spares/order*, *Arrival interval*); its other ordering settings are in the
+file.
 
-=== Run it
+=== Open the model
 
-Press F5. Typical results:
+. Select *File → Open* and open `models/WindFarm2.rbds`.
+. Select *File → Save As* and save a copy. You change the copy.
+. Double-click turbine T01 to step inside it.
+. Select Gearbox_01.
+. In the *Inspector*, select the *Spares* tab. *Type* is *Spare pool* and
+  *Pool* is *Gearboxes*. The 11 other gearboxes are the same.
+. Select *Data → Spare Pools…*. The *Spare Pools* window opens.
 
-[cols="4,2",options="header"]
-|===
-|Measure |Typical value
-|System failures per run |about 4
-|Availability |about 0.63
-|Reliability |0.00
-|===
+image::windfarm2-pool.png["The Spare Pools window with the pool Gearboxes selected: Initial stock 0, Routine ordering unticked, Emergency ordering ticked with Emergency shipping time 2688 hours, Stock-level ordering unticked, Spare purchase cost $500000. The line at the top reads: Gearboxes starts with 0 spares on hand. An emergency spare can be rushed in within 2688 hours if the pool runs dry"]
 
-Now read the *Event Log* tab for one trial. The story has three acts:
+The file models the *Wait* option: *Initial stock* 0, and *Emergency
+ordering (ESO)* with a 2688-hour *Emergency shipping time*, the order that
+each failure places. (A stock-level order would never fire: with no stock,
+no spare leaves the shelf.) The line at the top says what the settings do,
+in words; fields that depend on an unticked box are grey.
+
+The run is that of <<ch-transients>>: 20 years with *Statistics from* 10
+years, 1,000 trials. *Weak Link* analysis is on, so the results include
+each turbine's availability.
+
+. Click *Close*.
+
+=== Run it and read the answer
+
+Press kbd:[F5]. The run takes about 1.5 minutes on 8 cores and about
+3 to 4 minutes on one core.
+
+The farm's *Availability* card shows about *0.990*, with an SEM of about
+0.0003. Without the wait, the same farm gives about 0.992 (<<ch-transients>>).
+Your third guess: the farm's availability barely moves.
+
+Now read the turbines:
+
+. In the *Results* panel, select the *Report Text* tab.
+. Select its *Final Results* tab.
+. Scroll to the *Availability_Data* table whose first column is
+  *Hierarchy*. It has one row for each turbine, T01 to T12.
+
+image::windfarm2-turbines.png["The Report Text tab, Final Results: the Availability_Data table with one row for each turbine T01 to T12 and the columns AoMin, AoMean, AoMax, AoStdDev and AoSEM. Each AoMean is about 0.949"]
+
+Each turbine's *AoMean* is about 0.949, and the 12 values agree to about
+0.001, so reading one is enough. Each turbine's *AoSEM* is about 0.0007.
+The average of the 12 has an SE of about 0.0007 ÷ √12 ≈ 0.0002 (the
+turbines share the pool, so this is approximate).
+
+As a baseline, the same 1,000-trial run with infinite spares gives
+0.9894: the exact long run, 0.9893, within 1 SE. The wait costs each
+turbine 0.9894 − 0.949 ≈ 0.041 of its year: 356 hours. Your first guess:
+hundreds. For the farm, that is about 4,300 turbine-hours a year,
+5,400 MWh, and about **$323,000 a year** of lost energy.
+
+Why did the farm's card barely move? The farm is up while 9 of 12 turbines
+run. A turbine that waits 16 weeks is one turbine down; the farm goes down
+only when four turbines are down together. The energy, and the money, are
+lost by each turbine. For a decision about spares, read the turbines.
+
+=== Why the number is what it is
+
+Each failure waits the full lead time, because the shelf is always empty.
+The hours lost are the failures a year × the lead time:
+
+****
+1.7 failures a year × 2,688 h = 4,570 turbine-hours a year
+
+÷ 12 turbines = 381 h a turbine, or 0.0435 of 8,760 h
+
+0.9894 − 0.0435 = 0.946
+****
+
+The simulation gives 0.949: about 25 hours a turbine better. A turbine
+that waits for its gearbox is stopped, and a stopped gearbox does not
+wear. So the farm has about 1.6 failures a year in this run, not 1.7, and
+1.6 × 2,688 ÷ 12 = 358 hours. To see it, select the *Sparing* tab of
+*Final Results* and look at the Gearbox rows of the *Spare use* table:
+each gearbox used about 1.3 spares in the 10 years of statistics. The
+hand checks below keep 1.7.
+
+To see one failure in full:
+
+. Select the *Event Log* tab. It records only the first trial.
+. Type **Gearbox_08** in *Filter*.
+
+The lines of one failure look like these:
 
 ----
-tank fails        -> Repairing   (a spare comes off the shelf)
-tank fails again  -> Repairing   (second spare gone)
-tank fails again  -> Repairing   (last spare gone)
-tank fails again  -> No_spare_in_stock-Custom -> Done "No_spares"
+31332.56  Block  Gearbox_08  Failed     Operating_time=31332.557006
+31332.56  Block  Gearbox_08  Sparing    No_spare_in_stock-Gearboxes
+31332.56  Pool   Gearboxes   Sparing    Spare_ordered_(stock=0)
+31332.56  Block  Gearbox_08  RepHold    Waiting_for_Spare
+34020.56  Pool   Gearboxes   Sparing    Ordered_spare_arrives_(stock=0)
+34020.56  Block  Gearbox_08  Sparing    Spare_Arrived
+34020.56  Block  Gearbox_08  Repairing  No_resources_used
+34289.77  Block  Gearbox_08  Repaired   MaintTime=269.213933
 ----
 
-The fourth failure is different from every failure in earlier
-chapters. No repair starts. The block goes *Done* permanently, and so
-does the truck. With mean tank life 200 h, four tanks last about 800 h
-— the truck dies in act four, somewhere near hour 800, and availability
-lands near 800/1000 plus small change.
+The gearbox fails, finds the shelf empty, orders a spare and waits
+(*RepHold*) 2,688 hours. The spare goes straight into the turbine, and the
+repair starts.
 
-[TIP]
-====
-"Out of spares" converts a maintenance problem into a *logistics*
-problem. The engine does not care how good your technicians are when
-the shelf is empty. This is why real sparing studies pair the
-simulation with delivery times — the *Spare Pools* tab's arrival and
-emergency-order fields exist for exactly that.
-====
+=== Change one thing: emergency shipping
+
+The comparison runs need fewer trials. In the *Run* panel, set *Trials* to
+**200**. Each run then takes under a minute, and the SE of the turbine
+average is about 2 to 3 times larger: still small enough here.
+
+Predict: with a 4-week lead time instead of 16, how many hours a year does
+a turbine wait?
+
+. Select *Data → Spare Pools…*.
+. Select *Gearboxes*.
+. Set *Emergency shipping time* to **672**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+
+The turbines' average is about *0.979* (SE about 0.0001): about 90 hours a
+turbine a year. The hand check is 1.7 failures a year × 672 h ÷ 12 =
+95 hours. Express shipping removes three quarters of the wait, but each failure
+now costs $100,000 extra: about 1.65 a year in this run.
+
+Before you go on, set *Emergency shipping time* back to **2688**.
+
+=== New idea: reordering one for one
+
+Now put spares on the shelf, and reorder one each time one is used.
+
+. Select *Data → Spare Pools…*.
+. Select *Gearboxes*.
+. Set *Initial stock* to **2**.
+. Untick *Emergency ordering (ESO)*.
+. Tick *Stock-level ordering (SLO)*.
+. Set *Order level* to **1**.
+. Set *Order quantity* to **1**.
+. Set *SLO delivery time* to **2688**.
+. Click *Apply*.
+
+The line at the top now ends: "Stock is automatically reordered once it
+drops to 1, bringing in 1 more within 2688 hours." With *Order level* one
+below the stock and *Order quantity* 1, each spare that leaves the shelf
+is replaced by one order. The farm owns two spare gearboxes: on the shelf
+or on the way.
+
+image::pool-timeline.svg["A timeline over 44 weeks for a pool of two spare gearboxes with 16-week orders, as RAPTOR Studio places them. T05 takes a spare at week 4 (order A) and T11 the last spare at week 10 (order B). T03 fails at week 15, finds the shelf empty and waits 5 weeks until order A arrives at week 20; only then is order C placed. B refills the shelf at week 26 and C at week 36"]
+
+A turbine waits only when more failures come within 16 weeks than there
+are spares. Predict first: does the second spare save as many hours as the
+first? Then run three stock levels:
+
+. Click *Close*.
+. Press kbd:[F5]. This is two spares.
+. Select *Data → Spare Pools…* and select *Gearboxes*.
+. Set *Initial stock* to **1**.
+. Set *Order level* to **0**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5]. This is one spare.
+. Repeat with *Initial stock* **3** and *Order level* **2**: three spares.
+
+Finish with *Initial stock* **2** and *Order level* **1**: the two-spare
+farm. The questions and *Going further* use it.
+
+[cols="2,3",options="header"]
+|===
+|Spares |Turbine availability, 200 trials (SE)
+|0 (wait, 1,000 trials) |0.949 (0.0002)
+|1 |0.973 (0.0009)
+|2 |0.988 (0.0002)
+|3 |0.989 (0.0001)
+|===
+
+The answer to the prediction is no. From 1,000-trial runs, the first spare
+saves about 210 hours a turbine a year, the second about 133 hours, and
+the third about 12 hours. Two spares remove almost all of the wait. Your
+second guess: 2.
+
+==== Check it by hand
+
+Let N be the number of gearboxes on order at a random moment, and S the
+number of spares that the farm owns.
+
+****
+Mean on order: 1.7 a year × 2,688 h ÷ 8,760 h = 0.52 (N follows the
+Poisson law with this mean).
+
+A failure waits when every spare is on order: P(N ≥ S).
+
+Turbines waiting, on average: Σ (k − S) P(N = k), for every k above S.
+
+Hours a turbine a year: turbines waiting × 8,760 ÷ 12.
+****
+
+[cols="2,3,3,3",options="header"]
+|===
+|Spares |Chance that the shelf is empty |Turbines waiting
+|Waiting, h a turbine a year
+|1 |0.41 |0.115 |84
+|2 |0.096 |0.018 |13
+|3 |0.016 |0.002 |2
+|===
+
+Two and three spares agree with the simulation. One spare does not: 146
+hours in the 1,000-trial run, not 84. RAPTOR Studio keeps Raptor 7's rule
+for a stock-level order: it goes out only when a spare is handed to a
+block, so a failure that finds the shelf empty places nothing. Its order
+waits until an earlier order arrives and goes to that turbine (in the
+figure, order C waits for order A), and the wait can then be longer than
+16 weeks. With one spare, only one order is out at a time: a queue. With
+two or more spares this is rare.
+
+Real one-for-one ordering places the order at the failure. With one spare
+that gives about 84 hours, and the one-spare option would cost about
+$151,000 a year: slightly less than two spares. RAPTOR Studio's rule makes
+one spare look worse than it is.
+
+=== Answer the owner
+
+Each option, for the whole farm, each year, from 1,000-trial runs:
+
+[cols="3,2,2,2,3,2",options="header"]
+|===
+|Option |Waiting, turbine-hours |Lost energy, MWh |Lost energy, $
+|Other cost, $ |Total, $
+|Wait (0 spares) |4,280 |5,390 |323,000 |0 |*323,000*
+|Express (4 weeks) |1,100 |1,380 |83,000 |165,000 shipping |*248,000*
+|1 spare (RAPTOR Studio's rule) |1,750 |2,200 |132,000 |75,000 holding
+|*207,000*
+|1 spare (by hand, real one for one) |1,010 |1,270 |76,000 |75,000
+holding |*151,000*
+|2 spares |150 |190 |11,000 |150,000 holding |*161,000*
+|3 spares |16 |20 |1,000 |225,000 holding |*226,000*
+|===
+
+****
+Lost energy = (0.9894 − turbine availability) × 8,760 h × 12 turbines ×
+1.26 MWh × $60.
+
+Shipping: 1.65 express orders a year × $100,000. Holding: spares ×
+$75,000.
+****
+
+With RAPTOR Studio's ordering, two spares are cheapest. With a supplier
+who ships against every failure, one spare (about $151,000) and two
+($161,000) are nearly tied. Two spares win at a 10 % holding rate, and
+they protect far better if the lead time grows: at 26 weeks, one spare
+costs about $258,000 a year and two about $195,000.
+
+Recommend two spares: the answer holds when the data are wrong. They cost
+$1 million to buy and save about $160,000 a year against waiting and
+$87,000 against express shipping. The SE of each turbine availability is
+worth less than $3,000 a year, so the ranking is not noise.
+
+=== What the exact solver says
+
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. Click *Compute*.
+
+The solver refuses the model: block Gearbox_01 uses a spare pool, and
+spare pools are simulation-only.
+
+. Click *Ignore spares and compute*.
+
+The *Availability* card shows *0.9925*: the farm with a spare always on
+the shelf (<<ch-exact>>), the same as WindFarm1. The exact solver gives
+the upper limit; only the simulation gives the waiting.
+
+=== Running out for good
+
+Suppose the turbine maker stops building T01's gearbox, and the farm makes
+a last-time buy of one spare. Model it as a pool that is never refilled:
+
+. Select *Data → Spare Pools…*.
+. Click *Add*.
+. Set *Pool name* to **LastBuy_T01**.
+. Set *Initial stock* to **1**.
+. Untick *Routine ordering (RSO)*. Leave the other two ordering boxes
+  unticked.
+. Click *Apply*.
+. Click *Close*.
+. Select Gearbox_01 in T01.
+. In the *Inspector*, on the *Spares* tab, set *Pool* to *LastBuy_T01*.
+
+Press kbd:[F5]. In the *Event Log*, type **Gearbox_01** in *Filter*.
+Lines like these appear:
+
+----
+95393.11   Block  Gearbox_01  Failed     Operating_time=95393.111223
+95393.11   Block  Gearbox_01  Repairing  No_resources_used
+95606.29   Block  Gearbox_01  Repaired   MaintTime=213.183411
+174178.59  Block  Gearbox_01  Failed     Operating_time=78572.299340
+174178.59  Block  Gearbox_01  Sparing    No_spare_in_stock-LastBuy_T01
+174178.59  Block  Gearbox_01  Done       No_spares
+----
+
+The first failure uses the spare. The second finds the shelf empty, and
+the block is *Done* with the reason *No_spares*: T01 stays failed to the
+end of the run, here its last 1,000 hours. The farm, which needs 9 of 12,
+runs on. A *Custom stock* shelf with no ordering ends the same way.
+
+When you have finished, set Gearbox_01's *Pool* back to *Gearboxes*. The
+copy is then the two-spare farm again.
+
+NOTE: The *Type* *None — repair in place* also ends in *Done No_spares*
+at the first failure: the block is not repaired. For a part that is
+repaired without a spare, use *Infinite spares*.
 
 .Limits of this model
 [NOTE]
 ====
-This truck's three tanks are a private, fixed shelf — no restocking,
-no lead time, no competition with any other truck for the same
-propane supplier. Real fleets usually share a warehouse, and a bad
-week (a festival season, a supplier strike) can starve every truck at
-once — a shared-cause risk this Custom-sparing model cannot see by
-design. Pooled sparing (several blocks drawing from one restocked
-pool, mentioned above) starts to capture that; a full supply-chain
-study would model the restocking lead time explicitly too.
+* *RAPTOR Studio's stock-level rule.* An order is placed when a spare
+  leaves the shelf, not when a failure finds it empty. With one spare this
+  makes the wait longer than real one-for-one ordering, and it can change
+  the decision: price one spare by hand too.
+* *Repairable gearboxes.* Real failed gearboxes are often refurbished and
+  put back on the shelf. Then the time on order is the refurbishment
+  turnaround, not the supplier's lead time.
+* *Independent failures and fixed lead times.* The gearboxes fail
+  independently, and every order takes exactly 16 weeks. A batch defect,
+  or a supplier that stops or slows, brings failures together and makes
+  orders late; two spares are then not enough.
+* *ESO with SLO.* With both ticked, the stock can climb above the order
+  level.
+* *The pool table counts from hour 0.* In this version the *Spare pools*
+  table on the *Sparing* tab (*New spares*, *Delays*, *Avg stock*) does
+  not restart at *Statistics from*. Read the turbines' availability and
+  the *Spare use* table instead.
+* *Cranes and crews are not modelled here.* Each change also needs a
+  crane and a crew. Here they are ready on the day the gearbox arrives.
+* *Time, not energy*, as in <<ch-repair>>: the turbine-hour is valued at
+  the average wind. A gearbox that waits through the windy winter costs
+  more.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |A Custom-spare block has Stock = 5. How many repairs can it
-survive before its next failure is fatal?
-|2 |Why did reliability come out 0.00 instead of "small"?
-|3 |Which chapter-5 metric would you watch to argue for a bigger
-shelf?
-|===
+. From no spare to two spares, each turbine gains about 0.039 of its
+  year, but the farm's 9-of-12 availability changes by only about 0.003.
+  Why is the farm's availability a poor guide to the value of the
+  spares?
+. Ridgeway, the 12-turbine farm on the next hill, uses the same gearbox.
+  The two owners agree to share one store. How many shared spares give
+  each turbine the same protection as two spares at each farm? Use the
+  Poisson law.
+. The supplier warns that the lead time can grow to **26 weeks** (4,368
+  hours). With two spares, about how many hours a year does each turbine
+  wait?
+. *In the tool:* a buyer suggests ordering two gearboxes at a time, when
+  the shelf is empty, to save on freight. Predict: better or worse than
+  one for one? Then, in your two-spare copy:
+.. Select *Data → Spare Pools…*.
+.. Select *Gearboxes*.
+.. Set *Order level* to **0**.
+.. Set *Order quantity* to **2**.
+.. Click *Apply*.
+.. Click *Close*.
+.. Press kbd:[F5] and read the turbines' *AoMean* in the *Report Text*
+   tab.
+.. Set *Order level* back to **1** and *Order quantity* back to **1**.
+.. Click *Apply*, then click *Close*.
 
 .Answers
 [%collapsible]
 ====
-. Five repairs — the sixth failure finds an empty shelf.
-. Because with mean tank life 200 h and only 4 tanks (the installed
-   one plus Stock 3), the truck almost surely dies before hour 1000 —
-   no trial survives, so the reliability count is exactly zero.
-. Availability — or downtime per run. The shelf size changes how long
-   the truck runs per season, which is availability's job; reliability
-   stays pinned at 0 either way.
+. It counts the farm as up while 9 turbines run, so a turbine that waits
+  for a gearbox hardly changes it. The energy is lost turbine by turbine:
+  read each turbine's availability, or the energy, which a later chapter
+  measures directly.
+. Three. For 24 turbines, 3.4 failures a year × 2,688 ÷ 8,760 = 1.04
+  orders are on the way. P(N ≥ 3) = 0.088, against 0.096 for two spares at
+  one farm. It still holds at 1.8 failures a year a farm (0.101 against
+  0.106). Pooling saves one spare: $75,000 a year. A shared store works
+  only if a gearbox can reach either farm in hours, not weeks.
+. About 50 hours. On order: 1.7 × 4,368 ÷ 8,760 = 0.85. P(N ≥ 2) = 0.21,
+  and on average 0.068 turbines wait, × 8,760 ÷ 12 = 50 hours. The
+  simulation gives about 0.984 (SE about 0.0004), or 48 hours. Two spares
+  are still the cheapest: a third would save about 40 hours a turbine,
+  about $36,000 a year, for $75,000.
+. Worse: about 0.984 (SE about 0.0002), against 0.988, or about 30 more
+  hours a turbine a year. The pool orders nothing until the shelf is
+  empty, so for a while the farm owns only one spare. The stock also
+  creeps above two: in the *Spare pools* table, *Max stock* is about 3.1.
 ====
 
-=== Exercise
+=== Going further: optimise spares
 
-The supplier offers a bulk deal: Stock 3 → 6. Before simulating,
-estimate the expected season end time by hand (four more failures ×
-mean 200 h). Then set Stock = 6 in the Data Tables and run 100 trials.
-Did availability rise the way you predicted?
+RAPTOR Studio can search for the cheapest stock that meets an availability
+target. In your two-spare copy:
 
-.Answer
-[%collapsible]
-====
-Hand estimate says the season should stretch to roughly
-(1 + 6) × 200 ≈ 1300–1400 h, past the mission end, so availability
-should jump toward ~0.95+. At 100 trials you should see about 0.95
-with failures per run around 3–3.5 and few or no
-"No_spares" endings left.
-====
+. Select *Analyse → Spares…* (in the *Optimise* group). The *Optimise
+  spares* window opens.
+. Set *Goal* to *Cheapest that meets the target*.
+. Set *Availability* to **99.2**.
+. Set *Trials* to **200**.
+. Click *Run*. On 8 cores it takes about 1.5 minutes.
+
+The optimiser starts from the Poisson model that you used above and
+simulates each stock level with paired runs. A level meets the target only
+when its lower 95 % bound does. The table lists *Stock*, *Holding cost*,
+*Availability* and *Lower bound*, with today's stock in the first row.
+*Apply* writes the chosen stock into the pool.
+
+With 200 trials, no stock meets 99.2 %. The best, *Gearboxes 3*, gives
+99.28 % with a lower bound of 99.19 %, and the search stops at 7 spares.
+With 1,000 trials it recommends *Gearboxes 2*: 99.29 %, lower bound
+99.25 %. Read the result with care:
+
+* The target is the system's availability: here the farm's 9 of 12. With
+  infinite spares the farm reaches only 0.9923, so 99.2 % is at its
+  ceiling, and the farm's number cannot pick the stock.
+* The optimiser changes only *Initial stock*, not *Order level*, so a
+  stock of 3 with level 1 is not three spares reordered one for one. Read
+  rows above your order level + 1 with care. The row *Gearboxes 0* shows
+  0, because an empty SLO pool never orders.
+* *Holding cost* is the stock × *Spare purchase cost*: the money on the
+  shelf, not a cost a year.
+
+Use the optimiser to find the candidates, then price them in turbine-hours
+and money as you did above. From the command line, on your copy (here
+`MyWindFarm2.rbds`):
+
+[source,bash]
+----
+raptor optimise spares MyWindFarm2.rbds --target "system.ao>=0.992" -n 200 -j 8
+raptor analytic MyWindFarm2.rbds --mode availability --ignore spares
+----
+
+An assistant can use the MCP tools `manage_spare_pools`,
+`configure_sparing` and `optimise_spares` (<<ch-mcp>>).
 
 === What you learned
 
-* Sparing types say where repair parts come from.
-* Custom spares are a countdown: each repair spends one.
-* Exhaustion is permanent — a logistics failure, not a repair failure.
+* A spare pool is one shelf for many blocks; with no ordering, an empty
+  shelf stops a block for good (*Done No_spares*).
+* With an empty shelf, the wait is failures a year × lead time; with
+  spares, the Poisson law gives the chance of a stock-out.
+* Emergency shipping shortens each wait; spares reordered one for one
+  remove almost all of it.
+* Value spares turbine by turbine, in hours, MWh and money, with the
+  holding cost: two spares, at about $161,000 a year, beat waiting at
+  $323,000.
 
-Next chapter: spares that are not parts on a shelf, but whole machines
-waiting switched-off in the dark.
+Next chapter: spares that are not parts on a shelf but whole machines that
+wait, switched off, to take over.

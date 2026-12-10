@@ -626,3 +626,73 @@ t3 += (f'<rect x="{lx-10}" y="{ly-14}" width="300" height="72" fill="#fffdf7" st
 t3 += (f'<text x="{W/2}" y="34" text-anchor="middle" font-size="18" font-weight="bold" '
        f'fill="{INK}">Turbine1: the first year is the best year (1,000 turbines)</text>')
 svg("turbine-honeymoon.svg", t3)
+
+
+# ------------------------------------------------------- pool-timeline.svg
+# ch-sparing: a shared pool of two spare gearboxes with one-for-one
+# stock-level ordering (order level 1, quantity 1, 16 weeks), drawn as the
+# engine plays it. An illustration, not a run: T05 takes a spare at week 4
+# (order A), T11 at week 10 (order B, the shelf is now empty); T03 fails at
+# week 15 and waits. Order A arrives at week 20 and goes to T03, and only
+# then is order C placed (RAPTOR's stock-level order is placed when a
+# spare leaves the shelf). B refills the shelf at week 26, C at week 36.
+PW, PH = 900, 420
+WK0, WK1 = 0, 44
+px0, px1 = 90, 860
+
+
+def wx(week):
+    return px0 + (week - WK0) / (WK1 - WK0) * (px1 - px0)
+
+
+ORDER_COLOUR, FAIL_COLOUR, WAIT_FILL = "#257de0", "#c0392b", "#fadbd8"
+t4 = (f'<text x="{PW/2}" y="32" text-anchor="middle" font-size="18" font-weight="bold" '
+      f'fill="{INK}">Two spare gearboxes, 16-week orders, as RAPTOR Studio places them</text>')
+# order bars
+for row, (label, start) in enumerate((("order A", 4), ("order B", 10), ("order C", 20))):
+    y = 62 + row * 30
+    t4 += (f'<rect x="{wx(start):.1f}" y="{y}" width="{wx(start + 16) - wx(start):.1f}" '
+           f'height="18" rx="4" fill="{ORDER_COLOUR}" fill-opacity="0.18" stroke="{ORDER_COLOUR}"/>'
+           + small(wx(start) + 8, y + 13, f"{label}: placed week {start}, arrives week {start + 16}",
+                   "start", size=12))
+# failures
+fy = 185
+t4 += small(px0 - 12, fy + 4, "failures", "end", size=12)
+for week, name, note in ((4, "T05", "takes a spare"), (10, "T11", "takes the last"),
+                         (15, "T03", "finds none")):
+    x = wx(week)
+    t4 += (f'<path d="M{x:.1f},{fy - 9} L{x + 9:.1f},{fy + 7} L{x - 9:.1f},{fy + 7} Z" '
+           f'fill="{FAIL_COLOUR}"/>' + small(x, fy + 24, name, size=12)
+           + small(x, fy + 38, note, fill=AX, size=11))
+# stock step line
+sy0, sy1 = 360, 250          # stock 0 and stock 2
+
+def sy(stock):
+    return sy0 - stock / 2 * (sy0 - sy1)
+
+
+t4 += (f'<rect x="{wx(15):.1f}" y="{sy1 - 6}" width="{wx(20) - wx(15):.1f}" '
+       f'height="{sy0 - sy1 + 6}" fill="{WAIT_FILL}"/>')
+t4 += small((wx(15) + wx(20)) / 2, sy1 - 12, "T03 waits 5 weeks", fill="#7b241c", size=12)
+for s in (0, 1, 2):
+    t4 += (f'<line x1="{px0}" y1="{sy(s):.1f}" x2="{px1}" y2="{sy(s):.1f}" stroke="#e4e1d8"/>'
+           + small(px0 - 8, sy(s) + 4, str(s), "end", fill=AX, size=12))
+t4 += (f'<text x="{px0 - 48}" y="{(sy0 + sy1) / 2}" text-anchor="middle" font-size="13" '
+       f'fill="{INK}" transform="rotate(-90 {px0 - 48} {(sy0 + sy1) / 2})">on the shelf</text>')
+steps = [(0, 2), (4, 1), (10, 0), (26, 1), (36, 2), (WK1, 2)]
+pts = []
+for (w0, s0), (w1, _s1) in zip(steps, steps[1:]):
+    pts += [f"{wx(w0):.1f},{sy(s0):.1f}", f"{wx(w1):.1f},{sy(s0):.1f}"]
+t4 += ('<polyline points="' + " ".join(pts) + '" fill="none" stroke="#00b894" stroke-width="2.6"/>')
+t4 += small(wx(20) - 4, sy(0) + 18, "A arrives: it goes to T03, and order C is placed",
+            "end", size=11, fill=AX)
+for week in (26, 36):
+    t4 += small(wx(week) + 4, sy(0) + 18, "B arrives" if week == 26 else "C arrives",
+                "start", size=11, fill=AX)
+# week axis
+t4 += f'<line x1="{px0}" y1="{sy0 + 26}" x2="{px1}" y2="{sy0 + 26}" stroke="{AX}" stroke-width="1.2"/>'
+for week in range(0, WK1 + 1, 4):
+    t4 += (f'<line x1="{wx(week):.1f}" y1="{sy0 + 26}" x2="{wx(week):.1f}" y2="{sy0 + 31}" stroke="{AX}"/>'
+           + small(wx(week), sy0 + 44, str(week), fill=AX, size=11))
+t4 += small((px0 + px1) / 2, sy0 + 58, "weeks", size=12)
+svg("pool-timeline.svg", t4, PW, PH + 20)

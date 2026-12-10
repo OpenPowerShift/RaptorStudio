@@ -376,6 +376,47 @@ def windfarm1() -> dict:
             "nodes": nodes, "hierarchies": hiers, "links": links}
 
 
+# ------------------------------------------------------------ WindFarm2
+# ch-sparing: WindFarm1 with the wait for a gearbox. The 12 gearboxes draw
+# on one spare pool, Gearboxes, shared by the farm. Today the farm holds no
+# spare gearbox: a failure orders one (RAPTOR's emergency order, placed
+# when a failure finds the pool empty) at the supplier's normal 16 weeks
+# (2,688 h) and no surcharge. The stock-level order (one-for-one
+# replacement, 16 weeks) is filled in but off: the chapter's reader ticks
+# it when the farm holds spares. A gearbox costs $500,000.
+#
+# Run: 20 years with Statistics from 10 years (ch-transients), so the
+# answer is the long run, after the first gearbox wave. Weak Link analysis
+# is on for the Hierarchy table (each turbine's availability); the event
+# log is kept for the first run only (a 20-year farm log is large).
+# Hand check: 1.7 gearbox failures a year x 2,688 h = 4,570 turbine-hours
+# waiting a year, 381 h a turbine: 0.989 - 0.043 = 0.946.
+GEARBOX_LEAD = 2688        # 16 weeks
+
+
+def windfarm2() -> dict:
+    spec = windfarm1()
+    spec["name"] = "WindFarm2"
+    spec["system"] = {**_system(1000, 20 * YEAR), "start_stats": 10 * YEAR,
+                      "currency": "$"}
+    spec["experiment"] = {"analyses": ["weak"],
+                          "recording": {"event_log": True,
+                                        "event_log_all_runs": False,
+                                        "event_log_runs": 1}}
+    for block in spec["blocks"]:
+        if block["name"].startswith("Gearbox_"):
+            block["sparing_type"] = "Pooled"
+            block["spare_pool"] = "Gearboxes"
+    spec["spare_pools"] = [{
+        "name": "Gearboxes", "stock": 0,
+        "eso": 1, "emer_time": GEARBOX_LEAD, "emer_ship_cost": 0,
+        "slo": 0, "level": 1, "quantity": 1, "slo_time": GEARBOX_LEAD,
+        "rso": 0, "new_spares": 1, "arrive_every": YEAR,
+        "spare_cost": 500000,
+    }]
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -504,7 +545,8 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Gauge4Sealed": gauge4_sealed,
           "GaugeUpper": gauge_upper, "GaugeNet1": gauge_net1,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
-          "Turbine1": turbine1, "WindFarm1": windfarm1}
+          "Turbine1": turbine1, "WindFarm1": windfarm1,
+          "WindFarm2": windfarm2}
 
 def main(names: list[str]) -> None:
     for name in names or list(MODELS):

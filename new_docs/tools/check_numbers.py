@@ -34,8 +34,17 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # An optional seventh field is a dict of run-setting overrides, for a
 # number the chapter gets by changing the Run panel or the Inspector
 # rather than from a file of its own (ch-transients):
-#   {"length": hours, "stats_start": hours, "start_age": {block: hours}}
+#   {"length": hours, "stats_start": hours, "start_age": {block: hours},
+#    "pool": {pool name: {column: value}}}
 # They change the loaded copy only, as the reader's Save As copy does.
+# "pool" takes the spare pool's file columns (Stock, ESO, EmerTime, SLO,
+# Level, Quan, SLOTime, ...), as the reader's Spare Pools window does
+# (ch-sparing).
+#
+# Besides the SUMMARY metrics, the metric "Hierarchy_Availability" is the
+# mean of the hierarchies' AoMean column in the Hierarchy Availability
+# table (Weak Link analysis on): in the wind farm, the average turbine
+# availability (ch-sparing).
 #
 # The run-count override matters: several tutorial files ship with a
 # small trial count (a teaching default) while README.md's quoted number
@@ -109,6 +118,15 @@ REGISTRY = [
     ("Turbine1.rbds", "Availability", 0.9905, 0.0005, None, "ch-transients Q7: service contract years 3 to 12 (Statistics from 17,520 h, run 105,120 h), 1 core 0.9905, SEM 0.00009", {"length": 105120, "stats_start": 17520}),
     ("Turbine1.rbds", "Availability", 0.9952, 0.0003, 10000, "ch-transients Q2: one year, 10,000 runs, 1 core 0.9952, SEM 0.00005", None),
     ("WindFarm1.rbds", "Availability", 0.9924, 0.001, 200, "ch-transients: farm, Statistics from 10 years, run 20 years; 1000 runs 1 core 0.9923, SEM 0.0002 (quoted about 0.992; exact 0.9925); the gate uses 200 runs, 0.9924, SEM 0.0005", {"length": 175200, "stats_start": 87600}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9489, 0.001, 200, "ch-sparing: no spare, 16-week order per failure; mean of T01-T12 AoMean; 1000 runs 1 core 0.94873, SE 0.00019 (quoted about 0.949; hand 0.946, or 0.948 with 1.6 failures a year); gate 200 runs 0.9489", None),
+    ("WindFarm2.rbds", "Availability", 0.9899, 0.002, 200, "ch-sparing: farm card, no spare; 1000 runs 1 core 0.9896, SEM 0.00027 (quoted about 0.990); gate 200 runs 0.9899", None),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9791, 0.001, 200, "ch-sparing: emergency shipping 672 h; 1000 runs 1 core 0.97897, SE 0.00006 (quoted about 0.979, 91 h; hand 92 h); gate 200 runs 0.9791", {"pool": {"Gearboxes": {"EmerTime": 672}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9726, 0.0015, 200, "ch-sparing: 1 spare, SLO level 0; 1000 runs 1 core 0.97279, SE 0.00034 (quoted about 0.973, 146 h; Poisson 84 h, RAPTOR's order rule); gate 200 runs 0.9726", {"pool": {"Gearboxes": {"Stock": 1, "ESO": 0, "SLO": 1, "Level": 0, "Quan": 1, "SLOTime": 2688}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9876, 0.001, 200, "ch-sparing: 2 spares, one for one (level 1); 1000 runs 1 core 0.98796, SE 0.00007 (quoted about 0.988, 13 h; Poisson 13 h); gate 200 runs 0.9876", {"pool": {"Gearboxes": {"Stock": 2, "ESO": 0, "SLO": 1, "Level": 1, "Quan": 1, "SLOTime": 2688}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9893, 0.0005, 200, "ch-sparing: 3 spares, one for one (level 2); 1000 runs 1 core 0.98925, SE 0.00003 (quoted about 0.989, about 1 h; Poisson 2 h); gate 200 runs 0.9893", {"pool": {"Gearboxes": {"Stock": 3, "ESO": 0, "SLO": 1, "Level": 2, "Quan": 1, "SLOTime": 2688}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9844, 0.001, 200, "ch-sparing Q4: 2 spares ordered two at a time (level 0, quantity 2); 1000 runs 1 core 0.9844, SE 0.0001 (quoted about 0.984); gate 200 runs 0.9844", {"pool": {"Gearboxes": {"Stock": 2, "ESO": 0, "SLO": 1, "Level": 0, "Quan": 2, "SLOTime": 2688}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9840, 0.001, 200, "ch-sparing Q3: 2 spares, 26-week lead (SLOTime 4368); 1000 runs 1 core 0.98386, SE 0.00017 (quoted about 0.984, 48 h; Poisson 50 h); gate 200 runs 0.9840", {"pool": {"Gearboxes": {"Stock": 2, "ESO": 0, "SLO": 1, "Level": 1, "Quan": 1, "SLOTime": 4368}}}),
+    ("WindFarm2.rbds", "Hierarchy_Availability", 0.9894, 0.0005, 200, "ch-sparing: baseline with (in effect) infinite spares, stock 50 one for one; 1000 runs 1 core 0.98940, SE 0.00003 (quoted 0.9894; exact 0.9893); gate 200 runs 0.9894", {"pool": {"Gearboxes": {"Stock": 50, "ESO": 0, "SLO": 1, "Level": 49, "Quan": 1, "SLOTime": 2688}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -146,6 +164,12 @@ def _apply_overrides(f, overrides):
         row["TermCondition"] = f"{float(overrides['length']):.6f}"
     if "stats_start" in overrides:
         row["StartStats"] = f"{float(overrides['stats_start']):.6f}"
+    pools = {row.get("PoolName"): row
+             for row in getattr(f.sections.get("SPARE_POOL_DATA"), "rows", [])}
+    for name, columns in overrides.get("pool", {}).items():
+        if name not in pools:
+            raise KeyError(f"no spare pool named {name}")
+        pools[name].update({key: str(value) for key, value in columns.items()})
     ages = dict(overrides.get("start_age", {}))
     for block in f.sections["BLOCK_DATA"].rows:
         if block.get("blockName") in ages:
@@ -202,6 +226,9 @@ def run_summary(path, runs_override=None, overrides=None):
             summary[name] = float(parts[mean_col].lstrip(">"))
         except (IndexError, ValueError):
             continue
+    hier = _hierarchy_availability(final)
+    if hier is not None:
+        summary["Hierarchy_Availability"] = hier
     # Scalar report rows: "Grand_Total  2861934.21" and friends sit after
     # the tables, not in ***SUMMARY***. Two-token rows only, so table
     # headers and section titles are ignored.
@@ -214,6 +241,24 @@ def run_summary(path, runs_override=None, overrides=None):
         except ValueError:
             continue
     return summary
+
+
+def _hierarchy_availability(final):
+    """Mean of the AoMean column of the Hierarchy Availability_Data table,
+    or None when the report has no HIERARCHY_ANALYSIS section."""
+    try:
+        start = final.index("HIERARCHY_ANALYSIS")
+    except ValueError:
+        return None
+    lines = final[start:]
+    head = next(i for i, ln in enumerate(lines) if ln.startswith("Availability_Data"))
+    values = []
+    for ln in lines[head + 2:]:
+        parts = ln.split()
+        if not parts:
+            break
+        values.append(float(parts[2]))
+    return sum(values) / len(values) if values else None
 
 
 def check_one(entry):
