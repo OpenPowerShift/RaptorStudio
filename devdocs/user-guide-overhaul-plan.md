@@ -369,3 +369,34 @@ Phase 3 only).
   - A future uncertainty/sensitivity chapter for doubt in the data
     (parameter uncertainty, not simulation noise).
   - The new_docs/README Layout section is stale (chapter and model counts).
+
+- 2026-12-10: ch-sparing (`ch07-sparing.adoc`) rewritten around WindFarm2
+  (WindFarm1 with the 12 gearboxes on one pool; 16-week lead; 20 years,
+  Statistics from 10) after writing, training and reliability reviews.
+  Wait 0.949, express 0.979, 1/2/3 spares 0.973 / 0.988 / 0.989 (turbine
+  mean, 1,000 runs). Decision: 2 spares (≈ $161k a year against $323k for
+  waiting), on robustness: with real one-for-one ordering one spare
+  (≈ $151k, by hand) is nearly tied, but loses at 10 % holding and at a
+  26-week lead ($258k against $195k). The last-time buy is a pool with no
+  ordering (Done "No_spares"); ch-capstone-line's taco-truck references
+  reworded. Promise: ch-sparing and ch05-repair say "cranes and crews come
+  later"; ch-crews must model the crane, crews and weather for WindFarm.
+  Code follow-ups (not fixed in the docs PR):
+  - (a) `kickoff.py` ~998–1000: TimeSim/FailSim *Statistics from* calls
+    `cascade.reset_all_statistics`, not `self._reset_all_statistics`, so
+    spare pool (and resource, custom) statistics are not reset;
+    `pool.py`'s `mean_stock` also divides by the whole run length.
+  - (b) The sparing type label "None — repair in place"
+    (`inspector_block_mixin.py:432`, `inspector.py:917`, locale files) is
+    wrong: the block is Done "No_spares" at its first failure and stays
+    failed.
+  - (c) `optimise spares` varies only the pool's stock, not its SLO order
+    level, so stock 3 with level 1 is not three spares one for one; and
+    stock 0 under SLO only gives availability 0 (an empty SLO pool never
+    orders).
+  - (d) ESO with SLO lets the stock creep above the order level (Raptor 7
+    behaviour; propose an Advisor warning). The SLO rule (order only when a
+    spare is handed to a block) is also Raptor 7 behaviour.
+  - ProdLine0's Custom blocks still get emergency orders (24 h) although
+    ch-capstone-line's table says ESO is off; that chapter needs a check.
+  - `raptor/gui/examples.py` still offers TacoTruck1 and Laundromat1.

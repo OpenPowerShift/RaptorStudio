@@ -17,7 +17,7 @@
 *** xref:user-guide-modelling:ch05-repair.adoc[The Wind Farm's First Year]
 *** xref:user-guide-modelling:ch-transients.adoc[The Commissioning Honeymoon]
 ** xref:user-guide-operations:index.adoc[Operations and systems]
-*** xref:user-guide-operations:ch07-sparing.adoc[Sparing: The Taco Truck's Propane Shelf]
+*** xref:user-guide-operations:ch07-sparing.adoc[Gearboxes Don't Come Next Day]
 *** xref:user-guide-operations:ch08-standby.adoc[Cold Standby: The Bakery's Second Oven]
 *** xref:user-guide-operations:ch09-preventive.adoc[Preventive Maintenance: The Careful Commuter]
 *** xref:user-guide-operations:ch10-hierarchy.adoc[Hierarchies: The Delivery Van, Tidied Up]

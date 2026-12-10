@@ -214,8 +214,8 @@ often is not always the part that matters most.
 If you guessed 99.5 %, you were right for this model. Real turbines usually
 reach about 97 %. The difference is the time that this model leaves out:
 waiting for a spare part, for a crane, for a technician who is busy at
-another turbine, or for the wind to drop. <<ch-sparing>>
-adds spares and repair crews. A model with only the hands-on repair time gives an upper
+another turbine, or for the wind to drop. <<ch-sparing>> adds the wait
+for spares; cranes and crews come later. A model with only the hands-on repair time gives an upper
 limit.
 
 === Part 2: the farm
