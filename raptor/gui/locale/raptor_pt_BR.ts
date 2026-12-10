@@ -3313,8 +3313,12 @@
       <translation>Copiar hierarquia</translation>
     </message>
     <message>
-      <source>Delete hierarchy</source>
-      <translation>Excluir hierarquia</translation>
+      <source>Delete hierarchy and contents</source>
+      <translation>Excluir hierarquia e conteúdo</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy (keep contents)</source>
+      <translation>Dissolver hierarquia (manter conteúdo)</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>

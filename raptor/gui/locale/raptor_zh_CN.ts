@@ -3313,8 +3313,12 @@
       <translation>复制层级</translation>
     </message>
     <message>
-      <source>Delete hierarchy</source>
-      <translation>删除层级</translation>
+      <source>Delete hierarchy and contents</source>
+      <translation>删除层次结构及其内容</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy (keep contents)</source>
+      <translation>解散层次结构（保留内容）</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
