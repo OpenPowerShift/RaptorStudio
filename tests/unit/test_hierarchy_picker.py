@@ -128,6 +128,25 @@ def test_the_home_button_follows_the_picker(qapp):
     assert picker.is_home() and not button.isEnabled()
 
 
+def test_the_tree_picker_keeps_paths_and_details(qapp):
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+    picker = HierarchyTreePicker(home_data=None)
+    picker.set_hierarchies([
+        {"id": 1, "name": "Outer", "path": ["Outer"], "parent": 0,
+         "detail": "2 elements"},
+        {"id": 2, "name": "Inner", "path": ["Outer", "Inner"], "parent": 1,
+         "detail": "3 elements"},
+    ])
+    assert picker.itemText(0) == "Whole model"
+    assert picker.itemText(1) == "Outer"
+    assert picker.itemText(2) == "Outer / Inner"
+    assert picker.count() == 3
+    picker.setCurrentIndex(picker.findData(2))
+    assert picker.currentData() == 2 and picker.currentText() == "Outer / Inner"
+    picker.go_home()
+    assert picker.currentData() is None and picker.is_home()
+
+
 def test_the_home_icon_is_redrawn_when_the_theme_changes(qapp):
     """Drawn once in the light theme's text colour, it was dark on dark
     after switching to the dark theme."""

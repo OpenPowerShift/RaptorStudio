@@ -55,6 +55,8 @@ COMPARE = "compare"
 
 
 def _share_text(row: dict[str, Any]) -> str:
+    if row.get("detail") not in (None, ""):
+        return str(row["detail"])
     mean = (row.get("dtci") or {}).get("mean")
     if mean is None:
         return ""
@@ -69,9 +71,13 @@ class HierarchyTreePopup(QFrame):
     #: The compare set changed (ids in the order they were ticked).
     compare_chosen = Signal(list)
 
-    def __init__(self, mode: str, parent: QWidget | None = None) -> None:  # noqa: PLR0915
+    def __init__(  # noqa: PLR0915, PLR0913
+            self, mode: str, parent: QWidget | None = None, *,
+            home_text: str = "System", home_data: Any = 0) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
         self.mode = mode
+        self.home_text = home_text
+        self.home_data = home_data
         self.setObjectName("HierarchyTreePopup")
         self.setFrameShape(QFrame.Shape.StyledPanel)
         self._items: dict[int, QTreeWidgetItem] = {}
@@ -191,8 +197,8 @@ class HierarchyTreePopup(QFrame):
             root = self.tree.invisibleRootItem()
             self._system_item = None
             if self.mode == SCOPE:
-                item = QTreeWidgetItem(root, [i18n.tr("System"), ""])
-                item.setData(0, _REF, 0)
+                item = QTreeWidgetItem(root, [i18n.tr(self.home_text), ""])
+                item.setData(0, _REF, int(self.home_data or 0))
                 item.setData(0, _PATH, "")
                 self._system_item = item
             for row in self._rows:

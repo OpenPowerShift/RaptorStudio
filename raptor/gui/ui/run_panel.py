@@ -36,6 +36,8 @@ same shape `InspectorDock` uses — rather than reaching into MainWindow.
 """
 from __future__ import annotations
 
+from typing import Any
+
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
@@ -286,8 +288,8 @@ class RunPanel(QWidget):
         selector's amber outline and the box title instead of extra rows
         that would push Trials below the fold.
         """
-        from raptor.gui.widgets.hierarchy_picker import HierarchyPicker
-        self._scope = HierarchyPicker()
+        from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+        self._scope = HierarchyTreePicker()
         self._scope.setToolTip(
             "Run the whole model, or one hierarchy on its own. A hierarchy "
             "run is isolated: its input is assumed always available and "
@@ -1240,14 +1242,16 @@ class RunPanel(QWidget):
     def experiment(self) -> dict:
         return rx.normalise(self._exp)
 
-    def set_hierarchies(self, rows: list[tuple[int, str]]) -> None:
+    def set_hierarchies(self, rows: list[Any]) -> None:
         """Fill the model-scope selector without changing the user's pick.
 
-        `rows` is (hierarchy id, indented display path), already ordered by
-        the owner. A hierarchy that disappeared (undo, delete, another
-        model) falls back to Whole model.
+        `rows` is (hierarchy id, display path) tuples or dicts with
+        id/name/path/parent/detail, already ordered by the owner. A
+        hierarchy that disappeared (undo, delete, another model) falls back
+        to Whole model.
         """
-        rows = [(int(h), str(label)) for h, label in rows]
+        rows = [dict(row) if isinstance(row, dict)
+                else (int(row[0]), str(row[1])) for row in rows]
         if rows == self._hierarchies:
             return
         self._hierarchies = rows
@@ -1288,9 +1292,9 @@ class RunPanel(QWidget):
         hierarchy = bool(self._scope_hid)
         self._scope_button.setVisible(hierarchy)
         self._scope_home.setEnabled(hierarchy and self._enabled)
-        from raptor.gui.widgets.hierarchy_picker import picker_style
         self._scope.setStyleSheet(
-            picker_style("border: 2px solid #b45309;" if hierarchy else ""))
+            "QToolButton { border: 2px solid #b45309; }"
+            if hierarchy else "")
         box = self._experiment_box
         box.setTitle("Experiment — one hierarchy, isolated"
                      if hierarchy else "Experiment")

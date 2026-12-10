@@ -285,6 +285,9 @@ run length, and a model that is not time-terminated asks for one), optional
 curve times, BX percentages, which extras to include, which
 simulation-only features to ignore and (when the model has them) which phase,
 standby and dependency treatment to use, then press **Compute** (or Enter).
+The **Hierarchy** control opens the same searchable hierarchy tree used by
+the Charts tab: each model level is shown in place, with its element count
+and any out-of-service state. **Whole model** returns to a system solve.
 **Cancel**, or closing the window, stops a solve within about half a second.
 
 Choosing a different mode, treatment or option clears the result ("Ready to

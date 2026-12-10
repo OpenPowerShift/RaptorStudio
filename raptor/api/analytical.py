@@ -576,11 +576,68 @@ def _scope_dict(model, scope) -> dict[str, Any]:
     }
 
 
-def scope_options(rbd) -> dict[str, Any]:
+def scope_options(rbd) -> dict[str, Any]:  # noqa: C901
     """What the model offers to ignore or choose: phase names, whether it has
     cold-standby nodes or dependencies. Lets a front end show only the
     controls that apply."""
     model = load_model(rbd)
+    hier_section = rbd.sections.get("HIERARCHY_DATA")
+    hier_rows = [r for r in (hier_section.rows if hier_section else [])
+                 if str(r.get("ID", "0")) != "0"]
+    by_id = {}
+    for row in hier_rows:
+        try:
+            by_id[int(float(row["ID"]))] = row
+        except (KeyError, TypeError, ValueError):
+            continue
+    counts: dict[int, int] = {}
+    for section, column in (("BLOCK_DATA", "ParentId"),
+                            ("EVENT_DATA", "ParentId"),
+                            ("NODE_DATA", "parent"),
+                            ("HIERARCHY_DATA", "Parent")):
+        sec = rbd.sections.get(section)
+        for row in (sec.rows if sec else []):
+            try:
+                parent = int(float(row.get(column, 0)))
+            except (TypeError, ValueError):
+                continue
+            if parent:
+                counts[parent] = counts.get(parent, 0) + 1
+    from raptor.core.fileio.out_of_service import states as _oos_states
+    out_state = _oos_states(rbd)
+
+    def path_of(hid: int) -> list[str]:
+        names: list[str] = []
+        seen: set[int] = set()
+        current = hid
+        while current and current not in seen:
+            seen.add(current)
+            row = by_id.get(current)
+            if row is None:
+                break
+            names.append(str(row.get("hierarchyName") or current))
+            try:
+                current = int(float(row.get("Parent", 0)))
+            except (TypeError, ValueError):
+                current = 0
+        return list(reversed(names))
+
+    hierarchies = []
+    for hid, row in sorted(by_id.items()):
+        detail = []
+        if counts.get(hid):
+            n = counts[hid]
+            detail.append(f"{n} element{'s' if n != 1 else ''}")
+        state = out_state.get(f"hier:{hid}")
+        if state:
+            detail.append(str(state))
+        hierarchies.append({
+            "id": hid,
+            "name": str(row.get("hierarchyName") or hid),
+            "path": path_of(hid),
+            "parent": int(float(row.get("Parent", 0) or 0)),
+            "detail": ", ".join(detail),
+        })
     return {
         "phases": [phase.phase_name or f"Phase {i}"
                    for i, phase in enumerate(model.phases, start=1)],
@@ -592,13 +649,7 @@ def scope_options(rbd) -> dict[str, Any]:
             or any(has_node_dependency(node)
                    for node in model.nodes_by_id.values())
         ),
-        "hierarchies": [
-            {"id": int(float(row["ID"])),
-             "name": str(row.get("hierarchyName") or row["ID"])}
-            for row in (rbd.sections.get("HIERARCHY_DATA").rows
-                        if rbd.sections.get("HIERARCHY_DATA") else [])
-            if str(row.get("ID", "0")) != "0"
-        ],
+        "hierarchies": hierarchies,
     }
 
 
