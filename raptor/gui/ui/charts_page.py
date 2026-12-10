@@ -2289,7 +2289,11 @@ class ChartsPage(QWidget):
             spec = charts.hops_frame(spec, self._hops_frame)
         self.chart.setMinimumHeight(self._chart_height(spec))
         self.chart.set_spec(self._marked(chart_i18n.translate_spec(spec)))
-        self.chart.setToolTip(spec.caption)
+        # The caption is already printed under the chart. Repeating it as the
+        # widget tooltip made it fight the per-mark tooltips (the bubble map's
+        # "Low right..." advice appeared over points whose own tooltip names
+        # their numbers), so the chart has no whole-widget tooltip.
+        self.chart.setToolTip("")
         self.stack.setCurrentWidget(self.chart_scroll)
 
     def _build_chart_spec(self, entry: _Entry, run: int, layout: str | None,

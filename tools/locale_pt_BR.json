@@ -3369,6 +3369,7 @@
   "lost flow → hierarchy → cause": "fluxo perdido → hierarquia → causa",
   "main cause": "causa principal",
   "manual": "manual",
+  "mean availability across the runs": "disponibilidade média entre as execuções",
   "mean cost per run, by element, largest first": "custo médio por execução, por elemento, do maior para o menor",
   "mean cumulative cost in each operating category": "custo acumulado médio em cada categoria operacional",
   "mean flow": "fluxo médio",

@@ -11729,6 +11729,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>使用可用性（+ 后勤保障、备件、班组）</translation>
     </message>
     <message>
+      <source>mean availability across the runs</source>
+      <translation>各次运行的平均可用性</translation>
+    </message>
+    <message>
       <source>Run-by-run shares are kept for a whole tag, not for a tag inside a hierarchy: choose the tag itself.</source>
       <translation>逐次运行占比按整个标签保存，而非层级内的标签：请选择标签本身。</translation>
     </message>
