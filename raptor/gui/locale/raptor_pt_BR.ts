@@ -4301,6 +4301,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Resultados descartados — o modelo foi editado</translation>
     </message>
     <message>
+      <source>The model was edited — the run was stopped because the edit could not be undone</source>
+      <translation>O modelo foi editado — a execução foi interrompida porque a edição não pôde ser desfeita</translation>
+    </message>
+    <message>
       <source>Edit undone — results kept</source>
       <translation>Edição desfeita — resultados mantidos</translation>
     </message>
@@ -7971,12 +7975,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>≈ {h} h {m} min restantes</translation>
     </message>
     <message>
-      <source>Carried your previous plot/report choices onto this model</source>
-      <translation>Suas escolhas anteriores de gráfico/relatório foram aplicadas a este modelo</translation>
-    </message>
-    <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>As configurações de execução ficam bloqueadas enquanto a execução está em andamento</translation>
+    </message>
+    <message>
+      <source>Carried your previous plot/report choices onto this model</source>
+      <translation>Suas escolhas anteriores de gráfico/relatório foram aplicadas a este modelo</translation>
     </message>
     <message>
       <source>Ready</source>

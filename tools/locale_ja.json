@@ -2664,6 +2664,7 @@
   "The model has no mission phases.": "モデルにミッションのフェーズがありません。",
   "The model holds no parts to export.": "モデルにエクスポートできる部品がありません。",
   "The model was edited while this ran, so these results are for the model as it was when you pressed Run. Run again for the current model.": "実行中にモデルが編集されたため、この結果は「実行」を押した時点のモデルのものです。現在のモデルについては、再度実行してください。",
+  "The model was edited — the run was stopped because the edit could not be undone": "モデルが編集されました — 編集を元に戻せないため実行を停止しました",
   "The model's tags and how many elements carry each. Selecting one edits its name, colour and description.": "モデルのタグと、各タグを持つ要素の数。タグを選択すると、その名前、色、説明を編集できます。",
   "The most nodes the solver's diagram may grow to before it gives up. The default suits almost every model. A higher limit needs more memory (shown alongside) and makes the solve, importance measures and curve slower. The largest limit offered is half of the memory free on this machine.": "ソルバの図が断念するまでに成長できる最大ノード数。既定値はほとんどのモデルに適しています。上限を高くすると、より多くのメモリが必要になり（横に表示されます）、求解、重要度指標、曲線の計算が遅くなります。提示される最大上限は、このマシンの空きメモリの半分です。",
   "The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.": "新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、「このモデル」▸ 表示単位、またはモデル自体のプロジェクト設定を使用してください。",

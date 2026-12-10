@@ -4301,6 +4301,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>结果已丢弃——模型已编辑</translation>
     </message>
     <message>
+      <source>The model was edited — the run was stopped because the edit could not be undone</source>
+      <translation>模型已被编辑——由于无法撤销该编辑，运行已停止</translation>
+    </message>
+    <message>
       <source>Edit undone — results kept</source>
       <translation>编辑已撤销——结果已保留</translation>
     </message>
@@ -7969,12 +7973,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>剩余约 {h} 小时 {m} 分钟</translation>
     </message>
     <message>
-      <source>Carried your previous plot/report choices onto this model</source>
-      <translation>已将之前的图表/报告选择沿用到此模型</translation>
-    </message>
-    <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>运行进行期间，运行设置被锁定</translation>
+    </message>
+    <message>
+      <source>Carried your previous plot/report choices onto this model</source>
+      <translation>已将之前的图表/报告选择沿用到此模型</translation>
     </message>
     <message>
       <source>Ready</source>
