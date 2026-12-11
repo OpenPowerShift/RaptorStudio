@@ -5923,6 +5923,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>依赖某个指定元素（主元素）：当该元素停机时，此元素进入空闲——不是故障，只是暂停，其自身的故障时钟停止——并在主元素恢复后从暂停处继续。</translation>
     </message>
     <message>
+      <source>Master block</source>
+      <translation>主块</translation>
+    </message>
+    <message>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
+      <translation>在画布上单击主块即可选择（Esc 取消）。上方的列表仍涵盖其他层级中的块。</translation>
+    </message>
+    <message>
       <source>No incoming links</source>
       <translation>无入向连接</translation>
     </message>

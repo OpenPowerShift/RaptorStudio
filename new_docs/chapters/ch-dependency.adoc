@@ -391,12 +391,11 @@ question 4 on purpose:
 . Select your copy of Gauge3.
 . Select Sat_Modem.
 . In the *Inspector*, select the *Deps* tab.
-. Select *Dependent on:*. RAPTOR Studio at once makes the block depend on
-  the first block in the list (Solar_Panel).
+. Select *Dependent on:*.
+. Select *Pick on canvas…*, then click *Cell_Modem* on the canvas. (The
+  list under *Dependent on:* still selects a block on another level.)
 . If the *Results on screen* window opens, select *Discard results &
   edit*.
-. Open the list under *Dependent on:*.
-. Select *Cell_Modem block - 006*.
 . If the Advisor is not open, select *Advisor* on the *View* tab.
 
 image::gauge3-advisor-warning.png[The Advisor warns: Backup depends on the unit it backs up, with the fix Remove the dependency]

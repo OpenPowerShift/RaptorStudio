@@ -18,8 +18,9 @@ from PySide6.QtWidgets import QAbstractItemView
 from typing import TYPE_CHECKING, Any, cast
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QLayout, QScrollArea, QLabel, QComboBox, QRadioButton, QButtonGroup, QTableWidget,
-    QTableWidgetItem,
+    QLayout, QScrollArea, QLabel, QComboBox, QRadioButton, QButtonGroup,
+    QHBoxLayout, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
+    QWidget,
 )
 
 from raptor.core.fileio.typed import system_config_from_row
@@ -66,6 +67,7 @@ class InspectorNodeMixin(_Base):
         _scroll_general: PySide6.QtWidgets.QScrollArea
         _scroll_repair: PySide6.QtWidgets.QScrollArea
         _tabs: PySide6.QtWidgets.QTabWidget
+        dependency_master_pick_requested: PySide6.QtCore.SignalInstance
         flow_cell_changed: PySide6.QtCore.SignalInstance
         link_standby_cell_changed: PySide6.QtCore.SignalInstance
         node_any_path_changed: PySide6.QtCore.SignalInstance
@@ -595,7 +597,7 @@ class InspectorNodeMixin(_Base):
 
     def _dependency_group(self, layout: QLayout | None, oid: int,
                           dependency_num: int, dep_type: str,
-                          emit=None):
+                          emit=None, kind: str = "node"):
         """Shared independent/locally-dependent/system-dependent/
         dependent-on-a-block master-element selector (Node/Block
         Properties Dependency tab -- not Hierarchy, see `show_hier`'s
@@ -679,7 +681,29 @@ class InspectorNodeMixin(_Base):
         # (findData below), so only the common independent case is lazy.
         if dependency_num > 0:
             fill_combo()
-        fl.addRow("", combo)
+        # The Inspector is narrow: let the combo take what is left after
+        # the pick button instead of sizing to the longest block name.
+        combo.setAccessibleName("Master block")
+        combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(8)
+        combo.setSizePolicy(QSizePolicy.Policy.Expanding,
+                            QSizePolicy.Policy.Fixed)
+        pick = QPushButton("Pick on canvas…")
+        pick.setToolTip(
+            "Choose the master block by clicking it on the canvas "
+            "(Esc cancels). The list above still covers blocks on other "
+            "levels.")
+        pick.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        pick.clicked.connect(
+            lambda _checked=False: self.dependency_master_pick_requested.emit(
+                kind, oid))
+        row = QWidget()
+        row_layout = QHBoxLayout(row)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.addWidget(combo, 1)
+        row_layout.addWidget(pick)
+        fl.addRow("", row)
 
         def populate() -> None:
             if dependency_num == -1:
