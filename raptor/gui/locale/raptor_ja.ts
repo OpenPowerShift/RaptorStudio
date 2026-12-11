@@ -3333,16 +3333,16 @@
       <translation>テキストを編集…</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>並列に複製</translation>
-    </message>
-    <message>
       <source>Move routing point</source>
       <translation>経路点を移動</translation>
     </message>
     <message>
       <source>Keeps the element's data; only runs and studies see the change, and every result says so.</source>
       <translation>要素のデータは保持されます。変更は実行とスタディにのみ反映され、すべての結果にその旨が示されます。</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>並列に複製</translation>
     </message>
     <message>
       <source>Collapse Selection</source>

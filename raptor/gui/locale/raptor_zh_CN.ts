@@ -3333,16 +3333,16 @@
       <translation>编辑文本…</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>并联创建副本</translation>
-    </message>
-    <message>
       <source>Move routing point</source>
       <translation>移动路径点</translation>
     </message>
     <message>
       <source>Keeps the element's data; only runs and studies see the change, and every result says so.</source>
       <translation>保留元素的数据；只有运行和研究才会看到更改，且每个结果都会注明这一点。</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>并联创建副本</translation>
     </message>
     <message>
       <source>Collapse Selection</source>
