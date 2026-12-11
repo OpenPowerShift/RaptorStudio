@@ -298,7 +298,13 @@ def test_studies_follow_the_seed(win):
 def test_all_blocks_gives_every_block_a_pair_in_one_undo_step(
         win, monkeypatch):
     from raptor.gui.ui import dialogs
-    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+    asked = []
+
+    def ask(_parent, _title, text, **kwargs):
+        asked.append(text)
+        return True
+
+    monkeypatch.setattr(dialogs, "question_box", ask)
     view = win._diagram_dock.view
     before = {bid: (b.fail_stream, b.repair_stream)
               for bid, b in view.blocks.items()}
@@ -307,6 +313,20 @@ def test_all_blocks_gives_every_block_a_pair_in_one_undo_step(
     flat = [s for pair in after for s in pair]
     assert all(0 < s <= osx.MAX_INDEPENDENT for s in flat)
     assert len(flat) == len(set(flat))
+    # #460: the confirmation states the work and the pair count.
+    assert "3 block(s) will change" in asked[0]
+    assert "49 stream pairs" in asked[0]
+    assert "every changing block to have its own" in asked[0]
+
+    # A second run has nothing to do: no question, no undo step.
+    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: pytest.fail(
+        "asked although every block already has separate streams"))
+    stack_count = view._stack.count()
+    win._give_blocks_own_streams()
+    assert win._statusbar.currentMessage() == (
+        "Every block already has separate random streams")
+    assert view._stack.count() == stack_count
+
     view._stack.undo()
     assert {bid: (b.fail_stream, b.repair_stream)
             for bid, b in view.blocks.items()} == before
@@ -327,8 +347,13 @@ def test_all_hierarchies_separates_every_block_in_one_undo_step(
             / "golden" / "HierarchyExample" / "input.rbd")
     w = MainWindow()
     w._load_into_app(load_rbd(str(path)), "hier.rbd")
-    monkeypatch.setattr(dialogs, "question_box_with_check",
-                        lambda *a, **k: (True, True))
+    asked = []
+
+    def ask(_parent, _title, text, **kwargs):
+        asked.append(text)
+        return True, True
+
+    monkeypatch.setattr(dialogs, "question_box_with_check", ask)
     rows = w._rbd.sections["BLOCK_DATA"].rows
     before = {int(float(r["ID"])): (r.get("FStream"), r.get("RStream"))
               for r in rows if int(float(r.get("ID") or 0))}
@@ -345,9 +370,52 @@ def test_all_hierarchies_separates_every_block_in_one_undo_step(
                for f, r in after.values())
     # One user action, one undo step, covers every level.
     assert w._diagram_dock.view._stack.count() == stack_before + 1
+    # #460: the confirmation states both scopes and the sharing count.
+    assert "13 block(s) change" in asked[0]
+    assert "3 hierarchy level(s)" in asked[0]
+    assert "49 stream pairs" in asked[0]
+    assert "On this level only:" in asked[0]
+
+    # Nothing left to do anywhere: no question, no extra undo step.
+    monkeypatch.setattr(dialogs, "question_box_with_check",
+                        lambda *a, **k: pytest.fail(
+                            "asked although every block already has streams"))
+    w._give_blocks_own_streams()
+    assert w._statusbar.currentMessage() == (
+        "Every block already has separate random streams")
+    assert w._diagram_dock.view._stack.count() == stack_before + 1
+
     w._diagram_dock.view._stack.undo()
     assert {int(float(r["ID"])): (r["FStream"], r["RStream"])
             for r in rows if int(float(r.get("ID") or 0))} == before
+    w._dirty = False
+    w.close()
+
+
+@pytest.mark.gui
+def test_the_confirmation_counts_blocks_that_share_a_pair(monkeypatch):
+    """#460: past the 49 pairs the dialog must say how many will share."""
+    from pathlib import Path
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui import dialogs
+    from raptor.gui.ui.main_window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    path = (Path(__file__).resolve().parents[1]
+            / "golden" / "LadL8CEvents" / "input.rbd")
+    w = MainWindow()
+    w._load_into_app(load_rbd(str(path)), "large.rbd")
+    asked = []
+
+    def ask(_parent, _title, text, **kwargs):
+        asked.append(text)
+        return True, True
+
+    monkeypatch.setattr(dialogs, "question_box_with_check", ask)
+    w._give_blocks_own_streams()
+    assert "56 block(s) change, 7 sharing a pair" in asked[0]
+    assert "49 stream pairs" in asked[0]
+    assert "7 block(s) share a stream pair" in w._statusbar.currentMessage()
     w._dirty = False
     w.close()
 
