@@ -146,8 +146,9 @@ def _confirmation_text(level_count: int, level_reused: int, pairs: int, *,
                    ", enough for every changing block to have its own")
         lines.append(f"{level_count} block(s) will change; there are "
                      f"{pairs} stream pairs{sharing}.")
-    lines += ["", "Results will change and will no longer match Raptor 7's. "
-              "Undo puts the streams back."]
+    lines += ["", "Results will change and will no longer match the model's "
+              "previous numbers. The saved assignment is ordinary block "
+              "data, so Raptor 7 reproduces it. Undo puts the streams back."]
     return "\n".join(lines)
 
 

@@ -317,6 +317,8 @@ def test_all_blocks_gives_every_block_a_pair_in_one_undo_step(
     assert "3 block(s) will change" in asked[0]
     assert "49 stream pairs" in asked[0]
     assert "every changing block to have its own" in asked[0]
+    assert "previous numbers" in asked[0]
+    assert "Raptor 7 reproduces it" in asked[0]
 
     # A second run has nothing to do: no question, no undo step.
     monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: pytest.fail(
