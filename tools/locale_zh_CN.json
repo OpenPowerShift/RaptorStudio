@@ -3127,6 +3127,7 @@
   "lost flow → cause": "损失流量 → 原因",
   "lost flow → hierarchy → cause": "损失流量 → 层级 → 原因",
   "main cause": "主要原因",
+  "mean availability across the runs": "各次运行的平均可用性",
   "mean cost per run, by element, largest first": "每次运行的平均成本，按元素划分，从大到小",
   "mean cumulative cost in each operating category": "各运营类别中的平均累计成本",
   "mean flow": "平均流量",

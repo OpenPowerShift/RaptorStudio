@@ -180,6 +180,7 @@ SOURCES: tuple[str, ...] = (
     "ends. Export \u25b8 Save the recorded plot rows keeps every row.",
     "Inherent (repair only)", "Achieved (+ planned maintenance)",
     "Operational (+ logistics, spares, crews)",
+    "mean availability across the runs",
     # why a chart cannot show a tag (`ChartsPage._limit_for_tags`)
     "Run-by-run shares are kept for a whole tag, not for a tag inside a "
     "hierarchy: choose the tag itself.",

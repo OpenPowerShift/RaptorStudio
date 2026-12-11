@@ -11731,6 +11731,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Operacional (+ logística, sobressalentes, equipes)</translation>
     </message>
     <message>
+      <source>mean availability across the runs</source>
+      <translation>disponibilidade média entre as execuções</translation>
+    </message>
+    <message>
       <source>Run-by-run shares are kept for a whole tag, not for a tag inside a hierarchy: choose the tag itself.</source>
       <translation>As parcelas execução a execução são guardadas para uma etiqueta inteira, não para uma etiqueta dentro de uma hierarquia: escolha a própria etiqueta.</translation>
     </message>

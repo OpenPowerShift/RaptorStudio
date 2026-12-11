@@ -3111,6 +3111,7 @@
   "lost flow → cause": "損失フロー → 原因",
   "lost flow → hierarchy → cause": "損失フロー → 階層 → 原因",
   "main cause": "主な原因",
+  "mean availability across the runs": "各実行の平均可用性",
   "mean cost per run, by element, largest first": "実行あたりの平均コスト、要素別、大きい順",
   "mean cumulative cost in each operating category": "各運用カテゴリの平均累積コスト",
   "mean flow": "平均フロー",

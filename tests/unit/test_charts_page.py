@@ -99,6 +99,18 @@ def test_the_list_offers_every_chart_and_greys_what_the_run_lacks(qapp):
     assert "Cost</b> under Run panel" in page.missing_text.text()
 
 
+def test_the_chart_does_not_repeat_its_caption_as_a_widget_tooltip(qapp):
+    """The caption is printed under the plot. Repeating it as the whole
+    widget's tooltip competed with the per-mark tooltips (and said nothing
+    a reader could not already see)."""
+    page = ChartsPage()
+    page.set_inputs(per_run=_inputs()[0], attribution=_inputs()[1],
+                    units="hours", run_id="r_1")
+    page.select("frequency-duration")
+    assert page.selected_spec().caption
+    assert page.chart.toolTip() == ""
+
+
 def test_the_capacity_axis_presets_frame_the_drawn_range(qapp):
     page = ChartsPage()
     page.set_inputs(per_run=_inputs()[0], units="hours")

@@ -11731,6 +11731,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>運用可用性（+ ロジスティクス、予備品、修復班）</translation>
     </message>
     <message>
+      <source>mean availability across the runs</source>
+      <translation>各実行の平均可用性</translation>
+    </message>
+    <message>
       <source>Run-by-run shares are kept for a whole tag, not for a tag inside a hierarchy: choose the tag itself.</source>
       <translation>実行ごとの割合は、階層内のタグではなくタグ全体に対して保持されます。タグ自体を選択してください。</translation>
     </message>

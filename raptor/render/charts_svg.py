@@ -54,6 +54,12 @@ class _CauseColours(Mapping[str, str]):
     def __getitem__(self, cause: str) -> str:
         return _palette.colour(cause)
 
+    def __contains__(self, cause: object) -> bool:
+        # Mapping's default would call __getitem__, which falls back to
+        # "other" and therefore claims every string is a known cause. An
+        # unknown key must still fall back to Other in `_cause_fill`.
+        return cause in _palette.colours()
+
     def __iter__(self):
         return iter(_palette.colours())
 
