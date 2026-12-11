@@ -564,6 +564,33 @@ def test_rate_values_are_computed_from_their_expressions():
     assert float(_block(rbd, "Utility_Grid")["FParam1"]) == 1000.0
 
 
+def test_old_formula_keys_are_migrated_on_load(tmp_path):
+    """#523: files written before the key fix held `block:N:Param2#1`; the
+    reader rewrites them to the Inspector's `PreLDTParam2` and propagates."""
+    from raptor.api.build import build_from_spec
+    from raptor.core.fileio.rbds import save_rbds
+    rbd = build_from_spec({
+        "rates": [{"name": "Crews", "expr": "12"}],
+        "blocks": [{"name": "A", "pre_ldt_dist": 1,
+                    "pre_ldt_params": [0, "@Crews", 0]}],
+        "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
+    })
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if r.get("blockName") == "A")
+    bid = row["ID"]
+    rbd.formulas = {f"block:{bid}:Param2#1": {"rate": "Crews",
+                                              "value": 12.0}}
+    path = tmp_path / "old.rbds"
+    save_rbds(rbd, str(path))
+    back = load_rbds(str(path))
+    assert f"block:{bid}:PreLDTParam2" in back.formulas
+    assert f"block:{bid}:Param2#1" not in back.formulas
+    row = next(r for r in back.sections["BLOCK_DATA"].rows
+               if r.get("blockName") == "A")
+    assert float(row["Param2#1"]) == 12.0
+
+
 def test_a_rbd_export_recomputes_the_counts_raptor_7_trusts(tmp_path):
     """A link added after loading left the node's `n` stale; Raptor 7
     crashes on a node whose `n` disagrees with its links."""

@@ -30,6 +30,7 @@ from raptor.api.workspace import Workspace
 # import is safe and keeps one shared BuildError class.
 from raptor.api.build import BuildError
 from raptor.core.expr_eval import RATE_NAME_RE
+from raptor.core.fileio.rbds import formula_column
 
 
 # ---------------------------------------------------------------------------
@@ -555,19 +556,6 @@ _KIND_SECTION = {"block": "BLOCK_DATA", "node": "NODE_DATA",
                  "event": "EVENT_DATA", "link": "LINK_DATA",
                  "system": "SYSTEM_DATA"}
 
-#: The Inspector keys a block's PM / pre- / post-LDT parameters by a
-#: prefix of its own ("block:3:PMParam1"); the file's columns are
-#: "Param1#3" / "Param1#1" / "Param1#2".
-_PREFIXED_PARAMS = {"PMParam": "#3", "PreLDTParam": "#1", "PostLDTParam": "#2"}
-
-
-def _formula_column(col: str) -> str:
-    for prefix, suffix in _PREFIXED_PARAMS.items():
-        if col.startswith(prefix) and col[len(prefix):].isdigit():
-            return f"Param{col[len(prefix):]}{suffix}"
-    return col
-
-
 def _recompute_rates(rates: list[dict]) -> None:
     """Each rate's value from its expression, repeated until nothing moves
     (a rate may name one defined after it). A cycle stops after
@@ -620,7 +608,7 @@ def propagate_rates(rbd: Any) -> int:
             value = resolve_value(text, rates)
         except (BuildError, ValueError, TypeError):
             continue
-        column = _formula_column(col)
+        column = formula_column(col)
         row = next((r for r in sec.rows
                     if kind == "system" or str(r.get("ID")) == elem), None)
         if row is None or column not in row:

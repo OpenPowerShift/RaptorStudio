@@ -70,6 +70,35 @@ def test_requirements_are_checked_for_base_and_each_scenario(tmp_path):
     assert comparison.requirements[0]["scenarios"]["Same"] == "met"
 
 
+def test_the_variance_cut_names_every_metric_it_reports():
+    """#523: one availability number was read as the reliability cut too."""
+    from raptor.api.scenarios.runner import Comparison, comparison_lines
+    comparison = Comparison(
+        trials=10, seed=1, base={}, rows=[{
+            "name": "S", "changes": (),
+            "metrics": {
+                "availability": {
+                    "value": {"mean": 0.9},
+                    "delta": {"mean": 0.01, "sem": 0.001}},
+                "reliability": {
+                    "value": {"mean": 0.8},
+                    "delta": {"mean": -0.02, "sem": 0.002}},
+            }}], variance_reduction={"availability": 0.972,
+                                     "reliability": 0.94})
+    text = "\n".join(comparison_lines(comparison))
+    assert "97.2 % (availability)" in text
+    assert "94 % (reliability)" in text
+    one = Comparison(
+        trials=10, seed=1, base={}, rows=[{
+            "name": "S", "changes": (),
+            "metrics": {"availability": {
+                "value": {"mean": 0.9},
+                "delta": {"mean": 0.01, "sem": 0.001}}}}],
+        variance_reduction={"availability": 0.972})
+    assert ("Pairing cut the variance by 97.2 % (availability)."
+            in "\n".join(comparison_lines(one)))
+
+
 def test_the_caption_says_when_several_scenarios_were_tried(tmp_path):
     ws, mid = _workspace(tmp_path)
     comparison = compare(

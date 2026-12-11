@@ -1322,11 +1322,13 @@ async def recommend_changes(
 
 
 def _what_if_markdown(comparison: Any) -> str:
+    from raptor.api.scenarios.runner import variance_cut_line
     row = comparison.rows[0] if comparison.rows else {}
     if row.get("error"):
         return f"The scenario did not run: {row['error']}"
     lines = ["| Metric | Base | Scenario | Change | P(better) |",
              "|---|---|---|---|---|"]
+    shown: list[str] = []
     for key in ("availability", "reliability", "mtbde", "mdt",
                 "capacity_weighted_availability", "lost_flow"):
         metric = (row.get("metrics") or {}).get(key)
@@ -1341,6 +1343,7 @@ def _what_if_markdown(comparison: Any) -> str:
                else (lambda v: f"{v:,.6g}"))
         if delta is None:
             continue
+        shown.append(key)
         change = (f"{100 * delta:+.3g} pts" if fraction
                   else f"{delta:+,.6g}")
         if sem:
@@ -1351,9 +1354,9 @@ def _what_if_markdown(comparison: Any) -> str:
                      f"{change} | {tail} |")
     lines.append("")
     lines.append(comparison.caption)
-    cut = (comparison.variance_reduction or {}).get("availability")
-    if cut is not None:
-        lines.append(f"Pairing cut the variance by {pct(cut)}.")
+    cut_line = variance_cut_line(comparison, shown)
+    if cut_line:
+        lines.append(cut_line)
     return "\n".join(lines)
 
 

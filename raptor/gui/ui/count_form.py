@@ -78,17 +78,19 @@ class CountForm(QDialog):
 
 def redundancy_form(parent: QWidget | None, title: str, *, count_label: str,
                     count_default: int, count_max: int, already: int = 0,
-                    intro: str = "") -> CountForm:
+                    k_default: int = 1, intro: str = "") -> CountForm:
     """A form asking how many blocks (`count`) and how many must work (`k`).
 
     `already` blocks exist besides the new ones (Duplicate in Parallel keeps
-    the original), so the group is `count + already` wide."""
+    the original), so the group is `count + already` wide. `k_default` is
+    the current k of a group being extended; Duplicate in Parallel prefills
+    it with a reused join's own k so leaving the form alone keeps that k."""
     form = CountForm(parent, title, intro)
     count = form.int_field("count", count_label, count_default, 1, count_max)
     k_label = QLabel()
     k = QSpinBox()
-    k.setRange(1, count_default + already)
-    k.setValue(1)
+    k.setRange(1, max(k_default, count_default + already))
+    k.setValue(k_default)
     form._form.addRow(k_label, k)
     form._fields["k"] = k
     hint = form.note()

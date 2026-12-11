@@ -318,6 +318,54 @@ def test_duplicate_in_parallel_honours_a_chosen_k(qapp):
     assert view.nodes[join].good_paths == 2
 
 
+def _wide_parallel_spec(branches: int = 6, k: int = 5) -> dict:
+    names = [f"P{i}" for i in range(branches)]
+    return {
+        "name": "WideParallel",
+        "blocks": [{"name": name} for name in names],
+        "nodes": [{"id": 1, "name": "Start", "type": 1},
+                  {"id": 2, "name": "Split", "type": 2, "k": 1},
+                  {"id": 3, "name": "Join", "type": 2, "k": k},
+                  {"id": 4, "name": "End", "type": 3}],
+        "links": ([{"from": "Start", "to": "Split"}]
+                  + [{"from": "Split", "to": name} for name in names]
+                  + [{"from": name, "to": "Join"} for name in names]
+                  + [{"from": "Join", "to": "End"}]),
+        "system": {"term_condition": 100, "num_runs": 1},
+    }
+
+
+def test_duplicate_in_parallel_form_keeps_a_reused_join_k(qapp, monkeypatch):
+    """#523: duplicating one motor of a 5-of-6 node twice gave 1-of-8,
+    because the form's default k=1 was pushed onto the reused join."""
+    view = _view(build_from_spec(_wide_parallel_spec()))
+    item = _block_item(view, "P0")
+    join = view._item_links(item)[1][0]._to._node_id
+    item.setSelected(True)
+    seen: dict = {}
+
+    def fake(parent, title, **kw):
+        seen.update(kw)
+        return (2, kw["k_default"])          # the user leaves k alone
+
+    monkeypatch.setattr("raptor.gui.ui.count_form.ask_redundancy", fake)
+    assert len(view.duplicate_parallel_form()) == 2
+    assert seen["already"] == 6 and seen["k_default"] == 5
+    assert view.nodes[join].good_paths == 5
+    assert _node_row(view, join)["n"] == "8"
+
+
+def test_duplicate_in_parallel_form_applies_a_changed_k(qapp, monkeypatch):
+    view = _view(build_from_spec(_wide_parallel_spec()))
+    item = _block_item(view, "P0")
+    join = view._item_links(item)[1][0]._to._node_id
+    item.setSelected(True)
+    monkeypatch.setattr("raptor.gui.ui.count_form.ask_redundancy",
+                        lambda *_a, **_k: (1, 4))
+    view.duplicate_parallel_form()
+    assert view.nodes[join].good_paths == 4
+
+
 def test_parallel_copies_do_not_overlap_on_a_blank_model(qapp):
     """User testing: on a Blank model (drawn at 8 px per model unit, not
     64) Duplicate in Parallel squeezed the group: the copies overlapped and

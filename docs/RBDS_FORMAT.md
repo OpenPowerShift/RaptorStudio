@@ -691,8 +691,12 @@ library (the GUI confirms first).
 
 The expression or rate behind a field, so reopening a model shows *why*
 a value is what it is and a rate change reaches every field that uses it.
-Keyed `"<kind>:<element id>:<legacy column>"` (for example
-`"block:5:FParam1"`).
+Keyed `"<kind>:<element id>:<field>"` (for example `"block:5:FParam1"`).
+A block's PM and pre-/post-LDT parameters use the Inspector's names
+(`PMParam1`, `PreLDTParam1`, `PostLDTParam1`) because those three share the
+file's `Param1#3` / `Param1#1` / `Param1#2` columns. Older files that keyed
+them by the raw column (`"block:7:Param2#1"`) are read and rewritten to the
+Inspector form.
 
 ```json
 "formulas": {

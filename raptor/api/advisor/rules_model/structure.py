@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from raptor.api.advisor import text
 from raptor.api.advisor.context import ModelContext
 from raptor.api.advisor.finding import Finding, Fix
 from raptor.api.advisor.registry import rule
@@ -11,9 +12,9 @@ END_NODE = 3
 
 
 def _reaction(b: dict) -> str:
-    parts = [(float(b.get("dep_idle") or 0), "idle"),
-             (float(b.get("dep_pm") or 0), "into maintenance"),
-             (float(b.get("dep_fail") or 0), "to fail")]
+    parts = [(float(b.get("dep_idle") or 0), "forced idle"),
+             (float(b.get("dep_pm") or 0), "sent into maintenance"),
+             (float(b.get("dep_fail") or 0), "forced to fail")]
     return max(parts)[1]
 
 
@@ -34,15 +35,28 @@ def defeated_redundancy(ctx: ModelContext) -> Iterable[Finding]:
                 continue
             a = ctx.block_by_id[master]
             node = group.node
+            if reacting >= 100:
+                tail = (f"when {a['name']} goes down, {b['name']} reacts every "
+                        f"time ({_reaction(b)}), so the pair gives no redundancy.")
+            else:
+                kept = text.fmt_pct(max(0.0, 100.0 - reacting) / 100.0)
+                share = text.fmt_pct(reacting / 100.0)
+                tail = (f"when {a['name']} goes down, {b['name']} reacts "
+                        f"{share} of the time (most often {_reaction(b)}), so "
+                        f"the pair keeps {kept} of its redundancy.")
             yield Finding(
                 rule="M-STR-002", severity="warning", category="redundancy",
                 title="Backup depends on the unit it backs up",
-                message=(f"{b['name']} backs up {a['name']} at {node['name']} but depends on "
-                         f"it: when {a['name']} goes down, {b['name']} is forced "
-                         f"{_reaction(b)}, so the pair gives no redundancy."),
-                why="A dependent block reacts when the element it follows goes down. "
-                    "If that element is the one it is meant to replace, the backup is "
-                    "unavailable exactly when it is needed.",
+                message=(f"{b['name']} backs up {a['name']} at {node['name']} "
+                         f"but depends on it: {tail}"),
+                why=("A dependent block reacts when the element it follows goes "
+                     "down. If that element is the one it is meant to replace, "
+                     "the backup is unavailable exactly when it is needed."
+                     if reacting >= 100 else
+                     "A dependent block reacts when the element it follows goes "
+                     "down. For the share of outages that passes through, the "
+                     "backup is unavailable exactly when it is needed; the rest "
+                     "of the time it stays independent."),
                 targets=(ctx.block_target(b, "dep_type"), ctx.block_target(a)),
                 evidence={"dependent": b["name"], "follows": a["name"],
                           "node": node["name"], "reacting_percent": reacting},

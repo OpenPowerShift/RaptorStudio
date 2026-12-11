@@ -3333,16 +3333,16 @@
       <translation>Editar texto…</translation>
     </message>
     <message>
-      <source>Duplicate in Parallel</source>
-      <translation>Duplicar em paralelo</translation>
-    </message>
-    <message>
       <source>Move routing point</source>
       <translation>Mover ponto de roteamento</translation>
     </message>
     <message>
       <source>Keeps the element's data; only runs and studies see the change, and every result says so.</source>
       <translation>Mantém os dados do elemento; somente execuções e estudos veem a mudança, e todo resultado informa isso.</translation>
+    </message>
+    <message>
+      <source>Duplicate in Parallel</source>
+      <translation>Duplicar em paralelo</translation>
     </message>
     <message>
       <source>Collapse Selection</source>

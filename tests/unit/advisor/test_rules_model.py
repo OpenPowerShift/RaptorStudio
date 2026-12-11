@@ -36,7 +36,8 @@ def _backup(dep_idle=100.0):
 
 def test_M_STR_002_fires(tmp_path):
     f = one(_backup(), "M-STR-002")
-    assert "B backs up A" in f.message and "idle" in f.message
+    assert "B backs up A" in f.message and "forced idle" in f.message
+    assert "no redundancy" in f.message
     assert f.targets[0].name == "B" and f.basis == "exact"
     after = apply_first_fix(tmp_path, _backup(), "M-STR-002")
     assert "M-STR-002" not in {x.rule for x in after}
@@ -49,6 +50,15 @@ def test_M_STR_002_fires(tmp_path):
     errors = [i for i in issues(ws.get(model_id).rbd) if i.severity == "error"]
     assert not errors, errors
     run(ws, model_id, num_runs=2)
+
+
+def test_M_STR_002_partial_dependency_keeps_the_rest_of_the_redundancy():
+    """#523: a backup that idles 10 % of the times its master fails is not
+    "no redundancy"."""
+    f = one(_backup(dep_idle=10.0), "M-STR-002")
+    assert "10 %" in f.message and "90 %" in f.message
+    assert "no redundancy" not in f.message
+    assert f.evidence["reacting_percent"] == 10.0
 
 
 def test_M_STR_002_silent():
@@ -232,6 +242,27 @@ def test_M_SPR_008_fires_and_is_silent():
     used = series_spec(block("A", sparing_type="Pooled", spare_pool="Seals"),
                        spare_pools=[{"name": "Seals", "stock": 500}])
     assert "M-SPR-008" not in rules_fired(used)
+
+
+def _ordering_pool(**more):
+    pool = {"name": "Seals", "stock": 5, "eso": 0, "emer_time": 24,
+            "slo": 0, "level": 2, "quantity": 2, "slo_time": 72, **more}
+    return series_spec(block("A", sparing_type="Pooled", spare_pool="Seals"),
+                       spare_pools=[pool])
+
+
+def test_M_SPR_009_warns_when_eso_and_slo_are_both_on():
+    """#523: the two order paths run independently; stock can creep above
+    the reorder level."""
+    f = one(_ordering_pool(eso=1, slo=1), "M-SPR-009")
+    assert f.severity == "warning" and f.basis == "exact"
+    assert "Seals" in f.message and "reorder level of 2" in f.message
+    assert f.evidence == {"reorder_level": 2, "order_quantity": 2}
+    assert "M-SPR-009" not in rules_fired(_ordering_pool(eso=1, slo=0))
+    assert "M-SPR-009" not in rules_fired(_ordering_pool(eso=0, slo=1))
+    custom = _own_stock(50, eso=1, emer_time=24, slo=1, level=2,
+                        quantity=2, slo_time=72)
+    assert "M-SPR-009" in rules_fired(custom)
 
 
 # ---- resources -----------------------------------------------------------------

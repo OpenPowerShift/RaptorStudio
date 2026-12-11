@@ -42,6 +42,7 @@ one exists, a fix. This page is the catalogue; the tutorial chapter
 | `M-SPR-006` | warning | Emergency order is slower than routine delivery | exact
 | `M-SPR-007` | warning | Reorder level at or above the starting stock | exact
 | `M-SPR-008` | advice | Spare pool not used | exact
+| `M-SPR-009` | warning | Emergency orders and stock-level reordering together | exact
 | `M-STR-002` | warning | Backup depends on the unit it backs up | exact
 | `M-STR-003` | advice | Parallel paths that are all required | exact
 | `M-VAL-000` | error | Model validation | exact

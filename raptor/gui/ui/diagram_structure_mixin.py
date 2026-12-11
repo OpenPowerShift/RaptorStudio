@@ -1996,6 +1996,60 @@ class StructureMixin(_Base):
             self._block_items[last].setSelected(True)
         return ids
 
+    def parallel_join(self) -> tuple[int, int] | None:
+        """(k, n) of the join node Duplicate in Parallel would reuse.
+
+        None when the selected block is not a single branch of a group whose
+        join is an ordinary node: that call creates a fresh join with k=1.
+        """
+        if self._rbd_ref is None:
+            return None
+        selected = [bid for bid, item in self._block_items.items()
+                    if item.isSelected() and bid != 0]
+        if len(selected) != 1:
+            return None
+        item = self._block_items.get(selected[0])
+        if item is None or self._parallel_refusal(
+                item, ("block", "Block", "Block")) is not None:
+            return None
+        _into, out_of = self._item_links(item)
+        if len(out_of) != 1:
+            return None
+        join = out_of[0]._to
+        if not self._is_regular_node(join):
+            return None
+        node = self.nodes.get(join._node_id)
+        if node is None:
+            return None
+        n = len(self._item_links(join)[0])
+        if n < 1:
+            return None
+        return (max(1, min(int(node.good_paths), n)), n)
+
+    def duplicate_parallel_form(self, parent: Any = None) -> list[int]:
+        """Duplicate in Parallel through its form, keeping a reused join's k.
+
+        The form starts at the join's own k (and at the group's real size);
+        leaving k there passes None, so `duplicate_parallel` keeps the join
+        rather than overwriting it with the form's default 1 (#523).
+        """
+        from raptor.gui.ui.count_form import ask_redundancy
+        join = self.parallel_join()
+        k_default, already = join if join is not None else (1, 1)
+        answer = ask_redundancy(
+            parent if parent is not None else self, "Duplicate in Parallel",
+            count_label="Copies to add:", count_default=1, count_max=50,
+            already=already, k_default=k_default,
+            intro="Copies of the selected block side by side with it, "
+                  "between the same neighbours.")
+        if answer is None:
+            return []
+        copies, picked = answer
+        k: int | None = picked
+        if join is not None and picked == k_default:
+            k = None
+        return self.duplicate_parallel(copies, k)
+
     def duplicate_parallel(self, copies: int = 1, k: int | None = None
                            ) -> list[int]:
         """Add `copies` copies of the one selected block in parallel.

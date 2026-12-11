@@ -252,3 +252,31 @@ def unused_pool(ctx: ModelContext) -> Iterable[Finding]:
                     "and names it.",
                 targets=(Target("pool", None, name),), basis="exact", impact=0.1,
                 doc="advisor.html#M-SPR-008")
+
+
+@rule("M-SPR-009", title="Emergency orders and stock-level reordering together",
+      category="spares", basis="exact", severity="warning")
+def emergency_above_level(ctx: ModelContext) -> Iterable[Finding]:
+    """ESO and SLO run independently, so neither caps the shelf at the level."""
+    for label, target, row in _ordering_rows(ctx):
+        if not (on(row.get("eso")) and on(row.get("slo"))):
+            continue
+        level = int(row.get("level") or 0)
+        quantity = int(row.get("quantity") or 0)
+        yield Finding(
+            rule="M-SPR-009", severity="warning", category="spares",
+            title="Emergency orders and stock-level reordering together",
+            message=(f"{label} uses emergency orders and stock-level "
+                     f"reordering together: an emergency spare can lift the "
+                     f"stock above the reorder level of {level}, and the "
+                     f"routine order placed at the level adds "
+                     f"{text.plural(quantity, 'spare')} on top."),
+            why="The two ordering paths run independently: an emergency "
+                "delivery does not lower the reorder level, and a "
+                "stock-level order is not cancelled by an emergency arrival. "
+                "The shelf can therefore hold more than the level that is "
+                "meant to cover the lead time, and emergency shipping is "
+                "paid for spares that routine reordering could have supplied.",
+            targets=(target,),
+            evidence={"reorder_level": level, "order_quantity": quantity},
+            basis="exact", impact=0.3, doc="advisor.html#M-SPR-009")

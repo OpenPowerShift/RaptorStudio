@@ -185,6 +185,30 @@ class TestWhatIf:
         assert result.is_error
         assert "did not run" in _text(result)
 
+    def test_markdown_names_each_metric_s_variance_cut(self):
+        """#523: the availability cut was shown as if it were reliability's."""
+        from raptor.api.scenarios.runner import Comparison
+        from raptor.mcp.tools_run import _what_if_markdown
+        comparison = Comparison(
+            trials=10, seed=1, base={}, rows=[{
+                "name": "S", "changes": (),
+                "metrics": {
+                    "availability": {
+                        "label": "Availability",
+                        "base": {"mean": 0.89},
+                        "value": {"mean": 0.9},
+                        "delta": {"mean": 0.01, "sem": 0.001}},
+                    "reliability": {
+                        "label": "Reliability",
+                        "base": {"mean": 0.82},
+                        "value": {"mean": 0.8},
+                        "delta": {"mean": -0.02, "sem": 0.002}},
+                }}], variance_reduction={"availability": 0.972,
+                                         "reliability": 0.94})
+        text = _what_if_markdown(comparison)
+        assert "97.2 % (availability)" in text
+        assert "94 % (reliability)" in text
+
 
 class TestRecommendChanges:
     def test_each_row_states_change_gain_cost_and_verdict(self, ws_with_motor):
