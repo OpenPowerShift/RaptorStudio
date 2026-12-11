@@ -332,6 +332,19 @@ def test_description_view_is_inert_and_only_opens_web_links(qapp, tmp_path, monk
     assert opened == ["https://example.org"]
 
 
+def test_a_history_link_asks_before_opening(qapp, tmp_path, monkeypatch):
+    """The panel routes a click through the shared confirmation (#459)."""
+    from PySide6.QtCore import QUrl
+    from raptor.gui.ui import history_description as hd
+    dialog, *_ = _described_dialog(tmp_path, "[web](https://example.org)")
+    dialog._list.setCurrentRow(2)             # the older version has it
+    seen = []
+    monkeypatch.setattr(hd, "confirm_open_link",
+                        lambda parent, url: seen.append(url.toString()))
+    dialog._desc.view.anchorClicked.emit(QUrl("https://example.org"))
+    assert seen == ["https://example.org"]
+
+
 def test_description_strings_are_translated_in_pt_br(qapp, tmp_path):
     from raptor.gui import i18n
     i18n.install(qapp, "pt_BR")
