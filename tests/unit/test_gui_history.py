@@ -314,7 +314,7 @@ def test_changing_selection_while_editing_asks_only_when_changed(
 
 def test_description_view_is_inert_and_only_opens_web_links(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QUrl
-    from raptor.gui.ui import history_description as hd
+    from raptor.gui.ui import external_links
     dialog, *_ = _described_dialog(
         tmp_path, "![x](http://example.invalid/a.png) "
                   "[web](https://example.org) [f](file:///etc/passwd) "
@@ -324,11 +324,11 @@ def test_description_view_is_inert_and_only_opens_web_links(qapp, tmp_path, monk
     assert view.loadResource(2, QUrl("http://example.invalid/a.png")) is None
     assert not view.openLinks() and not view.openExternalLinks()
     opened = []
-    monkeypatch.setattr(hd.QDesktopServices, "openUrl",
+    monkeypatch.setattr(external_links.QDesktopServices, "openUrl",
                         staticmethod(lambda u: opened.append(u.toString()) or True))
-    assert hd.open_link(QUrl("https://example.org"))
-    assert not hd.open_link(QUrl("file:///etc/passwd"))
-    assert not hd.open_link(QUrl("javascript:alert(1)"))
+    assert external_links.open_link(QUrl("https://example.org"))
+    assert not external_links.open_link(QUrl("file:///etc/passwd"))
+    assert not external_links.open_link(QUrl("javascript:alert(1)"))
     assert opened == ["https://example.org"]
 
 

@@ -136,6 +136,53 @@ def test_description_preview_renders_markdown(w):
         dlg.desc_preview.toHtml()
 
 
+def test_description_links_confirm_before_opening(w, monkeypatch):
+    """#459: a rate description is model text, so its link target is
+    shown and confirmed; local-file and script schemes are refused."""
+    from PySide6.QtCore import QUrl
+    from raptor.gui.ui import dialogs, external_links
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        assert not dlg.desc_preview.openLinks()
+        assert not dlg.desc_preview.openExternalLinks()
+        asked, opened = [], []
+        monkeypatch.setattr(
+            dialogs, "question_box",
+            lambda *a, **k: asked.append(a[2]) or False)
+        monkeypatch.setattr(
+            external_links.QDesktopServices, "openUrl",
+            staticmethod(lambda u: opened.append(u.toString()) or True))
+
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert asked and "https://example.org/run" in asked[0]
+        assert opened == []
+
+        monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert opened == ["https://example.org/run"]
+
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(QUrl("file:///etc/passwd"))
+        dlg.desc_preview.anchorClicked.emit(QUrl("javascript:alert(1)"))
+        assert asked == [] and opened == ["https://example.org/run"]
+    finally:
+        dlg.close()
+
+
+def test_description_preview_waits_for_the_typing_pause(w):
+    """#459 minor: do not restyle Markdown on every keystroke."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        dlg.desc_edit.setPlainText("**Highway**")
+        assert "Highway" not in dlg.desc_preview.toPlainText()
+        QTest.qWait(250)
+        assert "Highway" in dlg.desc_preview.toPlainText()
+    finally:
+        dlg.close()
+
+
 def test_duplicate_name_rejected(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._add_rate()
