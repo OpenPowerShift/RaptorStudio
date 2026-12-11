@@ -167,7 +167,7 @@ class RunMixin(_Base):
             panel.set_hierarchies([])
             return
         view = self._diagram_dock.view
-        rows: list[tuple[int, str]] = []
+        rows: list[dict] = []
         for hid in view.hiers:
             names: list[str] = []
             cur = hid
@@ -176,9 +176,13 @@ class RunMixin(_Base):
                 seen.add(cur)
                 names.append(view.hiers[cur].name or f"Hierarchy {cur}")
                 cur = view.hiers[cur].parent_id
-            rows.append((hid, "  " * (len(names) - 1) + " / ".join(
-                reversed(names))))
-        rows.sort(key=lambda r: r[1].lower())
+            rows.append({
+                "id": hid,
+                "name": view.hiers[hid].name or f"Hierarchy {hid}",
+                "path": list(reversed(names)),
+                "parent": view.hiers[hid].parent_id,
+            })
+        rows.sort(key=lambda r: "/".join(r["path"]).lower())
         panel.set_hierarchies(rows)
 
     def _on_run_scope_changed(self, hid: int) -> None:

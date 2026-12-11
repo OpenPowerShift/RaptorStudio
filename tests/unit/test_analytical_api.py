@@ -371,7 +371,10 @@ def test_one_hierarchy_can_be_solved_as_a_standalone_model():
     from raptor.core.fileio.rbd import load_rbd
     rbd = load_rbd(str(REPO / "tests/golden/HierarchyExample/input.rbd"))
     offered = scope_options(rbd)
-    assert {"id": 23, "name": "500path"} in offered["hierarchies"]
+    assert any(row["id"] == 23 and row["name"] == "500path"
+               for row in offered["hierarchies"])
+    row = next(row for row in offered["hierarchies"] if row["id"] == 23)
+    assert row["path"][-1] == "500path" and row["detail"]
     result = analyse_rbd(
         rbd, hierarchy=23, dependencies="up", ignore_repairs=True,
         ignore=("pm", "spares", "resources"), importance=False)
