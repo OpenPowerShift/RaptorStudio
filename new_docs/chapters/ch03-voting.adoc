@@ -1,5 +1,7 @@
 [[ch-voting]]
 == Five Motors of Six
+:stem: asciimath
+:page-mathjax: true
 
 *Time: about 45 minutes.*
 *New ideas: the k-of-n system and the degraded state.*
@@ -187,17 +189,19 @@ So R~arms~ = 0.998501 + 0.001498 = 0.9999991. The arms fail with a chance
 of only 0.0000009 a flight. That is about 15 × _q_^2^, because two arms
 can fail together in 15 ways (15 pairs).
 
-This is the *binomial formula*. For _n_ identical, independent parts of
-which _k_ must work:
+This is the *binomial formula*. For stem:[n] identical, independent parts
+of which stem:[k] must work:
 
-****
-R = sum, for _i_ from _k_ to _n_, of C(_n_, _i_) × _p_^_i_^ × _q_^(_n_−_i_)^
-****
+[stem]
+++++
+R = sum_(i=k)^n binom(n, i) p^i q^(n-i)
+++++
 
-C(_n_, _i_) is the number of ways to choose _i_ working parts from _n_.
-C(6, 6) = 1 and C(6, 5) = 6. Check the formula on the two cases that you
-know: with _k_ = _n_ it gives _p_^_n_^ (series), and with _k_ = 1 it gives
-1 − _q_^_n_^ (parallel).
+stem:[binom(n, i)] is the number of ways to choose stem:[i] working parts
+from stem:[n]. stem:[binom(6, 6) = 1] and stem:[binom(6, 5) = 6]. Check the
+formula on the two cases that you know: with stem:[k = n] it gives
+stem:[p^n] (series), and with stem:[k = 1] it gives stem:[1 - q^n]
+(parallel).
 
 The shared parts are in series with the arms. Their rates add to
 1/10,000 + 1/20,000 + 1/10,000 = 1/4,000 per hour, so
