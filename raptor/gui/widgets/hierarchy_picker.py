@@ -245,7 +245,12 @@ class HierarchyTreePicker(QWidget):
     def _sync_text(self) -> None:
         # A plain text-only QToolButton does not draw its arrow type on every
         # platform, so keep a visible affordance in the label itself.
-        self._button.setText(self.currentText() + "  ▾")
+        text = self.currentText()
+        self._button.setText(text + "  ▾")
+        # The Run panel is narrow enough to elide a deep path; the full path
+        # is still available on hover and to a screen reader.
+        self._button.setToolTip(text)
+        self._button.setAccessibleName(f"Hierarchy: {text}")
 
     def _open(self) -> None:
         from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup, SCOPE

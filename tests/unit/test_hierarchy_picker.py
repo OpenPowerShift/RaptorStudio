@@ -160,6 +160,8 @@ def test_reopening_the_tree_picker_shows_the_current_nested_hierarchy(qapp):
     current = picker._popup.tree.currentItem()
     assert current is not None and current.text(0) == "Inner"
     assert picker._button.text().endswith("▾")
+    assert picker._button.toolTip() == "Outer / Inner"
+    assert picker._button.accessibleName() == "Hierarchy: Outer / Inner"
     picker._popup.hide()
 
 
