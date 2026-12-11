@@ -162,6 +162,23 @@ def test_shape_caption_renders_inline_markdown(tmp_path):
                for s in spans)
 
 
+def test_shape_caption_keeps_literal_block_markers(tmp_path):
+    """A caption is not a text note: the canvas keeps `- ` and `# `."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect", text="- option one",
+                   x=0, y=0, w=200, h=40)
+    add_annotation(ws, mid, kind="rect", text="# Heading",
+                   x=0, y=60, w=200, h=40)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    texts = ["".join(s.text or "" for s in text.findall("svg:tspan", NS))
+             for text in group.findall(".//svg:text", NS)]
+    assert texts == ["- option one", "# Heading"]
+
+
 def test_drawing_does_not_load_qt():
     code = ("import sys; from raptor.core.fileio.rbd import load_rbd; "
             "from raptor.render.svg import render_svg; "

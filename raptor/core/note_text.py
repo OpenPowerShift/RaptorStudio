@@ -22,7 +22,8 @@ from collections.abc import Iterable
 #: before whitespace, as in CommonMark. That keeps arithmetic such as
 #: ``2 * 3 * 4`` literal (#461).
 _INLINE = re.compile(
-    r"(\*\*(?=\S).+?(?<=\S)\*\*|\*(?=\S).+?(?<=\S)\*|`[^`]+`)")
+    r"(\*\*(?=\S).+?(?<=\S)\*\*"
+    r"|(?<!\*)\*(?!\*)(?=\S).+?(?<=\S)\*(?!\*)|`[^`]+`)")
 
 #: Run shape: (visible text, bold, italic, code).
 Run = tuple[str, bool, bool, bool]
@@ -31,6 +32,11 @@ Run = tuple[str, bool, bool, bool]
 #: overflowing when the SVG has no font metrics to measure with.
 _NARROW = set("iljI.,:;!'|`()[]{}")
 _WIDE = set("MW@%&")
+#: Punctuation that is much wider than the Latin default in common UI
+#: fonts (and is East Asian "ambiguous").
+_WIDE_PUNCT = set("\u2014\u2013\u2026\u2022")
+#: Monospace runs are wider than the proportional default too.
+_CODE_WIDTH = 0.62
 
 
 def glyph_width(ch: str) -> float:
@@ -39,6 +45,10 @@ def glyph_width(ch: str) -> float:
         return 0.3
     if unicodedata.east_asian_width(ch) in ("W", "F"):
         return 1.0
+    if ch in _WIDE_PUNCT:
+        return 0.9
+    if unicodedata.east_asian_width(ch) == "A":
+        return 0.7
     if ch in _NARROW:
         return 0.3
     if ch in _WIDE:
@@ -57,19 +67,23 @@ def inline_runs(line: str) -> Iterable[Run]:
     """``(text, bold, italic, code)`` runs for a note line.
 
     Only the subset the canvas understands is recognised; unmatched
-    markers stay in the text.
+    markers stay in the text. The regex decides what is a run, so a
+    malformed ``** a**`` cannot be mistaken for bold by its delimiters.
     """
-    for part in _INLINE.split(line):
-        if not part:
-            continue
-        if part.startswith("**") and part.endswith("**") and len(part) > 4:
+    pos = 0
+    for match in _INLINE.finditer(line):
+        if match.start() > pos:
+            yield line[pos:match.start()], False, False, False
+        part = match.group(0)
+        if part.startswith("**"):
             yield part[2:-2], True, False, False
-        elif part.startswith("*") and part.endswith("*") and len(part) > 2:
+        elif part.startswith("*"):
             yield part[1:-1], False, True, False
-        elif part.startswith("`") and part.endswith("`") and len(part) > 2:
-            yield part[1:-1], False, False, True
         else:
-            yield part, False, False, False
+            yield part[1:-1], False, False, True
+        pos = match.end()
+    if pos < len(line):
+        yield line[pos:], False, False, False
 
 
 def _paragraph_tokens(line: str) -> list[Run]:
@@ -87,8 +101,16 @@ def _paragraph_tokens(line: str) -> list[Run]:
     return tokens
 
 
+def run_width(run: Run, font_size: float) -> float:
+    """Approximate one styled run's advance at *font_size* px."""
+    text, _bold, _italic, code = run
+    if code:
+        return len(text) * _CODE_WIDTH * float(font_size)
+    return text_width(text, font_size)
+
+
 def _runs_width(runs: Iterable[Run], font_size: float) -> float:
-    return sum(text_width(text, font_size) for text, *_ in runs)
+    return sum(run_width(run, font_size) for run in runs)
 
 
 def _merge(runs: list[Run]) -> list[Run]:
@@ -114,12 +136,42 @@ def _trim(runs: list[Run]) -> list[Run]:
     return _merge(out)
 
 
-def _split_word(word: str, width: float, font_size: float) -> list[str]:
+def _graphemes(text: str) -> list[str]:
+    """Split *text* at grapheme-cluster boundaries (an approximation).
+
+    Long unbroken words still have to break somewhere; breaking between a
+    base character and its combining mark, inside a ZWJ emoji or between a
+    regional-indicator pair renders a dotted circle or a half flag.
+    """
+    clusters: list[str] = []
+    regional = 0
+    previous_zwj = False
+    for ch in text:
+        combining = (unicodedata.combining(ch)
+                     or ch in ("\u200d", "\ufe0e", "\ufe0f", "\u20e3"))
+        modifier = "\U0001F3FB" <= ch <= "\U0001F3FF"
+        is_regional = "\U0001F1E6" <= ch <= "\U0001F1FF"
+        pair = regional == 1 and is_regional
+        if clusters and (combining or modifier or previous_zwj or pair):
+            clusters[-1] += ch
+            if pair:
+                regional = 2
+        else:
+            clusters.append(ch)
+            regional = 1 if is_regional else 0
+        previous_zwj = ch == "\u200d"
+    return clusters
+
+
+def _split_word(word: str, width: float, font_size: float,
+                code: bool = False) -> list[str]:
     """Split a word too wide for one line, keeping every character."""
     chunks: list[str] = []
     current = ""
-    for ch in word:
-        if current and text_width(current + ch, font_size) > width:
+    style: Run = (word, False, False, code)
+    for ch in _graphemes(word):
+        trial = (current + ch, *style[1:])
+        if current and run_width(trial, font_size) > width:
             chunks.append(current)
             current = ch
         else:
@@ -141,46 +193,64 @@ def _elide(text: str, width: float, font_size: float) -> list[Run]:
     return [(text + tail, False, False, False)] if text else [(tail, False, False, False)]
 
 
-def _wrap_paragraph(line: str, width: float, font_size: float) -> list[list[Run]]:
-    """Styled lines for one paragraph, wrapped to *width*."""
-    line = re.sub(r"^#{1,6}\s+", "", line.strip())
-    line = re.sub(r"^[-*+]\s+", "", line)
+def _append_word(out: list[list[Run]], current: list[Run], token: Run,
+                 width: float, font_size: float) -> list[Run]:
+    """Append one word to *current*, flushing/splitting when it will not fit."""
+    text, bold, italic, code = token
+    if run_width(token, font_size) > width:
+        if current:
+            out.append(_trim(current))
+            current = []
+        chunks = _split_word(text, width, font_size, code)
+        for chunk in chunks[:-1]:
+            out.append([(chunk, bold, italic, code)])
+        return [(chunks[-1], bold, italic, code)]
+    current.append(token)
+    return current
+
+
+def _wrap_paragraph(line: str, width: float, font_size: float,
+                    strip_block: bool = True) -> list[list[Run]]:
+    """Styled lines for one paragraph, wrapped to *width*.
+
+    *strip_block* removes Markdown heading/list markers, as a text note
+    does; a shape caption keeps them literal, as the canvas does.
+    """
+    if strip_block:
+        line = re.sub(r"^#{1,6}\s+", "", line.strip())
+        line = re.sub(r"^[-*+]\s+", "", line)
+    else:
+        line = line.rstrip()
     if not line:
         return [[]]
     out: list[list[Run]] = []
     current: list[Run] = []
     pending_space = False
     for token in _paragraph_tokens(line):
-        text, bold, italic, code = token
+        text = token[0]
         if text == " ":
             pending_space = bool(current)
             continue
         space = [(" ", False, False, False)] if pending_space else []
-        if current and _runs_width(current + space, font_size) + text_width(
-                text, font_size) > width:
+        if current and _runs_width(current + space, font_size) + run_width(
+                token, font_size) > width:
             out.append(_trim(current))
             current = []
             space = []
         if space:
             current.extend(space)
-        if text_width(text, font_size) > width:
-            if current:
-                out.append(_trim(current))
-                current = []
-            chunks = _split_word(text, width, font_size)
-            for chunk in chunks[:-1]:
-                out.append([(chunk, bold, italic, code)])
-            current = [(chunks[-1], bold, italic, code)]
-        else:
-            current.append((text, bold, italic, code))
-        pending_space = True
+        current = _append_word(out, current, token, width, font_size)
+        # Only a source whitespace token may add a space. A style change
+        # between adjacent runs (`**Bold**.`, ``use `x`.``) must not.
+        pending_space = False
     if current:
         out.append(_trim(current))
     return out or [[]]
 
 
 def wrap_runs(text: str, width: float, font_size: float = 10.0,
-              height: float | None = None) -> list[list[Run]]:
+              height: float | None = None,
+              strip_block: bool = True) -> list[list[Run]]:
     """Styled lines for *text* at *width* (and at most *height*).
 
     Each line is a list of runs; a run's style survives a line break, so
@@ -192,7 +262,7 @@ def wrap_runs(text: str, width: float, font_size: float = 10.0,
     size = max(1.0, float(font_size))
     out: list[list[Run]] = []
     for raw in str(text or "").splitlines():
-        out.extend(_wrap_paragraph(raw, limit, size))
+        out.extend(_wrap_paragraph(raw, limit, size, strip_block))
     if not out:
         out = [[]]
     if height is not None:
@@ -219,7 +289,8 @@ def _serialize(run: Run) -> str:
 
 
 def wrap_note(text: str, width: float, font_size: float = 10.0,
-              height: float | None = None) -> list[str]:
+              height: float | None = None,
+              strip_block: bool = True) -> list[str]:
     """*text* wrapped to *width* px at *font_size*, keeping explicit lines.
 
     List markers and heading hashes are removed; long words are split only
@@ -228,5 +299,5 @@ def wrap_note(text: str, width: float, font_size: float = 10.0,
     unmatched marker. *height*, when given, limits the visible lines and
     ends the last one with an ellipsis.
     """
-    lines = wrap_runs(text, width, font_size, height)
+    lines = wrap_runs(text, width, font_size, height, strip_block)
     return ["".join(_serialize(run) for run in line) for line in lines] or [""]

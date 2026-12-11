@@ -345,7 +345,9 @@ class RatesDialog(QDialog):
     def _refresh_desc_preview(self, text: str | None = None) -> None:
         from raptor.gui.resources.design_tokens import active_colour
         if text is None:
-            text = self.desc_edit.toPlainText()
+            # The stored description is stripped; preview what will be
+            # saved, not leading whitespace that Apply removes.
+            text = self.desc_edit.toPlainText().strip()
         c = active_colour()
         self.desc_preview.setStyleSheet(
             f"QTextBrowser {{ background: {c['surface']}; color: {c['text']};"

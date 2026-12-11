@@ -1031,11 +1031,16 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
                                     -self._PAD, -self._PAD)
 
     def _text_is_clipped(self) -> bool:
-        """Whether the document is taller/wider than the visible box."""
-        text = super().boundingRect()
-        inner = self._inner_box()
-        return (text.height() > inner.height() + 0.5
-                or text.width() > inner.width() + 0.5)
+        """Whether the document is taller than the visible box.
+
+        Width is not compared: ``setTextWidth`` makes the document's
+        width equal the box, so that test would be true for every note,
+        including an empty one.
+        """
+        document = self.document()
+        if document.isEmpty():
+            return False
+        return document.size().height() > self._inner_box().height() + 0.5
 
     def boundingRect(self):
         # A clipped note owns only its frame: the hidden document must not

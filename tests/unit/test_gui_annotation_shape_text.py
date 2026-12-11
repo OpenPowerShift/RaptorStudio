@@ -109,6 +109,17 @@ def test_a_text_note_is_clipped_to_its_box(qapp):
     assert below == []
 
 
+def test_a_short_or_empty_note_is_not_clipped(qapp):
+    """The width test used to make every note look clipped (#461)."""
+    scene = QGraphicsScene()
+    for text in ("a", ""):
+        item = _AnnoText(1, 0, {"text": text, "font_size": 12}, None,
+                         0.0, 0.0, text, 120.0, 40.0)
+        scene.addItem(item)
+        assert not item._text_is_clipped(), text
+        scene.removeItem(item)
+
+
 def test_a_clipped_text_note_keeps_only_its_frame(qapp):
     """#461: hidden text must not own a giant hit box or export bounds."""
     scene = QGraphicsScene()

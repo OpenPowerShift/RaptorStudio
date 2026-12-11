@@ -201,6 +201,37 @@ def test_description_preview_waits_for_the_typing_pause(w):
         dlg.close()
 
 
+def test_description_preview_matches_the_stripped_saved_text(w):
+    """A leading indent is removed on save, so preview it removed too."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        dlg.desc_edit.setPlainText("    Highway rate")
+        dlg._commit_current()
+        QTest.qWait(250)
+        assert "Highway rate" in dlg.desc_preview.toPlainText()
+        assert "<pre" not in dlg.desc_preview.toHtml()
+    finally:
+        dlg.close()
+
+
+def test_switching_rows_discards_a_pending_preview(w):
+    """A queued preview must not paint the row the user just left."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        dlg._add_rate()
+        dlg.listw.setCurrentRow(0)
+        dlg.desc_edit.setPlainText("first rate")
+        dlg.listw.setCurrentRow(1)
+        QTest.qWait(250)
+        assert "first rate" not in dlg.desc_preview.toPlainText()
+    finally:
+        dlg.close()
+
+
 def test_duplicate_name_rejected(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._add_rate()

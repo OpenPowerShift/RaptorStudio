@@ -833,11 +833,11 @@ def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
     the last visible one is cut with an ellipsis, as the canvas does.
     The same inline Markdown subset the canvas draws is emitted as runs."""
     text = str(a.get("text") or "")
-    if not text.strip():
+    if not text.strip() or width <= 6 or height <= 2:
         return ""
     size = _num(a, "font_size", 10.0) * _PT_TO_PX
     lines = wrap_runs(text, max(8.0, width - 6), size,
-                      height=max(2.0, height - 2))
+                      height=max(2.0, height - 2), strip_block=False)
     if not any(lines):
         return ""
     weight = ' font-weight="bold"' if a.get("font_bold") else ""

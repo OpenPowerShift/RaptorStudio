@@ -1,6 +1,8 @@
 """#260: note wrapping and the small Markdown subset in SVG export."""
 from __future__ import annotations
 
+import unicodedata
+
 from raptor.api.build import build_from_spec
 from raptor.core.note_text import (
     inline_runs, text_width, wrap_note, wrap_runs,
@@ -32,12 +34,35 @@ def test_inline_markdown_runs():
     assert ("code", False, False, True) in runs
 
 
+def test_adjacent_runs_do_not_gain_a_space():
+    """#461 review: a style boundary is not a whitespace boundary."""
+    cases = {
+        "**Bold**.": "Bold.",
+        "use `x`.": "use x.",
+        "**a**text": "atext",
+        "2*3*4": "234",
+    }
+    for source, expected in cases.items():
+        visible = "".join(
+            text
+            for line in wrap_note(source, 1000, 10.0)
+            for text, *_ in inline_runs(line))
+        assert visible == expected, source
+
+
 def test_arithmetic_asterisks_are_not_italic():
     """#461: `2 * 3 * 4` is arithmetic, not an italic run."""
     assert list(inline_runs("2 * 3 * 4")) == [
         ("2 * 3 * 4", False, False, False)]
     assert list(inline_runs("a * b * c")) == [
         ("a * b * c", False, False, False)]
+
+
+def test_unmatched_markers_stay_literal():
+    """A malformed `** a**` must not turn into an italic run."""
+    assert list(inline_runs("** a**")) == [
+        ("** a**", False, False, False)]
+    assert wrap_note("** a**", 1000, 10.0) == ["** a**"]
 
 
 def test_bold_survives_a_wrap_without_literal_markers():
@@ -59,6 +84,25 @@ def test_wrapped_lines_fit_even_with_wide_glyphs():
     for text in ("M" * 40, "W" * 40, "MW" * 20):
         lines = wrap_note(text, 120, 10.0)
         assert lines and all(text_width(line, 10.0) <= 120 for line in lines)
+
+
+def test_wide_punctuation_and_code_are_measured_conservatively():
+    """Ambiguous-wide punctuation and monospace runs are not 0.55 em."""
+    assert len(wrap_note("\u2014" * 15, 120, 10.0)) > 1
+    assert len(wrap_note("`" + "i" * 40 + "`", 120, 10.0)) > 1
+
+
+def test_grapheme_clusters_are_not_split():
+    """A combining mark, ZWJ emoji or flag pair must stay in one piece."""
+    for line in wrap_note("e\u0301" * 20, 20, 10.0):
+        assert not unicodedata.combining(line[0]), repr(line)
+    family = "👨‍👩‍👧‍👦"
+    lines = wrap_note(family * 6, 80, 10.0)
+    assert all(not line.startswith("‍") for line in lines)
+    assert "".join(lines) == family * 6
+    for line in wrap_note("🇦🇺" * 10, 20, 10.0):
+        indicators = sum("🇦" <= ch <= "🇿" for ch in line)
+        assert indicators % 2 == 0, repr(line)
 
 
 def test_cjk_text_is_not_under_measured():
