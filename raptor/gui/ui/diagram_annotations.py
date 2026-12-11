@@ -7,7 +7,7 @@ from PySide6.QtCore import (
     Qt, QRectF, QPointF, QLineF,
 )
 from PySide6.QtGui import (
-    QPen, QBrush, QColor, QFont, QTextOption,
+    QPen, QBrush, QColor, QFont, QFontMetricsF, QTextLayout, QTextOption,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QGraphicsLineItem, QStyle, QStyleOptionGraphicsItem,
 )
 from PySide6.QtGui import QPainterPath
+from raptor.core.note_text import inline_runs
 from raptor.gui.ui.contrast import contrast_ratio
 from raptor.gui.resources.design_tokens import (
     COLOUR,
@@ -436,19 +437,61 @@ def _shape_text_box(kind: str, box: QRectF) -> QRectF:
     return inner.adjusted(3, 1, -3, -1)
 
 
-def _shape_caption_lines(text: str, font: QFont, width: float,
-                         height: float) -> list[str]:
-    """Word-wrap a shape caption to `width`, keeping at most the lines that
-    fit `height`. When more remains, the last visible line is elided."""
-    from PySide6.QtGui import QFontMetricsF, QTextLayout, QTextOption
+_CaptionRun = tuple[str, bool, bool, bool]
+
+
+def _caption_paragraphs(text: str) -> list[tuple[str, list[tuple[bool, bool, bool]]]]:
+    """Each paragraph's visible text and one inline style per character."""
+    out = []
+    for para in str(text).splitlines() or [""]:
+        runs = list(inline_runs(para))
+        plain = "".join(run[0] for run in runs)
+        styles: list[tuple[bool, bool, bool]] = []
+        for run, bold, italic, code in runs:
+            styles.extend([(bold, italic, code)] * len(run))
+        out.append((plain, styles))
+    return out
+
+
+def _utf16_boundary(plain: str, offset: int) -> int:
+    """Python index at UTF-16 *offset* (Qt reports line offsets that way)."""
+    pos = 0
+    for i, ch in enumerate(plain):
+        if pos >= offset:
+            return i
+        pos += 2 if ord(ch) > 0xFFFF else 1
+    return len(plain)
+
+
+def _runs_for_line(text: str,
+                   styles: list[tuple[bool, bool, bool]]) -> list[_CaptionRun]:
+    """Group one visible line's characters back into styled runs."""
+    if text and not styles:
+        return [(text, False, False, False)]
+    runs: list[_CaptionRun] = []
+    for ch, (bold, italic, code) in zip(text, styles):
+        if runs and runs[-1][1:] == (bold, italic, code):
+            runs[-1] = (runs[-1][0] + ch, bold, italic, code)
+        else:
+            runs.append((ch, bold, italic, code))
+    return runs
+
+
+def _shape_caption_plan(text: str, font: QFont, width: float,
+                        height: float) -> list[list[_CaptionRun]]:
+    """Word-wrap a shape caption and keep its inline Markdown styles.
+
+    The canvas uses real font metrics for the wrap; SVG has its own pure
+    approximation in `raptor.render.svg._shape_caption`.
+    """
     metrics = QFontMetricsF(font)
     max_lines = max(1, int(height // metrics.lineSpacing()))
-    lines: list[str] = []
-    for para in str(text).splitlines() or [""]:
-        if not para:
-            lines.append("")
+    lines: list[tuple[str, list[tuple[bool, bool, bool]]]] = []
+    for plain, styles in _caption_paragraphs(text):
+        if not plain:
+            lines.append(("", []))
             continue
-        layout = QTextLayout(para, font)
+        layout = QTextLayout(plain, font)
         option = QTextOption()
         option.setWrapMode(
             QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
@@ -460,23 +503,52 @@ def _shape_caption_lines(text: str, font: QFont, width: float,
                 break
             line.setLineWidth(max(1.0, width))
             start = line.textStart()
-            lines.append(para[start:start + line.textLength()].rstrip())
+            end = start + line.textLength()
+            begin = _utf16_boundary(plain, start)
+            finish = _utf16_boundary(plain, end)
+            visible = plain[begin:finish].rstrip()
+            lines.append((visible, styles[begin:begin + len(visible)]))
         layout.endLayout()
-    if len(lines) <= max_lines:
-        return lines
-    tail = " ".join(lines[max_lines - 1:]).strip()
-    elided = metrics.elidedText(tail, Qt.TextElideMode.ElideRight, width)
-    if elided == tail:
-        elided = metrics.elidedText(tail + " …",
-                                    Qt.TextElideMode.ElideRight, width)
-    return lines[:max_lines - 1] + [elided]
+    if len(lines) > max_lines:
+        tail = " ".join(text for text, _ in lines[max_lines - 1:]).strip()
+        elided = metrics.elidedText(tail, Qt.TextElideMode.ElideRight,
+                                    max(1.0, width))
+        if elided == tail and tail:
+            elided = metrics.elidedText(tail + " …",
+                                        Qt.TextElideMode.ElideRight,
+                                        max(1.0, width))
+        lines = lines[:max_lines - 1] + [(elided, [])]
+    return [_runs_for_line(text, styles) for text, styles in lines]
+
+
+def _shape_caption_lines(text: str, font: QFont, width: float,
+                         height: float) -> list[str]:
+    """Word-wrap a shape caption to `width`, keeping at most the lines that
+    fit `height`. When more remains, the last visible line is elided."""
+    return ["".join(text for text, *_ in line)
+            for line in _shape_caption_plan(text, font, width, height)]
+
+
+def _run_font(font: QFont, run: _CaptionRun) -> QFont:
+    """The base caption font with one inline run's style applied."""
+    _text, bold, italic, code = run
+    out = QFont(font)
+    if bold:
+        out.setBold(True)
+    if italic:
+        out.setItalic(True)
+    if code:
+        out.setFamily("monospace")
+        out.setStyleHint(QFont.StyleHint.Monospace)
+    return out
 
 
 def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
     """A rectangle's or ellipse's `text`, word-wrapped inside `box` in the
-    text box's font and colour: lines that do not fit the height are cut
-    with an ellipsis, and nothing is drawn outside the box. The SVG
-    renderer draws the same (`_shape_caption`)."""
+    text box's font and colour: inline **bold**, *italic* and `code` are
+    drawn, lines that do not fit the height are cut with an ellipsis, and
+    nothing is drawn outside the box. The SVG renderer draws the same
+    (`_shape_caption`)."""
     text = str(props.get("text") or "")
     if not text.strip() or box.width() <= 6 or box.height() <= 2:
         return
@@ -484,14 +556,24 @@ def _paint_shape_text(painter, props: dict, box: QRectF) -> None:
                  int(props.get("font_size", ANNO_DEFAULTS["font_size"])))
     font.setBold(bool(props.get("font_bold")))
     font.setItalic(bool(props.get("font_italic")))
-    lines = _shape_caption_lines(text, font, box.width(), box.height())
+    lines = _shape_caption_plan(text, font, box.width(), box.height())
     if not lines:
         return
+    metrics = QFontMetricsF(font)
+    line_height = metrics.lineSpacing()
+    top = box.top() + max(0.0, (box.height() - line_height * len(lines)) / 2)
     painter.save()
     painter.setClipRect(box)
-    painter.setFont(font)
     painter.setPen(QColor(props.get("text_colour", ANNO_DEFAULTS["text_colour"])))
-    painter.drawText(box, int(Qt.AlignmentFlag.AlignCenter), "\n".join(lines))
+    for i, runs in enumerate(lines):
+        widths = [QFontMetricsF(_run_font(font, run)).horizontalAdvance(run[0])
+                  for run in runs]
+        x = box.left() + max(0.0, (box.width() - sum(widths)) / 2)
+        baseline = top + i * line_height + metrics.ascent()
+        for run, run_width in zip(runs, widths):
+            painter.setFont(_run_font(font, run))
+            painter.drawText(QPointF(x, baseline), run[0])
+            x += run_width
     painter.restore()
 
 
@@ -972,7 +1054,14 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         # being child items, so a ring painted afterwards would draw
         # straight across the first line of the label.
         _anno_selection_ring(painter, self, box.adjusted(2, 2, -2, -2))
+        # QGraphicsTextItem paints its whole document, even when it has
+        # outgrown the frame; clip to the box so a wrapped note cannot
+        # spill over the diagram (#461).
+        painter.save()
+        painter.setClipRect(box.adjusted(self._PAD, self._PAD,
+                                         -self._PAD, -self._PAD))
         super().paint(painter, _anno_unselected_option(option), widget)
+        painter.restore()
 
     def mouseDoubleClickEvent(self, event):
         self.enter_edit()

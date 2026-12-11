@@ -32,6 +32,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
+from raptor.core.note_text import wrap_runs
 from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
 
@@ -820,60 +821,39 @@ def _anno_bounds(a: dict) -> tuple[float, float, float, float]:
     return x, y, x + w, y + h
 
 
-#: Average glyph width as a share of the font size: the SVG is written
-#: without measuring fonts, so a line is shortened by this estimate.
-_GLYPH_WIDTH = 0.6
-
-
-def _caption_lines(text: str, size: float, width: float,
-                   height: float) -> list[str]:
-    """Approximate the canvas's word-wrapped, height-clipped caption."""
-    room = max(1, int((width - 6) / (_GLYPH_WIDTH * size)))
-    fits = max(1, int((height - 2) // (size * 1.25)))
-    lines: list[str] = []
-    for para in text.splitlines() or [""]:
-        current = ""
-        for word in para.split():
-            candidate = word if not current else f"{current} {word}"
-            if len(candidate) <= room:
-                current = candidate
-                continue
-            if current:
-                lines.append(current)
-            while len(word) > room:
-                lines.append(word[:room])
-                word = word[room:]
-            current = word
-        lines.append(current)
-    if len(lines) <= fits:
-        return lines
-    tail = " ".join(lines[fits - 1:])
-    lines = lines[:fits]
-    lines[-1] = (tail if len(tail) <= room
-                 else tail[:max(0, room - 1)] + "\u2026")
-    return lines
-
-
 def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
                    width: float, height: float) -> str:
     """A rect's or ellipse's `text`, word-wrapped and centred on (cx, cy)
     inside a box of `width` x `height`: when more lines remain than fit,
-    the last visible one is cut with an ellipsis, as the canvas does."""
+    the last visible one is cut with an ellipsis, as the canvas does.
+    The same inline Markdown subset the canvas draws is emitted as runs."""
     text = str(a.get("text") or "")
     if not text.strip():
         return ""
     size = _num(a, "font_size", 10.0)
-    lines = _caption_lines(text, size, width, height)
+    lines = wrap_runs(text, max(8.0, width - 6), size,
+                      height=max(2.0, height - 2))
     if not any(lines):
         return ""
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
     colour = quoteattr(str(a.get("text_colour") or c["text"]))
     first = cy - (len(lines) - 1) * size * 1.25 / 2
-    spans = "".join(f'<tspan x="{cx:.1f}" y="{first + i * size * 1.25:.1f}">{escape(line)}</tspan>'
-                    for i, line in enumerate(lines))
+    parts: list[str] = []
+    for i, line in enumerate(lines):
+        runs = line or [("\u00a0", False, False, False)]
+        lead = True
+        for run, bold, italic, code in runs:
+            extra = (" font-weight=\"bold\"" if bold else "") + \
+                    (" font-style=\"italic\"" if italic else "") + \
+                    (' font-family="monospace"' if code else "")
+            place = (f' x="{cx:.1f}" y="{first + i * size * 1.25:.1f}"'
+                     if lead else "")
+            lead = False
+            parts.append(f'<tspan{place}{extra}>{escape(run)}</tspan>')
     return (f'<text text-anchor="middle" dominant-baseline="central" '
-            f'font-size="{size:g}" fill={colour}{weight}{style}>{spans}</text>')
+            f'font-size="{size:g}" fill={colour}{weight}{style}'
+            f'>{"".join(parts)}</text>')
 
 
 def _anno_svg(a: dict, c: dict[str, str]) -> str:
@@ -908,15 +888,16 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
     size = _num(a, "font_size", 10.0)
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
-    from raptor.core.note_text import inline_runs, wrap_note
-    lines = wrap_note(str(a.get("text") or ""), max(8.0, x1 - x0 - 6), size)
+    lines = wrap_runs(str(a.get("text") or ""),
+                      max(8.0, x1 - x0 - 6), size,
+                      height=max(2.0, y1 - y0 - 4))
     colour = quoteattr(str(a.get("text_colour") or c["text"]))
     parts: list[str] = []
     for i, line in enumerate(lines):
         first = True
         # A blank line still needs its own tspan to carry the line advance;
         # SVG applies dy only to characters, so give it a no-break space.
-        runs = list(inline_runs(line)) or [("\u00a0", False, False, False)]
+        runs = line or [("\u00a0", False, False, False)]
         for text, bold, italic, code in runs:
             extra = (" font-weight=\"bold\"" if bold else "") + \
                     (" font-style=\"italic\"" if italic else "") + \

@@ -11,7 +11,8 @@ from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 from PySide6.QtWidgets import QGraphicsScene  # noqa: E402
 
 from raptor.gui.ui.diagram_annotations import (  # noqa: E402
-    _AnnoEllipse, _AnnoRect, _shape_caption_lines,
+    _AnnoEllipse, _AnnoRect, _AnnoText, _shape_caption_lines,
+    _shape_caption_plan,
 )
 
 
@@ -75,3 +76,34 @@ def test_caption_that_outgrows_the_height_ends_in_an_ellipsis(qapp):
     font.setPointSize(10)
     lines = _shape_caption_lines("word " * 100, font, 90.0, 20.0)
     assert lines and lines[-1].endswith("\u2026")
+
+
+def test_caption_markdown_becomes_styled_runs(qapp):
+    """#461: a shape caption draws the same inline subset as a note."""
+    from PySide6.QtGui import QFont
+    font = QFont()
+    font.setPointSize(10)
+    runs = [run for line in _shape_caption_plan(
+        "**Box** *A* `x`", font, 200.0, 100.0) for run in line]
+    assert any(bold for _, bold, _, _ in runs)
+    assert any(italic for _, _, italic, _ in runs)
+    assert any(code for _, _, _, code in runs)
+    assert not any("*" in text or "`" in text for text, *_ in runs)
+
+
+def test_a_text_note_is_clipped_to_its_box(qapp):
+    """#461: QGraphicsTextItem used to paint past the note's frame."""
+    scene = QGraphicsScene()
+    props = {"text": "word " * 100, "text_colour": "#FF0000",
+             "font_size": 12, "border_colour": "#5D7080", "border_width": 1}
+    item = _AnnoText(1, 0, props, None, 0.0, 0.0, "word " * 100, 120.0, 40.0)
+    scene.addItem(item)
+    image = QImage(120, 120, QImage.Format.Format_ARGB32)
+    image.fill(QColor("white"))
+    painter = QPainter(image)
+    scene.render(painter, QRectF(0, 0, 120, 120), QRectF(0, 0, 120, 120))
+    painter.end()
+    below = [y for y in range(44, 120) for x in range(120)
+             if (c := image.pixelColor(x, y)).red() > 150
+             and c.green() < 120 and c.blue() < 120]
+    assert below == []

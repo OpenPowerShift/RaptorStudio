@@ -139,6 +139,26 @@ def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
         "Zone with a very long name indeed")
 
 
+def test_shape_caption_renders_inline_markdown(tmp_path):
+    """#461: captions draw the same inline subset as text notes."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect",
+                   text="**Bold** and *italic* with `code`",
+                   x=0, y=0, w=300, h=80)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    text = group.find(".//svg:text", NS)
+    spans = text.findall("svg:tspan", NS)
+    assert any(s.get("font-weight") == "bold" for s in spans)
+    assert any(s.get("font-style") == "italic" for s in spans)
+    assert any(s.get("font-family") == "monospace" for s in spans)
+    assert all("*" not in (s.text or "") and "`" not in (s.text or "")
+               for s in spans)
+
+
 def test_drawing_does_not_load_qt():
     code = ("import sys; from raptor.core.fileio.rbd import load_rbd; "
             "from raptor.render.svg import render_svg; "

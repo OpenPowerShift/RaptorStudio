@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from raptor.api.build import build_from_spec
-from raptor.core.note_text import inline_runs, wrap_note
+from raptor.core.note_text import (
+    inline_runs, text_width, wrap_note, wrap_runs,
+)
 from raptor.render.svg import render_svg
 
 
@@ -28,6 +30,49 @@ def test_inline_markdown_runs():
     assert ("bold", True, False, False) in runs
     assert ("italic", False, True, False) in runs
     assert ("code", False, False, True) in runs
+
+
+def test_arithmetic_asterisks_are_not_italic():
+    """#461: `2 * 3 * 4` is arithmetic, not an italic run."""
+    assert list(inline_runs("2 * 3 * 4")) == [
+        ("2 * 3 * 4", False, False, False)]
+    assert list(inline_runs("a * b * c")) == [
+        ("a * b * c", False, False, False)]
+
+
+def test_bold_survives_a_wrap_without_literal_markers():
+    """#461: wrapping used to split `**bold across lines**`."""
+    lines = wrap_note("**bold across several words**", 60, 10.0)
+    assert len(lines) > 1
+    visible = []
+    for line in lines:
+        runs = list(inline_runs(line))
+        assert not any("*" in text for text, *_ in runs), line
+        visible.append("".join(text for text, *_ in runs))
+    assert " ".join(visible).split() == "bold across several words".split()
+    assert all(any(bold for _, bold, _, _ in inline_runs(line))
+               for line in lines)
+
+
+def test_wrapped_lines_fit_even_with_wide_glyphs():
+    """#461: the flat 0.6-em estimate let `M`/`W` runs overflow."""
+    for text in ("M" * 40, "W" * 40, "MW" * 20):
+        lines = wrap_note(text, 120, 10.0)
+        assert lines and all(text_width(line, 10.0) <= 120 for line in lines)
+
+
+def test_a_note_taller_than_the_box_is_elided():
+    """#461: a note box cuts the text it cannot show."""
+    lines = wrap_note("word " * 100, 90, 10.0, height=20)
+    assert len(lines) <= 1
+    assert lines[-1].endswith("\u2026")
+
+
+def test_wrap_runs_keeps_the_style_on_each_visible_run():
+    """The SVG and shape-caption writers draw runs, not source markers."""
+    lines = wrap_runs("**bold words here**", 60, 10.0)
+    assert lines and all(not any("*" in text for text, *_ in line)
+                         for line in lines)
 
 
 def test_note_wrapping_and_markdown_reach_svg():
