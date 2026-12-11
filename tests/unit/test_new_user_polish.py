@@ -136,8 +136,13 @@ def test_clicking_a_block_brings_a_covered_inspector_forward(win, qapp):
     QTest.mouseMove(view.viewport(), at)
     QTest.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
     QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
-    qapp.processEvents()
     assert item.isSelected()
+    # The Inspector rebuild is debounced (INSPECTOR_SELECT_DEBOUNCE_MS),
+    # so one processEvents() is not enough under a loaded parallel run.
+    for _ in range(50):
+        if not win._inspector_dock.visibleRegion().isEmpty():
+            break
+        QTest.qWait(20)
     assert not win._inspector_dock.visibleRegion().isEmpty()
 
 
