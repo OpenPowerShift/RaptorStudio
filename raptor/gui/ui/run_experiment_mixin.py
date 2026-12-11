@@ -111,6 +111,7 @@ class RunExperimentMixin:
         _simulate_page_index: int
 
         def _mark_dirty(self) -> None: ...
+        def _note_run_basis(self) -> None: ...
         def _current_units(self) -> str: ...
         def _validation_issues(self) -> list[str]: ...
         def _run_or_step_active(self) -> bool: ...
@@ -145,6 +146,12 @@ class RunExperimentMixin:
         it, so no caller can leave a display out of step with the value
         the run will actually use."""
         if self._rbd is None:
+            return
+        if self._run_or_step_active() and not getattr(
+                self, "_run_own_change", False):
+            self._statusbar.showMessage(
+                "Run settings are locked while the run is in progress", 6000)
+            self._sync_run_mirrors()
             return
         experiment = self._current_experiment()
         if bool(experiment["recording"].get(key)) == bool(value):
@@ -189,6 +196,12 @@ class RunExperimentMixin:
         failure mode that had the run count editable in three places.
         """
         if self._rbd is None:
+            return
+        if self._run_or_step_active() and not getattr(
+                self, "_run_own_change", False):
+            self._statusbar.showMessage(
+                "Run settings are locked while the run is in progress", 6000)
+            self._sync_run_mirrors()
             return
         experiment = self._current_experiment()
         changes = {k: v for k, v in changes.items() if experiment.get(k) != v}
@@ -623,6 +636,9 @@ class RunExperimentMixin:
         "locked", and the same call at the end of the run unlocks without
         needing a paired method that has to stay in step with it.
         """
+        # Remember exactly what this run is using, so an edit can be told
+        # apart from a layout/comment change (and reverted before it lands).
+        self._note_run_basis()
         self._sync_run_settings_lock()
         self._update_readiness()
 

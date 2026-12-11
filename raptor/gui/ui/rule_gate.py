@@ -170,6 +170,10 @@ class RuleGatedStack:
         from raptor.gui.ui import msgbox
         msgbox.warning(self._view, "Not allowed", refusal_text(added, limit=5))
 
+    def discard_redo(self) -> None:
+        """Drop the redo tail so a reverted edit cannot return with Ctrl+Y."""
+        self._stack.push(_Discard("Blocked edit"))
+
     # ---------------------------------------------------------------- stack API
     def push(self, cmd: QUndoCommand) -> None:
         if self._depth:

@@ -2683,6 +2683,7 @@
   "The model has no mission phases.": "该模型没有任务阶段。",
   "The model holds no parts to export.": "模型中没有可导出的零件。",
   "The model was edited while this ran, so these results are for the model as it was when you pressed Run. Run again for the current model.": "运行期间模型曾被编辑，因此这些结果对应按下“运行”时的模型。如需当前模型的结果，请再次运行。",
+  "The model was edited — the run was stopped because the edit could not be undone": "模型已被编辑——由于无法撤销该编辑，运行已停止",
   "The model's tags and how many elements carry each. Selecting one edits its name, colour and description.": "模型的标签以及每个标签所带的元素数量。选择一个即可编辑其名称、颜色和描述。",
   "The most nodes the solver's diagram may grow to before it gives up. The default suits almost every model. A higher limit needs more memory (shown alongside) and makes the solve, importance measures and curve slower. The largest limit offered is half of the memory free on this machine.": "求解器的图在放弃之前可增长到的最大节点数。默认值几乎适用于所有模型。上限越高，需要的内存越多（旁边会显示），求解、重要度度量和曲线也会越慢。可设置的最大上限是本机空闲内存的一半。",
   "The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.": "新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“此模型 ▸ 显示单位”或模型自身的项目设置。",

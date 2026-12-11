@@ -4305,6 +4305,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>結果を破棄しました — モデルが編集されました</translation>
     </message>
     <message>
+      <source>The model was edited — the run was stopped because the edit could not be undone</source>
+      <translation>モデルが編集されました — 編集を元に戻せないため実行を停止しました</translation>
+    </message>
+    <message>
       <source>Edit undone — results kept</source>
       <translation>編集を元に戻しました — 結果は保持されます</translation>
     </message>
@@ -7983,12 +7987,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>残り ≈ {h} 時間 {m} 分</translation>
     </message>
     <message>
-      <source>Carried your previous plot/report choices onto this model</source>
-      <translation>以前のグラフ／レポートの選択をこのモデルに引き継ぎました</translation>
-    </message>
-    <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>実行中は実行設定がロックされます</translation>
+    </message>
+    <message>
+      <source>Carried your previous plot/report choices onto this model</source>
+      <translation>以前のグラフ／レポートの選択をこのモデルに引き継ぎました</translation>
     </message>
     <message>
       <source>Ready</source>

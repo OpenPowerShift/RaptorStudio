@@ -92,7 +92,11 @@ class RibbonBuilders(_Base):
         self._edit_during_run_guard = False
         self._edit_guard_reentrancy = False
         self._edit_guard_prompt_times: list[float] = []
+        self._edit_guard_stack_target: int | None = None
         self._edit_run_abandoned = False
+        #: Fingerprint and undo-stack position of what the active run uses.
+        self._run_basis: tuple[str, str, tuple, str] | None = None
+        self._run_basis_stack_index: int | None = None
         self._bg_thread = None
         self._bg_state: dict = {}
         # True for the whole lifetime of a sync or background run --

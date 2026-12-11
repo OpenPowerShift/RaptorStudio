@@ -129,15 +129,15 @@ class TestGuardCannotStack:
             f"{len(guard.seen)} dialogs for 25 edits -- it stacked"
 
     def test_cap_is_enforced(self, guard):
-        """Past the cap the guard stops the run instead of asking. A
+        """Past the cap the guard still reverts, but stops asking. A
         bounded promise the UI can actually keep."""
         assert guard.open_step()
         guard.w._edit_guard_prompt_times = [time.monotonic()] * 100
         assert guard.w._edit_guard_prompt_budget() <= 0
         guard.reset_counter()
         guard.edits(1)
-        assert guard.w._step_session is None, \
-            "out of budget the run must still be stopped"
+        assert guard.w._step_session is not None, \
+            "out of budget the run must keep using its own parameters"
         assert guard.seen == [], "past the cap it must not ask at all"
 
     def test_no_prompt_once_the_run_has_ended(self, guard):
@@ -157,12 +157,18 @@ class TestGuardCannotStack:
         assert guard.w._edit_guard_reentrancy is False
         assert guard.w._edit_during_run_guard is False
 
-    def test_the_run_is_actually_stopped(self, guard):
-        """The guard is not a suggestion. Whichever path it takes, the
-        run must not keep executing against stale engine objects."""
+    def test_the_edit_is_reverted_not_the_run(self, guard):
+        """The guard is not a suggestion: the edit goes, the run stays on
+        the model it started with."""
         assert guard.open_step()
-        guard.edits(10)
-        assert guard.w._step_session is None
+        v = guard.w._diagram_dock.view
+        bid = min(b for b in v.blocks if b)
+        before = list(v.blocks[bid].repair_values)
+        v.set_block_repair_params(bid, [77.0, 0.5, 0.0])
+        guard.qapp.processEvents()
+        assert v.blocks[bid].repair_values == before
+        assert guard.w._step_session is not None
+        assert guard.w._run_basis_changed() is False
 
     def test_no_guard_without_a_run(self, guard):
         """The common case must be completely silent."""
@@ -170,6 +176,16 @@ class TestGuardCannotStack:
         guard.reset_counter()
         guard.edits(10)
         assert guard.seen == []
+
+
+def test_a_direct_run_setting_write_is_refused_during_a_step(guard):
+    """Undo/Redo and direct writers bypass the disabled Run panel; the
+    experiment must not move under the active session either."""
+    assert guard.open_step()
+    before = guard.w._current_experiment()["trials"]
+    guard.w._set_exp_field("trials", before + 1)
+    assert guard.w._current_experiment()["trials"] == before
+    assert guard.w._step_session is not None
 
 
 class TestTrialCountFromALegacyFile:
