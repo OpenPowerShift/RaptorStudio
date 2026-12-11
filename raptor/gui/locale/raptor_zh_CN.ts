@@ -5943,12 +5943,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
-      <source>No incoming links</source>
-      <translation>无入向连接</translation>
-    </message>
-    <message>
       <source>Find a block…</source>
       <translation>查找块…</translation>
+    </message>
+    <message>
+      <source>No incoming links</source>
+      <translation>无入向连接</translation>
     </message>
     <message>
       <source>Link From</source>

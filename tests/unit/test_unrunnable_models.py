@@ -50,6 +50,31 @@ def test_the_engine_refuses_to_run_it() -> None:
         run_simulation(_rbd(FIXTURES / "CS_DepOnColdBlock"), num_runs=1)
 
 
+def _cold_kstar_below_k() -> RbdFile:
+    """CS_Probe's cold node Comm is k=1, k*=1; make its target 0."""
+    rbd = _rbd(GOLDEN / "CS_Probe")
+    row = next(r for r in rbd.sections["NODE_DATA"].rows
+               if r.get("Name") == "Comm")
+    set_fields(row, **{"k*": "0"})
+    sync_counts(rbd)
+    return rbd
+
+
+def test_a_cold_node_with_kstar_below_k_is_refused_not_crashed() -> None:
+    """#522: this shape used to reach the cold-logic engine and raise a bare
+    `ValueError` mid-run."""
+    with pytest.raises(UnrunnableModel, match=r"k\* target"):
+        load_model(_cold_kstar_below_k())
+    with pytest.raises(UnrunnableModel, match=r"k\* target"):
+        run_simulation(_cold_kstar_below_k(), num_runs=1)
+
+
+def test_validate_reports_kstar_below_k_as_an_error() -> None:
+    found = [i for i in issues(_cold_kstar_below_k())
+             if i.severity == "error" and "k*" in i.message]
+    assert found, [str(i) for i in issues(_cold_kstar_below_k())]
+
+
 def test_a_dependent_that_is_not_itself_a_cold_path_still_runs() -> None:
     """`CS_DepOnStandbyPeer` depends on the same demoted candidate and real runs it."""
     assert load_model(_rbd(FIXTURES / "CS_DepOnStandbyPeer")) is not None

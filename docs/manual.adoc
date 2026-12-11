@@ -2240,6 +2240,11 @@ only if the order of those events changes.
 * A cold-standby partner that depends on another partner of the same node is
   refused at Run, because Raptor 7 crashes on it. A cycle of dependencies runs,
   with a warning, as it does in Raptor 7.
+* Preventive maintenance counts operating time. A cold-standby unit with
+  standby stress 0 does not advance its PM clock while it waits, so an
+  interval PM can never fall due unless the unit runs. Give it a small
+  standby stress if the maintenance must happen in standby; the Advisor
+  warns about this combination (`M-PM-005`).
 * Failure Effects View does not draw flow numbers for a capacity analysis.
 * The PDF report, the spreadsheet export and the Run Info sheet are new;
   Raptor 7 has no equivalent. Their numbers are those of the reports.

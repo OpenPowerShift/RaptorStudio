@@ -288,7 +288,8 @@ class StructureMixin(_Base):
             # k starts at 1, one good path; the status bar says where to
             # set more.
             from raptor.core.fileio.rbdlib import make_node_row
-            fresh = make_node_row(nid, base["Name"], 0, 0, k=1, n=0, out=0)
+            fresh = make_node_row(nid, base["Name"], 0, 0, k=1, n=0, out=0,
+                                  kstar=1)
             for col in list(base):
                 if re.fullmatch(r"P\s?\d{3}", col):
                     del base[col]

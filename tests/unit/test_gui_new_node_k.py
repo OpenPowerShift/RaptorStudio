@@ -91,12 +91,30 @@ def test_a_new_node_needs_one_good_path_and_takes_a_link(qapp, refusals,
     nid = v.add_node("node_new", 40.0, 40.0)
     node = v.nodes[nid]
     assert node.good_paths == 1
+    assert node.k_star == 1, "a new node's k* target defaults to k"
     assert node.dependency_num == 0 and not node.cold_standby
     bid = v.add_block("Feeder", 30.0, 40.0)
     assert v.connect_elements("Block", bid, "Node", nid) is not None
     assert refusals == []
     assert any(link.connect_t_ref == "RBDNode" and link.connect_to_id == nid
                for link in v.links)
+    _close(w)
+
+
+def test_engaging_standby_raises_k_star_to_k_in_one_undo(qapp):
+    """#522: a node left with k*=0 used to crash the cold-logic engine."""
+    w, v = _window(_two_of_two())
+    jid = next(n for n, node in v.nodes.items() if node.node_name == "J")
+    v.set_node_k_star(jid, 0)
+    assert v.nodes[jid].k_star == 0
+
+    v.set_node_cold_standby(jid, True)
+    assert v.nodes[jid].cold_standby is True
+    assert v.nodes[jid].k_star == 2
+
+    v._stack.undo()
+    assert v.nodes[jid].cold_standby is False
+    assert v.nodes[jid].k_star == 0, "one undo restores both halves"
     _close(w)
 
 

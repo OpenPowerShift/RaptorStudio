@@ -31,6 +31,7 @@ one exists, a fix. This page is the catalogue; the tutorial chapter
 | `M-PM-001` | warning | Maintenance never happens | exact
 | `M-PM-003` | advice | Redundant blocks maintained together | heuristic
 | `M-PM-004` | advice | Maintenance interval longer than the life | exact
+| `M-PM-005` | warning | Maintenance never counts on a standby unit | exact
 | `M-RES-001` | error | More units needed than exist | exact
 | `M-RES-002` | warning | Crew or equipment overloaded | heuristic
 | `M-RES-003` | advice | Crew or equipment busy | heuristic

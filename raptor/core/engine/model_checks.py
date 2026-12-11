@@ -97,6 +97,17 @@ def check_runnable(blocks: dict[int, RBDBlock], nodes: dict[int, RBDNode],
     for node in nodes.values():
         if not node.cold_standby:
             continue
+        # k* is how many paths the cold logic may switch in; below k it
+        # cannot satisfy the node's own requirement and the status arm
+        # used to raise a bare ValueError mid-run (#522). Phased nodes are
+        # exempt: the engine deliberately lifts k* to k for them.
+        if not node.uses_phasing and node.k_star < node.good_paths:
+            problems.append(ModelProblem(
+                f"node {node.node_name!r}",
+                f"its k* target ({node.k_star}) is below Required good (k) "
+                f"({node.good_paths}); a cold-standby node cannot run fewer "
+                "paths than k. Set k* to at least k."))
+            continue
         candidates = _cold_candidates(node, links)
         for block_id in sorted(candidates):
             block = blocks[block_id]

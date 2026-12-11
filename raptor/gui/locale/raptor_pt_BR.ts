@@ -5943,12 +5943,12 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista ao lado ainda abrange blocos em outros níveis.</translation>
     </message>
     <message>
-      <source>No incoming links</source>
-      <translation>Nenhum vínculo de entrada</translation>
-    </message>
-    <message>
       <source>Find a block…</source>
       <translation>Procurar um bloco…</translation>
+    </message>
+    <message>
+      <source>No incoming links</source>
+      <translation>Nenhum vínculo de entrada</translation>
     </message>
     <message>
       <source>Link From</source>

@@ -313,6 +313,44 @@ def test_M_PM_004_fires_and_is_silent():
     assert "M-PM-004" not in rules_fired(random_block)
 
 
+def _pm_cold(stress=0.0, *, k=1, k_star=1):
+    spec = parallel_spec(
+        block("A", WEAROUT, uses_pm=True, pm_freq=1000,
+              standby_stress=stress),
+        block("B", WEAROUT))
+    join = next(n for n in spec["nodes"] if n["name"] == "Join")
+    join.update({"cold": 1, "k": k, "k_star": k_star})
+    return spec
+
+
+def test_M_PM_005_fires_on_an_unstressed_standby_unit():
+    f = one(_pm_cold(), "M-PM-005")
+    assert f.targets[0].name == "A"
+    assert f.targets[0].field == "standby_stress"
+    assert f.evidence["pm_freq"] == 1000.0
+    assert f.evidence["standby_stress"] == 0.0
+    assert f.basis == "exact" and f.severity == "warning"
+    assert "maintenance clock does not advance" in f.message
+    assert f.fixes[0].assignments == ("block:1.standby_stress=0.001",)
+
+
+def test_M_PM_005_silent_when_the_clock_can_advance():
+    assert "M-PM-005" not in rules_fired(_pm_cold(stress=0.001))
+    assert "M-PM-005" not in rules_fired(_pm_cold(k=2, k_star=2))
+    assert "M-PM-005" not in rules_fired(_pm_cold(k_star=2))
+    no_pm = _pm_cold()
+    no_pm["blocks"][0]["uses_pm"] = False
+    assert "M-PM-005" not in rules_fired(no_pm)
+    hot = _pm_cold()
+    next(n for n in hot["nodes"] if n["name"] == "Join")["cold"] = 0
+    assert "M-PM-005" not in rules_fired(hot)
+
+
+def test_M_PM_005_fix_clears_it(tmp_path):
+    after = apply_first_fix(tmp_path, _pm_cold(), "M-PM-005")
+    assert "M-PM-005" not in {x.rule for x in after}
+
+
 # ---- set-up --------------------------------------------------------------------
 
 def _runs(n):

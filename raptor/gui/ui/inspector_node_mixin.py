@@ -435,9 +435,9 @@ class InspectorNodeMixin(_Base):
             "automatic switchover probability and time, and the manual "
             "switchover time.")
         into, _out = self._link_rows_for_node(node.id)
-        self._standby_table(layout, into)
+        self._standby_table(fl, into)
 
-    def _standby_table(self, layout, rows: list[dict]):
+    def _standby_table(self, form, rows: list[dict]):
         headers = ["Link From", "Priority", "Auto Prob", "Auto Time",
                    "Manual Time"]
         t = QTableWidget(len(rows), len(headers))
@@ -471,10 +471,13 @@ class InspectorNodeMixin(_Base):
                 t.setColumnWidth(c, min_w)
         header.setStretchLastSection(True)
         t.setMaximumHeight(max(64, 28 * (len(rows) + 1) + 4))
-        layout.insertWidget(layout.count() - 1, t)
+        # The table belongs INSIDE the "Incoming link switchover" group,
+        # not after it on the tab: `form` is that group's QFormLayout
+        # (QFormLayout has no insertWidget; a widget row spans both
+        # columns).
+        form.addRow(t)
         if not rows:
-            note = QLabel("No incoming links")
-            layout.insertWidget(layout.count() - 1, note)
+            form.addRow(QLabel("No incoming links"))
 
     def _make_standby_commit(self, t: QTableWidget, rows: list[dict]):
         cols = ("ColdPri", "AProb", "AutoTime", "ManTime")

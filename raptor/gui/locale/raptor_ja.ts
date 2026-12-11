@@ -5943,12 +5943,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。隣のリストでは他の階層のブロックも引き続き選択できます。</translation>
     </message>
     <message>
-      <source>No incoming links</source>
-      <translation>入力リンクなし</translation>
-    </message>
-    <message>
       <source>Find a block…</source>
       <translation>ブロックを検索…</translation>
+    </message>
+    <message>
+      <source>No incoming links</source>
+      <translation>入力リンクなし</translation>
     </message>
     <message>
       <source>Link From</source>
