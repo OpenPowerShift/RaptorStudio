@@ -193,6 +193,10 @@ class InspectorDock(InspectorNodeMixin, InspectorAnnotationMixin,
     #: element selector (0=independent, -1=locally dependent,
     #: -2=system dependent, >0+"RBDBlock"=dependent on that block).
     node_dep_changed = Signal(int, int, str)
+    #: (element_kind, element_id) -- the Dependency tab's "Pick on
+    #: canvas…" button. The canvas then takes the next block clicked as
+    #: the master, like the annotation anchor picker.
+    dependency_master_pick_requested = Signal(str, int)
     #: (node_id, on) -- Standby tab's three checkboxes (Raptor 7's):
     #: "engage standby logic" (Cold column/cold_standby --
     #: the first checkbox, which the manual says "engages the

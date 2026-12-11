@@ -2394,6 +2394,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._inspector.node_dep_changed.connect(
             lambda nid, dn, dt: self._diagram_dock.view.set_node_dep(
                 nid, dn, dt))
+        self._inspector.dependency_master_pick_requested.connect(
+            lambda kind, oid: self._diagram_dock.view.start_dependency_pick(
+                kind, oid))
         self._inspector.event_costs_changed.connect(
             lambda eid, vals: self._diagram_dock.view.set_event_costs(
                 eid, vals))
@@ -2681,16 +2684,26 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # the user answers would make the dialog's "keep simulation"
         # option a lie.
         if getattr(self, "_run_own_change", False):
-            return      # the run adjusting its own settings, not an edit
-        if getattr(self, "_edit_during_run_guard", False) or \
-                self._run_or_step_active():
+            # The run adjusting its own settings, not an edit: move the
+            # baseline so its own change cannot look stale later.
+            self._note_run_basis()
+            return
+        if getattr(self, "_edit_during_run_guard", False) or (
+                self._run_or_step_active() and self._run_basis_changed()):
             if not getattr(self, "_edit_during_run_guard", False):
                 self._edit_during_run_guard = True
                 self._arm_edit_guard()
             self._find_combo_refresh()
             return
-        # Any model edit invalidates an in-progress stepped run -- the
-        # session holds live engine objects built from the old model.
+        if self._run_or_step_active():
+            # Cosmetic (layout, annotation, comment, tag): it cannot change
+            # a simulated number, so the active run and its step session
+            # stay as they are.
+            self._find_combo_refresh()
+            return
+        # Any result-affecting model edit invalidates an in-progress
+        # stepped run -- the session holds engine objects built from the
+        # old model.
         self._invalidate_step_session()
         self._find_combo_refresh()
         # Results on screen describe the model as it WAS. See

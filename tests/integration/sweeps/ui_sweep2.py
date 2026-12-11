@@ -313,18 +313,20 @@ def t_h_validation_paths():
     assert any("No blocks" in i for i in issues), issues
 run_check("H.validate.empty_model.red_badge", t_h_validation_paths)
 
-# ============================ J. Step-session invalidation ============================
+# ============================ J. Edit during a step is reverted ============================
 v = w._diagram_dock.view
 
-def t_j_step_invalidation():
+def t_j_step_edit_reverted():
     w._step_session = None; w._step_sink = []
-    s = w._ensure_step_session()
+    w._ensure_step_session()
     assert w._step_session is not None, "session not created"
-    v.add_block("Invalidator", 60.0, 60.0)
-    app.processEvents()
-    assert w._step_session is None, \
-        "edit did not invalidate the stepped session"
-run_check("J.edit_invalidates_step_session", t_j_step_invalidation)
+    added = v.add_block("Invalidator", 60.0, 60.0)
+    for _ in range(3):
+        app.processEvents()
+    assert added not in v.blocks, "a mid-step edit was not reverted"
+    assert w._step_session is not None, \
+        "the step session must survive a reverted edit"
+run_check("J.edit_during_step.reverted", t_j_step_edit_reverted)
 
 # ============================ N. Mass Edit apply ============================
 def t_n_mass_edit():

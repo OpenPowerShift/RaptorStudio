@@ -49,7 +49,7 @@ class InspectorBlockMixin(_Base):
         _current_block_id: int | None
         _current_node_id: int | None
         _deferred_tabs: dict[int, object]
-        def _dependency_group(self, layout: Any, oid: int, dependency_num: int, dep_type: str, emit: Any = ...) -> Any: ...
+        def _dependency_group(self, layout: Any, oid: int, dependency_num: int, dep_type: str, emit: Any = ..., kind: str = ...) -> Any: ...
         def _distribution_params_row(self, form: Any, distro: int, use: str, values: list[float], on_commit: Any, addr_prefix: str | None = ..., lambda_mode: bool | None = ...) -> Any: ...
         def _distro_type_row(self, form: Any, distro: int, is_failure: bool, bid: int, signal: Any) -> None: ...
         def _float_row(self, form: Any, label: str, value: float, on_commit: Any, is_time: bool = ...) -> Any: ...
@@ -789,7 +789,8 @@ class InspectorBlockMixin(_Base):
         # Dependency tab, so this exposes the same master-selector value.
         self._dependency_group(layout, block_id, block.dependency_num,
                                block.dep_type,
-                               emit=self.block_dep_master_changed.emit)
+                               emit=self.block_dep_master_changed.emit,
+                               kind="block")
 
         gb, fl = self._group("Default Dependency Action", layout)
         gb.setToolTip(

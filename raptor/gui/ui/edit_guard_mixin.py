@@ -3,8 +3,7 @@
 Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
-from raptor.gui.ui.qtcompat import req
-
+import json
 import time
 from typing import TYPE_CHECKING, Any
 from PySide6.QtCore import (QTimer)
@@ -45,10 +44,14 @@ class EditGuardMixin(_Base):
         _edit_guard_prompt_times: list[float]
         _edit_guard_reentrancy: bool
         _edit_run_abandoned: bool
+        _edit_guard_stack_target: int | None
+        def _current_experiment(self) -> dict[str, Any]: ...
         def _invalidate_step_session(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reset_status_summary(self) -> Any: ...
         _results: raptor.gui.ui.results.ResultsDock
+        _run_basis: tuple[str, str, tuple, str] | None
+        _run_basis_stack_index: int | None
         _results_basis: Any  # really str | None
         _results_guard_pending: bool
         _results_guard_reentrancy: bool
@@ -176,6 +179,50 @@ class EditGuardMixin(_Base):
         self._diagram_dock.view._weak_colors_on = False
         self._sync_overlay_actions([])
 
+    def _run_basis_fingerprint(self, *, write_back: bool = False):
+        """What the active run was built from: result-affecting model data,
+        the experiment, out-of-service states and IgnoreStartFail.
+
+        Layout, annotations, comments and tags deliberately do not appear:
+        they cannot change a simulated number. This is the active-run twin
+        of `_results_basis_hash`."""
+        if self._rbd is None:
+            return None
+        try:
+            if write_back:
+                self._diagram_dock.view.write_back_to_rbd(self._rbd)
+            model_hash = run_manifest.model_results_hash(self._rbd)
+            experiment = json.dumps(self._current_experiment(),
+                                    sort_keys=True, default=str)
+            oos = tuple(sorted(
+                (getattr(self._rbd, "out_of_service", None) or {}).items()))
+            rows = self._rbd.sections.get("SYSTEM_DATA")
+            ignore_start = (str(rows.rows[0].get("IgnoreStartFail", ""))
+                            if rows is not None and rows.rows else "")
+            return (model_hash, experiment, oos, ignore_start)
+        except Exception:
+            return None
+
+    def _note_run_basis(self) -> None:
+        """Snapshot the model the run is using, and where the undo stack was.
+
+        Called from the one place every foreground, background and stepped
+        run passes through (`_disable_run_panel_for_run`)."""
+        self._run_basis = self._run_basis_fingerprint(write_back=True)
+        self._edit_guard_stack_target = None
+        stack = getattr(self._diagram_dock.view, "_stack", None)
+        self._run_basis_stack_index = int(stack.index()) if stack else None
+
+    def _run_basis_changed(self) -> bool:
+        """True when the model no longer matches what the active run uses."""
+        if not self._run_or_step_active():
+            return False
+        basis = getattr(self, "_run_basis", None)
+        now = self._run_basis_fingerprint(write_back=True)
+        if basis is None or now is None:
+            return True          # an active run we cannot prove unchanged
+        return now != basis
+
     def _arm_edit_guard(self) -> None:
         """Queue the edit-during-run prompt, coalescing a burst of edits
         into one dialog.
@@ -186,6 +233,12 @@ class EditGuardMixin(_Base):
         command is the top of the undo stack. That is also why the dialog
         cannot be shown inline here.
         """
+        if getattr(self, "_edit_guard_stack_target", None) is None:
+            stack = getattr(self._diagram_dock.view, "_stack", None)
+            index = int(stack.index()) if stack is not None else 0
+            run_index = getattr(self, "_run_basis_stack_index", None)
+            target = run_index if run_index is not None else index - 1
+            self._edit_guard_stack_target = max(0, int(target))
         QTimer.singleShot(0, self._confirm_edit_during_run)
 
     def _edit_guard_prompt_budget(self) -> int:
@@ -205,28 +258,17 @@ class EditGuardMixin(_Base):
         self._edit_guard_prompt_times.append(time.monotonic())
 
     def _confirm_edit_during_run(self):
-        """Model edit while a simulation is running/stepping: confirm
-        BEFORE anything consumes the edit. Scheduled by `_arm_edit_guard`
-        via singleShot(0) so this runs AFTER the push completed (the edit
-        is then the top of the undo stack); the re-entrant model_changed a
-        revert emits re-enters `_mark_dirty`, which sees the guard flag
-        and stays out of the way.
+        """A result-affecting edit while a run/step is active: revert it.
 
-        Two protections, both about the *general* problem rather than any
-        one operation:
+        Scheduled by `_arm_edit_guard` via singleShot(0) so the command has
+        finished pushing. The run keeps its engine objects, and the model on
+        screen keeps matching the parameters that run is using.
 
-        * **Re-entrancy.** `_edit_guard_reentrancy` makes the body
-          non-re-entrant. Without it, anything the dialog's own handlers
-          do -- `stack.undo()`, `_stop_run_for_edit()` -- can schedule
-          another copy of this method while the first is still running,
-          and since `box.exec()` pumps the event loop that second copy
-          runs *inside* the first.
-        * **A cap.** After `_EDIT_GUARD_MAX_PROMPTS` prompts in the
-          window, the guard stops asking and simply stops the run. The
-          prompt is a courtesy about a consequence the app has to enforce
-          anyway (a model edit cannot leave a run executing against stale
-          engine objects), so silently doing the enforced thing is right,
-          and a bounded number of dialogs is a promise the UI can keep.
+        `_edit_guard_reentrancy` makes the body non-re-entrant: the undo (or
+        redo) back to the run-start position emits `model_changed`, which
+        re-enters `_mark_dirty`; the latch and guard flag keep that second
+        pass out. After `_EDIT_GUARD_MAX_PROMPTS` in the window the edit is
+        still reverted, but the dialog is skipped (the status bar says why).
         """
         if getattr(self, "_edit_guard_reentrancy", False):
             return          # already inside a prompt; never stack
@@ -234,85 +276,91 @@ class EditGuardMixin(_Base):
             # Direct call (not via the deferred scheduling path).
             self._edit_during_run_guard = True
         if not self._run_or_step_active():
-            # The run finished between arming and firing. Nothing to ask.
+            # The run finished between arming and firing.
             self._edit_during_run_guard = False
             return
-        if self._edit_guard_prompt_budget() <= 0:
-            # Out of budget: do the enforced thing without asking.
+        if not self._run_basis_changed():
+            # A cosmetic change (layout, comment, tag, annotation): the
+            # run's parameters are unchanged and the edit may stay.
             self._edit_during_run_guard = False
-            importance_only = bool(
-                getattr(self, "_importance_running", False)
-                or (getattr(self, "_bg_state", None) or {}).get("phase")
-                == "importance")
-            self._stop_run_for_edit()
-            self._statusbar.showMessage(
-                "Importance measures stopped — the model was edited"
-                if importance_only else
-                "Simulation stopped — the model was edited", 6000)
             return
         self._edit_guard_reentrancy = True
-        self._note_edit_guard_prompt()
+        importance_only = bool(
+            getattr(self, "_importance_running", False)
+            or (getattr(self, "_bg_state", None) or {}).get("phase")
+            == "importance")
+        stepped = getattr(self, "_step_session", None) is not None
         try:
-            importance_only = bool(
-                getattr(self, "_importance_running", False)
-                or (getattr(self, "_bg_state", None) or {}).get("phase")
-                == "importance")
             stack = getattr(self._diagram_dock.view, "_stack", None)
-            can_revert = bool(stack and stack.canUndo())
+            target = getattr(self, "_edit_guard_stack_target", None)
+            if target is None:
+                target = getattr(self, "_run_basis_stack_index", None)
+            if stack is None or target is None:
+                # No undoable history to restore: the only way to keep the
+                # run consistent is the old stop path.
+                self._statusbar.showMessage(
+                    "The model was edited — the run was stopped because "
+                    "the edit could not be undone", 8000)
+                self._stop_run_for_edit()
+                return
+            target = int(target)
+            reverted = False
+            while stack.index() > target and stack.canUndo():
+                stack.undo()
+                reverted = True
+            while stack.index() < target and stack.canRedo():
+                stack.redo()
+            if reverted:
+                # A blocked edit must not come back with Ctrl+Y.
+                discard = getattr(stack, "discard_redo", None)
+                if callable(discard):
+                    discard()
+            message = ("Model edit reverted — importance measures continue "
+                       "with the parameters they started with"
+                       if importance_only else
+                       "Model edit reverted — the run continues with the "
+                       "parameters it started with")
+            self._statusbar.showMessage(message, 8000)
+            if self._edit_guard_prompt_budget() <= 0:
+                return
+            self._note_edit_guard_prompt()
             box = QMessageBox(self)
             box.setWindowTitle(
                 "Importance measures in progress" if importance_only
+                else "Stepped run in progress" if stepped
                 else "Simulation in progress")
             box.setIcon(QMessageBox.Icon.Warning)
-            box.setText(
-                "Importance measures are still running against the "
-                "baseline results already on screen. Keeping this edit "
-                "stops the measures; the baseline results stay."
-                if importance_only else
-                "A simulation is running (or being stepped), and it was "
-                "built from the model as it was. Keeping this edit stops it.")
-            # Two choices, each saying what it does. There was a third,
-            # plain "Cancel" -- the default, and what Esc chose -- which
-            # read as "never mind" but stopped the run and kept the edit.
-            keep_btn = None
-            if can_revert:
-                keep_btn = box.addButton(
-                    "Keep measuring (undo this edit)" if importance_only
-                    else "Keep running (undo this edit)",
-                    QMessageBox.ButtonRole.RejectRole)
-                box.setDefaultButton(keep_btn)
-                box.setEscapeButton(keep_btn)
-            stop_btn = box.addButton(
-                "Stop measuring, keep the edit" if importance_only
-                else "Stop the run, keep the edit",
+            if importance_only:
+                text = (
+                    "The importance measures are using the baseline "
+                    "results already on screen. The edit was reverted so "
+                    "the parameters stay the ones those results describe.\n\n"
+                    "Stop measuring to edit the model; the baseline results "
+                    "stay.")
+            else:
+                text = (
+                    "This run is using the model as it was when this run "
+                    "started. The Run panel shows its experiment settings "
+                    "(trials, stop time, scope and seed); model parameters "
+                    "stay as they were then.\n\n"
+                    "The edit was reverted, so the parameters on screen "
+                    "stay the ones this run uses. "
+                    + ("Finish or Terminate the stepped run"
+                       if stepped else "Stop the run")
+                    + " first, then edit the model. Progress already "
+                    "recorded is kept.")
+            box.setText(text)
+            button = box.addButton(
+                "Continue measuring" if importance_only else "Continue run",
                 QMessageBox.ButtonRole.AcceptRole)
-            if keep_btn is None:
-                box.setDefaultButton(stop_btn)
-                box.setEscapeButton(stop_btn)
+            box.setDefaultButton(button)
+            box.setEscapeButton(button)
             i18n.exec_translated(box)
-            clicked = box.clickedButton()
-            if clicked is keep_btn and keep_btn is not None:
-                # Undo the just-pushed edit command; the re-entrant
-                # model_changed this emits hits the guard flag above
-                # and returns immediately. The run keeps going on the
-                # unmodified model.
-                req(stack).undo()
-                self._statusbar.showMessage(
-                    "Model edit reverted — importance measures continue"
-                    if importance_only else
-                    "Model edit reverted — simulation continues", 6000)
-                return
-            # "Stop the run, keep the edit": the run dies through the same
-            # paths the Stop button uses.
-            self._stop_run_for_edit()
         finally:
-            # The re-entrancy latch is released last, in its own step, so
-            # it is still held while `_stop_run_for_edit` and
-            # `stack.undo()` above run their own `model_changed` cascade.
-            # Releasing both together would let the last of those calls
-            # schedule a fresh prompt.
+            # Held through the undo/redo cascade above, then released.
             self._edit_during_run_guard = False
             self._edit_guard_reentrancy = False
+            self._edit_guard_stack_target = None
 
     def _stop_run_for_edit(self):
         """The edit won: stop whatever run/step is active, using the

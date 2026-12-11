@@ -8,6 +8,7 @@
 :experimental:
 :kbd-role: kbd
 :xrefstyle: full
+:stem: asciimath
 
 A hands-on introduction to reliability simulation with RAPTOR Studio,
 the free, open reliability block diagram modeller and simulator.

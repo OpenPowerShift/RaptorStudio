@@ -3313,8 +3313,12 @@
       <translation>階層をコピー</translation>
     </message>
     <message>
-      <source>Delete hierarchy</source>
-      <translation>階層を削除</translation>
+      <source>Dissolve hierarchy (keep contents)</source>
+      <translation>階層を解散（内容を保持）</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>階層とその内容を削除</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
@@ -4301,6 +4305,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>結果を破棄しました — モデルが編集されました</translation>
     </message>
     <message>
+      <source>The model was edited — the run was stopped because the edit could not be undone</source>
+      <translation>モデルが編集されました — 編集を元に戻せないため実行を停止しました</translation>
+    </message>
+    <message>
       <source>Edit undone — results kept</source>
       <translation>編集を元に戻しました — 結果は保持されます</translation>
     </message>
@@ -4931,6 +4939,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>Tags overlap, so their shares do not add up to 100 %. Tag results are fixed when the model is run.</source>
       <translation>タグは重複するため、その割合は合計 100% になりません。タグの結果はモデル実行時に確定します。</translation>
+    </message>
+    <message>
+      <source>Clear search</source>
+      <translation>検索をクリア</translation>
     </message>
     <message>
       <source>Tags</source>
@@ -5921,6 +5933,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Dependent on one named element (master): when THAT element goes down this element idles -- not failed, just paused, its own failure clock stops -- and it picks up where it left off when the master comes back.</source>
       <translation>1 つの指定要素（マスター）に依存：その要素がダウンすると、この要素はアイドルになります。故障ではなく一時停止で、自身の故障クロックも停止します。マスターが復旧すると、中断したところから再開します。</translation>
+    </message>
+    <message>
+      <source>Master block</source>
+      <translation>マスターブロック</translation>
+    </message>
+    <message>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list beside it still covers blocks on other levels.</source>
+      <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。隣のリストでは他の階層のブロックも引き続き選択できます。</translation>
     </message>
     <message>
       <source>No incoming links</source>
@@ -7971,12 +7991,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>残り ≈ {h} 時間 {m} 分</translation>
     </message>
     <message>
-      <source>Carried your previous plot/report choices onto this model</source>
-      <translation>以前のグラフ／レポートの選択をこのモデルに引き継ぎました</translation>
-    </message>
-    <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>実行中は実行設定がロックされます</translation>
+    </message>
+    <message>
+      <source>Carried your previous plot/report choices onto this model</source>
+      <translation>以前のグラフ／レポートの選択をこのモデルに引き継ぎました</translation>
     </message>
     <message>
       <source>Ready</source>
@@ -8035,8 +8055,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>時間別累積ファイル</translation>
     </message>
     <message>
-      <source>Running one hierarchy: results will be scoped to it</source>
-      <translation>1 つの階層を実行中：結果はその階層に限定されます</translation>
+      <source>Run scope: one hierarchy — results will be scoped to it</source>
+      <translation>実行スコープ: 1 つの階層 — 結果はその階層のみを対象とします</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -8225,6 +8245,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>runs</source>
       <translation>実行</translation>
+    </message>
+    <message>
+      <source>Experiment — one hierarchy, isolated</source>
+      <translation>実験 — 1 つの階層を分離</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -9055,10 +9079,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Importance measures note</source>
       <translation>重要度指標の注記</translation>
-    </message>
-    <message>
-      <source>Experiment — one hierarchy, isolated</source>
-      <translation>実験 — 1 つの階層を分離</translation>
     </message>
     <message>
       <source>The event log figure is rough: it assumes every block runs all the time.</source>
@@ -11079,8 +11099,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 1 回の実行あたりに開始するシステム停止事象数、y = その継続時間、面積 = ダウンタイム占有率</translation>
     </message>
     <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 1回の実行で発生したミッションフェーズの停止回数、y = 停止の長さ、面積 = ミッションフェーズの停止時間の割合</translation>
+    </message>
+    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 開始した停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 発生したミッションフェーズ停止の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ミッションフェーズの停止時間の割合</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -11729,6 +11757,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Operational (+ logistics, spares, crews)</source>
       <translation>運用可用性（+ ロジスティクス、予備品、修復班）</translation>
+    </message>
+    <message>
+      <source>mean availability across the runs</source>
+      <translation>各実行の平均可用性</translation>
     </message>
     <message>
       <source>Run-by-run shares are kept for a whole tag, not for a tag inside a hierarchy: choose the tag itself.</source>

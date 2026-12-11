@@ -12,10 +12,6 @@ from dataclasses import dataclass, field
 from typing import Any
 from raptor.core.fileio.typed import row_int
 
-_ID_SECTION = {"Block": "BLOCK_DATA", "Event": "EVENT_DATA",
-               "Node": "NODE_DATA"}
-
-
 def _int(value: Any) -> int:
     """Row cells are text; anything unreadable is -1 (no element has it).
 
@@ -51,31 +47,14 @@ class DissolvePlan:
     n_outside_out: int = 0
 
 
-def _subtree_test(rbd: Any, hid: int):
-    """`pid -> is that parent hid, or nested (at any depth) inside it`."""
-    hier_section = rbd.sections["HIERARCHY_DATA"]
-    hier_parent = {_int(r.get("ID")): _int(r.get("Parent", 0))
-                   for r in hier_section.rows}
-
-    def in_subtree(pid: int) -> bool:
-        seen: set[int] = set()
-        while pid and pid not in seen:
-            if pid == hid:
-                return True
-            seen.add(pid)
-            pid = hier_parent.get(pid, 0)
-        return False
-    return in_subtree
-
-
 def _parent_rewrites(rbd: Any, hid: int, marker_ids: tuple[int, int],
-                     in_subtree, target: int) -> list:
-    """Every element parented to the oval or inside it moves to `target`.
+                     target: int) -> list:
+    """Every DIRECT child of the oval moves to `target`.
 
-    The marker-id skip is section-aware: blocks, nodes and hierarchies
-    carry independent id namespaces, so a marker id may only skip NODE_DATA
-    rows -- applying it to every section could skip same-numbered blocks,
-    leaving them parented to the deleted hierarchy."""
+    A nested hierarchy stays where it is, with its own markers and
+    contents: deleting the outer oval must not flatten it. The marker-id
+    skip is section-aware: blocks, nodes and hierarchies carry independent
+    id namespaces, so a marker id may only skip NODE_DATA rows."""
     out = []
     for sec_name, pcol in (("BLOCK_DATA", "ParentId"),
                            ("EVENT_DATA", "ParentId"),
@@ -89,24 +68,9 @@ def _parent_rewrites(rbd: Any, hid: int, marker_ids: tuple[int, int],
             if sec_name == "NODE_DATA" and oid in marker_ids:
                 continue
             pid = _int(row.get(pcol, 0))
-            if pid == hid or in_subtree(pid):
+            if pid == hid:
                 out.append((sec_name, oid, row.get(pcol, "0"), target))
     return out
-
-
-def _member_ids(rbd: Any, hid: int, marker_ids: tuple[int, int],
-                in_subtree) -> set[tuple[str, int]]:
-    members: set[tuple[str, int]] = set()
-    for sec_name in ("BLOCK_DATA", "EVENT_DATA", "NODE_DATA"):
-        parent_column = "parent" if sec_name == "NODE_DATA" else "ParentId"
-        for row in rbd.sections[sec_name].rows:
-            oid = _int(row.get("ID"))
-            if sec_name == "NODE_DATA" and oid in marker_ids:
-                continue
-            pid = _int(row.get(parent_column, 0))
-            if pid == hid or in_subtree(pid):
-                members.add((sec_name, oid))
-    return members
 
 
 def _touches_marker(row: dict, marker_ids: tuple[int, int]) -> bool:
@@ -154,14 +118,6 @@ def _rewire_boundary(plan: DissolvePlan, r: dict, hid: int, in_feed,
     return False
 
 
-def _endpoint_inside(r: dict, members: set) -> bool:
-    for side in ("From", "To"):
-        sec2 = _ID_SECTION.get(r.get(side + "Type", ""))
-        if sec2 and (sec2, _int(r.get(side + "ID"))) in members:
-            return True
-    return False
-
-
 def _references_oval(r: dict, hid: int) -> bool:
     return ((r.get("ToType") == "Hier" and _int(r.get("ToID")) == hid)
             or (r.get("FromType") == "Hier" and _int(r.get("FromID")) == hid))
@@ -179,7 +135,7 @@ def _drop_redundant_halves(plan: DissolvePlan, link_section: Any,
 
 def _plan_links(plan: DissolvePlan, link_section: Any, hid: int,
                 marker_ids: tuple[int, int], in_feed, out_source,
-                members: set, target: int) -> None:
+                target: int) -> None:
     for idx, r in enumerate(list(link_section.rows)):
         if _rewire_boundary(plan, r, hid, in_feed, out_source, target):
             continue
@@ -187,16 +143,22 @@ def _plan_links(plan: DissolvePlan, link_section: Any, hid: int,
             # the marker's own halves, and oval references whose inside
             # half no longer exists
             plan.removed_links.append((r, idx))
-        elif _endpoint_inside(r, members):
-            old_pid = _int(r.get("pID", 0))
-            if old_pid != target:
-                plan.link_pid_rewrites.append(
-                    (_int(r.get("ID")), old_pid, target))
+        elif _int(r.get("pID", 0)) == hid:
+            # Links drawn on the oval's level move up with its direct
+            # children. A link inside a nested hierarchy keeps that
+            # hierarchy's id, so it stays where it is.
+            plan.link_pid_rewrites.append(
+                (_int(r.get("ID")), hid, target))
     _drop_redundant_halves(plan, link_section, marker_ids)
 
 
 def plan_dissolve(rbd: Any, hier: Any, hid: int) -> DissolvePlan:
-    """The row changes for deleting hierarchy `hid` (object `hier`)."""
+    """The row changes for dissolving hierarchy `hid` (object `hier`).
+
+    Only its DIRECT children move up: a nested hierarchy keeps its own
+    contents and markers. Links drawn on this hierarchy's level move up too;
+    links inside a nested hierarchy keep their parent.
+    """
     target = hier.parent_id or 0
     hier_section = rbd.sections["HIERARCHY_DATA"]
     hier_row = next((r for r in hier_section.rows if _int(r.get("ID")) == hid), None)
@@ -205,15 +167,80 @@ def plan_dissolve(rbd: Any, hier: Any, hid: int) -> DissolvePlan:
         hier_row=hier_row,
         marker_rows=[dict(r) for r in rbd.sections["NODE_DATA"].rows
                      if _int(r.get("ID")) in marker_ids])
-    in_subtree = _subtree_test(rbd, hid)
-    plan.parent_rewrites = _parent_rewrites(rbd, hid, marker_ids,
-                                            in_subtree, target)
+    plan.parent_rewrites = _parent_rewrites(rbd, hid, marker_ids, target)
     link_section = rbd.sections["LINK_DATA"]
     in_feed, out_source = _boundary_feeds(link_section, hier)
-    members = _member_ids(rbd, hid, marker_ids, in_subtree)
-    _plan_links(plan, link_section, hid, marker_ids, in_feed, out_source, members,
+    _plan_links(plan, link_section, hid, marker_ids, in_feed, out_source,
                 target)
     return plan
+
+
+@dataclass
+class DeleteHierarchyPlan:
+    """Rows removed when a hierarchy is deleted *with everything inside it*.
+
+    The selected hierarchy, every nested hierarchy, all their blocks, events,
+    nodes (including every In/Out marker), and every link touching or drawn
+    on one of those levels.
+    """
+    hier_ids: set[int] = field(default_factory=set)
+    hier_rows: list[dict] = field(default_factory=list)
+    block_rows: list[dict] = field(default_factory=list)
+    node_rows: list[dict] = field(default_factory=list)
+    event_rows: list[dict] = field(default_factory=list)
+    link_rows: list[dict] = field(default_factory=list)
+
+    @property
+    def is_empty(self) -> bool:
+        return not (self.hier_rows or self.block_rows or self.node_rows
+                    or self.event_rows or self.link_rows)
+
+
+def plan_delete_hierarchy(rbd: Any, hid: int) -> DeleteHierarchyPlan:
+    """Every row removed by deleting hierarchy `hid` and its contents."""
+    hier_rows = list(rbd.sections["HIERARCHY_DATA"].rows)
+    parent = {_int(r.get("ID")): _int(r.get("Parent")) for r in hier_rows}
+    hier_ids = {hid}
+    changed = True
+    while changed:
+        changed = False
+        for oid, pid in parent.items():
+            if oid not in hier_ids and pid in hier_ids:
+                hier_ids.add(oid)
+                changed = True
+
+    def under_hierarchy(rows: list[dict], column: str) -> list[dict]:
+        return [dict(r) for r in rows
+                if _int(r.get("ID")) != 0
+                and _int(r.get(column)) in hier_ids]
+
+    block_rows = under_hierarchy(
+        rbd.sections["BLOCK_DATA"].rows, "ParentId")
+    event_rows = under_hierarchy(
+        rbd.sections["EVENT_DATA"].rows, "ParentId")
+    node_rows = under_hierarchy(rbd.sections["NODE_DATA"].rows, "parent")
+
+    dead = {
+        "Block": {_int(r.get("ID")) for r in block_rows},
+        "Event": {_int(r.get("ID")) for r in event_rows},
+        "Node": {_int(r.get("ID")) for r in node_rows},
+        "Hier": hier_ids,
+    }
+
+    def touches(row: dict) -> bool:
+        for side in ("From", "To"):
+            kind = str(row.get(side + "Type", "")).replace("RBD", "", 1)
+            if _int(row.get(side + "ID")) in dead.get(kind, ()):
+                return True
+        return _int(row.get("pID")) in hier_ids
+
+    link_rows = [dict(r) for r in rbd.sections["LINK_DATA"].rows
+                 if touches(r)]
+    return DeleteHierarchyPlan(
+        hier_ids=hier_ids,
+        hier_rows=[dict(r) for r in hier_rows if _int(r.get("ID")) in hier_ids],
+        block_rows=block_rows, node_rows=node_rows,
+        event_rows=event_rows, link_rows=link_rows)
 
 
 # -- collapse ----------------------------------------------------------

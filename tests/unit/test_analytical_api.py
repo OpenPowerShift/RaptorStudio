@@ -371,7 +371,10 @@ def test_one_hierarchy_can_be_solved_as_a_standalone_model():
     from raptor.core.fileio.rbd import load_rbd
     rbd = load_rbd(str(REPO / "tests/golden/HierarchyExample/input.rbd"))
     offered = scope_options(rbd)
-    assert {"id": 23, "name": "500path"} in offered["hierarchies"]
+    assert any(row["id"] == 23 and row["name"] == "500path"
+               for row in offered["hierarchies"])
+    row = next(row for row in offered["hierarchies"] if row["id"] == 23)
+    assert row["path"][-1] == "500path" and row["detail"]
     result = analyse_rbd(
         rbd, hierarchy=23, dependencies="up", ignore_repairs=True,
         ignore=("pm", "spares", "resources"), importance=False)
@@ -415,6 +418,27 @@ def test_hierarchy_scope_is_named_in_text_and_csv(capsys):
     out = capsys.readouterr().out
     assert code == X.OK
     assert "hierarchy,500path" in out
+
+
+def test_out_of_service_on_a_hierarchy_reaches_the_analytical_solver():
+    from raptor.api.analytical import analyse_rbd
+    from raptor.core.fileio import out_of_service as oos
+    from raptor.core.fileio.rbd import load_rbd
+    rbd = load_rbd(str(REPO / "tests/golden/HierarchyExample/input.rbd"))
+    common = dict(hierarchy=23, dependencies="up", ignore_repairs=True,
+                  ignore=("pm", "spares", "resources"), importance=False)
+    base = analyse_rbd(rbd, **common)
+    assert 0.0 < base["reliability"] < 1.0
+
+    oos.set_state(rbd, "hier", 23, "cut")
+    cut = analyse_rbd(rbd, **common)
+    assert cut["reliability"] == 0.0
+    assert any("Out of service" in warning
+               for warning in cut["warnings"])
+
+    oos.set_state(rbd, "hier", 23, "linked")
+    linked = analyse_rbd(rbd, **common)
+    assert linked["reliability"] >= base["reliability"]
 
 
 def test_cross_boundary_dependencies_refuse_the_down_choice():

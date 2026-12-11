@@ -147,9 +147,8 @@ class ContextMenuMixin:
             event.accept()
             return
 
-        # right-click on a hierarchy oval -> Cut/Copy subtree + Delete.
-        # Delete = DissolveCmd: children promote to this level, oval +
-        # markers removed, one undo step (same path the cut entry uses).
+        # right-click on a hierarchy oval -> Cut/Copy subtree, Delete with
+        # contents, or dissolve the oval and keep its contents.
         for it2 in self._scene.items(scene_pos):
             if isinstance(it2, _HierItem):
                 hid_menu = QMenu(self)
@@ -164,7 +163,10 @@ class ContextMenuMixin:
                 add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
                 tags_h = hid_menu.addAction("Tags…")
                 hid_menu.addSeparator()
-                del_h = hid_menu.addAction("Delete hierarchy")
+                dissolve_h = hid_menu.addAction(
+                    "Dissolve hierarchy (keep contents)")
+                hid_menu.addSeparator()
+                del_h = hid_menu.addAction("Delete hierarchy and contents")
                 chosen_h = self._exec_menu(hid_menu, event)
                 if chosen_h is copy_h:
                     self._scene.clearSelection()
@@ -176,8 +178,8 @@ class ContextMenuMixin:
                     self._scene.clearSelection()
                     it2.setSelected(True)
                     self.copy_selection()
-                    self.delete_selected()   # DissolveCmd: children
-                    # promote, oval + markers removed (one undo step)
+                    # Cut copies the subtree, then removes it entirely.
+                    self.delete_selected()
                     _view_status(self, "Hierarchy cut — Paste to "
                                  "recreate it")
                 elif chosen_h is comment_h:
@@ -192,6 +194,8 @@ class ContextMenuMixin:
                     self._scene.clearSelection()
                     it2.setSelected(True)
                     self.delete_selected()
+                elif chosen_h is dissolve_h:
+                    self._dissolve_hierarchies([it2._hier_id])
                 event.accept()
                 return
 

@@ -708,12 +708,14 @@ class DeleteCmd(_ViewCmd):
     """Deletion of any mix of blocks/nodes/events/links; undo restores
     the exact file rows and rebuilds their canvas items."""
 
-    def __init__(self, view, block_rows, node_rows, event_rows, link_rows):
-        super().__init__(view, "Delete selection")
+    def __init__(self, view, block_rows, node_rows, event_rows, link_rows,
+                 hier_rows=(), label="Delete selection"):
+        super().__init__(view, label)
         self.block_rows = [dict(r) for r in block_rows]
         self.node_rows = [dict(r) for r in node_rows]
         self.event_rows = [dict(r) for r in event_rows]
         self.link_rows = [dict(r) for r in link_rows]
+        self.hier_rows = [dict(r) for r in hier_rows]
         # COMMENTS rows are keyed by Type + ID, not owned by the element;
         # leaving them behind let a deleted block's comment attach to the
         # next element that reused its ID. Keep them in the same reversible
@@ -724,6 +726,8 @@ class DeleteCmd(_ViewCmd):
                                    for r in self.node_rows}
         self._dead_comment_ids |= {("event", _safe_int(r.get("ID")))
                                    for r in self.event_rows}
+        self._dead_comment_ids |= {("hier", _safe_int(r.get("ID")))
+                                   for r in self.hier_rows}
         self._dead_comment_names = _legacy_names(
             view, "block", "BLOCK_DATA", "blockName",
             {_safe_int(r.get("ID")) for r in self.block_rows},
@@ -736,6 +740,10 @@ class DeleteCmd(_ViewCmd):
             view, "event", "EVENT_DATA", "eventName",
             {_safe_int(r.get("ID")) for r in self.event_rows},
             {r.get("eventName") for r in self.event_rows})
+        self._dead_comment_names |= _legacy_names(
+            view, "hier", "HIERARCHY_DATA", "hierarchyName",
+            {_safe_int(r.get("ID")) for r in self.hier_rows},
+            {r.get("hierarchyName") for r in self.hier_rows})
         self.comment_rows = _capture_comment_rows(
             view, self._dead_comment_ids, self._dead_comment_names)
         # Tags are keyed by id; a deleted element's id can be
@@ -756,16 +764,24 @@ class DeleteCmd(_ViewCmd):
         dead_n = {_safe_int(r.get("ID")) for r in self.node_rows}
         dead_e = {_safe_int(r.get("ID")) for r in self.event_rows}
         dead_l = {_safe_int(r.get("ID")) for r in self.link_rows}
+        dead_h = {_safe_int(r.get("ID")) for r in self.hier_rows}
         # where each row sat, so undo puts it back there: appended, a
         # restored block went to the end of the Data Tables and the file
         self._at = {}
         for section, dead in (("BLOCK_DATA", dead_b), ("NODE_DATA", dead_n),
-                              ("EVENT_DATA", dead_e), ("LINK_DATA", dead_l)):
+                              ("EVENT_DATA", dead_e), ("LINK_DATA", dead_l),
+                              ("HIERARCHY_DATA", dead_h)):
             rows = v._rbd_ref.sections[section].rows
             self._at[section] = {_safe_int(r.get("ID")): i
                                  for i, r in enumerate(rows)
                                  if _safe_int(r.get("ID")) in dead}
         v._remove_ids(dead_b, dead_n, dead_e, dead_l)
+        if dead_h:
+            hier_section = v._rbd_ref.sections["HIERARCHY_DATA"]
+            hier_section.rows[:] = [r for r in hier_section.rows
+                                    if _safe_int(r.get("ID")) not in dead_h]
+            for hid in dead_h:
+                v._remove_hier(hid)
         self._drop_comments()
         rbd = getattr(v, "_rbd_ref", None)
         if rbd is not None:
@@ -780,7 +796,8 @@ class DeleteCmd(_ViewCmd):
             rbd.tags = copy.deepcopy(self._tags_before)
         self._restore_comments()
         at = getattr(self, "_at", {})
-        for section, saved in (("BLOCK_DATA", self.block_rows),
+        for section, saved in (("HIERARCHY_DATA", self.hier_rows),
+                               ("BLOCK_DATA", self.block_rows),
                                ("NODE_DATA", self.node_rows),
                                ("EVENT_DATA", self.event_rows),
                                ("LINK_DATA", self.link_rows)):
@@ -797,6 +814,8 @@ class DeleteCmd(_ViewCmd):
         # real Link objects + canvas items (_insert_link does both). The
         # counts, badges and routes are done once for the whole batch.
         with v.batch_insert():
+            for r in self.hier_rows:
+                v._insert_hier(r)
             for r in self.block_rows:
                 v._insert_block(r)
             for r in self.node_rows:
@@ -959,7 +978,7 @@ class DissolveCmd(_ViewCmd):
     def __init__(self, view, hier_row, marker_rows, removed_links,
                  parent_rewrites, link_pid_rewrites,
                  rewired_links=()):
-        super().__init__(view, "Delete hierarchy")
+        super().__init__(view, "Dissolve hierarchy")
         self.hier_row = dict(hier_row)
         self.marker_rows = [dict(r) for r in marker_rows]
         self.removed_links = [(dict(r), i) for r, i in removed_links]
@@ -1024,9 +1043,7 @@ class DissolveCmd(_ViewCmd):
             for section, oid, _old, new in self.parent_rewrites:
                 row = self._row_by_id(rbd.sections[section], oid)
                 if row is not None:
-                    col = ("parent" if section == "NODE_DATA"
-                           else "ParentId")
-                    row[col] = str(new)
+                    row[_PARENT_COLS[section]] = str(new)
             for lid, _old, new in self.link_pid_rewrites:
                 row = self._row_by_id(link_section, lid)
                 if row is not None:
@@ -1053,9 +1070,7 @@ class DissolveCmd(_ViewCmd):
             for section, oid, old, _new in self.parent_rewrites:
                 row = self._row_by_id(rbd.sections[section], oid)
                 if row is not None:
-                    col = ("parent" if section == "NODE_DATA"
-                           else "ParentId")
-                    row[col] = str(old)
+                    row[_PARENT_COLS[section]] = str(old)
             for lid, old, _new in self.link_pid_rewrites:
                 row = self._row_by_id(link_section, lid)
                 if row is not None:

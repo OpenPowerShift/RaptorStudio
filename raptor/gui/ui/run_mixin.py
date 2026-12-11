@@ -114,6 +114,7 @@ class RunMixin(_Base):
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
         def _reenable_run_panel(self) -> None: ...
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
+        def _update_readiness(self) -> None: ...
         def _remember_report_streams(self, streams: dict) -> None: ...
         def _report_stage_progress(self, done: int, total: int, label: str) -> None: ...
         _report_stream_actions: dict[str, PySide6.QtGui.QAction]
@@ -167,7 +168,7 @@ class RunMixin(_Base):
             panel.set_hierarchies([])
             return
         view = self._diagram_dock.view
-        rows: list[tuple[int, str]] = []
+        rows: list[dict] = []
         for hid in view.hiers:
             names: list[str] = []
             cur = hid
@@ -176,9 +177,13 @@ class RunMixin(_Base):
                 seen.add(cur)
                 names.append(view.hiers[cur].name or f"Hierarchy {cur}")
                 cur = view.hiers[cur].parent_id
-            rows.append((hid, "  " * (len(names) - 1) + " / ".join(
-                reversed(names))))
-        rows.sort(key=lambda r: r[1].lower())
+            rows.append({
+                "id": hid,
+                "name": view.hiers[hid].name or f"Hierarchy {hid}",
+                "path": list(reversed(names)),
+                "parent": view.hiers[hid].parent_id,
+            })
+        rows.sort(key=lambda r: "/".join(r["path"]).lower())
         panel.set_hierarchies(rows)
 
     def _on_run_scope_changed(self, hid: int) -> None:
@@ -190,7 +195,7 @@ class RunMixin(_Base):
             if hid in view.hiers:
                 view._set_level(hid)
             self._statusbar.showMessage(
-                "Running one hierarchy: results will be scoped to it", 6000)
+                "Run scope: one hierarchy — results will be scoped to it", 6000)
         else:
             level = self._run_scope_return_level
             self._run_scope_return_level = None
@@ -207,6 +212,9 @@ class RunMixin(_Base):
                 "Results cleared: the run scope changed", 6000)
         # Nor be compared as "the run before".
         self._results.forget_previous_run()
+        # The readiness line names the scope ("Whole model" vs this
+        # hierarchy); leaving it stale contradicted the picker.
+        self._update_readiness()
 
     def _prepare_run_model(self, copy: bool = False):
         """The model the next run should use, plus its isolation record.

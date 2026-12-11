@@ -540,7 +540,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CSColdPmProbe:[23]": {
@@ -726,7 +726,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CSColdPmProbe:[26]": {
@@ -912,7 +912,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CSColdPmProbe:[29]": {
@@ -1098,7 +1098,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CSSwitchRaceProbe:[23, 26, 29]": {
@@ -1642,7 +1642,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CSSwitchRaceProbe:[23]": {
@@ -1828,7 +1828,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CSSwitchRaceProbe:[26]": {
@@ -2014,7 +2014,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CSSwitchRaceProbe:[29]": {
@@ -2200,7 +2200,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_HigherCold:[23, 26, 29]": {
@@ -2744,7 +2744,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_HigherCold:[23]": {
@@ -2930,7 +2930,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_HigherCold:[26]": {
@@ -3116,7 +3116,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_HigherCold:[29]": {
@@ -3302,7 +3302,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_MidSwitchDemote:[23, 26, 29]": {
@@ -3846,7 +3846,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_MidSwitchDemote:[23]": {
@@ -4032,7 +4032,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_MidSwitchDemote:[26]": {
@@ -4218,7 +4218,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_MidSwitchDemote:[29]": {
@@ -4404,7 +4404,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_NoAutosFirst:[23, 26, 29]": {
@@ -4948,7 +4948,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_NoAutosFirst:[23]": {
@@ -5134,7 +5134,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_NoAutosFirst:[26]": {
@@ -5320,7 +5320,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_NoAutosFirst:[29]": {
@@ -5506,7 +5506,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe:[23, 26, 29]": {
@@ -6050,7 +6050,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe:[23]": {
@@ -6236,7 +6236,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe:[26]": {
@@ -6422,7 +6422,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe:[29]": {
@@ -6608,7 +6608,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb099:[23, 26, 29]": {
@@ -7152,7 +7152,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb099:[23]": {
@@ -7338,7 +7338,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb099:[26]": {
@@ -7524,7 +7524,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb099:[29]": {
@@ -7710,7 +7710,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb1:[23, 26, 29]": {
@@ -8254,7 +8254,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb1:[23]": {
@@ -8440,7 +8440,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb1:[26]": {
@@ -8626,7 +8626,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_AProb1:[29]": {
@@ -8812,7 +8812,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold:[23, 26, 29]": {
@@ -9356,7 +9356,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold:[23]": {
@@ -9542,7 +9542,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold:[26]": {
@@ -9728,7 +9728,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold:[29]": {
@@ -9914,7 +9914,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold_noLDT:[23, 26, 29]": {
@@ -10458,7 +10458,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold_noLDT:[23]": {
@@ -10644,7 +10644,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold_noLDT:[26]": {
@@ -10830,7 +10830,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_cold_noLDT:[29]": {
@@ -11016,7 +11016,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_hot:[23, 26, 29]": {
@@ -11560,7 +11560,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_hot:[23]": {
@@ -11746,7 +11746,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_hot:[26]": {
@@ -11932,7 +11932,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_hot:[29]": {
@@ -12118,7 +12118,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_pure:[23, 26, 29]": {
@@ -12662,7 +12662,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_pure:[23]": {
@@ -12848,7 +12848,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_pure:[26]": {
@@ -13034,7 +13034,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_Probe_pure:[29]": {
@@ -13220,7 +13220,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_SwitchFail:[23, 26, 29]": {
@@ -13764,7 +13764,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CS_SwitchFail:[23]": {
@@ -13950,7 +13950,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_SwitchFail:[26]": {
@@ -14136,7 +14136,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CS_SwitchFail:[29]": {
@@ -14322,7 +14322,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "ComplexModel:[10]": {
@@ -14474,7 +14474,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CycleSimStartStatsCapacityProbe:[23, 26, 29]": {
@@ -15023,7 +15023,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "CycleSimStartStatsCapacityProbe:[23]": {
@@ -15214,7 +15214,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CycleSimStartStatsCapacityProbe:[26]": {
@@ -15400,7 +15400,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "CycleSimStartStatsCapacityProbe:[29]": {
@@ -15586,7 +15586,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DepHierProbe:[23, 26, 29]": {
@@ -16130,7 +16130,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "DepHierProbe:[23]": {
@@ -16316,7 +16316,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DepHierProbe:[26]": {
@@ -16502,7 +16502,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DepHierProbe:[29]": {
@@ -16688,7 +16688,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DependentStressProbe:[23, 26, 29]": {
@@ -17232,7 +17232,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "DependentStressProbe:[23]": {
@@ -17418,7 +17418,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DependentStressProbe:[26]": {
@@ -17604,7 +17604,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "DependentStressProbe:[29]": {
@@ -17790,7 +17790,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierDegradeProbe:[23, 26, 29]": {
@@ -18361,7 +18361,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "HierDegradeProbe:[23]": {
@@ -18574,7 +18574,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierDegradeProbe:[26]": {
@@ -18760,7 +18760,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierDegradeProbe:[29]": {
@@ -18946,7 +18946,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierarchyExample:[23, 26, 29]": {
@@ -19490,7 +19490,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "HierarchyExample:[23]": {
@@ -19676,7 +19676,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierarchyExample:[26]": {
@@ -19862,7 +19862,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "HierarchyExample:[29]": {
@@ -20048,7 +20048,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NestedHierarchyCost:[23, 26, 29]": {
@@ -20182,45 +20182,9 @@
       0
      ],
      [
-      "BLOCK_DATA",
-      8,
-      "26",
-      0
-     ],
-     [
-      "BLOCK_DATA",
-      10,
-      "26",
-      0
-     ],
-     [
-      "BLOCK_DATA",
-      11,
-      "26",
-      0
-     ],
-     [
       "NODE_DATA",
       20,
       "23",
-      0
-     ],
-     [
-      "NODE_DATA",
-      21,
-      "26",
-      0
-     ],
-     [
-      "NODE_DATA",
-      27,
-      "26",
-      0
-     ],
-     [
-      "NODE_DATA",
-      28,
-      "26",
       0
      ],
      [
@@ -20242,33 +20206,8 @@
       0
      ],
      [
-      9,
-      26,
-      0
-     ],
-     [
-      11,
-      26,
-      0
-     ],
-     [
       16,
       23,
-      0
-     ],
-     [
-      17,
-      26,
-      0
-     ],
-     [
-      27,
-      26,
-      0
-     ],
-     [
-      28,
-      26,
       0
      ]
     ],
@@ -20659,7 +20598,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "NestedHierarchyCost:[23]": {
@@ -20793,45 +20732,9 @@
       0
      ],
      [
-      "BLOCK_DATA",
-      8,
-      "26",
-      0
-     ],
-     [
-      "BLOCK_DATA",
-      10,
-      "26",
-      0
-     ],
-     [
-      "BLOCK_DATA",
-      11,
-      "26",
-      0
-     ],
-     [
       "NODE_DATA",
       20,
       "23",
-      0
-     ],
-     [
-      "NODE_DATA",
-      21,
-      "26",
-      0
-     ],
-     [
-      "NODE_DATA",
-      27,
-      "26",
-      0
-     ],
-     [
-      "NODE_DATA",
-      28,
-      "26",
       0
      ],
      [
@@ -20853,33 +20756,8 @@
       0
      ],
      [
-      9,
-      26,
-      0
-     ],
-     [
-      11,
-      26,
-      0
-     ],
-     [
       16,
       23,
-      0
-     ],
-     [
-      17,
-      26,
-      0
-     ],
-     [
-      27,
-      26,
-      0
-     ],
-     [
-      28,
-      26,
       0
      ]
     ],
@@ -20912,7 +20790,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NestedHierarchyCost:[26]": {
@@ -21098,7 +20976,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NestedHierarchyCost:[29]": {
@@ -21284,7 +21162,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NodeStandbyBackflowProbe:[23, 26, 29]": {
@@ -21828,7 +21706,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "NodeStandbyBackflowProbe:[23]": {
@@ -22014,7 +21892,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NodeStandbyBackflowProbe:[26]": {
@@ -22200,7 +22078,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "NodeStandbyBackflowProbe:[29]": {
@@ -22386,7 +22264,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseBarrierProbe:[23, 26, 29]": {
@@ -22933,7 +22811,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "PhaseBarrierProbe:[23]": {
@@ -23122,7 +23000,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseBarrierProbe:[26]": {
@@ -23308,7 +23186,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseBarrierProbe:[29]": {
@@ -23494,7 +23372,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseLinkedStartProbe:[23, 26, 29]": {
@@ -24041,7 +23919,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "PhaseLinkedStartProbe:[23]": {
@@ -24230,7 +24108,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseLinkedStartProbe:[26]": {
@@ -24416,7 +24294,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhaseLinkedStartProbe:[29]": {
@@ -24602,7 +24480,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhasedWeakAnalysisMultiMissionProbe:[23, 26, 29]": {
@@ -25149,7 +25027,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "PhasedWeakAnalysisMultiMissionProbe:[23]": {
@@ -25338,7 +25216,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhasedWeakAnalysisMultiMissionProbe:[26]": {
@@ -25524,7 +25402,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhasedWeakAnalysisMultiMissionProbe:[29]": {
@@ -25710,7 +25588,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing1:[23, 26, 29]": {
@@ -26257,7 +26135,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "Phasing1:[23]": {
@@ -26446,7 +26324,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing1:[26]": {
@@ -26632,7 +26510,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing1:[29]": {
@@ -26818,7 +26696,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing3:[23, 26, 29]": {
@@ -27367,7 +27245,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "Phasing3:[23]": {
@@ -27558,7 +27436,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing3:[26]": {
@@ -27744,7 +27622,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "Phasing3:[29]": {
@@ -27930,7 +27808,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhasingDemo:[23, 29]": {
@@ -28301,7 +28179,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 2 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 2 ovals removed; 2 boundary links rewired"
   ]
  },
  "PhasingDemo:[23]": {
@@ -28493,7 +28371,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PhasingDemo:[29]": {
@@ -28679,7 +28557,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PmMisDeferProbe:[23, 26, 29]": {
@@ -29226,7 +29104,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "PmMisDeferProbe:[23]": {
@@ -29415,7 +29293,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PmMisDeferProbe:[26]": {
@@ -29601,7 +29479,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "PmMisDeferProbe:[29]": {
@@ -29787,7 +29665,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "SingleHierarchy:[10]": {
@@ -29939,7 +29817,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "StartupFailuresProbe:[23, 26, 29]": {
@@ -30483,7 +30361,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "StartupFailuresProbe:[23]": {
@@ -30669,7 +30547,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "StartupFailuresProbe:[26]": {
@@ -30855,7 +30733,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "StartupFailuresProbe:[29]": {
@@ -31041,7 +30919,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "WeakAnalysisProbe:[23, 26, 29]": {
@@ -31588,7 +31466,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 3 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 3 ovals removed; 2 boundary links rewired"
   ]
  },
  "WeakAnalysisProbe:[23]": {
@@ -31777,7 +31655,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "WeakAnalysisProbe:[26]": {
@@ -31963,7 +31841,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  },
  "WeakAnalysisProbe:[29]": {
@@ -32149,7 +32027,7 @@
    ]
   ],
   "status": [
-   "Hierarchy deleted \u2014 1 dissolved; children promoted; 2 boundary link(s) rewired"
+   "Hierarchy dissolved \u2014 contents kept; 1 oval removed; 2 boundary links rewired"
   ]
  }
 }

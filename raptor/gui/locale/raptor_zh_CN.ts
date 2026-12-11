@@ -3313,8 +3313,12 @@
       <translation>复制层级</translation>
     </message>
     <message>
-      <source>Delete hierarchy</source>
-      <translation>删除层级</translation>
+      <source>Dissolve hierarchy (keep contents)</source>
+      <translation>解散层次结构（保留内容）</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>删除层次结构及其内容</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
@@ -4301,6 +4305,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>结果已丢弃——模型已编辑</translation>
     </message>
     <message>
+      <source>The model was edited — the run was stopped because the edit could not be undone</source>
+      <translation>模型已被编辑——由于无法撤销该编辑，运行已停止</translation>
+    </message>
+    <message>
       <source>Edit undone — results kept</source>
       <translation>编辑已撤销——结果已保留</translation>
     </message>
@@ -4931,6 +4939,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>Tags overlap, so their shares do not add up to 100 %. Tag results are fixed when the model is run.</source>
       <translation>标签存在重叠，因此其占比之和不为 100%。标签结果在模型运行时固定。</translation>
+    </message>
+    <message>
+      <source>Clear search</source>
+      <translation>清除搜索</translation>
     </message>
     <message>
       <source>Tags</source>
@@ -5921,6 +5933,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Dependent on one named element (master): when THAT element goes down this element idles -- not failed, just paused, its own failure clock stops -- and it picks up where it left off when the master comes back.</source>
       <translation>依赖某个指定元素（主元素）：当该元素停机时，此元素进入空闲——不是故障，只是暂停，其自身的故障时钟停止——并在主元素恢复后从暂停处继续。</translation>
+    </message>
+    <message>
+      <source>Master block</source>
+      <translation>主块</translation>
+    </message>
+    <message>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list beside it still covers blocks on other levels.</source>
+      <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
       <source>No incoming links</source>
@@ -7969,12 +7989,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>剩余约 {h} 小时 {m} 分钟</translation>
     </message>
     <message>
-      <source>Carried your previous plot/report choices onto this model</source>
-      <translation>已将之前的图表/报告选择沿用到此模型</translation>
-    </message>
-    <message>
       <source>Run settings are locked while the run is in progress</source>
       <translation>运行进行期间，运行设置被锁定</translation>
+    </message>
+    <message>
+      <source>Carried your previous plot/report choices onto this model</source>
+      <translation>已将之前的图表/报告选择沿用到此模型</translation>
     </message>
     <message>
       <source>Ready</source>
@@ -8033,8 +8053,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>按时间累计文件</translation>
     </message>
     <message>
-      <source>Running one hierarchy: results will be scoped to it</source>
-      <translation>正在运行单个层级：结果将限定于该层级</translation>
+      <source>Run scope: one hierarchy — results will be scoped to it</source>
+      <translation>运行范围：单个层次结构——结果将仅针对该层次结构</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -8223,6 +8243,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>runs</source>
       <translation>次运行</translation>
+    </message>
+    <message>
+      <source>Experiment — one hierarchy, isolated</source>
+      <translation>试验 — 单个层级，已隔离</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -9053,10 +9077,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Importance measures note</source>
       <translation>重要度度量说明</translation>
-    </message>
-    <message>
-      <source>Experiment — one hierarchy, isolated</source>
-      <translation>试验 — 单个层级，已隔离</translation>
     </message>
     <message>
       <source>The event log figure is rough: it assumes every block runs all the time.</source>
@@ -11077,8 +11097,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 每次运行由其引发的系统停运次数，y = 停运持续时间，面积 = 停机时间占比</translation>
     </message>
     <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 每次运行开始的任务阶段停机次数，y = 每次停机持续时间，面积 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 引发的停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 开始的任务阶段停机占比，y = 相对平均停机时长（1 = 平均），面积 = 任务阶段停机时间占比</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
@@ -11727,6 +11755,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Operational (+ logistics, spares, crews)</source>
       <translation>使用可用性（+ 后勤保障、备件、班组）</translation>
+    </message>
+    <message>
+      <source>mean availability across the runs</source>
+      <translation>各次运行的平均可用性</translation>
     </message>
     <message>
       <source>Run-by-run shares are kept for a whole tag, not for a tag inside a hierarchy: choose the tag itself.</source>

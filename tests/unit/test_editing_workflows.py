@@ -86,33 +86,101 @@ def test_add_wire_delete_middle_cleans_links(v):
     assert any(int(float(r["FromID"])) == b2 for r in _link_rows(v))
 
 
-def test_delete_hierarchy_dissolves_and_undo_restores(qapp):
+def test_delete_hierarchy_removes_its_contents_and_undo_restores(qapp):
     v = DiagramView()
     v.load_rbd(load_rbd(os.path.join(
         GOLD, "HierarchyExample", "input.rbd")))
     hid = 23
-    kids_before = [int(float(r["ID"]))
+    kids_before = {int(float(r["ID"]))
                    for r in v._rbd_ref.sections["BLOCK_DATA"].rows
-                   if int(float(r.get("ParentId", 0))) == hid]
+                   if int(float(r.get("ParentId", 0))) == hid}
     assert kids_before
     it = v._hier_items[hid]
+    status: list[str] = []
+    v.status_message_sink = status.append
     v._scene.clearSelection()
     it.setSelected(True)
     v.delete_selected()
-    # oval gone; children promoted to home, not deleted
+    assert any("Hierarchy deleted" in text for text in status), status
+    assert v._stack.undoText() == "Delete hierarchy and contents"
+    # oval AND its children are gone
     assert hid not in v.hiers
     rows_by_id = {int(float(r["ID"])): r
                   for r in v._rbd_ref.sections["BLOCK_DATA"].rows}
-    for kid in kids_before:
-        assert kid in rows_by_id, f"child {kid} lost!"
-        assert int(float(rows_by_id[kid]["ParentId"])) == 0
-    # markers removed
+    assert not (kids_before & set(rows_by_id)), "deleted hierarchy left children"
     v._stack.undo()
     assert hid in v.hiers
     rows_by_id = {int(float(r["ID"])): r
                   for r in v._rbd_ref.sections["BLOCK_DATA"].rows}
     for kid in kids_before:
         assert int(float(rows_by_id[kid]["ParentId"])) == hid
+
+
+def test_dissolve_hierarchy_keeps_its_contents_and_nested_shape(qapp):
+    """Dissolve is the explicit keep-the-contents action; a nested
+    hierarchy must stay a nested hierarchy, not be flattened."""
+    from raptor.core.fileio.typed import hier_from_row
+    v = DiagramView()
+    v.load_rbd(load_rbd(os.path.join(
+        GOLD, "NestedHierarchyCost", "input.rbd")))
+    outer = next(h.id for h in (hier_from_row(r) for r in
+                                v._rbd_ref.sections["HIERARCHY_DATA"].rows)
+                 if h.id and not h.parent_id)
+    inner = next(h.id for h in (hier_from_row(r) for r in
+                                v._rbd_ref.sections["HIERARCHY_DATA"].rows)
+                 if h.id and h.parent_id == outer)
+    status: list[str] = []
+    v.status_message_sink = status.append
+    v._dissolve_hierarchies([outer])
+    assert any("Hierarchy dissolved" in text and "contents kept" in text
+               for text in status), status
+    assert v._stack.undoText().startswith("Dissolve")
+    hier_rows = {int(float(r["ID"])): r
+                 for r in v._rbd_ref.sections["HIERARCHY_DATA"].rows}
+    assert inner in hier_rows
+    assert int(float(hier_rows[inner]["Parent"])) == 0
+    # The nested hierarchy's own contents did not move to the top level.
+    assert any(int(float(r.get("ParentId", 0))) == inner
+               for r in v._rbd_ref.sections["BLOCK_DATA"].rows)
+    assert not any(int(float(r.get("ParentId", 0))) == outer
+                   for r in v._rbd_ref.sections["BLOCK_DATA"].rows)
+
+
+def test_delete_nested_hierarchy_removes_all_levels_and_undo_restores(
+        qapp):
+    from raptor.core.fileio.typed import hier_from_row
+    v = DiagramView()
+    v.load_rbd(load_rbd(os.path.join(
+        GOLD, "NestedHierarchyCost", "input.rbd")))
+    rows = v._rbd_ref.sections["HIERARCHY_DATA"].rows
+    hid = next(h.id for h in (hier_from_row(r) for r in rows)
+               if h.id and not h.parent_id)
+    nested = {h.id for h in (hier_from_row(r) for r in rows)
+              if h.id and h.parent_id == hid}
+    # Node 19 outside the deleted cone takes two of its three inputs from
+    # inside it; deleting those would make its k-of-n invalid. That is a
+    # separate rule (and refusal), so give it one path for this deletion
+    # test.
+    node_row = next(r for r in v._rbd_ref.sections["NODE_DATA"].rows
+                    if r.get("ID") == "19")
+    node_row["k"], node_row["n"] = "1", "1"
+    v.nodes[19].k, v.nodes[19].n = 1, 1
+    before = {name: len(v._rbd_ref.sections[name].rows)
+              for name in ("HIERARCHY_DATA", "BLOCK_DATA", "NODE_DATA",
+                           "EVENT_DATA", "LINK_DATA")}
+    v._scene.clearSelection()
+    v._hier_items[hid].setSelected(True)
+    v.delete_selected()
+    assert hid not in v.hiers
+    left_hiers = {int(float(r["ID"]))
+                  for r in v._rbd_ref.sections["HIERARCHY_DATA"].rows}
+    assert not (nested & left_hiers)
+    # No orphaned marker nodes surfaced on the parent level.
+    assert not [n for n in v.nodes.values() if n.type_node in (4, 5)]
+    v._stack.undo()
+    for name, count in before.items():
+        assert len(v._rbd_ref.sections[name].rows) == count, name
+    assert hid in v.hiers
 
 
 def test_rapid_edit_undo_redo_chain(v):

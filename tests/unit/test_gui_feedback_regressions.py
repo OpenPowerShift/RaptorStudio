@@ -321,77 +321,42 @@ def dock_factory(qapp):
     return make
 
 
-def test_midrun_edit_dialog_paths(w, qapp, monkeypatch):
-    """`_confirm_edit_during_run` offers cancel-vs-revert: revert undoes
-    the edit and keeps the run alive, cancel tears down the step
-    session."""
+def test_midrun_edit_is_reverted_and_the_step_session_survives(
+        w, qapp, monkeypatch):
+    """A result-affecting edit during a step is reverted; the stepped run
+    keeps the parameters it started with. The dialog says so."""
     w._open_path(os.path.join(GOLD, "Cascade", "input.rbd"))
     v = w._diagram_dock.view
     b = next(iter(v.blocks.values()))
     v.set_block_repair_params(b.id, [99.0, 0.5, 0.0])  # normal edit, no run
     from raptor.core.engine.step_session import StepSession
     w._step_session = StepSession(w._rbd, report_sink=[], ao_sink=[])
+    w._note_run_basis()
 
     import raptor.gui.ui.edit_guard_mixin as mw
     from PySide6.QtWidgets import QMessageBox
 
-    class BoxCancel(QMessageBox):
-        """Answers "Stop the run, keep the edit"."""
-        _cancel_btn = None
+    seen: list[tuple[str, str]] = []
 
+    class Box(QMessageBox):
         def exec(self):
+            seen.append((self.windowTitle(), self.text()))
             return 0
 
-        def addButton(self, *a, **k):
-            btn = super().addButton(*a, **k)
-            if a and isinstance(a[0], str) and a[0].startswith("Stop the run"):
-                BoxCancel._cancel_btn = btn
-            return btn
-
-        def clickedButton(self):
-            return BoxCancel._cancel_btn
-
-    class BoxKeep(QMessageBox):
-        """Answers "Keep running (undo this edit)"."""
-        _keep_btn = None
-
-        def exec(self):
-            return 0
-
-        def addButton(self, *a, **k):
-            btn = super().addButton(*a, **k)
-            if a and isinstance(a[0], str) and \
-                    a[0].startswith("Keep running"):
-                BoxKeep._keep_btn = btn
-            return btn
-
-        def clickedButton(self):
-            return BoxKeep._keep_btn
-
-    # --- cancel path ---
-    # The guard is deferred (singleShot(0) after the push completes);
-    # pumping the loop runs the scheduled dialog.
-    monkeypatch.setattr(mw, "QMessageBox", BoxCancel)
+    monkeypatch.setattr(mw, "QMessageBox", Box)
     w._edit_run_abandoned = False
-    v.set_block_repair_params(b.id, [77.0, 0.5, 0.0])
-    w._mark_dirty()
-    QApplication.processEvents()
-    assert w._edit_run_abandoned is True
-    assert w._step_session is None   # step session torn down
-
-    # --- revert path ---
-    # "Keep simulation" undoes the edit being confirmed (it is the top
-    # of the stack once the push completes); the session survives.
-    monkeypatch.setattr(mw, "QMessageBox", BoxKeep)
-    w._edit_run_abandoned = False
-    w._step_session = StepSession(w._rbd, report_sink=[], ao_sink=[])
     before = list(v.blocks[b.id].repair_values)
     v.set_block_repair_params(b.id, [55.0, 0.5, 0.0])
     assert v.blocks[b.id].repair_values[0] == 55.0
-    w._mark_dirty()
     QApplication.processEvents()
     assert v.blocks[b.id].repair_values == before
     assert w._step_session is not None   # session survived
+    assert w._edit_run_abandoned is False
+    assert seen and seen[0][0] == "Stepped run in progress"
+    assert "reverted" in seen[0][1].lower()
+    assert "Finish or Terminate" in seen[0][1]
+    assert "pressed Run" not in seen[0][1]
+    assert "Run panel shows its experiment settings" in seen[0][1]
 
     # --- guard suppressed once abandoned ---
     w._edit_run_abandoned = True

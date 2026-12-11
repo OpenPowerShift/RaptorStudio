@@ -98,6 +98,13 @@ class HelpService:
         """Show `name` in the shared viewer, owned by `owner` now."""
         viewer = self._ensure_viewer()
         self.set_owner(owner)
+        visible = getattr(viewer, "isVisible", None)
+        if not (callable(visible) and visible()):
+            # A hidden/reused viewer starts a new Help session; a Help action
+            # while it is already on screen keeps the reader's theme choice.
+            start = getattr(viewer, "start_help_session", None)
+            if callable(start):
+                start()
         viewer.show_doc(name, anchor)
         return viewer
 

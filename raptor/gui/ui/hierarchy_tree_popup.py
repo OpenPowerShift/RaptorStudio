@@ -33,7 +33,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QAbstractItemView, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.gui import i18n
@@ -55,6 +55,8 @@ COMPARE = "compare"
 
 
 def _share_text(row: dict[str, Any]) -> str:
+    if row.get("detail") not in (None, ""):
+        return str(row["detail"])
     mean = (row.get("dtci") or {}).get("mean")
     if mean is None:
         return ""
@@ -69,9 +71,15 @@ class HierarchyTreePopup(QFrame):
     #: The compare set changed (ids in the order they were ticked).
     compare_chosen = Signal(list)
 
-    def __init__(self, mode: str, parent: QWidget | None = None) -> None:  # noqa: PLR0915
+    def __init__(  # noqa: PLR0915, PLR0913
+            self, mode: str, parent: QWidget | None = None, *,
+            home_text: str = "System", home_data: Any = 0,
+            expand_first_level: bool = False) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
         self.mode = mode
+        self.home_text = home_text
+        self.home_data = home_data
+        self.expand_first_level = expand_first_level
         self.setObjectName("HierarchyTreePopup")
         self.setFrameShape(QFrame.Shape.StyledPanel)
         self._items: dict[int, QTreeWidgetItem] = {}
@@ -101,6 +109,9 @@ class HierarchyTreePopup(QFrame):
         self.search.setPlaceholderText("Search hierarchies…")
         self.search.setAccessibleName("Search hierarchies")
         self.search.setClearButtonEnabled(True)
+        clear = self.search.findChild(QToolButton)
+        if clear is not None:
+            clear.setAccessibleName(i18n.tr("Clear search"))
         self.search.installEventFilter(self)
         lay.addWidget(self.search)
         self.tree = QTreeWidget()
@@ -191,8 +202,8 @@ class HierarchyTreePopup(QFrame):
             root = self.tree.invisibleRootItem()
             self._system_item = None
             if self.mode == SCOPE:
-                item = QTreeWidgetItem(root, [i18n.tr("System"), ""])
-                item.setData(0, _REF, 0)
+                item = QTreeWidgetItem(root, [i18n.tr(self.home_text), ""])
+                item.setData(0, _REF, int(self.home_data or 0))
                 item.setData(0, _PATH, "")
                 self._system_item = item
             for row in self._rows:
@@ -203,6 +214,7 @@ class HierarchyTreePopup(QFrame):
                 path = " > ".join(str(p) for p in row.get("path") or [])
                 item.setData(0, _PATH, (path or str(row.get("name") or "")).lower())
                 item.setData(0, _NAME, str(row.get("name") or "").lower())
+                item.setToolTip(0, path or str(row.get("name") or ""))
                 item.setTextAlignment(1, Qt.AlignmentFlag.AlignRight
                                       | Qt.AlignmentFlag.AlignVCenter)
                 if self.mode == COMPARE:
@@ -291,7 +303,7 @@ class HierarchyTreePopup(QFrame):
         finally:
             self._building = False
 
-    def _apply_current(self) -> None:
+    def _apply_current(self) -> None:  # noqa: C901
         if self.mode == COMPARE:
             ticked = set(self._current)
             for ref, item in self._items.items():
@@ -315,6 +327,12 @@ class HierarchyTreePopup(QFrame):
             while parent is not None:
                 parent.setExpanded(True)
                 parent = parent.parent()
+            if not self._current and self.expand_first_level:
+                # Whole model/System is current: show the first level so a
+                # collapsed tree does not look like the model has one row.
+                # Charts deliberately keep their initial fold.
+                for index in range(self.tree.topLevelItemCount()):
+                    self.tree.topLevelItem(index).setExpanded(True)
             self.tree.setCurrentItem(target)
             self.tree.scrollToItem(target, QAbstractItemView.ScrollHint.PositionAtCenter)
 
@@ -374,7 +392,8 @@ class HierarchyTreePopup(QFrame):
             if visible:
                 item.setExpanded(True)
         if self._system_item is not None:
-            self._system_item.setHidden(needle not in "system")
+            home = f"{self.home_text} {i18n.tr(self.home_text)} system".lower()
+            self._system_item.setHidden(needle not in home)
         header = getattr(self, "_tag_header", None)
         if header is not None:
             header.setHidden(id(header) not in shown)

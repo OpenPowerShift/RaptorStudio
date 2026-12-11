@@ -85,7 +85,7 @@ def test_planning_does_not_change_the_file(single):
     assert before == after
 
 
-def test_a_nested_hierarchys_contents_are_promoted_too():
+def test_dissolve_moves_only_direct_children_so_nested_stays_nested():
     rbd, hiers = _load("NestedHierarchyCost")
     outer = next((i for i, h in hiers.items() if not h.parent_id), None)
     assert outer is not None
@@ -93,7 +93,56 @@ def test_a_nested_hierarchys_contents_are_promoted_too():
     inner = {i for i, h in hiers.items() if h.parent_id == outer}
     assert inner
     assert {o for s, o, *_r in plan.parent_rewrites
-            if s == "HIERARCHY_DATA"} >= inner
+            if s == "HIERARCHY_DATA"} == inner
+    # A nested hierarchy keeps its own blocks; they are not promoted.
+    inner_blocks = {("BLOCK_DATA", int(float(r["ID"])))
+                    for r in rbd.sections["BLOCK_DATA"].rows
+                    if int(float(r.get("ParentId", 0))) in inner}
+    assert inner_blocks
+    assert not (inner_blocks & {(s, o) for s, o, *_r
+                                in plan.parent_rewrites})
+
+
+def test_delete_hierarchy_plan_removes_the_whole_subtree():
+    from raptor.core.edit.hierarchy_plan import plan_delete_hierarchy
+    rbd, hiers = _load("NestedHierarchyCost")
+    outer = next(i for i, h in hiers.items() if not h.parent_id)
+    plan = plan_delete_hierarchy(rbd, outer)
+    assert plan.hier_ids == {outer} | {
+        i for i, h in hiers.items() if h.parent_id == outer}
+    all_rows = {
+        "BLOCK_DATA": plan.block_rows, "NODE_DATA": plan.node_rows,
+        "EVENT_DATA": plan.event_rows, "HIERARCHY_DATA": plan.hier_rows}
+    all_ids = {section: {int(float(r["ID"])) for r in rows}
+               for section, rows in all_rows.items()}
+    for section, col in (("BLOCK_DATA", "ParentId"),
+                         ("EVENT_DATA", "ParentId"),
+                         ("NODE_DATA", "parent"),
+                         ("HIERARCHY_DATA", "Parent")):
+        left = [r for r in rbd.sections[section].rows
+                if int(float(r.get("ID", 0))) not in all_ids[section]
+                and int(float(r.get(col, 0))) in plan.hier_ids]
+        assert not left, f"{section} has rows parented to a deleted hierarchy"
+    # Every remaining link endpoint exists.
+    endpoints = {
+        "Block": {int(float(r["ID"])) for r in
+                  rbd.sections["BLOCK_DATA"].rows} - all_ids["BLOCK_DATA"],
+        "Event": {int(float(r["ID"])) for r in
+                  rbd.sections["EVENT_DATA"].rows} - all_ids["EVENT_DATA"],
+        "Node": {int(float(r["ID"])) for r in
+                 rbd.sections["NODE_DATA"].rows} - all_ids["NODE_DATA"],
+        "Hier": {int(float(r["ID"])) for r in
+                 rbd.sections["HIERARCHY_DATA"].rows}
+        - all_ids["HIERARCHY_DATA"],
+    }
+    removed_links = {int(float(r["ID"])) for r in plan.link_rows}
+    for row in rbd.sections["LINK_DATA"].rows:
+        if int(float(row["ID"])) in removed_links:
+            continue
+        for side in ("From", "To"):
+            kind = str(row.get(side + "Type", ""))
+            assert int(float(row.get(side + "ID", 0))) in endpoints.get(
+                kind, ()), f"kept link points at deleted {kind}"
 
 
 # -- import ---------------------------------------------------------------

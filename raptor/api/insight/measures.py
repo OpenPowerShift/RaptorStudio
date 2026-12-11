@@ -405,7 +405,7 @@ def missing_metric_measures() -> list[str]:
     return [row["key"] for row in _METRICS if row["key"] not in METRIC_TO_MEASURE]
 
 
-def availability_ladder(per_run: list[dict]) -> dict[str, Any]:
+def availability_ladder(per_run: list[dict]) -> dict[str, Any]:  # noqa: C901
     """The three availabilities and the rungs of the downtime ladder.
 
     `per_run` are `RunReportData`-shaped dicts (from `_rd_to_dict`).  The
@@ -432,12 +432,33 @@ def availability_ladder(per_run: list[dict]) -> dict[str, Any]:
     inherent = field_mean("inherent_availability")
     achieved = field_mean("achieved_availability")
     operational = field_mean("operational_availability")
-    if inherent is None and total:
-        inherent = max(0.0, 1.0 - repair / total)
-    if achieved is None and total:
-        achieved = max(0.0, 1.0 - (repair + pm) / total)
-    if operational is None and total:
-        operational = max(0.0, 1.0 - down / total)
+
+    def mean_ratio(*loss_keys: str) -> float | None:
+        """Each run's own 1 - loss/total, then the mean of those values.
+
+        The ladder says "mean across the runs", so the fallback must use the
+        same equal-per-run weighting as the engine fields, not a pooled
+        ratio of total downtime to total time."""
+        values = []
+        for row in per_run:
+            length_value = row.get("total_time")
+            if length_value is None:
+                continue
+            try:
+                length = float(length_value)
+                loss = sum(float(row.get(key) or 0.0) for key in loss_keys)
+            except (TypeError, ValueError):
+                continue
+            if length > 0:
+                values.append(max(0.0, 1.0 - loss / length))
+        return sum(values) / len(values) if values else None
+
+    if inherent is None:
+        inherent = mean_ratio("red_corrective_time")
+    if achieved is None:
+        achieved = mean_ratio("red_corrective_time", "red_pm_time")
+    if operational is None:
+        operational = mean_ratio("downtime")
     return {
         "inherent": {"value": inherent,
                      "source": "from the block data / simulation",
@@ -459,6 +480,7 @@ def availability_ladder(per_run: list[dict]) -> dict[str, Any]:
         "balanced": abs((repair + pm + logistics + done + other) - down)
                     <= max(1e-9, 1e-9 * down),
         "units_total": total,
+        "runs": len(per_run),
     }
 
 

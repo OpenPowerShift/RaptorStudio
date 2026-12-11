@@ -916,12 +916,14 @@ def downtime_pareto(attribution: dict[str, Any], top: int | None = 10) -> ChartS
 
 
 #: The ladder's rungs, in the order the waterfall subtracts them.
+#: Rung key -> the same cause vocabulary every other chart uses. Names and
+#: colours then cannot drift between the waterfall's columns and its key.
 _RUNG_LABELS = {
-    "repair": "Hands-on repair",
-    "pm": "Planned maintenance",
-    "logistics": "Logistics, spares and crews",
-    "not_repairable": "Still down when the run ended",
-    "other": "Other",
+    "repair": CAUSE_LABELS["repair"],
+    "pm": CAUSE_LABELS["pm"],
+    "logistics": CAUSE_LABELS["logistics"],
+    "not_repairable": CAUSE_LABELS["done"],
+    "other": CAUSE_LABELS["other"],
 }
 
 
@@ -940,7 +942,12 @@ def _ladder_waterfall_steps(ladder: dict[str, Any], operational: float,
             continue
         share = amount / total
         drop = share * loss
-        steps.append({"name": label, "cause": key, "value": drop,
+        # The rung is stored under "not_repairable" (the engine's Done
+        # bucket), but the chart key speaks the same cause vocabulary as
+        # every other chart: "done" is what carries the user-facing label.
+        # Without this the legend printed the raw storage key.
+        cause = "done" if key == "not_repairable" else key
+        steps.append({"name": label, "cause": cause, "value": drop,
                       "from": running, "to": running - drop, "share": share})
         running -= drop
     return steps
@@ -1021,6 +1028,7 @@ def availability_ladder(ladder: dict[str, Any], target: float | None = None) -> 
     caption = "; ".join(f"{s['name']} {text}"
                         for s, text in zip(present, shown, strict=True)
                         ) or "No availability reported."
+    basis = "mean availability across the runs"
     # equal rungs drew three identical bars with no word why
     nothing = [later["name"].split(" (+ ")[-1].rstrip(")")
                for earlier, later in itertools.pairwise(present)
@@ -1030,7 +1038,7 @@ def availability_ladder(ladder: dict[str, Any], target: float | None = None) -> 
                     + " took nothing away in these runs.")
     return ChartSpec(
         "ladder", "What each kind of availability keeps",
-        "the gap between rungs is what the next cause takes away",
+        f"{basis}; the gap between rungs is what the next cause takes away",
         # horizontal bars: availability along x, the rungs down y (C14)
         "availability", "kind of availability", series=present,
         marks=([{"kind": "target", "value": target}] if target is not None else []),
@@ -1112,19 +1120,27 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
                 "area": r["dtci"]["mean"] or 0.0}
 
     point = absolute_point if absolute else relative_point
+    phase_scope = attribution.get("phase_scope") or {}
     if absolute:
         points = [absolute_point(r) for r in rows]
-        subtitle = ("x = system outages it starts a run, y = how long they last, "
-                    "area = share of downtime")
+        subtitle = (
+            "x = mission-phase outages it starts a run, y = how long they "
+            "last, area = share of mission-phase downtime" if phase_scope
+            else "x = system outages it starts a run, y = how long they "
+                 "last, area = share of downtime")
         x_label, y_label = (
             "mission-phase outages started per run"
-            if attribution.get("phase_scope") else
+            if phase_scope else
             "system outages started per run"), (
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]
-        subtitle = ("x = share of outages started, y = outage length relative to "
-                    "the average (1 = average), area = share of downtime")
+        subtitle = (
+            "x = share of mission-phase outages started, y = outage length "
+            "relative to the average (1 = average), area = share of "
+            "mission-phase downtime" if phase_scope
+            else "x = share of outages started, y = outage length relative "
+                 "to the average (1 = average), area = share of downtime")
         x_label, y_label = "share of outages started", "relative outage length"
     return ChartSpec(
         "bubble", "Frequent or long outages?", _with_note(subtitle, note),
@@ -1135,7 +1151,8 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
         caption=("Low right, frequent short outages: improve reliability. "
                  "High left, rare long ones: repair and logistics."
                  if points else nothing_down(attribution)),
-        provenance={"items": len(ranked), "runs": attribution.get("runs", 0), "absolute": absolute,
+        provenance={"items": len(ranked), "runs": attribution.get("runs", 0),
+                    "absolute": absolute, "phase_scope": phase_scope,
                     # the bubbles past `top`, for the all-items table
                     "cut": [point(r) for r in ranked[top:]],
                     # outages a run are a count, not a share: drawn as a
@@ -1145,15 +1162,23 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
 
 
 def bubble_tip(spec: ChartSpec, point: dict[str, Any]) -> str:
-    """The hover text of one frequency-against-duration bubble."""
+    """The hover text of one frequency-against-duration bubble.
+
+    Names all three encodings, not just x and area: the vertical position is
+    the whole point of the chart."""
     from raptor.api.insight.axes import pct
     share = pct(float(point.get("area") or 0))
+    scope = "mission-phase " if spec.provenance.get("phase_scope") else ""
     if spec.provenance.get("absolute"):
         units = spec.provenance.get("units") or ""
-        return (f"{point['name']}: {float(point['x']):.3g} outages a run, "
+        count = float(point["x"])
+        noun = "outage" if count == 1 else "outages"
+        return (f"{point['name']}: {count:.3g} {scope}{noun} a run, "
                 f"{float(point['y']):.3g}{' ' + units if units else ''} each on "
-                f"average; {share} of downtime")
-    return f"{point['name']}: {pct(float(point['x']))} of outages, {share} of downtime"
+                f"average; {share} of {scope}downtime")
+    return (f"{point['name']}: {pct(float(point['x']))} of {scope}outages, "
+            f"{float(point['y']):.3g}× the average outage length; "
+            f"{share} of {scope}downtime")
 
 
 def importance_quadrant(importance: dict[str, Any],

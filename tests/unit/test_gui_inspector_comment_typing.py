@@ -798,7 +798,7 @@ def test_dissolve_keeps_another_hierarchy_marker_comment(win):
     v._hier_items[23].setSelected(True)
     QApplication.processEvents()
 
-    v.delete_selected()
+    v._dissolve_hierarchies([23])
     QApplication.processEvents()
     assert any(r.get("Comment") == "other hierarchy marker"
                for r in sec.rows), \
@@ -816,7 +816,7 @@ def test_dissolving_a_hierarchy_removes_and_restores_its_comment(
     v._hier_items[23].setSelected(True)
     QApplication.processEvents()
 
-    v.delete_selected()
+    v._dissolve_hierarchies([23])
     QApplication.processEvents()
     sec = v._rbd_ref.sections["COMMENTS"]
     assert not any(r.get("Type") == "hier" and r.get("ID") == "23"

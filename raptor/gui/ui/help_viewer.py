@@ -52,6 +52,37 @@ except ImportError:                     # pragma: no cover - env dependent
 #: QApplication (and therefore the WebEngine runtime) is constructed.
 OPS_MODEL_SCHEME = "opsmodel"
 
+#: localStorage key written by the docs-site header toggle (see
+#: docs-site/supplemental-ui/partials/footer-scripts.hbs). Inside Help the
+#: reader's choice lasts for the Help session; a new session puts the app
+#: theme back.
+DOCS_THEME_KEY = "raptor-docs-theme"
+
+
+def _theme_script(dark: bool, contrast: str, *,
+                  reset_docs_choice: bool) -> str:
+    """JavaScript applied to a help page after it loads.
+
+    A new Help session clears the docs toggle's saved choice and writes the
+    app theme. Ordinary navigation inside the session leaves an explicit
+    reader choice alone, but re-applies the contrast preference a new
+    document did not inherit.
+    """
+    script = ""
+    if reset_docs_choice:
+        script += (
+            "try { localStorage.removeItem("
+            + json.dumps(DOCS_THEME_KEY)
+            + "); } catch (e) {}"
+            "document.documentElement.setAttribute('data-theme', "
+            + json.dumps("dark" if dark else "light") + ");"
+        )
+    script += (
+        "document.documentElement.setAttribute('data-contrast', "
+        + json.dumps(contrast) + ");"
+    )
+    return script
+
 #: Directory that holds this file: raptor/gui/ui/
 _UI_DIR = Path(__file__).resolve().parent
 
@@ -457,6 +488,9 @@ if WEBENGINE_OK:
             self._open_model = open_model   # callable(str) or None
             self._switch_to_app = switch_to_app   # callable() or None
             self._owner_ref: weakref.ref | None = None
+            #: The next document load is the first of a Help session: reset
+            #: the docs-site theme choice there (see `start_help_session`).
+            self._new_theme_session = True
 
             # opsmodel:// dispatch (process-wide profile; the handler
             # object must outlive every viewer, hence the module ref).
@@ -612,11 +646,17 @@ if WEBENGINE_OK:
             if status == QWebEngineLoadingInfo.LoadStatus.LoadStartedStatus:
                 self._load_started()
             elif status == QWebEngineLoadingInfo.LoadStatus.LoadSucceededStatus:
-                # A new page starts with the CSS default; re-apply the app
-                # theme after every navigation, not only on the first viewer.
+                # The first load of a Help session takes the app theme and
+                # clears the docs toggle's saved choice. In-session
+                # navigation keeps an explicit reader choice, but still
+                # re-applies contrast.
                 try:
                     from raptor.gui.resources.design_tokens import ThemeManager
-                    self.refresh_theme(ThemeManager.instance().is_dark)
+                    reset = self._new_theme_session
+                    self._new_theme_session = False
+                    self.refresh_theme(
+                        ThemeManager.instance().is_dark,
+                        reset_docs_choice=reset)
                 except Exception:             # pragma: no cover - non-GUI tests
                     pass
                 self._document_loaded(True, info.url())
@@ -714,26 +754,45 @@ if WEBENGINE_OK:
                 pass
 
         # ------------------------------------------------------------ theme
-        def refresh_theme(self, dark: bool) -> None:
+        def start_help_session(self) -> None:
+            """A Help action (not an in-page link) starts a new theme session.
+
+            The app theme wins again and a docs-site choice saved by an
+            earlier session is forgotten. If a document is already loaded
+            (Help was hidden, not destroyed), the reset happens now; the
+            pending flag is left only for a viewer that has yet to load its
+            first page.
+            """
+            self._new_theme_session = True
+            from raptor.gui.resources.design_tokens import ThemeManager
+            self.refresh_theme(ThemeManager.instance().is_dark,
+                               reset_docs_choice=True)
+            url = self._view.url()
+            if url.isLocalFile():
+                # The immediate reset above owns this already-loaded help
+                # page (and clears the stored choice); a later in-session
+                # load must not wipe a fresh reader choice. A new viewer
+                # still on about:blank keeps the flag for its first load.
+                self._new_theme_session = False
+
+        def refresh_theme(self, dark: bool, *,
+                          reset_docs_choice: bool = True) -> None:
             """Follow the app's light/dark toggle, high contrast and scale.
 
             The Antora UI reads ``data-theme`` and the supplemental CSS reads
-            ``data-contrast``; both are set on the page root after every
-            navigation.
+            ``data-contrast``. ``reset_docs_choice`` writes the app theme and
+            clears the docs toggle's saved choice (a Help session boundary,
+            or an app-wide theme change); otherwise an explicit reader choice
+            survives in-session navigation.
             """
             from raptor.gui.resources.design_tokens import ThemeManager
             manager = ThemeManager.instance()
             self._view.setZoomFactor(
                 max(1.0, min(2.0, manager.scale / 100.0)))
-            theme = "dark" if dark else "light"
             contrast = "high" if manager.high_contrast else "normal"
-            script = (
-                "document.documentElement.setAttribute('data-theme', "
-                + json.dumps(theme) + ");"
-                "document.documentElement.setAttribute('data-contrast', "
-                + json.dumps(contrast) + ");"
-            )
-            self._view.page().runJavaScript(script)
+            self._view.page().runJavaScript(
+                _theme_script(dark, contrast,
+                              reset_docs_choice=reset_docs_choice))
 
 
 def _resolve_doc(name: str) -> Path | None:

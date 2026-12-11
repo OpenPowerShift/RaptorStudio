@@ -738,9 +738,11 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # triggers reads `_anno_items` (issue #2: "_AnnoText already deleted").
         self._anno_items = {}
         self._anchor_leader = None
-        # A pick armed for an annotation in the old model must not follow
-        # into the new one (its id would name something else, or nothing).
+        # A pick armed for an annotation or dependency master in the old
+        # model must not follow into the new one (its id would name
+        # something else, or nothing).
         self._anchor_pick_for = None
+        self._dependency_pick_for = None
         self._hidden_following = []
         self._layout_generation += 1
         self._row_index_cache.clear()
@@ -1495,6 +1497,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     #: Which end of an arrow the pending pick is for ("from"/"to"), or None
     #: for a box annotation (which has one target).
     _anchor_pick_end: str | None = None
+
+    #: (dependent kind, dependent id) while the Inspector's Dependency tab
+    #: is waiting for a block to be clicked as the master, else None.
+    _dependency_pick_for: tuple[str, int] | None = None
 
     def _show_background_context_menu(self, event, scene_pos):
         """Empty-canvas context menu. There was no menu here at all
@@ -2420,6 +2426,18 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                     self.mapToScene(event.position().toPoint()))
                 event.accept()
                 return
+        if getattr(self, "_dependency_pick_for", None) is not None:
+            # The Dependency tab asked for a master block: this click
+            # chooses it instead of selecting or dragging anything.
+            if event.button() == Qt.MouseButton.RightButton:
+                self.cancel_dependency_pick("Dependency pick cancelled")
+                event.accept()
+                return
+            if event.button() == Qt.MouseButton.LeftButton:
+                self._handle_dependency_pick(
+                    self.mapToScene(event.position().toPoint()))
+                event.accept()
+                return
         if event.button() == Qt.MouseButton.RightButton:
             # A tool in the middle of placing owns the right-click: it
             # cancels that placement and does NOT also open the context
@@ -2725,6 +2743,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
                 or self.tool_mode != "select"
                 or getattr(self, "_delete_armed", False)
                 or getattr(self, "_anchor_pick_for", None) is not None
+                or getattr(self, "_dependency_pick_for", None) is not None
                 or getattr(self, "_fev_armed_mode", None) in ("fail", "repair")
                 or getattr(self, "_connect_from", None) is not None)
 
@@ -2742,6 +2761,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         if getattr(self, "_fev_armed_mode", None) in ("fail", "repair"):
             self.set_fev_armed("click" if self._fev_view_open else None)
         self.cancel_anchor_pick("Anchoring cancelled")
+        self.cancel_dependency_pick("Dependency pick cancelled")
         # A drag interrupted by Esc must not leave its following notes
         # hidden for good.
         self._show_following_annotations()

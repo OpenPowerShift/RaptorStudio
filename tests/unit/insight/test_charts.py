@@ -116,10 +116,20 @@ def test_the_waterfall_uses_the_ladder_rungs_so_the_two_agree():
     assert spec.provenance["basis"] == "ladder"
     assert [step["name"] for step in spec.series] == [
         "Hands-on repair", "Planned maintenance",
-        "Logistics, spares and crews", "Still down when the run ended"]
+        "Logistics delay", "Still down when the run ended"]
+    # The legend uses the cause key, not the step name. The ladder stores
+    # this rung as "not_repairable"; the chart key must use the shared
+    # cause vocabulary ("done") or it prints the raw storage key.
+    assert spec.series[-1]["cause"] == "done"
     assert spec.series[-1]["to"] == pytest.approx(0.90)
     assert sum(step["value"] for step in spec.series) == pytest.approx(0.10)
     assert "same Red-time split" in spec.caption
+    from raptor.render import charts_svg
+    labels = [label for label, _fill in charts_svg._key(spec)]
+    assert "not_repairable" not in labels
+    assert "Still down when the run ended" in labels
+    assert charts_svg._cause_fill("totally_made_up") == \
+        charts_svg._cause_fill("other")
     # without the ladder the attribution still drives the steps
     fallback = charts.downtime_waterfall(attribution, 0.90)
     assert fallback.provenance["basis"] == "attribution"
@@ -132,6 +142,13 @@ def test_the_ladder_drops_a_rung_the_report_did_not_compute():
     spec = charts.availability_ladder(ladder)
     assert [row["key"] for row in spec.series] == ["inherent", "operational"]
     assert "99.0 %" in spec.caption and "90.0 %" in spec.caption
+
+
+def test_the_ladder_says_the_values_are_means_across_the_runs():
+    ladder = {"inherent": {"value": 0.99}, "achieved": {"value": 0.98},
+              "operational": {"value": 0.90}, "runs": 250}
+    spec = charts.availability_ladder(ladder)
+    assert spec.subtitle.startswith("mean availability across the runs;")
 
 
 def test_the_histogram_reads_the_log_bins_and_quantiles():
@@ -164,8 +181,20 @@ def test_the_frequency_duration_map_reads_in_counts_and_time_when_it_can():
     assert spec.provenance["x_format"] == ""
     assert charts.bubble_tip(spec, spec.series[0]) == (
         "Pump: 4 outages a run, 2.5 hours each on average; 20 % of downtime")
+    one = {**spec.series[0], "x": 1.0}
+    assert "1 outage a run" in charts.bubble_tip(spec, one)
     from raptor.render.charts_svg import render
     assert " %" not in render(spec).split("Frequent or long outages?")[1].split("share of downtime")[0]
+
+
+def test_the_bubble_tip_names_the_vertical_axis_in_relative_mode():
+    attribution = {"runs": 3, "elements": [
+        _element("Pump", 0.2, deci=0.4), _element("Idle", 0.0, deci=0.0)]}
+    spec = charts.frequency_duration(attribution)
+    tip = charts.bubble_tip(spec, spec.series[0])
+    assert "40 % of outages" in tip
+    assert "0.5× the average outage length" in tip
+    assert "20 % of downtime" in tip
 
 
 def test_the_quadrant_drops_elements_without_both_importance_measures():

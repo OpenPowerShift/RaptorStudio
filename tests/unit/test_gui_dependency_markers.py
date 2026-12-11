@@ -19,6 +19,7 @@ pytest.importorskip("PySide6")
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.fileio.rbd import load_rbd
@@ -184,6 +185,88 @@ def test_cross_level_dependency_target_has_no_line_but_is_navigable(qapp):
     selected = [it._block_id for it in v._scene.selectedItems()
                if hasattr(it, "_block_id")]
     assert selected == [thermal_id]
+
+
+def test_pick_dependency_master_on_the_canvas(qapp):
+    """The Inspector's Pick on canvas… button arms a one-click master
+    choice; the next block clicked becomes the dependency, undoably."""
+    v = DiagramView()
+    v.load_rbd(load_rbd(DEP_FIXTURE))
+    QApplication.processEvents()
+    dependent, master = 4, 3
+    v.set_block_dep_master(dependent, 0, "")
+    v.start_dependency_pick("block", dependent)
+    assert v._dependency_pick_for == ("block", dependent)
+    assert v.viewport().cursor().shape() == Qt.CursorShape.CrossCursor
+
+    # A click on empty canvas does not choose anything and stays armed.
+    v._handle_dependency_pick(QPointF(-1000.0, -1000.0))
+    assert v._dependency_pick_for == ("block", dependent)
+
+    pos = v._block_items[master].sceneBoundingRect().center()
+    v._handle_dependency_pick(pos)
+    assert v._dependency_pick_for is None
+    assert v.blocks[dependent].dependency_num == master
+    assert v.blocks[dependent].dep_type == "RBDBlock"
+    assert v._block_items[dependent]._dep_badge is not None
+
+    v._stack.undo()
+    assert v.blocks[dependent].dependency_num == 0
+
+
+def test_pick_dependency_master_refuses_the_block_itself(qapp):
+    v = DiagramView()
+    v.load_rbd(load_rbd(DEP_FIXTURE))
+    QApplication.processEvents()
+    v.set_block_dep_master(4, 0, "")
+    v.start_dependency_pick("block", 4)
+    pos = v._block_items[4].sceneBoundingRect().center()
+    v._handle_dependency_pick(pos)
+    assert v._dependency_pick_for == ("block", 4)
+    assert v.blocks[4].dependency_num == 0
+    v.cancel_dependency_pick()
+
+
+def test_pick_dependency_master_for_a_node(qapp):
+    v = DiagramView()
+    v.load_rbd(load_rbd(DEP_FIXTURE))
+    QApplication.processEvents()
+    node = next(n for n in v.nodes.values() if n.type_node == 2)
+    v.start_dependency_pick("node", node.id)
+    pos = v._block_items[3].sceneBoundingRect().center()
+    v._handle_dependency_pick(pos)
+    assert v.nodes[node.id].dependency_num == 3
+    assert v.nodes[node.id].dep_type == "RBDBlock"
+    v._stack.undo()
+    assert v.nodes[node.id].dependency_num == 0
+
+
+def test_pick_dependency_master_refuses_an_unnamed_block(qapp):
+    v = DiagramView()
+    v.load_rbd(load_rbd(DEP_FIXTURE))
+    QApplication.processEvents()
+    v.set_block_dep_master(4, 0, "")
+    name = v.blocks[3].name
+    v.blocks[3].name = ""
+    try:
+        v.start_dependency_pick("block", 4)
+        v._handle_dependency_pick(
+            v._block_items[3].sceneBoundingRect().center())
+        assert v._dependency_pick_for == ("block", 4)
+        assert v.blocks[4].dependency_num == 0
+    finally:
+        v.blocks[3].name = name
+        v.cancel_dependency_pick()
+
+
+def test_pick_dependency_master_is_cancelled_by_a_level_change(qapp):
+    v = DiagramView()
+    v.load_rbd(load_rbd(HIER_FIXTURE))
+    QApplication.processEvents()
+    hid = next(iter(v.hiers))
+    v.start_dependency_pick("block", min(b for b in v.blocks if b))
+    v._set_level(hid)
+    assert v._dependency_pick_for is None
 
 
 def test_set_block_dep_master_refreshes_badge_live(qapp):

@@ -29,6 +29,7 @@ def test_the_availability_ladder_reads_the_engine_fields():
     assert ladder["inherent"]["value"] == pytest.approx(0.98)
     assert ladder["achieved"]["value"] == pytest.approx(0.965)
     assert ladder["operational"]["value"] == pytest.approx(0.93)
+    assert ladder["runs"] == 2, "the chart must be able to say what the mean is over"
     assert all(entry["source"] for entry in ladder.values()
                if isinstance(entry, dict) and "value" in entry)
 
@@ -82,6 +83,21 @@ def test_the_ladder_rungs_add_up_to_the_reported_downtime():
     assert ladder["inherent"]["value"] == pytest.approx(0.94)
     assert ladder["achieved"]["value"] == pytest.approx(0.92)
     assert ladder["operational"]["value"] == pytest.approx(0.90)
+
+
+def test_the_ladder_fallback_is_a_mean_of_each_runs_ratio():
+    """Without the engine availability fields, the fallback must match the
+    subtitle's "mean across the runs": not pooled downtime over pooled
+    time, which weights the longer run more."""
+    per_run = [
+        {"total_time": 100.0, "downtime": 50.0,
+         "red_corrective_time": 50.0},
+        {"total_time": 1000.0, "downtime": 0.0,
+         "red_corrective_time": 0.0},
+    ]
+    ladder = measures.availability_ladder(per_run)
+    assert ladder["operational"]["value"] == pytest.approx(0.75)
+    assert ladder["inherent"]["value"] == pytest.approx(0.75)
 
 
 def test_failure_counts_are_counts_not_criticality_indices():

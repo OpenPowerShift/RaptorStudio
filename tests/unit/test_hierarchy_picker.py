@@ -128,6 +128,61 @@ def test_the_home_button_follows_the_picker(qapp):
     assert picker.is_home() and not button.isEnabled()
 
 
+def test_the_tree_picker_keeps_paths_and_details(qapp):
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+    picker = HierarchyTreePicker(home_data=None)
+    picker.set_hierarchies([
+        {"id": 1, "name": "Outer", "path": ["Outer"], "parent": 0,
+         "detail": "2 elements"},
+        {"id": 2, "name": "Inner", "path": ["Outer", "Inner"], "parent": 1,
+         "detail": "3 elements"},
+    ])
+    assert picker.itemText(0) == "Whole model"
+    assert picker.itemText(1) == "Outer"
+    assert picker.itemText(2) == "Outer / Inner"
+    assert picker.count() == 3
+    picker.setCurrentIndex(picker.findData(2))
+    assert picker.currentData() == 2 and picker.currentText() == "Outer / Inner"
+    picker.go_home()
+    assert picker.currentData() is None and picker.is_home()
+
+
+def test_reopening_the_tree_picker_shows_the_current_nested_hierarchy(qapp):
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+    picker = HierarchyTreePicker(home_data=None)
+    picker.set_hierarchies([
+        {"id": 1, "name": "Outer", "path": ["Outer"], "parent": 0},
+        {"id": 2, "name": "Inner", "path": ["Outer", "Inner"], "parent": 1},
+    ])
+    picker.setCurrentIndex(picker.findData(2))
+    picker._open()
+    assert picker._popup._current == [2]
+    current = picker._popup.tree.currentItem()
+    assert current is not None and current.text(0) == "Inner"
+    assert picker._button.text().endswith("▾")
+    assert picker._button.toolTip() == "Outer / Inner"
+    assert picker._button.accessibleName() == "Hierarchy: Outer / Inner"
+    picker._popup.hide()
+
+
+def test_the_tree_picker_expands_the_first_level_and_finds_whole_model(qapp):
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+    picker = HierarchyTreePicker(home_data=None)
+    picker.set_hierarchies([
+        {"id": 1, "name": "Outer", "path": ["Outer"], "parent": 0},
+        {"id": 2, "name": "Inner", "path": ["Outer", "Inner"], "parent": 1},
+    ])
+    picker._open()
+    outer = next(item for item in
+                 (picker._popup.tree.topLevelItem(i)
+                  for i in range(picker._popup.tree.topLevelItemCount()))
+                 if item.text(0) == "Outer")
+    assert outer.childCount() and outer.isExpanded()
+    assert picker._popup.apply_filter("whole") == 0
+    assert not picker._popup._system_item.isHidden()
+    picker._popup.hide()
+
+
 def test_the_home_icon_is_redrawn_when_the_theme_changes(qapp):
     """Drawn once in the light theme's text colour, it was dark on dark
     after switching to the dark theme."""

@@ -493,16 +493,22 @@ def _hazards(rbd: RbdFile, p: _Parts, t: dict[str, Any]) -> list[Hazard]:
 # Extract
 # ---------------------------------------------------------------------------
 
-def extract(rbd: RbdFile, hierarchy: str | int,
+def extract(rbd: RbdFile, hierarchy: str | int,  # noqa: PLR0915
             treatments: dict[str, Any] | None = None) -> tuple[RbdFile, IsolationRecord]:
     """Build the standalone model. `treatments`:
     ``{"deps": "up|system|refuse", "pools": "full|share|refuse",
     "streams": "keep|separate", "items": {"block:12.dep": "system",
     "pool:Spares.stock": 2, ...}}``. The source model is not modified."""
     t = _normalise(treatments)
-    hier = _find_hierarchy(rbd, hierarchy)
-    p = _parts(rbd, hier)
-    hazards = _hazards(rbd, p, t)
+    # Resolve out-of-service against the whole source model BEFORE the
+    # hierarchy row is removed: a cut/linked selected hierarchy (or an
+    # ancestor) must still reach every block/event inside the extract.
+    from raptor.core.fileio import out_of_service
+    oos_blocks, oos_events = out_of_service.effective(rbd)
+    source = rbd
+    hier = _find_hierarchy(source, hierarchy)
+    p = _parts(source, hier)
+    hazards = _hazards(source, p, t)
     refused = [h for h in hazards if h.treatment == "refuse"]
     if refused or (t["pools"] == "refuse" and any(h.kind in ("pool", "resource") for h in hazards)):
         lines = "\n".join(f"  {h.kind}: {', '.join(h.elements)}: {h.detail}" for h in hazards
@@ -513,7 +519,7 @@ def extract(rbd: RbdFile, hierarchy: str | int,
     if p.in_id == 0 or p.out_id == 0:
         raise IsolationError(f"hierarchy {hier.get('hierarchyName')!r} has no In/Out node")
 
-    out = copy.deepcopy(rbd)
+    out = copy.deepcopy(source)
     notes: list[str] = []
     level_cut = _int(hier.get("level"), 1)
     hid = _int(hier["ID"])
@@ -522,8 +528,8 @@ def extract(rbd: RbdFile, hierarchy: str | int,
         sec = out.sections[section]
         sec.rows = [copy.deepcopy(r) for r in rows]
 
-    zero_blocks = [r for r in _rows(rbd, "BLOCK_DATA") if _int(r.get("ID")) == 0]
-    zero_hiers = [r for r in _rows(rbd, "HIERARCHY_DATA") if _int(r.get("ID")) == 0]
+    zero_blocks = [r for r in _rows(source, "BLOCK_DATA") if _int(r.get("ID")) == 0]
+    zero_hiers = [r for r in _rows(source, "HIERARCHY_DATA") if _int(r.get("ID")) == 0]
     keep("BLOCK_DATA", zero_blocks + p.blocks)
     keep("EVENT_DATA", p.events)
     keep("NODE_DATA", p.nodes)
@@ -551,22 +557,39 @@ def extract(rbd: RbdFile, hierarchy: str | int,
             builder.set_fields(n, Name="end", Type=3, Out=0, Cold=0, PR=1, Autos=1, Phases=0)
 
     _filter_comments(out)
-    _apply_dependencies(out, rbd, p, t, hazards, notes)
-    _apply_pools(out, rbd, p, t, notes)
+    _apply_dependencies(out, source, p, t, hazards, notes)
+    _apply_pools(out, source, p, t, notes)
     if t["streams"] == "separate":
         _separate_streams(out, notes)
+
+    # Keep the resolved states as explicit block/event keys for the rows
+    # that survived. The engine applies them after validation, so a linked
+    # block's sentinel life (1e15) is never treated as user input.
+    out.out_of_service = {}
+    for row in out.sections["BLOCK_DATA"].rows:
+        oid = _int(row.get("ID"))
+        state = oos_blocks.get(oid)
+        if state:
+            out.out_of_service[out_of_service.key("block", oid)] = state
+    for row in out.sections["EVENT_DATA"].rows:
+        oid = _int(row.get("ID"))
+        state = oos_events.get(oid)
+        if state:
+            out.out_of_service[out_of_service.key("event", oid)] = state
 
     builder.sync_counts(out)
     _name_the_extract(out, hier)
     notes.append("Costs, weak-link and capacity results describe the extract only. "
                  "FailSim and CycleSim count the hierarchy's failures, not the system's.")
-    _apply_capacity_flow(rbd, out, hier, notes)
+    _apply_capacity_flow(source, out, hier, notes)
     if not (p.blocks or p.events or p.hiers):
         raise IsolationError(f"hierarchy {hier.get('hierarchyName')!r} contains no blocks, events or hierarchies")
     # The extract keeps its elements' ids, so their tags stand as they are;
     # tags on the elements left behind (and their colours) do not travel.
     from raptor.core import tags as _tags
     _tags.keep_only_present(out)
+    if (state_note := out_of_service.note(rbd)):
+        notes.append(state_note)
     record = IsolationRecord(hierarchy=hier.get("hierarchyName", ""), hierarchy_id=hid,
                              treatments=t, hazards=hazards, notes=notes)
     return out, record

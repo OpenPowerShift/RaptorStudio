@@ -61,6 +61,7 @@ class NavigationMixin(_Base):
         _loading: bool
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
+        def cancel_dependency_pick(self, message: str | None = ...) -> None: ...
         def _reapply_live_states(self) -> None: ...
         def _reapply_result_visuals(self) -> None: ...
         def _rebuild_scene(self) -> Any: ...
@@ -116,6 +117,9 @@ class NavigationMixin(_Base):
         if getattr(self, "_history_jump", False):
             self._history_jump_level = parent_id
             return
+        # A dependency pick names a block on THIS level; the next click
+        # elsewhere must not set a dependency from a stale Inspector.
+        self.cancel_dependency_pick("Dependency pick cancelled — level changed")
         # A Comment draft belongs to an element on the level being left;
         # flush it before the scene (and Inspector) is rebuilt.
         self.level_about_to_change.emit()
