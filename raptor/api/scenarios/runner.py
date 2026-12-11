@@ -379,6 +379,25 @@ def _metric_line(metric: dict[str, Any], label: str, fraction: bool) -> str:
     return f"  {label:<22} {shown:>14}   {change}{error}{chance_text}"
 
 
+def variance_cut_line(comparison: Any, keys: Sequence[str]) -> str:
+    """The pairing cut for the metrics shown, each named: one number read as
+    every metric's answer when it was availability's alone."""
+    cuts = getattr(comparison, "variance_reduction", None) or {}
+    parts: list[str] = []
+    for key in keys:
+        cut = cuts.get(key)
+        if cut is None:
+            continue
+        label = LABELS.get(key, key)
+        parts.append(f"{pct(cut)} "
+                     f"({label if label.isupper() else label.lower()})")
+    if not parts:
+        return ""
+    joined = parts[0] if len(parts) == 1 else (
+        ", ".join(parts[:-1]) + " and " + parts[-1])
+    return f"Pairing cut the variance by {joined}."
+
+
 def comparison_lines(comparison: Any) -> list[str]:
     """A comparison as text lines: each scenario's metrics with the paired
     change, its standard error and the chance it is better; the requirement
@@ -401,10 +420,13 @@ def comparison_lines(comparison: Any) -> list[str]:
             continue
         lines += [line for key, label, fraction in TEXT_METRICS
                   if (line := _metric_line(row["metrics"].get(key) or {}, label, fraction))]
-    if comparison.variance_reduction:
-        cut = comparison.variance_reduction.get("availability")
-        if cut is not None:
-            lines.append(f"\nPairing cut the variance by {pct(cut)}.")
+    shown = [key for key, _label, _fraction in TEXT_METRICS
+             if any((((row.get("metrics") or {}).get(key) or {})
+                     .get("value") or {}).get("mean") is not None
+                    for row in comparison.rows)]
+    cut_line = variance_cut_line(comparison, shown)
+    if cut_line:
+        lines.append(f"\n{cut_line}")
     for requirement in comparison.requirements:
         lines.append(f"\nRequirement {requirement.get('label')}: "
               f"Base {requirement['base']}")
