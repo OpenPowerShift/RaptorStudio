@@ -1056,10 +1056,12 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         _anno_selection_ring(painter, self, box.adjusted(2, 2, -2, -2))
         # QGraphicsTextItem paints its whole document, even when it has
         # outgrown the frame; clip to the box so a wrapped note cannot
-        # spill over the diagram (#461).
+        # spill over the diagram (#461). While editing, keep the overflow
+        # visible: the cursor must not disappear below the frame.
         painter.save()
-        painter.setClipRect(box.adjusted(self._PAD, self._PAD,
-                                         -self._PAD, -self._PAD))
+        if not self._text_editing:
+            painter.setClipRect(box.adjusted(self._PAD, self._PAD,
+                                             -self._PAD, -self._PAD))
         super().paint(painter, _anno_unselected_option(option), widget)
         painter.restore()
 
