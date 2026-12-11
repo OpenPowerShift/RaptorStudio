@@ -306,6 +306,16 @@ class TestRateNames:
         entry = add_rate(workspace, motor_model, "  Rate_2  ", "1")
         assert entry["name"] == "Rate_2"
 
+    def test_a_no_op_rename_of_a_legacy_name_succeeds(self, workspace,
+                                                      motor_model):
+        from raptor.api.rates import rename_rate
+        rbd = workspace.get(motor_model).rbd
+        rbd.rates = [{"name": "my-rate", "expr": "1", "value": 1.0,
+                      "description": ""}]
+        result = rename_rate(workspace, motor_model, "my-rate", "my-rate")
+        assert result["to"] == "my-rate"
+        assert rbd.rates[0]["name"] == "my-rate"
+
     def test_update_rate_still_accepts_a_legacy_name(self, workspace,
                                                      motor_model):
         """A file written before the rule may hold `my-rate`; its value

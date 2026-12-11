@@ -413,9 +413,18 @@ def test_the_confirmation_counts_blocks_that_share_a_pair(monkeypatch):
 
     monkeypatch.setattr(dialogs, "question_box_with_check", ask)
     w._give_blocks_own_streams()
-    assert "56 block(s) change, 7 sharing a pair" in asked[0]
+    # 7 pairs are each used by two blocks: 14 blocks share, not 7.
+    assert "56 block(s) change, 14 sharing a pair" in asked[0]
     assert "49 stream pairs" in asked[0]
-    assert "7 block(s) share a stream pair" in w._statusbar.currentMessage()
+    assert "14 block(s) share a stream pair" in w._statusbar.currentMessage()
+
+    # A repeated run cannot separate further; say so rather than claim
+    # every block has its own pair.
+    monkeypatch.setattr(dialogs, "question_box_with_check",
+                        lambda *a, **k: pytest.fail("asked with no work"))
+    w._give_blocks_own_streams()
+    assert "No further separation is possible" in w._statusbar.currentMessage()
+    assert "14 block(s) still share" in w._statusbar.currentMessage()
     w._dirty = False
     w.close()
 

@@ -684,7 +684,9 @@ def _check_node(row: dict, n_in: int, out: list[Violation]) -> None:
     # reads as one good path. Comparing the raw value let a cold node with
     # k=-1, k*=0 through validation and into the engine's crash (#522).
     k_eff = 1.0 if k is None or k < 1 else k
-    if k_eff > kstar:
+    # Phased nodes are exempt: the cold logic deliberately lifts k* to k
+    # for them (`engine/cold_standby.py`), so this is not a refusal shape.
+    if not _flag(row, "Phases") and k_eff > kstar:
         run = _Scope(out, "node", "run",
                      f"Node {row.get('ID')} '{_short(name)}'")
         run.add("k_vs_kstar",

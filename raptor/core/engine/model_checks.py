@@ -6,6 +6,10 @@
   "Closed / abandoned" item 3). The near-identical `CS_DepOnStandbyPeer`, where
   the dependent is NOT itself a path, runs fine in real, so only the evidenced
   shape is refused.
+* **A cold-standby node whose k* is below k** (refused: the cold logic
+  cannot switch in enough paths and used to raise a bare `ValueError`
+  mid-run). Phased nodes are exempt because the engine deliberately lifts
+  k* to k for them.
 * **Dependency cycles** (a warning, NOT a refusal). Raptor 7 has no cycle
   check and runs them: `BackFlowDependencies(Down)` fires only when a block
   fails or enters PM, and a dependent reacts only while Running or Standby, so

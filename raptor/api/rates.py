@@ -453,12 +453,13 @@ def rename_rate(workspace: Workspace, model_id: str, name: str,
     entry = rbd.rates[idx]
     old_name = str(entry.get("name", ""))
     target = str(new_name or "").strip()
+    if target == old_name:
+        # A no-op must not fail on a legacy name that predates the rule.
+        return {"renamed": old_name, "to": target, "fields_rewritten": 0,
+                "rates_rewritten": 0}
     problem = rate_name_problem(target)
     if problem is not None:
         raise BuildError(problem)
-    if target == old_name:
-        return {"renamed": old_name, "to": target, "fields_rewritten": 0,
-                "rates_rewritten": 0}
     clash = rate_name_conflict(rbd.rates, target, exclude=entry)
     if clash is not None:
         raise BuildError(f"Rate {clash!r} already exists")

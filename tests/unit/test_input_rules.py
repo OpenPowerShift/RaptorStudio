@@ -162,6 +162,21 @@ def test_a_k_that_was_never_set_is_not_a_violation():
     assert not [v for v in check(rbd) if v.rule == "node.k_range"]
 
 
+def test_a_phased_cold_node_may_have_kstar_below_k():
+    """The cold logic lifts k* to k for a phased node, so this is a
+    supported shape and must not become a run-kind error (#522)."""
+    rbd = load_rbd(str(REPO / "tests/golden/ColdPhasedKStarProbe/input.rbd"))
+    row = next(r for r in rbd.sections["NODE_DATA"].rows
+               if r.get("Name") == "Comm")
+    assert row.get("Phases") == "1"
+    row["k*"] = "0"
+    assert not [v for v in check(rbd) if v.rule == "node.k_vs_kstar"]
+    from raptor.core.engine.load import load_model
+    from raptor.core.engine.runner import run_simulation
+    assert load_model(rbd) is not None
+    assert run_simulation(rbd, num_runs=1)
+
+
 def test_a_cold_node_with_raw_k_minus_one_and_zero_kstar_blocks_the_run():
     """#522: comparing raw k let k=-1 (meaning one good path) pass k*=0,
     then the cold-logic engine aborted mid-run."""

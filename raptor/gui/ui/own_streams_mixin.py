@@ -49,32 +49,45 @@ def _reuse_note(reused: int, pairs: int) -> str:
             f"(there are {pairs} pairs)")
 
 
-def _sharing_in_plan(plan, blocks, events, sys_streams) -> int:
-    """How many blocks in *plan* end up sharing a stream pair.
+def _final_sharing(blocks, events, sys_streams, plan=None) -> int:
+    """How many blocks share a stream pair in the final model.
 
-    Counted from the plan that will actually be applied, not from
-    `plan_all`'s pre-filter tally: a pair a no-op block keeps also
-    occupies the stream for a block that does change."""
-    used: set[int] = set()
-    for bid, fail, repair in blocks:
-        if bid in plan:
-            continue
-        for stream in (fail, repair):
+    *plan* is the pairs to apply; blocks not in it keep their current
+    pair. A pair used by two blocks is shared by BOTH of them, which is
+    what the dialog and status bar promise -- counting pairs would say 7
+    when 14 blocks are affected past the 49-pair capacity (#460). Events
+    occupy a stream too, so a block colliding with an event shares it.
+    """
+    final = {bid: (plan.get(bid) if plan is not None else None)
+             or (fail, repair)
+             for bid, fail, repair in blocks}
+    users: dict[int, set[int]] = {}
+    for bid, pair in final.items():
+        for stream in pair:
             entry = own_streams.seed_entry(stream, sys_streams)
             if entry is not None:
-                used.add(entry)
-    for stream in events:
-        entry = own_streams.seed_entry(stream, sys_streams)
-        if entry is not None:
-            used.add(entry)
+                users.setdefault(entry, set()).add(bid)
+    event_entries = {
+        entry for entry in (own_streams.seed_entry(stream, sys_streams)
+                            for stream in events)
+        if entry is not None
+    }
+    candidates = plan if plan is not None else final
     shared = 0
-    for pair in plan.values():
-        entries = [own_streams.seed_entry(stream, sys_streams)
-                   for stream in pair]
-        if any(entry is not None and entry in used for entry in entries):
-            shared += 1
-        used.update(entry for entry in entries if entry is not None)
+    for bid in candidates:
+        for stream in final[bid]:
+            entry = own_streams.seed_entry(stream, sys_streams)
+            if entry is None:
+                continue
+            if entry in event_entries or len(users.get(entry, ())) > 1:
+                shared += 1
+                break
     return shared
+
+
+def _sharing_in_plan(plan, blocks, events, sys_streams) -> int:
+    """How many blocks in *plan* end up sharing a stream pair."""
+    return _final_sharing(blocks, events, sys_streams, plan)
 
 
 def _plan_changes(blocks, events, sys_streams):
@@ -94,6 +107,18 @@ def _plan_changes(blocks, events, sys_streams):
 def _scope_line(label: str, count: int, reused: int) -> str:
     sharing = f", {reused} sharing a pair" if reused else ""
     return f"{label}: {count} block(s) change{sharing}."
+
+
+def _no_plan_message(blocks, events, sys_streams) -> str:
+    """What to say when there is nothing left to change.
+
+    Past the 49-pair capacity some blocks still share; saying "every block
+    already has separate streams" would be false (#460)."""
+    still = _final_sharing(blocks, events, sys_streams)
+    if still:
+        return (f"No further separation is possible; {still} block(s) still "
+                "share a stream pair")
+    return "Every block already has separate random streams"
 
 
 def _confirmation_text(level_count: int, level_reused: int, pairs: int, *,
@@ -186,11 +211,13 @@ class OwnStreamsMixin(_Base):
                 all_blocks, all_events, sys_streams)
             if not all_plan:
                 self._statusbar.showMessage(
-                    "Every block already has separate random streams", 8000)
+                    _no_plan_message(all_blocks, all_events, sys_streams),
+                    8000)
                 return
         elif not level_plan:
             self._statusbar.showMessage(
-                "Every block already has separate random streams", 8000)
+                _no_plan_message(current_blocks, current_events,
+                                 sys_streams), 8000)
             return
 
         pairs = own_streams.capacity(sys_streams)
@@ -214,8 +241,8 @@ class OwnStreamsMixin(_Base):
                 plan, reused = level_plan, level_reused
                 if not plan:
                     self._statusbar.showMessage(
-                        "Every block already has separate random streams",
-                        8000)
+                        _no_plan_message(current_blocks, current_events,
+                                         sys_streams), 8000)
                     return
         else:
             if not dialogs.question_box(
