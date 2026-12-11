@@ -78,7 +78,7 @@ def _view_state(rbd) -> dict[tuple[str, str], str]:
     return out
 
 
-def _patch(raw: dict, rbd) -> None:  # noqa: C901
+def _patch(raw: dict, rbd) -> None:  # noqa: C901, PLR0912
     """Write the laid-out coordinates/zooms into the raw JSON document."""
     raw_elements = raw.get("elements") or {}
     by_section: dict[str, dict[str, dict]] = {}
@@ -99,6 +99,9 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
             target["x"] = float(row["xPos"])
             target["y"] = float(row["yPos"])
 
+    from raptor.core.fileio.rbds import _starts
+
+    defaults = _starts()
     system = raw.setdefault("system", {})
     legacy = system.get("legacy")
     if not isinstance(legacy, dict):
@@ -106,11 +109,18 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
         system["legacy"] = legacy
     system_row = (rbd.sections["SYSTEM_DATA"].rows[0]
                   if rbd.sections.get("SYSTEM_DATA") else {})
-    legacy["zoomVal"] = str(system_row.get("zoomVal", ""))
-    # The current writer drops the legacy view origins because they are
-    # always the 0/80 anchor; do not introduce keys it would strip.
+    zoom = str(system_row.get("zoomVal", ""))
+    # The current writer omits a value equal to its start row (and drops
+    # the legacy view origins, always the 0/80 anchor). Do not introduce
+    # keys it would strip: the writer round-trip test would see them.
+    if zoom and zoom != str(defaults["SYSTEM_DATA"].get("zoomVal", "")):
+        legacy["zoomVal"] = zoom
+    else:
+        legacy.pop("zoomVal", None)
     legacy.pop("xOrigin", None)
     legacy.pop("yOrigin", None)
+    if not legacy:
+        system.pop("legacy", None)
 
     raw_hiers = {str(int(float(h.get("id", 0)))): h
                  for h in (raw.get("elements") or {}).get("hierarchies", [])}
@@ -126,9 +136,15 @@ def _patch(raw: dict, rbd) -> None:  # noqa: C901
         if not isinstance(target_legacy, dict):
             target_legacy = {}
             target["legacy"] = target_legacy
-        target_legacy["zoom"] = str(row.get("zoom", ""))
+        zoom = str(row.get("zoom", ""))
+        if zoom and zoom != str(defaults["HIERARCHY_DATA"].get("zoom", "")):
+            target_legacy["zoom"] = zoom
+        else:
+            target_legacy.pop("zoom", None)
         target_legacy.pop("xOrigin", None)
         target_legacy.pop("yOrigin", None)
+        if not target_legacy:
+            target.pop("legacy", None)
 
     # A frozen scene transform was derived from the old coordinates; a
     # repositioned model must not keep it or it opens at the old scale.
