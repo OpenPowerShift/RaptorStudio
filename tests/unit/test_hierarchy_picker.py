@@ -147,6 +147,22 @@ def test_the_tree_picker_keeps_paths_and_details(qapp):
     assert picker.currentData() is None and picker.is_home()
 
 
+def test_reopening_the_tree_picker_shows_the_current_nested_hierarchy(qapp):
+    from raptor.gui.widgets.hierarchy_picker import HierarchyTreePicker
+    picker = HierarchyTreePicker(home_data=None)
+    picker.set_hierarchies([
+        {"id": 1, "name": "Outer", "path": ["Outer"], "parent": 0},
+        {"id": 2, "name": "Inner", "path": ["Outer", "Inner"], "parent": 1},
+    ])
+    picker.setCurrentIndex(picker.findData(2))
+    picker._open()
+    assert picker._popup._current == [2]
+    current = picker._popup.tree.currentItem()
+    assert current is not None and current.text(0) == "Inner"
+    assert picker._button.text().endswith("▾")
+    picker._popup.hide()
+
+
 def test_the_home_icon_is_redrawn_when_the_theme_changes(qapp):
     """Drawn once in the light theme's text colour, it was dark on dark
     after switching to the dark theme."""

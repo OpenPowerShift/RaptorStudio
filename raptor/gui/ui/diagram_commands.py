@@ -709,8 +709,8 @@ class DeleteCmd(_ViewCmd):
     the exact file rows and rebuilds their canvas items."""
 
     def __init__(self, view, block_rows, node_rows, event_rows, link_rows,
-                 hier_rows=()):
-        super().__init__(view, "Delete selection")
+                 hier_rows=(), label="Delete selection"):
+        super().__init__(view, label)
         self.block_rows = [dict(r) for r in block_rows]
         self.node_rows = [dict(r) for r in node_rows]
         self.event_rows = [dict(r) for r in event_rows]
@@ -978,7 +978,7 @@ class DissolveCmd(_ViewCmd):
     def __init__(self, view, hier_row, marker_rows, removed_links,
                  parent_rewrites, link_pid_rewrites,
                  rewired_links=()):
-        super().__init__(view, "Delete hierarchy")
+        super().__init__(view, "Dissolve hierarchy")
         self.hier_row = dict(hier_row)
         self.marker_rows = [dict(r) for r in marker_rows]
         self.removed_links = [(dict(r), i) for r, i in removed_links]

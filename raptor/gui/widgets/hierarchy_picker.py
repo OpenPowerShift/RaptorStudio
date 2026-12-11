@@ -243,7 +243,9 @@ class HierarchyTreePicker(QWidget):
 
     # -- popup -----------------------------------------------------------
     def _sync_text(self) -> None:
-        self._button.setText(self.currentText())
+        # A plain text-only QToolButton does not draw its arrow type on every
+        # platform, so keep a visible affordance in the label itself.
+        self._button.setText(self.currentText() + "  ▾")
 
     def _open(self) -> None:
         from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup, SCOPE
@@ -252,7 +254,10 @@ class HierarchyTreePicker(QWidget):
                 SCOPE, self, home_text=self._home_text,
                 home_data=int(self._home_data or 0))
             self._popup.scope_chosen.connect(self._chosen)
-        self._popup.set_rows(self._rows)
+        # Open on the CURRENT hierarchy, at its real depth. Without this a
+        # nested choice reopened on "Whole model", contradicting the button.
+        current = [] if self.is_home() else [int(self._current)]
+        self._popup.set_rows(self._rows, current=current)
         self._popup.popup_below(self._button)
 
     def _chosen(self, data: int) -> None:

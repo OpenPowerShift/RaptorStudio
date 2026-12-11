@@ -867,11 +867,14 @@ class ClipboardMixin(_Base):
         # the elements, the links AND the annotations together -- the
         # mixed selection is one gesture and undoes as one.
         n_annos = len(anno_entries)
-        label = ("Delete selection + reset dependents" if reset_entries
-                 else (f"Delete {n_annos} annotation(s)"
-                       if not (dead_blocks or dead_nodes or dead_events
-                               or link_rows)
-                       else "Delete selection"))
+        if cascade and not reset_entries:
+            label = "Delete hierarchy and contents"
+        else:
+            label = ("Delete selection + reset dependents" if reset_entries
+                     else (f"Delete {n_annos} annotation(s)"
+                           if not (dead_blocks or dead_nodes or dead_events
+                                   or link_rows)
+                           else "Delete selection"))
         self._stack.beginMacro(label)
         try:
             if reset_entries:
@@ -885,11 +888,20 @@ class ClipboardMixin(_Base):
                     _rows(node_section, "ID", dead_nodes),
                     _rows(event_section, "ID", dead_events),
                     link_rows,
-                    _rows(hier_section, "ID", dead_hiers)))
+                    _rows(hier_section, "ID", dead_hiers),
+                    label))
             self._delete_annos(anno_entries, macro=None)
         finally:
             self._stack.endMacro()
-        if n_annos:
+        if cascade:
+            removed = len(dead_blocks) + len(dead_nodes) + len(dead_events)
+            hier_word = "hierarchy" if len(dead_hiers) == 1 else "hierarchies"
+            item_word = "element" if removed == 1 else "elements"
+            _view_status(
+                self,
+                f"Hierarchy deleted — {len(dead_hiers)} {hier_word} and "
+                f"{removed} {item_word} removed; Undo restores them")
+        elif n_annos:
             _view_status(self, f"Deleted {n_annos} annotation(s)"
                          + (" and the selected elements" if has_elements
                             else ""))

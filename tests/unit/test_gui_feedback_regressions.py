@@ -354,7 +354,9 @@ def test_midrun_edit_is_reverted_and_the_step_session_survives(
     assert w._edit_run_abandoned is False
     assert seen and seen[0][0] == "Stepped run in progress"
     assert "reverted" in seen[0][1].lower()
-    assert "Finish/Terminate" in seen[0][1]
+    assert "Finish or Terminate" in seen[0][1]
+    assert "pressed Run" not in seen[0][1]
+    assert "Run panel shows its experiment settings" in seen[0][1]
 
     # --- guard suppressed once abandoned ---
     w._edit_run_abandoned = True

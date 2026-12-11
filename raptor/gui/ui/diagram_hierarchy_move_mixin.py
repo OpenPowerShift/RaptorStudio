@@ -167,7 +167,7 @@ class HierarchyMoveMixin(_Base):
         macro so multi-select undoes together. What changes is planned
         by `hierarchy_plan.plan_dissolve`."""
         n_in = n_out = 0
-        self._stack.beginMacro(f"Delete {len(hids)} hierarchy(ies)")
+        self._stack.beginMacro(f"Dissolve {len(hids)} hierarchy(ies)")
         try:
             for hid in sorted(hids):
                 hobj = self.hiers.get(hid)
@@ -181,10 +181,11 @@ class HierarchyMoveMixin(_Base):
                     plan.link_pid_rewrites, plan.rewired_links))
         finally:
             self._stack.endMacro()
-        _view_status(self, f"Hierarchy deleted — {len(hids)} dissolved; "
-                     f"children promoted; "
-                     f"{n_in + n_out} boundary link(s) "
-                     f"rewired")
+        oval_word = "oval" if len(hids) == 1 else "ovals"
+        link_word = "link" if n_in + n_out == 1 else "links"
+        _view_status(self, f"Hierarchy dissolved — contents kept; "
+                     f"{len(hids)} {oval_word} removed; "
+                     f"{n_in + n_out} boundary {link_word} rewired")
 
     def _selected_moves(self):
         """The current selection as `_reparent_into`'s `moves` shape

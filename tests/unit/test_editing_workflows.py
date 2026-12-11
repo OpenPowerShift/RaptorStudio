@@ -96,9 +96,13 @@ def test_delete_hierarchy_removes_its_contents_and_undo_restores(qapp):
                    if int(float(r.get("ParentId", 0))) == hid}
     assert kids_before
     it = v._hier_items[hid]
+    status: list[str] = []
+    v.status_message_sink = status.append
     v._scene.clearSelection()
     it.setSelected(True)
     v.delete_selected()
+    assert any("Hierarchy deleted" in text for text in status), status
+    assert v._stack.undoText() == "Delete hierarchy and contents"
     # oval AND its children are gone
     assert hid not in v.hiers
     rows_by_id = {int(float(r["ID"])): r
@@ -125,7 +129,12 @@ def test_dissolve_hierarchy_keeps_its_contents_and_nested_shape(qapp):
     inner = next(h.id for h in (hier_from_row(r) for r in
                                 v._rbd_ref.sections["HIERARCHY_DATA"].rows)
                  if h.id and h.parent_id == outer)
+    status: list[str] = []
+    v.status_message_sink = status.append
     v._dissolve_hierarchies([outer])
+    assert any("Hierarchy dissolved" in text and "contents kept" in text
+               for text in status), status
+    assert v._stack.undoText().startswith("Dissolve")
     hier_rows = {int(float(r["ID"])): r
                  for r in v._rbd_ref.sections["HIERARCHY_DATA"].rows}
     assert inner in hier_rows

@@ -339,15 +339,16 @@ class EditGuardMixin(_Base):
                     "stay.")
             else:
                 text = (
-                    "This run is using the model as it was when you "
-                    "pressed Run. The Run panel shows the settings it is "
-                    "using.\n\n"
+                    "This run is using the model as it was when this run "
+                    "started. The Run panel shows its experiment settings "
+                    "(trials, stop time, scope and seed); model parameters "
+                    "stay as they were then.\n\n"
                     "The edit was reverted, so the parameters on screen "
-                    "stay the ones this run uses. Stop the run"
-                    + (" (or Finish/Terminate the stepped run)" if stepped
-                       else "")
-                    + " to edit the model; the trials already finished are "
-                    "kept.")
+                    "stay the ones this run uses. "
+                    + ("Finish or Terminate the stepped run"
+                       if stepped else "Stop the run")
+                    + " first, then edit the model. Progress already "
+                    "recorded is kept.")
             box.setText(text)
             button = box.addButton(
                 "Continue measuring" if importance_only else "Continue run",
