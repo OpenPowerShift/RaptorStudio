@@ -135,6 +135,10 @@ def test_clicking_a_block_brings_a_covered_inspector_forward(win, qapp):
     at = view.mapFromScene(item.sceneBoundingRect().center())
     QTest.mouseMove(view.viewport(), at)
     QTest.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    # Let the press's selection change run while the button is still down:
+    # the raise-on-click hook ignores a selection change that arrives after
+    # the release (it would then look like a programmatic selection).
+    qapp.processEvents()
     QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
     assert item.isSelected()
     # The Inspector rebuild is debounced (INSPECTOR_SELECT_DEBOUNCE_MS),
