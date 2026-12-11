@@ -157,6 +157,12 @@ def test_description_links_confirm_before_opening(w, monkeypatch):
         assert asked and "https://example.org/run" in asked[0]
         assert opened == []
 
+        long = "https://example.org/" + "a" * 200 + "?redirect=final"
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(QUrl(long))
+        assert asked and long in asked[0].replace("\n", "")
+        assert "\n" in asked[0]
+
         monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
         dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
         assert opened == ["https://example.org/run"]
@@ -165,6 +171,18 @@ def test_description_links_confirm_before_opening(w, monkeypatch):
         dlg.desc_preview.anchorClicked.emit(QUrl("file:///etc/passwd"))
         dlg.desc_preview.anchorClicked.emit(QUrl("javascript:alert(1)"))
         assert asked == [] and opened == ["https://example.org/run"]
+    finally:
+        dlg.close()
+
+
+def test_description_preview_does_not_load_local_images(w, tmp_path):
+    """A shared model's description must not read local files (#459)."""
+    from PySide6.QtCore import QUrl
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        target = QUrl.fromLocalFile(str(tmp_path / "probe.png"))
+        dlg._refresh_desc_preview(f"![x]({target.toString()})")
+        assert dlg.desc_preview.loadResource(2, target) is None
     finally:
         dlg.close()
 

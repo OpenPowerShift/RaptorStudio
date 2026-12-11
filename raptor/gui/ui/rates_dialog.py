@@ -26,7 +26,7 @@ from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem,
     QFormLayout, QLineEdit, QPushButton, QLabel, QGroupBox,
-    QCompleter, QPlainTextEdit, QTextBrowser,
+    QCompleter, QPlainTextEdit,
 )
 
 from raptor.api.rates import (
@@ -35,7 +35,7 @@ from raptor.api.rates import (
     rename_rate_references,
 )
 from raptor.gui.resources.design_tokens import SPACING, active_colour
-from raptor.gui.ui.external_links import confirm_open_link
+from raptor.gui.ui.external_links import OfflineBrowser, confirm_open_link
 from raptor.core.expr_eval import resolve, ExpressionError
 
 
@@ -217,7 +217,7 @@ class RatesDialog(QDialog):
         self.form.addRow("Description:", self.desc_edit)
         # Markdown preview: the stored description is plain text, but the
         # editor keeps the source and this shows how it reads.
-        self.desc_preview = QTextBrowser()
+        self.desc_preview = OfflineBrowser()
         self.desc_preview.setMaximumHeight(72)
         self.desc_preview.setOpenLinks(False)
         self.desc_preview.setOpenExternalLinks(False)

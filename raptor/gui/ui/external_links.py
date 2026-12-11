@@ -6,11 +6,26 @@ target is shown before the system handler is asked to open it.
 """
 from __future__ import annotations
 
+import textwrap
+from typing import Any
+
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QTextBrowser
 
 #: Link schemes a click may hand to the system; anything else is refused.
 SAFE_SCHEMES = ("http", "https", "mailto")
+
+
+class OfflineBrowser(QTextBrowser):
+    """A Markdown viewer that never fetches anything (images included).
+
+    Descriptions are model data: a local ``file:`` image must not be read
+    just because a shared model named it.
+    """
+
+    def loadResource(self, type: int, name: QUrl | str) -> Any:  # noqa: A002
+        return None
 
 
 def is_safe_link(url: QUrl) -> bool:
@@ -34,7 +49,9 @@ def confirm_open_link(parent, url: QUrl) -> bool:
     if not is_safe_link(url):
         return False
     from raptor.gui.ui.dialogs import question_box
-    target = url.toDisplayString()
+    # A long signed/redirect URL must not make the box wider than the
+    # screen: wrap it so the distinguishing tail stays visible.
+    target = "\n".join(textwrap.wrap(url.toDisplayString(), 76))
     if not question_box(
             parent, "Open link?",
             f"This description links to:\n\n{target}\n\n"

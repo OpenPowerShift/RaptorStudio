@@ -9,26 +9,17 @@ when it is a web or mail address the user confirms.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
-
-from PySide6.QtCore import QObject, QUrl, Qt, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QStackedWidget,
-    QTextBrowser, QVBoxLayout, QWidget,
+    QVBoxLayout, QWidget,
 )
 
 from raptor.core.history import MAX_DESCRIPTION
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
-from raptor.gui.ui.external_links import confirm_open_link
-
-
-class _OfflineBrowser(QTextBrowser):
-    """A Markdown viewer that never fetches anything (images included)."""
-
-    def loadResource(self, type: int, name: QUrl | str) -> Any:  # noqa: A002
-        return None
+from raptor.gui.ui.external_links import OfflineBrowser, confirm_open_link
 
 
 class _DescriptionEdit(QPlainTextEdit):
@@ -93,7 +84,7 @@ class DescriptionPanel(QWidget):
         lay.addLayout(head)
 
         self._stack = QStackedWidget()
-        self.view = _OfflineBrowser()
+        self.view = OfflineBrowser()
         self.view.setObjectName("HistoryDescriptionView")
         self.view.setAccessibleName("Version description")
         self.view.setOpenLinks(False)
