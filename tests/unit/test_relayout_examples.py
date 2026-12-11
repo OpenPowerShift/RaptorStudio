@@ -80,6 +80,33 @@ def test_real_run_changes_layout_only(tmp_path):
         assert abs(element["y"] / 1.25 - round(element["y"] / 1.25)) < 1e-6
 
 
+def test_relayout_keeps_a_model_on_the_current_writer(tmp_path):
+    """The patch must not add legacy view keys the writer would drop.
+
+    `Gauge4`'s legacy zoom is the writer's default (24), so a relayout
+    used to write `system.legacy.zoomVal` back and the writer round-trip
+    test then read the file as stale.
+    """
+    raw = json.loads((MODELS / "Gauge4.rbds").read_text(encoding="utf-8"))
+    raw["elements"]["blocks"][0]["x"] += 0.13
+    path = tmp_path / "Gauge4.rbds"
+    path.write_text(json.dumps(raw, indent=1, ensure_ascii=False),
+                    encoding="utf-8")
+    assert relayout_examples.relayout(path) is True
+
+    from raptor.core.fileio.rbds import parse_rbds, render_rbds
+
+    text = path.read_text(encoding="utf-8")
+    old = json.loads(text)
+    meta = {k: v for k, v in (old.get("meta") or {}).items()
+            if k != "generator"}
+    fresh = json.loads(render_rbds(parse_rbds(text, default_name=path.name),
+                                   meta or None))
+    old.get("meta", {}).pop("generator", None)
+    fresh.get("meta", {}).pop("generator", None)
+    assert old == fresh
+
+
 def test_bundled_examples_are_on_the_current_layout():
     """`--check` over the book is read-only and must report clean."""
     assert relayout_examples.main(["--check"]) == 0

@@ -84,6 +84,28 @@ def test_no_link_cuts_through_the_element_it_leaves_or_enters(qapp, target):
     assert not _LinkItem._segment_crosses(el, out._p0, out._p3)
 
 
+def test_explicit_lr_exits_toward_the_target_not_the_page_edge(qapp):
+    """A snaking band runs right-to-left, and a band hand-over is vertical.
+
+    Auto Layout sets an explicit LR flow, which used to force every link
+    out of the right edge and into the left edge. A backwards or vertical
+    link then had to go round the target's far side -- the large rectangles
+    reported after auto-layout. The port follows this link's own geometry.
+    """
+    from raptor.gui.ui.diagram_items import set_flow_direction
+
+    set_flow_direction("LR")
+    el, into, out, _sc = _chain(300, (-300, 0))
+    assert _side(el, into._p3) == "right"
+    assert _side(el, out._p0) == "left"
+    assert out.path().elementCount() == 2, "backwards link should be straight"
+
+    el, into, out, _sc = _chain(-300, (0, 300))
+    assert _side(el, into._p3) == "left"
+    assert _side(el, out._p0) == "bottom"
+    assert out.path().elementCount() == 2, "vertical link should be straight"
+
+
 # -- a fan into a join node, with one steep source ------------------------
 
 def _fan(top_y):

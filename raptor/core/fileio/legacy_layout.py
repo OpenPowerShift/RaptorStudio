@@ -327,12 +327,21 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
     # A band width chosen from the flow's own depth: enough columns to
     # show the series without one very wide row, and roughly a screen's
     # 2.5:1 aspect once the bands stack. Short flows stay on one band.
+    #
+    # Count the parallel rows too. Counting only the layers wrapped a
+    # flow like a 9-layer, 3-row model into two bands even though its
+    # unwrapped drawing was already about 3:1 (not 9:1), and the band cut
+    # left its last few elements -- including the End marker -- running
+    # backwards below the rest of the diagram. `target` is the band width
+    # that makes the resulting width:height ratio 2.5 given those rows.
     explicit_bands = max_columns is not None
     if (max_columns is None and auto_compact
             and direction in ("LR", "RL")):
         n_layers = (max(by_layer) + 1) if by_layer else 0
-        if n_layers > 8:
-            max_columns = math.ceil(math.sqrt(2.5 * n_layers))
+        widest = max((len(keys) for keys in by_layer.values()), default=1)
+        target = math.ceil(math.sqrt(2.5 * n_layers * max(1, widest)))
+        if n_layers > 8 and target < n_layers:
+            max_columns = target
     def kind_of(k):
         return k[0] if isinstance(k, tuple) else "block"
 
@@ -404,28 +413,53 @@ def layout_container_positions(members, edges, entries, pins=frozenset(),
     # offsets run downwards; on the x cross axis they already read left
     # to right.
     cross_sign = -1.0 if horizontal else 1.0
+    # One row pitch for the whole level. Per-layer pitches were centred on
+    # each layer separately, so a branch that was alone in a column dropped
+    # to the centre line and the group zig-zagged across the diagram.
+    row_step = cross_step(member_set)
 
     def place_layer(L, ordered):
-        """Put a layer's elements, in `ordered` order, into its chunk
-        columns, each chunk centred on the cross axis."""
+        """Put a layer's elements into its chunk columns, on the cross-axis
+        rows their predecessors use.
+
+        An element with one predecessor stays on that predecessor's row,
+        so a branch runs straight through every column. Parallel elements
+        starting from the same predecessor spread symmetrically around it;
+        a merge node goes between its sources. The separation pass keeps
+        rows one full pitch apart without changing their order.
+        """
         for chunk, start in enumerate(range(0, len(ordered), ROW_CHUNK)):
             group = ordered[start:start + ROW_CHUNK]
             n = len(group)
-            step = cross_step(group)
             c = col_base[L] + chunk
-            for i, k in enumerate(group):
+            desired = []
+            for k in group:
+                sources = [row_off[p] for p in pred.get(k, ())
+                           if p in row_off]
+                desired.append(sum(sources) / len(sources) if sources else 0.0)
+            if n == 1:
+                offsets = desired
+            else:
+                offsets = list(desired)
+                for i in range(1, n):
+                    offsets[i] = max(offsets[i], offsets[i - 1] + row_step)
+                for i in range(n - 2, -1, -1):
+                    offsets[i] = min(offsets[i], offsets[i + 1] - row_step)
+                shift = (sum(desired) - sum(offsets)) / n
+                offsets = [o + shift for o in offsets]
+            for k, off in zip(group, offsets):
                 col_of[k] = c
-                row_off[k] = cross_sign * (i - (n - 1) / 2.0) * step
+                row_off[k] = cross_sign * off
 
     for L in sorted(by_layer):
-        place_layer(L, sorted(by_layer[L]))
-
-    # The barycenter sweeps that used to follow here never reordered a
-    # row: they computed an order and then wrote rows back by loop index,
-    # so each pass only re-centred every layer in its original order. They
-    # are left out rather than repaired here, because ordering rows by
-    # their neighbours would move every layout; the rows keep that same
-    # id order.
+        # Order by the row the predecessors suggest, then by id so the
+        # result is deterministic when siblings share a row.
+        desired_of = {}
+        for k in by_layer[L]:
+            sources = [row_off[p] for p in pred.get(k, ()) if p in row_off]
+            desired_of[k] = sum(sources) / len(sources) if sources else 0.0
+        place_layer(L, sorted(by_layer[L],
+                              key=lambda k: (desired_of[k], k)))
 
     # Extent of each column along the flow axis, in model units. The
     # fixed `_HALF` boxes include a clearance margin and made two

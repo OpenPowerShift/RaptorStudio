@@ -139,6 +139,46 @@ def test_cyclic_flow_terminates_and_cannot_create_duplicates():
     assert len(set(pos.values())) == len(members)
 
 
+def test_auto_compact_counts_parallel_rows_before_wrapping():
+    """A nine-layer flow with three parallel rows already has height.
+
+    Counting only layers wrapped this shape into a serpentine second band.
+    The band cut landed after the main branch's last block, so its Comms
+    hierarchy, merge node and End ran backwards below the rest of the
+    diagram -- the reported GaugeUpper auto-layout result. Counting the
+    widest layer keeps the flow on one band when it is no wider than the
+    2.5:1 target allows.
+    """
+    start, split = ("node", 1), ("node", 2)
+    main = [("block", i) for i in (1, 2, 3, 4)]
+    hier12, merge, end = ("hier", 12), ("node", 3), ("node", 4)
+    branches = [
+        [("hier", 14), ("block", 11), ("hier", 15)],
+        [("hier", 17), ("block", 18), ("hier", 18)],
+    ]
+    members = [start, split, *main, hier12, merge, end]
+    for branch in branches:
+        members.extend(branch)
+    edges = [(start, split)]
+    for branch in branches:
+        edges.append((split, branch[0]))
+        edges.extend(itertools.pairwise(branch))
+        edges.append((branch[-1], merge))
+    edges.append((split, main[0]))
+    edges.extend(itertools.pairwise(main))
+    edges += [(main[-1], hier12), (hier12, merge), (merge, end)]
+
+    pos = layout_container_positions(
+        members, edges, [start], pins={end}, auto_compact=True)
+    assert pos[main[-1]][0] < pos[hier12][0] < pos[merge][0] < pos[end][0]
+    assert pos[end][0] > pos[start][0]
+    # Each branch keeps its own row through every column; only the merge
+    # node moves to the centre line.
+    assert len({pos[k][1] for k in (*main, hier12)}) == 1
+    for branch in branches:
+        assert len({pos[k][1] for k in branch}) == 1
+
+
 def test_max_columns_counts_series_elements_not_parallel_branches():
     """Parallel branches are one series position, not two counted columns."""
     members = [("node", 1), ("block", 2), ("block", 3), ("block", 4),
