@@ -3313,8 +3313,12 @@
       <translation>階層をコピー</translation>
     </message>
     <message>
-      <source>Delete hierarchy</source>
-      <translation>階層を削除</translation>
+      <source>Delete hierarchy and contents</source>
+      <translation>階層とその内容を削除</translation>
+    </message>
+    <message>
+      <source>Dissolve hierarchy (keep contents)</source>
+      <translation>階層を解散（内容を保持）</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>

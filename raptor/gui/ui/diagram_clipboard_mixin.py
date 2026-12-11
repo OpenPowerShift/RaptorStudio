@@ -721,12 +721,30 @@ class ClipboardMixin(_Base):
         # file the user could not have made any other way. Chains of notes
         # are followed to a fixed point (a note on a note).
         annotations = list(getattr(self, "annotations", []))
-        # Selected ovals are only removed (dissolved) when no block, node
-        # or event is selected with them; in a mixed selection they stay,
-        # and so do the notes anchored to them.
-        dead_hiers = (set(sel_hiers)
-                      if not (dead_blocks or dead_nodes or dead_events)
-                      else set())
+        # Delete hierarchy means delete the oval AND everything inside it.
+        # (Dissolve, which keeps the contents, is its own explicit action.)
+        # A mixed selection keeps the old rule: the oval is not deleted
+        # while blocks/nodes/events beside it are.
+        hier_rows: dict[int, dict] = {}
+        cascade = bool(sel_hiers) and not (
+            dead_blocks or dead_nodes or dead_events)
+        if cascade:
+            from raptor.core.edit.hierarchy_plan import plan_delete_hierarchy
+            for hid in sel_hiers:
+                plan = plan_delete_hierarchy(self._rbd_ref, hid)
+                for row in plan.block_rows:
+                    dead_blocks.add(_safe_int(row.get("ID")))
+                for row in plan.node_rows:
+                    dead_nodes.add(_safe_int(row.get("ID")))
+                for row in plan.event_rows:
+                    dead_events.add(_safe_int(row.get("ID")))
+                for row in plan.link_rows:
+                    dead_link_nums.add(_safe_int(row.get("ID")))
+                for row in plan.hier_rows:
+                    hier_rows[_safe_int(row.get("ID"))] = row
+            dead_hiers = set(hier_rows)
+        else:
+            dead_hiers = set()
         dead_by_section = {
             "BLOCK_DATA": dead_blocks, "NODE_DATA": dead_nodes,
             "EVENT_DATA": dead_events, "HIERARCHY_DATA": dead_hiers}
@@ -764,24 +782,13 @@ class ClipboardMixin(_Base):
         anno_entries = [a for a in annotations
                         if int(a.get("id", 0) or 0) in dead_annos]
 
-        # Selected hierarchy ovals: dissolve (children promote to the
-        # enclosing level; oval + markers die; oval-referencing links
-        # are cut). Handled as its own undoable command, one per hier.
-        if sel_hiers and not (dead_blocks or dead_nodes or dead_events):
-            # A hierarchy dissolve on its own. Delete any annotations in
-            # the same selection first (not nested -- this is its own
-            # top-level undo step, as it always was).
-            self._delete_annos(anno_entries,
-                               f"Delete {len(anno_entries)} annotation(s)"
-                               if anno_entries else None)
-            self._dissolve_hierarchies(sel_hiers)
-            return
         dead_any = dead_blocks | dead_nodes | dead_events
 
         block_section = self._rbd_ref.sections.get("BLOCK_DATA")
         node_section = self._rbd_ref.sections.get("NODE_DATA")
         event_section = self._rbd_ref.sections.get("EVENT_DATA")
         link_section = self._rbd_ref.sections.get("LINK_DATA")
+        hier_section = self._rbd_ref.sections.get("HIERARCHY_DATA")
 
         def _rows(sec, id_col, ids):
             return [dict(r) for r in (sec.rows if sec else [])
@@ -793,7 +800,7 @@ class ClipboardMixin(_Base):
         # link that touches Block 3 (reported as "earlier links break"
         # when deleting nodes whose ids collide with blocks).
         dead_by_kind = {"Block": dead_blocks, "Node": dead_nodes,
-                        "Event": dead_events}
+                        "Event": dead_events, "Hier": dead_hiers}
 
         def _end_dead(row: dict, side: str) -> bool:
             kind = row.get(f"{side}Type", "")
@@ -870,14 +877,15 @@ class ClipboardMixin(_Base):
             if reset_entries:
                 self._stack.push(DepResetCmd(self, reset_entries))
             has_elements = bool(dead_blocks or dead_nodes or dead_events
-                                or link_rows)
+                                or dead_hiers or link_rows)
             if has_elements:
                 self._stack.push(DeleteCmd(
                     self,
                     _rows(block_section, "ID", dead_blocks),
                     _rows(node_section, "ID", dead_nodes),
                     _rows(event_section, "ID", dead_events),
-                    link_rows))
+                    link_rows,
+                    _rows(hier_section, "ID", dead_hiers)))
             self._delete_annos(anno_entries, macro=None)
         finally:
             self._stack.endMacro()
