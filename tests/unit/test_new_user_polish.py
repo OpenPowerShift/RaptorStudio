@@ -135,19 +135,13 @@ def test_clicking_a_block_brings_a_covered_inspector_forward(win, qapp):
     at = view.mapFromScene(item.sceneBoundingRect().center())
     QTest.mouseMove(view.viewport(), at)
     QTest.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
-    # Let the press's selection change run while the button is still down:
-    # the raise-on-click hook ignores a selection change that arrives after
-    # the release (it would then look like a programmatic selection).
+    # The raise-on-click hook runs on the selection change while the button
+    # is still down; after the release it would look like a programmatic
+    # selection and deliberately leave the Advisor in front.
     qapp.processEvents()
-    QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
     assert item.isSelected()
-    # The Inspector rebuild is debounced (INSPECTOR_SELECT_DEBOUNCE_MS),
-    # so one processEvents() is not enough under a loaded parallel run.
-    for _ in range(50):
-        if not win._inspector_dock.visibleRegion().isEmpty():
-            break
-        QTest.qWait(20)
     assert not win._inspector_dock.visibleRegion().isEmpty()
+    QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
 
 
 def test_selecting_without_a_click_leaves_the_advisor_in_front(win, qapp):
