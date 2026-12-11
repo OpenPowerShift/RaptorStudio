@@ -117,7 +117,8 @@ def test_pm_cost_objective_needs_cost_analysis(capsys, model):
 def test_resources_text_json_and_apply(capsys, model):
     code, out, _ = run_cli(capsys, "optimise", "resources", model, "--target",
                            "system.ao>=0.5", "--extra", "1", *FAST)
-    assert code == X.OK and out.startswith("Crew: ") and "crews" in out
+    assert code == X.OK and out.startswith("Crew: ") and "units" in out
+    assert "crews" not in out
     code, out, _ = run_cli(capsys, "optimise", "resources", model, "--resources",
                            "Crew", "--target", "system.ao>=0.5", "--extra", "0",
                            *FAST, "-f", "json")
