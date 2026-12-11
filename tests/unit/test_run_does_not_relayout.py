@@ -64,6 +64,35 @@ def test_the_run_options_themselves_still_apply(tmp_path):
     assert float(row["NumRuns"]) == 7
 
 
+def test_run_options_keep_experiment_only_settings(tmp_path):
+    """#521: `raptor run -n 3` reset recording, seed, importance and
+    streams because it rebuilt the experiment from the SYSTEM_DATA row."""
+    from raptor.core import run_experiment
+    ws, mid = _crammed_workspace(str(tmp_path))
+    rbd = ws.get(mid).rbd
+    row = rbd.sections["SYSTEM_DATA"].rows[0]
+    custom = run_experiment.normalise({
+        **run_experiment.from_system_row(row),
+        "importance": "both", "seed_mode": "number", "seed": 4242,
+        "streams": "separate",
+        "recording": {"event_log": False, "ao_plot": True,
+                      "ao_interval": 500.0},
+    })
+    rbd.experiment = custom
+
+    apply_run_options(ws, mid, Namespace(runs=3, length=500.0))
+
+    after = ws.get(mid).rbd.experiment
+    assert after["trials"] == 3
+    assert after["term_condition"] == 500.0
+    assert after["importance"] == "both"
+    assert (after["seed_mode"], after["seed"]) == ("number", 4242)
+    assert after["streams"] == "separate"
+    assert after["recording"]["event_log"] is False
+    assert after["recording"]["ao_plot"] is True
+    assert after["recording"]["ao_interval"] == 500.0
+
+
 def test_analysis_option_accepts_the_same_spellings_as_a_model(tmp_path):
     """Issue #73: one owner of the analysis names, so the CLI accepts
     exactly what `build_model` and a `.rbds` read accept."""

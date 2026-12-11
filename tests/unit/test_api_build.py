@@ -828,6 +828,42 @@ class TestConfigureSystemMirrorsTheExperiment:
         assert exp["termination_type"] == "CycleSim"
         assert "weak" in exp["analyses"]
 
+    def test_a_row_update_keeps_the_experiment_only_settings(
+            self, workspace, motor_model):
+        """#521: `-n`/`-t` rebuilt the experiment from the row and reset
+        recording, seed, importance and streams."""
+        from raptor.core import run_experiment
+        handle = workspace.get(motor_model)
+        row = handle.rbd.sections["SYSTEM_DATA"].rows[0]
+        custom = run_experiment.normalise({
+            **run_experiment.from_system_row(row),
+            "importance": "both",
+            "seed_mode": "number", "seed": 4242,
+            "streams": "separate",
+            "recording": {"event_log": False, "event_log_all_runs": False,
+                          "event_log_runs": 3, "ao_plot": True,
+                          "capacity_plot": True, "cost_plot": True,
+                          "ao_interval": 500.0, "cost_interval": 60.0},
+        })
+        handle.rbd.experiment = custom
+
+        configure_system(workspace, motor_model, num_runs=3)
+
+        after = workspace.get(motor_model).rbd.experiment
+        assert after["trials"] == 3
+        changed = {k for k in custom if after[k] != custom[k]}
+        assert changed == {"trials"}, "only the row-derived field must change"
+        for key in ("importance", "seed_mode", "seed", "streams"):
+            assert after[key] == custom[key], key
+        assert after["recording"] == custom["recording"]
+
+        back = load_rbds(str(handle.path))
+        assert back.experiment["importance"] == "both"
+        assert (back.experiment["seed_mode"], back.experiment["seed"]) == (
+            "number", 4242)
+        assert back.experiment["streams"] == "separate"
+        assert back.experiment["recording"] == custom["recording"]
+
     def test_the_two_destinations_agree_afterwards(self, workspace,
                                                    motor_model):
         """The invariant that matters: whatever the GUI reads and whatever

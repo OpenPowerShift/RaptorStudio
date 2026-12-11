@@ -558,23 +558,11 @@ class RunExperimentMixin:
         if not sec or not sec.rows:
             return
         row = sec.rows[0]
-        experiment = run_experiment.normalise(
-            run_experiment.from_system_row(row))
-        # Recording is not in the row, so carry it over rather than
-        # resetting the plot selection to defaults behind the user's
-        # back.
+        # Only the row-owned fields move; recording, importance, seed and
+        # the block-streams choice have no SYSTEM_DATA column and stay as
+        # the user set them (#521).
         current = self._current_experiment()
-        experiment["recording"] = dict(current["recording"])
-        # `importance` is experiment-only in exactly the same way: no
-        # SYSTEM_DATA column exists for it, so a row -> experiment sync
-        # reset it to "none" behind the user's back. Ticking the box and
-        # pressing Run could therefore run without the analysis (observed
-        # as `mode: none` with the box visibly ticked).
-        experiment["importance"] = current.get("importance", "none")
-        # Nor have the seed and the block streams choice (#292).
-        experiment["seed_mode"] = current.get("seed_mode", "fixed")
-        experiment["seed"] = current.get("seed", 0)
-        experiment["streams"] = current.get("streams", "model")
+        experiment = run_experiment.with_system_row(current, row)
         # A plot whose analysis is off cannot be collected. The modal path
         # used to carry its tick over unconditionally, leaving a checked
         # plot that produced nothing.

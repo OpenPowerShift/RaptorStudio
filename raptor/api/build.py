@@ -3614,12 +3614,13 @@ def configure_system(
     # precisely this; the API simply was not calling it.
     #
     # `to_system_row` is the inverse of what the caller just wrote, so the
-    # experiment is rebuilt FROM the patched row rather than assembled from
-    # the arguments -- that keeps a partial update (one kwarg) correct
-    # instead of resetting the fields it did not mention to defaults.
+    # row-owned fields are taken from the patched row rather than assembled
+    # from the arguments -- that keeps a partial update (one kwarg) correct.
+    # Every other experiment setting is carried over: the row cannot store
+    # recording, seed, importance or streams, and rebuilding from it reset
+    # those to defaults (#521).
     if any(k in updates for k in _EXPERIMENT_COLUMNS):
-        rbd.experiment = run_experiment.normalise(
-            run_experiment.from_system_row(row))
+        rbd.experiment = run_experiment.with_system_row(rbd.experiment, row)
 
     if streams_text is not None:
         row["SysStreamsArray"] = streams_text

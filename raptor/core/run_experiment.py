@@ -560,6 +560,33 @@ def from_system_row(row: dict) -> dict:
     return out
 
 
+#: The experiment fields the legacy `SYSTEM_DATA` row owns. Every other
+#: experiment setting -- recording, seed_mode/seed, importance, streams --
+#: has no legacy column and must survive a row-derived update (#521).
+SYSTEM_ROW_FIELDS: tuple[str, ...] = (
+    "trials", "termination_type", "term_condition", "start_stats",
+    "analyses",
+)
+
+
+def with_system_row(experiment: dict | None, row: dict | None) -> dict:
+    """Return *experiment* with only the SYSTEM_DATA-derived fields replaced.
+
+    The row is authoritative for `SYSTEM_ROW_FIELDS`; the recording choices,
+    the seed, importance and the stream mode live only in the experiment
+    block. Rebuilding the whole experiment from the row reset those to their
+    defaults on every CLI `-n`/`--stop` or MCP `configure_system` call
+    (#521). A missing/empty row leaves the experiment as it is.
+    """
+    out = normalise(experiment)
+    if not row:
+        return out
+    from_row = from_system_row(row)
+    for field in SYSTEM_ROW_FIELDS:
+        out[field] = from_row[field]
+    return normalise(out)
+
+
 def to_system_row(experiment: dict) -> list[tuple[str, str]]:
     """The `SYSTEM_DATA` cells an experiment writes back.
 
