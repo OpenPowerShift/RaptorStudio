@@ -34,13 +34,17 @@ import ast
 import math
 import re
 
+#: What a rate name must look like: the token rule the resolver reads.
+#: A space or hyphen would split `@Name` into several tokens, so a rate
+#: named that way could never be linked; creation and rename refuse it.
+RATE_NAME_RE = re.compile(r"\w+")
 #: A bare `@RateName` reference and nothing else -- the whole field is
 #: just this, no surrounding arithmetic. Distinguished from an embedded
 #: reference because it is stored and redisplayed differently
 #: (`{"rate": name}` vs `{"expr": text}` in `RbdFile.formulas`).
-_BARE_RATE_RE = re.compile(r"^@(\w+)$")
+_BARE_RATE_RE = re.compile(rf"^@({RATE_NAME_RE.pattern})$")
 #: Any `@RateName` token, for substitution inside a larger expression.
-_RATE_TOKEN_RE = re.compile(r"@(\w+)")
+_RATE_TOKEN_RE = re.compile(rf"@({RATE_NAME_RE.pattern})")
 
 _ALLOWED_BINOPS = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)
 _ALLOWED_UNARYOPS = (ast.UAdd, ast.USub)

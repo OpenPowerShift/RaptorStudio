@@ -31,7 +31,8 @@ from PySide6.QtWidgets import (
 
 from raptor.api.rates import (
     describe_users, detach_rate_users, find_rate, prune_formulas,
-    rate_name_conflict, rate_users, rename_rate_references,
+    rate_name_conflict, rate_name_problem, rate_users,
+    rename_rate_references,
 )
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.core.expr_eval import resolve, ExpressionError
@@ -198,7 +199,8 @@ class RatesDialog(QDialog):
         self.expr_edit = QLineEdit()
         self.expr_edit.setPlaceholderText(
             "0.00015 * 20000 / 8760  # 0.00015 fail/km, 20000 km/yr")
-        self.expr_edit.editingFinished.connect(self._commit_current)
+        self.expr_edit.editingFinished.connect(
+            lambda: self._commit_current(rename=False))
         self.form.addRow("Expression:", self.expr_edit)
         attach_rate_autocomplete(
             self.expr_edit,
@@ -209,7 +211,8 @@ class RatesDialog(QDialog):
             "What this rate represents, e.g. \"Highway failure rate\". "
             "Markdown is supported.")
         self.desc_edit.setMaximumHeight(70)
-        self.desc_edit.textChanged.connect(self._commit_current)
+        self.desc_edit.textChanged.connect(
+            lambda: self._commit_current(rename=False))
         self.form.addRow("Description:", self.desc_edit)
         # Markdown preview: the stored description is plain text, but the
         # editor keeps the source and this shows how it reads.
@@ -369,9 +372,37 @@ class RatesDialog(QDialog):
         self.usage_label.setText(
             f"{n} {'link' if n == 1 else 'links'}: {describe_users(users)}")
 
-    def _commit_current(self):
+    def _name_problem(self, r: dict) -> str | None:
+        """Why the name editor cannot be committed to *r*, else ``None``.
+
+        Renaming is refused for an unlinkable name and for a case-
+        insensitive clash. The editor keeps what the user typed so it can
+        be corrected; the buffer stays on the old name."""
+        new_name = self.name_edit.text().strip()
+        if new_name == str(r.get("name", "")).strip():
+            return None
+        problem = rate_name_problem(new_name)
+        if problem is not None:
+            return problem
+        # DELEGATED. This used to be a case-SENSITIVE set membership test
+        # (`new_name in {x.get("name") ...}`), while `api.rates.find_rate`
+        # matches case-insensitively -- so the dialog would accept
+        # `Highway` beside `highway` and the API would then refuse the
+        # second name and delete whichever came first. One owner for rate
+        # identity.
+        clash = rate_name_conflict(self.rates, new_name, exclude=r)
+        if clash is not None:
+            return f"A rate named {clash!r} already exists."
+        return None
+
+    def _commit_current(self, *, rename: bool = True):
         """Buffer the visible editors into the current rate (Apply-gated:
-        nothing reaches the model until Apply / Use this rate)."""
+        nothing reaches the model until Apply / Use this rate).
+
+        ``rename=False`` is used by the expression/description editors:
+        they must not commit a half-typed name as a rename. The name
+        editor itself commits on Enter/focus loss, and Apply commits it
+        explicitly."""
         if self._building:
             return
         r = self._current()
@@ -379,24 +410,14 @@ class RatesDialog(QDialog):
             return
         new_name = self.name_edit.text().strip()
         new_expr = self.expr_edit.text()
-        if new_name and new_name != r.get("name"):
-            # DELEGATED. This used to be a case-SENSITIVE set membership
-            # test (`new_name in {x.get("name") ...}`), while
-            # `api.rates.find_rate` matches case-insensitively -- so the
-            # dialog would accept `Highway` beside `highway` and the API
-            # would then refuse the second name and delete whichever came
-            # first. One owner for rate identity.
-            clash = rate_name_conflict(self.rates, new_name, exclude=r)
-            if clash is not None:
-                self.error_label.setText(
-                    f"A rate named {clash!r} already exists.")
-                self.name_edit.setText(r.get("name", ""))
-                return
+        problem = self._name_problem(r)
+        if rename and problem is None and new_name != r.get("name"):
             old_name = str(r.get("name", ""))
             self._pending_formulas, _, _ = rename_rate_references(
                 self._pending_formulas, self.rates, old_name, new_name,
                 exclude=r)
             r["name"] = new_name
+            self.name_edit.setText(new_name)
             self.listw.item(self.listw.currentRow()).setText(new_name)
             self._refresh_usage(r)
         r["description"] = self.desc_edit.toPlainText().strip()
@@ -405,7 +426,7 @@ class RatesDialog(QDialog):
             v = resolve(new_expr, self._other_rates(r))
             r["expr"] = new_expr
             r["value"] = v
-            self.error_label.setText("")
+            self.error_label.setText(problem or "")
             self.value_label.setText(f"{v:g}")
         except ExpressionError as e:
             self.error_label.setText(str(e))
@@ -413,7 +434,7 @@ class RatesDialog(QDialog):
             return
         self._dirty = True
 
-    def _apply_edits(self):
+    def _apply_edits(self) -> bool:
         """Push the buffered library into the model -- one undoable
         RatesCmd when a view (undo stack) is reachable, else a direct
         write (view-less picker entry point).
@@ -424,9 +445,20 @@ class RatesDialog(QDialog):
         ``{"rate": name}`` provenance entries behind -- the stale ``@Name``
         corruption that then surfaced in the GUI's own legacy-save warning
         at `main_window.py:3043`.
+
+        Returns False when the visible name is invalid and nothing was
+        saved, so a picker can stay open for correction.
         """
         if self._building:
-            return
+            return False
+        self._commit_current()
+        r = self._current()
+        problem = self._name_problem(r) if r is not None else None
+        if problem is not None:
+            self.error_label.setText(problem)
+            self.name_edit.setFocus()
+            self.name_edit.selectAll()
+            return False
         old = [dict(r) for r in getattr(self._rbd, "rates", []) or []]
         old_formulas = dict(getattr(self._rbd, "formulas", None) or {})
         new_formulas = dict(self._pending_formulas)
@@ -450,6 +482,7 @@ class RatesDialog(QDialog):
             self._report_detached()
         self._detached = []
         self._links_replaced = 0
+        return True
 
     def _report_detached(self) -> None:
         """Say what the delete changed: the links are now plain numbers."""
@@ -535,8 +568,8 @@ class RatesDialog(QDialog):
         r = self._current()
         if r is None:
             return
-        if self._dirty:
-            self._apply_edits()
+        if self._dirty and not self._apply_edits():
+            return
         self.picked_name = r.get("name")
         self.accept()
 

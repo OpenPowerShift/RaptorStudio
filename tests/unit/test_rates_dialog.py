@@ -90,6 +90,43 @@ def test_rename_keeps_field_links(w):
     assert w._rbd.formulas["block:1:FParam1"]["rate"] == "Motorway"
 
 
+def test_rename_to_an_unlinkable_name_keeps_the_edit_and_the_links(w):
+    """#457: show why, keep the typed text, leave the stored name and
+    every `@Highway` link alone."""
+    dlg = _linked_dialog(w)
+    dlg.name_edit.setText("my-rate")
+    dlg.expr_edit.setText("5")
+    dlg.desc_edit.setPlainText("changed")
+    dlg._commit_current()
+
+    assert "letters, digits and underscores" in dlg.error_label.text()
+    assert dlg.name_edit.text() == "my-rate"
+    assert dlg.rates[0]["name"] == "Highway"
+    assert dlg.rates[1]["expr"] == "@Highway * 3"
+    assert dlg._pending_formulas["block:1:FParam1"] == {
+        "rate": "Highway", "value": 2.0}
+    # The other editors are still buffered, so a bad name does not throw
+    # away the expression or description the user just typed.
+    assert dlg.rates[0]["expr"] == "5"
+    assert dlg.rates[0]["description"] == "changed"
+
+    assert dlg._apply_edits() is False
+    assert w._rbd.rates[0]["name"] == "Highway"
+    assert w._rbd.formulas["block:1:FParam1"]["rate"] == "Highway"
+
+
+def test_a_description_keystroke_does_not_commit_a_pending_rename(w):
+    dlg = _linked_dialog(w)
+    dlg.name_edit.setText("Motorway")
+    dlg.desc_edit.setPlainText("describe it")   # textChanged -> commit
+    assert dlg.rates[0]["name"] == "Highway"
+    assert dlg.rates[1]["expr"] == "@Highway * 3"
+
+    dlg._commit_current()                       # name editingFinished
+    assert dlg.rates[0]["name"] == "Motorway"
+    assert dlg.rates[1]["expr"] == "@Motorway * 3"
+
+
 def test_description_preview_renders_markdown(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._refresh_desc_preview("**Highway**  \n- one\n- two")

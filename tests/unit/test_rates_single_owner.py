@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import pytest
 
-from raptor.api.rates import find_rate, prune_formulas, rate_name_conflict
+from raptor.api.rates import (
+    find_rate, prune_formulas, rate_name_conflict, rate_name_problem,
+)
 
 
 def _rate(name: str) -> dict:
@@ -132,6 +134,26 @@ class TestPruneFormulas:
         assert formulas == {"b": {"rate": "Gone", "value": 1.0}}
 
 
+class TestRateNameRule:
+    """#457: the resolver reads `@(\\w+)`, so a name must be one token."""
+
+    @pytest.mark.parametrize("name", ["Highway", "Rate_2", " A1 "])
+    def test_word_names_are_valid(self, name):
+        assert rate_name_problem(name) is None
+
+    @pytest.mark.parametrize("name", ["my-rate", "my rate", "A.B"])
+    def test_punctuation_is_refused(self, name):
+        problem = rate_name_problem(name)
+        assert problem and "letters, digits and underscores" in problem
+
+    def test_empty_is_refused(self):
+        assert rate_name_problem("   ") == "rate name must be non-empty"
+
+    def test_too_long_is_refused(self):
+        from raptor.api.limits import MAX_RATE_NAME
+        assert "too long" in rate_name_problem("a" * (MAX_RATE_NAME + 1))
+
+
 class TestTheDialogUsesTheSharedRules:
     """Structural: the dialog must not grow its own identity rule back."""
 
@@ -143,8 +165,15 @@ class TestTheDialogUsesTheSharedRules:
         return inspect.getsource(mod)
 
     def test_the_dialog_imports_the_shared_owners(self, dialog_src):
-        for name in ("find_rate", "rate_name_conflict", "prune_formulas"):
+        for name in ("find_rate", "rate_name_conflict", "rate_name_problem",
+                     "prune_formulas"):
             assert name in dialog_src, f"{name} is not used by the dialog"
+
+    def test_the_dialog_validates_before_it_rewrites_links(self, dialog_src):
+        body = dialog_src.split("def _commit_current", 1)[1]
+        body = body.split("def _apply_edits", 1)[0]
+        assert body.index("_name_problem(") < body.index(
+            "rename_rate_references(")
 
     def test_no_case_sensitive_name_set_is_left_behind(self, dialog_src):
         """The old check was `{x.get("name") for x in ...}`."""

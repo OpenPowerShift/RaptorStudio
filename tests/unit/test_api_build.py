@@ -152,6 +152,12 @@ class TestBuildFromSpec:
         assert "block:1:FParam1" in rbd.formulas
         assert rbd.formulas["block:1:FParam1"]["expr"] == "@Highway * 1.4"
 
+    def test_spec_rejects_an_unlinkable_rate_name(self):
+        """#457: `@Name` is one `\\w+` token, so a hyphen or space can
+        never be linked."""
+        with pytest.raises(BuildError, match="letters, digits and underscores"):
+            build_from_spec({"rates": [{"name": "my-rate", "expr": "1"}]})
+
     def test_legacy_link_form(self):
         # IDs given explicitly rather than relying on auto-allocation order:
         # next_id() now pools IDs across every element kind (builder.py's
