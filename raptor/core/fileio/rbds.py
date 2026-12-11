@@ -37,6 +37,67 @@ FORMAT_ID = "raptor-studio"
 VERSION = 4
 
 # ---------------------------------------------------------------------------
+# formula field names: Inspector names <-> file columns
+# ---------------------------------------------------------------------------
+
+#: The Inspector names a block's PM / pre- / post-LDT parameters by a
+#: prefix of its own ("block:3:PMParam1"); the file's columns are the shared
+#: "Param1#3" / "Param1#1" / "Param1#2". `RbdFile.formulas` keys use the
+#: Inspector names, so the Inspector and the Rates window can read them.
+_FORMULA_COLUMN_SUFFIX = {"PMParam": "#3", "PreLDTParam": "#1",
+                          "PostLDTParam": "#2"}
+_INSPECTOR_PARAM = {suffix: prefix
+                    for prefix, suffix in _FORMULA_COLUMN_SUFFIX.items()}
+
+
+def formula_column(name: str) -> str:
+    """The file column behind an Inspector formula field name."""
+    for prefix, suffix in _FORMULA_COLUMN_SUFFIX.items():
+        rest = name[len(prefix):]
+        if name.startswith(prefix) and rest.isdigit():
+            return f"Param{rest}{suffix}"
+    return name
+
+
+def inspector_formula_field(column: str) -> str:
+    """The Inspector's name for a formula field (inverse of formula_column)."""
+    if column.startswith("Param") and len(column) > len("Param#1"):
+        number, suffix = column[len("Param"):-2], column[-2:]
+        if number.isdigit() and suffix in _INSPECTOR_PARAM:
+            return f"{_INSPECTOR_PARAM[suffix]}{number}"
+    return column
+
+
+def normalise_formula_key(key: str) -> str:
+    """A formula key with the Inspector's name for a block parameter."""
+    try:
+        kind, elem, column = key.split(":", 2)
+    except ValueError:
+        return key
+    return f"{kind}:{elem}:{inspector_formula_field(column)}"
+
+
+def normalise_formula_keys(formulas: dict | None) -> dict:
+    """*formulas* with old file-column keys migrated to Inspector keys.
+
+    Older files wrote `block:7:Param2#1`; the Inspector reads and writes
+    `block:7:PreLDTParam2`. If a model holds both, the Inspector key is
+    authoritative and the old one is dropped.
+    """
+    source = dict(formulas or {})
+    out: dict = {}
+    for key, record in source.items():
+        if not isinstance(key, str) or normalise_formula_key(key) == key:
+            out[key] = record
+    for key, record in source.items():
+        if not isinstance(key, str):
+            continue
+        new_key = normalise_formula_key(key)
+        if new_key != key and new_key not in out:
+            out[new_key] = record
+    return out
+
+# ---------------------------------------------------------------------------
 # friendly -> legacy column maps (the documented surface)
 # ---------------------------------------------------------------------------
 
@@ -1268,8 +1329,9 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                   targets=clean_targets(doc.get("targets")),
                   currency=clean_currency(doc.get("currency")),
                   rates=[dict(r) for r in (doc.get("rates") or [])],
-                  formulas={k: dict(v) for k, v in
-                            (doc.get("formulas") or {}).items()},
+                  formulas=normalise_formula_keys(
+                      {k: dict(v) for k, v in
+                       (doc.get("formulas") or {}).items()}),
                   tags=_tags.clean_tags(doc.get("tags")),
                   tag_info=_tags.clean_tag_info(doc.get("tag_info")),
                   display_unit=doc.get("display_unit") or None,

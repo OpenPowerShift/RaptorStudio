@@ -477,24 +477,7 @@ def windfarm3() -> dict:
             block.update(resource_name="Crews", num_resources=1,
                          repair_resources_needed=1,
                          pre_ldt_dist=LOGN, pre_ldt_params=[18, 24])
-    spec["_post"] = _inspector_formula_keys
     return spec
-
-
-def _inspector_formula_keys(rbd) -> None:
-    """Key the delay's rate links as the Inspector does. build_from_spec
-    records a pre-repair delay parameter under its file column
-    ("block:7:Param2#1"); the Inspector reads and writes
-    "block:7:PreLDTParam2", so without this it showed 336, not
-    @Crane_mobilisation. propagate_rates understands both."""
-    suffix = {"#1": "PreLDTParam", "#2": "PostLDTParam", "#3": "PMParam"}
-    fixed = {}
-    for key, record in (rbd.formulas or {}).items():
-        kind, elem, col = key.split(":", 2)
-        if col.startswith("Param") and col[-2:] in suffix:
-            col = suffix[col[-2:]] + col[len("Param"):-2]
-        fixed[f"{kind}:{elem}:{col}"] = record
-    rbd.formulas = fixed
 
 
 # ---------------------------------------------- GaugeUpper, GaugeNet1

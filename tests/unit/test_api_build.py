@@ -1111,6 +1111,33 @@ class TestDescribe:
 
 
 
+def test_delay_and_pm_rate_links_use_the_inspector_keys():
+    """#523: the Inspector and Rates window read PreLDTParam/PostLDTParam/
+    PMParam keys; a spec-built model used to store the raw file column."""
+    from raptor.api.build import build_from_spec
+    rbd = build_from_spec({
+        "rates": [{"name": "Crews", "expr": "12"}],
+        "blocks": [{
+            "name": "A", "uses_pm": 1, "pm_freq": 100.0,
+            "pm_dist": 1, "pm_params": ["@Crews", 0, 0],
+            "pre_ldt_dist": 1, "pre_ldt_params": [0, "@Crews", 0],
+            "post_ldt_dist": 1, "post_ldt_params": [0, 0, "@Crews"],
+        }],
+        "nodes": [{"name": "Start", "type": 1}, {"name": "End", "type": 3}],
+        "links": [{"from": "Start", "to": "A"}, {"from": "A", "to": "End"}],
+    })
+    row = next(r for r in rbd.sections["BLOCK_DATA"].rows
+               if r.get("blockName") == "A")
+    bid = row["ID"]
+    for key in (f"block:{bid}:PMParam1",
+                f"block:{bid}:PreLDTParam2",
+                f"block:{bid}:PostLDTParam3"):
+        assert rbd.formulas[key]["rate"] == "Crews"
+        assert abs(rbd.formulas[key]["value"] - 12.0) < 1e-9
+    assert f"block:{bid}:Param1#3" not in rbd.formulas
+    assert float(row["Param2#1"]) == 12.0
+
+
 def test_every_advertised_settable_field_resolves():
     """`settable_fields()` feeds the MCP `patch` description and `raptor help set-paths`; each name must resolve."""
     from raptor.api.build import _column_targets, settable_fields

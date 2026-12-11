@@ -483,7 +483,7 @@ def _record_formula(rbd: RbdFile, kind: str, elem_id: Any, col: str,
     from raptor.core.expr_eval import is_bare_rate_ref
     if rbd.formulas is None:
         rbd.formulas = {}
-    key = f"{kind}:{elem_id}:{col}"
+    key = f"{kind}:{elem_id}:{_rbds.inspector_formula_field(col)}"
     bare = is_bare_rate_ref(text)
     if bare is not None:
         rbd.formulas[key] = {"rate": bare, "value": value}
