@@ -48,6 +48,12 @@ def _card_texts(dialog):
             if label.objectName() == "MetricValue"]
 
 
+def test_fussell_help_names_the_mode_s_loss():
+    from raptor.gui.ui.analytic_dialog import _fussell_help
+    assert "unreliability" in _fussell_help(availability=False)
+    assert "unavailability" in _fussell_help(availability=True)
+
+
 def test_analytic_dialog_computes_reliability(qapp):
     _win, dialog = _dialog(qapp, "Lantern1")
     assert dialog._pages.currentIndex() == 1
@@ -57,6 +63,10 @@ def test_analytic_dialog_computes_reliability(qapp):
     table = dialog._elements
     assert table.rowCount() == 3
     assert table.item(0, 0).text() == "Battery_Pack"
+    headers = [table.horizontalHeaderItem(i) for i in range(table.columnCount())]
+    fussell = next(h for h in headers if h.text() == "Fussell–Vesely")
+    assert "unreliability" in fussell.toolTip()
+    assert "unavailability" not in fussell.toolTip()
     assert dialog.tab_shown(dialog._tab_curve)
     assert not dialog.tab_shown(dialog._tab_equation)
     assert dialog._copy.isEnabled()
@@ -75,6 +85,11 @@ def test_analytic_dialog_switches_to_availability(qapp):
     assert dialog._times.isHidden() or not dialog._times.isVisibleTo(dialog)
     assert not dialog.tab_shown(dialog._tab_curve)
     assert dialog._elements.horizontalHeaderItem(3).text() == "MTTR"
+    headers = [dialog._elements.horizontalHeaderItem(i)
+               for i in range(dialog._elements.columnCount())]
+    fussell = next(h for h in headers if h.text() == "Fussell–Vesely")
+    assert "unavailability" in fussell.toolTip()
+    assert "unreliability" not in fussell.toolTip()
     dialog.close()
 
 

@@ -63,11 +63,16 @@ _MEASURE_HELP = {
            "element failed for certain.",
     "RRW": "Risk reduction worth: how much better the system could be if "
            "this element never failed.",
-    "Fussell–Vesely": "The share of the system's unavailability that "
-                      "disappears if this element is made perfect.",
     "Criticality": "The probability that this element is failed and "
                    "critical, given that the system has failed.",
 }
+
+
+def _fussell_help(availability: bool) -> str:
+    """Fussell–Vesely is a share of whichever loss the mode reports."""
+    noun = "unavailability" if availability else "unreliability"
+    return (f"The share of the system's {noun} that disappears if this "
+            "element is made perfect.")
 
 
 def _px(key: str) -> int:
@@ -1883,10 +1888,12 @@ class AnalyticDialog(QDialog):
         table.setColumnCount(len(headers))
         table.setRowCount(len(components))
         table.setHorizontalHeaderLabels(headers)
+        tips = dict(_MEASURE_HELP)
+        tips["Fussell–Vesely"] = _fussell_help(availability)
         for column, header in enumerate(headers):
             head = table.horizontalHeaderItem(column)
-            if head is not None and header in _MEASURE_HELP:
-                head.setToolTip(_MEASURE_HELP[header])
+            if head is not None and header in tips:
+                head.setToolTip(tips[header])
         for row, comp in enumerate(components):
             name = QTableWidgetItem(comp["name"])
             name.setToolTip(f"{comp['kind'].capitalize()} {comp['id']}")
