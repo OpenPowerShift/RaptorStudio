@@ -29,6 +29,7 @@ from raptor.api.workspace import Workspace
 # build.py imports rates lazily (inside functions), so this top-level
 # import is safe and keeps one shared BuildError class.
 from raptor.api.build import BuildError
+from raptor.core.expr_eval import RATE_NAME_RE
 
 
 # ---------------------------------------------------------------------------
@@ -71,6 +72,29 @@ def rate_name_conflict(rates: list[dict], name: str, *,
     return None
 
 
+def rate_name_problem(name: Any) -> str | None:
+    """Why *name* cannot name a rate, else ``None``.
+
+    A rate is referenced as ``@Name`` and the resolver's token rule is
+    ``@(\\w+)``, so a space, hyphen or other punctuation would split the
+    reference into several tokens: such a rate could never be linked, and
+    a rename that wrote it into an expression would break the link that
+    was there (#457). Surrounding whitespace is trimmed, as everywhere
+    else in the rates library.
+    """
+    text = str(name or "").strip()
+    if not text:
+        return "rate name must be non-empty"
+    from raptor.api.limits import MAX_RATE_NAME
+    if len(text) > MAX_RATE_NAME:
+        return (f"rate name is too long; the limit is {MAX_RATE_NAME} "
+                "characters")
+    if RATE_NAME_RE.fullmatch(text) is None:
+        return (f"rate name {text!r} is not valid: use only letters, digits "
+                "and underscores (a rate is referenced as '@Name')")
+    return None
+
+
 def prune_formulas(rates: list[dict], formulas: dict | None) -> dict:
     """*formulas* without entries pointing at a rate that no longer exists.
 
@@ -107,17 +131,30 @@ def make_rate_entry(
     expr: str,
     description: str = "",
     existing: list[dict] | None = None,
+    *,
+    validate_name: bool = True,
 ) -> dict[str, Any]:
     """Build a documented ``RbdFile.rates`` entry, resolving *expr* to a
-    float against *existing* (the other rates)."""
-    if name is None or not str(name).strip():
-        raise BuildError("rate name must be non-empty")
-    from raptor.api.limits import (
-        MAX_RATE_DESCRIPTION, MAX_RATE_NAME,
-    )
-    if len(str(name).strip()) > MAX_RATE_NAME:
-        raise BuildError(
-            f"rate name is too long; the limit is {MAX_RATE_NAME} characters")
+    float against *existing* (the other rates).
+
+    ``validate_name=False`` is for `update_rate`: an old file may already
+    contain a rate whose name could not be created today (legacy names
+    load and remain editable), and updating its value must not force a
+    rename.
+    """
+    if validate_name:
+        problem = rate_name_problem(name)
+        if problem is not None:
+            raise BuildError(problem)
+    else:
+        if name is None or not str(name).strip():
+            raise BuildError("rate name must be non-empty")
+        from raptor.api.limits import MAX_RATE_NAME
+        if len(str(name).strip()) > MAX_RATE_NAME:
+            raise BuildError(
+                f"rate name is too long; the limit is {MAX_RATE_NAME} "
+                "characters")
+    from raptor.api.limits import MAX_RATE_DESCRIPTION
     if expr is None:
         raise BuildError(f"rate {name!r} needs an expression")
     if len(str(description or "")) > MAX_RATE_DESCRIPTION:
@@ -199,7 +236,8 @@ def update_rate(
         desc = comment
     else:
         desc = old.get("description", "")
-    entry = make_rate_entry(old["name"], value, desc, others)
+    entry = make_rate_entry(old["name"], value, desc, others,
+                            validate_name=False)
     rbd.rates[idx] = entry
     # The fields linked to it (and rates defined from it) take the new value.
     propagate_rates(rbd)
@@ -216,7 +254,7 @@ def _mentions_rate(text: Any, name: str) -> bool:
     code = text.split("#", 1)[0]
     target = name.strip().lower()
     return any(m.group(1).lower() == target
-               for m in re.finditer(r"@(\w+)", code))
+               for m in re.finditer(rf"@({RATE_NAME_RE.pattern})", code))
 
 
 def _formula_label(rbd: Any, key: str) -> str:
@@ -336,14 +374,15 @@ def _rewrite_rate_text(text: Any, old_name: str,
             return f"@{new_name}"
         return match.group(0)
 
-    rewritten = re.sub(r"@(\w+)", replace, code)
+    rewritten = re.sub(rf"@({RATE_NAME_RE.pattern})", replace, code)
     return rewritten + marker + comment, count
 
 
-def rename_rate_references(formulas: dict | None, rates: list[dict],
-                           old_name: str, new_name: str,
-                           *, exclude: dict | None = None
-                           ) -> tuple[dict, int, int]:
+def rename_rate_references(  # noqa: C901 - one rewrite pass, kept together
+        formulas: dict | None, rates: list[dict],
+        old_name: str, new_name: str,
+        *, exclude: dict | None = None
+        ) -> tuple[dict, int, int]:
     """Rewrite the links recorded under *old_name* to *new_name*.
 
     A field whose formula record is ``{"rate": old_name}`` keeps its
@@ -357,6 +396,10 @@ def rename_rate_references(formulas: dict | None, rates: list[dict],
     ``(formulas, fields_rewritten, rates_rewritten)``; *formulas* is a
     new dict, so callers can keep an undo copy.
     """
+    problem = rate_name_problem(new_name)
+    if problem is not None:
+        raise BuildError(problem)
+    new_name = str(new_name).strip()
     target = old_name.strip().lower()
     result: dict[str, Any] = {}
     fields = 0
@@ -410,15 +453,13 @@ def rename_rate(workspace: Workspace, model_id: str, name: str,
     entry = rbd.rates[idx]
     old_name = str(entry.get("name", ""))
     target = str(new_name or "").strip()
-    if not target:
-        raise BuildError("rate name must be non-empty")
-    from raptor.api.limits import MAX_RATE_NAME
-    if len(target) > MAX_RATE_NAME:
-        raise BuildError(
-            f"rate name is too long; the limit is {MAX_RATE_NAME} characters")
     if target == old_name:
+        # A no-op must not fail on a legacy name that predates the rule.
         return {"renamed": old_name, "to": target, "fields_rewritten": 0,
                 "rates_rewritten": 0}
+    problem = rate_name_problem(target)
+    if problem is not None:
+        raise BuildError(problem)
     clash = rate_name_conflict(rbd.rates, target, exclude=entry)
     if clash is not None:
         raise BuildError(f"Rate {clash!r} already exists")

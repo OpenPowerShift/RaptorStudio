@@ -626,8 +626,23 @@ class ElementEditMixin(_Base):
         node = self.nodes.get(node_id)
         if node is None or node.cold_standby == value:
             return
-        self._stack.push(ParamsCmd(self, "node cold standby", node_id,
-                                   node.cold_standby, value))
+        # Raptor 7 keeps k* at least k. A node created or edited before
+        # standby was engaged can carry k*=0; engaging standby must raise
+        # it in the same undo step, or the run crashes in the cold-logic
+        # engine path (#522).
+        k_min = max(int(node.good_paths), 1)
+        if not value or node.k_star >= k_min:
+            self._stack.push(ParamsCmd(self, "node cold standby", node_id,
+                                       node.cold_standby, value))
+            return
+        self._stack.beginMacro("Engage standby logic")
+        try:
+            self._stack.push(ParamsCmd(self, "node cold standby", node_id,
+                                       node.cold_standby, value))
+            self._stack.push(ParamsCmd(self, "node k star", node_id,
+                                       node.k_star, k_min))
+        finally:
+            self._stack.endMacro()
 
     def set_node_priority_return(self, node_id: int, value: bool):
         node = self.nodes.get(node_id)

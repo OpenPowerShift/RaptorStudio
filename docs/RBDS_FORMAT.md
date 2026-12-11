@@ -666,7 +666,9 @@ while the others keep their place in the model.
 
 The named Rates library: reusable value expressions with a human-readable
 basis. A rate is defined once and referenced from any numeric field as
-`@RateName`, optionally scaled (`@RateName * 1.4`). Entries are:
+`@RateName`, optionally scaled (`@RateName * 1.4`). A name must be
+letters, digits and underscores (`\w+`): `@RateName` is read as one token,
+so a space or hyphen would split the reference. Entries are:
 
 ```json
 "rates": [

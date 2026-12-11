@@ -171,6 +171,59 @@ class TestLegacyRoundTrip:
         assert row["capacityAnalysis"] == "1"
         assert rx.from_system_row(row)["analyses"] == ["weak", "capacity"]
 
+    def test_with_system_row_overwrites_only_the_row_fields(self):
+        """#521: a row update must not reset experiment-only settings."""
+        base = rx.normalise({
+            "trials": 20,
+            "termination_type": "TimeSim",
+            "term_condition": 1000.0,
+            "start_stats": 0.0,
+            "analyses": ["weak"],
+            "importance": "both",
+            "seed_mode": "number",
+            "seed": 4242,
+            "streams": "separate",
+            "recording": {
+                "event_log": False,
+                "event_log_all_runs": False,
+                "event_log_runs": 3,
+                "ao_plot": True,
+                "capacity_plot": True,
+                "cost_plot": True,
+                "ao_interval": 500.0,
+                "cost_interval": 60.0,
+            },
+        })
+        before = {**base, "recording": dict(base["recording"]),
+                  "analyses": list(base["analyses"])}
+        row = {"NumRuns": "7", "TerminationType": "FailSim",
+               "TermCondition": "12.5", "StartStats": "2",
+               "weakAnalysis": "0", "costAnalysis": "1",
+               "capacityAnalysis": "1"}
+
+        out = rx.with_system_row(base, row)
+
+        assert out["trials"] == 7
+        assert out["termination_type"] == "FailSim"
+        assert out["term_condition"] == 12.5
+        assert out["start_stats"] == 2.0
+        assert out["analyses"] == ["cost", "capacity"]
+        for key in ("importance", "seed_mode", "seed", "streams"):
+            assert out[key] == base[key], key
+        assert out["recording"] == base["recording"]
+        assert base == before, "the helper must not mutate its input"
+
+    def test_with_system_row_derives_from_the_row_without_an_experiment(self):
+        row = {"NumRuns": "9", "TerminationType": "CycleSim",
+               "TermCondition": "3.5", "StartStats": "1"}
+        assert rx.with_system_row(None, row) == rx.normalise(
+            rx.from_system_row(row))
+
+    def test_with_system_row_ignores_an_empty_row(self):
+        base = rx.normalise({"trials": 5, "importance": "both"})
+        assert rx.with_system_row(base, {}) == base
+        assert rx.with_system_row(base, None) == base
+
 
 # ----------------------------------------------------------------- manifest
 

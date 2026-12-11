@@ -18,7 +18,9 @@ from pathlib import Path
 from typing import Any
 
 from raptor.core.fileio.rbd import RbdFile, RbdSection
-from raptor.core.run_experiment import from_system_row, normalise
+from raptor.core.run_experiment import (
+    from_system_row, normalise, with_system_row,
+)
 
 FORMAT_ID = "raptor-studio"
 #: 2: maintenance, sparing and the other API-named columns are friendly
@@ -581,13 +583,7 @@ def _emit_system(rbd: RbdFile) -> tuple[dict, dict]:
     (it is what the engine reads)."""
     sec = rbd.sections.get("SYSTEM_DATA")
     source_row = dict(sec.rows[0]) if sec and sec.rows else {}
-    experiment = normalise(rbd.experiment) if rbd.experiment else from_system_row({})
-    if source_row:
-        from_row = from_system_row(source_row)
-        for k in ("trials", "termination_type", "term_condition",
-                  "start_stats", "analyses"):
-            experiment[k] = from_row[k]
-        experiment = normalise(experiment)
+    experiment = with_system_row(rbd.experiment, source_row)
     # `imageString` (Raptor 7's system-status picture) is not stored: this
     # product shows the system colour in the status bar instead (owner
     # decision, 2026-10-09). Reading fills it from the template's default

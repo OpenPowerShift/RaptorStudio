@@ -152,6 +152,52 @@ class TestBuildFromSpec:
         assert "block:1:FParam1" in rbd.formulas
         assert rbd.formulas["block:1:FParam1"]["expr"] == "@Highway * 1.4"
 
+    @staticmethod
+    def _cold_parallel(node_extra):
+        return {
+            "blocks": [{"name": "A"}, {"name": "B"}],
+            "nodes": [
+                {"id": 1, "name": "Start", "type": "start"},
+                {"id": 2, "name": "J", "type": "regular", "n": 2,
+                 "out": 1, **node_extra},
+                {"id": 3, "name": "End", "type": "end"},
+            ],
+            "links": [
+                {"from": "Start", "to": "A"}, {"from": "Start", "to": "B"},
+                {"from": "A", "to": "J"}, {"from": "B", "to": "J"},
+                {"from": "J", "to": "End"},
+            ],
+        }
+
+    def test_a_cold_spec_node_defaults_kstar_to_k(self):
+        """#522: `cold` without `k_star` used to stay at 0 and crash."""
+        rbd = build_from_spec(self._cold_parallel({"k": 2, "cold": 1}))
+        row = next(r for r in rbd.section("NODE_DATA").rows
+                   if r.get("Name") == "J")
+        assert row["k*"] == "2"
+
+    def test_a_cold_spec_node_without_k_defaults_to_one(self):
+        """The stored k=-1 sentinel means one good path to the engine."""
+        rbd = build_from_spec(self._cold_parallel({"cold": 1}))
+        row = next(r for r in rbd.section("NODE_DATA").rows
+                   if r.get("Name") == "J")
+        assert row["k*"] == "1"
+
+    def test_an_explicit_kstar_is_not_overwritten(self):
+        """An explicitly invalid k* must reach the run refusal rather than
+        be silently corrected by the builder."""
+        rbd = build_from_spec(self._cold_parallel(
+            {"k": 2, "cold": 1, "k_star": 1}))
+        row = next(r for r in rbd.section("NODE_DATA").rows
+                   if r.get("Name") == "J")
+        assert row["k*"] == "1"
+
+    def test_spec_rejects_an_unlinkable_rate_name(self):
+        """#457: `@Name` is one `\\w+` token, so a hyphen or space can
+        never be linked."""
+        with pytest.raises(BuildError, match="letters, digits and underscores"):
+            build_from_spec({"rates": [{"name": "my-rate", "expr": "1"}]})
+
     def test_legacy_link_form(self):
         # IDs given explicitly rather than relying on auto-allocation order:
         # next_id() now pools IDs across every element kind (builder.py's
@@ -612,6 +658,38 @@ class TestAddElement:
         row = add_node(workspace, motor_model, "NewStart", type="start")
         assert row.get("Type") == "1"
 
+    def test_connecting_the_first_path_defaults_a_cold_nodes_kstar(
+            self, workspace, motor_model):
+        row = add_node(workspace, motor_model, "ColdHub", type="regular",
+                       k=1, cold=1)
+        # With no paths yet, k* waits rather than raising the "more paths
+        # than in" dialog warning.
+        assert row["k*"] == "0"
+        feed = add_block(workspace, motor_model, "ColdFeed")
+        connect(workspace, motor_model, "Block", int(feed["ID"]),
+                "Node", int(row["ID"]))
+        target = next(r for r in workspace.get(motor_model).rbd
+                      .section("NODE_DATA").rows
+                      if r["ID"] == row["ID"])
+        assert target["k*"] == "1"
+
+    def test_cold_patch_defaults_kstar_but_an_explicit_value_wins(
+            self, workspace, motor_model):
+        row = add_node(workspace, motor_model, "ColdHub2", type="regular", k=1)
+        feed = add_block(workspace, motor_model, "ColdFeed2")
+        connect(workspace, motor_model, "Block", int(feed["ID"]),
+                "Node", int(row["ID"]))
+        assert update_element(workspace, motor_model, "ColdHub2",
+                              {"cold": 1})["k*"] == "1"
+
+        row3 = add_node(workspace, motor_model, "ColdHub3", type="regular",
+                        k=1)
+        feed3 = add_block(workspace, motor_model, "ColdFeed3")
+        connect(workspace, motor_model, "Block", int(feed3["ID"]),
+                "Node", int(row3["ID"]))
+        assert update_element(workspace, motor_model, "ColdHub3",
+                              {"cold": 1, "k_star": 0})["k*"] == "0"
+
     def test_add_event_stores_prob(self, workspace, motor_model):
         row = add_event(workspace, motor_model, "NewEvent", prob=0.25)
         assert row.get("eventName") == "NewEvent"
@@ -827,6 +905,42 @@ class TestConfigureSystemMirrorsTheExperiment:
         assert exp["term_condition"] == 250.0, "a partial update lost the length"
         assert exp["termination_type"] == "CycleSim"
         assert "weak" in exp["analyses"]
+
+    def test_a_row_update_keeps_the_experiment_only_settings(
+            self, workspace, motor_model):
+        """#521: `-n`/`-t` rebuilt the experiment from the row and reset
+        recording, seed, importance and streams."""
+        from raptor.core import run_experiment
+        handle = workspace.get(motor_model)
+        row = handle.rbd.sections["SYSTEM_DATA"].rows[0]
+        custom = run_experiment.normalise({
+            **run_experiment.from_system_row(row),
+            "importance": "both",
+            "seed_mode": "number", "seed": 4242,
+            "streams": "separate",
+            "recording": {"event_log": False, "event_log_all_runs": False,
+                          "event_log_runs": 3, "ao_plot": True,
+                          "capacity_plot": True, "cost_plot": True,
+                          "ao_interval": 500.0, "cost_interval": 60.0},
+        })
+        handle.rbd.experiment = custom
+
+        configure_system(workspace, motor_model, num_runs=3)
+
+        after = workspace.get(motor_model).rbd.experiment
+        assert after["trials"] == 3
+        changed = {k for k in custom if after[k] != custom[k]}
+        assert changed == {"trials"}, "only the row-derived field must change"
+        for key in ("importance", "seed_mode", "seed", "streams"):
+            assert after[key] == custom[key], key
+        assert after["recording"] == custom["recording"]
+
+        back = load_rbds(str(handle.path))
+        assert back.experiment["importance"] == "both"
+        assert (back.experiment["seed_mode"], back.experiment["seed"]) == (
+            "number", 4242)
+        assert back.experiment["streams"] == "separate"
+        assert back.experiment["recording"] == custom["recording"]
 
     def test_the_two_destinations_agree_afterwards(self, workspace,
                                                    motor_model):

@@ -881,8 +881,9 @@ def _check_fail_mean_undefined(rbd: RbdFile, result: list[Issue]) -> None:
 
 def _check_unrunnable_model(rbd: RbdFile) -> list[Issue]:
     """ERROR for a model the engine refuses to run (a cold-standby path that
-    depends on another path into the same node, which crashes Raptor 7),
-    and a WARNING for each dependency cycle (legal -- Raptor 7 runs them -- but
+    depends on another path into the same node, or a cold node whose k* is
+    below k, which used to crash the cold logic), and a WARNING for each
+    dependency cycle (legal -- Raptor 7 runs them -- but
     worth a look). The rules live in ``raptor/core/engine/model_checks.py`` and
     are the same ones ``load_model`` raises ``UnrunnableModel`` from, so the
     pre-flight message and the refusal at Simulate cannot disagree.

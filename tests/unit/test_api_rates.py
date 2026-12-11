@@ -257,6 +257,76 @@ class TestRenameLinkedRate:
         assert [r["name"] for r in workspace.get(motor_model).rbd.rates] == \
             ["One", "Two"]
 
+    @pytest.mark.parametrize("bad", ["my-rate", "my rate", "A.B"])
+    def test_rename_to_an_unlinkable_name_is_refused_before_rewriting(
+            self, workspace, motor_model, bad):
+        """#457: `@Name` is one `\\w+` token, so a hyphen or space breaks
+        the links a rename is meant to preserve."""
+        from raptor.api.rates import rename_rate
+        row = self._linked(workspace, motor_model)
+        rbd = workspace.get(motor_model).rbd
+        rates_before = [dict(r) for r in rbd.rates]
+        formulas_before = dict(rbd.formulas)
+
+        with pytest.raises(BuildError, match="letters, digits and underscores"):
+            rename_rate(workspace, motor_model, "Highway", bad)
+
+        assert [r["name"] for r in rbd.rates] == ["Highway", "Derived"]
+        assert [r.get("expr") for r in rbd.rates] == [
+            r.get("expr") for r in rates_before]
+        assert rbd.formulas == formulas_before
+        block = next(r for r in rbd.section("BLOCK_DATA").rows
+                     if r["ID"] == row["ID"])
+        assert float(block["RParam1"]) == pytest.approx(0.5)
+        assert float(block["FParam1"]) == pytest.approx(0.7)
+
+    def test_rename_trims_the_new_name(self, workspace, motor_model):
+        from raptor.api.rates import rename_rate
+        self._linked(workspace, motor_model)
+        result = rename_rate(workspace, motor_model, "Highway",
+                             "  Motorway  ")
+        assert result["to"] == "Motorway"
+        rbd = workspace.get(motor_model).rbd
+        assert rbd.rates[0]["name"] == "Motorway"
+        assert rbd.rates[1]["expr"] == "@Motorway * 4"
+
+
+class TestRateNames:
+    """#457: only `\\w+` names can be addressed as `@Name`."""
+
+    @pytest.mark.parametrize("bad", ["my-rate", "my rate", "A.B"])
+    def test_add_rate_rejects_an_unlinkable_name(self, workspace,
+                                                 motor_model, bad):
+        with pytest.raises(BuildError, match="letters, digits and underscores"):
+            add_rate(workspace, motor_model, bad, "1")
+        assert workspace.get(motor_model).rbd.rates == []
+
+    def test_add_rate_trims_and_accepts_word_names(self, workspace,
+                                                   motor_model):
+        entry = add_rate(workspace, motor_model, "  Rate_2  ", "1")
+        assert entry["name"] == "Rate_2"
+
+    def test_a_no_op_rename_of_a_legacy_name_succeeds(self, workspace,
+                                                      motor_model):
+        from raptor.api.rates import rename_rate
+        rbd = workspace.get(motor_model).rbd
+        rbd.rates = [{"name": "my-rate", "expr": "1", "value": 1.0,
+                      "description": ""}]
+        result = rename_rate(workspace, motor_model, "my-rate", "my-rate")
+        assert result["to"] == "my-rate"
+        assert rbd.rates[0]["name"] == "my-rate"
+
+    def test_update_rate_still_accepts_a_legacy_name(self, workspace,
+                                                     motor_model):
+        """A file written before the rule may hold `my-rate`; its value
+        must remain editable until the user renames it."""
+        rbd = workspace.get(motor_model).rbd
+        rbd.rates = [{"name": "my-rate", "expr": "1", "value": 1.0,
+                      "description": ""}]
+        entry = update_rate(workspace, motor_model, "my-rate", "2")
+        assert entry["name"] == "my-rate"
+        assert entry["value"] == 2.0
+
 
 class TestDeleteLinkedRate:
     """G35: deleting a rate that fields still link to used to drop every

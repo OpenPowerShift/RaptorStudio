@@ -135,10 +135,13 @@ def test_clicking_a_block_brings_a_covered_inspector_forward(win, qapp):
     at = view.mapFromScene(item.sceneBoundingRect().center())
     QTest.mouseMove(view.viewport(), at)
     QTest.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
-    QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    # The raise-on-click hook runs on the selection change while the button
+    # is still down; after the release it would look like a programmatic
+    # selection and deliberately leave the Advisor in front.
     qapp.processEvents()
     assert item.isSelected()
     assert not win._inspector_dock.visibleRegion().isEmpty()
+    QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=at)
 
 
 def test_selecting_without_a_click_leaves_the_advisor_in_front(win, qapp):

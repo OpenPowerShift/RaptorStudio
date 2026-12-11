@@ -1350,9 +1350,10 @@ their own; none touches a block that already has its own pair.
 Raptor 7 has 110 independent streams and the System streams use 11, so
 there are 49 pairs. From the 50th block the pairs are reused, least-used
 first, and the status bar says how many blocks share one. Sharing a pair
-is still sound, and better than every block sharing one stream. A run
-with separate streams no longer matches Raptor 7's numbers. Events and
-the System streams are never changed.
+is still sound, and better than every block sharing one stream. With
+the run-only option the numbers no longer match Raptor 7's; the saved
+*Data ▸ Bulk Edit* assignment is ordinary block data, so Raptor 7
+reproduces it. Events and the System streams are never changed.
 
 == What If: compare changes with the model
 
@@ -2240,6 +2241,11 @@ only if the order of those events changes.
 * A cold-standby partner that depends on another partner of the same node is
   refused at Run, because Raptor 7 crashes on it. A cycle of dependencies runs,
   with a warning, as it does in Raptor 7.
+* Preventive maintenance counts operating time. A cold-standby unit with
+  standby stress 0 does not advance its PM clock while it waits, so an
+  interval PM can never fall due unless the unit runs. Give it a small
+  standby stress if the maintenance must happen in standby; the Advisor
+  warns about this combination (`M-PM-005`).
 * Failure Effects View does not draw flow numbers for a capacity analysis.
 * The PDF report, the spreadsheet export and the Run Info sheet are new;
   Raptor 7 has no equivalent. Their numbers are those of the reports.

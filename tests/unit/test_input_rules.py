@@ -84,6 +84,8 @@ CASES = [
     ("event.name", (_set("EVENT_DATA", eventName="X" * 21), EVENTS), "Event name must be at most 20 characters."),
     ("node.name_reserved", _set_regular_node(Name="START"), "'start' is reserved for the Start and End nodes."),
     ("node.k_max", _set_regular_node(k=10000), "Required good (k) must be between 1 and 9,999."),
+    ("node.k_vs_kstar", _set_regular_node(Cold="1", k=1, **{"k*": 0}),
+     "Maximum running (k*) must be at least Required good (k)."),
     ("system.units", _set("SYSTEM_DATA", units="two words"), "The units field cannot be blank or contain spaces."),
     ("system.gy_threshold", _set("SYSTEM_DATA", GYthreshold=1.5), "The green/yellow threshold must be between 0.10 and 1.0."),
     ("system.graph_ymin", _set("SYSTEM_DATA", graphYmin=-0.5), "Y-axis minimum must be greater than or equal"),
@@ -158,6 +160,32 @@ def test_a_k_that_was_never_set_is_not_a_violation():
     rbd = load_rbd(BASE)
     _first(rbd, "NODE_DATA", Type="2")["k"] = "-1"
     assert not [v for v in check(rbd) if v.rule == "node.k_range"]
+
+
+def test_a_phased_cold_node_may_have_kstar_below_k():
+    """The cold logic lifts k* to k for a phased node, so this is a
+    supported shape and must not become a run-kind error (#522)."""
+    rbd = load_rbd(str(REPO / "tests/golden/ColdPhasedKStarProbe/input.rbd"))
+    row = next(r for r in rbd.sections["NODE_DATA"].rows
+               if r.get("Name") == "Comm")
+    assert row.get("Phases") == "1"
+    row["k*"] = "0"
+    assert not [v for v in check(rbd) if v.rule == "node.k_vs_kstar"]
+    from raptor.core.engine.load import load_model
+    from raptor.core.engine.runner import run_simulation
+    assert load_model(rbd) is not None
+    assert run_simulation(rbd, num_runs=1)
+
+
+def test_a_cold_node_with_raw_k_minus_one_and_zero_kstar_blocks_the_run():
+    """#522: comparing raw k let k=-1 (meaning one good path) pass k*=0,
+    then the cold-logic engine aborted mid-run."""
+    rbd = load_rbd(BASE)
+    row = _first(rbd, "NODE_DATA", Type="2")
+    row.update({"Cold": "1", "k": "-1", "k*": "0"})
+    hit = [v for v in check(rbd) if v.rule == "node.k_vs_kstar"]
+    assert hit and hit[0].kind == "run", hit
+    assert hit[0].severity == "error"
 
 
 def test_whole_number_capacity_flows_are_accepted():

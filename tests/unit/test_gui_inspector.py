@@ -304,6 +304,10 @@ def test_node_standby_switchover_table_edits_links(qapp):
     assert tables, "switchover table missing from the Standby tab"
     t = tables[0]
     assert t.rowCount() >= 1, "node fixture has no incoming links?"
+    group = next(g for g in page.findChildren(QGroupBox)
+                 if g.title() == "Incoming link switchover")
+    assert group.isAncestorOf(t), (
+        "the switchover table must sit inside its group box, not below it")
 
     captured = {}
     dock.link_standby_cell_changed.connect(

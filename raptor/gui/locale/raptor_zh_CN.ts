@@ -5943,12 +5943,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
-      <source>No incoming links</source>
-      <translation>无入向连接</translation>
-    </message>
-    <message>
       <source>Find a block…</source>
       <translation>查找块…</translation>
+    </message>
+    <message>
+      <source>No incoming links</source>
+      <translation>无入向连接</translation>
     </message>
     <message>
       <source>Link From</source>
@@ -6637,10 +6637,6 @@ Continue?</source>
     <message>
       <source>No SYSTEM_DATA row — cannot read weak-link settings</source>
       <translation>没有 SYSTEM_DATA 行——无法读取薄弱环节设置</translation>
-    </message>
-    <message>
-      <source>Every block already has separate random streams</source>
-      <translation>每个块都已具有独立的随机流</translation>
     </message>
     <message>
       <source>Separate Random Streams</source>

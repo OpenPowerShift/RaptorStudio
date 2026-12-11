@@ -592,3 +592,31 @@ def test_a_file_from_before_experiment_keeps_its_run_settings():
     assert old.experiment["term_condition"] == new.experiment["term_condition"]
     for sec in ("BLOCK_DATA", "NODE_DATA", "LINK_DATA"):
         assert len(old.section(sec).rows) == len(new.section(sec).rows)
+
+
+def test_a_row_update_keeps_experiment_only_settings():
+    """#521: the save path already merged only the five row fields; pin it
+    now that `configure_system` shares the same helper."""
+    from raptor.core import run_experiment
+    rbd = load_rbds(str(NEW_LAYOUT))
+    row = rbd.sections["SYSTEM_DATA"].rows[0]
+    rbd.experiment = run_experiment.normalise({
+        **run_experiment.from_system_row(row),
+        "importance": "both", "seed_mode": "number", "seed": 4242,
+        "streams": "separate",
+        "recording": {"event_log": False, "ao_plot": True,
+                      "ao_interval": 500.0, "cost_interval": 60.0},
+    })
+    row["NumRuns"] = "7"
+
+    back = parse_rbds(render_rbds(rbd))
+
+    assert back.experiment["trials"] == 7
+    assert back.experiment["importance"] == "both"
+    assert (back.experiment["seed_mode"], back.experiment["seed"]) == (
+        "number", 4242)
+    assert back.experiment["streams"] == "separate"
+    assert back.experiment["recording"]["event_log"] is False
+    assert back.experiment["recording"]["ao_plot"] is True
+    assert back.experiment["recording"]["ao_interval"] == 500.0
+    assert back.experiment["recording"]["cost_interval"] == 60.0

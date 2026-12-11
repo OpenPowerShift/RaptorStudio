@@ -680,9 +680,17 @@ def _check_node(row: dict, n_in: int, out: list[Violation]) -> None:
         s.add("k_range", f"Required good (k) must be between 1 and {n_in}, the number of paths in.")
     if not _flag(row, "Cold") or kstar is None:
         return
-    if k is not None and k > kstar:
-        s.add("k_vs_kstar", "Maximum running (k*) must be at least Required good (k)."
-              "")
+    # The raw k=-1 sentinel means "never set", which `typed.node_from_row`
+    # reads as one good path. Comparing the raw value let a cold node with
+    # k=-1, k*=0 through validation and into the engine's crash (#522).
+    k_eff = 1.0 if k is None or k < 1 else k
+    # Phased nodes are exempt: the cold logic deliberately lifts k* to k
+    # for them (`engine/cold_standby.py`), so this is not a refusal shape.
+    if not _flag(row, "Phases") and k_eff > kstar:
+        run = _Scope(out, "node", "run",
+                     f"Node {row.get('ID')} '{_short(name)}'")
+        run.add("k_vs_kstar",
+                "Maximum running (k*) must be at least Required good (k).")
     elif kstar > n_in:
         s.add("kstar_vs_n", "Maximum running (k*) cannot be more than the number of paths in."
               "")

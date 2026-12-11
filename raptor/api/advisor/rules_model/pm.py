@@ -79,6 +79,53 @@ def synchronised_pm(ctx: ModelContext) -> Iterable[Finding]:
                 doc="advisor.html#M-PM-003")
 
 
+@rule("M-PM-005", title="Maintenance never counts on a standby unit",
+      category="pm", basis="exact", severity="warning")
+def pm_on_unstressed_standby(ctx: ModelContext) -> Iterable[Finding]:
+    """A cold-standby unit at zero stress does not age while it waits, and
+    its interval PM clock does not advance either (`block_lifecycle`'s
+    `ZeroWait` site). A PM set on such a unit can silently never happen."""
+    for group in ctx.groups:
+        node = group.node
+        if not on(node.get("cold_standby")) or group.k >= group.n:
+            continue
+        running = int(node.get("k_star") or 0)
+        if running < 1:
+            running = group.k
+        if running >= group.n:
+            continue
+        for kind, bid in group.members:
+            b = ctx.block_by_id.get(bid) if kind == "block" else None
+            if b is None or not _interval_pm(b):
+                continue
+            if float(b.get("standby_stress") or 0.0) > 0.0:
+                continue
+            freq = float(b.get("pm_freq") or 0.0)
+            if freq <= 0:
+                continue
+            yield Finding(
+                rule="M-PM-005", severity="warning", category="pm",
+                title="Maintenance never counts on a standby unit",
+                message=(f"{b['name']} is maintained every "
+                         f"{text.fmt_time(freq, ctx.units)} but has standby "
+                         f"stress 0: while it waits as a path into "
+                         f"{node['name']}, its maintenance clock does not "
+                         "advance."),
+                why="Preventive maintenance counts operating time. A "
+                    "cold-standby block at zero stress waits without using "
+                    "its PM clock, so the interval is never reached unless "
+                    "the unit runs. Give it a small standby stress (for "
+                    "example 0.001) if the maintenance is meant to happen "
+                    "while it waits.",
+                targets=(ctx.block_target(b, "standby_stress"),),
+                evidence={"pm_freq": freq, "standby_stress": 0.0,
+                          "node": str(node.get("name"))},
+                basis="exact", impact=0.4,
+                fixes=(Fix("Give it a small standby stress",
+                           (f"block:{bid}.standby_stress=0.001",)),),
+                doc="advisor.html#M-PM-005")
+
+
 @rule("M-PM-004", title="Maintenance interval longer than the life",
       category="pm", basis="exact", severity="advice")
 def pm_rarely_reached(ctx: ModelContext) -> Iterable[Finding]:

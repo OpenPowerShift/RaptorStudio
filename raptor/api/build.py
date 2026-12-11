@@ -701,6 +701,40 @@ def _apply_patch(rbd: RbdFile, section: str, row: dict, kind: str,
     return changed
 
 
+def _default_cold_kstar(row: dict, changed: dict[str, Any], *,
+                        allow_unlinked: bool = False) -> None:
+    """Keep a cold node's k* at least k when the patch omits k* (#522).
+
+    Only a missing k* is filled in: an explicitly supplied value stays as
+    written, so an invalid one is still caught by validation / the run
+    refusal rather than silently corrected. `typed.node_from_row` maps the
+    k=-1 "never set" sentinel to one good path, so the default is at least
+    1.
+
+    `allow_unlinked` is for `build_from_spec`, where the links are wired
+    after the node rows: an `add_node` call with no paths yet would only
+    raise the dialog warning "k* cannot be more than the number of paths
+    in" (and the first save refuses a new warning), so its default waits
+    for `connect`.
+    """
+    if "k*" in changed or not _as_bool(row.get("Cold")):
+        return
+    if "Cold" not in changed and "k" not in changed:
+        return
+    try:
+        k = int(float(row.get("k", "-1")))
+        kstar = int(float(row.get("k*", "0")))
+        n_paths = int(float(row.get("n", "0") or 0))
+    except (TypeError, ValueError):
+        return
+    if n_paths <= 0 and not allow_unlinked:
+        return
+    k_min = max(k, 1)
+    if kstar < k_min:
+        row["k*"] = str(k_min)
+        changed["k*"] = row["k*"]
+
+
 def _require_dist_params_on_new_block(patch: dict[str, Any]) -> None:
     """A brand-new block row starts with `make_block_row`'s own defaults --
     Exponential `fdist` and `fparams=(100.0, 0.0, 0.0)`. Setting only
@@ -1380,7 +1414,8 @@ def build_from_spec(spec: dict[str, Any],
         row = make_node_row(nid, name, 0, 0)
         patch = {k: v for k, v in n.items()
                  if k not in ("id", "ID", "name", "Name")}
-        _apply_patch(rbd, "NODE_DATA", row, "node", patch)
+        changed = _apply_patch(rbd, "NODE_DATA", row, "node", patch)
+        _default_cold_kstar(row, changed, allow_unlinked=True)
         nodes_sec.rows.append(row)
         node_seen[name] = str(nid)
         node_map[str(name).lower()] = nid
@@ -2122,6 +2157,8 @@ def add_node(
         rbd, "NODE_DATA", lambda: make_node_row(nid, name, 0, 0),
         ID=nid, Name=name, Type=node_type, k=k, parent=parent)
     _apply_patch(rbd, "NODE_DATA", row, "node", kwargs)
+    # A new node has no paths yet; `connect` raises a cold node's k* when
+    # the first one arrives (Raptor 7 does it when the links change).
     _fix_link_counts(rbd)
     sync_counts(rbd)
     workspace.save(model_id)
@@ -2434,6 +2471,14 @@ def connect(
     row = make_link_row(lid, from_type, from_id, to_type, to_id, **kwargs)
     rbd.section("LINK_DATA").rows.append(row)
     _fix_link_counts(rbd)
+    if str(to_type) == "Node":
+        target = next((r for r in rbd.section("NODE_DATA").rows
+                       if str(r.get("ID")) == str(to_id)), None)
+        if target is not None and _as_bool(target.get("Cold")):
+            # Raptor 7 raises KStar to goodPaths when a node's links change;
+            # a cold node added before its paths existed gets its default
+            # now that n is known (#522).
+            _default_cold_kstar(target, {"Cold": target.get("Cold", "1")})
     sync_counts(rbd)
     workspace.save(model_id)
     return row
@@ -2858,7 +2903,9 @@ def update_element(
         for key in ("type", "ntype"):
             if key in patch:
                 _check_node_type_change(rbd, row, _node_type_code(patch[key]))
-    _apply_patch(rbd, section, row, kind, patch)
+    changed = _apply_patch(rbd, section, row, kind, patch)
+    if section == "NODE_DATA":
+        _default_cold_kstar(row, changed)
     try:
         _check_named_references(rbd, section, row)
     except BuildError:
@@ -3614,12 +3661,13 @@ def configure_system(
     # precisely this; the API simply was not calling it.
     #
     # `to_system_row` is the inverse of what the caller just wrote, so the
-    # experiment is rebuilt FROM the patched row rather than assembled from
-    # the arguments -- that keeps a partial update (one kwarg) correct
-    # instead of resetting the fields it did not mention to defaults.
+    # row-owned fields are taken from the patched row rather than assembled
+    # from the arguments -- that keeps a partial update (one kwarg) correct.
+    # Every other experiment setting is carried over: the row cannot store
+    # recording, seed, importance or streams, and rebuilding from it reset
+    # those to defaults (#521).
     if any(k in updates for k in _EXPERIMENT_COLUMNS):
-        rbd.experiment = run_experiment.normalise(
-            run_experiment.from_system_row(row))
+        rbd.experiment = run_experiment.with_system_row(rbd.experiment, row)
 
     if streams_text is not None:
         row["SysStreamsArray"] = streams_text

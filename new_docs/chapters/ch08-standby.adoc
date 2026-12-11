@@ -423,6 +423,13 @@ it waits. *Standby stress* gives a block a failure rate while it waits,
 as a multiple of its running rate: 0 is cold, between 0 and 1 is *warm*,
 1 is as fast as running.
 
+Preventive maintenance counts operating time. A unit with standby stress
+0 does not use its maintenance clock while it waits, so an interval PM
+(for example a monthly test) never becomes due unless the unit runs.
+Give it a small standby stress, such as **0.001**, if the maintenance
+must happen while it waits. The Advisor warns about this combination
+(`M-PM-005`).
+
 In your copy, with the bypass-isolation ATS:
 
 . Select *Gen_A*. On the *Failure* tab, in the *Advanced* group, set

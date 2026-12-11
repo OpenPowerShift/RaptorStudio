@@ -5943,12 +5943,12 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista ao lado ainda abrange blocos em outros níveis.</translation>
     </message>
     <message>
-      <source>No incoming links</source>
-      <translation>Nenhum vínculo de entrada</translation>
-    </message>
-    <message>
       <source>Find a block…</source>
       <translation>Procurar um bloco…</translation>
+    </message>
+    <message>
+      <source>No incoming links</source>
+      <translation>Nenhum vínculo de entrada</translation>
     </message>
     <message>
       <source>Link From</source>
@@ -6637,10 +6637,6 @@ Continuar?</translation>
     <message>
       <source>No SYSTEM_DATA row — cannot read weak-link settings</source>
       <translation>Sem linha SYSTEM_DATA — não é possível ler as configurações de elo fraco</translation>
-    </message>
-    <message>
-      <source>Every block already has separate random streams</source>
-      <translation>Todo bloco já tem fluxos aleatórios separados</translation>
     </message>
     <message>
       <source>Separate Random Streams</source>
