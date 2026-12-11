@@ -66,6 +66,18 @@ def test_selecting_a_hierarchy_shows_the_warning_and_switches_level(win):
     assert not panel._scope_button.isVisibleTo(panel)
 
 
+def test_the_readiness_line_follows_the_selected_scope(win, qapp):
+    panel = win._run_panel
+    hid = _hierarchy(win)
+    panel._scope.setCurrentIndex(panel._scope.findData(hid))
+    qapp.processEvents()
+    assert "650path" in panel._readiness.text(), panel._readiness.text()
+    assert "Whole model" not in panel._readiness.text()
+    panel._scope.setCurrentIndex(0)
+    qapp.processEvents()
+    assert "Whole model" in panel._readiness.text(), panel._readiness.text()
+
+
 def test_scoped_run_model_is_an_extract_and_source_is_untouched(win):
     hid = _hierarchy(win)
     source = win._rbd

@@ -675,7 +675,10 @@ class InspectorNodeMixin(_Base):
             if combo.count():
                 return
             for bid, name in blocks:
-                combo.addItem(f"{name} block - {bid:03d}", bid)
+                label = f"{name} block - {bid:03d}"
+                combo.addItem(label, bid)
+                combo.setItemData(combo.count() - 1, label,
+                                  Qt.ItemDataRole.ToolTipRole)
 
         # A saved dependency needs its current entry present immediately
         # (findData below), so only the common independent case is lazy.
@@ -689,11 +692,13 @@ class InspectorNodeMixin(_Base):
         combo.setMinimumContentsLength(8)
         combo.setSizePolicy(QSizePolicy.Policy.Expanding,
                             QSizePolicy.Policy.Fixed)
+        combo.currentIndexChanged.connect(
+            lambda _index: combo.setToolTip(combo.currentText()))
         pick = QPushButton("Pick on canvas…")
         pick.setToolTip(
             "Choose the master block by clicking it on the canvas "
-            "(Esc cancels). The list above still covers blocks on other "
-            "levels.")
+            "(Esc cancels). The list beside it still covers blocks on "
+            "other levels.")
         pick.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         pick.clicked.connect(
             lambda _checked=False: self.dependency_master_pick_requested.emit(
@@ -718,6 +723,7 @@ class InspectorNodeMixin(_Base):
             else:
                 r_indep.setChecked(True)
             combo.setEnabled(r_on.isChecked() and combo.count() > 0)
+            combo.setToolTip(combo.currentText())
 
         def send() -> None:
             if r_on.isChecked():

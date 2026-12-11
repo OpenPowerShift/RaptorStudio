@@ -80,8 +80,12 @@ SOURCES: tuple[str, ...] = (
     "log scale: many short outages or a few long ones",
     "x = system outages it starts a run, y = how long they last, area = "
     "share of downtime",
+    "x = mission-phase outages it starts a run, y = how long they last, "
+    "area = share of mission-phase downtime",
     "x = share of outages started, y = outage length relative to the "
     "average (1 = average), area = share of downtime",
+    "x = share of mission-phase outages started, y = outage length relative "
+    "to the average (1 = average), area = share of mission-phase downtime",
     "x = RAW (what losing it costs), y = RRW (what fixing it buys)",
     "the band is +/- 2 standard errors", "it should stop moving",
     "life-cycle cost a run", "capacity-related rows are separated from the rest",

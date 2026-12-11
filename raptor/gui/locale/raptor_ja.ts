@@ -3313,12 +3313,12 @@
       <translation>階層をコピー</translation>
     </message>
     <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>階層とその内容を削除</translation>
-    </message>
-    <message>
       <source>Dissolve hierarchy (keep contents)</source>
       <translation>階層を解散（内容を保持）</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>階層とその内容を削除</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
@@ -4941,6 +4941,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>タグは重複するため、その割合は合計 100% になりません。タグの結果はモデル実行時に確定します。</translation>
     </message>
     <message>
+      <source>Clear search</source>
+      <translation>検索をクリア</translation>
+    </message>
+    <message>
       <source>Tags</source>
       <translation>タグ</translation>
     </message>
@@ -5935,8 +5939,8 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>マスターブロック</translation>
     </message>
     <message>
-      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
-      <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。上のリストでは他の階層のブロックも引き続き選択できます。</translation>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list beside it still covers blocks on other levels.</source>
+      <translation>キャンバス上でマスターブロックをクリックして選択します（Esc でキャンセル）。隣のリストでは他の階層のブロックも引き続き選択できます。</translation>
     </message>
     <message>
       <source>No incoming links</source>
@@ -8051,8 +8055,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>時間別累積ファイル</translation>
     </message>
     <message>
-      <source>Running one hierarchy: results will be scoped to it</source>
-      <translation>1 つの階層を実行中：結果はその階層に限定されます</translation>
+      <source>Run scope: one hierarchy — results will be scoped to it</source>
+      <translation>実行スコープ: 1 つの階層 — 結果はその階層のみを対象とします</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -8241,6 +8245,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>runs</source>
       <translation>実行</translation>
+    </message>
+    <message>
+      <source>Experiment — one hierarchy, isolated</source>
+      <translation>実験 — 1 つの階層を分離</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -9071,10 +9079,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Importance measures note</source>
       <translation>重要度指標の注記</translation>
-    </message>
-    <message>
-      <source>Experiment — one hierarchy, isolated</source>
-      <translation>実験 — 1 つの階層を分離</translation>
     </message>
     <message>
       <source>The event log figure is rough: it assumes every block runs all the time.</source>
@@ -11095,8 +11099,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 1 回の実行あたりに開始するシステム停止事象数、y = その継続時間、面積 = ダウンタイム占有率</translation>
     </message>
     <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 1回の実行で発生したミッションフェーズの停止回数、y = 停止の長さ、面積 = ミッションフェーズの停止時間の割合</translation>
+    </message>
+    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 開始した停止事象の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ダウンタイム占有率</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 発生したミッションフェーズ停止の割合、y = 平均に対する停止時間（1 = 平均）、面積 = ミッションフェーズの停止時間の割合</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>

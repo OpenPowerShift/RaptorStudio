@@ -1293,11 +1293,11 @@ class RunPanel(QWidget):
         self._scope_button.setVisible(hierarchy)
         self._scope_home.setEnabled(hierarchy and self._enabled)
         self._scope.setStyleSheet(
-            "QToolButton { border: 2px solid #b45309; }"
+            "QPushButton { border: 2px solid #b45309; }"
             if hierarchy else "")
         box = self._experiment_box
-        box.setTitle("Experiment — one hierarchy, isolated"
-                     if hierarchy else "Experiment")
+        box.setTitle(i18n.tr("Experiment — one hierarchy, isolated")
+                     if hierarchy else i18n.tr("Experiment"))
         if hierarchy and not self._more_button.isChecked():
             # A hierarchy run describes that hierarchy alone: never leave
             # the choice folded away, whatever was remembered. Not saved as

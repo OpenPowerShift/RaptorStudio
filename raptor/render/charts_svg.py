@@ -703,7 +703,9 @@ def _waterfall(spec: ChartSpec, area: _Box) -> list[str]:
     columns = len(steps) + (1 if _number(operational) else 0)
     column_w = (area.width - 60) / columns
     names = [_wrap(str(s["name"]), column_w - 6, size=10) for s in steps]
-    extra = (max(len(n) for n in names) - 1) * 12
+    # Reserve the whole name band, not just the extra lines: the labels are
+    # drawn below the frame and otherwise overlap the caption strip.
+    extra = max(len(n) for n in names) * 12 + 6
     area = _Box(area.left, area.top, area.right, area.bottom - extra)
     out: list[str] = []
     frame = _frame(out, spec, area, x_range=(0, columns), y_range=(low, high),

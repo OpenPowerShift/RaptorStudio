@@ -1121,11 +1121,13 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
 
     point = absolute_point if absolute else relative_point
     phase_scope = attribution.get("phase_scope") or {}
-    scope_word = "mission-phase" if phase_scope else "system"
     if absolute:
         points = [absolute_point(r) for r in rows]
-        subtitle = (f"x = {scope_word} outages it starts a run, y = how long "
-                    f"they last, area = share of {scope_word} downtime")
+        subtitle = (
+            "x = mission-phase outages it starts a run, y = how long they "
+            "last, area = share of mission-phase downtime" if phase_scope
+            else "x = system outages it starts a run, y = how long they "
+                 "last, area = share of downtime")
         x_label, y_label = (
             "mission-phase outages started per run"
             if phase_scope else
@@ -1133,9 +1135,12 @@ def frequency_duration(attribution: dict[str, Any], top: int | None = 20) -> Cha
             f"mean outage length ({units})" if units else "mean outage length")
     else:
         points = [relative_point(r) for r in rows]
-        subtitle = (f"x = share of {scope_word} outages started, y = outage "
-                    "length relative to the average (1 = average), area = "
-                    f"share of {scope_word} downtime")
+        subtitle = (
+            "x = share of mission-phase outages started, y = outage length "
+            "relative to the average (1 = average), area = share of "
+            "mission-phase downtime" if phase_scope
+            else "x = share of outages started, y = outage length relative "
+                 "to the average (1 = average), area = share of downtime")
         x_label, y_label = "share of outages started", "relative outage length"
     return ChartSpec(
         "bubble", "Frequent or long outages?", _with_note(subtitle, note),

@@ -3313,12 +3313,12 @@
       <translation>复制层级</translation>
     </message>
     <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>删除层次结构及其内容</translation>
-    </message>
-    <message>
       <source>Dissolve hierarchy (keep contents)</source>
       <translation>解散层次结构（保留内容）</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>删除层次结构及其内容</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
@@ -4941,6 +4941,10 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
       <translation>标签存在重叠，因此其占比之和不为 100%。标签结果在模型运行时固定。</translation>
     </message>
     <message>
+      <source>Clear search</source>
+      <translation>清除搜索</translation>
+    </message>
+    <message>
       <source>Tags</source>
       <translation>标签</translation>
     </message>
@@ -5935,8 +5939,8 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>主块</translation>
     </message>
     <message>
-      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
-      <translation>在画布上单击主块即可选择（Esc 取消）。上方的列表仍涵盖其他层级中的块。</translation>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list beside it still covers blocks on other levels.</source>
+      <translation>在画布上单击主块即可选择（Esc 取消）。旁边的列表仍涵盖其他层级中的块。</translation>
     </message>
     <message>
       <source>No incoming links</source>
@@ -8049,8 +8053,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>按时间累计文件</translation>
     </message>
     <message>
-      <source>Running one hierarchy: results will be scoped to it</source>
-      <translation>正在运行单个层级：结果将限定于该层级</translation>
+      <source>Run scope: one hierarchy — results will be scoped to it</source>
+      <translation>运行范围：单个层次结构——结果将仅针对该层次结构</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -8239,6 +8243,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>runs</source>
       <translation>次运行</translation>
+    </message>
+    <message>
+      <source>Experiment — one hierarchy, isolated</source>
+      <translation>试验 — 单个层级，已隔离</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -9069,10 +9077,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Importance measures note</source>
       <translation>重要度度量说明</translation>
-    </message>
-    <message>
-      <source>Experiment — one hierarchy, isolated</source>
-      <translation>试验 — 单个层级，已隔离</translation>
     </message>
     <message>
       <source>The event log figure is rough: it assumes every block runs all the time.</source>
@@ -11093,8 +11097,16 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>x = 每次运行由其引发的系统停运次数，y = 停运持续时间，面积 = 停机时间占比</translation>
     </message>
     <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = 每次运行开始的任务阶段停机次数，y = 每次停机持续时间，面积 = 任务阶段停机时间占比</translation>
+    </message>
+    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = 引发的停运占比，y = 停运时长相对平均值（1 = 平均），面积 = 停机时间占比</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = 开始的任务阶段停机占比，y = 相对平均停机时长（1 = 平均），面积 = 任务阶段停机时间占比</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>

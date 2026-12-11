@@ -163,9 +163,10 @@ class ContextMenuMixin:
                 add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
                 tags_h = hid_menu.addAction("Tags…")
                 hid_menu.addSeparator()
-                del_h = hid_menu.addAction("Delete hierarchy and contents")
                 dissolve_h = hid_menu.addAction(
                     "Dissolve hierarchy (keep contents)")
+                hid_menu.addSeparator()
+                del_h = hid_menu.addAction("Delete hierarchy and contents")
                 chosen_h = self._exec_menu(hid_menu, event)
                 if chosen_h is copy_h:
                     self._scene.clearSelection()

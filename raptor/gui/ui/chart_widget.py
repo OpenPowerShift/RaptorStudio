@@ -947,13 +947,17 @@ class ChartWidget(QWidget):
         # last column shows the result; as shares of the loss they fall to
         # zero and a result column would be empty.
         columns = len(steps) + (1 if _number(operational) else 0)
-        frame = self._frame(painter, spec, palette, area,
+        fm = QFontMetrics(self.font())
+        # The column names sit under the frame. Reserve their two-line band
+        # inside the plot area, or they run into the caption strip on a
+        # narrow panel (and long rung names all collide).
+        plot_area = area.adjusted(0, 0, 0, -(2 * fm.height() + 6))
+        frame = self._frame(painter, spec, palette, plot_area,
                             x_range=(0, columns), y_range=(low, high),
                             y_fmt="percent", x_ticks=[], x_label="",
                             y_label="availability" if _number(operational)
                             else spec.y_label)
         r = frame.rect
-        fm = QFontMetrics(self.font())
         width = r.width() / columns
         for i, step in enumerate(steps):
             x = r.left() + i * width

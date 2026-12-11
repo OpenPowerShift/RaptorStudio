@@ -19,8 +19,10 @@ from typing import Any
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QCompleter, QHBoxLayout, QSizePolicy, QToolButton, QWidget,
+    QComboBox, QCompleter, QHBoxLayout, QPushButton, QSizePolicy, QToolButton,
+    QWidget,
 )
+from raptor.gui import i18n
 
 #: Rows shown before the list scrolls.
 MAX_VISIBLE = 12
@@ -160,10 +162,9 @@ class HierarchyTreePicker(QWidget):
         self._rows: list[dict[str, Any]] = []
         self._current = home_data
         self._popup: Any = None
-        self._button = QToolButton(self)
-        self._button.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self._button.setArrowType(Qt.ArrowType.DownArrow)
+        self._button = QPushButton(self)
+        self._button.setStyleSheet(
+            "QPushButton { text-align: left; padding: 3px 6px; }")
         self._button.setSizePolicy(QSizePolicy.Policy.Expanding,
                                    QSizePolicy.Policy.Fixed)
         self._button.clicked.connect(self._open)
@@ -227,7 +228,7 @@ class HierarchyTreePicker(QWidget):
 
     def itemText(self, index: int) -> str:  # noqa: N802 - Qt spelling
         if index <= 0:
-            return self._home_text
+            return i18n.tr(self._home_text)
         if index <= len(self._rows):
             return " / ".join(self._rows[index - 1]["path"])
         return ""
@@ -243,8 +244,8 @@ class HierarchyTreePicker(QWidget):
 
     # -- popup -----------------------------------------------------------
     def _sync_text(self) -> None:
-        # A plain text-only QToolButton does not draw its arrow type on every
-        # platform, so keep a visible affordance in the label itself.
+        # Keep a visible affordance in the label itself, whatever the
+        # platform button style does.
         text = self.currentText()
         self._button.setText(text + "  ▾")
         # The Run panel is narrow enough to elide a deep path; the full path

@@ -33,7 +33,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QAbstractItemView, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.gui import i18n
@@ -107,6 +107,9 @@ class HierarchyTreePopup(QFrame):
         self.search.setPlaceholderText("Search hierarchies…")
         self.search.setAccessibleName("Search hierarchies")
         self.search.setClearButtonEnabled(True)
+        clear = self.search.findChild(QToolButton)
+        if clear is not None:
+            clear.setAccessibleName(i18n.tr("Clear search"))
         self.search.installEventFilter(self)
         lay.addWidget(self.search)
         self.tree = QTreeWidget()
@@ -209,6 +212,7 @@ class HierarchyTreePopup(QFrame):
                 path = " > ".join(str(p) for p in row.get("path") or [])
                 item.setData(0, _PATH, (path or str(row.get("name") or "")).lower())
                 item.setData(0, _NAME, str(row.get("name") or "").lower())
+                item.setToolTip(0, path or str(row.get("name") or ""))
                 item.setTextAlignment(1, Qt.AlignmentFlag.AlignRight
                                       | Qt.AlignmentFlag.AlignVCenter)
                 if self.mode == COMPARE:
@@ -297,7 +301,7 @@ class HierarchyTreePopup(QFrame):
         finally:
             self._building = False
 
-    def _apply_current(self) -> None:
+    def _apply_current(self) -> None:  # noqa: C901
         if self.mode == COMPARE:
             ticked = set(self._current)
             for ref, item in self._items.items():
@@ -321,6 +325,11 @@ class HierarchyTreePopup(QFrame):
             while parent is not None:
                 parent.setExpanded(True)
                 parent = parent.parent()
+            if not self._current:
+                # Whole model/System is current: show the first level so a
+                # collapsed tree does not look like the model has one row.
+                for index in range(self.tree.topLevelItemCount()):
+                    self.tree.topLevelItem(index).setExpanded(True)
             self.tree.setCurrentItem(target)
             self.tree.scrollToItem(target, QAbstractItemView.ScrollHint.PositionAtCenter)
 
@@ -380,7 +389,8 @@ class HierarchyTreePopup(QFrame):
             if visible:
                 item.setExpanded(True)
         if self._system_item is not None:
-            self._system_item.setHidden(needle not in "system")
+            home = f"{self.home_text} {i18n.tr(self.home_text)} system".lower()
+            self._system_item.setHidden(needle not in home)
         header = getattr(self, "_tag_header", None)
         if header is not None:
             header.setHidden(id(header) not in shown)

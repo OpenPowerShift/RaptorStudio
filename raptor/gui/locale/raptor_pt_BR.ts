@@ -3313,12 +3313,12 @@
       <translation>Copiar hierarquia</translation>
     </message>
     <message>
-      <source>Delete hierarchy and contents</source>
-      <translation>Excluir hierarquia e conteúdo</translation>
-    </message>
-    <message>
       <source>Dissolve hierarchy (keep contents)</source>
       <translation>Dissolver hierarquia (manter conteúdo)</translation>
+    </message>
+    <message>
+      <source>Delete hierarchy and contents</source>
+      <translation>Excluir hierarquia e conteúdo</translation>
     </message>
     <message>
       <source>Colours &amp;&amp; Font…</source>
@@ -4941,6 +4941,10 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
       <translation>As etiquetas se sobrepõem, então suas parcelas não somam 100 %. Os resultados por etiqueta são fixados quando o modelo é executado.</translation>
     </message>
     <message>
+      <source>Clear search</source>
+      <translation>Limpar pesquisa</translation>
+    </message>
+    <message>
       <source>Tags</source>
       <translation>Etiquetas</translation>
     </message>
@@ -5935,8 +5939,8 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Bloco mestre</translation>
     </message>
     <message>
-      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list above still covers blocks on other levels.</source>
-      <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista acima ainda abrange blocos em outros níveis.</translation>
+      <source>Choose the master block by clicking it on the canvas (Esc cancels). The list beside it still covers blocks on other levels.</source>
+      <translation>Escolha o bloco mestre clicando nele no diagrama (Esc cancela). A lista ao lado ainda abrange blocos em outros níveis.</translation>
     </message>
     <message>
       <source>No incoming links</source>
@@ -8051,8 +8055,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Arquivo cumulativo por tempo</translation>
     </message>
     <message>
-      <source>Running one hierarchy: results will be scoped to it</source>
-      <translation>Executando uma hierarquia: os resultados serão limitados a ela</translation>
+      <source>Run scope: one hierarchy — results will be scoped to it</source>
+      <translation>Escopo da execução: uma hierarquia — os resultados serão limitados a ela</translation>
     </message>
     <message>
       <source>Run scope: whole model</source>
@@ -8241,6 +8245,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>runs</source>
       <translation>execuções</translation>
+    </message>
+    <message>
+      <source>Experiment — one hierarchy, isolated</source>
+      <translation>Experimento — uma hierarquia, isolada</translation>
     </message>
     <message>
       <source>Preparing importance measures…</source>
@@ -9071,10 +9079,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Importance measures note</source>
       <translation>Nota sobre as medidas de importância</translation>
-    </message>
-    <message>
-      <source>Experiment — one hierarchy, isolated</source>
-      <translation>Experimento — uma hierarquia, isolada</translation>
     </message>
     <message>
       <source>The event log figure is rough: it assumes every block runs all the time.</source>
@@ -11095,8 +11099,16 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>x = interrupções do sistema que inicia por execução, y = quanto duram, área = parcela da inatividade</translation>
     </message>
     <message>
+      <source>x = mission-phase outages it starts a run, y = how long they last, area = share of mission-phase downtime</source>
+      <translation>x = indisponibilidades na fase de missão iniciadas por execução, y = quanto duram, área = parcela do tempo de inatividade da fase de missão</translation>
+    </message>
+    <message>
       <source>x = share of outages started, y = outage length relative to the average (1 = average), area = share of downtime</source>
       <translation>x = parcela das interrupções iniciadas, y = duração relativa à média (1 = média), área = parcela da inatividade</translation>
+    </message>
+    <message>
+      <source>x = share of mission-phase outages started, y = outage length relative to the average (1 = average), area = share of mission-phase downtime</source>
+      <translation>x = parcela de indisponibilidades da fase de missão iniciadas, y = duração da indisponibilidade em relação à média (1 = média), área = parcela do tempo de inatividade da fase de missão</translation>
     </message>
     <message>
       <source>x = RAW (what losing it costs), y = RRW (what fixing it buys)</source>
