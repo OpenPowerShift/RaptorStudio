@@ -8,7 +8,10 @@
  "system": {
   "red_cost": 0.0,
   "lost_cost": 0.0,
-  "flow_generated": 1
+  "flow_generated": 1,
+  "legacy": {
+   "zoomVal": "24.000000"
+  }
  },
  "experiment": {
   "trials": 1000,
@@ -247,8 +250,8 @@
     "id": 6,
     "name": "Cell_Modem",
     "parent": 0,
-    "x": 11.25,
-    "y": 88.75,
+    "x": 18.75,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      0.7,
@@ -267,8 +270,8 @@
     "id": 7,
     "name": "Sat_Modem",
     "parent": 0,
-    "x": 11.25,
-    "y": 86.25,
+    "x": 18.75,
+    "y": 91.25,
     "fail_params": [
      25000.0,
      0.0,
@@ -296,16 +299,16 @@
     "name": "Radio_Split",
     "type": 2,
     "parent": 0,
-    "x": 13.75,
-    "y": 87.5
+    "x": 16.25,
+    "y": 92.5
    },
    {
     "id": 3,
     "name": "Either_Radio",
     "type": 2,
     "parent": 0,
-    "x": 8.75,
-    "y": 87.5,
+    "x": 21.25,
+    "y": 92.5,
     "k": 1
    },
    {
@@ -313,8 +316,8 @@
     "name": "end",
     "type": 3,
     "parent": 0,
-    "x": 6.25,
-    "y": 87.5
+    "x": 23.75,
+    "y": 92.5
    }
   ],
   "events": [],
@@ -344,13 +347,6 @@
  "resources": [],
  "triggers": [],
  "phases": [],
- "view_transform": {
-  "scale": 72.0,
-  "origin_x": 0.0,
-  "flip_base": 100.0,
-  "dx_min": 1.25,
-  "dy_min": 1.25
- },
  "comments": [],
  "x_layout": "fixed-grid-1"
 }

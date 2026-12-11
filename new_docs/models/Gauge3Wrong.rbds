@@ -8,7 +8,10 @@
  "system": {
   "red_cost": 0.0,
   "lost_cost": 0.0,
-  "flow_generated": 1
+  "flow_generated": 1,
+  "legacy": {
+   "zoomVal": "24.000000"
+  }
  },
  "experiment": {
   "trials": 1000,
@@ -228,7 +231,7 @@
     "name": "DC_DC_Converter",
     "parent": 0,
     "x": 16.25,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      50000.0,
      0.0,
@@ -246,7 +249,7 @@
     "name": "Cell_Modem",
     "parent": 0,
     "x": 18.75,
-    "y": 93.75,
+    "y": 91.25,
     "fail_params": [
      15000.0,
      0.0,
@@ -264,7 +267,7 @@
     "name": "Sat_Modem",
     "parent": 0,
     "x": 16.25,
-    "y": 91.25,
+    "y": 93.75,
     "fail_params": [
      25000.0,
      0.0,

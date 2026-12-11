@@ -276,8 +276,8 @@
     "id": 4,
     "name": "Main_Generator",
     "parent": 0,
-    "x": 16.25,
-    "y": 87.5,
+    "x": 18.75,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -296,8 +296,8 @@
     "id": 5,
     "name": "APU_Generator",
     "parent": 0,
-    "x": 16.25,
-    "y": 85.0,
+    "x": 18.75,
+    "y": 91.25,
     "fail_params": [
      15.0,
      0.0,
@@ -315,8 +315,8 @@
     "id": 6,
     "name": "Avionics_Suite",
     "parent": 0,
-    "x": 11.25,
-    "y": 86.25,
+    "x": 21.25,
+    "y": 87.5,
     "fail_params": [
      40.0,
      0.0,
@@ -372,8 +372,8 @@
     "name": "Gen_swap",
     "type": 2,
     "parent": 0,
-    "x": 13.75,
-    "y": 86.25,
+    "x": 21.25,
+    "y": 92.5,
     "k": 1,
     "cold_standby": true,
     "priority_return": true,
@@ -384,8 +384,8 @@
     "name": "end",
     "type": 3,
     "parent": 0,
-    "x": 8.75,
-    "y": 86.25
+    "x": 18.75,
+    "y": 87.5
    }
   ],
   "events": [

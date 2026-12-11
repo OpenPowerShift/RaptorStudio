@@ -351,13 +351,14 @@ class _LinkItem(QGraphicsPathItem):
 
     def _update_route(self):  # noqa: C901, PLR0912
         from_item, to_item = self._from, self._to
-        # Every incoming link to an element shares its one entry port, and
-        # every outgoing link shares its one exit port (opposite the
-        # entry), so the flow passes straight through and both ports are
-        # visible on the outline.
+        # Ports follow the direction of THIS link. An explicit page flow
+        # names the downstream edge for links that run forward, but a
+        # snaking/banded Auto Layout also contains backwards and vertical
+        # hand-over links: forcing those out of the downstream edge sent
+        # the line round the target's whole bounding box.
         fc = self._true_centre(from_item)
         tc = self._true_centre(to_item)
-        exit_side = self._exit_side(from_item)
+        exit_side = self._exit_side(from_item, tc)
         p0 = self._port_point(from_item, exit_side)
         # Per-link direction, NOT the element's single shared entry side.
         #
@@ -839,6 +840,11 @@ class _LinkItem(QGraphicsPathItem):
         `_update_route` recomputes the entry side when a line would cut
         through the body, and if that path used the raw `_side` it would
         silently undo this rule in exactly the case the rule exists for.
+
+        An explicit LR/RL flow is per-link geometric for the same reason
+        as `_exit_side`: a snaking band runs right-to-left, and a band
+        hand-over can be vertical. Always entering from the page's
+        upstream edge sent those links round the element's far side.
         """
         direction = flow_direction()
         if direction in ("TB", "BT"):
@@ -848,7 +854,7 @@ class _LinkItem(QGraphicsPathItem):
             # from the bottom, which reads as a backwards arrow.
             return "top" if direction == "TB" else "bottom"
         if direction in ("LR", "RL"):
-            return "left" if direction == "LR" else "right"
+            return cls._side(item, toward)
         side = cls._side(item, toward)
         if cls._flow_horizontal(item):
             if cls._flow_sign(item) > 0:
@@ -898,19 +904,27 @@ class _LinkItem(QGraphicsPathItem):
         return result
 
     @staticmethod
-    def _exit_side(item) -> str:
-        """The single side *all* of `item`'s outgoing links leave from.
+    def _exit_side(item, toward: QPointF | None = None) -> str:
+        """The side an outgoing link leaves `item` from.
 
-        With an explicit page flow this is the downstream edge (bottom for
-        TB, right for LR, and their mirrors), so a wrapped band never
-        reverses the arrow direction. In auto mode it follows the entry
-        side, or the majority target side for a source with no inputs.
+        With an explicit page flow the downstream edge (bottom for TB,
+        right for LR, and their mirrors) is the shared exit for forward
+        links. For an explicit LR/RL flow, `toward` (the target's centre)
+        makes the choice per link: a snaking/banded layout also has
+        backwards and vertical hand-over links, and forcing those out of
+        the downstream edge drew them around the target's far side. A TB
+        band never snakes, so its explicit vertical edge stays shared.
+
+        In auto mode it follows the entry side, or the majority target
+        side for a source with no inputs.
         """
+        direction = flow_direction()
+        if toward is not None and direction in ("LR", "RL"):
+            return _LinkItem._side(item, toward)
         gen = _LINK_GEN[0]
         cached = getattr(item, "_route_exit_side", None)
         if cached is not None and getattr(item, "_route_exit_side_gen", None) == gen:
             return cached
-        direction = flow_direction()
         if direction in ("TB", "BT"):
             result = "bottom" if direction == "TB" else "top"
         elif direction in ("LR", "RL"):

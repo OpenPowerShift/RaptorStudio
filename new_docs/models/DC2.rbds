@@ -572,8 +572,8 @@
     "id": 10,
     "name": "Switchgear_A",
     "parent": 20,
-    "x": 13.75,
-    "y": 87.5,
+    "x": 16.25,
+    "y": 93.75,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -615,8 +615,8 @@
     "id": 12,
     "name": "Switchgear_B",
     "parent": 20,
-    "x": 13.75,
-    "y": 85.0,
+    "x": 16.25,
+    "y": 91.25,
     "fail_dist": 15,
     "fail_params": [
      2.0,
@@ -973,16 +973,16 @@
     "name": "out",
     "type": 5,
     "parent": 20,
-    "x": 8.75,
-    "y": 86.25
+    "x": 21.25,
+    "y": 92.5
    },
    {
     "id": 25,
     "name": "String_par",
     "type": 2,
     "parent": 20,
-    "x": 11.25,
-    "y": 86.25,
+    "x": 18.75,
+    "y": 92.5,
     "k": 1
    },
    {
