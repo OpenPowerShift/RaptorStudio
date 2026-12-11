@@ -73,11 +73,13 @@ class HierarchyTreePopup(QFrame):
 
     def __init__(  # noqa: PLR0915, PLR0913
             self, mode: str, parent: QWidget | None = None, *,
-            home_text: str = "System", home_data: Any = 0) -> None:
+            home_text: str = "System", home_data: Any = 0,
+            expand_first_level: bool = False) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
         self.mode = mode
         self.home_text = home_text
         self.home_data = home_data
+        self.expand_first_level = expand_first_level
         self.setObjectName("HierarchyTreePopup")
         self.setFrameShape(QFrame.Shape.StyledPanel)
         self._items: dict[int, QTreeWidgetItem] = {}
@@ -325,9 +327,10 @@ class HierarchyTreePopup(QFrame):
             while parent is not None:
                 parent.setExpanded(True)
                 parent = parent.parent()
-            if not self._current:
+            if not self._current and self.expand_first_level:
                 # Whole model/System is current: show the first level so a
                 # collapsed tree does not look like the model has one row.
+                # Charts deliberately keep their initial fold.
                 for index in range(self.tree.topLevelItemCount()):
                     self.tree.topLevelItem(index).setExpanded(True)
             self.tree.setCurrentItem(target)

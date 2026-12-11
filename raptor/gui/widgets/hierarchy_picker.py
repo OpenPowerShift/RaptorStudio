@@ -258,7 +258,8 @@ class HierarchyTreePicker(QWidget):
         if self._popup is None:
             self._popup = HierarchyTreePopup(
                 SCOPE, self, home_text=self._home_text,
-                home_data=int(self._home_data or 0))
+                home_data=int(self._home_data or 0),
+                expand_first_level=True)
             self._popup.scope_chosen.connect(self._chosen)
         # Open on the CURRENT hierarchy, at its real depth. Without this a
         # nested choice reopened on "Whole model", contradicting the button.
