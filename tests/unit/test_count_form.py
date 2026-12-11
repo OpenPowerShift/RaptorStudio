@@ -32,6 +32,19 @@ def test_duplicate_in_parallel_counts_the_original(qapp):
     form.deleteLater()
 
 
+def test_duplicate_in_parallel_can_start_from_a_reused_join_k(qapp):
+    """#523: the form starts at the join's own k, not 1, so leaving it
+    alone keeps a 5-of-6 group at 5-of-n."""
+    form = cf.redundancy_form(None, "Duplicate in Parallel",
+                              count_label="Copies to add:", count_default=1,
+                              count_max=50, already=6, k_default=5)
+    assert form.values() == {"count": 1, "k": 5}
+    assert form._fields["k"].maximum() == 7
+    labels = [w.text() for w in form.findChildren(cf.QLabel)]
+    assert any("5 of 7" in t for t in labels)
+    form.deleteLater()
+
+
 def test_array_form_defaults_leave_a_gap(qapp):
     form = cf.array_form(None)
     assert form.values() == {"copies": 3, "direction": "right", "spacing": 2}

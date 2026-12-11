@@ -1169,20 +1169,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._statusbar.showMessage(f"Duplicated {plural(n, 'element')}", 4000)
 
     def _edit_duplicate_parallel(self) -> None:
-        from raptor.gui.ui.count_form import ask_redundancy
         if text_editing.active_editor() is not None:
             return
         if not self._canvas_has_focus():
             self._say_canvas_first("Duplicate in Parallel")
             return
-        answer = ask_redundancy(
-            self, "Duplicate in Parallel", count_label="Copies to add:",
-            count_default=1, count_max=50, already=1,
-            intro="Copies of the selected block side by side with it, "
-                  "between the same neighbours.")
-        if answer is None:
-            return
-        n = self._diagram_dock.view.duplicate_parallel(*answer)
+        n = self._diagram_dock.view.duplicate_parallel_form(self)
         if n:
             self._statusbar.showMessage(
                 f"Added {plural(len(n), 'block')} in parallel", 4000)
