@@ -6639,10 +6639,6 @@ Continuar?</translation>
       <translation>Sem linha SYSTEM_DATA — não é possível ler as configurações de elo fraco</translation>
     </message>
     <message>
-      <source>Every block already has separate random streams</source>
-      <translation>Todo bloco já tem fluxos aleatórios separados</translation>
-    </message>
-    <message>
       <source>Separate Random Streams</source>
       <translation>Fluxos aleatórios separados</translation>
     </message>

@@ -6639,10 +6639,6 @@ Continue?</source>
       <translation>SYSTEM_DATA 行がありません — 弱点の設定を読み取れません</translation>
     </message>
     <message>
-      <source>Every block already has separate random streams</source>
-      <translation>すべてのブロックにすでに個別の乱数ストリームがあります</translation>
-    </message>
-    <message>
       <source>Separate Random Streams</source>
       <translation>乱数ストリームを分離</translation>
     </message>
