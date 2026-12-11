@@ -121,7 +121,7 @@ def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
     mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
     add_annotation(ws, mid, kind="rect", text="Box A", x=90, y=-30, w=120, h=60)
     add_annotation(ws, mid, kind="ellipse", text="Zone with a very long name indeed",
-                   x=300, y=0, w=100, h=50)
+                   x=300, y=0, w=100, h=60)
     svg, _ = render_svg(ws.get(mid).rbd)
     group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
     texts = {child[0].tag.split("}")[1]: child.find("svg:text", NS)
@@ -152,6 +152,9 @@ def test_shape_caption_renders_inline_markdown(tmp_path):
     group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
     text = group.find(".//svg:text", NS)
     spans = text.findall("svg:tspan", NS)
+    # 10 pt on the canvas is 96/72 * 10 CSS px in the SVG.
+    assert float(text.get("font-size")) == pytest.approx(
+        10 * 96.0 / 72.0, rel=1e-4)
     assert any(s.get("font-weight") == "bold" for s in spans)
     assert any(s.get("font-style") == "italic" for s in spans)
     assert any(s.get("font-family") == "monospace" for s in spans)
@@ -388,9 +391,9 @@ def test_annotation_z_bands_match_the_canvas(tmp_path):
     from raptor.api.workspace import Workspace
     ws = Workspace(tmp_path)
     mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
-    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=50, h=20)   # default z -50
-    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=50, h=20, z=-0.5)
-    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=50, h=20, z=40)
+    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=100, h=30)   # default z -50
+    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=100, h=30, z=-0.5)
+    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=100, h=30, z=40)
     svg, meta = render_svg(ws.get(mid).rbd)
     assert meta["annotations_drawn"] == 3
     order = [g.get("class") + ":" + (g.get("data-z-band") or "")

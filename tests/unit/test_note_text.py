@@ -61,6 +61,12 @@ def test_wrapped_lines_fit_even_with_wide_glyphs():
         assert lines and all(text_width(line, 10.0) <= 120 for line in lines)
 
 
+def test_cjk_text_is_not_under_measured():
+    """Full-width glyphs are ~1 em, not the Latin default."""
+    lines = wrap_note("日本語" * 10, 120, 10.0)
+    assert lines and all(text_width(line, 10.0) <= 120 for line in lines)
+
+
 def test_a_note_taller_than_the_box_is_elided():
     """#461: a note box cuts the text it cannot show."""
     lines = wrap_note("word " * 100, 90, 10.0, height=20)

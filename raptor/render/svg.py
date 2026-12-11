@@ -40,6 +40,10 @@ from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_r
 #: (`diagram_items._HierItem.W/H`, `_EventItem`'s `NODE_R + 2`).
 HIER_W, HIER_H = 150.0, 56.0
 EVENT_R = view_transform.NODE_R + 2.0
+#: Annotation `font_size` is a Qt point size on the canvas; SVG lengths are
+#: CSS pixels at the conventional 96 dpi. Without this conversion the same
+#: note wraps to different words in the canvas and in the SVG/PDF pair.
+_PT_TO_PX = 96.0 / 72.0
 #: Characters of a name drawn inside a block or hierarchy.
 _NAME_CHARS = {"block": 16, "hier": 20}
 
@@ -816,8 +820,9 @@ def _anno_bounds(a: dict) -> tuple[float, float, float, float]:
         xs, ys = (_num(a, "x1"), _num(a, "x2")), (_num(a, "y1"), _num(a, "y2"))
         return min(xs), min(ys), max(xs), max(ys)
     x, y = _num(a, "x"), _num(a, "y")
-    w = _num(a, "w") or 8.0 * len(str(a.get("text") or "")) * _num(a, "font_size", 10.0) / 10.0
-    h = _num(a, "h") or 1.6 * _num(a, "font_size", 10.0)
+    size = _num(a, "font_size", 10.0) * _PT_TO_PX
+    w = _num(a, "w") or 8.0 * len(str(a.get("text") or "")) * size / 10.0
+    h = _num(a, "h") or 1.6 * size
     return x, y, x + w, y + h
 
 
@@ -830,7 +835,7 @@ def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
     text = str(a.get("text") or "")
     if not text.strip():
         return ""
-    size = _num(a, "font_size", 10.0)
+    size = _num(a, "font_size", 10.0) * _PT_TO_PX
     lines = wrap_runs(text, max(8.0, width - 6), size,
                       height=max(2.0, height - 2))
     if not any(lines):
@@ -885,7 +890,7 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
                 + _shape_caption(a, c, _num(a, "x") + w / 2, _num(a, "y") + h / 2,
                                  w / math.sqrt(2), h / math.sqrt(2)) + "</g>")
     x0, y0, x1, y1 = _anno_bounds(a)
-    size = _num(a, "font_size", 10.0)
+    size = _num(a, "font_size", 10.0) * _PT_TO_PX
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
     lines = wrap_runs(str(a.get("text") or ""),

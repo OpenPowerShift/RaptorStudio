@@ -884,6 +884,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
 
     def _cancel_edit(self) -> None:
         """Leave edit mode without committing the document as source."""
+        self.prepareGeometryChange()
         self._text_editing = False
         self.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
@@ -908,6 +909,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         double-click, F2, the context menu, or a fresh placement (which
         should be immediately typeable). A single click or drag on the
         body never calls this."""
+        self.prepareGeometryChange()
         if not self._text_editing:
             # Edit the SOURCE, not the rendered text: a user who typed
             # `**bold**` must see the asterisks again while changing it.
@@ -943,6 +945,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         # RENDERED form, so keep the source we already have instead of
         # stripping the markup out of it.
         source = self.toPlainText() if self._text_editing else self._source_text
+        self.prepareGeometryChange()
         self._text_editing = False
         self.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
@@ -1023,9 +1026,23 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         return float(self.props.get("border_width",
                                     ANNO_DEFAULTS["border_width"]))
 
-    def boundingRect(self):
+    def _inner_box(self) -> QRectF:
+        return self.rect().adjusted(self._PAD, self._PAD,
+                                    -self._PAD, -self._PAD)
+
+    def _text_is_clipped(self) -> bool:
+        """Whether the document is taller/wider than the visible box."""
         text = super().boundingRect()
-        box = self.rect().united(text)
+        inner = self._inner_box()
+        return (text.height() > inner.height() + 0.5
+                or text.width() > inner.width() + 0.5)
+
+    def boundingRect(self):
+        # A clipped note owns only its frame: the hidden document must not
+        # keep a huge click target or grow the export bounds (#461).
+        box = self.rect()
+        if self._text_editing:
+            box = box.united(super().boundingRect())
         pad = max(self._PAD, self._border_width() / 2 + 1)
         return box.adjusted(-pad, -pad, pad, pad)
 
@@ -1060,9 +1077,19 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         # visible: the cursor must not disappear below the frame.
         painter.save()
         if not self._text_editing:
-            painter.setClipRect(box.adjusted(self._PAD, self._PAD,
-                                             -self._PAD, -self._PAD))
+            painter.setClipRect(self._inner_box())
         super().paint(painter, _anno_unselected_option(option), widget)
+        if not self._text_editing and self._text_is_clipped():
+            # The SVG writer elides the last visible line; the canvas has
+            # no way to reflow the document, so mark the cut instead of
+            # letting the PDF show a silent half-line (#461).
+            painter.setFont(self.font())
+            painter.setPen(self.defaultTextColor())
+            painter.drawText(
+                self._inner_box(),
+                int(Qt.AlignmentFlag.AlignRight
+                    | Qt.AlignmentFlag.AlignBottom),
+                "\u2026")
         painter.restore()
 
     def mouseDoubleClickEvent(self, event):

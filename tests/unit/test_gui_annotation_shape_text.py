@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from PySide6.QtCore import QRectF  # noqa: E402
+from PySide6.QtCore import QPointF, QRectF  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 from PySide6.QtWidgets import QGraphicsScene  # noqa: E402
 
@@ -107,3 +107,16 @@ def test_a_text_note_is_clipped_to_its_box(qapp):
              if (c := image.pixelColor(x, y)).red() > 150
              and c.green() < 120 and c.blue() < 120]
     assert below == []
+
+
+def test_a_clipped_text_note_keeps_only_its_frame(qapp):
+    """#461: hidden text must not own a giant hit box or export bounds."""
+    scene = QGraphicsScene()
+    props = {"text": "word " * 100, "text_colour": "#FF0000",
+             "font_size": 12, "border_colour": "#5D7080", "border_width": 1}
+    item = _AnnoText(1, 0, props, None, 0.0, 0.0, "word " * 100, 120.0, 40.0)
+    scene.addItem(item)
+    assert item._text_is_clipped()
+    assert item.boundingRect().height() <= 50
+    assert not item.shape().contains(QPointF(60, 100))
+    assert item.text_source() == "word " * 100

@@ -15,6 +15,7 @@ box.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 
 #: Inline markers may not be followed by whitespace and may not close
@@ -36,6 +37,8 @@ def glyph_width(ch: str) -> float:
     """Approximate one character's advance as a share of the font size."""
     if ch.isspace():
         return 0.3
+    if unicodedata.east_asian_width(ch) in ("W", "F"):
+        return 1.0
     if ch in _NARROW:
         return 0.3
     if ch in _WIDE:
