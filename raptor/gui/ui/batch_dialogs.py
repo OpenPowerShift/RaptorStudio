@@ -136,6 +136,8 @@ def _capacity_settings_differ(entries: list[dict]) -> bool:
 def _csv_value(entry: dict, key: str, optional: set[str]) -> str:
     """One CSV cell, keeping analysis-off (blank) distinct from undefined
     (``—``) for the optional capacity/cost rows."""
+    if entry.get("error"):
+        return "error"
     if key in optional and not _has_metric(entry, key):
         return ""
     value = _mean(entry, key)
@@ -1030,7 +1032,7 @@ class SweepDialog(_BatchDialog):
             failed = bool(e.get("error"))
             rows.append([e["label"]] + [
                 "error" if failed
-                else ("" if _mean(e, k) is None else repr(_mean(e, k)))
+                else ("—" if _mean(e, k) is None else repr(_mean(e, k)))
                 for k in self._table_metrics])
         return headers, rows
 

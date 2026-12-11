@@ -350,6 +350,42 @@ def test_sweep_export_says_error_where_the_table_does(win):
         d.close()
 
 
+def test_sweep_export_marks_an_undefined_measure(win):
+    """A blank cell must not hide "no value"; the table shows an em dash."""
+    from raptor.gui.ui.batch_dialogs import SweepDialog
+    d = SweepDialog(win)
+    try:
+        d._job = _DoneJob([
+            {"label": "1", "summary": {"Availability": {"mean": 0.9}}},
+        ])
+        d._show_results()
+        headers, rows = d._csv()
+        at = headers.index("MTBDE")
+        assert rows[0][at] == "—"
+        assert d._table.item(0, at).text() == "—"
+    finally:
+        d.close()
+
+
+def test_compare_export_says_error_where_the_table_does(win):
+    """#458: the Compare export had the same blank-column failure."""
+    from raptor.gui.ui.batch_dialogs import CompareDialog
+    d = CompareDialog(win)
+    try:
+        d._files = ["b.rbd"]
+        d._job = _DoneJob([
+            {"label": "A", "summary": _compare_summary()},
+            {"label": "B", "error": "RuntimeError: boom"},
+        ])
+        d._show_results()
+        headers, rows = d._csv()
+        assert headers == ["metric", "A", "B"]
+        assert all(row[2] == "error" for row in rows), rows
+        assert d._table.item(0, 1).text() == "error"
+    finally:
+        d.close()
+
+
 def test_compare_needs_another_model_then_runs(win, monkeypatch, tmp_path):
     import shutil
     from raptor.gui import cores
