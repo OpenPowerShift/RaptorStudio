@@ -223,6 +223,7 @@ class RatesDialog(QDialog):
         self.desc_preview.setOpenExternalLinks(False)
         self.desc_preview.anchorClicked.connect(
             lambda url: confirm_open_link(self, url))
+        self.desc_preview.setAccessibleName("Description preview")
         self.desc_preview.setToolTip(
             "Rendered Markdown preview of the description")
         self.form.addRow("", self.desc_preview)
@@ -230,7 +231,7 @@ class RatesDialog(QDialog):
         #: re-rendered Markdown on every keystroke (#459).
         self._preview_timer = QTimer(self)
         self._preview_timer.setSingleShot(True)
-        self._preview_timer.setInterval(150)
+        self._preview_timer.setInterval(350)
         self._preview_timer.timeout.connect(self._refresh_desc_preview)
         self.value_label = QLabel("—")
         self.form.addRow("Value:", self.value_label)
@@ -348,14 +349,24 @@ class RatesDialog(QDialog):
             # The stored description is stripped; preview what will be
             # saved, not leading whitespace that Apply removes.
             text = self.desc_edit.toPlainText().strip()
-        c = active_colour()
-        self.desc_preview.setStyleSheet(
-            f"QTextBrowser {{ background: {c['surface']}; color: {c['text']};"
-            f" border: 1px solid {c['border']}; padding: 2px 6px; }}")
+        if text == getattr(self, "_preview_shown", None):
+            return
+        self._preview_shown = text
+        if not getattr(self, "_preview_styled", False):
+            c = active_colour()
+            self.desc_preview.setStyleSheet(
+                f"QTextBrowser {{ background: {c['surface']}; "
+                f"color: {c['text']}; border: 1px solid {c['border']}; "
+                f"padding: 2px 6px; }}")
+            self._preview_styled = True
+        # setMarkdown resets the scrollbar; keep the reader's place.
+        bar = self.desc_preview.verticalScrollBar()
+        position = bar.value()
         if str(text).strip():
             self.desc_preview.setMarkdown(str(text))
         else:
             self.desc_preview.clear()
+        bar.setValue(position)
 
     def _refresh_value_display(self, r: dict | None):
         if r is None:

@@ -28,6 +28,11 @@ _INLINE = re.compile(
 #: Run shape: (visible text, bold, italic, code).
 Run = tuple[str, bool, bool, bool]
 
+#: Line advance as a share of the font size. Qt's default line spacing is
+#: about 1.33x the pixel size; using the same factor keeps the SVG/PDF
+#: line count close to the canvas.
+LINE_HEIGHT = 1.33
+
 #: Relative glyph widths, in em. A conservative default keeps a line from
 #: overflowing when the SVG has no font metrics to measure with.
 _NARROW = set("iljI.,:;!'|`()[]{}")
@@ -103,10 +108,13 @@ def _paragraph_tokens(line: str) -> list[Run]:
 
 def run_width(run: Run, font_size: float) -> float:
     """Approximate one styled run's advance at *font_size* px."""
-    text, _bold, _italic, code = run
+    text, bold, _italic, code = run
     if code:
-        return len(text) * _CODE_WIDTH * float(font_size)
-    return text_width(text, font_size)
+        width = len(text) * _CODE_WIDTH * float(font_size)
+    else:
+        width = text_width(text, font_size)
+    # Bold is slightly wider; a tight caption must not overflow.
+    return width * (1.04 if bold else 1.0)
 
 
 def _runs_width(runs: Iterable[Run], font_size: float) -> float:
@@ -181,16 +189,41 @@ def _split_word(word: str, width: float, font_size: float,
     return chunks or [word]
 
 
-def _elide(text: str, width: float, font_size: float) -> list[Run]:
-    """The tail of a clipped note, cut to *width* with an ellipsis."""
-    text = " ".join(text.split())
-    if not text:
-        return []
-    tail = "\u2026"
-    while text and text_width(text + tail, font_size) > width:
-        text = text[:-1]
-    text = text.rstrip()
-    return [(text + tail, False, False, False)] if text else [(tail, False, False, False)]
+def _elide_runs(lines: list[list[Run]], width: float,
+                font_size: float) -> list[Run]:
+    """The tail of a clipped note, cut to *width* with an ellipsis.
+
+    Styles are kept up to the cut; collapsing the tail to plain text lost
+    the bold/italic/code styling of the visible part.
+    """
+    runs: list[Run] = []
+    for line in lines:
+        if not line:
+            continue
+        if runs:
+            runs.append((" ", False, False, False))
+        runs.extend(line)
+    if not runs:
+        return [("\u2026", False, False, False)]
+    ellipsis = "\u2026"
+    room = width - text_width(ellipsis, font_size)
+    kept: list[Run] = []
+    used = 0.0
+    for text, bold, italic, code in runs:
+        piece = ""
+        for cluster in _graphemes(text):
+            advance = run_width((cluster, bold, italic, code), font_size)
+            if used + advance > room:
+                break
+            piece += cluster
+            used += advance
+        if piece:
+            kept.append((piece, bold, italic, code))
+        if len(piece) < len(text):
+            break
+    kept = _trim(kept)
+    kept.append((ellipsis, False, False, False))
+    return _merge(kept)
 
 
 def _append_word(out: list[list[Run]], current: list[Run], token: Run,
@@ -267,12 +300,10 @@ def wrap_runs(text: str, width: float, font_size: float = 10.0,
         out = [[]]
     if height is not None:
         max_lines = max(1, int((max(0.0, float(height)) - 2.0)
-                               // (size * 1.25)))
+                               // (size * LINE_HEIGHT)))
         if len(out) > max_lines:
             keep = out[:max_lines - 1]
-            tail = " ".join("".join(r[0] for r in line)
-                            for line in out[max_lines - 1:])
-            keep.append(_elide(tail, limit, size))
+            keep.append(_elide_runs(out[max_lines - 1:], limit, size))
             out = keep
     return out
 

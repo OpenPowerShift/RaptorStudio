@@ -145,13 +145,16 @@ def test_description_links_confirm_before_opening(w, monkeypatch):
     try:
         assert not dlg.desc_preview.openLinks()
         assert not dlg.desc_preview.openExternalLinks()
-        asked, opened = [], []
+        asked, opened, warned = [], [], []
         monkeypatch.setattr(
             dialogs, "question_box",
             lambda *a, **k: asked.append(a[2]) or False)
         monkeypatch.setattr(
             external_links.QDesktopServices, "openUrl",
             staticmethod(lambda u: opened.append(u.toString()) or True))
+        monkeypatch.setattr(
+            "raptor.gui.ui.msgbox.warning",
+            lambda *a, **k: warned.append(a[1:]))
 
         dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
         assert asked and "https://example.org/run" in asked[0]
@@ -162,6 +165,12 @@ def test_description_links_confirm_before_opening(w, monkeypatch):
         dlg.desc_preview.anchorClicked.emit(QUrl(long))
         assert asked and long in asked[0].replace("\n", "")
         assert "\n" in asked[0]
+        assert "Host: example.org" in asked[0]
+
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(
+            QUrl("https://docs.raptor.example@evil.example/download"))
+        assert "Host: evil.example" in asked[0]
 
         monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
         dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
@@ -171,6 +180,12 @@ def test_description_links_confirm_before_opening(w, monkeypatch):
         dlg.desc_preview.anchorClicked.emit(QUrl("file:///etc/passwd"))
         dlg.desc_preview.anchorClicked.emit(QUrl("javascript:alert(1)"))
         assert asked == [] and opened == ["https://example.org/run"]
+        assert warned and "Only http" in warned[0][1]
+
+        monkeypatch.setattr(external_links.QDesktopServices, "openUrl",
+                            staticmethod(lambda u: False))
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert "Could not open" in warned[-1][1]
     finally:
         dlg.close()
 
@@ -193,9 +208,10 @@ def test_description_preview_waits_for_the_typing_pause(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     try:
         dlg._add_rate()
+        assert dlg.desc_preview.accessibleName() == "Description preview"
         dlg.desc_edit.setPlainText("**Highway**")
         assert "Highway" not in dlg.desc_preview.toPlainText()
-        QTest.qWait(250)
+        QTest.qWait(450)
         assert "Highway" in dlg.desc_preview.toPlainText()
     finally:
         dlg.close()
@@ -209,7 +225,7 @@ def test_description_preview_matches_the_stripped_saved_text(w):
         dlg._add_rate()
         dlg.desc_edit.setPlainText("    Highway rate")
         dlg._commit_current()
-        QTest.qWait(250)
+        QTest.qWait(450)
         assert "Highway rate" in dlg.desc_preview.toPlainText()
         assert "<pre" not in dlg.desc_preview.toHtml()
     finally:
@@ -226,7 +242,7 @@ def test_switching_rows_discards_a_pending_preview(w):
         dlg.listw.setCurrentRow(0)
         dlg.desc_edit.setPlainText("first rate")
         dlg.listw.setCurrentRow(1)
-        QTest.qWait(250)
+        QTest.qWait(450)
         assert "first rate" not in dlg.desc_preview.toPlainText()
     finally:
         dlg.close()

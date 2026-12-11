@@ -124,14 +124,15 @@ def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
                    x=300, y=0, w=100, h=60)
     svg, _ = render_svg(ws.get(mid).rbd)
     group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
-    texts = {child[0].tag.split("}")[1]: child.find("svg:text", NS)
+    texts = {child[0].tag.split("}")[1]: child.findall("svg:text", NS)
              for child in group}
-    box = texts["rect"]
+    box = texts["rect"][0]
     assert box.get("text-anchor") == "middle"
     span = box.find("svg:tspan", NS)
     assert span.text == "Box A"
-    assert (float(span.get("x")), float(span.get("y"))) == (150.0, 0.0)
-    zone_spans = texts["ellipse"].findall("svg:tspan", NS)
+    assert (float(box.get("x")), float(box.get("y"))) == (150.0, 0.0)
+    zone_spans = [s for text in texts["ellipse"]
+                  for s in text.findall("svg:tspan", NS)]
     assert len(zone_spans) > 1, "a long caption wraps to the shape"
     assert zone_spans[0].text.startswith("Zone")
     assert zone_spans[-1].text.endswith("\u2026")
@@ -160,6 +161,24 @@ def test_shape_caption_renders_inline_markdown(tmp_path):
     assert any(s.get("font-family") == "monospace" for s in spans)
     assert all("*" not in (s.text or "") and "`" not in (s.text or "")
                for s in spans)
+
+
+def test_shape_caption_anchors_each_line_on_its_text_element(tmp_path):
+    """WeasyPrint anchors a middle tspan independently; x belongs on text."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect",
+                   text="**Pump** and *standby* pump for the other unit",
+                   x=0, y=0, w=100, h=60)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    texts = group.findall(".//svg:text", NS)
+    assert len(texts) > 1, "the caption wraps"
+    assert all(t.get("x") and t.get("y") for t in texts)
+    assert all(s.get("x") is None
+               for t in texts for s in t.findall("svg:tspan", NS))
 
 
 def test_shape_caption_keeps_literal_block_markers(tmp_path):

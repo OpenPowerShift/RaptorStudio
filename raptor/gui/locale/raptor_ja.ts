@@ -4461,6 +4461,38 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>ワークブックのエクスポートに失敗しました</translation>
     </message>
     <message>
+      <source>Link not opened</source>
+      <translation>リンクを開けませんでした</translation>
+    </message>
+    <message>
+      <source>Only http, https and mailto links can be opened.</source>
+      <translation>開けるのは http、https、mailto のリンクだけです。</translation>
+    </message>
+    <message>
+      <source>Open it with your system's handler?</source>
+      <translation>システムの既定のアプリで開きますか？</translation>
+    </message>
+    <message>
+      <source>Open link?</source>
+      <translation>リンクを開きますか？</translation>
+    </message>
+    <message>
+      <source>Open link</source>
+      <translation>リンクを開く</translation>
+    </message>
+    <message>
+      <source>Host:</source>
+      <translation>ホスト:</translation>
+    </message>
+    <message>
+      <source>Could not open:</source>
+      <translation>開けませんでした:</translation>
+    </message>
+    <message>
+      <source>This description links to:</source>
+      <translation>この説明のリンク先:</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>システム全体の状態</translation>
     </message>
@@ -6941,6 +6973,10 @@ Continue?</source>
     <message>
       <source>Description:</source>
       <translation>説明：</translation>
+    </message>
+    <message>
+      <source>Description preview</source>
+      <translation>説明のプレビュー</translation>
     </message>
     <message>
       <source>Rendered Markdown preview of the description</source>

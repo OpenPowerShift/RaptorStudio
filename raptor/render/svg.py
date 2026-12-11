@@ -32,7 +32,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 from raptor.core.annotations import ANNO_Z_DEFAULT
 from raptor.core.fileio import view_transform
-from raptor.core.note_text import wrap_runs
+from raptor.core.note_text import LINE_HEIGHT, wrap_runs
 from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
 
@@ -842,23 +842,29 @@ def _shape_caption(a: dict, c: dict[str, str], cx: float, cy: float,
         return ""
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
+    family = quoteattr(str(a.get("font_family") or "sans-serif"))
     colour = quoteattr(str(a.get("text_colour") or c["text"]))
-    first = cy - (len(lines) - 1) * size * 1.25 / 2
-    parts: list[str] = []
+    first = cy - (len(lines) - 1) * size * LINE_HEIGHT / 2
+    texts: list[str] = []
     for i, line in enumerate(lines):
         runs = line or [("\u00a0", False, False, False)]
-        lead = True
+        spans: list[str] = []
         for run, bold, italic, code in runs:
             extra = (" font-weight=\"bold\"" if bold else "") + \
                     (" font-style=\"italic\"" if italic else "") + \
                     (' font-family="monospace"' if code else "")
-            place = (f' x="{cx:.1f}" y="{first + i * size * 1.25:.1f}"'
-                     if lead else "")
-            lead = False
-            parts.append(f'<tspan{place}{extra}>{escape(run)}</tspan>')
-    return (f'<text text-anchor="middle" dominant-baseline="central" '
-            f'font-size="{size:g}" fill={colour}{weight}{style}'
-            f'>{"".join(parts)}</text>')
+            spans.append(f'<tspan{extra}>{escape(run)}</tspan>')
+        # x/y belongs on <text>, not on the first <tspan>: a
+        # text-anchor=middle tspan is anchored independently by
+        # WeasyPrint (and ignored by Qt's SVG renderer), which stacked
+        # every run at the same x in the PDF report.
+        texts.append(
+            f'<text x="{cx:.1f}" y="{first + i * size * LINE_HEIGHT:.1f}" '
+            f'text-anchor="middle" dominant-baseline="central" '
+            f'font-size="{size:g}" font-family={family} '
+            f'fill={colour}{weight}{style}'
+            f'>{"".join(spans)}</text>')
+    return "".join(texts)
 
 
 def _anno_svg(a: dict, c: dict[str, str]) -> str:
@@ -893,9 +899,10 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
     size = _num(a, "font_size", 10.0) * _PT_TO_PX
     weight = ' font-weight="bold"' if a.get("font_bold") else ""
     style = ' font-style="italic"' if a.get("font_italic") else ""
+    family = quoteattr(str(a.get("font_family") or "sans-serif"))
     lines = wrap_runs(str(a.get("text") or ""),
-                      max(8.0, x1 - x0 - 6), size,
-                      height=max(2.0, y1 - y0 - 4))
+                      max(8.0, x1 - x0 - 8), size,
+                      height=max(2.0, y1 - y0 - 8))
     colour = quoteattr(str(a.get("text_colour") or c["text"]))
     parts: list[str] = []
     for i, line in enumerate(lines):
@@ -907,13 +914,14 @@ def _anno_svg(a: dict, c: dict[str, str]) -> str:
             extra = (" font-weight=\"bold\"" if bold else "") + \
                     (" font-style=\"italic\"" if italic else "") + \
                     (' font-family="monospace"' if code else "")
-            place = (f' x="{x0 + 3:.1f}" '
-                     f'dy="{size * (1.0 if i == 0 else 1.25):.1f}"'
+            place = (f' x="{x0 + 4:.1f}" '
+                     f'dy="{size * (1.0 if i == 0 else LINE_HEIGHT):.1f}"'
                      if first else "")
             first = False
             parts.append(f'<tspan{place}{extra}>{escape(text)}</tspan>')
     spans = "".join(parts)
     frame = (f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill={fill} {stroke}/>'
              if (a.get("fill_colour") or (border and width > 0)) else "")
-    return (f'<g>{frame}<text x="{x0 + 3:.1f}" y="{y0 + 2:.1f}" font-size="{size:g}" fill={colour}'
+    return (f'<g>{frame}<text x="{x0 + 4:.1f}" y="{y0 + 4:.1f}" '
+            f'font-size="{size:g}" font-family={family} fill={colour}'
             f'{weight}{style}>{spans}</text></g>')

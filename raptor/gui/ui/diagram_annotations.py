@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QPainterPath
 from raptor.core.note_text import inline_runs
+from raptor.gui.i18n import tr
 from raptor.gui.ui.contrast import contrast_ratio
 from raptor.gui.resources.design_tokens import (
     COLOUR,
@@ -623,13 +624,10 @@ class _ShapeTextEditor(QGraphicsTextItem):
         super().keyPressEvent(event)
 
     def paint(self, painter, option, widget=None):
-        # Show only what the committed caption will show: text that has
-        # outgrown the shape is clipped while typing too.
-        box = self._owner._caption_box().translated(-self.pos())
-        painter.save()
-        painter.setClipRect(box)
+        # Keep the overflow visible while typing, as a text note does: a
+        # caret that has outgrown the caption box would otherwise vanish
+        # with no scrollbar to reach it. The committed caption is clipped.
         super().paint(painter, option, widget)
-        painter.restore()
 
     def focusOutEvent(self, event):
         super().focusOutEvent(event)
@@ -902,6 +900,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
             self.document().setMarkdown(self._source_text)
         finally:
             self._rendering_source = False
+        self._update_tooltip()
         self.update()
 
     def enter_edit(self):
@@ -979,6 +978,7 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
         self.setTextWidth(self._box_w)
         if self._handle is not None:
             self._handle.setPos(self._box_w, self._box_h)
+        self._update_tooltip()
         self.update()
 
     def apply_props(self):
@@ -1012,15 +1012,23 @@ class _AnnoText(_AnnotationBase, QGraphicsTextItem):
                 "fill_colour") else None
         self._frame_pen, _brush = _anno_pen_brush(self.props)
         self.update()
+        self._update_tooltip()
+
+    def _update_tooltip(self) -> None:
         link = self.props.get("comment_of")
         if isinstance(link, dict) and link.get("id") is not None:
             kind = str(link.get("type") or "element").capitalize()
-            self.setToolTip(
-                f"Comment description for {kind} {link.get('id')} — "
-                "double-click to edit; changes update the element comment.")
+            base = (f"Comment description for {kind} {link.get('id')} — "
+                    "double-click to edit; changes update the element comment.")
         else:
-            self.setToolTip("Text annotation — double-click to edit, "
-                            "drag the corner to resize")
+            base = tr("Text annotation — double-click to edit, drag the corner to resize")
+        if self._text_is_clipped():
+            text = self._source_text.strip()
+            if len(text) > 300:
+                text = text[:297].rstrip() + "…"
+            if text:
+                base += f"\n\nFull text: {text}"
+        self.setToolTip(base)
 
     def _border_width(self) -> float:
         return float(self.props.get("border_width",

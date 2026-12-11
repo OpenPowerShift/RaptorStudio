@@ -109,6 +109,27 @@ def test_a_text_note_is_clipped_to_its_box(qapp):
     assert below == []
 
 
+def test_utf16_boundary_handles_astral_characters(qapp):
+    from raptor.gui.ui.diagram_annotations import _utf16_boundary
+    assert _utf16_boundary("a\U0001F600b", 0) == 0
+    assert _utf16_boundary("a\U0001F600b", 1) == 1
+    assert _utf16_boundary("a\U0001F600b", 3) == 2
+    assert _utf16_boundary("a\U0001F600b", 4) == 3
+
+
+def test_a_clipped_note_tooltip_keeps_the_hidden_text(qapp):
+    scene = QGraphicsScene()
+    props = {"text": "word " * 100, "font_size": 12}
+    item = _AnnoText(1, 0, props, None, 0.0, 0.0, "word " * 100, 120.0, 40.0)
+    scene.addItem(item)
+    assert item._text_is_clipped()
+    assert "Full text:" in item.toolTip()
+    short = _AnnoText(2, 0, {"text": "short", "font_size": 12}, None,
+                      0.0, 0.0, "short", 120.0, 40.0)
+    scene.addItem(short)
+    assert "Full text:" not in short.toolTip()
+
+
 def test_a_short_or_empty_note_is_not_clipped(qapp):
     """The width test used to make every note look clipped (#461)."""
     scene = QGraphicsScene()

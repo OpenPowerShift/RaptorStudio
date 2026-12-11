@@ -17,7 +17,7 @@ def _model():
         "blocks": [{"name": "A"}],
         "links": [{"from": "S", "to": "A"}, {"from": "A", "to": "E"}],
         "annotations": [{"kind": "text", "text": "x" * 120,
-                         "adjacent_to": "A"}],
+                         "w": 200, "h": 80, "adjacent_to": "A"}],
     })
 
 
@@ -116,6 +116,12 @@ def test_a_note_taller_than_the_box_is_elided():
     lines = wrap_note("word " * 100, 90, 10.0, height=20)
     assert len(lines) <= 1
     assert lines[-1].endswith("\u2026")
+
+
+def test_elision_keeps_the_styles_it_shows():
+    lines = wrap_runs("**bold words** " + "plain " * 100, 60, 10.0,
+                      height=20)
+    assert any(bold for line in lines for _, bold, _, _ in line)
 
 
 def test_wrap_runs_keeps_the_style_on_each_visible_run():

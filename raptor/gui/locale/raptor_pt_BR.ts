@@ -4461,6 +4461,38 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>A exportação da pasta de trabalho falhou</translation>
     </message>
     <message>
+      <source>Link not opened</source>
+      <translation>Link não aberto</translation>
+    </message>
+    <message>
+      <source>Only http, https and mailto links can be opened.</source>
+      <translation>Apenas links http, https e mailto podem ser abertos.</translation>
+    </message>
+    <message>
+      <source>Open it with your system's handler?</source>
+      <translation>Abrir com o aplicativo padrão do sistema?</translation>
+    </message>
+    <message>
+      <source>Open link?</source>
+      <translation>Abrir link?</translation>
+    </message>
+    <message>
+      <source>Open link</source>
+      <translation>Abrir link</translation>
+    </message>
+    <message>
+      <source>Host:</source>
+      <translation>Servidor:</translation>
+    </message>
+    <message>
+      <source>Could not open:</source>
+      <translation>Não foi possível abrir:</translation>
+    </message>
+    <message>
+      <source>This description links to:</source>
+      <translation>Esta descrição aponta para:</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>Status geral do sistema</translation>
     </message>
@@ -6941,6 +6973,10 @@ Continuar?</translation>
     <message>
       <source>Description:</source>
       <translation>Descrição:</translation>
+    </message>
+    <message>
+      <source>Description preview</source>
+      <translation>Pré-visualização da descrição</translation>
     </message>
     <message>
       <source>Rendered Markdown preview of the description</source>

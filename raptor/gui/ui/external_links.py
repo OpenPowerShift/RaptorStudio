@@ -13,8 +13,14 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QTextBrowser
 
+from raptor.gui.i18n import tr
+
 #: Link schemes a click may hand to the system; anything else is refused.
 SAFE_SCHEMES = ("http", "https", "mailto")
+
+#: Directionality controls can make one host render as another.
+_BIDI = dict.fromkeys(map(ord, "\u202a\u202b\u202c\u202d\u202e"
+                                "\u2066\u2067\u2068\u2069\u200e\u200f"), None)
 
 
 class OfflineBrowser(QTextBrowser):
@@ -47,15 +53,27 @@ def confirm_open_link(parent, url: QUrl) -> bool:
     misleading link text cannot hide where the click goes.
     """
     if not is_safe_link(url):
+        from raptor.gui.ui import msgbox
+        msgbox.warning(
+            parent, "Link not opened",
+            "Only http, https and mailto links can be opened.")
         return False
     from raptor.gui.ui.dialogs import question_box
     # A long signed/redirect URL must not make the box wider than the
-    # screen: wrap it so the distinguishing tail stays visible.
-    target = "\n".join(textwrap.wrap(url.toDisplayString(), 76))
+    # screen: wrap it so the distinguishing tail stays visible. The host
+    # is named separately so userinfo cannot disguise it.
+    clean = url.toDisplayString().translate(_BIDI)
+    target = "\n".join(textwrap.wrap(clean, 76))
+    host = ("\n\n" + tr("Host:") + " " + url.host()) if url.host() else ""
+    message = (tr("This description links to:") + "\n\n" + target
+               + host + "\n\n" + tr("Open it with your system's handler?"))
     if not question_box(
-            parent, "Open link?",
-            f"This description links to:\n\n{target}\n\n"
-            "Open it with your system's handler?",
-            yes_text="Open link", no_text="Cancel"):
+            parent, "Open link?", message,
+            yes_text=tr("Open link"), no_text=tr("Cancel"), icons=False):
         return False
-    return open_link(url)
+    if not open_link(url):
+        from raptor.gui.ui import msgbox
+        msgbox.warning(parent, "Link not opened",
+                       tr("Could not open:") + "\n\n" + target)
+        return False
+    return True
