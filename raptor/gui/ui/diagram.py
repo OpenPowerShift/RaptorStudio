@@ -1093,7 +1093,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         pen = QPen(QColor(badge["colour"]), 2, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         line.setPen(pen)
-        line.setZValue(-1)
+        # Above live-state links, which stack between -1 and 0 (see
+        # `diagram_link_items._LIVE_LINK_Z`), but below the elements.
+        line.setZValue(-0.5)
         line.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
         self._scene.addItem(line)
         self._dep_hover_line = line

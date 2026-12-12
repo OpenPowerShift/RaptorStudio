@@ -185,6 +185,71 @@ def test_fev_recolours_only_the_failed_paths_not_every_link_at_a_node(qapp):
     assert by_num[24].pen().color().name() == muted    # 900path -> Power
 
 
+def test_every_live_link_state_colour_has_a_paint_stack():
+    """A future link state colour must get an entry in `_LIVE_LINK_Z`, or
+    a Down link could be hidden by it again. Up is the resting -1."""
+    from raptor.gui.ui.diagram_link_items import _LIVE_LINK_Z
+    from raptor.gui.ui.diagram_live import LiveOverlayMixin
+    colours = {QColor(c).name()
+               for c in LiveOverlayMixin._LINK_STATE_COLOURS.values()}
+    assert colours <= set(_LIVE_LINK_Z)
+    order = [_LIVE_LINK_Z[QColor(APPENDIX_D_STATE_COLOURS[name]).name()]
+             for name in ("repairing", "maintenance", "idle", "warm_standby")]
+    assert order == sorted(order, reverse=True) and order[-1] > -1
+    assert QColor(COLOUR["muted"]).name() not in _LIVE_LINK_Z
+
+
+def test_a_down_link_is_not_hidden_by_up_links_on_the_same_fan_lane(qapp):
+    """The red path must be the visible one where parallel links share a
+    lane. `fan_hint` sends every input to a node along one lane and one
+    final segment; all links used to sit at z=-1, so Qt's insertion order
+    painted a later Up link over an earlier Down link. The red path then
+    appeared to stop at the lane instead of reaching the node. Raptor 7's
+    state is unchanged; this is paint order only."""
+    from raptor.core.engine.fev import FevSession
+    from raptor.gui.ui import diagram_link_items as di
+    from raptor.gui.ui.diagram_link_items import _LinkItem, link_routing
+
+    before = link_routing()
+    di.set_link_routing("orthogonal")
+    try:
+        rbd = load_rbd(MODEL)
+        session = FevSession(rbd)
+        v = DiagramView()
+        v.load_rbd(rbd)
+        v.set_fev_view_open(True)
+        session.click_block(1)                     # SolarP_500W fails
+        v.update_live_states(session.model.blocks_by_id, model=session.model)
+        by_num = {it._link_num: it for it in v._links}
+        down, up = by_num[22], by_num[23]
+        assert down.pen().color().name() == \
+            QColor(APPENDIX_D_STATE_COLOURS["repairing"]).name()
+        assert up.pen().color().name() == QColor(COLOUR["muted"]).name()
+
+        # The last segment of the down link is the shared approach into
+        # Power; the up link covers the same segment.
+        path = down.path()
+        end = path.elementAt(path.elementCount() - 1)
+        previous = path.elementAt(path.elementCount() - 2)
+        shared = QPointF((end.x + previous.x) / 2,
+                         (end.y + previous.y) / 2)
+        assert up.shape().contains(shared), \
+            "the fixture must share the final approach"
+        top = [it for it in v._scene.items(shared) if isinstance(it, _LinkItem)]
+        assert top and top[0] is down
+
+        # Selection still wins, and releasing it restores the state stack.
+        down.setSelected(True)
+        assert down.zValue() == 5
+        down.setSelected(False)
+        assert down.zValue() > up.zValue()
+
+        v.clear_live_states()
+        assert down.zValue() == -1
+    finally:
+        di.set_link_routing(before)
+
+
 def _sig(block_status="Running", node_status=NodeStatus.ALL_UP,
          flow=0):
     block = SimpleNamespace(
