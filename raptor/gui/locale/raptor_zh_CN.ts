@@ -4733,6 +4733,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>导入失败</translation>
     </message>
     <message>
+      <source>Part Library not supported in the .rbd format</source>
+      <translation>.rbd 格式不支持零件库</translation>
+    </message>
+    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>.rbd 格式不支持公式</translation>
     </message>
@@ -4771,6 +4775,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Versions not copied</source>
       <translation>版本未复制</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
+
+Element values stay as they are, but linked elements stop following their part types and the model stops remembering its library files. Save in .rbds (or .rbdz) to keep them.</source>
+      <translation>.rbd 格式无法存储零件库。将此模型保存为 .rbd 会丢弃 {lost}。
+
+元素数值保持不变，但已链接的元素将不再跟随其零件类型，模型也不再记住其库文件。请保存为 .rbds（或 .rbdz）以保留它们。</translation>
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -4819,6 +4831,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>已保存归档：{name}（仅模型——运行模型以包含结果）</translation>
+    </message>
+    <message>
+      <source>Save As .rbds (keeps the library)</source>
+      <translation>另存为 .rbds（保留零件库）</translation>
+    </message>
+    <message>
+      <source>Save .rbd without it</source>
+      <translation>保存 .rbd 但不保留零件库</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -6143,6 +6163,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>类别：</translation>
     </message>
     <message>
+      <source>This model (saved with the model)</source>
+      <translation>此模型（随模型保存）</translation>
+    </message>
+    <message>
+      <source>New library file…</source>
+      <translation>新建库文件…</translation>
+    </message>
+    <message>
+      <source>This model: saved when you save the model. A library file: written now, and shared with every model that attaches it.</source>
+      <translation>此模型：保存模型时一并保存。库文件：立即写入，并与此文件关联的所有模型共享。</translation>
+    </message>
+    <message>
+      <source>Save to</source>
+      <translation>保存到</translation>
+    </message>
+    <message>
+      <source>Save to:</source>
+      <translation>保存到：</translation>
+    </message>
+    <message>
       <source>Assembly — a copy of the selection to insert anywhere</source>
       <translation>装配体——所选内容的副本，可插入到任意位置</translation>
     </message>
@@ -6179,6 +6219,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>打开库文件…</translation>
     </message>
     <message>
+      <source>Locate missing library…</source>
+      <translation>定位缺失的库…</translation>
+    </message>
+    <message>
+      <source>Reload attached libraries</source>
+      <translation>重新加载已关联的库</translation>
+    </message>
+    <message>
       <source>Export model parts to a library file…</source>
       <translation>将模型零件导出到库文件…</translation>
     </message>
@@ -6191,8 +6239,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>将所选内容与其零件类型分离</translation>
     </message>
     <message>
+      <source>Forget this library</source>
+      <translation>忘记此库</translation>
+    </message>
+    <message>
       <source>Remove this entry from the model</source>
       <translation>从模型中移除此条目</translation>
+    </message>
+    <message>
+      <source>Part source filter</source>
+      <translation>零件来源筛选器</translation>
+    </message>
+    <message>
+      <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
+      <translation>列表显示的零件范围。标记为“此模型”的条目随模型保存；库文件与此文件关联的所有模型共享。</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>零件库</translation>
     </message>
     <message>
       <source>Insert</source>
@@ -6211,6 +6275,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>将所选元素保存为装配体，或将某个块的值保存为零件类型</translation>
     </message>
     <message>
+      <source>All sources</source>
+      <translation>所有来源</translation>
+    </message>
+    <message>
+      <source>library file</source>
+      <translation>库文件</translation>
+    </message>
+    <message>
+      <source>Replace part in model</source>
+      <translation>替换模型中的零件</translation>
+    </message>
+    <message>
+      <source>New part library</source>
+      <translation>新建零件库</translation>
+    </message>
+    <message>
+      <source>Part library (*.rbdlib)</source>
+      <translation>零件库 (*.rbdlib)</translation>
+    </message>
+    <message>
       <source>Open part library</source>
       <translation>打开零件库</translation>
     </message>
@@ -6223,20 +6307,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>将零件导出到库</translation>
     </message>
     <message>
-      <source>Part library (*.rbdlib)</source>
-      <translation>零件库 (*.rbdlib)</translation>
-    </message>
-    <message>
-      <source>Open or create a model to use the library.</source>
-      <translation>打开或新建模型以使用库。</translation>
-    </message>
-    <message>
       <source>Apply to selection</source>
       <translation>应用到所选内容</translation>
     </message>
     <message>
       <source>Choose an entry in the library first.</source>
       <translation>请先在库中选择一个条目。</translation>
+    </message>
+    <message>
+      <source>Kept the existing part in this model; nothing was saved.</source>
+      <translation>已保留此模型中的现有零件；未保存任何内容。</translation>
     </message>
     <message>
       <source>Select elements on the canvas first (a hierarchy brings everything inside it).</source>
@@ -6259,12 +6339,28 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>所选内容没有零件链接。</translation>
     </message>
     <message>
+      <source>Choose a library part, or a library in the source filter, first.</source>
+      <translation>请先选择一个库零件，或在来源筛选器中选择一个库。</translation>
+    </message>
+    <message>
       <source>The model holds no parts to export.</source>
       <translation>模型中没有可导出的零件。</translation>
     </message>
     <message>
+      <source>Open a model first; parts stay listed so you can see which libraries the next model can attach.</source>
+      <translation>请先打开模型；零件仍会列出，以便查看下一个模型可关联哪些库。</translation>
+    </message>
+    <message>
+      <source>Replace part in library</source>
+      <translation>替换库中的零件</translation>
+    </message>
+    <message>
       <source>Library</source>
       <translation>库</translation>
+    </message>
+    <message>
+      <source>No library file chosen; nothing was saved.</source>
+      <translation>未选择库文件；未保存任何内容。</translation>
     </message>
     <message>
       <source>Live event log — stepping / animated run</source>
@@ -6337,10 +6433,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Model Explorer</source>
       <translation>模型浏览器</translation>
-    </message>
-    <message>
-      <source>Part Library</source>
-      <translation>零件库</translation>
     </message>
     <message>
       <source>Inspector</source>

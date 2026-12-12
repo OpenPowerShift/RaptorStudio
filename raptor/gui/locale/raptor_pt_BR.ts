@@ -4733,6 +4733,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha na importação</translation>
     </message>
     <message>
+      <source>Part Library not supported in the .rbd format</source>
+      <translation>Biblioteca de peças não suportada no formato .rbd</translation>
+    </message>
+    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>Fórmulas não suportadas no formato .rbd</translation>
     </message>
@@ -4771,6 +4775,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Versions not copied</source>
       <translation>Versões não copiadas</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
+
+Element values stay as they are, but linked elements stop following their part types and the model stops remembering its library files. Save in .rbds (or .rbdz) to keep them.</source>
+      <translation>O formato .rbd não pode armazenar a Biblioteca de peças. Salvar este modelo como .rbd descarta {lost}.
+
+Os valores dos elementos permanecem como estão, mas os elementos vinculados deixam de seguir seus tipos de peça e o modelo deixa de lembrar seus arquivos de biblioteca. Salve em .rbds (ou .rbdz) para mantê-los.</translation>
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -4819,6 +4831,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>Arquivo salvo: {name} (somente o modelo — execute o modelo para incluir resultados)</translation>
+    </message>
+    <message>
+      <source>Save As .rbds (keeps the library)</source>
+      <translation>Salvar como .rbds (mantém a biblioteca)</translation>
+    </message>
+    <message>
+      <source>Save .rbd without it</source>
+      <translation>Salvar .rbd sem ela</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -6143,6 +6163,26 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Categoria:</translation>
     </message>
     <message>
+      <source>This model (saved with the model)</source>
+      <translation>Este modelo (salvo com o modelo)</translation>
+    </message>
+    <message>
+      <source>New library file…</source>
+      <translation>Novo arquivo de biblioteca…</translation>
+    </message>
+    <message>
+      <source>This model: saved when you save the model. A library file: written now, and shared with every model that attaches it.</source>
+      <translation>Este modelo: salvo quando você salva o modelo. Um arquivo de biblioteca: gravado agora e compartilhado com todos os modelos que o anexam.</translation>
+    </message>
+    <message>
+      <source>Save to</source>
+      <translation>Salvar em</translation>
+    </message>
+    <message>
+      <source>Save to:</source>
+      <translation>Salvar em:</translation>
+    </message>
+    <message>
       <source>Assembly — a copy of the selection to insert anywhere</source>
       <translation>Montagem — uma cópia da seleção para inserir em qualquer lugar</translation>
     </message>
@@ -6179,6 +6219,14 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Abrir arquivo de biblioteca…</translation>
     </message>
     <message>
+      <source>Locate missing library…</source>
+      <translation>Localizar biblioteca ausente…</translation>
+    </message>
+    <message>
+      <source>Reload attached libraries</source>
+      <translation>Recarregar bibliotecas anexadas</translation>
+    </message>
+    <message>
       <source>Export model parts to a library file…</source>
       <translation>Exportar peças do modelo para um arquivo de biblioteca…</translation>
     </message>
@@ -6191,8 +6239,24 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Desvincular a seleção de seus tipos de peça</translation>
     </message>
     <message>
+      <source>Forget this library</source>
+      <translation>Esquecer esta biblioteca</translation>
+    </message>
+    <message>
       <source>Remove this entry from the model</source>
       <translation>Remover esta entrada do modelo</translation>
+    </message>
+    <message>
+      <source>Part source filter</source>
+      <translation>Filtro de origem das peças</translation>
+    </message>
+    <message>
+      <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
+      <translation>Quais peças a lista mostra. Entradas marcadas como 'este modelo' são salvas com o modelo; arquivos de biblioteca são compartilhados com todos os modelos que os anexam.</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>Biblioteca de peças</translation>
     </message>
     <message>
       <source>Insert</source>
@@ -6211,6 +6275,26 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvar os elementos selecionados como uma montagem, ou os valores de um bloco como um tipo de peça</translation>
     </message>
     <message>
+      <source>All sources</source>
+      <translation>Todas as origens</translation>
+    </message>
+    <message>
+      <source>library file</source>
+      <translation>arquivo de biblioteca</translation>
+    </message>
+    <message>
+      <source>Replace part in model</source>
+      <translation>Substituir peça no modelo</translation>
+    </message>
+    <message>
+      <source>New part library</source>
+      <translation>Nova biblioteca de peças</translation>
+    </message>
+    <message>
+      <source>Part library (*.rbdlib)</source>
+      <translation>Biblioteca de peças (*.rbdlib)</translation>
+    </message>
+    <message>
       <source>Open part library</source>
       <translation>Abrir biblioteca de peças</translation>
     </message>
@@ -6223,20 +6307,16 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Exportar peças para uma biblioteca</translation>
     </message>
     <message>
-      <source>Part library (*.rbdlib)</source>
-      <translation>Biblioteca de peças (*.rbdlib)</translation>
-    </message>
-    <message>
-      <source>Open or create a model to use the library.</source>
-      <translation>Abra ou crie um modelo para usar a biblioteca.</translation>
-    </message>
-    <message>
       <source>Apply to selection</source>
       <translation>Aplicar à seleção</translation>
     </message>
     <message>
       <source>Choose an entry in the library first.</source>
       <translation>Escolha primeiro uma entrada na biblioteca.</translation>
+    </message>
+    <message>
+      <source>Kept the existing part in this model; nothing was saved.</source>
+      <translation>Mantida a peça existente neste modelo; nada foi salvo.</translation>
     </message>
     <message>
       <source>Select elements on the canvas first (a hierarchy brings everything inside it).</source>
@@ -6259,12 +6339,28 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>A seleção não tem vínculos de peça.</translation>
     </message>
     <message>
+      <source>Choose a library part, or a library in the source filter, first.</source>
+      <translation>Escolha primeiro uma peça de biblioteca ou uma biblioteca no filtro de origem.</translation>
+    </message>
+    <message>
       <source>The model holds no parts to export.</source>
       <translation>O modelo não contém peças para exportar.</translation>
     </message>
     <message>
+      <source>Open a model first; parts stay listed so you can see which libraries the next model can attach.</source>
+      <translation>Abra um modelo primeiro; as peças permanecem listadas para você ver quais bibliotecas o próximo modelo pode anexar.</translation>
+    </message>
+    <message>
+      <source>Replace part in library</source>
+      <translation>Substituir peça na biblioteca</translation>
+    </message>
+    <message>
       <source>Library</source>
       <translation>Biblioteca</translation>
+    </message>
+    <message>
+      <source>No library file chosen; nothing was saved.</source>
+      <translation>Nenhum arquivo de biblioteca escolhido; nada foi salvo.</translation>
     </message>
     <message>
       <source>Live event log — stepping / animated run</source>
@@ -6337,10 +6433,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Model Explorer</source>
       <translation>Explorador de modelo</translation>
-    </message>
-    <message>
-      <source>Part Library</source>
-      <translation>Biblioteca de peças</translation>
     </message>
     <message>
       <source>Inspector</source>
