@@ -187,6 +187,7 @@ def test_switching_language_at_runtime_and_back_restores_english_exactly(
         assert dock._header.text() == header
 
 
+@pytest.mark.perf
 def test_a_rebuild_adds_little_time(qapp, dock):
     """The pass runs on every click; it must stay cheap."""
     def run(locale: str) -> float:

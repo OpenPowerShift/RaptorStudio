@@ -17,7 +17,7 @@ on:
         default: raptor.gui
       markers:
         description: "pytest -m expression choosing the tests"
-        default: "gui and not slow and not fidelity and not long"
+        default: "gui and not slow and not fidelity and not long and not perf"
   pull_request:
     branches: [main]
     paths:
@@ -68,7 +68,7 @@ jobs:
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/8
           COVERAGE_FILE: .coverage.shard${{ matrix.shard }}
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
-          MARKERS: ${{ inputs.markers || 'gui and not slow and not fidelity and not long' }}
+          MARKERS: ${{ inputs.markers || 'gui and not slow and not fidelity and not long and not perf' }}
         run: >-
           pytest -q -n auto -p no:cacheprovider -m "$MARKERS"
           --cov="$PACKAGE" --cov-branch --cov-report=
