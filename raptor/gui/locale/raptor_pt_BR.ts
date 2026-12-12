@@ -430,8 +430,8 @@
       <translation>Legenda de estados</translation>
     </message>
     <message>
-      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
-      <translation>Mostra ou oculta a legenda de estados (código de cor) no canto inferior direito do quadro enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos</translation>
+      <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>Mostra ou oculta a legenda de cores de estado ao longo da borda inferior do quadro, começando à esquerda, enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os elementos. Quando a legenda chega ao minimapa, o minimapa sobe para ficar livre dela.</translation>
     </message>
     <message>
       <source>Annotations</source>
@@ -3513,8 +3513,8 @@
       <translation>Legenda do quadro:</translation>
     </message>
     <message>
-      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
-      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos, uma legenda das cores fica no canto inferior direito do quadro.</translation>
+      <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os elementos, a legenda de cores de estado corre ao longo da borda inferior do quadro, começando à esquerda. Quando a legenda chega ao minimapa, o minimapa sobe para ficar livre dela.</translation>
     </message>
     <message>
       <source>System language</source>

@@ -595,8 +595,8 @@ The *Arrange* tab changes where things sit, not what they mean:
   change the drawing order of annotations.
 * *Snap to Grid* and *Lock Positions* control dragging, nudging and layout.
   Lock Positions is saved with the model.
-* *Tag Colours* changes the tag colours. *Canvas legend ▸ Show the state
-  colour legend* in *Preferences* turns the state key on or off.
+* *Tag Colours* changes the tag colours. The *Show the state colour legend*
+  tick box in *Preferences* turns the state colour legend on or off.
 
 None of these changes a simulated number, so they are not undone by clearing
 results and do not ask before editing. They are undo steps like any other

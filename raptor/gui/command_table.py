@@ -332,9 +332,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_state_legend_action",
         text="State Legend",
         icon="state_legend_icon:text",
-        tooltip=("Show or hide the state colour key at the bottom right of "
-                 "the canvas while a Debug session, an animated run or "
-                 "Failure Effects View colours the blocks"),
+        tooltip=("Show or hide the state colour legend along the bottom edge "
+                 "of the canvas, starting at the left, while a Debug "
+                 "session, an animated run, or Failure Effects View colours "
+                 "the elements. When the legend would reach the minimap, the "
+                 "minimap moves up to stay clear of it."),
         handler="_set_state_legend_shown",
         on="toggled",
         checkable=True,
