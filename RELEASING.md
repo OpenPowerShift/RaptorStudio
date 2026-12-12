@@ -166,8 +166,9 @@ These run on their own, about 30 minutes:
 - **Publish raptor-studio to PyPI**, then **Publish raptor-studio-mcp to PyPI**.
 - **Publish to the MCP Registry**: checks `server.json` matches the tag, then retries for up to five minutes while PyPI
   catches up.
-- **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, uploaded to the GitHub Release.
-- **SHA256SUMS**, plus the install notes appended to the Release text.
+- **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
+  Release, together with their CycloneDX SBOMs.
+- **SHA256SUMS**, covering the installers and SBOMs, plus the install notes appended to the Release text.
 
 ### 7. Verify the release
 
@@ -180,7 +181,9 @@ uvx raptor-studio-mcp --help
 
 Then:
 
-- The Release page lists six installers and `SHA256SUMS.txt`; download them and run `sha256sum -c SHA256SUMS.txt`.
+- The Release page lists six installers, five SBOMs (one bundle inventory per platform, plus
+  `sbom-python-dependencies.cdx.json`) and `SHA256SUMS.txt`; download **all** assets to one directory and run
+  `sha256sum -c SHA256SUMS.txt`.
 - Install at least one installer on a clean machine. It should launch, open an example, simulate, export a PDF, and
   open help with **F1**. The installers are unsigned, so expect the operating system's warning; the Release text says
   how to get past it.

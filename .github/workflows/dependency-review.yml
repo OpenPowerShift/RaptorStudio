@@ -1,0 +1,39 @@
+name: Dependency review
+
+# Advisory: this workflow is path-filtered, so GitHub creates no check run for
+# a PR that does not touch these files. Do not add it to the main ruleset's
+# required checks -- it would leave ordinary PRs waiting for a status that is
+# never reported. The job still fails the PR when a dependency change
+# introduces a high-severity issue.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - uv.lock
+      - "packaging/**/pyproject.toml"
+      - docs-site/package-lock.json
+      - .github/dependabot.yml
+      - ".github/workflows/**"
+      - ".github/actions/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  review:
+    name: dependency-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        with:
+          fail-on-severity: high
+          # Dev tooling (pytest, ruff, PyInstaller) is not shipped; only
+          # runtime dependency advisories block the PR.
+          fail-on-scopes: runtime
+          # Do not post a second copy of the summary; the check output is
+          # enough and avoids needing pull-requests: write.
+          comment-summary-in-pr: never

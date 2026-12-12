@@ -6,7 +6,7 @@
 [.home-hero]
 == Predict when things break, before they do
 
-RAPTOR Studio is an open-source reliability block diagram simulator for
+RAPTOR Studio is a source-available reliability block diagram simulator for
 Windows, macOS and Linux. Draw a system, run thousands of simulated
 futures, and read availability, reliability, maintenance, spares and cost
 numbers like an engineer.

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QTimer
 from PySide6.QtWidgets import QApplication
+from raptor import __version__
 from raptor.gui.ui.main_window import MainWindow
 
 def _debug_log_path(create: bool = True) -> Path:
@@ -206,11 +207,55 @@ class RaptorApplication(QApplication):
         return super().event(event)
 
 
-def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
-        splash_fade_ms: int | None = None) -> int:
-    if argv is None:
-        argv = sys.argv
+def _attach_parent_console() -> None:
+    """A windowed Windows build has no std streams. Attach to the terminal
+    that launched it so `--version` is visible when run by hand. A frozen
+    GUI launched from Explorer has no parent console; the version file is
+    the fallback there (and the reliable channel in CI)."""
+    if sys.platform != "win32" or sys.stdout is not None:
+        return
+    import ctypes
+    try:
+        if not ctypes.windll.kernel32.AttachConsole(-1):
+            return
+        # These handles must live for the rest of the process, not a block.
+        sys.stdout = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+        sys.stderr = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+    except (AttributeError, OSError):
+        return
+
+
+class _VersionAction(argparse.Action):
+    """`--version` that also works in the windowed Windows build, where
+    argparse's stock version action would write to a None stdout and exit
+    silently."""
+
+    def __init__(self, option_strings: list[str], **kwargs: object) -> None:
+        super().__init__(option_strings, nargs=0, **kwargs)  # type: ignore[arg-type]
+
+    def __call__(self, parser: argparse.ArgumentParser,
+                 namespace: argparse.Namespace, values: object,
+                 option_string: str | None = None) -> None:
+        text = f"RAPTOR Studio {__version__}"
+        # Write the file first: a broken console/pipe must not deny CI the
+        # one channel a windowed Windows build can use.
+        target = os.environ.get("RAPTOR_VERSION_FILE")
+        if target:
+            try:
+                Path(target).write_text(text + "\n", encoding="utf-8")
+            except OSError:
+                pass
+        _attach_parent_console()
+        if sys.stdout is not None:
+            print(text)
+        parser.exit()
+
+
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="raptor.gui.app", add_help=False)
+    parser.add_argument("--version", action=_VersionAction)
     parser.add_argument(
         "--debug", action="store_true",
         help="verbose model-load/render tracing + a native-crash "
@@ -228,6 +273,14 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     parser.add_argument(
         "--theme", choices=("light", "dark"), default=None,
         help="set the theme (saved, like the View menu choice)")
+    return parser
+
+
+def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
+        splash_fade_ms: int | None = None) -> int:
+    if argv is None:
+        argv = sys.argv
+    parser = _build_parser()
     args, qt_argv = parser.parse_known_args(argv[1:])
 
     # --mcp: skip all Qt setup and hand off to the MCP server

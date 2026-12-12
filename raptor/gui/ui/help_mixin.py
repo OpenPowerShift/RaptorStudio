@@ -185,13 +185,14 @@ class HelpMixin(_Base):
         version = getattr(raptor, "__version__", "dev")
         body = i18n.tr(
             "<h3>RAPTOR Studio %1</h3>"
-            "<p>RAPTOR Studio is an open-source reliability simulation tool for "
+            "<p>RAPTOR Studio is a source-available reliability simulation tool for "
             "modelling systems as reliability block diagrams and simulating "
             "thousands of mission trials to produce Reliability, Availability, "
             "Maintainability and cost, capacity, sparing and weak-link results.</p>"
             "<p><b>Credits.</b> RAPTOR was originally created at ARINC by Chuck "
             "Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go "
-            "to <b>Booz Allen Hamilton</b> for releasing RAPTOR as open source, "
+            "to <b>Booz Allen Hamilton</b> for releasing RAPTOR publicly under the "
+            "<b>Booz Allen Public License</b>, "
             "without which this port would not exist.</p>"
             "<p><b>Licence.</b> The Raptor 7-derived material is licensed under the "
             "<b>Booz Allen Public License v1.0</b> (© ARINC / Booz Allen Hamilton); "

@@ -10,6 +10,11 @@ on:
     - cron: "37 4 * * *"
   workflow_dispatch:
 
+# Every job only reads the repository. Declaring it here stops a compromised
+# step from inheriting a write-capable default token.
+permissions:
+  contents: read
+
 # A newer push (or PR update) supersedes the run in flight -- the long jobs
 # are 25-40 minutes and nobody wants the result for a commit that is already
 # stale. The nightly is never cancelled by a push: it has its own group.
@@ -28,7 +33,7 @@ jobs:
       run: ${{ steps.gate.outputs.run }}
       skip_matrix: ${{ steps.scope.outputs.skip_matrix }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - id: gate
@@ -108,7 +113,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -173,7 +178,7 @@ jobs:
     # `-m` overrides it), which is how this selects the marked suites.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -213,7 +218,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -259,7 +264,7 @@ jobs:
         # target it), so the sweeps run on it as well as on the newest we test.
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -315,7 +320,7 @@ jobs:
       matrix:
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -336,7 +341,7 @@ jobs:
     if: needs.changed.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -356,7 +361,7 @@ jobs:
     # tools/mypy_gate.py). ruff: the rule set in pyproject.toml.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -397,7 +402,7 @@ jobs:
     # per-test contexts: "which test covers this line?") is uploaded.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Every job runs 3.13, the version the coverage floors were recorded
       # on (branch arcs can differ between versions).
@@ -411,7 +416,7 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: engine-coverage-html
           path: coverage-html
@@ -420,8 +425,51 @@ jobs:
       # stack here before it exits the worker.
       - name: Upload watchdog dump
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: engine-coverage-hang-dump
           path: /tmp/pytest_hang*.dump
           if-no-files-found: ignore
+
+  ci-gate:
+    # The one required check on main. It fails if any matrix job failed and
+    # passes when the matrix was deliberately skipped (docs-only or a
+    # release-metadata PR). It adds seconds, not a parallel job in the busy
+    # part of the run.
+    name: ci-gate
+    if: always()
+    needs: [changed, test, fidelity, long-checks, ui-sweeps, mcp-e2e,
+            docs-html, typecheck, engine-coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass or be deliberately skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r 'to_entries[]
+            | select(.value.result == "failure" or .value.result == "cancelled")
+            | .key' <<< "$NEEDS")
+          if [ -n "$failed" ]; then
+            echo "Failed jobs:"; echo "$failed"
+            exit 1
+          fi
+          # Skipping is only legitimate when the scoper disabled the matrix
+          # or docs-only/release-metadata diff. An accidental `if: false` or
+          # a newly added job missing from `needs` must not pass silently.
+          # When a job is added to this workflow, add it to `needs` above.
+          skipped=$(jq -r 'to_entries[]
+            | select(.value.result == "skipped")
+            | .key' <<< "$NEEDS")
+          # Engine coverage is deliberately PR-free (it re-runs the engine
+          # tier, ~50 min). It still runs on main, nightly and dispatch.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            skipped=$(sed '/^engine-coverage$/d' <<< "$skipped")
+          fi
+          if [ -n "$skipped" ] \
+             && [ "${{ needs.changed.outputs.run }}" != "false" ] \
+             && [ "${{ needs.changed.outputs.skip_matrix }}" != "true" ]; then
+            echo "Unexpected skipped jobs:"; echo "$skipped"
+            exit 1
+          fi
+          echo "All required jobs passed or were intentionally skipped."

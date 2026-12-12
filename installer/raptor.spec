@@ -156,6 +156,9 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    # A startup failure shows a short error dialog, not a full traceback.
+    # The release smoke bounds its wait, so a dialog cannot hang the job.
+    disable_windowed_traceback=True,
     # Embedded in raptor-studio.exe; the installer's file-type entries point
     # at it too. Regenerate with installer/make_icons.py.
     icon=str(ROOT / "installer" / "raptor-studio.ico")
