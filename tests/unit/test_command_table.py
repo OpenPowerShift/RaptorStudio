@@ -29,6 +29,9 @@ OFF_RIBBON = {
     "home.undo", "home.redo",
     # Shortcut/dialog first: Ctrl+Shift+P / Ctrl+K and the grid's Ctrl+H.
     "view.command_search", "data.find_replace",
+    # Menu-only zoom command in the status-bar/canvas zoom chip's menu;
+    # the View ribbon's Zoom group is already at its width limit.
+    "arrange.actual_size",
     # A modeless dialog opened by Ctrl+Shift+H; a ribbon button pushed
     # View's other tools off a 1280 px window.
     "view.undo_history",
