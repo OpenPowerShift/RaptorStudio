@@ -461,6 +461,11 @@ jobs:
           skipped=$(jq -r 'to_entries[]
             | select(.value.result == "skipped")
             | .key' <<< "$NEEDS")
+          # Engine coverage is deliberately PR-free (it re-runs the engine
+          # tier, ~50 min). It still runs on main, nightly and dispatch.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            skipped=$(sed '/^engine-coverage$/d' <<< "$skipped")
+          fi
           if [ -n "$skipped" ] \
              && [ "${{ needs.changed.outputs.run }}" != "false" ] \
              && [ "${{ needs.changed.outputs.skip_matrix }}" != "true" ]; then
