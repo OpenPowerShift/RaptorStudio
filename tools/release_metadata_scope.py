@@ -173,13 +173,15 @@ def _consistent(ref: str) -> bool:
     return len(versions) == 1
 
 
-def _markers_ok(path: str, text: str) -> bool:
-    lines = [line for line in text.splitlines() if _MARKER in line]
-    if path == "raptor/__init__.py":
-        return any(line.lstrip().startswith("__version__") for line in lines)
-    return (any(line.lstrip().startswith("version") for line in lines)
-            and any("raptor-studio[mcp]==" in line
-                    and not line.lstrip().startswith("#") for line in lines))
+def _marker_lines(text: str) -> list[str]:
+    """The marker-bearing lines, with quoted versions replaced by a placeholder.
+
+    Comparing the whole line (not just a count) keeps the marker on the line
+    release-please actually edits, and rejects moving it to a comment.
+    """
+    return sorted(
+        re.sub(r'"[^"]*"', '"x"', line)
+        for line in text.splitlines() if _MARKER in line)
 
 
 def is_release_only(base: str, head: str) -> bool:
@@ -206,8 +208,7 @@ def is_release_only(base: str, head: str) -> bool:
         # The generic release-please updater only edits a line that carries
         # this marker; losing it (or moving it off the version line) would
         # silently stop future version bumps.
-        if path in _MARKER_FILES and not (
-                _markers_ok(path, old) and _markers_ok(path, new)):
+        if path in _MARKER_FILES and _marker_lines(old) != _marker_lines(new):
             return False
         try:
             if _normalise(path, old) != _normalise(path, new):
