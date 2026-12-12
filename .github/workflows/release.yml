@@ -636,21 +636,6 @@ jobs:
           [ "$out" = "RAPTOR Studio $V" ] \
             || { echo "AppImage: unexpected version: $out" >&2; exit 1; }
 
-      # Attach only after every package passed its smoke test, so the Release
-      # never shows SBOMs without the binaries they describe.
-      - name: Attach SBOMs to the release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          shopt -s nullglob
-          count=0
-          for f in sbom-*.cdx.json; do
-            gh release upload "$RELEASE_TAG" "$f" --clobber
-            count=$((count + 1))
-          done
-          [ "$count" -gt 0 ] || { echo "no SBOM files generated" >&2; exit 1; }
-
       - name: Collect artifacts
         id: arts
         shell: bash
@@ -680,6 +665,21 @@ jobs:
           for f in ${{ steps.arts.outputs.files }}; do
             gh release upload "$RELEASE_TAG" "$f" --clobber
           done
+
+      # After the smoke tests and the installer upload, so the Release never
+      # shows SBOMs without the binaries they describe.
+      - name: Attach SBOMs to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          count=0
+          for f in sbom-*.cdx.json; do
+            gh release upload "$RELEASE_TAG" "$f" --clobber
+            count=$((count + 1))
+          done
+          [ "$count" -gt 0 ] || { echo "no SBOM files generated" >&2; exit 1; }
 
   # --------------------------------------------------------- checksums
   checksums:
