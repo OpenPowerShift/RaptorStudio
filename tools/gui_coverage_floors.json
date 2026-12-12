@@ -66,6 +66,7 @@
     "charts": {
       "include": [
         "raptor/gui/ui/charts_page.py",
+        "raptor/gui/ui/charts_*_mixin.py",
         "raptor/gui/ui/chart_*.py"
       ],
       "line": 90.0,
