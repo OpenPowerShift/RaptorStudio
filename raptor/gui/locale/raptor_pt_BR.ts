@@ -13876,5 +13876,17 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <source>Type a command, e.g. duplicate, check, export…</source>
       <translation>Digite um comando, por exemplo, duplicar, verificar, exportar…</translation>
     </message>
+    <message>
+      <source>Recent commands</source>
+      <translation>Comandos recentes</translation>
+    </message>
+    <message>
+      <source>On this canvas</source>
+      <translation>Neste diagrama</translation>
+    </message>
+    <message>
+      <source>File</source>
+      <translation>Arquivo</translation>
+    </message>
   </context>
 </TS>

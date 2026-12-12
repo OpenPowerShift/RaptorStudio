@@ -13876,5 +13876,17 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <source>Type a command, e.g. duplicate, check, export…</source>
       <translation>コマンドを入力（例：複製、チェック、エクスポート）…</translation>
     </message>
+    <message>
+      <source>Recent commands</source>
+      <translation>最近使用したコマンド</translation>
+    </message>
+    <message>
+      <source>On this canvas</source>
+      <translation>このキャンバス上</translation>
+    </message>
+    <message>
+      <source>File</source>
+      <translation>ファイル</translation>
+    </message>
   </context>
 </TS>

@@ -13874,5 +13874,17 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <source>Type a command, e.g. duplicate, check, export…</source>
       <translation>输入命令，例如“创建副本”、“检查”、“导出”…</translation>
     </message>
+    <message>
+      <source>Recent commands</source>
+      <translation>最近的命令</translation>
+    </message>
+    <message>
+      <source>On this canvas</source>
+      <translation>在此画布上</translation>
+    </message>
+    <message>
+      <source>File</source>
+      <translation>文件</translation>
+    </message>
   </context>
 </TS>
