@@ -42,11 +42,10 @@
 *** xref:user-guide-appendices:appendix-developer-options.adoc[Developer options]
 
 * Reference
-** xref:reference:index.adoc[Reference overview]
+** xref:reference:manual.adoc[Reference Manual]
 ** xref:reference:help.adoc[Getting help]
 ** xref:reference:dialogs.adoc[Dialog reference]
 ** xref:reference:panels.adoc[Panel reference]
-** xref:reference:manual.adoc[Reference Manual]
 ** xref:reference:ui-reference.adoc[Every ribbon control]
 ** xref:reference:advisor.adoc[The Advisor]
 ** xref:reference:keyboard-shortcuts.adoc[Keyboard Shortcuts]
@@ -58,6 +57,7 @@
 ** xref:reference:project-health.adoc[Project health and share-safe copies]
 ** xref:reference:spreadsheet-import.adoc[Spreadsheet data-table import]
 ** xref:reference:drivers.adoc[Downtime drivers]
+** xref:reference:index.adoc[Reference contents]
 
 * Formulas
 ** xref:formulas:formulas.adoc[Reliability Formulas: Quick Reference]
