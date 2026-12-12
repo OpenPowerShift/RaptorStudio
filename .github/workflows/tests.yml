@@ -210,7 +210,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
-        run: pytest -q -x -p no:cacheprovider -m long
+        run: pytest -q -x -p no:cacheprovider -m long --durations=10
 
   ui-sweeps:
     needs: changed
