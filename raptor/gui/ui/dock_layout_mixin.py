@@ -628,9 +628,15 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                         or not child.isVisibleTo(bar)):
                     continue
                 used += child.sizeHint().width() + 6
+            reserve = bar.fontMetrics().horizontalAdvance(STATUS_BAR_SAMPLE)
+            clock = getattr(self, "_run_clock", None)
+            if clock is not None and clock.isVisibleTo(bar):
+                # The run clock outranks the status-bar placement: its
+                # mode cell needs the full width, so put the zoom on the
+                # canvas rather than elide the mode for the chip.
+                reserve = max(reserve, clock.sizeHint().width())
             needed = (ro.sizeHint().width() + status_zoom.sizeHint().width()
-                      + bar.fontMetrics().horizontalAdvance(STATUS_BAR_SAMPLE)
-                      + used + 12)
+                      + reserve + used + 12)
             threshold = max(threshold, needed)
         use_canvas = width < threshold
         if status_zoom is not None:
