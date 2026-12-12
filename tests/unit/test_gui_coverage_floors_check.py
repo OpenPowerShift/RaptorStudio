@@ -14,20 +14,20 @@ _SPEC.loader.exec_module(check)
 
 
 def test_a_new_main_window_mixin_is_covered_by_its_group():
-    floors = {
-        "groups": {
-            "main_window": {
-                "include": ["raptor/gui/ui/main_window.py",
-                            "raptor/gui/ui/*_mixin.py"],
-                "exclude": ["raptor/gui/ui/diagram_*"],
-            },
-        },
-    }
-    assert check._covered_by_group(
-        "raptor/gui/ui/main_window_export_mixin.py", floors)
-    assert not check._covered_by_group(
-        "raptor/gui/ui/diagram_zoom_mixin.py", floors)
-    assert not check._covered_by_group("raptor/gui/ui/other.py", floors)
+    files = [
+        "raptor/gui/ui/main_window.py",
+        "raptor/gui/ui/main_window_export_mixin.py",
+        "raptor/gui/ui/diagram_zoom_mixin.py",
+        "raptor/gui/ui/other.py",
+    ]
+    matched = check._match(
+        files,
+        ["raptor/gui/ui/main_window.py", "raptor/gui/ui/*_mixin.py"],
+        ["raptor/gui/ui/diagram_*"],
+    )
+    assert "raptor/gui/ui/main_window_export_mixin.py" in matched
+    assert "raptor/gui/ui/diagram_zoom_mixin.py" not in matched
+    assert "raptor/gui/ui/other.py" not in matched
 
 
 def test_a_lowered_total_floor_fails():

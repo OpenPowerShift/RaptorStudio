@@ -3,9 +3,9 @@
 
     python tools/gui_coverage_floors_check.py --base origin/main
 
-Fails when a floor is lowered without ALLOW_COVERAGE_DROP=1, or when a new
-``raptor/gui/**`` file is not covered by any floor group (for example a new
-mixin introduced by a split).
+Fails when a floor is lowered without ALLOW_COVERAGE_DROP=1, when a file
+stops being measured by any group, when a new GUI file is not grouped, when
+groups overlap, or when a new group is introduced without ALLOW_NEW_GROUP=1.
 """
 from __future__ import annotations
 
@@ -29,6 +29,32 @@ def _base_floors(base: str) -> dict | None:
     except subprocess.CalledProcessError:
         return None
     return json.loads(text)
+
+
+def _files_at(ref: str) -> list[str]:
+    out = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", ref, "--", "raptor/gui"],
+        text=True)
+    return [line for line in out.splitlines() if line.endswith(".py")]
+
+
+def _match(files: list[str], patterns: list[str],
+           excludes: list[str] | None = None) -> set[str]:
+    matched = {
+        path for path in files
+        if any(fnmatch.fnmatch(path, pattern) for pattern in patterns)
+    }
+    for pattern in excludes or []:
+        matched = {path for path in matched
+                   if not fnmatch.fnmatch(path, pattern)}
+    return matched
+
+
+def _group_sets(floors: dict, files: list[str]) -> dict[str, set[str]]:
+    return {
+        name: _match(files, group.get("include", []), group.get("exclude"))
+        for name, group in floors.get("groups", {}).items()
+    }
 
 
 def _compare(base: dict, current: dict, allow_drop: bool) -> bool:
@@ -64,23 +90,64 @@ def _compare(base: dict, current: dict, allow_drop: bool) -> bool:
     return ok
 
 
-def _added_gui_files(base: str, head: str) -> list[str]:
-    out = subprocess.check_output(
-        ["git", "diff", "--diff-filter=A", "--name-only",
-         f"{base}..{head}", "--", "raptor/gui"],
+def _membership(base: dict, current: dict, base_files: list[str],
+                head_files: list[str], base_ref: str, head_ref: str,
+                allow_move: bool, allow_new_group: bool) -> bool:
+    ok = True
+    base_groups = base.get("groups", {})
+    current_groups = current.get("groups", {})
+    base_sets = _group_sets(base, base_files)
+    current_sets = _group_sets(current, head_files)
+
+    new_groups = set(current_groups) - set(base_groups)
+    for name in sorted(new_groups):
+        message = f"FLOOR: new group {name} has no reviewed baseline"
+        if allow_new_group:
+            print(message + " (allowed)")
+        else:
+            print(message)
+            ok = False
+
+    for name, base_paths in base_sets.items():
+        current_paths = current_sets.get(name, set())
+        for path in sorted(base_paths - current_paths):
+            message = (f"FLOOR: {path} left the {name} group")
+            if allow_move:
+                print(message + " (allowed)")
+            else:
+                print(message)
+                ok = False
+    stopped = set().union(*base_sets.values()) - set().union(
+        *current_sets.values()) if base_sets else set()
+    for path in sorted(stopped):
+        message = f"FLOOR: {path} is no longer measured by any group"
+        if allow_move:
+            print(message + " (allowed)")
+        else:
+            print(message)
+            ok = False
+
+    seen: dict[str, str] = {}
+    for name, paths in current_sets.items():
+        for path in paths:
+            if path in seen:
+                print(f"FLOOR: {path} is in both {seen[path]} and {name}")
+                ok = False
+            seen[path] = name
+
+    added = subprocess.check_output(
+        ["git", "diff", "--name-status", "--no-renames",
+         f"{base_ref}..{head_ref}", "--", "raptor/gui"],
         text=True)
-    return [line for line in out.splitlines() if line.endswith(".py")]
-
-
-def _covered_by_group(path: str, floors: dict) -> bool:
-    for group in floors.get("groups", {}).values():
-        included = any(fnmatch.fnmatch(path, pat)
-                       for pat in group.get("include", []))
-        excluded = any(fnmatch.fnmatch(path, pat)
-                       for pat in group.get("exclude", []))
-        if included and not excluded:
-            return True
-    return False
+    for line in added.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 2 or parts[0] != "A":
+            continue
+        path = parts[1].replace("\\", "/")
+        if path not in seen:
+            print(f"FLOOR: new GUI file {path} is not covered by any group")
+            ok = False
+    return ok
 
 
 def main(argv: list[str]) -> int:
@@ -93,11 +160,13 @@ def main(argv: list[str]) -> int:
         print(f"floors: no base floors at {args.base}; skipping comparison")
         return 0
     current = json.loads(FLOORS.read_text(encoding="utf-8"))
-    ok = _compare(base, current, os.environ.get("ALLOW_COVERAGE_DROP") == "1")
-    for path in _added_gui_files(args.base, args.head):
-        if not _covered_by_group(path, current):
-            print(f"FLOOR: new GUI file {path} is not covered by any group")
-            ok = False
+    allow_drop = os.environ.get("ALLOW_COVERAGE_DROP") == "1"
+    allow_move = os.environ.get("ALLOW_COVERAGE_MOVE") == "1"
+    allow_new_group = os.environ.get("ALLOW_NEW_GROUP") == "1"
+    ok = _compare(base, current, allow_drop)
+    ok = _membership(
+        base, current, _files_at(args.base), _files_at(args.head),
+        args.base, args.head, allow_move, allow_new_group) and ok
     print("GUI floor provenance: " + ("OK" if ok else "FAILED"))
     return 0 if ok else 1
 

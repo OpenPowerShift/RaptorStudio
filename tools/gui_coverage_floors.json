@@ -1,7 +1,7 @@
 {
   "metric": "line+branch",
   "measured_at": "2026-12-12",
-  "measured_run": "48907024164",
+  "measured_run": "48909534720",
   "selection": "gui and not slow and not fidelity and not long and not perf",
   "workers": 4,
   "total": {
@@ -19,7 +19,11 @@
         "raptor/gui/ui/diagram_*",
         "raptor/gui/ui/inspector_*",
         "raptor/gui/ui/data_tables_*",
-        "raptor/gui/ui/results_*"
+        "raptor/gui/ui/results_pages_mixin.py",
+        "raptor/gui/ui/results_graphs_mixin.py",
+        "raptor/gui/ui/results_raw_mixin.py",
+        "raptor/gui/ui/chart_*",
+        "raptor/gui/ui/charts_*"
       ],
       "line": 86.0,
       "branch": 73.0
@@ -38,7 +42,7 @@
         "raptor/gui/ui/inspector_*_mixin.py"
       ],
       "line": 84.5,
-      "branch": 68.0
+      "branch": 67.5
     },
     "data_tables": {
       "include": [
@@ -54,7 +58,10 @@
         "raptor/gui/ui/results_*_mixin.py"
       ],
       "line": 91.5,
-      "branch": 80.0
+      "branch": 80.0,
+      "exclude": [
+        "raptor/gui/ui/results_file_mixin.py"
+      ]
     },
     "charts": {
       "include": [

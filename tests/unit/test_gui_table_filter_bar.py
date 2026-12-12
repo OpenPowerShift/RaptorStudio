@@ -2,6 +2,8 @@
 the results-table hook and the Data Tables (filtering the model, not widgets)."""
 from __future__ import annotations
 
+import os
+
 import time
 
 import pytest
@@ -127,7 +129,6 @@ def test_a_table_that_shrinks_below_the_threshold_closes_the_strip():
     assert not bar.is_shown()
 
 
-@pytest.mark.perf
 def test_filtering_30000_rows_is_fast():
     t = _table(30000, cols=4)
     bar = FilterBar.attach(t, raw_role=Qt.ItemDataRole.UserRole + 1)
@@ -136,7 +137,8 @@ def test_filtering_30000_rows_is_fast():
     bar._editors[2].setText(">0.3 <0.9")
     t0 = time.perf_counter()
     bar.apply()
-    assert time.perf_counter() - t0 < 2.0      # ~0.1 s; generous for slow CI
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert time.perf_counter() - t0 < 2.0      # ~0.1 s; generous for slow CI
     shown, total = bar.rows_shown_of_total()
     assert 0 < shown < total
 

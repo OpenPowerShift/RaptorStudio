@@ -1,0 +1,7 @@
+# The GUI coverage gate is only meaningful if the code that decides whether
+# it runs and where its floors sit is reviewed alongside the split it guards.
+/tools/gui_coverage_check.py @danyill
+/tools/gui_coverage_floors.json @danyill
+/tools/gui_coverage_floors_check.py @danyill
+/tools/gui_coverage_scope.py @danyill
+/.github/workflows/gui-coverage.yml @danyill

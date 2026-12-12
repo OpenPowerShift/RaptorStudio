@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: gui-coverage-${{ github.ref }}
@@ -45,7 +46,11 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ "$EVENT" = "pull_request" ]; then
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            git fetch origin main --depth=1 || true
+            base="origin/main"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "pull_request" ]; then
             git fetch origin "$BASE_REF" --depth=1 || true
             base="origin/$BASE_REF"
             python tools/gui_coverage_scope.py --base "$base" --head "$SHA" >> "$GITHUB_OUTPUT"
@@ -54,9 +59,8 @@ jobs:
             base="$BEFORE"
             python tools/gui_coverage_scope.py --base "$base" --head "$SHA" >> "$GITHUB_OUTPUT"
           else
-            python tools/gui_coverage_scope.py --base origin/main --head "$SHA" \
-              >> "$GITHUB_OUTPUT" 2>/dev/null || echo "run=true" >> "$GITHUB_OUTPUT"
             base="origin/main"
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
           python tools/gui_coverage_floors_check.py --base "$base"
           echo "base=$base" >> "$GITHUB_OUTPUT"
@@ -82,6 +86,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/8
           RAPTOR_TEST_TIMEOUT: "1800"
+          COVERAGE_RUN: "1"
           COVERAGE_FILE: .coverage.shard${{ matrix.shard }}
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
           MARKERS: ${{ inputs.markers || 'gui and not slow and not fidelity and not long and not perf' }}
@@ -118,7 +123,7 @@ jobs:
 
   report:
     needs: [changes, measure]
-    if: needs.changes.outputs.run == 'true' && needs.measure.result == 'success'
+    if: always() && needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -131,6 +136,18 @@ jobs:
         with:
           pattern: gui-cov-*
           merge-multiple: true
+      - name: Download the main baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p main-coverage
+          run_id=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/gui-coverage.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].id' 2>/dev/null || true)
+          if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
+            gh run download "$run_id" -n gui-coverage -D main-coverage || true
+          fi
       - name: Combine and report
         env:
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
@@ -152,7 +169,15 @@ jobs:
             echo "The coverage report's Cover column combines them."
             echo
             python tools/gui_coverage_check.py gui-coverage.json
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+          } | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY"
+          if [ -f main-coverage/gui-coverage.json ]; then
+            python tools/gui_coverage_diff.py \
+              main-coverage/gui-coverage.json gui-coverage.json \
+              | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No main coverage baseline found (first run?)." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:

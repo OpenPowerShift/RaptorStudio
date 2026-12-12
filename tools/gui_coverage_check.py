@@ -77,9 +77,15 @@ def main(argv: list[str]) -> int:
     ok = True
     rows: list[tuple[str, float, float, float, float]] = []
     grouped: set[str] = set()
+    assigned: dict[str, str] = {}
 
     for name, group in floors.get("groups", {}).items():
         paths = _paths(group.get("include", []), group.get("exclude"))
+        for path in paths:
+            if path in assigned:
+                _fail(f"{path} is in both {assigned[path]} and {name}")
+                ok = False
+            assigned[path] = name
         grouped.update(paths)
         if not paths:
             _fail(f"group {name} matched no files")

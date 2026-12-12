@@ -185,7 +185,6 @@ def test_there_is_no_clear_button_that_would_repeat_top_four(qapp):
     assert not hasattr(picker, "clear_button")
 
 
-@pytest.mark.perf
 def test_large_tree_builds_and_filters_within_budget(qapp):
     rows = _rows(n_top=10, fan=6, depth=4)  # about 2,600 rows
     assert len(rows) > 2500
@@ -197,11 +196,13 @@ def test_large_tree_builds_and_filters_within_budget(qapp):
     filt = time.perf_counter() - began
     print(f"build {build * 1000:.0f} ms, filter {filt * 1000:.0f} ms, "
           f"{len(rows)} rows")
-    assert build < 3.0
-    assert filt < 0.5
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert build < 3.0
+        assert filt < 0.5
     began = time.perf_counter()
     picker.apply_filter("")
-    assert time.perf_counter() - began < 0.5
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert time.perf_counter() - began < 0.5
 
 
 # -- on the Charts page ------------------------------------------------------

@@ -50,7 +50,6 @@ def _two_blocks(w):
     return [bid for bid in sorted(w._diagram_dock.view.blocks) if bid != 0]
 
 
-@pytest.mark.perf
 def test_a_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     calls: list[int] = []
     monkeypatch.setattr(InspectorDock, "_populate_block",
@@ -61,7 +60,8 @@ def test_a_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     window._on_canvas_block_selected(bid, "")
     elapsed = perf_counter() - started
 
-    assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
     assert calls == [], "the rebuild must not run inside the click"
 
     QTest.qWait(INSPECTOR_SELECT_DEBOUNCE_MS * 3)
@@ -110,7 +110,6 @@ def test_a_node_selection_cancels_the_queued_block_rebuild(window,
     assert calls == []
 
 
-@pytest.mark.perf
 def test_a_node_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     """A node's Inspector rebuild is heavier than a block's (its
     Dependency tab lists every block), so it takes the same debounce."""
@@ -123,7 +122,8 @@ def test_a_node_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     window._on_canvas_node_selected(nid, "")
     elapsed = perf_counter() - started
 
-    assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
     assert calls == [], "the rebuild must not run inside the click"
 
     QTest.qWait(INSPECTOR_SELECT_DEBOUNCE_MS * 3)

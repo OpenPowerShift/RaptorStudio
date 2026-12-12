@@ -94,7 +94,6 @@ def _wait(qapp, cond, timeout=10.0):
     return cond()
 
 
-@pytest.mark.perf
 def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
                                                              monkeypatch):
     window._on_step()
@@ -126,7 +125,8 @@ def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
 
     started = time.monotonic()
     window._on_step_finish()
-    assert time.monotonic() - started < 0.25, "Finish blocked the GUI thread"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert time.monotonic() - started < 0.25, "Finish blocked the GUI thread"
     assert window._step_session is None
     state = window._step_finalize_state
     assert state is not None and state["kind"] == "finish"
