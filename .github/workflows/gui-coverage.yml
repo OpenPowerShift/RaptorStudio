@@ -152,11 +152,14 @@ jobs:
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
         run: |
           set -euo pipefail
+          for shard in $(seq 1 8); do
+            if ! compgen -G ".coverage.shard${shard}*" >/dev/null; then
+              echo "shard $shard produced no coverage file" >&2
+              exit 1
+            fi
+          done
           count=$(find . -maxdepth 1 -name '.coverage.shard*' -type f | wc -l)
-          if [ "$count" -ne 8 ]; then
-            echo "expected 8 shard files, found $count" >&2
-            exit 1
-          fi
+          echo "combining $count coverage file(s) from 8 shards"
           include="$(echo "$PACKAGE" | tr . /)/*"
           coverage combine .coverage.shard*
           coverage report --include="$include" --sort=cover --precision=1 \
