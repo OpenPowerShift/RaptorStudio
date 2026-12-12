@@ -66,6 +66,14 @@ def _scrub_versions(value):
     return value
 
 
+def _scrub_pin(dep: str, project_version: str) -> str:
+    """Replace a pin that names this project version; leave anything else."""
+    match = _PIN.match(dep)
+    if match and match.group(2) == project_version:
+        return _PIN.sub(r"\1x\3", dep)
+    return dep
+
+
 def _normalise(path: str, text: str):
     """The parsed file with its release version replaced by a placeholder."""
     if path == "CHANGELOG.md":
@@ -78,11 +86,14 @@ def _normalise(path: str, text: str):
         return {k: "x" for k in json.loads(text)}
     data = tomllib.loads(text)
     if path in ("pyproject.toml", "packaging/raptor-studio-mcp/pyproject.toml"):
+        project_version = data["project"]["version"]
         data["project"]["version"] = "x"
         if path.startswith("packaging/"):
+            # Only scrub a pin that actually names this project version. A
+            # PR that bumps the version but pins something else is a
+            # dependency change and must run the matrix.
             data["project"]["dependencies"] = [
-                _PIN.sub(r"\1x\3", dep)
-                if _PIN.match(dep) else dep
+                _scrub_pin(dep, project_version)
                 for dep in data["project"].get("dependencies", ())
             ]
         return data
@@ -99,7 +110,8 @@ def _markers_ok(path: str, text: str) -> bool:
     if path == "raptor/__init__.py":
         return any(line.lstrip().startswith("__version__") for line in lines)
     return (any(line.lstrip().startswith("version") for line in lines)
-            and any("raptor-studio[mcp]" in line for line in lines))
+            and any(line.lstrip().startswith('"raptor-studio[mcp]==')
+                    for line in lines))
 
 
 def is_release_only(base: str, head: str) -> bool:

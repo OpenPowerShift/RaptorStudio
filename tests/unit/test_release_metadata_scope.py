@@ -190,3 +190,57 @@ def test_moving_the_pin_marker_to_the_version_line_is_not_release_only(monkeypat
     monkeypatch.setattr(scope, "_show",
                         lambda ref, path: (head if ref == "head" else base)[path])
     assert scope.is_release_only("base", "head") is False
+
+
+def test_a_pin_for_a_different_version_is_not_release_only(monkeypatch):
+    files = [
+        "pyproject.toml",
+        "packaging/raptor-studio-mcp/pyproject.toml",
+        "raptor/__init__.py",
+        "server.json",
+        ".release-please-manifest.json",
+        "uv.lock",
+    ]
+    base = {
+        "pyproject.toml": '[project]\nversion = "0.12.0"\n',
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.12.0"\n'
+            'dependencies = ["raptor-studio[mcp]==0.12.0"]\n',
+        "raptor/__init__.py": '__version__ = "0.12.0"\n',
+        "server.json": '{"version": "0.12.0", "packages": [{"version": "0.12.0"}]}',
+        ".release-please-manifest.json": '{".": "0.12.0"}',
+        "uv.lock": '[[package]]\nname = "raptor-studio"\nversion = "0.12.0"\n',
+    }
+    head = {
+        "pyproject.toml": '[project]\nversion = "0.13.0"\n',
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.13.0"\n'
+            'dependencies = ["raptor-studio[mcp]==0.12.1"]\n',
+        "raptor/__init__.py": '__version__ = "0.13.0"\n',
+        "server.json": '{"version": "0.13.0", "packages": [{"version": "0.13.0"}]}',
+        ".release-please-manifest.json": '{".": "0.13.0"}',
+        "uv.lock": '[[package]]\nname = "raptor-studio"\nversion = "0.13.0"\n',
+    }
+    monkeypatch.setattr(scope, "_changed", lambda b, h: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: (head if ref == "head" else base)[path])
+    assert scope.is_release_only("base", "head") is False
+
+
+def test_a_marker_on_a_comment_is_not_enough_for_the_pin(monkeypatch):
+    files = ["packaging/raptor-studio-mcp/pyproject.toml"]
+    base = {
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.12.0"  # x-release-please-version\n'
+            'dependencies = ["raptor-studio[mcp]==0.12.0"]  # x-release-please-version\n',
+    }
+    head = {
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.13.0"  # x-release-please-version\n'
+            'dependencies = ["raptor-studio[mcp]==0.13.0"]\n'
+            '# raptor-studio[mcp]  # x-release-please-version\n',
+    }
+    monkeypatch.setattr(scope, "_changed", lambda b, h: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: (head if ref == "head" else base)[path])
+    assert scope.is_release_only("base", "head") is False
