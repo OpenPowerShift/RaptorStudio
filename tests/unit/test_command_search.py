@@ -33,16 +33,28 @@ def win(qapp):
     return window
 
 
-def test_every_command_with_a_handler_appears_once(win):
+def test_every_command_with_an_action_appears_once(win):
     dialog = CommandSearch(win)
     ids = [dialog.results.item(i).data(256)
            for i in range(dialog.results.count())]
     commands = [value for value in ids if isinstance(value, str)]
-    expected = [spec.id for spec in COMMANDS if spec.handler]
+    expected = [spec.id for spec in COMMANDS
+                if getattr(win, spec.attr, None) is not None]
     assert len(commands) == len(set(commands))
     assert set(commands) == set(expected)
     assert any(isinstance(value, tuple) and value[0] == "element"
                for value in ids)
+
+
+def test_a_ribbon_toggle_without_a_handler_is_still_a_command(win):
+    """The panel and view toggles have no handler: their QAction is wired
+    to the dock or the view. The palette used to skip them, so searching
+    for Explorer or Inspector found nothing."""
+    dialog = CommandSearch(win)
+    dialog.query.setText("explorer")
+    ids = [dialog.results.item(row).data(256)
+           for row in range(dialog.results.count())]
+    assert "view.explorer_toggle" in ids
 
 
 def test_filter_finds_duplicate_and_disabled_commands_explain(win):
@@ -56,6 +68,111 @@ def test_filter_finds_duplicate_and_disabled_commands_explain(win):
                         & Qt.ItemFlag.ItemIsEnabled)]
     for item in disabled:
         assert "(" in item.text() and ")" in item.text()
+
+
+def _selectable(item):
+    return bool(item.flags() & Qt.ItemFlag.ItemIsSelectable)
+
+
+def _label(item):
+    return item.text().split("    ", 1)[0]
+
+
+def test_the_empty_list_has_one_heading_per_area_in_ribbon_order(
+        win, monkeypatch):
+    dialog = CommandSearch(win)
+    monkeypatch.setattr(dialog, "_recent", lambda: [])
+    dialog._fill("")
+    headings = []
+    grouped: dict[str, list] = {}
+    for row in range(dialog.results.count()):
+        item = dialog.results.item(row)
+        if not _selectable(item):
+            headings.append(item.text())
+            grouped[item.text()] = []
+        else:
+            grouped[headings[-1]].append(item)
+    assert headings == [
+        "File", "Model", "Arrange", "Data", "Simulate", "Analyse", "Debug",
+        "Results", "View", "Help", "On this canvas"]
+
+
+def test_commands_are_alphabetical_inside_their_area(win, monkeypatch):
+    dialog = CommandSearch(win)
+    monkeypatch.setattr(dialog, "_recent", lambda: [])
+    dialog._fill("")
+    groups: list[list[str]] = []
+    for row in range(dialog.results.count()):
+        item = dialog.results.item(row)
+        if not _selectable(item):
+            groups.append([])
+        elif isinstance(item.data(256), str):
+            groups[-1].append(_label(item))
+    assert groups
+    for labels in groups:
+        assert labels == sorted(labels, key=str.casefold), labels
+
+
+def test_commands_sort_by_the_label_on_screen(win, monkeypatch):
+    """Save is renamed dynamically while a background run is paused
+    (Resume); sorting the static table text left it in the wrong place."""
+    win._save_action.setText("Zzz Save")
+    dialog = CommandSearch(win)
+    monkeypatch.setattr(dialog, "_recent", lambda: [])
+    dialog._fill("")
+    labels = []
+    in_file = False
+    for row in range(dialog.results.count()):
+        item = dialog.results.item(row)
+        if not _selectable(item):
+            in_file = item.text() == "File"
+        elif in_file and isinstance(item.data(256), str):
+            labels.append(_label(item))
+    assert labels[-1] == "Zzz Save"
+
+
+def test_recent_commands_are_first_and_not_repeated(win, monkeypatch):
+    dialog = CommandSearch(win)
+    recent = ["file.save", "home.duplicate"]
+    monkeypatch.setattr(dialog, "_recent", lambda: recent)
+    dialog._fill("")
+    assert dialog.results.item(0).text() == "Recent commands"
+    assert [dialog.results.item(row).data(256) for row in (1, 2)] == recent
+    ids = [dialog.results.item(row).data(256)
+           for row in range(dialog.results.count())]
+    assert ids.count("file.save") == 1
+    assert ids.count("home.duplicate") == 1
+
+
+def test_a_query_keeps_the_flat_relevance_order(win):
+    dialog = CommandSearch(win)
+    dialog.query.setText("duplicate")
+    items = [dialog.results.item(row)
+             for row in range(dialog.results.count())]
+    assert items
+    assert all(_selectable(item) for item in items)
+    assert "home.duplicate" in [item.data(256) for item in items]
+
+
+def test_arrow_keys_skip_headings(win, monkeypatch):
+    dialog = CommandSearch(win)
+    monkeypatch.setattr(dialog, "_recent", lambda: [])
+    dialog._fill("")
+    assert not _selectable(dialog.results.item(0))          # the File heading
+    first = dialog.results.currentItem()
+    assert first is not None and first.flags() & Qt.ItemFlag.ItemIsEnabled
+    first_row = dialog.results.currentRow()
+    dialog.step(Qt.Key.Key_Up)
+    assert dialog.results.currentRow() == first_row
+    for _ in range(40):
+        item = dialog.results.currentItem()
+        assert item is not None and _selectable(item)
+        dialog.step(Qt.Key.Key_Down)
+    last = next(row for row in range(dialog.results.count() - 1, -1, -1)
+                if dialog._runnable(dialog.results.item(row)))
+    dialog.results.setCurrentRow(last)
+    dialog.step(Qt.Key.Key_Down)
+    assert dialog.results.currentRow() == last
 
 
 def test_arrow_keys_move_the_list_while_typing(win, qapp):

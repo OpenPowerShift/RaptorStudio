@@ -1896,3 +1896,56 @@ LAYOUT: tuple[Page, ...] = (
        Group("Support", (Btn("help.about", True),
                          Btn("help.report_issue", True)), priority=2)),
 )
+
+
+#: The headings of Run a command's empty list, in ribbon order. "File" is
+#: the File view; the rest are the ribbon pages.
+PALETTE_ORDER: tuple[str, ...] = ("File", *(page.title for page in LAYOUT))
+
+#: Where a shortcut- or menu-only command is grouped when it has no button
+#: on a page. The prefix is the old tab the id grew up on; most of these
+#: now belong to a differently named page or the File view. Explicit
+#: entries win, because `arrange.actual_size` lives in View.
+_PALETTE_PREFIX: dict[str, str] = {
+    "file": "File",
+    "home": "Model",
+    "model": "Model",
+    "arrange": "Arrange",
+    "data": "Data",
+    "sim": "Simulate",
+    "analyse": "Analyse",
+    "results": "Results",
+    "view": "View",
+    "help": "Help",
+}
+_PALETTE_EXCEPTIONS: dict[str, str] = {
+    "arrange.actual_size": "View",
+    # Data ▸ Tags opens the Tags panel; the command's id grew up on View.
+    "view.tags_toggle": "Data",
+}
+
+
+def palette_areas() -> dict[str, str]:
+    """The Run a command heading for every command in the palette.
+
+    A command goes under the page that shows it -- or, when it is only on
+    a menu or a shortcut, under the page whose subject it shares. The
+    caller (the palette) decides the order of the headings; this table
+    only says which one applies.
+    """
+    areas: dict[str, str] = {}
+    for page in LAYOUT:
+        for group in page.groups:
+            for item in group.items:
+                if isinstance(item, Btn):
+                    areas[item.id] = page.title
+    for _title, ids in BACKSTAGE:
+        for command_id in ids:
+            areas.setdefault(command_id, "File")
+    for command_id in BACKSTAGE_ACTIONS:
+        areas.setdefault(command_id, "Help")
+    for spec in COMMANDS:
+        prefix = spec.id.split(".", 1)[0]
+        areas.setdefault(spec.id, _PALETTE_EXCEPTIONS.get(
+            spec.id, _PALETTE_PREFIX.get(prefix, "Help")))
+    return areas
