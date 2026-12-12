@@ -1651,7 +1651,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         id="help.pdf",
         attr="_pdf_manual_action",
         text="PDF Manual",
-        icon="pdf_icon:accent",
+        icon="pdf_manual_icon:accent",
         tooltip=(
             "Open the complete PDF manual: the tutorial, the reference, "
             "keyboard shortcuts, formulas and the appendices"),
