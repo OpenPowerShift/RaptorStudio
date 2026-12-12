@@ -650,6 +650,14 @@
       <translation>Percentual de zoom: definir um percentual de zoom exato</translation>
     </message>
     <message>
+      <source>Actual Size (100%)</source>
+      <translation>Tamanho real (100%)</translation>
+    </message>
+    <message>
+      <source>Actual size: draw the model at 100% zoom</source>
+      <translation>Tamanho real: desenhar o modelo com zoom de 100%</translation>
+    </message>
+    <message>
       <source>Zoom In</source>
       <translation>Ampliar</translation>
     </message>
@@ -4909,6 +4917,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Selecione primeiro uma elipse de hierarquia e depois use Zoom na hierarquia</translation>
     </message>
     <message>
+      <source>Zoom set to %1%</source>
+      <translation>Zoom definido como %1%</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md não encontrado</translation>
     </message>
@@ -8959,6 +8971,18 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Mean downtime change</source>
       <translation>Variação do tempo de inatividade médio</translation>
+    </message>
+    <message>
+      <source>Current canvas zoom. Activate for the zoom controls.</source>
+      <translation>Zoom atual da tela. Ative para acessar os controles de zoom.</translation>
+    </message>
+    <message>
+      <source>Zoom %1% — click for Fit, Actual Size, Zoom In/Out, Selection or an exact percentage</source>
+      <translation>Zoom %1% — clique para Ajustar, Tamanho real, Ampliar/Reduzir, Seleção ou um percentual exato</translation>
+    </message>
+    <message>
+      <source>Zoom %1%</source>
+      <translation>Zoom %1%</translation>
     </message>
     <message>
       <source>Type to search…</source>
