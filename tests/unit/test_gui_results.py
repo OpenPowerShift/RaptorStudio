@@ -273,6 +273,7 @@ def test_event_log_table_is_what_the_exporters_see(qapp):
     assert len(dock.event_log_table(visible_only=False)[1]) == 2
 
 
+@pytest.mark.perf
 def test_large_event_log_shows_without_freezing_and_filters_fast(qapp):
     """The tab used to build one widget item per line: 100k lines froze the
     UI for ~4 s and every filter keystroke cost 0.3-0.4 s. With a model,

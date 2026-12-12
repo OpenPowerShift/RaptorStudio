@@ -99,6 +99,7 @@ def test_a_multi_select_drag_records_each_moved_element(large_view):
     assert set(view._pos_overrides) == {("block", bid) for bid in bids}
 
 
+@pytest.mark.perf
 def test_a_single_drag_is_not_proportional_to_level_size(large_view):
     view = large_view
     item = next(iter(view._block_items.values()))
@@ -127,6 +128,7 @@ def test_a_drag_release_routes_a_handful_of_links(large_view, monkeypatch):
     assert 0 < len(set(map(id, calls))) < 40, len(calls)
 
 
+@pytest.mark.perf
 def test_a_drag_release_is_not_proportional_to_level_size(large_view):
     view = large_view
     bid = sorted(view._block_items)[7]

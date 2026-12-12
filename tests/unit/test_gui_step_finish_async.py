@@ -94,6 +94,7 @@ def _wait(qapp, cond, timeout=10.0):
     return cond()
 
 
+@pytest.mark.perf
 def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
                                                              monkeypatch):
     window._on_step()

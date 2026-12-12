@@ -127,6 +127,7 @@ def test_a_table_that_shrinks_below_the_threshold_closes_the_strip():
     assert not bar.is_shown()
 
 
+@pytest.mark.perf
 def test_filtering_30000_rows_is_fast():
     t = _table(30000, cols=4)
     bar = FilterBar.attach(t, raw_role=Qt.ItemDataRole.UserRole + 1)

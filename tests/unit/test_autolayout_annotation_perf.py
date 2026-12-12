@@ -47,6 +47,7 @@ def test_element_boxes_does_not_resolve_each_row(monkeypatch):
     assert not calls
 
 
+@pytest.mark.perf
 def test_auto_layout_on_a_small_level_is_fast_on_a_large_model(qapp):
     import time
     from raptor.gui.ui.diagram import DiagramView

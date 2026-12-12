@@ -50,6 +50,7 @@ def _two_blocks(w):
     return [bid for bid in sorted(w._diagram_dock.view.blocks) if bid != 0]
 
 
+@pytest.mark.perf
 def test_a_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     calls: list[int] = []
     monkeypatch.setattr(InspectorDock, "_populate_block",
@@ -109,6 +110,7 @@ def test_a_node_selection_cancels_the_queued_block_rebuild(window,
     assert calls == []
 
 
+@pytest.mark.perf
 def test_a_node_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     """A node's Inspector rebuild is heavier than a block's (its
     Dependency tab lists every block), so it takes the same debounce."""
