@@ -1181,6 +1181,16 @@
    "text": "Pause",
    "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
   },
+  "_pdf_manual_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "PDF Manual",
+   "tooltip": "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices"
+  },
   "_phases_action": {
    "checkable": false,
    "checked": false,
@@ -1685,7 +1695,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "State Legend",
-   "tooltip": "Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks"
+   "tooltip": "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it."
   },
   "_step_action": {
    "checkable": false,
@@ -1960,16 +1970,6 @@
    ],
    "text": "Selection",
    "tooltip": "Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)\n\nUnavailable: open or create a model first."
-  },
-  "_pdf_manual_action": {
-   "checkable": false,
-   "checked": false,
-   "context": 1,
-   "has_icon": true,
-   "has_menu": false,
-   "shortcuts": [],
-   "text": "PDF Manual",
-   "tooltip": "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices"
   }
  },
  "enabled": {
@@ -2086,6 +2086,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": false,
    "_pool_actions[RESOURCE_DATA]": false,
    "_pool_actions[SPARE_POOL_DATA]": false,
@@ -2158,8 +2159,7 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": false,
-   "_zoom_selection_action": false,
-   "_pdf_manual_action": true
+   "_zoom_selection_action": false
   },
   "after_load": {
    "_about_action": true,
@@ -2274,6 +2274,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": true,
    "_pool_actions[RESOURCE_DATA]": true,
    "_pool_actions[SPARE_POOL_DATA]": true,
@@ -2346,8 +2347,7 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": true,
-   "_zoom_selection_action": false,
-   "_pdf_manual_action": true
+   "_zoom_selection_action": false
   },
   "initial": {
    "_about_action": true,
@@ -2462,6 +2462,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": false,
    "_pool_actions[RESOURCE_DATA]": false,
    "_pool_actions[SPARE_POOL_DATA]": false,
@@ -2534,8 +2535,7 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": false,
-   "_zoom_selection_action": false,
-   "_pdf_manual_action": true
+   "_zoom_selection_action": false
   }
  },
  "ribbon": [

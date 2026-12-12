@@ -478,7 +478,7 @@ class LiveOverlayMixin:
                                   cap_data, model, phase)
         self._sync_state_legend()
 
-    # -- state colour legend (bottom-right of the viewport) ----------------
+    # -- state colour legend (along the bottom of the viewport) ------------
     def state_legend_enabled(self: DiagramView) -> bool:  # type: ignore[misc]
         """View > State colour legend (a view setting, default on)."""
         return bool(app_settings.get_bool("appearance/state_legend", True))

@@ -773,9 +773,11 @@ def show_preferences(win):
         "appearance/state_legend", True))
     _pref_row(
         app_form, "Canvas legend:", state_legend,
-        "While a Debug session, an animated run or Failure Effects View "
-        "colours the blocks, a key to the colours sits at the bottom right "
-        "of the canvas.", "app")
+        "While a Debug session, an animated run, or Failure Effects View "
+        "colours the elements, the state colour legend runs along the "
+        "bottom edge of the canvas, starting at the left. When the legend "
+        "would reach the minimap, the minimap moves up to stay clear of "
+        "it.", "app")
 
     from raptor.gui import i18n as _i18n
     language = QComboBox()

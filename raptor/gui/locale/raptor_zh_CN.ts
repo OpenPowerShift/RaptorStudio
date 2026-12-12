@@ -430,8 +430,8 @@
       <translation>状态图例</translation>
     </message>
     <message>
-      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
-      <translation>在调试会话、动画运行或故障影响视图为块着色时，显示或隐藏画布右下角的状态颜色图例</translation>
+      <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>在调试会话、动画运行或故障影响视图为元素着色时，显示或隐藏沿画布底边从左侧开始的状态颜色图例。当图例碰到小地图时，小地图上移以避开它。</translation>
     </message>
     <message>
       <source>Annotations</source>
@@ -3513,8 +3513,8 @@
       <translation>画布图例：</translation>
     </message>
     <message>
-      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
-      <translation>当调试会话、动画运行或故障影响视图为块着色时，画布右下角会显示颜色图例。</translation>
+      <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>当调试会话、动画运行或故障影响视图为元素着色时，状态颜色图例沿画布底边排列，从左侧开始。当图例碰到小地图时，小地图上移以避开它。</translation>
     </message>
     <message>
       <source>System language</source>

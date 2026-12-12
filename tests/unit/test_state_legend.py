@@ -1,6 +1,7 @@
 """The canvas state-colour legend: shown only while a Debug session or an
-animated run colours the blocks, read from the live colour table, pinned to
-the bottom-right of the viewport, never part of the scene."""
+animated run colours the blocks, read from the live colour table, along the
+bottom-left of the viewport and clear of the minimap, never part of the
+scene."""
 from __future__ import annotations
 
 import os
@@ -136,7 +137,7 @@ def test_entries_cover_block_and_unique_state_colours(win):
     assert view._state_legend.entries == entries
 
 
-def test_positioned_bottom_right_after_resize(qapp, win):
+def test_positioned_along_the_bottom_left_after_resize(qapp, win):
     view = win._diagram_dock.view
     view.update_live_states(view.blocks)
     for size in ((1000, 700), (700, 500)):
@@ -145,9 +146,164 @@ def test_positioned_bottom_right_after_resize(qapp, win):
         vp = view.viewport().geometry()
         g = view._state_legend.geometry()
         assert vp.contains(g)
-        assert vp.right() - g.right() <= 12
+        assert g.left() - vp.left() <= 12
         assert vp.bottom() - g.bottom() <= 12
-        assert g.left() > vp.center().x() - g.width()   # right-aligned
+        assert g.right() < vp.center().x() + g.width()   # left-aligned
+
+
+# -- clear of the navigation minimap -------------------------------------
+
+
+def _overflow_the_canvas(view, qapp) -> None:
+    """Zoom in until the diagram spills out of the canvas, so the minimap
+    comes on screen (it hides while everything fits)."""
+    view.zoom_by(4.0)
+    view._minimap._refresh()
+    qapp.processEvents()
+    assert view._minimap.isVisible()
+
+
+def _assert_clear_of_the_minimap(view) -> None:
+    """The legend runs along the bottom edge from the left; the minimap
+    lifts itself above the strip and stays inside the viewport."""
+    vp = view.viewport().geometry()
+    minimap, legend = view._minimap.geometry(), view._state_legend.geometry()
+    assert not minimap.intersects(legend), "the legend covers the minimap"
+    assert minimap.bottom() < legend.top()
+    assert vp.contains(legend)
+    assert legend.left() - vp.left() <= 12                 # left-aligned
+    assert vp.bottom() - legend.bottom() <= 12
+    assert vp.contains(minimap)
+
+
+def test_the_legend_and_minimap_do_not_meet_in_failure_effects_view(qapp, win):
+    """FEV colours the blocks, so it shows the legend along the bottom
+    edge, where the minimap used to be drawn over it."""
+    view = win._diagram_dock.view
+    view.set_fev_view_open(True)
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    assert _shown(view)
+    _assert_clear_of_the_minimap(view)
+
+
+def test_showing_the_legend_lifts_an_already_visible_minimap(qapp, win):
+    """Opening FEV (View > State colour legend takes the same path) on a
+    zoomed canvas shows the legend beside a minimap that is already up:
+    the lift must happen at once, not on the minimap's next poll."""
+    view = win._diagram_dock.view
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    assert not _shown(view)
+    corner_bottom = view._minimap.geometry().bottom()
+    view.set_fev_view_open(True)
+    qapp.processEvents()
+    assert _shown(view)
+    _assert_clear_of_the_minimap(view)
+    assert view._minimap.geometry().bottom() < corner_bottom
+
+
+def test_the_legend_and_minimap_do_not_meet_during_a_run(qapp, win):
+    """Same collision in an animated run or a Debug session."""
+    view = win._diagram_dock.view
+    view.update_live_states(view.blocks)
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    assert _shown(view)
+    _assert_clear_of_the_minimap(view)
+
+
+def test_a_minimap_that_appears_later_lifts_above_the_legend(qapp, win):
+    """The minimap shows and hides on its own poll while the legend stays
+    up, so it must step above the legend when it takes the corner."""
+    view = win._diagram_dock.view
+    view.set_fev_view_open(True)
+    qapp.processEvents()
+    assert _shown(view)
+    assert not view._minimap.isVisible()
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    _assert_clear_of_the_minimap(view)
+
+
+def test_the_minimap_returns_to_its_corner_when_the_legend_leaves(qapp, win):
+    view = win._diagram_dock.view
+    view.set_fev_view_open(True)
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    assert view._minimap.isVisible()
+    raised = view._minimap.geometry().bottom()
+    # The legend leaves while the minimap stays: ending the run, or View >
+    # State colour legend turned off mid-session.
+    view.set_fev_view_open(False)
+    view.clear_live_states()
+    qapp.processEvents()
+    assert not _shown(view)
+    vp = view.viewport().geometry()
+    g = view._minimap.geometry()
+    assert g.bottom() > raised
+    assert vp.bottom() - g.bottom() <= 12
+
+
+def test_a_wide_canvas_leaves_the_minimap_on_the_bottom_edge(qapp):
+    """With room beside the strip the minimap is not lifted: it stays in
+    its corner, on the same bottom edge as the legend."""
+    from raptor.core.fileio.rbds import load_rbds
+    from raptor.gui.ui.diagram import DiagramDock
+    from raptor.gui.ui.state_legend import StateLegend
+
+    dock = DiagramDock()
+    dock.resize(1600, 700)
+    dock.show()
+    view = dock.view
+    view.load_rbd(load_rbds(MODEL))
+    legend = view._state_legend = StateLegend(view)
+    legend.show()
+    view.scale(20, 20)
+    view._user_zoomed = True
+    view._minimap._refresh()
+    qapp.processEvents()
+    vp = view.viewport().geometry()
+    minimap, g = view._minimap.geometry(), legend.geometry()
+    assert view._minimap.isVisible()
+    assert g.right() < minimap.left()             # room between them
+    assert vp.bottom() - minimap.bottom() <= 12   # minimap in the corner
+    assert vp.bottom() - g.bottom() <= 12
+    dock.close()
+
+
+def test_the_stack_is_right_after_a_hidden_window_frame(qapp, win):
+    """A live frame while the window is not on screen still places the
+    overlays for the window that comes back."""
+    view = win._diagram_dock.view
+    view.set_fev_view_open(True)
+    _overflow_the_canvas(view, qapp)
+    qapp.processEvents()
+    win.hide()
+    qapp.processEvents()
+    view._state_legend.refresh()      # what a live frame does
+    win.show()
+    qapp.processEvents()
+    _assert_clear_of_the_minimap(view)
+
+
+def test_the_legend_keeps_the_bottom_edge_on_a_crowded_canvas(qapp, win):
+    """A canvas too short above the legend still shows it whole: the
+    minimap is pushed to the top edge rather than the legend moving."""
+    view = win._diagram_dock.view
+    view.set_fev_view_open(True)
+    qapp.processEvents()
+    legend, minimap = view._state_legend, view._minimap
+    vp = view.viewport().geometry()
+    # A legend tall enough to leave no room for the minimap above it, and
+    # reaching across the minimap's column as a wrapped legend does.
+    legend.setGeometry(vp.left() + 6, vp.top() + 6,
+                       vp.width() - 12, vp.height() - 12)
+    minimap.show()
+    minimap._reposition()
+    g = minimap.geometry()
+    assert vp.contains(g)
+    assert g.top() == vp.top() + 10
 
 
 def test_does_not_move_or_disappear_when_the_canvas_pans(qapp, win):
@@ -161,9 +317,12 @@ def test_does_not_move_or_disappear_when_the_canvas_pans(qapp, win):
         view.horizontalScrollBar().value() + 250)
     view.verticalScrollBar().setValue(
         view.verticalScrollBar().value() + 150)
+    assert legend.geometry() == before
+    # Zooming in can bring the minimap on screen, and it then lifts above
+    # the legend; the legend must still be shown whole, on the canvas.
     view.zoom_by(1.5)
     qapp.processEvents()
-    assert legend.geometry() == before
+    assert _shown(view)
     assert view.viewport().geometry().contains(legend.geometry())
 
 

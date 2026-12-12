@@ -3399,5 +3399,7 @@
   "Opened the PDF manual": "已打开 PDF 手册",
   "The PDF manual is not installed with this copy.": "此副本未安装 PDF 手册。",
   "PDF manual not found": "未找到 PDF 手册",
-  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "此 RAPTOR Studio 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。"
+  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "此 RAPTOR Studio 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。",
+  "While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "当调试会话、动画运行或故障影响视图为元素着色时，状态颜色图例沿画布底边排列，从左侧开始。当图例碰到小地图时，小地图上移以避开它。",
+  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "在调试会话、动画运行或故障影响视图为元素着色时，显示或隐藏沿画布底边从左侧开始的状态颜色图例。当图例碰到小地图时，小地图上移以避开它。"
 }
