@@ -10,6 +10,16 @@
    "text": "About",
    "tooltip": "About RAPTOR Studio \u2014 version, credits and licence"
   },
+  "_actual_size_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Actual Size (100%)",
+   "tooltip": "Actual size: draw the model at 100% zoom.\n\nUnavailable: open or create a model first."
+  },
   "_add_block_tool": {
    "checkable": true,
    "checked": false,
@@ -1955,6 +1965,7 @@
  "enabled": {
   "after_close": {
    "_about_action": true,
+   "_actual_size_action": false,
    "_add_block_tool": false,
    "_add_event_tool": false,
    "_add_hier_tool": false,
@@ -2141,6 +2152,7 @@
   },
   "after_load": {
    "_about_action": true,
+   "_actual_size_action": true,
    "_add_block_tool": true,
    "_add_event_tool": true,
    "_add_hier_tool": true,
@@ -2327,6 +2339,7 @@
   },
   "initial": {
    "_about_action": true,
+   "_actual_size_action": false,
    "_add_block_tool": false,
    "_add_event_tool": false,
    "_add_hier_tool": false,

@@ -590,6 +590,11 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         message, or a save/load progress bar and its file name -- they hide
         whole rather than being squeezed and cut. They come back as soon
         as the extra item is gone.
+
+        The zoom chip has a second placement for the same reason: below the
+        measured threshold (with `STATUS_BAR_MIN_WIDTH` as its floor) it
+        floats at the canvas's top-right, so the bar never has to choose
+        between the readouts and the zoom.
         """
         ro = getattr(self, "_readouts", None)
         if ro is None:
@@ -600,7 +605,44 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
             width = self.width()
         except RuntimeError:
             return
+        from raptor.gui.ui.zoom_chip import (
+            STATUS_BAR_MIN_WIDTH, STATUS_BAR_SAMPLE,
+        )
         bar = self._statusbar
+        model_open = getattr(self, "_rbd", None) is not None
+        status_zoom = getattr(self, "_zoom_chip", None)
+        canvas_zoom = getattr(self, "_canvas_zoom_chip", None)
+        # Reserve room for a full Loaded/Completed message as well as the
+        # readouts and the chip. On the bar's current font this is 1366 px
+        # at 100 % UI and grows with a 125/150 % interface, so the chip
+        # moves to the canvas before the readouts would be squeezed.
+        threshold = STATUS_BAR_MIN_WIDTH
+        if status_zoom is not None:
+            used = 0
+            for child in bar.children():
+                if (child is ro
+                        or child is status_zoom
+                        or child is getattr(self, "_run_clock", None)
+                        or not isinstance(child, QWidget)
+                        or child.isWindow()
+                        or not child.isVisibleTo(bar)):
+                    continue
+                used += child.sizeHint().width() + 6
+            reserve = bar.fontMetrics().horizontalAdvance(STATUS_BAR_SAMPLE)
+            clock = getattr(self, "_run_clock", None)
+            if clock is not None and clock.isVisibleTo(bar):
+                # The run clock outranks the status-bar placement: its
+                # mode cell needs the full width, so put the zoom on the
+                # canvas rather than elide the mode for the chip.
+                reserve = max(reserve, clock.sizeHint().width())
+            needed = (ro.sizeHint().width() + status_zoom.sizeHint().width()
+                      + reserve + used + 12)
+            threshold = max(threshold, needed)
+        use_canvas = width < threshold
+        if status_zoom is not None:
+            status_zoom.setVisible(model_open and not use_canvas)
+        if canvas_zoom is not None:
+            canvas_zoom.setVisible(model_open and use_canvas)
         temporary = bool(getattr(bar, "_temporary", False))
         allowed = width >= 1200 and not temporary
         # A running batch's clock comes first: when its numbers and

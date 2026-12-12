@@ -242,6 +242,11 @@ class FileIoMixin(_Base):
         self._bump_model_revision()      # no model: nothing to reuse
         self._rbd = None
         self._current_file = None
+        # The zoom readouts belong to the closed canvas.
+        for name in ("_zoom_chip", "_canvas_zoom_chip"):
+            zoom_chip = getattr(self, name, None)
+            if zoom_chip is not None:
+                zoom_chip.setVisible(False)
         self._reset_results_setting()
         # The history goes with the model: its commands hold rows that no
         # longer exist, so the browser must not offer a jump into them.

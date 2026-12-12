@@ -110,6 +110,23 @@ def _magnifier(p: QPainter, c: QColor):
     p.drawLine(28, 28, 40, 40)    # handle
 
 
+def zoom_icon(colour: str) -> QIcon:
+    """Magnifier alone: the status bar's zoom level (the value follows)."""
+    return _icon("zoom", colour, _magnifier)
+
+
+def actual_size_icon(colour: str) -> QIcon:
+    """A ``1:1`` glyph: draw the model at its native scale."""
+    def draw(p: QPainter, c: QColor):
+        font = QFont()
+        font.setPixelSize(28)
+        font.setBold(True)
+        p.setFont(font)
+        p.setPen(c)
+        p.drawText(QRectF(0, 0, 48, 48), Qt.AlignmentFlag.AlignCenter, "1:1")
+    return _icon("actual_size", colour, draw)
+
+
 def zoom_in_icon(colour: str) -> QIcon:
     def draw(p: QPainter, c: QColor):
         _magnifier(p, c)

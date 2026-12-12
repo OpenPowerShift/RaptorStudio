@@ -650,6 +650,14 @@
       <translation>缩放百分比：设置精确的缩放比例</translation>
     </message>
     <message>
+      <source>Actual Size (100%)</source>
+      <translation>实际大小 (100%)</translation>
+    </message>
+    <message>
+      <source>Actual size: draw the model at 100% zoom</source>
+      <translation>实际大小：以 100% 缩放显示模型</translation>
+    </message>
+    <message>
       <source>Zoom In</source>
       <translation>放大</translation>
     </message>
@@ -4909,6 +4917,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>请先选择层级椭圆，再使用“缩放到层级”</translation>
     </message>
     <message>
+      <source>Zoom set to %1%</source>
+      <translation>缩放已设为 %1%</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>未找到 KEYBOARD_SHORTCUTS.md</translation>
     </message>
@@ -8957,6 +8969,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Mean downtime change</source>
       <translation>平均停机时间变化</translation>
+    </message>
+    <message>
+      <source>Current canvas zoom. Activate for the zoom controls.</source>
+      <translation>当前画布缩放。激活以使用缩放控件。</translation>
+    </message>
+    <message>
+      <source>Zoom %1% — click for Fit, Actual Size, Zoom In/Out, Selection or an exact percentage</source>
+      <translation>缩放 %1% — 单击以使用适应窗口、实际大小、放大/缩小、选择或精确百分比</translation>
+    </message>
+    <message>
+      <source>Zoom %1%</source>
+      <translation>缩放 %1%</translation>
     </message>
     <message>
       <source>Type to search…</source>

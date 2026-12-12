@@ -650,6 +650,14 @@
       <translation>ズーム率：正確なズーム率を設定します</translation>
     </message>
     <message>
+      <source>Actual Size (100%)</source>
+      <translation>実際のサイズ (100%)</translation>
+    </message>
+    <message>
+      <source>Actual size: draw the model at 100% zoom</source>
+      <translation>実際のサイズ：モデルを 100% ズームで表示します</translation>
+    </message>
+    <message>
       <source>Zoom In</source>
       <translation>拡大</translation>
     </message>
@@ -4909,6 +4917,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>先に階層の楕円を選択してから、階層にズームしてください</translation>
     </message>
     <message>
+      <source>Zoom set to %1%</source>
+      <translation>ズームを %1% に設定しました</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md が見つかりません</translation>
     </message>
@@ -8959,6 +8971,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Mean downtime change</source>
       <translation>平均ダウンタイムの変化</translation>
+    </message>
+    <message>
+      <source>Current canvas zoom. Activate for the zoom controls.</source>
+      <translation>現在のキャンバスのズームです。有効にするとズーム操作が開きます。</translation>
+    </message>
+    <message>
+      <source>Zoom %1% — click for Fit, Actual Size, Zoom In/Out, Selection or an exact percentage</source>
+      <translation>ズーム %1% — クリックで全体表示、実際のサイズ、拡大/縮小、選択範囲、または正確なパーセント</translation>
+    </message>
+    <message>
+      <source>Zoom %1%</source>
+      <translation>ズーム %1%</translation>
     </message>
     <message>
       <source>Type to search…</source>

@@ -628,6 +628,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_show_zoom_percent",
         enabled_when="model_open"),
     CommandSpec(
+        id="arrange.actual_size",
+        attr="_actual_size_action",
+        text="Actual Size (100%)",
+        icon="actual_size_icon:accent",
+        tooltip="Actual size: draw the model at 100% zoom",
+        handler="_set_zoom_to",
+        args=(100,),
+        enabled_when="model_open"),
+    CommandSpec(
         id="arrange.zoom_in",
         attr="_zoom_in_action",
         text="Zoom In",

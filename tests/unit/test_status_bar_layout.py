@@ -181,6 +181,12 @@ def test_the_run_position_cell_is_sized_for_the_run_count(win):
 
 
 def test_the_mode_cell_reserves_room_but_grows_for_a_longer_mode(win):
+    # 1920, not 1600: the status bar also carries the zoom chip now, so
+    # on the wide DejaVu fallback 1600 can genuinely be short for a longer
+    # mode (the mode then elides, with the full words in its tooltip).
+    win.resize(1920, 900)
+    for _ in range(3):
+        QApplication.processEvents()
     win._start_run_eta()
     clock = win._run_clock
     # A mode within the reserved cell (sized for "Running (88 cores)")

@@ -817,6 +817,51 @@ def _build_stylesheet(c: dict) -> str:
     QStatusBar QLabel#StatusAccent {{
         color: {c['accent']};
     }}
+    /* The zoom level is a control, not a readout: same caption size and
+       weight as the labels, but it opens a menu. No resting chrome; the
+       hover fill matches the bar's own border shade in both themes. */
+    QStatusBar QToolButton#ZoomChip {{
+        padding: 0 6px;
+        font-weight: 600;
+        color: {c['status_text']};
+        background: transparent;
+        border: 1px solid transparent;
+    }}
+    QStatusBar QToolButton#ZoomChip:hover {{
+        /* `canvas`, not `border`: in the high-contrast themes the border
+           is the same colour as the text. */
+        background: {c['canvas']};
+        border-color: {c['border']};
+    }}
+    QStatusBar QToolButton#ZoomChip:pressed {{
+        background: {c['canvas']};
+    }}
+    QStatusBar QToolButton#ZoomChip:focus {{
+        border: 1px solid {c['accent']};
+        background: {_rgba(c['accent'], 0.12)};
+    }}
+    /* The narrow-window placement: a floating pill at the canvas's
+       top-right, so the status bar keeps its result readouts. */
+    QToolButton#CanvasZoomChip {{
+        padding: 2px 6px;
+        font-weight: 600;
+        color: {c['text']};
+        background: {c['surface']};
+        border: 1px solid {c['border']};
+        border-radius: 4px;
+    }}
+    QToolButton#CanvasZoomChip:hover {{
+        /* `group_header`, not `canvas`: in high-contrast mode canvas and
+           surface are the same colour, so the hover would vanish. */
+        background: {c['group_header']};
+    }}
+    QToolButton#CanvasZoomChip:pressed {{
+        background: {_rgba(c['accent'], 0.20)};
+    }}
+    QToolButton#CanvasZoomChip:focus {{
+        border: 1px solid {c['accent']};
+        background: {_rgba(c['accent'], 0.12)};
+    }}
     QStatusBar::item {{
         border: none;
     }}
