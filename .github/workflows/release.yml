@@ -612,7 +612,11 @@ jobs:
           mkdir -p "$mnt"
           hdiutil attach "$dmg" -nobrowse -mountpoint "$mnt" >/dev/null
           trap 'hdiutil detach "$mnt" >/dev/null || true' EXIT
-          out=$("$mnt/RAPTOR Studio.app/Contents/MacOS/raptor-studio" --version)
+          vf="$RUNNER_TEMP/raptor-version-macos.txt"
+          rm -f "$vf"
+          RAPTOR_VERSION_FILE="$vf" \
+            "$mnt/RAPTOR Studio.app/Contents/MacOS/raptor-studio" --version
+          out=$(cat "$vf")
           [ "$out" = "RAPTOR Studio $V" ] \
             || { echo "unexpected version: $out" >&2; exit 1; }
 
@@ -625,14 +629,22 @@ jobs:
           root="$RUNNER_TEMP/raptor-deb"
           rm -rf "$root"
           dpkg-deb -x "dist/raptor-studio-$V-linux-amd64.deb" "$root"
-          out=$("$root/usr/lib/raptor-studio/raptor-studio" --version)
+          vf="$RUNNER_TEMP/raptor-version-deb.txt"
+          rm -f "$vf"
+          RAPTOR_VERSION_FILE="$vf" \
+            "$root/usr/lib/raptor-studio/raptor-studio" --version
+          out=$(cat "$vf")
           [ "$out" = "RAPTOR Studio $V" ] \
             || { echo "deb: unexpected version: $out" >&2; exit 1; }
           app="$PWD/dist/raptor-studio-$V-linux-x86_64.AppImage"
           chmod +x "$app"
           rm -rf "$RUNNER_TEMP/squashfs-root"
           (cd "$RUNNER_TEMP" && "$app" --appimage-extract >/dev/null)
-          out=$("$RUNNER_TEMP/squashfs-root/usr/lib/raptor-studio/raptor-studio" --version)
+          vf="$RUNNER_TEMP/raptor-version-appimage.txt"
+          rm -f "$vf"
+          RAPTOR_VERSION_FILE="$vf" \
+            "$RUNNER_TEMP/squashfs-root/usr/lib/raptor-studio/raptor-studio" --version
+          out=$(cat "$vf")
           [ "$out" = "RAPTOR Studio $V" ] \
             || { echo "AppImage: unexpected version: $out" >&2; exit 1; }
 
