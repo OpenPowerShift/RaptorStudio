@@ -851,10 +851,12 @@ def _build_stylesheet(c: dict) -> str:
         border-radius: 4px;
     }}
     QToolButton#CanvasZoomChip:hover {{
-        background: {c['canvas']};
+        /* `group_header`, not `canvas`: in high-contrast mode canvas and
+           surface are the same colour, so the hover would vanish. */
+        background: {c['group_header']};
     }}
     QToolButton#CanvasZoomChip:pressed {{
-        background: {c['group_header']};
+        background: {_rgba(c['accent'], 0.20)};
     }}
     QToolButton#CanvasZoomChip:focus {{
         border: 1px solid {c['accent']};
