@@ -30,6 +30,9 @@ IDLE = AppState(model_open=True, has_file=True, valid=True)
 SYNC = AppState(model_open=True, has_file=True, valid=True, run="sync")
 BACKGROUND = AppState(model_open=True, has_file=True, valid=True,
                       run="background")
+CONTINUING = AppState(model_open=True, has_file=True, valid=True,
+                      run="sync", stepping=True, continuing=True,
+                      breakpoint_selected=True)
 
 
 class TestPredicates:
@@ -69,6 +72,11 @@ class TestPredicates:
         assert "open or create" in unmet_reason(
             "can_simulate", AppState(run="sync"))
 
+    def test_commands_disabled_by_continue_say_to_select_stop(self):
+        for name in ("stepping", "background_run", "jump_available",
+                     "can_continue_step"):
+            assert "select Stop" in unmet_reason(name, CONTINUING), name
+
 
 # -- the live window ---------------------------------------------------
 
@@ -94,16 +102,19 @@ def win(qapp):
     w.close()
 
 
-STEP_FAMILY = ("_step_action", "_step_next_time_action",
-               "_step_finish_action", "_step_multi_action",
-               "_run_to_action", "_terminate_action",
-               "_restart_step_action", "_fev_fail_action",
-               "_fev_repair_action")
+STEP_FAMILY = ("_step_action", "_step_continue_action",
+               "_step_next_time_action", "_step_finish_action",
+               "_step_multi_action", "_run_to_action",
+               "_terminate_action", "_restart_step_action",
+               "_fev_fail_action", "_fev_repair_action")
 #: They end or restart a stepped session, so they need one open.
 SESSION_ONLY = ("_step_finish_action", "_terminate_action",
                 "_restart_step_action")
-#: What can start or advance a session from idle.
-STEP_STARTERS = tuple(a for a in STEP_FAMILY if a not in SESSION_ONLY)
+#: What can start or advance a session from idle. Continue is a starter
+#: too, but needs a breakpoint, so it is asserted separately.
+STEP_STARTERS = tuple(a for a in STEP_FAMILY
+                      if a not in SESSION_ONLY
+                      and a != "_step_continue_action")
 
 
 def _enabled(win, *attrs):
@@ -113,6 +124,9 @@ def _enabled(win, *attrs):
 def test_idle_valid_model(win):
     assert all(_enabled(win, "_run_action",
                         *STEP_STARTERS).values())
+    # Continue needs a target in Pause when fails; with none it says so.
+    assert not win._step_continue_action.isEnabled()
+    assert "Pause when fails" in win._step_continue_action.toolTip()
     # With no stepped session there is nothing to finish, end or restart.
     assert not any(_enabled(win, *SESSION_ONLY).values())
     assert "press Step" in win._terminate_action.toolTip()
@@ -123,6 +137,28 @@ def test_idle_valid_model(win):
     assert not any(_enabled(win, "_fev_status_action", "_fev_erase_all_action",
                             "_fev_phase_next_action").values())
     assert not win._fev_log_btn.isEnabled()
+
+
+def test_continue_follows_the_breakpoint_choice(win):
+    combo = win._breakpoint_combo
+    assert not win._step_continue_action.isEnabled()
+    combo.setCurrentIndex(1)
+    assert win._step_continue_action.isEnabled()
+    assert "Unavailable" not in win._step_continue_action.toolTip()
+    combo.setCurrentIndex(0)
+    assert not win._step_continue_action.isEnabled()
+    assert "Pause when fails" in win._step_continue_action.toolTip()
+
+
+def test_commands_disabled_during_continue_say_to_select_stop(win):
+    win._commands.refresh(CONTINUING)
+    try:
+        for attr in ("_step_finish_action", "_terminate_action",
+                     "_restart_step_action", "_pause_action",
+                     "_jump_action", "_step_continue_action"):
+            assert "select Stop" in getattr(win, attr).toolTip(), attr
+    finally:
+        win._refresh_commands()
 
 
 def test_a_disabled_stop_and_pause_say_why(win):

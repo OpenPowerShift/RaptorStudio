@@ -826,6 +826,18 @@ def _skip_end(colour: str) -> QIcon:
     return _icon("jump", colour, draw)
 
 
+def continue_icon(colour: str) -> QIcon:
+    """Continue: a play triangle against a stop bar -- run at full speed
+    until the breakpoint (the bar) stops the stepped session."""
+    def draw(p: QPainter, c: QColor):
+        p.setBrush(c)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.drawPolygon(QPolygonF([QPointF(8, 8), QPointF(30, 24),
+                                 QPointF(8, 40)]))
+        p.drawRect(34, 8, 6, 32)
+    return _icon("continue", colour, draw)
+
+
 def next_time_icon(colour: str) -> QIcon:
     """Step-to-next-time (Shift+F6): chevron pointing at a time tick --
     the same chevron-plus-bar family as `_skip_end`, but the bar is a

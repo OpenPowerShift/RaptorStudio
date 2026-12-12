@@ -131,7 +131,7 @@ Link, Cost, Capacity, Importance measures) and recording are set in the
 *Run* panel
 
 |Debug
-|The step debugger (Step, Next Time, Finish, More Steps, Restart,
+|The step debugger (Step, Continue, Next Time, Finish, More Steps, Restart,
 Terminate); Failure Effects (fail / repair a component and watch the
 consequences) and phase stepping
 

@@ -850,6 +850,14 @@
       <translation>Avançar a simulação UM evento (F6) — observe os estados mudarem evento a evento</translation>
     </message>
     <message>
+      <source>Continue</source>
+      <translation>Continuar</translation>
+    </message>
+    <message>
+      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
+      <translation>Continuar em velocidade máxima até o bloco escolhido em Pausar ao falhar entrar em Repairing (ou até a execução terminar)</translation>
+    </message>
+    <message>
       <source>Next Time</source>
       <translation>Próximo instante</translation>
     </message>
@@ -988,6 +996,10 @@
     <message>
       <source>Stop</source>
       <translation>Parar</translation>
+    </message>
+    <message>
+      <source>Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event</source>
+      <translation>Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual</translation>
     </message>
     <message>
       <source>Jump</source>
@@ -2023,6 +2035,10 @@
     <message>
       <source>Resume</source>
       <translation>Retomar</translation>
+    </message>
+    <message>
+      <source>Stop requested — pausing Continue after the current event…</source>
+      <translation>Parada solicitada — pausando Continuar após o evento atual…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -6607,6 +6623,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Aguarde a exportação terminar antes de fechar</translation>
     </message>
     <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>Parando Continuar — pausando antes de fechar…</translation>
+    </message>
+    <message>
       <source>Simulation running</source>
       <translation>Simulação em execução</translation>
     </message>
@@ -7935,12 +7955,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Sem ponto de interrupção</translation>
     </message>
     <message>
-      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>Ponto de interrupção: Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
+      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>Ponto de interrupção: Continuar, Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
     </message>
     <message>
-      <source>Pause when block fails</source>
-      <translation>Pausar quando o bloco falhar</translation>
+      <source>Pause when fails</source>
+      <translation>Pausar ao falhar</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8077,10 +8097,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Multi-step events</source>
       <translation>Eventos de passo múltiplo</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>Pausar ao falhar</translation>
     </message>
     <message>
       <source>Links</source>
@@ -8671,6 +8687,18 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Step Failed</source>
       <translation>Falha no passo</translation>
+    </message>
+    <message>
+      <source>Continue Failed</source>
+      <translation>Falha ao continuar</translation>
+    </message>
+    <message>
+      <source>Continue discarded — the model changed</source>
+      <translation>Continuar descartado — o modelo foi alterado</translation>
+    </message>
+    <message>
+      <source>Continue failed — see the message above</source>
+      <translation>Falha ao continuar — veja a mensagem acima</translation>
     </message>
     <message>
       <source>Jump Failed</source>

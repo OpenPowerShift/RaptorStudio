@@ -61,8 +61,10 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "sim.compare": "O",
     },
     "Debug": {
-        "sim.step": "S", "sim.step_next_time": "N", "sim.step_finish": "F",
-        "sim.restart_step": "R", "sim.terminate": "T",
+        "sim.step": "S", "sim.step_continue": "C",
+        "sim.step_next_time": "N", "sim.step_finish": "F",
+        "sim.restart_step": "R", "sim.stop_run": "O",
+        "sim.terminate": "T",
         "view.focus_event": "E", "analyse.fev_view": "V",
         "analyse.fev_fail": "A", "analyse.fev_repair": "P",
         "analyse.fev_status": "U", "analyse.fev_erase_phase": "H",

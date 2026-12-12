@@ -228,6 +228,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: Terminate finalize worker poll (ms). Short enough that results
     #: appear as soon as the worker finishes, long enough not to spin.
     _STEP_FINALIZE_POLL_MS = 50
+    #: Continue worker poll (ms): refreshes the status-bar clock while the
+    #: worker advances the stepped session to the breakpoint.
+    _STEP_CONTINUE_POLL_MS = 100
     #: the stepping session, the background-run thread and its last progress/bar keys (None when idle)
     _bg_thread: Any = None
     _bg_last_progress: Any = None
@@ -237,6 +240,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: cross-thread Qt calls), plus the thread itself.
     _step_finalize_state: Any = None
     _step_finalize_thread: Any = None
+    #: A Continue running on a worker thread: plain state dict plus the
+    #: thread, polled by `_step_continue_timer` (no cross-thread Qt calls).
+    _step_continue_state: Any = None
+    _step_continue_thread: Any = None
+    #: True while `_step_continue_poll_tick` is painting the result; the
+    #: commands stay locked until the paint has finished.
+    _step_continue_presenting: bool = False
     #: The background worker has finished its baseline and is now spending
     #: the user's time on importance variants. The baseline has already
     #: been put on screen once (`_bg_baseline_presented`), so the poll must
@@ -301,6 +311,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._step_finalize_timer.setInterval(self._STEP_FINALIZE_POLL_MS)
         self._step_finalize_timer.timeout.connect(
             self._step_finalize_poll_tick)
+        # Continue runs a stepped session on a worker thread until the
+        # breakpoint fires. The worker only writes a plain state dict;
+        # this timer reads it on the GUI thread.
+        self._step_continue_timer = QTimer(self)
+        self._step_continue_timer.setInterval(self._STEP_CONTINUE_POLL_MS)
+        self._step_continue_timer.timeout.connect(
+            self._step_continue_poll_tick)
         # Canvas selection -> Inspector rebuild is debounced (see
         # `_on_canvas_block_selected`): one rebuild for a burst of clicks.
         self._pending_block_selection: int | None = None
@@ -806,6 +823,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             fev_active=getattr(self, "_fev", None) is not None,
             fev_phased=bool(getattr(getattr(self, "_fev", None), "phased", False)),
             step_next_run=bool(getattr(getattr(self, "_step_session", None), "has_next_run", False)),
+            breakpoint_selected=bool(
+                getattr(self, "_breakpoint_combo", None) is not None
+                and self._breakpoint_combo.currentData() is not None),
+            continuing=(getattr(self, "_step_continue_state", None) is not None
+                        or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
             stepping=getattr(self, "_step_session", None) is not None,
             has_results=bool(getattr(self, "_results", None)
@@ -1986,7 +2008,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         when consumed. During a run: background runs pause on the first
         Esc and stop on the second (only the background path has a pause
         concept -- a synchronous run's `_sync_stop` is a one-way abort,
-        so Esc stops directly); stepped sessions stop too. With no run
+        so Esc stops directly); a Continue pauses, and a paused stepped
+        session is left alone. With no run
         active: False -- the focused widget's own Esc semantics (canvas
         tool-cancel, annotation-edit exit) take over via the re-dispatch;
         a stepped session is left alone (Terminate ends it)."""
@@ -3276,6 +3299,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._on_fev_log_close()
         if getattr(self, "_fev_status_dialog", None) is not None:
             cast(Any, self)._fev_status_dialog.close()
+        if getattr(self, "_step_continue_state", None) is not None:
+            # The worker owns the session until it sees the stop flag; its
+            # poll ends the session afterwards.
+            self._discard_step_continue("Continue stopped — model edited")
+            return
         # A Terminate finalize may still be running; its results are for
         # the session being discarded, so drop them and let the worker
         # finish on its own.
@@ -4408,6 +4436,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._canvas_room_timer.stop()
             self._inspector_select_timer.stop()
             self._step_finalize_timer.stop()
+            self._step_continue_timer.stop()
             self._close_report_streams()
             # Clean exit: drop the crash-recovery copy so it isn't
             # offered as a "crash" on the next launch.
@@ -4440,6 +4469,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         note, which read as the window ignoring the click (and in Qt 6 it
         also cancels Quit)."""
         from raptor.gui.ui.dialogs import question_box
+        if getattr(self, "_step_continue_state", None) is not None:
+            # Pause, do not discard: the unsaved-changes prompt may still
+            # be cancelled, and the user should get the stepped position
+            # back rather than lose it. If the close goes ahead, the
+            # window and session go with it.
+            state = self._step_continue_state
+            state["stop_ev"].set()
+            self._statusbar.showMessage(
+                "Stopping Continue — pausing before close…", 6000)
+            # 15 s is a safety valve, as for a finalize: if an event takes
+            # longer, the window may still close and the daemon worker
+            # runs on an orphaned session without touching Qt.
+            self._wait_step_continue(15.0)
+            return True
         finalize = getattr(self, "_step_finalize_state", None)
         if finalize is not None:
             # Closing discards the in-flight finalize: its results cannot

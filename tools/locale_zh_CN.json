@@ -3403,5 +3403,15 @@
   "PDF manual not found": "未找到 PDF 手册",
   "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "此 RAPTOR Studio 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。",
   "While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "当调试会话、动画运行或故障影响视图为元素着色时，状态颜色图例沿画布底边排列，从左侧开始。当图例碰到小地图时，小地图上移以避开它。",
-  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "在调试会话、动画运行或故障影响视图为元素着色时，显示或隐藏沿画布底边从左侧开始的状态颜色图例。当图例碰到小地图时，小地图上移以避开它。"
+  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "在调试会话、动画运行或故障影响视图为元素着色时，显示或隐藏沿画布底边从左侧开始的状态颜色图例。当图例碰到小地图时，小地图上移以避开它。",
+  "Continue": "继续",
+  "choose a block in Pause when fails first": "请先在“故障时暂停”中选择一个块",
+  "Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early": "断点：“继续”、“单步”、“下次时间”和“更多单步”在所选块发生故障（进入 Repairing）时立即停止。无断点：它们从不提前停止",
+  "Stop requested — pausing Continue after the current event…": "已请求停止 — 正在当前事件后暂停“继续”…",
+  "Continue Failed": "继续失败",
+  "Continue failed — see the message above": "继续失败 — 请查看上方的消息",
+  "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "全速继续，直到“故障时暂停”中所选的块进入 Repairing（或运行结束）",
+  "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话",
+  "Stopping Continue — pausing before close…": "正在停止“继续” — 关闭前暂停…",
+  "Continue discarded — the model changed": "“继续”已丢弃 — 模型已更改"
 }

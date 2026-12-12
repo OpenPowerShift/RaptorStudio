@@ -452,17 +452,24 @@ class RibbonBuilders(_Base):
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self._breakpoint_combo.setMinimumContentsLength(10)
         self._breakpoint_combo.setToolTip(
-            "Breakpoint: Step, Next Time and More Steps stop as soon as the "
-            "chosen block fails (enters Repairing). No breakpoint: they "
-            "never stop early")
-        self._breakpoint_combo.setAccessibleName("Pause when block fails")
+            "Breakpoint: Continue, Step, Next Time and More Steps stop as "
+            "soon as the chosen block fails (enters Repairing). No "
+            "breakpoint: they never stop early")
+        self._breakpoint_combo.setAccessibleName("Pause when fails")
         group.add_widget(_labeled_box("Pause when fails",
                                       self._breakpoint_combo, 116))
+        self._breakpoint_combo.currentIndexChanged.connect(
+            self._on_breakpoint_changed)
 
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)
         self._run_to_time_spin.valueChanged.connect(self._sync_step_menu_text)
         self._sync_step_menu_text()
+
+    def _on_breakpoint_changed(self, *_args) -> None:
+        """Choosing or clearing Pause when fails changes whether
+        Continue has a target."""
+        self._refresh_commands(only={"can_continue_step"})
 
     def _sync_step_menu_text(self, *_args) -> None:
         """'Multi (10 events)…', 'Run to 100 hours…': the menu items say
