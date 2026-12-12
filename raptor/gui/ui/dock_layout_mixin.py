@@ -590,6 +590,10 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         message, or a save/load progress bar and its file name -- they hide
         whole rather than being squeezed and cut. They come back as soon
         as the extra item is gone.
+
+        The zoom chip has a second placement for the same reason: below
+        `STATUS_BAR_MIN_WIDTH` it floats at the canvas's bottom-left, so
+        the bar never has to choose between the readouts and the zoom.
         """
         ro = getattr(self, "_readouts", None)
         if ro is None:
@@ -600,6 +604,15 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
             width = self.width()
         except RuntimeError:
             return
+        from raptor.gui.ui.zoom_chip import STATUS_BAR_MIN_WIDTH
+        model_open = getattr(self, "_rbd", None) is not None
+        use_canvas = width < STATUS_BAR_MIN_WIDTH
+        status_zoom = getattr(self, "_zoom_chip", None)
+        canvas_zoom = getattr(self, "_canvas_zoom_chip", None)
+        if status_zoom is not None:
+            status_zoom.setVisible(model_open and not use_canvas)
+        if canvas_zoom is not None:
+            canvas_zoom.setVisible(model_open and use_canvas)
         bar = self._statusbar
         temporary = bool(getattr(bar, "_temporary", False))
         allowed = width >= 1200 and not temporary

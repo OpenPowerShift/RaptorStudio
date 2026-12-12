@@ -828,11 +828,37 @@ def _build_stylesheet(c: dict) -> str:
         border: 1px solid transparent;
     }}
     QStatusBar QToolButton#ZoomChip:hover {{
-        background: {c['border']};
+        /* `canvas`, not `border`: in the high-contrast themes the border
+           is the same colour as the text. */
+        background: {c['canvas']};
         border-color: {c['border']};
     }}
     QStatusBar QToolButton#ZoomChip:pressed {{
-        background: {c['border']};
+        background: {c['canvas']};
+    }}
+    QStatusBar QToolButton#ZoomChip:focus {{
+        border: 1px solid {c['accent']};
+        background: {_rgba(c['accent'], 0.12)};
+    }}
+    /* The narrow-window placement: a floating pill at the canvas's
+       bottom-left, so the status bar keeps its result readouts. */
+    QToolButton#CanvasZoomChip {{
+        padding: 2px 6px;
+        font-weight: 600;
+        color: {c['text']};
+        background: {c['surface']};
+        border: 1px solid {c['border']};
+        border-radius: 4px;
+    }}
+    QToolButton#CanvasZoomChip:hover {{
+        background: {c['canvas']};
+    }}
+    QToolButton#CanvasZoomChip:pressed {{
+        background: {c['group_header']};
+    }}
+    QToolButton#CanvasZoomChip:focus {{
+        border: 1px solid {c['accent']};
+        background: {_rgba(c['accent'], 0.12)};
     }}
     QStatusBar::item {{
         border: none;

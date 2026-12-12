@@ -6,8 +6,9 @@ Two changes:
 
 1. **File ▸ New** no longer opens a model stretched across Raptor's
    whole 150-unit canvas.
-2. The canvas **zoom level** is on screen in the status bar, as a
-   clickable chip that also holds the zoom controls.
+2. The canvas **zoom level** is always on screen: in the status bar at
+   wide widths, and as a canvas-corner chip below 1366 px, so it never
+   takes the result readouts off the status bar.
 
 ## 1. A blank model was spaced out
 
@@ -46,86 +47,81 @@ screen. Four placements were considered.
 Small (about 50 px) and quiet, but it looks like another statistic, has
 no affordance, and cannot be used to change the zoom. Rejected.
 
-### Option B — magnifier chip with a zoom menu (recommended)
+### Option B — magnifier chip with a zoom menu
 
 ![Zoom chip, light](03-status-chip-light.png)
 ![Zoom chip, dark](06-status-chip-dark.png)
 
-`🔍 179% ▾` sits at the far right of the status bar, after the cores
-readout. The value is the control: clicking it opens the same zoom
-commands as the View ribbon.
+A `🔍 179% ▾` chip at the far right of the status bar, after cores. The
+value is the control: clicking it opens the same zoom commands as the
+View ribbon.
 
 ![Zoom menu](08-zoom-menu.png)
-
-- 79 px wide. The cell is reserved for four digits (`9999%`) so neither
-  the arrow nor anything to its left moves as the number grows; a
-  five-digit zoom grows the chip instead of clipping the number.
-  Tabular figures keep the digits in place.
-- Follows every zoom path: wheel, Ctrl+= / Ctrl+-, Fit, Actual Size,
-  Zoom to Selection / Hierarchy, Zoom Percent, entering/leaving a
-  hierarchy, an automatic fit on open and a window resize.
-- Hidden with no model open.
-- Accessible name carries the percentage; the tooltip explains the
-  menu; the icon is repainted from the active theme.
-  [Full dark window](07-blank-after-dark.png).
-
-Code: `raptor/gui/ui/zoom_chip.py`,
-`DiagramView.zoom_changed` + `_notify_zoom` in
-`diagram_zoom_mixin.py` / `diagram.py`, the menu in
-`find_zoom_mixin.py`, and the bar entry in `main_window.py`.
 
 ### Option C — `− 179% +` stepper
 
 ![Zoom stepper](10-option-stepper.png)
 
 Direct adjustment, but about 110 px wide, duplicates Ctrl+wheel, and
-the 21 px bar makes small click targets. It always costs the readouts
-their room at 1280. Rejected.
+the 21 px bar makes small click targets. Rejected.
 
-### Option D — canvas corner pill
+### Option D — canvas-corner chip
 
-![Canvas corner zoom](11-option-canvas-corner.png)
+![Canvas corner zoom, light](11-option-canvas-corner.png)
+![Canvas corner zoom, dark](12-canvas-chip-dark.png)
 
-A 70 x 24 px pill at the canvas's bottom-left. It has no status-bar
-cost and sits beside the thing it describes. It does cover canvas
-pixels, and the bottom-right already carries the minimap and the state
-legend. It is the fallback if the status bar must never give anything
-up.
+A floating `🔍 112% ▾` at the canvas's top-right. It has no status-bar
+cost and sits beside the thing it describes. It covers a little canvas
+pixel area; the bottom-right already carries the minimap and the state
+legend, so the top corner stays clear of both.
 
-## Do we have space for it?
+### Recommendation: B at wide widths, D below 1366 px
+
+The status bar is the natural home while there is room, and it is the
+most consistent with units/cores/overlays. Below `STATUS_BAR_MIN_WIDTH`
+(1366 px), a full Loaded/Completed message plus the live readouts leaves
+no 79 px for the chip; the bar used to choose between squeezing the
+message and hiding the readouts. Putting the same chip at the canvas's
+top-right keeps **both** the zoom and the result readouts visible. The
+two chips share one set of commands, one percentage and one theme
+callback; only one is visible at a time.
 
 At 1600 x 900 the status bar's permanent items are the validation
-badge, units, cores, the new zoom chip (79 px) and the size grip. With
-the load message showing:
+badge, units, cores, the zoom chip (79 px) and the size grip. With the
+load message showing:
 
-| Window width | Total incl. message + readouts | Outcome |
-|---|---|---|
-| 1600 | 1,321 px | visible, 279 px spare |
-| 1440 | 1,321 px | visible, 119 px spare |
-| 1366 | 1,321 px | visible, 45 px spare |
-| 1280 | 1,321 px | **readouts step aside** (41 px short) |
+| Window width | Placement | Total incl. message + readouts | Outcome |
+|---|---|---|---|
+| 1600 | status bar | 1,321 px | both visible, 279 px spare |
+| 1440 | status bar | 1,321 px | both visible, 119 px spare |
+| 1366 | status bar | 1,321 px | both visible, 45 px spare |
+| 1280 | canvas | 1,242 px | readouts visible, 38 px spare; zoom on the canvas |
 
-At 1280 the bar is 41 px short *while a full-sentence message is
-showing*. The status bar already has one designed give-way item: the
-live readouts hide whole rather than be squeezed, and come back when
-the message clears (the Results panel has the same numbers). On a new
-model they are all `—`, so nothing is lost; after a run the message is
-cleared and both fit (1,023 px used at 1280). See
-[with the message](04-status-chip-1280-message.png) and
-[with it cleared](05-status-chip-1280-free.png).
+At 1280 with the message cleared the bar uses 1,023 px, but the chip
+still stays on the canvas: the breakpoint is fixed, so it does not hop
+between places as messages come and go. See the
+[1280 window](04-status-chip-1280-canvas.png) and the
+[bar without the chip](05-status-chip-1280-bar.png).
 
-If the readouts must never step aside, Option D is the zero-cost
-alternative; a responsive mix (B at ≥1366, D below) is possible but
-adds a second place to look.
+The chip is hidden with no model, follows light/dark and UI scale,
+reserves one cell for four digits, reports that cell through `sizeHint`
+(the bar's fit code measures it), and carries an accessible name,
+description and tooltip. The status chip's hover fill uses `canvas` (not
+`border`, which is the text colour in the high-contrast themes), and both
+placements have an explicit accent focus ring.
 
 ## Tests
 
-- `tests/unit/test_zoom_status.py`: the chip follows every zoom path;
-  one width from 9 % to 1000 %; the menu mirrors the View commands;
-  Actual Size and Fit work; the chip leaves with the model; at 1280 the
-  chip and readouts share the bar when it is free; a blank model opens
-  at ≥ 100 % with compact content.
+- `tests/unit/test_zoom_status.py`: both chips follow every zoom path;
+  one width from 9 % to 1000 %; the reported `sizeHint` matches the
+  occupied cell; both menus mirror the View commands; Actual Size and
+  Fit work; wide uses the status bar and narrow uses the canvas; the
+  canvas chip sits in the top-right; a long Loaded message does not
+  take the readouts at 1280; the chips leave with the model; a blank
+  model opens at ≥ 100 % with compact content.
 - `tests/unit/test_new_model_template.py`: compact, centred, and the
   same as Auto Layout would produce.
 - `tests/unit/test_status_bar_layout.py` still passes: the readouts are
   either full width or hidden, never squeezed.
+- `tests/unit/test_command_table.py` passes with Actual Size in the
+  command registry (menu-only, like other off-ribbon commands).

@@ -56,10 +56,8 @@ class ZoomMixin(_Base):
         def enter_level(self, hier_id: int) -> Any: ...
 
     def _notify_zoom(self) -> None:
-        """Tell the window the canvas percentage changed (status-bar chip)."""
-        signal = getattr(self, "zoom_changed", None)
-        if signal is not None:
-            signal.emit(self.zoom_percent())
+        """Tell the window the canvas percentage changed (zoom chips)."""
+        self.zoom_changed.emit(self.zoom_percent())
 
     def zoom_by(self, factor: float):
         """Multiplicative zoom, clamped only at the extreme ends."""
