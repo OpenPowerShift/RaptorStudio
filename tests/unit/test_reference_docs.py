@@ -25,9 +25,13 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QEvent, QObject, Qt  # noqa: E402
-from PySide6.QtGui import QKeyEvent  # noqa: E402
-from PySide6.QtWidgets import QApplication, QDialog, QMainWindow  # noqa: E402
+from PySide6.QtWidgets import (  # noqa: E402
+    QApplication,
+    QDialog,
+    QDockWidget,
+    QMainWindow,
+    QWidget,
+)
 
 from raptor.gui.ui import context_help, help_targets  # noqa: E402
 
@@ -270,6 +274,8 @@ def test_f1_in_a_modeless_dialog_opens_its_section():
     dialog.show()
     dialog.activateWindow()
     app.processEvents()
+    from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
+    ensure_context_help_shortcut(dialog)
     QTest.keyClick(dialog, Qt.Key.Key_F1)
     app.processEvents()
     assert opened == [(help_targets.DIALOGS, "dialog-preferences")]
@@ -318,47 +324,63 @@ def test_resolve_widget_and_dialog_tolerate_objects_without_titles():
     assert context_help.resolve_dialog(_BareWidget()) is None
 
 
-def test_the_f1_filter_accepts_only_f1_key_presses(monkeypatch):
-    from raptor.gui.ui.context_help_qt import _ContextHelpFilter
+def test_each_surface_gets_one_f1_shortcut():
+    from PySide6.QtGui import QShortcut
+
+    from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
 
     app = QApplication.instance() or QApplication([])
-    filt = _ContextHelpFilter()
-    opened: list[bool] = []
-    monkeypatch.setattr(filt, "_open", lambda: opened.append(True))
+    window = QMainWindow()
+    dialog = QDialog(window)
+    first = ensure_context_help_shortcut(dialog)
+    second = ensure_context_help_shortcut(dialog)
+    assert first is second
+    assert isinstance(first, QShortcut)
+    assert dialog.findChildren(QShortcut, "ContextHelpF1") == [first]
 
-    press = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_F1,
-                      Qt.KeyboardModifier.NoModifier)
-    assert filt.eventFilter(QObject(), press) is True
-    assert opened
-
-    other = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_A,
-                      Qt.KeyboardModifier.NoModifier)
-    assert filt.eventFilter(QObject(), other) is False
-
-    release = QKeyEvent(QEvent.Type.KeyRelease, Qt.Key.Key_F1,
-                        Qt.KeyboardModifier.NoModifier)
-    assert filt.eventFilter(QObject(), release) is False
+    dock = QDockWidget("Results", window)
+    child = QWidget(dock)
+    dock_shortcut = ensure_context_help_shortcut(child)
+    assert isinstance(dock_shortcut, QShortcut)
+    assert dock_shortcut.parent() is dock
     app.processEvents()
+    dialog.deleteLater()
+    dock.deleteLater()
+    window.deleteLater()
 
 
-def test_the_f1_filter_falls_back_to_a_live_model_window(monkeypatch):
-    from raptor.gui import open_models
-    from raptor.gui.ui.context_help_qt import _ContextHelpFilter
+def test_the_focus_hook_installs_a_shortcut_on_the_focused_dialog():
+    from raptor.gui.ui.context_help_qt import (
+        _surface,
+        ensure_context_help_shortcut,
+    )
 
     app = QApplication.instance() or QApplication([])
-    filt = _ContextHelpFilter()
+    window = QMainWindow()
+    dialog = QDialog(window)
+    child = QWidget(dialog)
+    assert _surface(child) is dialog
+    shortcut = ensure_context_help_shortcut(child)
+    assert shortcut is not None and shortcut.parent() is dialog
+    app.processEvents()
+    dialog.deleteLater()
+    window.deleteLater()
+
+
+def test_f1_shortcut_falls_back_to_a_live_model_window(monkeypatch):
+    from raptor.gui import open_models
+    from raptor.gui.ui.context_help_qt import _open_for
+
+    app = QApplication.instance() or QApplication([])
     calls: list[str] = []
-    fake = type("FakeWindow", (), {"_open_context_help": lambda self: calls.append("open")})()
-    monkeypatch.setattr(QApplication, "activeModalWidget",
-                        staticmethod(lambda: None))
-    monkeypatch.setattr(QApplication, "activeWindow",
-                        staticmethod(lambda: None))
-    monkeypatch.setattr(QApplication, "focusWidget",
-                        staticmethod(lambda: None))
+    fake = type("FakeWindow", (), {
+        "_open_context_help": lambda self: calls.append("open")})()
+    surface = QWidget()
     monkeypatch.setattr(open_models, "windows", lambda: [fake])
-    filt._open()
+    _open_for(surface)
     assert calls == ["open"]
     app.processEvents()
+    surface.deleteLater()
 
 
 def test_host_window_walks_parents_and_stops_on_a_cycle():

@@ -49,6 +49,8 @@ def open_dialog_help(dlg: QWidget) -> None:
 
 def help_button(dlg: QWidget) -> QPushButton:
     """A "Help" button that opens *dlg*'s documentation section."""
+    from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
+    ensure_context_help_shortcut(dlg)
     button = QPushButton("Help")
     button.setObjectName("DialogHelpButton")
     button.setToolTip("Open the help for this dialog (F1 does the same)")

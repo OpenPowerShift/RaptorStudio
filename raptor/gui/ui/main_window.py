@@ -393,12 +393,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                          if not a.shortcut().isEmpty()])
 
         # F1 = context help: jump from the focused dock, dialog or ribbon tab
-        # to its reference section. A process-wide event filter, not a
-        # QShortcut: WindowShortcut does not fire while a modeless dialog is
-        # active, and ApplicationShortcut would be ambiguous with two model
-        # windows (see context_help_qt.py).
-        from raptor.gui.ui.context_help_qt import install_context_help_filter
-        install_context_help_filter()
+        # to its reference section. A focus hook installs a window shortcut on
+        # the surface that owns focus; an application-wide event filter would
+        # see QtWebEngine's internal objects and segfault (#142).
+        from raptor.gui.ui.context_help_qt import install_context_help
+        install_context_help()
 
         # Alt+Up is the canvas fine-nudge chord. It cannot live on the
         # ribbon's Up button: a ribbon click must ALWAYS ascend, while the
