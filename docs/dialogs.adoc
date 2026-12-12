@@ -2565,28 +2565,35 @@ NOTE: The gap is measured from the same edge of each block, not from the visible
 === Run a command
 
 
-*Run a command* finds and runs any ribbon command by name. It also jumps to a named block, node or event. Press *Ctrl+Shift+P* or *Ctrl+K*.
+*Run a command* finds and runs any command by name. The dialog also locates a named block, node, or event. Press *Ctrl+Shift+P* or *Ctrl+K*.
 
 [cols="2,1,5",options="header"]
 |===
 |Control |Kind |What it does
 
 |Query field |text |Filters the list as you type. The placeholder is `Type a command, e.g. duplicate, check, export…`.
-|Results list |list |Matching commands, each with its keyboard shortcut on the right. Element rows show the element's name, then *Go to block*, *Go to node* or *Go to event*.
+|Results list |list |Lists the matching commands. A keyboard shortcut appears at the end of the row. A command that cannot run shows its reason in parentheses at the end of the row. Element rows show the element's name, then *Go to block*, *Go to node*, or *Go to event*. With an empty query, the rows are grouped under headings.
 |===
 
-There are no buttons. Press *Enter* to run the current row. *Up*, *Down*, *Page Up*, and *Page Down* move through the list while the cursor stays in the query field, so typing continues to filter. *Escape* closes the dialog.
+The dialog has no buttons. Press *Up*, *Down*, *Page Up*, or *Page Down* to move through the list. The selection skips headings and commands that cannot run. The cursor stays in the query field while you move, so typing continues to filter the list. Press *Escape* to close the dialog.
 
-A command row closes the dialog and then runs the command. An element row closes the dialog and locates the element on the current canvas level. RAPTOR Studio remembers the last twelve commands you ran, across sessions, and lists them first when the query is empty; among equally good matches, the most recent comes first.
+With an empty query, the dialog groups the list by area. If you have run commands from this list before, the *Recent commands* section is first. It lists up to twelve of the most recent commands you ran, including those from earlier sessions. Then the dialog shows one heading for each area where commands appear.
 
-A command that cannot run now stays in the list, disabled, with the reason in brackets and in its tooltip. The reason is the one the command itself gives, for example that no model is open.
+The *File* heading holds the file commands that do not appear on a ribbon page. Each ribbon page has its own heading: *Model*, *Arrange*, *Data*, *Simulate*, *Analyse*, *Debug*, *Results*, *View*, and *Help*. A command that appears on a ribbon page takes that page's heading. Every other command is grouped with the commands it belongs to. A recently used command appears only under *Recent commands*, not again in its area heading.
 
-If nothing matches, the list is empty. *Enter* then does nothing, and *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
+RAPTOR Studio sorts the commands in each area heading alphabetically. The *Recent commands* section lists its commands most recent first. When the current canvas level has a block, node, or event, *On this canvas* is last. It lists the blocks, nodes, and events at that level in alphabetical order.
 
-Press *F1* in the dialog to open this section. The dialog has no *Help*
-button because it has no buttons of its own.
+Typing a query replaces the headings with a single list in relevance order. The rows are not in area order while you search. When two commands match equally well, the most recently used command is first.
 
-NOTE: The query also matches the words in a command's identifier, so `export` or `validate` finds a command whose ribbon label adds a qualifier.
+Double-click a command row, or press *Enter*, to close the dialog and run the command. Double-click an element row, or press *Enter*, to close the dialog and locate the element on the current canvas level.
+
+A command that cannot run stays in the list, disabled, with the same reason in its tooltip. The reason is the one RAPTOR Studio shows for the command, for example that no model is open.
+
+If nothing matches, the list is empty. *Enter* does nothing. *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
+
+Press *F1* in the dialog to open this section. The dialog has no *Help* button because it has no buttons.
+
+NOTE: The query also matches the words in a command's identifier. For example, `export` finds *Save Bitmap* and `validate` finds *Issues*, although neither label contains the word you typed.
 
 *See also:* xref:reference:panels.adoc#panel-window[The main window and the ribbon], <<dialog-keyboard-shortcuts>>.
 
