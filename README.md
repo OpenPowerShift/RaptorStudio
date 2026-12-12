@@ -1,14 +1,14 @@
 # RAPTOR Studio
 
-An open-source reliability block diagram (RBD) simulator for Windows, macOS and Linux. Draw a diagram of parts that
+A source-available reliability block diagram (RBD) simulator for Windows, macOS and Linux. Draw a diagram of parts that
 can fail and be repaired, run thousands of simulated futures, and read availability, reliability, maintenance,
 spares and cost numbers like an engineer. Then let it tell you **what is driving the downtime, and which fix is worth
 making**, tested before you spend anything.
 
 ![RAPTOR Studio: draw a system, simulate it, see what drives the downtime, test a fix (animated tour of the application)](https://raw.githubusercontent.com/openpowershift/RaptorStudio/main/docs/readme/app-tour.gif)
 
-RAPTOR Studio carries on from Raptor 7, the simulator written at ARINC and released as open source by Booz Allen
-Hamilton. Its simulation engine was ported from Raptor 7's own source and checked, event by event, against what Raptor 7
+RAPTOR Studio carries on from Raptor 7, the simulator written at ARINC and released publicly under the Booz Allen
+Public License by Booz Allen Hamilton. Its simulation engine was ported from Raptor 7's own source and checked, event by event, against what Raptor 7
 itself writes, so the numbers are the ones reliability engineers already trust. Models made in Raptor 7 open here.
 Around that engine is a new application, a command line, and an AI-assistant server, and every analysis below works
 the same way in all three.
@@ -346,8 +346,8 @@ Directions under consideration — ideas, not commitments, in no fixed order:
 ## Licence & credits
 
 RAPTOR was originally created at ARINC (Chuck Carter, Steve Brown,
-Tony Malerich, Elizabeth Grimes) and released as open source by
-**Booz Allen Hamilton** — many thanks to BAH. RAPTOR-derived material
+Tony Malerich, Elizabeth Grimes) and released publicly under the Booz Allen
+Public License by **Booz Allen Hamilton** — many thanks to BAH. RAPTOR-derived material
 stays under the **Booz Allen Public License v1.0** (`LICENSE`); new
 code in this port is licensed under the **Apache License 2.0**
 (`LICENSES/Apache-2.0.txt`). See `NOTICE.md` for attribution details.

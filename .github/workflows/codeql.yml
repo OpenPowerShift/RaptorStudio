@@ -1,0 +1,54 @@
+name: CodeQL
+
+# Static security analysis for the Python application and the docs-site
+# JavaScript. Deliberately not triggered by pull requests: the regular PR
+# matrix already takes long enough, and CodeQL is a deep scan that is more
+# useful on main and on a schedule. Run it manually for a risky branch.
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, off the hour and away from the nightly test run.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.event_name == 'schedule' && 'weekly' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+permissions:
+  contents: read
+  actions: read
+  packages: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          languages: ${{ matrix.language }}
+          # Both languages are interpreted; no build step is needed.
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - legacy
+              - build
+              - docs/js/mathjax
+              - new_docs/site
+              - docs-site/build
+              - docs-site/node_modules
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          category: "/language:${{ matrix.language }}"

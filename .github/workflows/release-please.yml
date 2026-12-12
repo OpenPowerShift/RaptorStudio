@@ -30,7 +30,7 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - id: gate
@@ -82,7 +82,7 @@ jobs:
           echo "release-please run: $run"
       - id: rp
         if: steps.gate.outputs.run == 'true'
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
         with:
           # A release made with the default GITHUB_TOKEN does not trigger
           # release.yml, so set RELEASE_PLEASE_TOKEN (a fine-grained PAT or

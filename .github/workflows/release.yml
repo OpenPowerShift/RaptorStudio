@@ -51,7 +51,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Same Python/Qt/extras setup as every push job.
       - uses: ./.github/actions/setup-python-qt
         with:
@@ -78,7 +78,7 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Pandoc
         run: |
           # The runner image lists Microsoft's package repository, which we never
@@ -88,7 +88,7 @@ jobs:
             | xargs -0 -r sudo rm -f || true
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pandoc
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
           cache: npm
@@ -98,7 +98,7 @@ jobs:
       - name: Check coverage, navigation and links
         working-directory: docs-site
         run: npm run check
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: help-site
           path: new_docs/help-site.zip
@@ -117,11 +117,11 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: help-site
           path: new_docs
@@ -152,12 +152,12 @@ jobs:
           ls dist/raptor_studio-"$V"-py3-none-any.whl dist/raptor_studio_mcp-"$V"-py3-none-any.whl \
             || { echo "built version does not match tag $GITHUB_REF_NAME"; exit 1; }
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: "dist/*"
       # TestPyPI and PyPI get these exact files, so what was smoke-tested
       # is what is published.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
           path: dist/
@@ -184,7 +184,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
@@ -192,7 +192,7 @@ jobs:
       - name: Select this package's files
         run: mkdir upload && mv dist/${{ matrix.package }}-* upload/ && ls upload
       # `skip-existing` so a re-run after a later failure can still go on.
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
           packages-dir: upload/
@@ -207,8 +207,8 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
       - name: Install Qt runtime libraries
@@ -225,7 +225,7 @@ jobs:
             libxi6 libsm6 libice6 libharfbuzz-subset0 \
             libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: built/
@@ -266,7 +266,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
@@ -274,7 +274,7 @@ jobs:
         run: mkdir upload && mv dist/raptor_studio-* upload/ && ls upload
       # Safe here because these are the build's own files: a re-run after a
       # partial upload skips what is already there instead of failing.
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           packages-dir: upload/
           skip-existing: true
@@ -289,13 +289,13 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: dist
           path: dist/
       - name: Select this package's files
         run: mkdir upload && mv dist/raptor_studio_mcp-* upload/ && ls upload
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           packages-dir: upload/
           skip-existing: true
@@ -309,7 +309,7 @@ jobs:
       id-token: write      # GitHub OIDC login to the registry (no secret)
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # release-please bumps server.json and the companion package with
       # pyproject.toml; fail loudly if they ever disagree rather than
       # publish a mismatched listing.
@@ -368,7 +368,7 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.RELEASE_TAG }}
           fetch-depth: 0
@@ -377,11 +377,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: git checkout ${{ github.sha }} -- installer THIRD_PARTY_NOTICES.md
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: help-site
           path: new_docs
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
           cache: pip
@@ -461,6 +461,20 @@ jobs:
       - name: Build with PyInstaller
         run: pyinstaller installer/raptor.spec --noconfirm
 
+      - name: Generate SBOM for the bundled application
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          path: dist
+          format: cyclonedx-json
+          output-file: sbom-${{ matrix.platform }}.cdx.json
+          upload-artifact: false
+
+      - name: Attach the SBOM to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$RELEASE_TAG" "sbom-${{ matrix.platform }}.cdx.json" --clobber
+
       # ---- Windows: Inno Setup installer + portable zip --------------
       - name: Build Windows installer
         if: matrix.platform == 'windows'
@@ -532,6 +546,47 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool AppDir \
             "dist/raptor-studio-$V-linux-x86_64.AppImage"
 
+      # ---- Smoke-test the packaged application -----------------------
+      - name: Smoke-test the Windows installer
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $V = "${{ steps.ver.outputs.version }}"
+          $setup = "dist\raptor-studio-$V-windows-setup.exe"
+          $dir = Join-Path $env:RUNNER_TEMP "raptor-smoke"
+          $p = Start-Process -FilePath $setup -Wait -PassThru -ArgumentList `
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir"
+          if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
+          & (Join-Path $dir "raptor-studio.exe") --version
+          if ($LASTEXITCODE -ne 0) { throw "installed app exited $LASTEXITCODE" }
+
+      - name: Smoke-test the macOS DMG
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          dmg="dist/raptor-studio-$V-${{ matrix.platform }}.dmg"
+          mnt="$RUNNER_TEMP/raptor-dmg"
+          mkdir -p "$mnt"
+          hdiutil attach "$dmg" -nobrowse -mountpoint "$mnt" >/dev/null
+          trap 'hdiutil detach "$mnt" >/dev/null || true' EXIT
+          "$mnt/RAPTOR Studio.app/Contents/MacOS/raptor-studio" --version
+
+      - name: Smoke-test the Linux packages
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          root="$RUNNER_TEMP/raptor-deb"
+          rm -rf "$root"
+          dpkg-deb -x "dist/raptor-studio-$V-linux-amd64.deb" "$root"
+          "$root/usr/lib/raptor-studio/raptor-studio" --version
+          app="$PWD/dist/raptor-studio-$V-linux-x86_64.AppImage"
+          chmod +x "$app"
+          rm -rf "$RUNNER_TEMP/squashfs-root"
+          (cd "$RUNNER_TEMP" && "$app" --appimage-extract >/dev/null)
+          "$RUNNER_TEMP/squashfs-root/usr/lib/raptor-studio/raptor-studio" --version
+
       - name: Collect artifacts
         id: arts
         shell: bash
@@ -549,7 +604,7 @@ jobs:
           ls -lh $FILES
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ steps.arts.outputs.subjects }}
 
@@ -581,7 +636,7 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "${{ github.repository }}" \
             --dir artifacts \
             --pattern '*.exe' --pattern '*.zip' --pattern '*.dmg' \
-            --pattern '*.deb' --pattern '*.AppImage'
+            --pattern '*.deb' --pattern '*.AppImage' --pattern '*.cdx.json'
       - name: Generate SHA256SUMS.txt
         run: |
           cd artifacts

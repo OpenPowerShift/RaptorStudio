@@ -1,0 +1,30 @@
+name: Dependency review
+
+# Only dependency changes need this. A normal code PR does not pay for an
+# extra job.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - uv.lock
+      - "packaging/**/pyproject.toml"
+      - .github/dependabot.yml
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  review:
+    name: dependency-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+        with:
+          fail-on-severity: high
+          # Do not post a second copy of the summary; the check output is
+          # enough and avoids needing pull-requests: write.
+          comment-summary-in-pr: never
