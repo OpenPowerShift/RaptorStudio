@@ -3181,10 +3181,6 @@
       <translation>Ajustar tudo</translation>
     </message>
     <message>
-      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
-      <translation>Arraste para panoramizar o diagrama, clique para saltar, use a roda para rolar</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>Nenhum modelo aberto.</translation>
     </message>
@@ -3331,6 +3327,10 @@
     <message>
       <source>Edit Text…</source>
       <translation>Editar texto…</translation>
+    </message>
+    <message>
+      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
+      <translation>Arraste para panoramizar o diagrama, clique para saltar, use a roda para rolar</translation>
     </message>
     <message>
       <source>Move routing point</source>

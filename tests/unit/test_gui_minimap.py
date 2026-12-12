@@ -1,4 +1,4 @@
-"""Navigation minimap (`_MinimapView` in `raptor/gui/ui/diagram.py`): a
+"""Navigation minimap (`_MinimapView` in `raptor/gui/ui/diagram_minimap.py`): a
 DiagramDock overview widget sharing the main scene. It auto-hides when the
 current content already fits the viewport; once it does not, it shows and
 lets click/drag pan the main view.
@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import itertools
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -423,7 +425,7 @@ def test_the_poll_fingerprint_does_not_walk_every_element(dock, monkeypatch):
     def boom(*_args):                 # the fallback's per-item walk
         raise AssertionError("the fingerprint walked every element")
 
-    monkeypatch.setattr("raptor.gui.ui.diagram.isValid", boom)
+    monkeypatch.setattr("raptor.gui.ui.diagram_minimap.isValid", boom)
     sig = mm._scene_signature()
     assert sig[0] == (len(v._block_items) + len(v._node_items)
                       + len(v._event_items) + len(v._hier_items))
@@ -534,3 +536,13 @@ def test_a_level_change_drops_the_previous_levels_fit(qapp):
     # it was never attached, so this reset did nothing.
     assert mm._fit_target is None
     assert mm._last_fitted_rect is None
+
+
+def test_the_dock_module_imports_without_diagram_preloaded():
+    """A direct import of the new home must not depend on diagram.py first."""
+    result = subprocess.run(
+        [sys.executable, "-c", "import raptor.gui.ui.diagram_dock"],
+        cwd=REPO, capture_output=True, text=True,
+        env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+    )
+    assert result.returncode == 0, result.stderr
