@@ -1,4 +1,4 @@
-"""Navigation minimap (`_MinimapView` in `raptor/gui/ui/diagram.py`): a
+"""Navigation minimap (`_MinimapView` in `raptor/gui/ui/diagram_minimap.py`): a
 DiagramDock overview widget sharing the main scene. It auto-hides when the
 current content already fits the viewport; once it does not, it shows and
 lets click/drag pan the main view.

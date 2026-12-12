@@ -40,7 +40,9 @@
         "raptor/gui/ui/diagram_link_items.py",
         "raptor/gui/ui/diagram_item_core.py",
         "raptor/gui/ui/diagram_live.py",
-        "raptor/gui/ui/diagram_menu.py"
+        "raptor/gui/ui/diagram_menu.py",
+        "raptor/gui/ui/diagram_minimap.py",
+        "raptor/gui/ui/diagram_dock.py"
       ],
       "line": 88.5,
       "branch": 77.0
