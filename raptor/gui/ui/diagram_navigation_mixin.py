@@ -13,9 +13,6 @@ from PySide6.QtWidgets import (
     QApplication,
 )
 
-from raptor.core.fileio.typed import (
-    block_from_row, node_from_row,
-)
 from raptor.gui.ui.diagram_common import (
     _PARENT_COLS,
     _safe_int,
@@ -295,54 +292,31 @@ class NavigationMixin(_Base):
         return self.locate_id(element_kind, (here or [matches[0][0]])[0])
 
     def locate_element(self, kind: str, name: str) -> bool:
-        """Select `name` (a block or node) and centre the view on it,
-        navigating into whatever hierarchy level it actually lives on
-        first if that's not the level currently shown -- `self.blocks`/
-        `self.nodes` are level-scoped (`_rebuild_scene` filters by
-        `ParentId == self._current_parent`), so a name from another
-        level won't be in `_block_items`/`_node_items` yet. Searches the
-        raw model rows (not the level-scoped dicts) so it finds the
-        element regardless of which level is currently on screen.
+        """Select `name` (a block, node or event) and centre the view on
+        it, navigating into whatever hierarchy level it actually lives on
+        first if that's not the level currently shown. Element tables are
+        level-scoped, so a name from another level has no canvas item
+        until `locate_id` enters it. Searches the raw model rows, so it
+        finds the element regardless of which level is on screen.
         Returns whether an element was found."""
         rbd = self._rbd_ref
-        if rbd is None:
+        spec = self._LOCATE.get(kind)
+        if rbd is None or spec is None:
             return False
-        section = "BLOCK_DATA" if kind == "block" else "NODE_DATA"
-        if section not in rbd.sections:
+        section = spec[0]
+        sec = rbd.sections.get(section)
+        if sec is None:
             return False
-        parent_id = None
-        oid = None
-        for row in rbd.sections[section].rows:
-            obj: Any
-            try:
-                obj = (block_from_row(row) if kind == "block"
-                       else node_from_row(row))
-            except (ValueError, KeyError):
-                continue
-            # BLOCK_DATA's ID-0 row is the file's column template, not an
-            # element, and it is called "unnamed" -- the same as a new
-            # model's block. Matching it first made every click on that
-            # block in the event log report "Couldn't find block".
-            if obj.id == 0:
-                continue
-            obj_name = obj.name if kind == "block" else obj.node_name
-            if obj_name == name:
-                parent_id = obj.parent_id
-                oid = obj.id
-                break
-        if oid is None:
-            return False
-        if parent_id != self._current_parent:
-            self._set_level(parent_id or 0)
-        items = self._block_items if kind == "block" else self._node_items
-        target = items.get(oid)
-        if target is None:
-            return False
-        for it in list(self._scene.selectedItems()):
-            it.setSelected(False)
-        target.setSelected(True)
-        self.centerOn(target)
-        return True
+        name_col = {"BLOCK_DATA": "blockName", "NODE_DATA": "Name",
+                    "EVENT_DATA": "eventName",
+                    "HIERARCHY_DATA": "hierarchyName"}[section]
+        # ID 0 is BLOCK_DATA's column template, not an element, and it is
+        # called "unnamed" -- the same as a new model's block. Matching it
+        # first made every click on that block report "Couldn't find block".
+        oid = next((_safe_int(row.get("ID")) for row in sec.rows
+                    if _safe_int(row.get("ID")) > 0
+                    and (row.get(name_col) or row.get("Name")) == name), 0)
+        return self.locate_id(kind, oid) if oid else False
 
     def _build_global_name_index(self) -> dict[tuple[str, int], str]:
         """(kind, id) -> name across the whole model. Same raw-row scan

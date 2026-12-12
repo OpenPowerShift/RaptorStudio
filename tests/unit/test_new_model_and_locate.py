@@ -45,6 +45,21 @@ def test_a_block_named_unnamed_is_found(win):
     assert v._scene.selectedItems()
 
 
+def test_an_event_is_found_by_name(win):
+    """Run a command's Go to event rows call locate_element('event', ...);
+    it treated every non-block kind as a node, so an event row closed the
+    palette and selected nothing."""
+    from raptor.core.fileio.rbd import load_rbd
+    path = "tests/golden/ColdEventProbe/input.rbd"
+    win._load_into_app(load_rbd(path), path)
+    v = win._diagram_dock.view
+    _event_id, event_item = next(
+        (event_id, v._event_items[event_id])
+        for event_id, event in v.events.items() if event.name == "ColdGate")
+    assert v.locate_element("event", "ColdGate")
+    assert v._scene.selectedItems() == [event_item]
+
+
 def test_deselecting_clears_the_inspector(win):
     from PySide6.QtTest import QTest
 
