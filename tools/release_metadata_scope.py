@@ -36,6 +36,7 @@ _RELEASE_FILES = frozenset({
     "uv.lock",
 })
 
+_VERSION_FILES = tuple(sorted(_RELEASE_FILES - {"CHANGELOG.md"}))
 _VERSION = re.compile(r'"[^"]*"')
 _PIN = re.compile(
     r"^(raptor-studio\[mcp\]==)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(.*)$")
@@ -105,13 +106,80 @@ def _normalise(path: str, text: str):
     return text
 
 
+def _packaging_versions(text: str) -> set[str]:
+    data = tomllib.loads(text)
+    versions = {data["project"]["version"]}
+    for dep in data["project"].get("dependencies", ()):
+        if dep.startswith("raptor-studio[mcp]=="):
+            match = _PIN.match(dep)
+            if match is None:
+                raise ValueError(dep)
+            versions.add(match.group(2))
+    return versions
+
+
+def _server_versions(text: str) -> set[str]:
+    found: set[str] = set()
+
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "version":
+                    found.add(item)
+                else:
+                    walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(json.loads(text))
+    return found
+
+
+def _versions(path: str, text: str) -> set[str] | None:
+    """Every version this file claims, or None if it cannot be read."""
+    try:
+        if path == "pyproject.toml":
+            return {tomllib.loads(text)["project"]["version"]}
+        if path == "packaging/raptor-studio-mcp/pyproject.toml":
+            return _packaging_versions(text)
+        if path == "raptor/__init__.py":
+            match = re.search(r'__version__ = "([^"]+)"', text)
+            return {match.group(1)} if match else None
+        if path == "server.json":
+            return _server_versions(text) or None
+        if path == ".release-please-manifest.json":
+            return {json.loads(text)["."]}
+        if path == "uv.lock":
+            data = tomllib.loads(text)
+            return {package["version"] for package in data["package"]
+                    if package.get("name") == "raptor-studio"} or None
+    except (json.JSONDecodeError, tomllib.TOMLDecodeError, KeyError,
+            TypeError, ValueError):
+        return None
+    return None
+
+
+def _consistent(ref: str) -> bool:
+    versions: set[str] = set()
+    for path in _VERSION_FILES:
+        text = _show(ref, path)
+        if text is None:
+            return False
+        found = _versions(path, text)
+        if not found:
+            return False
+        versions |= found
+    return len(versions) == 1
+
+
 def _markers_ok(path: str, text: str) -> bool:
     lines = [line for line in text.splitlines() if _MARKER in line]
     if path == "raptor/__init__.py":
         return any(line.lstrip().startswith("__version__") for line in lines)
     return (any(line.lstrip().startswith("version") for line in lines)
-            and any(line.lstrip().startswith('"raptor-studio[mcp]==')
-                    for line in lines))
+            and any("raptor-studio[mcp]==" in line
+                    and not line.lstrip().startswith("#") for line in lines))
 
 
 def is_release_only(base: str, head: str) -> bool:
@@ -123,6 +191,11 @@ def is_release_only(base: str, head: str) -> bool:
     # broken tool could certify its own PR.
     if (not files or _TOOL in files
             or any(path not in _RELEASE_FILES for path in files)):
+        return False
+    # The release version must agree across every version-bearing file. A
+    # diff that bumps only the packaging project (or only its pin) is a
+    # dependency change, not a release.
+    if not (_consistent(base) and _consistent(head)):
         return False
     for path in files:
         if path == "CHANGELOG.md":
