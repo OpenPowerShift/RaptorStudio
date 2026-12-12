@@ -176,15 +176,16 @@ jobs:
         run: pytest -q -x -n auto -p no:cacheprovider -m fidelity
 
   long-checks:
+    name: long-checks (${{ matrix.shard }}/4)
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
       && needs.changed.outputs.docs_only != 'true'
     # Analytical/statistical cross-checks and documentation number gates:
     # Monte Carlo against IEC 61078's worked examples, and every number the
-    # book quotes re-derived from its tutorial model. Together ~5 minutes,
-    # which is too much to pay on every edit but valuable on every push --
-    # so it runs as its own parallel job instead of inside `test`.
+    # book quotes re-derived from its tutorial model. Measured at 21 minutes
+    # as one serial job, which made it the PR critical path; four hash
+    # shards keep the signal and bring the wall clock to roughly 5-6 min.
     #
     # The marker is `long`, deliberately separate from `fidelity` (whole
     # output compared against real Raptor) and from `slow` (offscreen UI
@@ -192,6 +193,11 @@ jobs:
     # jobs. They are excluded by `addopts`, and passing `-m` here replaces
     # that expression, as the comment in tests/conftest.py explains.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
 
@@ -203,6 +209,7 @@ jobs:
       - name: Long checks
         env:
           QT_QPA_PLATFORM: offscreen
+          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
         run: pytest -q -x -p no:cacheprovider -m long
 
   ui-sweeps:
