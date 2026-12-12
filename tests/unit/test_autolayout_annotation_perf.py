@@ -7,6 +7,8 @@ about nine seconds before the row was passed directly.
 """
 from __future__ import annotations
 
+import os
+
 from raptor.api import annotations
 import pytest
 
@@ -75,4 +77,5 @@ def test_auto_layout_on_a_small_level_is_fast_on_a_large_model(qapp):
     view.enter_level(hid)
     started = time.perf_counter()
     view.auto_layout()
-    assert time.perf_counter() - started < 3.0
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert time.perf_counter() - started < 3.0

@@ -60,7 +60,8 @@ def test_a_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     window._on_canvas_block_selected(bid, "")
     elapsed = perf_counter() - started
 
-    assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
     assert calls == [], "the rebuild must not run inside the click"
 
     QTest.qWait(INSPECTOR_SELECT_DEBOUNCE_MS * 3)
@@ -121,7 +122,8 @@ def test_a_node_click_costs_less_than_5ms_of_rebuild(window, monkeypatch):
     window._on_canvas_node_selected(nid, "")
     elapsed = perf_counter() - started
 
-    assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 0.005, f"selection path spent {elapsed * 1000:.1f} ms"
     assert calls == [], "the rebuild must not run inside the click"
 
     QTest.qWait(INSPECTOR_SELECT_DEBOUNCE_MS * 3)

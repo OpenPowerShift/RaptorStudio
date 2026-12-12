@@ -9,6 +9,8 @@ the full ones, and a generous stopwatch budget on a 5,000-element level
 """
 from __future__ import annotations
 
+import os
+
 import time
 
 import pytest
@@ -107,7 +109,8 @@ def test_a_single_drag_is_not_proportional_to_level_size(large_view):
     view.flush_pending_moves()
     elapsed = time.perf_counter() - started
     # Generous: guards against a return to walking every row/item per drag.
-    assert elapsed < 1.0, f"one-block settle took {elapsed:.2f}s"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 1.0, f"one-block settle took {elapsed:.2f}s"
 
 
 def test_a_drag_release_routes_a_handful_of_links(large_view, monkeypatch):
@@ -138,7 +141,8 @@ def test_a_drag_release_is_not_proportional_to_level_size(large_view):
     elapsed = time.perf_counter() - started
     # Generous: on a 10,000-element level the old all-rows/all-links path
     # took seconds; the selective one is milliseconds.
-    assert elapsed < 1.0, f"one-block release took {elapsed:.2f}s"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 1.0, f"one-block release took {elapsed:.2f}s"
 
 
 # -- partial sync correctness ------------------------------------------------
@@ -392,7 +396,8 @@ def test_a_drag_on_a_ten_thousand_element_level_is_not_proportional(
     assert seen and all(only == {("block", bid)} for only in seen), seen
     assert 0 < len(set(map(id, calls))) < 40, len(calls)
     # Generous (a slow CI machine): the O(n) paths took many seconds here.
-    assert elapsed < 2.0, f"a one-block drag took {elapsed:.2f}s"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert elapsed < 2.0, f"a one-block drag took {elapsed:.2f}s"
 
 
 # -- selecting and deleting are not proportional to the level squared --------

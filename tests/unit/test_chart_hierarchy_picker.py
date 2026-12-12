@@ -196,11 +196,13 @@ def test_large_tree_builds_and_filters_within_budget(qapp):
     filt = time.perf_counter() - began
     print(f"build {build * 1000:.0f} ms, filter {filt * 1000:.0f} ms, "
           f"{len(rows)} rows")
-    assert build < 3.0
-    assert filt < 0.5
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert build < 3.0
+        assert filt < 0.5
     began = time.perf_counter()
     picker.apply_filter("")
-    assert time.perf_counter() - began < 0.5
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert time.perf_counter() - began < 0.5
 
 
 # -- on the Charts page ------------------------------------------------------

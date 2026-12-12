@@ -1,6 +1,7 @@
 """Hierarchy traversal parses one level, not the whole model."""
 from __future__ import annotations
 
+import os
 import time
 
 import pytest
@@ -81,8 +82,9 @@ def test_enter_and_exit_stay_within_a_time_budget(qapp):
     leave = time.perf_counter() - started
     # Generous bounds: this is a regression guard against O(whole model)
     # parsing creeping back, not a benchmark of the CI machine.
-    assert enter < 12.0, f"entering {N} elements took {enter:.1f}s"
-    assert leave < 3.0, f"leaving took {leave:.1f}s"
+    if os.environ.get("COVERAGE_RUN") != "1":
+        assert enter < 12.0, f"entering {N} elements took {enter:.1f}s"
+        assert leave < 3.0, f"leaving took {leave:.1f}s"
 
 
 def test_links_on_a_level_have_both_ends_visible(qapp):

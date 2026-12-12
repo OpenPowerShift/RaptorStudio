@@ -1,0 +1,88 @@
+{
+  "metric": "line+branch",
+  "measured_at": "2026-12-12",
+  "measured_run": "48909534720",
+  "selection": "gui and not slow and not fidelity and not long and not perf",
+  "workers": 4,
+  "total": {
+    "line": 89.0,
+    "branch": 76.5
+  },
+  "groups": {
+    "main_window": {
+      "include": [
+        "raptor/gui/ui/main_window.py",
+        "raptor/gui/ui/ribbon_builders.py",
+        "raptor/gui/ui/*_mixin.py"
+      ],
+      "exclude": [
+        "raptor/gui/ui/diagram_*",
+        "raptor/gui/ui/inspector_*",
+        "raptor/gui/ui/data_tables_*",
+        "raptor/gui/ui/results_pages_mixin.py",
+        "raptor/gui/ui/results_graphs_mixin.py",
+        "raptor/gui/ui/results_raw_mixin.py",
+        "raptor/gui/ui/chart_*",
+        "raptor/gui/ui/charts_*"
+      ],
+      "line": 86.0,
+      "branch": 73.0
+    },
+    "diagram": {
+      "include": [
+        "raptor/gui/ui/diagram.py",
+        "raptor/gui/ui/diagram_*_mixin.py",
+        "raptor/gui/ui/diagram_commands.py",
+        "raptor/gui/ui/diagram_annotations.py",
+        "raptor/gui/ui/diagram_common.py",
+        "raptor/gui/ui/diagram_items.py",
+        "raptor/gui/ui/diagram_element_items.py",
+        "raptor/gui/ui/diagram_link_items.py",
+        "raptor/gui/ui/diagram_item_core.py",
+        "raptor/gui/ui/diagram_live.py",
+        "raptor/gui/ui/diagram_menu.py"
+      ],
+      "line": 88.5,
+      "branch": 77.0
+    },
+    "inspector": {
+      "include": [
+        "raptor/gui/ui/inspector.py",
+        "raptor/gui/ui/inspector_*_mixin.py",
+        "raptor/gui/ui/inspector_common.py"
+      ],
+      "line": 84.5,
+      "branch": 67.5
+    },
+    "data_tables": {
+      "include": [
+        "raptor/gui/ui/data_tables.py",
+        "raptor/gui/ui/data_tables_*_mixin.py",
+        "raptor/gui/ui/data_tables_common.py"
+      ],
+      "line": 87.5,
+      "branch": 78.5
+    },
+    "results": {
+      "include": [
+        "raptor/gui/ui/results.py",
+        "raptor/gui/ui/results_*_mixin.py",
+        "raptor/gui/ui/results_common.py"
+      ],
+      "line": 91.5,
+      "branch": 79.5,
+      "exclude": [
+        "raptor/gui/ui/results_file_mixin.py"
+      ]
+    },
+    "charts": {
+      "include": [
+        "raptor/gui/ui/charts_page.py",
+        "raptor/gui/ui/charts_*_mixin.py",
+        "raptor/gui/ui/chart_*.py"
+      ],
+      "line": 90.0,
+      "branch": 77.0
+    }
+  }
+}

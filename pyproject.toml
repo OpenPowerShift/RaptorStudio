@@ -78,13 +78,15 @@ addopts = '-m "not slow and not fidelity and not long"'
 markers = [
     "slow: end-to-end UI smoke sweeps (subprocess, offscreen)",
     "long: analytical/statistical cross-checks and documentation gates that cost minutes (IEC 61078 Monte Carlo, book number checks); excluded from everyday runs, executed by the CI `long-checks` job and nightly coverage",
-    "gui: applied AUTOMATICALLY by tests/conftest.py to any module importing PySide6 / raptor.gui (or under tests/integration); exclude with -m 'not gui and not slow and not fidelity and not long' for engine work",
+    "gui: applied AUTOMATICALLY by tests/conftest.py to any module importing PySide6 / raptor.gui (or under tests/integration); exclude with -m 'not gui and not slow and not fidelity and not long and not perf' for engine work",
+    "perf: wall-clock or throughput assertions; excluded from coverage-traced runs, where instrumentation changes the timings",
     "fidelity: applied AUTOMATICALLY by tests/conftest.py to the whole-output comparison suites that compare a run against a file real Raptor wrote (test_engine_snapshot, test_event_log_fidelity, test_golden_fidelity, test_plot_report_fidelity, test_probe_fidelity_captures, test_random_draw_count, test_reports, test_sd_diff_sweep, test_write_back_characterization). 1,030 tests, ~78% of the default run's wall clock. Excluded from the default run; run them with `-m fidelity`, which is what the nightly and push-to-main CI jobs do. Passing `-m` on the command line REPLACES this file's expression, so `engine_coverage.py`'s own `-m \"not slow and not gui\"` still selects them",
 ]
 
 [tool.coverage.run]
-# Branch coverage on the engine only (GUI
-# coverage is a separate, unstarted question). No pytest-cov dependency:
+# Branch coverage on the engine only. GUI coverage is measured by
+# .github/workflows/gui-coverage.yml with tools/gui_coverage_floors.json.
+# No pytest-cov dependency:
 # `coverage` was already present transitively, and it auto-discovers
 # this section from `pyproject.toml` -- `coverage run -m pytest &&
 # coverage report` reproduces the recorded baseline with no CLI flags.

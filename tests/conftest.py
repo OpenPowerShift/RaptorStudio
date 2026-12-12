@@ -402,7 +402,7 @@ def _test_hygiene(request):
 # tests/integration (subprocess offscreen MainWindow sweeps). Derived from the module's own
 # imports rather than hand-tagged, so a new test is classified correctly without anyone
 # remembering a marker. Passing `-m` on the command line replaces `addopts`' own
-# `-m "not slow and not fidelity"`, so use `-m "not gui and not slow and not fidelity and not long"`.
+# `-m "not slow and not fidelity"`, so use `-m "not gui and not slow and not fidelity and not long and not perf"`.
 import re as _re
 
 _GUI_IMPORT = _re.compile(r"^\s*(?:from|import)\s+(?:PySide6|raptor\.gui)\b", _re.M)
