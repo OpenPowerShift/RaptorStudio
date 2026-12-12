@@ -97,7 +97,7 @@ jobs:
       # through the contents API so GitHub signs it, with the same token as
       # the action.
       - name: Keep uv.lock in step with the release PR
-        if: github.event_name != 'push' && steps.gate.outputs.run == 'true'
+        if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           BRANCH: release-please--branches--main--components--raptor-studio

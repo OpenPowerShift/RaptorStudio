@@ -37,6 +37,8 @@ _RELEASE_FILES = frozenset({
 })
 
 _VERSION = re.compile(r'"[^"]*"')
+_PIN = re.compile(
+    r"^(raptor-studio\[mcp\]==)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(.*)$")
 
 
 def _changed(base: str, head: str) -> list[str]:
@@ -79,8 +81,8 @@ def _normalise(path: str, text: str):
         data["project"]["version"] = "x"
         if path.startswith("packaging/"):
             data["project"]["dependencies"] = [
-                re.sub(r"^(raptor-studio\[mcp\]==)[^,;\s]+", r"\1x", dep)
-                if dep.startswith("raptor-studio[mcp]==") else dep
+                _PIN.sub(r"\1x\3", dep)
+                if _PIN.match(dep) else dep
                 for dep in data["project"].get("dependencies", ())
             ]
         return data
