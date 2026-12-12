@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.gate.outputs.run }}
-      docs_only: ${{ steps.docs.outputs.docs_only }}
+      skip_matrix: ${{ steps.scope.outputs.skip_matrix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,15 +40,18 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "No commits in the last 25 hours; skipping the nightly."
           fi
-      - id: docs
+      - id: scope
         # A prose-only change cannot move engine behaviour, so it does not
         # need the 30-minute suite. Only `*.md`, the licence files and the
         # Antora site project (`docs-site/`, checked by its own workflow)
         # count. AsciiDoc sources (`docs/**/*.adoc`, `new_docs/**/*.adoc`)
         # still run the matrix: the link, model and quoted-number gates read
-        # them. Everything else -- code, tests, tools, packaging,
-        # workflows -- runs the full matrix too. See CONTRIBUTING.md,
-        # "Skipping CI".
+        # them. Everything else -- code, tests, tools, packaging, workflows --
+        # runs the full matrix too. See CONTRIBUTING.md, "Skipping CI".
+        #
+        # A release-please version bump is recognised by content, not by its
+        # branch name, so a PR cannot skip CI just by naming itself
+        # `release-please--...`.
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -62,20 +65,31 @@ jobs:
             esac
           fi
 
-          files=$(git diff --name-only "$base" HEAD 2>/dev/null || true)
-          docs_only=false
+          # Run the gate from the base ref: a PR that edits the tool must
+          # not be able to certify its own diff.
+          scope_tool=/tmp/release_metadata_scope.py
+          if git show "$base:tools/release_metadata_scope.py" > "$scope_tool" 2>/dev/null \
+             && python "$scope_tool" --base "$base" --head HEAD \
+               | grep -q 'release_only=true'; then
+            echo "skip_matrix=true" >> "$GITHUB_OUTPUT"
+            echo "Release metadata only; skipping the test matrix."
+            exit 0
+          fi
+
+          files=$(git diff --name-only --no-renames "$base" HEAD 2>/dev/null || true)
+          skip_matrix=false
           if [ -n "$files" ]; then
-            docs_only=true
+            skip_matrix=true
             while IFS= read -r file; do
               case "$file" in
                 *.md|LICENSE|LICENSES/*|docs-site/*) ;;
-                *) docs_only=false; break ;;
+                *) skip_matrix=false; break ;;
               esac
             done <<< "$files"
           fi
 
-          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
-          if [ "$docs_only" = "true" ]; then
+          echo "skip_matrix=$skip_matrix" >> "$GITHUB_OUTPUT"
+          if [ "$skip_matrix" = "true" ]; then
             echo "Documentation-only change; skipping the test matrix."
           fi
 
@@ -84,7 +98,7 @@ jobs:
     needs: [changed, typecheck, ui-sweeps, mcp-e2e, docs-html]
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     runs-on: ubuntu-latest
     # Four runners, each with a quarter of the tests (`RAPTOR_TEST_SHARD`, see
     # tests/conftest.py) spread over its cores with `-n auto`, as the UI sweeps
@@ -128,7 +142,7 @@ jobs:
     needs: [changed, typecheck, ui-sweeps, mcp-e2e, docs-html]
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     # Three shards by test id, each over `-n auto` (see the `test` job).
     strategy:
       fail-fast: false
@@ -180,7 +194,7 @@ jobs:
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     # Analytical/statistical cross-checks and documentation number gates:
     # Monte Carlo against IEC 61078's worked examples, and every number the
     # book quotes re-derived from its tutorial model. Measured at 21 minutes
@@ -216,7 +230,7 @@ jobs:
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     # The UI smoke sweeps were 285 assertions of Simulate-tab and
     # end-to-end behaviour that CI NEVER RAN: `pyproject.toml` sets
     # `addopts = '-m "not slow and not fidelity and not long"'`, the sweeps are marked `slow`, and
@@ -276,7 +290,7 @@ jobs:
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     # The MCP server's end-to-end acceptance tests -- and the only
     # systematic check that the mcp front door agrees with the engine and
     # the api layer (TestEquivalenceTests::test_mcp_matches_engine).
@@ -336,7 +350,7 @@ jobs:
     needs: changed
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
     # mypy: everything outside raptor/gui must be clean; raptor/gui may not
     # add errors beyond tools/mypy_gui_baseline.json (see
     # tools/mypy_gate.py). ruff: the rule set in pyproject.toml.
@@ -369,12 +383,13 @@ jobs:
   engine-coverage:
     needs: [changed, typecheck, ui-sweeps, mcp-e2e, docs-html]
     # Not on pull requests (~50 min, and it re-runs the engine tier that
-    # `test` already ran), but on every merge to main as well as nightly:
+    # `test` already ran), but on normal merges to main as well as nightly:
     # a floor broken by a merge turns that merge commit red the same day,
-    # not the next morning with no commit attached (#29).
+    # not the next morning with no commit attached (#29). Release-metadata
+    # merges skip it with the rest of the matrix.
     if: >-
       needs.changed.outputs.run == 'true'
-      && needs.changed.outputs.docs_only != 'true'
+      && needs.changed.outputs.skip_matrix != 'true'
       && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
           || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     # Branch coverage of the engine tier. Fails if any engine module drops

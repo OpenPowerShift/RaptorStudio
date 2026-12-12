@@ -7,7 +7,20 @@ name: Release Please
 on:
   push:
     branches: [main]
+  schedule:
+    # Nightly, after the 04:37 test run: keeps the release PR current without
+    # spending runner slots while feature PRs are being tested.
+    - cron: "17 6 * * *"
   workflow_dispatch:
+
+# A manual dispatch and the nightly must not race each other on the same
+# release branch; let the first finish rather than cancelling it.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+  # The default keeps one pending run and replaces it on the next push; a
+  # release merge or manual refresh must not disappear behind a feature push.
+  queue: max
 
 permissions:
   contents: write
@@ -17,7 +30,58 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: gate
+        name: Decide whether this push is a release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$EVENT" = "push" ]; then
+            run=false
+            # Feature merges wait for the nightly: rewriting the release PR
+            # after each one was what re-ran its whole CI matrix.
+            case "$MESSAGE" in
+              *release-please--branches--*|"chore(main): release"*|"chore: record "*) run=true ;;
+            esac
+            # The API is the reliable signal (the message may have been
+            # edited); this also catches a release PR merged with a custom
+            # message. On any API failure, run: a needless minute beats a
+            # missing tag.
+            if [ "$run" = "false" ]; then
+              associated=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+                --jq '[.[] | select((.head.ref | startswith("release-please--branches--")) or ([.labels[].name] | index("autorelease: pending")))] | length' \
+                2>/dev/null) || associated=""
+              case "$associated" in
+                ''|*[!0-9]*) run=true ;;
+                0) run=false ;;
+                *) run=true ;;
+              esac
+            fi
+            # A push can carry the release merge below its tip (or GitHub may
+            # not have associated a locally created merge yet). The manifest
+            # version at the previous tip versus the current pyproject version
+            # is a cheap content fallback; a mismatch means a release landed.
+            if [ "$run" = "false" ]; then
+              before="${{ github.event.before }}"
+              prev=$(git show "$before:.release-please-manifest.json" 2>/dev/null \
+                | python3 -c 'import json,sys; print(json.load(sys.stdin)["."])' 2>/dev/null) || prev=""
+              cur=$(git show "$GITHUB_SHA:pyproject.toml" 2>/dev/null \
+                | python3 -c 'import tomllib,sys; print(tomllib.loads(sys.stdin.read())["project"]["version"])' 2>/dev/null) || cur=""
+              if [ -z "$prev" ] || [ -z "$cur" ] || [ "$prev" != "$cur" ]; then
+                run=true
+              fi
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "release-please run: $run"
       - id: rp
+        if: steps.gate.outputs.run == 'true'
         uses: googleapis/release-please-action@v4
         with:
           # A release made with the default GITHUB_TOKEN does not trigger
@@ -28,11 +92,12 @@ jobs:
           manifest-file: .release-please-manifest.json
 
       # release-please cannot edit uv.lock (its TOML updater has no filter
-      # support), and every push to main makes it rewrite the release
+      # support), and every nightly or on-demand update rewrites the release
       # branch, so re-apply the version here each time. The commit goes
-      # through the contents API so GitHub signs it, and with the same token
-      # so the release PR's checks run again.
+      # through the contents API so GitHub signs it, with the same token as
+      # the action.
       - name: Keep uv.lock in step with the release PR
+        if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           BRANCH: release-please--branches--main--components--raptor-studio
