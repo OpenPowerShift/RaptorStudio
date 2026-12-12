@@ -37,7 +37,7 @@ There are three ways to keep a small change off the 30-minute matrix. All are na
 **Automatic: documentation-only changes.** The `changed` job in `.github/workflows/tests.yml` diffs the branch against
 its base and sets `skip_matrix` when every changed file is a Markdown file (`*.md`), a licence file (`LICENSE`,
 `LICENSES/*`) or a file under `docs-site/` (the Antora site has its own workflow). The matrix jobs (`test`,
-`fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`) then skip.
+`fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`, `engine-coverage`) then skip.
 A skipped job reports as successful, so this does not leave a required check waiting.
 
 **Automatic: release-please metadata.** A release PR changes only the version in `pyproject.toml`,

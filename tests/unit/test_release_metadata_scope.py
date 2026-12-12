@@ -46,6 +46,15 @@ def test_the_mcp_pin_normalises_with_the_version():
     assert scope._normalise(path, old) == scope._normalise(path, new)
 
 
+def test_a_pin_with_an_extra_marker_does_not_normalise_away():
+    old = ('[project]\nversion = "0.12.0"\n'
+           'dependencies = ["raptor-studio[mcp]==0.12.0"]\n')
+    new = ('[project]\nversion = "0.13.0"\n'
+           'dependencies = ["raptor-studio[mcp]==0.13.0; sys_platform == \'win32\'"]\n')
+    path = "packaging/raptor-studio-mcp/pyproject.toml"
+    assert scope._normalise(path, old) != scope._normalise(path, new)
+
+
 def test_server_json_normalises_only_version_fields():
     old = '{"version": "0.12.0", "packages": [{"version": "0.12.0"}]}'
     new = '{"version": "0.13.0", "packages": [{"version": "0.13.0"}]}'
@@ -110,4 +119,27 @@ def test_a_real_dependency_bump_is_not_release_only(monkeypatch):
 def test_an_unparseable_file_is_not_release_only(monkeypatch):
     _patch(monkeypatch, ["pyproject.toml"],
            {"pyproject.toml": "not = [toml"})
+    assert scope.is_release_only("base", "head") is False
+
+
+def test_the_scope_tool_itself_is_never_release_only(monkeypatch):
+    _patch(monkeypatch, ["tools/release_metadata_scope.py"], {})
+    assert scope.is_release_only("base", "head") is False
+
+
+def test_removing_the_release_please_marker_is_not_release_only(monkeypatch):
+    files = ["packaging/raptor-studio-mcp/pyproject.toml"]
+    base = {
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.12.0"  # x-release-please-version\n'
+            'dependencies = ["raptor-studio[mcp]==0.12.0"]  # x-release-please-version\n',
+    }
+    head = {
+        "packaging/raptor-studio-mcp/pyproject.toml":
+            '[project]\nversion = "0.13.0"\n'
+            'dependencies = ["raptor-studio[mcp]==0.13.0"]  # x-release-please-version\n',
+    }
+    monkeypatch.setattr(scope, "_changed", lambda b, h: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: (head if ref == "head" else base)[path])
     assert scope.is_release_only("base", "head") is False

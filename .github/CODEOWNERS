@@ -9,3 +9,10 @@
 /tests/unit/test_gui_coverage_check.py @danyill
 /tests/unit/test_gui_coverage_floors_check.py @danyill
 /tests/unit/test_gui_coverage_scope.py @danyill
+
+# The release-metadata gate decides whether a release PR re-runs the matrix;
+# review changes to it, its test and the workflows that call it.
+/tools/release_metadata_scope.py @danyill
+/tests/unit/test_release_metadata_scope.py @danyill
+/.github/workflows/tests.yml @danyill
+/.github/workflows/release-please.yml @danyill

@@ -18,6 +18,9 @@ on:
 concurrency:
   group: release-please
   cancel-in-progress: false
+  # The default keeps one pending run and replaces it on the next push; a
+  # release merge or manual refresh must not disappear behind a feature push.
+  queue: max
 
 permissions:
   contents: write
@@ -25,17 +28,43 @@ permissions:
 
 jobs:
   release-please:
-    # Feature merges wait for the nightly: running after every merge rewrote
-    # the release PR and re-ran its whole CI matrix. A release PR merge still
-    # has to run now, because that is the run that cuts the tag and Release.
-    if: >-
-      github.event_name != 'push'
-      || contains(github.event.head_commit.message, 'release-please--branches--')
-      || startsWith(github.event.head_commit.message, 'chore(main): release')
-      || startsWith(github.event.head_commit.message, 'chore: record ')
     runs-on: ubuntu-latest
     steps:
+      - id: gate
+        name: Decide whether this push is a release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$EVENT" = "push" ]; then
+            run=false
+            # Feature merges wait for the nightly: rewriting the release PR
+            # after each one was what re-ran its whole CI matrix.
+            case "$MESSAGE" in
+              *release-please--branches--*|"chore(main): release"*|"chore: record "*) run=true ;;
+            esac
+            # The API is the reliable signal (the message may have been
+            # edited); this also catches a release PR merged with a custom
+            # message. On any API failure, run: a needless minute beats a
+            # missing tag.
+            if [ "$run" = "false" ]; then
+              associated=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+                --jq '[.[] | select((.head.ref | startswith("release-please--branches--")) or ([.labels[].name] | index("autorelease: pending")))] | length' \
+                2>/dev/null) || associated=""
+              case "$associated" in
+                ''|*[!0-9]*) run=true ;;
+                0) run=false ;;
+                *) run=true ;;
+              esac
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "release-please run: $run"
       - id: rp
+        if: steps.gate.outputs.run == 'true'
         uses: googleapis/release-please-action@v4
         with:
           # A release made with the default GITHUB_TOKEN does not trigger
@@ -51,6 +80,7 @@ jobs:
       # through the contents API so GitHub signs it, with the same token as
       # the action.
       - name: Keep uv.lock in step with the release PR
+        if: github.event_name != 'push' && steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           BRANCH: release-please--branches--main--components--raptor-studio

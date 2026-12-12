@@ -65,14 +65,18 @@ jobs:
             esac
           fi
 
-          if python tools/release_metadata_scope.py --base "$base" --head HEAD \
+          # Run the gate from the base ref: a PR that edits the tool must
+          # not be able to certify its own diff.
+          scope_tool=/tmp/release_metadata_scope.py
+          if git show "$base:tools/release_metadata_scope.py" > "$scope_tool" 2>/dev/null \
+             && python "$scope_tool" --base "$base" --head HEAD \
                | grep -q 'release_only=true'; then
             echo "skip_matrix=true" >> "$GITHUB_OUTPUT"
             echo "Release metadata only; skipping the test matrix."
             exit 0
           fi
 
-          files=$(git diff --name-only "$base" HEAD 2>/dev/null || true)
+          files=$(git diff --name-only --no-renames "$base" HEAD 2>/dev/null || true)
           skip_matrix=false
           if [ -n "$files" ]; then
             skip_matrix=true

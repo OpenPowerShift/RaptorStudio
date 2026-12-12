@@ -70,7 +70,8 @@ jobs:
           # content so a branch name cannot opt out of coverage.
           if [ "$force" = "true" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
-          elif python tools/release_metadata_scope.py --base "$scope_base" --head "$SHA" \
+          elif git show "$scope_base:tools/release_metadata_scope.py" > /tmp/release_metadata_scope.py 2>/dev/null \
+               && python /tmp/release_metadata_scope.py --base "$scope_base" --head "$SHA" \
                | grep -q 'release_only=true'; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "Release metadata only; skipping coverage."

@@ -19,6 +19,13 @@ import sys
 import tomllib
 
 #: Every path release-please (or `tools/sync_uv_lock_version.py`) touches.
+_TOOL = "tools/release_metadata_scope.py"
+_MARKER = "x-release-please-version"
+_MARKER_FILES = frozenset({
+    "packaging/raptor-studio-mcp/pyproject.toml",
+    "raptor/__init__.py",
+})
+
 _RELEASE_FILES = frozenset({
     ".release-please-manifest.json",
     "CHANGELOG.md",
@@ -72,8 +79,8 @@ def _normalise(path: str, text: str):
         data["project"]["version"] = "x"
         if path.startswith("packaging/"):
             data["project"]["dependencies"] = [
-                re.sub(r"==.*$", "==x", dep)
-                if dep.startswith("raptor-studio[mcp]") else dep
+                re.sub(r"^(raptor-studio\[mcp\]==)[^,;\s]+", r"\1x", dep)
+                if dep.startswith("raptor-studio[mcp]==") else dep
                 for dep in data["project"].get("dependencies", ())
             ]
         return data
@@ -90,13 +97,20 @@ def is_release_only(base: str, head: str) -> bool:
         files = _changed(base, head)
     except subprocess.CalledProcessError:
         return False
-    if not files or any(path not in _RELEASE_FILES for path in files):
+    # A diff that edits the gate itself is never metadata-only; otherwise a
+    # broken tool could certify its own PR.
+    if (not files or _TOOL in files
+            or any(path not in _RELEASE_FILES for path in files)):
         return False
     for path in files:
         if path == "CHANGELOG.md":
             continue
         old, new = _show(base, path), _show(head, path)
         if old is None or new is None:
+            return False
+        # The generic release-please updater only edits a line that carries
+        # this marker; losing it would silently stop future version bumps.
+        if path in _MARKER_FILES and old.count(_MARKER) != new.count(_MARKER):
             return False
         try:
             if _normalise(path, old) != _normalise(path, new):
