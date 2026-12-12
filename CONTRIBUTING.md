@@ -55,7 +55,8 @@ code. Expect the suite.
 
 - On a pull request, a skipped workflow leaves its checks **pending**, which can block the merge when they are
   required. Reach for it only on a branch where you do not need those checks.
-- On `main`, the commit is not picked up until the next push, because `release-please` reads commits between runs.
+- On `main`, the commit is not picked up until the next nightly `release-please` run (06:17 UTC), or until you dispatch
+  the workflow manually; `release-please` reads commits between runs.
 - Never use it for a commit that changes behaviour. "Small" is not the test; "cannot be wrong" is.
 
 The suite is tiered by the reason a test is expensive; the default run

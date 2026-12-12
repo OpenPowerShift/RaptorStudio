@@ -103,8 +103,11 @@ checks the current version; the release PR only changes the version number.
    touch `RELEASE_CODENAME`; check that by hand at the same time.
 4. `uv.lock` is fixed for you. release-please cannot edit it, so the **Release Please** workflow runs
    `tools/sync_uv_lock_version.py` after every update of the release PR and commits the one-line change to its branch
-   (as `chore: record X.Y.Z in uv.lock`). Check that commit is there and the PR's checks are green before merging; if it is missing,
-   run the workflow again (Actions → Release Please → Run workflow) or run the script on the branch yourself.
+   (as `chore: record X.Y.Z in uv.lock`). The PR is refreshed nightly (06:17 UTC) and on demand; merging it still runs
+   the workflow immediately, because that run cuts the tag. Its test, GUI-coverage and docs workflows are skipped on
+   purpose: it changes version metadata only, and the same tree already passed them on `main`. Check that commit is
+   there and the diff is version-only before merging; if the commit is missing, run the workflow again
+   (Actions → Release Please → Run workflow) or run the script on the branch yourself.
 5. Merge it. release-please then creates the `vX.Y.Z` tag and a published GitHub Release, which starts **Release** in
    the Actions tab.
 
