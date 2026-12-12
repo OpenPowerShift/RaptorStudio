@@ -565,7 +565,7 @@ An empty group shows a *None* row rather than disappearing.
 *Status* on the Debug tab opens the system-status summary in a separate
 window; *Log* appends the same text to a file. *Run* leaves Failure Effects
 View and starts the run, with the status message *Left Failure Effects View to
-start the run*. *Step* stays available.
+start the run*. Any step command leaves it too and starts a stepped run.
 
 [[panel-status-bar]]
 == Status bar

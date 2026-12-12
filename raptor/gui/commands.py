@@ -111,9 +111,10 @@ def _idle_and_valid(s: AppState) -> bool:
 
 
 def _can_simulate(s: AppState) -> bool:
-    # A run may start from Failure Effects View; MainWindow leaves FEV
-    # before running. Keeping the command enabled means "Run" is never a
-    # mystery grey button whose explanation lives on another tab.
+    # Run and the stepping commands may start from Failure Effects View;
+    # MainWindow leaves FEV before any of them starts. Keeping the
+    # commands enabled means they are never mystery grey buttons whose
+    # explanation lives on another tab.
     return _idle_and_valid(s)
 
 
