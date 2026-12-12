@@ -1,0 +1,14 @@
+= Every ribbon control
+:toc: left
+:toclevels: 4
+
+[[ui-reference]]
+This page lists every ribbon tab, group, and control, with the tooltip that
+RAPTOR Studio shows and the control's shortcut. The page is generated from
+RAPTOR Studio, so it matches the controls in your version.
+
+For the workflow behind a control, see the
+xref:reference:manual.adoc[Reference Manual]. For a dialog that a control
+opens, see the xref:reference:dialogs.adoc[Dialog reference].
+
+include::manual-reference.adoc[]

@@ -180,7 +180,7 @@ panel is under View ▸ Panels ▸ Run Panel.
 ## Help
 | Shortcut | Action |
 |---|---|
-| F1 | Context help — opens the manual at the section for the focused dock/dialog |
+| F1 | Context help — opens the reference section for the focused panel, dialog or ribbon tab |
 | Ctrl+F | In the Help window: find text on the page |
 
 \* Quit follows the platform menu convention.

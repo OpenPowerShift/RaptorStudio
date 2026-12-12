@@ -96,6 +96,8 @@ class ImportTableDialog(QDialog):
         self._buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, self._buttons)
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setText(
             "Apply import")
         self._buttons.accepted.connect(self.accept)

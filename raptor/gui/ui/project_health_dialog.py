@@ -193,6 +193,8 @@ class ShareSafeDialog(QDialog):
         lay.addWidget(self._risk)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, box)
         box.button(QDialogButtonBox.StandardButton.Ok).setText("Choose file…")
         box.accepted.connect(self._choose)
         box.rejected.connect(self.reject)

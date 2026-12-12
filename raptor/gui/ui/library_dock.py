@@ -226,6 +226,8 @@ class _SaveDialog(QDialog):
             lambda on: [w.setEnabled(on) for w in (self.basis, self.source)])
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
                                    | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, buttons)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)

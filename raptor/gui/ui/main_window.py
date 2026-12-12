@@ -392,17 +392,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self.addActions([a for a in self._commands.actions.values()
                          if not a.shortcut().isEmpty()])
 
-        # F1 = context help: jump from the focused dock/dialog to the
-        # matching section of the reference manual (see _open_context_help).
-        self._context_help_anchor = {}
-        help_sc = QShortcut(QKeySequence("F1"), self)
-        # Ctrl+S/Z/Y "anywhere in this window" regardless of which child
-        # has focus: one QAction each, at WindowShortcut context (the Qt
-        # default). ApplicationShortcut made a second open model window a
-        # second global Ctrl+Z, which Qt reports as "QAction::event:
-        # Ambiguous shortcut overload"; a window context only competes
-        # with itself, and the focused window's undo is the right one.
-        help_sc.activated.connect(self._open_context_help)
+        # F1 = context help: jump from the focused dock, dialog or ribbon tab
+        # to its reference section. A focus hook installs a window shortcut on
+        # the surface that owns focus; an application-wide event filter would
+        # see QtWebEngine's internal objects and segfault (#142).
+        from raptor.gui.ui.context_help_qt import install_context_help
+        install_context_help()
 
         # Alt+Up is the canvas fine-nudge chord. It cannot live on the
         # ribbon's Up button: a ribbon click must ALWAYS ascend, while the
@@ -978,18 +973,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     #: GitHub repo of this port (pyproject.toml's project.urls).
     GITHUB_REPO_URL = "https://github.com/openpowershift/RaptorStudio"
-
-
-    #: focused dock/dialog title (or ribbon tab name) -> manual anchor
-    _HELP_ANCHORS = {
-        "Project Settings": "system-settings",
-        "Results": "results",
-        "Run": "run-panel",
-        "Data Tables": "data-tables",
-        "Model Explorer": "data-tables",
-        "Simulate": "stepping",
-        "Inspector": "system-settings",
-    }
 
 
     #: Tracks every dock titlebar's own theme refresh -- the minimize
@@ -3474,6 +3457,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         spin.setToolTip("100 = model units at native scale")
         form.addRow("Zoom:", spin)
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, buttons)
         ok = QPushButton("OK")
         cancel = QPushButton("Cancel")
         before = v.transform().m11()
@@ -3633,9 +3618,15 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 QTreeWidgetItem(root, [f"{name}  ({kind})"])
             tree.addTopLevelItem(root)
         lay.addWidget(tree, 1)
+        from raptor.gui.ui.dialog_help import add_help_button
+        from PySide6.QtWidgets import QHBoxLayout
+        row = QHBoxLayout()
+        add_help_button(dlg, row)
+        row.addStretch(1)
         close = QPushButton("Close")
         close.clicked.connect(dlg.reject)
-        lay.addWidget(close)
+        row.addWidget(close)
+        lay.addLayout(row)
         dlg.resize(520, 460)
         # Non-modal (`.show()`, not `.exec()`): a modal dialog blocks with
         # nothing able to dismiss it under headless/offscreen test

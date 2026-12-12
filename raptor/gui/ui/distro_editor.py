@@ -334,6 +334,8 @@ def edit_distro_dialog(parent, distro: int, params: list[float],
     lay.addWidget(editor)
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+    from raptor.gui.ui.dialog_help import add_help_to_box
+    add_help_to_box(dlg, buttons)
     ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
     # OK only for a valid set: it used to hand back whatever was there, so
     # Binomial(N Trials 0.25, Probability 0) could reach the model.

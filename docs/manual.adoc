@@ -1,9 +1,12 @@
 = RAPTOR Studio Reference Manual
 :toc: left
+:toclevels: 3
+:sectnums:
 :source-highlighter: none
 
-This is the *field and workflow reference* for RAPTOR Studio: what
-every control does, dialog by dialog. It does not teach simulation
+This is the *field and workflow reference* for RAPTOR Studio: how a
+workflow fits together, what each setting changes, and how results behave.
+It does not teach simulation
 concepts. For the guided tour (dice, diagrams, redundancy, standby, cost,
 weak links, a tuned data centre), read the companion book,
 *Break It Before It Breaks*
@@ -13,59 +16,121 @@ into its chapters.
 Help layers, cheapest first:
 
 * **Tooltips** — hover any ribbon button or dialog field.
-* **F1** — press it over the Project Settings, Results, Data Tables,
-  Run, Simulate or Inspector surface to jump straight to this manual's
-  matching section.
+* **F1** — press it with a panel, dialog or ribbon tab focused to open the
+  matching reference section.
 * **Status bar** — narration during runs and stepping; preflight
   warnings before a run.
-* **This manual** — what a control does and how a workflow fits
-  together.
+* **This manual** — how a workflow fits together and what a setting changes.
 * **The User Guide** — why the pieces exist and when to reach for them.
 * **xref:formulas:formulas.adoc[Formulas quick reference]** — every metric the
   engine reports, as an equation, one page.
 
-[[system-settings]]
-== Model tab → Project Settings
+[[manual-overview]]
+== How to use this manual
 
-Project Settings is a dialog (*Model ▸ Project Settings*, or the Project
-Settings entry in Model Explorer) for the settings that belong to the
-whole model. **OK** applies every change as one undo step, **Cancel**
-discards them, and **Help** opens this section.
+The reference layer has four pages of its own, plus the User Guide and the
+Formulas page. Use the one that matches the question in front of you.
 
-The top of the dialog, *Run settings*, shows the stop condition, run
-length, statistics start and trials **read-only**. They are set in the
-Run panel, the only editor of run length and trials (see <<run-panel>>);
-**Open Run Panel** closes the dialog, keeping any changes made in it,
-and opens the panel. Analyses, flow generated and the system costs also
-live in the Run panel; the Weak Link band thresholds are edited in
-*Results ▸ Bands*.
-
-[cols="3,4,3",options="header"]
+[cols="3,3,5",options="header"]
 |===
-|Field |Meaning |Notes
-|Time units |Label used in every report ("hours", "miles", "cycles") |A label only; values are never converted
-|System comment |Free-text note stored with the model |Shows in the .rbd COMMENTS section
-|Ignore start failures |Discard failures in the first instant |Counted nowhere in the results
-|Ignore negative-value warning |Suppress the warning when a parameter is set negative |Off by default
-|System streams A…Anc |RNG stream numbers, each with an *antithetic* box |Same seeds ⇒ same story (xref:user-guide-modelling:ch06-many-trials.adoc[Many Trials])
+|If you want to… |Read |What it covers
+
+|Find what a dialog asks for |xref:reference:dialogs.adoc[Dialog reference]
+|Every dialog, field by field, with its buttons, validation, and side effects.
+
+|Understand a panel |xref:reference:panels.adoc[Panel reference]
+|Every panel and tab in the main window.
+
+|Find a ribbon control |xref:reference:ui-reference.adoc[Every ribbon control]
+|The generated list of every tab, group, control, tooltip and shortcut.
+
+|Learn how a workflow fits together |This manual
+|Run settings, results, analysis tools, files, formats and fidelity.
+
+|Learn why a feature exists |xref:user-guide-start:ch00-welcome.adoc[User Guide]
+|The tutorial book, with a model for every chapter.
+
+|Look up an equation |xref:formulas:formulas.adoc[Formulas]
+|Every reported metric and importance measure as an equation.
 |===
+
+A section that belongs to a dialog is linked, not repeated. The dialog
+reference carries the field tables; this manual carries the workflows that
+span them. Panels are covered here when their settings change a run; the panel
+reference carries their complete control inventory.
+
+[[manual-conventions]]
+=== Conventions
+
+* On-screen labels are in *bold*: *Run*, *Apply*, *Whole model*.
+* Menu paths use ▸: *View ▸ Panels ▸ Results*.
+* File names, paths, commands, and values are in `monospace`.
+* A keyboard shortcut is written as *Ctrl+S*, *F1*, or *Alt, R*.
+* "Select" means highlight an element or row; "click" means use a mouse
+  button; "press" means use a key.
+* Times, costs, and counts are shown in the model's own display unit and
+  currency. A percentage is written with a space: 95 %.
+* A `NOTE` block explains a consequence that is easy to miss. A `TIP` block
+  gives a faster way to do the same thing.
+
+[[manual-dialog-links]]
+=== Dialog quick links
+
+Each of these opens the dialog's own section, with every field and button:
+
+* Model data: xref:reference:dialogs.adoc#dialog-project-settings[Project
+  Settings], xref:reference:dialogs.adoc#dialog-preferences[Preferences],
+  xref:reference:dialogs.adoc#dialog-new-block[New block defaults],
+  xref:reference:dialogs.adoc#dialog-mass-edit[Mass Edit],
+  xref:reference:dialogs.adoc#dialog-import-table[Import Data Table],
+  xref:reference:dialogs.adoc#dialog-experience[Estimate from experience],
+  xref:reference:dialogs.adoc#dialog-rates[Rates],
+  xref:reference:dialogs.adoc#dialog-spare-pools[Spare Pools],
+  xref:reference:dialogs.adoc#dialog-resource-pools[Resource Pools],
+  xref:reference:dialogs.adoc#dialog-triggers[Triggers],
+  xref:reference:dialogs.adoc#dialog-phases[Phases].
+* Files and versions:
+  xref:reference:dialogs.adoc#dialog-version-history[Version History],
+  xref:reference:dialogs.adoc#dialog-save-options[Save Options],
+  xref:reference:dialogs.adoc#dialog-undo-history[Undo History],
+  xref:reference:dialogs.adoc#dialog-export-tables[Export Tables],
+  xref:reference:dialogs.adoc#dialog-print[Print],
+  xref:reference:dialogs.adoc#dialog-project-health[Project Health],
+  xref:reference:dialogs.adoc#dialog-share-safe[Share-safe Copy].
+* Analysis: xref:reference:dialogs.adoc#dialog-analytical[Analytical
+  Analysis], xref:reference:dialogs.adoc#dialog-what-if[What If],
+  xref:reference:dialogs.adoc#dialog-sensitivity[Sensitivity],
+  xref:reference:dialogs.adoc#dialog-optimise-spares[Optimise spares],
+  xref:reference:dialogs.adoc#dialog-optimise-maintenance[Optimise
+  maintenance], xref:reference:dialogs.adoc#dialog-optimise-crews[Optimise
+  crews], xref:reference:dialogs.adoc#dialog-recommend[Recommend],
+  xref:reference:dialogs.adoc#dialog-precision[Trials to Precision],
+  xref:reference:dialogs.adoc#dialog-sweep[Sweep],
+  xref:reference:dialogs.adoc#dialog-compare[Compare].
+* Canvas: xref:reference:dialogs.adoc#dialog-extract-hierarchy[Extract
+  Hierarchy], xref:reference:dialogs.adoc#dialog-paste-special[Paste
+  Special], xref:reference:dialogs.adoc#dialog-save-to-library[Save to Part
+  Library].
 
 [[data-tables]]
 == Data Tables
 
-Open from *View → Panels → Data Tables*. It edits the model as
-spreadsheets, one tab per element type or per section of the `.rbds`
-file. Only some cells are editable; invalid values revert on entry.
+Open Data Tables from *View ▸ Panels ▸ Data Tables*. It shows the model as
+spreadsheets, one tab per element type or per section of the `.rbds` file.
+The xref:reference:panels.adoc#panel-data-tables[Panel reference] lists every
+control; the table below lists the columns. This section explains the editing
+rules.
+Only some cells are editable; invalid values revert on entry.
 Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
-hierarchy level currently on the canvas; the header says “current level:
-8 of 17 blocks…” when the model has nested levels. Tick **Whole model**
-to see every level at once (see below), or use Model Explorer to reach
+hierarchy level currently on the canvas; the header says "current level:
+8 of 17 blocks…" when the model has nested levels. Tick **Whole model**
+to see every level at once (see <<data-tables-whole-model>>), or use Model Explorer to reach
 the others.
 Model Explorer highlights the level on screen (Home, or the hierarchy you
-are inside) and the window title ends with its name and id, for example
-“— Pump_Hierarchy (id 20)”.
+are inside) and the window title ends with its name and ID, for example
+"— Pump_Hierarchy (ID 20)".
 
-**Select** above the tree chooses elements by kind (blocks, nodes, events
+**Select elements** above the tree chooses elements by kind (blocks, nodes, events
 or hierarchies), by tag, and by a name pattern where `*` matches any text
 and `?` one character. The matching rows are selected together. When they
 share a level, the canvas selection follows, so Inspector, Mass Edit,
@@ -74,7 +139,7 @@ levels keeps every match for Data ▸ Tags and shows the first one.
 
 Selecting several blocks (or nodes, or events) shows only the fields
 they have in common in the Inspector. A field whose values differ is
-empty and marked *Mixed*; leaving it empty changes nothing. Apply runs
+empty and marked *Mixed*; leaving it empty changes nothing. *Apply* runs
 the edit on every selected element as one undo step. A selection that
 mixes element kinds is listed, with a pointer to Data ▸ Mass Edit.
 
@@ -91,11 +156,13 @@ Dist, Repair Param 1–3, # Repair Params, PM Frequency, plus read-only
 Failure/Repair Mean and Std Dev computed from the current parameters
 
 |Costs
-|Name, ID, initial, Running, standby, idle, repFixed, repPerTime,
-repHold, pmFixedCost, pmCost, pmHoldCost, doneFixed, donePerTime,
-perSpare, emerShipping — one row per block. A Pooled block's spare and
-emergency-shipping cells are read-only: its pool owns those costs. A
-cell edit changes that one cost on every selected row in one undo step
+|Name, ID, Initial cost, Running cost, Standby cost, Idle cost, Repair
+fixed cost, Repair cost per time, Repair hold cost per time, PM fixed
+cost, PM cost per time, PM hold cost per time, Done fixed cost, Done
+cost per time, Spare cost, Emergency shipping cost — one row per block.
+A Pooled block's spare and emergency-shipping cells are read-only: its
+pool owns those costs. A cell edit changes that one cost on every
+selected row in one undo step
 
 |Nodes
 |Name, ID, Type (Regular / Start / End / Hierarchy In-Out), Required
@@ -105,41 +172,49 @@ good (k), Out
 |Name, ID, Distro, Param, Stream
 
 |Spare Pools
-|PoolName, RSO, Stock, NewSp, ArriveEvery, ESO, EmerTime, SLO, Level,
-Quan, SLOTime — see <<system-settings>>'s sparing fields and xref:user-guide-operations:ch07-sparing.adoc[Sparing]
+|Pool Name, Routine ordering, Initial stock, New spares, Routine order
+interval, Emergency ordering, Emergency arrival time, Stock-level
+ordering, Reorder level, Reorder quantity, Reorder arrival time — see
+xref:reference:dialogs.adoc#dialog-spare-pools[Spare Pools] and
+xref:user-guide-operations:ch07-sparing.adoc[Sparing]
 
 |Resources
-|PoolName, NumIn, SpareCost, FixedPerUse, PerTimeUnit, Phases
+|Pool Name, Units, Cost to acquire each, Fixed cost per use, Cost per
+time unit
 
 |Triggers
-|TriggerName, IDnum, Repeats, InitUsed, Dist, Param1–3 — schedules
-Preventive Maintenance
+|Trigger Name, ID, Repeats, First use offset, Distribution, Param 1–3 —
+schedules Preventive Maintenance
 
 |Phases
-|PhaseName, Num, Mission, Dist, Param1–3 — mission-phase durations and
-sequencing
+|Phase Name, Number, Mission phase, Distribution, Param 1–3 —
+mission-phase durations and sequencing
 
 |Sparing
 |Name, ID, Sparing Type, Pool Name, Resource, New Spares, Order
-Interval — one row per block, cross-referencing the two pool tabs
-above
+Interval — one row per block, cross-referencing the Spare Pools and Resources
+tabs
 
 |Preventive Maintenance
 |Name, ID, Frequency, Needs spare, Refresh, Defer (non-mission), Defer
 (unavailable), Failure resets — lists only blocks with PM enabled
 |===
 
+In **Whole model** mode each table also shows a **Level** column. The
+**Phases** column of a resource row is kept in the file for Raptor 7
+compatibility but is not shown or simulated.
+
 [[data-tables-whole-model]]
 === Whole model
 
-The **Whole model** box in the bar above the tabs shows the blocks,
+The **Whole model** box at the top of the Data Tables panel shows the blocks,
 their costs, nodes and events of *every* level in the same grids, with an
 extra **Level** column (`Home`, `Pump Bank`, `Pump Bank / Stage 2`). The
 header reads
-“Whole model (14 blocks across 4 levels)”. Nothing is drawn on the canvas
+"Whole model (14 blocks across 4 levels)". Nothing is drawn on the canvas
 for the other levels, so it stays quick on large models. Rows on the level
 that is open on the canvas stay editable; rows of other levels are
-read-only (greyed, with a tooltip) unless **Edit all levels**, beside it,
+read-only (greyed, with a tooltip) unless **Edit all levels**, next to the **Whole model** box,
 is ticked. With it, a row of any level takes the same edits, checked by
 the same rules, each one undo step (Undo works from any level). Without
 it, right-click such a row and choose **Go to level** to open its level
@@ -154,16 +229,16 @@ is shown.
 Tables with more than 10 rows have a filter row under the column headings.
 It is hidden until you ask for it: press *Ctrl+F* while the table has the
 focus, or right-click the column headings and choose **Filter**. The
-Results tables (Capacity, Weak link, Cost, Importance, the per-element
+Results tables (Capacity, Weak Link, Cost, Importance, the per-element
 table of the analytical results) and the Data Tables (Blocks, Costs,
 Nodes, Events, Sparing, Preventive Maintenance) have it. Short tables and
 the event log (which has its own filter box) do not.
 
-Type in the box above a column to keep only the rows that match that
+Enter a filter term in the column's filter box to keep only the rows that match that
 column; boxes in several columns must all match. Filtering hides rows
 rather than copying data, so it is fast on large tables, and it waits a
 moment (about 0.15 s) after you stop typing before it runs. A badge shows
-“Showing N of M”. A box that cannot be understood turns red and the table
+"Showing N of M". A box that cannot be understood turns red and the table
 is left unfiltered. *Clear* empties every box, and closing the filter row
 clears the filter.
 
@@ -172,21 +247,21 @@ clears the filter.
 |Type |Matches
 
 |`pump`
-|cells containing “pump”, ignoring case
+|cells containing "pump", ignoring case
 
 |`"main pump"`
 |a phrase, spaces included
 
 |`Pump*`, `*_B`, `P?mp`
 |wildcards: `*` is any run of characters, `?` is one character. With a
-wildcard the whole cell must match, so `Pump*` means “starts with Pump”
-and `*pump*` means “contains”
+wildcard the whole cell must match, so `Pump*` means "starts with Pump"
+and `*pump*` means "contains"
 
 |`=Pump_A`
 |the whole cell equals the text (`=5` compares numerically)
 
 |`!pump`
-|does not match: cells that do not contain “pump”
+|does not match: cells that do not contain "pump"
 
 |`>0.9`, `>=5`, `<100`, `<=2`, `=3`, `!=0`
 |number comparisons
@@ -199,18 +274,18 @@ and `*pump*` means “contains”
 |===
 
 Separate terms with a space for AND (all must match) and with `|` or `,`
-for OR, which binds loosest: `>5 <10 | blank` means “(more than 5 and less
-than 10) or empty”. A number term compares the cell's raw value; where a
+for OR, which binds loosest: `>5 <10 | blank` means "(more than 5 and less
+than 10) or empty". A number term compares the cell's raw value; where a
 cell only has text, the number is read from it, ignoring thousands commas,
 a `%`, a leading `>` (a censored result) and a trailing unit such as
-“hours”. A cell with no number never matches a number term.
+"hours". A cell with no number never matches a number term.
 
 In the Data Tables the filter reads the model's own values (names,
 distribution names, parameters, means, full-precision costs), not the
 cell editors, so rows that are filtered out never build their editors. In
 the Sparing table only Name, ID and Sparing Type can be filtered. Export
-CSV writes only the rows the filter shows (the dialog says “only N of M
-rows”). Editing a cell so that its row stops matching does not hide the
+CSV writes only the rows the filter shows (the dialog says "only N of M
+rows"). Editing a cell so that its row stops matching does not hide the
 row from under your cursor; it goes at the next filter pass.
 
 [[data-tables-multi-edit]]
@@ -219,11 +294,11 @@ row from under your cursor; it goes at the next filter pass.
 Select several rows (click row headings with *Ctrl* or *Shift*, or select
 a filtered set), then edit one cell in a selected row: the change is
 applied to that column on *every* selected row, in one undo step. While
-more than one row is selected the bar says “N rows selected. Editing a
-cell will change all N.” and the status bar reports “Set <column> to
-<value> on N rows” afterwards. Editing a cell in a row that is not selected
-changes that row only. The first time in a session you are asked “Apply to
-N rows?” (with a Don't ask again box, which lasts until you quit).
+more than one row is selected the bar says "N rows selected. Editing a
+cell will change all N." and the status bar reports "Set <column> to
+<value> on N rows" afterwards. Editing a cell in a row that is not selected
+changes that row only. The first time in a session you are asked "Apply to
+N rows?" (with a Don't ask again box, which lasts until you quit).
 
 * Only rows that are shown are changed: rows hidden by a filter are never
   touched, and in Whole model only rows of the open level are, unless Edit
@@ -241,141 +316,59 @@ N rows?” (with a Don't ask again box, which lasts until you quit).
   while the grid (not a cell editor) has the focus fills that column of
   all selected rows. In a cell editor Ctrl+V pastes text as usual.
 
-[[block-defaults]]
-== New block: failure, repair and sparing
-
-*Data ▸ Block Defaults* opens *New block: failure, repair and sparing*, which sets
-what a block you add to the diagram starts with: its
-failure and repair distributions (all three parameters, labelled for the law you
-pick, with the resulting Mean and Std Dev shown) and its sparing type. *Reset
-Defaults* returns to the factory values (Exponential failure, Lognormal repair,
-infinite spares). It covers only these: a new block's preventive maintenance,
-dependency and cost values come from the model (its template block row), not from here.
-
-**Block template** starts from a block of a library: after *Data ▸ Import Library*
-the list holds *Default* plus every block in that library, and choosing one fills
-the distributions from it. Until a library has been imported the list is greyed,
-with the reason in its tooltip. The defaults are yours, not the model's: they are
-remembered between sessions and never change a block already in a model.
-
-[[mass-edit]]
-== Mass Edit
-
-Select two or more elements, then *Data ▸ Mass Edit*. There is one tab per
-kind of element in the selection, and only the tabs for what you selected
-apply. Each tab has a *Rename* row with three modes:
-
-* **Add as suffix** (the default) — each element keeps its own name and
-  gains your text at the end: `Pump` → `Pump_v2`.
-* **Add as prefix** — the same at the front: `Pump` → `A_Pump`.
-* **Replace name** — every selected element gets *exactly* your text, so
-  use it on a single kind of thing you genuinely want identically named.
-
-Leave the text blank to keep all names. The whole edit is one undo step.
-
-[[spreadsheet-import]]
-== Import a data table from a spreadsheet
-
-*Data ▸ Import Table…* (also *File ▸ Import ▸ Import Table…*, with *File ▸ Import ▸ Data Table Template…* to write a starter sheet) reads the active sheet of an Excel (`.xlsx`) or
-OpenDocument (`.ods`) workbook and changes failure/repair parameters, PM
-settings or stock on the blocks it names. The first row with content is the
-header: `id` or `name` identifies the block, and the other columns name the
-fields (`Fail Param 1`, `Repair Distribution`, `PM Frequency`, `Stock`, …).
-Case, spaces and a bracketed or parenthetical unit are ignored.
-
-Formula cells use the value the spreadsheet calculated. When a workbook was
-written by a script and has no calculated value cached, a small safe
-arithmetic evaluator computes it from numbers, cell references, arithmetic
-and common functions; anything else is an error rather than a zero. A cell
-that shows `#DIV/0!` or `#N/A` is reported, never imported as blank.
-
-Nothing is written until you press *Apply import*. The review dialog lists
-each row, element, field, current value, imported value and the formula
-behind it, with every error or warning; errors block the whole import.
-Applying changes only the affected block rows, so *Ctrl+Z* restores the
-whole import in one step. See `docs/SPREADSHEET_IMPORT.md` for the column
-names and validation rules.
-
-[[experience]]
-== Estimate from experience: a law with no data
-
-With no failure data, an engineer can still say "one in ten have failed by
-100 hours, half by 300". *Estimate from experience…*, under a block's failure
-and repair distributions in the Inspector, turns those answers into a law:
-Weibull for lives that wear out, lognormal for repair times, exponential
-for random failures. Type a share and an age on two or more rows (one is
-enough for an exponential); the fit updates as you type. Two answers fix the
-law exactly; more are a least-squares fit. Answers that contradict each
-other (a larger share at an earlier age) are refused by name. A fit that
-misses an answer by more than a quarter, or answers so close that the law is
-nearly a fixed age, comes with a warning: check the answers before using it.
-
-The chart draws the fitted chance of having failed by each age, with your
-answers as dots, so a law that cannot honour them shows it. Below it are
-the parameters, mean, median and what the shape means (a Weibull shape
-above 1 wears out, so planned maintenance can help). *Use as <block>'s
-failure law* writes the law and its parameters into the block as one undo
-step. Opened for a repair law, the dialog asks what share of repairs is
-finished within a time, and the button writes the repair law. The
-same fit is `raptor fit --law weibull --quantile 0.1=100 --quantile 0.5=300
---block NAME`, which also prints the `raptor set` line, and the MCP tool
-`fit_from_experience`. The fit is only as good as the answers.
-
-[[canvas-editing]]
+[[part-library]]
 == Part Library: part types and assemblies
+
+The panel reference lists the Part Library's controls; this section explains
+part types, assemblies, and where they are stored.
 
 The *Part Library* tab beside the Explorer keeps two kinds of entry:
 
 * a *part type* is one element's data (failure and repair laws, logistics,
-  sparing, costs) without its name, position or id. Blocks that use it
+  sparing, costs) without its name, position or ID. Blocks that use it
   *follow* it: their columns hold the part's values, and a link records
-  which part and which version. Edit the part and *Sync* shows each
-  following block's differences, respecting the fields a block overrides;
+  which part and which version. Edit the part, then choose *⋯ ▸ Sync linked
+  elements with their part types*. It counts the blocks whose part has
+  changed, asks before applying, and leaves each block's overrides alone.
 * an *assembly* is a saved group of elements (a hierarchy with everything
   inside it, a node with its blocks, events) with the links between them.
-  Inserting one adds a fresh copy with new ids and free names.
+  Inserting one adds a fresh copy with new IDs and free names.
 
-Select one block and choose *Save to Part Library* to keep its data as a
-part type, or several elements to keep them as an assembly. For a part
-type the dialog asks where the numbers came from, kept with the part:
-
-[cols="1,3",options="header"]
-|===
-| Numbers from | Means
-| Data | measured on your own equipment (field or test records)
-| Handbook | a published source such as OREDA or a supplier's data sheet
-| Experience | the team's estimate, for example from *Estimate from experience*
-|===
-
-and the *Source* line says which one (a table, a report, a person). A
-reviewer reads both in the part's tooltip. Drag a part onto the canvas, or
+Select one block and choose *Save selection…* to keep its data as a part
+type, or several elements to keep them as an assembly. The
+xref:reference:dialogs.adoc#dialog-save-to-library[Save to Part Library]
+dialog asks for the name, category, destination, and the basis and source of
+the numbers. A reviewer reads both in the part's tooltip. Drag a part onto
+the canvas, or
 double-click it, to apply it to the selected blocks or insert a copy of an
 assembly; every change is one undo step.
 
-Where a part lives decides how it is kept, and the dock says so under
-*Save to* and beside each entry:
+Where a part is stored decides how it is kept. The **Save to** field in the
+*Save to Part Library* dialog names the destination; the panel's source filter
+and each entry show it afterwards:
 
 * *This model* is the default. The part is saved in the model, travels
   with it, and the normal unsaved-changes prompt covers it. Use
   `.rbds` or `.rbdz`; the legacy `.rbd` format cannot hold the Part
   Library, so saving as `.rbd` warns and offers *Save As .rbds* first.
-* *A library file* is a `.rbdlib` file several models can share. Saving
-  to it writes the file immediately. The model remembers the library
-  files it attached by their absolute paths, so reopening the model—
-  including after Save As—restores them. If a library has moved, the dock
-  shows it as missing and *⋯ ▸ Locate missing library…* reconnects it;
+* *A library file* is a `.rbdlib` file that several models can share. Saving
+  to it writes the file immediately. RAPTOR Studio stores the absolute path of
+  each attached library, so reopening the model, including after Save As,
+  restores them. If a library has moved, the Part Library panel shows it as
+  missing and *⋯ ▸ Locate missing library…* reconnects it;
   parts already applied keep working from the model's own copies.
 
 The source filter above the list shows the model's parts, one library, or
 everything. *Open library file…* attaches a library;
-*⋯ ▸ Reload attached libraries* rereads files changed outside the app, and
+*⋯ ▸ Reload attached libraries* rereads files changed outside RAPTOR Studio, and
 *⋯ ▸ Forget this library* removes the reference without deleting the
 file. A new entry starts with a free name in its destination (`Pump`,
 `Pump 2`, …); typing a name that already exists asks before replacing it.
 
-The same on the command line and over MCP. Those take the library path on
-each command (`--library`, `library_path`); the remembered attachment list
-is a Studio dock feature, not a CLI/MCP state.
+The same commands work on the command line and over the Model Context
+Protocol (MCP) server. They take the library path on each command
+(`--library`, `library_path`); the remembered attachment list is a Studio
+dock feature, not a CLI or MCP state:
 
 [source,bash]
 ----
@@ -391,25 +384,58 @@ MCP: `list_part_types`, `save_part_type` (`basis`, `source`),
 A library written over MCP must be a `.rbdlib` file inside the workspace,
 never in its `models`, `runs` or `renders` folders.
 
+[[inspector-editing]]
+== Editing in the Inspector
+
+The Inspector is the panel on the right. It edits the selected element in
+place: a block's failure and repair laws, sparing, preventive maintenance,
+dependencies and costs; a node's vote, capacity, standby and dependency
+settings; an event's probability and stream; a hierarchy or annotation's
+general properties. Its control inventory and tab list are in
+xref:reference:panels.adoc#panel-inspector[Panel reference ▸ Inspector].
+
+Every edit is applied when you leave the field and is one undo step. A value
+the input rules refuse is put back, and the status bar says why. Selecting
+several elements shows only the fields they share; a field whose values
+differ is empty and marked *Mixed*, and leaving it empty changes nothing.
+*Apply* writes the shared change to every selected element as one undo step.
+
+While results are on screen the Inspector starts with a line saying so and a
+*Clear results* button. A change that could alter a simulated number asks
+before discarding the results; moving elements, zooming and changing run
+settings do not ask, because they cannot change a result.
+
+[[canvas-editing]]
 == Building on the canvas
 
 The canvas tools are on the *Model* tab: *Select* (Q), *Connect*, and
 *Add Block*, *Add Node*, *Add Event* and *Add Hierarchy*. An Add tool
 stays on after each placement, so one click on the button places as many
-elements as you need. Press *Q* or *Esc*, or right-click, to go back to
+elements as you need. Press *Q* or *Esc*, or right-click the canvas, to go back to
 *Select*.
+
+*Quick Add* (Space or /) repeats the selected block in series or parallel,
+or adds a copy or a part type. *Collapse Selection* (Ctrl+G) moves the
+selected elements into a new hierarchy and rewires the boundary links.
+*Delete Selected* (Del) removes the selection. The *Hierarchy* group's *Up*,
+*Home* and *Go to hierarchy* move between levels without using the Model
+Explorer.
+
+Pan with the middle mouse button (or *Space* and drag), zoom with *Ctrl* and
+the wheel or the *View* tab's zoom control, and drag the minimap to move
+around a large diagram.
 
 === Copy, cut and paste
 
 Copy and Cut are greyed out until something is selected, and Paste is
-greyed out unless there is something Raptor can paste. Copying puts the
+greyed out unless there is something RAPTOR Studio can paste. Copying puts the
 selection (elements, the links between them, annotations, hierarchies with
 their contents) on the system clipboard as well as in the window, so you
 can paste into **another model** open in the same window or into **another
-copy of RAPTOR Studio**. Pasted elements get new ids and keep the
+copy of RAPTOR Studio**. Pasted elements get new IDs and keep the
 dependencies between the elements copied together (remapped to the
 copies); a dependency on an element that was not copied is dropped. Into a
-different model, a block keeps a spare pool, resource or PM trigger only
+different model, a block keeps a spare pool, resource, or preventive maintenance trigger only
 if the target model also defines one of that name; otherwise the status
 bar names what was dropped. Pasting other text into the diagram does
 nothing. While you are editing text (an annotation, a rename box, a table
@@ -455,7 +481,7 @@ routing points along.
 ====
 
 
-The flow direction comes from *Arrange → Auto Layout*'s direction when one
+The flow direction comes from *Arrange ▸ Auto Layout*'s direction when one
 is set; otherwise RAPTOR Studio reads it from the way the links run.
 
 [NOTE]
@@ -479,7 +505,7 @@ red outline means it is refused (the element is not connected yet, or
 why. When the new element will join an existing group, the group's split
 and join nodes and its other branches get a lighter outline, and the
 status bar says which branch it becomes and the join node's new vote,
-e.g. "as branch 3 between node_3 and node_4 (node_4 becomes 1/3)".
+for example "as branch 3 between node_3 and node_4 (node_4 becomes 1/3)".
 
 What the click does:
 
@@ -504,21 +530,21 @@ What the click does:
   moved, so check for overlaps when a group is next to another branch.
 * **One undo** puts back the links, the nodes and every position.
 
-The new links get *Connect*'s defaults, as in the note above.
+The new links get *Connect*'s defaults, as the note in the previous section describes.
 
 === Auto Layout a selection
 
-*Arrange → Auto Layout* (Ctrl+L) arranges the whole level shown, or, when
+*Arrange ▸ Auto Layout* (Ctrl+L) arranges the whole level shown, or, when
 two or more but not all of its elements are selected, only those,
 centred where they are now. A single selected element is treated as no
 selection: the whole level is arranged. Its tooltip says which: with
 three elements selected it reads "Auto Layout the 3 selected items
 only"; with one it says the whole level will be arranged. When it
-finishes, the status bar says how many items it arranged and where, e.g.
+finishes, the status bar says how many items it arranged and where, for example
 "Auto Layout done: 3 selected items on Home" or "Auto Layout done: 12
 items in hierarchy Pumps".
 
-The drawing uses one fixed grid for every model: a 108 x 46 block body
+The drawing uses one fixed grid for every model: a 108 × 46 block body
 with a 160 px label envelope (about 20 characters, then the name is
 elided and its tooltip has the full text), a 2.5-model-unit column and
 row pitch, drawn at 72 px per unit. The *Spacing* factor can open that
@@ -533,35 +559,79 @@ opens larger, so that no two elements are closer than one grid step. The
 status bar says the model was converted; save it to keep the conversion.
 Run Auto Layout if you also want the grid's even column and row pitch.
 
-[[input-rules]]
+[[annotations]]
+=== Annotations and comments
+
+The *Model* tab's *Annotate* group draws notes on the canvas:
+
+* *Text* — click to place a text note, then double-click it to edit. *Enter*
+  adds a line; *Esc* finishes.
+* *Rectangle*, *Ellipse* — drag to draw a shape around part of the diagram.
+* *Arrow* — click the tail, then click the head.
+
+A selected annotation is edited in the Inspector: its text, font, colours,
+line width and arrow heads. Annotations are model data, saved in `.rbds`,
+`.rbdz` and the PDF report; the legacy `.rbd` format cannot hold them, so
+saving as `.rbd` warns before dropping them. They are included in copy and
+paste, and *Arrange ▸ Order* brings them forward or sends them back.
+
+A *comment* is different: it belongs to an element, is edited in the
+Inspector's *General* tab, and is stored in the element's row. *Show comment
+notes* on the View tab draws it on the canvas as a note. Copying a comment
+from one element to another is part of *Paste Special*.
+
+[[layout-and-appearance]]
+=== Layout, align and order
+
+The *Arrange* tab changes where things sit, not what they mean:
+
+* *Auto Layout* (Ctrl+L) arranges the level or the selection. Its direction,
+  maximum band and spacing are in the *Layout* group; *Layout direction*
+  chooses left-to-right, right-to-left, top-to-bottom or bottom-to-top.
+* *Align* and *Distribute* line up two or more selected elements.
+* *Flip Horizontal* and *Flip Vertical* mirror the selection around its
+  centre.
+* *Bring Forward*, *Send Backward*, *Bring to Front* and *Send to Back*
+  change the drawing order of annotations.
+* *Snap to Grid* and *Lock Positions* control dragging, nudging and layout.
+  Lock Positions is saved with the model.
+* *Tag Colours* changes the tag colours. *Canvas legend ▸ Show the state
+  colour legend* in *Preferences* turns the state key on or off.
+
+None of these changes a simulated number, so they are not undone by clearing
+results and do not ask before editing. They are undo steps like any other
+canvas edit.
+
+[[overlapping-elements]]
 == Elements on top of each other
 
 Validation warns (it never blocks) when elements on one level are drawn on
 top of each other so that the topology cannot be read: blocks, nodes,
 events and hierarchies all count, including a node on a block. The warning
 names the element drawn last, which is the one on top, and what it
-covers, for example “Node 'N3' is drawn on top of Block 'Pump_A'”. Move
+covers, for example "Node 'N3' is drawn on top of Block 'Pump_A'". Move
 one of them apart, or run Auto Layout.
 
+[[input-rules]]
 == Values and links Raptor 7 refuses
 
 RAPTOR Studio applies Raptor 7's own input checks, with Raptor 7's own
 messages, wherever you edit: the Inspector, Data Tables, the dialogs, the
 canvas, the `raptor` command line and the MCP server.
 
-Warnings in the app name the affected element — and, for a link, its
+Warnings in RAPTOR Studio name the affected element — and, for a link, its
 From and To endpoints — and say which setting to change. Source-code
-references are kept in developer/API output, not shown in the UI.
+references are kept in developer and application programming interface (API) output, not shown in the UI.
 
 * **A value its dialogs refuse** is refused when you commit it, and the
-  model is left as it was: a PM stagger at or above the PM frequency, a
+  model is left as it was: a preventive-maintenance (PM) stagger at or above the PM frequency, a
   cost below 0, a name with a space or over 20 characters, a success
   probability above 1, a growth/decay limit on the wrong side of the
   failure mean, and the rest of Raptor 7's dialog checks.
 * **A name up to 20 characters fits on its block.** A block widens for
   a long name, up to twice its usual width, equally either side of its
   centre, so nothing around it moves and the file is unchanged. A name
-  too wide even for that (twenty W's) is cut short with "…" and shown
+  too wide even for that (twenty Ws) is cut short with "…" and shown
   whole when you point at it.
 * **A link it will not let you draw** is refused when you draw it: a
   block, event or hierarchy takes one link in and one out, a Start or In
@@ -575,7 +645,7 @@ references are kept in developer/API output, not shown in the UI.
 * **A distribution change keeps the mean.** When you change a
 distribution anywhere (the Inspector, the Blocks, Phases and Triggers tabs
 of the Data Tables, the distribution editor used for phase lengths and
-spare pools, New block (Block Defaults) and Mass Edit), the new one starts with valid
+spare pools, *New block (Block Defaults)* and Mass Edit), the new one starts with valid
 parameters that give the **same mean** as the old one, so a Fixed 0.25
 changed to Binomial becomes a valid Binomial with a mean of 0.25 rather
 than a half-filled one.
@@ -605,26 +675,31 @@ Raptor 7 there.
 [[results]]
 == Results dock
 
+The Results dock shows what a run produced. The panel reference lists its tabs
+and controls; this section explains what the numbers and charts mean.
+
 After a run (or a stepped Finish) the Results dock offers:
 
 * **Overview** — health-bar summary per run: green/yellow/red
   percentages, availability at a glance.
 * **Drivers** — which elements, and which kind of waiting, caused the
   system's downtime (and, with Capacity analysis, its lost capacity),
-  worked out by replaying the event log (see `docs/advisor.adoc`).
-* **Final Results** — the Final_Results report: Minimum/Mean/Maximum/
-  St.Dev/SEM for Availability, MTBDE, MDT, Reliability, plus the
-  LOGISTICS, SPARING, COST and CAPACITY sections when enabled.
+  worked out by replaying the event log (see
+  xref:reference:drivers.adoc[Downtime drivers]).
+* **Final Results** — the Final_Results report: minimum, mean, maximum,
+  standard deviation, and standard error (SEM) for availability, mean time
+  between downing events (MTBDE), mean down time (MDT), and reliability, plus the
+  LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when enabled.
 * **Event Log** — the per-trial story, one coloured row per event
   (xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy]). Filter by text ("Failed", a block name). During a stepped
   session this tab fills line by line.
-* **Charts** — every result chart in one place. The list on the left
+* **Charts** — every result chart in one place. The chart list
   groups them by the question they answer: *The answer* (run-to-run
   outcome, chance of reaching a value, reliability over time, availability
   ladder, has the run settled), *By hierarchy*, *Over time* (availability through a run,
   interval by interval and across all runs; capacity through a run and
   across all runs), *Why it goes down*, *Lost capacity*, *Year by
-  year*, *Cost* and *What matters most*. Type in **Search charts** to
+  year*, *Cost* and *What matters most*. Enter a title or group in **Search charts** to
   filter the list by title or group (Esc clears it); click a group heading
   to fold it, and open the group's overview: one card per chart in it, each a
   small live picture of that chart for this run with its title and the question
@@ -637,36 +712,38 @@ After a run (or a stepped Finish) the Results dock offers:
   hierarchy or follows the canvas level (choose *Follow canvas*); **Depth**
   shows the top level, one numbered level, or every level; the nested
   charts grow the chosen number of rings/levels. **Compare** chooses up to
-  four hierarchies for the overlay, small multiples and Sankey and refuses
-  a parent and its child together, because that would count the same
-  downtime twice. **Baseline** keeps this run's hierarchy table so the
+  six hierarchies for the overlay, twelve for the small multiples and
+  run-by-run charts, and four for the Sankey. It refuses a parent and its
+  child together, because that would count the same downtime twice.
+  **Baseline** keeps this run's hierarchy table so the
   next run can show what moved; it survives re-runs of the same model and is
-  cleared when the model changes. A chart the run cannot draw because a
-  switch is off stays in the list, greyed; choosing it names the check box
-  to tick and where it is (for example *Detailed event log* under Run
-  panel ▸ Recording for the downtime charts, *Cost* under Run panel ▸
-  Results to calculate for the cost charts) and offers a button, *Turn on … and run*,
-  that ticks it as one undoable step and runs again. A chart the model
-  cannot support at all — no hierarchy roll-up, no mission phases — is not
-  listed. When the event log
-  is there but the drivers have not been worked out yet, the button works
-  them out instead. The Drivers tab has the same button. Over MCP and on
-  the command line the same message names `simulate(attribution=true)`,
-  `--analysis cost` and so on, so the switch is never a guess. The
-  run-to-run and chance-of-reaching charts mark the quartiles (dotted
-  lines). On *Run-to-run system state*, hovering reads off the run, the
-  time, the outage under the pointer (when it started, ended and how long
-  it lasted) and how many runs were down at that moment; drag across a
-  stretch of time to zoom in, and double-click (or right-click ▸ *Show
-  the whole run*) to zoom out. Above the chart are only the
-  controls it uses: **Run** for a one-run chart over time, **Axis from**
-  for an availability chart over time, **Y axis** for a capacity chart
-  over time (fit the data, the full-capacity goal, proximity to that goal,
-  a central probability band, an exceedance level or a numeric range),
-  **Others** for a
-  ranking or treemap: keep all items, keep the top 10 or 20 plus one
-  "N others" row, keep the top quartile, or take the smallest items until
-  they are the last 5 % of the total. The tail becomes one row or cell,
+  cleared when the model changes. If a chart cannot be drawn because a
+  switch is turned off, its entry stays in the list, disabled. Selecting it
+  names the tick box to turn on and where it is: for example, **Detailed
+  event log** under *Run panel ▸ Recording* for the downtime charts, or
+  **Cost** under *Run panel ▸ Results to calculate* for the cost charts. It
+  also offers **Turn on … and run**, which turns the setting on and runs the
+  model again; the change is one undo step. A chart the model cannot support
+  at all — no hierarchy roll-up, no mission phases — is not listed. When the
+  event log is there but the drivers have not been worked out yet, the button
+  works them out instead. The Drivers tab has the same button. Over MCP and
+  on the command line the same message names
+  `simulate(attribution=true)`, `--analysis cost` and so on, so the switch is
+  never a guess. The run-to-run and chance-of-reaching charts mark the
+  quartiles (dotted lines). On *Run-to-run system state*, hovering reads off
+  the run, the time, the outage under the pointer (when it started, ended and
+  how long it lasted) and how many runs were down at that moment; drag across
+  a stretch of time to zoom in, and double-click (or right-click ▸ *Show the
+  whole run*) to zoom out.
+  +
+  The chart's control strip shows only the controls that chart uses. **Run**
+  selects the run for a one-run chart over time. **Axis from** sets the start
+  of an availability chart over time. **Y axis** sets the scale of a capacity
+  chart over time: fit the data, the full-capacity goal, proximity to that
+  goal, a central probability band, an exceedance level, or a numeric range.
+  **Others** folds a ranking or treemap: keep all items, keep the top 10 or 20
+  plus one "N others" row, keep the top quartile, or fold the smallest items
+  until they are the last 5 % of the total. The tail becomes one row or cell,
   on screen and in what you save; the caption names the folded items.
   **Export** (copy, PNG, SVG, PDF, the chart's
   data as CSV, and, for a chart over time, every recorded plot row in
@@ -738,7 +815,7 @@ named under the chart. A share and its uncertainty range never pass
    (or hold Ctrl and turn the wheel) to zoom the time axis; double-click or
    right-click *Show the whole run* restores it.
 +
-The *Cost* group is life-cycle cost a run. *Where the money goes* ranks the
+The *Cost* group is life-cycle cost per run. *Where the money goes* ranks the
 individual elements; *Cost by category* splits capital, running, repair,
 planned maintenance, spares, crews and equipment, system downtime and lost
 flow, with the two capacity-related rows kept apart from the rest.
@@ -746,7 +823,7 @@ flow, with the two capacity-related rows kept apart from the rest.
 from the interim cost report, so repairs, spares, resources and PM can be
 read separately. *Operating cost per year* gives each whole year's
 operating cost across the runs: the dark band (a box for three years or
-fewer) is the middle half, the light band 9 in 10 and the line the median. It leaves the one-off capital purchase out
+fewer) is the middle half, the light band covers 9 runs in 10, and the line is the median. It leaves the one-off capital purchase out
 so the first year does not hide every other year. The last three need
 **Cost plot** ticked under Run panel ▸ Recording (`simulate
 (interim_cost=true)`, `raptor run -r interim-cost`; `raptor explain
@@ -760,7 +837,7 @@ The *By hierarchy* group answers the same questions one level at a time.
 *Hierarchy Pareto*, *Hierarchy by cause* and *Hierarchy by phase* use the
 children of one hierarchy at one level, so a parent and its child are never
 counted twice. *Hierarchy by phase* splits each hierarchy's downtime across
-mission phases; its rows add to 100 %, and a zero cell is a real zero.
+mission phases; its rows add up to 100 %, and a zero cell is a real zero.
 *Phase by cause* does the same for phases: each phase's downtime is split by
 cause, so a phase that is mostly repair reads differently from one that is
 mostly waiting for a spare. *Where the downtime sits* nests every level:
@@ -777,11 +854,11 @@ the current run with a stored one; *Outage paths across hierarchies* and the
 state ribbon show a single run's intervals. In *Lost capacity*,
 *Lost capacity by hierarchy and cause* (Sankey) follows the lost flow
 through hierarchies and causes. *Hierarchy → cause / Cause only* leaves the
-hierarchy column out, and *Delivered* can be switched off so the lost flow
+hierarchy column out, and *Delivered* can be turned off so the lost flow
 fills the figure instead of being squeezed by the delivered branch. Each
 hierarchy and cause label also gives its share of the lost flow.
 +
-Above the chart, **Scope** picks the hierarchy the element charts and the
+**Scope** selects the hierarchy the element charts and the
 ranking charts read (System, or any hierarchy by its indented path). Scope
 and **Compare** are framed buttons with a caret that open a searchable
 picker: type to find a hierarchy by name, or start with `>` to search by
@@ -790,7 +867,7 @@ path (`>Intake > Pump`); a header line says how many hierarchies match
 the small multiples and run-by-run charts and four for the Sankey, and its
 button shows how many are ticked; with none ticked the ones with the most
 downtime are compared, as many as **Show** says (four to start with, and
-*Top four by downtime* in the picker clears the choice). On a narrow panel (under about 600 px) a chart dropdown
+*Top four by downtime* in the picker clears the choice). On a narrow panel (under about 600 px) a chart drop-down list
 replaces the chart list. A comparison is also drawn on the canvas: each
 compared hierarchy's oval gets a ring in its chart colour, other elements and
 links fade, and a row of chips with a remove button sits on the Charts page;
@@ -817,7 +894,7 @@ Pareto charts, the scorecard, frequency against duration, downtime against
 lost capacity and the change chart; each chart starts at its own count and
 keeps your choice for the session. A chart that cannot stay readable with
 many items offers fewer (the overlay up to six lines, the small multiples
-and the run-by-run chart up to twelve); the tooltip says so. The rest are
+and the run-by-run chart up to twelve); the tooltip states the limit. The rest are
 gathered into *N others* or left off the chart, and **All items…** (or
 right-click ▸ *All items…*) opens a sortable table of every item behind the
 ranking, the ones in *N others* included, with its value, share and
@@ -850,64 +927,10 @@ time; `--list-charts` names them; `--hierarchy NAME`, `--hierarchies A,B`,
 MCP `run_chart` tool with the same `hierarchy`, `hierarchies`, `depth` and
 `compare_to` arguments, and `scope="mission"` for the Phases control.
 * **Report Text** — the report text exactly as produced.
-* **Capacity** / **Cost** / **Weak Link** — sub-tabs of Final Results.
+* **Capacity**, **Cost**, and **Weak Link** — sub-tabs of Final Results.
   They are always present after a run; each has an explanatory empty
   state when its analysis was not enabled.
 
-=== Analytical analysis
-
-**Analyse ▸ Analytical…** opens the exact static solver. It does not sample
-and does not change the model. Choose **Reliability** for a non-repairable
-`R(t)` (PDF, hazard, MTTF, BX life, conditional reliability, exact importance)
-or **Availability** for steady-state availability with independent, perfectly
-repaired components. The mission time (default: the run length) and optional
-curve times are entered in the dialog; BX percentages default to 10.
-Nothing is solved until you press **Compute**: a large model can take
-minutes. The solve runs in the background, with the step (building the
-diagram, then working out the results), a percentage and the time left
-beside the button; **Cancel**, or closing the window, stops it. The result
-is shown as headline figures, a sortable per-element table of importance
-measures, a reliability curve, the exact equation and the assumptions
-behind the answer. Choosing a different treatment or option clears the
-result until you compute again; results already worked out are kept, so
-going back to earlier settings shows theirs at once. Opening another model
-starts the dialog over. Components are treated
-as independent, whatever random-number streams they use.
-
-The solver covers series, parallel, mixed, k-of-n, bridge networks and
-hierarchies. It refuses, naming the first offending element, PM, spares,
-resources, repairs (in reliability mode) and non-Bernoulli events; it also
-refuses dependencies, cold standby and phases until you choose a treatment.
-The **Ignore** row
-(Repairs, Preventive maintenance, Spares, Resources) drops that behaviour
-instead of refusing, **Phase** analyses a phased model as if it stayed in one
-phase (or each phase on its own with *All phases, one at a time*: pick
-the phase to show in *Showing phase* above the tabs; Export saves them
-all), **Standby** treats cold-standby paths as fully in service or as
-absent, and **Dependencies** treats every dependency as up (analyse the
-dependent element's own law) or down (remove it from the success path); each
-choice is listed under the assumptions. **Copy** puts the result on the
-clipboard; **Export ▸ This result…** saves it as a spreadsheet (Excel or
-OpenDocument, chosen in the Save dialog's file-type list), and
-**Export ▸ Reliability and availability…** saves it with the other mode
-(same settings, worked out first if need be) in one workbook, named after
-the model and the modes, e.g.
-`Plant_analytical_reliability_availability.xlsx`. The same is on the
-command line (`raptor analytic --mode both --xlsx out/`, or `--ods`) and
-in MCP
-(`export_analytical`). The full scope and the API
-are in link:https://github.com/openpowershift/RaptorStudio/blob/main/docs/ANALYTICAL.md[the analytical solver guide].
-
-**Final Results ▸ Extended results** shows the latest run's additive
-metrics: operational / inherent / achieved availability, MTTFF, MTBF and
-MTBE on a total-time denominator, component CM/PM counts, Red-time cause
-buckets (Min / Mean / Max / St.Dev / SEM over runs), and each block's
-percentage share of failures, downtime and cost. They close the Final
-Results report too, in its `***EXTENDED_RESULTS***` section, and Export
-Tables writes them like any other result table. Downtime shares need Weak
-Link analysis and cost shares need Cost analysis.
-
-[[hierarchy-depth]]
 === Nesting hierarchies: at most eight levels
 
 A hierarchy can contain hierarchies, **at most eight levels deep**: a
@@ -927,7 +950,7 @@ breakdown within that.
   hierarchy's `depth` and how many `levels_below` remain.
 * Validation reports a file nested deeper than eight when it is opened.
 
-=== A hierarchy's body and its DSI
+=== A hierarchy's body and its descendant status indicator (DSI)
 
 A hierarchy oval carries **two** pieces of state, and they answer
 different questions:
@@ -937,7 +960,7 @@ different questions:
   something inside has failed), red (the subsystem cannot function), plus
   blue for standby, brown for idle and orange for preventive maintenance.
 * The **two stacked downward triangles in the centre** are Raptor 7's
-  **Descendant Status Indicator** (DSI, manual Ch.16). They show the
+  **Descendant Status Indicator** (DSI; Raptor 7 manual, chapter 16). They show the
   worst status of the *hierarchies inside this one*, not this
   hierarchy's own state. Their six colours are the same node states —
   green, yellow, blue, brown, orange, red — and they are white when the
@@ -978,15 +1001,16 @@ run's final state until the next run.
 Every tab stays editable. Results, though, describe the model as it was
 when the run finished, so the first edit that could change a simulated
 number (a distribution, a link, a dependency, a new or deleted element)
-asks once:
+asks you to choose:
 
-* **Discard results & edit** — the results are cleared and the edit stands.
-* **Keep results (undo this edit)** — the edit is reverted and nothing
+* **Discard results & edit** clears the results and applies the edit. This
+  cannot be undone.
+* **Keep results (undo this edit)** reverses the edit; nothing
   changes.
 
 Moving elements, panning, zooming, selecting and changing the run settings
 (trials, run length, analyses) never ask, because they cannot change a
-result. While results are showing, the Inspector says so in a line at its
+result. While results are showing, the Inspector shows a notice at its
 top. That line has a **Clear results** button, which discards the results
 and makes the whole model editable without waiting for the question.
 
@@ -996,10 +1020,10 @@ Results-tab ribbon extras beyond the dock itself:
   the diagram from the last run (Share of downtime, Lost capacity, Weak
   link (own metric), Capacity, Cost, Spares, Importance, Advisor
   findings); one shows at a time, and choosing one clears the others.
-  **Colour by** is the metric the Weak link colouring uses
+  **Colour by** is the metric the Weak Link colouring uses
   (Availability, Dependability or Reliability); with another colouring
   showing it is greyed and says so. Each is offered only when the run produced its data. A run
-  does not turn one on by itself.
+  does not turn on a colouring.
 ** **Share of downtime** — each block and event by its share of system
    downtime (the Drivers tab's numbers, worked out from the event log if
    that tab has not yet), banded against the largest share (Red at
@@ -1037,7 +1061,7 @@ Results-tab ribbon extras beyond the dock itself:
    the marked elements. `raptor advise` and the MCP tool `advise` give
    the same findings with their targets.
 +
-All three layers can be drawn without the application, as an SVG with a legend:
+All three layers can be drawn without RAPTOR Studio, as an SVG with a legend:
 `raptor render MODEL -o layer.svg --layer downtime-share` (or
 `lost-capacity`) runs the model with attribution and draws it, and the MCP
 tool `render_diagram_svg` takes `layer` with a run's `run_id`.
@@ -1103,7 +1127,10 @@ Without a layer, Focus dims everything but the selection.
 [[run-panel]]
 == The Run panel
 
-Every setting that describes a **run** is edited in the **Run** dock,
+The panel reference lists the Run panel's controls; this section explains how
+the settings affect a run.
+
+Every setting that describes a **run** is edited in the **Run** panel,
 tabbed alongside Results and Data Tables at the bottom of the window,
 raised automatically on the Simulate tab (and openable any time from
 *View ▸ Panels ▸ Run Panel*, or the Simulate tab's **Run Settings…**
@@ -1117,66 +1144,66 @@ are edited in *Results ▸ Bands*, not in Project Settings.
 
 If the model has a display unit (say years on an hours-native model),
 the run length and statistics start are shown **in that unit** and
-stored in the model's own. Under *Stop at: system failures* or *phase
+stored in the model's native unit. Under *Stop at: system failures* or *phase
 cycles* the run-length figure is a plain count and is never converted —
 the row label changes to say which kind of number it is.
 
 The line at the top says what the next run will be and whether the
 model can run, and **why** not when it cannot — for example *✔ Ready ·
-100 trials · 1000 hours · Whole model · 8 cores · about 676 KB*. It
+100 trials · 1,000 hours · Whole model · 8 cores · about 676 KB*. It
 starts with ✔ or ✖, so the state does not depend on colour, and it
 always names the run's scope and cores, the two settings that change
 what the numbers mean. The **Run** button (F5) is at the right-hand end
 of the same line, lined up with the last section. The
-panel **locks while a run is in progress**: the values it holds are the
-ones the run is actually using, and a 20-minute batch must not have its
-settings changed underneath it.
+panel **locks every run setting except *Cores* while a run is in progress**:
+the values it holds are the ones the run is actually using, and a 20-minute
+batch must not have its settings changed underneath it. *Cores* stays
+editable so the computer can be given back during a run.
 
 [cols="2,5",options="header"]
 |===
 |Section |What it sets
 
-|Experiment
-|**Trials**, with **Precision…** (size the run by a precision instead)
-and **Presets ▾**, a menu of starting points — Quick check, Steady
-state, Endurance, Endgame — each with a line saying what it is for.
-Choosing one sets the run's length, trials and statistics start, and
-**adds** the analyses and recordings it needs; it never turns off one you
-chose. **Stop at** is one row: *Stop at [Time] after [1000] hours*; the
-word after the number follows the choice (hours, system failures or
-phase cycles). Then **Statistics from**.
-
-**More options** holds **Model scope** (the whole model, or one
-hierarchy run on its own — see <<extract-hierarchy>>), **Cores**,
-**Seed** and **Streams**. It starts closed and remembers whether you left it open, but
-its heading always says the scope and cores (*More options: Whole model
-· 8 cores*), plus the seed and streams when they are not the default, and choosing a
-hierarchy opens it. While Animate is on the run uses one core, and the
-heading and the top line say *1 core (Animate)*. **Seed** chooses the
-random numbers: *Fixed (Raptor 7)*, *New each run* or *Number*;
-**Streams** whether blocks share one random stream or each has its own
-for the run — see <<seeds-and-streams>>.
+|*Trials* |The number of trials for the next run.
+|*Precision…* |Sizes the run by a precision instead (see
+xref:reference:dialogs.adoc#dialog-precision[Trials to Precision]).
+|*Presets ▾* |A menu of starting points: Quick check, Steady state, Endurance
+/ convergence, and Endgame, each with a line saying what it is for. Choosing
+one sets the run's length, trials, and statistics start, and **adds** the
+analyses and recordings it needs; it never turns off one you chose.
+|*Stop at* |Sets the stop condition in one row: *Stop at [Time] after [1,000] hours*. The word after the
+number follows the choice: hours, system failures, or phase cycles.
+|*Statistics from* |The point from which the run collects statistics.
+|*More options* |*Model scope* (the whole model, or one hierarchy run on its
+own — see <<extract-hierarchy>>), *Cores*, *Seed*, and *Streams*. It starts
+closed; RAPTOR Studio remembers whether you left it open. Its heading always
+says the scope and cores (*More options: Whole model · 8 cores*), plus the seed
+and streams when they are not the default, and choosing a hierarchy opens it.
+While Animate is on, the run uses one core, and the heading and top line say
+*1 core (Animate)*. **Seed** chooses the random numbers: *Fixed (Raptor 7)*,
+*New each run*, or *Number*. **Streams** chooses whether blocks share one
+random stream or each has its own for the run — see <<seeds-and-streams>>.
 
 |Results to calculate
-|Weak Link, Cost, Capacity and Importance measures. Point at one for
-which results it gives (or, while it is off, which will be empty); a
-screen reader reads the same text. The model's own values sit under the
-analysis that uses them and appear only while it is on: **System red cost** under Cost, **Flow
-generated** under Capacity, and **Cost of lost flow** once both are on.
-While Importance measures is ticked, a line under it says how many
-extra batches it adds for this model.
+|Weak Link, Cost, Capacity, and Importance measures. Hover over one to see
+which results it gives, or, while it is off, which will be empty; a screen
+reader reads the same text. The model's own values sit under the analysis that
+uses them and appear only while it is on: **System red cost** under Cost,
+**Flow generated** under Capacity, and **Cost of lost flow** once both are on.
+While Importance measures is ticked, a line under it says how many extra
+batches it adds for this model.
 
 |Recording
-|Which outputs a run collects. Additive rather than a single "level",
-so "state intervals, but no multi-gigabyte event log" is expressible.
-Point at a recording for what it feeds. The **Detailed event log** feeds
-the Event Log tab, Downtime drivers, the Story's causes, the Advisor's
-downtime checks and the canvas downtime layers, so while it is off a
-line under it says they will be empty. A sample interval appears under
-its plot while that plot is on. A dependent plot is **disabled and says
-what it needs** — *Capacity plot (needs Capacity)* — until its analysis
-is on, and turning an analysis off clears the plot it fed. The estimated
-size on disk is at the foot.
+|Which outputs a run collects. The choices are additive rather than a single
+"level", so you can collect state intervals without a multi-gigabyte event log.
+Hover over a recording to see what it feeds. The **Detailed event log** feeds
+the Event Log tab, Downtime drivers, the Story's causes, the Advisor's downtime
+checks, and the canvas downtime layers, so while it is off a line under it says
+they will be empty. A sample interval appears under its plot while that plot is
+on. A dependent plot is **disabled and says what it needs** — *Capacity plot
+(needs Capacity)* — until its analysis is on, and turning an analysis off
+clears the plot it fed. The estimated size on disk appears at the bottom of the
+section.
 |===
 
 The stepping debugger's settings are on the **Debug** tab, in the
@@ -1194,8 +1221,8 @@ across the processor cores in the **Cores** box beside it on the Simulate
 tab, and in the Run panel's **More options** (one setting, shown in both). The
 box reads, say, "8 of 8": the cores a run will use, out of the
 cores this computer has. The same count is shown in the status bar, in the
-Run panel's readiness line and in the Sweep and Compare windows before they
-start. The Run panel's Cores field is the editor; *Automatic* uses every
+Run panel's readiness line and in the Sweep and Compare dialogs before they
+start. The Run panel's Cores field is the editor; by default it uses every
 core.
 
 **Animate** is the other way to run: one core, with each event drawn on the
@@ -1235,7 +1262,7 @@ random stream, whatever the number of cores doing the work.
 The two rows are **statistically the same answer** but not identical to
 the last digit, because the multi-core run draws its dice from different
 parts of the random streams. The difference is usually within about
-±2×SEM (the standard error the results report); with few trials it can be
+±2 × SEM (the standard error the results report); with few trials it can be
 large, as any small sample's is. To
 repeat a result exactly, run it the same way: on one core (Animate, or Cores
 1) to match Raptor 7, or on any number of cores from 2 up to match another
@@ -1255,32 +1282,12 @@ trials already finished, Pause starts no new slice until you resume. **Jump**
 (skip one trial) is unavailable on a multi-core run, because trials are run
 in slices; its tooltip says so.
 
-Everything on the **Analyse** tab (What If, Recommend, Sensitivity, Sweep,
-the optimisers and Compare) runs at full speed on the chosen cores, on a
-copy of the model: the open model is not changed until you press *Apply*.
-Each window shows its progress and has *Stop*; *Apply* writes the selected
-change into the model as one undo step (*Edit ▸ Undo* takes it back), and
-*Copy* puts the result on the clipboard as text.
+What If, Recommend, and the three optimisers use *Run*, *Stop*, and *Apply*.
+Sensitivity uses *Apply the better end*. Sweep and Compare only report.
+Precision offers *Use these trials*. The exact solver uses *Compute* and
+*Cancel*.
 
-[[precision]]
-== Trials to Precision: how many trials are enough
-
-*Simulate ▸ Trials to Precision…*, or *Precision…* beside Trials in the Run
-panel, states a precision instead of a trial count. Pick what to watch
-(availability, reliability, delivered fraction, time between outages or
-mean downtime), the precision (the half-width of the confidence interval
-as a share of the watched value), the confidence and a trial limit, and
-press *Run*. The model runs on a copy in growing batches with the same
-seed until the interval is narrow enough; the table lists each pass. For
-availability, reliability and delivered fraction the precision is on the
-part that is lost: 10 % of 0.1 % unavailability, not of 99.9 %
-availability, which any run would meet.
-
-*Use these trials* sets the next Run to the count reached, as one undo
-step. That run measures its own interval. The same rule is `raptor run
---precision 10%` and `simulate` with `precision` over MCP.
-
-[[whatif]]
+[[out-of-service]]
 == Out of service: cut or link an element for a what-if
 
 To ask "what if this unit were gone?" or "what if it never gave trouble?"
@@ -1301,11 +1308,12 @@ see the state, and the results say so ("Out of service: …" in the notes, the
 status bar, the CLI's warnings and MCP's `warnings`). Nodes cannot be taken
 out of service; cut the elements on a path instead.
 
-How it runs: Raptor has no "never fails" distribution, so a linked block runs
+How it runs: RAPTOR Studio has no "never fails" distribution, so a linked block runs
 with a Fixed time to failure of 10^15^, and a cut block starts failed with no
 repair (Done from time zero); either way its preventive maintenance,
 dependency and phasing are off. An event is certain to succeed (linked) or
-to fail (cut). The setting is saved in .rbds only; a legacy .rbd has no place
+to fail (cut). The setting is saved in `.rbds` (and therefore in an `.rbdz`
+archive); a legacy `.rbd` has no place
 for it. From the command line: `raptor edit MODEL out-of-service Pump_A
 --state cut --in-place` (no element lists what is out); over MCP:
 `set_out_of_service`. `raptor render` and MCP `render_diagram_svg` draw the
@@ -1321,7 +1329,7 @@ same marks.
 |Setting |What a run does
 |Fixed (Raptor 7) |The default. Uses Raptor 7's seed table: every run of
 the same model gives the same numbers, and they match Raptor 7.
-|New each run |Draws a fresh seed every time you press *Run*, so each
+|New each run |Draws a fresh seed every time you select *Run*, so each
 result is an independent sample. The seed is shown in the ready line
 and in the results' run-settings line.
 |Number |Uses the seed you type, saved with the model. The same number
@@ -1336,7 +1344,7 @@ repeats a run exactly.
 * *Studies.* What If, Sensitivity, Recommend, the optimisers and the
   Importance measures use the same setting, with one seed for the whole
   study, so the base and every variant are compared on the same draws.
-* *The CLI and the AI Assistant give the same numbers.* Point at the
+* *The command line and the AI assistant give the same numbers.* Point at the
   results' run-settings line for the exact command. Seed *N* on one core
   is `raptor run --seed N -j 1` (MCP `seed=N, workers=1`); on two or
   more cores it is `-j 2` (`workers=2`), whatever the core count. Without
@@ -1376,110 +1384,71 @@ the run-only option the numbers no longer match Raptor 7's; the saved
 *Data ▸ Bulk Edit* assignment is ordinary block data, so Raptor 7
 reproduces it. Events and the System streams are never changed.
 
-== What If: compare changes with the model
+[[analysis-tools]]
+== Choose and run an analysis
 
-*Analyse ▸ What If…* compares scenarios with the model. A scenario is a
-name and a list of changes. Each change says what to change and its new
-value, the same text `raptor set` takes (`block:Pump.repair_params=2.5`,
-`pool:Seals.stock=2`, `resource:Crew.units=3`). Pick a block (the selected
-one is chosen for you) and a ready-made change (half the repair time, lasts
-twice as long, half the delays, one more spare, double the spares, one more
-crew, maintenance twice as often, maintenance half as often, no planned
-maintenance) and press *Add scenario*, or *Add blank* and type the changes,
-separated by `;`. Hover a column heading for examples. The block list
-can be typed into (part of a name, in any case, finds it), and in a model
-with hierarchies the list beside it limits it to one hierarchy and those
-inside it; Sweep's *Change* list works the same way.
+The Analyse tab groups the tools by the question they answer. The simulation
+studies run on a copy of the model; Compare runs the models side by side; the
+exact solver computes without sampling. The paragraph after the table says
+which button writes a result.
 
-*Run* runs the model (Base) and every scenario with the same seed, so each
-difference is measured trial by trial. The pairing is exact only until the
-change first moves an event: the random streams run on from one trial to
-the next, as in Raptor 7, so it usually removes only a few per cent of the
-noise (the result says how much). The standard error is computed from the
-paired differences, so it is honest either way. Each row shows the scenario's
-availability, the paired change against Base with its standard error, the
-chance the scenario is really better, and the change in mean downtime.
-*Apply* writes the selected scenario into the model. The same comparison
-is `raptor whatif` on the command line and `what_if` over MCP.
+[cols="3,2,3",options="header"]
+|===
+|Question |Tool |What it does
 
-[[sensitivity]]
-== Sensitivity: which inputs matter
+|What is the exact answer for this static model? |*Analyse ▸ Analytical…*
+|xref:reference:dialogs.adoc#dialog-analytical[Analytical Analysis] solves
+the diagram without sampling and reports reliability or steady-state
+availability.
 
-*Analyse ▸ Sensitivity…* moves each input to a low and a high value, one at
-a time, and runs it against the model with paired trials: each block's life
-and repair (mean halved and doubled, shape kept), PM intervals, spare stock
-(one unit less and more, on the pool for pooled spares) and crew sizes,
-the largest downtime causes first. The tornado draws each input's effect
-either side of the base value, widest swing first, better to the right. The
-light bar is the input at its low value and the dark bar at its high value,
-and each is labelled *low* or *high*: the colour says which end, not whether
-it is good. A hollow bar cannot be told from no effect at this many trials.
-If you ask for more inputs than the model has, the caption says how many
-there are. Click an input and press *Apply
-the better end* to write that value into the model.
+|What if I change this? |*Analyse ▸ What If…*
+|xref:reference:dialogs.adoc#dialog-what-if[What If] compares named changes
+with the model, one scenario at a time.
 
-One at a time shows each input alone: it cannot show two inputs that only
-matter together. The same screen is `raptor sensitivity` and the MCP tool
-`sensitivity`.
+|Which inputs matter most? |*Analyse ▸ Sensitivity…*
+|xref:reference:dialogs.adoc#dialog-sensitivity[Sensitivity] moves each
+input to a low and a high value and draws a tornado.
 
-[[optimise]]
-== Optimise: spares, maintenance and crews
+|How does one input behave across a range? |*Analyse ▸ Sweep…*
+|xref:reference:dialogs.adoc#dialog-sweep[Sweep] runs a series of values and
+plots the result.
 
-The three optimisers search rather than test one change, each with paired
-trials:
+|How do two models compare? |*Analyse ▸ Compare…*
+|xref:reference:dialogs.adoc#dialog-compare[Compare] runs the models side by
+side and compares the results.
 
-* *Analyse ▸ Spares…* finds the cheapest spare stock that meets an
-  availability target with 95 % confidence (its lower bound must reach the
-  target), or with *Show the trade-off curve*, every level it evaluated. A
-  backorder model proposes the levels; the simulation decides. The chart
-  plots availability against holding cost, with each level's confidence
-  whisker, the target as a dashed line, today's stock as a ring and the
-  recommendation as the large dot.
-* *Analyse ▸ Maintenance…* screens each block (PM pays only for a part that
-  wears out, Weibull shape above 1, whose planned job is cheaper than a
-  failure; an exponential life never gains from it), then simulates no PM
-  and 0.5 to 2 times the formula's interval. A change is *worth changing*
-  only when its paired gain over no PM exceeds twice its standard error.
-* *Analyse ▸ Crews…* simulates each repair crew's size from one below the
-  offered load to a few above, and recommends the smallest size whose lower
-  bound meets the target.
+|What is the cheapest spare stock? |*Analyse ▸ Optimise ▸ Spares…*
+|xref:reference:dialogs.adoc#dialog-optimise-spares[Optimise spares]
+searches stock levels against an availability target and a cost.
 
-Select a row and press *Apply* to write it into the model. The same
-searches are `raptor optimise spares|pm|resources` (whose `--apply` writes
-the model file) and the MCP tools `optimise_spares`, `optimise_pm` and
-`optimise_resources`.
+|When should this part be maintained? |*Analyse ▸ Optimise ▸
+Maintenance…* |xref:reference:dialogs.adoc#dialog-optimise-maintenance[Optimise
+maintenance] screens each block and tests the maintenance interval.
 
-[[recommend]]
-== Recommend: a tested change for each driver
+|How many crews do I need? |*Analyse ▸ Optimise ▸ Crews…*
+|xref:reference:dialogs.adoc#dialog-optimise-crews[Optimise crews] searches
+crew sizes against an availability target.
 
-*Analyse ▸ Recommend…* turns the downtime drivers into decisions.
-It runs a copy of the model with attribution, takes the *Top drivers*
-blocks that cause the most system downtime, proposes one change for each
-from the cause behind its outages, and runs every change beside the model
-with the same seed (paired trials):
+|What single change would help most? |*Analyse ▸ Recommend…*
+|xref:reference:dialogs.adoc#dialog-recommend[Recommend changes] proposes
+and tests one change for each top downtime driver.
 
-* hands-on repair: the repair time halved (the law's mean halved, its shape kept);
-* logistics delay: the delays before and after repair halved;
-* waiting for a spare, or never repaired: one more spare;
-* waiting for people or equipment: one more unit of that crew;
-* planned maintenance: the PM interval doubled;
-* the largest driver also gets a part that lasts twice as long.
+|How many trials do I need? |*Simulate ▸ Trials to Precision…*
+|xref:reference:dialogs.adoc#dialog-precision[Trials to Precision] runs in
+growing batches until the answer is as tight as you asked.
+|===
 
-Each row shows the change, its measured effect, the paired availability
-gain (± its standard error, and the chance it is really better), the
-downtime saved per run and the cost. *Clearly helps* means the gain is
-real (95 % confidence shared across the changes tested together) and
-material (it removes at least 5 % of the downtime); *helps a little* is
-real but smaller. The verdict never weighs cost: a spare or crew shows the
-unit cost stored in the model, and a change the model has no price for
-says so instead of showing zero, so weigh each gain against its cost
-yourself. Hover a row for the exact `PATH=VALUE` change and why it was tried.
+Every simulation study runs on the chosen cores, on a copy of the model. What If,
+Recommend, and the three optimisers use *Run*, *Stop*, and *Apply*; *Apply*
+writes the chosen answer into the model as one undo step (*Ctrl+Z* takes it
+back), and *Copy* puts the result on the clipboard as text. Sensitivity uses
+*Apply the better end*. Sweep and Compare only report. Precision offers *Use
+these trials*. A study that stops early keeps only the rows that finished, and
+a dialog says when a partial answer cannot be applied.
 
-*Apply* writes the selected change into the model as one undo step
-(*Edit ▸ Undo* takes it back). The other rows were measured against the
-model before that change: run again to test them against the new one.
-*Copy* puts the whole result on the clipboard as text. The same tool is
-`raptor recommend` on the command line and `recommend_changes` over MCP.
+The definitions the results use — paired trials, standard error, confidence
+interval, chance better, elasticity — are in <<analysis-words>>. When a
+target is not met, <<target-missed>> says what to try next.
 
 [[analysis-words]]
 == Words the analysis tools use
@@ -1554,43 +1523,6 @@ depends on which limit was hit:
   move the result at all. If none of them moves it far enough, the
   architecture is the limit: add redundancy where the Drivers page points.
 
-[[differences]]
-== Comparing two models
-
-*File ▸ Differences…* says what is different between the open model —
-as it is now, unsaved edits included — and another model:
-
-* *Its saved file*: what you have changed since the last save.
-* *Another model*: any `.rbd` or `.rbds` file, in either combination.
-* *An open or recent model*: the list shows the models open in your other
-  windows first (compared as they are now, unsaved edits included), then
-  the Recent list.
-
-It compares the models themselves, not their results (for results, run
-them side by side with Analyse ▸ Compare, whose *What's different?*
-button opens this window for the selected model). Nothing is run.
-
-Rows are grouped by element: a field that changed shows its value in
-the other model and in this one; an element only in this model reads
-*new here*, one only in the other *only in* that model; renames are
-listed as such, and their links still match. Connections, rates, system
-settings, spare pools, resources, triggers and phases are compared the
-same way. Double-click an element to find it on the canvas, on whatever
-hierarchy level it is.
-
-Elements are matched by name (and by ID when names do not settle it;
-against the saved file, by ID, so a rename is a rename). Positions, and
-the values a model computes from its links and distributions, are left
-out unless *Also show layout and computed values* is ticked. *Export…*
-writes the list as CSV or Markdown.
-
-The same comparison is `raptor diff A B` on the command line and the
-`diff_models` tool for AI assistants.
-
-In Analyse ▸ Compare, the **Add models** button is a menu: choose a file,
-or a model open in another window, which is run as it is now, unsaved
-edits included.
-
 [[several-models]]
 == Several models at once
 
@@ -1606,9 +1538,9 @@ history and results. To keep the older behaviour, where opening a model
 replaces the one in the window, set *Preferences ▸ Working ▸ Open another
 model in* to *this window*.
 
-The windows know about one another in two places: Compare's *Add models*
-menu and Differences' *An open or recent model* list both offer the models
-open in other windows (see <<differences>>). Crash recovery keeps one
+Two places list the models open in other windows: Compare's *Add models*
+menu and Differences' *An open or recent model* list (see
+xref:reference:dialogs.adoc#dialog-differences[Differences]). Crash recovery keeps one
 copy per window; the first window you open after a crash offers all of
 them.
 
@@ -1629,16 +1561,14 @@ pip install "raptor-studio[mcp]"
 ----
 
 *File ▸ AI Assistant* (a top level entry in the File view, repeated on
-the Help tab) opens this page. Step-by-step setup for Claude Code, Claude
+the Help tab) opens the MCP server guide. Step-by-step setup for Claude Code, Claude
 Desktop, OpenCode and any other MCP client, with worked examples, is in
 the User Guide:
 xref:user-guide-analysis:ch16-mcp.adoc[RAPTOR from an AI Assistant]. The
 standalone guide, with concepts and task recipes, is
-https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md[the
-MCP server guide]; the generated catalogue of every tool, parameter and
-return field is
-https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP-reference.md[the
-MCP tool reference].
+xref:mcp:mcp-guide.adoc[the MCP server guide]; the generated catalogue of
+every tool, parameter and return field is
+xref:mcp:mcp-reference.adoc[the MCP tool reference].
 
 Over stdio the client starts the server itself:
 
@@ -1658,13 +1588,14 @@ The token (at least 16 characters) is required; the User Guide's MCP chapter
 shows how to make one.
 
 The installer build of RAPTOR Studio does not include the MCP server; use
-the Python package above.
+the `raptor-studio[mcp]` Python package.
 
-[[files-and-reports]]
+[[recording]]
 == Recording
 
-Recording is chosen in the Run panel's **Recording** section (above) and
-is stored **with the model**, so two models open side by side each keep
+The panel reference lists the recording controls. You choose recording in the
+Run panel's **Recording** section (see <<run-panel>>), and
+it is stored **with the model**, so two models open side by side each keep
 their own choices. Plot and log collection is **opt-in**: unticked items
 are never collected, so long simulations cost no extra memory, and
 ticked items are **streamed to a temp file** as the run progresses,
@@ -1695,7 +1626,8 @@ per-node capacity readouts (capacity plot file). Requires the
 |Interim cost rows (interim cost file). Requires the *Cost* analysis.
 |===
 
-Use **Charts ▸ Export ▸ Save the recorded plot rows** to save a plot's rows to a file. If a FailSim/CycleSim run reaches the
+Use *Results ▸ Charts ▸ Export ▸ Save the recorded plot rows* to save a
+plot's rows to a file. If a FailSim/CycleSim run reaches the
 t = 10,000,000 safety bound without meeting its termination condition,
 a warning is shown in the status bar and the Summary notes — the
 numbers then cover only the simulated portion.
@@ -1705,7 +1637,7 @@ numbers then cover only the simulated portion.
 
 The Results ▸ Overview tab opens with one line describing the run
 these numbers came from: trials, stop condition, analyses, what was
-recorded, the model's content hash and a short run id. The full
+recorded, the model's content hash and a short run ID. The full
 manifest is in the line's tooltip.
 
 That is deliberate. Simulation is an experiment, not an animation, and
@@ -1733,13 +1665,17 @@ another model or changing the run scope starts afresh. *Clear
 comparison*, under the cards, forgets the run before for now: the cards
 show only the latest run, and the next run is compared with it. To turn
 the comparison off altogether, untick Preferences ▸ Working ▸ Results ▸
-*Compare with the previous run*; the cards change as soon as you press
+*Compare with the previous run*; the cards change as soon as you select
 OK.
 
 [[stepping]]
 == Debug tab: stepping debugger
 
-The **Debug** tab's **Step** group carries the verbs you press in a
+The Debug tab's controls are listed in the
+xref:reference:ui-reference.adoc[Every ribbon control] page under *Debug*.
+This section explains the stepping loop.
+
+The **Debug** tab's **Step** group contains the buttons you use repeatedly in a
 loop: **Step** (F6), **Next Time** (Shift+F6), **Finish** (F8),
 **Terminate** (Shift+F5) and **Restart** (Ctrl+Shift+F5), plus a **More
 Steps** menu for the less common ways to advance (**Step to next change**
@@ -1750,9 +1686,9 @@ for example *Run to (hours)*) and **Pause when fails**, the breakpoint
 block. The More Steps items name the values they will use, for example
 *Multi (10 events)…* and *Run to 100 hours…*.
 
-Press **Step** to start an interactive single run: the first press
-performs the kickoff at t = 0, every later press advances one event, the
-diagram re-colours live, and the status bar narrates. **Next Time**
+Select **Step** to start an interactive single run: the first selection
+starts the run at t = 0; each later selection advances one event; the
+diagram re-colours live, and the status bar describes each step. **Next Time**
 advances every event at the current sim time in one click. **More
 Steps** holds **Step to next change**, **Multi** (advance N events) and
 **Run to time**. The breakpoint
@@ -1761,7 +1697,7 @@ discards the stepped run and begins a fresh one; **Terminate**
 finalizes at the current sim time and keeps partial results; **Finish**
 completes the run and produces full reports.
 
-While you step, the **Live Log** tab (beside the Inspector) lists the
+While you step, the **Live Log** tab lists the
 events of the run on screen. It follows every step: the rows the latest
 step added are tinted and in bold, and the newest row is kept in view.
 The selector above the list reads *Run 2 of 5 (stepping)*; its arrows
@@ -1772,16 +1708,16 @@ holds the newest 5,000 rows of a run and says so when it is cutting; the
 full log is in the Results Event Log when the runs end. Clicking a row
 finds its element on the diagram.
 
-While **Animate** is on, the status bar carries a live
+While **Animate** is on, the status bar shows a live
 **system-status square** (green = fully working, yellow = degraded,
-red = fully down) and cumulative readouts — Ao, MTBDE, MDT, tracked
+red = fully down) and cumulative readouts — availability (Ao), MTBDE, MDT, tracked
 average **R** (mission success), and the green/yellow/red time split.
 
 During any run the left of the status bar is the **run clock**: *Run 3
 of 10*, then *t =* the simulated time (while Animate is on), then how the
 run is going (*Running (8 cores)*, *Paused (8 cores)*, *Finishing*),
-then the time left in short (*< 1 min left*, *≈ 4 min left*, *≈ 1 h 6
-min left*). Hover the estimate for the full sentence, with the expected
+then the time left, in short form (*< 1 min left*, *≈ 4 min left*, *≈ 1 h 6
+min left*). Hover over the estimate for the full sentence, with the expected
 completion time (*Approximately 1.1 hrs left, completion expected around
 3:40pm today*). With Animate off the position reads *3 of 10 runs
 complete* and there is no time. Each number has its own cell, sized for
@@ -1789,12 +1725,12 @@ the largest value it can show in this run (the run length for the time)
 and right-aligned, so the digits stay still while they count up; the run
 mode and the estimate have fixed cells too (a long mode, such as *Paused
 (2 of 8 cores)*, ends in "…", its words in the tooltip). On a crowded
-bar (a narrow window, a long validation badge, a wide font) the numbers
-and the estimate never give way: first the run mode goes, then the *Run*
-and *t =* captions, and if even that is not enough the readouts on the
-right step aside until the run ends, as they do for a passing message;
-the Results panel has the same figures. The readouts on
-the right are fixed in the same way.
+status bar (a narrow window, a long validation badge, a wide font), the
+numbers and the estimate stay visible. RAPTOR Studio first hides the run mode,
+then the *Run* and *t =* captions. If that is not enough, it hides the readouts
+at the right end until the run ends, as it does for a passing message. The
+Results dock shows the same figures. The readouts on the right are fixed in
+the same way.
 Turning Animate off runs at full speed on several cores (see
 <<cores>>); the speed dial then greys out, because an
 animation speed only means something when something is being animated.
@@ -1838,101 +1774,54 @@ writes it. Failure Effects View and a run
 are separate modes: Run and Step are unavailable while it is open, and
 editing the model closes it. `raptor fev` does the same from the
 command line. The Weak Link, Capacity and Cost switches are run
-settings, so they live on the **Simulate** tab next to Run. A walkthrough
+settings, so they live in the Run panel's **Results to calculate** section. A walkthrough
 is in the User Guide's xref:user-guide-analysis:ch15-debugger.adoc[debugger chapter].
 
 [[extract-hierarchy]]
 == Checking part of a model: Extract Hierarchy
 
-Select one hierarchy oval and press **Extract Hierarchy…** on the **Model**
-tab. The hierarchy becomes a standalone model: its input node is the start
-and its output node the end, so its input is always available. The dialog
-lists what crosses the hierarchy's boundary and how each kind is treated:
-elements that follow something outside (assumed always up, or following the
-extract's own end), spare and resource pools shared with outside blocks (the
-whole pool, or scaled by the share of users inside), and random streams shared
-with outside elements (kept, or each given its own). Save the extract as
-`.rbds` (the default) or `.rbd`; it can be opened in this window and run like
-any model, and
-`raptor run --hierarchy NAME` and
-`raptor extract` do the same from the command line, and the MCP `simulate` tool
-takes a `hierarchy` argument.
+Select one hierarchy oval, then choose *Extract Hierarchy…* on the *Model* tab.
+The hierarchy becomes a standalone model: its input node is the start and its
+output node the end, so its input is always available. The dialog asks how to
+treat what crosses the hierarchy's boundary. Its fields are in the
+xref:reference:dialogs.adoc#dialog-extract-hierarchy[Dialog reference].
 
-Its results are
-labelled as an isolated run. No treatment can make an isolated run reproduce the draws the
-hierarchy would have had inside the whole model, so compare averages, not
-individual runs.
+Save the extract as `.rbds` (the default) or `.rbd`; it can be opened in this
+window and run like any model. `raptor run --hierarchy NAME` and
+`raptor extract` do the same from the command line, and the MCP `simulate`
+tool takes a `hierarchy` argument.
+
+Its results are labelled as an isolated run. No treatment can make an isolated
+run reproduce the draws the hierarchy would have had inside the whole model,
+so compare averages, not individual runs.
 
 To run the part without saving an extract, use the Run panel's **Model
 scope** selector, under **More options**: choose the hierarchy, review the
-warning and boundary treatments behind **Isolation options…**, then Run. The canvas follows the scope, the source model
-and file are not changed, and the Results dock carries an isolated-hierarchy
-banner. Importance measures in that run rank blocks within the hierarchy
-only.
+warning and boundary treatments behind **Isolation options…**, then Run. The
+canvas follows the scope, the source model and file are not changed, and the
+Results dock carries an isolated-hierarchy banner. Importance measures in
+that run rank blocks within the hierarchy only.
 
-[[export-tables]]
-== Exporting tables
+[[keyboard-alt-tips]]
+== Keyboard: Alt key tips
 
-*File ▸ Print and Export ▸ Export Tables…* (also a button on the Data Tables
-dock) writes the model's tables, and a run's result tables, to files.
-
-Pick the tables in two groups:
-
-* **Inputs** -- the model's own data: System Settings, Blocks (a readable
-  summary, and optionally every column of the file), Nodes, Events,
-  Hierarchies, Links (with the connected elements' names), Spare Pools,
-  Resources, Triggers, Phases and Comments. Only the kinds the model
-  actually has are listed.
-* **Results** -- after a run: each section of the Final Results report
-  (Summary, Logistics, Sparing, Resources, Cost, ...), the per-run
-  figures, and capacity samples. The event log, the End-of-Run report and
-  the interim cost report are long, so they are offered but not ticked.
-  Before any run the group is listed but greyed out, saying why.
-
-Then pick the formats -- any combination:
-
-[cols="1,3",options="header"]
-|===
-| Format | What you get
-
-| Excel workbook (`.xlsx`) and OpenDocument spreadsheet (`.ods`)
-| One workbook, in either or both formats (see <<spreadsheets>>): a
-  **Contents** tab, a **Run Info** tab (the model, runs, run length,
-  analyses and when it ran), a **tab per table** and a **Glossary**. The
-  End-of-Run and interim cost reports are text, so they are saved beside
-  the workbook as `.txt` files.
-
-| CSV
-| One `.csv` file per table (UTF-8, opens correctly in a spreadsheet).
-
-| Text -- one file per table
-| Fixed-width plain text, numbers right-aligned.
-
-| Text -- one combined report
-| Every chosen table in a single text file, with a contents list.
-|===
-
-Files go to a folder called **Tables** beside the model file (change it
-with *Browse…*), named `<model>_<table>.<ext>`, or `<model>_tables.xlsx`,
-`<model>_tables.ods` / `<model>_tables.txt` for the workbooks and combined
-report. Files of the
-same names are replaced -- the dialog counts them before you export. The
-tables reflect the model as it is on screen, including edits you have not
-saved. Your format choices are remembered.
-
-For one workbook without the dialog, **File ▸ Print and Export ▸ Export…**
-(Ctrl+E) asks only where to save it: pick *Excel workbook* or
-*OpenDocument spreadsheet* as the file type and it writes the tables the
-dialog ticks by default. The command line
-has the same: `raptor tables MODEL --run --format xlsx --format ods`.
+Press and release *Alt* to put a letter over *File* and each ribbon tab.
+Press a tab's letter (for example *R* for Results) to open it and show a
+letter over each of its buttons, then press a button's letter to run it:
+*Alt, R, S* is Results ▸ Show Results. *Alt+R* held together goes straight
+to the Results letters. *F* opens the File view. *Backspace* goes back one
+step; *Alt* again, *Esc* or any other key hides the tips. Controls that are
+not plain buttons (combo boxes, spin boxes) have no letter and are reached
+with *Tab* or the mouse. The complete list of shortcuts is in the
+Keyboard Shortcuts page (Help tab).
 
 [[spreadsheets]]
-=== How the spreadsheets are laid out
+== How the spreadsheets are laid out
 
-Every spreadsheet RAPTOR Studio writes -- Export Tables, the File view's
-workbook commands, the analytical solver's Export and Availability and
-Criticality's Export -- has the same layout, in Excel and OpenDocument
-alike:
+Every spreadsheet RAPTOR Studio writes has the same layout, in Excel and
+OpenDocument alike. This includes Export Tables, the File view's workbook
+commands, the analytical solver's Export, and Availability and Criticality's
+Export:
 
 * **Row 1 is the header** on every data tab, so the file reads straight
   into a script (pandas, R, MATLAB). The model, the date and the tab's
@@ -1941,9 +1830,8 @@ alike:
   places for availability and reliability, two for money and percentages,
   three for times and flows, whole counts with a thousands separator, and
   any other column one format throughout, with a thousands separator. The
-  cell keeps
-  full precision. A censored estimate keeps its number with a `>` in its
-  format; `N/A` is grey.
+  cell keeps full precision. A censored estimate keeps its number with a
+  `>` in its format; `N/A` is grey.
 * **Each data tab** has a frozen header (and frozen name column when it is
   wide), a filter on the header, every other row shaded (the shading
   follows sorting and filtering) and a first sort that puts what you look
@@ -1957,97 +1845,28 @@ alike:
 * **Colour means something**: a bar shows a percentage or a total's size
   within its column (a state's share of time in that state's colour), and
   orange marks the lowest values of an availability or reliability column.
-* **Abbreviations** (MTBDE, SEM, RAW, ...) carry a comment on their header,
+* **Abbreviations** (such as MTBDE and SEM) carry a comment on their header,
   and the **Glossary** tab explains every one the workbook uses, and the
   colours.
 * **Printing**: each tab is set up for A4, portrait or landscape by its
   width, one page wide with the header row repeated on every page. A very
-  wide tab (Per-Run Results) prints at 70% across several pages with its
+  wide tab (Per-Run Results) prints at 70 % across several pages with its
   first column repeated.
 
 An AI assistant using the MCP server can read and write the same tables
-with `list_tables`, `get_table` and `export_tables`; see the xref:user-guide-analysis:ch16-mcp.adoc[MCP chapter]
-of the User Guide.
+with `list_tables`, `get_table` and `export_tables`; see the
+xref:user-guide-analysis:ch16-mcp.adoc[MCP chapter] of the User Guide.
 
-[[preferences]]
-== Keyboard: Alt key tips
-
-Press and release *Alt* to put a letter over *File* and each ribbon tab.
-Press a tab's letter (for example *R* for Results) to open it and show a
-letter over each of its buttons, then press a button's letter to run it:
-*Alt, R, S* is Results → Show Results. *Alt+R* held together goes straight
-to the Results letters. *F* opens the File view. *Backspace* goes back one
-step; *Alt* again, *Esc* or any other key hides the tips. Controls that are
-not plain buttons (combo boxes, spin boxes) have no letter and are reached
-with *Tab* or the mouse. The complete list of shortcuts is in the
-Keyboard Shortcuts page (Help tab).
-
-== Preferences
-
-*View ▸ Appearance ▸ Preferences…* is one scrolling page of sections:
-*Appearance*, *Working*, *This model* and *Advanced*, plus *Developer* once
-**Show developer options** (beside Help, at the bottom) is ticked. The list
-on the left jumps to a section; the **Filter** box above it hides every
-setting (and section) that does not match what you type, across all
-sections at once, so you never have to hunt through them.
-
-Each setting has one home. Settings in *This model* are the open model's
-own values and are stored with the model file. The defaults a **new** model
-starts with (*Time units for new models*, *Starting experiment*) are under
-*Advanced*, with the distribution entry forms. Everything outside *This
-model* belongs to you and is remembered between sessions.
-
-The *Developer* section (extra output files and report lines for checking
-the engine; see the User Guide's Developer options appendix) is hidden by
-default. Ticking *Show developer options* shows it, and the choice is
-remembered; it also shows whenever one of its options is on, so an option
-that changes what a run writes is never out of sight.
-
-*Appearance* holds the light/dark theme, **Interface scale** (100%, 125%,
-150%, 175% or 200%, or any whole percent set with `raptor config`),
-**Contrast** and the **Chart palette**: *Muted*
-(the default), *Raptor classic*, *Colour-blind (Okabe–Ito)* and *High
-contrast*. Interface scale takes effect after a restart; high contrast
-applies immediately. A palette changes the cause fills on
-every chart, report and saved image at once; every cause keeps its own
-fill pattern, so a chart still reads in greyscale and for colour-blind
-readers. The choice is also applied to charts already on screen when you
-press OK.
-
-*Working* also holds *Open another model in*: a new window (the
-default) or this window (see <<several-models>>).
-
-The confirmations that come up in ordinary work carry a *Don't ask
-again* box: *Results on screen* (editing after a run), *Long
-simulation*, and the save prompt before a run, whose box remembers
-Save or Run Without Saving as the *Unsaved changes before running*
-setting. *Working ▸ Confirmations ▸ Show all confirmations again*
-brings back any you switched off, and says which they are.
-
-The *Display unit* setting accepts either one of the built-in choices or a
-unit name of your own (say `cycles`); durations are then shown in that
-unit and stored in the model's own.
-
-The *Currency* setting (*This model* tab) is the symbol or code printed in
-front of money in the cost charts, the Story and the report: `$` (the
-default), `€`, `AUD` or any text up to 8 characters. It is saved in the
-model's `.rbds` file as `currency`. It only labels the numbers: no cost is
-converted, and changing it does not make a result look out of date. The
-`configure_system` tool sets it too (`currency`; `""` goes back to `$`),
-and `run_chart`, `run_story` and `raptor explain` print money in the
-run's model's currency.
-
-Preferences, Help and the other dialogs do not lock the application:
-the Help window stays usable, and can be closed, while a dialog is open.
-
+[[files-and-reports]]
 [[files]]
 == Files and formats
 
 * `.rbds` — the **native** format (JSON). Save / Save As write it by
-  default; it is the only format that keeps annotations and a few other
-  RAPTOR Studio fields.
+  default; it is the only base model format that keeps annotations and a
+  few other RAPTOR Studio fields. An `.rbdz` archive wraps an `.rbds`, so
+  it keeps them too.
 * `.rbdz` — a **model archive**: the model plus the run's result files in
-  one zip (see `docs/RBDZ_FORMAT.md`). Compressing results can take seconds
+  one zip (see xref:formats:rbdz-format.adoc[the `.rbdz` format]). Compressing results can take seconds
   to minutes, so Save writes it on a background thread. A progress bar
   appears only if the save takes longer than 0.3 seconds, so a small file
   never flashes one. While it runs the window keeps repainting, but
@@ -2065,7 +1884,7 @@ the Help window stays usable, and can be closed, while a dialog is open.
   results still opens with them and keeps them when saved until *Remove
   Results from File*. A `.rbd` cannot hold results. The setting is
   off for a new model and for a file without results, on for a file that
-  already holds results, and the file remembers it; Save As shows it as
+  already holds results, and RAPTOR Studio saves the setting in the file; Save As shows it as
   *Save results in this file*. While it is on, a new run (or clearing the
   results) marks the file as having unsaved changes. The status bar
   shows a small disk icon while there is something to know about the
@@ -2078,10 +1897,11 @@ the Help window stays usable, and can be closed, while a dialog is open.
   results*, which an old `.rbds` that holds earlier results shows after a
   new run (Save As `.rbdz` keeps the new ones, and Save As from an
   `.rbds` ticks the setting by default). With nothing to act on (the
-  setting is off, or the file is an `.rbds` or `.rbd`) there is no icon;
-  the Save message says "model only". **File ▸ Remove Results from File…** deletes the
-  saved results (the model and the results on screen stay) and turns the
-  setting off; with other unsaved changes it waits for the next Save.
+  setting is off, or the file is an `.rbds` with no saved results, or an `.rbd`) there is no icon;
+  the Save message says "model only". **File ▸ Remove Results from File…**
+  deletes the saved results and turns the setting off; the model and the
+  results on screen stay. This cannot be undone. If there are other unsaved
+  changes, the removal waits for the next Save.
   *Clear Results* only empties the screen. Versions of an `.rbds`
   keep the model only, while an `.rbdz` keeps results with each version.
   The window title names the version the model on screen is based on,
@@ -2093,21 +1913,21 @@ the Help window stays usable, and can be closed, while a dialog is open.
   is a checkpoint you save on purpose; an ordinary Save records none.
   An `.rbds` keeps model-only versions inside the document; an `.rbdz` keeps
   its versions inside the archive, each with its model and, if you choose,
-  its results. You can delete a version or only an `.rbdz` version's
-  results. A legacy `.rbd` cannot hold versions; save as `.rbds` or `.rbdz`
-  first. See `docs/VERSION_HISTORY.md`. `raptor history --snapshot` and the
+  its results. You can delete a version, or only the results in an `.rbdz`
+  version. Deleting a version cannot be undone. A legacy `.rbd` cannot hold versions; save as `.rbds` or `.rbdz`
+  first. See xref:reference:version-history.adoc[Version history and restore]. `raptor history --snapshot` and the
   MCP `snapshot_version` tool are the scripted equivalents.
 * `.rbd` — the **classic** format (Latin-1 text,
   sectioned). Opens and round-trips; saving data the classic format cannot hold
   (annotations, for example) as `.rbd` drops it, with a warning
-  first. Import RBD merges a `.rbd` or `.rbds` file in as one hierarchy.
-* `.awb` — an Isograph **Availability Workbench 5.0** project (RBD/AvSim).
+  first. *Import RBD* merges a `.rbd` or `.rbds` file in as one hierarchy.
+* `.awb` — an Isograph **Availability Workbench 5.0** (AWB) project (RBD/AvSim).
   *File ▸ Import ▸ Import Availability Workbench…* reads one into a new model and
   *File ▸ Print and Export ▸ Export to Availability Workbench…* writes one; `raptor convert`
   does the same headless. The conversion always prints a summary of the
   features the destination cannot represent, with a count; `--strict`
   writes nothing when that list is not empty. AWB's demonstration mode can
-  open and simulate a project but not save or export it; RAPTOR writes the
+  open and simulate a project but not save or export it; RAPTOR Studio writes the
   `.awb` file directly, so no AWB licence is needed to create one.
 * Export Library / Import Library — reuse blocks across models.
 * Open / New / the examples — each opens in a new window when the current
@@ -2115,11 +1935,11 @@ the Help window stays usable, and can be closed, while a dialog is open.
   groups the starting examples into **Basics**, **Advanced**, and
   **Tutorial Examples**; every tutorial card names the feature it
   exercises.
-* Export… (Ctrl+E) — one Save window for everything below except Export
+* Export… (Ctrl+E) — one Export dialog for every format here except Export
   Tables: the file type you pick (or the name's extension, such as
   `.xlsx`) says what is written: the PDF report, the tables as an Excel
   or OpenDocument workbook, or the diagram as SVG or PNG. The single-type
-  commands (Export PDF…, Export Diagram SVG…, Save Bitmap) remain in the
+  commands (*Export PDF…*, *Export Diagram SVG…*, and *Save Bitmap*) remain in the
   command palette (Ctrl+Shift+P).
 * Print… / the PDF report — a report: a cover with the title block, the run
   information and the key figures; a contents page; each hierarchy
@@ -2132,7 +1952,7 @@ the Help window stays usable, and can be closed, while a dialog is open.
   Print and Export dialog's *Pages across* gives a level at least that many
   strips. Print sends the same report to the printer.
 * Export Tables… — choose which tables to write, the model's and a run's
-  results, as CSV, text or one spreadsheet (see <<export-tables>>).
+  results, as CSV, text or one spreadsheet (see xref:reference:dialogs.adoc#dialog-export-tables[Export Tables]).
 * Diagram as SVG — the current hierarchy level as a scalable vector file.
 * Diagram as PNG / Copy View — PNG of the diagram, file or clipboard.
 
@@ -2140,7 +1960,7 @@ the Help window stays usable, and can be closed, while a dialog is open.
 === Availability Workbench interchange
 
 The complete file layout and feature matrix are in
-link:https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_FORMAT.md[the AWB format guide].
+xref:formats:awb-format.adoc[the AWB format guide].
 In short:
 
 [cols="2,3,3",options="header"]
@@ -2150,21 +1970,21 @@ In short:
 |RBD blocks, nodes, links, K-of-N votes, nested hierarchies |yes |yes
 |Exponential, Weibull, lognormal, normal and fixed failure laws |yes |yes
 |Corrective repair duration, project lifetime and trial count |yes |yes
-|Failure events |not exported (AWB RBDs use blocks) |n/a
+|Failure events |not exported (AWB RBDs use blocks) |not applicable
 |Text annotations |yes (AWB labels) |yes (RAPTOR annotations)
-|Shape annotations, rates, formulas, triggers |not exported |n/a
+|Shape annotations, rates, formulas, triggers |not exported |not applicable
 |Mission phases |partial: durations and block cut/linked rules |partial: durations and cut/linked rules; node/hierarchy and capacity/load rules are not imported
 |Out-of-service states |yes: applied to the AWB copy |yes: AWB global logic state becomes a RAPTOR cut/linked state
-|Block dependencies |not exported |partial: AWB state dependencies become 100% idle dependencies
+|Block dependencies |not exported |partial: AWB state dependencies become 100 % idle dependencies
 |Preventive maintenance |partial: one planned task per failure model |partial: first enabled planned task; dormant inspections become a detection delay; other inspections/extra tasks are partial
 |Spare holdings |partial: level-1 stock and lead time |partial: level 1 + 2 become one pool that emergency-orders after the level 1 + 2 + 3 delay (AWB never runs out); planned tasks do not wait for spares; repair shop is not imported
 |Labour/equipment resources |partial: resource pools and task links |partial: labour/equipment become RAPTOR resources; call-out delay is not imported
 |Capacity products and capacity targets |not exported |not imported
 |Consequence and cost models |not exported |not imported
-|RCM location hierarchy, fault trees, Weibull sets, bitmaps |n/a |not imported
-|AWB labels, repeat blocks |n/a |labels become annotations; repeats become dependent blocks
-|Unsupported failure laws |mean-matched exponential |n/a
-|Unsupported repair laws |mean-matched fixed task |n/a
+|RCM location hierarchy, fault trees, Weibull sets, bitmaps |not applicable |not imported
+|AWB labels, repeat blocks |not applicable |labels become annotations; repeats become dependent blocks
+|Unsupported failure laws |mean-matched exponential |not applicable
+|Unsupported repair laws |mean-matched fixed task |not applicable
 |===
 
 AWB projects can carry more than an RBD. The converter reads and writes
@@ -2175,28 +1995,28 @@ Workbench Export…** is the preview: it reports substitutions, partial
 mappings and drops without writing.  **File ▸ Export Reduced AWB Model…**
 writes a matched reduced RAPTOR model and its `.awb`.  The command line adds
 `--dry-run`, `--no-sidecar` and `--normalize-out`. AWB may renumber pages and
-element ids on a round trip, and it uses the source x/y positions rather
+element IDs on a round trip, and it uses the source x/y positions rather
 than auto-layout; use AWB's Auto Layout after opening a model whose blocks
 overlap.
 
 [[standards]]
 == IEC 61078 and standards alignment
 
-RAPTOR Studio is an RBD **simulator** with a bounded analytical solver for
+RAPTOR Studio is a reliability block diagram (RBD) **simulator** with a bounded analytical solver for
 the static subset. The standard defines series, parallel and m-out-of-n logic
 and the Boolean/BDD/closed-form methods for evaluating it. Simulation covers
-repair, spares, phases, dependencies and limited resources; **Results ▸
+repair, spares, phases, dependencies and limited resources; **Analyse ▸
 Analytical…** gives exact reliability or steady-state availability where those
 assumptions hold.
 
 There is no standards-specific menu or results page. The one Annex D
-feature is **Run ▸ Analysis ▸ Importance measures**, which estimates
-Birnbaum, RAW, RRW and Vesely-Fussell importance by re-simulation and
+feature is **Run panel ▸ Results to calculate ▸ Importance measures**, which
+estimates Birnbaum, risk achievement worth (RAW), risk reduction worth (RRW), and Vesely-Fussell importance by re-simulation and
 shows them in **Results ▸ Final Results ▸ Importance**. It costs one extra
 batch per block (two with Birnbaum), so it is off unless selected. The
 definitions and equations are on the Formulas page (Help ▸ Formulas) and
 are deliberately not repeated in the tab. The User Guide appendix carries
-the in-app clause comparison, and `docs/IEC61078.md` in the repository
+the in-app clause comparison, and xref:analytical:iec61078.adoc[IEC 61078:2016 in RAPTOR Studio]
 records the full table. Neither is an application control.
 
 What is supported:
@@ -2208,11 +2028,12 @@ What is supported:
 * simulation of standby, dependencies, spares, repair resources, PM and
   phases.
 
-What is not implemented: minimal cut/tie sets, qualitative Boolean/BDD
-output, analytical availability beyond the static solver subset, DIM
-importance, PFD~avg~, Vesely/unconditional failure intensities,
-repeated/common blocks, multi-port transfer gates, non-coherent blocks,
-PAND/SEQ and CCF beta factors. The analytical solver reports exact
+What is not implemented: minimal cut or tie sets; qualitative Boolean or
+binary decision diagram (BDD) output; analytical availability beyond the static
+solver subset; differential importance measure (DIM); probability of failure on
+demand (PFD~avg~); Vesely or unconditional failure intensities; repeated or
+common blocks; multi-port transfer gates; non-coherent blocks; PAND or SEQ
+gates; and common-cause-failure (CCF) beta factors. The analytical solver reports exact
 Birnbaum/RAW/RRW/Vesely–Fussell and a criticality measure on its subset.
 
 The numerical regression checks against the standard's worked examples run
@@ -2225,13 +2046,14 @@ RAPTOR Studio's engine is a port of the simulation in Raptor 7, built from
 its source and checked against the real program. This section says how far
 that goes and where it stops.
 
-**What is checked.** More than 200 models were run in Raptor 7 itself and the
-results compared with this engine's: the End of Run and Final Results
-reports, the detailed event log line by line, the random numbers drawn (where
-Raptor 7's draw log was captured), the Single Point Failure file, the Failure Effects View log, the
-points at which Step and Jump stop, the input checks Raptor 7 refuses to
-run, and the start-up trace and developer hover text of its `/d` and `/dev`
-switches. Every comparison made matches, apart from two models whose draw logs
+**What is checked.** More than 200 models were run in Raptor 7, and their
+results were compared with this engine's. The comparison covered the End of Run
+and Final Results reports, the detailed event log line by line, the random
+numbers drawn (where Raptor 7's draw log was captured), the Single Point
+Failure file, and the Failure Effects View log. It also covered the points at
+which Step and Jump stop, the input checks that Raptor 7 refuses to run, and
+the start-up trace and developer hover text of its `/d` and `/dev` switches.
+Every comparison made matches, apart from two models whose draw logs
 could not be compared. The models were chosen to exercise every
 feature: standby and cold standby, spares and repair resources, preventive
 maintenance, dependencies, phases, events and hierarchies.
@@ -2244,7 +2066,7 @@ fitted rules: they have not been shown to be the original's rules, so a
 model with a tie shape no captured model has could in principle order such
 events differently. This can only change the order of lines in the event log
 that carry the same time, or, in a rare tie, which of two blocks fails or is
-repaired first. It does not change the maths: availability, MTBF and the
+repaired first. It does not change the maths: availability, mean time between failures (MTBF), and the
 other results stay statistically the same, and any one run's results move
 only if the order of those events changes.
 
@@ -2283,19 +2105,21 @@ project's repository documents every rule it reproduces from Raptor 7,
 and its status, for anyone who wants the detail.
 
 [[ui-reference]]
-== UI Reference
+== Every ribbon control
 
-Every ribbon tab, group and control with its tooltip and shortcut.
-
-include::manual-reference.adoc[]
+Every ribbon tab, group and control, with its tooltip and shortcut, is on a
+page of its own: xref:reference:ui-reference.adoc[Every ribbon control]. It is
+generated from RAPTOR Studio, so it always matches the controls you
+see.
 
 == About
 
 RAPTOR Studio: reliability block diagram modelling and Monte Carlo
-simulation. The ribbon reference above is produced from the application
-itself, so it always matches the controls you see.
+simulation. The ribbon reference is on the
+xref:reference:ui-reference.adoc[Every ribbon control] page; it is produced
+from RAPTOR Studio itself, so it always matches the controls you see.
 
 ++++
 <div class="copyright-footer">Copyright © 2026 OpenPowerShift · RAPTOR Studio.<br>
-Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — thanks, BAH! New code in this port: Apache License 2.0.</div>
+Original RAPTOR © ARINC / Booz Allen Hamilton, released publicly under the Booz Allen Public License v1.0 — with thanks to BAH. New code in this port: Apache License 2.0.</div>
 ++++

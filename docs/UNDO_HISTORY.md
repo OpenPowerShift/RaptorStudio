@@ -1,8 +1,8 @@
 # Model history and the undo cap
 
-**View ▸ Panels ▸ Undo History** (Ctrl+Shift+H) opens a modeless list of
-the model's undo steps. Each row is one command (an edit, a bulk edit, a
-layout move, an import). The selected row is the jump target; the note
+**Ctrl+Shift+H** opens a modeless list of the model's undo steps. The
+command is also in the command palette (**Ctrl+Shift+P**, “Undo History”).
+Each row is one command (an edit, a bulk edit, a layout move, an import). The selected row is the jump target; the note
 above the list says where the model is now, which step matches the saved
 state, and whether the cap is in force. Steps after the current one are
 greyed out and can be redone.

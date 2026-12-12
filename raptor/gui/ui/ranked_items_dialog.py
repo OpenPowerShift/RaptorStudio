@@ -115,6 +115,8 @@ class RankedItemsDialog(QDialog):
         foot.addWidget(self.export_button)
         foot.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, buttons)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
         foot.addWidget(buttons)

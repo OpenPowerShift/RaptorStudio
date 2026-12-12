@@ -3361,8 +3361,8 @@
       <translation>帮助</translation>
     </message>
     <message>
-      <source>Open the help for this dialog</source>
-      <translation>打开此对话框的帮助</translation>
+      <source>Open the help for this dialog (F1 does the same)</source>
+      <translation>打开此对话框的帮助（F1 相同）</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -4945,16 +4945,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>未找到 KEYBOARD_SHORTCUTS.md</translation>
     </message>
     <message>
-      <source>Help bundle not found</source>
-      <translation>未找到帮助包</translation>
-    </message>
-    <message>
-      <source>The offline Antora Help bundle is not installed.
-
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
-      <translation>未安装离线 Antora 帮助包。
-
-从代码检出运行 `python tools/setup_help.py`（或在 docs-site/ 中运行 `npm run build:app`）。否则，请从包含 help-site.zip 的安装包重新安装 RAPTOR Studio。</translation>
+      <source>Help page not found</source>
+      <translation>找不到帮助页面</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>

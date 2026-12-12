@@ -671,6 +671,8 @@ class DataTablesDock(DataTablesEditMixin, DataTablesSparingMixin,
         cancel = QPushButton("Cancel")
         cancel.clicked.connect(dlg.reject)
         run.clicked.connect(dlg.accept)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, form)
         form.addRow(run, cancel)
 
         def targets() -> list[tuple[int, int, Any]]:

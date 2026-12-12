@@ -199,6 +199,8 @@ class ExperienceDialog(QDialog):
         close.setAutoDefault(False)
         close.clicked.connect(self.close)
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         buttons.addWidget(self.apply_btn)
         buttons.addStretch(1)
         buttons.addWidget(close)

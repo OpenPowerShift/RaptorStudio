@@ -39,8 +39,9 @@ RESULT_TIPS = (
     "Mean availability over the trials, e.g. 0.9935 is up 99.35 % of the time",
     "Availability minus Base's, in percentage points, with its standard error: "
     "+0.40 pts ± 0.05 takes 99.35 % to 99.75 %",
-    "In what share of the paired trials the scenario did better than Base: "
-    "50 % is no real difference, 95 % is a clear gain",
+    "The chance that the scenario is really better than Base, from the paired "
+    "differences (one-sided t test): 50 % means the trials cannot tell the two "
+    "apart; 97.5 % is about two standard errors",
     "Mean downtime per trial minus Base's (negative is less downtime)")
 
 

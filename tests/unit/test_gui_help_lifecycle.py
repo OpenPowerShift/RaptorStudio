@@ -282,8 +282,10 @@ class _FakePage:
         self.scripts: list[str] = []
         self.loading = False
 
-    def runJavaScript(self, script):
+    def runJavaScript(self, script, world=0, callback=None):
         self.scripts.append(script)
+        if callback is not None:
+            callback(True)
 
     def isLoading(self):
         return self.loading

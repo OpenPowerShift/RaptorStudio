@@ -32,6 +32,13 @@ DOC_SOURCES = {
         REPO / "docs" / "manual.adoc",
         REPO / "docs" / "manual-reference.adoc",
     ),
+    help_targets.DIALOGS: (REPO / "docs" / "dialogs.adoc",),
+    help_targets.PANELS: (REPO / "docs" / "panels.adoc",),
+    help_targets.HELP: (REPO / "docs" / "help.adoc",),
+    help_targets.UI_REFERENCE: (
+        REPO / "docs" / "ui-reference.adoc",
+        REPO / "docs" / "manual-reference.adoc",
+    ),
     help_targets.GUIDE: (REPO / "new_docs" / "chapters" / "ch00-welcome.adoc",),
     help_targets.SPARING: (REPO / "new_docs" / "chapters" / "ch07-sparing.adoc",),
     help_targets.CREWS: (REPO / "new_docs" / "chapters" / "ch-crews.adoc",),
@@ -92,15 +99,17 @@ def _ids(doc: str) -> set[str]:
 
 def test_every_help_target_is_a_real_section():
     """Each mapped dialog opens a section that exists in the canonical source."""
-    from raptor.gui.ui.dialog_help import DIALOG_HELP
-    for title, (doc, anchor) in DIALOG_HELP.items():
-        assert anchor == "" or anchor in _ids(doc), (title, doc, anchor)
+    from raptor.gui.ui import context_help
+    for title, (doc, anchor) in context_help.DIALOG_TITLES.items():
+        assert anchor is None or anchor in _ids(doc), (title, doc, anchor)
+    for name, (doc, anchor) in context_help.DIALOG_CLASSES.items():
+        assert anchor is None or anchor in _ids(doc), (name, doc, anchor)
 
 
 def test_each_table_dialog_has_a_help_button_that_opens_its_section(
         win, monkeypatch):
-    from raptor.gui.ui.dialog_help import help_target
-    opened: list[tuple[str, str]] = []
+    from raptor.gui.ui import context_help
+    opened: list[tuple[str, str | None]] = []
     monkeypatch.setattr(win, "_open_doc",
                         lambda name, anchor=None: opened.append((name, anchor)))
     for title, dlg in _dialogs(win).items():
@@ -108,8 +117,8 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
         buttons = [b for b in dlg.findChildren(QPushButton)
                    if b.text() == "Help"]
         assert len(buttons) == 1, title
-        target = help_target(title)
-        assert target is not None and (target[1] == "" or target[1] in _ids(target[0])), title
+        target = context_help.resolve_title(title)
+        assert target is not None and (target[1] is None or target[1] in _ids(target[0])), title
         opened.clear()
         buttons[0].click()
         assert opened == [target], title
@@ -117,11 +126,15 @@ def test_each_table_dialog_has_a_help_button_that_opens_its_section(
 
 
 def test_block_defaults_and_preferences_open_their_own_sections():
-    from raptor.gui.ui.dialog_help import help_target
-    assert help_target("New block: failure, repair and sparing") == (help_targets.MANUAL, "block-defaults")
-    assert help_target("Preferences") == (help_targets.MANUAL, "preferences")
+    from raptor.gui.ui import context_help
+    assert context_help.resolve_title(
+        "New block: failure, repair and sparing") == (
+            help_targets.DIALOGS, "dialog-new-block")
+    assert context_help.resolve_title("Preferences") == (
+        help_targets.DIALOGS, "dialog-preferences")
     # a title with a detail after the dash is looked up by its name
-    assert help_target("Rates — Use a Saved Rate") == help_target("Rates")
+    assert context_help.resolve_title("Rates — Use a Saved Rate") == (
+        context_help.resolve_title("Rates"))
 
 
 # ---- G9: a number and the right plural, never "(s)" ----------------------

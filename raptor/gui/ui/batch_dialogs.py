@@ -418,6 +418,8 @@ class _BatchDialog(QDialog):
         close.clicked.connect(self.close)
         self._buttons = QHBoxLayout()
         self._buttons.setSpacing(8)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, self._buttons)
         self._buttons.addWidget(self._export_btn)
         self._buttons.addStretch(1)
         self._buttons.addWidget(self._run_btn)

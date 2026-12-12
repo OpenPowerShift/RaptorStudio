@@ -2745,7 +2745,7 @@ class ChartWidget(QWidget):
         labels = {**CAUSE_LABELS,
                   **((spec.provenance.get("group_labels") if spec else None) or {})}
         dialog = QDialog(self)
-        dialog.setWindowTitle(str(row.get("name") or "Details"))
+        dialog.setWindowTitle(f"Details — {row.get('name') or ''}".strip())
         dialog.resize(620, 460)
         layout = QVBoxLayout(dialog)
         total = sum(float(item.get("value") or 0.0) for item in items)
@@ -2783,6 +2783,8 @@ class ChartWidget(QWidget):
         table.sortItems(1, Qt.SortOrder.DescendingOrder)
         layout.addWidget(table, 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(dialog, buttons)
         buttons.rejected.connect(dialog.reject)
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)
