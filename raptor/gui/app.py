@@ -254,6 +254,28 @@ class _VersionAction(argparse.Action):
         parser.exit()
 
 
+def _open_manual() -> int:
+    """Open the bundled PDF manual in the desktop viewer."""
+    from raptor.bundled import manual_pdf
+    path = manual_pdf()
+    if path is None:
+        print("The PDF manual is not installed with this copy of "
+              "RAPTOR Studio. Download it from the documentation site.",
+              file=sys.stderr)
+        return 1
+    try:
+        if sys.platform == "win32":
+            os.startfile(str(path))  # type: ignore[attr-defined]
+        elif sys.platform == "darwin":
+            subprocess.run(["open", str(path)], check=False)
+        else:
+            subprocess.run(["xdg-open", str(path)], check=False)
+    except OSError as exc:
+        print(f"Could not open {path}: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="raptor.gui.app", add_help=False)
     parser.add_argument("--version", action=_VersionAction)
@@ -294,24 +316,7 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
 
     # --manual: open the PDF in the desktop's own viewer, no window needed.
     if args.manual:
-        from raptor.bundled import manual_pdf
-        path = manual_pdf()
-        if path is None:
-            print("The PDF manual is not installed with this copy of "
-                  "RAPTOR Studio. Download it from the documentation site.",
-                  file=sys.stderr)
-            return 1
-        try:
-            if sys.platform == "win32":
-                os.startfile(str(path))  # type: ignore[attr-defined]
-            elif sys.platform == "darwin":
-                subprocess.run(["open", str(path)], check=False)
-            else:
-                subprocess.run(["xdg-open", str(path)], check=False)
-        except OSError as exc:
-            print(f"Could not open {path}: {exc}", file=sys.stderr)
-            return 1
-        return 0
+        return _open_manual()
 
     if args.debug or os.environ.get("RAPTOR_GUI_DEBUG"):
         _configure_debug_tracing()
