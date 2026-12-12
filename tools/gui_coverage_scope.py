@@ -24,7 +24,6 @@ _ALWAYS = (
     "raptor/gui/",
     "tests/conftest.py",
     "tests/unit/conftest.py",
-    "pyproject.toml",
     "uv.lock",
     ".github/actions/setup-python-qt/",
     ".github/workflows/gui-coverage.yml",
@@ -34,8 +33,24 @@ _ALWAYS = (
 
 def _changed(base: str, head: str) -> list[str]:
     out = subprocess.check_output(
-        ["git", "diff", "--name-only", f"{base}..{head}"], text=True)
+        ["git", "diff", "--name-only", "--no-renames",
+         f"{base}..{head}"], text=True)
     return [line for line in out.splitlines() if line]
+
+
+def _pyproject_version_only(base: str, head: str) -> bool:
+    try:
+        diff = subprocess.check_output(
+            ["git", "diff", "-U0", f"{base}..{head}", "--", "pyproject.toml"],
+            text=True)
+    except subprocess.CalledProcessError:
+        return False
+    changed = [
+        line for line in diff.splitlines()
+        if line[:1] in "+-" and not line.startswith(("+++", "---"))
+    ]
+    return bool(changed) and all(
+        re.match(r"^[+-]\s*version\s*=", line) for line in changed)
 
 
 def _source(base: str, head: str, path: str) -> str:
@@ -51,6 +66,8 @@ def _source(base: str, head: str, path: str) -> str:
 
 def wants_coverage(base: str, head: str) -> bool:
     for path in _changed(base, head):
+        if path == "pyproject.toml" and _pyproject_version_only(base, head):
+            continue
         if any(path.startswith(prefix) for prefix in _ALWAYS):
             return True
         if path.startswith("tests/integration/") and path.endswith(".py"):

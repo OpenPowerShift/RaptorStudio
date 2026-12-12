@@ -28,6 +28,10 @@ def test_a_new_main_window_mixin_is_covered_by_its_group():
     assert "raptor/gui/ui/main_window_export_mixin.py" in matched
     assert "raptor/gui/ui/diagram_zoom_mixin.py" not in matched
     assert "raptor/gui/ui/other.py" not in matched
+    nested = check._match(
+        ["raptor/gui/ui/sub/foo_mixin.py"],
+        ["raptor/gui/ui/*_mixin.py"])
+    assert nested == set(), "fnmatch-style * must not cross a directory"
 
 
 def test_a_lowered_total_floor_fails():

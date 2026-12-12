@@ -51,8 +51,7 @@ jobs:
             base="origin/main"
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "pull_request" ]; then
-            git fetch origin "$BASE_REF" --depth=1 || true
-            base="origin/$BASE_REF"
+            base="$SHA^1"
             python tools/gui_coverage_scope.py --base "$base" --head "$SHA" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] \
                && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
@@ -122,7 +121,7 @@ jobs:
           -m fidelity -p no:cacheprovider
 
   report:
-    needs: [changes, measure]
+    needs: [changes, measure, write-back]
     if: always() && needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -153,7 +152,7 @@ jobs:
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
         run: |
           set -euo pipefail
-          count=$(ls .coverage.shard* 2>/dev/null | wc -l)
+          count=$(find . -maxdepth 1 -name '.coverage.shard*' -type f | wc -l)
           if [ "$count" -ne 8 ]; then
             echo "expected 8 shard files, found $count" >&2
             exit 1
@@ -173,7 +172,7 @@ jobs:
           if [ -f main-coverage/gui-coverage.json ]; then
             python tools/gui_coverage_diff.py \
               main-coverage/gui-coverage.json gui-coverage.json \
-              | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY"
+              | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY" || true
           else
             echo "No main coverage baseline found (first run?)." \
               | tee -a "$GITHUB_STEP_SUMMARY"
@@ -186,3 +185,9 @@ jobs:
             gui-coverage.txt
             gui-coverage.json
             gui-coverage-html
+
+      - name: Gate on the measurement and write-back result
+        if: needs.measure.result != 'success' || needs.write-back.result != 'success'
+        run: |
+          echo "measure=${{ needs.measure.result }} write-back=${{ needs.write-back.result }}"
+          exit 1

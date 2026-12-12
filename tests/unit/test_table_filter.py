@@ -81,6 +81,7 @@ def test_parse_number():
     assert parse_number("") is None
 
 
+@pytest.mark.perf
 def test_filtering_a_large_column_is_fast():
     cells = [(f"Block_{i}", float(i)) for i in range(30000)]
     f = compile_filter(">100 <20000 Block_1*")

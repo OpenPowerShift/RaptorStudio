@@ -10,12 +10,11 @@ groups overlap, or when a new group is introduced without ALLOW_NEW_GROUP=1.
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import json
 import os
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 FLOORS = Path(__file__).with_name("gui_coverage_floors.json")
 TOLERANCE = 0.05
@@ -42,11 +41,13 @@ def _match(files: list[str], patterns: list[str],
            excludes: list[str] | None = None) -> set[str]:
     matched = {
         path for path in files
-        if any(fnmatch.fnmatch(path, pattern) for pattern in patterns)
+        if any(PurePosixPath(path).match(pattern) for pattern in patterns)
     }
     for pattern in excludes or []:
-        matched = {path for path in matched
-                   if not fnmatch.fnmatch(path, pattern)}
+        matched = {
+            path for path in matched
+            if not PurePosixPath(path).match(pattern)
+        }
     return matched
 
 
@@ -144,6 +145,36 @@ def _membership(base: dict, current: dict, base_files: list[str],
         if len(parts) < 2 or parts[0] != "A":
             continue
         path = parts[1].replace("\\", "/")
+        if path.endswith("__init__.py"):
+            continue
+        if path not in seen:
+            print(f"FLOOR: new GUI file {path} is not covered by any group")
+            ok = False
+    return ok
+
+
+def _current_only(current: dict, head: str, head_files: list[str],
+                  base: str) -> bool:
+    """Checks that need no base floors: overlaps, grouping of added files."""
+    ok = True
+    current_sets = _group_sets(current, head_files)
+    seen: dict[str, str] = {}
+    for name, paths in current_sets.items():
+        for path in paths:
+            if path in seen:
+                print(f"FLOOR: {path} is in both {seen[path]} and {name}")
+                ok = False
+            seen[path] = name
+    added = subprocess.check_output(
+        ["git", "diff", "--name-status", "--no-renames",
+         f"{base}..{head}", "--", "raptor/gui"], text=True)
+    for line in added.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 2 or parts[0] != "A":
+            continue
+        path = parts[1].replace("\\", "/")
+        if path.endswith("__init__.py"):
+            continue
         if path not in seen:
             print(f"FLOOR: new GUI file {path} is not covered by any group")
             ok = False
@@ -155,11 +186,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--base", required=True)
     parser.add_argument("--head", default="HEAD")
     args = parser.parse_args(argv[1:])
+    current = json.loads(FLOORS.read_text(encoding="utf-8"))
     base = _base_floors(args.base)
     if base is None:
-        print(f"floors: no base floors at {args.base}; skipping comparison")
-        return 0
-    current = json.loads(FLOORS.read_text(encoding="utf-8"))
+        print(f"floors: no base floors at {args.base}; "
+              "checking the current groups only")
+        ok = _current_only(current, args.head, _files_at(args.head), args.base)
+        print("GUI floor provenance: " + ("OK" if ok else "FAILED"))
+        return 0 if ok else 1
     allow_drop = os.environ.get("ALLOW_COVERAGE_DROP") == "1"
     allow_move = os.environ.get("ALLOW_COVERAGE_MOVE") == "1"
     allow_new_group = os.environ.get("ALLOW_NEW_GROUP") == "1"
