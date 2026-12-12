@@ -3,6 +3,12 @@ name: GUI coverage
 # Branch coverage of raptor/gui, measured in CI because a traced local run of the
 # GUI tests takes over an hour. Used as the safety net before splitting the large
 # GUI modules (main_window, diagram, results, inspector, data_tables).
+#
+# Runs as a routine gate on GUI pull requests and GUI merges to main, not only
+# on a long-lived refactor branch: a split that is about to move code must see
+# the same coverage data the reviewer does. Eight shards keep the wall clock
+# near ten minutes; the report job combines them and enforces the floors in
+# tools/gui_coverage_floors.json.
 on:
   workflow_dispatch:
     inputs:
@@ -12,8 +18,30 @@ on:
       markers:
         description: "pytest -m expression choosing the tests"
         default: "gui and not slow and not fidelity and not long"
+  pull_request:
+    branches: [main]
+    paths:
+      - "raptor/gui/**"
+      - "tests/unit/test_gui_*.py"
+      - "tests/unit/**/test_gui_*.py"
+      - "tests/integration/**"
+      - "tests/conftest.py"
+      - "pyproject.toml"
+      - "tools/gui_coverage_check.py"
+      - "tools/gui_coverage_floors.json"
+      - ".github/workflows/gui-coverage.yml"
   push:
-    branches: [refactor/gui-split]
+    branches: [main]
+    paths:
+      - "raptor/gui/**"
+      - "tests/unit/test_gui_*.py"
+      - "tests/unit/**/test_gui_*.py"
+      - "tests/integration/**"
+      - "tests/conftest.py"
+      - "pyproject.toml"
+      - "tools/gui_coverage_check.py"
+      - "tools/gui_coverage_floors.json"
+      - ".github/workflows/gui-coverage.yml"
 
 concurrency:
   group: gui-coverage-${{ github.ref }}
@@ -21,12 +49,13 @@ concurrency:
 
 jobs:
   measure:
-    name: measure (${{ matrix.shard }}/4)
+    name: measure (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-python-qt
@@ -36,7 +65,7 @@ jobs:
       - name: GUI tests under coverage
         env:
           QT_QPA_PLATFORM: offscreen
-          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
+          RAPTOR_TEST_SHARD: ${{ matrix.shard }}/8
           COVERAGE_FILE: .coverage.shard${{ matrix.shard }}
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
           MARKERS: ${{ inputs.markers || 'gui and not slow and not fidelity and not long' }}
@@ -73,7 +102,9 @@ jobs:
           coverage report --include="$include" --sort=cover | tee gui-coverage.txt
           coverage json --include="$include" -o gui-coverage.json
           coverage html --include="$include" -d gui-coverage-html
+          python tools/gui_coverage_check.py gui-coverage.json
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: gui-coverage
           path: |

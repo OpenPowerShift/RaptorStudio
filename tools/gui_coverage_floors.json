@@ -1,0 +1,11 @@
+{
+  "total": 87.0,
+  "files": {
+    "raptor/gui/ui/charts_page.py": 93.0,
+    "raptor/gui/ui/data_tables.py": 86.5,
+    "raptor/gui/ui/diagram.py": 89.0,
+    "raptor/gui/ui/inspector.py": 83.5,
+    "raptor/gui/ui/main_window.py": 84.0,
+    "raptor/gui/ui/results.py": 91.0
+  }
+}
