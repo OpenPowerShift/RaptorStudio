@@ -62,8 +62,8 @@ Use the page that actually shows the command: `LAYOUT` for ribbon pages,
 `BACKSTAGE` for the File view, and a small explicit fallback for commands
 that have no button (shortcut-only, menu-only and the single-type exports).
 The fallback uses the command's historic prefix only as a last resort,
-with explicit exceptions such as `arrange.actual_size` → View and
-`view.tags_toggle` → Data.
+with explicit exceptions such as `arrange.actual_size` → View,
+`view.tags_toggle` → Data and `sim.run_to` → Debug.
 
 - **Good:** headings match what the user sees on the ribbon; inside each
   heading the order is alphabetical and stable; the palette doubles as a

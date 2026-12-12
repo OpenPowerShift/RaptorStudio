@@ -90,6 +90,7 @@ def test_every_palette_command_has_one_real_heading():
     assert areas["arrange.fit"] == "View"
     assert areas["arrange.actual_size"] == "View"
     assert areas["view.tags_toggle"] == "Data"
+    assert areas["sim.run_to"] == "Debug"
     assert areas["results.weak_color"] == "Results"
 
 

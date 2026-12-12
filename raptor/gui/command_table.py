@@ -1922,6 +1922,8 @@ _PALETTE_EXCEPTIONS: dict[str, str] = {
     "arrange.actual_size": "View",
     # Data ▸ Tags opens the Tags panel; the command's id grew up on View.
     "view.tags_toggle": "Data",
+    # Run to time is in Debug ▸ Step ▸ More Steps, under a Custom control.
+    "sim.run_to": "Debug",
 }
 
 
