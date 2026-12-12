@@ -81,9 +81,11 @@ def test_release_and_docs_workflows_build_the_pdf() -> None:
     assert "raptor-studio-manual-unstable.pdf" in docs
 
 
-def test_pyproject_ships_the_pdf_with_wheels() -> None:
-    pyproject = (REPO / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"manual" = ["manual/raptor-studio-manual.pdf"]' in pyproject
+def test_release_workflow_attaches_the_pdf() -> None:
+    release = (REPO / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8")
+    assert "Attach the PDF to the Release" in release
+    assert "raptor-studio-manual-${V}.pdf" in release or         "raptor-studio-manual-$V.pdf" in release
 
 
 def test_book_adoc_names_all_theme_assets() -> None:

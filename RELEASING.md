@@ -20,7 +20,7 @@ input; do not remove `npm run build:app` from `release.yml`.
 The `manual-pdf` job builds the complete AsciiDoc manual with the RAPTOR
 Studio theme and the released version number, attaches
 `raptor-studio-manual.pdf` and the versioned copy to the Release, and
-uploads the artifact that the wheel and every installer bundle.
+uploads the artifact that every installer bundles.
 
 ## One-time setup
 
@@ -173,7 +173,7 @@ These run on their own, about 30 minutes:
 - **Publish to the MCP Registry**: checks `server.json` matches the tag, then retries for up to five minutes while PyPI
   catches up.
 - **PDF manual**: `raptor-studio-manual.pdf` and `raptor-studio-manual-<version>.pdf`, attached to the Release and
-  bundled into the wheel and every installer.
+  bundled into every installer.
 - **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
   Release, together with their CycloneDX SBOMs.
 - **SHA256SUMS**, covering the PDFs, installers and SBOMs, plus the install notes appended to the Release text.

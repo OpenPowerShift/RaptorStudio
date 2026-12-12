@@ -211,20 +211,6 @@ jobs:
               raise SystemExit(f"{wheel}: offline Help bundle missing")
           print(f"{wheel}: {matches[0]}")
           PY
-      - name: Verify the wheel carries the PDF manual
-        # A manual rebuild of a tag that predates the data-files entry keeps
-        # the tag's packaging; the installers still carry the PDF artifact.
-        if: github.event_name == 'release'
-        run: |
-          python - <<'PY'
-          import glob, zipfile
-          wheel = glob.glob("dist/raptor_studio-*.whl")[0]
-          names = zipfile.ZipFile(wheel).namelist()
-          matches = [n for n in names if n.endswith("manual/raptor-studio-manual.pdf")]
-          if not matches:
-              raise SystemExit(f"{wheel}: PDF manual missing")
-          print(f"{wheel}: {matches[0]}")
-          PY
       - name: Check the version matches the tag
         run: |
           V="${GITHUB_REF_NAME#v}"
