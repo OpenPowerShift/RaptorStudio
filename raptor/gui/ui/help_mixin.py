@@ -46,6 +46,33 @@ class HelpMixin(_Base):
         _shortcuts_window: PySide6.QtWidgets.QDialog
         _statusbar: PySide6.QtWidgets.QStatusBar
 
+    def _open_pdf_manual(self) -> None:
+        """Help > PDF Manual: open the bundled PDF in the system viewer.
+
+        The PDF is the same document on every platform.  It is installed by
+        the Windows installer's Start-menu shortcut, the Linux package's
+        manual entry and this command; the command is the only route on
+        macOS, where an app has no Start menu.
+        """
+        from raptor.bundled import manual_pdf
+        path = manual_pdf()
+        if path is None:
+            self._statusbar.showMessage(
+                "The PDF manual is not installed with this copy.", 6000)
+            msg = QMessageBox(self)
+            msg.setIcon(QMessageBox.Icon.Warning)
+            msg.setWindowTitle("PDF manual not found")
+            msg.setText(
+                "The PDF manual is not installed with this copy of RAPTOR "
+                "Studio.\n\nDownload the latest edition from the "
+                "documentation site, or reinstall from a package that "
+                "includes manual/raptor-studio-manual.pdf.")
+            msg.setModal(False)
+            msg.show()
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+        self._statusbar.showMessage("Opened the PDF manual", 4000)
+
     def _open_shortcuts(self):
         """Help > Keyboard Shortcuts: the shortcut list in a themed window
         of the app's own. It used to write a crude HTML file (tables shown

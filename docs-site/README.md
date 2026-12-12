@@ -38,6 +38,8 @@ Requirements:
 * Node.js 20 or newer
 * Python 3.10 or newer
 * [Pandoc](https://pandoc.org/) (for the Markdown guides)
+* Ruby 3.2 or newer and `asciidoctor-pdf` 2.3.x (the PDF manual; `gem install
+  asciidoctor-pdf -v 2.3.28 --no-document`)
 
 ```bash
 cd docs-site
@@ -55,6 +57,11 @@ and `new_docs/site` exist.
 `npm run build` also copies the locally installed Mermaid bundle and the
 repository's MathJax files into the supplemental UI, so the site works
 without a CDN.
+
+The PDF manual is built from the same sources with
+`python tools/build_manual_pdf.py`; the docs workflow adds the unstable
+edition to the site under `/manual/`, and the release workflow attaches the
+published edition to the GitHub Release. See `manual/README.md`.
 
 ## Why this setup
 

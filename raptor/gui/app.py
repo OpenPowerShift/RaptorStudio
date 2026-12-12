@@ -11,6 +11,7 @@ import faulthandler
 import logging
 import os
 import signal
+import subprocess
 import sys
 from typing import cast
 from pathlib import Path
@@ -265,6 +266,9 @@ def _build_parser() -> argparse.ArgumentParser:
         "--mcp", action="store_true", default=False,
         help="Start the MCP server instead of the GUI (no Qt required).")
     parser.add_argument(
+        "--manual", action="store_true", default=False,
+        help="Open the bundled PDF manual and exit.")
+    parser.add_argument(
         "model", nargs="?", default=None,
         help="a .rbd or .rbds model to open at start-up")
     parser.add_argument(
@@ -287,6 +291,27 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     if args.mcp:
         from raptor.mcp.server import main as mcp_main
         return mcp_main([a for a in argv[1:] if a != "--mcp"])
+
+    # --manual: open the PDF in the desktop's own viewer, no window needed.
+    if args.manual:
+        from raptor.bundled import manual_pdf
+        path = manual_pdf()
+        if path is None:
+            print("The PDF manual is not installed with this copy of "
+                  "RAPTOR Studio. Download it from the documentation site.",
+                  file=sys.stderr)
+            return 1
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(path))  # type: ignore[attr-defined]
+            elif sys.platform == "darwin":
+                subprocess.run(["open", str(path)], check=False)
+            else:
+                subprocess.run(["xdg-open", str(path)], check=False)
+        except OSError as exc:
+            print(f"Could not open {path}: {exc}", file=sys.stderr)
+            return 1
+        return 0
 
     if args.debug or os.environ.get("RAPTOR_GUI_DEBUG"):
         _configure_debug_tracing()

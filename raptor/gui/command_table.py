@@ -1648,6 +1648,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_open_doc",
         args=(help_targets.FORMULAS,)),
     CommandSpec(
+        id="help.pdf",
+        attr="_pdf_manual_action",
+        text="PDF Manual",
+        icon="pdf_icon:accent",
+        tooltip=(
+            "Open the complete PDF manual: the tutorial, the reference, "
+            "keyboard shortcuts, formulas and the appendices"),
+        handler="_open_pdf_manual"),
+    CommandSpec(
         id="help.shortcuts",
         attr="_shortcuts_action",
         text="Keyboard Shortcuts",
@@ -1891,6 +1900,7 @@ LAYOUT: tuple[Page, ...] = (
        Group("Documentation", (Btn("help.guide", True),
                                Btn("help.manual", True),
                                Btn("help.formulas", True),
+                               Btn("help.pdf"),
                                Btn("help.mcp"),
                                Btn("help.shortcuts", True)), priority=4),
        Group("Support", (Btn("help.about", True),

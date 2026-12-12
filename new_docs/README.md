@@ -38,6 +38,22 @@ reviewer has to remember to invoke. Plain `pytest -q` runs the link, tool and
 model checks; the quoted-number check is marked `long` (`pytest -q -m long`,
 CI's long-checks job).
 
+
+## Complete PDF manual
+
+`manual/book.adoc` assembles the tutorial, reference, keyboard shortcuts and
+formulas into one AsciiDoc book, themed with the OpenPowerShift/RAPTOR
+palette. Build it with:
+
+    gem install asciidoctor-pdf -v 2.3.28 --no-document
+    python tools/build_manual_pdf.py                 # 0.x.y-unstable
+    python tools/build_manual_pdf.py --status published --version 0.12.0
+
+The unstable PDF is published with the documentation site; the published
+PDF is attached to each GitHub Release and bundled into the Windows, macOS
+and Linux installers. See `manual/README.md` for the theme, fonts, cover
+art and CI wiring.
+
 ## Published documentation site (Antora)
 
 The public, navigable version of these docs is an Antora site in

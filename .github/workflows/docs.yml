@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@b8d447ba7506ac7e0c8fbc50762276fb3b7df731 # v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Asciidoctor PDF
+        run: gem install asciidoctor-pdf -v 2.3.28 --no-document
+
       - name: Install Pandoc
         run: |
           # The runner image lists Microsoft's package repository, which we never
@@ -43,6 +51,11 @@ jobs:
 
       - name: Generate content, build the site and the offline Help bundle
         run: python3 tools/setup_help.py
+
+      - name: Build the unstable PDF manual
+        run: |
+          python3 tools/build_manual_pdf.py --status unstable --strict \
+            --output docs-site/build/site/manual/raptor-studio-manual-unstable.pdf
 
       - name: Check coverage, navigation and links
         working-directory: docs-site

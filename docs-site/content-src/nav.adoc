@@ -1,6 +1,7 @@
 * xref:ROOT:index.adoc[Documentation home]
 * xref:ROOT:install.adoc[Install]
 * xref:ROOT:models.adoc[Example models]
+* xref:ROOT:manual.adoc[PDF manual]
 
 * User Guide
 ** xref:user-guide-start:index.adoc[Getting started]
