@@ -4,18 +4,17 @@ Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
 
-from raptor.gui.ui import help_targets, msgbox
+from raptor.gui.ui import msgbox
 from raptor.bundled import candidate_roots
 import os
 import platform
 import weakref
 from typing import TYPE_CHECKING, Any
 from pathlib import Path
-from PySide6.QtCore import (QObject, QUrl)
+from PySide6.QtCore import (QUrl)
 from PySide6.QtGui import (QDesktopServices)
 from PySide6.QtWidgets import (
-    QApplication, QDockWidget, QMessageBox,
-    QDialog,
+    QApplication, QMessageBox,
 )
 
 
@@ -40,7 +39,6 @@ class HelpMixin(_Base):
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
         GITHUB_REPO_URL: str
-        _HELP_ANCHORS: dict[str, str]
         _current_file: str | None
         _help_viewer: Any  # really weakref.ReferenceType[Any] | None
         def _open_path(self, path: str) -> Any: ...
@@ -97,7 +95,10 @@ class HelpMixin(_Base):
             if help_viewer.WEBENGINE_OK:
                 self._show_help_viewer(name, anchor)
             else:
-                QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+                url = QUrl.fromLocalFile(str(path))
+                if anchor:
+                    url.setFragment(anchor)
+                QDesktopServices.openUrl(url)
                 self._statusbar.showMessage(f"Opened {name}")
             return
         # Non-modal on purpose: a modal dialog pumping events after
@@ -105,12 +106,13 @@ class HelpMixin(_Base):
         # non-blocking box avoid that path.
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Warning)
-        msg.setWindowTitle("Help bundle not found")
+        msg.setWindowTitle("Help page not found")
         msg.setText(
-            "The offline Antora Help bundle is not installed.\n\n"
+            f"The Help page {name} is missing from this installation.\n\n"
             "From a checkout, run `python tools/setup_help.py` (or "
-            "`npm run build:app` in docs-site/). Otherwise reinstall RAPTOR "
-            "Studio from a package that includes help-site.zip.")
+            "`npm run build:app` in docs-site/) to rebuild the offline "
+            "bundle. Otherwise reinstall RAPTOR Studio from a package that "
+            "includes help-site.zip.")
         msg.setModal(False)
         msg.show()
         self._statusbar.showMessage(f"{name} not found", 6000)
@@ -206,19 +208,31 @@ class HelpMixin(_Base):
         msgbox.about(self, "About RAPTOR Studio", body)
 
     def _open_context_help(self) -> None:
-        """F1: open the reference manual at the section covering the
-        focused dock or dialog (falls back to the manual's front page;
-        the Simulate ribbon tab maps to the stepping-debugger section)."""
-        anchor = None
-        widget: QObject | None = QApplication.focusWidget()
-        while widget is not None:
-            if isinstance(widget, (QDockWidget, QDialog)):
-                title = (widget.windowTitle() or "").strip()
-                if title in self._HELP_ANCHORS:
-                    anchor = self._HELP_ANCHORS[title]
+        """F1: open the reference section for the focused surface.
+
+        Resolution lives in `context_help` so F1, a dialog's Help button and
+        the coverage test all read one map. The active window is checked
+        before the focus widget, because a modeless dialog is a separate
+        window and its own focus may be a child with no title of its own.
+        """
+        from raptor.gui.ui import context_help
+        app = QApplication.instance()
+        target = None
+        for candidate in ((app.activeModalWidget() if app else None),
+                          (app.activeWindow() if app else None),
+                          QApplication.focusWidget()):
+            if candidate is not None:
+                target = context_help.resolve_widget(candidate)
+                if target is not None:
                     break
-            widget = widget.parent()
-        if anchor is None and self._ribbon.tab_bar.currentIndex() \
-                == getattr(self, "_simulate_page_index", -1):
-            anchor = self._HELP_ANCHORS["Simulate"]
-        self._open_doc(help_targets.MANUAL, anchor)
+        if target is None:
+            ribbon = getattr(self, "_ribbon", None)
+            tab_bar = getattr(ribbon, "tab_bar", None)
+            if tab_bar is not None:
+                index = tab_bar.currentIndex()
+                if index >= 0:
+                    target = context_help.RIBBON_TABS.get(
+                        tab_bar.tabText(index))
+        if target is None:
+            target = context_help.FALLBACK
+        self._open_doc(*target)

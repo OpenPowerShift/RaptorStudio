@@ -152,6 +152,8 @@ class ResultsRawMixin(_Base):
             lay.addWidget(cb)
 
         buttons = _HBox()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, buttons)
         cancel = _Btn("Cancel")
         export = _Btn("Export…")
         cancel.clicked.connect(dlg.reject)

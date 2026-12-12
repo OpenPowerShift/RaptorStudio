@@ -34,6 +34,10 @@ def test_help_targets_resolve_inside_the_antora_site():
         help_targets.HOME,
         help_targets.GUIDE,
         help_targets.MANUAL,
+        help_targets.DIALOGS,
+        help_targets.PANELS,
+        help_targets.HELP,
+        help_targets.UI_REFERENCE,
         help_targets.FORMULAS,
         help_targets.MCP,
     ):

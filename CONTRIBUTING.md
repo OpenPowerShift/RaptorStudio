@@ -30,6 +30,32 @@ Linux headless runs need the Qt runtime libraries listed in
 | Docs site | `cd docs-site && npm ci && npm run build && npm run check`: the Antora site builds, every source document is mapped, and every xref, image and model link resolves |
 | In-app Help | `python tools/setup_help.py`: installs the docs dependencies and writes `new_docs/site` + `new_docs/help-site.zip`, the only Help tree the wheel and installers ship |
 
+## Writing reference documentation
+
+The reference layer — the reference manual, the dialog and panel references,
+getting help and the generated ribbon control list — follows the house standard
+in `.opencode/skills/reference-docs/SKILL.md`. The editorial standard is
+`.opencode/skills/technical-english/SKILL.md`; its terminology list is
+`.opencode/skills/reference-docs/references/terminology.md`.
+
+Every reference page is reviewed twice before it is accepted: a technical
+review against the source code, then a technical English review. The findings
+are applied and the page is re-read before it is marked approved in
+`devdocs/reference-review-log.md`.
+
+Context-sensitive help has one registry, `raptor/gui/ui/context_help.py`.
+Every dialog with fields carries a *Help* button, and *F1* works in panels,
+dialogs and floating docks. Add or move a section and update the registry in
+the same change: `tests/unit/test_reference_docs.py` fails when a dialog, dock
+or anchor has no target, when a target anchor does not exist, or when a
+reference page is missing from the navigation.
+
+```bash
+python -m pytest tests/unit/test_reference_docs.py \
+  tests/unit/test_gui_wording_help.py -q
+cd docs-site && python tools/build_content.py && python tools/check_content.py
+```
+
 ## Skipping CI
 
 There are three ways to keep a small change off the 30-minute matrix. All are narrow on purpose.

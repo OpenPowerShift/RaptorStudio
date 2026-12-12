@@ -78,6 +78,8 @@ class SaveVersionDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, buttons)
         save = buttons.button(QDialogButtonBox.StandardButton.Save)
         save.setText(i18n.tr("Save Version"))
         save.setDefault(True)

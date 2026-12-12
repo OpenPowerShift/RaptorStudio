@@ -93,7 +93,11 @@ CHAPTER_PAGES = {
 
 #: AsciiDoc pages that are already written as standalone documents.
 ADOC_PAGES: list[tuple[str, str, str]] = [
+    ("docs/help.adoc", "reference", "help.adoc"),
+    ("docs/dialogs.adoc", "reference", "dialogs.adoc"),
+    ("docs/panels.adoc", "reference", "panels.adoc"),
     ("docs/manual.adoc", "reference", "manual.adoc"),
+    ("docs/ui-reference.adoc", "reference", "ui-reference.adoc"),
     ("docs/advisor.adoc", "reference", "advisor.adoc"),
     ("docs/formulas.adoc", "formulas", "formulas.adoc"),
     ("docs/engine-design/README.adoc", "engine", "index.adoc"),
@@ -194,9 +198,9 @@ MODULE_INTROS = {
         "options that change how the engine reports its work."
     ),
     "reference": (
-        "The field-by-field reference: what every control, dialog and "
-        "setting does, plus the Advisor rules, keyboard shortcuts, "
-        "accessibility, localisation, tags, history and project health."
+        "The field-by-field reference: every dialog, panel and ribbon "
+        "control, plus the Advisor rules, keyboard shortcuts, accessibility, "
+        "localisation, tags, history and project health."
     ),
     "formulas": (
         "Every metric the engine reports, the importance measures and the "
@@ -227,7 +231,11 @@ MODULE_INTROS = {
 #: Module index pages list their module's pages in this order.
 MODULE_PAGE_ORDER = {
     "reference": [
+        "help.adoc",
+        "dialogs.adoc",
+        "panels.adoc",
         "manual.adoc",
+        "ui-reference.adoc",
         "advisor.adoc",
         "keyboard-shortcuts.adoc",
         "accessibility.adoc",

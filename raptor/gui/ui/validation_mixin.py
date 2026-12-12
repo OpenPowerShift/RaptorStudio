@@ -385,6 +385,16 @@ class ValidationMixin(_Base):
                     "element", 6000)
         items.itemClicked.connect(go)
         lay.addWidget(items, 1)
+        from PySide6.QtWidgets import QHBoxLayout
+        from raptor.gui.ui.dialog_help import add_help_button
+        row = QHBoxLayout()
+        add_help_button(dlg, row)
+        row.addStretch(1)
+        from PySide6.QtWidgets import QPushButton
+        close = QPushButton("Close")
+        close.clicked.connect(dlg.reject)
+        row.addWidget(close)
+        lay.addLayout(row)
         dlg.resize(720, 420)
         exec_dialog(dlg)
 

@@ -1,12 +1,14 @@
 [[generated-ui-reference]]
-== Every ribbon control
+== Ribbon controls, tab by tab
 
 Each ribbon tab, group by group: the control's name, what its
 tooltip says, and its shortcut (or, for a field, its kind and
 current value).
 
+[[ui-model-tab]]
 === Model tab
 
+[[ui-model-clipboard]]
 ==== Clipboard
 
 [cols="2,4,1",options="header"]
@@ -19,6 +21,7 @@ current value).
 |Select All |Select all blocks/nodes/events/hierarchies (Ctrl+A) |Ctrl+A
 |===
 
+[[ui-model-tools]]
 ==== Tools
 
 [cols="2,4,1",options="header"]
@@ -28,6 +31,7 @@ current value).
 |Connect |Click the source element, then the target (Ctrl+6) |Ctrl+6
 |===
 
+[[ui-model-build]]
 ==== Build
 
 [cols="2,4,1",options="header"]
@@ -42,6 +46,7 @@ current value).
 |Delete Selected |Delete selected blocks/nodes (Del) |Del
 |===
 
+[[ui-model-model]]
 ==== Model
 
 [cols="2,4,1",options="header"]
@@ -51,6 +56,7 @@ current value).
 |Issues |No problems stop a run. Click for the list (F7) |F7
 |===
 
+[[ui-model-annotate]]
 ==== Annotate
 
 [cols="2,4,1",options="header"]
@@ -62,6 +68,7 @@ current value).
 |Arrow |Click to place the tail, click again to place the head |
 |===
 
+[[ui-model-hierarchy]]
 ==== Hierarchy
 
 [cols="2,4,1",options="header"]
@@ -75,8 +82,10 @@ current value).
 |Go to hierarchy |Go to a hierarchy: pick one, or type part of its name to narrow the list |choice
 |===
 
+[[ui-arrange-tab]]
 === Arrange tab
 
+[[ui-arrange-layout]]
 ==== Layout
 
 [cols="2,4,1",options="header"]
@@ -91,6 +100,7 @@ current value).
 |Auto Layout label side |Where above/below labels go when the flow is top-to-bottom: Auto (right for TB, left for BT), Left or Right. |choice, now Auto
 |===
 
+[[ui-arrange-order]]
 ==== Order
 
 [cols="2,4,1",options="header"]
@@ -102,6 +112,7 @@ current value).
 |Send to Back |Place the selected annotations behind every diagram element (links and hierarchy ovals included) (Ctrl+Shift+[) |Ctrl+Shift+[
 |===
 
+[[ui-arrange-align]]
 ==== Align
 
 [cols="2,4,1",options="header"]
@@ -112,8 +123,10 @@ current value).
 |Flip Vertical |Mirror the selected items top-to-bottom about the middle of their span (select 2+). Shapes keep their size; only positions reflect. |
 |===
 
+[[ui-data-tab]]
 === Data tab
 
+[[ui-data-reliability-data]]
 ==== Reliability Data
 
 [cols="2,4,1",options="header"]
@@ -126,6 +139,7 @@ current value).
 |Triggers… |Triggers — schedules Preventive Maintenance (PM) |
 |===
 
+[[ui-data-bulk-edit]]
 ==== Bulk Edit
 
 [cols="2,4,1",options="header"]
@@ -139,6 +153,7 @@ current value).
 |Project Health |Project statistics and housekeeping issues: unnamed elements, duplicate names, unused pools and validation findings |
 |===
 
+[[ui-data-library]]
 ==== Library
 
 [cols="2,4,1",options="header"]
@@ -148,8 +163,10 @@ current value).
 |Import Library |Add a block template from a library file, or update same-named blocks' failure/repair data |
 |===
 
+[[ui-simulate-tab]]
 === Simulate tab
 
+[[ui-simulate-run]]
 ==== Run
 
 [cols="2,4,1",options="header"]
@@ -163,6 +180,7 @@ current value).
 |Cores for full-speed runs |A full-speed run splits its trials across this many cores (by default, every core this machine has). Sweep and Compare use them too. Any number from 2 up gives the same results; one core gives a different random sequence: statistically the same answer but not bit-identical. |number, every core by default
 |===
 
+[[ui-simulate-control]]
 ==== Control
 
 [cols="2,4,1",options="header"]
@@ -173,6 +191,7 @@ current value).
 |Jump |While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one |
 |===
 
+[[ui-simulate-animation]]
 ==== Animation
 
 [cols="2,4,1",options="header"]
@@ -181,8 +200,10 @@ current value).
 |Speed |How fast an animated run is drawn. Applies only while Animate is on |
 |===
 
+[[ui-analyse-tab]]
 === Analyse tab
 
+[[ui-analyse-exact]]
 ==== Exact
 
 [cols="2,4,1",options="header"]
@@ -191,6 +212,7 @@ current value).
 |Analytical… |Exact reliability or steady-state availability for the static subset of this model — series, parallel, k-of-n and hierarchies. No sampling, no model changes. |
 |===
 
+[[ui-analyse-what-if]]
 ==== What If
 
 [cols="2,4,1",options="header"]
@@ -200,6 +222,7 @@ current value).
 |Recommend… |Find the blocks that cause the most downtime, propose one change for each (faster repair, one more spare, one more crew, ...) and test every change against this model with paired runs: the change, the gain it measurably gives and its cost. Runs on copies; Apply writes a change in as one undo step. |
 |===
 
+[[ui-analyse-sensitivity]]
 ==== Sensitivity
 
 [cols="2,4,1",options="header"]
@@ -209,6 +232,7 @@ current value).
 |Sweep… |Run the model once per value of one number -- a failure or repair parameter, a rate, the k of a k-of-n node -- and see the results as a table and a chart. Choose the table's columns, then export just those as CSV or XLSX. Full speed, on the cores in the Cores box. Runs on copies: the open model is not changed. |
 |===
 
+[[ui-analyse-optimise]]
 ==== Optimise
 
 [cols="2,4,1",options="header"]
@@ -219,6 +243,7 @@ current value).
 |Crews… |How many units of each repair crew or tool are needed to meet an availability target with 95 % confidence, found with paired runs. Runs on copies; Apply writes the size in. |
 |===
 
+[[ui-analyse-compare]]
 ==== Compare
 
 [cols="2,4,1",options="header"]
@@ -227,8 +252,10 @@ current value).
 |Compare… |Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed. |
 |===
 
+[[ui-debug-tab]]
 === Debug tab
 
+[[ui-debug-step]]
 ==== Step
 
 [cols="2,4,1",options="header"]
@@ -243,6 +270,7 @@ current value).
 |Focus Event |Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them |
 |===
 
+[[ui-debug-step-settings]]
 ==== Step Settings
 
 [cols="2,4,1",options="header"]
@@ -254,6 +282,7 @@ current value).
 |Pause when block fails |Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early |choice, now No breakpoint
 |===
 
+[[ui-debug-failure-effects]]
 ==== Failure Effects
 
 [cols="2,4,1",options="header"]
@@ -268,6 +297,7 @@ current value).
 |Log |Interactive Log: write this session's system status summary to a text file |
 |===
 
+[[ui-debug-phase]]
 ==== Phase
 
 [cols="2,4,1",options="header"]
@@ -278,8 +308,10 @@ current value).
 |Go To Phase… |Failure Effects View: choose a phase from the list and go straight to it. |
 |===
 
+[[ui-results-tab]]
 === Results tab
 
+[[ui-results-show]]
 ==== Show
 
 [cols="2,4,1",options="header"]
@@ -291,6 +323,7 @@ current value).
 |Domains… |Domain of each node — which elements' failures can propagate to it |
 |===
 
+[[ui-results-keep]]
 ==== Keep
 
 [cols="2,4,1",options="header"]
@@ -301,6 +334,7 @@ current value).
 |Clear Results |Empty every results tab and return to the placeholder |
 |===
 
+[[ui-results-show-on-canvas]]
 ==== Show on Canvas
 
 [cols="2,4,1",options="header"]
@@ -310,6 +344,7 @@ current value).
 |Colour by |Which metric the Weak link overlay colours each element by, against the Green ≥ / Red < bands: dependability excludes standby/PM/dependency time |choice, now Availability
 |===
 
+[[ui-results-bands]]
 ==== Bands
 
 [cols="2,4,1",options="header"]
@@ -320,8 +355,10 @@ current value).
 |Yellow/Red threshold |Yellow/Red band: elements below this metric are Red |number, now 0.9
 |===
 
+[[ui-view-tab]]
 === View tab
 
+[[ui-view-zoom-and-show]]
 ==== Zoom and Show
 
 [cols="2,4,1",options="header"]
@@ -337,6 +374,7 @@ current value).
 |Comments |Show or hide only the canvas notes that show an element's comment; other annotations stay. |
 |===
 
+[[ui-view-panels]]
 ==== Panels
 
 [cols="2,4,1",options="header"]
@@ -353,6 +391,7 @@ current value).
 |Data Tables |Show the Data Tables panel — every block/node in an editable grid (Ctrl+Shift+D) |Ctrl+Shift+D
 |===
 
+[[ui-view-appearance]]
 ==== Appearance
 
 [cols="2,4,1",options="header"]
@@ -367,8 +406,10 @@ current value).
 |Show phase on block labels |Show Phase: which phase's data the block labels describe. 'Model (no phase)' shows the model's own unphased data; a phase shows that phase's stress-adjusted failure time, or that the block is cut. Disabled when the model has no phases. |choice, now Model (no phase)
 |===
 
+[[ui-help-tab]]
 === Help tab
 
+[[ui-help-documentation]]
 ==== Documentation
 
 [cols="2,4,1",options="header"]
@@ -381,6 +422,7 @@ current value).
 |Keyboard Shortcuts |Every shortcut key, one page |
 |===
 
+[[ui-help-support]]
 ==== Support
 
 [cols="2,4,1",options="header"]
@@ -390,6 +432,7 @@ current value).
 |Report Issue |Report a bug or request a feature — opens the GitHub issue tracker with a new, prefilled issue |
 |===
 
+[[ui-file-view]]
 === File view
 
 The File button, left of the tabs, opens a full-page view:
@@ -397,6 +440,7 @@ a searchable list of recent files, the file commands,
 Print and Export, and a top level AI Assistant link to the
 documentation.
 
+[[ui-file-file]]
 ==== File
 
 [cols="2,4,1",options="header"]
@@ -414,6 +458,7 @@ documentation.
 |Differences… |What is different between this model and another: its saved file (what you have changed), any model, or a recent one -- parameters and wiring. Nothing is run. |
 |===
 
+[[ui-file-import]]
 ==== Import
 
 [cols="2,4,1",options="header"]
@@ -424,6 +469,7 @@ documentation.
 |Data Table Template… |Save the open model's block data as an Excel (.xlsx) or OpenDocument (.ods) sheet with the columns Import Table reads. Edit it, then import it back |
 |===
 
+[[ui-file-print-and-export]]
 ==== Print and Export
 
 [cols="2,4,1",options="header"]
@@ -439,6 +485,7 @@ documentation.
 |Share-safe Copy… |Write a copy with element names, comments and chosen annotations removed; IDs, links and data are kept |
 |===
 
+[[ui-file-ai-assistant]]
 ==== AI Assistant
 
 [cols="2,4,1",options="header"]
@@ -447,6 +494,7 @@ documentation.
 |AI Assistant |Set up an AI assistant over MCP (Claude Code, Claude Desktop, OpenCode, ...): opens the documentation |
 |===
 
+[[ui-data-tables-columns]]
 === Data Tables columns
 
 [cols="2,8",options="header"]

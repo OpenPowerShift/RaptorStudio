@@ -409,6 +409,8 @@ class FevMixin:
                 QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
             v.addWidget(self._fev_status_text)
             row = QHBoxLayout()
+            from raptor.gui.ui.dialog_help import add_help_button
+            add_help_button(dlg, row)
             write = QPushButton("Write to Log")
             write.clicked.connect(self._on_fev_log_write)
             row.addStretch(1)
