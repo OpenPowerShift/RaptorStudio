@@ -13,6 +13,7 @@
       "include": [
         "raptor/gui/ui/main_window.py",
         "raptor/gui/ui/ribbon_builders.py",
+        "raptor/gui/ui/zoom_chip.py",
         "raptor/gui/ui/*_mixin.py"
       ],
       "exclude": [
