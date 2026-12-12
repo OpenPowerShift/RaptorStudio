@@ -7,7 +7,17 @@ name: Release Please
 on:
   push:
     branches: [main]
+  schedule:
+    # Nightly, after the 04:37 test run: keeps the release PR current without
+    # spending runner slots while feature PRs are being tested.
+    - cron: "17 6 * * *"
   workflow_dispatch:
+
+# A manual dispatch and the nightly must not race each other on the same
+# release branch; let the first finish rather than cancelling it.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -15,6 +25,14 @@ permissions:
 
 jobs:
   release-please:
+    # Feature merges wait for the nightly: running after every merge rewrote
+    # the release PR and re-ran its whole CI matrix. A release PR merge still
+    # has to run now, because that is the run that cuts the tag and Release.
+    if: >-
+      github.event_name != 'push'
+      || contains(github.event.head_commit.message, 'release-please--branches--')
+      || startsWith(github.event.head_commit.message, 'chore(main): release')
+      || startsWith(github.event.head_commit.message, 'chore: record ')
     runs-on: ubuntu-latest
     steps:
       - id: rp

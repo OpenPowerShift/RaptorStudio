@@ -19,6 +19,16 @@ concurrency:
 
 jobs:
   changed:
+    # A version-only release PR (and the merge that lands it) changes no code:
+    # the tree was already tested on main. Running the matrix again only
+    # spends runner slots while feature PRs wait.
+    if: >-
+      (github.event_name != 'pull_request'
+       || !startsWith(github.head_ref, 'release-please--branches--'))
+      && (github.event_name != 'push'
+          || !(contains(github.event.head_commit.message, 'release-please--branches--')
+               || startsWith(github.event.head_commit.message, 'chore(main): release')
+               || startsWith(github.event.head_commit.message, 'chore: record ')))
     # The nightly only has something to say if main moved since the last
     # one; otherwise it would burn ~1h of runner time re-proving a green
     # tree. Every other trigger always runs. (A pip dependency release alone
