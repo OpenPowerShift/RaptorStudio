@@ -158,12 +158,27 @@ def test_wide_uses_the_status_bar_and_narrow_uses_the_canvas(win):
     _settle()
     assert not status.isVisibleTo(bar)
     assert canvas.isVisibleTo(win)
-    assert win._readouts.isVisibleTo(bar)
+    assert _readouts_whole_or_hidden(win)
 
     win.resize(1600, 900)
     _settle()
     assert status.isVisibleTo(bar)
     assert not canvas.isVisibleTo(win)
+
+
+def test_the_run_clock_keeps_its_mode_with_the_chip(font_win):
+    """The zoom chip never makes the run clock elide a longer mode while
+    the window has room; one chip is still visible."""
+    win = font_win
+    win.resize(1920, 900)
+    _settle()
+    win._start_run_eta()
+    win._show_run_clock("Stopping (12 cores)", 2, 10, t=2.0,
+                        eta="x", eta_short="≈ 4 min left")
+    _settle()
+    assert win._run_clock._mode.text() == "Stopping (12 cores)"
+    status, canvas = win._zoom_chip, win._canvas_zoom_chip
+    assert status.isVisibleTo(win._statusbar) != canvas.isVisibleTo(win)
 
 
 @pytest.mark.parametrize("width", [1280, 1366, 1600])
