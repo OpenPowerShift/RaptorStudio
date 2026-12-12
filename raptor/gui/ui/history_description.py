@@ -3,41 +3,23 @@
 Rendered Markdown by default; **Edit** swaps in a plain-text editor showing
 the raw source, **Save** (Ctrl+Enter) stores it and re-renders, **Cancel**
 (Esc) throws the edit away. The text is data: the viewer never loads
-remote resources and a clicked link only opens in the system browser when it
-is a web or mail address.
+remote resources, and a clicked link shows its full target and opens only
+when it is a web or mail address the user confirms.
 """
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
-
-from PySide6.QtCore import QObject, QUrl, Qt, Signal
-from PySide6.QtGui import QDesktopServices, QKeyEvent
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QStackedWidget,
-    QTextBrowser, QVBoxLayout, QWidget,
+    QVBoxLayout, QWidget,
 )
 
 from raptor.core.history import MAX_DESCRIPTION
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
-
-#: Link schemes a click may hand to the system; anything else is ignored.
-SAFE_SCHEMES = ("http", "https", "mailto")
-
-
-def open_link(url: QUrl) -> bool:
-    """Open a safe link externally; refuse everything else."""
-    if url.scheme().lower() not in SAFE_SCHEMES:
-        return False
-    return QDesktopServices.openUrl(url)
-
-
-class _OfflineBrowser(QTextBrowser):
-    """A Markdown viewer that never fetches anything (images included)."""
-
-    def loadResource(self, type: int, name: QUrl | str) -> Any:  # noqa: A002
-        return None
+from raptor.gui.ui.external_links import OfflineBrowser, confirm_open_link
 
 
 class _DescriptionEdit(QPlainTextEdit):
@@ -102,12 +84,15 @@ class DescriptionPanel(QWidget):
         lay.addLayout(head)
 
         self._stack = QStackedWidget()
-        self.view = _OfflineBrowser()
+        self.view = OfflineBrowser()
         self.view.setObjectName("HistoryDescriptionView")
         self.view.setAccessibleName("Version description")
         self.view.setOpenLinks(False)
         self.view.setOpenExternalLinks(False)
-        self.view.anchorClicked.connect(open_link)
+        # A description is model data: show the full target and ask
+        # before handing it to the system handler.
+        self.view.anchorClicked.connect(
+            lambda url: confirm_open_link(self.view, url))
         self.view.setMinimumHeight(70)
         self.editor = _DescriptionEdit()
         self.editor.setAccessibleName("Version description (Markdown)")

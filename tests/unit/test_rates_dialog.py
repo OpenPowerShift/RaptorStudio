@@ -136,6 +136,118 @@ def test_description_preview_renders_markdown(w):
         dlg.desc_preview.toHtml()
 
 
+def test_description_links_confirm_before_opening(w, monkeypatch):
+    """#459: a rate description is model text, so its link target is
+    shown and confirmed; local-file and script schemes are refused."""
+    from PySide6.QtCore import QUrl
+    from raptor.gui.ui import dialogs, external_links
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        assert not dlg.desc_preview.openLinks()
+        assert not dlg.desc_preview.openExternalLinks()
+        asked, opened, warned = [], [], []
+        monkeypatch.setattr(
+            dialogs, "question_box",
+            lambda *a, **k: asked.append(a[2]) or False)
+        monkeypatch.setattr(
+            external_links.QDesktopServices, "openUrl",
+            staticmethod(lambda u: opened.append(u.toString()) or True))
+        monkeypatch.setattr(
+            "raptor.gui.ui.msgbox.warning",
+            lambda *a, **k: warned.append(a[1:]))
+
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert asked and "https://example.org/run" in asked[0]
+        assert opened == []
+
+        long = "https://example.org/" + "a" * 200 + "?redirect=final"
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(QUrl(long))
+        assert asked and long in asked[0].replace("\n", "")
+        assert "\n" in asked[0]
+        assert "Host: example.org" in asked[0]
+
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(
+            QUrl("https://docs.raptor.example@evil.example/download"))
+        assert "Host: evil.example" in asked[0]
+
+        monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert opened == ["https://example.org/run"]
+
+        asked.clear()
+        dlg.desc_preview.anchorClicked.emit(QUrl("file:///etc/passwd"))
+        dlg.desc_preview.anchorClicked.emit(QUrl("javascript:alert(1)"))
+        assert asked == [] and opened == ["https://example.org/run"]
+        assert warned and "Only http" in warned[0][1]
+
+        monkeypatch.setattr(external_links.QDesktopServices, "openUrl",
+                            staticmethod(lambda u: False))
+        dlg.desc_preview.anchorClicked.emit(QUrl("https://example.org/run"))
+        assert "Could not open" in warned[-1][1]
+    finally:
+        dlg.close()
+
+
+def test_description_preview_does_not_load_local_images(w, tmp_path):
+    """A shared model's description must not read local files (#459)."""
+    from PySide6.QtCore import QUrl
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        target = QUrl.fromLocalFile(str(tmp_path / "probe.png"))
+        dlg._refresh_desc_preview(f"![x]({target.toString()})")
+        assert dlg.desc_preview.loadResource(2, target) is None
+    finally:
+        dlg.close()
+
+
+def test_description_preview_waits_for_the_typing_pause(w):
+    """#459 minor: do not restyle Markdown on every keystroke."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        assert dlg.desc_preview.accessibleName() == "Description preview"
+        dlg.desc_edit.setPlainText("**Highway**")
+        assert "Highway" not in dlg.desc_preview.toPlainText()
+        QTest.qWait(450)
+        assert "Highway" in dlg.desc_preview.toPlainText()
+    finally:
+        dlg.close()
+
+
+def test_description_preview_matches_the_stripped_saved_text(w):
+    """A leading indent is removed on save, so preview it removed too."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        dlg.desc_edit.setPlainText("    Highway rate")
+        dlg._commit_current()
+        QTest.qWait(450)
+        assert "Highway rate" in dlg.desc_preview.toPlainText()
+        assert "<pre" not in dlg.desc_preview.toHtml()
+    finally:
+        dlg.close()
+
+
+def test_switching_rows_discards_a_pending_preview(w):
+    """A queued preview must not paint the row the user just left."""
+    from PySide6.QtTest import QTest
+    dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
+    try:
+        dlg._add_rate()
+        dlg._add_rate()
+        dlg.listw.setCurrentRow(0)
+        dlg.desc_edit.setPlainText("first rate")
+        dlg.listw.setCurrentRow(1)
+        QTest.qWait(450)
+        assert "first rate" not in dlg.desc_preview.toPlainText()
+    finally:
+        dlg.close()
+
+
 def test_duplicate_name_rejected(w):
     dlg = RatesDialog(w, w._rbd, w._mark_dirty, picker=False)
     dlg._add_rate()

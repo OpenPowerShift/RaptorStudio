@@ -136,6 +136,8 @@ def _capacity_settings_differ(entries: list[dict]) -> bool:
 def _csv_value(entry: dict, key: str, optional: set[str]) -> str:
     """One CSV cell, keeping analysis-off (blank) distinct from undefined
     (``—``) for the optional capacity/cost rows."""
+    if entry.get("error"):
+        return "error"
     if key in optional and not _has_metric(entry, key):
         return ""
     value = _mean(entry, key)
@@ -1025,8 +1027,12 @@ class SweepDialog(_BatchDialog):
             _LABEL.get(k, k) for k in self._table_metrics]
         rows = []
         for e in (job.results if job else []):
+            # A failed run says so in every metric cell, exactly as the
+            # table does (#458): a blank cell would read as "no result".
+            failed = bool(e.get("error"))
             rows.append([e["label"]] + [
-                "" if _mean(e, k) is None else repr(_mean(e, k))
+                "error" if failed
+                else ("—" if _mean(e, k) is None else repr(_mean(e, k)))
                 for k in self._table_metrics])
         return headers, rows
 

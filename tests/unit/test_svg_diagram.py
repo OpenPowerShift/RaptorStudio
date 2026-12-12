@@ -121,22 +121,81 @@ def test_rect_and_ellipse_text_is_drawn_centred_and_shortened(tmp_path):
     mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
     add_annotation(ws, mid, kind="rect", text="Box A", x=90, y=-30, w=120, h=60)
     add_annotation(ws, mid, kind="ellipse", text="Zone with a very long name indeed",
-                   x=300, y=0, w=100, h=50)
+                   x=300, y=0, w=100, h=60)
     svg, _ = render_svg(ws.get(mid).rbd)
     group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
-    texts = {child[0].tag.split("}")[1]: child.find("svg:text", NS)
+    texts = {child[0].tag.split("}")[1]: child.findall("svg:text", NS)
              for child in group}
-    box = texts["rect"]
+    box = texts["rect"][0]
     assert box.get("text-anchor") == "middle"
     span = box.find("svg:tspan", NS)
     assert span.text == "Box A"
-    assert (float(span.get("x")), float(span.get("y"))) == (150.0, 0.0)
-    zone_spans = texts["ellipse"].findall("svg:tspan", NS)
+    assert (float(box.get("x")), float(box.get("y"))) == (150.0, 0.0)
+    zone_spans = [s for text in texts["ellipse"]
+                  for s in text.findall("svg:tspan", NS)]
     assert len(zone_spans) > 1, "a long caption wraps to the shape"
     assert zone_spans[0].text.startswith("Zone")
     assert zone_spans[-1].text.endswith("\u2026")
     assert len(zone_spans[-1].text) < len(
         "Zone with a very long name indeed")
+
+
+def test_shape_caption_renders_inline_markdown(tmp_path):
+    """#461: captions draw the same inline subset as text notes."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect",
+                   text="**Bold** and *italic* with `code`",
+                   x=0, y=0, w=300, h=80)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    text = group.find(".//svg:text", NS)
+    spans = text.findall("svg:tspan", NS)
+    # 10 pt on the canvas is 96/72 * 10 CSS px in the SVG.
+    assert float(text.get("font-size")) == pytest.approx(
+        10 * 96.0 / 72.0, rel=1e-4)
+    assert any(s.get("font-weight") == "bold" for s in spans)
+    assert any(s.get("font-style") == "italic" for s in spans)
+    assert any(s.get("font-family") == "monospace" for s in spans)
+    assert all("*" not in (s.text or "") and "`" not in (s.text or "")
+               for s in spans)
+
+
+def test_shape_caption_anchors_each_line_on_its_text_element(tmp_path):
+    """WeasyPrint anchors a middle tspan independently; x belongs on text."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect",
+                   text="**Pump** and *standby* pump for the other unit",
+                   x=0, y=0, w=100, h=60)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    texts = group.findall(".//svg:text", NS)
+    assert len(texts) > 1, "the caption wraps"
+    assert all(t.get("x") and t.get("y") for t in texts)
+    assert all(s.get("x") is None
+               for t in texts for s in t.findall("svg:tspan", NS))
+
+
+def test_shape_caption_keeps_literal_block_markers(tmp_path):
+    """A caption is not a text note: the canvas keeps `- ` and `# `."""
+    from raptor.api.annotations import add_annotation
+    from raptor.api.workspace import Workspace
+    ws = Workspace(tmp_path)
+    mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
+    add_annotation(ws, mid, kind="rect", text="- option one",
+                   x=0, y=0, w=200, h=40)
+    add_annotation(ws, mid, kind="rect", text="# Heading",
+                   x=0, y=60, w=200, h=40)
+    svg, _ = render_svg(ws.get(mid).rbd)
+    group = ET.fromstring(svg).find("svg:g[@class='annotations']", NS)
+    texts = ["".join(s.text or "" for s in text.findall("svg:tspan", NS))
+             for text in group.findall(".//svg:text", NS)]
+    assert texts == ["- option one", "# Heading"]
 
 
 def test_drawing_does_not_load_qt():
@@ -368,9 +427,9 @@ def test_annotation_z_bands_match_the_canvas(tmp_path):
     from raptor.api.workspace import Workspace
     ws = Workspace(tmp_path)
     mid = ws.open_model(GOLD / "FactoryDemo" / "input.rbd")["model_id"]
-    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=50, h=20)   # default z -50
-    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=50, h=20, z=-0.5)
-    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=50, h=20, z=40)
+    add_annotation(ws, mid, kind="rect", text="behind", x=0, y=0, w=100, h=30)   # default z -50
+    add_annotation(ws, mid, kind="rect", text="between", x=0, y=0, w=100, h=30, z=-0.5)
+    add_annotation(ws, mid, kind="rect", text="front", x=0, y=0, w=100, h=30, z=40)
     svg, meta = render_svg(ws.get(mid).rbd)
     assert meta["annotations_drawn"] == 3
     order = [g.get("class") + ":" + (g.get("data-z-band") or "")

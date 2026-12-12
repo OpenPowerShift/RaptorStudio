@@ -21,12 +21,12 @@ from raptor.gui.ui.qtcompat import req
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt, QStringListModel
+from PySide6.QtCore import Qt, QTimer, QStringListModel
 from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import (
     QDialog, QHBoxLayout, QVBoxLayout, QListWidget, QListWidgetItem,
     QFormLayout, QLineEdit, QPushButton, QLabel, QGroupBox,
-    QCompleter, QPlainTextEdit, QTextBrowser,
+    QCompleter, QPlainTextEdit,
 )
 
 from raptor.api.rates import (
@@ -35,6 +35,7 @@ from raptor.api.rates import (
     rename_rate_references,
 )
 from raptor.gui.resources.design_tokens import SPACING, active_colour
+from raptor.gui.ui.external_links import OfflineBrowser, confirm_open_link
 from raptor.core.expr_eval import resolve, ExpressionError
 
 
@@ -216,12 +217,22 @@ class RatesDialog(QDialog):
         self.form.addRow("Description:", self.desc_edit)
         # Markdown preview: the stored description is plain text, but the
         # editor keeps the source and this shows how it reads.
-        self.desc_preview = QTextBrowser()
+        self.desc_preview = OfflineBrowser()
         self.desc_preview.setMaximumHeight(72)
-        self.desc_preview.setOpenExternalLinks(True)
+        self.desc_preview.setOpenLinks(False)
+        self.desc_preview.setOpenExternalLinks(False)
+        self.desc_preview.anchorClicked.connect(
+            lambda url: confirm_open_link(self, url))
+        self.desc_preview.setAccessibleName("Description preview")
         self.desc_preview.setToolTip(
             "Rendered Markdown preview of the description")
         self.form.addRow("", self.desc_preview)
+        #: Preview redraws are debounced: a description typed at speed
+        #: re-rendered Markdown on every keystroke (#459).
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.setInterval(350)
+        self._preview_timer.timeout.connect(self._refresh_desc_preview)
         self.value_label = QLabel("—")
         self.form.addRow("Value:", self.value_label)
         #: A rate is a bare number; say which unit it is read in, since a
@@ -316,6 +327,7 @@ class RatesDialog(QDialog):
             self.desc_edit.setEnabled(enabled)
             self.name_edit.setText(r.get("name", "") if r else "")
             self.expr_edit.setText(r.get("expr", "") if r else "")
+            self._preview_timer.stop()
             self.desc_edit.setPlainText(r.get("description", "") if r else "")
             self._refresh_desc_preview(r.get("description", "") if r else "")
             self._refresh_value_display(r)
@@ -331,16 +343,30 @@ class RatesDialog(QDialog):
         error as unknown, not infinite-loop."""
         return [x for x in self.rates if x is not r]
 
-    def _refresh_desc_preview(self, text: str) -> None:
+    def _refresh_desc_preview(self, text: str | None = None) -> None:
         from raptor.gui.resources.design_tokens import active_colour
-        c = active_colour()
-        self.desc_preview.setStyleSheet(
-            f"QTextBrowser {{ background: {c['surface']}; color: {c['text']};"
-            f" border: 1px solid {c['border']}; padding: 2px 6px; }}")
+        if text is None:
+            # The stored description is stripped; preview what will be
+            # saved, not leading whitespace that Apply removes.
+            text = self.desc_edit.toPlainText().strip()
+        if text == getattr(self, "_preview_shown", None):
+            return
+        self._preview_shown = text
+        if not getattr(self, "_preview_styled", False):
+            c = active_colour()
+            self.desc_preview.setStyleSheet(
+                f"QTextBrowser {{ background: {c['surface']}; "
+                f"color: {c['text']}; border: 1px solid {c['border']}; "
+                f"padding: 2px 6px; }}")
+            self._preview_styled = True
+        # setMarkdown resets the scrollbar; keep the reader's place.
+        bar = self.desc_preview.verticalScrollBar()
+        position = bar.value()
         if str(text).strip():
             self.desc_preview.setMarkdown(str(text))
         else:
             self.desc_preview.clear()
+        bar.setValue(position)
 
     def _refresh_value_display(self, r: dict | None):
         if r is None:
@@ -421,7 +447,7 @@ class RatesDialog(QDialog):
             self.listw.item(self.listw.currentRow()).setText(new_name)
             self._refresh_usage(r)
         r["description"] = self.desc_edit.toPlainText().strip()
-        self._refresh_desc_preview(r["description"])
+        self._preview_timer.start()
         try:
             v = resolve(new_expr, self._other_rates(r))
             r["expr"] = new_expr

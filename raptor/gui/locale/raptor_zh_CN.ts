@@ -4461,6 +4461,38 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>工作簿导出失败</translation>
     </message>
     <message>
+      <source>Link not opened</source>
+      <translation>链接未打开</translation>
+    </message>
+    <message>
+      <source>Only http, https and mailto links can be opened.</source>
+      <translation>只能打开 http、https 和 mailto 链接。</translation>
+    </message>
+    <message>
+      <source>Open it with your system's handler?</source>
+      <translation>使用系统默认程序打开吗？</translation>
+    </message>
+    <message>
+      <source>Open link?</source>
+      <translation>打开链接？</translation>
+    </message>
+    <message>
+      <source>Open link</source>
+      <translation>打开链接</translation>
+    </message>
+    <message>
+      <source>Host:</source>
+      <translation>主机：</translation>
+    </message>
+    <message>
+      <source>Could not open:</source>
+      <translation>无法打开：</translation>
+    </message>
+    <message>
+      <source>This description links to:</source>
+      <translation>此描述链接到：</translation>
+    </message>
+    <message>
       <source>Overall system status</source>
       <translation>系统总体状态</translation>
     </message>
@@ -6941,6 +6973,10 @@ Continue?</source>
     <message>
       <source>Description:</source>
       <translation>说明：</translation>
+    </message>
+    <message>
+      <source>Description preview</source>
+      <translation>描述预览</translation>
     </message>
     <message>
       <source>Rendered Markdown preview of the description</source>
