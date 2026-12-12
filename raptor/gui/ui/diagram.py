@@ -58,6 +58,7 @@ from raptor.gui.ui.diagram_annotation_mixin import AnnotationMixin
 from raptor.gui.ui.diagram_quick_add_mixin import QuickAddMixin
 from raptor.gui.ui.diagram_presentation_mixin import PresentationMixin
 from raptor.gui.ui.diagram_writeback_mixin import WriteBackMixin
+from raptor.gui.ui import block_labels  # noqa: F401  (re-exported: tests patch describe)
 from raptor.gui.ui.diagram_common import (  # noqa: F401
     BLOCK_H,
     BLOCK_W,
