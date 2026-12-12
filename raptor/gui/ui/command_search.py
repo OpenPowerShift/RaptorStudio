@@ -1,16 +1,21 @@
 """Ctrl+Shift+P / Ctrl+K: run any command by name (WP-1.6)."""
 from __future__ import annotations
 
+from functools import cmp_to_key
 from typing import Any
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QCollator, QEvent, QLocale, QObject, QSize, Qt
 from PySide6.QtGui import QKeyEvent, QPalette
 from PySide6.QtWidgets import (
     QDialog, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout,
 )
 
-from raptor.gui.i18n import tr
+from raptor.gui.i18n import current_locale, tr
 from raptor.gui.quick_match import Candidate, rank
+
+#: The empty-query headings that are not ribbon pages.
+_RECENT = "Recent commands"
+_CANVAS = "On this canvas"
 
 
 class CommandSearch(QDialog):
@@ -53,25 +58,29 @@ class CommandSearch(QDialog):
             return True
         return super().eventFilter(watched, event)
 
+    @staticmethod
+    def _runnable(item: QListWidgetItem) -> bool:
+        flags = item.flags()
+        return bool(flags & Qt.ItemFlag.ItemIsEnabled
+                    and flags & Qt.ItemFlag.ItemIsSelectable)
+
     def step(self, key: Qt.Key) -> None:
-        """Move the current row as the list itself would, skipping rows
-        that cannot run."""
+        """Move the current row as the list itself would, skipping section
+        headings and rows that cannot run."""
         count = self.results.count()
-        if not count:
+        row = self.results.currentRow()
+        if not count or row < 0:
             return
         step = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1,
                 Qt.Key.Key_PageUp: -10, Qt.Key.Key_PageDown: 10}[key]
-        row = self.results.currentRow()
-        target = max(0, min(count - 1, row + step))
         direction = 1 if step > 0 else -1
-        probe = target
-        while 0 <= probe < count and not (
-                self.results.item(probe).flags() & Qt.ItemFlag.ItemIsEnabled):
+        probe = max(0, min(count - 1, row + step))
+        while 0 <= probe < count and not self._runnable(
+                self.results.item(probe)):
             probe += direction
         if 0 <= probe < count:
-            target = probe
-        self.results.setCurrentRow(target)
-        self.results.scrollToItem(self.results.item(target))
+            self.results.setCurrentRow(probe)
+            self.results.scrollToItem(self.results.item(probe))
 
     def _recent(self) -> list[str]:
         from PySide6.QtCore import QSettings
@@ -89,18 +98,22 @@ class CommandSearch(QDialog):
         QSettings().setValue("quick_add/recent_commands", recent[:12])
 
     def _candidates(self) -> list[Candidate]:
-        from raptor.gui.command_table import COMMANDS
+        from raptor.gui.command_table import COMMANDS, palette_areas
         recent = {value: index for index, value in
                   enumerate(self._recent())}
+        areas = palette_areas()
         out = []
         for spec in COMMANDS:
-            if not spec.handler:
+            action = self._window.__dict__.get(spec.attr)
+            if action is None and not spec.handler:
                 continue
-            translated = tr(spec.text, "Command")
+            shown = action.text() if action is not None else tr(
+                spec.text, "Command")
             out.append(Candidate(
-                text=translated, category=spec.id.split(".", 1)[0],
+                text=shown, category=spec.id.split(".", 1)[0],
                 keywords=(spec.id.split(".", 1)[-1], spec.text),
-                data=spec, recent=recent.get(spec.id, 99)))
+                data=spec, recent=recent.get(spec.id, 99),
+                section=areas.get(spec.id, "")))
         view = getattr(getattr(self._window, "_diagram_dock", None),
                        "view", None)
         if view is not None:
@@ -113,49 +126,110 @@ class CommandSearch(QDialog):
                         category=tr(f"Go to {kind}", "Command search"),
                         keywords=(kind, "go", "locate"),
                         data=("element", kind, element.name),
-                        recent=99))
+                        recent=99, section=_CANVAS))
         return out
+
+    def _grouped(self, candidates: list[Candidate]
+                 ) -> list[tuple[str, list[Candidate]]]:
+        """The empty-query list: recent commands, then one section per
+        ribbon area, each alphabetical by displayed name."""
+        from raptor.gui.command_table import PALETTE_ORDER
+        recent = sorted((candidate for candidate in candidates
+                         if candidate.recent < 99),
+                        key=lambda candidate: candidate.recent)
+        sections: dict[str, list[Candidate]] = {}
+        for candidate in candidates:
+            if candidate.recent < 99:
+                continue
+            sections.setdefault(candidate.section, []).append(candidate)
+        order = [*PALETTE_ORDER, _CANVAS]
+        order += sorted(section for section in sections
+                        if section not in order)
+        collator = QCollator(QLocale(current_locale()))
+        collator.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        grouped = []
+        if recent:
+            grouped.append((_RECENT, recent))
+        for section in order:
+            rows = sections.get(section)
+            if not rows:
+                continue
+            rows.sort(key=cmp_to_key(
+                lambda a, b: collator.compare(a.text, b.text)))
+            grouped.append((section, rows))
+        return grouped
+
+    @staticmethod
+    def _section_title(section: str) -> str:
+        if section == _RECENT:
+            return tr("Recent commands", "Command search")
+        if section == _CANVAS:
+            return tr("On this canvas", "Command search")
+        if section == "File":
+            return tr("File", "Command search")
+        return tr(section, "Page")
+
+    def _add_heading(self, title: str) -> None:
+        item = QListWidgetItem(title)
+        # Enabled so it does not read as a broken row; not selectable, so
+        # the arrow keys and Enter cannot land on it.
+        item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+        font = item.font()
+        font.setBold(True)
+        item.setFont(font)
+        item.setSizeHint(QSize(1, self.results.fontMetrics().height() + 10))
+        self.results.addItem(item)
+
+    def _add_candidate(self, candidate: Candidate) -> None:
+        spec = candidate.data
+        if isinstance(spec, tuple):
+            item = QListWidgetItem(
+                f"{candidate.text}    {candidate.category}")
+            item.setData(Qt.ItemDataRole.UserRole, spec)
+            self.results.addItem(item)
+            return
+        action = self._window.__dict__.get(spec.attr)
+        shortcut = ""
+        if action is not None:
+            shortcut = action.shortcut().toString()
+        item = QListWidgetItem(
+            f"{candidate.text}" + (f"    {shortcut}" if shortcut else ""))
+        item.setData(Qt.ItemDataRole.UserRole, spec.id)
+        if action is not None and not action.isEnabled():
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
+            tip = action.toolTip()
+            reason = (tip.split("Unavailable:", 1)[-1].strip()
+                      if "Unavailable:" in tip else "unavailable")
+            # The registry ends a reason with a full stop; look it up
+            # without the stop, then put Chinese punctuation back.
+            stem = reason.rstrip(".?!…")
+            suffix = reason[len(stem):]
+            reason = tr(stem)
+            if suffix and not reason.endswith(("。", "！", "？", "…")):
+                reason += "。"
+            item.setToolTip(reason)
+            item.setText(f"{item.text()}    ({reason})")
+        self.results.addItem(item)
 
     def _fill(self, query: str) -> None:
         self.results.clear()
-        for candidate in rank(query, self._candidates()):
-            spec = candidate.data
-            if isinstance(spec, tuple):
-                item = QListWidgetItem(
-                    f"{candidate.text}    {candidate.category}")
-                item.setData(Qt.ItemDataRole.UserRole, spec)
-                self.results.addItem(item)
-                continue
-            action = self._window.__dict__.get(spec.attr)
-            shortcut = ""
-            if action is not None:
-                shortcut = action.shortcut().toString()
-            shown = action.text() if action is not None else tr(
-                spec.text, "Command")
-            item = QListWidgetItem(
-                f"{shown}" + (f"    {shortcut}" if shortcut else ""))
-            item.setData(Qt.ItemDataRole.UserRole, spec.id)
-            if action is not None and not action.isEnabled():
-                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
-                tip = action.toolTip()
-                reason = (tip.split("Unavailable:", 1)[-1].strip()
-                          if "Unavailable:" in tip else "unavailable")
-                # The registry ends a reason with a full stop; look it up
-                # without the stop, then put Chinese punctuation back.
-                stem = reason.rstrip(".?!…")
-                suffix = reason[len(stem):]
-                reason = tr(stem)
-                if suffix and not reason.endswith(("。", "！", "？", "…")):
-                    reason += "。"
-                item.setToolTip(reason)
-                item.setText(f"{item.text()}    ({reason})")
-            self.results.addItem(item)
-        if self.results.count():
-            self.results.setCurrentRow(0)
+        candidates = self._candidates()
+        if query.strip():
+            for candidate in rank(query, candidates):
+                self._add_candidate(candidate)
+        else:
+            for section, rows in self._grouped(candidates):
+                self._add_heading(self._section_title(section))
+                for candidate in rows:
+                    self._add_candidate(candidate)
+        first = next((row for row in range(self.results.count())
+                      if self._runnable(self.results.item(row))), -1)
+        if first >= 0:
+            self.results.setCurrentRow(first)
 
     def _run(self) -> None:
         item = self.results.currentItem()
-        if item is None:
+        if item is None or not item.flags() & Qt.ItemFlag.ItemIsSelectable:
             return
         from raptor.gui.command_table import COMMANDS
         command_id = item.data(Qt.ItemDataRole.UserRole)

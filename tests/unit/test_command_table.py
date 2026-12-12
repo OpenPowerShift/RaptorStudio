@@ -79,6 +79,21 @@ def test_ids_and_attrs_are_unique():
         [a for a in attrs if attrs.count(a) > 1]
 
 
+def test_every_palette_command_has_one_real_heading():
+    from raptor.gui.command_table import PALETTE_ORDER, palette_areas
+    areas = palette_areas()
+    missing = [c.id for c in COMMANDS if c.id not in areas]
+    assert not missing, missing
+    assert set(areas.values()) <= set(PALETTE_ORDER)
+    assert areas["file.save"] == "File"
+    assert areas["home.duplicate"] == "Model"
+    assert areas["arrange.fit"] == "View"
+    assert areas["arrange.actual_size"] == "View"
+    assert areas["view.tags_toggle"] == "Data"
+    assert areas["sim.run_to"] == "Debug"
+    assert areas["results.weak_color"] == "Results"
+
+
 def test_every_layout_button_names_a_real_command():
     known = {c.id for c in COMMANDS}
     missing = [i.id for p in LAYOUT for g in p.groups for i in g.items

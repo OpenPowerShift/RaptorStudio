@@ -22,6 +22,8 @@ class Candidate:
     keywords: tuple[str, ...] = ()
     data: Any = None
     recent: int = 0          # lower is more recent
+    #: Heading in a grouped, empty-query list; "" leaves the row ungrouped.
+    section: str = ""
 
 
 def _words(text: str) -> list[str]:
