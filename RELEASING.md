@@ -120,8 +120,8 @@ checks the current version; the release PR only changes the version number.
    the Actions tab.
 
 If no tag appears after the merge, do not merge another release PR. Check the merged PR still has the
-`autorelease: pending` label (restore it if it was removed), then run **Release Please** again. An untagged release
-commit can make later runs abort until the tag exists.
+`autorelease: pending` label (restore it if it was removed), then run **Release Please** again: it tags the merged
+release first, then creates or updates the next PR.
 
 ### 4. Watch the run up to the approval
 

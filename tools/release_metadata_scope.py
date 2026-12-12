@@ -92,6 +92,14 @@ def _normalise(path: str, text: str):
     return text
 
 
+def _markers_ok(path: str, text: str) -> bool:
+    lines = [line for line in text.splitlines() if _MARKER in line]
+    if path == "raptor/__init__.py":
+        return any(line.lstrip().startswith("__version__") for line in lines)
+    return (any(line.lstrip().startswith("version") for line in lines)
+            and any("raptor-studio[mcp]" in line for line in lines))
+
+
 def is_release_only(base: str, head: str) -> bool:
     try:
         files = _changed(base, head)
@@ -109,8 +117,10 @@ def is_release_only(base: str, head: str) -> bool:
         if old is None or new is None:
             return False
         # The generic release-please updater only edits a line that carries
-        # this marker; losing it would silently stop future version bumps.
-        if path in _MARKER_FILES and old.count(_MARKER) != new.count(_MARKER):
+        # this marker; losing it (or moving it off the version line) would
+        # silently stop future version bumps.
+        if path in _MARKER_FILES and not (
+                _markers_ok(path, old) and _markers_ok(path, new)):
             return False
         try:
             if _normalise(path, old) != _normalise(path, new):

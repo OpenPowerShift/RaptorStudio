@@ -143,3 +143,19 @@ def test_removing_the_release_please_marker_is_not_release_only(monkeypatch):
     monkeypatch.setattr(scope, "_show",
                         lambda ref, path: (head if ref == "head" else base)[path])
     assert scope.is_release_only("base", "head") is False
+
+
+def test_moving_the_marker_off_the_version_line_is_not_release_only(monkeypatch):
+    files = ["raptor/__init__.py"]
+    base = {
+        "raptor/__init__.py":
+            '__version__ = "0.12.0"  # x-release-please-version\n',
+    }
+    head = {
+        "raptor/__init__.py":
+            '# x-release-please-version\n__version__ = "0.13.0"\n',
+    }
+    monkeypatch.setattr(scope, "_changed", lambda b, h: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: (head if ref == "head" else base)[path])
+    assert scope.is_release_only("base", "head") is False

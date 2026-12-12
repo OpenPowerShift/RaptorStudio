@@ -30,6 +30,9 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: gate
         name: Decide whether this push is a release
         env:
@@ -59,6 +62,20 @@ jobs:
                 0) run=false ;;
                 *) run=true ;;
               esac
+            fi
+            # A push can carry the release merge below its tip (or GitHub may
+            # not have associated a locally created merge yet). The manifest
+            # version at the previous tip versus the current pyproject version
+            # is a cheap content fallback; a mismatch means a release landed.
+            if [ "$run" = "false" ]; then
+              before="${{ github.event.before }}"
+              prev=$(git show "$before:.release-please-manifest.json" 2>/dev/null \
+                | python3 -c 'import json,sys; print(json.load(sys.stdin)["."])' 2>/dev/null) || prev=""
+              cur=$(git show "$GITHUB_SHA:pyproject.toml" 2>/dev/null \
+                | python3 -c 'import tomllib,sys; print(tomllib.loads(sys.stdin.read())["project"]["version"])' 2>/dev/null) || cur=""
+              if [ -z "$prev" ] || [ -z "$cur" ] || [ "$prev" != "$cur" ]; then
+                run=true
+              fi
             fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
