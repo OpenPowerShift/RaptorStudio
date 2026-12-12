@@ -49,3 +49,15 @@ def test_a_gui_file_moved_out_is_still_seen(monkeypatch):
         scope, "_changed",
         lambda base, head: ["raptor/gui/x.py", "raptor/core/x.py"])
     assert scope.wants_coverage("base", "head") is True
+
+
+def test_a_pyproject_change_triggers(monkeypatch):
+    monkeypatch.setattr(scope, "_changed", lambda base, head: ["pyproject.toml"])
+    monkeypatch.setattr(scope, "_pyproject_version_only", lambda base, head: False)
+    assert scope.wants_coverage("base", "head") is True
+
+
+def test_a_version_only_pyproject_change_skips(monkeypatch):
+    monkeypatch.setattr(scope, "_changed", lambda base, head: ["pyproject.toml"])
+    monkeypatch.setattr(scope, "_pyproject_version_only", lambda base, head: True)
+    assert scope.wants_coverage("base", "head") is False

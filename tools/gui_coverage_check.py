@@ -80,6 +80,9 @@ def main(argv: list[str]) -> int:
     assigned: dict[str, str] = {}
 
     for name, group in floors.get("groups", {}).items():
+        if float(group.get("line", 0)) <= 0 or float(group.get("branch", 0)) <= 0:
+            _fail(f"group {name} has a zero floor")
+            ok = False
         paths = _paths(group.get("include", []), group.get("exclude"))
         for path in paths:
             if path in assigned:

@@ -70,7 +70,7 @@
         "raptor/gui/ui/results_common.py"
       ],
       "line": 91.5,
-      "branch": 78.5,
+      "branch": 79.5,
       "exclude": [
         "raptor/gui/ui/results_file_mixin.py"
       ]

@@ -24,6 +24,7 @@ _ALWAYS = (
     "raptor/gui/",
     "tests/conftest.py",
     "tests/unit/conftest.py",
+    "pyproject.toml",
     "uv.lock",
     ".github/actions/setup-python-qt/",
     ".github/workflows/gui-coverage.yml",

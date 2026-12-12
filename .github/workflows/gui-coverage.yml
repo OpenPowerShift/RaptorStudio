@@ -48,21 +48,28 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ]; then
             git fetch origin main --depth=1 || true
-            base="origin/main"
+            scope_base="origin/main"
+            floor_base="origin/main"
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "pull_request" ]; then
-            base="$SHA^1"
-            python tools/gui_coverage_scope.py --base "$base" --head "$SHA" >> "$GITHUB_OUTPUT"
+            scope_base="$SHA^1"
+            git fetch origin main --depth=1 || true
+            floor_base="origin/main"
+            python tools/gui_coverage_scope.py --base "$scope_base" --head "$SHA" \
+              >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] \
                && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            base="$BEFORE"
-            python tools/gui_coverage_scope.py --base "$base" --head "$SHA" >> "$GITHUB_OUTPUT"
+            scope_base="$BEFORE"
+            floor_base="$BEFORE"
+            python tools/gui_coverage_scope.py --base "$scope_base" --head "$SHA" \
+              >> "$GITHUB_OUTPUT"
           else
-            base="origin/main"
+            scope_base="origin/main"
+            floor_base="origin/main"
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
-          python tools/gui_coverage_floors_check.py --base "$base"
-          echo "base=$base" >> "$GITHUB_OUTPUT"
+          python tools/gui_coverage_floors_check.py --base "$floor_base"
+          echo "base=$scope_base" >> "$GITHUB_OUTPUT"
 
   measure:
     name: measure (${{ matrix.shard }}/8)
@@ -142,8 +149,9 @@ jobs:
           set -euo pipefail
           mkdir -p main-coverage
           run_id=$(gh api \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/gui-coverage.yml/runs?branch=main&status=success&per_page=1" \
-            --jq '.workflow_runs[0].id' 2>/dev/null || true)
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gui-coverage&per_page=100" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty' \
+            2>/dev/null || true)
           if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
             gh run download "$run_id" -n gui-coverage -D main-coverage || true
           fi
@@ -152,33 +160,44 @@ jobs:
           PACKAGE: ${{ inputs.package || 'raptor.gui' }}
         run: |
           set -euo pipefail
+          missing=""
           for shard in $(seq 1 8); do
             if ! compgen -G ".coverage.shard${shard}*" >/dev/null; then
-              echo "shard $shard produced no coverage file" >&2
-              exit 1
+              missing="$missing $shard"
             fi
           done
           count=$(find . -maxdepth 1 -name '.coverage.shard*' -type f | wc -l)
           echo "combining $count coverage file(s) from 8 shards"
           include="$(echo "$PACKAGE" | tr . /)/*"
-          coverage combine .coverage.shard*
-          coverage report --include="$include" --sort=cover --precision=1 \
-            | tee gui-coverage.txt
-          coverage json --include="$include" -o gui-coverage.json
-          coverage html --include="$include" --show-contexts -d gui-coverage-html
-          {
-            echo "Floors below are line and branch."
-            echo "The coverage report's Cover column combines them."
-            echo
-            python tools/gui_coverage_check.py gui-coverage.json
-          } | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY"
-          if [ -f main-coverage/gui-coverage.json ]; then
+          if compgen -G ".coverage.shard*" >/dev/null; then
+            coverage combine .coverage.shard* || true
+            coverage report --include="$include" --sort=cover --precision=1 \
+              | tee gui-coverage.txt || true
+            coverage json --include="$include" -o gui-coverage.json || true
+            coverage html --include="$include" --show-contexts -d gui-coverage-html || true
+          else
+            echo "No shard coverage data was uploaded." > gui-coverage.txt
+          fi
+          if [ -f main-coverage/gui-coverage.json ] && [ -f gui-coverage.json ]; then
             python tools/gui_coverage_diff.py \
               main-coverage/gui-coverage.json gui-coverage.json \
               | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY" || true
           else
-            echo "No main coverage baseline found (first run?)." \
+            echo "No main coverage baseline found (first run, or no usable shard data)." \
               | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          gate=0
+          if [ -f gui-coverage.json ]; then
+            {
+              echo "Floors below are line and branch."
+              echo "The coverage report's Cover column combines them."
+              echo
+              python tools/gui_coverage_check.py gui-coverage.json
+            } | tee -a gui-coverage.txt "$GITHUB_STEP_SUMMARY" || gate=$?
+          fi
+          if [ -n "$missing" ] || [ "$gate" -ne 0 ]; then
+            [ -n "$missing" ] && echo "No coverage file from shard(s):$missing" >&2
+            exit 1
           fi
       - uses: actions/upload-artifact@v7
         if: always()
