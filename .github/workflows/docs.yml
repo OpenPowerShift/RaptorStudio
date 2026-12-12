@@ -22,7 +22,14 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install Pandoc
-        run: sudo apt-get update && sudo apt-get install -y pandoc
+        run: |
+          # The runner image lists Microsoft's package repository, which we never
+          # use; when it answers 403 `apt-get update` exits 100 and fails the job
+          # before Antora runs. Drop it first (see release.yml for the same guard).
+          sudo grep -rlZ packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null \
+            | xargs -0 -r sudo rm -f || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc
 
       - name: Install Node.js
         uses: actions/setup-node@v5
