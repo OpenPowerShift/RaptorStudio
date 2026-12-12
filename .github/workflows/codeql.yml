@@ -26,7 +26,9 @@ jobs:
   analyze:
     name: analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # security-extended over the full Python tree needs more than the old
+    # 30-minute budget; keep a ceiling so a stuck analysis cannot hang.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
