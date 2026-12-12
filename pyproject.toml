@@ -233,6 +233,7 @@ max-complexity = 10
 "raptor/gui/ui/diagram_nudge_mixin.py" = ["C901", "PLR0912", "PLR0915"]
 "raptor/gui/ui/diagram_auto_layout_mixin.py" = ["C901", "PLR0912", "PLR0915"]
 "raptor/gui/ui/diagram_navigation_mixin.py" = ["C901", "PLR0912", "PLR0915"]
+"raptor/gui/ui/diagram_writeback_mixin.py" = ["C901"]
 "raptor/gui/ui/diagram_phase_mixin.py" = ["C901", "PLR0912", "PLR0915"]
 "raptor/gui/ui/diagram_hierarchy_move_mixin.py" = ["C901", "PLR0912", "PLR0915"]
 "raptor/gui/ui/diagram_zoom_mixin.py" = ["C901", "PLR0912", "PLR0915"]
