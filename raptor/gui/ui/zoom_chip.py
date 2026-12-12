@@ -7,10 +7,10 @@ opens Fit, Actual Size, Zoom In/Out, Selection, Hierarchy and the exact
 percentage dialog.
 
 At wide widths it sits at the right of the status bar, beside units and
-cores. Below `STATUS_BAR_MIN_WIDTH` the bar has no room beside the live
-readouts and a full status message, so the same chip floats at the
-canvas's top-right instead. The zoom stays visible without taking the
-results readouts off the bar.
+cores. Below the measured threshold (with `STATUS_BAR_MIN_WIDTH` as its
+floor) the bar has no room beside the live readouts and a full status
+message, so the same chip floats at the canvas's top-right instead. The
+zoom stays visible without taking the results readouts off the bar.
 
 The width is reserved for four digits ("9%" to "9999%"), so the numbers
 do not shuffle the menu arrow or the widgets beside it. A five-digit zoom
@@ -27,10 +27,11 @@ from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import ThemeManager, active_colour
 from raptor.gui.ui.run_clock import tabular_figures
 
-#: The narrowest window where the status bar can carry the chip beside
-#: the live readouts and a full load/run message without squeezing one
-#: of them. Below it the chip floats on the canvas instead. The fit code
-#: raises this with the UI font when the message/readouts need more room.
+#: The floor for the status bar's measured threshold: the narrowest
+#: window where the bar can carry the chip beside the live readouts and
+#: a full load/run message without squeezing one of them. Below it the
+#: chip floats on the canvas instead. The fit code raises the threshold
+#: with the UI font when the message/readouts need more room.
 STATUS_BAR_MIN_WIDTH = 1366
 
 #: A representative permanent status message, used to reserve room for

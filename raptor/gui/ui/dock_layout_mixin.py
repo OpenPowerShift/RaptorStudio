@@ -591,9 +591,10 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         whole rather than being squeezed and cut. They come back as soon
         as the extra item is gone.
 
-        The zoom chip has a second placement for the same reason: below
-        `STATUS_BAR_MIN_WIDTH` it floats at the canvas's top-right, so
-        the bar never has to choose between the readouts and the zoom.
+        The zoom chip has a second placement for the same reason: below the
+        measured threshold (with `STATUS_BAR_MIN_WIDTH` as its floor) it
+        floats at the canvas's top-right, so the bar never has to choose
+        between the readouts and the zoom.
         """
         ro = getattr(self, "_readouts", None)
         if ro is None:
