@@ -1,0 +1,159 @@
+= RAPTOR Studio Manual: User Guide, Reference, Keyboard Shortcuts and Formulas
+:doctype: book
+:lang: en
+:author: OpenPowerShift
+:email: info@openpowershift.com
+:copyright: Copyright © 2026 OpenPowerShift
+:subject: RAPTOR Studio reliability block diagram simulation: user guide, reference, keyboard shortcuts and formulas
+:keywords: reliability, availability, RBD, Monte Carlo, RAPTOR Studio, OpenPowerShift, RAM analysis
+:description: The complete RAPTOR Studio manual: a hands-on tutorial, the field-by-field reference, keyboard shortcuts and every reported formula.
+:revnumber: {manual-version}
+:revdate: {manual-date}
+:revremark: {manual-status}
+:toc: macro
+:toclevels: 1
+:sectnumlevels: 2
+:source-highlighter: none
+:table-stripes: even
+:experimental:
+:kbd-role: kbd
+:xrefstyle: full
+:imagesdir: ../new_docs/images
+:pdf-theme: {docdir}/theme/raptor-studio-theme.yml
+:pdf-themesdir: {docdir}/theme
+:pdf-fontsdir: {docdir}/theme/fonts
+
+// Build metadata.  tools/build_manual_pdf.py passes these on the command
+// line; the defaults keep a direct `asciidoctor-pdf manual/book.adoc` build
+// honest about being a development build.
+ifndef::manual-version[:manual-version: 0.0.0-unstable]
+ifndef::manual-status[:manual-status: Unstable preview]
+ifndef::manual-date[:manual-date: {docdate}]
+ifndef::manual-channel[:manual-channel: unstable]
+ifndef::manual-source-url[:manual-source-url: https://github.com/OpenPowerShift/RaptorStudio]
+ifndef::manual-site-url[:manual-site-url: https://openpowershift.github.io/RaptorStudio/]
+ifndef::manual-unstable-url[:manual-unstable-url: https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf]
+ifndef::manual-latest-url[:manual-latest-url: https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf]
+ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/RaptorStudio/issues]
+
+// The title page, TOC and front matter are drawn by Asciidoctor PDF.  The
+// cover art is text-free so the title, subtitle and edition remain real,
+// selectable text.
+toc::[]
+
+// Front matter is deliberately unnumbered: the tutorial starts at chapter
+// 1 and the reference picks up from there.
+:sectnums!:
+include::front-matter.adoc[]
+
+:sectnums:
+
+// ---------------------------------------------------------------------------
+// Part I — the tutorial.  The chapter list is generated from
+// new_docs/book.adoc by tools/build_manual_pdf.py, so adding a chapter to
+// the book adds it to the PDF.
+// ---------------------------------------------------------------------------
+= Part I — Tutorial: Break It Before It Breaks
+
+A hands-on introduction to reliability simulation. Each chapter adds one
+idea, builds a small model, runs it, and asks you to read the result like
+an engineer. Start here if you are new to RAPTOR Studio or to reliability
+block diagrams.
+
+* Draw a system as a reliability block diagram.
+* Run thousands of simulated futures and read availability and reliability.
+* Add repair, spares, crews, standby, maintenance, capacity and cost.
+* Test a change before you make it, and let the Advisor check the model.
+
+
+include::generated/tutorial-includes.adoc[]
+
+// ---------------------------------------------------------------------------
+// Part II — the reference.  The generated file includes the reference
+// pages that exist in the checkout.  This is deliberate: the reference is
+// being expanded in a series of documentation pull requests, and the PDF
+// must build on main before and after each one lands.
+// ---------------------------------------------------------------------------
+= Part II — Reference
+
+What every control does, field by field. Use this part when you know what
+you want to do and need the exact name, value, side effect or validation
+rule. F1 in the application opens the matching section.
+
+* The workflow reference: run settings, results, analyses, files and formats.
+* Every dialog, every field, its buttons and validation.
+* Every panel, every ribbon control and every shortcut.
+* The Advisor's rule catalogue.
+
+TIP: A few reference topics are maintained as separate pages on the
+documentation site (file formats, the MCP server, the analytical solver and
+the engine design). Links to them in this part open the online page; the
+printed manual keeps the application reference together.
+
+
+include::generated/reference-includes.adoc[]
+
+// ---------------------------------------------------------------------------
+// Part III — shortcuts.
+// ---------------------------------------------------------------------------
+= Part III — Keyboard Shortcuts
+
+RAPTOR Studio is designed to be driven from the keyboard. This part lists
+every shortcut, the key tips on the ribbon, and the canvas gestures that
+have no menu command. The same list is available in the application from
+*Help → Keyboard Shortcuts*.
+
+* File, editing, table and simulation shortcuts.
+* The annotation tools and their modifier keys.
+* The ribbon key tips, one key at a time.
+
+
+include::generated/keyboard-shortcuts-includes.adoc[]
+
+// ---------------------------------------------------------------------------
+// Part IV — formulas.
+// ---------------------------------------------------------------------------
+= Part IV — Formulas
+
+Every metric the engine reports, as an equation, with the words that say
+what it means. Keep this part open while you read a report.
+
+* Availability, reliability, MTBDE, MDT and the standard error.
+* Every distribution the engine can draw from.
+* Capacity, cost, importance and the analytical solver.
+
+
+include::generated/formulas-includes.adoc[]
+
+// ---------------------------------------------------------------------------
+// Appendices.
+// ---------------------------------------------------------------------------
+= Appendices
+
+Reference material that is useful after the tutorial: the glossary, the
+IEC 61078 relationship, the developer options, the licence and credits,
+and where to get help.
+
+* The vocabulary the manual uses, defined once.
+* How the block diagram maps to IEC 61078.
+* Developer options, licences, credits and support.
+
+
+include::generated/appendix-includes.adoc[]
+
+<<<
+:sectnums!:
+
+== About OpenPowerShift
+
+OpenPowerShift builds open, practical engineering tools. RAPTOR Studio is a
+source-available reliability block diagram simulator that carries on from
+Raptor 7, the simulator written at ARINC and released publicly by Booz Allen
+Hamilton under the Booz Allen Public License.
+
+* *Web* · link:{manual-site-url}[openpowershift.github.io/RaptorStudio]
+* *Source and issues* · link:{manual-source-url}[github.com/OpenPowerShift/RaptorStudio]
+* *This manual* · link:{manual-latest-url}[latest published PDF] · link:{manual-unstable-url}[current unstable PDF]
+* *Typography* · Space Grotesk, IBM Plex Sans and IBM Plex Mono, with Noto
+  Sans Math and Noto Sans Symbols fallbacks, under the SIL Open Font
+  License 1.1. The licence texts ship in `manual/theme/fonts/`.

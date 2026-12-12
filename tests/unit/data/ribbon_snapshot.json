@@ -1960,6 +1960,16 @@
    ],
    "text": "Selection",
    "tooltip": "Zoom to selection: fit the selected elements in the window (Ctrl+Shift+0)\n\nUnavailable: open or create a model first."
+  },
+  "_pdf_manual_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "PDF Manual",
+   "tooltip": "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices"
   }
  },
  "enabled": {
@@ -2148,7 +2158,8 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": false,
-   "_zoom_selection_action": false
+   "_zoom_selection_action": false,
+   "_pdf_manual_action": true
   },
   "after_load": {
    "_about_action": true,
@@ -2335,7 +2346,8 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": true,
-   "_zoom_selection_action": false
+   "_zoom_selection_action": false,
+   "_pdf_manual_action": true
   },
   "initial": {
    "_about_action": true,
@@ -2522,7 +2534,8 @@
    "_zoom_in_action": true,
    "_zoom_out_action": true,
    "_zoom_percent_action": false,
-   "_zoom_selection_action": false
+   "_zoom_selection_action": false,
+   "_pdf_manual_action": true
   }
  },
  "ribbon": [
@@ -3492,6 +3505,11 @@
        "kind": "action",
        "large": true,
        "text": "Formulas"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "PDF Manual"
       },
       {
        "kind": "action",

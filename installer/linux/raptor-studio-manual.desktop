@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RAPTOR Studio Manual
+GenericName=Reliability Simulation Manual
+Comment=User guide, reference, keyboard shortcuts and formulas (PDF)
+Exec=raptor-studio --manual
+Icon=raptor-studio
+Terminal=false
+Categories=Science;Engineering;Education;
+Keywords=reliability;rbd;simulation;manual;documentation;raptor;

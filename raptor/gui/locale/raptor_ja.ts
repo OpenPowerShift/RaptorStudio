@@ -1398,6 +1398,14 @@
       <translation>信頼性計算式のクイックリファレンス — エンジンが報告するすべての指標（可用性、MTBDE、MDT、信頼性、SEM）、分布表、RBD モデルの限界を 1 ページにまとめています</translation>
     </message>
     <message>
+      <source>PDF Manual</source>
+      <translation>PDF マニュアル</translation>
+    </message>
+    <message>
+      <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
+      <translation>完全な PDF マニュアルを開きます：チュートリアル、リファレンス、キーボードショートカット、数式、付録</translation>
+    </message>
+    <message>
       <source>Keyboard Shortcuts</source>
       <translation>キーボードショートカット</translation>
     </message>
@@ -4941,6 +4949,10 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>ズームを %1% に設定しました</translation>
     </message>
     <message>
+      <source>Opened the PDF manual</source>
+      <translation>PDF マニュアルを開きました</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md が見つかりません</translation>
     </message>
@@ -4955,6 +4967,22 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>About RAPTOR Studio</source>
       <translation>RAPTOR Studio のバージョン情報</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy.</source>
+      <translation>このコピーには PDF マニュアルがインストールされていません。</translation>
+    </message>
+    <message>
+      <source>PDF manual not found</source>
+      <translation>PDF マニュアルが見つかりません</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+      <translation>この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。
+
+ドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>

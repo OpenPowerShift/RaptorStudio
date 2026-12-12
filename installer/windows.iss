@@ -34,6 +34,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; \
     GroupDescription: "Additional icons:"
+Name: "manualicon"; Description: "Create a &manual shortcut"; \
+    GroupDescription: "Additional icons:"
 
 [Files]
 Source: "..\dist\raptor-studio\*"; DestDir: "{app}"; \
@@ -41,8 +43,15 @@ Source: "..\dist\raptor-studio\*"; DestDir: "{app}"; \
 
 [Icons]
 Name: "{group}\Raptor Studio"; Filename: "{app}\raptor-studio.exe"
+Name: "{group}\RAPTOR Studio Manual"; \
+    Filename: "{app}\raptor-studio.exe"; Parameters: "--manual"; \
+    Comment: "User guide, reference, keyboard shortcuts and formulas (PDF)"
 Name: "{autodesktop}\Raptor Studio"; Filename: "{app}\raptor-studio.exe"; \
     Tasks: desktopicon
+Name: "{autodesktop}\RAPTOR Studio Manual"; \
+    Filename: "{app}\raptor-studio.exe"; Parameters: "--manual"; \
+    Comment: "User guide, reference, keyboard shortcuts and formulas (PDF)"; \
+    Tasks: manualicon
 
 [Registry]
 ; File types: a ProgID per format, then the extension pointing at it. The

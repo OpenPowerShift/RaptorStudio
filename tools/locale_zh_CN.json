@@ -3395,5 +3395,11 @@
   "Save to": "保存到",
   "Part source filter": "零件来源筛选器",
   "Kept the existing part in this model; nothing was saved.": "已保留此模型中的现有零件；未保存任何内容。",
-  "No library file chosen; nothing was saved.": "未选择库文件；未保存任何内容。"
+  "No library file chosen; nothing was saved.": "未选择库文件；未保存任何内容。",
+  "PDF Manual": "PDF 手册",
+  "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices": "打开完整的 PDF 手册：教程、参考、键盘快捷键、公式和附录",
+  "Opened the PDF manual": "已打开 PDF 手册",
+  "The PDF manual is not installed with this copy.": "此副本未安装 PDF 手册。",
+  "PDF manual not found": "未找到 PDF 手册",
+  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "此 RAPTOR Studio 副本未安装 PDF 手册。\n\n请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。"
 }

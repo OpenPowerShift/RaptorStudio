@@ -91,7 +91,8 @@ KEY_TIPS: dict[str, dict[str, str]] = {
     },
     "Help": {
         "help.guide": "G", "help.manual": "M", "help.formulas": "O",
-        "help.mcp": "A", "help.shortcuts": "K", "help.about": "B",
+        "help.pdf": "P", "help.mcp": "A", "help.shortcuts": "K",
+        "help.about": "B",
         "help.report_issue": "R",
     },
 }

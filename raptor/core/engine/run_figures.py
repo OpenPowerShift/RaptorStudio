@@ -39,6 +39,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any
 
+from raptor.core.portable_io import pread, pwrite
+
 from raptor.core.engine.reporting import (
     BlockCostRow, CostRunReport, EventCostRow, HierCostRow, PoolCostRow,
     RunReportData, StockSnapshot,
@@ -155,7 +157,7 @@ class FigureSpool:
             view = memoryview(blob)
             offset = self._end
             while view:
-                written = os.pwrite(self._fd, view, self._end)
+                written = pwrite(self._fd, view, self._end)
                 self._end += written
                 view = view[written:]
             self.index.append((offset, len(blob)))
@@ -180,7 +182,7 @@ class FigureSpool:
             view = memoryview(blob)
             offset = self._end
             while view:
-                written = os.pwrite(self._fd, view, self._end)
+                written = pwrite(self._fd, view, self._end)
                 self._end += written
                 view = view[written:]
             self.index.append((offset, len(blob)))
@@ -193,7 +195,7 @@ class FigureSpool:
             if self._closed:
                 return RunDetail()
             offset, size = self.index[i]
-            blob = os.pread(self._fd, size, offset) if size else b""
+            blob = pread(self._fd, size, offset) if size else b""
         detail = pickle.loads(zlib.decompress(blob)) if blob else RunDetail()  # noqa: S301
         self._cache = (i, detail)
         return detail

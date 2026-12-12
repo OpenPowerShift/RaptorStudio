@@ -14,5 +14,6 @@ Description: Reliability block diagram simulation (open Python port of Raptor 7)
  RAPTOR Studio draws reliability block diagrams, runs Monte Carlo
  reliability simulations and reports reliability, availability and
  cost numbers. Includes an in-app tutorial book, a field-by-field
- reference manual (F1) and a stepping debugger.
+ reference manual (F1), a stepping debugger and a complete PDF manual
+ (tutorial, reference, shortcuts and formulas).
 Homepage: https://github.com/openpowershift/RaptorStudio

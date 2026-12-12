@@ -1398,6 +1398,14 @@
       <translation>可靠性公式快速参考 — 引擎报告的每个指标（可用性、MTBDE、MDT、可靠性、SEM）、分布表以及 RBD 模型的限制，全部集中在一页</translation>
     </message>
     <message>
+      <source>PDF Manual</source>
+      <translation>PDF 手册</translation>
+    </message>
+    <message>
+      <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
+      <translation>打开完整的 PDF 手册：教程、参考、键盘快捷键、公式和附录</translation>
+    </message>
+    <message>
       <source>Keyboard Shortcuts</source>
       <translation>键盘快捷键</translation>
     </message>
@@ -4941,6 +4949,10 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
+      <source>Opened the PDF manual</source>
+      <translation>已打开 PDF 手册</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>未找到 KEYBOARD_SHORTCUTS.md</translation>
     </message>
@@ -4955,6 +4967,22 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>About RAPTOR Studio</source>
       <translation>关于 RAPTOR Studio</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy.</source>
+      <translation>此副本未安装 PDF 手册。</translation>
+    </message>
+    <message>
+      <source>PDF manual not found</source>
+      <translation>未找到 PDF 手册</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+      <translation>此 RAPTOR Studio 副本未安装 PDF 手册。
+
+请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>

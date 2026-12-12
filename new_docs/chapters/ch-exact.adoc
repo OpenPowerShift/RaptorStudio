@@ -114,7 +114,7 @@ the answer.
   It does not solve yet.
 . Look at the settings. *Mode* is *Reliability — no repairs, R(t)*.
   *Mission time* is 2160 hours, the model's run length. *BX life (%)* is
-  10. *Importance measures* is ticked.
+  10\. *Importance measures* is ticked.
 . Tick *Equation*.
 . Click *Compute*.
 

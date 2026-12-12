@@ -81,6 +81,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Duplicate in Parallel": (help_targets.DIALOGS, "dialog-count"),
     "Array": (help_targets.DIALOGS, "dialog-count"),
     "Keyboard Shortcuts": (help_targets.HELP, "help-shortcuts"),
+    "PDF manual not found": (help_targets.HELP, "help-layers"),
     "Export PDF": (help_targets.DIALOGS, "dialog-print"),
     "System Status Summary": (
         help_targets.PANELS, "panel-failure-effects"),

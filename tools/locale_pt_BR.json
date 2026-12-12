@@ -3652,5 +3652,11 @@
   "Save to": "Salvar em",
   "Part source filter": "Filtro de origem das peças",
   "Kept the existing part in this model; nothing was saved.": "Mantida a peça existente neste modelo; nada foi salvo.",
-  "No library file chosen; nothing was saved.": "Nenhum arquivo de biblioteca escolhido; nada foi salvo."
+  "No library file chosen; nothing was saved.": "Nenhum arquivo de biblioteca escolhido; nada foi salvo.",
+  "PDF Manual": "Manual em PDF",
+  "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices": "Abrir o manual completo em PDF: o tutorial, a referência, os atalhos de teclado, as fórmulas e os apêndices",
+  "Opened the PDF manual": "Manual em PDF aberto",
+  "The PDF manual is not installed with this copy.": "O manual em PDF não está instalado nesta cópia.",
+  "PDF manual not found": "Manual em PDF não encontrado",
+  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "O manual em PDF não está instalado nesta cópia do RAPTOR Studio.\n\nBaixe a edição mais recente no site da documentação ou reinstale a partir de um pacote que inclua manual/raptor-studio-manual.pdf."
 }
