@@ -9,9 +9,10 @@ the key so nothing else acts on it.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QApplication
 
 
@@ -19,15 +20,16 @@ class _ContextHelpFilter(QObject):
     """Route F1 to the model window that owns the focused surface."""
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
-        if (event.type() == QEvent.Type.KeyPress
-                and event.key() == Qt.Key.Key_F1
-                and not event.isAutoRepeat()):
-            self._open()
-            return True
+        if event.type() == QEvent.Type.KeyPress:
+            key_event = cast(QKeyEvent, event)
+            if (key_event.key() == Qt.Key.Key_F1
+                    and not key_event.isAutoRepeat()):
+                self._open()
+                return True
         return False
 
     def _open(self) -> None:
-        app = QApplication.instance()
+        app = cast(QApplication | None, QApplication.instance())
         if app is None:
             return
         for candidate in (app.activeModalWidget(), app.activeWindow(),
@@ -61,7 +63,7 @@ def _host_window(widget: Any) -> Any | None:
 
 def install_context_help_filter() -> None:
     """Install the filter once per process; safe to call from every window."""
-    app = QApplication.instance()
+    app = cast(QApplication | None, QApplication.instance())
     if app is None:
         return
     if getattr(app, "_raptor_context_help_filter", None) is not None:

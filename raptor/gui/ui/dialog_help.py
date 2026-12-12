@@ -15,7 +15,7 @@ from typing import Any
 
 from PySide6.QtWidgets import (
     QDialogButtonBox,
-    QHBoxLayout,
+    QLayout,
     QPushButton,
     QWidget,
 )
@@ -58,8 +58,8 @@ def help_button(dlg: QWidget) -> QPushButton:
     return button
 
 
-def add_help_button(dlg: QWidget, layout: QHBoxLayout) -> QPushButton:
-    """Add the standard Help button to a horizontal button row."""
+def add_help_button(dlg: QWidget, layout: QLayout) -> QPushButton:
+    """Add the standard Help button to a horizontal button row or form."""
     button = help_button(dlg)
     layout.addWidget(button)
     return button

@@ -25,6 +25,8 @@ import pytest
 pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QEvent, QObject, Qt  # noqa: E402
+from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QMainWindow  # noqa: E402
 
 from raptor.gui.ui import context_help, help_targets  # noqa: E402
@@ -297,3 +299,82 @@ def test_anchors_are_unique_within_each_reference_page():
                         duplicates.append(f"{path.name}: {anchor}")
                     seen.add(anchor)
         assert not duplicates, f"{doc}: duplicate anchors {duplicates}"
+
+
+def test_resolve_title_handles_empty_casefold_and_unknown_titles():
+    assert context_help.resolve_title("") is None
+    assert context_help.resolve_title("  ") is None
+    assert context_help.resolve_title("PREFERENCES") == (
+        help_targets.DIALOGS, "dialog-preferences")
+    assert context_help.resolve_title("not a surface") is None
+
+
+class _BareWidget:
+    """No title and no parent: the resolver must tolerate both."""
+
+
+def test_resolve_widget_and_dialog_tolerate_objects_without_titles():
+    assert context_help.resolve_widget(_BareWidget()) is None
+    assert context_help.resolve_dialog(_BareWidget()) is None
+
+
+def test_the_f1_filter_accepts_only_f1_key_presses(monkeypatch):
+    from raptor.gui.ui.context_help_qt import _ContextHelpFilter
+
+    app = QApplication.instance() or QApplication([])
+    filt = _ContextHelpFilter()
+    opened: list[bool] = []
+    monkeypatch.setattr(filt, "_open", lambda: opened.append(True))
+
+    press = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_F1,
+                      Qt.KeyboardModifier.NoModifier)
+    assert filt.eventFilter(QObject(), press) is True
+    assert opened
+
+    other = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_A,
+                      Qt.KeyboardModifier.NoModifier)
+    assert filt.eventFilter(QObject(), other) is False
+
+    release = QKeyEvent(QEvent.Type.KeyRelease, Qt.Key.Key_F1,
+                        Qt.KeyboardModifier.NoModifier)
+    assert filt.eventFilter(QObject(), release) is False
+    app.processEvents()
+
+
+def test_the_f1_filter_falls_back_to_a_live_model_window(monkeypatch):
+    from raptor.gui import open_models
+    from raptor.gui.ui.context_help_qt import _ContextHelpFilter
+
+    app = QApplication.instance() or QApplication([])
+    filt = _ContextHelpFilter()
+    calls: list[str] = []
+    fake = type("FakeWindow", (), {"_open_context_help": lambda self: calls.append("open")})()
+    monkeypatch.setattr(QApplication, "activeModalWidget",
+                        staticmethod(lambda: None))
+    monkeypatch.setattr(QApplication, "activeWindow",
+                        staticmethod(lambda: None))
+    monkeypatch.setattr(QApplication, "focusWidget",
+                        staticmethod(lambda: None))
+    monkeypatch.setattr(open_models, "windows", lambda: [fake])
+    filt._open()
+    assert calls == ["open"]
+    app.processEvents()
+
+
+def test_host_window_walks_parents_and_stops_on_a_cycle():
+    from raptor.gui.ui.context_help_qt import _host_window
+
+    class Host:
+        def _open_context_help(self):
+            return None
+
+    host = Host()
+    child = type("Child", (), {"parentWidget": lambda self: host})()
+    assert _host_window(child) is host
+
+    lone = type("Lone", (), {"parentWidget": lambda self: None})()
+    assert _host_window(lone) is None
+
+    loop = type("Loop", (), {})()
+    loop.parentWidget = lambda: loop             # type: ignore[attr-defined]
+    assert _host_window(loop) is None

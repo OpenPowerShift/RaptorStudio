@@ -216,7 +216,8 @@ class HelpMixin(_Base):
         window and its own focus may be a child with no title of its own.
         """
         from raptor.gui.ui import context_help
-        app = QApplication.instance()
+        from typing import cast
+        app = cast(QApplication | None, QApplication.instance())
         target = None
         for candidate in ((app.activeModalWidget() if app else None),
                           (app.activeWindow() if app else None),
