@@ -7,7 +7,6 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from raptor.gui.ui.diagram import DiagramView
 from raptor.gui.ui.diagram_minimap import _MinimapView
 
 
@@ -16,6 +15,10 @@ class DiagramDock(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        # Imported here, not at module scope: diagram.py re-exports
+        # DiagramDock at its bottom, so a top-level import would make a
+        # direct `import diagram_dock` a circular import.
+        from raptor.gui.ui.diagram import DiagramView
         self.view = DiagramView()
         # The canvas should stay usable, but a hard 430px floor summed
         # with the ribbon, menus and an expanded bottom dock exceeded
