@@ -1398,6 +1398,14 @@
       <translation>Referência rápida de fórmulas de confiabilidade — cada métrica que o motor relata (disponibilidade, MTBDE, MDT, confiabilidade, SEM), a tabela de distribuições e os limites de um modelo RBD, tudo em uma página</translation>
     </message>
     <message>
+      <source>PDF Manual</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Keyboard Shortcuts</source>
       <translation>Atalhos de teclado</translation>
     </message>
@@ -4941,6 +4949,10 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
       <translation>Zoom definido como %1%</translation>
     </message>
     <message>
+      <source>Opened the PDF manual</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md não encontrado</translation>
     </message>
@@ -4955,6 +4967,20 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     <message>
       <source>About RAPTOR Studio</source>
       <translation>Sobre o RAPTOR Studio</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>PDF manual not found</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>RAPTOR Studio Help</source>
