@@ -1399,11 +1399,11 @@
     </message>
     <message>
       <source>PDF Manual</source>
-      <translation type="unfinished" />
+      <translation>Manual em PDF</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
-      <translation type="unfinished" />
+      <translation>Abrir o manual completo em PDF: o tutorial, a referência, os atalhos de teclado, as fórmulas e os apêndices</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -4950,7 +4950,7 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>Opened the PDF manual</source>
-      <translation type="unfinished" />
+      <translation>Manual em PDF aberto</translation>
     </message>
     <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
@@ -4970,17 +4970,19 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>The PDF manual is not installed with this copy.</source>
-      <translation type="unfinished" />
+      <translation>O manual em PDF não está instalado nesta cópia.</translation>
     </message>
     <message>
       <source>PDF manual not found</source>
-      <translation type="unfinished" />
+      <translation>Manual em PDF não encontrado</translation>
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of RAPTOR Studio.
 
 Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
-      <translation type="unfinished" />
+      <translation>O manual em PDF não está instalado nesta cópia do RAPTOR Studio.
+
+Baixe a edição mais recente no site da documentação ou reinstale a partir de um pacote que inclua manual/raptor-studio-manual.pdf.</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>

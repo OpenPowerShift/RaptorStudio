@@ -1399,11 +1399,11 @@
     </message>
     <message>
       <source>PDF Manual</source>
-      <translation type="unfinished" />
+      <translation>PDF マニュアル</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
-      <translation type="unfinished" />
+      <translation>完全な PDF マニュアルを開きます：チュートリアル、リファレンス、キーボードショートカット、数式、付録</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -4950,7 +4950,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Opened the PDF manual</source>
-      <translation type="unfinished" />
+      <translation>PDF マニュアルを開きました</translation>
     </message>
     <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
@@ -4970,17 +4970,19 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>The PDF manual is not installed with this copy.</source>
-      <translation type="unfinished" />
+      <translation>このコピーには PDF マニュアルがインストールされていません。</translation>
     </message>
     <message>
       <source>PDF manual not found</source>
-      <translation type="unfinished" />
+      <translation>PDF マニュアルが見つかりません</translation>
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of RAPTOR Studio.
 
 Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
-      <translation type="unfinished" />
+      <translation>この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。
+
+ドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>

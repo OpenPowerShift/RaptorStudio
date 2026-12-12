@@ -1399,11 +1399,11 @@
     </message>
     <message>
       <source>PDF Manual</source>
-      <translation type="unfinished" />
+      <translation>PDF 手册</translation>
     </message>
     <message>
       <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
-      <translation type="unfinished" />
+      <translation>打开完整的 PDF 手册：教程、参考、键盘快捷键、公式和附录</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -4950,7 +4950,7 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>Opened the PDF manual</source>
-      <translation type="unfinished" />
+      <translation>已打开 PDF 手册</translation>
     </message>
     <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
@@ -4970,17 +4970,19 @@ Element values stay as they are, but linked elements stop following their part t
     </message>
     <message>
       <source>The PDF manual is not installed with this copy.</source>
-      <translation type="unfinished" />
+      <translation>此副本未安装 PDF 手册。</translation>
     </message>
     <message>
       <source>PDF manual not found</source>
-      <translation type="unfinished" />
+      <translation>未找到 PDF 手册</translation>
     </message>
     <message>
       <source>The PDF manual is not installed with this copy of RAPTOR Studio.
 
 Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
-      <translation type="unfinished" />
+      <translation>此 RAPTOR Studio 副本未安装 PDF 手册。
+
+请从文档站点下载最新版本，或从包含 manual/raptor-studio-manual.pdf 的安装包重新安装。</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>
