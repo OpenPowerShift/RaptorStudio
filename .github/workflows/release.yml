@@ -106,10 +106,69 @@ jobs:
           path: new_docs/help-site.zip
           if-no-files-found: error
 
+  # ---------------------------------------------------------- pdf manual
+  manual-pdf:
+    name: Build the PDF manual
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # attach the PDF to the Release
+      id-token: write        # provenance
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      # A manual rebuild of a tag that predates the PDF feature still needs
+      # the current builder and theme; the prose comes from the tag.
+      - name: Take the manual builder from ${{ github.ref_name }}
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: git checkout ${{ github.sha }} -- tools/build_manual_pdf.py manual
+      - name: Install Ruby and Asciidoctor PDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ruby-full
+          sudo gem install asciidoctor-pdf -v 2.3.28 --no-document \
+            --bindir /usr/local/bin
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          V=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "version: $V"
+      - name: Build the published PDF
+        run: |
+          V=${{ steps.ver.outputs.version }}
+          mkdir -p dist-manual
+          python3 tools/build_manual_pdf.py --status published --version "$V" \
+            --strict --output dist-manual/raptor-studio-manual.pdf
+          cp dist-manual/raptor-studio-manual.pdf \
+            "dist-manual/raptor-studio-manual-$V.pdf"
+          ls -lh dist-manual
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: manual-pdf
+          path: dist-manual/*.pdf
+          if-no-files-found: error
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: "dist-manual/*.pdf"
+      - name: Attach the PDF to the Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          for f in dist-manual/*.pdf; do
+            gh release upload "$RELEASE_TAG" "$f" --clobber
+          done
+
   # --------------------------------------------------------------- build
   build:
     name: Build sdist + wheel
-    needs: [test, docs-bundle]
+    needs: [test, docs-bundle, manual-pdf]
     runs-on: ubuntu-latest
     # `attestations: write` because the provenance step uploads an
     # attestation to the repository. Without it the step fails 403 on the
@@ -127,6 +186,10 @@ jobs:
         with:
           name: help-site
           path: new_docs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: manual-pdf
+          path: manual
       # Two distributions: the application, and the code-free
       # `raptor-studio-mcp` companion the MCP Registry lists (see
       # packaging/raptor-studio-mcp/pyproject.toml). Each needs its own
@@ -343,7 +406,7 @@ jobs:
     name: Installers (${{ matrix.os }})
     # After the approved PyPI publish, so a rejected release uploads nothing;
     # on a manual run there is no publish, and this runs on its own.
-    needs: [pypi, docs-bundle]
+    needs: [pypi, docs-bundle, manual-pdf]
     if: >-
       !cancelled()
       && (needs.pypi.result == 'success' || github.event_name == 'workflow_dispatch')
@@ -384,6 +447,10 @@ jobs:
         with:
           name: help-site
           path: new_docs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: manual-pdf
+          path: manual
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
@@ -518,8 +585,14 @@ jobs:
       - name: Build macOS DMG
         if: runner.os == 'macOS'
         run: |
+          # Put the PDF beside the app on the disk image too: a reader can
+          # open it before installing, and the app carries the same file.
+          rm -rf dist/dmg-root
+          mkdir -p dist/dmg-root
+          cp -R "dist/RAPTOR Studio.app" dist/dmg-root/
+          cp manual/raptor-studio-manual.pdf dist/dmg-root/
           hdiutil create -volname "RAPTOR Studio" \
-            -srcfolder "dist/RAPTOR Studio.app" -ov -format UDZO \
+            -srcfolder dist/dmg-root -ov -format UDZO \
             dist/raptor-studio-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.dmg
 
       # ---- Linux: .deb + AppImage ------------------------------------
@@ -538,12 +611,16 @@ jobs:
             > staging/usr/bin/raptor-studio
           chmod +x staging/usr/bin/raptor-studio
           cp installer/linux/raptor-studio.desktop staging/usr/share/applications/
+          cp installer/linux/raptor-studio-manual.desktop \
+             staging/usr/share/applications/
           cp installer/linux/raptor-studio-mime.xml \
              staging/usr/share/mime/packages/raptor-studio.xml
           install -m 755 installer/linux/postinst installer/linux/postrm \
              staging/DEBIAN/
           mkdir -p staging/usr/share/doc/raptor-studio
           cp installer/linux/copyright staging/usr/share/doc/raptor-studio/
+          cp manual/raptor-studio-manual.pdf \
+             staging/usr/share/doc/raptor-studio/raptor-studio-manual.pdf
           cp raptor/gui/resources/raptor_icon.png \
              staging/usr/share/icons/hicolor/256x256/apps/raptor-studio.png
           sed -e "s/__VERSION__/$V/" -e "s/__INSTALLED_KB__/$KB/" \
@@ -567,6 +644,9 @@ jobs:
           chmod +x AppDir/AppRun
           cp installer/linux/raptor-studio.desktop \
              AppDir/raptor-studio.desktop
+          mkdir -p AppDir/usr/share/applications
+          cp installer/linux/raptor-studio-manual.desktop \
+             AppDir/usr/share/applications/
           cp raptor/gui/resources/raptor_icon.png AppDir/raptor-studio.png
           curl -sSLo appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
@@ -722,7 +802,8 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "${{ github.repository }}" \
             --dir artifacts \
             --pattern '*.exe' --pattern '*.zip' --pattern '*.dmg' \
-            --pattern '*.deb' --pattern '*.AppImage' --pattern '*.cdx.json'
+            --pattern '*.deb' --pattern '*.AppImage' --pattern '*.cdx.json' \
+            --pattern '*.pdf'
       - name: Generate SHA256SUMS.txt
         run: |
           cd artifacts
@@ -754,6 +835,9 @@ jobs:
           | `*-macos-x64.dmg` | macOS 13+ Intel |
           | `*-linux-amd64.deb` | Debian/Ubuntu x64 — `sudo apt install ./…deb` |
           | `*-linux-x86_64.AppImage` | Most Linux distros x64 — `chmod +x`, run |
+          | `raptor-studio-manual.pdf` | Complete manual (tutorial, reference, shortcuts, formulas) |
+
+          The manual is also installed with the desktop apps: Start menu on Windows, application menu on Linux, or **Help ▸ PDF Manual** in the app.
 
           **macOS (unsigned build):** right-click **RAPTOR Studio.app** → **Open** → **Open**, or `xattr -cr "/Applications/RAPTOR Studio.app"`.
 

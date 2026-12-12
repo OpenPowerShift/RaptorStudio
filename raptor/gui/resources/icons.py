@@ -2540,6 +2540,25 @@ def manual_icon(colour: str) -> QIcon:
     return _icon("manual", colour, draw)
 
 
+def pdf_manual_icon(colour: str) -> QIcon:
+    """PDF Manual: a closed book carrying a PDF badge."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c)
+        p.drawRoundedRect(QRectF(9, 3, 30, 42), 3, 3)
+        p.drawLine(15, 3, 15, 45)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawRoundedRect(QRectF(4, 27, 30, 13), 2, 2)
+        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        f = QFont("sans-serif")
+        f.setBold(True)
+        f.setPixelSize(8)
+        p.setFont(f)
+        p.setPen(QPen(c))
+        p.drawText(QRectF(4, 27, 30, 13), Qt.AlignmentFlag.AlignCenter, "PDF")
+    return _icon("pdf-manual", colour, draw)
+
+
 def formulas_icon(colour: str) -> QIcon:
     """Formulas: f(x)."""
     return _text_glyph("f(x)", "formulas", colour)

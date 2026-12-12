@@ -1,0 +1,364 @@
+# RAPTOR Studio manual theme
+# ---------------------------------------------------------------------------
+# Core colours are the OpenPowerShift / RAPTOR Studio design tokens from
+# raptor/gui/resources/design_tokens.py; the pale panel tints (EDF2F7,
+# F1F5F9, F8FAFC, D7E0E8) are the documentation-site surface colours:
+#   navy        #0B2340   ink        #132238   blue      #1371BB
+#   canvas      #EDF2F7   muted      #5D7080   border    #D7E0E8
+#   tangerine   #FB923C   amber      #F59E0B   teal      #1E7D57
+#   warning     #A85900   danger     #B3261E
+# The semantic simulation colours (lime, gold, red ...) appear only in
+# diagrams, never as the sole carrier of meaning in the prose.
+#
+# The manual is set in IBM Plex Sans (body), Space Grotesk (headings) and
+# IBM Plex Mono (code).  All three are SIL OFL 1.1; the licence texts are in
+# manual/theme/fonts/.
+# ---------------------------------------------------------------------------
+font:
+  catalog:
+    Space Grotesk:
+      normal: SpaceGrotesk-Regular.ttf
+      medium: SpaceGrotesk-Medium.ttf
+      bold: SpaceGrotesk-Bold.ttf
+    IBM Plex Sans:
+      normal: IBMPlexSans-Regular.ttf
+      italic: IBMPlexSans-Italic.ttf
+      medium: IBMPlexSans-Medium.ttf
+      semibold: IBMPlexSans-SemiBold.ttf
+      bold: IBMPlexSans-Bold.ttf
+      bold_italic: IBMPlexSans-BoldItalic.ttf
+    IBM Plex Mono:
+      normal: IBMPlexMono-Regular.ttf
+      italic: IBMPlexMono-Italic.ttf
+      bold: IBMPlexMono-Bold.ttf
+    Noto Sans Math:
+      normal: NotoSansMath-Regular.ttf
+      bold: NotoSansMath-Regular.ttf
+      italic: NotoSansMath-Regular.ttf
+      bold_italic: NotoSansMath-Regular.ttf
+    Noto Sans Symbols:
+      normal: NotoSansSymbols-Regular.ttf
+      bold: NotoSansSymbols-Bold.ttf
+      italic: NotoSansSymbols-Regular.ttf
+      bold_italic: NotoSansSymbols-Bold.ttf
+    Noto Sans Symbols 2:
+      normal: NotoSansSymbols2-Regular.ttf
+      bold: NotoSansSymbols2-Regular.ttf
+      italic: NotoSansSymbols2-Regular.ttf
+      bold_italic: NotoSansSymbols2-Regular.ttf
+  fallbacks:
+    - Noto Sans Math
+    - Noto Sans Symbols
+    - Noto Sans Symbols 2
+    - IBM Plex Sans
+
+page:
+  size: A4
+  layout: portrait
+  margin: [24mm, 26mm, 24mm, 26mm]
+  background_color: FFFFFF
+  initial_zoom: FitH
+  numbering_start_at: after-toc
+
+base:
+  font_family: IBM Plex Sans
+  font_size: 10.5
+  font_color: '132238'
+  line_height: 1.45
+  text_align: left
+  hyphens: false
+  border_color: D7E0E8
+  border_radius: 3
+  border_width: 0.6
+
+role:
+  formula:
+    font_family: IBM Plex Sans
+    font_color: 0B2340
+
+heading:
+  font_family: Space Grotesk
+  font_color: 0B2340
+  font_style: bold
+  line_height: 1.15
+  margin_top: 18
+  margin_bottom: 10
+  h1_font_size: 34
+  h1_font_color: 0B2340
+  h1_margin_top: 0
+  h1_margin_bottom: 18
+  h1_border_width: [0, 0, 2.5, 0]
+  h1_border_color: FB923C
+  h1_padding: [0, 0, 4, 0]
+  h2_font_size: 20.5
+  h2_font_color: 0B2340
+  h2_margin_top: 24
+  h2_margin_bottom: 8
+  h3_font_size: 14.5
+  h3_font_color: 0B2340
+  h3_margin_top: 16
+  h3_margin_bottom: 6
+  h4_font_size: 12
+  h4_font_color: 0B2340
+  h4_margin_top: 13
+  h4_margin_bottom: 5
+  h5_font_size: 11
+  h5_font_color: '132238'
+  h6_font_size: 10.5
+  h6_font_color: 5D7080
+  h6_font_style: bold
+  min_height_after: auto
+
+title_page:
+  text_align: left
+  background_color: 0B2340
+  background_image: cover-background.png
+  logo:
+    image: image:cover-emblem.png[width=150]
+    top: 8%
+    align: left
+    margin_left: 72
+  title:
+    top: 49%
+    font_family: Space Grotesk
+    font_size: 34
+    font_color: FFFFFF
+    line_height: 1.02
+    margin_left: 72
+    margin_right: 80
+  subtitle:
+    font_family: Space Grotesk
+    font_size: 16
+    font_color: FBD38D
+    line_height: 1.25
+    margin_left: 72
+    margin_right: 120
+    margin_top: 12
+  authors:
+    font_family: IBM Plex Sans
+    font_size: 12.5
+    font_color: FFFFFF
+    margin_left: 72
+    margin_top: 24
+  revision:
+    font_family: IBM Plex Mono
+    font_size: 9.5
+    font_color: CBD5E1
+    margin_left: 72
+    margin_top: 7
+
+header:
+  height: 0.62in
+  font_family: IBM Plex Sans
+  font_size: 7.8
+  font_color: 5D7080
+  border_color: D7E0E8
+  border_width: 0.3
+  recto:
+    left:
+      content: 'RAPTOR Studio Manual'
+    right:
+      content: '{chapter-title}'
+  verso:
+    left:
+      content: '{chapter-title}'
+    right:
+      content: 'RAPTOR Studio Manual'
+
+footer:
+  height: 0.55in
+  font_family: IBM Plex Sans
+  font_size: 7.8
+  font_color: 5D7080
+  border_color: D7E0E8
+  border_width: 0.3
+  recto:
+    left:
+      content: 'OpenPowerShift'
+    right:
+      content: '{page-number}'
+  verso:
+    left:
+      content: '{page-number}'
+    right:
+      content: 'OpenPowerShift'
+
+link:
+  font_color: 1371BB
+  text_decoration: underline
+
+codespan:
+  font_family: IBM Plex Mono
+  font_size: 9.2
+  font_color: 0B2340
+  background_color: F1F5F9
+  border_color: D7E0E8
+  border_width: 0.4
+  border_offset: 1
+  border_radius: 2
+
+code:
+  font_family: IBM Plex Mono
+  font_size: 8.8
+  font_color: '132238'
+  background_color: F8FAFC
+  border_color: D7E0E8
+  border_radius: 3
+  border_width: 0.6
+  line_height: 1.3
+  padding: [5, 8, 5, 8]
+
+quote:
+  font_size: 11
+  font_color: '334155'
+  font_style: italic
+  padding: [6, 10, 6, 12]
+  cite:
+    font_size: 8.5
+    font_color: 5D7080
+    font_style: normal
+
+verse:
+  font_size: 10
+  font_color: '334155'
+  padding: [6, 10, 6, 12]
+
+sidebar:
+  background_color: F0F6FC
+  border_color: D7E0E8
+  border_radius: 4
+  border_width: 0.6
+  padding: [10, 12, 10, 12]
+  title:
+    font_family: Space Grotesk
+    font_size: 12
+    font_color: 0B2340
+    font_style: bold
+
+example:
+  background_color: F8FAFC
+  border_color: D7E0E8
+  border_radius: 4
+  border_width: 0.6
+  padding: [8, 10, 8, 10]
+
+admonition:
+  background_color: F8FAFC
+  border_color: D7E0E8
+  border_radius: 4
+  border_width: 0.6
+  column_rule_color: D7E0E8
+  column_rule_width: 2
+  padding: [8, 10, 8, 10]
+  caption:
+    font_family: Space Grotesk
+    font_size: 11
+    font_color: 0B2340
+    font_style: bold
+    margin_inside: 4
+    margin_outside: 2
+  label:
+    font_family: Space Grotesk
+    font_size: 8
+    font_style: bold
+    text_transform: uppercase
+    text_align: left
+  label_note:
+    font_color: 1371BB
+  label_tip:
+    font_color: 1E7D57
+  label_important:
+    font_color: B3261E
+  label_warning:
+    font_color: A85900
+  label_caution:
+    font_color: B3261E
+
+table:
+  background_color: FFFFFF
+  border_color: D7E0E8
+  border_width: 0.5
+  grid_width: 0.25
+  cell_padding: 4
+  font_size: 9.1
+  cell_line_height: 1.32
+  head:
+    background_color: EDF2F7
+    border_bottom_width: 0.8
+    border_bottom_color: 0B2340
+    font_family: Space Grotesk
+    font_size: 8.8
+    line_height: 1.2
+    font_color: 0B2340
+    font_style: bold
+  body:
+    stripe_background_color: F8FAFC
+  foot:
+    background_color: F0F6FC
+    font_size: 8.6
+    font_color: '132238'
+
+caption:
+  font_size: 8.6
+  font_color: 5D7080
+  font_style: italic
+  margin_inside: 4
+  margin_outside: 0
+
+list:
+  indent: 18
+  item_spacing: 4
+  marker_font_color: 1371BB
+
+description_list:
+  term_font_style: bold
+  term_spacing: 3
+  description_indent: 18
+
+toc:
+  indent: 14
+  line_height: 1.1
+  hanging_indent: 14
+  dot_leader:
+    content: '.'
+    font_color: 94A3B8
+    font_size: 8.5
+  title:
+    font_family: Space Grotesk
+    font_size: 22
+    font_color: 0B2340
+    font_style: bold
+    text_align: left
+  h1:
+    font_family: Space Grotesk
+    font_size: 11
+    font_color: 0B2340
+    font_style: bold
+  h2:
+    font_size: 9.6
+    font_color: '132238'
+  h3:
+    font_size: 9
+    font_color: 5D7080
+
+kbd:
+  font_family: IBM Plex Mono
+  font_size: 8.2
+  font_color: 0B2340
+  background_color: E2E8F0
+  border_color: CBD5E1
+  border_radius: 2
+  border_width: 0.5
+  padding: [1, 3, 1, 3]
+
+mark:
+  background_color: FDE68A
+  border_offset: 1
+
+image:
+  align: center
+
+thematic_break:
+  border_color: FB923C
+  border_width: 2
+  padding: [8, 0]

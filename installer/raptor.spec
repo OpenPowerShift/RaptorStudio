@@ -12,7 +12,16 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
 
+manual_pdf = ROOT / "manual" / "raptor-studio-manual.pdf"
+if not manual_pdf.is_file():
+    raise SystemExit(
+        "manual/raptor-studio-manual.pdf is missing -- run "
+        "`python tools/build_manual_pdf.py --status published` or download "
+        "the manual-pdf artifact before PyInstaller; the installer must "
+        "carry the manual")
+
 datas = [
+    (str(manual_pdf), "manual"),
     (str(ROOT / "new_docs" / "images"), "new_docs/images"),
     (str(ROOT / "new_docs" / "models"), "new_docs/models"),
     # The File view's example-model thumbnails.

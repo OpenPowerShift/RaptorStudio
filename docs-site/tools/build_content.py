@@ -231,10 +231,10 @@ MODULE_INTROS = {
 #: Module index pages list their module's pages in this order.
 MODULE_PAGE_ORDER = {
     "reference": [
+        "manual.adoc",
         "help.adoc",
         "dialogs.adoc",
         "panels.adoc",
-        "manual.adoc",
         "ui-reference.adoc",
         "advisor.adoc",
         "keyboard-shortcuts.adoc",

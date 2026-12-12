@@ -418,6 +418,7 @@ current value).
 |User Guide |Open the User Guide: reliability simulation from scratch, with companion models |
 |Reference Manual |Open the field-by-field reference: every ribbon control, dialog setting and workflow. Tip: F1 jumps straight to the section for the focused dock or dialog |
 |Formulas |Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page |
+|PDF Manual |Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices |
 |AI Assistant |Set up an AI assistant over MCP (Claude Code, Claude Desktop, OpenCode, ...): opens the documentation |
 |Keyboard Shortcuts |Every shortcut key, one page |
 |===

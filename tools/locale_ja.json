@@ -3377,5 +3377,11 @@
   "Save to": "保存先",
   "Part source filter": "部品ソースフィルター",
   "Kept the existing part in this model; nothing was saved.": "このモデルの既存の部品を保持しました。何も保存されていません。",
-  "No library file chosen; nothing was saved.": "ライブラリファイルが選択されていません。何も保存されていません。"
+  "No library file chosen; nothing was saved.": "ライブラリファイルが選択されていません。何も保存されていません。",
+  "PDF Manual": "PDF マニュアル",
+  "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices": "完全な PDF マニュアルを開きます：チュートリアル、リファレンス、キーボードショートカット、数式、付録",
+  "Opened the PDF manual": "PDF マニュアルを開きました",
+  "The PDF manual is not installed with this copy.": "このコピーには PDF マニュアルがインストールされていません。",
+  "PDF manual not found": "PDF マニュアルが見つかりません",
+  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。\n\nドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。"
 }
