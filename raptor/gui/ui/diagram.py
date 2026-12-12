@@ -254,6 +254,10 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     selection_changed = Signal()
     #: The paste buffer changed: Paste may have become (un)available.
     paste_state_changed = Signal()
+    #: (percent) -- the canvas zoom changed: by wheel, shortcut, Fit,
+    #: Actual Size, a level change or an automatic fit on open/resize.
+    #: The status bar's zoom chip follows this one signal.
+    zoom_changed = Signal(int)
     #: (mode) -- the armed build tool CHANGED, from either side: the user
     #: clicking a ribbon tool, or the view disarming itself (Esc, or the
     #: end of a one-shot placement). MainWindow unchecks the ribbon
@@ -2082,6 +2086,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._user_zoomed = False
         self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
         self._apply_lod()
+        self._notify_zoom()
 
     def _apply_scene_layout(self, *, keep_view: bool = False):
         # Measure elements only: strip old grids first, or the world-
@@ -2178,6 +2183,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         # `_apply_lod` re-applies it to the new labels.
         self._lod_labels_visible = None
         self._apply_lod()
+        self._notify_zoom()
         log.debug("_apply_scene_layout: fitInView done")
 
     def _item_comfortably_visible(self, item) -> bool:

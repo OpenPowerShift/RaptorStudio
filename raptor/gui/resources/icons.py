@@ -110,6 +110,11 @@ def _magnifier(p: QPainter, c: QColor):
     p.drawLine(28, 28, 40, 40)    # handle
 
 
+def zoom_icon(colour: str) -> QIcon:
+    """Magnifier alone: the status bar's zoom level (the value follows)."""
+    return _icon("zoom", colour, _magnifier)
+
+
 def zoom_in_icon(colour: str) -> QIcon:
     def draw(p: QPainter, c: QColor):
         _magnifier(p, c)

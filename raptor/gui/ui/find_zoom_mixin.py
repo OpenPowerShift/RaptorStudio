@@ -4,7 +4,7 @@ Expects on `self`: the window's docks, `_rbd` and `_statusbar`."""
 from __future__ import annotations
 
 
-from typing import TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 
 
@@ -15,8 +15,10 @@ from raptor.gui.find_text import find_entries, parse_find_text, resolve_find_tex
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QMainWindow as _Base
     import PySide6.QtCore
+    import PySide6.QtGui
     import PySide6.QtWidgets
     import raptor.gui.ui.diagram
+    import raptor.gui.ui.zoom_chip
 else:
     _Base = object
 
@@ -30,10 +32,19 @@ class FindZoomMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
+        _actual_size_action: PySide6.QtGui.QAction
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         _find_edit: PySide6.QtWidgets.QLineEdit
         _find_model: PySide6.QtCore.QStringListModel
+        _fit_action: PySide6.QtGui.QAction
+        _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         _statusbar: PySide6.QtWidgets.QStatusBar
+        _zoom_chip: raptor.gui.ui.zoom_chip.ZoomChip
+        _zoom_hierarchy_action: PySide6.QtGui.QAction
+        _zoom_in_action: PySide6.QtGui.QAction
+        _zoom_out_action: PySide6.QtGui.QAction
+        _zoom_percent_action: PySide6.QtGui.QAction
+        _zoom_selection_action: PySide6.QtGui.QAction
 
     #: Find box kind -> (section, name column) of the model's rows
     _FIND_ROWS = {"Block": ("BLOCK_DATA", "blockName"),
@@ -126,13 +137,50 @@ class FindZoomMixin(_Base):
             self, "Zoom Percent", "Zoom (%):", max(cur, 1), 1, 100000)
         if not ok:
             return
+        self._set_zoom_to(pct)
+
+    def _set_zoom_to(self, percent: int) -> None:
+        """Apply an absolute zoom, clamped like every other zoom path."""
         v = self._diagram_dock.view
-        target = pct / 100.0
-        curm = v.transform().m11()
-        if curm > 0:
-            v.scale(target / curm, target / curm)
-            v._user_zoomed = True
-            v._apply_lod()
+        if v.set_zoom_percent(float(percent)):
+            self._statusbar.showMessage(
+                f"Zoom set to {v.zoom_percent()}%", 4000)
+
+    def _build_zoom_menu(self) -> None:
+        """Give the status bar's zoom chip the same controls as the View
+        ribbon's Zoom group, so the reading is also the place to change it."""
+        chip = getattr(self, "_zoom_chip", None)
+        if chip is None:
+            return
+        from PySide6.QtGui import QAction
+        from PySide6.QtWidgets import QMenu
+        from raptor.gui import i18n
+        menu = QMenu(chip)
+        menu.addAction(self._zoom_in_action)
+        menu.addAction(self._zoom_out_action)
+        menu.addSeparator()
+        menu.addAction(self._fit_action)
+        self._actual_size_action = QAction(
+            i18n.tr("Actual Size (100%)", "Command"), menu)
+        self._actual_size_action.setToolTip(i18n.tr(
+            "Draw the model at its native scale: 100%", "Command"))
+        self._actual_size_action.triggered.connect(
+            lambda: self._set_zoom_to(100))
+        menu.addAction(self._actual_size_action)
+        menu.addAction(self._zoom_selection_action)
+        menu.addAction(self._zoom_hierarchy_action)
+        menu.addSeparator()
+        menu.addAction(self._zoom_percent_action)
+        chip.setMenu(menu)
+
+    def _on_zoom_changed(self, percent: int) -> None:
+        """The canvas zoom moved: keep the status-bar chip truthful."""
+        chip = getattr(self, "_zoom_chip", None)
+        if chip is None:
+            return
+        chip.set_zoom(percent)
+        # No model, no canvas zoom: the chip is a model-window readout.
+        chip.setVisible(getattr(self, "_rbd", None) is not None)
 
     def _fit_all(self):
         self._diagram_dock.view.fit_all()

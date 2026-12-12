@@ -817,6 +817,23 @@ def _build_stylesheet(c: dict) -> str:
     QStatusBar QLabel#StatusAccent {{
         color: {c['accent']};
     }}
+    /* The zoom level is a control, not a readout: same caption size and
+       weight as the labels, but it opens a menu. No resting chrome; the
+       hover fill matches the bar's own border shade in both themes. */
+    QStatusBar QToolButton#ZoomChip {{
+        padding: 0 6px;
+        font-weight: 600;
+        color: {c['status_text']};
+        background: transparent;
+        border: 1px solid transparent;
+    }}
+    QStatusBar QToolButton#ZoomChip:hover {{
+        background: {c['border']};
+        border-color: {c['border']};
+    }}
+    QStatusBar QToolButton#ZoomChip:pressed {{
+        background: {c['border']};
+    }}
     QStatusBar::item {{
         border: none;
     }}

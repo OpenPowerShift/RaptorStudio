@@ -2176,6 +2176,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._cores_chip.setStyleSheet(
             "QLabel { padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._cores_chip)
+        # Canvas zoom, beside the other view state. Hidden until a model
+        # is open; the canvas's own `zoom_changed` keeps it truthful.
+        from raptor.gui.ui.zoom_chip import ZoomChip
+        self._zoom_chip = ZoomChip()
+        self._zoom_chip.setVisible(False)
+        self._statusbar.addPermanentWidget(self._zoom_chip)
+        self._build_zoom_menu()
         self._sync_cores_box()
 
     def _wire_signals(self):
@@ -2417,6 +2424,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._sync_chart_selection)
         self._diagram_dock.view.selection_changed.connect(
             self._inspector_forward_on_click)
+        self._diagram_dock.view.zoom_changed.connect(self._on_zoom_changed)
 
     def _wire_widget_hooks(self):
         # The Inspector's Anchor controls list this level's elements.
