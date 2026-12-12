@@ -3385,5 +3385,7 @@
   "Opened the PDF manual": "PDF マニュアルを開きました",
   "The PDF manual is not installed with this copy.": "このコピーには PDF マニュアルがインストールされていません。",
   "PDF manual not found": "PDF マニュアルが見つかりません",
-  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。\n\nドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。"
+  "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。\n\nドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。",
+  "While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、状態色の凡例がキャンバスの下端に沿って左から表示されます。凡例がミニマップに重なる位置にあるとき、ミニマップは上に移動して凡例を避けます。",
+  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。"
 }

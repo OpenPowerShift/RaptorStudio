@@ -63,6 +63,7 @@ class StepMixin(_Base):
         _live_log_session_shown: bool
         _live_log_tree: PySide6.QtWidgets.QTreeWidget
         _live_sim_action: PySide6.QtGui.QAction
+        def _leave_fev(self) -> None: ...
         def _on_fev_log_close(self) -> None: ...
         def _on_step_finish(self) -> None: ...
         def _prepare_run_model(self, copy: bool = ...) -> Any: ...
@@ -92,6 +93,12 @@ class StepMixin(_Base):
         """Lazily build the interactive single-run session. Full kickoff
         (resets + synchronous initialization) happens HERE, synchronously,
         without advancing the clock."""
+        if getattr(self, "_fev", None) is not None:
+            # Stepping is a simulation, so it supersedes Failure Effects
+            # View exactly as Run does. Leaving both modes open let a step
+            # repaint the canvas while the FEV toggle and panel still
+            # claimed to show the FEV state.
+            self._leave_fev()
         if self._step_session is None or self._step_sink is None:
             # Step honours the Run panel's scope like Run does: a hierarchy
             # scope steps the isolated extract. The extract keeps the source

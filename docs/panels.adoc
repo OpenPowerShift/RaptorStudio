@@ -116,6 +116,11 @@ capacity*, *Weak links*, *Capacity*, *Cost*, *Spares*, *Importance* and
 Canvas*. Only one overlay is shown at a time; *View ▸ Focus* dims the
 elements that do not matter for it.
 
+While a debug session, an animated run, or Failure Effects View colours the
+elements, the state colour legend runs along the bottom edge of the canvas,
+starting at the left. When the legend would reach the minimap, the minimap
+moves up to stay clear of it.
+
 The canvas stays blank until you open or create a model. A model with no
 elements shows an empty level, not an error.
 
@@ -565,7 +570,7 @@ An empty group shows a *None* row rather than disappearing.
 *Status* on the Debug tab opens the system-status summary in a separate
 window; *Log* appends the same text to a file. *Run* leaves Failure Effects
 View and starts the run, with the status message *Left Failure Effects View to
-start the run*. *Step* stays available.
+start the run*. Any step command leaves it too and starts a stepped run.
 
 [[panel-status-bar]]
 == Status bar

@@ -430,8 +430,8 @@
       <translation>状態の凡例</translation>
     </message>
     <message>
-      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
-      <translation>デバッグセッション、アニメーション実行、故障影響ビューがブロックを色分けしている間、キャンバス右下の状態色の凡例を表示または非表示にします</translation>
+      <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。</translation>
     </message>
     <message>
       <source>Annotations</source>
@@ -3513,8 +3513,8 @@
       <translation>キャンバスの凡例：</translation>
     </message>
     <message>
-      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
-      <translation>デバッグセッション、アニメーション実行、または故障影響ビューがブロックを色分けしている間、色の凡例がキャンバスの右下に表示されます。</translation>
+      <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、状態色の凡例がキャンバスの下端に沿って左から表示されます。凡例がミニマップに重なる位置にあるとき、ミニマップは上に移動して凡例を避けます。</translation>
     </message>
     <message>
       <source>System language</source>

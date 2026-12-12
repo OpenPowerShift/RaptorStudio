@@ -89,7 +89,7 @@ through the satellite modem. The technician saw the opposite. *The model
 and the hardware disagree, so the model is wrong.*
 
 Click DC_DC_Converter again to put it back. Then select *Failure Effects*
-again to leave the view. <<ch-debugger>> uses this view to step through a
+again to leave the view. <<ch-debugger>> uses this view to explore a
 whole outage.
 
 TIP: Test every redundant pair in this way: fail each part in turn, and

@@ -72,8 +72,8 @@ the 21 px bar makes small click targets. Rejected.
 
 A floating `🔍 112% ▾` at the canvas's top-right. It has no status-bar
 cost and sits beside the thing it describes. It covers a little canvas
-pixel area; the bottom-right already carries the minimap and the state
-legend, so the top corner stays clear of both.
+pixel area; the bottom of the canvas already carries the minimap and the
+state legend, so the top corner stays clear of both.
 
 ### Recommendation: B at wide widths, D below the measured threshold
 

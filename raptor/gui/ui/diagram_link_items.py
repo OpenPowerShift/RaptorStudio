@@ -27,7 +27,7 @@ from raptor.core.routing import (
 )
 from raptor.gui.resources.icons import arrow_head_len, arrow_head_points
 from raptor.gui.resources.design_tokens import (
-    COLOUR,
+    APPENDIX_D_STATE_COLOURS, COLOUR,
 )
 from raptor.gui.ui.diagram_common import (  # noqa: I001
     BLOCK_H,
@@ -37,6 +37,27 @@ from raptor.gui.ui.diagram_common import (  # noqa: I001
 #: Preferred page-flow direction for port selection. Auto Layout sets it
 #: from its chosen direction; LR is the historical default.
 _FLOW = {"direction": "auto"}
+
+
+#: Paint order for a live (FEV / run / step) link, by state colour.
+#: Orthogonal fans share one lane and one final segment at a node's port
+#: (`routing.fan_hint`), and Qt draws equal-Z items in insertion order --
+#: so a later Up link used to paint over the red segment of an earlier
+#: Down link. The worst state is the one the user must see. The mapped
+#: (non-Up) values sit just above the hierarchy-oval layer (-1) and below
+#: the block, node and event layer (0), so a link still cannot cover
+#: those elements; only which *link* wins an overlap changes. Up stays at
+#: the resting -1, and selection still raises a link to 5.
+_LIVE_LINK_Z = {
+    QColor(APPENDIX_D_STATE_COLOURS[name]).name(): z
+    for name, z in (
+        ("repairing", -0.90),       # Down / Done
+        ("maintenance", -0.92),     # PM
+        ("idle", -0.94),            # Idle
+        ("warm_standby", -0.96),    # Standby
+        ("cold_standby", -0.96),
+    )
+}
 
 
 FLOW_DIRECTIONS = ("auto", "LR", "RL", "TB", "BT")
@@ -967,12 +988,20 @@ class _LinkItem(QGraphicsPathItem):
     #: the themed width; kept across a retheme (selection, theme flip).
     _flow_width: float | None = None
 
+    #: Z while a live state colour is painted; -1 is the resting layer.
+    #: A class default so `retheme` and `itemChange` are safe even before
+    #: `set_live_fill` first runs on an instance.
+    _live_z: float = -1.0
+
     def retheme(self, c: Mapping[str, Any]):
         self._live_active = False
         # Forget the state colour too: `set_live_fill` skips a colour it
         # thinks is already painted, so a stale one left the item plain
         # when the same colour came back (Weak Link off and on again).
         self._live_colour: str | None = None
+        self._live_z = -1.0
+        if not self.isSelected():
+            self.setZValue(-1.0)
         width = 3 if self.isSelected() else 2.5
         if self._flow_width is not None:
             width = self._flow_width + (0.5 if self.isSelected() else 0.0)
@@ -994,12 +1023,20 @@ class _LinkItem(QGraphicsPathItem):
         has no fill (it's a stroke), only a pen, so "fill" here just
         means the line's own colour. See `_BlockItem.set_live_fill`'s
         own docstring; `DiagramView.retheme` restores the themed pen
-        afterwards, this class included."""
-        if getattr(self, "_live_colour", None) == QColor(colour_hex).name():
+        afterwards, this class included.
+
+        The colour also sets the link's paint order (`_LIVE_LINK_Z`), so
+        a Down link is not hidden by an Up link it shares a fan lane and
+        a final segment with."""
+        name = QColor(colour_hex).name()
+        if getattr(self, "_live_colour", None) == name:
             if tooltip:
                 self.setToolTip(tooltip)
             return
-        self._live_colour = QColor(colour_hex).name()
+        self._live_colour = name
+        self._live_z = _LIVE_LINK_Z.get(name, -1.0)
+        if not self.isSelected():
+            self.setZValue(self._live_z)
         self.setPen(QPen(QColor(colour_hex), 3 if self.isSelected() else 2.5))
         self._live_active = True
         if tooltip:
@@ -1014,8 +1051,9 @@ class _LinkItem(QGraphicsPathItem):
             # must not change here -- only the pen. During the live
             # Simulation View the pen is the running state colour, so
             # don't snap it back to the themed one (same guard as
-            # `_BlockItem.itemChange`).
-            self.setZValue(5 if value else -1)
+            # `_BlockItem.itemChange`). Deselecting restores the live
+            # state's own stack, not the resting -1.
+            self.setZValue(5 if value else self._live_z)
             if not getattr(self, "_live_active", False):
                 self.retheme(COLOUR)
         return super().itemChange(change, value)

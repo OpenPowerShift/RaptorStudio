@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from shiboken6 import isValid
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QFrame, QGraphicsView
 
@@ -40,7 +40,9 @@ class _MinimapView(QGraphicsView):
 
     A QTimer polls the main view's geometry (QGraphicsView has no single
     "visible area changed" signal) and its scroll bars repaint it directly,
-    so it follows the canvas as you scroll or zoom."""
+    so it follows the canvas as you scroll or zoom. When the state-colour
+    legend runs along the bottom edge and would meet it, the minimap steps
+    up above the legend rather than covering it."""
 
     #: Fixed on-screen size (device-independent pixels).
     SIZE = QSize(230, 160)
@@ -170,8 +172,35 @@ class _MinimapView(QGraphicsView):
 
     def _reposition(self):
         g = self._main_view.viewport().geometry()   # in the view's own space
-        self.move(g.left() + g.width() - self.SIZE.width() - self._MARGIN,
-                  g.top() + g.height() - self.SIZE.height() - self._MARGIN)
+        x = g.left() + g.width() - self.SIZE.width() - self._MARGIN
+        y = g.top() + g.height() - self.SIZE.height() - self._MARGIN
+        legend = self._legend_rect(g)
+        if legend is not None:
+            corner = QRect(x, y, self.SIZE.width(), self.SIZE.height())
+            if corner.intersects(legend):
+                # The legend runs along the bottom edge and keeps it; the
+                # minimap steps up above the strip instead of covering it.
+                y = legend.top() - self._MARGIN - self.SIZE.height()
+        # A canvas too short to hold both keeps the minimap on it: never
+        # push it off the top edge.
+        self.move(x, max(y, g.top() + self._MARGIN))
+
+    def _legend_rect(self, g: QRect) -> QRect | None:
+        """The state legend's rectangle where it shows over the canvas.
+        The legend re-places the minimap whenever its own geometry changes
+        (`StateLegend._notify_minimap`), so this only reads it. `isHidden`,
+        not `isVisible`: a minimised or not-yet-shown window must keep the
+        placement that its restore or first show will display."""
+        legend = getattr(self._main_view, "_state_legend", None)
+        if legend is None:
+            return None
+        try:
+            if legend.isHidden():
+                return None
+            rect = legend.geometry().intersected(g)
+        except RuntimeError:      # deleted while the view is torn down
+            return None
+        return None if rect.isEmpty() else rect
 
     def eventFilter(self, obj, event):
         if obj is self._main_view and event.type() in (QEvent.Type.Resize,

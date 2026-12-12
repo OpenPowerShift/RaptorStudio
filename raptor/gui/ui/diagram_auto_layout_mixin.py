@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     import PySide6.QtWidgets
     import raptor.core.fileio.view_transform
     import raptor.core.model
+    import raptor.gui.ui.diagram_element_items
     import raptor.gui.ui.diagram_item_core
     import raptor.gui.ui.diagram_link_items
 else:
@@ -60,6 +61,7 @@ class AutoLayoutMixin(_Base):
         _block_items: dict[int, raptor.gui.ui.diagram_item_core._BlockItem]
         def _compute_model_transform(self, rbd: Any, spacing: float = ..., band_aware: bool = ...) -> Any: ...
         _current_parent: int
+        _event_items: dict[int, raptor.gui.ui.diagram_element_items._EventItem]
         def _layout_graph(self) -> Any: ...
         def _layout_state(self) -> tuple[dict, dict | None, tuple[str, str | None]]: ...
         _links: list[raptor.gui.ui.diagram_link_items._LinkItem]
@@ -307,6 +309,7 @@ class AutoLayoutMixin(_Base):
             # already deleted".
             tables: dict[str, dict[int, Any]] = {
                 "block": self._block_items, "node": self._node_items,
+                "event": self._event_items,
                 "hier": getattr(self, "_hier_items", {})}
             for kind, oid in sorted(selected_keys):
                 table_item = tables[kind].get(oid)

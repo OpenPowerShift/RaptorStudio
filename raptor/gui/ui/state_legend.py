@@ -1,6 +1,8 @@
 """The canvas's state-colour legend: a compact strip along the bottom edge
 of the canvas viewport while a Debug session or an animated run colours the
-elements by state.
+elements by state. It starts at the left edge, so it stays clear of the
+navigation minimap in the bottom-right corner; on a canvas narrow enough
+for the two to meet, the minimap steps above the legend.
 
 The colours are NOT defined here. They are read from
 `LiveOverlayMixin._LIVE_STATE_COLOURS` (itself derived from
@@ -140,11 +142,18 @@ class StateLegend(QWidget):
         return rows, widths, fm.height()
 
     def reposition(self) -> None:
-        """Bottom-right of the viewport, sized to its entries.
+        """Along the bottom edge of the viewport, starting at its left side.
 
         The parent is the view, so `viewport().geometry()` gives the
         viewport's rectangle in the coordinates the legend's own geometry
         uses (including the frame/scrollbar offset).
+
+        The strip starts at the left edge, not at the right: the minimap
+        keeps the bottom-right corner, and a right-aligned legend reached
+        under it. When the two would still meet -- a narrow canvas, where
+        the legend wraps and grows towards the minimap -- the minimap
+        steps up above the legend (`_MinimapView._reposition`), so the
+        legend never floats in the middle of the canvas to avoid it.
         """
         vp = self._view.viewport().geometry()
         avail = max(40, vp.width() - 2 * _MARGIN - 2 * _PAD)
@@ -154,9 +163,32 @@ class StateLegend(QWidget):
                        for r in rows), default=0)
         w = min(vp.width() - 2 * _MARGIN, inner_w + 2 * _PAD)
         h = row_h * len(rows) + 2 * _PAD - 2
-        self.setGeometry(vp.right() - _MARGIN - w + 1,
+        self.setGeometry(vp.left() + _MARGIN,
                          vp.bottom() - _MARGIN - h + 1, w, h)
         self.update()
+        self._notify_minimap()
+
+    def _notify_minimap(self) -> None:
+        """The minimap shares the bottom of the canvas and lifts itself
+        above this strip where the two would overlap, so re-place it when
+        the legend appears, leaves, wraps or moves."""
+        minimap = getattr(self._view, "_minimap", None)
+        if minimap is None:
+            return
+        try:
+            minimap._reposition()
+        except RuntimeError:      # deleted while the view is torn down
+            pass
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        # Placed while still hidden (refresh() runs before show()), so the
+        # minimap saw no legend to clear: tell it now, not on its next poll.
+        self._notify_minimap()
+
+    def hideEvent(self, event) -> None:
+        super().hideEvent(event)
+        self._notify_minimap()    # the minimap can return to the corner
 
     # -- painting --------------------------------------------------------
     def paintEvent(self, _event) -> None:
