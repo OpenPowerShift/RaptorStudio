@@ -143,6 +143,8 @@ class ZoomChip(QToolButton):
         width = max(self._reserved, self.sizeHint().width())
         if width != self.width():
             self.setFixedWidth(width)
+            if self._view is not None:
+                self._place()
 
     # -- content ----------------------------------------------------------
 

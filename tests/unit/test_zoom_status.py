@@ -140,6 +140,10 @@ def test_the_canvas_chip_sits_inside_the_canvas_corner(win):
     # Top-right: clear of the minimap and the state-colour legend, which
     # both live at the bottom of the viewport.
     assert g.left() > vp.center().x()
+    # A five-digit zoom grows the chip; it still stays inside the inset.
+    chip.set_zoom(10000)
+    _settle()
+    assert vp.right() - chip.geometry().right() >= 9
 
 
 def test_a_long_message_does_not_take_the_readouts_at_1280(win):
