@@ -1,0 +1,107 @@
+"""The release-metadata diff scope used by the CI workflows."""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+_SPEC = importlib.util.spec_from_file_location(
+    "release_metadata_scope",
+    Path(__file__).resolve().parents[2] / "tools" / "release_metadata_scope.py")
+assert _SPEC and _SPEC.loader
+scope = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(scope)
+
+
+def test_a_version_bump_normalises_away():
+    old = '[project]\nname = "raptor-studio"\nversion = "0.12.0"\n'
+    new = '[project]\nname = "raptor-studio"\nversion = "0.13.0"\n'
+    assert scope._normalise("pyproject.toml", old) == \
+        scope._normalise("pyproject.toml", new)
+
+
+def test_a_dependency_change_does_not_normalise_away():
+    old = ('[project]\nversion = "0.12.0"\ndependencies = ["foo==1"]\n')
+    new = ('[project]\nversion = "0.13.0"\ndependencies = ["foo==2"]\n')
+    assert scope._normalise("pyproject.toml", old) != \
+        scope._normalise("pyproject.toml", new)
+
+
+def test_the_uv_lock_package_version_normalises_but_dependency_versions_do_not():
+    old = ('[[package]]\nname = "raptor-studio"\nversion = "0.12.0"\n'
+           '[[package]]\nname = "foo"\nversion = "1"\n')
+    new = ('[[package]]\nname = "raptor-studio"\nversion = "0.13.0"\n'
+           '[[package]]\nname = "foo"\nversion = "1"\n')
+    assert scope._normalise("uv.lock", old) == scope._normalise("uv.lock", new)
+    bumped = new.replace('name = "foo"\nversion = "1"',
+                         'name = "foo"\nversion = "2"')
+    assert scope._normalise("uv.lock", old) != scope._normalise("uv.lock", bumped)
+
+
+def test_the_mcp_pin_normalises_with_the_version():
+    old = ('[project]\nversion = "0.12.0"\n'
+           'dependencies = ["raptor-studio[mcp]==0.12.0"]\n')
+    new = ('[project]\nversion = "0.13.0"\n'
+           'dependencies = ["raptor-studio[mcp]==0.13.0"]\n')
+    path = "packaging/raptor-studio-mcp/pyproject.toml"
+    assert scope._normalise(path, old) == scope._normalise(path, new)
+
+
+def test_server_json_normalises_only_version_fields():
+    old = '{"version": "0.12.0", "packages": [{"version": "0.12.0"}]}'
+    new = '{"version": "0.13.0", "packages": [{"version": "0.13.0"}]}'
+    assert scope._normalise("server.json", old) == \
+        scope._normalise("server.json", new)
+    changed = '{"version": "0.13.0", "packages": [{"version": "0.13.0", "x": 1}]}'
+    assert scope._normalise("server.json", old) != \
+        scope._normalise("server.json", changed)
+
+
+def _patch(monkeypatch, files, texts):
+    monkeypatch.setattr(scope, "_changed", lambda base, head: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: texts.get(path))
+
+
+def test_a_release_pr_diff_is_recognised(monkeypatch):
+    files = ["pyproject.toml", "raptor/__init__.py", "CHANGELOG.md"]
+    texts = {
+        "pyproject.toml":
+            '[project]\nversion = "0.12.0"\n',
+        "raptor/__init__.py":
+            '__version__ = "0.12.0"  # x-release-please-version\n',
+    }
+    # _show is the same for base and head, which is still a version-only diff.
+    _patch(monkeypatch, files, texts)
+    assert scope.is_release_only("base", "head") is True
+
+
+def test_a_code_change_is_not_release_only(monkeypatch):
+    _patch(monkeypatch, ["pyproject.toml", "raptor/gui/ui/diagram.py"],
+           {"pyproject.toml": '[project]\nversion = "0.12.0"\n'})
+    assert scope.is_release_only("base", "head") is False
+
+
+def test_a_real_dependency_bump_is_not_release_only(monkeypatch):
+    files = ["pyproject.toml", "uv.lock"]
+    base = {
+        "pyproject.toml":
+            '[project]\nversion = "0.12.0"\ndependencies = ["foo==1"]\n',
+        "uv.lock":
+            '[[package]]\nname = "raptor-studio"\nversion = "0.12.0"\n',
+    }
+    head = {
+        "pyproject.toml":
+            '[project]\nversion = "0.12.0"\ndependencies = ["foo==2"]\n',
+        "uv.lock":
+            '[[package]]\nname = "raptor-studio"\nversion = "0.12.0"\n',
+    }
+    monkeypatch.setattr(scope, "_changed", lambda b, h: files)
+    monkeypatch.setattr(scope, "_show",
+                        lambda ref, path: (head if ref == "head" else base)[path])
+    assert scope.is_release_only("base", "head") is False
+
+
+def test_an_unparseable_file_is_not_release_only(monkeypatch):
+    _patch(monkeypatch, ["pyproject.toml"],
+           {"pyproject.toml": "not = [toml"})
+    assert scope.is_release_only("base", "head") is False

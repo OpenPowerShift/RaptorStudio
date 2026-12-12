@@ -29,14 +29,6 @@ concurrency:
 jobs:
   changes:
     name: Decide whether this diff needs coverage
-    # Version-only release PRs and their merge: same tree, no GUI change.
-    if: >-
-      (github.event_name != 'pull_request'
-       || !startsWith(github.head_ref, 'release-please--branches--'))
-      && (github.event_name != 'push'
-          || !(contains(github.event.head_commit.message, 'release-please--branches--')
-               || startsWith(github.event.head_commit.message, 'chore(main): release')
-               || startsWith(github.event.head_commit.message, 'chore: record ')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -54,28 +46,39 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          force=false
           if [ "$EVENT" = "workflow_dispatch" ]; then
             git fetch origin main --depth=1 || true
             scope_base="origin/main"
             floor_base="origin/main"
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            force=true
           elif [ "$EVENT" = "pull_request" ]; then
             scope_base="$SHA^1"
             git fetch origin main --depth=1 || true
             floor_base="origin/main"
-            python tools/gui_coverage_scope.py --base "$scope_base" --head "$SHA" \
-              >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] \
                && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
             scope_base="$BEFORE"
             floor_base="$BEFORE"
-            python tools/gui_coverage_scope.py --base "$scope_base" --head "$SHA" \
-              >> "$GITHUB_OUTPUT"
           else
             scope_base="origin/main"
             floor_base="origin/main"
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            force=true
           fi
+
+          # A release-please version bump changes no GUI code; recognise it by
+          # content so a branch name cannot opt out of coverage.
+          if [ "$force" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif python tools/release_metadata_scope.py --base "$scope_base" --head "$SHA" \
+               | grep -q 'release_only=true'; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Release metadata only; skipping coverage."
+          else
+            python tools/gui_coverage_scope.py --base "$scope_base" --head "$SHA" \
+              >> "$GITHUB_OUTPUT"
+          fi
+
           python tools/gui_coverage_floors_check.py --base "$floor_base"
           echo "base=$scope_base" >> "$GITHUB_OUTPUT"
 
