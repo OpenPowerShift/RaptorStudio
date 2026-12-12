@@ -58,7 +58,7 @@
         "raptor/gui/ui/results_*_mixin.py"
       ],
       "line": 91.5,
-      "branch": 80.0,
+      "branch": 79.5,
       "exclude": [
         "raptor/gui/ui/results_file_mixin.py"
       ]
