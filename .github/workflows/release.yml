@@ -194,7 +194,7 @@ jobs:
       - name: Select this package's files
         run: mkdir upload && mv dist/${{ matrix.package }}-* upload/ && ls upload
       # `skip-existing` so a re-run after a later failure can still go on.
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
           packages-dir: upload/
@@ -276,7 +276,7 @@ jobs:
         run: mkdir upload && mv dist/raptor_studio-* upload/ && ls upload
       # Safe here because these are the build's own files: a re-run after a
       # partial upload skips what is already there instead of failing.
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: upload/
           skip-existing: true
@@ -297,7 +297,7 @@ jobs:
           path: dist/
       - name: Select this package's files
         run: mkdir upload && mv dist/raptor_studio_mcp-* upload/ && ls upload
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: upload/
           skip-existing: true
@@ -455,7 +455,9 @@ jobs:
           uv sync --frozen --python 3.13 --extra dev
           # Later steps use the same interpreter that PyInstaller bundles.
           if [ "$RUNNER_OS" = "Windows" ]; then
-            echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
+            # `$PWD` is an MSYS path (/d/a/...); the runner reads GITHUB_PATH
+            # verbatim, so hand it a native Windows path.
+            cygpath -w "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
           else
             echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           fi
@@ -472,7 +474,7 @@ jobs:
         run: pyinstaller installer/raptor.spec --noconfirm
 
       - name: Generate SBOM for the bundled application
-        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: dist
           format: cyclonedx-json
@@ -486,9 +488,11 @@ jobs:
       # inventory; the bundle scan records the native payload.
       - name: Generate SBOM for the Python runtime
         if: matrix.platform == 'linux'
-        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          path: uv.lock
+          # `file`, not `path`: the action maps `path` to `dir:` and syft
+          # rejects a file there.
+          file: uv.lock
           format: cyclonedx-json
           output-file: sbom-python-dependencies.cdx.json
           upload-artifact: false
@@ -581,19 +585,25 @@ jobs:
           $V = "${{ steps.ver.outputs.version }}"
           $setup = "dist\raptor-studio-$V-windows-setup.exe"
           $dir = Join-Path $env:RUNNER_TEMP "raptor-smoke"
-          $p = Start-Process -FilePath $setup -Wait -PassThru -ArgumentList `
+          $p = Start-Process -FilePath $setup -PassThru -ArgumentList `
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir"
+          if (-not $p.WaitForExit(300000)) {
+            $p.Kill(); throw "installer did not finish within 5 minutes"
+          }
           if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
 
           # A windowed PyInstaller build has no stdout. The app writes the
-          # version line to the path in RAPTOR_VERSION_FILE, and Start-Process
-          # -Wait makes this check synchronous (a bare `&` does not wait for a
-          # GUI-subsystem executable and never sets $LASTEXITCODE).
+          # version line to RAPTOR_VERSION_FILE; WaitForExit is bounded so a
+          # startup-error dialog cannot hold the job (a bare `&` does not wait
+          # for a GUI-subsystem executable at all).
           $versionFile = Join-Path $env:RUNNER_TEMP "raptor-version.txt"
           Remove-Item $versionFile -ErrorAction SilentlyContinue
           $env:RAPTOR_VERSION_FILE = $versionFile
           $app = Start-Process -FilePath (Join-Path $dir "raptor-studio.exe") `
-            -ArgumentList '--version' -Wait -PassThru
+            -ArgumentList '--version' -PassThru
+          if (-not $app.WaitForExit(120000)) {
+            $app.Kill(); throw "installed app did not exit within 2 minutes"
+          }
           if ($app.ExitCode -ne 0) { throw "installed app exited $($app.ExitCode)" }
           if (-not (Test-Path $versionFile)) { throw "installed app wrote no version file" }
           $actual = (Get-Content $versionFile -Raw).Trim()
