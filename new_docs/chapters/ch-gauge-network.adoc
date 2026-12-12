@@ -169,7 +169,9 @@ as you need.
 . Go to the home level, and select the Upper oval.
 . In the Part Library, select *Save selection…*.
 . In the *Save to Part Library* window, change *Name* to **River_Gauge**.
-  *Assembly* is already selected.
+  *Save to* is already *This model*, and *Assembly* is already selected.
+  (Choose a shared `.rbdlib` there instead when several models should use
+  the part; the model remembers that file when it is reopened.)
 . Select *Save*. The library lists *River_Gauge — 3 hierarchies, 7 blocks,
   8 nodes, 15 links*.
 . Select River_Gauge.

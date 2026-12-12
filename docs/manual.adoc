@@ -373,7 +373,9 @@ everything. *Open library file…* attaches a library;
 file. A new entry starts with a free name in its destination (`Pump`,
 `Pump 2`, …); typing a name that already exists asks before replacing it.
 
-The same on the command line and over MCP:
+The same on the command line and over MCP. Those take the library path on
+each command (`--library`, `library_path`); the remembered attachment list
+is a Studio dock feature, not a CLI/MCP state.
 
 [source,bash]
 ----
