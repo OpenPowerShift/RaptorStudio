@@ -1721,6 +1721,16 @@
    "text": "Step to next change",
    "tooltip": "Step to the next change (F10): run on until an instant in which something changed state has been analysed, then pause (Step itself advances one calendar entry)\n\nUnavailable: open or create a model first."
   },
+  "_step_continue_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue",
+   "tooltip": "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)\n\nUnavailable: open or create a model first."
+  },
   "_step_finish_action": {
    "checkable": false,
    "checked": false,
@@ -1773,7 +1783,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Stop",
-   "tooltip": "Stop.\n\nUnavailable: no run is in progress."
+   "tooltip": "Stop the current run. During Debug \u25b8 Continue, pause the stepped session after the current event.\n\nUnavailable: no run is in progress."
   },
   "_sweep_action": {
    "checkable": false,
@@ -2137,6 +2147,7 @@
    "_state_legend_action": true,
    "_step_action": false,
    "_step_change_action": false,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -2325,6 +2336,7 @@
    "_state_legend_action": true,
    "_step_action": true,
    "_step_change_action": true,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": true,
@@ -2513,6 +2525,7 @@
    "_state_legend_action": true,
    "_step_action": false,
    "_step_change_action": false,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -3077,6 +3090,11 @@
       {
        "kind": "action",
        "large": true,
+       "text": "Continue"
+      },
+      {
+       "kind": "action",
+       "large": true,
        "text": "Next Time"
       },
       {
@@ -3093,6 +3111,11 @@
        "kind": "action",
        "large": false,
        "text": "Restart"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Stop"
       },
       {
        "kind": "action",

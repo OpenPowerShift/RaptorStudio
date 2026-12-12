@@ -894,6 +894,16 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="F6",
         enabled_when="can_simulate"),
     CommandSpec(
+        id="sim.step_continue",
+        attr="_step_continue_action",
+        text="Continue",
+        icon="continue_icon:go",
+        tooltip=(
+            "Continue at full speed until the block chosen in Pause when "
+            "fails enters Repairing (or the run ends)"),
+        handler="_on_step_continue",
+        enabled_when="can_continue_step"),
+    CommandSpec(
         id="sim.step_next_time",
         attr="_step_next_time_action",
         text="Next Time",
@@ -1092,6 +1102,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_stop_run_action",
         text="Stop",
         icon="_stop_sq:stop",
+        tooltip=("Stop the current run. During Debug ▸ Continue, pause the "
+                 "stepped session after the current event"),
         handler="_stop_bg_run",
         enabled_when="run_active"),
     CommandSpec(
@@ -1830,10 +1842,12 @@ LAYOUT: tuple[Page, ...] = (
     # cross between two. (Raptor 7 keeps its Failure Effects view a
     # sibling of the Simulation view, not a step removed from it.)
     _p("Debug", "_debug_page_index",
-       Group("Step", (Btn("sim.step", True), Btn("sim.step_next_time", True),
+       Group("Step", (Btn("sim.step", True), Btn("sim.step_continue", True),
+                      Btn("sim.step_next_time", True),
                       Btn("sim.step_finish", True),
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
-                      Btn("sim.terminate"), Btn("view.focus_event")),
+                      Btn("sim.stop_run"), Btn("sim.terminate"),
+                      Btn("view.focus_event")),
              priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).

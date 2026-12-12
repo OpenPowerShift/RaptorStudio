@@ -3387,5 +3387,15 @@
   "PDF manual not found": "PDF マニュアルが見つかりません",
   "The PDF manual is not installed with this copy of RAPTOR Studio.\n\nDownload the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.": "この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。\n\nドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。",
   "While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、状態色の凡例がキャンバスの下端に沿って左から表示されます。凡例がミニマップに重なる位置にあるとき、ミニマップは上に移動して凡例を避けます。",
-  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。"
+  "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.": "デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。",
+  "Continue": "続行",
+  "choose a block in Pause when fails first": "先に「故障時に一時停止」でブロックを選択してください",
+  "Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early": "ブレークポイント：続行、ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません",
+  "Stop requested — pausing Continue after the current event…": "停止を要求しました — 現在のイベントの後に続行を一時停止します…",
+  "Continue Failed": "続行に失敗しました",
+  "Continue failed — see the message above": "続行に失敗しました — 上記のメッセージを確認してください",
+  "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します",
+  "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します",
+  "Stopping Continue — pausing before close…": "続行を停止しています — 閉じる前に一時停止します…",
+  "Continue discarded — the model changed": "続行を破棄しました — モデルが変更されました"
 }

@@ -86,6 +86,11 @@ class AppState:
     fev_phased: bool = False
     #: A stepped session is open and a later run is left to jump to.
     step_next_run: bool = False
+    #: A block is chosen in Debug > Pause when fails: Continue has a target.
+    breakpoint_selected: bool = False
+    #: Continue is running a stepped session at full speed until the
+    #: breakpoint fires or the run ends.
+    continuing: bool = False
     #: The background run is on several cores: trials go in batches, so a
     #: single trial cannot be skipped (Jump).
     bg_parallel: bool = False
@@ -130,6 +135,9 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # that begins or advances a simulation. Needs a valid model and NO run
     # already in progress.
     "can_simulate": _can_simulate,
+    # Continue needs a target: without a breakpoint it would be a second
+    # Finish. It runs only while idle, like Step.
+    "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
     # Start a NEW batch while a stepped session is open. Step/Next Time
     # stay available to advance that session; Run/Sweep/Compare would
     # silently discard it.
@@ -155,7 +163,7 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     "live_session": lambda s: s.model_open and s.stepping,
     # Jump: the next run of a stepped session, or skip a run of a background batch.
     "jump_available": lambda s: ((s.run == "background" and not s.bg_parallel)
-                                 or s.step_next_run),
+                                 or (s.step_next_run and not s.continuing)),
     # Align needs something to align WITH: two or more movable items.
     "can_align": lambda s: s.model_open and s.selected_movable >= 2,
     "has_selection": lambda s: s.model_open and s.selected_elements >= 1,
@@ -252,6 +260,11 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         if not s.has_file else
         "the .rbd format cannot hold versions — Save As .rbds or .rbdz"),
     "can_simulate": _why_cannot_simulate,
+    "can_continue_step": lambda s: (
+        "Continue is already running — select Stop to pause it"
+        if s.continuing else
+        _why_cannot_simulate(s) if not _can_simulate(s) else
+        "choose a block in Pause when fails first"),
     "can_start_batch": lambda s: (
         _why_cannot_simulate(s) if not _can_simulate(s) else
         "a stepped session is open — Finish, Terminate or Restart it first"),
@@ -264,11 +277,19 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
     "can_close": lambda s: (
         "open or create a model first" if not s.model_open else
         "a run is in progress — stop it first"),
-    "stepping": "nothing is being stepped — press Step (Debug tab) first",
+    "stepping": lambda s: (
+        "Continue is running — select Stop to pause it"
+        if s.continuing else
+        "nothing is being stepped — press Step (Debug tab) first"),
     "live_session": "start a stepped simulation (Debug ▸ Step) to use the Live Log",
-    "background_run": "no run is in progress — press Run (with Animate off "
-                      "it runs in the background, where it can be paused)",
+    "background_run": lambda s: (
+        "Continue is running — select Stop to pause it"
+        if s.continuing else
+        "no run is in progress — press Run (with Animate off "
+        "it runs in the background, where it can be paused)"),
     "jump_available": lambda s: (
+        "Continue is running — select Stop to pause it"
+        if s.continuing else
         "this run is on several cores, which run trials in batches, so one "
         "trial can't be skipped — use Stop, or set Cores to 1"
         if s.run == "background" and s.bg_parallel else

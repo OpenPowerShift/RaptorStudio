@@ -1676,10 +1676,10 @@ xref:reference:ui-reference.adoc[Every ribbon control] page under *Debug*.
 This section explains the stepping loop.
 
 The **Debug** tab's **Step** group contains the buttons you use repeatedly in a
-loop: **Step** (F6), **Next Time** (Shift+F6), **Finish** (F8),
-**Terminate** (Shift+F5) and **Restart** (Ctrl+Shift+F5), plus a **More
-Steps** menu for the less common ways to advance (**Step to next change**
-is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count, run-to time,
+loop: **Step** (F6), **Continue**, **Next Time** (Shift+F6), **Finish** (F8),
+**Restart** (Ctrl+Shift+F5), **Stop**, **Terminate** (Shift+F5) and **Focus
+Event**, plus the **More Steps** menu for the less common ways to advance
+(**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count, run-to time,
 breakpoint block — are beside them in the Debug tab's **Step Settings**
 group: **Multi-step events**, **Run to** (in the model's display unit,
 for example *Run to (hours)*) and **Pause when fails**, the breakpoint
@@ -1689,7 +1689,11 @@ block. The More Steps items name the values they will use, for example
 Select **Step** to start an interactive single run: the first selection
 starts the run at t = 0; each later selection advances one event; the
 diagram re-colours live, and the status bar describes each step. **Next Time**
-advances every event at the current sim time in one click. **More
+advances every event at the current sim time in one click. **Continue**
+starts or resumes the stepped run and advances at full speed until the
+block chosen in **Pause when fails** enters Repairing, or the run ends;
+select **Stop** to pause it. **Continue** is unavailable while **Pause when
+fails** is *No breakpoint*. **More
 Steps** holds **Step to next change**, **Multi** (advance N events) and
 **Run to time**. The breakpoint
 stops stepping when the chosen block enters Repairing. **Restart**

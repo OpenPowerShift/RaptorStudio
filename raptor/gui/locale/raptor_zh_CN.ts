@@ -850,6 +850,14 @@
       <translation>将仿真推进一个事件 (F6) — 逐事件观察状态变化</translation>
     </message>
     <message>
+      <source>Continue</source>
+      <translation>继续</translation>
+    </message>
+    <message>
+      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
+      <translation>全速继续，直到“故障时暂停”中所选的块进入 Repairing（或运行结束）</translation>
+    </message>
+    <message>
       <source>Next Time</source>
       <translation>下一时刻</translation>
     </message>
@@ -988,6 +996,10 @@
     <message>
       <source>Stop</source>
       <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event</source>
+      <translation>停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话</translation>
     </message>
     <message>
       <source>Jump</source>
@@ -2023,6 +2035,10 @@
     <message>
       <source>Resume</source>
       <translation>继续</translation>
+    </message>
+    <message>
+      <source>Stop requested — pausing Continue after the current event…</source>
+      <translation>已请求停止 — 正在当前事件后暂停“继续”…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -6607,6 +6623,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>关闭前请等待导出完成</translation>
     </message>
     <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>正在停止“继续” — 关闭前暂停…</translation>
+    </message>
+    <message>
       <source>Simulation running</source>
       <translation>仿真正在运行</translation>
     </message>
@@ -7933,12 +7953,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>无断点</translation>
     </message>
     <message>
-      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>断点：“单步”、“下次时间”和“更多单步”在所选块发生故障（进入 Repairing）时立即停止。无断点：它们从不提前停止</translation>
+      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>断点：“继续”、“单步”、“下次时间”和“更多单步”在所选块发生故障（进入 Repairing）时立即停止。无断点：它们从不提前停止</translation>
     </message>
     <message>
-      <source>Pause when block fails</source>
-      <translation>块故障时暂停</translation>
+      <source>Pause when fails</source>
+      <translation>故障时暂停</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8075,10 +8095,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Multi-step events</source>
       <translation>多步事件</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障时暂停</translation>
     </message>
     <message>
       <source>Links</source>
@@ -8669,6 +8685,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Step Failed</source>
       <translation>单步失败</translation>
+    </message>
+    <message>
+      <source>Continue Failed</source>
+      <translation>继续失败</translation>
+    </message>
+    <message>
+      <source>Continue discarded — the model changed</source>
+      <translation>“继续”已丢弃 — 模型已更改</translation>
+    </message>
+    <message>
+      <source>Continue failed — see the message above</source>
+      <translation>继续失败 — 请查看上方的消息</translation>
     </message>
     <message>
       <source>Jump Failed</source>

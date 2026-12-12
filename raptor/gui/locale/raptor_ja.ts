@@ -850,6 +850,14 @@
       <translation>シミュレーションを 1 イベント進めます (F6)。状態がイベントごとに変化する様子を確認できます</translation>
     </message>
     <message>
+      <source>Continue</source>
+      <translation>続行</translation>
+    </message>
+    <message>
+      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
+      <translation>「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します</translation>
+    </message>
+    <message>
       <source>Next Time</source>
       <translation>次の時刻</translation>
     </message>
@@ -988,6 +996,10 @@
     <message>
       <source>Stop</source>
       <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event</source>
+      <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
       <source>Jump</source>
@@ -2023,6 +2035,10 @@
     <message>
       <source>Resume</source>
       <translation>再開</translation>
+    </message>
+    <message>
+      <source>Stop requested — pausing Continue after the current event…</source>
+      <translation>停止を要求しました — 現在のイベントの後に続行を一時停止します…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -6607,6 +6623,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>閉じる前にエクスポートの完了を待ってください</translation>
     </message>
     <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>続行を停止しています — 閉じる前に一時停止します…</translation>
+    </message>
+    <message>
       <source>Simulation running</source>
       <translation>シミュレーション実行中</translation>
     </message>
@@ -7935,12 +7955,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>ブレークポイントなし</translation>
     </message>
     <message>
-      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>ブレークポイント：ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
+      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>ブレークポイント：続行、ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
     </message>
     <message>
-      <source>Pause when block fails</source>
-      <translation>ブロック故障時に一時停止</translation>
+      <source>Pause when fails</source>
+      <translation>故障時に一時停止</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8077,10 +8097,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Multi-step events</source>
       <translation>複数ステップのイベント</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障時に一時停止</translation>
     </message>
     <message>
       <source>Links</source>
@@ -8671,6 +8687,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Step Failed</source>
       <translation>ステップ失敗</translation>
+    </message>
+    <message>
+      <source>Continue Failed</source>
+      <translation>続行に失敗しました</translation>
+    </message>
+    <message>
+      <source>Continue discarded — the model changed</source>
+      <translation>続行を破棄しました — モデルが変更されました</translation>
+    </message>
+    <message>
+      <source>Continue failed — see the message above</source>
+      <translation>続行に失敗しました — 上記のメッセージを確認してください</translation>
     </message>
     <message>
       <source>Jump Failed</source>
