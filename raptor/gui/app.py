@@ -239,12 +239,17 @@ class _VersionAction(argparse.Action):
                  namespace: argparse.Namespace, values: object,
                  option_string: str | None = None) -> None:
         text = f"RAPTOR Studio {__version__}"
+        # Write the file first: a broken console/pipe must not deny CI the
+        # one channel a windowed Windows build can use.
+        target = os.environ.get("RAPTOR_VERSION_FILE")
+        if target:
+            try:
+                Path(target).write_text(text + "\n", encoding="utf-8")
+            except OSError:
+                pass
         _attach_parent_console()
         if sys.stdout is not None:
             print(text)
-        target = os.environ.get("RAPTOR_VERSION_FILE")
-        if target:
-            Path(target).write_text(text + "\n", encoding="utf-8")
         parser.exit()
 
 
