@@ -841,7 +841,7 @@ def _build_stylesheet(c: dict) -> str:
         background: {_rgba(c['accent'], 0.12)};
     }}
     /* The narrow-window placement: a floating pill at the canvas's
-       bottom-left, so the status bar keeps its result readouts. */
+       top-right, so the status bar keeps its result readouts. */
     QToolButton#CanvasZoomChip {{
         padding: 2px 6px;
         font-weight: 600;

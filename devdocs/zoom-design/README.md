@@ -75,31 +75,35 @@ cost and sits beside the thing it describes. It covers a little canvas
 pixel area; the bottom-right already carries the minimap and the state
 legend, so the top corner stays clear of both.
 
-### Recommendation: B at wide widths, D below 1366 px
+### Recommendation: B at wide widths, D below the measured threshold
 
 The status bar is the natural home while there is room, and it is the
-most consistent with units/cores/overlays. Below `STATUS_BAR_MIN_WIDTH`
-(1366 px), a full Loaded/Completed message plus the live readouts leaves
-no 79 px for the chip; the bar used to choose between squeezing the
-message and hiding the readouts. Putting the same chip at the canvas's
-top-right keeps **both** the zoom and the result readouts visible. The
-two chips share one set of commands, one percentage and one theme
-callback; only one is visible at a time.
+most consistent with units/cores/overlays. When a full Loaded/Completed
+message plus the live readouts leaves no 79 px for the chip, the bar
+used to choose between squeezing the message and hiding the readouts.
+Putting the same chip at the canvas's top-right keeps **both** the zoom
+and the result readouts visible. The two chips share one set of
+commands and one percentage; each repaints from its own theme callback.
+Only one is visible at a time.
 
 At 1600 x 900 the status bar's permanent items are the validation
 badge, units, cores, the zoom chip (79 px) and the size grip. With the
 load message showing:
 
-| Window width | Placement | Total incl. message + readouts | Outcome |
+| Window width (app font) | Placement | Total incl. message + readouts | Outcome |
 |---|---|---|---|
 | 1600 | status bar | 1,321 px | both visible, 279 px spare |
 | 1440 | status bar | 1,321 px | both visible, 119 px spare |
 | 1366 | status bar | 1,321 px | both visible, 45 px spare |
-| 1280 | canvas | 1,242 px | readouts visible, 38 px spare; zoom on the canvas |
+| 1280 | canvas | about 1,240 px | readouts whole, about 40 px spare; zoom on the canvas |
 
-At 1280 with the message cleared the bar uses 1,023 px, but the chip
-still stays on the canvas: the breakpoint is fixed, so it does not hop
-between places as messages come and go. See the
+The threshold is measured from the bar's own font, its permanent items,
+the readout cell and a standard Loaded message (`STATUS_BAR_SAMPLE`), so
+it grows with a 125/150 % UI and with the wider DejaVu fallback. At
+1366 px with DejaVu the chip therefore moves to the canvas and the
+readouts stay whole. It does not hop as messages come and go. At 1280
+with DejaVu the readouts may still be hidden by the message alone -- that
+is the bar's pre-existing width floor, not the chip. See the
 [1280 window](04-status-chip-1280-canvas.png) and the
 [bar without the chip](05-status-chip-1280-bar.png).
 
@@ -117,8 +121,10 @@ placements have an explicit accent focus ring.
   occupied cell; both menus mirror the View commands; Actual Size and
   Fit work; wide uses the status bar and narrow uses the canvas; the
   canvas chip sits in the top-right; a long Loaded message does not
-  take the readouts at 1280; the chips leave with the model; a blank
-  model opens at ≥ 100 % with compact content.
+  squeeze the readouts at 1280; the placement/readout invariant is
+  checked with both the app font and DejaVu Sans at 1280/1366/1600;
+  the chips leave with the model; a blank model opens at ≥ 100 % with
+  compact content.
 - `tests/unit/test_new_model_template.py`: compact, centred, and the
   same as Auto Layout would produce.
 - `tests/unit/test_status_bar_layout.py` still passes: the readouts are

@@ -146,12 +146,15 @@ class FindZoomMixin(_Base):
 
     def _set_zoom_to(self, percent: int) -> None:
         """Apply an absolute zoom, clamped like every other zoom path."""
+        from raptor.gui import i18n
         v = self._diagram_dock.view
         if v.set_zoom_percent(float(percent)):
-            self._statusbar.showMessage(
-                f"Zoom set to {v.zoom_percent()}%", 4000)
+            self._statusbar.showMessage(i18n.tr(
+                "Zoom set to %1%").replace("%1", str(v.zoom_percent())), 4000)
 
-    def _build_zoom_menu(self, chip) -> None:
+    def _build_zoom_menu(
+            self,
+            chip: raptor.gui.ui.zoom_chip.ZoomChip | None) -> None:
         """Give a zoom chip the same controls as the View ribbon's Zoom
         group, so the reading is also the place to change it."""
         if chip is None:

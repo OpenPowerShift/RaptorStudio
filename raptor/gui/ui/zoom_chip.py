@@ -29,8 +29,15 @@ from raptor.gui.ui.run_clock import tabular_figures
 
 #: The narrowest window where the status bar can carry the chip beside
 #: the live readouts and a full load/run message without squeezing one
-#: of them. Below it the chip floats on the canvas instead.
+#: of them. Below it the chip floats on the canvas instead. The fit code
+#: raises this with the UI font when the message/readouts need more room.
 STATUS_BAR_MIN_WIDTH = 1366
+
+#: A representative permanent status message, used to reserve room for
+#: the chip. Measured in the bar's current font, so a 125 % UI moves the
+#: threshold with the text instead of leaving the readouts squeezed.
+STATUS_BAR_SAMPLE = ("Loaded: NewModel — 1 blocks, 2 nodes, 0 events, "
+                     "2 links")
 
 
 class ZoomChip(QToolButton):

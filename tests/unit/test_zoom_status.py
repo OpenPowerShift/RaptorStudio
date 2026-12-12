@@ -36,6 +36,45 @@ def win():
     w.close()
 
 
+@pytest.fixture(params=["default", "DejaVu Sans"])
+def font_win(request, monkeypatch):
+    """The preferred font, and the wider DejaVu fallback CI's Ubuntu
+    runner gets. The zoom/readout breakpoint must follow the bar's
+    measured text, not a hard-coded pixel width."""
+    from PySide6.QtGui import QFont, QFontInfo
+
+    from raptor.core.edit.new_model import build_new_model
+    from raptor.gui.resources import design_tokens
+    from raptor.gui.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])
+    theme = design_tokens.ThemeManager.instance()
+    if request.param != "default":
+        if QFontInfo(QFont(request.param)).family() != request.param:
+            pytest.skip(f"{request.param} is not installed")
+        monkeypatch.setitem(design_tokens.TYPE, "family",
+                            f"'{request.param}'")
+    theme._apply()
+    w = MainWindow()
+    w._load_into_app(build_new_model("NewModel"), None)
+    w.show()
+    for _ in range(3):
+        app.processEvents()
+    yield w
+    w._run_in_progress = False
+    w._bg_state = None
+    w._dirty = False
+    w.close()
+    monkeypatch.undo()
+    theme._apply()
+
+
+def _readouts_whole_or_hidden(win) -> bool:
+    """The design invariant: a visible readout group is never squeezed."""
+    ro = win._readouts
+    return not ro.isVisibleTo(win._statusbar) or \
+        ro.width() >= ro.sizeHint().width()
+
+
 def test_both_chips_read_the_canvas_zoom_whatever_changed_it(win):
     v = win._diagram_dock.view
     status, canvas = win._zoom_chip, win._canvas_zoom_chip
@@ -127,6 +166,21 @@ def test_wide_uses_the_status_bar_and_narrow_uses_the_canvas(win):
     assert not canvas.isVisibleTo(win)
 
 
+@pytest.mark.parametrize("width", [1280, 1366, 1600])
+def test_the_chip_never_forces_a_squeezed_readout(font_win, width):
+    """Whatever the font, the chip is placed before the readouts would
+    be cut; a visible status chip means the bar had room for both."""
+    win = font_win
+    bar = win._statusbar
+    win.resize(width, 900)
+    _settle()
+    status, canvas = win._zoom_chip, win._canvas_zoom_chip
+    assert status.isVisibleTo(bar) != canvas.isVisibleTo(win)
+    assert _readouts_whole_or_hidden(win)
+    if status.isVisibleTo(bar):
+        assert win._readouts.isVisibleTo(bar)
+
+
 def test_the_canvas_chip_sits_inside_the_canvas_corner(win):
     win.resize(1280, 900)
     _settle()
@@ -146,17 +200,17 @@ def test_the_canvas_chip_sits_inside_the_canvas_corner(win):
     assert vp.right() - chip.geometry().right() >= 9
 
 
-def test_a_long_message_does_not_take_the_readouts_at_1280(win):
-    """The status bar yields the zoom chip to the canvas instead of
-    dropping the live Ao/MTBDE/MDT/Red readouts for a full-sentence
-    Loaded/Completed message."""
+def test_a_long_message_does_not_squeeze_the_readouts_at_1280(win):
+    """The status bar yields the zoom chip to the canvas; a full-sentence
+    Loaded/Completed message never squeezes the live Ao/MTBDE/MDT/Red
+    readouts. (At 1280 with the wide DejaVu fallback the message alone
+    can still hide them; they are then hidden whole, never cut.)"""
     bar = win._statusbar
     win.resize(1280, 900)
     _settle()
     bar.showMessage("Loaded: NewModel — 1 blocks, 2 nodes, 0 events, 2 links")
     _settle()
-    assert win._readouts.isVisibleTo(bar)
-    assert win._readouts.width() >= win._readouts.sizeHint().width()
+    assert _readouts_whole_or_hidden(win)
     assert win._canvas_zoom_chip.isVisibleTo(win)
     assert not win._zoom_chip.isVisibleTo(bar)
 

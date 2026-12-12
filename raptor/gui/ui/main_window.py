@@ -2185,7 +2185,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._statusbar.addPermanentWidget(self._cores_chip)
         # Canvas zoom, beside the other view state. At narrow widths the
         # status bar yields to the result readouts and the same chip
-        # floats at the canvas's bottom-left instead; both are hidden
+        # floats at the canvas's top-right instead; both are hidden
         # until a model is open and follow the canvas's `zoom_changed`.
         from raptor.gui.ui.zoom_chip import ZoomChip
         self._zoom_chip = ZoomChip()

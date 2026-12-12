@@ -119,7 +119,7 @@ def actual_size_icon(colour: str) -> QIcon:
     """A ``1:1`` glyph: draw the model at its native scale."""
     def draw(p: QPainter, c: QColor):
         font = QFont()
-        font.setPixelSize(22)
+        font.setPixelSize(28)
         font.setBold(True)
         p.setFont(font)
         p.setPen(c)
