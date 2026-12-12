@@ -32,7 +32,7 @@ def win(qapp):
     w._dirty = False
     qapp.processEvents()
     yield w
-    w._leave_fev()
+    w._invalidate_step_session()
     w._dirty = False
     w.close()
 
@@ -168,12 +168,41 @@ def test_it_opens_without_a_run_and_closes(win):
     assert win._fev is not None and win._fev.phase_number == 1
     assert win._fev_erase_all_action.isEnabled()
     assert win._fev_phase_next_action.isEnabled()
-    # A new run remains available from FEV; MainWindow leaves FEV first.
+    # A new run or step remains available from FEV; MainWindow leaves FEV
+    # first.
     assert win._run_action.isEnabled()
+    assert win._step_action.isEnabled()
     assert "Failure Effects View is open" not in win._run_action.toolTip()
     win._fev_view_action.setChecked(False)
     assert win._fev is None
     assert win._run_action.isEnabled()
+
+
+def test_starting_a_step_leaves_fev(win):
+    """Step starts a simulation, so it closes Failure Effects View first.
+
+    Leaving both modes open let the step's live colours repaint the canvas
+    while the FEV toggle and panel still showed the old hand-set state."""
+    win._fev_view_action.setChecked(True)
+    assert win._fev is not None
+    win._step_action.trigger()
+    assert win._fev is None
+    assert not win._fev_view_action.isChecked()
+    assert not win._fev_inspector_dock.isVisible()
+    assert not win._diagram_dock.view._fev_view_open
+    assert win._diagram_dock.view._fev_armed_mode is None
+    assert win._step_session is not None
+    assert not win._run_action.isEnabled()
+    assert win._step_finish_action.isEnabled()
+
+
+def test_next_time_also_leaves_fev(win):
+    """The other step commands start a session through the same builder."""
+    win._fev_view_action.setChecked(True)
+    assert win._fev is not None
+    win._step_next_time_action.trigger()
+    assert win._fev is None
+    assert win._step_session is not None
 
 
 def test_the_entry_progress_bar_reports_determinate_work(win, monkeypatch):

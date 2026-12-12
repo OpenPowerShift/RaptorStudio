@@ -3,7 +3,7 @@
 
 *Time: about 30 minutes.*
 *New ideas: the stepped run, breakpoints, Run To, forcing failures
-on a paused simulation.*
+in Failure Effects View.*
 
 === You will learn
 
@@ -135,7 +135,7 @@ over, so the system stays up, but the badge turns yellow: the bakery
 works, with no spare oven left. *Effects* shows the degraded node.
 
 A stepped run in progress is discarded when you open the view (it asks
-first), and Run and Step are greyed out until you leave it.
+first). Starting a run, or any step command, leaves the view automatically.
 
 To end a stepped run, press **Finish**. The session completes the run — remaining
 events, closing bookkeeping — and then every later run the model is set
@@ -225,7 +225,7 @@ are exactly what got summarised away.
   diagram and narrating in the status bar — the event log, live.
 * Multi, Run To, and breakpoints let you jump to the interesting
   part of a mission instead of stepping through years of quiet.
-* Fail and Repair force transitions on a paused model —
+* Fail and Repair force transitions in Failure Effects View —
   cause-and-effect experiments with the dice removed.
 * Finish turns the stepped session into ordinary reports; sessions are
   single-use, and the replay matches the batch run for run. Jump moves
