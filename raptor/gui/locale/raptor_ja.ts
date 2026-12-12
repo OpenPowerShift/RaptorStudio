@@ -3181,10 +3181,6 @@
       <translation>全体を合わせる</translation>
     </message>
     <message>
-      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
-      <translation>ドラッグで図をパンし、クリックでジャンプ、ホイールでスクロールします</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>モデルが開かれていません。</translation>
     </message>
@@ -3331,6 +3327,10 @@
     <message>
       <source>Edit Text…</source>
       <translation>テキストを編集…</translation>
+    </message>
+    <message>
+      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
+      <translation>ドラッグで図をパンし、クリックでジャンプ、ホイールでスクロールします</translation>
     </message>
     <message>
       <source>Move routing point</source>

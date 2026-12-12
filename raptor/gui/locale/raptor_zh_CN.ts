@@ -3181,10 +3181,6 @@
       <translation>全部适应</translation>
     </message>
     <message>
-      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
-      <translation>拖动可平移图，单击可跳转，滚轮可滚动</translation>
-    </message>
-    <message>
       <source>No model open.</source>
       <translation>未打开模型。</translation>
     </message>
@@ -3331,6 +3327,10 @@
     <message>
       <source>Edit Text…</source>
       <translation>编辑文本…</translation>
+    </message>
+    <message>
+      <source>Drag to pan the diagram, click to jump, wheel to scroll</source>
+      <translation>拖动可平移图，单击可跳转，滚轮可滚动</translation>
     </message>
     <message>
       <source>Move routing point</source>
