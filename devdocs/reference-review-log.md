@@ -9,6 +9,7 @@ when both reviewers have seen the final text.
 | --- | --- | --- | --- |
 | `docs/help.adoc` | approved 2026-12-12 | approved 2026-12-12 | 5 technical blockers, 14 English blockers, all applied |
 | `docs/dialogs.adoc` | approved 2026-12-12 (four groups) | approved 2026-12-12 (both halves) | 32 technical blockers, 60+ English blockers, all applied |
+| `docs/dialogs.adoc` — Run a command | approved 2026-12-13 | approved 2026-12-13 | Grouped empty state; all technical and English findings applied |
 | `docs/panels.adoc` | approved 2026-12-12 | approved 2026-12-12 | 32 technical blockers, 37 English blockers, all applied |
 | `docs/manual.adoc` | approved 2026-12-12 | approved 2026-12-12 | Restructured; dialog sections moved |
 | `docs/ui-reference.adoc` | approved 2026-12-12 | approved 2026-12-12 | Wrapper page; generated partial drift-tested |
