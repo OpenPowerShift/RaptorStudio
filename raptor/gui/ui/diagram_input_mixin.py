@@ -50,28 +50,37 @@ class InputMixin(_Base):
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy).
         _anno_items: Any
+        _band_anchor: Any
+        _drag_armed: Any
+        _drag_last_delta: Any
+        _drag_primary: Any
+        _drag_primary_start: Any
+        _drag_start: Any
+        _fine_drag: Any
+        _grip_press: Any
+        _inspected: Any
+        _locked_hinted: Any
+        _locked_press: Any
+        _pan_anchor: Any
+        _press_positions: Any
+        _press_viewport_pos: Any
         _anchor_pick_for: Any
         _scene: Any
-        _anno_state: Any
         _arrow_from: Any
         _arrow_ghost: Any
         _block_items: Any
         _connect_ghost: Any
         _delete_armed: Any
-        _drop_target_hier: Any
         _event_items: Any
         _fev_armed_mode: Any
         _fev_view_open: Any
-        _fine_snap: Any
         _hier_items: Any
         _node_items: Any
         _shape_anno_from: Any
         _shape_anno_ghost: Any
         _snap_state: Any
         _stack: Any
-        _suppress_key_tips: Any
         fev_target_clicked: Any
-        route_grip_by_entry: Any
         structural_about_to_change: Any
 
         @property
@@ -82,6 +91,11 @@ class InputMixin(_Base):
         def tool_mode(self, value: str) -> None: ...
 
         def _apply_tool_cursor(self) -> Any: ...
+        def _anno_state(self, aid: int) -> dict | None: ...
+        def _drop_target_hier(self, moves: Any) -> int | None: ...
+        def _fine_snap(self, fine: bool) -> Any: ...
+        def _suppress_key_tips(self) -> None: ...
+        def route_grip_by_entry(self, entry_id: int) -> Any: ...
         def cancel_anchor_pick(self, message: Any = ...) -> Any: ...
         def cancel_dependency_pick(self, message: Any = ...) -> Any: ...
         def _clear_link_insert_hover(self) -> Any: ...
