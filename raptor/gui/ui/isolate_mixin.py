@@ -68,6 +68,8 @@ class IsolateDialog(QDialog):
         self.open_after.setChecked(True)
         lay.addWidget(self.open_after)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, box)
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)
         lay.addWidget(box)

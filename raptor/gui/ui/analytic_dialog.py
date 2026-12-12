@@ -561,6 +561,8 @@ class AnalyticDialog(QDialog):
         close = QPushButton("Close")
         close.setAutoDefault(False)
         close.clicked.connect(self.close)
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, footer)
         footer.addWidget(self._copy)
         footer.addWidget(self._export)
         footer.addWidget(close)

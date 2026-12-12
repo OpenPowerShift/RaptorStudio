@@ -1,45 +1,26 @@
-"""The Help button on the model's table dialogs, and where each one opens.
+"""The Help button on a dialog, and where it opens.
 
-Every table dialog (Spare Pools, Resources, Triggers, Phases, Rates,
-Project Health, New block (Block Defaults), Preferences, ...) carries the same Help
-button. It opens the bundled documentation in the in-app help viewer at the
-section that covers the dialog; a dialog with no entry here falls back to
-F1 context help (the reference manual).
+Every dialog that asks for model data carries the same Help button. It opens
+the bundled documentation at the section that covers the dialog. The target
+comes from `context_help`, the same registry F1 uses, so a dialog cannot
+open a different section from the one F1 opens.
+
+A dialog with no entry falls back to F1's resolution by title and class, then
+to the Help overview. New dialogs should get an entry in `context_help`
+rather than a private mapping here.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtWidgets import QPushButton, QWidget
+from PySide6.QtWidgets import (
+    QDialogButtonBox,
+    QLayout,
+    QPushButton,
+    QWidget,
+)
 
-from raptor.gui.ui import help_targets
-
-#: Dialog window title -> (bundled doc, anchor). Titles, because a dialog
-#: is already found by its title for F1 (`HelpMixin._open_context_help`).
-#: The manual's `_reliability_data` / `_bulk_edit` ids are its generated
-#: ribbon reference (one line per Data-tab command): Rates and Project
-#: Health have no section of their own yet.
-DIALOG_HELP: dict[str, tuple[str, str]] = {
-    "Preferences": (help_targets.MANUAL, "preferences"),
-    "Project Settings": (help_targets.MANUAL, "system-settings"),
-    "New block: failure, repair and sparing": (help_targets.MANUAL, "block-defaults"),
-    "Mass Edit": (help_targets.MANUAL, "mass-edit"),
-    "Spare Pools": (help_targets.SPARING, ""),
-    "Resource Pools": (help_targets.CREWS, ""),
-    "Triggers": (help_targets.PREVENTIVE, ""),
-    "Phases": (help_targets.PHASING, ""),
-    "Rates": (help_targets.MANUAL, "_reliability_data"),
-    "Project Health": (help_targets.MANUAL, "_bulk_edit"),
-}
-
-
-def help_target(title: str) -> tuple[str, str] | None:
-    """(doc, anchor) for a dialog titled *title*, or None. A title with a
-    detail after a dash ("Mass Edit — 3 blocks", "Rates — Use a Saved
-    Rate") is looked up by the part before it."""
-    title = (title or "").strip()
-    return DIALOG_HELP.get(title) or DIALOG_HELP.get(
-        title.split(" — ", 1)[0].strip())
+from raptor.gui.ui import context_help
 
 
 def _host(dlg: QWidget) -> Any:
@@ -54,11 +35,11 @@ def _host(dlg: QWidget) -> Any:
 
 
 def open_dialog_help(dlg: QWidget) -> None:
-    """Open the documentation section for *dlg* (see `DIALOG_HELP`)."""
+    """Open the documentation section for *dlg* (see `context_help`)."""
     host = _host(dlg)
     if host is None:
         return
-    target = help_target(dlg.windowTitle())
+    target = context_help.resolve_dialog(dlg)
     if target is not None:
         host._open_doc(*target)
         return
@@ -68,10 +49,27 @@ def open_dialog_help(dlg: QWidget) -> None:
 
 def help_button(dlg: QWidget) -> QPushButton:
     """A "Help" button that opens *dlg*'s documentation section."""
+    from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
+    ensure_context_help_shortcut(dlg)
     button = QPushButton("Help")
     button.setObjectName("DialogHelpButton")
-    button.setToolTip("Open the help for this dialog")
+    button.setToolTip("Open the help for this dialog (F1 does the same)")
     # Never the dialog's default: Enter must not open the help viewer.
     button.setAutoDefault(False)
     button.clicked.connect(lambda: open_dialog_help(dlg))
+    return button
+
+
+def add_help_button(dlg: QWidget, layout: QLayout) -> QPushButton:
+    """Add the standard Help button to a horizontal button row or form."""
+    button = help_button(dlg)
+    layout.addWidget(button)
+    return button
+
+
+def add_help_to_box(
+        dlg: QWidget, box: QDialogButtonBox) -> QPushButton:
+    """Add the standard Help button to a QDialogButtonBox."""
+    button = help_button(dlg)
+    box.addButton(button, QDialogButtonBox.ButtonRole.HelpRole)
     return button

@@ -36,6 +36,8 @@ The reference manual explains every control, dialog and field. The
 formulas page gives every metric the engine reports.
 
 * xref:reference:index.adoc[Reference]
+* xref:reference:dialogs.adoc[Dialog reference]
+* xref:reference:panels.adoc[Panel reference]
 * xref:reference:manual.adoc[Reference Manual]
 * xref:formulas:formulas.adoc[Formulas]
 
@@ -77,12 +79,13 @@ Raptor 7 procedure each part reproduces.
 
 == What is in this documentation
 
-* **User Guide** — _Break It Before It Breaks_, 26 chapters from a
-  three-block lantern to a phased airliner flight. Every chapter has a
+* **User Guide** — _Break It Before It Breaks_, 28 chapters from a
+  five-part river gauge to a phased airliner flight. Every chapter has a
   companion `.rbds` model you can download and open.
-* **Reference** — the field-by-field reference manual, the Advisor rule
-  catalogue, keyboard shortcuts, accessibility, localisation, tags,
-  version history and the other application surfaces.
+* **Reference** — the dialog and panel references, the field-by-field
+  reference manual, the Advisor rule catalogue, keyboard shortcuts,
+  accessibility, localisation, tags, version history and the other
+  application surfaces.
 * **Formulas** — every metric the engine reports, the importance measures
   and the distribution table as equations.
 * **MCP server** — install, client setup, concepts, task recipes and the

@@ -658,6 +658,8 @@ class PhasingDialog(QDialog):
         form.addRow(err)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(dlg, buttons)
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         form.addRow(buttons)

@@ -187,6 +187,8 @@ def _prompt_export_options(win, title: str) -> dict | None:
     outer.addWidget(orient_box)
 
     buttons = QHBoxLayout()
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     ok = QPushButton("OK")
     cancel = QPushButton("Cancel")
     ok.clicked.connect(dlg.accept)

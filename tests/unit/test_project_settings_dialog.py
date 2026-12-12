@@ -134,7 +134,7 @@ def test_help_opens_the_project_settings_section(win, monkeypatch):
                         if b.text() == "Help")
         help_btn.click()
     _run_dialog(monkeypatch, win, press_help, QDialog.DialogCode.Rejected)
-    assert opened == [(help_targets.MANUAL, "system-settings")]
+    assert opened == [(help_targets.DIALOGS, "dialog-project-settings")]
 
 
 def test_cancel_discards_every_change(win, monkeypatch):

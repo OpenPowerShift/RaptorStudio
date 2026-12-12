@@ -15,6 +15,7 @@ where the application and tests already read it:
 | --- | --- | --- |
 | `new_docs/chapters/*.adoc` | `user-guide-start`, `user-guide-modelling`, `user-guide-operations`, `user-guide-analysis`, `user-guide-appendices` | 26 tutorial chapters and 3 appendices |
 | `docs/manual.adoc`, `docs/advisor.adoc` | `reference` | reference manual and Advisor catalogue |
+| `docs/help.adoc`, `docs/dialogs.adoc`, `docs/panels.adoc`, `docs/ui-reference.adoc` | `reference` | getting help, dialog and panel references, generated ribbon control list |
 | `docs/*.md` (accessibility, shortcuts, formats, MCP, ...) | `reference`, `mcp`, `formats`, `analytical`, `development` | hand-written guides |
 | `docs/engine-design/*.adoc` | `engine` | engine design pages |
 | `docs/formulas.adoc` | `formulas` | formulas quick reference |

@@ -164,6 +164,8 @@ def open_empirical_dialog(parent, values: list[float],
 
     buttons = QHBoxLayout()
     buttons.setSpacing(8)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     ok_b = QPushButton("OK")
     widgets["ok_b"] = ok_b
     cancel_b = QPushButton("Cancel")

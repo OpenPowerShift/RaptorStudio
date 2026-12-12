@@ -3361,8 +3361,8 @@
       <translation>ヘルプ</translation>
     </message>
     <message>
-      <source>Open the help for this dialog</source>
-      <translation>このダイアログのヘルプを開く</translation>
+      <source>Open the help for this dialog (F1 does the same)</source>
+      <translation>このダイアログのヘルプを開く（F1 も同じ）</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -4945,16 +4945,8 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>KEYBOARD_SHORTCUTS.md が見つかりません</translation>
     </message>
     <message>
-      <source>Help bundle not found</source>
-      <translation>ヘルプバンドルが見つかりません</translation>
-    </message>
-    <message>
-      <source>The offline Antora Help bundle is not installed.
-
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
-      <translation>オフラインの Antora ヘルプバンドルがインストールされていません。
-
-リポジトリのチェックアウトから `python tools/setup_help.py` を実行してください（または docs-site/ で `npm run build:app`）。それ以外の場合は、help-site.zip を含むパッケージから RAPTOR Studio を再インストールしてください。</translation>
+      <source>Help page not found</source>
+      <translation>ヘルプページが見つかりません</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>

@@ -1,0 +1,2696 @@
+= Dialog reference
+:toc: left
+:toclevels: 3
+
+This page describes every dialog in RAPTOR Studio, field by field. Each
+section says how to open the dialog, what every control does, what the
+buttons do, and what happens when the application refuses a value.
+
+A dialog that opens from a panel or the ribbon is listed under the part of
+the application it belongs to. The *Help* button in a dialog and the *F1*
+key open the same section.
+
+[[dialog-index]]
+== How to find a dialog
+
+The sections are grouped by the part of the window they belong to:
+
+* *Model data dialogs* — Project Settings, block defaults, Mass Edit,
+  Preferences, import, distributions, spare and resource pools, triggers,
+  phases and rates.
+* *File and project dialogs* — project health, share-safe copies,
+  differences, versions, save options, undo history, export, print,
+  single-point failures, domains, zoom and hierarchy extracts.
+* *Analysis dialogs* — What If, Sensitivity, the three optimisers,
+  Recommend, Trials to Precision, Analytical Analysis, Sweep, Compare and
+  All items.
+* *Selection and utility dialogs* — Paste Special, Select Elements,
+  duplicate and array, command search, find and replace, issues, chart
+  details and keyboard shortcuts.
+
+[TIP]
+====
+The quickest route is *F1*: press it with the dialog open and the matching
+section opens beside it. Most dialogs also have a *Help* button. Where one does not, *F1* opens the same section.
+====
+
+== Model data dialogs
+
+Most of these dialogs edit the model's own data: its settings, element
+defaults, distributions, pools, phases, and rates. Model changes are saved
+with the file, and most are one undo step. *Preferences* and *Block Defaults*
+change application settings instead, and an imported block library lasts only
+for the session.
+
+[[dialog-project-settings]]
+=== Project Settings
+
+
+*Model ▸ Model ▸ Project Settings* opens the settings that belong to the
+whole model. The Model Explorer's *Project Settings* entry opens the same
+dialog. The stop condition, run length, statistics start, and trials are shown
+read-only, because the Run panel is their only editor.
+
+==== Run settings
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Stop at* |read-only |The stop condition, for example "Time simulation — finish at the run length". Set in the Run panel.
+|*Run length* |read-only |The run length in the shown unit. The row is labelled *Count* for a failure or cycle simulation.
+|*Statistics start* |read-only |The time at which statistics gathering starts, in the shown unit.
+|*Trials* |read-only |The number of trials, with thousands separators.
+|*Open Run Panel* |button |Applies the changes made in this dialog, closes it, and opens the Run panel.
+|===
+
+==== Model
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Time units* |choice |The time-unit label for this model: seconds, minutes, hours, kilo-hrs, mega-hrs, giga-hrs, tera-hrs, days, months, years, cycles, units, miles, kilometers, parts per million (PPM), or parts per billion (PPB). You can type your own. It relabels values and never converts a stored number.
+|*System comment* |text |A free-text note stored in the model's `COMMENTS` section with `Type` set to `System`.
+|*Ignore start failures* |tick box |Stores the model's `IgnoreStartFail` flag. Off by default.
+|*Ignore negative-value warning* |tick box |Stores the model's `ShowNegErrMsg` flag. Off by default.
+|===
+
+==== System streams
+
+The streams are shared random-number sequences. Each letter's number picks
+which of Raptor 7's seeded streams it uses. Every element set to that letter
+draws from the stream in turn, so the elements share one sequence rather than
+the same values.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Stream A* |number and tick box |A stream number from 0 to 10,000, and an *antithetic* box.
+|*Stream B* |number and tick box |As *Stream A*.
+|*Stream C* |number and tick box |As *Stream A*.
+|*Stream D* |number and tick box |As *Stream A*.
+|*Stream E* |number and tick box |As *Stream A*.
+|*Stream F* |number and tick box |As *Stream A*.
+|*Stream G* |number and tick box |As *Stream A*.
+|*Stream H* |number and tick box |As *Stream A*.
+|*Stream I* |number and tick box |As *Stream A*.
+|*Stream J* |number and tick box |As *Stream A*.
+|*Stream Anc* |number and tick box |The ancillary stream, with the same number range and antithetic box.
+|===
+
+An *antithetic* stream draws 1 − u in place of each draw u, which mirrors
+each draw. It is stored as a negative stream number. Antithetic draws pair
+runs to reduce variance.
+
+*OK* applies every change as one undo step named `System settings`. *Cancel*
+discards the edits. *Help* opens this section.
+A comment-only edit is part of the same step, and *OK* with no change adds no
+undo step. The dialog reports `Project settings updated` in the status bar.
+
+With no model open, the command is disabled. If the model has no
+`SYSTEM_DATA` row, the dialog does not open. A blank *Time units* value keeps
+the current label. The stream numbers are limited to the spin-box range, and
+the antithetic box stores the sign.
+
+[NOTE]
+====
+The dialog reads and writes the model's `SYSTEM_DATA` row and the `System`
+row of `COMMENTS`. There is no *Apply*: *OK* is the only commit, and
+*Cancel* keeps nothing.
+====
+
+*See also:* <<dialog-preferences>>, xref:reference:panels.adoc#panel-run[Run panel].
+
+[[dialog-new-block]]
+=== New block: failure, repair and sparing
+
+
+*Data ▸ Bulk Edit ▸ Block Defaults…* opens the dialog titled *New block:
+failure, repair and sparing*. It sets the failure law, repair law and sparing
+type that every block you add to a model starts with.
+
+The dialog covers only those three things. A new block's preventive
+maintenance (PM), dependency, cost, and random-stream values come from the model's
+own template block row, not from here.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Block template* |choice |Starts from *Default* or from a block in the library imported with *Data ▸ Library ▸ Import Library*. Disabled, with the reason in its tooltip, until a library is imported. Choosing a template fills the failure and repair laws and parameters and leaves *Sparing* as it is.
+|*Failure distribution* |choice |The failure law for a new block. The list offers Raptor 7's laws and relabels the parameter rows for the chosen law.
+|*Failure Mean* |number |Parameter 1, labelled for the law: for example *Mean* for Exponential, *Shape* for Weibull or *N Trials* for Binomial.
+|*Failure Location* |number |Parameter 2, labelled for the law. Hidden when the law has no second parameter.
+|*Failure third parameter* |number |Parameter 3, labelled for the law. Hidden when the law has no third parameter.
+|*Failure Mean* read-out |read-only |The mean of the chosen failure law, in the model's unit. Shows `—` when the parameters have no mean.
+|*Failure Std Dev* read-out |read-only |The standard deviation of the chosen failure law. Shows `—` when it is undefined.
+|*Repair distribution* |choice |The repair law for a new block.
+|*Repair Mean* |number |Parameter 1, labelled for the repair law.
+|*Repair Location* |number |Parameter 2, labelled for the repair law. Hidden when the law has no second parameter.
+|*Repair third parameter* |number |Parameter 3, labelled for the repair law. Hidden when the law has no third parameter.
+|*Repair Mean* read-out |read-only |The mean of the chosen repair law.
+|*Repair Std Dev* read-out |read-only |The standard deviation of the chosen repair law.
+|*Sparing* |choice |The sparing type for a new block: *None*, *Infinite*, *Custom* or *Pooled*.
+|*Reset Defaults* |button |Returns every field to the factory values: Exponential failure with mean 100, Lognormal repair with mean 10 and standard deviation 2, and Infinite sparing. It also sets *Block template* back to *Default*.
+|*OK* |button |Saves the values and applies them to the next block you place.
+|*Cancel* |button |Closes the dialog and keeps the previous defaults.
+|*Help* |button |Opens this section.
+|===
+
+The factory values appear the first time you open the dialog. After you press
+*OK*, RAPTOR Studio remembers your values between sessions.
+
+*OK* is disabled while the failure or repair parameters are refused. The
+message above the buttons names the first problem. Changing a distribution
+re-seeds the parameter values with valid ones, keeping the old mean where the
+law allows it.
+
+*OK* stores the values in the application settings under
+`editing/block_defaults`, not in the model. The next block you place uses them
+immediately. The status bar confirms the choice, for example
+`New blocks will use Exponential failure / Lognormal repair / Infinite
+sparing`. If the parameters are still invalid, the dialog stays open and the
+status bar reports `Block defaults not changed: …`.
+
+*Cancel* changes nothing. These are not model edits, so *Ctrl+Z* does not
+revert them. The imported library is held for the session only and is not
+saved with the model.
+
+[NOTE]
+====
+*Block template* is unavailable until you import a block library. The list
+then holds *Default* plus every template in that library. The template fills
+the failure and repair fields only; it never overwrites your sparing choice.
+====
+
+*See also:* <<dialog-mass-edit>>, xref:reference:panels.adoc#panel-inspector[Inspector].
+
+[[dialog-mass-edit]]
+=== Mass Edit
+
+
+Select two or more elements, then choose *Data ▸ Bulk Edit ▸ Mass Edit…*.
+The dialog is titled *Mass Edit — N blocks, N nodes, N events, N
+hierarchies*. It has one tab for each kind of element in the selection. Only
+the ticked fields change, on every selected element.
+
+==== Blocks tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Failure distribution:* |tick box and choice |Tick to give every selected block the failure law in the list. Editing the list ticks the box.
+|*Failure parameters* |number |Three parameter fields, labelled for the chosen law. Editing a field ticks *Failure distribution:*.
+|*Failure Mean* |read-only |The mean of the chosen failure law.
+|*Failure Std Dev* |read-only |The standard deviation of the chosen failure law.
+|*Repair distribution:* |tick box and choice |Tick to give every selected block the repair law in the list. Editing the list ticks the box.
+|*Repair parameters* |number |Three parameter fields, labelled for the chosen law.
+|*Repair Mean* |read-only |The mean of the chosen repair law.
+|*Repair Std Dev* |read-only |The standard deviation of the chosen repair law.
+|*System stream (F & R):* |tick box and choice |Tick to set the failure and repair stream. Choose *System* and a letter A to J, or *Independent* and a number. The *Anti* box makes the independent stream antithetic.
+|*Sparing:* |tick box and choice |Tick to set the sparing type: *None*, *Spare Pool*, *Infinite* or *Custom*.
+|*Pool* |choice |The spare pool for a pooled block: `(none)` or a pool name from the model. Applied with *Sparing:*.
+|*Rename* |choice and text |*Add as suffix* (the default), *Add as prefix* or *Replace name*, plus the text. Blank text keeps each name. *Replace name* gives every selected block the same name.
+|===
+
+==== Events tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Success probability (Param):* |tick box and number |Tick to set the event probability on every selected event. The value runs from 0 to 1 in steps of 0.05, and the default is 0.5.
+|*System stream:* |tick box and choice |Tick to set the event stream, as on the Blocks tab.
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+==== Nodes tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Required good paths (k):* |tick box and number |Tick to set the required working paths on every selected node, from 1 to 999.
+|*Change the dependency* |tick box |Tick to apply the dependency choice below to every selected node.
+|*Independent* |choice |The node has no dependency. This is the default.
+|*Locally dependent* |choice |The node is locally dependent.
+|*System dependent* |choice |The node is system dependent.
+|*Dependent on:* |choice |The node depends on the block chosen in the list. The *Dependent on:* choice is disabled when the model has no named blocks, with the tooltip `No blocks in this model`; the block list below it stays empty.
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+==== Hierarchies tab
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Rename* |choice and text |The same three rename modes and the text.
+|===
+
+Dependency is not simulated for hierarchies, so the tab offers rename only.
+
+==== Phasing tab
+
+The tab appears only when the model has phases and the selection is not
+empty.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Apply phasing to all selected* |tick box |Tick to write the phase settings below onto every selected element.
+|*Phase name* columns |choice and number |For each phase, a mode: *Active stress*, *Linked*, *Cut* or *k paths*. The value box beside it holds the stress multiplier or the required paths. It defaults to 1.0.
+|===
+
+*Apply* changes only the ticked fields, on every selected element, as one
+undo step named `Mass edit`. *Cancel* changes nothing. *Help* opens this
+section. Editing a field ticks its box, so you can start from the first
+selected block's own values.
+
+With fewer than two elements selected, the dialog does not open and the
+status bar says `Mass Edit: select at least two elements first`. Tabs for
+kinds that are not selected are hidden. The Phasing tab is absent when the
+model defines no phases. When nothing is ticked, the status bar reports
+`Mass edit: nothing was ticked, so nothing changed`.
+
+If a ticked distribution has invalid parameters, *Apply* is disabled and the
+message above the buttons names the problem. The dialog never writes an
+invalid parameter set.
+
+[NOTE]
+====
+The rename row is applied even when no other field on its tab is ticked. A
+blank rename text leaves every name unchanged.
+====
+
+*See also:* <<dialog-new-block>>, xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+[[dialog-preferences]]
+=== Preferences
+
+
+*View ▸ Appearance ▸ Preferences…* (*Ctrl+,*) changes settings that apply to
+RAPTOR Studio, plus a few that belong to the open model. The dialog is one
+scrolling page: the list on the left jumps to a section, and the filter hides
+settings that do not match.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Filter settings…* |text |Hides every setting whose label and explanation do not match, and hides a section that has no match left. It never reveals the *Developer* section.
+|Preference sections |list |*Appearance*, *Working*, *This model*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
+|*Show developer options* |tick box |Beside *Help* at the bottom. Shows the *Developer* section. Off by default; the choice is remembered, and the section also shows while one of its options is on.
+|===
+
+==== Appearance
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Theme* |tick box |*Dark theme*, off by default. Switches the window, canvas and chart surfaces. The View menu has the same switch. Applied when you press *OK*.
+|*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
+|*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
+|*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
+|*Canvas legend* |tick box |*Show the state colour legend*, on by default. Shows the colour key at the bottom right of the canvas while a debug session, an animated run or Failure Effects View colours the blocks.
+|*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
+|*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
+|===
+
+==== Working
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Auto-save* |tick box |*Auto-save the current file periodically*, off by default. Writes a separate recovery copy on a timer and never overwrites your own file.
+|*Auto-save every* |number |Minutes between recovery copies, from 1 to 120. The default is 5. Disabled while *Auto-save* is off.
+|*History steps* |number |The maximum undo and redo steps kept for a model, from 0 to 10,000. 0 shows as *Unlimited*. The default is 200. A change applies when the current model is closed or the next one is loaded.
+|*Unsaved changes before running* |choice |*Don't save automatically*, *Ask before running* (the default) or *Always save silently before running*. It decides what happens to unsaved changes when you press *Run*.
+|*Confirmations* |button |*Show all confirmations again*. Enabled when a *Don't ask again* box has switched a confirmation off. It lists them in its explanation and applies on *OK*.
+|*Open another model in* |choice |*A new window* (the default) or *This window (closing the open model)*. A window that holds nothing, or only an untouched new model, is always reused.
+|*Cores for full-speed runs* |read-only |The cores a full-speed run uses, shown as `Automatic (N)` or a number. It is a read-out: change the value in the Run panel or the Cores box beside *Run*.
+|*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
+|*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
+|*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
+|===
+
+==== This model
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number.
+|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost.
+|Model note |read-only |`These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.`
+|===
+
+==== Advanced
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Time units for new models* |choice |The native time unit a new model starts with: hours (the default), days, weeks or cycles. You can type another unit. It never changes an existing model.
+|*Starting experiment* |choice |The run settings a new model is seeded from: *Quick check* (the default), *Steady state*, *Endurance / convergence* or *Endgame*.
+|*Exponential entered as* |choice |*Mean* (the default) or *Failure rate (1/mean)*. It changes the entry form only; the value is always stored as a mean.
+|*Lognormal entered as* |choice |*Mean + StDev* (the default) or *Mu + Sigma (normal space)*. The value is always stored as mean and standard deviation.
+|*Weak Link value digits* |number |Decimal places under blocks, nodes, events and hierarchies while Weak Links is on, from 0 to 6. The default is 3.
+|===
+
+==== Developer
+
+The section is hidden until *Show developer options* is ticked. Its options
+change which files a run writes or what a report contains; they never change
+the simulation.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Event log: categories* |tick box |Four boxes: *Block*, *Node*, *System* and *Phase*. Writes only those categories to the detailed event log. With none ticked, everything is written.
+|*Event log: one component* |text |Also writes every event of the named component, whatever the category filter says.
+|*Domain Tree file* |tick box |Writes `DomainTree.TXT`, the upstream tree of the End node.
+|*Core ('Kings and Serfs') file* |tick box |Writes `CoreFile.TXT`.
+|*Cumulative parameters by trial* |number |Every N runs, appends cumulative statistics to a file. 0 is off.
+|*Cumulative parameters by time* |number |Every T time units, writes cumulative statistics across runs. 0 is off.
+|*Defer trigger* |text |The trigger that defers maintenance after a failure. Enter `file` to use the model's own trigger; leave the field empty to turn deferral off.
+|*Random draw count in Final Results* |tick box |Adds a `Random draws: N` line to the Final Results report.
+|*Show criticality* |tick box |Shows criticality in Failure Effects View, the single-point-failure file and the status bar.
+|*Show internal ids* |tick box |Shows ids, parents and counts when you hover an element.
+|*Diagnostics log* |tick box |Writes a timestamped diagnostics trace.
+|*Random draw log (simDetails)* |tick box |Writes `simDetails.TXT`, every random draw. It appends across launches.
+|*Mission file* |tick box |Writes a mission file with each block's id, time and system state at every block failure.
+|===
+
+Rows with a *Reset* button restore that setting's default without closing the
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; *Currency*; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, *Animate by default*, and *Display unit* have no *Reset*.
+
+*OK* saves every change. *Cancel* discards them. *Help* opens this section.
+Most settings apply at once, but *Interface scale* and *Language* need a
+restart; the status bar says so after you press *OK*. The *History steps*
+value applies when the current model is closed or the next is loaded.
+
+Application settings are not model edits, so *Ctrl+Z* does not undo them.
+*Display unit* and *Currency* write their value into the open model file and
+mark the model as changed. They are not undo steps either; use *Ctrl+Z* only
+for model edits made elsewhere.
+
+With no model open, *Display unit* and *Currency* are disabled, and so is
+*Currency*'s *Reset* button. A filter that matches nothing hides every
+section. A switched-off confirmation makes *Show all confirmations again*
+available; when all are on, the button is disabled and its explanation says
+so.
+
+[NOTE]
+====
+Each setting has one home. The open model's own display unit and currency are
+under *This model*. Defaults for a new model are under *Advanced*. Everything
+outside *This model* is remembered between sessions in the application
+settings.
+====
+
+*See also:* <<dialog-project-settings>>, xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+[[dialog-import-table]]
+=== Import Data Table
+
+
+*Data ▸ Bulk Edit ▸ Import Table…* reads an Excel (`.xlsx`) or OpenDocument
+(`.ods`) sheet and shows what would change. *File ▸ Import ▸ Import Table…*
+opens the same command. Nothing is written until you press *Apply import*.
+
+The command first asks for the workbook. It reads the active sheet, validates
+every row against the model, and opens the review dialog titled
+*Import Data Table — file name*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Header line |read-only |The file name, the sheet name, and a summary such as `4 change(s) on 3 block(s)`. Errors add `; 2 error(s) block the import`.
+|*Row* |read-only |The spreadsheet row the value came from.
+|*Element* |read-only |The block name and id, for example `Pump_A (101)`.
+|*Field* |read-only |The field being changed: *Failure distribution*, *Failure parameters*, *Repair distribution*, *Repair parameters*, *PM frequency*, *Uses PM* or *Initial stock*.
+|*Current* |read-only |The value in the model now.
+|*Imported* |read-only |The value the sheet supplies.
+|*Formula* |read-only |The spreadsheet formula behind the imported value, when the cell has one. The tooltip repeats that the value came from a formula.
+|Problems box |read-only |Every error and warning, errors first, each line prefixed `ERROR` or `warning`. The text is red when the import has errors.
+|*Apply import* |button |Writes the changes and closes the dialog. Disabled when there is nothing to change or when any error remains.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+The whole import is one undo step, so *Ctrl+Z* restores every changed cell.
+The status bar reports how many changes were made, on how many blocks, and
+reminds you that *Ctrl+Z* undoes it.
+
+The file picker is titled *Import Data Table* and filters for
+`Spreadsheets (*.xlsx *.ods)`. If the workbook cannot be read, a message says
+`Could not read file name:` and gives the reason. If the model already matches
+the sheet, an information dialog says `nothing to change`. With no model open,
+the command is disabled.
+
+When the sheet changes no field, the dialog shows
+`No field in this sheet would change a block.` and *Apply import* stays
+disabled. Warnings do not block the import; errors do.
+
+[NOTE]
+====
+Only `BLOCK_DATA` rows change. The *Row* column is the row in the spreadsheet,
+not the block id. See xref:reference:spreadsheet-import.adoc[Spreadsheet
+data-table import] for the accepted column names and formula rules.
+====
+
+*See also:* xref:reference:spreadsheet-import.adoc[Spreadsheet data-table import], xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+[[dialog-import-library]]
+=== Import Block Library
+
+
+*Data ▸ Library ▸ Import Library* opens a file picker for a block library
+(`*.rbl` or `*.json`). It then opens the *Import Block Library* dialog, which
+lists the templates in that file and lets you add them as blocks or update
+blocks that share their names.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Template list |list |One row per template, shown as `name   (failure law)`. Nothing is selected when the dialog opens, so *Enter* cannot add a block by accident. Use Ctrl-click or Shift-click to select several, or *Ctrl+A* to select all.
+|Hint line |read-only |`Ctrl-click or Shift-click to pick several; Ctrl+A selects all.`
+|Duplicate warning |read-only |Names that appear more than once in the library, with a note that *Update Matching* uses the last of each.
+|*Select All* |button |Selects every template.
+|*Add Block* |button |Adds the selected template as a new block in the middle of the view. With several selected, the label reads *Add Blocks (N)*. The blocks are laid out side by side as one undo step.
+|*Update Matching* |button |Overwrites the failure, repair, logistics delay time (LDT), and dependency data of every block whose name matches a selected template. With several selected, the label reads *Update Matching (N)*. One undo step.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The header reads `N templates in file name`. *Add Block* and *Update
+Matching* are disabled until at least one template is selected.
+
+With no model open, the command is disabled. Cancelling the file picker opens no
+dialog. A file that cannot be read gives `Could not read library:` and the
+reason. A library with no templates gives `That library has no templates.`
+
+Adding and updating are model edits, each one undo step. If the input rules
+refuse an added block, the whole add is refused and nothing is placed; the
+status bar says `Nothing was added.`
+
+[NOTE]
+====
+The imported templates are kept for the session only, in the window's block
+library. They are not saved with the model. *Data ▸ Bulk Edit ▸ Block
+Defaults…* offers them in its *Block template* list while the session lasts.
+====
+
+*See also:* <<dialog-new-block>>, xref:reference:panels.adoc#panel-part-library[Part Library].
+
+[[dialog-experience]]
+=== Estimate from experience
+
+
+In the Inspector, select a block and find *Estimate from experience…* under
+*Failure Distribution* or *Repair Distribution*. The dialog is titled
+*Estimate failure law from experience* or *Estimate repair law from
+experience*. It fits a life law to
+answers you can give without data, for example "one in ten have failed by 100
+hours, half by 300". The dialog is modeless and refits as you type.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Law* |choice |*Weibull: lives that wear out*, *Lognormal: repair times, a long tail* or *Exponential: random failures*. Defaults to Weibull for a failure law and Lognormal for a repair law.
+|*Share failed (%)* |table |One row per answer, with the share in the first column. Three rows are ready: 10, 50 and 90. For a repair law the column is titled *Share repaired (%)*.
+|*By this age* |table |The age or time for that share, in the model's unit. For a repair law the column is titled *Within*.
+|*Add answer* |button |Adds an empty row.
+|*Remove* |button |Removes the selected row.
+|Chart |read-only |The fitted chance of having failed by each age, with your answers as dots. Before a fit it says `The fitted law appears here once two answers are in`.
+|Summary line |read-only |The parameters, mean and median with the shape note, or the reason the answers cannot be fitted.
+|*Use as block name's failure law* |button |Writes the law and its parameters into the block's failure distribution as one undo step. For a repair law the label names the repair law. Disabled until a fit exists.
+|*Close* |button |Closes the dialog. It does not undo a law you have written.
+|*Help* |button |Opens this section.
+|===
+
+*Use as ...* writes into the block immediately; there is no separate *Apply*.
+The summary then says `Written into block name (Edit ▸ Undo takes it back).`
+If the write is refused, the summary says `Cannot apply:` and the reason.
+
+An exponential law needs one answer. Weibull and lognormal need two; more
+answers give a best fit. Until then the summary asks for the missing answers.
+A row with one cell empty is ignored. A row with text that is not a number
+reports `row N: both cells must be numbers`. A share outside 0 to 100 reports
+`row N: the share must be between 0 and 100 %`. An age that is not positive,
+or answers that put a larger share at an earlier age, are refused with a
+message and no fit.
+
+[NOTE]
+====
+The fit is only as good as the answers. A fit that misses an answer by a wide
+margin, or answers so close that the law is nearly a fixed age, adds a warning
+to the summary. Check the answers before you use the law.
+====
+
+*See also:* <<dialog-empirical>>, xref:reference:panels.adoc#panel-inspector[Inspector].
+
+[[dialog-empirical]]
+=== Empirical Data
+
+
+In the Inspector, set a block's failure or repair law to *Empirical*. In the
+*Failure Distribution* or *Repair Distribution* group, an *Enter data…
+(Failure)* or *Enter data… (Repair)* button then appears above the Mean and Std
+Dev rows. The *Empirical Data* dialog edits the sample values for that
+distribution.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Header line |read-only |`Failure/repair sample values for this element's empirical distribution.` It adds `Units: unit` when the model has a unit.
+|Values list |list |The data points, sorted ascending and shown to six significant figures.
+|Entry field |text |A new data point. The placeholder is `Enter a data point…`, and the tooltip says to press *Accept* or *Enter*.
+|*Accept* |button |Checks the value, adds it to the list, and clears the entry field.
+|*Load from file…* |button |Reads a single-column text file and adds its numbers to the list.
+|*Delete selected* |button |Removes the selected point.
+|Statistics line |read-only |`N points · Mean value · Std Dev value`, or `0 data points` when the list is empty.
+|*OK* |button |Returns the sorted values and closes the dialog. Disabled when the list is empty.
+|*Cancel* |button |Closes the dialog and returns no values.
+|*Help* |button |Opens this section.
+|===
+
+*Accept* refuses anything that is not a number with `'text' is not a number`.
+A value outside 0 to 999,999,999.999999 gives `A data point must be between 0
+and 999,999,999.999999.` The file picker is titled *Select Empirical Data
+File Name* and accepts `Text files (*.txt)` or any file. A file that is not a
+single column of numbers gives `File must be a single column of numbers:` and
+the reason. A file with a value outside the range loads nothing. More than
+999 points gives `Maximum 999 data points`.
+
+*OK* returns the sorted list to the Inspector, which stores it as the
+distribution's points in one edit. *Cancel* leaves the distribution unchanged.
+
+[NOTE]
+====
+The list is always sorted, and *Delete selected* removes the point at the
+selected position. Enter a point and press *Accept* before *OK*; text still in
+the entry field is not added by *OK*.
+====
+
+*See also:* xref:reference:panels.adoc#panel-inspector[Inspector], xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+[[dialog-distribution]]
+=== Distribution editor
+
+
+The distribution editor sets a distribution type and its parameters, and shows the mean and standard deviation the set produces. In the Phases dialog it opens as a small modal dialog titled *Phase length distribution*: double-click the *Dist* or *Params* cell of a phase. The same editor also appears inline in the Triggers and Phases dialogs. Its fields and rules match the Inspector's Failure and Repair forms.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Type:* |choice |The distribution to use. The list follows Raptor 7's delay list: Beta, Binomial, Chi-square, Erlang, Exponential, Extreme Value, Fixed, Gamma, Laplace, Lognormal, Normal, Pearson 5, Pearson 6, Poisson, Triangular, Uniform Integer, Uniform Real and Weibull.
+|Parameter fields |number |One field per parameter of the chosen type, for example *Phase length Shape:* and *Phase length Scale (hours):*. Labels and units follow the type; a probability carries no unit.
+|Error line |read-only |Why the current set is not valid. It ends `Not applied until this is fixed.`
+|*Mean* |read-only |The mean of the current set in the model's time unit. It shows `—` while the set is invalid.
+|*Std Dev* |read-only |The standard deviation of the current set. It shows `—` while the set is invalid.
+|*OK* |button |Default button. Enabled only while the set is valid.
+|*Cancel* |button |Closes the dialog and returns nothing.
+|*Help* |button |Opens this section.
+|===
+
+The dialog opens with the row's current type and parameters. Changing the type keeps the old values where they still mean the same, and otherwise seeds valid parameters with the same mean. A type that the file holds but this list does not offer is kept and marked `(not offered here)`.
+
+Each field is checked when you leave it. If a value is not a number, is negative where a positive number is required, or falls outside its range, the field reverts to the previous value and the reason shows under the fields. Rules that tie fields together, such as Uniform Min ≤ Max or Triangular Min < Mode ≤ Max, are checked on the whole set: the typed value stays, the message shows, and *OK* stays disabled until the set is valid.
+
+*OK* returns the type and parameters. The Phases dialog then writes only the cells that changed, as one undo step. *Cancel* returns nothing and no cell changes.
+
+An invalid set keeps *OK* disabled, so the dialog cannot hand an invalid distribution to the model. Every offered type has at least one parameter field. A value beyond the model's limit names the limit and suggests a larger time unit when one would bring the value into range.
+
+NOTE: *Mean* and *Std Dev* are readouts, not fields. They follow the parameter values and are shown in the model's display unit.
+
+*See also:* <<dialog-phases>>, <<dialog-phase-value>>.
+
+[[dialog-spare-pools]]
+=== Spare Pools
+
+
+*Data ▸ Reliability Data ▸ Spare Pools…* opens the spare-pool library. The
+list on the left holds the pools; the card on the right edits the selected
+pool. Edits stay in the dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Spare Pools list |list |Every spare pool in the model, by name. Selecting one shows its fields.
+|Details card |read-only |The heading `Spare Pools — Details` around the fields.
+|Summary line |read-only |A plain-English sentence describing the selected pool's policy, for example `Pump_Pool starts with 2 spares on hand.`
+|*Pool name* |text |The pool's name. Names must be unique.
+|*Routine ordering (RSO)* |tick box |New spares arrive on a fixed schedule, whether or not the stock has run out. On by default for a new pool.
+|*Initial stock* |number |The spares on hand when the run starts. The default for a new pool is 1.
+|*New spares per order* |number |How many spares each routine order brings. The default is 1. Enabled only while *Routine ordering (RSO)* is on.
+|*New spares arrive every* |number |The time between routine orders, in the shown unit. The default is 720. Enabled only while *Routine ordering (RSO)* is on.
+|*Emergency ordering (ESO)* |tick box |Rush-order a spare when the pool runs out.
+|*Emergency shipping time* |number |How long an emergency spare takes to arrive, in the shown unit. The default is 24. Enabled only while *Emergency ordering (ESO)* is on.
+|*Stock-level ordering (SLO)* |tick box |Order more when the stock falls to the order level.
+|*Order level* |number |The stock level that triggers a reorder. The default is 0. Enabled only while *Stock-level ordering (SLO)* is on.
+|*Order quantity* |number |How many spares a reorder brings. The default is 1. Enabled only while *Stock-level ordering (SLO)* is on.
+|*SLO delivery time* |number |How long a stock-level order takes to arrive, in the shown unit. The default is 24. Enabled only while *Stock-level ordering (SLO)* is on.
+|*Spare purchase cost* |number |The cost of one spare. The model's currency symbol is shown in the field. The default is 0.
+|*Emergency shipping cost* |number |The extra shipping charge for an emergency spare, in the model's currency. The default is 0. Enabled only while *Emergency ordering (ESO)* is on.
+|*Add* |button |Adds a new pool named `Pool`, or `Pool_2` and so on when that name is taken, with the section's default values.
+|*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Spare Pools`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+The summary sentence follows the fields as you edit them. When a field holds a
+value the input rules refuse, the sentence keeps describing the last accepted
+value.
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. A name must be unique in the dialog: typing a name another pool already
+has puts the old name back and says `A spare pool named 'name' already exists;
+names must be unique.` If a duplicate name remains when you press *Apply*, the
+dialog asks `These names appear on more than one entry:` and offers *Apply
+anyway* or *Cancel*. The rules limit the initial stock and both costs to 0 to
+999,999,999. With RSO on, new spares per order must be 1 to 99,999 and the
+arrival interval at least 0.000001. With ESO on, the shipping time must be at
+least 0.000001. With SLO on, the order level must not be negative, the
+quantity must be 1 to 99,999, and the delivery time must be at least 0.000001.
+
+With no model open, the command is disabled. With no pools, the card shows
+`(no entries — press Add)` and the list is empty. *Delete* does nothing when
+nothing is selected.
+
+[NOTE]
+====
+Time fields show the model's display unit and store the native value. Costs
+carry the model's currency symbol. The strategy rows are greyed while their
+toggle is off, so an inactive setting does not look live.
+====
+
+*See also:* xref:reference:panels.adoc#panel-data-tables[Data Tables], xref:reference:manual.adoc#input-rules[Values and links Raptor 7 refuses].
+
+[[dialog-resource-pools]]
+=== Resource Pools
+
+
+*Data ▸ Reliability Data ▸ Resources…* opens the resource-pool library. The
+dialog is titled *Resource Pools*. The list on the left holds the pools; the
+card on the right edits the selected pool. Edits stay in the dialog until you
+press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Resource Pools list |list |Every resource pool in the model, by name.
+|Details card |read-only |The heading `Resource Pools — Details` around the fields.
+|Summary line |read-only |A plain-English sentence, for example `Crew provides 2 resources: 50 to acquire each, 10 per use, plus 5 per hour while in use.`
+|*Resource pool name* |text |The pool's name. Names must be unique.
+|*Number in pool* |number |How many resources the pool holds. The default for a new pool is 1.
+|*Cost to acquire each* |number |The cost of one resource, in the model's currency. The default is 0.
+|*Fixed cost per use* |number |A fixed charge each time the pool is used, in the model's currency. The default is 0.
+|*Cost per time unit* |number |The charge per time unit while a resource is in use, in the model's currency. The default is 0.
+|*Add* |button |Adds a new pool named `Pool`, or `Pool_2` and so on when that name is taken, with the section's default values.
+|*Delete* |button |Removes the selected pool. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Resource Pools`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. The name must be unique in the dialog; a duplicate puts the old name back
+with the message `A resource pool named 'name' already exists; names must be
+unique.` A duplicate that remains asks for confirmation with *Apply anyway* or
+*Cancel*. The number in the pool must be 0 to 9,999. The three costs must be 0
+to 999,999,999.
+
+The model file also has a `Phases` column for a resource pool. This dialog does
+not offer it, because nothing simulates it; the stored value is kept.
+
+With no model open, the command is disabled. With no pools, the card shows
+`(no entries — press Add)`.
+
+[NOTE]
+====
+*Cost per time unit* is labelled with the model's unit in the summary, for
+example "per hour". The dialog itself shows the model's currency symbol in
+each money field.
+====
+
+*See also:* xref:reference:panels.adoc#panel-data-tables[Data Tables], xref:reference:manual.adoc#input-rules[Values and links Raptor 7 refuses].
+
+[[dialog-triggers]]
+=== Triggers
+
+
+*Data ▸ Reliability Data ▸ Triggers…* opens the trigger library. A trigger is
+a schedule that sends blocks for preventive maintenance. The list on the left
+holds the triggers; the card on the right edits the selected one. Edits stay
+in the dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Triggers list |list |Every trigger in the model, by name.
+|Details card |read-only |The heading `Triggers — Details` around the fields.
+|Summary line |read-only |A sentence describing what fires the trigger, how long the first wait is, which blocks it sends for maintenance, and whether it repeats.
+|*Trigger name* |text |The trigger's name. Names must be unique.
+|*Frequency distribution* |choice and number |The wait between firings: a law, one field per parameter labelled for that law, and *Mean* and *Std Dev* read-outs. A new trigger starts with a Normal law, mean 288 and standard deviation 1.
+|*Offset before first firing* |number |How much of the first wait has already passed at the start of the run, in the shown unit. The default is 0.
+|*Repeats* |tick box |On by default. On: the trigger fires again after every firing, for the whole run. Off: it fires once.
+|*Add* |button |Adds a trigger named `Trigger`, or `Trigger_2` and so on, with the section's default values.
+|*Delete* |button |Removes the selected trigger. The removal is applied with *Apply*.
+|*Apply* |button |Writes every buffered edit, addition and deletion to the model as one undo step named `Edit Triggers`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+The summary names the blocks that use the trigger: those with preventive
+maintenance on and *PM triggered* set to this trigger. If no block uses the
+trigger, the summary says so, and a firing then changes nothing. The summary
+is updated as you edit the fields.
+
+*Apply* writes every buffered change as one undo step. The input rules check the model again before the step is recorded: if any value is refused, the whole change is reverted, nothing is written, and a *Not allowed* dialog names the entry and the rule. The name must be unique in the dialog; a duplicate puts the old name back
+with the message `A trigger named 'name' already exists; names must be unique.`
+A duplicate that remains asks for confirmation with *Apply anyway* or *Cancel*.
+The offset must be 0 to 999,999,999.999999. *Repeats* is stored as 0 or 1.
+Empirical is not offered for a trigger.
+
+With no model open, the command is disabled. With no triggers, the card shows
+`(no entries — press Add)`.
+
+[NOTE]
+====
+A pooled or resource-based block is sent for maintenance only if it is
+running, idle or in standby when the trigger fires. The summary states this in
+the sentence that lists the blocks.
+====
+
+*See also:* xref:reference:panels.adoc#panel-data-tables[Data Tables], xref:reference:manual.adoc#input-rules[Values and links Raptor 7 refuses].
+
+[[dialog-phases]]
+=== Phases
+
+
+*Data ▸ Reliability Data ▸ Phases…* opens the phase editor. The left panel
+defines the mission phases; the right side assigns each element's behaviour in
+each phase. *OK* writes the session as one undo step; *Cancel* takes back
+everything done since the dialog opened.
+
+==== Phases (duration and mission)
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Phase* |table |The phase name. Double-click to rename. Names must be unique and not blank.
+|*Mission* |table |*Yes* when time in the phase counts as mission time, for dependability and mission failures; *No* when it is non-mission time. Read-only here.
+|*Dist* |table |The phase length law, by name. Double-click to choose another law or edit its parameters.
+|*Params* |table |The parameters of the length law. Read-only here; double-click *Dist* or *Params* to edit them.
+|*Insert before selected* |button |Inserts a new phase before the selected row.
+|*Add at end* |button |Adds a new phase at the end of the list.
+|*Delete* |button |Deletes the selected phase.
+|*Clear all* |button |Deletes every phase.
+|First-phase hint |read-only |When no phases exist: `No phases yet: use Add at end to create the first one.` It also explains *Mission* Yes and No.
+|===
+
+Each new phase is named `Phase_N`, with a number that is not already used. A
+new row takes the defaults for each element: blocks *Active 1*, events
+*Prior*, nodes their own k, and hierarchies *Active*.
+
+==== Assign
+
+The right side has one tab per element kind present in the model: *Blocks*,
+*Nodes*, *Events* and *Hierarchies*. With no elements, one *Assign* tab says
+`No elements to phase.`
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Element* |read-only |The element's name and id, for example `Pump_A (101)`.
+|*Phased* |tick box |Whether the element's behaviour changes by phase. Clear it to leave the element unphased.
+|Phase columns |read-only |One column per phase, headed with the phase name. A block or event cell shows `1.000` (Active), `Link:1.000`, `Cut`, `Fire` or `Prior:0.500`; a node cell shows `k=3`, `Linked` or `Cut`; a hierarchy cell shows `Active`, `Link` or `Cut`.
+|Mode buttons |button |Above each table: *Active*, *Link* and *Cut* for blocks and hierarchies; *Active*, *Linked*, *Cut* and *k paths* for nodes; *Prob*, *Fire*, *Prior*, *Link* and *Cut* for events. Press one to arm it, then click cells to stamp it. Press it again to disarm.
+|Value box |number |The value the armed mode stamps: a stress multiplier, an event probability, or a required path count. It appears for the modes that carry a value.
+|*Fill Row* |button |Stamps the armed mode and value across the selected element's row, or the selected cell's own mode and value when none is armed.
+|*Reset Row* |button |Resets the selected element's phase cells to their default: Active 1.0 for a block or hierarchy, Prior 0.0 for an event, and the node's own k, or Linked when it has none.
+|*Fill Column* |button |Stamps the armed mode and value down the selected phase's column, or the selected cell's own mode and value when none is armed.
+|*Reset Column* |button |Resets every element's cell in the selected phase to its default.
+|===
+
+Right-click a phase cell to change its mode. Double-click a cell to enter its
+value in the *Phase value* dialog. A stress multiplier must be 0 or more, an
+event probability must be 0 to 1, and a node's k must be 0 to 9,999. The entry
+box is limited to that range. An invalid cell blocks *OK* with a message that
+names the element and phase.
+
+*OK* checks every cell, writes the changes through one call per element, and
+folds the whole session, phase-list edits included, into one undo step. A
+grid-only OK names the step `Phases dialog`. A list-only OK keeps that edit's
+name (`Add phase`, `Insert phase`, `Delete phase`, `Clear phases`, or `Phase
+<name> distribution`). A session with more than one step is folded into one
+step named `Phases`. *Cancel*, *Esc*, and closing the dialog discard every
+phase edit made since the dialog opened, and leave no redo. *Help* opens this
+section.
+
+A duplicate or blank phase name is refused with a message and the old name is
+restored. The input rules refuse a phase name longer than 20 characters and
+say why. With no elements to phase, the *Assign* tab holds the placeholder
+text.
+
+[NOTE]
+====
+A hierarchy has no phase columns of its own. Its per-phase *Active*, *Linked*
+and *Cut* values live on its Out node, so editing a hierarchy updates that
+node.
+====
+
+==== Phase list editor
+
+The Inspector's *Define Phases…* and *Manage Phases…* buttons open a simpler
+editor for the same phase rows. Use it to add, rename or delete phases without
+the assign grids.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Phases list |list |Every phase in the model, by name.
+|*Phase name* |text |The phase name. Names must be unique.
+|*Part of mission* |tick box |Whether time in the phase counts as mission time.
+|*Length distribution* |choice and number |The phase length law, its parameter fields and the *Mean* and *Std Dev* read-outs.
+|*Add* |button |Adds a phase named `Phase`, or `Phase_2` and so on.
+|*Delete* |button |Removes the selected phase.
+|*Apply* |button |Writes the buffered phase edits as one undo step named `Edit Phases`.
+|*Close* |button |Closes the dialog and discards unapplied edits.
+|*Help* |button |Opens this section.
+|===
+
+With no phases, the card shows `(no entries — press Add)`. A duplicate name
+puts the old name back with a message. *Apply* writes the buffered edits as one
+undo step. The input rules check the model again before the step is recorded:
+if a name or a distribution is refused, the whole change is reverted, nothing is
+written, and a *Not allowed* dialog names the phase and the rule.
+
+*See also:* xref:reference:manual.adoc#data-tables[Data Tables], xref:reference:panels.adoc#panel-inspector[Inspector].
+
+[[dialog-phase-value]]
+=== Phase value
+
+
+*Phase value* sets the number one phase cell carries: a stress multiplier for a block or a hierarchy, a probability for an event, or a number of working paths for a node. Open the Phases dialog (*Data ▸ Reliability Data ▸ Phases…*), choose an Assign tab, and double-click a phase cell whose type carries a value. Those types are *Active*, *Probability*, *Prior*, *k paths*, and *Linked*. *Cut* and *Fire* cells carry no value and do not open the dialog.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Guidance line |read-only |Names the measure and its allowed range, for example `Required working paths this phase (0..9999)`.
+|*Value* |number |The value for this cell. It shows four decimals for a stress multiplier or a probability, and whole numbers only for k paths.
+|*OK* |button |Default button. Writes the value into the cell.
+|*Cancel* |button |Closes the dialog and leaves the cell as it was.
+|===
+
+The allowed range depends on the cell: 0 to 1 for an event's Probability or Prior, 0 to 9,999 for a node's k, and 0 to 999,999,999 for a stress multiplier.
+
+*OK* writes the value into the phase grid. The model is not changed until you press *OK* in the Phases dialog, so *Cancel* in either dialog leaves the model as it was. A session's phase edits, values included, become one undo step.
+
+A double-click on a *Cut* or *Fire* cell does nothing. The spin box refuses a value outside its range, so the dialog cannot return one. *Help* opens this section; *F1* does the same.
+
+NOTE: This value is the cell's stress multiplier, probability or path count. It is not the phase length. Set phase lengths in the Define list, through the distribution editor.
+
+*See also:* <<dialog-phases>>, <<dialog-distribution>>.
+
+[[dialog-rates]]
+=== Rates
+
+
+*Data ▸ Reliability Data ▸ Rates…* opens the rates library: named, reusable
+value expressions. A block's failure or repair parameter field can link to a
+rate with `@Name` instead of repeating the same derivation. Edits stay in the
+dialog until you press *Apply*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Rates list |list |Every rate in the model, by name.
+|Rate card |read-only |The heading `Rate — Details` around the fields.
+|*Name* |text |The rate's name. It must be unique, ignoring case, and use only letters, digits and underscores, because a field refers to it as `@Name`.
+|*Expression* |text |The value expression, for example `0.00015 * 20000 / 8760`. It can refer to another rate as `@Name`. Typing `@` offers the other rate names.
+|*Description* |text |What the rate represents. Markdown is supported.
+|Description preview |read-only |The rendered Markdown of the description, refreshed shortly after you stop typing.
+|*Value* |read-only |The expression's current value, or `—` when it cannot be evaluated.
+|Unit note |read-only |`A plain number with no unit of its own: a field that links to it takes it as written, so a time is in hours (the model's time unit).`
+|*Used by* |read-only |How many fields and rates link to this rate, or `Nothing links to this rate.`
+|Error line |read-only |Why the expression or the name cannot be used.
+|*Add* |button |Adds a rate named `NewRate`, or `NewRate2` and so on, with expression `0` and an empty description.
+|*Delete* |button |Removes the selected rate. When fields link to it, a confirmation offers *Replace links with their current values* or *Cancel*.
+|*Apply* |button |Writes the whole library to the model as one undo step named `Edit rates`.
+|*Close* |button |Closes the dialog and discards everything not applied.
+|*Help* |button |Opens this section.
+|===
+
+*Apply* refuses an invalid name and puts the cursor back in *Name*, with the
+message. An invalid expression shows its reason in the error line and leaves
+*Value* at `—`; it does not stop you editing the description, but *Apply*
+writes only what can be evaluated.
+
+Deleting a rate that fields link to replaces each link with its current value.
+The fields keep their numbers but no longer follow a rate. The dialog reports
+how many links were replaced, and the status bar repeats it. A rate that
+another rate's expression refers to cannot be deleted silently either: the
+confirmation covers both kinds of link.
+
+Renaming a rate rewrites the links that recorded the old name, so the fields
+keep following the rate. The library lives in the model file. With no model
+open, the command is disabled.
+
+[NOTE]
+====
+Opened from a parameter field's rate button, the dialog is titled
+*Rates — Use a Saved Rate* and offers *Use this rate* and *Cancel*. That picker
+returns the chosen name; the field then shows `@Name`. The picker writes to the
+model directly, so no undo step covers it.
+====
+
+*See also:* xref:reference:manual.adoc#input-rules[Values and links Raptor 7 refuses], xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+== File and project dialogs
+
+These dialogs work on the file, its versions, and the reports and tables the
+model produces. Unless a section says otherwise, they do not change the
+simulation's numbers.
+
+[[dialog-project-health]]
+=== Project Health
+
+
+*Data ▸ Bulk Edit ▸ Project Health* reports the model's counts, validation
+findings and housekeeping issues before a run or a hand-off.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary line |read-only |The model's counts, for example `4 blocks · 3 nodes · 2 links · 1 spare pool`. It says `no elements` for an empty model.
+|Counts line |read-only |The prose counts: `N annotations · N comments · N formulas · N rates`.
+|Issue list |list |One row per finding, prefixed `ERROR`, `WARNING` or `INFO`. Select a row to enable *Locate*; double-click a row to locate its element.
+|Empty state |read-only |Inside the list when there are no issues: `No issues found. The model is ready to run and share; check the counts above before sending it outside the project.`
+|Hint line |read-only |Shown after a locate attempt that failed: `Could not locate name in the diagram; it may have been deleted after the report was made.`
+|Note |read-only |`Double-click an issue to locate its element. Validation errors must be fixed before a run; warnings are judgements for the reviewer.`
+|*Share-safe copy…* |button |Opens the *Share-safe Copy* dialog. Disabled when sharing is unavailable.
+|*Locate* |button |Selects the finding's element on the canvas and closes the dialog. Disabled until a finding with a locatable element is selected.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+The issue list includes every validation error and warning. It also lists
+unnamed blocks, nodes, events, and hierarchies; blocks that share a name; and
+spare or resource pools that no block uses. A validation error blocks a run; a warning is a
+judgement for the reviewer. The validator is the source of truth for
+correctness.
+
+With no model open, the command is disabled. With no issues, the list shows
+the empty-state sentence rather than a blank box. A finding that cannot be
+located leaves the dialog open and shows the hint line.
+
+[NOTE]
+====
+The counts include annotations, comments, formulas and rates because they are
+the prose a share-safe copy removes. Check them before sending a model outside
+the project.
+====
+
+*See also:* xref:reference:project-health.adoc[Project health and share-safe copies], xref:reference:manual.adoc#run-panel[The Run panel].
+
+[[dialog-share-safe]]
+=== Share-safe Copy
+
+
+*File ▸ Print and Export ▸ Share-safe Copy…* writes a copy of the model with
+the labels and notes removed. The copy keeps the ids, links, distributions and
+numerical data, so it still runs. Your own file is never changed.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro text |read-only |`A share-safe copy keeps the model's IDs, links, distributions and results inputs, but removes the labels and notes that describe what the system is. Your own file is not changed.`
+|*Replace element and hierarchy names* |tick box |On by default. Renames elements and hierarchies to labels such as `Block_101` and `Node_3`, and renames spare pools, resources, triggers and phases too. References from blocks follow the new names.
+|*Remove element comments* |tick box |On by default. Removes the Comments layer, including comment notes drawn on the canvas.
+|*Annotations* |choice |*Remove all annotations* (the default), *Remove text annotations only*, or *Keep annotations*. *Remove text annotations only* removes the notes and clears the captions of shapes and arrows, but keeps the shapes.
+|*Clear project metadata and preferences* |tick box |On by default. Clears the print title block, display unit, targets, currency and unknown extension keys.
+|*Clear Advisor notes* |tick box |On by default. Clears the reasons attached to dismissed findings.
+|*Remove rate names, descriptions and formulas* |tick box |On by default. Removes the rate names, descriptions and field formula links; their numbers stay in the element rows.
+|Residual risk |read-only |`Residual risk:` followed by what the copy still discloses: structure, element ids, links, positions, costs and all numerical data.
+|*Choose file…* |button |Opens a save dialog and then writes the copy. The button is the dialog's OK button.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Choose file…* opens a save dialog titled *Share-safe Copy*, starting at
+`shared-model.rbds` in the model's folder. The filter is `RAPTOR Studio model
+(*.rbds)`, and the dialog adds `.rbds` when the name has no extension. The
+write is atomic. The copy must not overwrite the source model; trying that
+gives `Could not write the copy:` and the reason.
+
+After a successful write, a message dialog names the destination and gives the
+report summary. When the report lists risks, the message adds them under
+`Residual risk:`. The status bar says `Share-safe copy written: path`.
+
+Tags are prose, so a share-safe copy renames them whatever the options: they
+become `tag_1`, `tag_2` and so on, shared tags stay shared, and tag
+descriptions are dropped. Tag colours and which elements carry each tag are
+kept.
+
+With no model open, the command is disabled. Cancelling the save dialog writes
+nothing. The source file is not changed, and the copy is a new file.
+
+[NOTE]
+====
+The copy still discloses its structure, element counts, ids, links, hierarchy
+levels, positions, costs and numerical data. Those can identify a system
+without any name. Remove confidential costs from the source before sharing.
+====
+
+*See also:* xref:reference:project-health.adoc[Project health and share-safe copies], xref:reference:manual.adoc#files[Files and formats].
+
+[[dialog-differences]]
+=== Differences
+
+
+*File ▸ Differences…* compares the open model with its own saved file,
+another model file, or a model open in another window. The comparison includes
+unsaved edits. The dialog is modeless and recomputes the comparison each
+time you change the choice or tick *Also show layout and computed values*.
+Nothing is run and the model is not changed.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Its saved file — what have I changed?* |choice |Compares the model with the file on disk. This is the default when the model has a saved file. It is disabled, with the tooltip `This model has not been saved yet`, when the model has never been saved.
+|*Another model:* |choice |Compares with the file named beside it. This is the default when the model has no saved file.
+|*Choose…* |button |Opens the *Compare with* file dialog, filtered to `Raptor models (*.rbds *.rbdz *.rbd)`. Choosing a file selects *Another model:*.
+|*(file name beside Another model)* |read-only |The chosen file's name, or `(none chosen)`.
+|*An open or recent model:* |choice |Compares with an entry in the list.
+|*(model list)* |choice |Lists models open in other windows first, then recent files. A model open in another window is compared as it is now, unsaved edits included. The *An open or recent model:* choice is disabled when the list is empty.
+|*Also show layout and computed values (positions, link counts)* |tick box |Off by default. When off, positions and values derived from links and distributions are ignored.
+|Summary sentence |read-only |Counts the changed, added, removed and renamed elements and states the connection result.
+|Comparison tree (columns *Element*, *Field*, *Saved file* or the other model's name, and *This model*) |table |One row per changed field, grouped by element. A new element reads `new here`; an element only in the other model reads `only in <name>`. Renames appear in the *Field* column as `(renamed)`.
+|*Export…* |button |Writes the comparison to a CSV file or a Markdown file. The default name is `differences.csv` beside the model. It does nothing until a comparison has run.
+|*Refresh* |button |Compares again, for edits made while the dialog was open.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply. Each choice applies at once and is not an edit to
+the model, so Undo does not apply. *Export…* writes a file and can be
+repeated. Double-click an element to find it on the canvas at any hierarchy
+level. Double-clicking an element that exists only in the other model shows
+`That one is only in the other model` in the status bar.
+
+If no comparison target is available, the summary reads `Choose a model to
+compare with.` If the other file cannot be read, it reads `Couldn't read
+<name>: it is not a model this program can open (<error class>).` If a model
+open in another window has been closed, it reads `<name> has been closed.`
+If no model is open in this window, it reads `No model is open — close this
+window or open a model and try again.` Two identical models give `No
+differences from <name> (ignoring: <kinds>).`, where `<kinds>` is `nothing`
+or the ignored categories, such as `layout, derived`.
+
+[NOTE]
+====
+The comparison covers model content, not results. Against the saved file,
+elements are matched by ID, so a rename is reported as a rename. Against
+another file, elements are matched by name first and by ID when names do not
+settle it. Use *Analyse ▸ Compare* to compare result sets.
+====
+
+*See also:* <<dialog-version-history>>,
+xref:reference:manual.adoc#several-models[Several models at once].
+
+[[dialog-version-history]]
+=== Version History
+
+
+*File ▸ Version History…* lists the versions saved inside the open model
+file. A version is a checkpoint you save on purpose; an ordinary Save
+records none. The dialog is modal and reads one file. From it you can open a
+version as a copy, restore one, label one, save a new one, or delete a
+version or its results.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Where versions are kept |read-only |`Saved inside <name>.` followed by `Versions may keep their results.` for an `.rbdz`, or `Versions keep the model only.` For a legacy `.rbd`, it says that the format cannot hold versions and asks you to save the model as `.rbds` or `.rbdz`.
+|Older versions note |read-only |`Older versions no longer keep results.` Shown once, after an older release's versions had their results removed.
+|Version list |table |The first row is *Current*, the working state. The rows below are versions, newest first. Each version shows its label, or `(no label)`, and its size, then its date. An `auto` tag marks a version the program took. A `¶` marks a version with a description.
+|*Current — …* row |read-only |`Current — not a version yet` when there are no versions, `Current — not saved as a version` when the model differs from the newest version, or `Current — same model as <version>` when it matches. `· unsaved changes` is added while the window has unsaved edits.
+|Total size |read-only |For an `.rbdz` or `.rbds`: `File: <size> · Versions: <size> (N)`, with `· Version results: <size>` when versions keep results. With no versions it reads `File size: <size>`. For a legacy `.rbd`: `On this computer: <size> (N)`.
+|Size warning |read-only |Appears when the versions pass the file's soft limit: `Versions are over <size>.` for a file, or `Over <size>.` for a legacy store.
+|Details |read-only |The selected version's label, time, size and `auto` tag. For *Current*, the working state and its standing against the newest version.
+|Model statistics |read-only |`Model: N blocks · N nodes · N events · N hierarchies` for the selected version.
+|*Description* |read-only |The version's Markdown description, rendered. `No description.` when there is none. Hidden for *Current*.
+|*Edit* |button |Switches the description to its raw Markdown editor. Disabled for *Current*.
+|*Save* |button |Stores the description and renders it again. Equivalent to *Ctrl+Enter* in the editor.
+|*Cancel* |button |Discards the description edit. Equivalent to *Esc* in the editor.
+|Preview |read-only |For *Current*, what changed from the newest version. For a version, what changed from the model open now. `Same as the model that is open now (layout aside).` when only the layout differs.
+|*Open as Copy* |button |Opens the selected version in a new window as an unsaved model, with its results if it kept them. Disabled for *Current*.
+|*Restore…* |button |Loads the selected version into this window after asking for confirmation. A version kept in the file loads as unsaved changes; a legacy version is written over the model file, and that write cannot be undone. Disabled for *Current*, and for a legacy version stored in a different file format.
+|*Label…* |button |Opens *Label Version* with the prompt `Label (leave empty to clear):`. An empty label clears it. Disabled for *Current*.
+|*Save Version Now…* |button |Opens the *Save Version* dialog to turn the current state into a new version. Disabled when the model file is missing or when the file is a legacy `.rbd`.
+|*Delete Version's Results…* |button |Removes only the selected `.rbdz` version's results. The version keeps its model. Shown only for a file whose versions can keep results. Disabled when the version has none.
+|*Delete Version…* |button |Removes the selected version after confirmation. A version kept in the file is removed from the file; a legacy version is removed from the history on this computer.
+|*Close* |button |Closes the dialog. It is the default button, so *Enter* closes.
+|*Help* |button |Opens this section.
+|===
+
+*Close* closes the dialog and changes nothing. *Open as Copy* closes
+it and opens the selected version in a new window as an unsaved model.
+*Restore…* asks for confirmation, then loads the version into this window. A
+version kept in the file loads as unsaved changes; the file is not written
+until you save, and the next Save first
+keeps the current file as an automatic `Before restore` version. A legacy
+version is written over the model file at once, after the same confirmation.
+*Delete Version…* and *Delete Version's Results…* ask first. For a version
+kept in the file, the deletion rewrites the file at once; with unsaved changes the
+question becomes *Save and delete*, because the file cannot be written
+without them. A deleted version cannot be restored, so deletion is not
+undoable. A restore of an in-file version is reversible through the automatic
+version it records.
+
+The four version buttons (*Open as Copy*, *Restore…*, *Label…* and *Delete
+Version…*) are disabled while *Current* is selected. While a save or copy
+into the history runs, every button and the list are disabled, and *Close*
+does nothing. Press *Close* again when it finishes.
+*Save Version Now…* is disabled when the file is missing, with the tooltip
+`The model file is missing; there is nothing to record`, and for a legacy
+`.rbd`, with a tooltip that says the format cannot hold versions.
+
+If the versions cannot be read, the first row reads `Current — versions
+could not be read` and the preview shows the error. With no versions, the
+list shows *Current* and the centered hint `No versions yet.` If a version
+cannot be read as a model, its preview reads `This version could not be read
+as a model:` followed by the error, and adds `It is kept unchanged; Open as
+copy or Restore will report the same problem.` A legacy version whose file
+extension differs from the open file cannot be restored; its *Restore…*
+tooltip points to *Open as Copy* and *Save As* instead.
+
+[NOTE]
+====
+Versions are stored inside the model file. An `.rbds` keeps model-only
+versions; an `.rbdz` can keep a version's results as well. Copying or
+emailing the file carries its versions, and moving the file does not lose
+them. A version's label and description are metadata: they do not change
+the version's content.
+====
+
+*See also:* xref:reference:manual.adoc#files[Files and formats],
+<<dialog-differences>>.
+
+[[dialog-save-version]]
+=== Save Version
+
+
+*File ▸ Save Version Now…* opens Version History with the *Save Version*
+dialog in front, ready to record the current state. The *Save Version Now…*
+button in Version History opens the same dialog. The command is disabled
+unless a model is open and saved as `.rbds` or `.rbdz`, because a legacy
+`.rbd` cannot hold versions. The dialog is modal.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`The version is saved inside <name>.`
+|*Label:* |text |An optional one-line name for the version, up to 200 characters. The placeholder is `Optional`.
+|*Description:* |text |Optional Markdown notes: why the version matters. The placeholder is `Optional: why this version matters (Markdown)`. *Tab* moves focus out of the field.
+|*Include the results on screen (N runs, about <size>)* |tick box |Shown for an `.rbdz` only. Ticked when the file's *Save results in this file* setting is on. The label gives the run count and the estimated size; with no runs it reads `Include the results on screen` and is disabled.
+|Results reason |read-only |`No results on screen — run the model to include them.` Shown when the results box is disabled.
+|Stale results note |read-only |`These results predate your unsaved edits.` Shown while the results are to be included and the edits are newer than the run.
+|Model-only note |read-only |`An .rbds version keeps the model only.` Shown instead of the results box for an `.rbds`.
+|Unsaved changes note |read-only |`This also saves your unsaved changes to <name>.` Shown when the model has unsaved edits.
+|*Save Version* |button |Accepts the dialog and records the version. It is the default button.
+|*Cancel* |button |Closes the dialog and records nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Save Version* writes the file with the model as it is on screen and adds
+the version in the same write. If the model has unsaved edits, they are
+saved first; the dialog says so before you accept. If the file already
+matches the newest version, the save names or describes that version
+instead of storing the same bytes again; a different label adds an entry
+that shares the stored bytes. The version list then shows the new or
+renamed version and reports `Saved <time> — model only.` or `Saved <time> —
+with results, <size>.` If nothing needed recording, it reports `No new
+version: this matches <version>.` *Cancel* changes neither the model nor
+the file.
+
+The label is optional; an unlabelled version is still listed, with its time.
+A description is limited to 20,000 characters when it is stored. The version
+is written to the file, so Undo does not apply; to remove it, use *Delete
+Version…* in Version History.
+
+There is no results option for an `.rbds`, and no dialog at all for a legacy
+`.rbd`: the command is disabled and its tooltip sends you to *Save As* for
+`.rbds` or `.rbdz`.
+
+[NOTE]
+====
+A version records the model on screen, not an older file on disk. Saving a
+version of an `.rbdz` can also keep the results on screen, so a reviewer can
+open the numbers without running the model.
+====
+
+*See also:* xref:reference:manual.adoc#files[Files and formats],
+<<dialog-version-history>>.
+
+[[dialog-save-options]]
+=== Save Options
+
+
+*File ▸ Save As* (*Ctrl+Shift+S*) asks these questions only when
+the save has something to decide: whether to bring the old file's versions
+to the new file, whether the new file should keep the results on screen, or
+whether saving over the target replaces its versions. The dialog is modal.
+When there is nothing to ask, Save As goes ahead without a dialog and keeps
+the file's current results setting.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Heading |read-only |`Options for saving <new name>`.
+|Target warning |read-only |`<new> already holds 1 version; saving over it replaces that version.` or `… already holds N versions; saving over it replaces them.` Shown when the target file already holds versions.
+|*Bring the N saved versions of <old> to <new>* |tick box |Ticked by default. Cleared, the new file starts with no versions.
+|Versions warning |read-only |Shown when the versions box is cleared: `<new> will start with no versions.` It adds that the versions stay with the old file and appear again when you open it.
+|Versions results note |read-only |Shown when some versions keep results that the new format cannot hold: their copies are model only, and the source file still has the results.
+|*Save results in this file (N runs on screen)* |tick box |Shown when the target can hold results. Starts from the open file's *Save results in this file* setting, and starts on when the source could not save results but the target can. With no runs the label reads `Save results in this file (none on screen yet)`.
+|Results hint |read-only |`The file will hold the model only.` Shown when the results box is cleared.
+|Screen results note |read-only |`An .rbds keeps the model only: the results on screen are not saved in it.` Shown when the target is an `.rbds` and the source held results.
+|*Save* |button |Accepts the choices and continues the Save As. It is the default button.
+|*Cancel* |button |Abandons the Save As. Nothing is written.
+|*Help* |button |Opens this section.
+|===
+
+*Save* returns the answers to Save As, which then writes the new file. The
+old file and its versions are not changed. *Cancel* stops the save, so
+neither file is written. The dialog creates a new file rather than editing
+the model, so Undo does not apply.
+
+The options apply only where they make sense. The versions box appears only
+when the old file has versions. The results box appears only when the target
+can hold results. The target warning appears only when the target already
+contains versions and the two files do not share a history. A legacy `.rbd`
+target cannot hold versions or results. Save As asks nothing for that target
+and writes it without this dialog; the results on screen and the old file's
+versions are left behind.
+
+[NOTE]
+====
+Versions follow a Save As only when you bring them. Between two `.rbdz`
+files they keep their results; moving them to an `.rbds` keeps their models
+only. The copied versions keep their identifiers, times, labels and
+descriptions.
+====
+
+*See also:* xref:reference:manual.adoc#files[Files and formats],
+<<dialog-version-history>>.
+
+[[dialog-undo-history]]
+=== Undo History
+
+
+Press *Ctrl+Shift+H*, or open the command palette with *Ctrl+Shift+P*
+and choose *Undo History*. The dialog lists the model's retained undo steps
+and moves the model to any point in them. It is modeless, so it stays open
+while you edit and follows the stack.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Position note |read-only |Where the model is now, which step matches the saved state, and whether the history cap is in force. With no edits it reads `No edits yet — every change you make to this model will be listed here.`
+|Step list |table |Row 0 is the state before the oldest retained step, shown as `Before step 1 — the model as loaded` or `Before step 1 — at the history cap`. Each later row is `N. <command>`, or `Step N` when the command has no text. A row ending `· saved` marks the saved state.
+|*Undo* |button |Moves the model back one step. Equivalent to *Ctrl+Z*. Disabled when there is nothing to undo.
+|*Redo* |button |Moves the model forward one step. Equivalent to *Ctrl+Y*. Disabled when there is nothing to redo.
+|*Go to step* |button |Moves the model to just after the selected step. Equivalent to double-clicking the row or pressing *Enter*. Disabled when there are no steps.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+*Go to step*, *Undo* and *Redo* move the model at once; there is no OK or
+Apply. The new position is part of the same undo stack, so you can move back
+to where you were. The dialog never edits the file, so a jump does not
+change what is saved. If results are on screen, the dialog asks first, in
+*Jump Through History*, with the button *Jump and discard results*. While a run
+or step session is active, the jump is refused and the status bar reads
+`Stop the run before jumping through history`. *Ctrl+Shift+H* closes the
+dialog while it has focus.
+
+Rows up to the current position are shown normally; rows after it are muted
+and can be redone. With no steps, only the base row is present, *Undo*,
+*Redo* and *Go to step* are disabled, and the note gives the empty message. A
+refused jump leaves the position unchanged and adds `The jump was refused.`
+or `The jump failed: <error>` to the note. With no model open, the command is
+disabled. Opening or creating a model starts a new history and closes the
+dialog, because the old steps refer to rows that no longer exist.
+
+[NOTE]
+====
+Row 0 is a state, not a step, so a history with one step has two rows. When
+the cap is reached, row 0 changes to `Before step 1 — at the history cap` so
+the numbering still matches the steps you can reach. In *View ▸ Appearance ▸
+Preferences…*, the *Working* section's *History steps* sets the cap; `0`
+means unlimited and the default is 200.
+====
+
+*See also:* xref:reference:manual.adoc#files[Files and formats].
+
+[[dialog-export-tables]]
+=== Export Tables
+
+
+*File ▸ Print and Export ▸ Export Tables…* writes the model's data tables
+and the result tables of the last run to files. The *Export Tables…* button
+on the Data Tables panel opens the same dialog. The dialog is modal. It reads
+the model as it is on screen, including unsaved edits.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Table list (columns *Table* and *Rows*) |table |Two groups, *Inputs* and *Results*. Tick a table to export it. The group tick box shows whether all, some, or none of its tables are ticked. An unavailable table is disabled: its name is followed by the reason after an em dash, and its tooltip repeats the reason.
+|*Select All* |button |Ticks every available table, including the long reports.
+|*Select None* |button |Clears every tick.
+|*Defaults* |button |Ticks the tables that the export recommends: the model's summary tables and the result tables, but not *Blocks (file columns)* and not the long reports.
+|*Excel workbook (.xlsx) — one tab per table* |tick box |One workbook with a tab per table, number formats, filters, frozen headers, a glossary and print setup. On by default for a new installation; the last choice is remembered.
+|*OpenDocument spreadsheet (.ods) — one tab per table* |tick box |The same workbook for LibreOffice and other OpenDocument applications. Off by default. RAPTOR Studio remembers the choice.
+|*CSV — one file per table* |tick box |One comma-separated file per table, in UTF-8. Off by default. RAPTOR Studio remembers the choice.
+|*Text — one file per table* |tick box |One fixed-width text file per table. Off by default. RAPTOR Studio remembers the choice.
+|*Text — one combined report* |tick box |Every chosen table in one text file, with a contents list. Off by default. RAPTOR Studio remembers the choice.
+|*Folder:* |text |Where the files are written. The default is a `Tables` folder beside the model file, or below the current directory for a model that has never been saved. The folder is created if it does not exist.
+|*Browse…* |button |Chooses the folder.
+|*Open the folder when done* |tick box |Off by default. RAPTOR Studio remembers the choice. When ticked, the folder opens after a successful export.
+|Preview |read-only |States `N table(s) → M file(s) in <folder>`. When a file of the same name exists, a second line states how many files will be replaced.
+|*Export* |button |Accepts the dialog and writes the files. It is disabled while the selection is not valid.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Export* is enabled only when at least one table is ticked, at least one
+format is ticked and the folder field is not blank. Otherwise the preview
+gives the rule: `Choose at least one table.`, `Choose at least one format.`
+or `Choose a folder.` The export runs on a worker thread with a busy
+indicator. On success, the status bar reads `Exported N table(s) as M
+file(s) to <folder>`. On failure, an *Export Tables Failed* message reads
+`Could not write the tables:` followed by the error, and the status bar
+reads `Table export failed`. The dialog changes no model content, so Undo
+does not apply. Your format choices and the *Open the folder when done*
+setting are remembered for the next export.
+
+Before any run, the *Results* group holds one disabled row, `Summary and
+other result tables — run a simulation first`. After a run, the result
+tables are listed; the event log, End-of-Run report and interim cost report
+are long, so they are offered but not ticked by default. If the export
+command is used with no model open, it is disabled and does nothing.
+
+[NOTE]
+====
+Files are named `<model>_<table>.<ext>`, and workbooks and the combined
+report are named `<model>_tables.<ext>`. A workbook also writes the
+End-of-Run and interim cost reports as `.txt` files beside it, because they
+are text rather than tables. The workbook layout is the same as every other
+spreadsheet RAPTOR Studio writes; the manual describes it in full.
+====
+
+*See also:* <<dialog-export-data-files>>,
+xref:reference:manual.adoc#spreadsheets[How the spreadsheets are laid out].
+
+[[dialog-export-data-files]]
+=== Export Data Files
+
+
+The *Raw* tab of the Results dock carries an *Export Data Files…* button.
+It writes the per-run data files that Raptor 7 writes beside its reports,
+using the results of the run on screen. The dialog is modeless, and the
+folder is chosen after you press *Export…*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Key Parameters (Ao, Do, R, RCond, MTBDE, MDT, MTBM, MMT — one row per trial)* |tick box |Writes `rpt_key_parameters.txt`. Ticked by default.
+|*All System Failure Times (time to each system failure, from when statistics start)* |tick box |Writes `rpt_failure_times.txt`. Ticked by default.
+|*All System Down Times (time to each system recovery, from when statistics start)* |tick box |Writes `rpt_down_times.txt`. Ticked by default.
+|*Ending Simulation Times (one value per trial)* |tick box |Writes `rpt_end_times.txt`. Ticked by default.
+|*Availability Plot Data (time-truncated runs only)* |tick box |Writes `rpt_availability_plot.txt`. Ticked only when the run recorded availability plot rows. Otherwise it is disabled, with the tooltip `Not available for this run — Availability Plot Data only generates for time-truncated simulations`.
+|*Export…* |button |Accepts the dialog and opens the *Export Data Files To…* folder dialog. Nothing is written if you cancel the folder dialog.
+|*Cancel* |button |Closes the dialog and writes nothing.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The key parameters are availability (Ao), dependability (Do), reliability (R),
+conditional reliability (RCond), mean time between downing events (MTBDE),
+mean down time (MDT), mean time between maintenance (MTBM), and mean
+maintenance time (MMT).
+
+The four table files use Latin-1 text with CRLF line endings, so they match
+Raptor 7's files byte for byte. The availability plot file uses UTF-8 with
+CRLF line endings. After a successful write, the status bar lists the files
+and the folder. If a file cannot be written, an *Export Failed* message
+reads `Could not write to <folder>:` followed by the error. The files are
+read-only output; nothing in the model changes and Undo does not apply.
+
+If no run has been made, the dialog does not open. An information message
+titled *Export Data Files* reads `Run the simulation first — these files are
+built from this run's own per-trial results.` A run without availability
+plot data leaves the last option disabled and unticked.
+
+[NOTE]
+====
+The files describe the run, not the model as it is now. Editing the model
+after the run does not change the values in these files; run again for a
+new set.
+====
+
+*See also:* xref:reference:panels.adoc#panel-results[Results],
+xref:reference:manual.adoc#files[Files and formats].
+
+[[dialog-print]]
+=== Print and Export PDF
+
+
+*File ▸ Print and Export ▸ Print…* (*Ctrl+P*) and *File ▸ Print and
+Export ▸ Export…* (*Ctrl+E*, type `PDF report (*.pdf)`) share one options
+dialog. Print then sends the report to the printer; Export PDF writes it to a
+file. The same dialog also serves the *Export PDF…* command in the command
+palette. Both produce the same report.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Diagram (every hierarchy level)* |tick box |Includes each hierarchy level's diagram. Ticked by default and never disabled.
+|*Pages across:* |number |1 to 20, default 1. Tiles a large diagram across that many pages at one legible scale instead of shrinking it onto one page. Enabled only while the diagram is ticked.
+|*Model data (blocks, nodes, pools, ...)* |tick box |Includes the model's data tables. Ticked by default.
+|*Story, charts and model checks* |tick box |Includes the story, charts and model checks. Ticked by default. Needs a completed run.
+|*Results (summary, logistics, sparing, cost, ...)* |tick box |Includes the result tables. Ticked by default. Needs a completed run.
+|*Weak link analysis* |tick box |Includes the Weak Link analysis. Ticked by default. Needs a completed run.
+|*Chart over time (the one shown on the Charts tab)* |tick box |Includes the chart shown on the Charts tab. Ticked by default. Needs a completed run.
+|*Event log (the current run and filter; long)* |tick box |Includes the event log. Unticked by default. Needs a completed run.
+|*Raw reports (End of Run, Final Results, Interim Cost; long)* |tick box |Includes the raw reports. Unticked by default. Needs a completed run.
+|*Project:* |text |The title block's project name. Defaults to the model file's name, the name stored in the model, or `NewModel` when neither exists.
+|*Revision:* |text |The title block's revision. Empty by default.
+|*Date:* |text |The title block's date, defaulting to today in `YYYY-MM-DD` form or to the saved title block's value.
+|*Orientation:* |choice |*Portrait* (the default) or *Landscape*. Wide tables, diagrams and report text still get a landscape page of their own.
+|*OK* |button |Accepts the options and continues to the printer or the save dialog.
+|*Cancel* |button |Stops the command. Nothing is printed, saved or changed.
+|*Help* |button |Opens this section.
+|===
+
+*OK* stores the title block in the open model. If the title block changed, the
+model is marked as having unsaved changes, so a later print of the same file
+carries the same attribution. Print then opens the system dialog titled
+*Print*; Export PDF opens the *Export PDF* save dialog. A cancel at either step stops the
+command. The status bar reads `Sent to printer` after a print and `PDF
+saved: <name>` after an export. A PDF that cannot be written shows *Export
+PDF Failed* with `Could not export the PDF:` followed by the error.
+
+Sections that need a run are disabled and unticked before the first run,
+with the tooltip `Run a simulation first`. The diagram and model data
+sections stay available. If no model is open, both commands are disabled.
+The report is read-only output, so Undo does not apply; the title block is
+the one model change *OK* makes.
+
+[NOTE]
+====
+Print and Export PDF build the same report, page for page, so a printed copy
+and an exported PDF contain the same sections. The title block is stored in
+the model, in the `.rbds` `project_meta` key. A legacy `.rbd` has nowhere to
+put it, so the attribution is not saved there.
+====
+
+*See also:* xref:reference:manual.adoc#files[Files and formats],
+<<dialog-export-tables>>.
+
+[[dialog-single-point-failures]]
+=== Single Point Failure File
+
+
+*Results ▸ Show ▸ Single-Point Failures* lists every component whose failure
+alone brings the system down. The command opens the *Single Point Failure
+File* dialog, which is modal. It runs the same check as Failure Effects
+View: each component is failed in turn against the whole model, so
+dependencies and standby count. On a large model this can take seconds.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary |read-only |`N failures take the system down on their own`, with the singular form for one. It adds that the list was found by failing each component in Failure Effects View, so dependencies and standby count.
+|Failure list |table |One row per component: `<phase>: <name>  (<kind> #<id>)`. The phase prefix appears only for a phased model.
+|*Export…* |button |Writes the list as a text file. The default name is `single_point_failures.txt` and the filter is `Text files (*.txt)`.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply: the list is complete when the dialog opens, and
+*Close* closes it. *Export…* writes Raptor 7's single-point-failure file
+in Latin-1 text and reports `Saved: <name>` in the status bar. The dialog
+changes nothing in the model, so Undo does not apply. The list is a snapshot
+of the model at the moment you ran the command; close and reopen the dialog
+after editing the model.
+
+If no model is open, the command is disabled. If the analysis fails, a
+*Single-Point Failures* warning reads `Analysis failed:` followed by the
+error, and the dialog does not open. A model with no single point of failure
+shows `0 failures take the system down on their own` and an empty list.
+
+[NOTE]
+====
+The check fails components in Failure Effects View rather than walking the
+graph, so a block that depends on another block, or that is on standby,
+counts exactly as it does in a stepped run. A static series-element check
+would report a different list.
+====
+
+*See also:* xref:reference:manual.adoc#stepping[Debug tab: stepping
+debugger], xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-domain-diagram]]
+=== Domain Diagram
+
+
+*Results ▸ Show ▸ Domains…* opens the *Domain Diagram* dialog. For each node
+it lists every element whose failure can propagate to that node. The
+analysis is structural: it reflects the model as loaded and needs no run.
+The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`For each node: every element whose failure can propagate to it. Structural — reflects the model as loaded.`
+|Domain tree |table |One top-level row per node: `<name> (<Regular or End>) — N source(s), path via: <paths>`. The children are the source elements, as `<name>  (<kind>)`.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+There is no OK or Apply. *Close* closes the dialog. The tree is
+read-only, and the dialog changes nothing in the model, so Undo does not
+apply.
+
+The list is computed when the dialog opens and is cached for the model
+revision. Editing the model does not update an open dialog; close it and
+choose *Domains…* again. A model with no nodes shows an empty tree. If no
+model is open, the command is disabled. If the analysis cannot run, the
+dialog still opens; the tree may be empty or may still show the domains
+computed for an earlier revision.
+
+[NOTE]
+====
+Domains are computed from the model as loaded, not from a run, so they are
+available before you simulate. An open dialog is a snapshot: reopen it after
+an edit to see the changed domains.
+====
+
+*See also:* xref:reference:manual.adoc#results[Results dock],
+xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-zoom]]
+=== Zoom Percent
+
+
+*View ▸ Zoom and Show ▸ Zoom %* opens the *Zoom Percent* dialog, which sets
+an exact zoom for the canvas. The dialog is modal.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Zoom:* |number |2.0 % to 400000.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
+|*OK* |button |Keeps the zoom shown in the box and closes the dialog.
+|*Cancel* |button |Restores the zoom the canvas had before the dialog opened and closes it.
+|*Help* |button |Opens this section.
+|===
+
+The canvas previews the value while you change it, so you can see the result
+before you accept. *OK* keeps the previewed value and closes the dialog. The
+message `Zoom set to <n>%` appears only when the canvas had not already reached
+that value, so with the live preview it normally does not appear. *Cancel*
+restores the previous zoom and the previous automatic-fit behaviour. The spin
+box clamps the value to its range, so an out-of-range value cannot be entered.
+Zoom is a view setting: it is not written to the model, and Undo does not
+apply.
+
+If no model is open, the command is disabled. There is no error state for an
+invalid value, because the field accepts only values inside the range.
+
+[NOTE]
+====
+The status bar message uses the value the canvas actually reached after
+clamping. To return to a fitted view instead of a percentage, use *Fit*
+(*Ctrl+0*) or *Selection* (*Ctrl+Shift+0*).
+====
+
+*See also:* xref:reference:manual.adoc#canvas-editing[Building on the
+canvas].
+
+[[dialog-extract-hierarchy]]
+=== Extract Hierarchy
+
+
+Select one hierarchy oval on the canvas, then choose *Model ▸ Hierarchy ▸
+Extract Hierarchy…*. The dialog turns the hierarchy into a standalone model:
+its input node becomes the start and its output node the end, so its input is
+always available. It lists what crosses the hierarchy's boundary and how
+each kind of crossing is treated.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro |read-only |`<name> becomes a standalone model: its input node is the start and its output node the end, so the extract always has an input.`
+|*Outside dependencies:* |choice |*Assume outside elements are always up* (the default), *Follow the extract's own end*, or *Refuse (stop if any)*.
+|*Shared spare / resource pools:* |choice |*Give it the whole pool* (the default), *Share by the fraction of users inside*, or *Refuse (stop if any)*.
+|*Shared random streams:* |choice |*Keep the random streams* (the default) or *Give shared draws their own streams*.
+|Boundary report |read-only |One entry per crossing (hazard): its kind, the elements involved, a detail line, and the treatment in force. Shows `Nothing crosses the hierarchy's boundary.` when there are none.
+|*Open the extract in this window after saving* |tick box |Ticked by default. After a successful save, the extract replaces the model in this window. If the window has unsaved changes, RAPTOR Studio asks before it replaces the model.
+|*Save* |button |Accepts the choices and opens the `Save the extracted hierarchy as` file dialog. The suggested name is `<model>_<hierarchy>.rbds`, and the filters are `RBDS files (*.rbds)` and `RBD files (*.rbd)`. A name without an extension gets `.rbds`.
+|*Cancel* |button |Closes the dialog and saves nothing.
+|*Help* |button |Opens this section.
+|===
+
+The report is read-only and updates when you change a treatment. It is not
+an OK/Cancel preview: it shows how each crossing would be handled. *Save*
+writes the extract and a sibling `.isolation.txt` record of the boundary
+report, then reports `Saved <name>` followed by a one-line summary in the status bar. *Cancel*
+writes nothing and leaves the model untouched. Extracting does not change
+the source model, so Undo does not apply.
+
+The command is enabled only when exactly one hierarchy oval is selected,
+no run is active, and the level has hierarchies. When it is unavailable, the
+status bar gives one of these reasons: `select one hierarchy oval first`,
+`there are no hierarchies at this level`, `a run is in progress — stop it
+first`, or `open or create a model first`. With no model open, the command is
+disabled.
+If you set a crossing to *Refuse (stop if any)* and that crossing occurs, an
+*Extract Hierarchy* warning names the problem and nothing is saved. If the
+file cannot be written, a *Could not save:* message gives the error.
+
+[NOTE]
+====
+A saved extract is a normal model: it opens in this window, runs, and can be
+checked in Raptor 7. Its results are labelled as an isolated run. No
+treatment can make an isolated run reproduce the draws the hierarchy would
+have had inside the whole model, so compare averages rather than individual
+runs.
+====
+
+*See also:* xref:reference:manual.adoc#extract-hierarchy[Checking part of a
+model: Extract Hierarchy], xref:reference:manual.adoc#stepping[Debug tab:
+stepping debugger].
+
+[[dialog-save-to-library]]
+=== Save to Part Library
+
+
+*Save to Part Library* gives a new Part Library entry a name, a destination, and a kind: an assembly or a part type. Open it from *Save selection…* at the bottom of the Part Library panel (*View ▸ Panels ▸ Library*). Select one block to save a part type, or several elements to save an assembly.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Name* |text |The entry's name. The default is the block or hierarchy name, cut to 40 characters, or `Part`. A name already taken in the chosen destination gains a number, for example `Pump 2`.
+|*Category* |text |Optional free text. The placeholder is `optional, e.g. Pumps`.
+|*Save to* |choice |*This model (saved with the model)* is the default. Each attached library file appears as `<name> (library file)`. *New library file…* asks for a `.rbdlib` path.
+|*Assembly — a copy of the selection to insert anywhere* |radio button |Saves the selected elements and the links between them. The default unless the selection is one block.
+|*Part type — this block's values; the block follows it* |radio button |Saves one block's data without its name, position or id. Available, and the default, only when exactly one block is selected.
+|*Numbers from* |choice |*Data — measured on our own equipment*, *Handbook — a published source*, or *Experience — the team's estimate* (the default). Enabled only for a part type.
+|*Source* |text |Optional. The placeholder is `optional, e.g. OREDA 2015 table 4.2`. Enabled only for a part type.
+|*Save* |button |Default button. Writes the entry.
+|*Cancel* |button |Closes the dialog and saves nothing.
+|*Help* |button |Opens this section.
+|===
+
+The default name follows the destination and the kind until you edit it yourself. Two entries with the same name would replace each other, so the number keeps the new one distinct before you press *Save*.
+
+*Save* stores the entry in one undo step. A library file is written at once, so the change is shared with every model that attaches that file; writing a library file cannot be undone. *Cancel* writes nothing. An entry saved in this model travels with the model, and the normal unsaved-changes prompt covers it.
+
+If the destination already has an entry with that name, the dialog asks whether to replace the existing part, naming both entries. An empty *Name* falls back to the default. If a library file has moved, the save stops with `<file> is not available; save to this model or a new library file instead.` Cancelling the new-library file dialog stops with `No library file chosen; nothing was saved.`
+
+With nothing selected on the canvas, the dialog does not open. The Part Library panel's status line says `Select elements on the canvas first (a hierarchy brings everything inside it).`
+
+NOTE: When the selection is not a single block, the part-type radio button and the *Numbers from* and *Source* fields are disabled. The selection is then saved as an assembly.
+
+*See also:* xref:reference:manual.adoc#part-library[Part Library: part types and assemblies], xref:reference:panels.adoc#panel-part-library[Part Library].
+
+== Analysis dialogs
+
+The analysis dialogs do their work on a copy of the model. What If,
+Sensitivity, the optimisers, Recommend, Precision, Sweep, and Compare have
+*Run* and *Stop*. What If, Sensitivity, the optimisers, Recommend, and
+Precision can write a result into the model with *Apply* (Precision's button is
+*Use these trials*) as one undo step. *Stop* keeps the rows that finished,
+except in Recommend, which has no partial results. Analytical Analysis
+computes exactly and never writes. Compare only shows its table. The
+*All items…* dialog is a read-only view of a chart.
+
+[[dialog-what-if]]
+=== What If
+
+
+*Analyse ▸ What If…* compares named changes with the open model. A scenario is
+a name and a list of changes, such as `block:Pump_A.stock=3`. Base and every
+scenario run with the same seed, so the difference is measured trial by trial.
+The dialog is modeless: it stays open while you work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Scope* |choice |Limits *Block* to one hierarchy and the blocks inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
+|*Block* |choice |The block that a ready-made change applies to. Type part of a name to find it. Opens on the block selected on the canvas, when there is one.
+|*Change* |choice |The ready-made changes for that block: half the repair time, lasts twice as long, one more spare, one more crew, no planned maintenance, and so on. Reads `no ready-made change for this block` and is disabled when the block offers none.
+|*Add scenario* |button |Adds a scenario named `<block>: <change>`, with that change filled in.
+|*Add blank* |button |Adds an empty scenario called `Scenario` to type changes into.
+|*Remove* |button |Removes the selected scenario from the list. The model is not changed.
+|*Scenario* |text |In the list you edit: the scenario's name, shown in the results. An empty name becomes `Scenario N` when you press *Run*.
+|*Changes (separate with ;)* |text |What to change and its new value, as `kind:name.setting=value`. The same text `raptor set` takes: `block:Pump_A.stock=3`, `pool:Seals.stock=6`, `resource:Fitters.units=2`. Separate several changes with `;`. Hover a heading for examples.
+|*Trials* |number |Trials for Base and for every scenario, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
+|*Scenario* |read-only |In the results table: `Base` first, then each scenario in list order.
+|*Availability* |read-only |Mean availability over the trials, as a percentage.
+|*Change vs Base* |read-only |The scenario's availability minus Base's availability, in percentage points, with its standard error. `+0.40 pts ± 0.05` takes 99.35 % to 99.75 %.
+|*Chance better* |read-only |The chance that the scenario is really better than Base, from the paired differences (a one-sided t test at the trials shown). 50 % means the trials cannot tell the two apart; 97.5 % is about two standard errors.
+|*Mean downtime change* |read-only |Mean downtime per trial minus Base's. The heading adds the model's time unit when it has one. A negative value is less downtime.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the whole comparison on the clipboard as text. Disabled until a run finishes.
+|*Run* |button |Runs Base and every scenario on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
+|*Apply* |button |Writes the selected scenario's changes into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* takes a copy of the model and runs Base, then each scenario, in a worker
+thread. The progress bar counts the steps and the caption names the step and
+the time left. *Stop* ends the study early: the rows that finished stay
+visible, the bar reads `Stopped: partial results`, and the caption starts
+`Stopped before the end`.
+
+*Apply* writes only the selected row. It is disabled for Base, for a row that
+did not run, for a row whose change made no difference, and for every row of a
+stopped study. The status bar confirms the write, and the caption adds that
+*Edit ▸ Undo* takes it back and that the other rows were measured before this
+change.
+
+No model open: the caption reads `Open a model first.` No scenario: it reads
+`Add a scenario first: pick a block and a change, or Add blank and type one.`
+A scenario with an empty *Changes* cell stops the run with `<name> has no
+change: type one such as block:Pump_A.stock=3, or remove it.` A scenario that
+failed shows `did not run:` and the reason in *Change vs Base*; hover the row
+for the whole message. A scenario whose change altered nothing shows
+`no effect: identical to Base`.
+
+[NOTE]
+====
+The pairing is exact only until the change first moves an event. From there the
+random streams run on from one trial to the next, as in Raptor 7, so pairing
+usually removes little noise — a few per cent of the variance, often none — and
+the standard error barely falls. The dialog keeps its results until the model
+changes. After an edit, the next *What If…* opens a fresh dialog, unless you
+applied a change in this one.
+====
+
+*See also:* xref:reference:manual.adoc#analysis-words[Words the analysis tools use],
+xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-sensitivity]]
+=== Sensitivity
+
+
+*Analyse ▸ Sensitivity…* shows which inputs the result is most sensitive to.
+Each input is moved to a low value and a high value, one at a time, and run
+against the model with paired trials. The chart is a tornado: one row per
+input, widest swing first. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Metric* |choice |The value the bars measure: *Availability* (the default), *Mean downtime*, *Time between outages*, or *Delivered fraction*. It also decides which end of a bar is better.
+|*Inputs* |number |How many inputs to vary, 1 to 60, default 10. The likeliest downtime causes come first. They are ranked by the downtime in the last run when the model has results, and otherwise by each block's own failure and repair data.
+|*Trials* |number |Trials for Base and for each end of every input, paired. Starts at the model's run count, at least 2. Range 2 to 10,000,000.
+|*Bar row* |chart |One input per row, named at the left. Select a row to choose the input that *Apply the better end* writes. The bar starts at the base result in the middle of the chart.
+|*low* and *high* |read-only |Each bar is tagged with the end it shows. The light bar is the input at its low value; the dark bar at its high value. The shade says which end, not whether it is good.
+|*swing* |read-only |The size of that input's effect, at the right of its row.
+|*◄ worse* and *better ►* |read-only |The two headings above the chart: which side of the base result is the worse outcome for the chosen metric.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the whole result on the clipboard as text. Disabled until a run finishes.
+|*Run* |button |Runs Base and every input's two ends on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
+|*Apply the better end* |button |Writes the selected input's better end into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+A solid bar shows an effect larger than the noise. A hollow bar does not: its
+swing is within the noise at this many trials. The caption below the chart
+explains the difference, and
+*Apply the better end* stays disabled with a tooltip that asks for more
+trials. The button is also disabled when neither end improves
+the metric, and when no row is selected.
+
+*Run* works on a copy of the model and changes nothing. *Apply the better end*
+writes one value: for example, a repair mean at its halved or doubled value.
+*Edit ▸ Undo* takes it back. A stopped study leaves its finished rows on
+screen, but none of them can be applied.
+
+Before the first run the chart reads `Each input's effect appears here, widest
+first`. With nothing to vary, the run stops with `This model has no input that
+can be varied.` No model open: the caption reads `Open a model first.` If you
+ask for more inputs than the model offers, the caption says how many there
+are.
+
+[NOTE]
+====
+One input at a time shows each input alone. It cannot show two inputs that
+matter only together. A change that looks small here can still matter when it
+is combined with another.
+====
+
+*See also:* <<dialog-what-if>>,
+xref:reference:manual.adoc#analysis-words[Words the analysis tools use].
+
+[[dialog-optimise-spares]]
+=== Optimise spares
+
+
+*Analyse ▸ Spares…* finds the cheapest spare stock that meets an availability
+target. A backorder model proposes stock levels one unit at a time, where one
+more unit removes the most expected shortage per unit of cost. Each level is
+simulated with paired trials. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Goal* |choice |*Cheapest that meets the target* (the default) searches for the lowest-cost stock that meets *Availability*. *Show the trade-off curve* evaluates a range of stock levels and reports the best one it measured; it does not stop at the target, but the caption still quotes the target.
+|*Availability* |number |The target, 0 to 100 %, default 99.5 %, to three decimals. A level meets the target only when its lower confidence bound reaches it. Used by the first goal.
+|*Up to* |number |The most stock levels to simulate, 1 to 500, default 40.
+|*Trials* |number |Trials for every stock level, paired. Starts at the model's run count, at least 2.
+|*Chart* |chart |Availability against spares holding cost. Each evaluated level is a dot with a vertical bar for its confidence interval. The target is a dashed line, today's stock is a ring, and the recommendation is the large dot.
+|*Stock* |read-only |The stock at that level, pool by pool. Row 0 reads `Today:` and the stock the model holds now.
+|*Holding cost* |read-only |The cost of that stock: each pool's stock times its *Spare purchase cost*, in the model's currency.
+|*Availability* |read-only |Mean availability at that level, as a percentage.
+|*Lower bound* |read-only |The bottom of that level's confidence interval. This is the value the target is tested against.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table, the warnings and the caption on the clipboard as text.
+|*Run* |button |Runs the study on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected level's stock into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and simulates Base, then each stock level, in a worker
+thread. The caption gives the recommendation, any warning about the model, and
+a note that a level meets the target only when its lower bound does. *Apply*
+writes the whole stock level, every pool at once, as one undo step; *Edit ▸
+Undo* takes it back. The `Today:` row cannot be applied.
+
+With no finite spare pool that has demand, the run stops with `This model has no
+finite spare pool with demand to optimise.` No model open: the caption reads
+`Open a model first.` A stopped study keeps the levels it finished, but none
+of them can be applied.
+
+When no level reaches the target, the caption says so and the table still
+shows the best level found. You can apply it: the shortfall is then in the rest
+of the model, not in the stock.
+
+[NOTE]
+====
+The study keeps the best level it measured, and that level's measured gain is
+usually optimistic. A rerun often shows slightly less. The lower-bound rule
+keeps a lucky run from passing the target, but it does not remove the effect
+from the numbers themselves.
+====
+
+*See also:* <<dialog-optimise-maintenance>>,
+xref:reference:manual.adoc#target-missed[When the target is not met].
+
+[[dialog-optimise-maintenance]]
+=== Optimise maintenance
+
+
+*Analyse ▸ Maintenance…* asks whether planned maintenance is worthwhile on each
+block, and how often it should be done. A formula screens each block first;
+then no maintenance and a range of intervals are simulated with paired trials.
+The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Best for* |choice |*Availability* (the default) or *Cost*. The choice sets the metric the simulation compares and the heading of the result column.
+|*Trials* |number |Trials for every option, paired. Starts at the model's run count, at least 2.
+|*Block* |read-only |One row per block. A block whose life law has no closed-form optimum is still listed, with `PM cannot pay` or `not enough data`.
+|*Formula screen* |read-only |What the formula says before any simulation: `PM may pay`, `PM cannot pay`, or `not enough data`. Hover the row for the reason.
+|*Best simulated option* |read-only |The option the simulation measured best, for example `No PM` or an interval. `—` when nothing was simulated.
+|*Its availability* |read-only |Mean availability of that option. The heading becomes *Its mean cost* when *Best for* is *Cost*.
+|*Recommendation* |read-only |`change to <option>` when the change is worthwhile, `keep as is` when it is not, `keep as is (formula)` when the formula settled it without a simulation, and `not simulated`.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table and the caption on the clipboard as text.
+|*Run* |button |Runs the screen and the simulation on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected block's recommended interval into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model, screens every block, then simulates each block's
+options. *Apply* writes the selected row's change, for example a new PM
+interval, as one undo step; *Edit ▸ Undo* takes it back. A row whose
+*Recommendation* is `keep as is`, or that was not simulated, has nothing to
+write, so *Apply* stays disabled for it. The dialog selects the first row that
+is worth changing, when there is one.
+
+With no blocks, the dialog shows `No block has a life law PM could act on.` and
+leaves the table empty. A model whose blocks all lack a PM option still lists
+them, with `PM cannot pay` or `not enough data`. The *Cost* objective needs cost analysis in
+the model; without it the run stops with `the cost objective needs cost
+analysis: turn it on (raptor set MODEL system.cost=true) or use the
+availability objective`. No model open: the caption reads `Open a model
+first.` A stopped study keeps the finished rows and cannot apply them.
+
+[NOTE]
+====
+The formula and the simulation answer different questions. The formula asks
+whether planned maintenance can pay in principle: the part must wear out, and
+the planned job must be cheaper than a failure. The simulation asks whether it
+pays in this model, with these trials. A block can pass the screen and still
+come back `keep as is`.
+====
+
+*See also:* xref:reference:dialogs.adoc#dialog-optimise-spares[Optimise],
+xref:reference:manual.adoc#analysis-words[Words the analysis tools use].
+
+[[dialog-optimise-crews]]
+=== Optimise crews
+
+
+*Analyse ▸ Crews…* finds how many units of each repair crew or tool the model
+needs. Sizes from one below the offered load to a few above it are simulated
+with paired trials. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Availability* |number |The target, 0 to 100 %, default 99.5 %, to three decimals. A size meets the target only when its lower confidence bound reaches it.
+|*Sizes above the load* |number |How many sizes above the offered load to try, 0 to 20, default 3.
+|*Trials* |number |Trials for every size, paired. Starts at the model's run count, at least 2.
+|*Resource* |read-only |One row per crew or tool pool that has demand.
+|*Recommended units* |read-only |The size the study recommends, in units.
+|*Availability* |read-only |Mean availability at that size, as a percentage.
+|*Lower bound* |read-only |The bottom of that size's confidence interval.
+|*Mean cost* |read-only |The mean run cost at that size, in the model's currency. `—` when the model has no cost analysis.
+|*Why* |read-only |`smallest size whose lower bound meets the target`, or `no size met the target; the best measured size is shown`.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the table and the caption on the clipboard as text.
+|*Run* |button |Runs the study on a copy of the model.
+|*Stop* |button |Asks the study to stop at its next progress check.
+|*Apply* |button |Writes the selected resource's size into the model as one undo step.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and simulates every size of every resource. Hover a row
+to see each size that was tried, with its availability, its lower bound and its
+cost. *Apply* writes the size as one undo step; *Edit ▸ Undo* takes it back.
+
+With no repair resource to size, the run stops with `This model has no repair
+resource to size.` No model open: the caption reads `Open a model first.` When
+no size reaches the target, the *Why* column says so, the best measured size is
+recommended, and you can still apply it. A stopped study keeps the rows it
+finished and cannot apply them.
+
+[NOTE]
+====
+A crew smaller than its offered load can never keep up, so the study starts
+one below it. The offered load is the mean number of units busy if there were
+always enough: the repair demand per unit time times the mean repair time.
+====
+
+*See also:* xref:reference:dialogs.adoc#dialog-optimise-spares[Optimise],
+xref:reference:manual.adoc#target-missed[When the target is not met].
+
+[[dialog-recommend]]
+=== Recommend changes
+
+
+*Analyse ▸ Recommend…* finds the blocks that cause the most system downtime.
+For each block, it proposes one change that acts on the cause of that block's
+outages, and it tests every change against the model with paired trials. The
+dialog is modeless and its title reads `Recommend changes`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Top drivers* |number |How many of the largest downtime drivers get a change, 1 to 20, default 3.
+|*Trials* |number |Trials for Base and for every change, paired. Starts at the model's run count, at least 2.
+|*Material gain* |number |The smallest gain in availability that the dialog calls `clearly helps`, 0 to 100 %, to three decimals, in steps of 0.05. The default, shown as `5 % of downtime`, means a change that removes 5 % of the model's downtime. A gain below this threshold is reported as `helps a little`.
+|*Change* |read-only |The proposed change, named after what it does to the cause, for example `Pump: halve the repair time`. Hover the row for the exact `PATH=VALUE` change and why it was tried.
+|*Measured effect* |read-only |The verdict from the paired comparison: `clearly helps`, `helps a little`, `may help; run more trials`, `no measurable gain`, `makes it worse`, `no data`, or `error`.
+|*Availability gain* |read-only |The paired gain in availability, in percentage points, plus or minus its standard error, with the chance that the change is really better in brackets.
+|*Downtime a run* |read-only |Downtime saved per run, for example `2.19 hours less a run`, or `unchanged`.
+|*Cost* |read-only |The unit cost, stored in the model as `<amount> a unit`, and any change in run cost as `run cost +<amount>`. When the model has no price for the change, the cell names the missing price, for example `no spare cost in the model`.
+|*Apply* |button |Writes the selected change into the model as one undo step.
+|*Copy* |button |Puts the whole result on the clipboard as text.
+|*Run* |button |Runs the drivers and every change on a copy of the model.
+|*Stop* |button |Stops the study at its next progress check.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+*Run* copies the model and measures Base with attribution first, then every
+proposed change. The progress bar names the step, and the caption counts the
+changes tested and the trials behind each one. *Apply* writes one change as one
+undo step; *Edit ▸ Undo* takes it back. A row that has been applied cannot be
+applied again until you run the study again. The caption says that the other
+rows were measured against the model before this change.
+
+No model open: the caption reads `Open a model first.` If a study fails, the
+caption shows its message and the table stays empty. Stopping a run leaves
+the table empty: this dialog has no partial results to apply. A change with an
+error cannot be applied.
+
+[NOTE]
+====
+No verdict weighs cost. `clearly helps` means the gain is real at 95 %
+confidence across the changes tested together, and removes at least the
+material share of downtime. It does not mean the change is worth its price, so
+weigh each gain against the cost column yourself. The best measured effect is
+also a little optimistic: a rerun often shows slightly less.
+====
+
+*See also:* <<dialog-what-if>>,
+xref:reference:manual.adoc#analysis-words[Words the analysis tools use].
+
+[[dialog-precision]]
+=== Trials to Precision
+
+
+*Simulate ▸ Trials to Precision…*, or *Precision…* beside *Trials* in the Run
+panel, states a precision instead of a trial count. The model runs on a copy in
+growing batches with the same seed until the confidence interval is within the
+target. It then lists each pass and offers to set the trial count for the next
+run. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Watch* |choice |The value the precision applies to: *Availability* (the default), *Reliability*, *Delivered fraction*, *Time between outages*, or *Mean downtime*.
+|*Within* |number |The half-width of the confidence interval, as a share of the watched value. For availability, reliability, and delivered fraction, it is a share of the part that is lost. 0.5 to 50 %, default 10.0 %, one decimal.
+|*Confidence* |choice |90 %, 95 % (the default), or 99 %.
+|*At most* |number |Stop here even if the precision is not reached. 10 to 10,000,000 trials, default 20,000.
+|*Trials* |read-only |The trial count that pass reached.
+|*Estimate* |read-only |The watched value at that pass. The heading takes the watched quantity's name: `Unavailability`, `1 − reliability`, `Time between outages`, and so on.
+|*± half-width* |read-only |Half the confidence interval at that pass, in the watched value's units.
+|*Relative width* |read-only |The half-width as a percentage of the watched value, or of the lost part for availability, reliability, and delivered fraction.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Copy* |button |Puts the summary and the table on the clipboard as text.
+|*Run* |button |Starts the first batch on a copy of the model.
+|*Stop* |button |Stops after the batch in hand. The last whole pass is kept.
+|*Use these trials* |button |Sets the model's trial count to the count reached, as one undo step, for the next run.
+|*Close* |button |Closes the dialog. A running study is stopped first.
+|===
+
+*Run* copies the model and grows the batch, keeping one seed for every pass.
+The caption says how many trials the study reached, whether it met the
+target, the estimate with its half-width, and the confidence. It also says
+that the next run measures its own interval, so the new count is not a
+guarantee.
+
+*Use these trials* changes the model, not the result: it writes the trial count
+as one undo step and the next run uses it. It is disabled while a run is in
+progress, and after it has been used, until you run the study again. If the
+model already runs that many trials, the caption reads `the model already runs
+this many trials` and nothing is written.
+
+A pass that produced no values leaves *Use these trials* disabled. *Use these trials* stays enabled after a stopped run: the study keeps its last whole pass, which is a sound basis for the trial count. When the study stops at *At most* without
+reaching the target, the caption says `did NOT reach the target within the
+trial limit` and the count reached is still offered.
+
+[NOTE]
+====
+For availability, reliability and delivered fraction the target applies to the
+part that is lost, not to the value itself. A 10 % precision on 99.9 %
+availability is a tenth of the 0.1 % unavailability, not a tenth of 99.9 %,
+which any short run would meet.
+====
+
+*See also:* <<dialog-sensitivity>>,
+xref:reference:manual.adoc#target-missed[When the target is not met].
+
+[[dialog-analytical]]
+=== Analytical Analysis
+
+
+*Analyse ▸ Analytical…* opens the exact static solver. It computes the result
+from the diagram without sampling, so it uses no trials and never changes the
+model. The title includes the model's name: `Analytical Analysis — Plant`. The
+dialog is modeless, and it solves nothing until you select *Compute*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Mode* |choice |*Reliability — no repairs, R(t)* (the default) gives the chance of no system failure by the mission time. *Availability — steady state* gives the long-run fraction of time the system is up, with every element repaired on its own.
+|*Mission time* |number |The time at which reliability, the failure density and the hazard rate are evaluated. The suffix is the model's time unit. Defaults to the model's run length, or `0` when the model is not time-terminated; the dialog then asks for a time. Shown in reliability mode.
+|*Curve at times* |text |Comma-separated times for the reliability curve, for example `0, 24, 48`. A blank field draws 41 points from 0 to the mission time. Shown in reliability mode.
+|*BX life (%)* |text |Comma-separated percentages for the BX life cards, where B10 is the time by which 10 % of units have failed. Default `10`. Shown in reliability mode.
+|*Importance measures* |tick box |Adds the Birnbaum, reliability achievement worth (RAW), risk reduction worth (RRW), Fussell–Vesely, and criticality measures for every element to the *Elements* tab. Ticked by default.
+|*Equation* |tick box |Adds the *Equation* tab with the system equation as a sum of path products. Cleared by default.
+|*Repairs* |tick box |Reliability mode only: compute the first-failure reliability of a model that has repair distributions instead of refusing it.
+|*Preventive maintenance* |tick box |Leave preventive maintenance out: no PM downtime and no age renewal.
+|*Spares* |tick box |Assume a replacement part is always available at once.
+|*Resources* |tick box |Assume crews and tools are always available.
+|*Phase* |choice |Only for a model with phases. *Choose a phase…*, then one entry per phase, and *All phases, one at a time* when there is more than one. The system is analysed as if it stayed in that phase; a change during the mission is not modelled.
+|*Standby* |choice |Only for a model with cold-standby paths. *Not chosen (the model is refused)*, *Treat as fully in service*, or *Treat as absent*. Switching time and switch failures are ignored either way.
+|*Dependencies* |choice |Only for a model with dependencies. *Not chosen (the model is refused)*, *Treat as up*, or *Treat as down*.
+|*Hierarchy* |choice |Analyse the whole model, or one hierarchy on its own. The hierarchy's In node is treated as the system Start and its Out node as the End, so its input is assumed always available. The home button beside it returns to the whole model.
+|*Show advanced settings* |tick box |Shows the *Limits* row. Cleared by default.
+|*Limits* |number, number, read-only |The most elements (default 5,000) and the most binary decision diagram (BDD) nodes (default 2,000,000) the solver accepts. The label beside them gives the memory the node limit needs and the largest limit this machine allows. A higher limit can make a solve slow.
+|*Compute* |button |Solves with the current settings. It is the default button, so Enter also starts a solve.
+|*Cancel* |button |Stops the solve. Shown only while one runs. Closing the dialog stops it too.
+|*Progress* |read-only |The share of the whole solve, with the step and the time left beside it.
+|*Summary* |tab |Summary cards: reliability at the mission time, mean time to failure (MTTF), hazard rate, failure density, one card per BX life, and conditional reliability. In availability mode: availability and unavailability.
+|*Elements* |tab |One row per element with its reliability or availability, its MTTF, its mean time to repair (MTTR) in availability mode, and the importance measures when *Importance measures* is ticked. The table is sortable, and the full value is in each cell's tooltip.
+|*Element filter* |text |A filter row under the headings, for a table of more than 10 rows. Press *Ctrl+F* in the table or right-click a heading to show it. It takes expressions such as `>0.9`, `5..10` and `blank`.
+|*Curve* |tab |Reliability against time, with a table of the plotted values. Shown in reliability mode with curve times.
+|*Equation* |tab |The exact system equation, with a note on how to read it. Shown when *Equation* is ticked and the solver produced one.
+|*Assumptions* |tab |The assumptions the result rests on. Warnings come first, and the tab then reads `Assumptions (N warnings)` (`Assumptions (1 warning)` when there is one).
+|*Showing phase* |choice |For *All phases, one at a time*: picks the phase whose result is shown. *Export* saves them all.
+|*Treatment column* |read-only |In *Elements*, the treatment an element received when a standby or dependency choice changed it.
+|*Copy* |button |Puts the full result on the clipboard as plain text.
+|*Export* |menu |*This result…* saves a spreadsheet: summary, elements with their measures, curve, equation and assumptions. *Reliability and availability…* saves both modes with the same settings in one workbook.
+|*Close* |button |Closes the dialog. A running solve is cancelled first.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+The notice page replaces the tabs until a result is shown. For a refused
+model, it offers one button that fixes the refusal, for example *Ignore repairs
+and compute* or *Choose a standby treatment…*. It also offers *Use availability
+mode instead* when reliability mode refused a model with repairs.
+
+*Compute* starts a worker thread. The *Cancel* button, or closing the dialog,
+stops it at its next progress check; the notice then reads `Analysis cancelled`
+and says the model was not changed. A finished result is kept while the dialog
+stays open, so going back to earlier settings shows it again at once, marked
+`Shown from earlier`. Nothing is ever written to the model, so there is no
+undo.
+
+Opening the dialog shows `Ready to compute`. If the model is not
+time-terminated, the dialog asks for a mission time instead. Changing a typed
+setting leaves the result on screen and adds `Settings changed — press Compute
+to update the results.` Choosing a different mode, phase, or treatment, or
+changing a tick box, resets the result to `Ready to compute`; earlier results
+are kept and return marked `Shown from earlier` when you switch back. An edit to
+the model adds `The model has changed since this result — press Compute to
+update it.` Opening another model starts the dialog over. With no model open it
+reads `No model open` and `Open a model to analyse it.`
+
+Curve times and BX percentages must be numbers separated by commas; otherwise
+the notice reads `Check the settings` and `Curve times and BX percentages must
+be numbers separated by commas.` A model the solver cannot accept is refused
+with `This model is outside the static solver`, the first element or construct
+that the solver rejected, and a suggested treatment. A diagram that grows past the node
+limit is refused with `The solver's diagram grew too large` and an offer to
+retry with a larger limit. For any other failure, the notice reads `The
+analysis could not be completed`.
+
+[NOTE]
+====
+Every element is treated as independent, whatever random-number streams the
+model uses. Reliability mode assumes no repairs at all; availability mode
+assumes each element is repaired on its own. Both are exact for the model the
+solver was given, not for the model you may have had in mind.
+====
+
+*See also:* xref:reference:manual.adoc#results[Results dock],
+xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-sweep]]
+=== Sweep
+
+
+*Analyse ▸ Sweep…* runs the model at a range of values for one number: a rate,
+a block's failure or repair parameter, or the k of a k-of-n node (how many of its n paths must work). It shows the
+results as a table and a chart. The dialog is modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Look in* |choice |Limits *Change* to one hierarchy and the elements inside it: *Whole model*, *Top level only*, or a named hierarchy. Shown only when the model has hierarchies.
+|*Change* |choice |The element to sweep: rates first (shown as `Rate @NAME`), then blocks, then k-of-n nodes. Type part of a name to find it.
+|*Number* |choice |The number to vary within that element, for example `Failure: Shape (Weibull)`, `Repair: Constant (Fixed)`, or `k — paths needed (of 5)`.
+|*Now* |read-only |The value the model holds now, and a note when the number is linked to a rate or variable.
+|*From* and *to* |number |The ends of the range. They start at half and at one and a half times the current value, or two below and two above it when the number is a whole count. They stay inside the limits for that number.
+|*in values* |number |How many values to run, 2 to 101. Default 5, or one per whole number for a counted value.
+|*Trials each* |number |Trials at every value, at least 1. Starts at the model's run count.
+|*Plot* |choice |The measure the chart draws. Default *Availability*.
+|*Columns…* |menu |Ticks the measures shown in the table. Ticked by default: *Availability*, *Reliability*, *MTBDE*, *MDT* and *System failures*. The export writes exactly the ticked columns.
+|*Value* |read-only |The swept value for that run.
+|*Metric columns* |read-only |One number per ticked measure, at that value. The best value in each column is in bold.
+|*Chart* |chart |The chosen measure against the swept value: a line, a point per run, a 95 % band, and a dashed line at the model's current value labelled `now`.
+|*Export…* |button |Saves the table as shown, as CSV or XLSX.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Run* |button |Runs the model once per value, on copies.
+|*Stop* |button |Stops after the current run. The points that finished stay.
+|*Close* |button |Closes the dialog. A running sweep is stopped first.
+|===
+
+The plan line above the results counts the runs, the trials at each value and
+the cores in use, and says that the model runs on a copy. *Run* copies the
+model once per value and fills the table as each run finishes. *Stop* ends the
+sweep after the run in hand: the progress line reads `Stopped: N of M done` and
+the rows that finished stay.
+
+With nothing to sweep, the dialog shows `This model has no rates, block parameters
+or k-of-n nodes to sweep.` and disables *Run*. No model open: the plan line
+reads `Open a model first.` A value outside the number's own rules stops the
+run before it starts, with `Can't sweep to <value>: <reason> (<number>). Change
+the range.` A run that fails shows `error` in every measure cell; hover the row
+for the reason, and the export writes `error` in the same cells. A run that
+stopped part-way shows `Stopped part-way: fewer trials than asked` in its
+tooltip.
+
+The dialog keeps its results until the model changes. Reopening it with the
+same model shows the same table and chart.
+
+[NOTE]
+====
+The chart's shaded band is the mean plus or minus 1.96 standard errors, so it
+widens where the trials disagree and narrows where they agree. It shows how
+well each point is pinned down, not how likely the true curve is to lie inside
+the band.
+====
+
+*See also:* xref:reference:manual.adoc#analysis-words[Words the analysis tools use],
+xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-compare]]
+=== Compare
+
+
+*Analyse ▸ Compare…* runs this model beside other versions of it, with the same
+number of trials, and compares the results. The others can be files, saved
+versions of this file, or models open in other windows. The dialog is
+modeless.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Model list* |list |`This model — <file> (as it is now, including unsaved edits)` first, then every model added. This first entry cannot be selected or removed.
+|*Add models* |menu |*From a file…*, *Saved version of <file>* (the newest saved versions), each model open in another window (run as it is now), and *All open models*, which adds them all.
+|*Remove* |button |Removes the selected model from the comparison. Disabled while a run is in progress.
+|*What's different?* |button |Opens *File ▸ Differences…* for the selected model against this one. Disabled until a model is selected.
+|*Trials each* |number |Trials for every model, at least 1. Starts at the model's run count.
+|*Results table* |table |One row per measure, one column per model, with `This model` first. The best value in each row is in bold. Hover a cell for its change against this model, as a percentage.
+|*Export CSV…* |button |Saves the table as CSV.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Run* |button |Runs every model in the list on copies.
+|*Stop* |button |Stops after the current run. The models that finished stay.
+|*Close* |button |Closes the dialog. A running comparison is stopped first.
+|===
+
+The rows are availability, reliability, dependability, system failures, and
+red time percentage (the share of time spent fully down). They also include
+mean time between downing events (MTBDE), mean down time (MDT), mean time
+between maintenance (MTBM), and mean maintenance time (MMT).
+Capacity rows (units produced, mean
+flow, mean capacity, capacity-weighted availability, lost flow) and cost rows
+(grand total, system down cost, system lost flow cost) appear only when at
+least one run has that analysis on; a model without it has blank cells.
+Cost headings carry the model's currency. When the models disagree about
+capacity analysis, the grand total row is marked not comparable in its tooltip
+and no value is picked as best.
+
+*Run* copies each model and runs them one after another, using the cores in
+*Simulate ▸ Run ▸ Cores*. The plan line counts the runs, the trials and the
+cores, and says that nothing is changed. *Stop* ends the comparison after the
+run in hand and keeps the columns that finished.
+
+Until a run there is no table: the dialog reads `The results appear here after
+Run, one column per model.` With one model it reads `Add at least one more
+model to compare with this one.` and *Run* is disabled. Adding this model's own
+file is refused with `<file> is this model, already in the comparison.` A file
+that cannot be read stops the run with `Couldn't open <file>: it is not a model
+this program can read (<error>). Remove it from the list to compare the
+others.` A model closed in another window stops it with `<name> was closed.
+Remove it from the list to compare the others.`
+
+The dialog keeps its list and results until the model changes.
+
+[NOTE]
+====
+A model open in another window is run as it is at that moment, unsaved edits
+included, and so is this model. A saved version is run as it was saved. The
+trial count is the same for every column, which is what makes the columns
+comparable.
+====
+
+*See also:* <<dialog-differences>>,
+xref:reference:panels.adoc#panel-results[Results].
+
+[[dialog-all-items]]
+=== All items
+
+
+*All items…* on a ranking chart, or *All items…* in the chart's right-click
+menu, opens a sortable table of every item behind that chart, including the
+items folded into `N others` and those past the chart's Show count. The dialog
+is modal. It opens from the *Results* panel: *View ▸ Panels ▸ Results*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Summary* |read-only |`N items in "<chart title>".` When the chart draws fewer than all, it adds how many it draws. Any note the chart carries follows.
+|*Table* |table |One row per item, one column per measure. Click a heading to sort by that column; click it again to reverse. Opens sorted by `rank`, smallest first.
+|*rank* |read-only |The item's place in the chart's own order.
+|*name* |read-only |The item's name, as the chart labels it.
+|*level / path* |read-only |The item's hierarchy path. Shown when the items have hierarchy paths (always on the comparison charts).
+|*share* |read-only |The item's share of the total, as a percentage. Shown for charts whose value is a count or a time, not for a chart that already plots a share.
+|*cumulative share* |read-only |The running total of `share` down the table.
+|*on the chart* |read-only |`yes` when the chart draws that item; blank when it is folded into `N others` or cut off by the Show count. Shown when the chart carries its full item ranking (the comparison charts); a plain Pareto table has no `on the chart` column.
+|*main cause* |read-only |The cause the chart attributes the item to. Shown when the chart has one.
+|*standard error* |read-only |The standard error behind the item's value. Shown when the chart carries one.
+|*outages a run*, *lost energy*, *members*, *starters* |read-only |Further measures, one column each, shown only where the chart can fill them.
+|*before*, *after*, *change* |read-only |For a change chart against a baseline: the value in the earlier run, the value now, and the difference.
+|*status* |read-only |For a change chart: `same` when the item was in both runs, `added` when only the current run has it, `removed` when only the earlier run had it.
+|*Export CSV…* |button |Saves every item, with its value, share and cumulative share. Shares are fractions in the file (`1` is 100 %), and the rows stay in rank order whatever the table's current sort.
+|*Help* |button |Opens this section. *F1* opens it too.
+|*Close* |button |Closes the dialog.
+|===
+
+The value column takes the chart's own heading, for example `share of system
+downtime` on a downtime Pareto, `change` on a change chart, or the measure a
+scorecard shows. Numeric cells sort by their value, not by the text they show,
+so `0.9999` stays above `1` at the rounding the chart uses. A blank cell sorts
+last when the column is ascending and first when it is descending.
+
+Charts that are not rankings, such as a chart over time or a histogram, have no
+*All items…* button. The table is read only: it sorts and exports, and never
+edits the chart or the model. Closing it changes nothing.
+
+*See also:* xref:reference:manual.adoc#results[Results dock],
+xref:reference:panels.adoc#panel-results[Results].
+
+== Selection and utility dialogs
+
+These dialogs choose what to act on, paste part of one element onto
+another, or show a list behind a command. They change no model data unless
+the section says so.
+
+[[dialog-paste-special]]
+=== Paste Special
+
+
+*Paste Special* copies chosen groups of data from the copied element onto the elements you select. It never creates an element: names, positions, ids and links are not changed. Press *Ctrl+Shift+V*, or right-click an element on the canvas and choose *Paste Special ▸ Paste Special…*. The same submenu holds three quick commands that need no dialog: *Paste Tags (add)*, *Paste Comment* and *Paste Failure and Repair*.
+
+The dialog opens when the clipboard holds an element and at least one element is selected. If the only selection is the copied element, every group is disabled and *Paste* is disabled. If a text editor has focus, the command does nothing. Otherwise, if the clipboard holds no element or nothing is selected, the status bar says `Copy an element, then select the elements to paste onto`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Heading line |read-only |Names the source element and the number of elements that will receive the paste. It also states that names, positions and links are never changed.
+|*Failure* |tick box |The source block's failure law and parameters. Ticked by default.
+|*Repair* |tick box |The source block's repair law and parameters. Ticked by default.
+|*Logistics delays* |tick box |The source block's pre- and post-repair delays.
+|*Repair crews* |tick box |The source block's crew requirement.
+|*Spares* |tick box |The source block's sparing settings and pool name.
+|*PM* |tick box |The source block's preventive maintenance settings.
+|*Costs* |tick box |Every cost column of the source block.
+|*Dependency* |tick box |The source block's dependency columns, including the element it follows.
+|*Phasing* |tick box |The source block's phase assignment and phase stress values.
+|*Tags* |tick box |The source element's tags.
+|*Comment* |tick box |The source element's comment, merged by the mode below.
+|*Add to existing tags* |radio button |Keeps the target's tags and adds the source's. The default.
+|*Replace tags* |radio button |Replaces the target's tags with the source's.
+|Comment mode list |choice |*Replace the comment* (default), *Append to the comment*, or *Only where there is no comment*.
+|Preview line |read-only |Says what the paste would change, for example `Will change 4 fields on 1 element; 0 already match.`
+|*Paste* |button |Default button. Enabled only when a group is ticked and the paste would change something.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Tags* and *Comment* apply to any element kind. The other groups apply only to blocks, so they are disabled for a node, an event, or a hierarchy. The tooltip on a disabled group starts `Not available:` and gives the reason. Common reasons are that the copied element is not a block, that no block is selected, that the phase count differs, or that phases came from another model.
+
+The preview line reads `Nothing would change: all N already match.` when the chosen groups would leave every target as it is. With no group ticked it reads `Tick what to paste.` In both cases *Paste* is disabled.
+
+*Paste* writes every chosen group as one undo step. *Cancel* leaves the model untouched. The dialog remembers the last accepted choice for the rest of the session, so the next paste starts with the same groups and modes.
+
+NOTE: *Add to existing tags*, *Replace tags*, and the comment mode are available only while *Tags* or *Comment* is ticked. RAPTOR Studio takes one source element from the clipboard, in this order: a block, then an event, then a hierarchy, then a node.
+
+*See also:* <<dialog-select-elements>>, xref:reference:panels.adoc#panel-canvas[The canvas].
+
+[[dialog-select-elements]]
+=== Select Elements
+
+
+*Select Elements* narrows the whole model to the elements that match a kind, a tag and a name pattern, then selects the matches in Model Explorer. Open it from the *Select elements* button in the Model Explorer toolbar. The button is icon-only, and its tooltip reads `Select elements by kind, tag and * / ? name pattern`. There is no keyboard shortcut.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|*Kind* |choice |*All elements* (default), *Blocks*, *Nodes*, *Events* or *Hierarchies*.
+|*Tag* |choice |*Any tag* (default) or one of the tags defined in the model.
+|*Name pattern* |text |A wildcard match on the name. `*` matches any text and `?` matches one character. An empty pattern matches every name. The placeholder is `Pump*`.
+|*Only the level shown on the canvas* |tick box |Cleared by default. When ticked, only elements inside the level on the canvas match.
+|Count line |read-only |`N matching elements; T ticked.` or `No elements match these filters.`
+|*Tick all* |button |Ticks every row that matches the current filters.
+|*Untick all* |button |Clears the tick on every row that matches the current filters.
+|Match list |table |Columns *Name* and *Kind*, with a tick box on each row. The tooltip gives the element reference and, inside a hierarchy, the parent.
+|*OK* |button |Default button. Disabled while no row is ticked.
+|*Cancel* |button |Closes the dialog and leaves the selection as it was.
+|*Help* |button |Opens this section.
+|===
+
+The name pattern applies 150 ms after your last keystroke; the kind, tag, and level filters apply at once. New matches start ticked, and the count line and *OK* update with every tick. A row you clear stays cleared, even if you change the filters and bring it back.
+
+*OK* selects the ticked elements in Model Explorer. The *Inspector*, *Mass Edit*, *Tags*, and the locate commands then work from that selection. When every match shares one level, the canvas selection follows. A selection that spans levels keeps every match for *Data ▸ Tags* and shows the first one on the canvas. *Cancel* changes no selection. The dialog edits no model data, so there is nothing to undo.
+
+If nothing matches, the count line says `No elements match these filters.` and *OK* is disabled. A model with no tags offers only *Any tag*.
+
+NOTE: The default is still "select every match": leave the pattern empty and tick *Tick all* to select the whole model.
+
+*See also:* xref:reference:panels.adoc#panel-model-explorer[Model Explorer], xref:reference:manual.adoc#data-tables[Data Tables].
+
+[[dialog-count]]
+=== Duplicate in Parallel and Array
+
+
+These two dialogs ask how many copies to add and how they are arranged. *Duplicate in Parallel* adds copies of one block beside it, between the same neighbours. *Array* repeats the selection in a row or a column. Both use the same small dialog: a number, a choice where needed, a line that says what the answer means, then *OK* and *Cancel*.
+
+Open *Duplicate in Parallel* with *Ctrl+Alt+D*, or from the canvas right-click menu under *Duplicate ▸ Duplicate in Parallel…*. Open *Array* from *Duplicate ▸ Array…* on the same menu. Both commands are also in *Run a command*.
+
+==== Duplicate in Parallel
+
+The dialog needs exactly one selected block on the canvas. It adds copies of that block in parallel between the block's own neighbours, and asks how many copies to add and how many branches must work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro line |read-only |`Copies of the selected block side by side with it, between the same neighbours.`
+|*Copies to add:* |number |1 to 50. The default is 1.
+|*How many of the N must work (k):* |number |1 to the group size. The default is 1, or the reused join's own k. N is *Copies to add* plus the existing branches of the group.
+|Hint line |read-only |Says what k means, for example `2 of 3 must work: the group survives 1 failure at once.`
+|*OK* |button |Default button. Adds the copies.
+|*Cancel* |button |Closes the dialog and adds nothing.
+|*Help* |button |Opens this section.
+|===
+
+*OK* adds the copies as one undo step. *Cancel* changes nothing. If the block is already one branch of a parallel group and its join node is reused, leaving k at the join's own value keeps that k. Changing k rewrites the join in the same undo step.
+
+The ribbon command is enabled while anything is selected; the canvas menu item is enabled only for a single block. The dialog needs exactly one block when you select *OK*. If a text editor has focus, the command does nothing. Otherwise, if the canvas does not have focus, the status bar says `Duplicate in Parallel works on the diagram: click the diagram, then try again`. With no block, or more than one block, selected, it reports `Duplicate in Parallel needs exactly one selected block`.
+
+NOTE: k covers the whole group, so the original block counts towards N. The hint line says so when the group has no redundancy at all, either because N is 1 or because k equals N.
+
+==== Array
+
+*Array* repeats the selection a fixed number of times, to the right or downwards. Each copy keeps the selection's data, gains new ids and takes a free name.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Intro line |read-only |`Copies of the selection, in a row or a column.`
+|*Copies:* |number |1 to 200. The default is 3. The number counts the new copies, not the original.
+|*Direction:* |choice |*right* (default) or *down*.
+|*Distance between copies (block widths):* |number |1 to 20. The default is 2. `1` puts the copies edge to edge; `2` leaves one block's width between them.
+|*OK* |button |Default button. Adds the copies.
+|*Cancel* |button |Closes the dialog and adds nothing.
+|*Help* |button |Opens this section.
+|===
+
+*OK* duplicates the selection the given number of times as one undo step named `Array N copies`. The status bar then reports `Added N elements`. *Cancel* adds nothing. A horizontal array steps by block widths; a vertical array steps by block heights.
+
+*Array…* is enabled only while something is selected, so the dialog does not open for an empty selection. Every value in its ranges is accepted, and the dialog has no validation messages.
+
+NOTE: The gap is measured from the same edge of each block, not from the visible gap between them. Two block widths therefore leave one clear block width of space.
+
+*See also:* xref:reference:panels.adoc#panel-canvas[The canvas], <<dialog-select-elements>>.
+
+[[dialog-command-search]]
+=== Run a command
+
+
+*Run a command* finds and runs any ribbon command by name. It also jumps to a named block, node or event. Press *Ctrl+Shift+P* or *Ctrl+K*.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Query field |text |Filters the list as you type. The placeholder is `Type a command, e.g. duplicate, check, export…`.
+|Results list |list |Matching commands, each with its keyboard shortcut on the right. Element rows show the element's name, then *Go to block*, *Go to node* or *Go to event*.
+|===
+
+There are no buttons. Press *Enter* to run the current row. *Up*, *Down*, *Page Up*, and *Page Down* move through the list while the cursor stays in the query field, so typing continues to filter. *Escape* closes the dialog.
+
+A command row closes the dialog and then runs the command. An element row closes the dialog and locates the element on the current canvas level. RAPTOR Studio remembers the last twelve commands you ran, across sessions, and lists them first when the query is empty; among equally good matches, the most recent comes first.
+
+A command that cannot run now stays in the list, disabled, with the reason in brackets and in its tooltip. The reason is the one the command itself gives, for example that no model is open.
+
+If nothing matches, the list is empty. *Enter* then does nothing, and *Escape* closes the dialog. The dialog changes no model data, so there is nothing to undo.
+
+Press *F1* in the dialog to open this section. The dialog has no *Help*
+button because it has no buttons of its own.
+
+NOTE: The query also matches the words in a command's identifier, so `export` or `validate` finds a command whose ribbon label adds a qualifier.
+
+*See also:* xref:reference:panels.adoc#panel-window[The main window and the ribbon], <<dialog-keyboard-shortcuts>>.
+
+[[dialog-find-replace]]
+=== Find and Replace
+
+
+*Find and Replace* replaces text in the visible rows of the active Data Tables tab. Press *Ctrl+H* while the Data Tables panel has focus, or run *Find and Replace…* from *Run a command*. The title names the tab, for example `Find and Replace — Blocks`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Scope line |read-only |`Replaces in the Blocks table.` When a filter hides rows, it states `in the rows the filter shows` before the full stop.
+|*Find* |text |The text to look for. Matching ignores case unless *Match case* is ticked.
+|*Replace with* |text |The text that replaces the match.
+|*Whole cell* |tick box |Cleared by default. When ticked, the cell must equal the search text exactly.
+|*Match case* |tick box |Cleared by default. When ticked, uppercase and lowercase must match.
+|Match count |read-only |`N match(es)`, updated as you type and when either box changes.
+|*Replace all* |button |Default button. Replaces in every matching editable cell of the visible rows and closes the dialog.
+|*Cancel* |button |Closes the dialog and changes nothing.
+|*Help* |button |Opens this section.
+|===
+
+*Replace all* writes the whole change as one undo step named `Replace in table`. The status bar then reports `Replaced in N cells.`, `Nothing to replace: no cell changed.` or `Nothing replaced: the change was refused.` The last message means an input rule rejected the new value, and the table was re-read from the model.
+
+With an empty *Find*, the count reads `0 match(es)` and *Replace all* does nothing. Read-only cells are skipped, so a match in a column you cannot edit is not counted.
+
+NOTE: Only the tab you opened the dialog from is changed. Other tabs, rows the filter hides and the rest of the model are left alone.
+
+*See also:* xref:reference:manual.adoc#data-tables[Data Tables], xref:reference:panels.adoc#panel-data-tables[Data Tables].
+
+[[dialog-issues]]
+=== Issues
+
+
+*Issues* lists what stops the model from running, then the warnings that do not. Open it from the *Issues* button in the *Model* group on the *Model* tab, from the badge at the right of the status bar, or press *F7*. The title carries the counts: `Issues — 2 problems, 1 warning`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Note line |read-only |`Click an issue to locate the element (when named).`
+|Issue list |list |One entry per problem, then one per warning. Warning entries start with `Warning — `. Long messages wrap instead of being cut off.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section.
+|===
+
+Click an entry to locate the element it names. A message names the element, for example `Block 4 'Pump'` or `node 'split' (id=3)`, and the dialog finds it by ID on whichever hierarchy level contains it. A message about a link selects the link's source element and then the link. When the message names no element, the dialog stays open and the status bar says `This issue is about the model as a whole, not one element`.
+
+Clicking an element entry closes the dialog once the element is located. *Close* only closes the list. The dialog changes no model data, so there is nothing to undo.
+
+With no problems and no warnings, the dialog does not open. The status bar says `No issues: the model is ready to run`. With warnings only, the dialog title reads `Issues — 0 problems, 1 warning`.
+
+NOTE: Warnings do not stop a run. Only the problem entries do, and the status-bar badge keeps the two apart, for example `✓ Model OK · 1 warning`.
+
+*See also:* xref:reference:panels.adoc#panel-status-bar[Status bar], <<dialog-project-health>>.
+
+[[dialog-chart-details]]
+=== Chart item details
+
+
+*Chart item details* lists the individual items inside one gathered cell of a chart, such as a cell that reads `96 others`. Right-click that cell in a chart in the Results dock and choose `Show 96 items in "..."…`. The dialog title is `Details — <cell name>`.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Summary line |read-only |Names the cell, the number of items in it, their total, and the hint that a heading sorts the table.
+|Item table |table |Read-only, with the columns *Name*, *Value*, *Share* and *Cause*. Rows start sorted by *Value*, highest first; click a heading to sort by it.
+|*Close* |button |Closes the dialog.
+|*Help* |button |Opens this section. *F1* opens it too.
+|===
+
+*Value* is formatted the way the chart formats its values: a percentage, a count or money. *Share* is the item's percentage of the cell, and it is blank when the item has no share. *Cause* is the chart's cause label, not a code.
+
+*Close* closes the dialog. The dialog changes nothing and holds no edits, so there is nothing to undo.
+
+The action appears only for a cell that gathers items, so the dialog is never empty. A cell that gathers no items has no such command.
+
+NOTE: *All items…* in the same menu opens a different dialog, which lists every item behind a ranked chart, including the ones past the chart's Show count.
+
+*See also:* xref:reference:panels.adoc#panel-charts[Charts], <<dialog-all-items>>.
+
+[[dialog-keyboard-shortcuts]]
+=== Keyboard Shortcuts
+
+
+*Keyboard Shortcuts* shows the complete shortcut list in a window of its own, in the current theme. Open it from *Help ▸ Documentation ▸ Keyboard Shortcuts*. The window is modeless, so it can stay open while you work.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Shortcut page |read-only |The list from `docs/KEYBOARD_SHORTCUTS.md`, grouped by area. Each group has a two-column table with the headings *Shortcut* and *Action*.
+|===
+
+The page renders in the application, not in a browser. Links in the page open in your browser. Opening the command again raises the window that is already open instead of starting a second copy.
+
+There are no *OK*, *Apply* or *Cancel* buttons, and the window saves nothing. Close it when you have finished. Press *Escape* or use the window's close button.
+
+If the shortcut file is not found beside RAPTOR Studio, no window opens. The status bar says `KEYBOARD_SHORTCUTS.md not found`.
+
+The window has no *Help* button. Press *F1* in it to open the Keyboard
+shortcuts section of the Help page.
+
+*See also:* xref:reference:help.adoc#help-shortcuts[Keyboard shortcuts], <<dialog-command-search>>.

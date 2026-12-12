@@ -3361,8 +3361,8 @@
       <translation>Ajuda</translation>
     </message>
     <message>
-      <source>Open the help for this dialog</source>
-      <translation>Abrir a ajuda deste diálogo</translation>
+      <source>Open the help for this dialog (F1 does the same)</source>
+      <translation>Abrir a ajuda deste diálogo (F1 faz o mesmo)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -4945,16 +4945,8 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
       <translation>KEYBOARD_SHORTCUTS.md não encontrado</translation>
     </message>
     <message>
-      <source>Help bundle not found</source>
-      <translation>Pacote de ajuda não encontrado</translation>
-    </message>
-    <message>
-      <source>The offline Antora Help bundle is not installed.
-
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
-      <translation>O pacote de ajuda Antora offline não está instalado.
-
-Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `npm run build:app` em docs-site/). Caso contrário, reinstale o RAPTOR Studio a partir de um pacote que inclua help-site.zip.</translation>
+      <source>Help page not found</source>
+      <translation>Página de ajuda não encontrada</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>

@@ -1,0 +1,652 @@
+= Panel reference
+:toc: left
+:toclevels: 3
+
+The main window is a canvas surrounded by panels. Each panel answers one
+kind of question: the Model Explorer shows where you are, the Inspector shows
+what is selected, the Data Tables show the model as rows, and the Results
+panel shows what a run produced.
+
+Panels can be docked, floated, tabbed together or hidden. RAPTOR Studio
+remembers their positions between sessions. *View ▸ Panels* shows or hides each
+one. *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts them back where
+they start.
+
+[[panel-index]]
+== Panel index
+
+[cols="2,4,2",options="header"]
+|===
+|Panel |What it shows |Open it with
+
+|Model Explorer |The model's levels and elements, as a tree
+|*View ▸ Panels ▸ Explorer* (*Ctrl+Shift+E*)
+
+|Part Library |Reusable part types and assemblies
+|*View ▸ Panels ▸ Library*
+
+|Inspector |The selected element's data, in tabs
+|*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*)
+
+|Data Tables |The model as spreadsheet-style tables
+|*View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*)
+
+|Results |The last run's summary, tables, charts, event log and report text
+|*View ▸ Panels ▸ Results* (*Ctrl+Shift+R*)
+
+|Run panel |The settings for the next run
+|*View ▸ Panels ▸ Run Panel*
+
+|Advisor |What looks wrong or unwise in the model
+|*View ▸ Panels ▸ Advisor*
+
+|Tags |Named labels applied to elements
+|*Data ▸ Tags…*
+
+|Live Log |The events of the run being stepped
+|*View ▸ Panels ▸ Live Log*
+
+|Failure Effects |The state of every element in Failure Effects View
+|*View ▸ Panels ▸ Failure Effects*
+
+|Status bar |What the application is doing
+|Always at the bottom
+
+|File view |*Open*, *New*, *Recent*, *Import*, *Print and Export*
+|The *File* button at the start of the ribbon (*Alt, F*)
+|===
+
+[[panel-window]]
+== The main window and the ribbon
+
+The ribbon is the command strip along the top. Each tab groups related
+commands, and each group has a label. The complete control-by-control list,
+with tooltips and shortcuts, is on xref:reference:ui-reference.adoc[Every
+ribbon control].
+
+The title bar names the file and the hierarchy level on screen, for example
+*plant.rbds — Pump house (ID 20)*. An asterisk after the name means the model
+has unsaved changes. A model that has been saved as a version also names the
+version it is based on.
+
+One window holds one model. Opening another model when this window already
+holds a model worth keeping (one with a file or one you have edited) opens a
+second window; each window has its own undo history and results. See
+xref:reference:manual.adoc#several-models[Several models at once] in the
+Reference Manual.
+
+[[panel-canvas]]
+== The canvas
+
+The canvas is the diagram. It shows one hierarchy level at a time: the home
+level, or a level you have opened by double-clicking a hierarchy oval.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Select* tool (Q) |Select, move and edit elements. A plain click replaces the
+selection; *Ctrl*+click and *Shift*+click add to it.
+|*Connect* (*Ctrl+6*) |Click the source element, then the target, to draw a
+link.
+|*Add Block* (*Ctrl+2*), *Add Node* (*Ctrl+3*), *Add Event* (*Ctrl+4*), *Add
+Hierarchy* (*Ctrl+5*) |Click empty canvas to place the element, click a link to
+insert it in series, or click a block, event or hierarchy to add it in
+parallel.
+|*Quick Add* (*Space* or /) |Repeat the selected block in series or parallel,
+or add a copy or a part type.
+|Pan |Drag with the middle mouse button.
+|Zoom |*Ctrl*+wheel, the zoom control in *View*, or the minimap.
+|Context menu |Right-click an element or the canvas for the actions that
+apply there: *Copy*, *Cut*, *Paste Here (at pointer)*, *Duplicate*,
+*Duplicate in Parallel…*, *Array…*, *Paste Special*, *Move to parent level*,
+*Out of Service*, *Remove Links*, *Delete*, *Tags…*, *Properties* and *Focus
+on Dependency*.
+|Minimap |A small overview in the corner of the canvas. Drag its viewport to
+move around a large diagram; click to jump.
+|===
+
+The status bar names what a click will do while an Add tool is active: an
+accent halo means the element can be placed, a red halo means it cannot be
+placed, and the status bar says why.
+
+The canvas also carries the result overlays: *Share of downtime*, *Lost
+capacity*, *Weak links*, *Capacity*, *Cost*, *Spares*, *Importance* and
+*Advisor findings*. They are chosen on the *Results* tab under *Show on
+Canvas*. Only one overlay is shown at a time; *View ▸ Focus* dims the
+elements that do not matter for it.
+
+The canvas stays blank until you open or create a model. A model with no
+elements shows an empty level, not an error.
+
+The full canvas behaviour — inserting on a link, adding in parallel,
+copy and paste, routing points and Auto Layout — is in
+xref:reference:manual.adoc#canvas-editing[Building on the canvas] and
+xref:reference:manual.adoc#overlapping-elements[Elements on top of each other].
+
+[[panel-model-explorer]]
+== Model Explorer
+
+*View ▸ Panels ▸ Explorer* (*Ctrl+Shift+E*) shows the whole model as a tree
+under the bold *Model* root. The root's first child is *Project Settings*; the
+rest of the tree holds the home level, every hierarchy inside it, and the
+blocks, nodes and events on each level.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Find |Filters the tree as you type. Press *Enter* to jump to the matching
+element.
+|*Expand all*, *Collapse all* |Open or close every level.
+|*Select elements* |Select elements by kind, tag or name pattern. The
+matching elements are selected on the canvas when they share a level.
+|Tag filter |Shows only elements that carry the chosen tag. *Here only*
+limits the tree to the level on screen.
+|A row |Click to select the element and show its level. Double-click a
+hierarchy to open it.
+|===
+
+The level that is open on the canvas is highlighted; the window title also
+names it. A search that matches nothing says *No elements match* or *No
+elements tagged* rather than showing an empty tree. With no model open the
+tree is blank; open or create a model first.
+
+[[panel-inspector]]
+== Inspector
+
+*View ▸ Panels ▸ Inspector* (*Ctrl+Shift+I*) edits the selected element. Its
+tabs depend on what is selected:
+
+[cols="2,4",options="header"]
+|===
+|Selection |Tabs
+
+|Block |General, Failure, Repair, Spares, PM, Deps, Costs
+|Node |General, Capacity, Standby, Dependency, Advanced
+|Event |General, Costs, Advanced
+|Hierarchy |General
+|Annotation |General
+|Several elements of one kind |The *Selection* tab. A field whose values
+differ is empty and marked *Mixed*; leaving it empty changes nothing.
+*Apply to N blocks*, *Apply to N nodes* or *Apply to N events* writes the
+shared change to every selected element.
+|A mix of kinds |*Mixed selection*. No fields are shown; the panel points at
+*Data ▸ Mass Edit*.
+|===
+
+RAPTOR Studio applies each edit when you leave the field; each edit is one
+undo step. A refused value puts the old value back, and the status bar says
+why.
+
+When results are on screen the Inspector starts with the line *Results are on
+screen. Clear them to edit, or your first edit will ask whether to discard
+them.* The *Clear results to edit* button discards the results at once and
+makes the model editable. Moving elements, zooming and changing run settings do
+not ask, because they cannot change a result.
+
+With no model open, the Inspector says *Open or create a model, then select a
+block, node, event or hierarchy to see its properties here.* With a model open
+and nothing selected, it asks you to select an element and shows the model's
+element counts.
+
+[[panel-part-library]]
+== Part Library
+
+The *Part Library* tab beside the Model Explorer keeps two kinds of reusable
+entry:
+
+* a **part type** is one element's data (failure and repair laws, logistics,
+  sparing, costs) without its name, position or ID. Blocks that use it
+  *follow* it: their columns hold the part's values, and a link records which
+  part and which version. Edit the part, then choose *⋯ ▸ Sync linked elements
+  with their part types*. It counts the blocks whose part has changed, asks
+  before applying, leaves each block's overrides alone, and is one undo step.
+* an **assembly** is a saved group of elements, such as a hierarchy with
+  everything inside it, or a node with its blocks and events, together with the
+  links between them. Inserting one adds a fresh copy with new IDs and free
+  names (names that are not already in use).
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search |Filters the tree by name.
+|Source filter |Shows this model's parts, one attached library, or everything.
+|*Save selection…* |Keeps the selected block as a part type, or several
+elements as an assembly. The dialog asks for a name, a category, where the
+part is stored, and, for a part type, the basis for its numbers.
+|*Insert* |Adds the selected assembly, or applies the selected part type to
+the selected blocks. Every change is one undo step.
+|*⋯* menu |*Open library file…*, *Locate missing library…*, *Reload attached
+libraries*, *Export model parts to a library file…*, *Sync linked elements with
+their part types*, *Detach the selection from its part types*, *Forget this
+library*, *Remove this entry from the model*.
+|A part's tooltip |Shows its basis (data, handbook or experience) and its
+source.
+|===
+
+Where a part is stored decides how it is saved:
+
+* **This model** is the default. The part is saved in the model, travels with
+  it, and the normal unsaved-changes prompt covers it. Use `.rbds` or
+  `.rbdz`; the legacy `.rbd` format cannot hold the Part Library.
+* **A library file** is a `.rbdlib` file several models can share. Saving to
+  it writes the file immediately. The model file stores attached libraries by
+  their absolute paths. If a library moves, the panel shows it as missing and
+  *⋯ ▸ Locate missing library…* reconnects it; parts already applied keep
+  working from the model's own copies.
+
+The tree groups Assemblies, Block types, Node types, Event types, Hierarchy
+types and Notes. A new entry starts with a free name (`Pump`, `Pump 2`, …); if
+you type a name that already exists, RAPTOR Studio asks before it replaces the
+entry. An empty library says *No parts yet* and points at *Save selection…*. The status bar names a missing library, with *⋯ ▸ Locate missing
+library…* as the way to reconnect it; the path is in the *Source* filter's
+tooltip.
+
+The command line and the Model Context Protocol (MCP) server expose the same operations:
+
+[source,bash]
+----
+raptor library add parts.rbdlib model.rbds --block Pump_A --name "Pump, centrifugal" \
+    --basis handbook --source "OREDA 2015 table 4.2"
+raptor library apply model.rbds --library parts.rbdlib --part "Pump, centrifugal" --blocks Pump_B,Pump_C --in-place
+raptor library sync model.rbds --library parts.rbdlib
+raptor library insert model.rbds --library parts.rbdlib --part "Tyre set" --in-place
+----
+
+MCP: `list_part_types`, `save_part_type` (`basis`, `source`),
+`apply_part_type`, `sync_part_types`, `save_assembly` and `insert_assembly`.
+A library written over MCP must be a `.rbdlib` file inside the workspace,
+never in its `models`, `runs` or `renders` folders.
+
+[[panel-data-tables]]
+== Data Tables
+
+*View ▸ Panels ▸ Data Tables* (*Ctrl+Shift+D*) edits the model as
+spreadsheets, one tab per element type or per section of the `.rbds` file.
+Only some cells are editable; invalid values are put back when you leave the cell.
+
+Blocks, Costs, Nodes, Events, Sparing and Preventive Maintenance show the
+hierarchy level currently on the canvas; the header says “current level: 8 of
+17 blocks…” when the model has nested levels. Tick *Whole model* to see every
+level at once, or use Model Explorer to reach the others.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Tab bar |Blocks, Costs, Nodes, Events, Spare Pools, Resources, Triggers,
+Phases, Sparing, Preventive Maintenance.
+|*Whole model* |Shows every level in the same grids, with an extra *Level*
+column. Rows of the level that is open on the canvas stay editable; other
+levels are read-only unless *Edit all levels* is ticked.
+|*Edit all levels* |Allows edits on rows of any level. Each edit is checked by
+the same rules and is one undo step.
+|*Add Row*, *Remove Row* |Add or remove a row on the tabs that support it.
+|*Export CSV…* |Writes the visible rows of the current table.
+|*Export Tables…* |Opens the Export Tables dialog.
+|*Fit columns* |Sizes every column to its widest visible value.
+|*Refresh* |Re-reads the model into the tables.
+|Filter row |*Ctrl+F*, or right-click the column headings and choose *Filter
+rows*.
+|===
+
+Selecting several rows and editing one cell applies the change to that column
+on every selected row, in one undo step. A message above the table says “N
+rows selected. Editing a cell will change all N.” Rows hidden by a filter are
+not changed. With *Whole model* ticked, only rows of the open level change
+unless *Edit all levels* is ticked. The first time in a session, RAPTOR Studio
+asks you to confirm the change.
+
+The Blocks tab is a table. The filter row accepts text, phrases
+(`"main pump"`), wildcards (`Pump*`, `?`), comparisons (`>0.9`, `5..10`),
+`blank` and `nonblank`. Separate terms with a space for AND, or with `|` or `,`
+for OR. A filter that RAPTOR Studio cannot parse turns red, and the table
+stays unfiltered.
+
+An empty table says what it is empty of, for example *No blocks on this
+level* or *No triggers in this model*. With no model open, the grids are empty
+and each tab shows its own empty-state note.
+
+[[panel-results]]
+== Results
+
+*View ▸ Panels ▸ Results* (*Ctrl+Shift+R*), or *Results ▸ Show Results*, opens
+the results of the last run. The Results panel is tabbed at the bottom of the window
+and can be floated with *Results ▸ Float Window*.
+
+Before any run the panel says *No results yet — click Run (F5).* After a run
+the tabs appear:
+
+[cols="2,5",options="header"]
+|===
+|Tab |What it shows
+
+|Overview |The *System health* bar, which shows the share of simulated time spent up, degraded, and down, averaged across runs. A *Mission health* bar for a phased model. The run-settings line and the headline cards: Availability, Reliability, mean time between downing events (MTBDE), mean down time (MDT), mean time between maintenance (MTBM), mean maintenance time (MMT), and System Failures. Each card shows the value before the last run, the change, and whether the change is larger than the run-to-run spread. *Clear comparison* forgets the previous run.
+|Drivers |Which elements, and which kind of waiting, caused the system's
+downtime (and, with capacity analysis, its lost capacity), calculated from the
+event log. It shows the cause breakdown, the outage anatomy, and year-by-year
+charts.
+|Final Results |The Final_Results report: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
+|Charts |Every result chart, grouped by the question it answers. See
+<<panel-charts>>.
+|Event Log |The per-trial story, one coloured row per event. Filter by text
+(“Failed”, a block name). During a stepped session it fills line by line.
+|Report Text |The report text exactly as produced, with sub-tabs for End of
+Run, Final Results and Interim Cost. *Save As…* and *Export Data Files…* are
+on this tab.
+|===
+
+Each result table has its own *Copy* and *CSV* (comma-separated values) icon buttons in its header. A table that a run did not produce keeps a tab that explains what to turn on. Where it can, the tab also offers a button that turns the setting on and runs again.
+
+[[panel-charts]]
+=== The Charts tab
+
+The chart list groups charts by the question they answer. *The answer* holds the run-to-run outcome, the chance of reaching a value, reliability over time, the availability ladder, and whether the run has settled. *Over time* holds availability through a run, interval by interval and across all runs, and capacity through a run and across all runs. The other groups are *By hierarchy*, *Why it goes down*, *Lost capacity*, *Year by year*, *Cost*, and *What matters most*.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search charts |Filters the list by title or group. *Esc* clears it.
+|Group heading |Expands or collapses the group. Opening it shows one card per
+chart; click a card, or press *Enter* or *Space* on it, to open the chart.
+|*Scope* |Pins one hierarchy. *Follow canvas* is a separate toggle that keeps
+the charts on the level shown in the diagram.
+|*Depth* |Top level, one numbered level, or every level for the nested
+charts.
+|*Show* |Top 5, 10, 20, 50 or all items for the ranking charts.
+|*Compare* |Up to six hierarchies for the overlay, twelve for the small
+multiples and run-by-run charts, and four for the Sankey diagram. A parent and
+its child cannot be compared with each other.
+|*Baseline* |Stores this run's hierarchy table so the next run can show what
+moved.
+|*Phases* |Mission only or all phases, for a phased model.
+|*Export* |*Copy*, portable network graphics (PNG), scalable vector graphics (SVG), portable document format (PDF), the chart's data as CSV, and, for a chart over time, every recorded plot row. *Page size* chooses Screen, Slide, A4, or A3.
+|===
+
+A chart the run cannot draw because a switch is off stays in the list,
+greyed. When you choose it, the panel names the tick box to tick and where it
+is, and offers *Turn on … and run*. A chart the model cannot support at all,
+such as a hierarchy roll-up in a flat model, is not listed.
+
+The full description of every chart, its axes and its controls is in
+xref:reference:manual.adoc#results[Reading results] in the Reference Manual.
+
+[[panel-drivers]]
+=== The Drivers tab
+
+The Drivers tab ranks the elements by their share of system downtime. Each
+row can be expanded to show the causes behind that share: hands-on repair,
+waiting for a spare, waiting for people or equipment, logistics delay, planned
+maintenance, and other delays. The tab also shows the outage anatomy and the
+year-by-year build-up.
+
+RAPTOR Studio calculates the drivers automatically when the tab is shown, with
+a progress dialog that can be cancelled. If the run has no detailed event log,
+the tab says which recording to turn on and offers to turn it on and run
+again.
+
+[[panel-run]]
+== Run panel
+
+*View ▸ Panels ▸ Run Panel*, or *Simulate ▸ Run Settings…*, opens the single
+editor for everything that describes a run. The *Trials* and *Cores* fields on
+the Simulate ribbon, *Project Settings*, and *Preferences* show the same
+values read-only.
+
+The line at the top says what the next run will be. It also says whether the model can run and, when it cannot, why, for example *✔ Ready · 100 trials · 1,000 hours · Whole model · 8 cores · about 676 KB*. *Run* (*F5*) is on the same line. The panel locks every run setting except *Cores* while a run is in progress: *Cores* stays editable, so you can give cores back to the computer.
+
+[cols="2,5",options="header"]
+|===
+|Section |What it sets
+
+|Experiment |*Trials*, *Precision…*, *Presets ▾* (Quick check, Steady state,
+Endurance / convergence, Endgame), *Stop at* (time, system failures, or phase
+cycles), and *Statistics from*.
+|More options |*Model scope* (whole model or one hierarchy), *Cores*, *Seed*
+(fixed to Raptor 7, a new value for each run, or a number), and *Streams* (as
+in the model or separate for each block).
+|Results to calculate |Weak Link, Cost, Capacity, and Importance measures. The
+model's own *System red cost*, *Flow generated*, and *Cost of lost flow* sit
+under the analysis that uses them.
+|Recording |Detailed event log, Availability plot, Capacity plot, and Interim
+cost. Each option names the output it feeds and the setting it needs. The
+estimated size on disk is at the end of the section.
+|===
+
+Every disabled control explains why in its tooltip. If you lower *Cores* during
+a run, the panel releases the extra cores, and trials already started are not
+lost.
+
+Run settings are stored with the model. Cores are a property of this computer,
+not of the model.
+
+See xref:reference:manual.adoc#run-panel[The Run panel] in the Reference
+Manual for the full meaning of each setting, and
+xref:reference:manual.adoc#cores[Cores, Animate and repeatable results] for
+why a one-core and a multi-core run differ in the last digit.
+
+[[panel-advisor]]
+== Advisor
+
+*View ▸ Panels ▸ Advisor* shows what the Advisor finds in the model and in
+the last run. It opens automatically once per installation, after the first run
+that produces findings.
+
+Each finding card carries a severity, a plain-words explanation, and, where one
+exists, a fix. The rule ID is in the card title's tooltip and at the end of
+*Why?*. The controls are:
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Severity glyph |Problem, warning, suggestion, or note. Hover for that word.
+|Basis tag |`estimate` or `statistical`, with its tooltip; an exact finding
+has no tag.
+|Fix button |Each fix uses its own label. If the fix can be made here, it
+applies in one undo step; otherwise it opens the tool that can make the change.
+|*Why?* |Opens the explanation, including the numbers behind the finding and
+the rule ID.
+|*Show* |Locates the element the finding is about. It is absent for a finding
+about a setting; the status bar then says the finding is about a setting, not
+an element on the diagram.
+|*Ignore* |Hides the finding and keeps your reason with the model.
+|*Show n more* |Expands the list when more findings exist.
+|*Show N ignored* / *Hide N ignored* |Lists or hides what you ignored, with
+the reason and a *Restore* button.
+|===
+
+With no model open the panel says *Open or create a model*. With nothing to
+report it says *Nothing to report*.
+
+The rule catalogue is xref:reference:advisor.adoc[The Advisor].
+
+[[panel-tags]]
+== Tags
+
+*Data ▸ Tags…* opens the Tags panel. A tag is a name, a colour, and an
+optional description. You can apply it to any element. Tags are model data:
+they travel with the model and are not a view filter.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Search |Filters the tag list.
+|*New* |Creates a tag with an unused name (`tag`, `tag 2`, …) and an unused
+colour, and applies it to the canvas selection. Renaming a tag onto an existing
+name merges the two tags.
+|*Delete* |Removes the selected tag from the model and from every element
+that carries it. The elements themselves are not deleted. This is one undo
+step.
+|Name, Colour, Description |Edits the selected tag. Changes apply to every
+element that carries it.
+|Selection count |Says how many elements are selected on the canvas.
+|*Add to selection (n)*, *Remove from selection (n)* |Applies the tag to the
+elements selected on the canvas, or removes it from them. The number is how
+many of the selected elements would gain or lose the tag.
+|Member filter |Filters the member table by name.
+|Member table |Name, kind, ID, and level for every element that carries the
+tag. The table shows the first 1,000 rows.
+|===
+
+With no tag selected, the tag fields and *Delete* are disabled; the first tag is
+selected automatically when the model has any. A tag with no members says *No
+elements carry this tag yet*; a filter that matches nothing says *No element
+matches the filter*.
+
+Tags can also be applied from *Data ▸ Bulk Edit* and from the Inspector's
+*Tags* row. See xref:reference:tags.adoc[Component tags] for the command line
+and MCP forms.
+
+[[panel-live-log]]
+== Live Log
+
+The Live Log is a tab beside the Inspector. It fills while you step through a
+run, and it can be opened from *View ▸ Panels ▸ Live Log* when a stepped
+session is active.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Run selector |*Run 2 of 5 (stepping)*. The arrows and the drop-down bring back
+any run that has already finished, so you can read run 1 while run 2 is
+stepped.
+|Position line |The current simulated time and the state of the step.
+|Event tree |Time, Type, Element, State and Detail for each event.
+|A row |Click to find the element on the diagram.
+|===
+
+The newest step's rows are tinted and bold, and the newest row is kept in
+view. The list holds the newest 5,000 rows of a run and says when it is
+dropping older rows; the full log is in the Results Event Log when the run ends.
+
+With no stepped run, the panel is empty. It does not show a finished run
+unless you choose that run in the selector.
+
+[[panel-failure-effects]]
+== Failure Effects
+
+Failure Effects View is a mode, not a run: the model is shown all-operating,
+with no samples drawn. Click a block to fail it, click it again to put it back.
+An element a dependency has forced to fail, idle or into maintenance is drawn
+hatched; clicking a hatched block cycles through the outcomes its dependency
+allows.
+
+The Failure Effects panel, a tab beside the Inspector, shows the same
+state as a table that updates on every click.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Status badge and headline |The system colour and counts, for example *Red ·
+1 failed block*.
+|*System* group |System status and the phase on a phased model.
+|*Failures* group |Failed, induced, idle, preventive-maintenance, cut and
+linked elements, and failed events, each with its state.
+|*Effects* group |Down and degraded nodes and subsystems.
+|*Capacity* group |System capacity, delivered and lost flow, and each node's
+flow, when capacity analysis is on.
+|*Copy selected*, *Copy all* |Copy rows as tab-separated text, with a
+Category column that holds Raptor 7's list name.
+|*Copy summary* |Copies the full status text that *Log* writes.
+|Context menu |*Go to element* opens the element's hierarchy and selects it.
+|===
+
+When Failure Effects View is closed, the panel says *Open Failure Effects View
+to see the live state.* and its table is empty; the copy buttons are disabled.
+An empty group shows a *None* row rather than disappearing.
+
+*Status* on the Debug tab opens the system-status summary in a separate
+window; *Log* appends the same text to a file. *Run* leaves Failure Effects
+View and starts the run, with the status message *Left Failure Effects View to
+start the run*. *Step* stays available.
+
+[[panel-status-bar]]
+== Status bar
+
+The status bar runs along the bottom of the window. It narrates the
+application and carries the run's live numbers.
+
+[cols="2,5",options="header"]
+|===
+|Part |What it shows
+
+|Message area |What just happened, what a hovered control does, or why a
+control is disabled. Messages that matter stay longer.
+|Run clock |*Run 3 of 10*, the simulated time while *Animate* is on, the run
+mode (*Running (8 cores)*, *Paused*, *Stopping (8 cores)*) and the time left.
+Hover for the full sentence and the expected completion time.
+|Progress |The run's percentage and, during a save or export, the same kind of
+progress.
+|Live readouts |During *Animate*: the system-status square, Ao, MTBDE, MDT,
+tracked average R and the green/yellow/red time split.
+|Validation badge |The model's state: *✓ Model OK*, *✓ Model OK · N warnings*,
+or *✗ Invalid: N problems · M warnings*. Click for the Issues list (*F7*).
+|Overlay chip |The active canvas overlay and, for Focus, the slider that sets
+how much is dimmed.
+|Units chip |The model's display unit.
+|Results-in-file chip |Whether the file holds results: a tick, a dot, a minus
+or an exclamation mark. Hover for the full sentence; click for the setting
+and *Remove Results from File*.
+|Cores chip |How many cores the next run will use and how many the computer
+has. Click to change it.
+|===
+
+A message that is passing never pushes the run's numbers off the bar: the
+readouts step aside until the message clears. On a narrow window, RAPTOR Studio
+removes the run mode first, then the *Run* and *t =* captions.
+
+[[panel-file-view]]
+== File view
+
+The *File* button at the start of the ribbon opens the File view. *Alt, F*
+does the same.
+
+[cols="2,5",options="header"]
+|===
+|Section |What it does
+
+|*File* |The navigation column for the current model: *New*, *Open*, *Save*,
+*Save As*, *Remove Results from File…*, *Save Version Now…*, *Version
+History…*, *Preferences…*, *About*, *Close*, *Quit*, *Differences…*, and the AI
+Assistant link. The page also holds the recent files, *More examples*, *All
+recent files*, the *Learn* buttons, the *Did you know?* tip card, and *Show this
+page when RAPTOR Studio starts*.
+|*New* |Starting examples in *Basics*, *Advanced*, and *Tutorial Examples*.
+Each card names the feature it exercises.
+|*Recent* |The recent files, with a search field and *Browse…*. Right-click a
+file to remove it, or to clear the whole list.
+|*Import* |*Import Availability Workbench…*, *Import Table…*, and *Data Table
+Template…*.
+|*Print and Export* |*Print…*, *Export…* (*Ctrl+E*), *Export to Availability
+Workbench…*, *Check Availability Workbench Export…*, *Export Reduced AWB
+Model…*, *Export Tables…*, *Copy View*, and *Share-safe Copy…*.
+|===
+
+The File view closes with *Esc* or by choosing a command. A command that
+needs a model is disabled when none is open; its tooltip gives the reason.
+
+When the recent list is empty it says *Files you open or save will appear
+here.* A search that matches nothing says so.
+
+[[panel-layout]]
+== Panel layout
+
+* Drag a panel by its title bar to dock it on another edge, float it, or drop
+it on another panel to tab them together.
+* Double-click a floating panel's title bar to dock it again.
+* *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts every panel back
+where it starts, docked and open, and forgets the saved layout.
+* A closed side panel collapses to a rotated label; click the label to open it
+again.
+* RAPTOR Studio saves the layout when the window closes and restores it next
+time.
+
+The Results panel can be floated with *Results ▸ Float Window*. Closing that
+window returns the Results panel to the main window.

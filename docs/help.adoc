@@ -1,0 +1,190 @@
+= Getting help
+:toc: left
+:toclevels: 3
+
+RAPTOR Studio includes its documentation. You do not need a network
+connection to read the User Guide, the Reference Manual, the formulas or the
+Model Context Protocol (MCP) server guide. The same pages are also published
+online.
+
+[[help-layers]]
+== The help layers
+
+Use the lightest layer that answers the question.
+
+[cols="2,2,5",options="header"]
+|===
+|Layer |How to reach it |What it answers
+
+|Tooltip
+|Hover over a control.
+|What a button, field or icon does.
+
+|Status bar
+|Look at the bottom of the window.
+|What just happened, what the application is doing now, and why a control is
+disabled.
+
+|F1 context help
+|Press *F1*.
+|Where the reference section for the panel, dialog or ribbon tab in use is.
+
+|Dialog *Help* button
+|Click *Help* in a dialog.
+|What the dialog asks for, field by field.
+
+|Reference Manual
+|*Help ▸ Reference Manual*
+|How the workflow fits together, and what a setting changes.
+
+|User Guide
+|*Help ▸ User Guide*
+|Why a feature exists, and when to use it.
+
+|Formulas
+|*Help ▸ Formulas*
+|Which equation produces a number.
+
+|MCP server guide
+|*Help ▸ AI Assistant*
+|How to connect an AI assistant, and which tools it has.
+|===
+
+Start with the User Guide if you are new to reliability simulation.
+
+[[help-f1]]
+== F1 context help
+
+Press *F1* while a panel, dialog or ribbon tab has focus. RAPTOR Studio opens
+the reference section for that panel, dialog or tab in the Help window.
+
+* In a panel, select a field or row first so the panel has focus, then press
+  *F1*.
+* In a dialog, press *F1* at any time. The dialog stays open; the Help window
+  opens beside it.
+* On the ribbon, press *F1* to open the section for the tab that is open.
+
+If there is no section for it, *F1* opens the Getting help overview, where you
+can choose a topic.
+
+[[help-buttons]]
+== Help buttons in dialogs
+
+Dialogs that ask for model data have a *Help* button next to *OK* and
+*Cancel*. The button opens the section for that dialog, so you can read about
+a field without closing the dialog or losing what you have typed.
+
+A dialog's *Help* button and *F1* open the same section.
+
+[[help-viewer]]
+== The Help window
+
+The Help window stays open while you work in the main window. It has one
+toolbar and one find bar.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*User Guide* |Opens the User Guide at its first chapter.
+|*Reference Manual* |Opens the Reference Manual. If you arrived from *F1* or a
+dialog *Help* button, the matching section is already open.
+|*Formulas* |Opens the formulas quick reference.
+|*←* and *→* |Go back or forward through the pages you have visited in this
+session.
+|*⟳* |Reloads the current page.
+|*⌂* |Returns to the first page of the User Guide.
+|*Switch to App* |Shows the main RAPTOR Studio window without closing the Help
+window.
+|*Open in browser* |Opens the current page in your default browser. The
+browser shows the same offline page.
+|*Find* |Finds text on the current page. Press *Enter* for the next match and
+*Shift+Enter* for the previous one. *Esc* clears the find and returns focus to
+the page; when the find box is empty and not focused, *Esc* closes the Help
+window.
+|===
+
+A link to another Help page stays in the Help window. A link to a model opens
+that model in RAPTOR Studio. A link to an external site opens in your default
+browser.
+
+[[help-topics]]
+== What each documentation set covers
+
+* **User Guide** — *Break It Before It Breaks*. Twenty-eight short chapters
+  that build a model from a five-part river gauge to a phased airliner flight.
+  Most modelling chapters have a companion model you can open from the page.
+* **Reference Manual** — the field and workflow reference. It explains what
+  every control does, how a run is configured, how results are calculated,
+  and how files and formats work.
+* **Dialog reference** — every dialog, field by field, with its buttons,
+  validation and side effects: xref:reference:dialogs.adoc[Dialog reference].
+* **Panel reference** — every panel and tab in the main window:
+  xref:reference:panels.adoc[Panel reference].
+* **Formulas** — every metric the engine reports, the importance measures and
+  the distribution table, as equations.
+* **MCP server guide** — install, client setup, concepts, task recipes and the
+  reference for every tool.
+* **File formats** — the `.rbds` model, the `.rbdz` archive and the
+  Availability Workbench `.awb` interchange.
+* **Analytical solver** — the exact static solver, its scope, its
+  programming interface, and its IEC 61078 position.
+* **Engine design** — how the engine is built, which Raptor 7 procedure each
+  part reproduces, and the evidence that it matches.
+
+[[help-search]]
+== Searching the documentation
+
+The Help window has a site-wide search box in the page header. *Find*
+(*Ctrl+F*) searches the current page only. The published site has the same
+search field:
+
+https://openpowershift.github.io/RaptorStudio/
+
+The Reference Manual's table of contents is on the left of every page. The
+Dialog reference and Panel reference group their sections by the part of the
+window they belong to.
+
+[[help-offline]]
+== Offline and installed help
+
+The Help window reads the documentation bundle that ships with RAPTOR Studio.
+It works without a network connection.
+
+If the bundle is missing, Help shows no pages and RAPTOR Studio shows a
+message that names `help-site.zip`. If one page is missing, a *Help page not
+found* message names it and says to rebuild the bundle or reinstall; the
+status bar says `<page> not found`. From a source checkout, build the bundle
+with:
+
+[source,bash]
+----
+python tools/setup_help.py
+----
+
+The command needs Node.js 20 or newer, npm and Pandoc. It installs the
+documentation dependencies, builds the Antora site, and writes
+`new_docs/site` and `new_docs/help-site.zip`. Reinstall RAPTOR Studio from a
+package that includes the bundle if you do not have a source checkout.
+
+[[help-shortcuts]]
+== Keyboard shortcuts
+
+*Help ▸ Keyboard Shortcuts* opens the complete shortcut list in a separate
+window. The same list is in the reference section:
+xref:reference:keyboard-shortcuts.adoc[Keyboard Shortcuts].
+
+[[help-report-issue]]
+== Report an issue
+
+*Help ▸ Report Issue* opens a new GitHub issue with the application version,
+operating system and Python version already filled in. Add what you were
+doing, what you expected, and what happened. If you can share the model, zip
+the `.rbds`, `.rbd` or `.rbdz` file first: GitHub does not accept those
+extensions directly.
+
+[[help-about]]
+== About RAPTOR Studio
+
+*Help ▸ About* shows the version, the credits and the licence. The same
+information is in `NOTICE.md` and `LICENSE` in the installation folder.

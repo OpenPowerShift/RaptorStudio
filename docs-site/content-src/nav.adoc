@@ -42,7 +42,11 @@
 
 * Reference
 ** xref:reference:index.adoc[Reference overview]
+** xref:reference:help.adoc[Getting help]
+** xref:reference:dialogs.adoc[Dialog reference]
+** xref:reference:panels.adoc[Panel reference]
 ** xref:reference:manual.adoc[Reference Manual]
+** xref:reference:ui-reference.adoc[Every ribbon control]
 ** xref:reference:advisor.adoc[The Advisor]
 ** xref:reference:keyboard-shortcuts.adoc[Keyboard Shortcuts]
 ** xref:reference:accessibility.adoc[Accessibility and interface scaling]

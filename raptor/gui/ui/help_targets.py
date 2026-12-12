@@ -10,9 +10,14 @@ from __future__ import annotations
 #: The versionless Antora component's root page.
 HOME = "site/raptor-studio/index.html"
 
-#: User Guide, Reference Manual and Formulas.
+#: User Guide, Reference Manual, dialog and panel references, Formulas and
+#: the generated ribbon reference.
 GUIDE = "site/raptor-studio/user-guide-start/ch00-welcome.html"
 MANUAL = "site/raptor-studio/reference/manual.html"
+DIALOGS = "site/raptor-studio/reference/dialogs.html"
+PANELS = "site/raptor-studio/reference/panels.html"
+HELP = "site/raptor-studio/reference/help.html"
+UI_REFERENCE = "site/raptor-studio/reference/ui-reference.html"
 FORMULAS = "site/raptor-studio/formulas/formulas.html"
 
 #: MCP server guide.
