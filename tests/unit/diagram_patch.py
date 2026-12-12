@@ -15,7 +15,8 @@ import raptor.gui.ui as _ui
 
 def _canvas_modules():
     for info in pkgutil.iter_modules(_ui.__path__):
-        if info.name == "diagram" or (info.name.startswith("diagram_") and info.name.endswith("_mixin")):
+        if info.name in ("diagram", "diagram_minimap", "diagram_dock") or (
+                info.name.startswith("diagram_") and info.name.endswith("_mixin")):
             yield importlib.import_module(f"raptor.gui.ui.{info.name}")
 
 
