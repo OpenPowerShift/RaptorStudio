@@ -40,6 +40,8 @@ import zlib
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Any
 
+from raptor.core.portable_io import pread, pwrite
+
 from raptor.core.engine.eventlog import LogLine
 
 #: zlib level: event-log text compresses about tenfold even at the fastest
@@ -108,7 +110,7 @@ class EventLogStore(Sequence[list[str]]):
             view = memoryview(blob)
             offset = self._end
             while view:
-                written = os.pwrite(self._fd, view, self._end)
+                written = pwrite(self._fd, view, self._end)
                 self._end += written
                 view = view[written:]
             self._index.append((offset, len(blob), lines))
@@ -181,7 +183,7 @@ class EventLogStore(Sequence[list[str]]):
             if self._closed:
                 return []
             offset, size, _lines = self._index[i]
-            blob = os.pread(self._fd, size, offset) if size else b""
+            blob = pread(self._fd, size, offset) if size else b""
         lines = _decode(blob) if blob else []
         self._cache = (i, lines)
         return list(lines)
