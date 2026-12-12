@@ -125,12 +125,12 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: git checkout ${{ github.sha }} -- tools/build_manual_pdf.py manual
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@b8d447ba7506ac7e0c8fbc50762276fb3b7df731 # v1
-        with:
-          ruby-version: "3.3"
-      - name: Install Asciidoctor PDF
-        run: gem install asciidoctor-pdf -v 2.3.28 --no-document
+      - name: Install Ruby and Asciidoctor PDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ruby-full
+          sudo gem install asciidoctor-pdf -v 2.3.28 --no-document \
+            --bindir /usr/local/bin
       - name: Read version
         id: ver
         shell: bash

@@ -24,15 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@b8d447ba7506ac7e0c8fbc50762276fb3b7df731 # v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install Asciidoctor PDF
-        run: gem install asciidoctor-pdf -v 2.3.28 --no-document
-
-      - name: Install Pandoc
+      - name: Install Pandoc and Ruby
         run: |
           # The runner image lists Microsoft's package repository, which we never
           # use; when it answers 403 `apt-get update` exits 100 and fails the job
@@ -40,7 +32,10 @@ jobs:
           sudo grep -rlZ packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null \
             | xargs -0 -r sudo rm -f || true
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pandoc
+          sudo apt-get install -y --no-install-recommends pandoc ruby-full
+
+      - name: Install Asciidoctor PDF
+        run: sudo gem install asciidoctor-pdf -v 2.3.28 --no-document --bindir /usr/local/bin
 
       - name: Install Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
