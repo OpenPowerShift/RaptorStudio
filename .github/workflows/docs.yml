@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: docs-site
-  cancel-in-progress: false
+  # Per ref: a push on another branch (or main's deploy) must never cancel a
+  # pending PR build, which is a required check. Superseded PR pushes cancel
+  # their own older build; main deploys stay serialised.
+  group: docs-site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

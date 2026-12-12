@@ -454,4 +454,17 @@ jobs:
             echo "Failed jobs:"; echo "$failed"
             exit 1
           fi
+          # Skipping is only legitimate when the scoper disabled the matrix
+          # or docs-only/release-metadata diff. An accidental `if: false` or
+          # a newly added job missing from `needs` must not pass silently.
+          # When a job is added to this workflow, add it to `needs` above.
+          skipped=$(jq -r 'to_entries[]
+            | select(.value.result == "skipped")
+            | .key' <<< "$NEEDS")
+          if [ -n "$skipped" ] \
+             && [ "${{ needs.changed.outputs.run }}" != "false" ] \
+             && [ "${{ needs.changed.outputs.skip_matrix }}" != "true" ]; then
+            echo "Unexpected skipped jobs:"; echo "$skipped"
+            exit 1
+          fi
           echo "All required jobs passed or were intentionally skipped."

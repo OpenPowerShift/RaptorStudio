@@ -156,6 +156,9 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    # A startup failure must exit, not wait in a modal traceback dialog that
+    # a CI smoke test (or an unattended user) can never dismiss.
+    disable_windowed_traceback=True,
     # Embedded in raptor-studio.exe; the installer's file-type entries point
     # at it too. Regenerate with installer/make_icons.py.
     icon=str(ROOT / "installer" / "raptor-studio.ico")

@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   audit:
-    name: pip-audit (runtime lock)
+    name: pip-audit (runtime lock, incl. MCP extra)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,14 +24,20 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install uv and pip-audit
-        run: python -m pip install --upgrade pip uv pip-audit
+      - name: Install the pinned exporter
+        run: python -m pip install --upgrade "uv==0.13.14"
 
-      - name: Install the runtime environment from the lock
-        run: uv sync --frozen --no-dev
+      # Export the lock instead of installing into a venv: pip-audit then
+      # audits exactly the shipped runtime set (including the network-facing
+      # `mcp` extra) and cannot mistake its own dependencies for project ones.
+      # Do not use --all-extras: the `dev` extra would add test tooling that
+      # is never shipped.
+      - name: Export the runtime requirements
+        run: >-
+          uv export --frozen --no-dev --extra mcp --no-emit-project
+          --format requirements.txt -o "$RUNNER_TEMP/audit-req.txt"
 
-      - name: Install the auditor into that environment
-        run: uv pip install pip-audit
-
-      - name: Audit the installed runtime packages
-        run: uv run --no-sync pip-audit
+      - name: Audit the exported requirements
+        run: >-
+          uvx --from "pip-audit==2.10.1" pip-audit
+          -r "$RUNNER_TEMP/audit-req.txt" --strict

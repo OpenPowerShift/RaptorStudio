@@ -207,10 +207,50 @@ class RaptorApplication(QApplication):
         return super().event(event)
 
 
+def _attach_parent_console() -> None:
+    """A windowed Windows build has no std streams. Attach to the terminal
+    that launched it so `--version` is visible when run by hand. A frozen
+    GUI launched from Explorer has no parent console; the version file is
+    the fallback there (and the reliable channel in CI)."""
+    if sys.platform != "win32" or sys.stdout is not None:
+        return
+    import ctypes
+    try:
+        if not ctypes.windll.kernel32.AttachConsole(-1):
+            return
+        # These handles must live for the rest of the process, not a block.
+        sys.stdout = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+        sys.stderr = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+    except (AttributeError, OSError):
+        return
+
+
+class _VersionAction(argparse.Action):
+    """`--version` that also works in the windowed Windows build, where
+    argparse's stock version action would write to a None stdout and exit
+    silently."""
+
+    def __init__(self, option_strings: list[str], **kwargs: object) -> None:
+        super().__init__(option_strings, nargs=0, **kwargs)  # type: ignore[arg-type]
+
+    def __call__(self, parser: argparse.ArgumentParser,
+                 namespace: argparse.Namespace, values: object,
+                 option_string: str | None = None) -> None:
+        text = f"RAPTOR Studio {__version__}"
+        _attach_parent_console()
+        if sys.stdout is not None:
+            print(text)
+        target = os.environ.get("RAPTOR_VERSION_FILE")
+        if target:
+            Path(target).write_text(text + "\n", encoding="utf-8")
+        parser.exit()
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="raptor.gui.app", add_help=False)
-    parser.add_argument(
-        "--version", action="version", version=f"RAPTOR Studio {__version__}")
+    parser.add_argument("--version", action=_VersionAction)
     parser.add_argument(
         "--debug", action="store_true",
         help="verbose model-load/render tracing + a native-crash "

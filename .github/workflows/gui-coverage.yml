@@ -247,4 +247,15 @@ jobs:
             echo "Failed jobs:"; echo "$failed"
             exit 1
           fi
+          # Only the scoper may disable coverage (release metadata). An
+          # accidental skip must fail the required check, not pass it.
+          # When a job is added to this workflow, add it to `needs` above.
+          skipped=$(jq -r 'to_entries[]
+            | select(.value.result == "skipped")
+            | .key' <<< "$NEEDS")
+          if [ -n "$skipped" ] \
+             && [ "${{ needs.changes.outputs.run }}" != "false" ]; then
+            echo "Unexpected skipped jobs:"; echo "$skipped"
+            exit 1
+          fi
           echo "Coverage passed or was intentionally skipped."
