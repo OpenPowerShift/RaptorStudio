@@ -56,22 +56,28 @@ def test_server_json_normalises_only_version_fields():
         scope._normalise("server.json", changed)
 
 
-def _patch(monkeypatch, files, texts):
+def _patch(monkeypatch, files, base, head=None):
+    head = base if head is None else head
     monkeypatch.setattr(scope, "_changed", lambda base, head: files)
     monkeypatch.setattr(scope, "_show",
-                        lambda ref, path: texts.get(path))
+                        lambda ref, path: (head if ref == "head" else base).get(path))
 
 
 def test_a_release_pr_diff_is_recognised(monkeypatch):
     files = ["pyproject.toml", "raptor/__init__.py", "CHANGELOG.md"]
-    texts = {
+    base = {
         "pyproject.toml":
             '[project]\nversion = "0.12.0"\n',
         "raptor/__init__.py":
             '__version__ = "0.12.0"  # x-release-please-version\n',
     }
-    # _show is the same for base and head, which is still a version-only diff.
-    _patch(monkeypatch, files, texts)
+    head = {
+        "pyproject.toml":
+            '[project]\nversion = "0.13.0"\n',
+        "raptor/__init__.py":
+            '__version__ = "0.13.0"  # x-release-please-version\n',
+    }
+    _patch(monkeypatch, files, base, head)
     assert scope.is_release_only("base", "head") is True
 
 

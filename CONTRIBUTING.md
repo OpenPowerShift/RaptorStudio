@@ -32,13 +32,19 @@ Linux headless runs need the Qt runtime libraries listed in
 
 ## Skipping CI
 
-There are two ways to keep a small change off the 30-minute matrix. Both are narrow on purpose.
+There are three ways to keep a small change off the 30-minute matrix. All are narrow on purpose.
 
 **Automatic: documentation-only changes.** The `changed` job in `.github/workflows/tests.yml` diffs the branch against
-its base and sets `docs_only` when every changed file is a Markdown file (`*.md`), a licence file (`LICENSE`,
+its base and sets `skip_matrix` when every changed file is a Markdown file (`*.md`), a licence file (`LICENSE`,
 `LICENSES/*`) or a file under `docs-site/` (the Antora site has its own workflow). The matrix jobs (`test`,
 `fidelity`, `long-checks`, `ui-sweeps`, `mcp-e2e`, `typecheck`) then skip.
 A skipped job reports as successful, so this does not leave a required check waiting.
+
+**Automatic: release-please metadata.** A release PR changes only the version in `pyproject.toml`,
+`packaging/raptor-studio-mcp/pyproject.toml`, `raptor/__init__.py`, `server.json`, `.release-please-manifest.json`,
+`uv.lock` and `CHANGELOG.md`. `tools/release_metadata_scope.py` parses those files and sets `skip_matrix` only when
+each one differs solely in its version; a dependency, code or packaging change still runs the full matrix. The same
+check runs for the merge commit on `main`, so a release merge does not re-test a tree that already passed.
 
 `docs-html` still runs (the job id is kept for branch-protection compatibility): it runs
 `python tools/gen_mcp_reference.py --check`, so a Markdown-only change cannot leave the generated MCP guide facts or

@@ -93,23 +93,35 @@ uv pip install -p /tmp/rs-venv/bin/python --find-links /tmp/rs-dist raptor-studi
 The last line must end with `ok: raptor X.Y.Z; example model simulated; MCP server answered with … tools`. This
 checks the current version; the release PR only changes the version number.
 
-### 3. Merge the release PR
+### 3. Refresh and merge the release PR
 
 1. release-please keeps an open PR titled `chore(main): release X.Y.Z`. Open it.
-2. Check the version is the one you expect and read the generated `CHANGELOG.md` entry; edit the PR if the wording
+2. **Refresh it before merging.** Feature merges no longer rewrite the PR immediately: the workflow runs nightly at
+   06:17 UTC, so a PR can be missing commits merged earlier the same day. Run it now:
+
+   ```bash
+   gh workflow run release-please.yml --repo OpenPowerShift/RaptorStudio --ref main
+   ```
+
+   Wait for the run to finish and check the PR contains the commits you expect. Dispatch refreshes or creates the PR;
+   it does **not** cut the tag — merging the PR does that.
+3. Check the version is the one you expect and read the generated `CHANGELOG.md` entry; edit the PR if the wording
    needs it.
-3. Check the PR changes the version in all five places: `pyproject.toml`, `raptor/__init__.py`, `server.json` (twice)
+4. Check the PR changes the version in all five places: `pyproject.toml`, `raptor/__init__.py`, `server.json` (twice)
    and `packaging/raptor-studio-mcp/pyproject.toml` (the version **and** the `raptor-studio[mcp]==` pin). It does not
    touch `RELEASE_CODENAME`; check that by hand at the same time.
-4. `uv.lock` is fixed for you. release-please cannot edit it, so the **Release Please** workflow runs
+5. `uv.lock` is fixed for you. release-please cannot edit it, so the **Release Please** workflow runs
    `tools/sync_uv_lock_version.py` after every update of the release PR and commits the one-line change to its branch
-   (as `chore: record X.Y.Z in uv.lock`). The PR is refreshed nightly (06:17 UTC) and on demand; merging it still runs
-   the workflow immediately, because that run cuts the tag. Its test, GUI-coverage and docs workflows are skipped on
-   purpose: it changes version metadata only, and the same tree already passed them on `main`. Check that commit is
-   there and the diff is version-only before merging; if the commit is missing, run the workflow again
-   (Actions → Release Please → Run workflow) or run the script on the branch yourself.
-5. Merge it. release-please then creates the `vX.Y.Z` tag and a published GitHub Release, which starts **Release** in
+   (as `chore: record X.Y.Z in uv.lock`). The PR's test and GUI-coverage workflows are skipped on purpose: it changes
+   version metadata only, and the same tree already passed them on `main`. Check that commit is there and the diff is
+   version-only before merging; if the commit is missing, run the workflow again (Actions → Release Please → Run
+   workflow) or run the script on the branch yourself. The tag itself is still tested by **Release**'s `test` job.
+6. Merge it. release-please then creates the `vX.Y.Z` tag and a published GitHub Release, which starts **Release** in
    the Actions tab.
+
+If no tag appears after the merge, do not merge another release PR. Check the merged PR still has the
+`autorelease: pending` label (restore it if it was removed), then run **Release Please** again. An untagged release
+commit can make later runs abort until the tag exists.
 
 ### 4. Watch the run up to the approval
 

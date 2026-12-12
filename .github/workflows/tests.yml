@@ -379,9 +379,10 @@ jobs:
   engine-coverage:
     needs: [changed, typecheck, ui-sweeps, mcp-e2e, docs-html]
     # Not on pull requests (~50 min, and it re-runs the engine tier that
-    # `test` already ran), but on every merge to main as well as nightly:
+    # `test` already ran), but on normal merges to main as well as nightly:
     # a floor broken by a merge turns that merge commit red the same day,
-    # not the next morning with no commit attached (#29).
+    # not the next morning with no commit attached (#29). Release-metadata
+    # merges skip it with the rest of the matrix.
     if: >-
       needs.changed.outputs.run == 'true'
       && needs.changed.outputs.skip_matrix != 'true'

@@ -46,10 +46,10 @@ jobs:
           manifest-file: .release-please-manifest.json
 
       # release-please cannot edit uv.lock (its TOML updater has no filter
-      # support), and every push to main makes it rewrite the release
+      # support), and every nightly or on-demand update rewrites the release
       # branch, so re-apply the version here each time. The commit goes
-      # through the contents API so GitHub signs it, and with the same token
-      # so the release PR's checks run again.
+      # through the contents API so GitHub signs it, with the same token as
+      # the action.
       - name: Keep uv.lock in step with the release PR
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
