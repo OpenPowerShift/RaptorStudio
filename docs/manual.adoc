@@ -350,9 +350,28 @@ type the dialog asks where the numbers came from, kept with the part:
 and the *Source* line says which one (a table, a report, a person). A
 reviewer reads both in the part's tooltip. Drag a part onto the canvas, or
 double-click it, to apply it to the selected blocks or insert a copy of an
-assembly; every change is one undo step. Parts saved in the window live in
-the model; a `.rbdlib` file is a plain JSON library several models can
-share, attached with *Open library…*.
+assembly; every change is one undo step.
+
+Where a part lives decides how it is kept, and the dock says so under
+*Save to* and beside each entry:
+
+* *This model* is the default. The part is saved in the model, travels
+  with it, and the normal unsaved-changes prompt covers it. Use
+  `.rbds` or `.rbdz`; the legacy `.rbd` format cannot hold the Part
+  Library, so saving as `.rbd` warns and offers *Save As .rbds* first.
+* *A library file* is a `.rbdlib` file several models can share. Saving
+  to it writes the file immediately. The model remembers the library
+  files it attached by their absolute paths, so reopening the model—
+  including after Save As—restores them. If a library has moved, the dock
+  shows it as missing and *⋯ ▸ Locate missing library…* reconnects it;
+  parts already applied keep working from the model's own copies.
+
+The source filter above the list shows the model's parts, one library, or
+everything. *Open library file…* attaches a library;
+*⋯ ▸ Reload attached libraries* rereads files changed outside the app, and
+*⋯ ▸ Forget this library* removes the reference without deleting the
+file. A new entry starts with a free name in its destination (`Pump`,
+`Pump 2`, …); typing a name that already exists asks before replacing it.
 
 The same on the command line and over MCP:
 

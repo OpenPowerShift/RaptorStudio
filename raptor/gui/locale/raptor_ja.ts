@@ -4733,6 +4733,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インポートに失敗しました</translation>
     </message>
     <message>
+      <source>Part Library not supported in the .rbd format</source>
+      <translation>.rbd 形式は部品ライブラリに対応していません</translation>
+    </message>
+    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>.rbd 形式では式はサポートされません</translation>
     </message>
@@ -4771,6 +4775,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Versions not copied</source>
       <translation>バージョンはコピーされませんでした</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
+
+Element values stay as they are, but linked elements stop following their part types and the model stops remembering its library files. Save in .rbds (or .rbdz) to keep them.</source>
+      <translation>.rbd 形式は部品ライブラリを保存できません。このモデルを .rbd として保存すると {lost} が破棄されます。
+
+要素の値はそのまま残りますが、リンクされた要素は部品タイプに従わなくなり、モデルはライブラリファイルを記憶しなくなります。保持するには .rbds（または .rbdz）で保存してください。</translation>
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -4819,6 +4831,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>アーカイブを保存しました：{name}（モデルのみ — 結果を含めるにはモデルを実行してください）</translation>
+    </message>
+    <message>
+      <source>Save As .rbds (keeps the library)</source>
+      <translation>.rbds として保存（ライブラリを保持）</translation>
+    </message>
+    <message>
+      <source>Save .rbd without it</source>
+      <translation>ライブラリなしで .rbd を保存</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -6143,6 +6163,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>カテゴリ：</translation>
     </message>
     <message>
+      <source>This model (saved with the model)</source>
+      <translation>このモデル（モデルと一緒に保存）</translation>
+    </message>
+    <message>
+      <source>New library file…</source>
+      <translation>新しいライブラリファイル…</translation>
+    </message>
+    <message>
+      <source>This model: saved when you save the model. A library file: written now, and shared with every model that attaches it.</source>
+      <translation>このモデル：モデルを保存すると一緒に保存されます。ライブラリファイル：すぐに書き込まれ、このファイルを関連付けたすべてのモデルで共有されます。</translation>
+    </message>
+    <message>
+      <source>Save to</source>
+      <translation>保存先</translation>
+    </message>
+    <message>
+      <source>Save to:</source>
+      <translation>保存先：</translation>
+    </message>
+    <message>
       <source>Assembly — a copy of the selection to insert anywhere</source>
       <translation>アセンブリ — 選択範囲のコピー。任意の場所に挿入できます</translation>
     </message>
@@ -6179,6 +6219,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ライブラリファイルを開く…</translation>
     </message>
     <message>
+      <source>Locate missing library…</source>
+      <translation>見つからないライブラリを指定…</translation>
+    </message>
+    <message>
+      <source>Reload attached libraries</source>
+      <translation>関連付けたライブラリを再読み込み</translation>
+    </message>
+    <message>
       <source>Export model parts to a library file…</source>
       <translation>モデルの部品をライブラリファイルにエクスポート…</translation>
     </message>
@@ -6191,8 +6239,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択範囲を部品タイプからリンク解除します</translation>
     </message>
     <message>
+      <source>Forget this library</source>
+      <translation>このライブラリを解除</translation>
+    </message>
+    <message>
       <source>Remove this entry from the model</source>
       <translation>このエントリをモデルから削除します</translation>
+    </message>
+    <message>
+      <source>Part source filter</source>
+      <translation>部品ソースフィルター</translation>
+    </message>
+    <message>
+      <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
+      <translation>一覧に表示する部品の範囲。'このモデル' と表示された項目はモデルと一緒に保存され、ライブラリファイルは関連付けたすべてのモデルで共有されます。</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Insert</source>
@@ -6211,6 +6275,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択した要素をアセンブリとして、または 1 つのブロックの値を部品タイプとして保存します</translation>
     </message>
     <message>
+      <source>All sources</source>
+      <translation>すべてのソース</translation>
+    </message>
+    <message>
+      <source>library file</source>
+      <translation>ライブラリファイル</translation>
+    </message>
+    <message>
+      <source>Replace part in model</source>
+      <translation>モデル内の部品を置き換え</translation>
+    </message>
+    <message>
+      <source>New part library</source>
+      <translation>新しい部品ライブラリ</translation>
+    </message>
+    <message>
+      <source>Part library (*.rbdlib)</source>
+      <translation>部品ライブラリ (*.rbdlib)</translation>
+    </message>
+    <message>
       <source>Open part library</source>
       <translation>部品ライブラリを開く</translation>
     </message>
@@ -6223,20 +6307,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>部品をライブラリにエクスポート</translation>
     </message>
     <message>
-      <source>Part library (*.rbdlib)</source>
-      <translation>部品ライブラリ (*.rbdlib)</translation>
-    </message>
-    <message>
-      <source>Open or create a model to use the library.</source>
-      <translation>ライブラリを使用するには、モデルを開くか新規作成してください。</translation>
-    </message>
-    <message>
       <source>Apply to selection</source>
       <translation>選択範囲に適用</translation>
     </message>
     <message>
       <source>Choose an entry in the library first.</source>
       <translation>先にライブラリでエントリを選択してください。</translation>
+    </message>
+    <message>
+      <source>Kept the existing part in this model; nothing was saved.</source>
+      <translation>このモデルの既存の部品を保持しました。何も保存されていません。</translation>
     </message>
     <message>
       <source>Select elements on the canvas first (a hierarchy brings everything inside it).</source>
@@ -6259,12 +6339,28 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択範囲に部品リンクはありません。</translation>
     </message>
     <message>
+      <source>Choose a library part, or a library in the source filter, first.</source>
+      <translation>先にライブラリの部品、またはソースフィルターのライブラリを選択してください。</translation>
+    </message>
+    <message>
       <source>The model holds no parts to export.</source>
       <translation>モデルにエクスポートできる部品がありません。</translation>
     </message>
     <message>
+      <source>Open a model first; parts stay listed so you can see which libraries the next model can attach.</source>
+      <translation>先にモデルを開いてください。部品は一覧に残り、次のモデルが関連付けられるライブラリを確認できます。</translation>
+    </message>
+    <message>
+      <source>Replace part in library</source>
+      <translation>ライブラリ内の部品を置き換え</translation>
+    </message>
+    <message>
       <source>Library</source>
       <translation>ライブラリ</translation>
+    </message>
+    <message>
+      <source>No library file chosen; nothing was saved.</source>
+      <translation>ライブラリファイルが選択されていません。何も保存されていません。</translation>
     </message>
     <message>
       <source>Live event log — stepping / animated run</source>
@@ -6337,10 +6433,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Model Explorer</source>
       <translation>モデルエクスプローラ</translation>
-    </message>
-    <message>
-      <source>Part Library</source>
-      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Inspector</source>

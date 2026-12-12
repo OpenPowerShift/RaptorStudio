@@ -83,6 +83,8 @@ class FileIoMixin(_Base):
         _data_tables: raptor.gui.ui.data_tables.DataTablesDock
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         _dirty: bool
+        _save_redirected: bool
+        _save_as_suggestion: str | None
         _dock_extents_at_load_start: Any  # really dict[Any, Any] | None
         def _ensure_validation_timer(self) -> Any: ...
         def _ensure_status_bar_visible(self) -> Any: ...
@@ -271,6 +273,11 @@ class FileIoMixin(_Base):
         # lists the model's rows, which the placeholder still has), a Data
         # Tables row or a live Run panel behind with no model underneath.
         self._explorer.set_view(None)
+        # The Part Library lists the model's own parts and the libraries
+        # it attached; leave neither on screen as if it still had a model.
+        library_dock = getattr(self, "_library_dock_widget", None)
+        if library_dock is not None:
+            library_dock.refresh()
         self._data_tables.set_view(None)
         self._run_panel.set_enabled(False)
         self._run_panel.set_units("", None)
@@ -432,6 +439,14 @@ class FileIoMixin(_Base):
         # Inspector front, Live Log parked.
         self._reset_right_docks()
         self._current_file = path
+        # The document stores attachment paths relative to itself; the
+        # live model holds the resolved absolute paths so a later Save As,
+        # undo or version restore cannot reinterpret them in another
+        # folder. Saving renders them relative again.
+        from raptor.api.library.attachments import (
+            normalize_attached_library_paths,
+        )
+        normalize_attached_library_paths(rbd, path)
         #: The archive whose own results are on screen; see
         #: `_archive_results_diverged`. Set once the open has finished.
         self._archive_baseline_file = None
@@ -687,6 +702,16 @@ class FileIoMixin(_Base):
         from raptor.gui import i18n
         i18n.exec_translated(box)
 
+    def _render_for_save(self, rbd: RbdFile, path: str) -> str:
+        """Render the model; attachment paths are already absolute.
+
+        Absolute library paths mean a Save As, an undo snapshot and a
+        version restore all keep pointing at the same file. `path` is
+        accepted so a future format that needs rebasing has one hook.
+        """
+        del path
+        return rbds_io.render_for_save(rbd)
+
     def _write_model(self, path: str) -> bool:
         """Write the model in the format its EXTENSION asks for
         (.rbds JSON vs legacy .rbd). One place so every save path
@@ -694,6 +719,9 @@ class FileIoMixin(_Base):
         legacy-format data-loss confirmation (rates/formulas -- see
         below) -- callers must not treat that as a completed save
         (clearing the dirty flag, updating the title, ...)."""
+        #: Set when a legacy-format save is redirected to Save As .rbds;
+        #: the caller must treat that as a completed save, not a cancel.
+        self._save_redirected = False
         if getattr(self._rbd, "protected_file", False):
             msgbox.warning(
                 self, "Protected File",
@@ -752,11 +780,13 @@ class FileIoMixin(_Base):
             # with none (Save As copies them afterwards, if asked).
             same = self._is_current_file(path)
             edits = self._version_edits_for_save(path) if same else None
+            # Attachment paths follow the file, not the live model; the
+            # render helper rebases them only for the text being written.
             # Snapshot on this thread (model text: ~20 ms); compress and
             # write on a worker. Returns when the file is complete.
             from raptor.core.fileio import rbdz as rbdz_mod
             from raptor.gui.ui.save_progress import save_archive_blocking
-            save_archive_blocking(self, path, rbds_io.render_for_save(rbd),
+            save_archive_blocking(self, path, self._render_for_save(rbd, path),
                                   sources, manifest, created,
                                   # The file itself, when it is already
                                   # an archive (a new file has none).
@@ -786,7 +816,7 @@ class FileIoMixin(_Base):
                 texts = rbds_io.read_saved_results(path)[1]
             if not texts:
                 self._save_results = False
-            model_text = rbds_io.render_for_save(req(self._rbd))
+            model_text = self._render_for_save(req(self._rbd), path)
             same = self._is_current_file(path)
             edits = self._version_edits_for_save(path) if same else None
             block = rbds_versions.prepare_versions(
@@ -814,6 +844,58 @@ class FileIoMixin(_Base):
             rbd = req(self._rbd)
             rbd.file_name = Path(path).name
             return True
+        # The legacy format has no place for the model's own Part Library,
+        # its links or the library files it remembers. Dropping them used
+        # to happen without a word, so a model that followed part types
+        # quietly became an ordinary model after a Save.
+        from raptor.api.library.attachments import attached_library_paths
+        from raptor.api.library.links import all_links, local_parts
+        n_parts = len(local_parts(self._rbd))
+        n_links = len(all_links(self._rbd))
+        n_libs = len(attached_library_paths(self._rbd))
+        if n_parts or n_links or n_libs:
+            from PySide6.QtWidgets import QMessageBox as _Box
+            from raptor.gui.ui.dialogs import choice_box
+            lost = []
+            if n_parts:
+                lost.append(f"{n_parts} part(s)")
+            if n_links:
+                lost.append(f"{n_links} element link(s) to part types")
+            if n_libs:
+                lost.append(f"{n_libs} attached library file(s)")
+            text = i18n.tr(
+                "The .rbd format cannot store the Part Library. Saving this "
+                "model as .rbd drops {lost}.\n\n"
+                "Element values stay as they are, but linked elements stop "
+                "following their part types and the model stops remembering "
+                "its library files. Save in .rbds (or .rbdz) to keep them."
+            ).replace("{lost}", ", ".join(lost))
+            answer = choice_box(
+                self,
+                i18n.tr("Part Library not supported in the .rbd format"),
+                text,
+                [("rbds", i18n.tr("Save As .rbds (keeps the library)")),
+                 ("anyway", i18n.tr("Save .rbd without it"))],
+                cancel_text=i18n.tr("Cancel"), default="rbds",
+                icon=_Box.Icon.Warning)
+            if answer is None:
+                return False
+            if answer == "rbds":
+                # The safe answer is one click, not "cancel, then find
+                # Save As": this save stops here and Save As writes the
+                # whole document, Part Library included. Keep the name and
+                # folder the user chose, only changing the format.
+                self._save_as_suggestion = str(Path(path).with_suffix(".rbds"))
+                self._save_redirected = bool(self._save_file_as(".rbds"))
+                return False
+            # Saving the .rbd moves `_current_file` to a possibly different
+            # folder while the (dropped) attachments stay in memory.
+            # Absolute paths keep a later Save As .rbds resolving the same
+            # libraries instead of looking beside the new .rbd.
+            from raptor.api.library.attachments import (
+                normalize_attached_library_paths,
+            )
+            normalize_attached_library_paths(self._rbd, self._current_file)
         n_ann = len(getattr(self._rbd, "annotations", []) or [])
         if n_ann:
             msgbox.warning(
@@ -1678,6 +1760,11 @@ class FileIoMixin(_Base):
         try:
             stamp = self._content_stamp()
             if not self._write_model(self._current_file):
+                if getattr(self, "_save_redirected", False):
+                    # The Part Library question sent this save to Save As
+                    # .rbds, which wrote the file and marked it saved.
+                    self._save_redirected = False
+                    return True
                 self._statusbar.showMessage("Save cancelled")
                 return False
             self._mark_saved(stamp)
@@ -1737,8 +1824,13 @@ class FileIoMixin(_Base):
         # Save As suggests the open file's own format: docs/RBDS_FORMAT.md
         # says a legacy .rbd "is re-saved as .rbd unless you explicitly
         # Save As .rbds", and the dialog's filter already selects Classic
-        # RAPTOR for one. A model with no file gets .rbds.
-        suggested = self._current_file or self._untitled_save_path()
+        # RAPTOR for one. A model with no file gets .rbds. A redirect from
+        # the legacy Part Library warning supplies the target the user
+        # already chose (same folder and stem, .rbds).
+        suggested = (getattr(self, "_save_as_suggestion", None)
+                     or self._current_file
+                     or self._untitled_save_path())
+        self._save_as_suggestion = None
         own = Path(str(suggested)).suffix.lower()
         suffix = suffix or (own if own in (".rbdz", ".rbd") else ".rbds")
         stem = suggested.rsplit(".", 1)[0] if "." in suggested \
@@ -1775,6 +1867,11 @@ class FileIoMixin(_Base):
         try:
             stamp = self._content_stamp()
             if not self._write_model(path):
+                if getattr(self, "_save_redirected", False):
+                    # The legacy Part Library question sent this Save As to
+                    # a .rbds path, which wrote and saved itself.
+                    self._save_redirected = False
+                    return True
                 self._save_results = was_saving
                 self._file_results_bytes = was_bytes
                 self._statusbar.showMessage("Save cancelled")

@@ -21,7 +21,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from raptor.api.library.model import PartType, _slug
+from raptor.api.library.model import PartType, part_id
 
 ASSEMBLY = "assembly"
 
@@ -76,7 +76,7 @@ def assembly_from_buffer(buffer: Sequence[tuple[str, dict]], *, name: str,
     items = [[kind, dict(row)] for kind, row in buffer]
     if not any(kind not in ("link",) for kind, _row in items):
         raise ValueError("an assembly needs at least one element or note")
-    return PartType(id=f"asm-{_slug(name)}", name=name,
+    return PartType(id=part_id(name, assembly=True), name=name,
                     fields={"items": items}, category=category,
                     description=description, source=source, kind=ASSEMBLY)
 
