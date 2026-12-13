@@ -86,23 +86,27 @@ Thirty presses to the first failure is fine. Three thousand would
 not be. The Debug ribbon has bigger levers (**Multi** and **Run to
 time** are in the **More Steps** menu):
 
-* **Continue** — with a block chosen in *Pause when fails*, run at full
-  speed until that block fails, then stop with the diagram, Live Log and
-  status bar at the failure. Select **Stop** to pause early. This is the
-  debugger's usual Continue: it is how you ask "take me to the next
-  interesting event" without guessing a time.
+* **Continue** — with an enabled breakpoint, run at full speed until it
+  fires, then stop with the diagram, Live Log and status bar at the event.
+  Select **Stop** to pause early. This is the debugger's usual Continue: it
+  is how you ask "take me to the next interesting event" without guessing a
+  time.
 * **Multi** — advance a whole batch of events at once. How many is set
   in *Multi-step events*, in the **Step Settings** group beside it on
   the Debug tab (10 by default). The diagram jumps to the end state.
 * **Run to time** — advance until the clock reaches a target time, set
   in *Run to* in the same group. "Run to 720 hours" is the whole mission
   in one press.
-* **Breakpoint** — pick a block in *Pause when fails*, in the same
-  group (say, `Power`), and stepping stops dead the instant that block
-  enters Repairing. This is the classic debugger breakpoint, aimed at
-  hardware.
+* **Breakpoints…** — open the Breakpoints dock, create one or more named
+  conditions, and choose when each fires: an element enters a state, any
+  selected element changes, or any/all selected elements are in a state.
+  The classic "this block fails" breakpoint is an *enters Repairing*
+  condition. Breakpoints are saved in the model; *Breakpoints active* turns
+  the set off without losing the definitions.
 
-A comfortable rhythm: set the breakpoint, select **Continue** to reach
+The same breakpoints stop **Step**, **Next Time**, **Multi** and **Run to
+time**, so a single step can stop as soon as the condition fires. A
+comfortable rhythm: create the breakpoint, select **Continue** to reach
 the failure, then single-step through the drama. Use **Run to time**
 when the interesting era is a date rather than a failure.
 

@@ -21,7 +21,6 @@ class AdvancePolicy:
     max_entries: int | None = None
     max_time: float | None = None
     stop_event: Any = None
-    report_stop: bool = False
 
     def runtime_map(self) -> dict[str, BreakpointRuntime]:
         if not self.runtime and self.plan is not None:
@@ -54,7 +53,7 @@ def advance(session: Any, policy: AdvancePolicy,
     """
     runtime = policy.runtime_map()
     plan = policy.plan
-    if plan is not None and not runtime:
+    if plan is not None:
         plan.seed(session, runtime)
     refs = plan.targets() if plan is not None else ()
     entries = 0

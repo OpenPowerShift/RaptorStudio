@@ -15,9 +15,8 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.core.fileio.typed import system_config_from_row
-from raptor.core.model import BlockStatus
 from raptor.core.engine.step_session import StepSession
-from raptor.core.debug.advance import AdvancePolicy, advance
+from raptor.core.debug.advance import AdvancePolicy, advance, snapshot
 from raptor.core.debug.breakpoints import BreakpointPlan
 from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
 
@@ -37,61 +36,50 @@ else:
     _Base = object
 
 
-def _breakpoint_entered(session, prev_status, bid) -> bool:
-    """True when `bid` newly entered Repairing during the last step.
-
-    Pure, so Continue's worker thread can call it without touching the
-    breakpoint combo (a Qt widget belongs to the GUI thread)."""
-    if bid is None:
-        return False
-    for b in session.blocks:
-        if b.id == bid:
-            return (b.op_status == BlockStatus.REPAIRING
-                    and prev_status.get(b.id) != BlockStatus.REPAIRING)
-    return False
-
-
-def _advance_session(session, *, bid=None, max_steps=None, target_time=None,
-                     until_time_changes=False, should_stop=None,
-                     on_step=None):
+def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
+                     target_time=None, until_time_changes=False,
+                     should_stop=None, on_step=None):
     """Advance `session` without touching Qt.
 
-    Shared by the Next Time/Multi/Run-To driver and by Continue's worker
-    thread (`Step` and `Step to next change` run their own single call).
+    Shared by the Next Time/Multi/Run-To driver and by `Step`'s loop;
+    Continue's worker thread calls `core.debug.advance.advance`.
     Returns
-    `(outcome, prev_statuses, prev_lines)` where `outcome` is one of
+    `(outcome, prev_statuses, prev_lines, hits)` where `outcome` is one of
     "end", "breakpoint", "budget" or "stopped"; `prev_statuses` and
     `prev_lines` are from before the advance, so the caller can describe
-    the last change."""
+    the last change, and `hits` holds the breakpoints that fired (if any)."""
     start_time = session.time if until_time_changes else None
+    refs = plan.targets() if plan is not None else ()
+    runtime = runtime if runtime is not None else {}
     prev_statuses = {b.id: b.op_status for b in session.blocks}
     prev_lines = len(session.logs)
     while True:
         if should_stop is not None and should_stop():
-            return "stopped", prev_statuses, prev_lines
-        prev = {b.id: b.op_status for b in session.blocks}
+            return "stopped", prev_statuses, prev_lines, []
+        prev_states = snapshot(session, refs)
         advanced = session.step()
         if advanced and on_step is not None:
             on_step(session)
+        if not advanced:
+            return "end", prev_statuses, prev_lines, []
+        if plan is not None:
+            hits = plan.evaluate(session, prev_states,
+                                 snapshot(session, refs), runtime)
+            if hits:
+                return "breakpoint", prev_statuses, prev_lines, hits
         if advanced and len(session.logs) == prev_lines \
                 and target_time is None and max_steps is None:
-            # Step pauses only on a system state change; a silent
-            # calendar wake (AoPlot/InterimCost interval timers, no log
-            # lines) is sailed through. Run-To and budgeted Multi keep
-            # their exact one-entry semantics.
+            # A silent calendar wake does not pause a Next Time/Continue
+            # advance, but the breakpoint check above already had its say.
             continue
-        if not advanced:
-            return "end", prev_statuses, prev_lines
-        if _breakpoint_entered(session, prev, bid):
-            return "breakpoint", prev_statuses, prev_lines
         if max_steps is not None:
             max_steps -= 1
             if max_steps <= 0:
-                return "budget", prev_statuses, prev_lines
+                return "budget", prev_statuses, prev_lines, []
         if target_time is not None and session.time >= target_time:
-            return "budget", prev_statuses, prev_lines
+            return "budget", prev_statuses, prev_lines, []
         if until_time_changes and session.time > start_time:
-            return "budget", prev_statuses, prev_lines
+            return "budget", prev_statuses, prev_lines, []
 
 
 class StepMixin(_Base):
@@ -103,9 +91,7 @@ class StepMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
-        _NO_BREAKPOINT: str
         _debug_page_index: int
-        _breakpoint_combo: PySide6.QtWidgets.QComboBox
         _breakpoints_active: bool
         _breakpoint_runtime: dict
         def _breakpoint_plan(self) -> BreakpointPlan: ...
@@ -211,26 +197,24 @@ class StepMixin(_Base):
                 pass
         return self._step_session
 
-    def _bp_name(self):
-        """The chosen breakpoint block name, from the Debug ribbon's
-        Pause when fails control. Reads the canvas first (it holds a
-        rename until it is written back), then the model rows."""
-        bid = self._breakpoint_combo.currentData()
-        if bid is None or self._rbd is None:
-            return None
-        live = self._diagram_dock.view.blocks.get(bid)
-        if live is not None:
-            return live.name
-        row = next((r for r in self._rbd.sections["BLOCK_DATA"].rows
-                    if str(r.get("ID")) == str(bid)), None)
-        return row.get("blockName") if row is not None else None
+    def _show_breakpoint_stop(self, hits, session) -> None:
+        """Show the hit in the status bar and the dock's stop note."""
+        text = self._breakpoint_message(hits, session)
+        self._statusbar.showMessage(text)
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.show_stop(text)
+        self._sync_breakpoints_panel()
 
-    def _breakpoint_hit(self, session, prev_status) -> bool:
-        """True when the selected block newly entered Repairing during
-        the last step (a block "fails" = Running→Repairing transition;
-        BlockStatus has no FAILED state of its own)."""
-        return _breakpoint_entered(session, prev_status,
-                                   self._breakpoint_combo.currentData())
+    @staticmethod
+    def _breakpoint_message(hits, session) -> str:
+        """Name the first breakpoint that fired and what it matched."""
+        if not hits:
+            return f"BREAKPOINT at t = {session.time:.3f}"
+        hit = hits[0]
+        detail = (hit.summary if hit.name == hit.summary
+                  else f"{hit.name} — {hit.summary}")
+        return f"BREAKPOINT — {detail} at t = {session.time:.3f}"
 
     def _show_inspector_dock(self, *, expand_minimized: bool = False):
         """Bring the Inspector dock to front -- same show()+raise_()
@@ -530,6 +514,9 @@ class StepMixin(_Base):
         self._sync_run_settings_lock()
 
     def _on_step(self):
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.clear_stop()
         if self._rbd is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
@@ -540,25 +527,32 @@ class StepMixin(_Base):
                 return
             prev = {b.id: b.op_status for b in session.blocks}
             prev_lines = len(session.logs)
+            plan = self._breakpoint_plan()
+            runtime = self._seed_breakpoint_runtime(plan, session)
             # Step pauses only when system state actually changed (Raptor 7's
             # TimeAdvance `IF SystemStateChange`): silent
             # calendar wakes (GenerateAoPlotData's AoPlotInterval timer,
             # CalculateInterimCost's CostPlotInterval timer) produce no
             # log lines and no pause. Skip them, or Next lands on an
-            # AoPlot wake with nothing in the live log.
+            # AoPlot wake with nothing in the live log -- but a
+            # breakpoint still gets the chance to stop on one.
+            hits = []
             while True:
+                prev_states = snapshot(session, plan.targets())
                 advanced = session.step()
-                if not advanced or len(session.logs) > prev_lines:
+                if advanced:
+                    hits = plan.evaluate(
+                        session, prev_states,
+                        snapshot(session, plan.targets()), runtime)
+                if hits or not advanced or len(session.logs) > prev_lines:
                     break
             self._refresh_live_step_view(session)
             if not advanced:
                 self._end_of_stepped_run(session)
                 return
             self._describe_and_focus_step(session, prev, prev_lines)
-            if self._breakpoint_hit(session, prev):
-                self._statusbar.showMessage(
-                    f"BREAKPOINT — {self._bp_name()} entered Repairing at "
-                    f"t = {session.time:.3f}")
+            if hits:
+                self._show_breakpoint_stop(hits, session)
         except Exception:
             import traceback
             QApplication.restoreOverrideCursor()
@@ -571,6 +565,9 @@ class StepMixin(_Base):
 
     def _on_step_change(self):
         """Step to the next system-state change (Raptor 7's Step; `StepSession.step_to_change`)."""
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.clear_stop()
         if self._rbd is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
@@ -581,16 +578,19 @@ class StepMixin(_Base):
                 return
             prev = {b.id: b.op_status for b in session.blocks}
             prev_lines = len(session.logs)
+            plan = self._breakpoint_plan()
+            runtime = self._seed_breakpoint_runtime(plan, session)
+            prev_states = snapshot(session, plan.targets())
             advanced = session.step_to_change()
             self._refresh_live_step_view(session)
             if not advanced:
                 self._end_of_stepped_run(session)
                 return
             self._describe_and_focus_step(session, prev, prev_lines)
-            if self._breakpoint_hit(session, prev):
-                self._statusbar.showMessage(
-                    f"BREAKPOINT — {self._bp_name()} entered Repairing at "
-                    f"t = {session.time:.3f}")
+            hits = plan.evaluate(session, prev_states,
+                                 snapshot(session, plan.targets()), runtime)
+            if hits:
+                self._show_breakpoint_stop(hits, session)
         except Exception:
             import traceback
             QApplication.restoreOverrideCursor()
@@ -612,11 +612,16 @@ class StepMixin(_Base):
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
             return False
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.clear_stop()
         session = self._ensure_step_session()
         if session is None:               # isolation refused; user told why
             return False
-        outcome, prev_statuses, prev_lines = _advance_session(
-            session, bid=self._breakpoint_combo.currentData(),
+        plan = self._breakpoint_plan()
+        runtime = self._seed_breakpoint_runtime(plan, session)
+        outcome, prev_statuses, prev_lines, hits = _advance_session(
+            session, plan=plan, runtime=runtime,
             max_steps=max_steps, target_time=target_time,
             until_time_changes=until_time_changes)
         fired = outcome == "breakpoint"
@@ -633,9 +638,7 @@ class StepMixin(_Base):
         if fired:
             # After the description: said before it, the narration of the
             # last change overwrote it and the stop looked unexplained.
-            self._statusbar.showMessage(
-                f"BREAKPOINT — {self._bp_name()} entered Repairing at "
-                f"t = {session.time:.3f}")
+            self._show_breakpoint_stop(hits, session)
         return fired
 
     def _on_step_next_time(self):
@@ -674,11 +677,14 @@ class StepMixin(_Base):
             return
         runtime = self._seed_breakpoint_runtime(plan, session)
         if plan.specs:
-            target = ", ".join(spec.default_name() for spec in plan.specs[:3])
+            from raptor.gui.ui.breakpoint_labels import name_label
+            target = ", ".join(name_label(spec) for spec in plan.specs[:3])
             if len(plan.specs) > 3:
                 target += f" +{len(plan.specs) - 3}"
         else:
-            target = "the end of the run"
+            target = ("the first limit"
+                      if max_entries is not None or max_time is not None
+                      else "the end of the run")
         stop_ev = threading.Event()
         state = {
             "done": False, "error": None, "result": None,
@@ -749,9 +755,11 @@ class StepMixin(_Base):
                           if self._step_session is not None else 0.0)
         current = native_to_display(
             current_native, units, getattr(self._rbd, "display_unit", None))
-        dlg = ContinueLimitsDialog(self, units=units or "time",
+        display_unit = getattr(self._rbd, "display_unit", None)
+        from raptor.gui.ui.modality import exec_dialog
+        dlg = ContinueLimitsDialog(self, units=display_unit or units or "time",
                                    current_time=current)
-        if dlg.exec() != dlg.DialogCode.Accepted:
+        if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         entries, display_target = dlg.limits()
         target = (display_to_native(display_target, units,
@@ -911,71 +919,6 @@ class StepMixin(_Base):
             getattr(self._rbd, "display_unit", None))
         self._advance_until(target_time=target)
 
-    def _populate_breakpoints(self):
-        """(Re)build the breakpoint list from EVERY block in the model.
-
-        It read the view's blocks -- the current level only -- and only on
-        load, so a model whose blocks all sit inside hierarchies (the data
-        centre) offered nothing to stop on, and a renamed block kept its
-        old name. Blocks inside a hierarchy are labelled with their path
-        ("IT_sub / Server_Row_1"); the choice is kept by block id, so it
-        survives a rename and is refreshed after every edit."""
-        rbd = self._rbd
-        hier_name: dict[int, tuple[str, int]] = {}
-        hier_section = (rbd.sections.get("HIERARCHY_DATA")
-                        if rbd is not None else None)
-        for r in (hier_section.rows if hier_section else []):
-            try:
-                hier_name[int(float(r["ID"]))] = (
-                    r.get("hierarchyName", ""), int(float(r.get("Parent", 0) or 0)))
-            except (KeyError, ValueError):
-                continue
-
-        def path(parent: int) -> str:
-            parts, seen = [], set()
-            while parent and parent in hier_name and parent not in seen:
-                seen.add(parent)
-                name, parent = hier_name[parent]
-                parts.append(name)
-            return " / ".join(reversed(parts))
-
-        options: list[tuple[int, str]] = []
-        for r in (rbd.sections["BLOCK_DATA"].rows
-                  if rbd is not None and "BLOCK_DATA" in rbd.sections else []):
-            try:
-                bid = int(float(r["ID"]))
-                parent = int(float(r.get("ParentId", 0) or 0))
-            except (KeyError, ValueError):
-                continue
-            if bid == 0:
-                continue
-            where = path(parent)
-            live = self._diagram_dock.view.blocks.get(bid)
-            # The canvas holds this level's edits (a rename) until they
-            # are written back to the rows.
-            name = live.name if live is not None else r.get("blockName", "")
-            options.append((bid, f"{where} / {name}" if where else name))
-        options.sort(key=lambda o: o[1].lower())
-        combo = self._breakpoint_combo
-        current = combo.currentData()
-        combo.blockSignals(True)
-        combo.clear()
-        combo.addItem(self._NO_BREAKPOINT, None)
-        for bid, label in options:
-            combo.addItem(label, bid)
-        idx = combo.findData(current) if current is not None else -1
-        combo.setCurrentIndex(idx if idx > 0 else 0)
-        combo.blockSignals(False)
-        refresh_targets = getattr(self, "_refresh_breakpoint_targets", None)
-        if refresh_targets is not None:
-            refresh_targets()
-        # Only Continue depends on the choice. Reuse the last validity
-        # answer: populating follows an edit, where asking for validity now
-        # would run the whole-model pass ahead of its debounce.
-        self._refresh_commands(
-            self._command_state(reuse_validity=True),
-            only={"can_continue_step"})
-
     def _end_of_stepped_run(self, session, *, pump: bool = True) -> None:
         """A stepped run has no events left. Raptor 7 stays in step mode
         across trials: the next trial starts and pauses at its first
@@ -986,6 +929,9 @@ class StepMixin(_Base):
             self._begin_step_finish()
             return
         session.jump_to_next_run_start()
+        if hasattr(self, "_breakpoint_runtime"):
+            self._breakpoint_runtime = {}
+            self._sync_breakpoints_panel()
         # Snapshot AFTER the jump: it replaces the driver's log list, so
         # a `prev_lines` taken before points past the new run's lines and
         # Focus Event would have no row to select.
@@ -1017,6 +963,8 @@ class StepMixin(_Base):
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             try:
                 session.jump_to_next_run_start()
+                if hasattr(self, "_breakpoint_runtime"):
+                    self._breakpoint_runtime = {}
                 prev = {b.id: b.op_status for b in session.blocks}
                 prev_lines = len(session.logs)
                 session.step_to_change()
@@ -1033,6 +981,7 @@ class StepMixin(_Base):
                 f"Jump — run {session.run_index + 1} of {session.num_runs}, "
                 f"t = {session.time:.3f}"
                 + (f" — {description}" if description else ""))
+            self._sync_breakpoints_panel()
             self._refresh_commands()
         except Exception:
             import traceback

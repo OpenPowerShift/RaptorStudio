@@ -59,9 +59,10 @@ DIALOG_TITLES: dict[str, Target] = {
     "Save Options": (help_targets.DIALOGS, "dialog-save-options"),
     "Save to Part Library": (help_targets.DIALOGS, "dialog-save-to-library"),
     "Run a command": (help_targets.DIALOGS, "dialog-command-search"),
-    "New breakpoint": (help_targets.MANUAL, "stepping"),
-    "Edit breakpoint": (help_targets.MANUAL, "stepping"),
-    "Continue with limits": (help_targets.MANUAL, "stepping"),
+    "New breakpoint": (help_targets.DIALOGS, "dialog-breakpoint"),
+    "Edit breakpoint": (help_targets.DIALOGS, "dialog-breakpoint"),
+    "Continue with limits": (help_targets.DIALOGS,
+                             "dialog-continue-limits"),
     "failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "repair distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "Failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
@@ -130,8 +131,9 @@ DIALOG_CLASSES: dict[str, Target] = {
     "RankedItemsDialog": (help_targets.DIALOGS, "dialog-all-items"),
     # The help window documents itself in the getting-help page.
     "HelpViewer": (help_targets.HELP, "help-viewer"),
-    "BreakpointDialog": (help_targets.MANUAL, "stepping"),
-    "ContinueLimitsDialog": (help_targets.MANUAL, "stepping"),
+    "BreakpointDialog": (help_targets.DIALOGS, "dialog-breakpoint"),
+    "ContinueLimitsDialog": (help_targets.DIALOGS,
+                             "dialog-continue-limits"),
 }
 
 #: Dock title -> target, for docks whose class is a base Qt class or whose

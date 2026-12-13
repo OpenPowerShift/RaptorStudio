@@ -19,7 +19,7 @@ from PySide6.QtCore import QSize, QStringListModel, Qt
 from PySide6.QtGui import QAction, QFontMetrics, QUndoStack
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
-    QLineEdit, QMenu, QPushButton, QSpinBox, QWidget,
+    QLineEdit, QMenu, QSpinBox, QWidget,
 )
 
 from raptor.gui import i18n
@@ -390,7 +390,7 @@ class RibbonBuilders(_Base):
             self._on_step_continue_limits)
         self._step_continue_limits_action.setEnabled(False)
         self._commands.track(self._step_continue_limits_action,
-                             "can_continue_step")
+                             "can_continue_limits")
         self._step_menu = QMenu(self)
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
@@ -447,48 +447,12 @@ class RibbonBuilders(_Base):
         self._run_to_label = label
         group.add_widget(box)
 
-        from raptor.gui.ui.element_picker import searchable
-        self._breakpoint_combo = searchable(QComboBox())
-        bp_edit = self._breakpoint_combo.lineEdit()
-        if bp_edit is not None:
-            bp_edit.setPlaceholderText("Find a block…")
-        # Model names, not chrome: never run them through the catalogue.
-        self._breakpoint_combo.setProperty("raptor_i18n_data_items", True)
-        self._breakpoint_combo.addItem("No breakpoint", None)
-        # Wide enough for "No breakpoint" beside the clear button: at the
-        # spin boxes' width the line edit scrolled to its end and showed
-        # "reakpoint".
-        self._breakpoint_combo.setMinimumWidth(_scaled(150))
-        self._breakpoint_combo.setMaximumWidth(220)
-        self._breakpoint_combo.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self._breakpoint_combo.setMinimumContentsLength(10)
-        self._breakpoint_combo.setToolTip(
-            "Breakpoint: Continue, Step, Next Time and More Steps stop as "
-            "soon as the chosen block fails (enters Repairing). No "
-            "breakpoint: they never stop early")
-        self._breakpoint_combo.setAccessibleName("Pause when fails")
-        group.add_widget(_labeled_box("Pause when fails",
-                                      self._breakpoint_combo, 116))
-        self._breakpoint_combo.currentIndexChanged.connect(
-            self._on_breakpoint_changed)
-        self._breakpoints_button = QPushButton("Breakpoints…")
-        self._breakpoints_button.setToolTip(
-            "Open the Breakpoints dock: multiple conditions, enabled/disabled "
-            "state and the set saved with this model")
-        self._breakpoints_button.setAccessibleName("Open breakpoints")
-        self._breakpoints_button.clicked.connect(self._show_breakpoints_dock)
-        group.add_widget(self._breakpoints_button)
+        group.add_action(self._breakpoints_action)
 
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)
         self._run_to_time_spin.valueChanged.connect(self._sync_step_menu_text)
         self._sync_step_menu_text()
-
-    def _on_breakpoint_changed(self, *_args) -> None:
-        """Choosing or clearing Pause when fails changes whether
-        Continue has a target."""
-        self._refresh_commands(only={"can_continue_step"})
 
     def _sync_step_menu_text(self, *_args) -> None:
         """'Multi (10 events)…', 'Run to 100 hours…': the menu items say

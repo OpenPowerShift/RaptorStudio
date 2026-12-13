@@ -854,8 +854,8 @@
       <translation>继续</translation>
     </message>
     <message>
-      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
-      <translation>全速继续，直到“故障时暂停”中所选的块进入 Repairing（或运行结束）</translation>
+      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
+      <translation>全速继续，直到启用的断点触发（或运行结束）</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -1346,6 +1346,14 @@
       <translation>显示运行面板 — 下次运行的试验、终止、分析和记录设置</translation>
     </message>
     <message>
+      <source>Breakpoints…</source>
+      <translation>断点…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>打开断点停靠面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
+    </message>
+    <message>
       <source>Live Log</source>
       <translation>实时日志</translation>
     </message>
@@ -1525,12 +1533,16 @@
       <translation>继续并设置限制</translation>
     </message>
     <message>
-      <source>Stop after</source>
-      <translation>在以下条目数后停止</translation>
+      <source>Stop after scheduler entries</source>
+      <translation>在指定调度条目数后停止</translation>
     </message>
     <message>
-      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
-      <translation>推进会在第一个断点或限制处停止。如果没有启用的断点，则运行到当前执行结束。</translation>
+      <source>Stop at time</source>
+      <translation>在指定时刻停止</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no breakpoints it runs to the run end unless a limit stops it.</source>
+      <translation>推进会在第一个断点或限制处停止。没有断点时，它会运行到运行结束，除非有某个限制将其停止。</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -2213,6 +2225,18 @@
       <translation>打开不在列表中的文件 (Ctrl+O)</translation>
     </message>
     <message>
+      <source>Name</source>
+      <translation>名称</translation>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation>文件夹</translation>
+    </message>
+    <message>
+      <source>Modified</source>
+      <translation>修改时间</translation>
+    </message>
+    <message>
       <source>Recent files</source>
       <translation>最近文件</translation>
     </message>
@@ -2425,6 +2449,10 @@
       <translation>断点元素</translation>
     </message>
     <message>
+      <source>Choose an element…</source>
+      <translation>选择一个元素…</translation>
+    </message>
+    <message>
       <source>Element:</source>
       <translation>元素：</translation>
     </message>
@@ -2445,12 +2473,152 @@
       <translation>忽略前：</translation>
     </message>
     <message>
-      <source>(mixed element kinds have no common state)</source>
-      <translation>（混合元素类型没有共同状态）</translation>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>目标来自画布选择；取消后重新选择以更改</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
+    <message>
+      <source>Edit breakpoint</source>
+      <translation>编辑断点</translation>
+    </message>
+    <message>
+      <source>New breakpoint</source>
+      <translation>新建断点</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
+      <translation>混合元素类型没有共同状态；请使用“任一选定元素发生变化”。</translation>
+    </message>
+    <message>
+      <source>A multi-element breakpoint uses “any selected element enters a state”</source>
+      <translation>多元素断点使用“任一选定元素进入某状态”</translation>
+    </message>
+    <message>
+      <source>all selected elements are in a state</source>
+      <translation>所有选定元素都处于某状态</translation>
+    </message>
+    <message>
+      <source>one element enters a state</source>
+      <translation>单个元素进入某状态</translation>
+    </message>
+    <message>
+      <source>any selected element changes</source>
+      <translation>任一选定元素发生变化</translation>
+    </message>
+    <message>
+      <source>any selected element enters a state</source>
+      <translation>任一选定元素进入某状态</translation>
+    </message>
+    <message>
+      <source>any selected element is in a state</source>
+      <translation>任一选定元素处于某状态</translation>
+    </message>
+    <message>
+      <source>No element</source>
+      <translation>无元素</translation>
+    </message>
+    <message>
+      <source>{names} changes state</source>
+      <translation>{names} 发生变化</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>运行中</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>待机</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>空闲</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>故障，修复中</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>修复等待</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>维修</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>维修等待</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>已完成</translation>
+    </message>
+    <message>
+      <source>{names} enters {state}</source>
+      <translation>{names} 进入 {state}</translation>
+    </message>
+    <message>
+      <source>Any of {names} enters {state}</source>
+      <translation>{names} 中任一进入 {state}</translation>
+    </message>
+    <message>
+      <source>Any of {names} is {state}</source>
+      <translation>{names} 中任一处于 {state}</translation>
+    </message>
+    <message>
+      <source>All of {names} are {state}</source>
+      <translation>{names} 中全部处于 {state}</translation>
+    </message>
+    <message>
+      <source>Good</source>
+      <translation>良好</translation>
+    </message>
+    <message>
+      <source>Bad</source>
+      <translation>不良</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>降级</translation>
+    </message>
+    <message>
+      <source>Armed</source>
+      <translation>已武装</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>成功</translation>
+    </message>
+    <message>
+      <source>Failure</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Link up</source>
+      <translation>链路正常</translation>
+    </message>
+    <message>
+      <source>Link down</source>
+      <translation>链路故障</translation>
     </message>
     <message>
       <source>Breakpoints</source>
       <translation>断点</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress</source>
+      <translation>运行进行中时断点已锁定</translation>
+    </message>
+    <message>
+      <source>Breakpoint cannot be edited</source>
+      <translation>无法编辑断点</translation>
+    </message>
+    <message>
+      <source>Delete breakpoint</source>
+      <translation>删除断点</translation>
     </message>
     <message>
       <source>Breakpoints active</source>
@@ -2461,12 +2629,12 @@
       <translation>打开或关闭所有断点，同时保留各个断点的选择。禁用的断点仍保存在模型中。</translation>
     </message>
     <message>
-      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
-      <translation>继续会在任意已启用的断点处停止。若要同时满足两个条件，请将它们放在同一个断点中。</translation>
+      <source>Breakpoint</source>
+      <translation>断点</translation>
     </message>
     <message>
-      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
-      <translation>没有断点。在画布上选择元素，然后在右键菜单中选择“断点…”，或在此处创建。</translation>
+      <source>Paused/Matched</source>
+      <translation>已暂停/匹配</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2479,6 +2647,18 @@
     <message>
       <source>Delete</source>
       <translation>删除</translation>
+    </message>
+    <message>
+      <source>Create a breakpoint from the current canvas selection</source>
+      <translation>从当前画布选择创建断点</translation>
+    </message>
+    <message>
+      <source>Change the selected breakpoint</source>
+      <translation>更改选定的断点</translation>
+    </message>
+    <message>
+      <source>Remove the selected breakpoint (asks first)</source>
+      <translation>删除选定的断点（会先询问）</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -2519,10 +2699,6 @@
     <message>
       <source>Save CSV…</source>
       <translation>保存 CSV…</translation>
-    </message>
-    <message>
-      <source>Name</source>
-      <translation>名称</translation>
     </message>
     <message>
       <source>Value</source>
@@ -4273,6 +4449,14 @@
       <translation>同时显示布局和计算值（位置、连接数）</translation>
     </message>
     <message>
+      <source>Field</source>
+      <translation>字段</translation>
+    </message>
+    <message>
+      <source>Other</source>
+      <translation>其他</translation>
+    </message>
+    <message>
       <source>Compare again (after more edits)</source>
       <translation>再次比较（编辑更多内容后）</translation>
     </message>
@@ -4811,6 +4995,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 格式不支持货币</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>断点不受 .rbd 格式支持</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -5555,10 +5743,6 @@ Save them?</source>
     <message>
       <source>Version deleted.</source>
       <translation>版本已删除。</translation>
-    </message>
-    <message>
-      <source>Field</source>
-      <translation>字段</translation>
     </message>
     <message>
       <source>This version</source>
@@ -6995,10 +7179,6 @@ Continue?</source>
       <translation>阶段值无效</translation>
     </message>
     <message>
-      <source>Add</source>
-      <translation>添加</translation>
-    </message>
-    <message>
       <source>(no entries — press Add)</source>
       <translation>（无条目——请按“添加”）</translation>
     </message>
@@ -7359,6 +7539,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 绿色 = 完全正常 · 黄色 = 降级，仍部分正常 · 红色 = 完全停机。</translation>
     </message>
     <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>系统故障</translation>
+    </message>
+    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>仅显示所选层级内元素的结果</translation>
     </message>
@@ -7425,10 +7617,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Fully working</source>
       <translation>完全运行</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>降级</translation>
     </message>
     <message>
       <source>Fully down</source>
@@ -7805,14 +7993,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>合计</translation>
     </message>
     <message>
-      <source>Success</source>
-      <translation>成功</translation>
-    </message>
-    <message>
-      <source>Failure</source>
-      <translation>故障</translation>
-    </message>
-    <message>
       <source>Hierarchies</source>
       <translation>层级</translation>
     </message>
@@ -8043,30 +8223,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Run to (time)</source>
       <translation>运行到（时间）</translation>
-    </message>
-    <message>
-      <source>No breakpoint</source>
-      <translation>无断点</translation>
-    </message>
-    <message>
-      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>断点：“继续”、“单步”、“下次时间”和“更多单步”在所选块发生故障（进入 Repairing）时立即停止。无断点：它们从不提前停止</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障时暂停</translation>
-    </message>
-    <message>
-      <source>Breakpoints…</source>
-      <translation>断点…</translation>
-    </message>
-    <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>打开断点停靠面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
-    </message>
-    <message>
-      <source>Open breakpoints</source>
-      <translation>打开断点</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8721,6 +8877,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>全部取消勾选</translation>
     </message>
     <message>
+      <source>Kind</source>
+      <translation>类型</translation>
+    </message>
+    <message>
       <source>No elements match these filters.</source>
       <translation>没有元素匹配这些筛选条件。</translation>
     </message>
@@ -8731,38 +8891,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Keyboard Shortcuts</source>
       <translation>键盘快捷键</translation>
-    </message>
-    <message>
-      <source>Running</source>
-      <translation>运行中</translation>
-    </message>
-    <message>
-      <source>Standby</source>
-      <translation>待机</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>空闲</translation>
-    </message>
-    <message>
-      <source>Failed, in repair</source>
-      <translation>故障，修复中</translation>
-    </message>
-    <message>
-      <source>Repair hold</source>
-      <translation>修复等待</translation>
-    </message>
-    <message>
-      <source>Maintenance</source>
-      <translation>维修</translation>
-    </message>
-    <message>
-      <source>Maintenance hold</source>
-      <translation>维修等待</translation>
-    </message>
-    <message>
-      <source>Done</source>
-      <translation>已完成</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -8865,6 +8993,14 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Export Tables</source>
       <translation>导出表格</translation>
+    </message>
+    <message>
+      <source>Table</source>
+      <translation>表格</translation>
+    </message>
+    <message>
+      <source>Rows</source>
+      <translation>行</translation>
     </message>
     <message>
       <source>Tables to export</source>
@@ -9017,10 +9153,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Filter the tag's elements</source>
       <translation>筛选该标签的元素</translation>
-    </message>
-    <message>
-      <source>Kind</source>
-      <translation>类型</translation>
     </message>
     <message>
       <source>Elements with this tag</source>
@@ -10307,14 +10439,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>所有最近文件</translation>
     </message>
     <message>
-      <source>Folder</source>
-      <translation>文件夹</translation>
-    </message>
-    <message>
-      <source>Modified</source>
-      <translation>修改时间</translation>
-    </message>
-    <message>
       <source>✓ Model OK · %1 warning</source>
       <translation>✓ 模型正常 · %1 条警告</translation>
     </message>
@@ -10437,10 +10561,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>full failures per run</source>
       <translation>每次运行的系统故障数</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>系统故障</translation>
     </message>
     <message>
       <source>&gt; rough estimate: not every run gave a value</source>
@@ -11719,10 +11839,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Still down when the run ended</source>
       <translation>运行结束时仍停机</translation>
-    </message>
-    <message>
-      <source>Other</source>
-      <translation>其他</translation>
     </message>
     <message>
       <source>and</source>
@@ -13861,10 +13977,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>流量损失</translation>
     </message>
     <message>
-      <source>Good</source>
-      <translation>良好</translation>
-    </message>
-    <message>
       <source>Green %</source>
       <translation>绿色 %</translation>
     </message>
@@ -13875,14 +13987,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Item</source>
       <translation>项目</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max available</source>

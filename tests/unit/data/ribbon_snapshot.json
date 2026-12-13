@@ -306,6 +306,16 @@
    "text": "Block Defaults\u2026",
    "tooltip": "Set the failure and repair distributions and sparing a NEW block starts with.\n\nUnavailable: open or create a model first."
   },
+  "_breakpoints_action": {
+   "checkable": true,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Breakpoints\u2026",
+   "tooltip": "Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model.\n\nUnavailable: open or create a model first."
+  },
   "_capacity_overlay_action": {
    "checkable": true,
    "checked": false,
@@ -1729,7 +1739,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Continue",
-   "tooltip": "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)\n\nUnavailable: open or create a model first."
+   "tooltip": "Continue at full speed until an enabled breakpoint fires (or the run ends)\n\nUnavailable: open or create a model first."
   },
   "_step_continue_limits_action": {
    "checkable": false,
@@ -2022,6 +2032,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": false,
@@ -2212,6 +2223,7 @@
    "_array_action": false,
    "_auto_layout_action": true,
    "_block_defaults_action": true,
+   "_breakpoints_action": true,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": true,
@@ -2348,7 +2360,7 @@
    "_step_action": true,
    "_step_change_action": true,
    "_step_continue_action": false,
-   "_step_continue_limits_action": false,
+   "_step_continue_limits_action": true,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": true,
@@ -2402,6 +2414,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": false,
@@ -3164,25 +3177,9 @@
        "large": false
       },
       {
-       "children": [
-        "QComboBox",
-        "QFrame",
-        "QLabel",
-        "QLineEdit",
-        "QListView",
-        "QScrollBar",
-        "QScrollBar",
-        "QToolButton"
-       ],
-       "class": "QWidget",
-       "kind": "widget",
-       "large": false
-      },
-      {
-       "children": [],
-       "class": "QPushButton",
-       "kind": "widget",
-       "large": false
+       "kind": "action",
+       "large": false,
+       "text": "Breakpoints\u2026"
       }
      ],
      "title": "Step Settings"
@@ -3453,6 +3450,11 @@
        "kind": "action",
        "large": false,
        "text": "Advisor"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Breakpoints\u2026"
       },
       {
        "kind": "action",

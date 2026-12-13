@@ -10,6 +10,8 @@ import time
 import pytest
 from PySide6.QtWidgets import QApplication
 
+from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
+from raptor.core.debug.refs import ElementKind
 from raptor.gui.commands import PREDICATES, AppState
 from raptor.gui.ui.step_mixin import _advance_session
 
@@ -40,6 +42,7 @@ def win(qapp):
         w._wait_step_continue(10.0)
     w._run_in_progress = False
     w._dirty = False
+    w._debug_dirty = False
     w.close()
 
 
@@ -51,6 +54,16 @@ def _wait_for_continue(w, qapp, seconds=20.0):
         time.sleep(0.01)
     qapp.processEvents()
     assert w._step_continue_state is None, "Continue never finished"
+
+
+def _arm_breakpoint(w, block_id=4):
+    ref = next(r for r in w._all_element_refs()
+               if r.kind is ElementKind.BLOCK and r.id == block_id)
+    w._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    w._breakpoints_active = True
+    w._persist_breakpoints(dirty=False)
+    w._refresh_commands()
 
 
 def _hold_until_stopped(monkeypatch):
@@ -92,14 +105,14 @@ def test_the_advance_loop_stops_before_stepping_when_asked():
         def step(self):
             raise AssertionError("Stop was requested before the first event")
 
-    outcome, _prev, _lines = _advance_session(
+    outcome, _prev, _lines, _hits = _advance_session(
         _Session(), should_stop=lambda: True)
     assert outcome == "stopped"
 
 
 def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     # The second block (id 4) first fails at t = 0.925 in this golden run.
-    win._breakpoint_combo.setCurrentIndex(win._breakpoint_combo.findData(4))
+    _arm_breakpoint(win)
     assert win._step_continue_action.isEnabled()
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
@@ -118,16 +131,18 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
 
 
 def test_continue_is_disabled_without_a_breakpoint(win):
-    win._breakpoint_combo.setCurrentIndex(0)
+    win._breakpoints_specs = []
+    win._breakpoints_active = True
+    win._persist_breakpoints()
     assert not win._step_continue_action.isEnabled()
-    assert "Pause when fails" in win._step_continue_action.toolTip()
+    assert "breakpoint" in win._step_continue_action.toolTip()
 
 
 def test_continue_stays_locked_while_it_presents_the_result(win, qapp,
                                                             monkeypatch):
     """A command queued behind the click that started Continue must not
     get at the session while the poll is still painting it."""
-    win._breakpoint_combo.setCurrentIndex(win._breakpoint_combo.findData(4))
+    _arm_breakpoint(win)
     seen = []
     real = win._refresh_live_step_view
 
@@ -153,7 +168,7 @@ def test_continue_stays_locked_while_it_presents_the_result(win, qapp,
 
 def test_stop_pauses_continue_and_keeps_the_session(win, qapp, monkeypatch):
     _hold_until_stopped(monkeypatch)
-    win._breakpoint_combo.setCurrentIndex(win._breakpoint_combo.findData(4))
+    _arm_breakpoint(win)
     win._on_step_continue()
     qapp.processEvents()
     assert win._step_continue_state is not None
@@ -167,7 +182,7 @@ def test_stop_pauses_continue_and_keeps_the_session(win, qapp, monkeypatch):
 def test_discarding_continue_ends_the_session_and_unlocks(win, qapp,
                                                           monkeypatch):
     _hold_until_stopped(monkeypatch)
-    win._breakpoint_combo.setCurrentIndex(win._breakpoint_combo.findData(4))
+    _arm_breakpoint(win)
     win._on_step_continue()
     qapp.processEvents()
     win._invalidate_step_session()
@@ -175,3 +190,41 @@ def test_discarding_continue_ends_the_session_and_unlocks(win, qapp,
     assert win._step_session is None
     assert win._run_in_progress is False
     assert win._step_action.isEnabled()
+
+
+def test_a_silent_wake_still_evaluates_breakpoints():
+    from raptor.core.debug.breakpoints import (
+        BreakpointMode, BreakpointPlan, BreakpointSpec, runtime_for)
+    from raptor.core.debug.refs import ElementKind, ElementRef
+    from raptor.core.model import BlockStatus
+
+    class _Block:
+        id = 1
+        op_status = BlockStatus.RUNNING
+
+    class _Model:
+        blocks_by_id = {1: _Block()}
+
+    class _SilentSession:
+        time = 0.0
+        blocks = [_Block()]
+        logs: list[str] = []
+
+        def __init__(self):
+            self.model = _Model()
+            self.blocks = self.model.blocks_by_id and list(
+                self.model.blocks_by_id.values())
+
+        def step(self):
+            self.time += 1
+            self.blocks[0].op_status = BlockStatus.REPAIRING
+            return True      # no log line: a silent calendar wake
+
+    plan = BreakpointPlan.from_specs([BreakpointSpec(
+        mode=BreakpointMode.ENTERS,
+        targets=(ElementRef(ElementKind.BLOCK, 1, "A", "A"),),
+        state="Repairing")])
+    outcome, _prev, _lines, hits = _advance_session(
+        _SilentSession(), plan=plan, runtime=runtime_for(plan))
+    assert outcome == "breakpoint"
+    assert hits and hits[0].paused == 1

@@ -2431,7 +2431,8 @@
       "additionalProperties": false,
       "properties": {
        "id": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
        },
        "name": {
         "type": "string"
@@ -2440,7 +2441,13 @@
         "type": "boolean"
        },
        "mode": {
-        "type": "string"
+        "enum": [
+         "enters",
+         "any_changes",
+         "any_enters",
+         "any_state",
+         "all_state"
+        ]
        },
        "state": {
         "type": "string"
@@ -2456,10 +2463,17 @@
          "additionalProperties": false,
          "properties": {
           "kind": {
-           "type": "string"
+           "enum": [
+            "block",
+            "node",
+            "event",
+            "hier",
+            "link"
+           ]
           },
           "id": {
-           "type": "integer"
+           "type": "integer",
+           "minimum": 0
           },
           "path": {
            "type": "string"

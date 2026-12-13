@@ -15,7 +15,11 @@
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/zoom_chip.py",
         "raptor/gui/ui/context_help*.py",
-        "raptor/gui/ui/*_mixin.py"
+        "raptor/gui/ui/*_mixin.py",
+        "raptor/gui/ui/advance_dialog.py",
+        "raptor/gui/ui/breakpoint_dialog.py",
+        "raptor/gui/ui/breakpoints_panel.py",
+        "raptor/gui/ui/breakpoint_labels.py"
       ],
       "exclude": [
         "raptor/gui/ui/diagram_*",

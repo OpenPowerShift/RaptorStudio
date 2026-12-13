@@ -899,8 +899,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Continue",
         icon="continue_icon:go",
         tooltip=(
-            "Continue at full speed until the block chosen in Pause when "
-            "fails enters Repairing (or the run ends)"),
+            "Continue at full speed until an enabled breakpoint fires (or "
+            "the run ends)"),
         handler="_on_step_continue",
         enabled_when="can_continue_step"),
     CommandSpec(
@@ -1582,6 +1582,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
             " the next run"),
         checkable=True),
     CommandSpec(
+        id="view.breakpoints_toggle",
+        attr="_breakpoints_action",
+        text="Breakpoints…",
+        icon="breakpoint_icon:text",
+        tooltip=("Open the Breakpoints dock: multiple conditions, enabled/"
+                 "disabled state and the set saved with this model"),
+        checkable=True,
+        enabled_when="model_open"),
+    CommandSpec(
         id="view.live_log_toggle",
         attr="_live_log_toggle_action",
         text="Live Log",
@@ -1898,6 +1907,7 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
+                        Btn("view.breakpoints_toggle"),
                         # Tags and Reset Layout have no button here: ten
                         # panel controls add a column and shrink View ▸
                         # Appearance at 1280 px. Data ▸ Tags opens Tags;

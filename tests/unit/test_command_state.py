@@ -124,9 +124,9 @@ def _enabled(win, *attrs):
 def test_idle_valid_model(win):
     assert all(_enabled(win, "_run_action",
                         *STEP_STARTERS).values())
-    # Continue needs a target in Pause when fails; with none it says so.
+    # Continue needs a target; with none it says so.
     assert not win._step_continue_action.isEnabled()
-    assert "Pause when fails" in win._step_continue_action.toolTip()
+    assert "breakpoint" in win._step_continue_action.toolTip()
     # With no stepped session there is nothing to finish, end or restart.
     assert not any(_enabled(win, *SESSION_ONLY).values())
     assert "press Step" in win._terminate_action.toolTip()
@@ -139,15 +139,33 @@ def test_idle_valid_model(win):
     assert not win._fev_log_btn.isEnabled()
 
 
-def test_continue_follows_the_breakpoint_choice(win):
-    combo = win._breakpoint_combo
+def test_continue_follows_the_breakpoint_definitions(win):
+    from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
+    from raptor.core.debug.refs import ElementKind
     assert not win._step_continue_action.isEnabled()
-    combo.setCurrentIndex(1)
+    ref = next(r for r in win._all_element_refs()
+               if r.kind is ElementKind.BLOCK)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
     assert win._step_continue_action.isEnabled()
     assert "Unavailable" not in win._step_continue_action.toolTip()
-    combo.setCurrentIndex(0)
+    win._breakpoints_specs = []
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
     assert not win._step_continue_action.isEnabled()
-    assert "Pause when fails" in win._step_continue_action.toolTip()
+    assert "breakpoint" in win._step_continue_action.toolTip()
+
+
+def test_continue_with_limits_is_available_without_a_breakpoint(win):
+    win._breakpoints_specs = []
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    assert not win._step_continue_action.isEnabled()
+    assert win._step_continue_limits_action.isEnabled()
 
 
 def test_commands_disabled_during_continue_say_to_select_stop(win):
@@ -177,7 +195,7 @@ def test_an_invalid_model_disables_the_simulate_family_and_says_why(win):
     assert "model has errors" in win._run_action.toolTip()
     assert not win._fev_view_action.isEnabled()
     assert not win._fev_log_btn.isEnabled()
-    assert not win._breakpoint_combo.isEnabled()
+    assert not win._step_continue_action.isEnabled()
 
 
 def test_fixing_the_model_brings_them_back(win):

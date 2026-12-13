@@ -71,6 +71,7 @@ SETTERS: dict[str, tuple[int, ...]] = {
     "setAccessibleDescription": (0,),
     "setTabText": (1,),
     "setHorizontalHeaderLabels": (0,),
+    "setHeaderLabels": (0,),
     "setNameFilter": (0,),
     "setNameFilters": (0,),
     "setLabelText": (0,),
@@ -115,6 +116,7 @@ MESSAGE_BOXES = {"warning": (1, 2), "critical": (1, 2),
 #: (positions, because `add_table` takes a title then the headers).
 SEQUENCE_HELPERS: dict[str, tuple[int, ...]] = {
     "setHorizontalHeaderLabels": (0,),
+    "setHeaderLabels": (0,),
     "_make_table": (0,),
     "add_table": (0, 1),
 }

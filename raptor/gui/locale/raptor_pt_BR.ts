@@ -854,8 +854,8 @@
       <translation>Continuar</translation>
     </message>
     <message>
-      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
-      <translation>Continuar em velocidade máxima até o bloco escolhido em Pausar ao falhar entrar em Repairing (ou até a execução terminar)</translation>
+      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
+      <translation>Continuar em velocidade máxima até um ponto de interrupção ativo disparar (ou a execução terminar)</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -1346,6 +1346,14 @@
       <translation>Mostrar o Painel de execução — ensaios, término, análises e gravação para a próxima execução</translation>
     </message>
     <message>
+      <source>Breakpoints…</source>
+      <translation>Pontos de interrupção…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Abrir o painel Pontos de interrupção: múltiplas condições, estado ativo/inativo e o conjunto salvo com este modelo</translation>
+    </message>
+    <message>
       <source>Live Log</source>
       <translation>Registro ao vivo</translation>
     </message>
@@ -1525,12 +1533,16 @@
       <translation>Continuar com limites</translation>
     </message>
     <message>
-      <source>Stop after</source>
-      <translation>Parar após</translation>
+      <source>Stop after scheduler entries</source>
+      <translation>Parar após entradas do agendador</translation>
     </message>
     <message>
-      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
-      <translation>O avanço para no primeiro ponto de interrupção ou limite. Sem pontos ativos, executa até o fim da execução atual.</translation>
+      <source>Stop at time</source>
+      <translation>Parar no instante</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no breakpoints it runs to the run end unless a limit stops it.</source>
+      <translation>O avanço para no primeiro ponto de interrupção ou limite. Sem pontos de interrupção, ele executa até o fim da execução, a menos que um limite o interrompa.</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -2213,6 +2225,18 @@
       <translation>Abrir um arquivo que não está na lista (Ctrl+O)</translation>
     </message>
     <message>
+      <source>Name</source>
+      <translation>Nome</translation>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation>Pasta</translation>
+    </message>
+    <message>
+      <source>Modified</source>
+      <translation>Modificado</translation>
+    </message>
+    <message>
       <source>Recent files</source>
       <translation>Arquivos recentes</translation>
     </message>
@@ -2425,6 +2449,10 @@
       <translation>Elemento do ponto de interrupção</translation>
     </message>
     <message>
+      <source>Choose an element…</source>
+      <translation>Escolha um elemento…</translation>
+    </message>
+    <message>
       <source>Element:</source>
       <translation>Elemento:</translation>
     </message>
@@ -2445,12 +2473,152 @@
       <translation>Ignorar os primeiros:</translation>
     </message>
     <message>
-      <source>(mixed element kinds have no common state)</source>
-      <translation>(tipos de elemento misturados não têm estado em comum)</translation>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>Os alvos vêm da seleção na tela; cancele e selecione novamente para alterá-los</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Adicionar</translation>
+    </message>
+    <message>
+      <source>Edit breakpoint</source>
+      <translation>Editar ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>New breakpoint</source>
+      <translation>Novo ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
+      <translation>Tipos de elementos mistos não têm um estado comum; use “qualquer elemento selecionado muda”.</translation>
+    </message>
+    <message>
+      <source>A multi-element breakpoint uses “any selected element enters a state”</source>
+      <translation>Um ponto de interrupção com vários elementos usa “qualquer elemento selecionado entra em um estado”</translation>
+    </message>
+    <message>
+      <source>all selected elements are in a state</source>
+      <translation>todos os elementos selecionados estão em um estado</translation>
+    </message>
+    <message>
+      <source>one element enters a state</source>
+      <translation>um elemento entra em um estado</translation>
+    </message>
+    <message>
+      <source>any selected element changes</source>
+      <translation>qualquer elemento selecionado muda</translation>
+    </message>
+    <message>
+      <source>any selected element enters a state</source>
+      <translation>qualquer elemento selecionado entra em um estado</translation>
+    </message>
+    <message>
+      <source>any selected element is in a state</source>
+      <translation>qualquer elemento selecionado está em um estado</translation>
+    </message>
+    <message>
+      <source>No element</source>
+      <translation>Nenhum elemento</translation>
+    </message>
+    <message>
+      <source>{names} changes state</source>
+      <translation>{names} muda de estado</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>Em operação</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>Em espera</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>Ocioso</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>Falhou, em reparo</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>Retenção de reparo</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>Manutenção</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>Manutenção em espera</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Concluído</translation>
+    </message>
+    <message>
+      <source>{names} enters {state}</source>
+      <translation>{names} entra em {state}</translation>
+    </message>
+    <message>
+      <source>Any of {names} enters {state}</source>
+      <translation>Qualquer um de {names} entra em {state}</translation>
+    </message>
+    <message>
+      <source>Any of {names} is {state}</source>
+      <translation>Qualquer um de {names} está em {state}</translation>
+    </message>
+    <message>
+      <source>All of {names} are {state}</source>
+      <translation>Todos de {names} estão em {state}</translation>
+    </message>
+    <message>
+      <source>Good</source>
+      <translation>Bom</translation>
+    </message>
+    <message>
+      <source>Bad</source>
+      <translation>Ruim</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>Degradado</translation>
+    </message>
+    <message>
+      <source>Armed</source>
+      <translation>Armado</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>Sucesso</translation>
+    </message>
+    <message>
+      <source>Failure</source>
+      <translation>Falha</translation>
+    </message>
+    <message>
+      <source>Link up</source>
+      <translation>Link ativo</translation>
+    </message>
+    <message>
+      <source>Link down</source>
+      <translation>Link inativo</translation>
     </message>
     <message>
       <source>Breakpoints</source>
       <translation>Pontos de interrupção</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress</source>
+      <translation>Os pontos de interrupção ficam bloqueados enquanto uma execução está em andamento</translation>
+    </message>
+    <message>
+      <source>Breakpoint cannot be edited</source>
+      <translation>Não é possível editar o ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Delete breakpoint</source>
+      <translation>Excluir ponto de interrupção</translation>
     </message>
     <message>
       <source>Breakpoints active</source>
@@ -2461,12 +2629,12 @@
       <translation>Ative ou desative todos os pontos sem perder as escolhas individuais. Os pontos desativados continuam salvos no modelo.</translation>
     </message>
     <message>
-      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
-      <translation>Continuar para em qualquer ponto ativo. Para exigir duas condições juntas, coloque-as em um único ponto.</translation>
+      <source>Breakpoint</source>
+      <translation>Ponto de interrupção</translation>
     </message>
     <message>
-      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
-      <translation>Nenhum ponto de interrupção. Selecione elementos na tela e escolha Ponto de interrupção… no menu de contexto, ou crie um aqui.</translation>
+      <source>Paused/Matched</source>
+      <translation>Pausado/Correspondências</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2479,6 +2647,18 @@
     <message>
       <source>Delete</source>
       <translation>Excluir</translation>
+    </message>
+    <message>
+      <source>Create a breakpoint from the current canvas selection</source>
+      <translation>Criar um ponto de interrupção a partir da seleção atual na tela</translation>
+    </message>
+    <message>
+      <source>Change the selected breakpoint</source>
+      <translation>Alterar o ponto de interrupção selecionado</translation>
+    </message>
+    <message>
+      <source>Remove the selected breakpoint (asks first)</source>
+      <translation>Remover o ponto de interrupção selecionado (pergunta antes)</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -2519,10 +2699,6 @@
     <message>
       <source>Save CSV…</source>
       <translation>Salvar CSV…</translation>
-    </message>
-    <message>
-      <source>Name</source>
-      <translation>Nome</translation>
     </message>
     <message>
       <source>Value</source>
@@ -4273,6 +4449,14 @@
       <translation>Também mostrar layout e valores calculados (posições, contagens de vínculos)</translation>
     </message>
     <message>
+      <source>Field</source>
+      <translation>Campo</translation>
+    </message>
+    <message>
+      <source>Other</source>
+      <translation>Outra</translation>
+    </message>
+    <message>
       <source>Compare again (after more edits)</source>
       <translation>Comparar novamente (após mais edições)</translation>
     </message>
@@ -4811,6 +4995,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>Moeda não suportada no formato .rbd</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>Pontos de interrupção não suportados no formato .rbd</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -5555,10 +5743,6 @@ Salvá-las?</translation>
     <message>
       <source>Version deleted.</source>
       <translation>Versão excluída.</translation>
-    </message>
-    <message>
-      <source>Field</source>
-      <translation>Campo</translation>
     </message>
     <message>
       <source>This version</source>
@@ -6995,10 +7179,6 @@ Continuar?</translation>
       <translation>Valor de fase inválido</translation>
     </message>
     <message>
-      <source>Add</source>
-      <translation>Adicionar</translation>
-    </message>
-    <message>
       <source>(no entries — press Add)</source>
       <translation>(sem entradas — pressione Adicionar)</translation>
     </message>
@@ -7359,6 +7539,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcialmente · Vermelho = totalmente inativo.</translation>
     </message>
     <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>Falhas do sistema</translation>
+    </message>
+    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>Mostrar somente resultados de elementos dentro da hierarquia escolhida</translation>
     </message>
@@ -7425,10 +7617,6 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     <message>
       <source>Fully working</source>
       <translation>Totalmente em operação</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>Degradado</translation>
     </message>
     <message>
       <source>Fully down</source>
@@ -7807,14 +7995,6 @@ Nós de fronteira de fluxo total mostram uso/capacidade N/D.</translation>
       <translation>Total</translation>
     </message>
     <message>
-      <source>Success</source>
-      <translation>Sucesso</translation>
-    </message>
-    <message>
-      <source>Failure</source>
-      <translation>Falha</translation>
-    </message>
-    <message>
       <source>Hierarchies</source>
       <translation>Hierarquias</translation>
     </message>
@@ -8045,30 +8225,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Run to (time)</source>
       <translation>Executar até (instante)</translation>
-    </message>
-    <message>
-      <source>No breakpoint</source>
-      <translation>Sem ponto de interrupção</translation>
-    </message>
-    <message>
-      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>Ponto de interrupção: Continuar, Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>Pausar ao falhar</translation>
-    </message>
-    <message>
-      <source>Breakpoints…</source>
-      <translation>Pontos de interrupção…</translation>
-    </message>
-    <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>Abrir o painel Pontos de interrupção: múltiplas condições, estado ativo/inativo e o conjunto salvo com este modelo</translation>
-    </message>
-    <message>
-      <source>Open breakpoints</source>
-      <translation>Abrir pontos de interrupção</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8723,6 +8879,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Desmarcar todos</translation>
     </message>
     <message>
+      <source>Kind</source>
+      <translation>Tipo</translation>
+    </message>
+    <message>
       <source>No elements match these filters.</source>
       <translation>Nenhum elemento corresponde a estes filtros.</translation>
     </message>
@@ -8733,38 +8893,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Keyboard Shortcuts</source>
       <translation>Atalhos de teclado</translation>
-    </message>
-    <message>
-      <source>Running</source>
-      <translation>Em operação</translation>
-    </message>
-    <message>
-      <source>Standby</source>
-      <translation>Em espera</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>Ocioso</translation>
-    </message>
-    <message>
-      <source>Failed, in repair</source>
-      <translation>Falhou, em reparo</translation>
-    </message>
-    <message>
-      <source>Repair hold</source>
-      <translation>Retenção de reparo</translation>
-    </message>
-    <message>
-      <source>Maintenance</source>
-      <translation>Manutenção</translation>
-    </message>
-    <message>
-      <source>Maintenance hold</source>
-      <translation>Manutenção em espera</translation>
-    </message>
-    <message>
-      <source>Done</source>
-      <translation>Concluído</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -8867,6 +8995,14 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Export Tables</source>
       <translation>Exportar tabelas</translation>
+    </message>
+    <message>
+      <source>Table</source>
+      <translation>Tabela</translation>
+    </message>
+    <message>
+      <source>Rows</source>
+      <translation>Linhas</translation>
     </message>
     <message>
       <source>Tables to export</source>
@@ -9019,10 +9155,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Filter the tag's elements</source>
       <translation>Filtrar os elementos da etiqueta</translation>
-    </message>
-    <message>
-      <source>Kind</source>
-      <translation>Tipo</translation>
     </message>
     <message>
       <source>Elements with this tag</source>
@@ -10309,14 +10441,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>Todos os arquivos recentes</translation>
     </message>
     <message>
-      <source>Folder</source>
-      <translation>Pasta</translation>
-    </message>
-    <message>
-      <source>Modified</source>
-      <translation>Modificado</translation>
-    </message>
-    <message>
       <source>✓ Model OK · %1 warning</source>
       <translation>✓ Modelo OK · %1 aviso</translation>
     </message>
@@ -10439,10 +10563,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>full failures per run</source>
       <translation>falhas do sistema por execução</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>Falhas do sistema</translation>
     </message>
     <message>
       <source>&gt; rough estimate: not every run gave a value</source>
@@ -11721,10 +11841,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Still down when the run ended</source>
       <translation>Ainda parado quando a execução terminou</translation>
-    </message>
-    <message>
-      <source>Other</source>
-      <translation>Outra</translation>
     </message>
     <message>
       <source>and</source>
@@ -13863,10 +13979,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Perda de fluxo</translation>
     </message>
     <message>
-      <source>Good</source>
-      <translation>Bom</translation>
-    </message>
-    <message>
       <source>Green %</source>
       <translation>Verde %</translation>
     </message>
@@ -13877,14 +13989,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Item</source>
       <translation>Item</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max available</source>

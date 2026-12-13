@@ -854,8 +854,8 @@
       <translation>続行</translation>
     </message>
     <message>
-      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
-      <translation>「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します</translation>
+      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
+      <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -1346,6 +1346,14 @@
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
     </message>
     <message>
+      <source>Breakpoints…</source>
+      <translation>ブレークポイント…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+    </message>
+    <message>
       <source>Live Log</source>
       <translation>ライブログ</translation>
     </message>
@@ -1525,12 +1533,16 @@
       <translation>制限付きで続行</translation>
     </message>
     <message>
-      <source>Stop after</source>
-      <translation>次で停止</translation>
+      <source>Stop after scheduler entries</source>
+      <translation>指定したスケジューラエントリ数で停止</translation>
     </message>
     <message>
-      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
-      <translation>進行は最初のブレークポイントまたは制限で停止します。有効なブレークポイントがない場合は、現在の実行の最後まで実行します。</translation>
+      <source>Stop at time</source>
+      <translation>指定時刻で停止</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no breakpoints it runs to the run end unless a limit stops it.</source>
+      <translation>進行は最初のブレークポイントまたは制限で停止します。ブレークポイントがない場合は、制限で停止しない限り実行の最後まで進みます。</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -2213,6 +2225,18 @@
       <translation>一覧にないファイルを開きます (Ctrl+O)</translation>
     </message>
     <message>
+      <source>Name</source>
+      <translation>名前</translation>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation>フォルダ</translation>
+    </message>
+    <message>
+      <source>Modified</source>
+      <translation>更新日時</translation>
+    </message>
+    <message>
       <source>Recent files</source>
       <translation>最近のファイル</translation>
     </message>
@@ -2425,6 +2449,10 @@
       <translation>ブレークポイント要素</translation>
     </message>
     <message>
+      <source>Choose an element…</source>
+      <translation>要素を選択…</translation>
+    </message>
+    <message>
       <source>Element:</source>
       <translation>要素:</translation>
     </message>
@@ -2445,12 +2473,152 @@
       <translation>最初の N 回を無視:</translation>
     </message>
     <message>
-      <source>(mixed element kinds have no common state)</source>
-      <translation>（異なる種類の要素には共通の状態がありません）</translation>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>ターゲットはキャンバスの選択から取得されます。変更するにはキャンセルして再選択してください</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Edit breakpoint</source>
+      <translation>ブレークポイントを編集</translation>
+    </message>
+    <message>
+      <source>New breakpoint</source>
+      <translation>新規ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
+      <translation>要素の種類が混在しているため共通の状態はありません。「選択した要素のいずれかが変化」を使用してください。</translation>
+    </message>
+    <message>
+      <source>A multi-element breakpoint uses “any selected element enters a state”</source>
+      <translation>複数要素のブレークポイントでは「選択した要素のいずれかが状態に入る」を使用します</translation>
+    </message>
+    <message>
+      <source>all selected elements are in a state</source>
+      <translation>選択したすべての要素が状態にある</translation>
+    </message>
+    <message>
+      <source>one element enters a state</source>
+      <translation>1つの要素が状態に入る</translation>
+    </message>
+    <message>
+      <source>any selected element changes</source>
+      <translation>選択した要素のいずれかが変化</translation>
+    </message>
+    <message>
+      <source>any selected element enters a state</source>
+      <translation>選択した要素のいずれかが状態に入る</translation>
+    </message>
+    <message>
+      <source>any selected element is in a state</source>
+      <translation>選択した要素のいずれかが状態にある</translation>
+    </message>
+    <message>
+      <source>No element</source>
+      <translation>要素なし</translation>
+    </message>
+    <message>
+      <source>{names} changes state</source>
+      <translation>{names} が変化</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>稼働中</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>待機</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>アイドル</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>故障、修復中</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>修復待ち</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>予防保全</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>PM 待ち</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>完了</translation>
+    </message>
+    <message>
+      <source>{names} enters {state}</source>
+      <translation>{names} が {state} に入る</translation>
+    </message>
+    <message>
+      <source>Any of {names} enters {state}</source>
+      <translation>{names} のいずれかが {state} に入る</translation>
+    </message>
+    <message>
+      <source>Any of {names} is {state}</source>
+      <translation>{names} のいずれかが {state} にある</translation>
+    </message>
+    <message>
+      <source>All of {names} are {state}</source>
+      <translation>{names} のすべてが {state} にある</translation>
+    </message>
+    <message>
+      <source>Good</source>
+      <translation>正常</translation>
+    </message>
+    <message>
+      <source>Bad</source>
+      <translation>不良</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>劣化</translation>
+    </message>
+    <message>
+      <source>Armed</source>
+      <translation>待機</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>成功</translation>
+    </message>
+    <message>
+      <source>Failure</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Link up</source>
+      <translation>リンク正常</translation>
+    </message>
+    <message>
+      <source>Link down</source>
+      <translation>リンク異常</translation>
     </message>
     <message>
       <source>Breakpoints</source>
       <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress</source>
+      <translation>実行中はブレークポイントはロックされています</translation>
+    </message>
+    <message>
+      <source>Breakpoint cannot be edited</source>
+      <translation>ブレークポイントを編集できません</translation>
+    </message>
+    <message>
+      <source>Delete breakpoint</source>
+      <translation>ブレークポイントを削除</translation>
     </message>
     <message>
       <source>Breakpoints active</source>
@@ -2461,12 +2629,12 @@
       <translation>個別の選択を失わずにすべてのブレークポイントをオン/オフします。無効なブレークポイントもモデルに保存されます。</translation>
     </message>
     <message>
-      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
-      <translation>続行は有効なブレークポイントで停止します。2 つの条件を同時に満たすには、同じブレークポイントに入れてください。</translation>
+      <source>Breakpoint</source>
+      <translation>ブレークポイント</translation>
     </message>
     <message>
-      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
-      <translation>ブレークポイントがありません。キャンバスで要素を選択し、右クリックメニューから「ブレークポイント…」を選ぶか、ここで作成してください。</translation>
+      <source>Paused/Matched</source>
+      <translation>停止/一致</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2479,6 +2647,18 @@
     <message>
       <source>Delete</source>
       <translation>削除</translation>
+    </message>
+    <message>
+      <source>Create a breakpoint from the current canvas selection</source>
+      <translation>現在のキャンバス選択からブレークポイントを作成</translation>
+    </message>
+    <message>
+      <source>Change the selected breakpoint</source>
+      <translation>選択したブレークポイントを変更</translation>
+    </message>
+    <message>
+      <source>Remove the selected breakpoint (asks first)</source>
+      <translation>選択したブレークポイントを削除（確認あり）</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -2519,10 +2699,6 @@
     <message>
       <source>Save CSV…</source>
       <translation>CSV を保存…</translation>
-    </message>
-    <message>
-      <source>Name</source>
-      <translation>名前</translation>
     </message>
     <message>
       <source>Value</source>
@@ -4273,6 +4449,14 @@
       <translation>レイアウトと計算値（位置、リンク数）も表示する</translation>
     </message>
     <message>
+      <source>Field</source>
+      <translation>フィールド</translation>
+    </message>
+    <message>
+      <source>Other</source>
+      <translation>その他</translation>
+    </message>
+    <message>
       <source>Compare again (after more edits)</source>
       <translation>再度比較する（さらに編集した後）</translation>
     </message>
@@ -4811,6 +4995,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Currency not supported in the .rbd format</source>
       <translation>.rbd 形式では通貨はサポートされません</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>ブレークポイントは .rbd 形式ではサポートされません</translation>
     </message>
     <message>
       <source>Print title block not supported in the .rbd format</source>
@@ -5555,10 +5743,6 @@ Save them?</source>
     <message>
       <source>Version deleted.</source>
       <translation>バージョンを削除しました。</translation>
-    </message>
-    <message>
-      <source>Field</source>
-      <translation>フィールド</translation>
     </message>
     <message>
       <source>This version</source>
@@ -6995,10 +7179,6 @@ Continue?</source>
       <translation>フェーズ値が無効です</translation>
     </message>
     <message>
-      <source>Add</source>
-      <translation>追加</translation>
-    </message>
-    <message>
       <source>(no entries — press Add)</source>
       <translation>（エントリなし — 追加を押してください）</translation>
     </message>
@@ -7359,6 +7539,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 緑 = 完全に稼働 · 黄 = 劣化しているが部分的に稼働 · 赤 = 完全にダウン。</translation>
     </message>
     <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>システム故障</translation>
+    </message>
+    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>選択した階層内の要素の結果のみを表示</translation>
     </message>
@@ -7425,10 +7617,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Fully working</source>
       <translation>完全稼働</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>劣化</translation>
     </message>
     <message>
       <source>Fully down</source>
@@ -7807,14 +7995,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>合計</translation>
     </message>
     <message>
-      <source>Success</source>
-      <translation>成功</translation>
-    </message>
-    <message>
-      <source>Failure</source>
-      <translation>故障</translation>
-    </message>
-    <message>
       <source>Hierarchies</source>
       <translation>階層</translation>
     </message>
@@ -8045,30 +8225,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Run to (time)</source>
       <translation>時刻まで実行</translation>
-    </message>
-    <message>
-      <source>No breakpoint</source>
-      <translation>ブレークポイントなし</translation>
-    </message>
-    <message>
-      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>ブレークポイント：続行、ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障時に一時停止</translation>
-    </message>
-    <message>
-      <source>Breakpoints…</source>
-      <translation>ブレークポイント…</translation>
-    </message>
-    <message>
-      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
-      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
-    </message>
-    <message>
-      <source>Open breakpoints</source>
-      <translation>ブレークポイントを開く</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8723,6 +8879,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>すべてチェックを外す</translation>
     </message>
     <message>
+      <source>Kind</source>
+      <translation>種類</translation>
+    </message>
+    <message>
       <source>No elements match these filters.</source>
       <translation>これらのフィルタに一致する要素はありません。</translation>
     </message>
@@ -8733,38 +8893,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Keyboard Shortcuts</source>
       <translation>キーボードショートカット</translation>
-    </message>
-    <message>
-      <source>Running</source>
-      <translation>稼働中</translation>
-    </message>
-    <message>
-      <source>Standby</source>
-      <translation>待機</translation>
-    </message>
-    <message>
-      <source>Idle</source>
-      <translation>アイドル</translation>
-    </message>
-    <message>
-      <source>Failed, in repair</source>
-      <translation>故障、修復中</translation>
-    </message>
-    <message>
-      <source>Repair hold</source>
-      <translation>修復待ち</translation>
-    </message>
-    <message>
-      <source>Maintenance</source>
-      <translation>予防保全</translation>
-    </message>
-    <message>
-      <source>Maintenance hold</source>
-      <translation>PM 待ち</translation>
-    </message>
-    <message>
-      <source>Done</source>
-      <translation>完了</translation>
     </message>
     <message>
       <source>Event armed</source>
@@ -8867,6 +8995,14 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Export Tables</source>
       <translation>表をエクスポート</translation>
+    </message>
+    <message>
+      <source>Table</source>
+      <translation>テーブル</translation>
+    </message>
+    <message>
+      <source>Rows</source>
+      <translation>行</translation>
     </message>
     <message>
       <source>Tables to export</source>
@@ -9019,10 +9155,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Filter the tag's elements</source>
       <translation>このタグの要素をフィルタ</translation>
-    </message>
-    <message>
-      <source>Kind</source>
-      <translation>種類</translation>
     </message>
     <message>
       <source>Elements with this tag</source>
@@ -10309,14 +10441,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>すべての最近使ったファイル</translation>
     </message>
     <message>
-      <source>Folder</source>
-      <translation>フォルダ</translation>
-    </message>
-    <message>
-      <source>Modified</source>
-      <translation>更新日時</translation>
-    </message>
-    <message>
       <source>✓ Model OK · %1 warning</source>
       <translation>✓ モデル正常 · %1 件の警告</translation>
     </message>
@@ -10439,10 +10563,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>full failures per run</source>
       <translation>1 回の実行あたりのシステム故障数</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>システム故障</translation>
     </message>
     <message>
       <source>&gt; rough estimate: not every run gave a value</source>
@@ -11721,10 +11841,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Still down when the run ended</source>
       <translation>実行終了時にまだダウン</translation>
-    </message>
-    <message>
-      <source>Other</source>
-      <translation>その他</translation>
     </message>
     <message>
       <source>and</source>
@@ -13863,10 +13979,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フロー損失</translation>
     </message>
     <message>
-      <source>Good</source>
-      <translation>正常</translation>
-    </message>
-    <message>
       <source>Green %</source>
       <translation>緑 %</translation>
     </message>
@@ -13877,14 +13989,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Item</source>
       <translation>項目</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max available</source>

@@ -86,7 +86,7 @@ class AppState:
     fev_phased: bool = False
     #: A stepped session is open and a later run is left to jump to.
     step_next_run: bool = False
-    #: A block is chosen in Debug > Pause when fails: Continue has a target.
+    #: At least one enabled, valid, in-model breakpoint: Continue has a target.
     breakpoint_selected: bool = False
     #: Continue is running a stepped session at full speed until the
     #: breakpoint fires or the run ends.
@@ -138,6 +138,9 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # Continue needs a target: without a breakpoint it would be a second
     # Finish. It runs only while idle, like Step.
     "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
+    # Limits make Continue useful without a breakpoint: it then advances to
+    # the first limit or the run end.
+    "can_continue_limits": _can_simulate,
     # Start a NEW batch while a stepped session is open. Step/Next Time
     # stay available to advance that session; Run/Sweep/Compare would
     # silently discard it.
@@ -264,7 +267,10 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "Continue is already running — select Stop to pause it"
         if s.continuing else
         _why_cannot_simulate(s) if not _can_simulate(s) else
-        "choose a block in Pause when fails first"),
+        "add a breakpoint in Debug ▸ Breakpoints… first"),
+    "can_continue_limits": lambda s: (
+        "Continue is already running — select Stop to pause it"
+        if s.continuing else _why_cannot_simulate(s)),
     "can_start_batch": lambda s: (
         _why_cannot_simulate(s) if not _can_simulate(s) else
         "a stepped session is open — Finish, Terminate or Restart it first"),

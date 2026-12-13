@@ -161,20 +161,38 @@ def test_store_round_trip():
     assert loaded[0].ignore_first == 2
 
 
-def test_advance_stops_at_breakpoint_and_reports_limit():
+def test_advance_stops_at_the_breakpoint_before_its_entry_limit():
     block = _Block(1, "Pump_A")
     session = _Session(_Model(blocks_by_id={1: block}))
+
+    def step():
+        session.time += 1
+        block.op_status = BlockStatus.REPAIRING
+        return True
+    session.step = step
     spec = BreakpointSpec(
         mode=BreakpointMode.ENTERS, targets=(_block_ref(),),
         state="Repairing")
     plan = BreakpointPlan.from_specs([spec])
-    runtime = runtime_for(plan)
-    policy = AdvancePolicy(plan=plan, runtime=runtime, max_entries=99)
-    block.op_status = BlockStatus.REPAIRING
-    result = advance(session, policy)
-    # The fake session changes nothing; this exercises the entry limit path.
+    result = advance(
+        session, AdvancePolicy(plan=plan, runtime=runtime_for(plan),
+                               max_entries=99))
+    assert result.reason == "breakpoint"
+    assert result.entries == 1
+    assert result.hits[0].paused == 1
+
+
+def test_advance_reports_the_entry_limit_when_no_breakpoint_fires():
+    block = _Block(1, "Pump_A")
+    session = _Session(_Model(blocks_by_id={1: block}))
+    plan = BreakpointPlan.from_specs([BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(_block_ref(),),
+        state="Repairing")])
+    result = advance(
+        session, AdvancePolicy(plan=plan, runtime=runtime_for(plan),
+                               max_entries=3))
     assert result.reason == "entry_limit"
-    assert result.entries == 99
+    assert result.entries == 3
 
 
 def test_debug_section_round_trips_through_rbds():
@@ -209,3 +227,33 @@ def test_plan_canonicalizes_a_user_state_alias():
         session, {("block", 1): "Running"},
         {("block", 1): "Repairing"}, runtime_for(plan))
     assert hits
+
+
+def test_any_enters_fires_for_the_second_member_too():
+    a, b = _Block(1, "A"), _Block(2, "B")
+    session = _Session(_Model(blocks_by_id={1: a, 2: b}))
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ANY_ENTERS,
+        targets=(ElementRef(ElementKind.BLOCK, 1, "A"),
+                 ElementRef(ElementKind.BLOCK, 2, "B")),
+        state="Repairing")
+    plan = BreakpointPlan.from_specs([spec])
+    runtime = runtime_for(plan)
+    prev = {("block", 1): "Running", ("block", 2): "Running"}
+    hits = plan.evaluate(
+        session, prev,
+        {("block", 1): "Repairing", ("block", 2): "Running"}, runtime)
+    assert len(hits) == 1
+    hits = plan.evaluate(
+        session,
+        {("block", 1): "Repairing", ("block", 2): "Running"},
+        {("block", 1): "Repairing", ("block", 2): "Repairing"}, runtime)
+    assert len(hits) == 1
+
+
+def test_a_malformed_target_entry_is_skipped_not_fatal():
+    specs, active = store.from_dict({"breakpoints": [{
+        "id": "x", "mode": "enters", "state": "Repairing",
+        "targets": ["not a ref"]}]})
+    assert active is True
+    assert specs and specs[0].targets == ()

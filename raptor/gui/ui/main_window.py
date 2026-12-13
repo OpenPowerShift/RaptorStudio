@@ -50,7 +50,7 @@ from raptor.core.engine.load import load_model
 from raptor import __version__ as _APP_VERSION
 from raptor.gui.widgets.ribbon import Ribbon, RibbonButton
 from raptor.gui.command_table import COMMANDS, LAYOUT
-from raptor.gui.commands import (PREDICATES, AppState, CommandRegistry, build_pages)
+from raptor.gui.commands import AppState, CommandRegistry, build_pages
 from raptor.gui.ui.ribbon_builders import RibbonBuilders
 
 
@@ -939,11 +939,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         if only is None:
             self._applied_command_state = state
         self._commands.refresh(state, only=only)
-        # The breakpoint combo is the Run panel's own widget (aliased
-        # here in _setup_docks), so the table cannot hold it.
-        combo = getattr(self, "_breakpoint_combo", None)
-        if combo is not None:
-            combo.setEnabled(PREDICATES["can_simulate"](state))
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.set_read_only(state.run != "idle")
         backstage = getattr(self, "_backstage", None)
         if backstage is not None:
             backstage.sync_state()
@@ -1509,13 +1507,18 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                                 on_show=self._show_advisor)
         self._setup_dock_toggle(self._tags_toggle_action, self._tags_dock,
                                 on_show=self._on_tags_dock_shown)
+        self._setup_dock_toggle(
+            self._breakpoints_action, self._breakpoints_dock,
+            manage_enabled=False, on_show=self._show_breakpoints_dock)
         self._sync_dock_tab_bars()
         # Floating/re-docking can create a fresh QTabBar whose default
         # elide mode is ElideRight, so tabs show "Data Tab...". Re-apply
         # the no-elide rule whenever the dock placement changes.
-        for d in (self._explorer_dock, self._inspector_dock, self._fev_inspector_dock, self._live_log_dock,
-                  self._advisor_dock, self._tags_dock,
-                  self._results_dock, self._data_tables_dock, self._run_dock):
+        for d in (self._explorer_dock, self._inspector_dock,
+                  self._breakpoints_dock, self._fev_inspector_dock,
+                  self._live_log_dock, self._advisor_dock, self._tags_dock,
+                  self._results_dock, self._data_tables_dock,
+                  self._run_dock):
             d.dockLocationChanged.connect(
                 lambda area, dock=d:
                 self._on_dock_location_changed(dock, area))
@@ -1556,7 +1559,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # together.
         self._make_dock_minimizable([self._explorer_dock, self._library_dock],
                                     "left")
-        self._make_dock_minimizable([self._inspector_dock], "right")
+        self._make_dock_minimizable(
+            [self._inspector_dock, self._breakpoints_dock], "right")
         self._make_dock_minimizable([self._advisor_dock], "right")
         self._make_dock_minimizable([self._tags_dock], "right")
         self._make_dock_minimizable(
@@ -1605,6 +1609,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     _DOCK_ICONS = (
         ("_explorer_dock", "explorer_dock_icon", "text"),
         ("_inspector_dock", "inspector_dock_icon", "text"),
+        ("_breakpoints_dock", "breakpoint_icon", "text"),
         ("_fev_inspector_dock", "fev_panel_icon", "accent"),
         ("_live_log_dock", "log_icon", "text"),
         ("_advisor_dock", "check_badge_icon", "text"),
@@ -3083,7 +3088,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             # the canvas left the grid showing the old value.
             self._refresh_data_tables()
             try:
-                self._populate_breakpoints()   # renames, adds, deletes
+                refresh_breakpoints = getattr(
+                    self, "_refresh_breakpoint_targets", None)
+                if refresh_breakpoints is not None:
+                    refresh_breakpoints()   # renames, adds, deletes
             except Exception:
                 pass
             # Whatever the change was -- a hierarchy added, deleted,
@@ -4520,7 +4528,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         return True
 
 
-    _NO_BREAKPOINT = "No breakpoint"
+
 
 
     #: Longest plausible rendering per summary readout -- the fixed

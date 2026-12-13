@@ -1,10 +1,14 @@
 """Save/load structured breakpoints in the `.rbds` `debug` section."""
 from __future__ import annotations
 
+import logging
 from typing import Any
+from uuid import uuid4
 
 from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec, cleaned_spec
 from raptor.core.debug.refs import ElementKind, ElementRef
+
+_LOG = logging.getLogger(__name__)
 
 
 def _ref_dict(ref: ElementRef) -> dict:
@@ -13,6 +17,8 @@ def _ref_dict(ref: ElementRef) -> dict:
 
 
 def _ref_from_dict(raw: dict) -> ElementRef | None:
+    if not isinstance(raw, dict):
+        return None
     try:
         kind = ElementKind(str(raw.get("kind", "")))
         return ElementRef(kind, int(raw["id"]),
@@ -28,7 +34,7 @@ def to_dict(specs: Any, *, active: bool = True) -> dict:
         clean = cleaned_spec(spec)
         out.append({
             "id": clean.id,
-            "name": clean.default_name(),
+            "name": clean.name,
             "enabled": bool(clean.enabled),
             "mode": clean.mode.value,
             "state": clean.state,
@@ -42,13 +48,23 @@ def from_dict(raw: Any) -> tuple[list[BreakpointSpec], bool]:
     if not isinstance(raw, dict):
         return [], True
     active = bool(raw.get("active", True))
+    try:
+        version = int(raw.get("version", 1) or 1)
+    except (TypeError, ValueError):
+        version = 1
+    if version > 1:
+        _LOG.warning("debug section version %s is newer than this build; "
+                     "unsupported breakpoints are skipped", version)
     specs: list[BreakpointSpec] = []
+    seen_ids: set[str] = set()
     for item in raw.get("breakpoints") or []:
         if not isinstance(item, dict):
             continue
         try:
             mode = BreakpointMode(str(item.get("mode", "enters")))
         except ValueError:
+            _LOG.warning("ignoring a breakpoint with unknown mode %r",
+                         item.get("mode"))
             continue
         targets = tuple(
             ref for ref in (_ref_from_dict(r) for r in item.get("targets") or [])
@@ -57,8 +73,12 @@ def from_dict(raw: Any) -> tuple[list[BreakpointSpec], bool]:
             ignore_first = max(0, int(item.get("ignore_first", 0)))
         except (TypeError, ValueError):
             ignore_first = 0
+        bid = str(item.get("id") or "")
+        if not bid or bid in seen_ids:
+            bid = uuid4().hex
+        seen_ids.add(bid)
         specs.append(BreakpointSpec(
-            id=str(item.get("id") or ""),
+            id=bid,
             name=str(item.get("name") or ""),
             enabled=bool(item.get("enabled", True)),
             mode=mode, targets=targets,
@@ -75,4 +95,4 @@ def save(rbd: Any, specs: Any, *, active: bool) -> None:
     specs = list(specs)
     # No definitions means no debug state to store; keep ordinary saves
     # byte-identical to a build without the debugger.
-    rbd.debug = to_dict(specs, active=active) if specs else {}
+    rbd.debug = to_dict(specs, active=active) if specs or not active else {}

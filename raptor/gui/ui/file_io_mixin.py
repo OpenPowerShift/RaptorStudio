@@ -107,7 +107,6 @@ class FileIoMixin(_Base):
         def _open_path(self, path: str) -> Any: ...
         def _spawn_window(self) -> Any: ...
         _opened_legacy_format: bool
-        def _populate_breakpoints(self) -> Any: ...
         def _push_hierarchy_options(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
@@ -590,7 +589,6 @@ class FileIoMixin(_Base):
         # answer, not the "still loading" placeholder.
         self._validate_model(quiet=True)
         self._sync_simulate_enabled_state()
-        self._populate_breakpoints()
         self._load_breakpoints_from_model()
         self._refresh_goto_combo()
         self._find_combo_refresh()
@@ -943,6 +941,14 @@ class FileIoMixin(_Base):
                 "be stored in the .rbd format and will be DROPPED; money "
                 "shows as $ when the file is reopened. The costs themselves "
                 "are unaffected. Save as .rbds to keep it.")
+        n_debug = len((getattr(self._rbd, "debug", None) or {}).get(
+            "breakpoints") or [])
+        if n_debug:
+            msgbox.warning(
+                self, "Breakpoints not supported in the .rbd format",
+                f"{n_debug} debugger breakpoint(s) cannot be stored in the "
+                ".rbd format and will be DROPPED; reopening this .rbd file "
+                "will show no breakpoints. Save as .rbds to keep them.")
         if getattr(self._rbd, "project_meta", None):
             msgbox.warning(
                 self, "Print title block not supported in the .rbd format",
@@ -1455,8 +1461,8 @@ class FileIoMixin(_Base):
         if self._undo_stack.index() == stamp[0]:
             self._undo_stack.setClean()
         self._dirty = self._content_stamp() != stamp
-        if self._dirty:
-            self._update_title()
+        self._debug_dirty = False
+        self._update_title()
 
     # -- which version the model on screen is based on ------------------
     _version_basis: str | None = None

@@ -24,6 +24,7 @@ The sections are grouped by the part of the window they belong to:
 * *Analysis dialogs* — What If, Sensitivity, the three optimisers,
   Recommend, Trials to Precision, Analytical Analysis, Sweep, Compare and
   All items.
+* *Debugger dialogs* — New/Edit breakpoint and Continue with limits.
 * *Selection and utility dialogs* — Paste Special, Select Elements,
   duplicate and array, command search, find and replace, issues, chart
   details and keyboard shortcuts.
@@ -2422,6 +2423,77 @@ edits the chart or the model. Closing it changes nothing.
 
 *See also:* xref:reference:manual.adoc#results[Results dock],
 xref:reference:panels.adoc#panel-results[Results].
+
+== Debugger dialogs
+
+These dialogs define what the stepping debugger stops on and how far
+Continue may run before a breakpoint fires.
+
+[[dialog-breakpoint]]
+=== New breakpoint and Edit breakpoint
+
+*New breakpoint* creates one named condition for the stepping debugger;
+*Edit breakpoint* changes the selected definition. Open either from *Debug
+▸ Breakpoints…* and the dock's *New…* or *Edit…* button, or right-click one
+or more elements on the canvas and choose *Breakpoint…*. The dialog title is
+*New breakpoint* or *Edit breakpoint*. Breakpoints are saved with the model
+in its `debug` section.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Name |text |Optional. The row label and the name in the *BREAKPOINT* status message. Empty uses a name derived from the element, mode and state, so it follows a later edit instead of freezing the old wording.
+|Enabled |tick box |Whether Continue, Step, Next Time, Multi and Run to time may stop on this definition. A disabled definition stays in the model and the dock.
+|Element |list |The one element for a single-target breakpoint. Type to search. A new dialog starts on *Choose an element…*, not on the first block in the model.
+|Selected |list |The elements for a multi-target breakpoint, taken from the canvas selection that opened the dialog. *Add* and *Remove* change the members. A new multi-target breakpoint starts on *any selected element enters a state*.
+|When |list |The condition: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
+|State |list |The state the condition watches, shown in the same words as the canvas state legend, for example *Failed, in repair*, *Repair hold* or *Maintenance hold*. Mixed element kinds have no common state and disable this list.
+|Ignore first |number |Skip the first N matches. Later matches still stop. Zero stops on the first match.
+|===
+
+*When* limits the number of elements: *one element enters a state* applies
+to exactly one element, and the other state conditions need targets of one
+kind. A selection that mixes blocks, nodes, events or hierarchies, or a
+multi-element selection that cannot use *one element enters a state*,
+switches to the nearest usable mode and says why under *State*. *OK* then
+refuses any condition that still has no state or no target, with the reason
+under the form. A breakpoint whose element no longer
+exists is marked in the dock and cannot stop a run; delete it and create it
+again from the current model. Editing such a definition is refused, so it
+cannot silently retarget another element.
+
+*OK* saves the definition in the model and marks the model dirty. *Cancel*
+changes nothing. *Help* opens this section. The dialog is window-modal, so
+the Help window stays usable beside it.
+
+*See also:* xref:reference:panels.adoc#panel-breakpoints[Breakpoints panel],
+xref:reference:manual.adoc#stepping[Debug tab: stepping].
+
+[[dialog-continue-limits]]
+=== Continue with limits
+
+*Continue with limits* runs a stepped session at full speed with an optional
+bound, so you can stop after a number of scheduler entries or at a simulation
+time even when no breakpoint fires. Open it from *Debug ▸ More Steps ▸
+Continue with limits…*. It is available whenever a valid model can be
+simulated, including when the model has no breakpoints.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Stop after scheduler entries |tick box and number |Stop once this many scheduler entries have been processed, counted from the current position. Off means no entry bound.
+|Stop at time |tick box and number |Stop when the displayed simulation time reaches this value. The label names the model's display unit. Off means no time bound.
+|===
+
+*OK* starts Continue and closes the dialog. Continue stops at the first
+enabled breakpoint, at whichever limit is reached first, at the end of the
+run, or when you select *Stop*. With no breakpoints and no limit it runs to
+the run end. *Cancel* starts nothing. *Help* opens this section.
+
+*See also:* xref:reference:manual.adoc#stepping[Debug tab: stepping],
+<<dialog-breakpoint>>.
 
 == Selection and utility dialogs
 

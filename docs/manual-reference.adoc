@@ -262,7 +262,7 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Step |Advance the simulation ONE event (F6) — watch states change event-by-event |F6
-|Continue |Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends) |
+|Continue |Continue at full speed until an enabled breakpoint fires (or the run ends) |
 |Next Time |Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click |Shift+F6
 |Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time |F8
 |More Steps |Other ways to advance: to the next change, several events at once, or run to a target time |
@@ -278,10 +278,9 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|QToolButton | |
+|Breakpoints… |Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model |
 |Events per multi-step |Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event |number, now 10
 |Run-to target time |The sim time More Steps ▸ Run to time advances to, in the model's display unit |number, now 100
-|Pause when fails |Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early |choice, now No breakpoint
 |===
 
 [[ui-debug-failure-effects]]
@@ -390,6 +389,7 @@ current value).
 |Run Panel |Show the Run panel — trials, termination, analyses and recording for the next run |
 |Live Log |Show the Live Log — the stepped simulation's event list, tabbed beside the Inspector |
 |Advisor |Show the Advisor — what looks wrong or unwise in the model, why, and what to do about it |
+|Breakpoints… |Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model |
 |Data Tables |Show the Data Tables panel — every block/node in an editable grid (Ctrl+Shift+D) |Ctrl+Shift+D
 |===
 

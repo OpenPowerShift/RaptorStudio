@@ -73,6 +73,8 @@ def test_breakpoints_cover_every_level_and_follow_renames():
     """REGRESSION: the list held only the level on screen, so the data
     centre (every block inside a hierarchy) offered nothing to stop on; and
     a renamed block kept its old name, so its breakpoint never fired."""
+    from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
+    from raptor.core.debug.refs import ElementKind
     from raptor.core.fileio.rbds import load_rbds
     from raptor.gui.ui.main_window import MainWindow
     QApplication.instance() or QApplication([])
@@ -80,20 +82,22 @@ def test_breakpoints_cover_every_level_and_follow_renames():
     try:
         path = "new_docs/models/DC1.rbds"
         w._load_into_app(load_rbds(path), path)
-        combo = w._breakpoint_combo
-        labels = [combo.itemText(i) for i in range(combo.count())]
-        assert any(t.endswith("/ Utility_A") for t in labels), labels
-        i = next(i for i, t in enumerate(labels) if t.endswith("/ Utility_A"))
-        combo.setCurrentIndex(i)
-        bid = combo.currentData()
+        ref = next(r for r in w._all_element_refs()
+                   if r.kind is ElementKind.BLOCK and r.name == "Utility_A")
+        spec = BreakpointSpec(
+            mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")
+        w._breakpoints_specs = [spec]
+        w._breakpoints_active = True
         v = w._diagram_dock.view
         v.enter_level(next(h for h, o in v.hiers.items() if o.name == "Power_sub"))
-        v.rename_block(bid, "Grid_Feed")
+        v.rename_block(ref.id, "Grid_Feed")
         w._do_view_refresh()
-        assert combo.currentData() == bid
-        assert w._bp_name() == "Grid_Feed"
+        w._refresh_breakpoint_targets()
+        assert spec.targets[0].id == ref.id
+        assert v.blocks[ref.id].name == "Grid_Feed"
     finally:
         w._dirty = False
+        w._debug_dirty = False
         w.close()
 
 

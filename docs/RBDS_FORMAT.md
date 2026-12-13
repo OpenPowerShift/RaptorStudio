@@ -575,6 +575,15 @@ the model: `{"ignored": [{"rule": "M-DEP-001", "target": "block:3",
 (`block:3`, `pool:Motors`), or `""` for every finding of the rule. Written
 only when something is ignored.
 
+**`debug`.** `.rbds`-only debugger state: `{"version": 1, "active": true,
+"breakpoints": [...]}`. Each breakpoint carries an id, name, enabled flag,
+mode (`enters`, `any_changes`, `any_enters`, `any_state`, `all_state`),
+state, ignore-first count and target refs by kind/id plus display path/name.
+`active` is the global Breakpoints-active switch; per-row `enabled` is kept
+independently. Editing it marks the model dirty. A legacy `.rbd` save drops
+the section with a warning; an AWB keeps it in the sidecar. The section is
+omitted when there is nothing to store (no breakpoints and active is on).
+
 **`view`.** `.rbds`-only view options, written once for the whole file
 (never per level) so reopening restores the look exactly: `link_routing`
 (`straight`, `angled` or `orthogonal`) and `block_labels` (what a block

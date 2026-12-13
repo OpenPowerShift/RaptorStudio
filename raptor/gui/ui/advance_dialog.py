@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
     QLabel, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from raptor.gui.i18n import tr
+
 
 class ContinueLimitsDialog(QDialog):
     """Ask for a scheduler-entry or simulation-time bound."""
@@ -18,26 +20,31 @@ class ContinueLimitsDialog(QDialog):
         lay = QVBoxLayout(self)
         form = QFormLayout()
 
-        self.entries_box = QCheckBox("Stop after")
+        self.entries_box = QCheckBox("Stop after scheduler entries")
         self.entries_spin = QSpinBox()
         self.entries_spin.setRange(1, 100_000_000)
         self.entries_spin.setValue(1000)
+        self.entries_spin.setAccessibleName("Stop after scheduler entries")
         self.entries_spin.setEnabled(False)
         self.entries_box.toggled.connect(self.entries_spin.setEnabled)
         form.addRow(self.entries_box, self.entries_spin)
 
-        self.time_box = QCheckBox(f"Stop at time ({units})")
+        label = tr("Stop at time")
+        if units and units != "time":
+            label += f" ({units})"
+        self.time_box = QCheckBox(label)
         self.time_spin = QDoubleSpinBox()
         self.time_spin.setDecimals(3)
-        self.time_spin.setRange(0.0, 1e12)
+        self.time_spin.setRange(current_time, 1e12)
         self.time_spin.setValue(current_time + 100.0)
+        self.time_spin.setAccessibleName(label)
         self.time_spin.setEnabled(False)
         self.time_box.toggled.connect(self.time_spin.setEnabled)
         form.addRow(self.time_box, self.time_spin)
 
         note = QLabel(
             "The advance stops at the first breakpoint or limit. With no "
-            "enabled breakpoints it runs to the end of the current run.")
+            "breakpoints it runs to the run end unless a limit stops it.")
         note.setWordWrap(True)
         note.setObjectName("SectionNote")
         lay.addLayout(form)

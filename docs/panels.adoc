@@ -545,15 +545,21 @@ breakpoints and keeps them in the model, including disabled definitions.
 
 |Breakpoints active |Turns every breakpoint off or on without losing the
 individual check marks. Saved with the model.
-|Breakpoint row |The check box enables one breakpoint; the text names it and
-the state condition it watches.
+|Breakpoint row |The *Enabled* check box turns one breakpoint on or off; the
+text names it and the state condition it watches. A missing element is
+marked in red and cannot stop a run.
 |New… / Edit… / Delete |Creates, edits or removes a breakpoint definition.
-|Paused / Matched |How often the breakpoint caused a stop and how often its
+|Paused/Matched |How often the breakpoint caused a stop and how often its
 condition matched.
 |===
 
+Open the panel from *Debug ▸ Breakpoints…* or *View ▸ Panels ▸ Breakpoints*,
+or by right-clicking an element on the canvas and choosing *Breakpoint…*.
 The panel shows an empty state when the model has no breakpoints. During a
-Continue it is read-only and says that changes apply to the next Continue.
+run or Continue it is read-only and says that breakpoints are locked; the
+lock lifts when the run ends or pauses. Editing a definition, a row's
+*Enabled* box or *Breakpoints active* marks the model dirty and is saved in
+the model's `debug` section. Deleting asks for confirmation first.
 
 [[panel-failure-effects]]
 == Failure Effects

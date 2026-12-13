@@ -244,10 +244,12 @@ def build_schema() -> dict[str, Any]:
                     "breakpoints": {"type": "array", "items": {
                         "type": "object", "additionalProperties": False,
                         "properties": {
-                            "id": {"type": "string"},
+                            "id": {"type": "string", "minLength": 1},
                             "name": {"type": "string"},
                             "enabled": {"type": "boolean"},
-                            "mode": {"type": "string"},
+                            "mode": {"enum": ["enters", "any_changes",
+                                              "any_enters", "any_state",
+                                              "all_state"]},
                             "state": {"type": "string"},
                             "ignore_first": {"type": "integer",
                                              "minimum": 0},
@@ -255,8 +257,11 @@ def build_schema() -> dict[str, Any]:
                                 "type": "object",
                                 "additionalProperties": False,
                                 "properties": {
-                                    "kind": {"type": "string"},
-                                    "id": {"type": "integer"},
+                                    "kind": {"enum": ["block", "node",
+                                                      "event", "hier",
+                                                      "link"]},
+                                    "id": {"type": "integer",
+                                           "minimum": 0},
                                     "path": {"type": "string"},
                                     "name": {"type": "string"}}}}}}}}},
             "targets": {

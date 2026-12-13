@@ -310,23 +310,26 @@ def t_advance_until():
 run_check("6.advance_until.max5", t_advance_until)
 
 def t_breakpoint():
-    combo = w._breakpoint_combo
-    names = [combo.itemText(i) for i in range(1, combo.count())]
-    assert names, "breakpoint combo empty"
-    combo.setCurrentText(names[0])
+    from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
+    from raptor.core.debug.refs import ElementKind
+    ref = next(r for r in w._all_element_refs()
+               if r.kind is ElementKind.BLOCK)
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")
+    w._breakpoints_specs = [spec]
+    w._breakpoints_active = True
     w._step_session = None; w._step_sink = []
     hit = False
     for i in range(500):
-        prev_msg = w._statusbar.currentMessage()
         w._on_step()
         if "BREAKPOINT" in w._statusbar.currentMessage():
             hit = True
             break
-    print(f"    breakpoint '{names[0]}' after {i+1} steps, hit={hit}")
+    print(f"    breakpoint '{spec.default_name()}' after {i+1} steps, hit={hit}")
     if not hit:
         raise AssertionError(
-            f"breakpoint on '{names[0]}' never fired within 500 steps")
-    combo.setCurrentText("No breakpoint")
+            f"breakpoint on '{spec.default_name()}' never fired within "
+            "500 steps")
 run_check("6.breakpoint.hit", t_breakpoint)
 
 # --------------------------------------------------- 10. find / select all
