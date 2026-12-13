@@ -65,6 +65,8 @@ STATE_ALIASES: dict[ElementKind, dict[str, str]] = {
         "idle": "Idle", "standby": "Standby", "workspace": "Workspace",
         "pm": "PM", "pmhold": "PMhold", "rephold": "RepHold",
         "pm hold": "PMhold", "repair hold": "RepHold",
+        # Composite failure state: Done (no repair), Repairing or RepHold.
+        "failed": "Failed",
     },
     ElementKind.NODE: {
         "good": "AllUp", "allup": "AllUp", "all up": "AllUp",
@@ -144,8 +146,11 @@ _DISPLAY_LABELS: dict[ElementKind, dict[str, str]] = {
 def state_labels(kind: ElementKind) -> list[tuple[str, str]]:
     """(display label, canonical token) pairs for the editor."""
     labels = _DISPLAY_LABELS.get(kind, {})
-    return [(labels.get(str(v.value), str(v.value)), str(v.value))
-            for v in STATE_ENUMS[kind]]
+    pairs = [(labels.get(str(v.value), str(v.value)), str(v.value))
+             for v in STATE_ENUMS[kind]]
+    if kind is ElementKind.BLOCK:
+        pairs.append(("Failed (any repair state)", "Failed"))
+    return pairs
 
 
 def _state(obj: Any, attr: str) -> str:

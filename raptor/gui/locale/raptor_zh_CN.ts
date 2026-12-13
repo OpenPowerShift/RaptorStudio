@@ -16,12 +16,12 @@
       <translation>数据</translation>
     </message>
     <message>
-      <source>Simulate</source>
-      <translation>仿真</translation>
-    </message>
-    <message>
       <source>Analyse</source>
       <translation>分析</translation>
+    </message>
+    <message>
+      <source>Simulate</source>
+      <translation>仿真</translation>
     </message>
     <message>
       <source>Debug</source>
@@ -91,18 +91,6 @@
       <translation>库</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>运行</translation>
-    </message>
-    <message>
-      <source>Control</source>
-      <translation>控制</translation>
-    </message>
-    <message>
-      <source>Animation</source>
-      <translation>动画</translation>
-    </message>
-    <message>
       <source>Exact</source>
       <translation>精确</translation>
     </message>
@@ -121,6 +109,18 @@
     <message>
       <source>Compare</source>
       <translation>比较</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>运行</translation>
+    </message>
+    <message>
+      <source>Control</source>
+      <translation>控制</translation>
+    </message>
+    <message>
+      <source>Animation</source>
+      <translation>动画</translation>
     </message>
     <message>
       <source>Step</source>
@@ -1062,16 +1062,16 @@
       <translation>设为故障</translation>
     </message>
     <message>
-      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.</source>
-      <translation>立即让一个块（或事件）故障。先选择一个，或点击“故障”后再点击它。如果故障影响视图未打开，则会打开它。</translation>
+      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
+      <translation>立即使块（或事件）故障。先选择一个，或点击“故障”后再点击它。在故障影响视图中可用。</translation>
     </message>
     <message>
       <source>Repair</source>
       <translation>修复</translation>
     </message>
     <message>
-      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.</source>
-      <translation>立即将故障的块（或事件）恢复为 Running。先选择一个，或点击“修复”后再点击它。</translation>
+      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.</source>
+      <translation>立即将故障的块（或事件）恢复为运行中。先选择一个，或点击“修复”后再点击它。在故障影响视图中可用。</translation>
     </message>
     <message>
       <source>Prev Phase</source>
@@ -2465,7 +2465,7 @@
       <translation>条件：</translation>
     </message>
     <message>
-      <source>State:</source>
+      <source>States:</source>
       <translation>状态：</translation>
     </message>
     <message>
@@ -2483,6 +2483,10 @@
     <message>
       <source>Add</source>
       <translation>添加</translation>
+    </message>
+    <message>
+      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
+      <translation>选择一个或多个状态；条件变为真时触发，持续为真时不重复触发。</translation>
     </message>
     <message>
       <source>Edit breakpoint</source>
@@ -2505,8 +2509,8 @@
       <translation>要监视的条件</translation>
     </message>
     <message>
-      <source>State to watch</source>
-      <translation>要监视的状态</translation>
+      <source>Select one or more states to watch</source>
+      <translation>选择要监视的一个或多个状态</translation>
     </message>
     <message>
       <source>Selected targets</source>
@@ -2523,10 +2527,6 @@
     <message>
       <source>Element to add</source>
       <translation>要添加的元素</translation>
-    </message>
-    <message>
-      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
-      <translation>当条件变为真时触发；条件持续为真时不会重复触发。</translation>
     </message>
     <message>
       <source>Block</source>
@@ -2551,6 +2551,10 @@
     <message>
       <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
       <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because the block has no repair distribution. </source>
+      <translation>该块没有修复分布，因此隐藏了修复状态。</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -2607,6 +2611,10 @@
     <message>
       <source>Failed, in repair</source>
       <translation>故障，修复中</translation>
+    </message>
+    <message>
+      <source>Failed (any repair state)</source>
+      <translation>故障（任何修复状态）</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -8331,6 +8339,14 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
       <translation>继续，直到断点、调度条目/时间限制、执行结束或停止</translation>
+    </message>
+    <message>
+      <source>Continue all runs…</source>
+      <translation>继续所有运行…</translation>
+    </message>
+    <message>
+      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
+      <translation>跨所有剩余试验继续，直到断点或最后一次运行结束</translation>
     </message>
     <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>

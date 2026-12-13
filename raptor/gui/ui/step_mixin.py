@@ -688,7 +688,8 @@ class StepMixin(_Base):
         self._advance_until(max_steps=n)
 
     def _on_step_continue(self, *, max_entries: int | None = None,
-                          max_time: float | None = None):
+                          max_time: float | None = None,
+                          cross_runs: bool = False):
         """Continue: run the stepped session at full speed until any enabled
         breakpoint, an optional time/entry limit, the run ends, or Stop is
         pressed.
@@ -710,15 +711,18 @@ class StepMixin(_Base):
             if len(plan.specs) > 3:
                 target += f" +{len(plan.specs) - 3}"
         else:
-            target = ("the first limit"
-                      if max_entries is not None or max_time is not None
-                      else "the end of the run")
+            if max_entries is not None or max_time is not None:
+                target = "the first limit"
+            elif cross_runs:
+                target = "the end of all runs"
+            else:
+                target = "the end of the run"
         stop_ev = threading.Event()
         state = {
             "done": False, "error": None, "result": None,
             "t": session.time, "session": session, "stop_ev": stop_ev,
             "discard": False, "discard_message": None, "shown_t": None,
-            "target": target, "rbd": self._rbd,
+            "target": target, "rbd": self._rbd, "cross_runs": cross_runs,
             "prev": {b.id: b.op_status for b in session.blocks},
             "prev_lines": len(session.logs),
         }
@@ -749,12 +753,35 @@ class StepMixin(_Base):
         def worker():
             _suppress_cyclic_gc()
             try:
-                policy = AdvancePolicy(
-                    plan=plan, runtime=runtime, stop_event=stop_ev,
-                    max_entries=max_entries, max_time=max_time)
-                state["result"] = advance(
-                    session, policy,
-                    on_step=lambda s: state.__setitem__("t", s.time))
+                remaining = max_entries
+                total_entries = 0
+                result = None
+                while True:
+                    policy = AdvancePolicy(
+                        plan=plan, runtime=runtime, stop_event=stop_ev,
+                        max_entries=remaining, max_time=max_time)
+                    result = advance(
+                        session, policy,
+                        on_step=lambda s: state.__setitem__("t", s.time))
+                    total_entries += result.entries
+                    if result.reason != "end" or not cross_runs \
+                            or not session.has_next_run:
+                        break
+                    session.jump_to_next_run_start()
+                    for runtime_item in runtime.values():
+                        runtime_item.seeded = False
+                    plan.seed(session, runtime)
+                    state["prev"] = {
+                        b.id: b.op_status for b in session.blocks}
+                    state["prev_lines"] = len(session.logs)
+                    state["t"] = session.time
+                    if remaining is not None:
+                        remaining = max(0, remaining - result.entries)
+                        if remaining <= 0:
+                            result.reason = "entry_limit"
+                            break
+                result.entries = total_entries
+                state["result"] = result
             except Exception as e:
                 import traceback
                 traceback.print_exc()
@@ -782,6 +809,10 @@ class StepMixin(_Base):
                 f"The Continue worker could not start:\n\n{e}")
             return
         self._step_continue_timer.start()
+
+    def _on_step_continue_all(self):
+        """Continue across every remaining trial, not just this one."""
+        self._on_step_continue(cross_runs=True)
 
     def _on_step_continue_limits(self):
         """Open the optional time/entry bounds, then Continue."""

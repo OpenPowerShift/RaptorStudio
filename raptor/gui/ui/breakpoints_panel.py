@@ -201,8 +201,8 @@ class BreakpointsPanel(QWidget):
                 name, text = self._row_text(spec)
                 item = QTreeWidgetItem([
                     "", text, f"{rt.paused} / {rt.matched}"])
-                if "\n" in text:
-                    item.setSizeHint(1, QSize(0, px(46)))
+                item.setSizeHint(
+                    1, QSize(0, px(64) if "\n" in text else px(36)))
                 item.setData(0, Qt.ItemDataRole.UserRole, spec.id)
                 state = (tr("enabled") if spec.enabled else tr("disabled"))
                 item.setData(

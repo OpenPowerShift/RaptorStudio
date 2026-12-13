@@ -685,7 +685,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Fail",
-   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.\n\nUnavailable: open or create a model first."
+   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_goto_phase_action": {
    "checkable": false,
@@ -775,7 +775,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Repair",
-   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.\n\nUnavailable: open or create a model first."
+   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_status_action": {
    "checkable": false,
@@ -1741,6 +1741,16 @@
    "text": "Continue",
    "tooltip": "Continue at full speed until an enabled breakpoint fires (or the run ends)\n\nUnavailable: open or create a model first."
   },
+  "_step_continue_all_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": false,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue all runs\u2026",
+   "tooltip": "Continue across every remaining trial until a breakpoint or the end of the last run.\n\nUnavailable: open or create a model first."
+  },
   "_step_continue_limits_action": {
    "checkable": false,
    "checked": false,
@@ -2169,6 +2179,7 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
    "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
@@ -2258,7 +2269,7 @@
    "_extract_hierarchy_action": false,
    "_fev_erase_all_action": false,
    "_fev_erase_phase_action": false,
-   "_fev_fail_action": true,
+   "_fev_fail_action": false,
    "_fev_goto_phase_action": false,
    "_fev_inspector_toggle_action": false,
    "_fev_log_action": false,
@@ -2267,7 +2278,7 @@
    "_fev_log_write_action": false,
    "_fev_phase_next_action": false,
    "_fev_phase_prev_action": false,
-   "_fev_repair_action": true,
+   "_fev_repair_action": false,
    "_fev_status_action": false,
    "_fev_view_action": true,
    "_find_replace_action": true,
@@ -2360,6 +2371,7 @@
    "_step_action": true,
    "_step_change_action": true,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
    "_step_continue_limits_action": true,
    "_step_finish_action": false,
    "_step_menu_action": true,
@@ -2551,6 +2563,7 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
    "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
@@ -2952,6 +2965,81 @@
       {
        "kind": "action",
        "large": true,
+       "text": "Analytical\u2026"
+      }
+     ],
+     "title": "Exact"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
+       "text": "What If\u2026"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Recommend\u2026"
+      }
+     ],
+     "title": "What If"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Sensitivity\u2026"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Sweep\u2026"
+      }
+     ],
+     "title": "Sensitivity"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Spares\u2026"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Maintenance\u2026"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Crews\u2026"
+      }
+     ],
+     "title": "Optimise"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Compare\u2026"
+      }
+     ],
+     "title": "Compare"
+    }
+   ],
+   "title": "Analyse"
+  },
+  {
+   "groups": [
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
        "text": "Run"
       },
       {
@@ -3028,81 +3116,6 @@
     }
    ],
    "title": "Simulate"
-  },
-  {
-   "groups": [
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Analytical\u2026"
-      }
-     ],
-     "title": "Exact"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
-       "text": "What If\u2026"
-      },
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Recommend\u2026"
-      }
-     ],
-     "title": "What If"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Sensitivity\u2026"
-      },
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Sweep\u2026"
-      }
-     ],
-     "title": "Sensitivity"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Spares\u2026"
-      },
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Maintenance\u2026"
-      },
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Crews\u2026"
-      }
-     ],
-     "title": "Optimise"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Compare\u2026"
-      }
-     ],
-     "title": "Compare"
-    }
-   ],
-   "title": "Analyse"
   },
   {
    "groups": [

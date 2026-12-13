@@ -40,7 +40,8 @@ def summary_label(spec) -> str:
     names = ", ".join(labels[:3])
     if len(spec.targets) > 3:
         names += f" +{len(spec.targets) - 3}"
-    state = state_label(spec.targets[0].kind, spec.state)
+    state = " / ".join(state_label(spec.targets[0].kind, token)
+                        for token in spec.effective_states())
     if spec.mode is BreakpointMode.ENTERS:
         return tr("{names} enters {state}").format(names=names, state=state)
     if spec.mode is BreakpointMode.ANY_ENTERS:
@@ -101,6 +102,7 @@ def state_label(kind: ElementKind, token: str) -> str:
             "Standby": tr("Standby"),
             "Idle": tr("Idle"),
             "Repairing": tr("Failed, in repair"),
+            "Failed": tr("Failed (any repair state)"),
             "RepHold": tr("Repair hold"),
             "PM": tr("Maintenance"),
             "PMhold": tr("Maintenance hold"),
@@ -135,5 +137,12 @@ def state_label(kind: ElementKind, token: str) -> str:
 
 def state_pairs(kind: ElementKind) -> list[tuple[str, str]]:
     from raptor.core.debug.refs import state_labels
-    return [(state_label(kind, token), token) for _label, token
-            in state_labels(kind)]
+    pairs = [(state_label(kind, token), token) for _label, token
+             in state_labels(kind)]
+    if kind is ElementKind.BLOCK:
+        order = ("Running", "Standby", "Idle", "Repairing", "RepHold",
+                 "PM", "PMhold", "Done", "Failed")
+        by_token = {token: label for label, token in pairs}
+        return [(by_token[token], token) for token in order
+                if token in by_token]
+    return pairs

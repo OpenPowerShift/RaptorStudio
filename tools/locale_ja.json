@@ -3513,5 +3513,14 @@
   "choose a state": "状態を選択してください",
   "“enters state” applies to one element": "「状態に入る」は1つの要素にのみ適用されます",
   "a state condition needs one element kind": "状態条件には1種類の要素が必要です",
-  "Fires when the condition becomes true; it does not repeat while it stays true.": "条件が真になったときに発生し、真のままの間は繰り返し発生しません。"
+  "Fires when the condition becomes true; it does not repeat while it stays true.": "条件が真になったときに発生し、真のままの間は繰り返し発生しません。",
+  "States:": "状態：",
+  "Select one or more states; fires when the condition becomes true, not while it stays true.": "1つ以上の状態を選択してください。条件が真になったときに発生し、真のままの間は繰り返しません。",
+  "Select one or more states to watch": "監視する状態を1つ以上選択してください",
+  "Repair states are hidden because the block has no repair distribution. ": "このブロックには修理分布がないため、修理状態は非表示です。",
+  "Failed (any repair state)": "故障（修理状態のいずれか）",
+  "Continue all runs…": "すべての実行を続行…",
+  "Continue across every remaining trial until a breakpoint or the end of the last run": "残りのすべての試行を、ブレークポイントまたは最後の実行の終わりまで続行します",
+  "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障」をクリックしてから対象をクリックします。故障影響ビューで使用できます。",
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "故障したブロック（またはイベント）を今すぐ実行中に戻します。先に選択するか、「修理」をクリックしてから対象をクリックします。故障影響ビューで使用できます。"
 }

@@ -8,8 +8,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-    QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QSpinBox,
-    QVBoxLayout, QWidget,
+    QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton,
+    QSpinBox, QVBoxLayout, QWidget,
 )
 
 from raptor.core.debug.breakpoints import (
@@ -37,7 +37,8 @@ class BreakpointDialog(QDialog):
 
     def __init__(self, parent: QWidget, *, spec: BreakpointSpec | None = None,
                  targets: list[ElementRef] | None = None,
-                 all_refs: list[ElementRef] | None = None):
+                 all_refs: list[ElementRef] | None = None,
+                 repair_policy: dict[tuple[str, int], bool] | None = None):
         super().__init__(parent)
         if spec is not None:
             self.setWindowTitle("Edit breakpoint")
@@ -46,13 +47,15 @@ class BreakpointDialog(QDialog):
         self.setMinimumWidth(px(520))
         self._spec = spec
         self._all_refs = list(all_refs or [])
+        self._repair_policy = dict(repair_policy or {})
         counts = Counter(ref.label() for ref in self._all_refs)
         self._duplicate_labels = {
             label for label, count in counts.items() if count > 1}
         initial = list(targets or (spec.targets if spec is not None else ()))
         self._multi = len(initial) > 1
         self._default_state_pending = spec is None
-        self._last_state: str | None = spec.state if spec is not None else None
+        self._last_states: tuple[str, ...] = (
+            spec.effective_states() if spec is not None else ())
         lay = QVBoxLayout(self)
         self._build_form(lay, initial, spec)
 
@@ -104,10 +107,7 @@ class BreakpointDialog(QDialog):
                 max(0, self.mode_combo.findData(spec.mode.value)))
         form.addRow("When:", self.mode_combo)
 
-        self.state_combo = QComboBox()
-        self.state_combo.setEditable(False)
-        self.state_combo.setAccessibleDescription(tr("State to watch"))
-        form.addRow("State:", self.state_combo)
+        form.addRow("States:", self._build_state_box())
         self.state_hint = QLabel("")
         self.state_hint.setObjectName("SectionNote")
         self.state_hint.setWordWrap(True)
@@ -135,6 +135,17 @@ class BreakpointDialog(QDialog):
 
 
 
+
+
+    def _build_state_box(self) -> QWidget:
+        self.state_box = QWidget()
+        self.state_grid = QGridLayout(self.state_box)
+        self.state_grid.setContentsMargins(0, 0, 0, 0)
+        self.state_grid.setHorizontalSpacing(8)
+        self.state_checks: dict[str, QCheckBox] = {}
+        self.state_box.setAccessibleDescription(
+            tr("Select one or more states to watch"))
+        return self.state_box
 
     def _build_element_row(self) -> QWidget:
         self.element_row = QWidget()
@@ -205,17 +216,16 @@ class BreakpointDialog(QDialog):
         if not refs:
             return
         defaults = {
-            ElementKind.BLOCK: "Repairing",
+            ElementKind.BLOCK: "Failed",
             ElementKind.NODE: "Down",
             ElementKind.EVENT: "Failure",
             ElementKind.HIER: "Down",
         }
         token = defaults.get(refs[0].kind)
-        if not token:
-            return
-        idx = self.state_combo.findData(token)
-        if idx >= 0:
-            self.state_combo.setCurrentIndex(idx)
+        box = self.state_checks.get(token or "")
+        if box is not None:
+            box.setChecked(True)
+            self._last_states = self.selected_states()
 
     def _add_target(self, ref: ElementRef) -> None:
         if not any(t.key == ref.key for t in self._targets()):
@@ -302,17 +312,13 @@ class BreakpointDialog(QDialog):
     def _refresh_states(self) -> None:  # noqa: C901 - one form, five modes
         self._sync_mode()
         refs = self._targets()
-        current = self.state_combo.currentData()
-        if current is not None:
-            self._last_state = current
-        previous = self._last_state
+        selected = self.selected_states() or self._last_states
         mode = BreakpointMode(str(self.mode_combo.currentData()))
         state_mode = mode in (BreakpointMode.ENTERS,
                               BreakpointMode.ANY_ENTERS,
                               BreakpointMode.ANY_STATE,
                               BreakpointMode.ALL_STATE)
-        self.state_combo.setEnabled(bool(refs) and state_mode)
-        self.state_combo.clear()
+        self._clear_state_checks()
         if not refs:
             self.state_hint.setText(
                 tr("Choose an element first.") if state_mode else "")
@@ -324,7 +330,6 @@ class BreakpointDialog(QDialog):
                 "Mixed element kinds have no common state; use "
                 "“any selected element changes”."))
             self.state_hint.setVisible(True)
-            self.state_combo.setEnabled(False)
             return
         if not state_mode and mode is BreakpointMode.ANY_CHANGES:
             self.state_hint.setText(tr(
@@ -332,42 +337,86 @@ class BreakpointDialog(QDialog):
                 "first to skip them."))
             self.state_hint.setVisible(True)
             return
-        self.state_hint.clear()
-        self.state_hint.setVisible(False)
         if not state_mode:
+            self.state_hint.clear()
+            self.state_hint.setVisible(False)
             return
-        for label, token in state_pairs(next(iter(kinds))):
-            self.state_combo.addItem(label, token)
-        self.state_hint.setText(tr(
-            "Fires when the condition becomes true; it does not repeat "
-            "while it stays true."))
-        self.state_hint.setVisible(True)
-        tokens = {self.state_combo.itemData(i)
-                  for i in range(self.state_combo.count())}
-        chosen = None
-        if previous in tokens:
-            chosen = previous
-        elif self._spec is not None and self._spec.state in tokens:
-            chosen = self._spec.state
-        if chosen is not None:
-            idx = self.state_combo.findData(chosen)
-            if idx >= 0:
-                self.state_combo.setCurrentIndex(idx)
-            self._default_state_pending = False
-        elif getattr(self, "_default_state_pending", False) or refs:
-            self._default_state_pending = False
+        kind = next(iter(kinds))
+        pairs, hidden = self._state_options(kind, refs, mode, selected)
+        self._build_state_checks(pairs, selected)
+        if not self.selected_states():
             self._apply_default_state()
+        hint = tr("Select one or more states; fires when the condition "
+                  "becomes true, not while it stays true.")
+        if hidden:
+            hint = tr("Repair states are hidden because the block has no "
+                      "repair distribution. ") + hint
+        self.state_hint.setText(hint)
+        self.state_hint.setVisible(True)
+
+    def _clear_state_checks(self) -> None:
+        while self.state_grid.count():
+            item = self.state_grid.takeAt(0)
+            if item is not None:
+                widget = item.widget()
+                if widget is not None:
+                    widget.deleteLater()
+        self.state_checks = {}
+
+    def _state_options(self, kind: ElementKind, refs: list[ElementRef],
+                       mode: BreakpointMode,
+                       selected: tuple[str, ...]
+                       ) -> tuple[list[tuple[str, str]], bool]:
+        pairs = state_pairs(kind)
+        if kind is not ElementKind.BLOCK or not self._repair_policy:
+            return pairs, False
+        usable = [self._repair_policy.get(ref.key, True) for ref in refs]
+        any_repair = any(usable)
+        all_repair = all(usable)
+        if mode is BreakpointMode.ALL_STATE:
+            allowed = all_repair
+        else:
+            allowed = any_repair
+        if allowed:
+            return pairs, False
+        hidden = {"Repairing", "RepHold"}
+        return ([(label, token) for label, token in pairs
+                 if token not in hidden or token in selected], True)
+
+    def _build_state_checks(self, pairs: list[tuple[str, str]],
+                            selected: tuple[str, ...]) -> None:
+        self._clear_state_checks()
+        for index, (label, token) in enumerate(pairs):
+            box = QCheckBox(label)
+            box.setChecked(token in selected)
+            box.toggled.connect(self._state_changed)
+            self.state_grid.addWidget(box, index // 2, index % 2)
+            self.state_checks[token] = box
+        self._last_states = self.selected_states()
+
+    def _state_changed(self, _checked: bool = False) -> None:
+        self._last_states = self.selected_states()
+
+    def selected_states(self) -> tuple[str, ...]:
+        return tuple(token for token in self.state_checks
+                     if self.state_checks[token].isChecked())
+
+    def select_states(self, states: tuple[str, ...]) -> None:
+        """Check exactly `states`; used by tests and restored edits."""
+        for token, box in self.state_checks.items():
+            box.setChecked(token in states)
+        self._last_states = self.selected_states()
 
     def _accept(self) -> None:
         refs = self._targets()
         mode = BreakpointMode(str(self.mode_combo.currentData()))
-        state = (str(self.state_combo.currentData() or "")
-                 if refs else "")
+        states = self.selected_states() if refs else ()
+        state = states[0] if states else ""
         spec = BreakpointSpec(
             id=(self._spec.id if self._spec is not None else uuid4().hex),
             name=self.name_edit.text().strip(),
             enabled=self.enabled_box.isChecked(),
-            mode=mode, targets=tuple(refs), state=state,
+            mode=mode, targets=tuple(refs), state=state, states=states,
             ignore_first=self.ignore_spin.value())
         error = validate_spec(spec)
         if error:

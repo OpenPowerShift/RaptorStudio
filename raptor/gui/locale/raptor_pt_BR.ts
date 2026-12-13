@@ -16,12 +16,12 @@
       <translation>Dados</translation>
     </message>
     <message>
-      <source>Simulate</source>
-      <translation>Simular</translation>
-    </message>
-    <message>
       <source>Analyse</source>
       <translation>Analisar</translation>
+    </message>
+    <message>
+      <source>Simulate</source>
+      <translation>Simular</translation>
     </message>
     <message>
       <source>Debug</source>
@@ -91,18 +91,6 @@
       <translation>Biblioteca</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>Executar</translation>
-    </message>
-    <message>
-      <source>Control</source>
-      <translation>Controle</translation>
-    </message>
-    <message>
-      <source>Animation</source>
-      <translation>Animação</translation>
-    </message>
-    <message>
       <source>Exact</source>
       <translation>Exato</translation>
     </message>
@@ -121,6 +109,18 @@
     <message>
       <source>Compare</source>
       <translation>Comparar</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Executar</translation>
+    </message>
+    <message>
+      <source>Control</source>
+      <translation>Controle</translation>
+    </message>
+    <message>
+      <source>Animation</source>
+      <translation>Animação</translation>
     </message>
     <message>
       <source>Step</source>
@@ -1062,16 +1062,16 @@
       <translation>Falhar</translation>
     </message>
     <message>
-      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.</source>
-      <translation>Fazer um bloco (ou evento) falhar AGORA. Selecione um primeiro, ou clique em Falhar e depois nele. Abre a Visualização de efeitos de falha se ela não estiver aberta.</translation>
+      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
+      <translation>Falhar um bloco (ou evento) AGORA. Selecione um primeiro, ou clique em Falhar e depois nele. Disponível na Visualização de Efeitos de Falha.</translation>
     </message>
     <message>
       <source>Repair</source>
       <translation>Reparar</translation>
     </message>
     <message>
-      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.</source>
-      <translation>Devolver um bloco (ou evento) falho ao estado Running AGORA. Selecione um primeiro, ou clique em Reparar e depois nele.</translation>
+      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.</source>
+      <translation>Recolocar um bloco (ou evento) falhado em Executando AGORA. Selecione um primeiro, ou clique em Reparar e depois nele. Disponível na Visualização de Efeitos de Falha.</translation>
     </message>
     <message>
       <source>Prev Phase</source>
@@ -2465,8 +2465,8 @@
       <translation>Quando:</translation>
     </message>
     <message>
-      <source>State:</source>
-      <translation>Estado:</translation>
+      <source>States:</source>
+      <translation>Estados:</translation>
     </message>
     <message>
       <source>Skip the first N matches; later matches still stop</source>
@@ -2483,6 +2483,10 @@
     <message>
       <source>Add</source>
       <translation>Adicionar</translation>
+    </message>
+    <message>
+      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
+      <translation>Selecione um ou mais estados; dispara quando a condição se torna verdadeira, não enquanto permanece verdadeira.</translation>
     </message>
     <message>
       <source>Edit breakpoint</source>
@@ -2505,8 +2509,8 @@
       <translation>Condição a observar</translation>
     </message>
     <message>
-      <source>State to watch</source>
-      <translation>Estado a observar</translation>
+      <source>Select one or more states to watch</source>
+      <translation>Selecione um ou mais estados a observar</translation>
     </message>
     <message>
       <source>Selected targets</source>
@@ -2523,10 +2527,6 @@
     <message>
       <source>Element to add</source>
       <translation>Elemento a adicionar</translation>
-    </message>
-    <message>
-      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
-      <translation>Dispara quando a condição se torna verdadeira; não se repete enquanto continuar verdadeira.</translation>
     </message>
     <message>
       <source>Block</source>
@@ -2551,6 +2551,10 @@
     <message>
       <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
       <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because the block has no repair distribution. </source>
+      <translation>Os estados de reparo ficam ocultos porque o bloco não tem distribuição de reparo. </translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -2607,6 +2611,10 @@
     <message>
       <source>Failed, in repair</source>
       <translation>Falhou, em reparo</translation>
+    </message>
+    <message>
+      <source>Failed (any repair state)</source>
+      <translation>Falhou (qualquer estado de reparo)</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -8333,6 +8341,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
       <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo, o fim da execução ou Parar</translation>
+    </message>
+    <message>
+      <source>Continue all runs…</source>
+      <translation>Continuar todas as execuções…</translation>
+    </message>
+    <message>
+      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
+      <translation>Continuar em todos os ensaios restantes até um ponto de interrupção ou o fim da última execução</translation>
     </message>
     <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>

@@ -3529,5 +3529,14 @@
   "choose a state": "请选择一个状态",
   "“enters state” applies to one element": "“进入状态”仅适用于一个元素",
   "a state condition needs one element kind": "状态条件需要一种元素类型",
-  "Fires when the condition becomes true; it does not repeat while it stays true.": "当条件变为真时触发；条件持续为真时不会重复触发。"
+  "Fires when the condition becomes true; it does not repeat while it stays true.": "当条件变为真时触发；条件持续为真时不会重复触发。",
+  "States:": "状态：",
+  "Select one or more states; fires when the condition becomes true, not while it stays true.": "选择一个或多个状态；条件变为真时触发，持续为真时不重复触发。",
+  "Select one or more states to watch": "选择要监视的一个或多个状态",
+  "Repair states are hidden because the block has no repair distribution. ": "该块没有修复分布，因此隐藏了修复状态。",
+  "Failed (any repair state)": "故障（任何修复状态）",
+  "Continue all runs…": "继续所有运行…",
+  "Continue across every remaining trial until a breakpoint or the end of the last run": "跨所有剩余试验继续，直到断点或最后一次运行结束",
+  "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "立即使块（或事件）故障。先选择一个，或点击“故障”后再点击它。在故障影响视图中可用。",
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "立即将故障的块（或事件）恢复为运行中。先选择一个，或点击“修复”后再点击它。在故障影响视图中可用。"
 }

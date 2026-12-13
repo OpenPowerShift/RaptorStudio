@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
-from raptor.core.debug.refs import ElementRef, canonical_state
+from raptor.core.debug.refs import ElementKind, ElementRef, canonical_state
 
 
 class BreakpointMode(StrEnum):
@@ -39,6 +39,7 @@ class BreakpointSpec:
     mode: BreakpointMode = BreakpointMode.ENTERS
     targets: tuple[ElementRef, ...] = ()
     state: str = ""
+    states: tuple[str, ...] = ()
     ignore_first: int = 0
     issue: str = ""                 # transient: missing/replaced ref, not saved
     missing_keys: set[tuple[str, int]] = field(
@@ -47,6 +48,18 @@ class BreakpointSpec:
     def __post_init__(self) -> None:
         if not isinstance(self.mode, BreakpointMode):
             self.mode = BreakpointMode(str(self.mode))
+        if self.states:
+            self.states = tuple(self.states)
+            if not self.state:
+                self.state = self.states[0]
+        elif self.state:
+            self.states = (self.state,)
+
+    def effective_states(self) -> tuple[str, ...]:
+        """All states this condition accepts; `state` is the first."""
+        if self.states:
+            return self.states
+        return (self.state,) if self.state else ()
 
     def summary(self) -> str:
         if not self.targets:
@@ -54,14 +67,15 @@ class BreakpointSpec:
         names = ", ".join(t.label() for t in self.targets[:3])
         if len(self.targets) > 3:
             names += f" +{len(self.targets) - 3}"
+        state = " / ".join(self.effective_states())
         if self.mode is BreakpointMode.ENTERS:
-            return f"{names} enters {self.state}"
+            return f"{names} enters {state}"
         if self.mode is BreakpointMode.ANY_ENTERS:
-            return f"any of {names} enters {self.state}"
+            return f"any of {names} enters {state}"
         if self.mode is BreakpointMode.ANY_STATE:
-            return f"any of {names} is {self.state}"
+            return f"any of {names} is {state}"
         if self.mode is BreakpointMode.ALL_STATE:
-            return f"all of {names} are {self.state}"
+            return f"all of {names} are {state}"
         if self.mode is BreakpointMode.ANY_CHANGES:
             return f"{names} changes state"
         return f"{names} {MODE_LABELS[self.mode]}"
@@ -73,14 +87,15 @@ class BreakpointSpec:
             base = self.targets[0].label()
             if len(self.targets) > 1:
                 base = f"{base} +{len(self.targets) - 1}"
-            if self.state:
+            state = " / ".join(self.effective_states())
+            if state:
                 if self.mode in (BreakpointMode.ENTERS,
                                  BreakpointMode.ANY_ENTERS):
-                    return f"{base} enters {self.state}"
+                    return f"{base} enters {state}"
                 if self.mode is BreakpointMode.ANY_STATE:
-                    return f"{base} is {self.state}"
+                    return f"{base} is {state}"
                 if self.mode is BreakpointMode.ALL_STATE:
-                    return f"{base} are {self.state}"
+                    return f"{base} are {state}"
             return f"{base} changes"
         return "Breakpoint"
 
@@ -168,8 +183,8 @@ class BreakpointPlan:
         if spec.mode is BreakpointMode.ENTERS:
             ref = spec.targets[0]
             key = ref.key
-            if current.get(key) == spec.state \
-                    and previous.get(key) != spec.state:
+            if self._state_matches(spec, current.get(key)) \
+                    and not self._state_matches(spec, previous.get(key)):
                 return [BreakpointMatch(
                     ref, previous.get(key), current.get(key))]
             return []
@@ -182,8 +197,8 @@ class BreakpointPlan:
             return [BreakpointMatch(ref, previous.get(ref.key),
                                     current.get(ref.key))
                     for ref in spec.targets
-                    if previous.get(ref.key) != spec.state
-                    and current.get(ref.key) == spec.state]
+                    if not self._state_matches(spec, previous.get(ref.key))
+                    and self._state_matches(spec, current.get(ref.key))]
         now = self._state_condition(spec, current)
         edge = now and not rt.last_true
         rt.last_true = now
@@ -192,15 +207,29 @@ class BreakpointPlan:
         return [BreakpointMatch(ref, previous.get(ref.key),
                                 current.get(ref.key))
                 for ref in spec.targets
-                if current.get(ref.key) == spec.state]
+                if self._state_matches(spec, current.get(ref.key))]
 
     @staticmethod
-    def _state_condition(spec: BreakpointSpec, states: dict) -> bool:
+    def _state_matches(spec: BreakpointSpec, value: str | None) -> bool:
+        if value is None:
+            return False
+        for state in spec.effective_states():
+            if state == "Failed" and spec.targets \
+                    and spec.targets[0].kind is ElementKind.BLOCK:
+                if value in ("Done", "Repairing", "RepHold"):
+                    return True
+            elif value == state:
+                return True
+        return False
+
+    @classmethod
+    def _state_condition(cls, spec: BreakpointSpec, states: dict) -> bool:
         values = [states.get(ref.key) for ref in spec.targets]
         if spec.mode is BreakpointMode.ANY_STATE:
-            return any(value == spec.state for value in values)
+            return any(cls._state_matches(spec, value) for value in values)
         if spec.mode is BreakpointMode.ALL_STATE:
-            return bool(values) and all(value == spec.state for value in values)
+            return bool(values) and all(
+                cls._state_matches(spec, value) for value in values)
         return False
 
 
@@ -214,7 +243,7 @@ def runtime_for(plan: BreakpointPlan) -> dict[str, BreakpointRuntime]:
     return {spec.id: BreakpointRuntime() for spec in plan.specs}
 
 
-def validate_spec(spec: BreakpointSpec) -> str | None:
+def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901
     """Return a human-readable validation error, or None."""
     if spec.issue:
         return spec.issue
@@ -224,10 +253,12 @@ def validate_spec(spec: BreakpointSpec) -> str | None:
         return "“enters state” applies to one element"
     if spec.mode in (BreakpointMode.ENTERS, BreakpointMode.ANY_ENTERS,
                      BreakpointMode.ANY_STATE, BreakpointMode.ALL_STATE):
-        if not spec.state:
+        states = spec.effective_states()
+        if not states:
             return "choose a state"
         try:
-            canonical_state(spec.targets[0].kind, spec.state)
+            for state in states:
+                canonical_state(spec.targets[0].kind, state)
         except ValueError as exc:
             return str(exc)
     if spec.mode in (BreakpointMode.ANY_ENTERS, BreakpointMode.ANY_STATE,
@@ -243,13 +274,18 @@ def validate_spec(spec: BreakpointSpec) -> str | None:
 def cleaned_spec(spec: BreakpointSpec) -> BreakpointSpec:
     """Canonicalise state tokens and drop empty targets before saving."""
     targets = tuple(spec.targets)
-    state = spec.state
-    if state and targets:
-        try:
-            state = canonical_state(targets[0].kind, state)
-        except ValueError:
-            pass
+    states: list[str] = []
+    for state in spec.effective_states():
+        if state and targets:
+            try:
+                state = canonical_state(targets[0].kind, state)
+            except ValueError:
+                pass
+        if state and state not in states:
+            states.append(state)
+    state = states[0] if states else ""
     return BreakpointSpec(
         id=spec.id, name=spec.name.strip(), enabled=spec.enabled,
         mode=spec.mode, targets=targets, state=state,
+        states=tuple(states),
         ignore_first=max(0, int(spec.ignore_first)), issue=spec.issue)

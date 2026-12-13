@@ -251,6 +251,8 @@ def build_schema() -> dict[str, Any]:
                                               "any_enters", "any_state",
                                               "all_state"]},
                             "state": {"type": "string"},
+                            "states": {"type": "array", "items": {
+                                "type": "string"}},
                             "ignore_first": {"type": "integer",
                                              "minimum": 0},
                             "targets": {"type": "array", "items": {

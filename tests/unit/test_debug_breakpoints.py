@@ -257,3 +257,18 @@ def test_a_malformed_target_entry_is_skipped_not_fatal():
         "targets": ["not a ref"]}]})
     assert active is True
     assert specs and specs[0].targets == ()
+
+
+def test_failed_matches_done_repairing_and_rep_hold():
+    a, b, c = _Block(1, "A"), _Block(2, "B"), _Block(3, "C")
+    session = _Session(_Model(blocks_by_id={1: a, 2: b, 3: c}))
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(_block_ref(),),
+        state="Failed")
+    plan = BreakpointPlan.from_specs([spec])
+    for state in (BlockStatus.DONE, BlockStatus.REPAIRING,
+                  BlockStatus.REP_HOLD):
+        hits = plan.evaluate(
+            session, {("block", 1): "Running"}, {("block", 1): state.value},
+            runtime_for(plan))
+        assert hits, state

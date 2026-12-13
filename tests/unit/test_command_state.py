@@ -105,8 +105,7 @@ def win(qapp):
 STEP_FAMILY = ("_step_action", "_step_continue_action",
                "_step_next_time_action", "_step_finish_action",
                "_step_multi_action", "_run_to_action",
-               "_terminate_action", "_restart_step_action",
-               "_fev_fail_action", "_fev_repair_action")
+               "_terminate_action", "_restart_step_action")
 #: They end or restart a stepped session, so they need one open.
 SESSION_ONLY = ("_step_finish_action", "_terminate_action",
                 "_restart_step_action")
@@ -134,7 +133,8 @@ def test_idle_valid_model(win):
                             "_jump_action").values())
     # Failure Effects View's own commands need the view open.
     assert win._fev_view_action.isEnabled()
-    assert not any(_enabled(win, "_fev_status_action", "_fev_erase_all_action",
+    assert not any(_enabled(win, "_fev_fail_action", "_fev_repair_action",
+                            "_fev_status_action", "_fev_erase_all_action",
                             "_fev_phase_next_action").values())
     assert not win._fev_log_btn.isEnabled()
 
@@ -166,6 +166,16 @@ def test_continue_with_limits_is_available_without_a_breakpoint(win):
     win._refresh_commands()
     assert not win._step_continue_action.isEnabled()
     assert win._step_continue_limits_action.isEnabled()
+
+
+def test_fail_and_repair_need_failure_effects_view(win):
+    win._commands.refresh(AppState(model_open=True, has_file=True, valid=True,
+                                    fev_active=True))
+    assert win._fev_fail_action.isEnabled()
+    assert win._fev_repair_action.isEnabled()
+    win._refresh_commands()
+    assert not win._fev_fail_action.isEnabled()
+    assert not win._fev_repair_action.isEnabled()
 
 
 def test_commands_disabled_during_continue_say_to_select_stop(win):

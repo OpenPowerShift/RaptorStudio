@@ -163,43 +163,6 @@ current value).
 |Import Library |Add a block template from a library file, or update same-named blocks' failure/repair data |
 |===
 
-[[ui-simulate-tab]]
-=== Simulate tab
-
-[[ui-simulate-run]]
-==== Run
-
-[cols="2,4,1",options="header"]
-|===
-|Control |What it does |Shortcut / value
-|Run |Run the simulation (F5): at full speed on the cores shown beside it, or animated on one core when Animate is on |F5
-|Animate |Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model. |
-|Run Settings… |Open the Run panel — the single editor for trials, termination, analyses and recording |
-|Trials to Precision… |How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run. |
-|Trials |Trials the next run will use. Edit them in the Run panel (Simulate ▸ Run Settings), which owns every run setting. |number, now 1
-|Cores for full-speed runs |A full-speed run splits its trials across this many cores (by default, every core this machine has). Sweep and Compare use them too. Any number from 2 up gives the same results; one core gives a different random sequence: statistically the same answer but not bit-identical. |number, every core by default
-|===
-
-[[ui-simulate-control]]
-==== Control
-
-[cols="2,4,1",options="header"]
-|===
-|Control |What it does |Shortcut / value
-|Pause |Pause or resume the run (F9; Esc also pauses, Esc again stops) |F9
-|Stop |Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event |
-|Jump |While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one |
-|===
-
-[[ui-simulate-animation]]
-==== Animation
-
-[cols="2,4,1",options="header"]
-|===
-|Control |What it does |Shortcut / value
-|Speed |How fast an animated run is drawn. Applies only while Animate is on |
-|===
-
 [[ui-analyse-tab]]
 === Analyse tab
 
@@ -252,6 +215,43 @@ current value).
 |Compare… |Run several models -- this one and others from disk -- with the same number of trials and compare their results, best in bold. Full speed, on the cores in the Cores box. Runs on copies: nothing is changed. |
 |===
 
+[[ui-simulate-tab]]
+=== Simulate tab
+
+[[ui-simulate-run]]
+==== Run
+
+[cols="2,4,1",options="header"]
+|===
+|Control |What it does |Shortcut / value
+|Run |Run the simulation (F5): at full speed on the cores shown beside it, or animated on one core when Animate is on |F5
+|Animate |Animate: a clean run you can watch -- on one core, the diagram re-coloured as each event happens and the event log streamed into the Results panel. Off: full speed on several cores (the Cores box). Remembered between sessions; not part of the model. |
+|Run Settings… |Open the Run panel — the single editor for trials, termination, analyses and recording |
+|Trials to Precision… |How many trials the answer needs: runs a copy in growing batches until the confidence interval is within a stated precision (for availability, of the unavailability), then sets the trials for the next Run. |
+|Trials |Trials the next run will use. Edit them in the Run panel (Simulate ▸ Run Settings), which owns every run setting. |number, now 1
+|Cores for full-speed runs |A full-speed run splits its trials across this many cores (by default, every core this machine has). Sweep and Compare use them too. Any number from 2 up gives the same results; one core gives a different random sequence: statistically the same answer but not bit-identical. |number, every core by default
+|===
+
+[[ui-simulate-control]]
+==== Control
+
+[cols="2,4,1",options="header"]
+|===
+|Control |What it does |Shortcut / value
+|Pause |Pause or resume the run (F9; Esc also pauses, Esc again stops) |F9
+|Stop |Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event |
+|Jump |While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one |
+|===
+
+[[ui-simulate-animation]]
+==== Animation
+
+[cols="2,4,1",options="header"]
+|===
+|Control |What it does |Shortcut / value
+|Speed |How fast an animated run is drawn. Applies only while Animate is on |
+|===
+
 [[ui-debug-tab]]
 === Debug tab
 
@@ -290,8 +290,8 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Failure Effects |Failure Effects View: fail and repair blocks by clicking them and see what happens to the system, with nothing simulated. Click again to leave. |
-|Fail |Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open. |
-|Repair |Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. |
+|Fail |Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View. |
+|Repair |Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View. |
 |Status |Display Failure Effects: the failed components, the induced failures, the down and degraded nodes and the system status |
 |Clear Failures |Small eraser: repair every failed or PM block and every failed event, and stay in this phase. A block that is Idle stays Idle. |
 |Reset All |Large eraser: everything operating again, back to phase 1. |

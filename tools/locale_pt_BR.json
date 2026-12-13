@@ -3785,5 +3785,14 @@
   "choose a state": "escolha um estado",
   "“enters state” applies to one element": "“entra em um estado” se aplica a um elemento",
   "a state condition needs one element kind": "uma condição de estado precisa de um tipo de elemento",
-  "Fires when the condition becomes true; it does not repeat while it stays true.": "Dispara quando a condição se torna verdadeira; não se repete enquanto continuar verdadeira."
+  "Fires when the condition becomes true; it does not repeat while it stays true.": "Dispara quando a condição se torna verdadeira; não se repete enquanto continuar verdadeira.",
+  "States:": "Estados:",
+  "Select one or more states; fires when the condition becomes true, not while it stays true.": "Selecione um ou mais estados; dispara quando a condição se torna verdadeira, não enquanto permanece verdadeira.",
+  "Select one or more states to watch": "Selecione um ou mais estados a observar",
+  "Repair states are hidden because the block has no repair distribution. ": "Os estados de reparo ficam ocultos porque o bloco não tem distribuição de reparo. ",
+  "Failed (any repair state)": "Falhou (qualquer estado de reparo)",
+  "Continue all runs…": "Continuar todas as execuções…",
+  "Continue across every remaining trial until a breakpoint or the end of the last run": "Continuar em todos os ensaios restantes até um ponto de interrupção ou o fim da última execução",
+  "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "Falhar um bloco (ou evento) AGORA. Selecione um primeiro, ou clique em Falhar e depois nele. Disponível na Visualização de Efeitos de Falha.",
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "Recolocar um bloco (ou evento) falhado em Executando AGORA. Selecione um primeiro, ou clique em Reparar e depois nele. Disponível na Visualização de Efeitos de Falha."
 }

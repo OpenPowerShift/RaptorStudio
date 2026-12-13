@@ -93,7 +93,7 @@ def test_the_empty_list_has_one_heading_per_area_in_ribbon_order(
         else:
             grouped[headings[-1]].append(item)
     assert headings == [
-        "File", "Model", "Arrange", "Data", "Simulate", "Analyse", "Debug",
+        "File", "Model", "Arrange", "Data", "Analyse", "Simulate", "Debug",
         "Results", "View", "Help", "On this canvas"]
 
 

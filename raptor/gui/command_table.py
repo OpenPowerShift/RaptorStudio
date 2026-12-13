@@ -1179,20 +1179,21 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Fail",
         icon="fail_icon:stop",
         tooltip=(
-            "Fail a block (or an event) NOW. Select one first, or click Fail then "
-            "click it. Opens Failure Effects View if it is not open."),
+            "Fail a block (or an event) NOW. Select one first, or click Fail "
+            "then click it. Available in Failure Effects View."),
         handler="_on_fev_fail",
-        enabled_when="can_fev"),
+        enabled_when="fev_active"),
     CommandSpec(
         id="analyse.fev_repair",
         attr="_fev_repair_action",
         text="Repair",
         icon="wrench_icon:go",
         tooltip=(
-            "Put a failed block (or event) back to Running NOW. Select one first, or "
-            "click Repair then click it."),
+            "Put a failed block (or event) back to Running NOW. Select one "
+            "first, or click Repair then click it. Available in Failure "
+            "Effects View."),
         handler="_on_fev_repair",
-        enabled_when="can_fev"),
+        enabled_when="fev_active"),
     CommandSpec(
         id="analyse.fev_phase_prev",
         attr="_fev_phase_prev_action",
@@ -1820,17 +1821,6 @@ LAYOUT: tuple[Page, ...] = (
                            Btn("home.health", True)), priority=2),
        Group("Library", (Btn("data.export_library"),
                          Btn("data.import_library")), priority=1)),
-    _p("Simulate", "_simulate_page_index",
-       # Run and Animate side by side: Animate is the run mode (one core,
-       # watched); off, Run uses the cores shown right beside it.
-       Group("Run", (Btn("sim.run", True), Btn("sim.live_sim", True),
-                     Custom("_build_trials_box"), Custom("_build_cores_box"),
-                     Btn("sim.run_settings"), Btn("sim.precision"))),
-       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run"),
-                         Btn("sim.jump")), priority=4),
-       # Analyses are run settings and live in the Run panel's Analysis
-       # box. No second set of toggles on the ribbon.
-       Group("Animation", (Custom("_build_speed_controls"),), priority=1)),
     # Many runs at once, each answering a question about the model: what a
     # change would do, which inputs matter, what to hold and how often to
     # maintain, and how it compares with other models. All run on copies.
@@ -1846,6 +1836,17 @@ LAYOUT: tuple[Page, ...] = (
                           Btn("analyse.optimise_pm", True),
                           Btn("analyse.optimise_crews", True)), priority=2),
        Group("Compare", (Btn("sim.compare", True),), priority=1)),
+    _p("Simulate", "_simulate_page_index",
+       # Run and Animate side by side: Animate is the run mode (one core,
+       # watched); off, Run uses the cores shown right beside it.
+       Group("Run", (Btn("sim.run", True), Btn("sim.live_sim", True),
+                     Custom("_build_trials_box"), Custom("_build_cores_box"),
+                     Btn("sim.run_settings"), Btn("sim.precision"))),
+       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run"),
+                         Btn("sim.jump")), priority=4),
+       # Analyses are run settings and live in the Run panel's Analysis
+       # box. No second set of toggles on the ribbon.
+       Group("Animation", (Custom("_build_speed_controls"),), priority=1)),
     # Stepping and what-if failures are one activity -- pause, fail a block,
     # step on, repair it -- so they share a tab instead of making the user
     # cross between two. (Raptor 7 keeps its Failure Effects view a

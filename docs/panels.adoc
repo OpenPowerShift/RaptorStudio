@@ -544,7 +544,8 @@ breakpoints and keeps them in the model, including disabled definitions.
 |Control |What it does
 
 |Breakpoints active |Turns every breakpoint off or on without losing the
-individual check marks. Saved with the model.
+individual check marks. Saved with the model. With it off, Continue runs
+to the end of the current trial.
 |Breakpoint row |The *Enabled* check box turns one breakpoint on or off; the
 text names it and the state condition it watches. A missing element is
 marked in red and cannot stop a run.

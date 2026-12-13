@@ -109,8 +109,7 @@ def test_dialog_builds_a_single_enters_spec(win, qapp):
     dlg._refresh_states()
     dlg.mode_combo.setCurrentIndex(
         dlg.mode_combo.findData(BreakpointMode.ENTERS))
-    dlg.state_combo.setCurrentIndex(
-        dlg.state_combo.findData("Repairing"))
+    dlg.select_states(("Repairing",))
     dlg._accept()
     spec = dlg.result_spec()
     assert spec is not None
@@ -155,8 +154,8 @@ def test_multi_target_dialog_defaults_to_any_enters(win):
     dlg = BreakpointDialog(win, targets=refs, all_refs=win._all_element_refs())
     assert BreakpointMode(str(dlg.mode_combo.currentData())) is \
         BreakpointMode.ANY_ENTERS
-    assert dlg.state_combo.isEnabled()
-    dlg.state_combo.setCurrentIndex(dlg.state_combo.findData("Repairing"))
+    assert "Repairing" in dlg.state_checks
+    dlg.select_states(("Repairing",))
     dlg._accept()
     spec = dlg.result_spec()
     assert spec is not None and len(spec.targets) == 2
@@ -248,6 +247,7 @@ def test_an_unnamed_breakpoint_keeps_deriving_its_name(win):
     win._load_breakpoints_from_model()
     assert win._breakpoints_specs[0].name == ""
     win._breakpoints_specs[0].state = "Done"
+    win._breakpoints_specs[0].states = ("Done",)
     assert win._breakpoints_specs[0].default_name().endswith("enters Done")
 
 
@@ -313,7 +313,8 @@ def test_state_labels_use_the_canvas_vocabulary_for_every_kind():
 class _FakeDialog:
     DialogCode = __import__("PySide6.QtWidgets", fromlist=["QDialog"]).QDialog.DialogCode
 
-    def __init__(self, _parent, *, spec=None, targets=None, all_refs=None):
+    def __init__(self, _parent, *, spec=None, targets=None, all_refs=None,
+                 repair_policy=None):
         source = (spec.targets[0] if spec is not None and spec.targets
                   else (targets or [None])[0])
         self._result = BreakpointSpec(
@@ -415,7 +416,7 @@ def test_a_mixed_selection_uses_any_change_and_explains_state(win):
     dlg = BreakpointDialog(win, targets=refs, all_refs=win._all_element_refs())
     assert BreakpointMode(str(dlg.mode_combo.currentData())) is \
         BreakpointMode.ANY_CHANGES
-    assert not dlg.state_combo.isEnabled()
+    assert not dlg.state_checks
     assert dlg.state_hint.isVisibleTo(dlg)
     assert "common state" in dlg.state_hint.text()
 
@@ -438,7 +439,7 @@ def test_choosing_a_block_sets_the_usual_default_state(win):
                  if dlg.element_combo.itemData(i) is not None
                  and dlg.element_combo.itemData(i).key == ref.key)
     dlg.element_combo.setCurrentIndex(index)
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
 
 
 def test_a_group_stop_names_the_member_that_matched(win):
@@ -497,16 +498,16 @@ def test_changing_mode_keeps_the_chosen_state(win):
                  if dlg.element_combo.itemData(i) is not None
                  and dlg.element_combo.itemData(i).key == ref.key)
     dlg.element_combo.setCurrentIndex(index)
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
     dlg.mode_combo.setCurrentIndex(
         dlg.mode_combo.findData(BreakpointMode.ANY_ENTERS.value))
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
     dlg.mode_combo.setCurrentIndex(
         dlg.mode_combo.findData(BreakpointMode.ENTERS.value))
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
     dlg._accept()
     spec = dlg.result_spec()
-    assert spec is not None and spec.state == "Repairing"
+    assert spec is not None and spec.state == "Failed"
 
 
 def test_use_several_keeps_the_chosen_state(win):
@@ -516,9 +517,9 @@ def test_use_several_keeps_the_chosen_state(win):
                  if dlg.element_combo.itemData(i) is not None
                  and dlg.element_combo.itemData(i).key == ref.key)
     dlg.element_combo.setCurrentIndex(index)
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
     dlg._switch_to_multi()
-    assert dlg.state_combo.currentData() == "Repairing"
+    assert dlg.selected_states() == ("Failed",)
 
 
 def test_a_reused_id_does_not_silently_retarget(win):
@@ -559,3 +560,45 @@ def test_duplicate_target_labels_are_disambiguated_in_the_row(win):
                           state="Repairing")
     text = summary_label(spec)
     assert f"[{a.id}]" in text and f"[{b.id}]" in text
+
+
+def test_no_repair_blocks_hide_repair_states(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    policy = {(ElementKind.BLOCK, ref.id): False}
+    dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
+                           repair_policy=policy)
+    assert "Failed" in dlg.state_checks
+    assert "Done" in dlg.state_checks
+    assert "Repairing" not in dlg.state_checks
+    assert "RepHold" not in dlg.state_checks
+    assert "repair distribution" in dlg.state_hint.text()
+
+
+def test_repairable_blocks_keep_repair_states(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    policy = {(ElementKind.BLOCK, ref.id): True}
+    dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
+                           repair_policy=policy)
+    assert "Repairing" in dlg.state_checks
+    assert "RepHold" in dlg.state_checks
+
+
+def test_several_states_can_be_selected(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs())
+    dlg.select_states(("Repairing", "RepHold", "Done"))
+    dlg._accept()
+    spec = dlg.result_spec()
+    assert spec is not None
+    assert spec.effective_states() == ("Repairing", "RepHold", "Done")
+
+
+def test_continue_all_runs_action_exists(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    assert win._step_continue_all_action.text().startswith("Continue all runs")
+    assert win._step_continue_all_action.isEnabled()

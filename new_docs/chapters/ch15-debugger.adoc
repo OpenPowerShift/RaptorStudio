@@ -102,8 +102,8 @@ time** are in the **More Steps** menu):
 * **Breakpoints…** — open the Breakpoints dock, create one or more named
   conditions, and choose when each fires: an element enters a state, any
   selected element changes, or any/all selected elements are in a state.
-  The classic "this block fails" breakpoint is an *enters Repairing*
-  condition. With a logistic delay the failure is logged earlier as
+  The classic "this block fails" breakpoint is an *enters Failed (any
+  repair state)* condition. With a logistic delay the failure is logged earlier as
   *Repair hold*, and *Repairing* is when repair starts. Breakpoints are
   saved in the model; *Breakpoints active* turns the set off without losing
   the definitions.

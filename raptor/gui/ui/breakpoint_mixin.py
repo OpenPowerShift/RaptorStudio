@@ -64,6 +64,21 @@ class BreakpointMixin(_Base):
         self._breakpoints_loading = False
         self._debug_dirty = False
 
+    def _block_repair_policy(self) -> dict[tuple[str, int], bool]:
+        """Block refs that have a repair path (RDist/repair_dist is not None)."""
+        rbd = getattr(self, "_rbd", None)
+        section = (rbd.sections.get("BLOCK_DATA") if rbd is not None else None)
+        out: dict[tuple[str, int], bool] = {}
+        for row in (section.rows if section else []):
+            try:
+                bid = int(float(row.get("ID", 0) or 0))
+                dist = int(float(row.get("RDist",
+                                         row.get("repair_dist", 0)) or 0))
+            except (TypeError, ValueError):
+                continue
+            out[(ElementKind.BLOCK.value, bid)] = dist != 18
+        return out
+
     def _show_breakpoints_dock(self, *, focus: bool = True) -> None:
         if getattr(self, "_breakpoints_dock", None) is None:
             return
@@ -309,7 +324,8 @@ class BreakpointMixin(_Base):
             return
         from raptor.gui.ui.modality import exec_dialog
         dlg = BreakpointDialog(
-            self, targets=targets, all_refs=self._all_element_refs())
+            self, targets=targets, all_refs=self._all_element_refs(),
+            repair_policy=self._block_repair_policy())
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         spec = dlg.result_spec()
@@ -344,9 +360,10 @@ class BreakpointMixin(_Base):
                 "from the current model.")
             return
         from raptor.gui.ui.modality import exec_dialog
-        dlg = BreakpointDialog(self, spec=spec,
-                               targets=list(spec.targets),
-                               all_refs=self._all_element_refs())
+        dlg = BreakpointDialog(
+            self, spec=spec, targets=list(spec.targets),
+            all_refs=self._all_element_refs(),
+            repair_policy=self._block_repair_policy())
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         new = dlg.result_spec()

@@ -2452,6 +2452,12 @@
        "state": {
         "type": "string"
        },
+       "states": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
        "ignore_first": {
         "type": "integer",
         "minimum": 0

@@ -38,6 +38,7 @@ def to_dict(specs: Any, *, active: bool = True) -> dict:
             "enabled": bool(clean.enabled),
             "mode": clean.mode.value,
             "state": clean.state,
+            "states": list(clean.effective_states()),
             "ignore_first": int(clean.ignore_first),
             "targets": [_ref_dict(r) for r in clean.targets],
         })
@@ -77,12 +78,16 @@ def from_dict(raw: Any) -> tuple[list[BreakpointSpec], bool]:
         if not bid or bid in seen_ids:
             bid = uuid4().hex
         seen_ids.add(bid)
+        states = tuple(str(s) for s in item.get("states") or () if str(s))
+        if not states and item.get("state"):
+            states = (str(item["state"]),)
         specs.append(BreakpointSpec(
             id=bid,
             name=str(item.get("name") or ""),
             enabled=bool(item.get("enabled", True)),
             mode=mode, targets=targets,
-            state=str(item.get("state") or ""),
+            state=states[0] if states else "",
+            states=states,
             ignore_first=ignore_first))
     return specs, active
 

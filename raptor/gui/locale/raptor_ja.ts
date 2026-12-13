@@ -16,12 +16,12 @@
       <translation>データ</translation>
     </message>
     <message>
-      <source>Simulate</source>
-      <translation>シミュレーション</translation>
-    </message>
-    <message>
       <source>Analyse</source>
       <translation>分析</translation>
+    </message>
+    <message>
+      <source>Simulate</source>
+      <translation>シミュレーション</translation>
     </message>
     <message>
       <source>Debug</source>
@@ -91,18 +91,6 @@
       <translation>ライブラリ</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>実行</translation>
-    </message>
-    <message>
-      <source>Control</source>
-      <translation>制御</translation>
-    </message>
-    <message>
-      <source>Animation</source>
-      <translation>アニメーション</translation>
-    </message>
-    <message>
       <source>Exact</source>
       <translation>厳密</translation>
     </message>
@@ -121,6 +109,18 @@
     <message>
       <source>Compare</source>
       <translation>比較</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Control</source>
+      <translation>制御</translation>
+    </message>
+    <message>
+      <source>Animation</source>
+      <translation>アニメーション</translation>
     </message>
     <message>
       <source>Step</source>
@@ -1062,16 +1062,16 @@
       <translation>故障させる</translation>
     </message>
     <message>
-      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.</source>
-      <translation>ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障させる」をクリックしてから対象をクリックします。故障影響ビューが開いていない場合は開きます。</translation>
+      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
+      <translation>ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
     <message>
       <source>Repair</source>
       <translation>修復</translation>
     </message>
     <message>
-      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.</source>
-      <translation>故障したブロック（またはイベント）を今すぐ Running に戻します。先に選択するか、「修復」をクリックしてから対象をクリックします。</translation>
+      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.</source>
+      <translation>故障したブロック（またはイベント）を今すぐ実行中に戻します。先に選択するか、「修理」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
     <message>
       <source>Prev Phase</source>
@@ -2465,8 +2465,8 @@
       <translation>条件:</translation>
     </message>
     <message>
-      <source>State:</source>
-      <translation>状態:</translation>
+      <source>States:</source>
+      <translation>状態：</translation>
     </message>
     <message>
       <source>Skip the first N matches; later matches still stop</source>
@@ -2483,6 +2483,10 @@
     <message>
       <source>Add</source>
       <translation>追加</translation>
+    </message>
+    <message>
+      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
+      <translation>1つ以上の状態を選択してください。条件が真になったときに発生し、真のままの間は繰り返しません。</translation>
     </message>
     <message>
       <source>Edit breakpoint</source>
@@ -2505,8 +2509,8 @@
       <translation>監視する条件</translation>
     </message>
     <message>
-      <source>State to watch</source>
-      <translation>監視する状態</translation>
+      <source>Select one or more states to watch</source>
+      <translation>監視する状態を1つ以上選択してください</translation>
     </message>
     <message>
       <source>Selected targets</source>
@@ -2523,10 +2527,6 @@
     <message>
       <source>Element to add</source>
       <translation>追加する要素</translation>
-    </message>
-    <message>
-      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
-      <translation>条件が真になったときに発生し、真のままの間は繰り返し発生しません。</translation>
     </message>
     <message>
       <source>Block</source>
@@ -2551,6 +2551,10 @@
     <message>
       <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
       <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because the block has no repair distribution. </source>
+      <translation>このブロックには修理分布がないため、修理状態は非表示です。</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -2607,6 +2611,10 @@
     <message>
       <source>Failed, in repair</source>
       <translation>故障、修復中</translation>
+    </message>
+    <message>
+      <source>Failed (any repair state)</source>
+      <translation>故障（修理状態のいずれか）</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -8333,6 +8341,14 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
       <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または停止まで続行します</translation>
+    </message>
+    <message>
+      <source>Continue all runs…</source>
+      <translation>すべての実行を続行…</translation>
+    </message>
+    <message>
+      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
+      <translation>残りのすべての試行を、ブレークポイントまたは最後の実行の終わりまで続行します</translation>
     </message>
     <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
