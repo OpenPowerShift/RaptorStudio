@@ -536,8 +536,10 @@ unless you choose that run in the selector.
 [[panel-breakpoints]]
 == Breakpoints
 
-The Breakpoints dock is a tab beside the Inspector. It lists the debugger's
-breakpoints and keeps them in the model, including disabled definitions.
+The Breakpoints dock is a tab beside the Model Explorer, on the left, so the
+Live Log can stay open on the right while a condition is being edited. It
+lists the debugger's breakpoints and keeps them in the model, including
+disabled definitions.
 
 [cols="2,5",options="header"]
 |===
@@ -551,7 +553,9 @@ text names it and the state condition it watches. A missing element is
 marked in red and cannot stop a run.
 |New… / Edit… / Delete |Creates, edits or removes a breakpoint definition.
 |Paused/Matched |How often the breakpoint caused a stop and how often its
-condition matched.
+condition matched. When the debugger pauses, the matched rows are tinted
+amber with a pause marker, and the note above the list says what matched and
+at which run and time; the status bar keeps its normal event description.
 |===
 
 Open the panel from *Debug ▸ Breakpoints…* or by right-clicking an element

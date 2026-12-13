@@ -216,7 +216,7 @@ class BreakpointPlan:
         for state in spec.effective_states():
             if state == "Failed" and spec.targets \
                     and spec.targets[0].kind is ElementKind.BLOCK:
-                if value in ("Done", "Repairing", "RepHold"):
+                if value in ("Repairing", "RepHold"):
                     return True
             elif value == state:
                 return True

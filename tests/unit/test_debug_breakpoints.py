@@ -259,19 +259,22 @@ def test_a_malformed_target_entry_is_skipped_not_fatal():
     assert specs and specs[0].targets == ()
 
 
-def test_failed_matches_done_repairing_and_rep_hold():
+def test_failed_matches_repair_states_only():
     a, b, c = _Block(1, "A"), _Block(2, "B"), _Block(3, "C")
     session = _Session(_Model(blocks_by_id={1: a, 2: b, 3: c}))
     spec = BreakpointSpec(
         mode=BreakpointMode.ENTERS, targets=(_block_ref(),),
         state="Failed")
     plan = BreakpointPlan.from_specs([spec])
-    for state in (BlockStatus.DONE, BlockStatus.REPAIRING,
-                  BlockStatus.REP_HOLD):
+    for state in (BlockStatus.REPAIRING, BlockStatus.REP_HOLD):
         hits = plan.evaluate(
             session, {("block", 1): "Running"}, {("block", 1): state.value},
             runtime_for(plan))
         assert hits, state
+    hits = plan.evaluate(
+        session, {("block", 1): "Running"},
+        {("block", 1): BlockStatus.DONE.value}, runtime_for(plan))
+    assert hits == []
 
 
 def test_multiple_states_round_trip():
@@ -282,3 +285,15 @@ def test_multiple_states_round_trip():
     assert raw["breakpoints"][0]["states"] == ["Failed", "Done", "Repairing"]
     loaded, _active = store.from_dict(raw)
     assert loaded[0].effective_states() == ("Failed", "Done", "Repairing")
+
+
+def test_failed_does_not_match_done():
+    block = _Block(1, "ATS_A")
+    session = _Session(_Model(blocks_by_id={1: block}))
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(_block_ref(),), state="Failed")
+    plan = BreakpointPlan.from_specs([spec])
+    hits = plan.evaluate(
+        session, {("block", 1): "Running"}, {("block", 1): "Done"},
+        runtime_for(plan))
+    assert hits == []

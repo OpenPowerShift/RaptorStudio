@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from itertools import pairwise
 from uuid import uuid4
 
 from PySide6.QtCore import Qt
@@ -63,6 +64,7 @@ class BreakpointDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
             | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons = buttons
         from raptor.gui.ui.dialog_help import add_help_to_box
         add_help_to_box(self, buttons)
         buttons.accepted.connect(self._accept)
@@ -72,6 +74,7 @@ class BreakpointDialog(QDialog):
         self.element_combo.currentIndexChanged.connect(self._refresh_states)
         self._sync_mode()
         self._refresh_states()
+        self._apply_tab_order()
         fit_dialog(self, 620, 420)
 
 
@@ -223,6 +226,8 @@ class BreakpointDialog(QDialog):
             ElementKind.HIER: "Down",
         }
         token = defaults.get(refs[0].kind)
+        if token not in self.state_checks and refs[0].kind is ElementKind.BLOCK:
+            token = "Done"      # a block with no repair path fails to Done
         box = self.state_checks.get(token or "")
         if box is not None:
             box.setChecked(True)
@@ -349,9 +354,12 @@ class BreakpointDialog(QDialog):
             self._apply_default_state()
         hint = tr("Select one or more states; fires when the condition "
                   "becomes true, not while it stays true.")
+        if "Failed" in hidden:
+            hint = tr("Failed is hidden because a selected block does not "
+                      "repair; use Done for its failure. ") + hint
         if hidden & {"Repairing", "RepHold"}:
             hint = tr("Repair states are hidden because a selected block has "
-                      "no repair distribution; Failed matches Done. ") + hint
+                      "no repair distribution. ") + hint
         if hidden & {"PM", "PMhold"}:
             hint = tr("Maintenance states are hidden because a selected block "
                       "does not use PM. ") + hint
@@ -393,11 +401,32 @@ class BreakpointDialog(QDialog):
         self._clear_state_checks()
         for index, (label, token) in enumerate(pairs):
             box = QCheckBox(label)
+            if token == "Failed":
+                box.setToolTip(tr(
+                    "Shortcut for Failed, in repair and Repair hold. "
+                    "Done is a separate state."))
             box.setChecked(token in selected)
             box.toggled.connect(self._state_changed)
             self.state_grid.addWidget(box, index // 2, index % 2)
             self.state_checks[token] = box
         self._last_states = self.selected_states()
+        self._apply_tab_order()
+
+    def _apply_tab_order(self) -> None:
+        """States come before Ignore first and the buttons in the tab chain."""
+        chain: list[QWidget] = [self.name_edit, self.enabled_box]
+        if self._multi:
+            chain += [self.targets_list, self.target_add_combo,
+                      self.target_add_button, self.target_remove_button]
+        else:
+            chain += [self.element_combo, self.multi_button]
+        chain += [self.mode_combo, *self.state_checks.values(),
+                  self.ignore_spin]
+        ok = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok is not None:
+            chain.append(ok)
+        for previous, following in pairwise(chain):
+            QWidget.setTabOrder(previous, following)
 
     def _state_changed(self, _checked: bool = False) -> None:
         self._last_states = self.selected_states()

@@ -4,6 +4,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
@@ -66,11 +67,11 @@ def test_breakpoint_is_saved_in_the_model_and_fires_on_continue(win, qapp):
     assert win._rbd.debug["breakpoints"][0]["name"] == "second block fails"
     win._on_step_continue()
     _wait(win, qapp)
-    assert "BREAKPOINT" in win._statusbar.currentMessage()
+    assert "Simulation paused at breakpoint" in (
+        win._breakpoints_panel.stop_note.text())
     assert win._step_session is not None
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert item is not None and item.text(2) != "0 / 0"
-    assert "Stopped at" in win._breakpoints_panel.stop_note.text()
     assert win._breakpoint_runtime[spec.id].paused == 1
     assert win._breakpoints_panel.tree.topLevelItemCount() == 1
 
@@ -219,13 +220,15 @@ def test_step_stops_at_a_dock_breakpoint(win, qapp):
     win._step_sink = []
     for _ in range(500):
         win._on_step()
-        if "BREAKPOINT" in win._statusbar.currentMessage():
+        if "Simulation paused at breakpoint" in (
+                win._breakpoints_panel.stop_note.text()):
             break
-    assert "BREAKPOINT" in win._statusbar.currentMessage()
+    assert "Simulation paused at breakpoint" in (
+        win._breakpoints_panel.stop_note.text())
+    assert "BREAKPOINT" not in win._statusbar.currentMessage()
     assert win._step_session is not None
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert item is not None and item.text(2) != "0 / 0"
-    assert "BREAKPOINT" in win._breakpoints_panel.stop_note.text()
 
 
 def test_the_panel_locks_while_a_run_is_in_progress(win):
@@ -367,6 +370,14 @@ def test_pre_write_persist_does_not_clear_a_breakpoint_edit(win):
     win._persist_breakpoints(dirty=False)   # what a save does before writing
     assert win._has_unsaved_changes()
     win._debug_dirty = False
+
+
+def test_the_breakpoints_dock_lives_with_the_model_explorer(win):
+    win._show_breakpoints_dock()
+    assert win.dockWidgetArea(win._breakpoints_dock) == \
+        Qt.DockWidgetArea.LeftDockWidgetArea
+    assert win._breakpoints_dock in win.tabifiedDockWidgets(
+        win._explorer_dock)
 
 
 def test_the_breakpoints_action_opens_and_closes_the_dock(win, qapp):
@@ -565,14 +576,15 @@ def test_duplicate_target_labels_are_disambiguated_in_the_row(win):
 def test_no_repair_blocks_hide_repair_states(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
     policy = {(ElementKind.BLOCK, ref.id):
-              frozenset({"Repairing", "RepHold"})}
+              frozenset({"Repairing", "RepHold", "Failed"})}
     dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
                            state_policy=policy)
-    assert "Failed" in dlg.state_checks
+    assert "Failed" not in dlg.state_checks
     assert "Done" in dlg.state_checks
+    assert dlg.selected_states() == ("Done",)
     assert "Repairing" not in dlg.state_checks
     assert "RepHold" not in dlg.state_checks
-    assert "repair distribution" in dlg.state_hint.text()
+    assert "does not repair" in dlg.state_hint.text()
 
 
 def test_repairable_blocks_keep_repair_states(win):
@@ -616,3 +628,70 @@ def test_an_impossible_state_is_reported_before_continue(win, monkeypatch):
     message = win._breakpoint_preflight()
     assert "cannot occur" in message
     assert "Failed, in repair" in message
+
+
+def test_the_failed_shortcut_does_not_list_covered_states(win):
+    from raptor.gui.ui.breakpoint_labels import summary_label
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Failed",
+        states=("Failed", "Repairing", "RepHold", "Idle"))
+    text = summary_label(spec)
+    assert "Failed" in text
+    assert "Repairing" not in text and "Repair hold" not in text
+    assert "Idle" in text
+    assert "any of" in text
+
+
+def test_the_dock_marks_which_breakpoint_paused(win, qapp):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._on_step_continue()
+    _wait(win, qapp)
+    item = win._breakpoints_panel.tree.topLevelItem(0)
+    assert item is not None
+    assert item.font(1).bold()
+    assert "Simulation paused at breakpoint" in \
+        win._breakpoints_panel.stop_note.text()
+    # The status bar keeps the normal event narration, not the condition.
+    assert "BREAKPOINT" not in win._statusbar.currentMessage()
+    assert "Simulation paused" not in win._statusbar.currentMessage()
+
+
+def test_starting_another_advance_clears_the_pause_highlight(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._breakpoints_panel.show_stop("paused", matched_ids={win._breakpoints_specs[0].id})
+    win._step_session = None
+    win._step_sink = []
+    win._on_step()
+    item = win._breakpoints_panel.tree.topLevelItem(0)
+    assert item is not None
+    assert item.data(1, Qt.ItemDataRole.ForegroundRole) is None
+    assert not item.font(1).bold()
+    assert win._breakpoints_panel.stop_note.text() == ""
+
+
+def test_clearing_a_pause_clears_the_highlight(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._sync_breakpoints_panel()
+    win._breakpoints_panel.show_stop(
+        "paused", matched_ids={win._breakpoints_specs[0].id})
+    item = win._breakpoints_panel.tree.topLevelItem(0)
+    assert item.font(1).bold()
+    win._breakpoints_panel.clear_stop()
+    item = win._breakpoints_panel.tree.topLevelItem(0)
+    assert not item.font(1).bold()
+    assert item.data(1, Qt.ItemDataRole.ForegroundRole) is None

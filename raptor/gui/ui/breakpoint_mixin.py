@@ -14,6 +14,7 @@ from raptor.core.debug.breakpoints import (
 from raptor.core.debug import store
 from raptor.gui.i18n import tr
 from raptor.core.debug.refs import ElementKind, ElementRef
+from raptor.gui.resources.design_tokens import px
 from raptor.gui.ui.breakpoint_dialog import BreakpointDialog
 from raptor.gui.ui.breakpoint_labels import name_label, state_label
 from raptor.gui.ui.breakpoints_panel import BreakpointsPanel
@@ -31,6 +32,10 @@ class BreakpointMixin(_Base):
     if TYPE_CHECKING:  # pragma: no cover - typing only
         _rbd: Any
         _inspector_dock: PySide6.QtWidgets.QDockWidget
+        _explorer_dock: PySide6.QtWidgets.QDockWidget
+        _dock_chrome: dict
+        _dock_chrome_entries: dict
+        _dock_stubs: dict
         _step_continue_state: Any
         _run_in_progress: bool
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -53,9 +58,12 @@ class BreakpointMixin(_Base):
         dock.setObjectName("BreakpointsDock")
         self._set_dock_icon(dock, "breakpoint_icon")
         dock.setWidget(self._breakpoints_panel)
-        dock.setMinimumSize(340, 1)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-        self.tabifyDockWidget(self._inspector_dock, dock)
+        dock.setMinimumSize(px(340), 1)
+        # Breakpoints sit with the model navigation, not the Inspector:
+        # the Live Log can then stay open beside the canvas while a
+        # condition is being edited.
+        self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
+        self.tabifyDockWidget(self._explorer_dock, dock)
         dock.hide()
         self._breakpoints_dock = dock
         self._breakpoints_specs: list[BreakpointSpec] = []
@@ -78,7 +86,7 @@ class BreakpointMixin(_Base):
                 continue
             hidden: set[str] = set()
             if dist == 18:
-                hidden.update(("Repairing", "RepHold"))
+                hidden.update(("Repairing", "RepHold", "Failed"))
             uses_pm = str(row.get("usesPM", "")).strip().lower()
             if uses_pm in ("0", "false", "no"):
                 hidden.update(("PM", "PMhold"))
@@ -86,10 +94,22 @@ class BreakpointMixin(_Base):
         return out
 
     def _show_breakpoints_dock(self, *, focus: bool = True) -> None:
-        if getattr(self, "_breakpoints_dock", None) is None:
+        dock = getattr(self, "_breakpoints_dock", None)
+        if dock is None:
             return
-        self._breakpoints_dock.show()
-        self._breakpoints_dock.raise_()
+        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
+                 .get(dock)) or {}
+        if entry.get("closed"):
+            stub = (getattr(self, "_dock_stubs", None) or {}).get(dock)
+            if stub is not None:
+                stub(False)
+        if entry.get("minimized"):
+            chrome = (getattr(self, "_dock_chrome", None) or {}).get(
+                dock.windowTitle())
+            if chrome is not None:
+                chrome["set_minimized"](False)
+        dock.show()
+        dock.raise_()
         self._sync_breakpoints_panel()
         if focus:
             self._breakpoints_panel.focus_list()
@@ -425,11 +445,11 @@ class BreakpointMixin(_Base):
         if self._breakpoints_locked():
             self._sync_breakpoints_panel()
             return
-        for spec in self._breakpoints_specs:
-            if spec.id == bid:
-                spec.enabled = bool(enabled)
-                self._breakpoint_runtime.pop(bid, None)
-                break
+        spec = next((s for s in self._breakpoints_specs if s.id == bid), None)
+        if spec is None or bool(enabled) == spec.enabled:
+            return          # a rebuild re-setting the same check mark
+        spec.enabled = bool(enabled)
+        self._breakpoint_runtime.pop(bid, None)
         # Do not clear/rebuild the tree from inside its itemChanged signal.
         self._persist_breakpoints(sync=False)
         if not self._breakpoint_plan().specs:

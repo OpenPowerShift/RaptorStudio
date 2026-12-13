@@ -322,7 +322,8 @@ def t_breakpoint():
     hit = False
     for i in range(500):
         w._on_step()
-        if "BREAKPOINT" in w._statusbar.currentMessage():
+        if "Simulation paused at breakpoint" in (
+                w._breakpoints_panel.stop_note.text()):
             hit = True
             break
     print(f"    breakpoint '{spec.default_name()}' after {i+1} steps, hit={hit}")

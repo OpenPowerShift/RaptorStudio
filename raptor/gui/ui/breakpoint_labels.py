@@ -38,20 +38,23 @@ def summary_label(spec) -> str:
         return tr("No element")
     labels = _target_labels(spec)
     names = ", ".join(labels[:3])
-    if len(spec.targets) > 3:
-        names += f" +{len(spec.targets) - 3}"
+    if len(labels) > 3:
+        names += f" +{len(labels) - 3}"
+    states = display_states(spec.effective_states())
     state = " / ".join(state_label(spec.targets[0].kind, token)
-                        for token in spec.effective_states())
+                       for token in states)
+    if len(states) > 1:
+        state = tr("any of {states}").format(states=state)
     if spec.mode is BreakpointMode.ENTERS:
         return tr("{names} enters {state}").format(names=names, state=state)
     if spec.mode is BreakpointMode.ANY_ENTERS:
         return tr("Any of {names} enters {state}").format(
             names=names, state=state)
     if spec.mode is BreakpointMode.ANY_STATE:
-        return tr("Any of {names} is {state}").format(
+        return tr("Any of {names} is in {state}").format(
             names=names, state=state)
     if spec.mode is BreakpointMode.ALL_STATE:
-        return tr("All of {names} are {state}").format(
+        return tr("All of {names} are in {state}").format(
             names=names, state=state)
     if len(spec.targets) > 1:
         return tr("Any of {names} changes state").format(names=names)
@@ -102,7 +105,7 @@ def state_label(kind: ElementKind, token: str) -> str:
             "Standby": tr("Standby"),
             "Idle": tr("Idle"),
             "Repairing": tr("Failed, in repair"),
-            "Failed": tr("Failed (any repair state)"),
+            "Failed": tr("Failed (repairing or repair hold)"),
             "RepHold": tr("Repair hold"),
             "PM": tr("Maintenance"),
             "PMhold": tr("Maintenance hold"),
@@ -133,6 +136,14 @@ def state_label(kind: ElementKind, token: str) -> str:
             "LinkDone": tr("Done"),
         }
     return labels.get(token, token)
+
+
+def display_states(states: tuple[str, ...]) -> tuple[str, ...]:
+    """Drop explicit repair states already covered by the Failed shortcut."""
+    if "Failed" in states:
+        states = tuple(state for state in states
+                       if state not in ("Repairing", "RepHold"))
+    return states
 
 
 def state_pairs(kind: ElementKind) -> list[tuple[str, str]]:

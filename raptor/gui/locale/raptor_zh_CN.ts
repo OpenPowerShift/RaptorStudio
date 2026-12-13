@@ -2553,8 +2553,12 @@
       <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
     </message>
     <message>
-      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
-      <translation>所选块没有修复分布，因此隐藏了修复状态；故障匹配完成。</translation>
+      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
+      <translation>所选块不修复，因此隐藏了故障；请使用“完成”表示其故障。</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because a selected block has no repair distribution. </source>
+      <translation>所选块没有修复分布，因此隐藏了修复状态。</translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2567,6 +2571,10 @@
     <message>
       <source>Choose an element first.</source>
       <translation>请先选择一个元素。</translation>
+    </message>
+    <message>
+      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
+      <translation>“故障、修复中”和“等待修复”的快捷方式。“完成”是单独的状态。</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2617,8 +2625,8 @@
       <translation>故障，修复中</translation>
     </message>
     <message>
-      <source>Failed (any repair state)</source>
-      <translation>故障（任何修复状态）</translation>
+      <source>Failed (repairing or repair hold)</source>
+      <translation>故障（修复中或等待修复）</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -2637,6 +2645,10 @@
       <translation>已完成</translation>
     </message>
     <message>
+      <source>any of {states}</source>
+      <translation>{states} 中任一</translation>
+    </message>
+    <message>
       <source>{names} enters {state}</source>
       <translation>{names} 进入 {state}</translation>
     </message>
@@ -2645,11 +2657,11 @@
       <translation>{names} 中任一进入 {state}</translation>
     </message>
     <message>
-      <source>Any of {names} is {state}</source>
+      <source>Any of {names} is in {state}</source>
       <translation>{names} 中任一处于 {state}</translation>
     </message>
     <message>
-      <source>All of {names} are {state}</source>
+      <source>All of {names} are in {state}</source>
       <translation>{names} 中全部处于 {state}</translation>
     </message>
     <message>
@@ -9079,12 +9091,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>在已完成的运行中，完全正常 / 降级 / 完全停机的时间平均百分比</translation>
     </message>
     <message>
-      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
-      <translation>断点 — {detail}，t = {time:.3f}</translation>
+      <source>run {run} of {runs}</source>
+      <translation>第 {run} 次运行，共 {runs} 次</translation>
+    </message>
+    <message>
+      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
+      <translation>仿真在断点处暂停 — {detail} — {run}，t = {time:.3f}。“继续”会恢复；“单步”推进一个调度条目。</translation>
     </message>
     <message>
       <source>Step Failed</source>
       <translation>单步失败</translation>
+    </message>
+    <message>
+      <source>Debug run — see Breakpoints for skipped conditions</source>
+      <translation>调试运行 — 跳过的条件请参阅“断点”</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -9111,8 +9131,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>跳转失败</translation>
     </message>
     <message>
+      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
+      <translation>仿真在 t = {time:.3f}（{run}）暂停。“继续”会恢复；“单步”推进一个调度条目。</translation>
+    </message>
+    <message>
+      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
+      <translation>调试运行 — 第 {run} 次运行，共 {runs} 次（选择“停止”以暂停）</translation>
+    </message>
+    <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
+    </message>
+    <message>
+      <source>Debug run paused — select Continue to resume</source>
+      <translation>调试运行已暂停 — 选择“继续”以恢复</translation>
     </message>
     <message>
       <source>Next Time — t = {time:.3f}</source>
@@ -9135,12 +9167,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>多步 — t = {time:.3f}</translation>
     </message>
     <message>
-      <source>Stopped at {detail} — t = {time:.3f}</source>
-      <translation>停止于 {detail} — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Continue paused — t = {time:.3f}</source>
-      <translation>继续已暂停 — t = {time:.3f}</translation>
+      <source>Paused — t = {time:.3f}. Select Continue to resume.</source>
+      <translation>已暂停 — t = {time:.3f}。选择“继续”以恢复。</translation>
     </message>
     <message>
       <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>

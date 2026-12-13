@@ -1561,10 +1561,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # The Part Library shares the Explorer's slot and the Advisor the
         # Inspector's, so each gets the same title bar and they collapse
         # together.
-        self._make_dock_minimizable([self._explorer_dock, self._library_dock],
-                                    "left")
+        self._make_dock_minimizable(
+            [self._explorer_dock, self._library_dock,
+             self._breakpoints_dock], "left")
         self._make_dock_minimizable([self._inspector_dock], "right")
-        self._make_dock_minimizable([self._breakpoints_dock], "right")
         self._make_dock_minimizable([self._advisor_dock], "right")
         self._make_dock_minimizable([self._tags_dock], "right")
         self._make_dock_minimizable(

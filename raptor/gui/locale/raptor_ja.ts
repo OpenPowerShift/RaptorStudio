@@ -2553,8 +2553,12 @@
       <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
     </message>
     <message>
-      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
-      <translation>選択したブロックに修理分布がないため、修理状態は非表示です。故障は完了に一致します。</translation>
+      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
+      <translation>選択したブロックは修理しないため、故障は非表示です。故障には完了を使用してください。</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because a selected block has no repair distribution. </source>
+      <translation>選択したブロックに修理分布がないため、修理状態は非表示です。</translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2567,6 +2571,10 @@
     <message>
       <source>Choose an element first.</source>
       <translation>先に要素を選択してください。</translation>
+    </message>
+    <message>
+      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
+      <translation>「故障・修理中」と「修理待ち」のショートカットです。「完了」は別の状態です。</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2617,8 +2625,8 @@
       <translation>故障、修復中</translation>
     </message>
     <message>
-      <source>Failed (any repair state)</source>
-      <translation>故障（修理状態のいずれか）</translation>
+      <source>Failed (repairing or repair hold)</source>
+      <translation>故障（修理中または修理待ち）</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -2637,6 +2645,10 @@
       <translation>完了</translation>
     </message>
     <message>
+      <source>any of {states}</source>
+      <translation>{states} のいずれか</translation>
+    </message>
+    <message>
       <source>{names} enters {state}</source>
       <translation>{names} が {state} に入る</translation>
     </message>
@@ -2645,12 +2657,12 @@
       <translation>{names} のいずれかが {state} に入る</translation>
     </message>
     <message>
-      <source>Any of {names} is {state}</source>
-      <translation>{names} のいずれかが {state} にある</translation>
+      <source>Any of {names} is in {state}</source>
+      <translation>{names} のいずれかが {state} にあります</translation>
     </message>
     <message>
-      <source>All of {names} are {state}</source>
-      <translation>{names} のすべてが {state} にある</translation>
+      <source>All of {names} are in {state}</source>
+      <translation>{names} のすべてが {state} にあります</translation>
     </message>
     <message>
       <source>Any of {names} changes state</source>
@@ -9081,12 +9093,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>完了した実行全体での、完全稼働／劣化／完全ダウンの時間の平均割合</translation>
     </message>
     <message>
-      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
-      <translation>ブレークポイント — {detail}、t = {time:.3f}</translation>
+      <source>run {run} of {runs}</source>
+      <translation>実行 {run}/{runs}</translation>
+    </message>
+    <message>
+      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
+      <translation>シミュレーションはブレークポイントで一時停止しました — {detail} — {run}、t = {time:.3f}。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。</translation>
     </message>
     <message>
       <source>Step Failed</source>
       <translation>ステップ失敗</translation>
+    </message>
+    <message>
+      <source>Debug run — see Breakpoints for skipped conditions</source>
+      <translation>デバッグ実行 — スキップされた条件は「ブレークポイント」を参照してください</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -9113,8 +9133,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>ジャンプ失敗</translation>
     </message>
     <message>
+      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
+      <translation>シミュレーションは t = {time:.3f}（{run}）で一時停止しました。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。</translation>
+    </message>
+    <message>
+      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
+      <translation>デバッグ実行 — 実行 {run}/{runs}（「停止」で一時停止）</translation>
+    </message>
+    <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
+    </message>
+    <message>
+      <source>Debug run paused — select Continue to resume</source>
+      <translation>デバッグ実行を一時停止しました — 「続行」で再開します</translation>
     </message>
     <message>
       <source>Next Time — t = {time:.3f}</source>
@@ -9137,12 +9169,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>複数ステップ — t = {time:.3f}</translation>
     </message>
     <message>
-      <source>Stopped at {detail} — t = {time:.3f}</source>
-      <translation>{detail} で停止 — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Continue paused — t = {time:.3f}</source>
-      <translation>続行を一時停止 — t = {time:.3f}</translation>
+      <source>Paused — t = {time:.3f}. Select Continue to resume.</source>
+      <translation>一時停止 — t = {time:.3f}。「続行」で再開します。</translation>
     </message>
     <message>
       <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>

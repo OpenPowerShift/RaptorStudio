@@ -2553,8 +2553,12 @@
       <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
     </message>
     <message>
-      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
-      <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou corresponde a Concluído. </translation>
+      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
+      <translation>Falhou fica oculto porque um bloco selecionado não repara; use Concluído para a falha. </translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because a selected block has no repair distribution. </source>
+      <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo. </translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2567,6 +2571,10 @@
     <message>
       <source>Choose an element first.</source>
       <translation>Escolha um elemento primeiro.</translation>
+    </message>
+    <message>
+      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
+      <translation>Atalho para Falhou, em reparo e Retenção de reparo. Concluído é um estado separado.</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2617,8 +2625,8 @@
       <translation>Falhou, em reparo</translation>
     </message>
     <message>
-      <source>Failed (any repair state)</source>
-      <translation>Falhou (qualquer estado de reparo)</translation>
+      <source>Failed (repairing or repair hold)</source>
+      <translation>Falhou (em reparo ou retenção de reparo)</translation>
     </message>
     <message>
       <source>Repair hold</source>
@@ -2637,6 +2645,10 @@
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>any of {states}</source>
+      <translation>qualquer um de {states}</translation>
+    </message>
+    <message>
       <source>{names} enters {state}</source>
       <translation>{names} entra em {state}</translation>
     </message>
@@ -2645,11 +2657,11 @@
       <translation>Qualquer um de {names} entra em {state}</translation>
     </message>
     <message>
-      <source>Any of {names} is {state}</source>
+      <source>Any of {names} is in {state}</source>
       <translation>Qualquer um de {names} está em {state}</translation>
     </message>
     <message>
-      <source>All of {names} are {state}</source>
+      <source>All of {names} are in {state}</source>
       <translation>Todos de {names} estão em {state}</translation>
     </message>
     <message>
@@ -9081,12 +9093,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Percentual médio do tempo plenamente funcional / degradado / totalmente inativo, entre as execuções concluídas</translation>
     </message>
     <message>
-      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
-      <translation>PONTO DE INTERRUPÇÃO — {detail} em t = {time:.3f}</translation>
+      <source>run {run} of {runs}</source>
+      <translation>execução {run} de {runs}</translation>
+    </message>
+    <message>
+      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
+      <translation>Simulação pausada no ponto de interrupção — {detail} — {run}, t = {time:.3f}. Continuar retoma; Avançar processa uma entrada do agendador.</translation>
     </message>
     <message>
       <source>Step Failed</source>
       <translation>Falha no passo</translation>
+    </message>
+    <message>
+      <source>Debug run — see Breakpoints for skipped conditions</source>
+      <translation>Execução de depuração — consulte Pontos de interrupção para condições ignoradas</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -9113,8 +9133,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha ao saltar</translation>
     </message>
     <message>
+      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
+      <translation>Simulação pausada em t = {time:.3f} ({run}). Continuar retoma; Avançar processa uma entrada do agendador.</translation>
+    </message>
+    <message>
+      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
+      <translation>Execução de depuração — execução {run} de {runs} (selecione Parar para pausar)</translation>
+    </message>
+    <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} alvo(s) de ponto de interrupção estão fora do escopo da execução e não dispararão</translation>
+    </message>
+    <message>
+      <source>Debug run paused — select Continue to resume</source>
+      <translation>Execução de depuração pausada — selecione Continuar para retomar</translation>
     </message>
     <message>
       <source>Next Time — t = {time:.3f}</source>
@@ -9137,12 +9169,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Múltiplos — t = {time:.3f}</translation>
     </message>
     <message>
-      <source>Stopped at {detail} — t = {time:.3f}</source>
-      <translation>Parado em {detail} — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Continue paused — t = {time:.3f}</source>
-      <translation>Continuar pausado — t = {time:.3f}</translation>
+      <source>Paused — t = {time:.3f}. Select Continue to resume.</source>
+      <translation>Pausado — t = {time:.3f}. Selecione Continuar para retomar.</translation>
     </message>
     <message>
       <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
