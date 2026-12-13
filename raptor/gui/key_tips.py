@@ -86,7 +86,6 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "view.fev_inspector_toggle": "V", "view.results_toggle": "R",
         "view.run_toggle": "U", "view.data_tables": "D",
         "view.live_log_toggle": "G", "view.advisor_toggle": "A",
-        "view.breakpoints_toggle": "K",
         "view.theme": "T", "view.prefs": "P",
         "view.tag_colours": "Y",
         "view.focus": "M", "view.show_annotations": "W",
