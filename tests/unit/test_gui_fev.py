@@ -348,7 +348,7 @@ def test_right_click_in_failure_effects_view_shows_the_originals_menu(win, monke
     menu = shown[0]
     items = {a.text(): a.isEnabled() for a in menu.actions()}
     assert list(items) == ["Write to Log", "Display Failure Effects…", "Refresh Phase", "Refresh All", "Home", "Up",
-                           "Center-zoom"]
+                           "Center-zoom", "Breakpoint…"]
     # no log open, a phased model, at the top level
     assert items["Write to Log"] is False and items["Refresh Phase"] is True
     assert items["Home"] is False and items["Up"] is False

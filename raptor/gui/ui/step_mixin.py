@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
 from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.model import BlockStatus
 from raptor.core.engine.step_session import StepSession
+from raptor.core.debug.advance import AdvancePolicy, advance
+from raptor.core.debug.breakpoints import BreakpointPlan
 from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
 
 
@@ -104,6 +106,11 @@ class StepMixin(_Base):
         _NO_BREAKPOINT: str
         _debug_page_index: int
         _breakpoint_combo: PySide6.QtWidgets.QComboBox
+        _breakpoints_active: bool
+        _breakpoint_runtime: dict
+        def _breakpoint_plan(self) -> BreakpointPlan: ...
+        def _seed_breakpoint_runtime(self, plan: BreakpointPlan, session: Any) -> dict: ...
+        def _sync_breakpoints_panel(self) -> None: ...
         def _build_run_manifest(self, rbd: Any = ..., isolation: Any = ..., seed: int = ...) -> dict: ...
         def _clear_run_eta(self) -> None: ...
         def _command_state(self, *, reuse_validity: bool = ...) -> Any: ...
@@ -183,6 +190,10 @@ class StepMixin(_Base):
                 step_model, report_sink=self._step_sink,
                 ao_sink=self._step_ao,
                 num_runs=int(self._current_experiment()["trials"]))
+            if hasattr(self, "_breakpoint_runtime"):
+                self._breakpoint_runtime = {}
+            if hasattr(self, "_breakpoints_panel"):
+                self._breakpoints_panel.clear_stop()
             # A stepped session is a run for as long as it is open -- it
             # holds live engine objects and sits idle between clicks. The
             # run settings lock with it, exactly as for a batch; without
@@ -644,49 +655,57 @@ class StepMixin(_Base):
         n = self._step_count_spin.value()
         self._advance_until(max_steps=n)
 
-    def _on_step_continue(self):
-        """Continue: run the stepped session at full speed until the
-        chosen block enters Repairing, the run ends, or Stop is pressed.
+    def _on_step_continue(self, *, max_entries: int | None = None,
+                          max_time: float | None = None):
+        """Continue: run the stepped session at full speed until any enabled
+        breakpoint, an optional time/entry limit, the run ends, or Stop is
+        pressed.
 
-        The events run on a worker thread (the session is not thread-safe,
-        so the GUI only reads plain state until the worker reports done);
-        it then paints the final position. A long Continue therefore
-        leaves the window responsive and Stop can interrupt it."""
+        The events and condition checks run on a worker thread (the session is
+        not thread-safe); the GUI only reads plain state until the worker
+        reports done, then paints the final position."""
         if self._rbd is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
             return
-        bid = self._breakpoint_combo.currentData()
-        if bid is None:
-            return
-        target = self._bp_name() or "the breakpoint"
+        plan = self._breakpoint_plan()
         session = self._ensure_step_session()
         if session is None:               # isolation refused; user told why
             return
+        runtime = self._seed_breakpoint_runtime(plan, session)
+        if plan.specs:
+            target = ", ".join(spec.default_name() for spec in plan.specs[:3])
+            if len(plan.specs) > 3:
+                target += f" +{len(plan.specs) - 3}"
+        else:
+            target = "the end of the run"
         stop_ev = threading.Event()
         state = {
-            "done": False, "error": None, "outcome": None,
-            "prev": None, "prev_lines": 0, "t": session.time,
-            "session": session, "stop_ev": stop_ev, "discard": False,
-            "discard_message": None, "shown_t": None, "target": target,
-            "rbd": self._rbd,
+            "done": False, "error": None, "result": None,
+            "t": session.time, "session": session, "stop_ev": stop_ev,
+            "discard": False, "discard_message": None, "shown_t": None,
+            "target": target, "rbd": self._rbd,
+            "prev": {b.id: b.op_status for b in session.blocks},
+            "prev_lines": len(session.logs),
         }
         self._step_continue_state = state
         self._run_in_progress = True
         self._disable_run_panel_for_run()
+        if hasattr(self, "_breakpoints_panel"):
+            self._breakpoints_panel.clear_stop()
+        self._sync_breakpoints_panel()
         self._statusbar.showMessage(
             f"Continuing to {target} — select Stop to pause")
 
         def worker():
-            # Same cyclic-GC rule as the other worker-thread paths: never
-            # let a pass walk Qt wrappers owned by the GUI thread.
             _suppress_cyclic_gc()
             try:
-                outcome, prev, prev_lines = _advance_session(
-                    session, bid=bid, should_stop=stop_ev.is_set,
+                policy = AdvancePolicy(
+                    plan=plan, runtime=runtime, stop_event=stop_ev,
+                    max_entries=max_entries, max_time=max_time)
+                state["result"] = advance(
+                    session, policy,
                     on_step=lambda s: state.__setitem__("t", s.time))
-                state.update(outcome=outcome, prev=prev,
-                             prev_lines=prev_lines)
             except Exception as e:
                 import traceback
                 traceback.print_exc()
@@ -708,24 +727,47 @@ class StepMixin(_Base):
             self._step_continue_state = None
             self._run_in_progress = False
             self._sync_run_settings_lock()
+            self._sync_breakpoints_panel()
             msgbox.critical(
                 self, "Continue Failed",
                 f"The Continue worker could not start:\n\n{e}")
             return
         self._step_continue_timer.start()
 
+    def _on_step_continue_limits(self):
+        """Open the optional time/entry bounds, then Continue."""
+        if self._rbd is None:
+            return
+        from raptor.core.units_conv import display_to_native, native_to_display
+        from raptor.gui.ui.advance_dialog import ContinueLimitsDialog
+        try:
+            units = system_config_from_row(
+                self._rbd.sections["SYSTEM_DATA"].rows[0]).units
+        except (ValueError, KeyError, IndexError, AttributeError):
+            units = ""
+        current_native = (self._step_session.time
+                          if self._step_session is not None else 0.0)
+        current = native_to_display(
+            current_native, units, getattr(self._rbd, "display_unit", None))
+        dlg = ContinueLimitsDialog(self, units=units or "time",
+                                   current_time=current)
+        if dlg.exec() != dlg.DialogCode.Accepted:
+            return
+        entries, display_target = dlg.limits()
+        target = (display_to_native(display_target, units,
+                                    getattr(self._rbd, "display_unit", None))
+                  if display_target is not None else None)
+        self._on_step_continue(max_entries=entries, max_time=target)
+
     def _step_continue_poll_tick(self):
-        """Present a Continue's result on the GUI thread, or refresh its
-        clock while the worker is still running."""
+        """Present a Continue result on the GUI thread, or refresh its clock
+        while the worker is still running."""
         state = self._step_continue_state
         if state is None:
             self._step_continue_timer.stop()
             return
         if not state["done"]:
             if state.get("discard") or state["stop_ev"].is_set():
-                # Stop or discard already told the user what is happening;
-                # the 100 ms clock must not overwrite that message while a
-                # long event finishes.
                 return
             t = float(state.get("t") or 0.0)
             if t != state.get("shown_t"):
@@ -737,9 +779,6 @@ class StepMixin(_Base):
         self._step_continue_timer.stop()
         self._step_continue_thread = None
         self._step_continue_state = None
-        # Keep the commands locked while the result is painted. A Finish
-        # can take the session over from the "end" branch, so only clear
-        # the run flag if no finalize owns it.
         self._step_continue_presenting = True
         try:
             if self._rbd is not state.get("rbd"):
@@ -764,29 +803,67 @@ class StepMixin(_Base):
                 self._statusbar.showMessage(
                     "Continue failed — see the message above", 6000)
                 return
+            result = state.get("result")
             session = state["session"]
-            outcome = state.get("outcome")
-            if outcome == "end":
+            if result is None:
+                self._end_step_session()
+                self._reset_live_log()
+                self._statusbar.showMessage("Continue failed — no result", 6000)
+                return
+            self._breakpoint_runtime = dict(result.runtime or {})
+            panel = getattr(self, "_breakpoints_panel", None)
+            if result.reason == "end":
+                if panel is not None:
+                    if getattr(result, "breakpoints_off", False):
+                        panel.show_stop(
+                            "Breakpoints off — ran to the run end")
+                    else:
+                        panel.clear_stop()
                 self._end_of_stepped_run(session, pump=False)
                 return
             self._refresh_live_step_view(session, pump=False)
             description = self._describe_and_focus_step(
                 session, state.get("prev") or {},
                 int(state.get("prev_lines") or 0))
-            if outcome == "breakpoint":
+            if result.reason == "breakpoint":
+                names = ", ".join(h.name for h in result.hits) or "Breakpoint"
+                if panel is not None:
+                    panel.show_stop(
+                        f"Stopped at {', '.join(h.name for h in result.hits)}"
+                        f" — t = {session.time:.3f}")
                 self._statusbar.showMessage(
-                    f"BREAKPOINT — {state.get('target') or 'the breakpoint'}"
-                    f" entered Repairing at t = {session.time:.3f}")
-            else:
+                    f"BREAKPOINT — {names} at t = {session.time:.3f}")
+            elif result.reason == "cancelled":
+                if panel is not None:
+                    panel.show_stop(f"Continue paused — t = {session.time:.3f}")
                 self._statusbar.showMessage(
                     f"Continue paused at t = {session.time:.3f} — select "
                     "Continue to resume"
                     + (f" — {description}" if description else ""))
+            elif result.reason == "entry_limit":
+                if panel is not None:
+                    panel.show_stop(
+                        f"Stopped at entry limit — t = {session.time:.3f}")
+                self._statusbar.showMessage(
+                    f"Continue stopped after {result.entries} scheduler "
+                    f"entries at t = {session.time:.3f}")
+            elif result.reason == "time_limit":
+                if panel is not None:
+                    panel.show_stop(
+                        f"Stopped at time limit — t = {session.time:.3f}")
+                self._statusbar.showMessage(
+                    f"Continue stopped at time limit t = {session.time:.3f}")
+            else:
+                if getattr(result, "breakpoints_off", False) and panel is not None:
+                    panel.show_stop("Breakpoints off — ran to the run end")
+                self._statusbar.showMessage(
+                    f"Continue paused at t = {session.time:.3f}")
         finally:
             self._step_continue_presenting = False
             if self._step_finalize_state is None:
                 self._run_in_progress = False
                 self._sync_run_settings_lock(announce=False)
+            self._sync_breakpoints_panel()
 
     def _discard_step_continue(self, message: str | None = None) -> None:
         """Stop a running Continue and discard its result (model edited,
@@ -889,6 +966,9 @@ class StepMixin(_Base):
         idx = combo.findData(current) if current is not None else -1
         combo.setCurrentIndex(idx if idx > 0 else 0)
         combo.blockSignals(False)
+        refresh_targets = getattr(self, "_refresh_breakpoint_targets", None)
+        if refresh_targets is not None:
+            refresh_targets()
         # Only Continue depends on the choice. Reuse the last validity
         # answer: populating follows an edit, where asking for validity now
         # would run the whole-model pass ahead of its debounce.

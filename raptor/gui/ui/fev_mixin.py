@@ -55,6 +55,8 @@ class FevMixin:
         def _invalidate_step_session(self) -> Any: ...
         def _model_for_engine(self, copy: bool = ...) -> Any: ...
         def _note_whole_model_tool(self, tool: str) -> None: ...
+        def _selected_element_refs(self) -> list: ...
+        def _open_breakpoint_dialog(self, targets: list) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -360,12 +362,21 @@ class FevMixin:
             ("Home", view.go_home, not at_top),
             ("Up", view.go_up, not at_top),
             ("Center-zoom", self._zoom_to_selection, True),
+            ("Breakpoint…", self._on_fev_breakpoint,
+             bool(view.selected_elements()[0] or view.selected_elements()[1]
+                  or view.selected_elements()[2]
+                  or view.selected_elements()[3])),
         ]
         for label, fn, enabled in entries:
             act = menu.addAction(label)
             act.setEnabled(enabled)
             act.triggered.connect(lambda _c=False, f=fn: f())
         return menu
+
+    def _on_fev_breakpoint(self) -> None:
+        targets = self._selected_element_refs()
+        if targets:
+            self._open_breakpoint_dialog(targets)
 
     def _exec_fev_menu(self, menu, global_pos) -> None:
         """A seam: `QMenu.exec` cannot be stubbed, so tests replace this."""

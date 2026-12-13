@@ -1731,6 +1731,16 @@
    "text": "Continue",
    "tooltip": "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)\n\nUnavailable: open or create a model first."
   },
+  "_step_continue_limits_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": false,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue with limits\u2026",
+   "tooltip": "Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop.\n\nUnavailable: open or create a model first."
+  },
   "_step_finish_action": {
    "checkable": false,
    "checked": false,
@@ -2148,6 +2158,7 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -2337,6 +2348,7 @@
    "_step_action": true,
    "_step_change_action": true,
    "_step_continue_action": false,
+   "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": true,
@@ -2526,6 +2538,7 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -3162,6 +3175,12 @@
         "QToolButton"
        ],
        "class": "QWidget",
+       "kind": "widget",
+       "large": false
+      },
+      {
+       "children": [],
+       "class": "QPushButton",
        "kind": "widget",
        "large": false
       }

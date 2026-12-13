@@ -38,6 +38,7 @@ from raptor.gui.ui.advisor_mixin import AdvisorMixin
 from raptor.gui.ui.run_progress_mixin import RunProgressMixin
 from raptor.gui.ui.file_io_mixin import FileIoMixin
 from raptor.gui.ui.step_mixin import StepMixin
+from raptor.gui.ui.breakpoint_mixin import BreakpointMixin
 from raptor.gui.ui.dock_layout_mixin import DockLayoutMixin
 from raptor.gui.ui.validation_mixin import ValidationMixin
 from raptor.gui.ui import settings
@@ -204,7 +205,8 @@ def ensure_fusion(app: QApplication) -> None:
     app.setProperty("raptorFusion", True)
 
 class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixin, SelectionMixin, FindZoomMixin, RecentFilesMixin, ExportMixin, HelpMixin, RibbonBuilders, RunExperimentMixin, FevMixin, IsolateMixin,
-                 ValidationMixin, DockLayoutMixin, StepMixin, FileIoMixin,
+                 ValidationMixin, DockLayoutMixin, StepMixin, BreakpointMixin,
+                 FileIoMixin,
                  RunProgressMixin, AutosaveMixin, StatusSummaryMixin, OverlayMixin,
                  BackgroundRunMixin, AdvisorMixin, OwnStreamsMixin,
                  ResultsFileMixin, QMainWindow):
@@ -824,8 +826,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             fev_phased=bool(getattr(getattr(self, "_fev", None), "phased", False)),
             step_next_run=bool(getattr(getattr(self, "_step_session", None), "has_next_run", False)),
             breakpoint_selected=bool(
-                getattr(self, "_breakpoint_combo", None) is not None
-                and self._breakpoint_combo.currentData() is not None),
+                getattr(self, "_breakpoint_has_any", lambda: False)()),
             continuing=(getattr(self, "_step_continue_state", None) is not None
                         or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
@@ -1069,6 +1070,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._diagram_dock.view.fev_target_clicked.connect(
             self._on_fev_target_clicked)
         self._diagram_dock.view.fev_menu_requested.connect(self._on_fev_menu)
+        self._diagram_dock.view.breakpoint_requested.connect(
+            self._on_canvas_breakpoint_requested)
         self._diagram_dock.view.element_created.connect(
             lambda kind, _oid: self._refresh_goto_combo()
             if kind == "hier" else None)
@@ -1268,6 +1271,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._build_inspector_dock()
         self._build_fev_inspector_dock()
         self._build_live_log_dock()
+        self._build_breakpoints_dock()
         self._build_advisor_dock()
         self._build_tags_dock()
         self._build_results_dock()

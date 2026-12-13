@@ -40,6 +40,9 @@ if TYPE_CHECKING:
     import raptor.gui.ui.inspector
     import raptor.gui.ui.results
     import raptor.gui.ui.run_panel
+    def _reset_breakpoints(self) -> None: ...
+    def _load_breakpoints_from_model(self) -> None: ...
+    def _persist_breakpoints(self, *, dirty: bool = ...) -> None: ...
 else:
     _Base = object
 
@@ -95,6 +98,9 @@ class FileIoMixin(_Base):
         def _hide_phase_labels(self) -> None: ...
         _inspector: raptor.gui.ui.inspector.InspectorDock
         def _invalidate_step_session(self) -> Any: ...
+        def _reset_breakpoints(self) -> None: ...
+        def _load_breakpoints_from_model(self) -> None: ...
+        def _persist_breakpoints(self, *, dirty: bool = ...) -> None: ...
         _loading_model: bool
         _archive_baseline_file: str | None
         def _migrate_report_stream_settings(self) -> None: ...
@@ -226,6 +232,7 @@ class FileIoMixin(_Base):
             self._dirty = was_dirty
             return
         self._invalidate_step_session()
+        self._reset_breakpoints()
         # Closing the model is not an edit: always return the right-hand
         # docks to their unrun state.
         self._clear_archive_results_temp()
@@ -584,6 +591,7 @@ class FileIoMixin(_Base):
         self._validate_model(quiet=True)
         self._sync_simulate_enabled_state()
         self._populate_breakpoints()
+        self._load_breakpoints_from_model()
         self._refresh_goto_combo()
         self._find_combo_refresh()
         # Seed the run experiment and every mirror from the freshly
@@ -740,6 +748,7 @@ class FileIoMixin(_Base):
         # serializing, so deleted/edited annotations don't survive in
         # the saved file.
         self._diagram_dock.view.write_back_annotations()
+        self._persist_breakpoints(dirty=False)
         if str(path).lower().endswith(".rbdz"):
             # The archive carries the model AND whatever result set is on
             # screen. The model entry keeps the .rbds name so a reopened

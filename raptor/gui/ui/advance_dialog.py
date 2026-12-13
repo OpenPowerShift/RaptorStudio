@@ -1,0 +1,58 @@
+"""Optional bounds for Continue (phase 1a)."""
+from __future__ import annotations
+
+from PySide6.QtWidgets import (
+    QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+    QLabel, QSpinBox, QVBoxLayout, QWidget,
+)
+
+
+class ContinueLimitsDialog(QDialog):
+    """Ask for a scheduler-entry or simulation-time bound."""
+
+    def __init__(self, parent: QWidget, *, units: str,
+                 current_time: float):
+        super().__init__(parent)
+        self.setWindowTitle("Continue with limits")
+        self.setMinimumWidth(360)
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+
+        self.entries_box = QCheckBox("Stop after")
+        self.entries_spin = QSpinBox()
+        self.entries_spin.setRange(1, 100_000_000)
+        self.entries_spin.setValue(1000)
+        self.entries_spin.setEnabled(False)
+        self.entries_box.toggled.connect(self.entries_spin.setEnabled)
+        form.addRow(self.entries_box, self.entries_spin)
+
+        self.time_box = QCheckBox(f"Stop at time ({units})")
+        self.time_spin = QDoubleSpinBox()
+        self.time_spin.setDecimals(3)
+        self.time_spin.setRange(0.0, 1e12)
+        self.time_spin.setValue(current_time + 100.0)
+        self.time_spin.setEnabled(False)
+        self.time_box.toggled.connect(self.time_spin.setEnabled)
+        form.addRow(self.time_box, self.time_spin)
+
+        note = QLabel(
+            "The advance stops at the first breakpoint or limit. With no "
+            "enabled breakpoints it runs to the end of the current run.")
+        note.setWordWrap(True)
+        note.setObjectName("SectionNote")
+        lay.addLayout(form)
+        lay.addWidget(note)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self, buttons)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        lay.addWidget(buttons)
+
+    def limits(self) -> tuple[int | None, float | None]:
+        entries = self.entries_spin.value() if self.entries_box.isChecked() \
+            else None
+        target = self.time_spin.value() if self.time_box.isChecked() else None
+        return entries, target

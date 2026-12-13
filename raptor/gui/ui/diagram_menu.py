@@ -117,6 +117,7 @@ class ContextMenuMixin:
                     "Convert comment to annotation")
                 comment_act0.setEnabled(self.has_convertible_comment(
                     kind0, oid0))
+            bp_multi_act = menu.addAction("Breakpoint on selected…")
             remove_links_act0 = menu.addAction("Remove Links")
             tags_act0 = menu.addAction("Tags…")
             tags_act0.setToolTip(
@@ -127,7 +128,9 @@ class ContextMenuMixin:
             del_act = menu.addAction(
                 f"Delete {self._n_deletable_selected()} selected")
             chosen0 = self._exec_menu(menu, event)
-            if comment_target0 is not None and comment_act0 is not None \
+            if chosen0 is bp_multi_act:
+                self.breakpoint_requested.emit("", 0)
+            elif comment_target0 is not None and comment_act0 is not None \
                     and chosen0 is comment_act0:
                 kind0, oid0 = comment_target0
                 self.comment_to_annotation(kind0, oid0)
@@ -162,6 +165,7 @@ class ContextMenuMixin:
                 from raptor.gui.ui.diagram_out_of_service import add_submenu
                 add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
                 tags_h = hid_menu.addAction("Tags…")
+                bp_h = hid_menu.addAction("Breakpoint…")
                 hid_menu.addSeparator()
                 dissolve_h = hid_menu.addAction(
                     "Dissolve hierarchy (keep contents)")
@@ -174,6 +178,8 @@ class ContextMenuMixin:
                     self.copy_selection()
                     _view_status(self, "Hierarchy copied — Paste here "
                                  "on the canvas to duplicate")
+                elif chosen_h is bp_h:
+                    self.breakpoint_requested.emit("hier", int(it2._hier_id))
                 elif chosen_h is cut_h:
                     self._scene.clearSelection()
                     it2.setSelected(True)
@@ -405,11 +411,15 @@ class ContextMenuMixin:
         # make MainWindow actually show/raise the dock itself.
         props_action = None
         tags_action = None
+        bp_action = None
         if kind != "Link":
             menu.addSeparator()
             tags_action = menu.addAction("Tags…")
             tags_action.setToolTip(
                 "Tag this element")
+            bp_action = menu.addAction("Breakpoint…")
+            bp_action.setToolTip(
+                "Create a debugger breakpoint for this element")
         if _properties_offered(kind, n_sel):
             menu.addSeparator()
             props_action = menu.addAction("Properties")
@@ -426,6 +436,14 @@ class ContextMenuMixin:
             # offered, so an unguarded `chosen is action` chain would run
             # one of them (`None is None`) just because the user clicked
             # away.
+            return
+        if bp_action is not None and chosen is bp_action:
+            bp_kind = {"Block": "block", "Node": "node",
+                       "Event": "event"}.get(kind, "")
+            self.breakpoint_requested.emit(bp_kind, int(
+                getattr(clicked, "_block_id", 0)
+                or getattr(clicked, "_node_id", 0)
+                or getattr(clicked, "_event_id", 0) or 0))
             return
         if routing_act is not None and chosen is routing_act:
             if self.insert_routing_node(

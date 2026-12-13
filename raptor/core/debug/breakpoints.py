@@ -1,0 +1,211 @@
+"""Structured breakpoints for the first debugger phase.
+
+Phase 1a deliberately uses a small structured model rather than arbitrary
+expressions. The GUI simple builder edits these specs; phase 1b adds the
+expression writer and link/hierarchy attributes.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Any
+from uuid import uuid4
+
+from raptor.core.debug.refs import ElementRef, canonical_state
+
+
+class BreakpointMode(StrEnum):
+    ENTERS = "enters"
+    ANY_CHANGES = "any_changes"
+    ANY_STATE = "any_state"
+    ALL_STATE = "all_state"
+
+
+MODE_LABELS: dict[BreakpointMode, str] = {
+    BreakpointMode.ENTERS: "enters state",
+    BreakpointMode.ANY_CHANGES: "any selected changes",
+    BreakpointMode.ANY_STATE: "any selected is in state",
+    BreakpointMode.ALL_STATE: "all selected are in state",
+}
+
+
+@dataclass
+class BreakpointSpec:
+    id: str = field(default_factory=lambda: uuid4().hex)
+    name: str = ""
+    enabled: bool = True
+    mode: BreakpointMode = BreakpointMode.ENTERS
+    targets: tuple[ElementRef, ...] = ()
+    state: str = ""
+    ignore_first: int = 0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.mode, BreakpointMode):
+            self.mode = BreakpointMode(str(self.mode))
+
+    def summary(self) -> str:
+        if not self.targets:
+            return "no element"
+        names = ", ".join(t.label() for t in self.targets[:3])
+        if len(self.targets) > 3:
+            names += f" +{len(self.targets) - 3}"
+        if self.mode is BreakpointMode.ENTERS:
+            return f"{names} enters {self.state}"
+        if self.mode is BreakpointMode.ANY_STATE:
+            return f"any of {names} is {self.state}"
+        if self.mode is BreakpointMode.ALL_STATE:
+            return f"all of {names} are {self.state}"
+        if self.mode is BreakpointMode.ANY_CHANGES:
+            return f"{names} changes state"
+        return f"{names} {MODE_LABELS[self.mode]}"
+
+    def default_name(self) -> str:
+        if self.name.strip():
+            return self.name.strip()
+        if self.targets:
+            base = self.targets[0].label()
+            if len(self.targets) > 1:
+                base = f"{base} +{len(self.targets) - 1}"
+            if self.state:
+                if self.mode is BreakpointMode.ENTERS:
+                    return f"{base} enters {self.state}"
+                if self.mode is BreakpointMode.ANY_STATE:
+                    return f"{base} is {self.state}"
+                if self.mode is BreakpointMode.ALL_STATE:
+                    return f"{base} are {self.state}"
+            return f"{base} changes"
+        return "Breakpoint"
+
+
+@dataclass
+class BreakpointRuntime:
+    matched: int = 0
+    paused: int = 0
+    last_true: bool = False
+
+
+@dataclass(frozen=True)
+class BreakpointHit:
+    id: str
+    name: str
+    matched: int
+    paused: int
+    summary: str
+
+
+@dataclass(frozen=True)
+class BreakpointPlan:
+    specs: tuple[BreakpointSpec, ...] = ()
+
+    @classmethod
+    def from_specs(cls, specs: Any) -> BreakpointPlan:
+        clean = [cleaned_spec(s) for s in specs]
+        return cls(tuple(
+            s for s in clean
+            if s.enabled and s.targets and validate_spec(s) is None))
+
+    def targets(self) -> tuple[ElementRef, ...]:
+        seen: dict[tuple[str, int], ElementRef] = {}
+        for spec in self.specs:
+            for ref in spec.targets:
+                seen.setdefault(ref.key, ref)
+        return tuple(seen.values())
+
+    def seed(self, session: Any, runtime: dict[str, BreakpointRuntime]) -> None:
+        """Seed level conditions without firing (rising-edge semantics)."""
+        prev = {ref.key: _state(session, ref) for ref in self.targets()}
+        for spec in self.specs:
+            rt = runtime.setdefault(spec.id, BreakpointRuntime())
+            if spec.mode in (BreakpointMode.ANY_STATE,
+                             BreakpointMode.ALL_STATE):
+                rt.last_true = self._state_condition(spec, prev)
+
+    def evaluate(self, session: Any, previous: dict, current: dict,
+                 runtime: dict[str, BreakpointRuntime]) -> list[BreakpointHit]:
+        hits: list[BreakpointHit] = []
+        for spec in self.specs:
+            rt = runtime.setdefault(spec.id, BreakpointRuntime())
+            matched = self._matched(spec, rt, previous, current)
+            if not matched:
+                continue
+            rt.matched += 1
+            if rt.matched > spec.ignore_first:
+                rt.paused += 1
+                hits.append(BreakpointHit(
+                    spec.id, spec.default_name(), rt.matched, rt.paused,
+                    spec.summary()))
+        return hits
+
+    def _matched(self, spec: BreakpointSpec, rt: BreakpointRuntime,
+                 previous: dict, current: dict) -> bool:
+        keys = [ref.key for ref in spec.targets]
+        if not keys or any(key not in current for key in keys):
+            return False
+        if spec.mode is BreakpointMode.ENTERS:
+            key = keys[0]
+            return (current.get(key) == spec.state
+                    and previous.get(key) != spec.state)
+        if spec.mode is BreakpointMode.ANY_CHANGES:
+            return any(previous.get(key) != current.get(key)
+                       for key in keys)
+        now = self._state_condition(spec, current)
+        edge = now and not rt.last_true
+        rt.last_true = now
+        return edge
+
+    @staticmethod
+    def _state_condition(spec: BreakpointSpec, states: dict) -> bool:
+        values = [states.get(ref.key) for ref in spec.targets]
+        if spec.mode is BreakpointMode.ANY_STATE:
+            return any(value == spec.state for value in values)
+        if spec.mode is BreakpointMode.ALL_STATE:
+            return bool(values) and all(value == spec.state for value in values)
+        return False
+
+
+def _state(session: Any, ref: ElementRef) -> str | None:
+    # Local import avoids a cycle at module import time.
+    from raptor.core.debug.refs import state_of
+    return state_of(session, ref)
+
+
+def runtime_for(plan: BreakpointPlan) -> dict[str, BreakpointRuntime]:
+    return {spec.id: BreakpointRuntime() for spec in plan.specs}
+
+
+def validate_spec(spec: BreakpointSpec) -> str | None:
+    """Return a human-readable validation error, or None."""
+    if not spec.targets:
+        return "choose at least one element"
+    if spec.mode is BreakpointMode.ENTERS and len(spec.targets) != 1:
+        return "“enters state” applies to one element"
+    if spec.mode in (BreakpointMode.ENTERS, BreakpointMode.ANY_STATE,
+                     BreakpointMode.ALL_STATE):
+        if not spec.state:
+            return "choose a state"
+        try:
+            canonical_state(spec.targets[0].kind, spec.state)
+        except ValueError as exc:
+            return str(exc)
+    if spec.mode in (BreakpointMode.ANY_STATE, BreakpointMode.ALL_STATE):
+        kinds = {t.kind for t in spec.targets}
+        if len(kinds) != 1:
+            return "a state condition needs one element kind"
+    if spec.ignore_first < 0:
+        return "ignore-first cannot be negative"
+    return None
+
+
+def cleaned_spec(spec: BreakpointSpec) -> BreakpointSpec:
+    """Canonicalise state tokens and drop empty targets before saving."""
+    targets = tuple(spec.targets)
+    state = spec.state
+    if state and targets:
+        try:
+            state = canonical_state(targets[0].kind, state)
+        except ValueError:
+            pass
+    return BreakpointSpec(
+        id=spec.id, name=spec.default_name(), enabled=spec.enabled,
+        mode=spec.mode, targets=targets, state=state,
+        ignore_first=max(0, int(spec.ignore_first)))

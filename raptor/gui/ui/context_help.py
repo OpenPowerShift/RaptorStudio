@@ -59,6 +59,9 @@ DIALOG_TITLES: dict[str, Target] = {
     "Save Options": (help_targets.DIALOGS, "dialog-save-options"),
     "Save to Part Library": (help_targets.DIALOGS, "dialog-save-to-library"),
     "Run a command": (help_targets.DIALOGS, "dialog-command-search"),
+    "New breakpoint": (help_targets.MANUAL, "stepping"),
+    "Edit breakpoint": (help_targets.MANUAL, "stepping"),
+    "Continue with limits": (help_targets.MANUAL, "stepping"),
     "failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "repair distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "Failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
@@ -127,6 +130,8 @@ DIALOG_CLASSES: dict[str, Target] = {
     "RankedItemsDialog": (help_targets.DIALOGS, "dialog-all-items"),
     # The help window documents itself in the getting-help page.
     "HelpViewer": (help_targets.HELP, "help-viewer"),
+    "BreakpointDialog": (help_targets.MANUAL, "stepping"),
+    "ContinueLimitsDialog": (help_targets.MANUAL, "stepping"),
 }
 
 #: Dock title -> target, for docks whose class is a base Qt class or whose
@@ -142,6 +147,7 @@ PANEL_TITLES: dict[str, Target] = {
     "Run": (help_targets.PANELS, "panel-run"),
     "Advisor": (help_targets.PANELS, "panel-advisor"),
     "Tags": (help_targets.PANELS, "panel-tags"),
+    "Breakpoints": (help_targets.PANELS, "panel-breakpoints"),
 }
 
 #: Dock, panel and central-widget class name -> target.
@@ -161,6 +167,7 @@ PANEL_CLASSES: dict[str, Target] = {
     "AdvisorPanel": (help_targets.PANELS, "panel-advisor"),
     "TagsPanel": (help_targets.PANELS, "panel-tags"),
     "LiveLogPanel": (help_targets.PANELS, "panel-live-log"),
+    "BreakpointsPanel": (help_targets.PANELS, "panel-breakpoints"),
     "FevInspectorDock": (help_targets.PANELS, "panel-failure-effects"),
     "DiagramDock": (help_targets.PANELS, "panel-canvas"),
     "QStatusBar": (help_targets.PANELS, "panel-status-bar"),

@@ -1521,6 +1521,18 @@
       <translation>指摘なし</translation>
     </message>
     <message>
+      <source>Continue with limits</source>
+      <translation>制限付きで続行</translation>
+    </message>
+    <message>
+      <source>Stop after</source>
+      <translation>次で停止</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
+      <translation>進行は最初のブレークポイントまたは制限で停止します。有効なブレークポイントがない場合は、現在の実行の最後まで実行します。</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>なぜ？</translation>
     </message>
@@ -2395,6 +2407,78 @@
     <message>
       <source>Not comparable: capacity analysis differs between models.</source>
       <translation>比較できません：モデル間で容量分析の設定が異なります。</translation>
+    </message>
+    <message>
+      <source>Optional; defaults to the condition</source>
+      <translation>任意。既定では条件を使用</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前：</translation>
+    </message>
+    <message>
+      <source>Enabled</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>Breakpoint element</source>
+      <translation>ブレークポイント要素</translation>
+    </message>
+    <message>
+      <source>Element:</source>
+      <translation>要素:</translation>
+    </message>
+    <message>
+      <source>Selected:</source>
+      <translation>選択:</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>条件:</translation>
+    </message>
+    <message>
+      <source>State:</source>
+      <translation>状態:</translation>
+    </message>
+    <message>
+      <source>Ignore first:</source>
+      <translation>最初の N 回を無視:</translation>
+    </message>
+    <message>
+      <source>(mixed element kinds have no common state)</source>
+      <translation>（異なる種類の要素には共通の状態がありません）</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Breakpoints active</source>
+      <translation>ブレークポイント有効</translation>
+    </message>
+    <message>
+      <source>Turn every breakpoint on or off without losing individual choices. Disabled breakpoints stay saved in the model.</source>
+      <translation>個別の選択を失わずにすべてのブレークポイントをオン/オフします。無効なブレークポイントもモデルに保存されます。</translation>
+    </message>
+    <message>
+      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
+      <translation>続行は有効なブレークポイントで停止します。2 つの条件を同時に満たすには、同じブレークポイントに入れてください。</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>ブレークポイントがありません。キャンバスで要素を選択し、右クリックメニューから「ブレークポイント…」を選ぶか、ここで作成してください。</translation>
+    </message>
+    <message>
+      <source>New…</source>
+      <translation>新規…</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>編集…</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>削除</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -3301,6 +3385,10 @@
       <translation>垂直方向</translation>
     </message>
     <message>
+      <source>Breakpoint on selected…</source>
+      <translation>選択項目のブレークポイント…</translation>
+    </message>
+    <message>
       <source>Remove Links</source>
       <translation>リンクを削除</translation>
     </message>
@@ -3319,6 +3407,14 @@
     <message>
       <source>Tag this element</source>
       <translation>この要素にタグを付ける</translation>
+    </message>
+    <message>
+      <source>Breakpoint…</source>
+      <translation>ブレークポイント…</translation>
+    </message>
+    <message>
+      <source>Create a debugger breakpoint for this element</source>
+      <translation>この要素のデバッガーブレークポイントを作成します</translation>
     </message>
     <message>
       <source>Properties</source>
@@ -6075,10 +6171,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>反対変数サンプル（負のストリーム番号として保存）</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>名前：</translation>
-    </message>
-    <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>モデルとともに保存される自由記述のコメント（部品番号、データソースなど）。Markdown に対応しており、コメントをキャンバスの注釈として表示するときにレンダリングされます。一時停止するかボックスから離れると確定します。</translation>
     </message>
@@ -6905,10 +6997,6 @@ Continue?</source>
     <message>
       <source>Add</source>
       <translation>追加</translation>
-    </message>
-    <message>
-      <source>Delete</source>
-      <translation>削除</translation>
     </message>
     <message>
       <source>(no entries — press Add)</source>
@@ -7923,6 +8011,14 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>次の変化まで進みます (F10)。状態が変化した時点が解析されるまで実行を続けてから一時停止します（ステップ自体はカレンダーエントリを 1 つ進めます）。</translation>
     </message>
     <message>
+      <source>Continue with limits…</source>
+      <translation>制限付きで続行…</translation>
+    </message>
+    <message>
+      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
+      <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または停止まで続行します</translation>
+    </message>
+    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>その他の進め方：次の変化まで、複数イベントをまとめて、または目標時刻まで実行</translation>
     </message>
@@ -7961,6 +8057,18 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Pause when fails</source>
       <translation>故障時に一時停止</translation>
+    </message>
+    <message>
+      <source>Breakpoints…</source>
+      <translation>ブレークポイント…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
+    </message>
+    <message>
+      <source>Open breakpoints</source>
+      <translation>ブレークポイントを開く</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8699,6 +8807,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Continue failed — see the message above</source>
       <translation>続行に失敗しました — 上記のメッセージを確認してください</translation>
+    </message>
+    <message>
+      <source>Continue failed — no result</source>
+      <translation>続行に失敗しました — 結果がありません</translation>
     </message>
     <message>
       <source>Jump Failed</source>

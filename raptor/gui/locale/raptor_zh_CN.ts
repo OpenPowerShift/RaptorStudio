@@ -1521,6 +1521,18 @@
       <translation>无发现项</translation>
     </message>
     <message>
+      <source>Continue with limits</source>
+      <translation>继续并设置限制</translation>
+    </message>
+    <message>
+      <source>Stop after</source>
+      <translation>在以下条目数后停止</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
+      <translation>推进会在第一个断点或限制处停止。如果没有启用的断点，则运行到当前执行结束。</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>为什么？</translation>
     </message>
@@ -2395,6 +2407,78 @@
     <message>
       <source>Not comparable: capacity analysis differs between models.</source>
       <translation>无法比较：各模型的容量分析设置不同。</translation>
+    </message>
+    <message>
+      <source>Optional; defaults to the condition</source>
+      <translation>可选；默认使用条件</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名称：</translation>
+    </message>
+    <message>
+      <source>Enabled</source>
+      <translation>已启用</translation>
+    </message>
+    <message>
+      <source>Breakpoint element</source>
+      <translation>断点元素</translation>
+    </message>
+    <message>
+      <source>Element:</source>
+      <translation>元素：</translation>
+    </message>
+    <message>
+      <source>Selected:</source>
+      <translation>已选择：</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>条件：</translation>
+    </message>
+    <message>
+      <source>State:</source>
+      <translation>状态：</translation>
+    </message>
+    <message>
+      <source>Ignore first:</source>
+      <translation>忽略前：</translation>
+    </message>
+    <message>
+      <source>(mixed element kinds have no common state)</source>
+      <translation>（混合元素类型没有共同状态）</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>断点</translation>
+    </message>
+    <message>
+      <source>Breakpoints active</source>
+      <translation>断点已启用</translation>
+    </message>
+    <message>
+      <source>Turn every breakpoint on or off without losing individual choices. Disabled breakpoints stay saved in the model.</source>
+      <translation>打开或关闭所有断点，同时保留各个断点的选择。禁用的断点仍保存在模型中。</translation>
+    </message>
+    <message>
+      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
+      <translation>继续会在任意已启用的断点处停止。若要同时满足两个条件，请将它们放在同一个断点中。</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>没有断点。在画布上选择元素，然后在右键菜单中选择“断点…”，或在此处创建。</translation>
+    </message>
+    <message>
+      <source>New…</source>
+      <translation>新建…</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>编辑…</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>删除</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -3301,6 +3385,10 @@
       <translation>垂直</translation>
     </message>
     <message>
+      <source>Breakpoint on selected…</source>
+      <translation>为所选元素创建断点…</translation>
+    </message>
+    <message>
       <source>Remove Links</source>
       <translation>移除连接</translation>
     </message>
@@ -3319,6 +3407,14 @@
     <message>
       <source>Tag this element</source>
       <translation>为此元素添加标签</translation>
+    </message>
+    <message>
+      <source>Breakpoint…</source>
+      <translation>断点…</translation>
+    </message>
+    <message>
+      <source>Create a debugger breakpoint for this element</source>
+      <translation>为此元素创建调试器断点</translation>
     </message>
     <message>
       <source>Properties</source>
@@ -6075,10 +6171,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>对偶抽样（存储为负的流编号）</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>名称：</translation>
-    </message>
-    <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>随模型保存的自由文本注释（零件号、数据来源等）。支持 Markdown，当注释作为画布标注显示时会渲染。在暂停或离开输入框时提交。</translation>
     </message>
@@ -6905,10 +6997,6 @@ Continue?</source>
     <message>
       <source>Add</source>
       <translation>添加</translation>
-    </message>
-    <message>
-      <source>Delete</source>
-      <translation>删除</translation>
     </message>
     <message>
       <source>(no entries — press Add)</source>
@@ -7921,6 +8009,14 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>单步到下次变化 (F10)：持续运行，直到某个发生了状态变化的时刻被分析，然后暂停（“单步”本身只前进一个日历项）</translation>
     </message>
     <message>
+      <source>Continue with limits…</source>
+      <translation>继续并设置限制…</translation>
+    </message>
+    <message>
+      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
+      <translation>继续，直到断点、调度条目/时间限制、执行结束或停止</translation>
+    </message>
+    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>其他前进方式：到下次变化、一次前进多个事件，或运行到目标时间</translation>
     </message>
@@ -7959,6 +8055,18 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Pause when fails</source>
       <translation>故障时暂停</translation>
+    </message>
+    <message>
+      <source>Breakpoints…</source>
+      <translation>断点…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>打开断点停靠面板：多个条件、启用/禁用状态以及随此模型保存的集合</translation>
+    </message>
+    <message>
+      <source>Open breakpoints</source>
+      <translation>打开断点</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8697,6 +8805,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Continue failed — see the message above</source>
       <translation>继续失败 — 请查看上方的消息</translation>
+    </message>
+    <message>
+      <source>Continue failed — no result</source>
+      <translation>继续失败 — 无结果</translation>
     </message>
     <message>
       <source>Jump Failed</source>

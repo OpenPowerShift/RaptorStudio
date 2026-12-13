@@ -229,6 +229,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     fev_target_clicked = Signal(int, str)
     #: A right-click while Failure Effects View is open (Raptor 7's menu 4); carries the global pointer position.
     fev_menu_requested = Signal(object)
+    #: (kind, id) from the canvas Breakpoint menu; kind "" means use the
+    #: current selection (the multi-selection "Breakpoint on selected…").
+    breakpoint_requested = Signal(str, int)
     #: Emitted after a theme switch with the count of annotations that
     #: look hard to see against the new canvas. MainWindow owns the
     #: actual "fix them?" prompt (QMessageBox), same view-emits/

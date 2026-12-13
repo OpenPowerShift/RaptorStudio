@@ -19,7 +19,7 @@ from PySide6.QtCore import QSize, QStringListModel, Qt
 from PySide6.QtGui import QAction, QFontMetrics, QUndoStack
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
-    QLineEdit, QMenu, QSpinBox, QWidget,
+    QLineEdit, QMenu, QPushButton, QSpinBox, QWidget,
 )
 
 from raptor.gui import i18n
@@ -381,10 +381,22 @@ class RibbonBuilders(_Base):
         # one-at-a-time click. The spec sanctions exactly this: "Less
         # common commands live in galleries" (the internal UI strategy
         # notes).
+        self._step_continue_limits_action = QAction(
+            "Continue with limits…", self)
+        self._step_continue_limits_action.setToolTip(
+            "Continue until a breakpoint, a scheduler-entry/time limit, the "
+            "run end or Stop")
+        self._step_continue_limits_action.triggered.connect(
+            self._on_step_continue_limits)
+        self._step_continue_limits_action.setEnabled(False)
+        self._commands.track(self._step_continue_limits_action,
+                             "can_continue_step")
         self._step_menu = QMenu(self)
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
         self._step_menu.addAction(self._run_to_action)
+        self._step_menu.addSeparator()
+        self._step_menu.addAction(self._step_continue_limits_action)
         self._step_menu_action = QAction(
             icons.step_multi_icon(active_colour()["accent"]), "More Steps",
             self)
@@ -460,6 +472,13 @@ class RibbonBuilders(_Base):
                                       self._breakpoint_combo, 116))
         self._breakpoint_combo.currentIndexChanged.connect(
             self._on_breakpoint_changed)
+        self._breakpoints_button = QPushButton("Breakpoints…")
+        self._breakpoints_button.setToolTip(
+            "Open the Breakpoints dock: multiple conditions, enabled/disabled "
+            "state and the set saved with this model")
+        self._breakpoints_button.setAccessibleName("Open breakpoints")
+        self._breakpoints_button.clicked.connect(self._show_breakpoints_dock)
+        group.add_widget(self._breakpoints_button)
 
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)

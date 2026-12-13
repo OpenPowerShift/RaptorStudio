@@ -233,6 +233,32 @@ def build_schema() -> dict[str, Any]:
                                 "rule": {"type": "string"},
                                 "target": {"type": "string"},
                                 "reason": {"type": "string"}}}}}},
+            "debug": {
+                "type": "object",
+                "description": "Stepping-debugger breakpoints and their "
+                               "global active switch.",
+                "additionalProperties": False,
+                "properties": {
+                    "version": {"type": "integer", "minimum": 1},
+                    "active": {"type": "boolean"},
+                    "breakpoints": {"type": "array", "items": {
+                        "type": "object", "additionalProperties": False,
+                        "properties": {
+                            "id": {"type": "string"},
+                            "name": {"type": "string"},
+                            "enabled": {"type": "boolean"},
+                            "mode": {"type": "string"},
+                            "state": {"type": "string"},
+                            "ignore_first": {"type": "integer",
+                                             "minimum": 0},
+                            "targets": {"type": "array", "items": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "properties": {
+                                    "kind": {"type": "string"},
+                                    "id": {"type": "integer"},
+                                    "path": {"type": "string"},
+                                    "name": {"type": "string"}}}}}}}}},
             "targets": {
                 "type": "object",
                 "description": "Result targets the owner set in the Charts "

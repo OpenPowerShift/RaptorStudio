@@ -57,18 +57,19 @@ def _hold_until_stopped(monkeypatch):
     """Replace the worker with one that waits for Stop, so the Stop and
     discard paths can be exercised without racing a fast engine."""
     import raptor.gui.ui.step_mixin as step_mod
+    from raptor.core.debug.advance import AdvanceResult
 
-    def held(session, *, should_stop=None, **_kwargs):
+    def held(session, policy, on_step=None):
         deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
-            if should_stop is not None and should_stop():
+            if policy.stop_event is not None and policy.stop_event.is_set():
                 break
             time.sleep(0.005)
-        return ("stopped",
-                {b.id: b.op_status for b in session.blocks},
-                len(session.logs))
+        return AdvanceResult(
+            "cancelled", runtime=policy.runtime, time=session.time,
+            run=session.run_index + 1, entries=0)
 
-    monkeypatch.setattr(step_mod, "_advance_session", held)
+    monkeypatch.setattr(step_mod, "advance", held)
 
 
 def test_continue_is_the_breakpoint_starter():

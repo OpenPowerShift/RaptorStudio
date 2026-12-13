@@ -1755,6 +1755,18 @@ def results_file_state_icon(state: str, colour: str) -> QIcon:
     return _icon(f"resultsfile-{state}", colour, draw)
 
 
+def breakpoint_icon(colour: str) -> QIcon:
+    """A breakpoint: a filled dot with a ring."""
+    def draw(p: QPainter, c: QColor):
+        p.setPen(QPen(c, 4))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawEllipse(QPointF(24, 24), 13, 13)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawEllipse(QPointF(24, 24), 6, 6)
+    return _icon("breakpoint", colour, draw)
+
+
 def finish_flag_icon(colour: str) -> QIcon:
     """Checkered Finish flag (stepped run completion)."""
     def draw(p: QPainter, c: QColor):

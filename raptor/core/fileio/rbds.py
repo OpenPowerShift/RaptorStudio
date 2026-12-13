@@ -234,7 +234,7 @@ TOP_LEVEL_KEYS = frozenset({
     "defaults", "spare_pools", "resources", "triggers", "phases",
     "annotations", "link_grips", "flow_directions", "view", "rates", "formulas",
     "tags", "tag_info",
-    "display_unit", "advisor", "out_of_service", "targets", "currency",
+    "display_unit", "advisor", "debug", "out_of_service", "targets", "currency",
     "project_meta", "view_transform", "comments",
     # the saved results and the setting that keeps them (read by
     # `read_saved_results`, never part of the model)
@@ -797,6 +797,8 @@ def render_rbds(rbd: RbdFile, meta: dict | None = None) -> str:
         doc["advisor"] = {"ignored": [
             {"rule": str(e.get("rule", "")), "target": str(e.get("target") or ""),
              "reason": str(e.get("reason") or "")} for e in ignored]}
+    if getattr(rbd, "debug", None):
+        doc["debug"] = dict(rbd.debug)
     from raptor.core.fileio.out_of_service import states as _oos_states
     if (oos := _oos_states(rbd)):
         doc["out_of_service"] = dict(sorted(oos.items()))
@@ -1325,6 +1327,7 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                   view={str(k): str(v) for k, v in
                         (doc.get("view") or {}).items()},
                   advisor=_read_advisor(doc),
+                  debug=dict(doc.get("debug") or {}),
                   out_of_service=_read_out_of_service(doc),
                   targets=clean_targets(doc.get("targets")),
                   currency=clean_currency(doc.get("currency")),

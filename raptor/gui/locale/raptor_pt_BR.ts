@@ -1521,6 +1521,18 @@
       <translation>sem constatações</translation>
     </message>
     <message>
+      <source>Continue with limits</source>
+      <translation>Continuar com limites</translation>
+    </message>
+    <message>
+      <source>Stop after</source>
+      <translation>Parar após</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit. With no enabled breakpoints it runs to the end of the current run.</source>
+      <translation>O avanço para no primeiro ponto de interrupção ou limite. Sem pontos ativos, executa até o fim da execução atual.</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>Por quê?</translation>
     </message>
@@ -2395,6 +2407,78 @@
     <message>
       <source>Not comparable: capacity analysis differs between models.</source>
       <translation>Não comparável: a análise de capacidade difere entre os modelos.</translation>
+    </message>
+    <message>
+      <source>Optional; defaults to the condition</source>
+      <translation>Opcional; o padrão é a condição</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Nome:</translation>
+    </message>
+    <message>
+      <source>Enabled</source>
+      <translation>Ativado</translation>
+    </message>
+    <message>
+      <source>Breakpoint element</source>
+      <translation>Elemento do ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Element:</source>
+      <translation>Elemento:</translation>
+    </message>
+    <message>
+      <source>Selected:</source>
+      <translation>Selecionados:</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>Quando:</translation>
+    </message>
+    <message>
+      <source>State:</source>
+      <translation>Estado:</translation>
+    </message>
+    <message>
+      <source>Ignore first:</source>
+      <translation>Ignorar os primeiros:</translation>
+    </message>
+    <message>
+      <source>(mixed element kinds have no common state)</source>
+      <translation>(tipos de elemento misturados não têm estado em comum)</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>Pontos de interrupção</translation>
+    </message>
+    <message>
+      <source>Breakpoints active</source>
+      <translation>Pontos de interrupção ativos</translation>
+    </message>
+    <message>
+      <source>Turn every breakpoint on or off without losing individual choices. Disabled breakpoints stay saved in the model.</source>
+      <translation>Ative ou desative todos os pontos sem perder as escolhas individuais. Os pontos desativados continuam salvos no modelo.</translation>
+    </message>
+    <message>
+      <source>Continue stops at any enabled breakpoint. To require two conditions together, put them in one breakpoint.</source>
+      <translation>Continuar para em qualquer ponto ativo. Para exigir duas condições juntas, coloque-as em um único ponto.</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>Nenhum ponto de interrupção. Selecione elementos na tela e escolha Ponto de interrupção… no menu de contexto, ou crie um aqui.</translation>
+    </message>
+    <message>
+      <source>New…</source>
+      <translation>Novo…</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>Editar…</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Excluir</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -3301,6 +3385,10 @@
       <translation>Verticalmente</translation>
     </message>
     <message>
+      <source>Breakpoint on selected…</source>
+      <translation>Ponto de interrupção nos selecionados…</translation>
+    </message>
+    <message>
       <source>Remove Links</source>
       <translation>Remover vínculos</translation>
     </message>
@@ -3319,6 +3407,14 @@
     <message>
       <source>Tag this element</source>
       <translation>Etiquetar este elemento</translation>
+    </message>
+    <message>
+      <source>Breakpoint…</source>
+      <translation>Ponto de interrupção…</translation>
+    </message>
+    <message>
+      <source>Create a debugger breakpoint for this element</source>
+      <translation>Criar um ponto de interrupção do depurador para este elemento</translation>
     </message>
     <message>
       <source>Properties</source>
@@ -6075,10 +6171,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Amostras antitéticas (armazenadas como um número de fluxo negativo)</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>Nome:</translation>
-    </message>
-    <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>Comentário de texto livre armazenado com o modelo (Part #, fonte de dados etc.). Markdown é compatível e é renderizado quando o comentário é mostrado como anotação no diagrama. Confirmado quando você pausa ou sai da caixa.</translation>
     </message>
@@ -6905,10 +6997,6 @@ Continuar?</translation>
     <message>
       <source>Add</source>
       <translation>Adicionar</translation>
-    </message>
-    <message>
-      <source>Delete</source>
-      <translation>Excluir</translation>
     </message>
     <message>
       <source>(no entries — press Add)</source>
@@ -7923,6 +8011,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Passo até a próxima mudança (F10): executa até que seja analisado um instante em que algo mudou de estado e então pausa (o próprio Passo avança uma entrada do calendário)</translation>
     </message>
     <message>
+      <source>Continue with limits…</source>
+      <translation>Continuar com limites…</translation>
+    </message>
+    <message>
+      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
+      <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo, o fim da execução ou Parar</translation>
+    </message>
+    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, ou executar até um instante alvo</translation>
     </message>
@@ -7961,6 +8057,18 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Pause when fails</source>
       <translation>Pausar ao falhar</translation>
+    </message>
+    <message>
+      <source>Breakpoints…</source>
+      <translation>Pontos de interrupção…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>Abrir o painel Pontos de interrupção: múltiplas condições, estado ativo/inativo e o conjunto salvo com este modelo</translation>
+    </message>
+    <message>
+      <source>Open breakpoints</source>
+      <translation>Abrir pontos de interrupção</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8699,6 +8807,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Continue failed — see the message above</source>
       <translation>Falha ao continuar — veja a mensagem acima</translation>
+    </message>
+    <message>
+      <source>Continue failed — no result</source>
+      <translation>Falha ao continuar — sem resultado</translation>
     </message>
     <message>
       <source>Jump Failed</source>
