@@ -2553,8 +2553,12 @@
       <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
     </message>
     <message>
-      <source>Repair states are hidden because the block has no repair distribution. </source>
-      <translation>このブロックには修理分布がないため、修理状態は非表示です。</translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
+      <translation>選択したブロックに修理分布がないため、修理状態は非表示です。故障は完了に一致します。</translation>
+    </message>
+    <message>
+      <source>Maintenance states are hidden because a selected block does not use PM. </source>
+      <translation>選択したブロックが予防保全を使用しないため、保全状態は非表示です。</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>

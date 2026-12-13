@@ -2553,8 +2553,12 @@
       <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
     </message>
     <message>
-      <source>Repair states are hidden because the block has no repair distribution. </source>
-      <translation>该块没有修复分布，因此隐藏了修复状态。</translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
+      <translation>所选块没有修复分布，因此隐藏了修复状态；故障匹配完成。</translation>
+    </message>
+    <message>
+      <source>Maintenance states are hidden because a selected block does not use PM. </source>
+      <translation>所选块不使用预防性维护，因此隐藏了维护状态。</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>

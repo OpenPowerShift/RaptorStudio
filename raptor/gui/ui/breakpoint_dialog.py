@@ -349,9 +349,12 @@ class BreakpointDialog(QDialog):
             self._apply_default_state()
         hint = tr("Select one or more states; fires when the condition "
                   "becomes true, not while it stays true.")
-        if hidden:
-            hint = tr("Repair states are hidden because the block has no "
-                      "repair distribution. ") + hint
+        if hidden & {"Repairing", "RepHold"}:
+            hint = tr("Repair states are hidden because a selected block has "
+                      "no repair distribution; Failed matches Done. ") + hint
+        if hidden & {"PM", "PMhold"}:
+            hint = tr("Maintenance states are hidden because a selected block "
+                      "does not use PM. ") + hint
         self.state_hint.setText(hint)
         self.state_hint.setVisible(True)
 
@@ -367,23 +370,23 @@ class BreakpointDialog(QDialog):
     def _state_options(self, kind: ElementKind, refs: list[ElementRef],
                        mode: BreakpointMode,
                        selected: tuple[str, ...]
-                       ) -> tuple[list[tuple[str, str]], bool]:
+                       ) -> tuple[list[tuple[str, str]], set[str]]:
         pairs = state_pairs(kind)
         if kind is not ElementKind.BLOCK or not self._state_policy:
-            return pairs, False
+            return pairs, set()
         unavailable = [self._state_policy.get(ref.key, frozenset())
                        for ref in refs]
         if not unavailable:
-            return pairs, False
+            return pairs, set()
         if mode is BreakpointMode.ALL_STATE:
             hidden = set().union(*unavailable)
         else:
             hidden = set(unavailable[0]).intersection(*unavailable[1:])
         hidden -= set(selected)
         if not hidden:
-            return pairs, False
+            return pairs, set()
         return ([(label, token) for label, token in pairs
-                 if token not in hidden], True)
+                 if token not in hidden], hidden)
 
     def _build_state_checks(self, pairs: list[tuple[str, str]],
                             selected: tuple[str, ...]) -> None:

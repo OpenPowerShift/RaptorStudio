@@ -2553,8 +2553,12 @@
       <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
     </message>
     <message>
-      <source>Repair states are hidden because the block has no repair distribution. </source>
-      <translation>Os estados de reparo ficam ocultos porque o bloco não tem distribuição de reparo. </translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed matches Done. </source>
+      <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou corresponde a Concluído. </translation>
+    </message>
+    <message>
+      <source>Maintenance states are hidden because a selected block does not use PM. </source>
+      <translation>Os estados de manutenção ficam ocultos porque um bloco selecionado não usa manutenção preventiva. </translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>

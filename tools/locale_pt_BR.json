@@ -3795,5 +3795,7 @@
   "Continue across every remaining trial until a breakpoint or the end of the last run": "Continuar em todos os ensaios restantes até um ponto de interrupção ou o fim da última execução",
   "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "Falhar um bloco (ou evento) AGORA. Selecione um primeiro, ou clique em Falhar e depois nele. Disponível na Visualização de Efeitos de Falha.",
   "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "Recolocar um bloco (ou evento) falhado em Executando AGORA. Selecione um primeiro, ou clique em Reparar e depois nele. Disponível na Visualização de Efeitos de Falha.",
-  "{count} breakpoint state(s) cannot occur: {detail}": "{count} estado(s) de ponto de interrupção não pode(m) ocorrer: {detail}"
+  "{count} breakpoint state(s) cannot occur: {detail}": "{count} estado(s) de ponto de interrupção não pode(m) ocorrer: {detail}",
+  "Repair states are hidden because a selected block has no repair distribution; Failed matches Done. ": "Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou corresponde a Concluído. ",
+  "Maintenance states are hidden because a selected block does not use PM. ": "Os estados de manutenção ficam ocultos porque um bloco selecionado não usa manutenção preventiva. "
 }

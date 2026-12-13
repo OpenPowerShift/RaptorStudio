@@ -103,14 +103,16 @@ class BreakpointMixin(_Base):
 
     def _breakpoint_preflight(self) -> str:
         """Warn before a run that definitions will be skipped or cannot occur."""
-        invalid = [spec for spec in getattr(self, "_breakpoints_specs", [])
+        specs = [spec for spec in getattr(self, "_breakpoints_specs", [])
+                 if spec.enabled and self._breakpoints_active]
+        invalid = [spec for spec in specs
                    if validate_spec(spec) is not None]
         if invalid:
             return tr("{count} breakpoint(s) are invalid and will be skipped"
                       ).format(count=len(invalid))
         policy = self._block_state_policy()
         impossible: list[str] = []
-        for spec in getattr(self, "_breakpoints_specs", []):
+        for spec in specs:
             for ref in spec.targets:
                 hidden = policy.get(ref.key, frozenset())
                 for state in spec.effective_states():

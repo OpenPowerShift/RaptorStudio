@@ -92,7 +92,9 @@ time** are in the **More Steps** menu):
   fires, then stop with the diagram, Live Log and status bar at the event.
   Select **Stop** to pause early. This is the debugger's usual Continue: it
   is how you ask "take me to the next interesting event" without guessing a
-  time.
+  time. **Continue all runs** in **More Steps** does the same across every
+  remaining trial, so a failure in a later run does not need a click per
+  run.
 * **Multi** — advance a whole batch of events at once. How many is set
   in *Multi-step events*, in the **Step Settings** group beside it on
   the Debug tab (10 by default). The diagram jumps to the end state.
