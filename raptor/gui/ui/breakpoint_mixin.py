@@ -15,7 +15,7 @@ from raptor.core.debug import store
 from raptor.gui.i18n import tr
 from raptor.core.debug.refs import ElementKind, ElementRef
 from raptor.gui.ui.breakpoint_dialog import BreakpointDialog
-from raptor.gui.ui.breakpoint_labels import name_label
+from raptor.gui.ui.breakpoint_labels import name_label, state_label
 from raptor.gui.ui.breakpoints_panel import BreakpointsPanel
 
 if TYPE_CHECKING:
@@ -64,11 +64,11 @@ class BreakpointMixin(_Base):
         self._breakpoints_loading = False
         self._debug_dirty = False
 
-    def _block_repair_policy(self) -> dict[tuple[str, int], bool]:
-        """Block refs that have a repair path (RDist/repair_dist is not None)."""
+    def _block_state_policy(self) -> dict[tuple[str, int], frozenset[str]]:
+        """States a block can never enter, from its repair and PM settings."""
         rbd = getattr(self, "_rbd", None)
         section = (rbd.sections.get("BLOCK_DATA") if rbd is not None else None)
-        out: dict[tuple[str, int], bool] = {}
+        out: dict[tuple[str, int], frozenset[str]] = {}
         for row in (section.rows if section else []):
             try:
                 bid = int(float(row.get("ID", 0) or 0))
@@ -76,7 +76,13 @@ class BreakpointMixin(_Base):
                                          row.get("repair_dist", 0)) or 0))
             except (TypeError, ValueError):
                 continue
-            out[(ElementKind.BLOCK.value, bid)] = dist != 18
+            hidden: set[str] = set()
+            if dist == 18:
+                hidden.update(("Repairing", "RepHold"))
+            uses_pm = str(row.get("usesPM", "")).strip().lower()
+            if uses_pm in ("0", "false", "no"):
+                hidden.update(("PM", "PMhold"))
+            out[(ElementKind.BLOCK.value, bid)] = frozenset(hidden)
         return out
 
     def _show_breakpoints_dock(self, *, focus: bool = True) -> None:
@@ -96,13 +102,26 @@ class BreakpointMixin(_Base):
                 if state_of(session, ref) is None]
 
     def _breakpoint_preflight(self) -> str:
-        """Warn before a run that one or more definitions will be skipped."""
+        """Warn before a run that definitions will be skipped or cannot occur."""
         invalid = [spec for spec in getattr(self, "_breakpoints_specs", [])
                    if validate_spec(spec) is not None]
-        if not invalid:
-            return ""
-        return tr("{count} breakpoint(s) are invalid and will be skipped"
-                  ).format(count=len(invalid))
+        if invalid:
+            return tr("{count} breakpoint(s) are invalid and will be skipped"
+                      ).format(count=len(invalid))
+        policy = self._block_state_policy()
+        impossible: list[str] = []
+        for spec in getattr(self, "_breakpoints_specs", []):
+            for ref in spec.targets:
+                hidden = policy.get(ref.key, frozenset())
+                for state in spec.effective_states():
+                    if state in hidden:
+                        impossible.append(
+                            f"{ref.label()} — {state_label(ref.kind, state)}")
+        if impossible:
+            return tr("{count} breakpoint state(s) cannot occur: {detail}"
+                      ).format(count=len(impossible),
+                               detail=", ".join(impossible[:3]))
+        return ""
 
     def _sync_breakpoints_panel(self) -> None:
         panel = getattr(self, "_breakpoints_panel", None)
@@ -325,7 +344,7 @@ class BreakpointMixin(_Base):
         from raptor.gui.ui.modality import exec_dialog
         dlg = BreakpointDialog(
             self, targets=targets, all_refs=self._all_element_refs(),
-            repair_policy=self._block_repair_policy())
+            state_policy=self._block_state_policy())
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         spec = dlg.result_spec()
@@ -363,7 +382,7 @@ class BreakpointMixin(_Base):
         dlg = BreakpointDialog(
             self, spec=spec, targets=list(spec.targets),
             all_refs=self._all_element_refs(),
-            repair_policy=self._block_repair_policy())
+            state_policy=self._block_state_policy())
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         new = dlg.result_spec()

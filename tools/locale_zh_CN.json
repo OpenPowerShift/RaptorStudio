@@ -3538,5 +3538,6 @@
   "Continue all runs…": "继续所有运行…",
   "Continue across every remaining trial until a breakpoint or the end of the last run": "跨所有剩余试验继续，直到断点或最后一次运行结束",
   "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "立即使块（或事件）故障。先选择一个，或点击“故障”后再点击它。在故障影响视图中可用。",
-  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "立即将故障的块（或事件）恢复为运行中。先选择一个，或点击“修复”后再点击它。在故障影响视图中可用。"
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "立即将故障的块（或事件）恢复为运行中。先选择一个，或点击“修复”后再点击它。在故障影响视图中可用。",
+  "{count} breakpoint state(s) cannot occur: {detail}": "{count} 个断点状态不可能发生：{detail}"
 }

@@ -2709,6 +2709,10 @@
       <translation>{count} 个断点无效，将被跳过</translation>
     </message>
     <message>
+      <source>{count} breakpoint state(s) cannot occur: {detail}</source>
+      <translation>{count} 个断点状态不可能发生：{detail}</translation>
+    </message>
+    <message>
       <source>missing or replaced element: {names}</source>
       <translation>缺失或已替换的元素：{names}</translation>
     </message>

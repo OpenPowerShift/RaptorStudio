@@ -2709,6 +2709,10 @@
       <translation>{count} ponto(s) de interrupção inválido(s) serão ignorados</translation>
     </message>
     <message>
+      <source>{count} breakpoint state(s) cannot occur: {detail}</source>
+      <translation>{count} estado(s) de ponto de interrupção não pode(m) ocorrer: {detail}</translation>
+    </message>
+    <message>
       <source>missing or replaced element: {names}</source>
       <translation>elemento ausente ou substituído: {names}</translation>
     </message>

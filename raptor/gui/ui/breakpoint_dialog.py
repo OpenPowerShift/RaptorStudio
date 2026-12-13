@@ -38,7 +38,8 @@ class BreakpointDialog(QDialog):
     def __init__(self, parent: QWidget, *, spec: BreakpointSpec | None = None,
                  targets: list[ElementRef] | None = None,
                  all_refs: list[ElementRef] | None = None,
-                 repair_policy: dict[tuple[str, int], bool] | None = None):
+                 state_policy: dict[tuple[str, int], frozenset[str]]
+                 | None = None):
         super().__init__(parent)
         if spec is not None:
             self.setWindowTitle("Edit breakpoint")
@@ -47,7 +48,7 @@ class BreakpointDialog(QDialog):
         self.setMinimumWidth(px(520))
         self._spec = spec
         self._all_refs = list(all_refs or [])
-        self._repair_policy = dict(repair_policy or {})
+        self._state_policy = dict(state_policy or {})
         counts = Counter(ref.label() for ref in self._all_refs)
         self._duplicate_labels = {
             label for label, count in counts.items() if count > 1}
@@ -368,20 +369,21 @@ class BreakpointDialog(QDialog):
                        selected: tuple[str, ...]
                        ) -> tuple[list[tuple[str, str]], bool]:
         pairs = state_pairs(kind)
-        if kind is not ElementKind.BLOCK or not self._repair_policy:
+        if kind is not ElementKind.BLOCK or not self._state_policy:
             return pairs, False
-        usable = [self._repair_policy.get(ref.key, True) for ref in refs]
-        any_repair = any(usable)
-        all_repair = all(usable)
+        unavailable = [self._state_policy.get(ref.key, frozenset())
+                       for ref in refs]
+        if not unavailable:
+            return pairs, False
         if mode is BreakpointMode.ALL_STATE:
-            allowed = all_repair
+            hidden = set().union(*unavailable)
         else:
-            allowed = any_repair
-        if allowed:
+            hidden = set(unavailable[0]).intersection(*unavailable[1:])
+        hidden -= set(selected)
+        if not hidden:
             return pairs, False
-        hidden = {"Repairing", "RepHold"}
         return ([(label, token) for label, token in pairs
-                 if token not in hidden or token in selected], True)
+                 if token not in hidden], True)
 
     def _build_state_checks(self, pairs: list[tuple[str, str]],
                             selected: tuple[str, ...]) -> None:

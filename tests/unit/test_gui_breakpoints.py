@@ -314,7 +314,7 @@ class _FakeDialog:
     DialogCode = __import__("PySide6.QtWidgets", fromlist=["QDialog"]).QDialog.DialogCode
 
     def __init__(self, _parent, *, spec=None, targets=None, all_refs=None,
-                 repair_policy=None):
+                 state_policy=None):
         source = (spec.targets[0] if spec is not None and spec.targets
                   else (targets or [None])[0])
         self._result = BreakpointSpec(
@@ -564,9 +564,10 @@ def test_duplicate_target_labels_are_disambiguated_in_the_row(win):
 
 def test_no_repair_blocks_hide_repair_states(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
-    policy = {(ElementKind.BLOCK, ref.id): False}
+    policy = {(ElementKind.BLOCK, ref.id):
+              frozenset({"Repairing", "RepHold"})}
     dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
-                           repair_policy=policy)
+                           state_policy=policy)
     assert "Failed" in dlg.state_checks
     assert "Done" in dlg.state_checks
     assert "Repairing" not in dlg.state_checks
@@ -576,9 +577,9 @@ def test_no_repair_blocks_hide_repair_states(win):
 
 def test_repairable_blocks_keep_repair_states(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
-    policy = {(ElementKind.BLOCK, ref.id): True}
+    policy = {(ElementKind.BLOCK, ref.id): frozenset()}
     dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
-                           repair_policy=policy)
+                           state_policy=policy)
     assert "Repairing" in dlg.state_checks
     assert "RepHold" in dlg.state_checks
 
@@ -602,3 +603,16 @@ def test_continue_all_runs_action_exists(win):
     win._refresh_commands()
     assert win._step_continue_all_action.text().startswith("Continue all runs")
     assert win._step_continue_all_action.isEnabled()
+
+
+def test_an_impossible_state_is_reported_before_continue(win, monkeypatch):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    monkeypatch.setattr(
+        win, "_block_state_policy",
+        lambda: {(ElementKind.BLOCK.value, ref.id):
+                 frozenset({"Repairing", "RepHold"})})
+    message = win._breakpoint_preflight()
+    assert "cannot occur" in message
+    assert "Failed, in repair" in message

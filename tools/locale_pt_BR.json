@@ -3794,5 +3794,6 @@
   "Continue all runs…": "Continuar todas as execuções…",
   "Continue across every remaining trial until a breakpoint or the end of the last run": "Continuar em todos os ensaios restantes até um ponto de interrupção ou o fim da última execução",
   "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "Falhar um bloco (ou evento) AGORA. Selecione um primeiro, ou clique em Falhar e depois nele. Disponível na Visualização de Efeitos de Falha.",
-  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "Recolocar um bloco (ou evento) falhado em Executando AGORA. Selecione um primeiro, ou clique em Reparar e depois nele. Disponível na Visualização de Efeitos de Falha."
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "Recolocar um bloco (ou evento) falhado em Executando AGORA. Selecione um primeiro, ou clique em Reparar e depois nele. Disponível na Visualização de Efeitos de Falha.",
+  "{count} breakpoint state(s) cannot occur: {detail}": "{count} estado(s) de ponto de interrupção não pode(m) ocorrer: {detail}"
 }

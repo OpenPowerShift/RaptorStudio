@@ -2709,6 +2709,10 @@
       <translation>{count} 個のブレークポイントは無効なためスキップされます</translation>
     </message>
     <message>
+      <source>{count} breakpoint state(s) cannot occur: {detail}</source>
+      <translation>{count} 個のブレークポイント状態は発生しません：{detail}</translation>
+    </message>
+    <message>
       <source>missing or replaced element: {names}</source>
       <translation>欠落または置き換えられた要素：{names}</translation>
     </message>

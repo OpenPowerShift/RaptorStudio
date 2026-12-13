@@ -3522,5 +3522,6 @@
   "Continue all runs…": "すべての実行を続行…",
   "Continue across every remaining trial until a breakpoint or the end of the last run": "残りのすべての試行を、ブレークポイントまたは最後の実行の終わりまで続行します",
   "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.": "ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障」をクリックしてから対象をクリックします。故障影響ビューで使用できます。",
-  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "故障したブロック（またはイベント）を今すぐ実行中に戻します。先に選択するか、「修理」をクリックしてから対象をクリックします。故障影響ビューで使用できます。"
+  "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.": "故障したブロック（またはイベント）を今すぐ実行中に戻します。先に選択するか、「修理」をクリックしてから対象をクリックします。故障影響ビューで使用できます。",
+  "{count} breakpoint state(s) cannot occur: {detail}": "{count} 個のブレークポイント状態は発生しません：{detail}"
 }
