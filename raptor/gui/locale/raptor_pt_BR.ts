@@ -8351,8 +8351,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo, o fim da execução ou Parar</translation>
     </message>
     <message>
-      <source>Continue all runs…</source>
-      <translation>Continuar todas as execuções…</translation>
+      <source>Continue all runs</source>
+      <translation>Continuar todas as execuções</translation>
     </message>
     <message>
       <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>

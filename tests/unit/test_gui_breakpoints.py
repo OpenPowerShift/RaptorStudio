@@ -601,7 +601,7 @@ def test_continue_all_runs_action_exists(win):
     win._breakpoints_active = True
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
-    assert win._step_continue_all_action.text().startswith("Continue all runs")
+    assert win._step_continue_all_action.text() == "Continue all runs"
     assert win._step_continue_all_action.isEnabled()
 
 

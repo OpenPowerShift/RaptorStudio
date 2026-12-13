@@ -1748,7 +1748,7 @@
    "has_icon": false,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Continue all runs\u2026",
+   "text": "Continue all runs",
    "tooltip": "Continue across every remaining trial until a breakpoint or the end of the last run.\n\nUnavailable: open or create a model first."
   },
   "_step_continue_limits_action": {

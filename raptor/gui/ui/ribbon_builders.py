@@ -392,7 +392,7 @@ class RibbonBuilders(_Base):
         self._commands.track(self._step_continue_limits_action,
                              "can_continue_limits")
         self._step_continue_all_action = QAction(
-            "Continue all runs…", self)
+            "Continue all runs", self)
         self._step_continue_all_action.setToolTip(
             "Continue across every remaining trial until a breakpoint or "
             "the end of the last run")

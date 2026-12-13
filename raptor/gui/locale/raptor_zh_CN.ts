@@ -8349,8 +8349,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>继续，直到断点、调度条目/时间限制、执行结束或停止</translation>
     </message>
     <message>
-      <source>Continue all runs…</source>
-      <translation>继续所有运行…</translation>
+      <source>Continue all runs</source>
+      <translation>继续所有运行</translation>
     </message>
     <message>
       <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>

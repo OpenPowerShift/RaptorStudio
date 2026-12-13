@@ -8351,8 +8351,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または停止まで続行します</translation>
     </message>
     <message>
-      <source>Continue all runs…</source>
-      <translation>すべての実行を続行…</translation>
+      <source>Continue all runs</source>
+      <translation>すべての実行を続行</translation>
     </message>
     <message>
       <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
