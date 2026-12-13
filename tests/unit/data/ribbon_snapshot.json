@@ -3454,11 +3454,6 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Breakpoints\u2026"
-      },
-      {
-       "kind": "action",
-       "large": false,
        "text": "Data Tables"
       }
      ],

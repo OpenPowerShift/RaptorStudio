@@ -1559,8 +1559,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # together.
         self._make_dock_minimizable([self._explorer_dock, self._library_dock],
                                     "left")
-        self._make_dock_minimizable(
-            [self._inspector_dock, self._breakpoints_dock], "right")
+        self._make_dock_minimizable([self._inspector_dock], "right")
+        self._make_dock_minimizable([self._breakpoints_dock], "right")
         self._make_dock_minimizable([self._advisor_dock], "right")
         self._make_dock_minimizable([self._tags_dock], "right")
         self._make_dock_minimizable(

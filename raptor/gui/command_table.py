@@ -1907,7 +1907,6 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
-                        Btn("view.breakpoints_toggle"),
                         # Tags and Reset Layout have no button here: ten
                         # panel controls add a column and shrink View ▸
                         # Appearance at 1280 px. Data ▸ Tags opens Tags;
