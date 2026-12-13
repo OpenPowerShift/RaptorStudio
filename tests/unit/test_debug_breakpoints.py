@@ -10,7 +10,7 @@ from raptor.core.debug.breakpoints import (
 )
 from raptor.core.debug.refs import ElementKind, ElementRef, canonical_state
 from raptor.core.debug import store
-from raptor.core.model import BlockStatus, NodeStatus
+from raptor.core.model import BlockStatus, EventStatus, NodeStatus
 
 
 @dataclass
@@ -18,6 +18,13 @@ class _Block:
     id: int
     name: str
     op_status: BlockStatus = BlockStatus.RUNNING
+
+
+@dataclass
+class _Event:
+    id: int
+    name: str
+    op_status: EventStatus = EventStatus.ARMED
 
 
 @dataclass
@@ -315,3 +322,18 @@ def test_failed_matches_done_only_when_the_block_failed_without_repair():
         session, {("block", 1): "Running"}, {("block", 1): "Done"},
         runtime_for(plan))
     assert hits == []
+
+
+def test_an_any_state_event_watches_the_kickoff_failure():
+    event = _Event(1, "P=0.53", EventStatus.FAILURE)
+    session = _Session(_Model(events_by_id={1: event}))
+    session.kickoff_previous_states = {("event", 1): "Armed"}
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ANY_STATE,
+        targets=(ElementRef(ElementKind.EVENT, 1, "P=0.53", "P=0.53"),),
+        state="Failure")
+    plan = BreakpointPlan.from_specs([spec])
+    runtime = runtime_for(plan)
+    plan.seed(session, runtime)
+    hits = plan.evaluate_kickoff(session, runtime)
+    assert hits and hits[0].paused == 1

@@ -150,7 +150,14 @@ class BreakpointPlan:
         Specs already in `runtime` keep their counters and edge state, so
         calling this after the user adds a breakpoint mid-session seeds
         only the new one and does not reset ignore-first."""
-        prev = {ref.key: _state(session, ref) for ref in self.targets()}
+        pre_kickoff = getattr(session, "kickoff_previous_states", None) or {}
+        prev = {
+            ref.key: (pre_kickoff.get(ref.key)
+                      if ref.kind is ElementKind.EVENT
+                      and ref.key in pre_kickoff
+                      else _state(session, ref))
+            for ref in self.targets()
+        }
         for spec in self.specs:
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
             if rt.seeded:

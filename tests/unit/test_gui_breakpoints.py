@@ -716,3 +716,58 @@ def test_an_event_that_resolves_at_kickoff_stops_the_first_continue(win, qapp):
     assert win._step_session is not None
     assert win._step_session.time == pytest.approx(0.0)
     assert win._breakpoint_runtime[spec.id].paused == 1
+
+
+def test_an_event_kickoff_failure_stops_the_first_step(win, qapp):
+    win._load_into_app(load_rbd("tests/golden/Events/input.rbd"),
+                       "tests/golden/Events/input.rbd")
+    win._set_exp_field("trials", 1)
+    event = next(r for r in win._all_element_refs()
+                 if r.kind is ElementKind.EVENT and r.name == "P=0.53")
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(event,), state="Failure")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._on_step()
+    assert "Simulation paused at breakpoint" in (
+        win._breakpoints_panel.stop_note.text())
+    assert "P=0.53" in win._breakpoints_panel.stop_note.text()
+    assert win._step_session.time == pytest.approx(0.0)
+    assert win._step_session.steps_taken == 0
+
+
+def test_a_breakpoint_added_after_kickoff_does_not_retro_fire(win, qapp):
+    win._load_into_app(load_rbd("tests/golden/Events/input.rbd"),
+                       "tests/golden/Events/input.rbd")
+    win._set_exp_field("trials", 1)
+    win._on_step()
+    event = next(r for r in win._all_element_refs()
+                 if r.kind is ElementKind.EVENT and r.name == "P=0.53")
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(event,), state="Failure")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._on_step()
+    assert "P=0.53" not in win._breakpoints_panel.stop_note.text()
+
+
+def test_continue_all_runs_stops_at_a_later_run_kickoff_event(win, qapp):
+    win._load_into_app(load_rbd("tests/golden/Events/input.rbd"),
+                       "tests/golden/Events/input.rbd")
+    win._set_exp_field("trials", 4)
+    event = next(r for r in win._all_element_refs()
+                 if r.kind is ElementKind.EVENT and r.name == "P=0.72")
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(event,), state="Failure")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._on_step_continue(cross_runs=True)
+    _wait(win, qapp, 40.0)
+    assert "Simulation paused at breakpoint" in (
+        win._breakpoints_panel.stop_note.text())
+    assert "P=0.72" in win._breakpoints_panel.stop_note.text()
+    assert win._step_session.run_index + 1 == 3
+    assert win._step_session.time == pytest.approx(0.0)
