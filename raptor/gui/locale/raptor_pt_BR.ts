@@ -846,8 +846,8 @@
       <translation>Passo</translation>
     </message>
     <message>
-      <source>Advance the simulation ONE event (F6) — watch states change event-by-event</source>
-      <translation>Avançar a simulação UM evento (F6) — observe os estados mudarem evento a evento</translation>
+      <source>Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change</source>
+      <translation>Avançar uma entrada do agendador (F6) — um lote de eventos simultâneos; observe os estados mudarem</translation>
     </message>
     <message>
       <source>Continue</source>
@@ -1535,6 +1535,10 @@
     <message>
       <source>Stop after scheduler entries</source>
       <translation>Parar após entradas do agendador</translation>
+    </message>
+    <message>
+      <source>One scheduler entry is one event processed by the simulation</source>
+      <translation>Uma entrada do agendador é um evento processado pela simulação</translation>
     </message>
     <message>
       <source>Stop at time</source>
@@ -2445,10 +2449,6 @@
       <translation>Ativado</translation>
     </message>
     <message>
-      <source>Breakpoint element</source>
-      <translation>Elemento do ponto de interrupção</translation>
-    </message>
-    <message>
       <source>Choose an element…</source>
       <translation>Escolha um elemento…</translation>
     </message>
@@ -2469,12 +2469,16 @@
       <translation>Estado:</translation>
     </message>
     <message>
+      <source>Skip the first N matches; later matches still stop</source>
+      <translation>Ignorar as primeiras N correspondências; as seguintes ainda param</translation>
+    </message>
+    <message>
       <source>Ignore first:</source>
       <translation>Ignorar os primeiros:</translation>
     </message>
     <message>
-      <source>Targets come from the canvas selection; cancel and select again to change them</source>
-      <translation>Os alvos vêm da seleção na tela; cancele e selecione novamente para alterá-los</translation>
+      <source>Use several…</source>
+      <translation>Usar vários…</translation>
     </message>
     <message>
       <source>Add</source>
@@ -2489,12 +2493,72 @@
       <translation>Novo ponto de interrupção</translation>
     </message>
     <message>
+      <source>Breakpoint element</source>
+      <translation>Elemento do ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Element to watch</source>
+      <translation>Elemento a observar</translation>
+    </message>
+    <message>
+      <source>Condition to watch</source>
+      <translation>Condição a observar</translation>
+    </message>
+    <message>
+      <source>State to watch</source>
+      <translation>Estado a observar</translation>
+    </message>
+    <message>
+      <source>Selected targets</source>
+      <translation>Alvos selecionados</translation>
+    </message>
+    <message>
+      <source>Elements in this group breakpoint</source>
+      <translation>Elementos neste ponto de interrupção de grupo</translation>
+    </message>
+    <message>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>Os alvos vêm da seleção na tela; cancele e selecione novamente para alterá-los</translation>
+    </message>
+    <message>
+      <source>Element to add</source>
+      <translation>Elemento a adicionar</translation>
+    </message>
+    <message>
+      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
+      <translation>Dispara quando a condição se torna verdadeira; não se repete enquanto continuar verdadeira.</translation>
+    </message>
+    <message>
+      <source>Block</source>
+      <translation>Bloco</translation>
+    </message>
+    <message>
+      <source>Node</source>
+      <translation>Nó</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>Evento</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>Hierarquia</translation>
+    </message>
+    <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
       <translation>Tipos de elementos mistos não têm um estado comum; use “qualquer elemento selecionado muda”.</translation>
     </message>
     <message>
+      <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
+      <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>Um ponto de interrupção com vários elementos usa “qualquer elemento selecionado entra em um estado”</translation>
+    </message>
+    <message>
+      <source>Choose an element first.</source>
+      <translation>Escolha um elemento primeiro.</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2523,6 +2587,10 @@
     <message>
       <source>{names} changes state</source>
       <translation>{names} muda de estado</translation>
+    </message>
+    <message>
+      <source>{name} is {state}</source>
+      <translation>{name} está em {state}</translation>
     </message>
     <message>
       <source>Running</source>
@@ -2573,6 +2641,14 @@
       <translation>Todos de {names} estão em {state}</translation>
     </message>
     <message>
+      <source>Any of {names} changes state</source>
+      <translation>Qualquer um de {names} muda de estado</translation>
+    </message>
+    <message>
+      <source>{name} changed from {before} to {after}</source>
+      <translation>{name} mudou de {before} para {after}</translation>
+    </message>
+    <message>
       <source>Good</source>
       <translation>Bom</translation>
     </message>
@@ -2621,6 +2697,26 @@
       <translation>Excluir ponto de interrupção</translation>
     </message>
     <message>
+      <source>{count} breakpoint(s) are invalid and will be skipped</source>
+      <translation>{count} ponto(s) de interrupção inválido(s) serão ignorados</translation>
+    </message>
+    <message>
+      <source>missing or replaced element: {names}</source>
+      <translation>elemento ausente ou substituído: {names}</translation>
+    </message>
+    <message>
+      <source>Breakpoint added: {name}</source>
+      <translation>Ponto de interrupção adicionado: {name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint updated: {name}</source>
+      <translation>Ponto de interrupção atualizado: {name}</translation>
+    </message>
+    <message>
+      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
+      <translation>Excluir o ponto de interrupção “{name}”? Isso não pode ser desfeito.</translation>
+    </message>
+    <message>
       <source>Breakpoints active</source>
       <translation>Pontos de interrupção ativos</translation>
     </message>
@@ -2629,12 +2725,20 @@
       <translation>Ative ou desative todos os pontos sem perder as escolhas individuais. Os pontos desativados continuam salvos no modelo.</translation>
     </message>
     <message>
+      <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
+      <translation>Continuar, Avançar, Próximo instante, Múltiplos e Executar até o instante param em qualquer ponto de interrupção ativo. Adicione outro ponto de interrupção para outra condição.</translation>
+    </message>
+    <message>
       <source>Breakpoint</source>
       <translation>Ponto de interrupção</translation>
     </message>
     <message>
       <source>Paused/Matched</source>
       <translation>Pausado/Correspondências</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>Nenhum ponto de interrupção. Selecione elementos na tela e escolha Ponto de interrupção… no menu de contexto, ou crie um aqui.</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2659,6 +2763,42 @@
     <message>
       <source>Remove the selected breakpoint (asks first)</source>
       <translation>Remover o ponto de interrupção selecionado (pergunta antes)</translation>
+    </message>
+    <message>
+      <source>Unavailable while a run is in progress</source>
+      <translation>Indisponível enquanto uma execução está em andamento</translation>
+    </message>
+    <message>
+      <source>Turn this breakpoint on or off</source>
+      <translation>Ativar ou desativar este ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Paused: how often this breakpoint stopped an advance. Matched: how often its condition became true, including ignored matches.</source>
+      <translation>Pausado: quantas vezes este ponto interrompeu um avanço. Correspondido: quantas vezes sua condição se tornou verdadeira, incluindo correspondências ignoradas.</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress.</source>
+      <translation>Os pontos de interrupção estão bloqueados enquanto uma execução está em andamento.</translation>
+    </message>
+    <message>
+      <source>Breakpoints cannot be added while a run is in progress.</source>
+      <translation>Não é possível adicionar pontos de interrupção enquanto uma execução está em andamento.</translation>
+    </message>
+    <message>
+      <source>enabled</source>
+      <translation>ativado</translation>
+    </message>
+    <message>
+      <source>disabled</source>
+      <translation>desativado</translation>
+    </message>
+    <message>
+      <source>skip first {count}</source>
+      <translation>ignorar as primeiras {count}</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {paused} paused, {matched} matched</source>
+      <translation>{name}. {state}; {paused} pausado(s), {matched} correspondido(s)</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -7951,10 +8091,6 @@ Nós de fronteira de fluxo total mostram uso/capacidade N/D.</translation>
       <translation>Nenhuma seleção no diagrama — selecione um ou mais blocos, ou limpe “Somente elementos selecionados”.</translation>
     </message>
     <message>
-      <source>Block</source>
-      <translation>Bloco</translation>
-    </message>
-    <message>
       <source>Birnbaum</source>
       <translation>Birnbaum</translation>
     </message>
@@ -8207,8 +8343,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Mais passos — outras formas de avançar</translation>
     </message>
     <message>
-      <source>Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</source>
-      <translation>Eventos de passo múltiplo: quantos eventos Mais passos ▸ Múltiplos avança de uma vez (para antes no ponto de interrupção). Avançar sempre avança um evento</translation>
+      <source>Multi-step events: how many scheduler entries More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself advances one scheduler entry</source>
+      <translation>Eventos por multi-passo: quantas entradas do agendador Mais passos ▸ Múltiplos avança de uma vez (para cedo no ponto de interrupção). Avançar avança uma entrada do agendador</translation>
     </message>
     <message>
       <source>Events per multi-step</source>
@@ -8921,6 +9057,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Percentual médio do tempo plenamente funcional / degradado / totalmente inativo, entre as execuções concluídas</translation>
     </message>
     <message>
+      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
+      <translation>PONTO DE INTERRUPÇÃO — {detail} em t = {time:.3f}</translation>
+    </message>
+    <message>
       <source>Step Failed</source>
       <translation>Falha no passo</translation>
     </message>
@@ -8941,8 +9081,60 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha ao continuar — sem resultado</translation>
     </message>
     <message>
+      <source>Run to time must be later than the current time</source>
+      <translation>Executar até o instante deve ser posterior ao instante atual</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>Falha ao saltar</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
+      <translation>{count} alvo(s) de ponto de interrupção estão fora do escopo da execução e não dispararão</translation>
+    </message>
+    <message>
+      <source>Next Time — t = {time:.3f}</source>
+      <translation>Próximo instante — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>entry</source>
+      <translation>entrada</translation>
+    </message>
+    <message>
+      <source>entries</source>
+      <translation>entradas</translation>
+    </message>
+    <message>
+      <source>Run to time — t = {time:.3f}</source>
+      <translation>Executar até o instante — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Multi — t = {time:.3f}</source>
+      <translation>Múltiplos — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at {detail} — t = {time:.3f}</source>
+      <translation>Parado em {detail} — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue paused — t = {time:.3f}</source>
+      <translation>Continuar pausado — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
+      <translation>Continuar parou após {count} {unit} do agendador em t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the run end</source>
+      <translation>Pontos de interrupção desativados — executado até o fim da execução</translation>
+    </message>
+    <message>
+      <source>Stopped at entry limit — t = {time:.3f}</source>
+      <translation>Parado no limite de entradas — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit — t = {time:.3f}</source>
+      <translation>Parado no limite de tempo — t = {time:.3f}</translation>
     </message>
     <message>
       <source>Stepped run restarted — t = 0</source>
@@ -9083,18 +9275,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Show the elements tagged %1</source>
       <translation>Mostrar os elementos com a etiqueta %1</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>Hierarquia</translation>
-    </message>
-    <message>
-      <source>Node</source>
-      <translation>Nó</translation>
-    </message>
-    <message>
-      <source>Event</source>
-      <translation>Evento</translation>
     </message>
     <message>
       <source>Search tags</source>

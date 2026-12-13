@@ -2445,18 +2445,20 @@ in its `debug` section.
 
 |Name |text |Optional. The row label and the name in the *BREAKPOINT* status message. Empty uses a name derived from the element, mode and state, so it follows a later edit instead of freezing the old wording.
 |Enabled |tick box |Whether Continue, Step, Next Time, Multi and Run to time may stop on this definition. A disabled definition stays in the model and the dock.
-|Element |list |The one element for a single-target breakpoint. Type to search. A new dialog starts on *Choose an element…*, not on the first block in the model.
-|Selected |list |The elements for a multi-target breakpoint, taken from the canvas selection that opened the dialog. *Add* and *Remove* change the members. A new multi-target breakpoint starts on *any selected element enters a state*.
-|When |list |The condition: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
+|Element |list |The one element for a single-target breakpoint. Type to search. A new dialog starts on *Choose an element…*, not on the first block in the model. *Use several…* turns the dialog into a group breakpoint and moves the chosen element into the target list.
+|Selected |list |The elements for a multi-target breakpoint. *Add* and *Remove* change the members; *Use several…* or a multi-element canvas selection creates the list. A new multi-target breakpoint starts on *any selected element enters a state*.
+|When |list |The condition: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state. *Any selected element changes* includes the startup transitions at t = 0; use *Ignore first* to skip them.
 |State |list |The state the condition watches, shown in the same words as the canvas state legend, for example *Failed, in repair*, *Repair hold* or *Maintenance hold*. Mixed element kinds have no common state and disable this list.
 |Ignore first |number |Skip the first N matches. Later matches still stop. Zero stops on the first match.
 |===
 
 *When* limits the number of elements: *one element enters a state* applies
 to exactly one element, and the other state conditions need targets of one
-kind. A selection that mixes blocks, nodes, events or hierarchies, or a
-multi-element selection that cannot use *one element enters a state*,
-switches to the nearest usable mode and says why under *State*. *OK* then
+kind. State conditions are edge-triggered: they fire when the condition
+becomes true, not again while it stays true. A selection that mixes blocks,
+nodes, events or hierarchies, or a multi-element selection that cannot use
+*one element enters a state*, switches to the nearest usable mode and says
+why under *State*. *OK* then
 refuses any condition that still has no state or no target, with the reason
 under the form. A breakpoint whose element no longer
 exists is marked in the dock and cannot stop a run; delete it and create it

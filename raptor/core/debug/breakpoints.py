@@ -41,6 +41,8 @@ class BreakpointSpec:
     state: str = ""
     ignore_first: int = 0
     issue: str = ""                 # transient: missing/replaced ref, not saved
+    missing_keys: set[tuple[str, int]] = field(
+        default_factory=set, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.mode, BreakpointMode):
@@ -92,12 +94,20 @@ class BreakpointRuntime:
 
 
 @dataclass(frozen=True)
+class BreakpointMatch:
+    ref: ElementRef
+    previous: str | None = None
+    current: str | None = None
+
+
+@dataclass(frozen=True)
 class BreakpointHit:
     id: str
     name: str
     matched: int
     paused: int
     summary: str
+    matches: tuple[BreakpointMatch, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -139,37 +149,50 @@ class BreakpointPlan:
         hits: list[BreakpointHit] = []
         for spec in self.specs:
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
-            matched = self._matched(spec, rt, previous, current)
-            if not matched:
+            matches = self._matched(spec, rt, previous, current)
+            if not matches:
                 continue
             rt.matched += 1
             if rt.matched > spec.ignore_first:
                 rt.paused += 1
                 hits.append(BreakpointHit(
                     spec.id, spec.default_name(), rt.matched, rt.paused,
-                    spec.summary()))
+                    spec.summary(), tuple(matches)))
         return hits
 
     def _matched(self, spec: BreakpointSpec, rt: BreakpointRuntime,
-                 previous: dict, current: dict) -> bool:
+                 previous: dict, current: dict) -> list[BreakpointMatch]:
         keys = [ref.key for ref in spec.targets]
         if not keys or any(key not in current for key in keys):
-            return False
+            return []
         if spec.mode is BreakpointMode.ENTERS:
-            key = keys[0]
-            return (current.get(key) == spec.state
-                    and previous.get(key) != spec.state)
+            ref = spec.targets[0]
+            key = ref.key
+            if current.get(key) == spec.state \
+                    and previous.get(key) != spec.state:
+                return [BreakpointMatch(
+                    ref, previous.get(key), current.get(key))]
+            return []
         if spec.mode is BreakpointMode.ANY_CHANGES:
-            return any(previous.get(key) != current.get(key)
-                       for key in keys)
+            return [BreakpointMatch(ref, previous.get(ref.key),
+                                    current.get(ref.key))
+                    for ref in spec.targets
+                    if previous.get(ref.key) != current.get(ref.key)]
         if spec.mode is BreakpointMode.ANY_ENTERS:
-            return any(previous.get(key) != spec.state
-                       and current.get(key) == spec.state
-                       for key in keys)
+            return [BreakpointMatch(ref, previous.get(ref.key),
+                                    current.get(ref.key))
+                    for ref in spec.targets
+                    if previous.get(ref.key) != spec.state
+                    and current.get(ref.key) == spec.state]
         now = self._state_condition(spec, current)
         edge = now and not rt.last_true
         rt.last_true = now
-        return edge
+        if not edge:
+            return []
+        return [BreakpointMatch(ref, previous.get(ref.key),
+                                current.get(ref.key))
+                for ref in spec.targets
+                if current.get(ref.key) == spec.state]
 
     @staticmethod
     def _state_condition(spec: BreakpointSpec, states: dict) -> bool:

@@ -827,6 +827,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             step_next_run=bool(getattr(getattr(self, "_step_session", None), "has_next_run", False)),
             breakpoint_selected=bool(
                 getattr(self, "_breakpoint_has_any", lambda: False)()),
+            breakpoints_defined=bool(
+                getattr(self, "_breakpoints_specs", [])),
+            breakpoints_active=bool(
+                getattr(self, "_breakpoints_active", True)),
             continuing=(getattr(self, "_step_continue_state", None) is not None
                         or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,

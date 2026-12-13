@@ -888,8 +888,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Step",
         icon="step_icon:accent",
         tooltip=(
-            "Advance the simulation ONE event (F6) — watch states change event-"
-            "by-event"),
+            "Advance one scheduler entry (F6) — one batch of simultaneous "
+            "events; watch states change"),
         handler="_on_step",
         shortcut="F6",
         enabled_when="can_simulate"),

@@ -86,6 +86,7 @@ def test_global_off_keeps_definitions_but_runs_to_the_end(win, qapp):
     _wait(win, qapp)
     assert win._breakpoints_specs
     assert "BREAKPOINT" not in win._statusbar.currentMessage()
+    assert "Breakpoints off" in win._breakpoints_panel.stop_note.text()
 
 
 def test_disable_one_keeps_it_in_the_list(win):
@@ -135,11 +136,13 @@ def test_toggling_the_real_row_after_a_stop_is_safe(win, qapp):
 
 
 def test_invalid_spec_in_a_model_loads_with_a_warning(win):
+    a, b = _ref(win, ElementKind.BLOCK, 3), _ref(win, ElementKind.BLOCK, 4)
     win._rbd.debug = {"version": 1, "active": True, "breakpoints": [{
         "id": "bad", "name": "bad", "enabled": True, "mode": "enters",
         "state": "Repairing", "ignore_first": 0,
-        "targets": [{"kind": "block", "id": 3, "path": "a", "name": "a"},
-                    {"kind": "block", "id": 4, "path": "b", "name": "b"}],
+        "targets": [
+            {"kind": "block", "id": a.id, "path": a.path, "name": a.name},
+            {"kind": "block", "id": b.id, "path": b.path, "name": b.name}],
     }]}
     win._load_breakpoints_from_model()
     item = win._breakpoints_panel.tree.topLevelItem(0)
@@ -183,14 +186,14 @@ def test_continue_action_follows_a_model_loaded_with_breakpoints(win):
     assert not win._step_continue_action.isEnabled()
 
 
-def test_global_off_disables_continue_even_with_definitions(win):
+def test_all_off_keeps_continue_and_runs_to_the_end(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
     win._breakpoints_specs = [BreakpointSpec(
         mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
     win._breakpoints_active = False
     win._persist_breakpoints()
     win._refresh_commands()
-    assert not win._step_continue_action.isEnabled()
+    assert win._step_continue_action.isEnabled()
 
 
 def test_a_missing_target_is_reported_and_blocks_continue(win):
@@ -203,7 +206,7 @@ def test_a_missing_target_is_reported_and_blocks_continue(win):
     win._refresh_breakpoint_targets()
     assert spec.issue
     item = win._breakpoints_panel.tree.topLevelItem(0)
-    assert "missing element" in item.toolTip(1)
+    assert "missing or replaced element" in item.toolTip(1)
     assert not win._step_continue_action.isEnabled()
 
 
@@ -436,3 +439,123 @@ def test_choosing_a_block_sets_the_usual_default_state(win):
                  and dlg.element_combo.itemData(i).key == ref.key)
     dlg.element_combo.setCurrentIndex(index)
     assert dlg.state_combo.currentData() == "Repairing"
+
+
+def test_a_group_stop_names_the_member_that_matched(win):
+    from types import SimpleNamespace
+    from raptor.core.debug.breakpoints import BreakpointPlan
+    from raptor.core.debug.refs import ElementRef
+    a = ElementRef(ElementKind.BLOCK, 1, "Main_Oven", "Main_Oven")
+    b = ElementRef(ElementKind.BLOCK, 2, "Standby_Oven", "Standby_Oven")
+    spec = BreakpointSpec(mode=BreakpointMode.ANY_STATE, targets=(a, b),
+                          state="Running")
+    win._breakpoints_specs = [spec]
+    plan = BreakpointPlan.from_specs([spec])
+    # A level condition is seeded before it can fire; seeding it with a
+    # false edge lets the next evaluation report the match.
+    from raptor.core.debug.breakpoints import BreakpointRuntime
+    runtime = {spec.id: BreakpointRuntime(seeded=True, last_true=False)}
+    hits = plan.evaluate(
+        SimpleNamespace(), {("block", 1): "Repairing", ("block", 2): "Running"},
+        {("block", 1): "Repairing", ("block", 2): "Running"}, runtime)
+    assert hits
+    message = win._breakpoint_message(hits, SimpleNamespace(time=181.474))
+    assert "Standby_Oven is Running" in message
+    assert "Main_Oven +1" not in message
+    assert "Repairing" not in message
+
+
+def test_a_new_dialog_can_switch_to_a_group(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    dlg = BreakpointDialog(win, targets=[], all_refs=win._all_element_refs())
+    index = next(i for i in range(dlg.element_combo.count())
+                 if dlg.element_combo.itemData(i) is not None
+                 and dlg.element_combo.itemData(i).key == ref.key)
+    dlg.element_combo.setCurrentIndex(index)
+    dlg._switch_to_multi()
+    assert dlg._multi
+    assert dlg.targets_box.isVisibleTo(dlg)
+    assert not dlg.element_row.isVisibleTo(dlg)
+    assert [t.id for t in dlg._targets()] == [ref.id]
+
+
+def test_switching_breakpoints_off_clears_the_stop_note(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._breakpoints_panel.show_stop("Stopped at an old event")
+    win._on_breakpoints_active(False)
+    assert win._breakpoints_panel.stop_note.text() == ""
+
+
+def test_changing_mode_keeps_the_chosen_state(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    dlg = BreakpointDialog(win, targets=[], all_refs=win._all_element_refs())
+    index = next(i for i in range(dlg.element_combo.count())
+                 if dlg.element_combo.itemData(i) is not None
+                 and dlg.element_combo.itemData(i).key == ref.key)
+    dlg.element_combo.setCurrentIndex(index)
+    assert dlg.state_combo.currentData() == "Repairing"
+    dlg.mode_combo.setCurrentIndex(
+        dlg.mode_combo.findData(BreakpointMode.ANY_ENTERS.value))
+    assert dlg.state_combo.currentData() == "Repairing"
+    dlg.mode_combo.setCurrentIndex(
+        dlg.mode_combo.findData(BreakpointMode.ENTERS.value))
+    assert dlg.state_combo.currentData() == "Repairing"
+    dlg._accept()
+    spec = dlg.result_spec()
+    assert spec is not None and spec.state == "Repairing"
+
+
+def test_use_several_keeps_the_chosen_state(win):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    dlg = BreakpointDialog(win, targets=[], all_refs=win._all_element_refs())
+    index = next(i for i in range(dlg.element_combo.count())
+                 if dlg.element_combo.itemData(i) is not None
+                 and dlg.element_combo.itemData(i).key == ref.key)
+    dlg.element_combo.setCurrentIndex(index)
+    assert dlg.state_combo.currentData() == "Repairing"
+    dlg._switch_to_multi()
+    assert dlg.state_combo.currentData() == "Repairing"
+
+
+def test_a_reused_id_does_not_silently_retarget(win):
+    from raptor.core.debug.refs import ElementRef
+    ref = _ref(win, ElementKind.BLOCK, 3)
+    spec = BreakpointSpec(mode=BreakpointMode.ENTERS, targets=(ref,),
+                          state="Repairing")
+    win._breakpoints_specs = [spec]
+    win._resolve_spec_targets(spec, {})
+    assert "missing or replaced" in spec.issue
+    replacement = ElementRef(ElementKind.BLOCK, ref.id, "Replacement",
+                             "Replacement")
+    win._resolve_spec_targets(spec, {ref.key: replacement})
+    assert "missing or replaced" in spec.issue
+    assert spec.targets[0].name == ref.name
+    win._resolve_spec_targets(spec, {ref.key: ref})
+    assert spec.issue == ""
+
+
+def test_each_row_exposes_its_condition_to_assistive_tech(win):
+    from PySide6.QtCore import Qt
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")]
+    win._persist_breakpoints(dirty=False)
+    win._sync_breakpoints_panel()
+    item = win._breakpoints_panel.tree.topLevelItem(0)
+    text = item.data(0, Qt.ItemDataRole.AccessibleTextRole)
+    assert "unnamed" in text and "enabled" in text
+    assert "0 paused, 0 matched" in text
+
+
+def test_duplicate_target_labels_are_disambiguated_in_the_row(win):
+    from raptor.gui.ui.breakpoint_labels import summary_label
+    a = _ref(win, ElementKind.BLOCK, 3)
+    b = _ref(win, ElementKind.BLOCK, 4)
+    spec = BreakpointSpec(mode=BreakpointMode.ANY_ENTERS, targets=(a, b),
+                          state="Repairing")
+    text = summary_label(spec)
+    assert f"[{a.id}]" in text and f"[{b.id}]" in text

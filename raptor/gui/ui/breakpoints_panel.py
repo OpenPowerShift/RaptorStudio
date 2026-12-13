@@ -11,7 +11,8 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.core.debug.breakpoints import BreakpointRuntime, BreakpointSpec, validate_spec
-from raptor.gui.resources.design_tokens import SPACING, active_colour
+from raptor.gui.i18n import tr
+from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.breakpoint_labels import name_label, summary_label
 
 
@@ -70,10 +71,10 @@ class BreakpointsPanel(QWidget):
         self.active_box.toggled.connect(self._on_active)
         lay.addWidget(self.active_box)
 
-        self._idle_note = (
+        self._idle_note = tr(
             "Continue, Step, Next Time, Multi and Run to time stop at any "
-            "enabled breakpoint. To require two conditions together, put "
-            "them in one breakpoint.")
+            "enabled breakpoint. Add another breakpoint for another "
+            "condition.")
         self.note = QLabel(self._idle_note)
         self.note.setObjectName("SectionNote")
         self.note.setWordWrap(True)
@@ -87,7 +88,7 @@ class BreakpointsPanel(QWidget):
         self.tree.setAlternatingRowColors(True)
         self.tree.setWordWrap(True)
         self.tree.setUniformRowHeights(False)
-        self.tree.setColumnWidth(0, 64)
+        self.tree.setColumnWidth(0, px(64))
         self.tree.setSelectionMode(
             QAbstractItemView.SelectionMode.SingleSelection)
         self.tree.setAccessibleName("Breakpoints")
@@ -100,14 +101,14 @@ class BreakpointsPanel(QWidget):
         self.tree.delete_key.connect(self.delete_requested)
         header = self.tree.headerItem()
         if header is not None:
-            header.setToolTip(0, "Turn this breakpoint on or off")
-            header.setToolTip(2, "Paused: how often this breakpoint stopped "
-                                 "an advance. Matched: how often its "
-                                 "condition was true, including ignored "
-                                 "matches.")
+            header.setToolTip(0, tr("Turn this breakpoint on or off"))
+            header.setToolTip(2, tr(
+                "Paused: how often this breakpoint stopped an advance. "
+                "Matched: how often its condition became true, including "
+                "ignored matches."))
         lay.addWidget(self.tree, 1)
 
-        self._empty_text = (
+        self._empty_text = tr(
             "No breakpoints. Select elements on the canvas and choose "
             "Breakpoint… from the right-click menu, or create one here.")
         self.empty = QLabel(self._empty_text)
@@ -155,6 +156,16 @@ class BreakpointsPanel(QWidget):
         else:
             self.add_button.setFocus()
 
+
+    @staticmethod
+    def _row_text(spec: BreakpointSpec) -> tuple[str, str]:
+        name = name_label(spec)
+        summary = summary_label(spec)
+        if spec.ignore_first:
+            summary += " · " + tr("skip first {count}").format(
+                count=spec.ignore_first)
+        return name, name if summary == name else f"{name}\n{summary}"
+
     def select_breakpoint(self, bid: str) -> None:
         """Select and reveal one definition after an edit or a new row."""
         for i in range(self.tree.topLevelItemCount()):
@@ -187,14 +198,18 @@ class BreakpointsPanel(QWidget):
             chosen = None
             for spec in self._specs:
                 rt = self._runtime.get(spec.id, BreakpointRuntime())
-                name = name_label(spec)
-                summary = summary_label(spec)
-                text = name if summary == name else f"{name}\n{summary}"
+                name, text = self._row_text(spec)
                 item = QTreeWidgetItem([
                     "", text, f"{rt.paused} / {rt.matched}"])
-                if summary != name:
-                    item.setSizeHint(1, QSize(0, 46))
+                if "\n" in text:
+                    item.setSizeHint(1, QSize(0, px(46)))
                 item.setData(0, Qt.ItemDataRole.UserRole, spec.id)
+                state = (tr("enabled") if spec.enabled else tr("disabled"))
+                item.setData(
+                    0, Qt.ItemDataRole.AccessibleTextRole,
+                    tr("{name}. {state}; {paused} paused, {matched} matched")
+                    .format(name=text.replace(chr(10), " — "), state=state,
+                            paused=rt.paused, matched=rt.matched))
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
                     0, Qt.CheckState.Checked if spec.enabled
@@ -202,10 +217,10 @@ class BreakpointsPanel(QWidget):
                 item.setToolTip(1, text)
                 error = validate_spec(spec)
                 if error:
-                    item.setText(1, f"⚠ {name}\n{error}")
+                    item.setText(1, f"⚠ {name}\n{tr(error)}")
                     item.setToolTip(1, f"{text}\n{error}")
                     item.setForeground(
-                        1, QColor(active_colour()["failed"]))
+                        1, QColor(active_colour()["stop"]))
                 self.tree.addTopLevelItem(item)
                 if spec.id == selected:
                     chosen = item
@@ -220,7 +235,10 @@ class BreakpointsPanel(QWidget):
                 1, QHeaderView.ResizeMode.Stretch)
             header.setSectionResizeMode(
                 2, QHeaderView.ResizeMode.Fixed)
-            self.tree.setColumnWidth(2, 116)
+            self.tree.setColumnWidth(
+                0, max(px(64), header.sectionSizeHint(0)))
+            self.tree.setColumnWidth(
+                2, max(px(116), header.sectionSizeHint(2)))
         self.set_read_only(read_only)
         if chosen is None and self.tree.topLevelItemCount():
             chosen = self.tree.topLevelItem(0)
@@ -235,11 +253,15 @@ class BreakpointsPanel(QWidget):
         self.tree.setEnabled(True)        # remains scrollable while locked
         self._sync_buttons()
         self.note.setText(
-            "Breakpoints are locked while a run is in progress."
+            tr("Breakpoints are locked while a run is in progress.")
             if read_only else self._idle_note)
         self.empty.setText(
-            "Breakpoints cannot be added while a run is in progress."
+            tr("Breakpoints cannot be added while a run is in progress.")
             if read_only else self._empty_text)
+        reason = tr("Unavailable while a run is in progress") if read_only else ""
+        self.tree.setAccessibleDescription(reason)
+        for button in (self.add_button, self.edit_button, self.delete_button):
+            button.setAccessibleDescription(reason)
 
     def _sync_buttons(self) -> None:
         has = self.selected_id() is not None and not getattr(

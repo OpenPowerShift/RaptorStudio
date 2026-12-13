@@ -44,7 +44,7 @@ def snapshot(session: Any, refs: tuple[ElementRef, ...]) -> dict:
     return {ref.key: state_of(session, ref) for ref in refs}
 
 
-def advance(session: Any, policy: AdvancePolicy,
+def advance(session: Any, policy: AdvancePolicy,  # noqa: C901
             on_step: Callable[[Any], None] | None = None) -> AdvanceResult:
     """Advance a StepSession until a breakpoint, limit, run end or stop.
 
@@ -59,6 +59,12 @@ def advance(session: Any, policy: AdvancePolicy,
     entries = 0
     log_from = len(session.logs)
     breakpoints_off = plan is None or not plan.specs
+    if policy.max_time is not None and session.time >= policy.max_time:
+        return AdvanceResult("time_limit", runtime=runtime,
+                             time=session.time,
+                             run=session.run_index + 1, entries=0,
+                             log_from=log_from,
+                             breakpoints_off=breakpoints_off)
     while True:
         if policy.stop_event is not None and policy.stop_event.is_set():
             return AdvanceResult("cancelled", runtime=runtime,

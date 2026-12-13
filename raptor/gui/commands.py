@@ -88,6 +88,10 @@ class AppState:
     step_next_run: bool = False
     #: At least one enabled, valid, in-model breakpoint: Continue has a target.
     breakpoint_selected: bool = False
+    #: Definitions exist and the global switch is on (whether or not the
+    #: current plan has an enabled, valid target).
+    breakpoints_defined: bool = False
+    breakpoints_active: bool = True
     #: Continue is running a stepped session at full speed until the
     #: breakpoint fires or the run ends.
     continuing: bool = False
@@ -137,7 +141,9 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     "can_simulate": _can_simulate,
     # Continue needs a target: without a breakpoint it would be a second
     # Finish. It runs only while idle, like Step.
-    "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
+    "can_continue_step": lambda s: _can_simulate(s) and (
+        s.breakpoint_selected
+        or (s.breakpoints_defined and not s.breakpoints_active)),
     # Limits make Continue useful without a breakpoint: it then advances to
     # the first limit or the run end.
     "can_continue_limits": _can_simulate,
@@ -267,7 +273,11 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "Continue is already running — select Stop to pause it"
         if s.continuing else
         _why_cannot_simulate(s) if not _can_simulate(s) else
-        "add a breakpoint in Debug ▸ Breakpoints… first"),
+        "add a breakpoint in Debug ▸ Breakpoints… first"
+        if not s.breakpoints_defined else
+        "breakpoints are switched off — tick Breakpoints active"
+        if not s.breakpoints_active else
+        "enable a breakpoint, or fix its missing element"),
     "can_continue_limits": lambda s: (
         "Continue is already running — select Stop to pause it"
         if s.continuing else _why_cannot_simulate(s)),

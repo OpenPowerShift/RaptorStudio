@@ -846,8 +846,8 @@
       <translation>ステップ</translation>
     </message>
     <message>
-      <source>Advance the simulation ONE event (F6) — watch states change event-by-event</source>
-      <translation>シミュレーションを 1 イベント進めます (F6)。状態がイベントごとに変化する様子を確認できます</translation>
+      <source>Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change</source>
+      <translation>スケジューラエントリを1つ進めます（F6）— 同時イベントのバッチです。状態の変化を確認できます</translation>
     </message>
     <message>
       <source>Continue</source>
@@ -1535,6 +1535,10 @@
     <message>
       <source>Stop after scheduler entries</source>
       <translation>指定したスケジューラエントリ数で停止</translation>
+    </message>
+    <message>
+      <source>One scheduler entry is one event processed by the simulation</source>
+      <translation>スケジューラエントリ1つはシミュレーションが処理するイベント1つです</translation>
     </message>
     <message>
       <source>Stop at time</source>
@@ -2445,10 +2449,6 @@
       <translation>有効</translation>
     </message>
     <message>
-      <source>Breakpoint element</source>
-      <translation>ブレークポイント要素</translation>
-    </message>
-    <message>
       <source>Choose an element…</source>
       <translation>要素を選択…</translation>
     </message>
@@ -2469,12 +2469,16 @@
       <translation>状態:</translation>
     </message>
     <message>
+      <source>Skip the first N matches; later matches still stop</source>
+      <translation>最初の N 回の一致をスキップします。以降の一致では停止します</translation>
+    </message>
+    <message>
       <source>Ignore first:</source>
       <translation>最初の N 回を無視:</translation>
     </message>
     <message>
-      <source>Targets come from the canvas selection; cancel and select again to change them</source>
-      <translation>ターゲットはキャンバスの選択から取得されます。変更するにはキャンセルして再選択してください</translation>
+      <source>Use several…</source>
+      <translation>複数を使用…</translation>
     </message>
     <message>
       <source>Add</source>
@@ -2489,12 +2493,72 @@
       <translation>新規ブレークポイント</translation>
     </message>
     <message>
+      <source>Breakpoint element</source>
+      <translation>ブレークポイント要素</translation>
+    </message>
+    <message>
+      <source>Element to watch</source>
+      <translation>監視する要素</translation>
+    </message>
+    <message>
+      <source>Condition to watch</source>
+      <translation>監視する条件</translation>
+    </message>
+    <message>
+      <source>State to watch</source>
+      <translation>監視する状態</translation>
+    </message>
+    <message>
+      <source>Selected targets</source>
+      <translation>選択したターゲット</translation>
+    </message>
+    <message>
+      <source>Elements in this group breakpoint</source>
+      <translation>このグループブレークポイントの要素</translation>
+    </message>
+    <message>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>ターゲットはキャンバスの選択から取得されます。変更するにはキャンセルして再選択してください</translation>
+    </message>
+    <message>
+      <source>Element to add</source>
+      <translation>追加する要素</translation>
+    </message>
+    <message>
+      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
+      <translation>条件が真になったときに発生し、真のままの間は繰り返し発生しません。</translation>
+    </message>
+    <message>
+      <source>Block</source>
+      <translation>ブロック</translation>
+    </message>
+    <message>
+      <source>Node</source>
+      <translation>ノード</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>イベント</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>階層</translation>
+    </message>
+    <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
       <translation>要素の種類が混在しているため共通の状態はありません。「選択した要素のいずれかが変化」を使用してください。</translation>
     </message>
     <message>
+      <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
+      <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>複数要素のブレークポイントでは「選択した要素のいずれかが状態に入る」を使用します</translation>
+    </message>
+    <message>
+      <source>Choose an element first.</source>
+      <translation>先に要素を選択してください。</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2523,6 +2587,10 @@
     <message>
       <source>{names} changes state</source>
       <translation>{names} が変化</translation>
+    </message>
+    <message>
+      <source>{name} is {state}</source>
+      <translation>{name} は {state} にあります</translation>
     </message>
     <message>
       <source>Running</source>
@@ -2573,6 +2641,14 @@
       <translation>{names} のすべてが {state} にある</translation>
     </message>
     <message>
+      <source>Any of {names} changes state</source>
+      <translation>{names} のいずれかが変化</translation>
+    </message>
+    <message>
+      <source>{name} changed from {before} to {after}</source>
+      <translation>{name} が {before} から {after} に変化しました</translation>
+    </message>
+    <message>
       <source>Good</source>
       <translation>正常</translation>
     </message>
@@ -2621,6 +2697,26 @@
       <translation>ブレークポイントを削除</translation>
     </message>
     <message>
+      <source>{count} breakpoint(s) are invalid and will be skipped</source>
+      <translation>{count} 個のブレークポイントは無効なためスキップされます</translation>
+    </message>
+    <message>
+      <source>missing or replaced element: {names}</source>
+      <translation>欠落または置き換えられた要素：{names}</translation>
+    </message>
+    <message>
+      <source>Breakpoint added: {name}</source>
+      <translation>ブレークポイントを追加しました：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint updated: {name}</source>
+      <translation>ブレークポイントを更新しました：{name}</translation>
+    </message>
+    <message>
+      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
+      <translation>ブレークポイント“{name}”を削除しますか？この操作は元に戻せません。</translation>
+    </message>
+    <message>
       <source>Breakpoints active</source>
       <translation>ブレークポイント有効</translation>
     </message>
@@ -2629,12 +2725,20 @@
       <translation>個別の選択を失わずにすべてのブレークポイントをオン/オフします。無効なブレークポイントもモデルに保存されます。</translation>
     </message>
     <message>
+      <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
+      <translation>続行、ステップ、次の時刻、複数ステップ、指定時刻まで実行は、有効なブレークポイントで停止します。別の条件には別のブレークポイントを追加してください。</translation>
+    </message>
+    <message>
       <source>Breakpoint</source>
       <translation>ブレークポイント</translation>
     </message>
     <message>
       <source>Paused/Matched</source>
       <translation>停止/一致</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>ブレークポイントがありません。キャンバスで要素を選択し、右クリックメニューから「ブレークポイント…」を選ぶか、ここで作成してください。</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2659,6 +2763,42 @@
     <message>
       <source>Remove the selected breakpoint (asks first)</source>
       <translation>選択したブレークポイントを削除（確認あり）</translation>
+    </message>
+    <message>
+      <source>Unavailable while a run is in progress</source>
+      <translation>実行中は使用できません</translation>
+    </message>
+    <message>
+      <source>Turn this breakpoint on or off</source>
+      <translation>このブレークポイントを有効/無効にします</translation>
+    </message>
+    <message>
+      <source>Paused: how often this breakpoint stopped an advance. Matched: how often its condition became true, including ignored matches.</source>
+      <translation>一時停止：このブレークポイントが進行を停止した回数。一致：条件が真になった回数（無視された一致を含む）。</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress.</source>
+      <translation>実行中はブレークポイントはロックされています。</translation>
+    </message>
+    <message>
+      <source>Breakpoints cannot be added while a run is in progress.</source>
+      <translation>実行中はブレークポイントを追加できません。</translation>
+    </message>
+    <message>
+      <source>enabled</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>disabled</source>
+      <translation>無効</translation>
+    </message>
+    <message>
+      <source>skip first {count}</source>
+      <translation>最初の {count} 回を無視</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {paused} paused, {matched} matched</source>
+      <translation>{name}。{state}。一時停止 {paused} 回、一致 {matched} 回</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -7951,10 +8091,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>キャンバスに選択がありません — 1 つ以上のブロックを選択するか、「選択した要素のみ」を解除してください。</translation>
     </message>
     <message>
-      <source>Block</source>
-      <translation>ブロック</translation>
-    </message>
-    <message>
       <source>Birnbaum</source>
       <translation>Birnbaum</translation>
     </message>
@@ -8207,8 +8343,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>その他のステップ — 別の進め方</translation>
     </message>
     <message>
-      <source>Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</source>
-      <translation>複数ステップのイベント数：その他のステップ ▸ 複数で一度に進めるイベント数です（ブレークポイントで早期に停止します）。ステップ自体は常に 1 イベントだけ進めます</translation>
+      <source>Multi-step events: how many scheduler entries More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself advances one scheduler entry</source>
+      <translation>複数ステップのイベント数：その他のステップ ▸ 複数ステップで一度に進めるスケジューラエントリ数（ブレークポイントで早期停止します）。ステップ自体はスケジューラエントリを1つ進めます</translation>
     </message>
     <message>
       <source>Events per multi-step</source>
@@ -8921,6 +9057,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>完了した実行全体での、完全稼働／劣化／完全ダウンの時間の平均割合</translation>
     </message>
     <message>
+      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
+      <translation>ブレークポイント — {detail}、t = {time:.3f}</translation>
+    </message>
+    <message>
       <source>Step Failed</source>
       <translation>ステップ失敗</translation>
     </message>
@@ -8941,8 +9081,60 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>続行に失敗しました — 結果がありません</translation>
     </message>
     <message>
+      <source>Run to time must be later than the current time</source>
+      <translation>指定時刻まで実行は現在時刻より後である必要があります</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>ジャンプ失敗</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
+      <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
+    </message>
+    <message>
+      <source>Next Time — t = {time:.3f}</source>
+      <translation>次の時刻 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>entry</source>
+      <translation>エントリ</translation>
+    </message>
+    <message>
+      <source>entries</source>
+      <translation>エントリ</translation>
+    </message>
+    <message>
+      <source>Run to time — t = {time:.3f}</source>
+      <translation>指定時刻まで実行 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Multi — t = {time:.3f}</source>
+      <translation>複数ステップ — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at {detail} — t = {time:.3f}</source>
+      <translation>{detail} で停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue paused — t = {time:.3f}</source>
+      <translation>続行を一時停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
+      <translation>{count} 個のスケジューラ{unit}後に続行を停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the run end</source>
+      <translation>ブレークポイント無効 — 実行の最後まで進みました</translation>
+    </message>
+    <message>
+      <source>Stopped at entry limit — t = {time:.3f}</source>
+      <translation>エントリ制限で停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit — t = {time:.3f}</source>
+      <translation>時間制限で停止 — t = {time:.3f}</translation>
     </message>
     <message>
       <source>Stepped run restarted — t = 0</source>
@@ -9083,18 +9275,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Show the elements tagged %1</source>
       <translation>タグ %1 が付いた要素を表示</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>階層</translation>
-    </message>
-    <message>
-      <source>Node</source>
-      <translation>ノード</translation>
-    </message>
-    <message>
-      <source>Event</source>
-      <translation>イベント</translation>
     </message>
     <message>
       <source>Search tags</source>

@@ -846,8 +846,8 @@
       <translation>单步</translation>
     </message>
     <message>
-      <source>Advance the simulation ONE event (F6) — watch states change event-by-event</source>
-      <translation>将仿真推进一个事件 (F6) — 逐事件观察状态变化</translation>
+      <source>Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change</source>
+      <translation>推进一个调度条目（F6）——一批同时发生的事件；观察状态变化</translation>
     </message>
     <message>
       <source>Continue</source>
@@ -1535,6 +1535,10 @@
     <message>
       <source>Stop after scheduler entries</source>
       <translation>在指定调度条目数后停止</translation>
+    </message>
+    <message>
+      <source>One scheduler entry is one event processed by the simulation</source>
+      <translation>一个调度条目是仿真处理的一个事件</translation>
     </message>
     <message>
       <source>Stop at time</source>
@@ -2445,10 +2449,6 @@
       <translation>已启用</translation>
     </message>
     <message>
-      <source>Breakpoint element</source>
-      <translation>断点元素</translation>
-    </message>
-    <message>
       <source>Choose an element…</source>
       <translation>选择一个元素…</translation>
     </message>
@@ -2469,12 +2469,16 @@
       <translation>状态：</translation>
     </message>
     <message>
+      <source>Skip the first N matches; later matches still stop</source>
+      <translation>跳过前 N 次匹配；之后的匹配仍会停止</translation>
+    </message>
+    <message>
       <source>Ignore first:</source>
       <translation>忽略前：</translation>
     </message>
     <message>
-      <source>Targets come from the canvas selection; cancel and select again to change them</source>
-      <translation>目标来自画布选择；取消后重新选择以更改</translation>
+      <source>Use several…</source>
+      <translation>使用多个…</translation>
     </message>
     <message>
       <source>Add</source>
@@ -2489,12 +2493,72 @@
       <translation>新建断点</translation>
     </message>
     <message>
+      <source>Breakpoint element</source>
+      <translation>断点元素</translation>
+    </message>
+    <message>
+      <source>Element to watch</source>
+      <translation>要监视的元素</translation>
+    </message>
+    <message>
+      <source>Condition to watch</source>
+      <translation>要监视的条件</translation>
+    </message>
+    <message>
+      <source>State to watch</source>
+      <translation>要监视的状态</translation>
+    </message>
+    <message>
+      <source>Selected targets</source>
+      <translation>选定目标</translation>
+    </message>
+    <message>
+      <source>Elements in this group breakpoint</source>
+      <translation>此组断点中的元素</translation>
+    </message>
+    <message>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>目标来自画布选择；取消后重新选择以更改</translation>
+    </message>
+    <message>
+      <source>Element to add</source>
+      <translation>要添加的元素</translation>
+    </message>
+    <message>
+      <source>Fires when the condition becomes true; it does not repeat while it stays true.</source>
+      <translation>当条件变为真时触发；条件持续为真时不会重复触发。</translation>
+    </message>
+    <message>
+      <source>Block</source>
+      <translation>块</translation>
+    </message>
+    <message>
+      <source>Node</source>
+      <translation>节点</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>事件</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>层级</translation>
+    </message>
+    <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
       <translation>混合元素类型没有共同状态；请使用“任一选定元素发生变化”。</translation>
     </message>
     <message>
+      <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
+      <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>多元素断点使用“任一选定元素进入某状态”</translation>
+    </message>
+    <message>
+      <source>Choose an element first.</source>
+      <translation>请先选择一个元素。</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2523,6 +2587,10 @@
     <message>
       <source>{names} changes state</source>
       <translation>{names} 发生变化</translation>
+    </message>
+    <message>
+      <source>{name} is {state}</source>
+      <translation>{name} 处于 {state}</translation>
     </message>
     <message>
       <source>Running</source>
@@ -2573,6 +2641,14 @@
       <translation>{names} 中全部处于 {state}</translation>
     </message>
     <message>
+      <source>Any of {names} changes state</source>
+      <translation>{names} 中任一发生变化</translation>
+    </message>
+    <message>
+      <source>{name} changed from {before} to {after}</source>
+      <translation>{name} 从 {before} 变为 {after}</translation>
+    </message>
+    <message>
       <source>Good</source>
       <translation>良好</translation>
     </message>
@@ -2621,6 +2697,26 @@
       <translation>删除断点</translation>
     </message>
     <message>
+      <source>{count} breakpoint(s) are invalid and will be skipped</source>
+      <translation>{count} 个断点无效，将被跳过</translation>
+    </message>
+    <message>
+      <source>missing or replaced element: {names}</source>
+      <translation>缺失或已替换的元素：{names}</translation>
+    </message>
+    <message>
+      <source>Breakpoint added: {name}</source>
+      <translation>已添加断点：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint updated: {name}</source>
+      <translation>已更新断点：{name}</translation>
+    </message>
+    <message>
+      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
+      <translation>删除断点“{name}”？此操作无法撤销。</translation>
+    </message>
+    <message>
       <source>Breakpoints active</source>
       <translation>断点已启用</translation>
     </message>
@@ -2629,12 +2725,20 @@
       <translation>打开或关闭所有断点，同时保留各个断点的选择。禁用的断点仍保存在模型中。</translation>
     </message>
     <message>
+      <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
+      <translation>“继续”、“单步”、“下次时间”、“多步”和“运行到时刻”会在任何启用的断点处停止。要监视另一个条件，请添加另一个断点。</translation>
+    </message>
+    <message>
       <source>Breakpoint</source>
       <translation>断点</translation>
     </message>
     <message>
       <source>Paused/Matched</source>
       <translation>已暂停/匹配</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>没有断点。在画布上选择元素，然后在右键菜单中选择“断点…”，或在此处创建。</translation>
     </message>
     <message>
       <source>New…</source>
@@ -2659,6 +2763,42 @@
     <message>
       <source>Remove the selected breakpoint (asks first)</source>
       <translation>删除选定的断点（会先询问）</translation>
+    </message>
+    <message>
+      <source>Unavailable while a run is in progress</source>
+      <translation>运行进行中时不可用</translation>
+    </message>
+    <message>
+      <source>Turn this breakpoint on or off</source>
+      <translation>打开或关闭此断点</translation>
+    </message>
+    <message>
+      <source>Paused: how often this breakpoint stopped an advance. Matched: how often its condition became true, including ignored matches.</source>
+      <translation>暂停：此断点停止推进的次数。匹配：其条件变为真的次数（包括被忽略的匹配）。</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress.</source>
+      <translation>运行进行中时断点已锁定。</translation>
+    </message>
+    <message>
+      <source>Breakpoints cannot be added while a run is in progress.</source>
+      <translation>运行进行中时无法添加断点。</translation>
+    </message>
+    <message>
+      <source>enabled</source>
+      <translation>已启用</translation>
+    </message>
+    <message>
+      <source>disabled</source>
+      <translation>已禁用</translation>
+    </message>
+    <message>
+      <source>skip first {count}</source>
+      <translation>跳过前 {count} 次</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {paused} paused, {matched} matched</source>
+      <translation>{name}。{state}；暂停 {paused} 次，匹配 {matched} 次</translation>
     </message>
     <message>
       <source>Charts in this group</source>
@@ -7949,10 +8089,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>画布中没有选中项 — 请选择一个或多个块，或清除“仅所选元素”。</translation>
     </message>
     <message>
-      <source>Block</source>
-      <translation>块</translation>
-    </message>
-    <message>
       <source>Birnbaum</source>
       <translation>Birnbaum</translation>
     </message>
@@ -8205,8 +8341,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>更多单步 — 其他前进方式</translation>
     </message>
     <message>
-      <source>Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</source>
-      <translation>多步事件：“更多单步 ▸ 多个”一次前进多少个事件（在断点处提前停止）。“单步”本身始终前进一个事件</translation>
+      <source>Multi-step events: how many scheduler entries More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself advances one scheduler entry</source>
+      <translation>多步事件：更多单步 ▸ 多步一次推进多少个调度条目（遇到断点会提前停止）。单步本身推进一个调度条目</translation>
     </message>
     <message>
       <source>Events per multi-step</source>
@@ -8919,6 +9055,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>在已完成的运行中，完全正常 / 降级 / 完全停机的时间平均百分比</translation>
     </message>
     <message>
+      <source>BREAKPOINT — {detail} at t = {time:.3f}</source>
+      <translation>断点 — {detail}，t = {time:.3f}</translation>
+    </message>
+    <message>
       <source>Step Failed</source>
       <translation>单步失败</translation>
     </message>
@@ -8939,8 +9079,60 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>继续失败 — 无结果</translation>
     </message>
     <message>
+      <source>Run to time must be later than the current time</source>
+      <translation>运行到时刻必须晚于当前时刻</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>跳转失败</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
+      <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
+    </message>
+    <message>
+      <source>Next Time — t = {time:.3f}</source>
+      <translation>下次时间 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>entry</source>
+      <translation>条目</translation>
+    </message>
+    <message>
+      <source>entries</source>
+      <translation>条目</translation>
+    </message>
+    <message>
+      <source>Run to time — t = {time:.3f}</source>
+      <translation>运行到时刻 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Multi — t = {time:.3f}</source>
+      <translation>多步 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at {detail} — t = {time:.3f}</source>
+      <translation>停止于 {detail} — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue paused — t = {time:.3f}</source>
+      <translation>继续已暂停 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
+      <translation>继续在 {count} 个调度{unit}后停止，t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the run end</source>
+      <translation>断点已关闭 — 已运行到运行结束</translation>
+    </message>
+    <message>
+      <source>Stopped at entry limit — t = {time:.3f}</source>
+      <translation>在条目限制处停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit — t = {time:.3f}</source>
+      <translation>在时间限制处停止 — t = {time:.3f}</translation>
     </message>
     <message>
       <source>Stepped run restarted — t = 0</source>
@@ -9081,18 +9273,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Show the elements tagged %1</source>
       <translation>显示标记为 %1 的元素</translation>
-    </message>
-    <message>
-      <source>Hierarchy</source>
-      <translation>层级</translation>
-    </message>
-    <message>
-      <source>Node</source>
-      <translation>节点</translation>
-    </message>
-    <message>
-      <source>Event</source>
-      <translation>事件</translation>
     </message>
     <message>
       <source>Search tags</source>

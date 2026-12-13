@@ -1717,7 +1717,7 @@
     "F6"
    ],
    "text": "Step",
-   "tooltip": "Advance the simulation ONE event (F6) \u2014 watch states change event-by-event.\n\nUnavailable: open or create a model first."
+   "tooltip": "Advance one scheduler entry (F6) \u2014 one batch of simultaneous events; watch states change.\n\nUnavailable: open or create a model first."
   },
   "_step_change_action": {
    "checkable": false,

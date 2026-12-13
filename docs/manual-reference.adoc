@@ -261,7 +261,7 @@ current value).
 [cols="2,4,1",options="header"]
 |===
 |Control |What it does |Shortcut / value
-|Step |Advance the simulation ONE event (F6) — watch states change event-by-event |F6
+|Step |Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change |F6
 |Continue |Continue at full speed until an enabled breakpoint fires (or the run ends) |
 |Next Time |Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click |Shift+F6
 |Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time |F8
@@ -279,7 +279,7 @@ current value).
 |===
 |Control |What it does |Shortcut / value
 |Breakpoints… |Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model |
-|Events per multi-step |Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event |number, now 10
+|Events per multi-step |Multi-step events: how many scheduler entries More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself advances one scheduler entry |number, now 10
 |Run-to target time |The sim time More Steps ▸ Run to time advances to, in the model's display unit |number, now 100
 |===
 

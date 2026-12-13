@@ -553,8 +553,9 @@ marked in red and cannot stop a run.
 condition matched.
 |===
 
-Open the panel from *Debug ▸ Breakpoints…* or *View ▸ Panels ▸ Breakpoints*,
-or by right-clicking an element on the canvas and choosing *Breakpoint…*.
+Open the panel from *Debug ▸ Breakpoints…* or by right-clicking an element
+on the canvas and choosing *Breakpoint…*. Creating one from the canvas
+opens the dock on the new row and confirms it in the status bar.
 The panel shows an empty state when the model has no breakpoints. During a
 run or Continue it is read-only and says that breakpoints are locked; the
 lock lifts when the run ends or pauses. Editing a definition, a row's

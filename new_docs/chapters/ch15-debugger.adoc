@@ -7,7 +7,8 @@ in Failure Effects View.*
 
 === You will learn
 
-* How to run a simulation one event at a time and what each event
+* How to run a simulation one scheduler entry at a time and what each
+  entry does
   does to the picture.
 * How breakpoints and Run To tame a long mission.
 * How to sabotage a healthy model mid-flight — and watch the cascade.
@@ -28,7 +29,8 @@ want to *watch*. Why did the system go red at 181 hours? What exactly
 happened in the half-second the transfer switch was thinking?
 
 RAPTOR Studio has a debugger, the same way program editors do. You
-step. The machine advances one event. The diagram re-colours. The
+step. The machine processes one scheduler entry (a batch of simultaneous
+events). The diagram re-colours. The
 status bar narrates. You are watching the simulation think.
 
 === Step into the bakery
@@ -101,8 +103,10 @@ time** are in the **More Steps** menu):
   conditions, and choose when each fires: an element enters a state, any
   selected element changes, or any/all selected elements are in a state.
   The classic "this block fails" breakpoint is an *enters Repairing*
-  condition. Breakpoints are saved in the model; *Breakpoints active* turns
-  the set off without losing the definitions.
+  condition. With a logistic delay the failure is logged earlier as
+  *Repair hold*, and *Repairing* is when repair starts. Breakpoints are
+  saved in the model; *Breakpoints active* turns the set off without losing
+  the definitions.
 
 The same breakpoints stop **Step**, **Next Time**, **Multi** and **Run to
 time**, so a single step can stop as soon as the condition fires. A
@@ -195,7 +199,9 @@ with one on `Main_Oven`?
    run 1 exactly: Main_Oven fails at t = 180.974304 again. (Change
    the model's seed and the story changes; change nothing and it
    never does.)
-. The breakpoint fires when the chosen block *enters Repairing*.
+. The breakpoint fires when the chosen block *enters Repairing* (repair
+starts; with a logistic delay the failure itself is logged earlier as
+*Repair hold*).
    Main_Oven fails often (it is the active oven, wearing out on every
    loaf); Standby_Oven only "fails" in the debugger's sense if it
    breaks while it is the one carrying the load — a rare event,

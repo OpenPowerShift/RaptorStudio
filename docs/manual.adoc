@@ -1687,8 +1687,9 @@ Breakpoints dock. The More Steps items name the values they will use, for
 example *Multi (10 events)…* and *Run to 100 hours…*.
 
 Select **Step** to start an interactive single run: the first selection
-starts the run at t = 0; each later selection advances one event; the
-diagram re-colours live, and the status bar describes each step. **Next Time**
+starts the run at t = 0; each later selection advances one scheduler entry
+(usually a batch of simultaneous events); the diagram re-colours live, and
+the status bar describes the last change. **Next Time**
 advances every event at the current sim time in one click. **Continue**
 starts or resumes the stepped run and advances at full speed until an enabled
 breakpoint fires, the run ends, a limit in **Continue with limits…** is

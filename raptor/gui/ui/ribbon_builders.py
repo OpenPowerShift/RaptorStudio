@@ -423,9 +423,9 @@ class RibbonBuilders(_Base):
         self._step_count_spin.setValue(10)
         self._step_count_spin.setFixedWidth(width)
         self._step_count_spin.setToolTip(
-            "Multi-step events: how many events More Steps ▸ Multi "
-            "advances in one go (it stops early at the breakpoint). Step "
-            "itself always advances one event")
+            "Multi-step events: how many scheduler entries More Steps ▸ "
+            "Multi advances in one go (it stops early at the breakpoint). "
+            "Step itself advances one scheduler entry")
         self._step_count_spin.setAccessibleName("Events per multi-step")
         group.add_widget(_labeled_box("Multi-step events",
                                       self._step_count_spin, 116))

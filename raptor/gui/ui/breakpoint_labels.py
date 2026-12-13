@@ -6,6 +6,8 @@ breakpoint reads like the canvas it watches.
 """
 from __future__ import annotations
 
+from collections import Counter
+
 from raptor.core.debug.breakpoints import BreakpointMode
 from raptor.core.debug.refs import ElementKind
 from raptor.gui.i18n import tr
@@ -23,11 +25,19 @@ def mode_label(mode: BreakpointMode) -> str:
     return tr("all selected elements are in a state")
 
 
+def _target_labels(spec) -> list[str]:
+    labels = [target.label() for target in spec.targets]
+    counts = Counter(labels)
+    return [f"{label} [{target.id}]" if counts[label] > 1 else label
+            for label, target in zip(labels, spec.targets)]
+
+
 def summary_label(spec) -> str:
     """The condition in the dock's words, without rewriting model names."""
     if not spec.targets:
         return tr("No element")
-    names = ", ".join(target.label() for target in spec.targets[:3])
+    labels = _target_labels(spec)
+    names = ", ".join(labels[:3])
     if len(spec.targets) > 3:
         names += f" +{len(spec.targets) - 3}"
     state = state_label(spec.targets[0].kind, spec.state)
@@ -42,7 +52,41 @@ def summary_label(spec) -> str:
     if spec.mode is BreakpointMode.ALL_STATE:
         return tr("All of {names} are {state}").format(
             names=names, state=state)
+    if len(spec.targets) > 1:
+        return tr("Any of {names} changes state").format(names=names)
     return tr("{names} changes state").format(names=names)
+
+
+def match_label(match, *, changed: bool, spec=None) -> str:
+    """One element that actually matched, in the canvas's vocabulary."""
+    kind = match.ref.kind
+    now = state_label(kind, match.current or "")
+    name = match.ref.label()
+    if spec is not None and len(_target_labels(spec)) > 1:
+        names = _target_labels(spec)
+        for target, label in zip(spec.targets, names):
+            if target.key == match.ref.key:
+                name = label
+                break
+    if changed and match.previous not in (None, match.current):
+        before = state_label(kind, match.previous)
+        return tr("{name} changed from {before} to {after}").format(
+            name=name, before=before, after=now)
+    return tr("{name} is {state}").format(name=name, state=now)
+
+
+def hit_label(hit, spec=None) -> str:
+    """What actually matched, rather than the condition's first target."""
+    if not hit.matches:
+        return hit.summary
+    changed = spec is not None and spec.mode in (
+        BreakpointMode.ENTERS, BreakpointMode.ANY_CHANGES,
+        BreakpointMode.ANY_ENTERS)
+    parts = [match_label(match, changed=changed, spec=spec)
+             for match in hit.matches[:3]]
+    if len(hit.matches) > 3:
+        parts.append(f"+{len(hit.matches) - 3}")
+    return ", ".join(parts)
 
 
 def name_label(spec) -> str:

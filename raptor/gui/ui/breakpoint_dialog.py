@@ -16,16 +16,20 @@ from raptor.core.debug.breakpoints import (
     BreakpointMode, BreakpointSpec, validate_spec,
 )
 from raptor.core.debug.refs import ElementKind, ElementRef
+from raptor.gui.i18n import tr
+from raptor.gui.resources.design_tokens import active_colour, px
 from raptor.gui.ui.breakpoint_labels import mode_label, state_pairs
+from raptor.gui.ui.modality import fit_dialog
 from raptor.gui.ui.element_picker import searchable
 
 
-_KIND_LABEL = {
-    ElementKind.BLOCK: "Block",
-    ElementKind.NODE: "Node",
-    ElementKind.EVENT: "Event",
-    ElementKind.HIER: "Hierarchy",
-}
+def _kind_label(kind: ElementKind) -> str:
+    return {
+        ElementKind.BLOCK: tr("Block"),
+        ElementKind.NODE: tr("Node"),
+        ElementKind.EVENT: tr("Event"),
+        ElementKind.HIER: tr("Hierarchy"),
+    }.get(kind, kind.value)
 
 
 class BreakpointDialog(QDialog):
@@ -39,7 +43,7 @@ class BreakpointDialog(QDialog):
             self.setWindowTitle("Edit breakpoint")
         else:
             self.setWindowTitle("New breakpoint")
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(px(520))
         self._spec = spec
         self._all_refs = list(all_refs or [])
         counts = Counter(ref.label() for ref in self._all_refs)
@@ -48,6 +52,7 @@ class BreakpointDialog(QDialog):
         initial = list(targets or (spec.targets if spec is not None else ()))
         self._multi = len(initial) > 1
         self._default_state_pending = spec is None
+        self._last_state: str | None = spec.state if spec is not None else None
         lay = QVBoxLayout(self)
         self._build_form(lay, initial, spec)
 
@@ -63,11 +68,13 @@ class BreakpointDialog(QDialog):
         self.element_combo.currentIndexChanged.connect(self._refresh_states)
         self._sync_mode()
         self._refresh_states()
+        fit_dialog(self, 620, 320)
 
 
     def _build_form(self, lay: QVBoxLayout, initial: list[ElementRef],
                     spec: BreakpointSpec | None) -> None:
         form = QFormLayout()
+        self._form = form
         self.name_edit = QLineEdit(spec.name if spec is not None else "")
         self.name_edit.setPlaceholderText("Optional; defaults to the condition")
         form.addRow("Name:", self.name_edit)
@@ -76,11 +83,12 @@ class BreakpointDialog(QDialog):
         form.addRow("", self.enabled_box)
 
         self.element_combo = searchable(QComboBox())
-        self.element_combo.setAccessibleName("Breakpoint element")
+        self.element_combo.setAccessibleName(tr("Breakpoint element"))
+        self.element_combo.setAccessibleDescription(tr("Element to watch"))
         self.element_combo.addItem("Choose an element…", None)
         for ref in self._all_refs:
             self.element_combo.addItem(self._ref_text(ref), ref)
-        form.addRow("Element:", self.element_combo)
+        form.addRow("Element:", self._build_element_row())
 
         self.element_combo.setVisible(not self._multi)
         if initial:
@@ -90,6 +98,7 @@ class BreakpointDialog(QDialog):
         form.addRow("Selected:", self._build_targets(initial))
 
         self.mode_combo = self._build_mode_combo()
+        self.mode_combo.setAccessibleDescription(tr("Condition to watch"))
         if spec is not None:
             self.mode_combo.setCurrentIndex(
                 max(0, self.mode_combo.findData(spec.mode.value)))
@@ -97,6 +106,7 @@ class BreakpointDialog(QDialog):
 
         self.state_combo = QComboBox()
         self.state_combo.setEditable(False)
+        self.state_combo.setAccessibleDescription(tr("State to watch"))
         form.addRow("State:", self.state_combo)
         self.state_hint = QLabel("")
         self.state_hint.setObjectName("SectionNote")
@@ -105,14 +115,15 @@ class BreakpointDialog(QDialog):
 
         self.ignore_spin = QSpinBox()
         self.ignore_spin.setRange(0, 1_000_000)
+        self.ignore_spin.setToolTip(
+            "Skip the first N matches; later matches still stop")
         self.ignore_spin.setValue(spec.ignore_first if spec is not None else 0)
         form.addRow("Ignore first:", self.ignore_spin)
 
         self.error = QLabel("")
         self.error.setWordWrap(True)
-        from raptor.gui.resources.design_tokens import active_colour
         self.error.setStyleSheet(
-            f"color: {active_colour()['failed']};")
+            f"color: {active_colour()['stop']};")
         form.addRow("", self.error)
         lay.addLayout(form)
         # Keep the inactive target control and its label out of the form.
@@ -124,25 +135,44 @@ class BreakpointDialog(QDialog):
 
 
 
+
+    def _build_element_row(self) -> QWidget:
+        self.element_row = QWidget()
+        element_lay = QHBoxLayout(self.element_row)
+        element_lay.setContentsMargins(0, 0, 0, 0)
+        element_lay.addWidget(self.element_combo, 1)
+        self.multi_button = QPushButton("Use several…")
+        self.multi_button.clicked.connect(self._switch_to_multi)
+        element_lay.addWidget(self.multi_button)
+        return self.element_row
+
     def _build_targets(self, initial: list[ElementRef]) -> QWidget:
         self.targets_list = QListWidget()
         self.targets_list.setMaximumHeight(90)
+        self.targets_list.setAccessibleName(tr("Selected targets"))
+        self.targets_list.setAccessibleDescription(
+            tr("Elements in this group breakpoint"))
         self.targets_list.setToolTip(
-            "Targets come from the canvas selection; cancel and select "
-            "again to change them")
+            tr("Targets come from the canvas selection; cancel and select "
+               "again to change them"))
         self.targets_box = QWidget()
         targets_lay = QVBoxLayout(self.targets_box)
         targets_lay.setContentsMargins(0, 0, 0, 0)
         targets_lay.addWidget(self.targets_list)
         add_row = QHBoxLayout()
         self.target_add_combo = searchable(QComboBox())
-        self.target_add_combo.addItem("Choose an element…", None)
+        self.target_add_combo.setAccessibleDescription(tr("Element to add"))
+        self.target_add_combo.addItem(tr("Choose an element…"), None)
         for ref in self._all_refs:
             self.target_add_combo.addItem(self._ref_text(ref), ref)
         self.target_add_button = QPushButton("Add")
         self.target_remove_button = QPushButton("Remove")
         self.target_add_button.clicked.connect(self._add_target_from_combo)
         self.target_remove_button.clicked.connect(self._remove_target)
+        self.target_add_combo.currentIndexChanged.connect(
+            self._sync_target_buttons)
+        self.targets_list.currentRowChanged.connect(
+            self._sync_target_buttons)
         add_row.addWidget(self.target_add_combo, 1)
         add_row.addWidget(self.target_add_button)
         add_row.addWidget(self.target_remove_button)
@@ -150,6 +180,7 @@ class BreakpointDialog(QDialog):
         self.targets_box.setVisible(self._multi)
         for ref in initial:
             self._add_target(ref)
+        self._sync_target_buttons()
         return self.targets_box
 
     def _build_mode_combo(self) -> QComboBox:
@@ -194,10 +225,24 @@ class BreakpointDialog(QDialog):
 
     def _ref_text(self, ref: ElementRef) -> str:
         """A picker row; duplicates carry their id so they are distinct."""
-        text = f"{_KIND_LABEL.get(ref.kind, ref.kind.value)} — {ref.label()}"
+        text = f"{_kind_label(ref.kind)} — {ref.label()}"
         if ref.label() in getattr(self, "_duplicate_labels", set()):
             text += f" [{ref.id}]"
         return text
+
+    def _switch_to_multi(self) -> None:
+        """Turn a single-element dialog into a group breakpoint."""
+        if self._multi:
+            return
+        ref = self.element_combo.currentData()
+        self._multi = True
+        if ref is not None:
+            self._add_target(ref)
+        self.element_row.setVisible(False)
+        self.targets_box.setVisible(True)
+        self._form.setRowVisible(2, False)
+        self._form.setRowVisible(3, True)
+        self._refresh_states()
 
     def _add_target_from_combo(self) -> None:
         ref = self.target_add_combo.currentData()
@@ -205,12 +250,20 @@ class BreakpointDialog(QDialog):
             self._add_target(ref)
             self.target_add_combo.setCurrentIndex(0)
             self._refresh_states()
+        self._sync_target_buttons()
 
     def _remove_target(self) -> None:
         row = self.targets_list.currentRow()
         if row >= 0:
             self.targets_list.takeItem(row)
             self._refresh_states()
+        self._sync_target_buttons()
+
+    def _sync_target_buttons(self) -> None:
+        self.target_add_button.setEnabled(
+            self.target_add_combo.currentData() is not None)
+        self.target_remove_button.setEnabled(
+            self.targets_list.currentRow() >= 0)
 
     def _targets(self) -> list[ElementRef]:
         if self._multi:
@@ -246,9 +299,13 @@ class BreakpointDialog(QDialog):
                 self.mode_combo.setCurrentIndex(index)
                 self.mode_combo.blockSignals(False)
 
-    def _refresh_states(self) -> None:
+    def _refresh_states(self) -> None:  # noqa: C901 - one form, five modes
         self._sync_mode()
         refs = self._targets()
+        current = self.state_combo.currentData()
+        if current is not None:
+            self._last_state = current
+        previous = self._last_state
         mode = BreakpointMode(str(self.mode_combo.currentData()))
         state_mode = mode in (BreakpointMode.ENTERS,
                               BreakpointMode.ANY_ENTERS,
@@ -257,16 +314,23 @@ class BreakpointDialog(QDialog):
         self.state_combo.setEnabled(bool(refs) and state_mode)
         self.state_combo.clear()
         if not refs:
-            self.state_hint.clear()
-            self.state_hint.setVisible(False)
+            self.state_hint.setText(
+                tr("Choose an element first.") if state_mode else "")
+            self.state_hint.setVisible(state_mode)
             return
         kinds = {r.kind for r in refs}
         if len(kinds) != 1:
-            self.state_hint.setText(
+            self.state_hint.setText(tr(
                 "Mixed element kinds have no common state; use "
-                "“any selected element changes”.")
+                "“any selected element changes”."))
             self.state_hint.setVisible(True)
             self.state_combo.setEnabled(False)
+            return
+        if not state_mode and mode is BreakpointMode.ANY_CHANGES:
+            self.state_hint.setText(tr(
+                "Includes the startup transitions at t = 0; use Ignore "
+                "first to skip them."))
+            self.state_hint.setVisible(True)
             return
         self.state_hint.clear()
         self.state_hint.setVisible(False)
@@ -274,11 +338,23 @@ class BreakpointDialog(QDialog):
             return
         for label, token in state_pairs(next(iter(kinds))):
             self.state_combo.addItem(label, token)
-        if self._spec is not None and self._spec.state:
-            idx = self.state_combo.findData(self._spec.state)
+        self.state_hint.setText(tr(
+            "Fires when the condition becomes true; it does not repeat "
+            "while it stays true."))
+        self.state_hint.setVisible(True)
+        tokens = {self.state_combo.itemData(i)
+                  for i in range(self.state_combo.count())}
+        chosen = None
+        if previous in tokens:
+            chosen = previous
+        elif self._spec is not None and self._spec.state in tokens:
+            chosen = self._spec.state
+        if chosen is not None:
+            idx = self.state_combo.findData(chosen)
             if idx >= 0:
                 self.state_combo.setCurrentIndex(idx)
-        elif getattr(self, "_default_state_pending", False):
+            self._default_state_pending = False
+        elif getattr(self, "_default_state_pending", False) or refs:
             self._default_state_pending = False
             self._apply_default_state()
 
@@ -295,7 +371,7 @@ class BreakpointDialog(QDialog):
             ignore_first=self.ignore_spin.value())
         error = validate_spec(spec)
         if error:
-            self.error.setText(error)
+            self.error.setText(tr(error))
             return
         self._result = spec
         self.accept()

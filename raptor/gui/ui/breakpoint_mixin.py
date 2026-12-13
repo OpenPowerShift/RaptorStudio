@@ -4,14 +4,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import QDockWidget
 
 from raptor.core.debug.breakpoints import (
     BreakpointPlan, BreakpointSpec, BreakpointRuntime,
-    cleaned_spec, runtime_for,
+    cleaned_spec, runtime_for, validate_spec,
 )
 from raptor.core.debug import store
+from raptor.gui.i18n import tr
 from raptor.core.debug.refs import ElementKind, ElementRef
 from raptor.gui.ui.breakpoint_dialog import BreakpointDialog
 from raptor.gui.ui.breakpoint_labels import name_label
@@ -63,13 +64,30 @@ class BreakpointMixin(_Base):
         self._breakpoints_loading = False
         self._debug_dirty = False
 
-    def _show_breakpoints_dock(self) -> None:
+    def _show_breakpoints_dock(self, *, focus: bool = True) -> None:
         if getattr(self, "_breakpoints_dock", None) is None:
             return
         self._breakpoints_dock.show()
         self._breakpoints_dock.raise_()
         self._sync_breakpoints_panel()
-        self._breakpoints_panel.focus_list()
+        if focus:
+            self._breakpoints_panel.focus_list()
+
+    def _breakpoints_outside_scope(self, plan: BreakpointPlan,
+                                   session: Any) -> list[ElementRef]:
+        """Targets that do not exist in the (possibly isolated) run model."""
+        from raptor.core.debug.refs import state_of
+        return [ref for spec in plan.specs for ref in spec.targets
+                if state_of(session, ref) is None]
+
+    def _breakpoint_preflight(self) -> str:
+        """Warn before a run that one or more definitions will be skipped."""
+        invalid = [spec for spec in getattr(self, "_breakpoints_specs", [])
+                   if validate_spec(spec) is not None]
+        if not invalid:
+            return ""
+        return tr("{count} breakpoint(s) are invalid and will be skipped"
+                  ).format(count=len(invalid))
 
     def _sync_breakpoints_panel(self) -> None:
         panel = getattr(self, "_breakpoints_panel", None)
@@ -77,8 +95,44 @@ class BreakpointMixin(_Base):
             return
         read_only = bool(getattr(self, "_step_continue_state", None) is not None
                          or getattr(self, "_run_in_progress", False))
-        panel.set_state(self._breakpoints_specs, self._breakpoint_runtime,
-                        active=self._breakpoints_active, read_only=read_only)
+        try:
+            panel.set_state(self._breakpoints_specs, self._breakpoint_runtime,
+                            active=self._breakpoints_active,
+                            read_only=read_only)
+        except RuntimeError:
+            pass            # the window/panel is being torn down
+
+    def _resolve_spec_targets(self, spec: BreakpointSpec, current: dict,
+                              *, fresh: bool = False) -> bool:
+        """Reattach live refs, but never reattach a different element that
+        reused the old id. Returns True when the spec changed."""
+        kept: list[ElementRef] = []
+        missing: list[ElementRef] = []
+        for ref in spec.targets:
+            live = current.get(ref.key)
+            changed_identity = (
+                (bool(ref.path) and live is not None
+                 and live.path != ref.path)
+                or (bool(ref.name) and live is not None
+                    and live.name != ref.name))
+            replaced = (live is not None
+                        and (fresh or ref.key in spec.missing_keys)
+                        and changed_identity)
+            if live is None or replaced:
+                missing.append(ref)
+                spec.missing_keys.add(ref.key)
+                kept.append(ref)
+            else:
+                kept.append(live)
+                spec.missing_keys.discard(ref.key)
+        issue = (tr("missing or replaced element: {names}").format(
+                     names=", ".join(r.label() for r in missing))
+                 if missing else "")
+        changed = (issue != spec.issue
+                   or tuple(kept) != spec.targets)
+        spec.issue = issue
+        spec.targets = tuple(kept)
+        return changed
 
     def _load_breakpoints_from_model(self) -> None:
         if not hasattr(self, "_breakpoints_specs"):
@@ -89,14 +143,7 @@ class BreakpointMixin(_Base):
             specs = [cleaned_spec(spec) for spec in specs]
             current = {(r.kind, r.id): r for r in self._all_element_refs()}
             for spec in specs:
-                missing = [r for r in spec.targets
-                           if (r.kind, r.id) not in current]
-                if missing:
-                    spec.issue = (
-                        "missing element: " + ", ".join(
-                            r.label() for r in missing))
-                spec.targets = tuple(
-                    current.get((r.kind, r.id), r) for r in spec.targets)
+                self._resolve_spec_targets(spec, current, fresh=True)
             self._breakpoints_specs = specs
             self._breakpoints_active = active
             self._breakpoint_runtime = {}
@@ -116,18 +163,7 @@ class BreakpointMixin(_Base):
         current = {(r.kind, r.id): r for r in self._all_element_refs()}
         changed = False
         for spec in self._breakpoints_specs:
-            missing = [r for r in spec.targets
-                       if (r.kind, r.id) not in current]
-            issue = ("missing element: "
-                     + ", ".join(r.label() for r in missing)
-                     if missing else "")
-            if issue != spec.issue:
-                spec.issue = issue
-                changed = True
-            refreshed = tuple(current.get((r.kind, r.id), r)
-                              for r in spec.targets)
-            if refreshed != spec.targets:
-                spec.targets = refreshed
+            if self._resolve_spec_targets(spec, current):
                 changed = True
         if changed:
             self._sync_breakpoints_panel()
@@ -226,6 +262,15 @@ class BreakpointMixin(_Base):
         return BreakpointPlan.from_specs(
             getattr(self, "_breakpoints_specs", []))
 
+    def _reseed_breakpoint_runtime(self, session: Any) -> None:
+        """Keep session counters across a trial boundary, but let rising-edge
+        conditions re-seed against the new trial's starting state."""
+        if not getattr(self, "_breakpoint_runtime", None):
+            return
+        for runtime in self._breakpoint_runtime.values():
+            runtime.seeded = False
+        self._seed_breakpoint_runtime(self._breakpoint_plan(), session)
+
     def _seed_breakpoint_runtime(self, plan: BreakpointPlan,
                                  session: Any) -> dict[str, BreakpointRuntime]:
         runtime = self._breakpoint_runtime
@@ -276,6 +321,10 @@ class BreakpointMixin(_Base):
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._breakpoints_panel.select_breakpoint(spec.id)
+        self._show_breakpoints_dock()
+        self._statusbar.showMessage(
+            tr("Breakpoint added: {name}").format(name=name_label(spec)),
+            6000)
         self._refresh_commands()
 
     def _on_breakpoint_add(self) -> None:
@@ -309,6 +358,9 @@ class BreakpointMixin(_Base):
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._breakpoints_panel.select_breakpoint(new.id)
+        self._statusbar.showMessage(
+            tr("Breakpoint updated: {name}").format(name=name_label(new)),
+            6000)
         self._refresh_commands()
 
     def _on_breakpoint_delete(self, bid: str) -> None:
@@ -320,8 +372,8 @@ class BreakpointMixin(_Base):
         from raptor.gui.ui.dialogs import question_box
         if not question_box(
                 self, "Delete breakpoint",
-                f"Delete the breakpoint “{name_label(spec)}”? "
-                "This cannot be undone.",
+                tr("Delete the breakpoint “{name}”? This cannot be undone."
+                   ).format(name=name_label(spec)),
                 yes_text="Delete", no_text="Cancel"):
             return
         self._breakpoints_specs = [
@@ -342,6 +394,9 @@ class BreakpointMixin(_Base):
                 break
         # Do not clear/rebuild the tree from inside its itemChanged signal.
         self._persist_breakpoints(sync=False)
+        if not self._breakpoint_plan().specs:
+            self._breakpoints_panel.clear_stop()
+        QTimer.singleShot(0, self._sync_breakpoints_panel)
         self._refresh_commands()
 
     def _on_breakpoints_active(self, active: bool) -> None:
@@ -351,6 +406,8 @@ class BreakpointMixin(_Base):
         self._breakpoints_active = bool(active)
         self._breakpoint_runtime = {}
         self._persist_breakpoints()
+        if not active:
+            self._breakpoints_panel.clear_stop()
         self._refresh_commands()
 
     def _breakpoint_has_any(self) -> bool:

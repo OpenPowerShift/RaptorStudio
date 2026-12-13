@@ -25,6 +25,8 @@ class ContinueLimitsDialog(QDialog):
         self.entries_spin.setRange(1, 100_000_000)
         self.entries_spin.setValue(1000)
         self.entries_spin.setAccessibleName("Stop after scheduler entries")
+        self.entries_spin.setToolTip(
+            "One scheduler entry is one event processed by the simulation")
         self.entries_spin.setEnabled(False)
         self.entries_box.toggled.connect(self.entries_spin.setEnabled)
         form.addRow(self.entries_box, self.entries_spin)
@@ -57,6 +59,8 @@ class ContinueLimitsDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
+        from raptor.gui.ui.modality import fit_dialog
+        fit_dialog(self, 440, 220)
 
     def limits(self) -> tuple[int | None, float | None]:
         entries = self.entries_spin.value() if self.entries_box.isChecked() \
