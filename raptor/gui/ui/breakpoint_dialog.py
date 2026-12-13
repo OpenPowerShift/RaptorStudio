@@ -71,7 +71,7 @@ class BreakpointDialog(QDialog):
         self.element_combo.currentIndexChanged.connect(self._refresh_states)
         self._sync_mode()
         self._refresh_states()
-        fit_dialog(self, 620, 320)
+        fit_dialog(self, 620, 420)
 
 
     def _build_form(self, lay: QVBoxLayout, initial: list[ElementRef],

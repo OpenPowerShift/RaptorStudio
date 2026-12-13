@@ -272,3 +272,13 @@ def test_failed_matches_done_repairing_and_rep_hold():
             session, {("block", 1): "Running"}, {("block", 1): state.value},
             runtime_for(plan))
         assert hits, state
+
+
+def test_multiple_states_round_trip():
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(_block_ref(),),
+        state="Failed", states=("Failed", "Done", "Repairing"))
+    raw = store.to_dict([spec], active=True)
+    assert raw["breakpoints"][0]["states"] == ["Failed", "Done", "Repairing"]
+    loaded, _active = store.from_dict(raw)
+    assert loaded[0].effective_states() == ("Failed", "Done", "Repairing")

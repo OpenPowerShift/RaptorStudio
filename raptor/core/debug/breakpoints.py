@@ -50,7 +50,7 @@ class BreakpointSpec:
             self.mode = BreakpointMode(str(self.mode))
         if self.states:
             self.states = tuple(self.states)
-            if not self.state:
+            if not self.state or self.state not in self.states:
                 self.state = self.states[0]
         elif self.state:
             self.states = (self.state,)
