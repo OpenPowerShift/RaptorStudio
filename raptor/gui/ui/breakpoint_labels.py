@@ -105,7 +105,7 @@ def state_label(kind: ElementKind, token: str) -> str:
             "Standby": tr("Standby"),
             "Idle": tr("Idle"),
             "Repairing": tr("Failed, in repair"),
-            "Failed": tr("Failed (repairing or repair hold)"),
+            "Failed": tr("Failed (any failure)"),
             "RepHold": tr("Repair hold"),
             "PM": tr("Maintenance"),
             "PMhold": tr("Maintenance hold"),

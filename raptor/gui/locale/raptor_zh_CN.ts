@@ -2553,12 +2553,8 @@
       <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
     </message>
     <message>
-      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
-      <translation>所选块不修复，因此隐藏了故障；请使用“完成”表示其故障。</translation>
-    </message>
-    <message>
-      <source>Repair states are hidden because a selected block has no repair distribution. </source>
-      <translation>所选块没有修复分布，因此隐藏了修复状态。</translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
+      <translation>所选块没有修复分布，因此隐藏了修复状态；当块停止工作时，“故障”仍会捕获“完成”。</translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2625,8 +2621,8 @@
       <translation>故障，修复中</translation>
     </message>
     <message>
-      <source>Failed (repairing or repair hold)</source>
-      <translation>故障（修复中或等待修复）</translation>
+      <source>Failed (any failure)</source>
+      <translation>故障（任何故障）</translation>
     </message>
     <message>
       <source>Repair hold</source>

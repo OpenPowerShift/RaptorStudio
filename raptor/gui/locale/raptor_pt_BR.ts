@@ -2553,12 +2553,8 @@
       <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
     </message>
     <message>
-      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
-      <translation>Falhou fica oculto porque um bloco selecionado não repara; use Concluído para a falha. </translation>
-    </message>
-    <message>
-      <source>Repair states are hidden because a selected block has no repair distribution. </source>
-      <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo. </translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
+      <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou ainda captura Concluído quando o bloco para de funcionar. </translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2625,8 +2621,8 @@
       <translation>Falhou, em reparo</translation>
     </message>
     <message>
-      <source>Failed (repairing or repair hold)</source>
-      <translation>Falhou (em reparo ou retenção de reparo)</translation>
+      <source>Failed (any failure)</source>
+      <translation>Falhou (qualquer falha)</translation>
     </message>
     <message>
       <source>Repair hold</source>

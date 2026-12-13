@@ -2553,12 +2553,8 @@
       <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
     </message>
     <message>
-      <source>Failed is hidden because a selected block does not repair; use Done for its failure. </source>
-      <translation>選択したブロックは修理しないため、故障は非表示です。故障には完了を使用してください。</translation>
-    </message>
-    <message>
-      <source>Repair states are hidden because a selected block has no repair distribution. </source>
-      <translation>選択したブロックに修理分布がないため、修理状態は非表示です。</translation>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
+      <translation>選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。</translation>
     </message>
     <message>
       <source>Maintenance states are hidden because a selected block does not use PM. </source>
@@ -2625,8 +2621,8 @@
       <translation>故障、修復中</translation>
     </message>
     <message>
-      <source>Failed (repairing or repair hold)</source>
-      <translation>故障（修理中または修理待ち）</translation>
+      <source>Failed (any failure)</source>
+      <translation>故障（あらゆる故障）</translation>
     </message>
     <message>
       <source>Repair hold</source>

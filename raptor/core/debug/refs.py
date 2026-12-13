@@ -149,7 +149,7 @@ def state_labels(kind: ElementKind) -> list[tuple[str, str]]:
     pairs = [(labels.get(str(v.value), str(v.value)), str(v.value))
              for v in STATE_ENUMS[kind]]
     if kind is ElementKind.BLOCK:
-        pairs.append(("Failed (repairing or repair hold)", "Failed"))
+        pairs.append(("Failed (any failure)", "Failed"))
     return pairs
 
 

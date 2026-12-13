@@ -3525,10 +3525,8 @@
   "{count} breakpoint state(s) cannot occur: {detail}": "{count} 個のブレークポイント状態は発生しません：{detail}",
   "Maintenance states are hidden because a selected block does not use PM. ": "選択したブロックが予防保全を使用しないため、保全状態は非表示です。",
   "Continue all runs": "すべての実行を続行",
-  "Failed is hidden because a selected block does not repair; use Done for its failure. ": "選択したブロックは修理しないため、故障は非表示です。故障には完了を使用してください。",
   "Repair states are hidden because a selected block has no repair distribution. ": "選択したブロックに修理分布がないため、修理状態は非表示です。",
   "Shortcut for Failed, in repair and Repair hold. Done is a separate state.": "「故障・修理中」と「修理待ち」のショートカットです。「完了」は別の状態です。",
-  "Failed (repairing or repair hold)": "故障（修理中または修理待ち）",
   "any of {states}": "{states} のいずれか",
   "Any of {names} is in {state}": "{names} のいずれかが {state} にあります",
   "All of {names} are in {state}": "{names} のすべてが {state} にあります",
@@ -3540,5 +3538,7 @@
   "Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.": "シミュレーションは t = {time:.3f}（{run}）で一時停止しました。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。",
   "Debug run — run {run} of {runs} (select Stop to pause)": "デバッグ実行 — 実行 {run}/{runs}（「停止」で一時停止）",
   "Debug run paused — select Continue to resume": "デバッグ実行を一時停止しました — 「続行」で再開します",
-  "Paused — t = {time:.3f}. Select Continue to resume.": "一時停止 — t = {time:.3f}。「続行」で再開します。"
+  "Paused — t = {time:.3f}. Select Continue to resume.": "一時停止 — t = {time:.3f}。「続行」で再開します。",
+  "Failed (any failure)": "故障（あらゆる故障）",
+  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。"
 }

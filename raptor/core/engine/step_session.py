@@ -2,11 +2,28 @@
 """
 from __future__ import annotations
 
+from raptor.core.engine.block_env import observing
 from raptor.core.engine.orchestrator import _Cascade
 from raptor.core.engine.driver import SingleRunDriver, build_engine_ctx
 from raptor.core.engine.errors import RunAborted
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.scheduler import Scheduler
+
+class _TransitionObserver:
+    """Remember why each block last changed state, without altering it."""
+
+    def __init__(self) -> None:
+        self.comments: dict[int, str] = {}
+
+    def on_wake(self, block, site, wake) -> None:
+        pass
+
+    def on_transition(self, block, old, new, comment) -> None:
+        try:
+            self.comments[int(block.id)] = str(comment or "")
+        except (AttributeError, TypeError, ValueError):
+            pass
+
 
 class StepSession:
     """Interactive single-replication simulation (the GUI's step-through
@@ -22,8 +39,12 @@ class StepSession:
 
     def __init__(self, rbd_file: RbdFile, *, on_event=None, report_sink=None,
                  ao_sink=None, num_runs: int = 1):
-        _, ctx = build_engine_ctx(rbd_file, num_runs=num_runs, on_event=on_event,
-                                   report_sink=report_sink, ao_sink=ao_sink)
+        self._observer = _TransitionObserver()
+        self.transition_comments = self._observer.comments
+        with observing(self._observer):
+            _, ctx = build_engine_ctx(
+                rbd_file, num_runs=num_runs, on_event=on_event,
+                report_sink=report_sink, ao_sink=ao_sink)
         self.ctx = ctx
         self.model = ctx.model
         self.rbd_file = rbd_file
@@ -34,8 +55,9 @@ class StepSession:
         self.completed: list[tuple[list[str], object]] = []
         #: True once a `finish_all(should_stop=...)` was stopped part-way: the session is over.
         self.stopped = False
-        self._driver = SingleRunDriver(ctx, 0)
-        self._driver.kickoff()
+        with observing(self._observer):
+            self._driver = SingleRunDriver(ctx, 0)
+            self._driver.kickoff()
 
     @property
     def logs(self) -> list[str]:
@@ -75,8 +97,9 @@ class StepSession:
         driver = self._driver
         if driver.finalized:
             return driver.logs, getattr(self, "_last_report", None)
-        self._last_report = driver.finalize(
-            terminate_at=driver.scheduler.time)
+        with observing(self._observer):
+            self._last_report = driver.finalize(
+                terminate_at=driver.scheduler.time)
         return driver.logs, getattr(self, "_last_report", None)
 
     # Live-view accessors ---------------------------------------------------
@@ -143,8 +166,10 @@ class StepSession:
         self.completed.append((self._driver.logs, getattr(self, "_last_report", None)))
         self.run_index += 1
         self._last_report = None
-        self._driver = SingleRunDriver(self.ctx, self.run_index)
-        self._driver.kickoff()
+        self._observer.comments.clear()
+        with observing(self._observer):
+            self._driver = SingleRunDriver(self.ctx, self.run_index)
+            self._driver.kickoff()
         return True
 
     def finish_all(self, *, progress=None, should_stop=None):
@@ -194,7 +219,8 @@ class StepSession:
         produce `(logs, RunReportData | None)`. Idempotent-guarded."""
         driver = self._driver
         if not driver.finalized:
-            if not driver.stop_requested:
-                driver.advance_to_end()
-            self._last_report = driver.finalize()
+            with observing(self._observer):
+                if not driver.stop_requested:
+                    driver.advance_to_end()
+                self._last_report = driver.finalize()
         return driver.logs, getattr(self, "_last_report", None)

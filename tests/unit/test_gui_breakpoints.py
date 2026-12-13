@@ -576,15 +576,14 @@ def test_duplicate_target_labels_are_disambiguated_in_the_row(win):
 def test_no_repair_blocks_hide_repair_states(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
     policy = {(ElementKind.BLOCK, ref.id):
-              frozenset({"Repairing", "RepHold", "Failed"})}
+              frozenset({"Repairing", "RepHold"})}
     dlg = BreakpointDialog(win, targets=[ref], all_refs=win._all_element_refs(),
                            state_policy=policy)
-    assert "Failed" not in dlg.state_checks
-    assert "Done" in dlg.state_checks
-    assert dlg.selected_states() == ("Done",)
+    assert "Failed" in dlg.state_checks
+    assert dlg.selected_states() == ("Failed",)
     assert "Repairing" not in dlg.state_checks
     assert "RepHold" not in dlg.state_checks
-    assert "does not repair" in dlg.state_hint.text()
+    assert "Failed still catches Done" in dlg.state_hint.text()
 
 
 def test_repairable_blocks_keep_repair_states(win):

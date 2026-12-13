@@ -226,8 +226,6 @@ class BreakpointDialog(QDialog):
             ElementKind.HIER: "Down",
         }
         token = defaults.get(refs[0].kind)
-        if token not in self.state_checks and refs[0].kind is ElementKind.BLOCK:
-            token = "Done"      # a block with no repair path fails to Done
         box = self.state_checks.get(token or "")
         if box is not None:
             box.setChecked(True)
@@ -354,12 +352,10 @@ class BreakpointDialog(QDialog):
             self._apply_default_state()
         hint = tr("Select one or more states; fires when the condition "
                   "becomes true, not while it stays true.")
-        if "Failed" in hidden:
-            hint = tr("Failed is hidden because a selected block does not "
-                      "repair; use Done for its failure. ") + hint
         if hidden & {"Repairing", "RepHold"}:
             hint = tr("Repair states are hidden because a selected block has "
-                      "no repair distribution. ") + hint
+                      "no repair distribution; Failed still catches Done "
+                      "when the block stops working. ") + hint
         if hidden & {"PM", "PMhold"}:
             hint = tr("Maintenance states are hidden because a selected block "
                       "does not use PM. ") + hint

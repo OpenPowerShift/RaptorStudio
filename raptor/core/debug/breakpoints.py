@@ -156,7 +156,7 @@ class BreakpointPlan:
                 continue
             if spec.mode in (BreakpointMode.ANY_STATE,
                              BreakpointMode.ALL_STATE):
-                rt.last_true = self._state_condition(spec, prev)
+                rt.last_true = self._state_condition(spec, prev, session)
             rt.seeded = True
 
     def evaluate(self, session: Any, previous: dict, current: dict,
@@ -164,7 +164,7 @@ class BreakpointPlan:
         hits: list[BreakpointHit] = []
         for spec in self.specs:
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
-            matches = self._matched(spec, rt, previous, current)
+            matches = self._matched(spec, rt, previous, current, session)
             if not matches:
                 continue
             rt.matched += 1
@@ -176,15 +176,17 @@ class BreakpointPlan:
         return hits
 
     def _matched(self, spec: BreakpointSpec, rt: BreakpointRuntime,
-                 previous: dict, current: dict) -> list[BreakpointMatch]:
+                 previous: dict, current: dict,
+                 session: Any = None) -> list[BreakpointMatch]:
         keys = [ref.key for ref in spec.targets]
         if not keys or any(key not in current for key in keys):
             return []
         if spec.mode is BreakpointMode.ENTERS:
             ref = spec.targets[0]
             key = ref.key
-            if self._state_matches(spec, current.get(key)) \
-                    and not self._state_matches(spec, previous.get(key)):
+            if self._state_matches(spec, current.get(key), session, ref) \
+                    and not self._state_matches(spec, previous.get(key),
+                                                session, ref):
                 return [BreakpointMatch(
                     ref, previous.get(key), current.get(key))]
             return []
@@ -197,9 +199,11 @@ class BreakpointPlan:
             return [BreakpointMatch(ref, previous.get(ref.key),
                                     current.get(ref.key))
                     for ref in spec.targets
-                    if not self._state_matches(spec, previous.get(ref.key))
-                    and self._state_matches(spec, current.get(ref.key))]
-        now = self._state_condition(spec, current)
+                    if not self._state_matches(
+                        spec, previous.get(ref.key), session, ref)
+                    and self._state_matches(
+                        spec, current.get(ref.key), session, ref)]
+        now = self._state_condition(spec, current, session)
         edge = now and not rt.last_true
         rt.last_true = now
         if not edge:
@@ -207,29 +211,42 @@ class BreakpointPlan:
         return [BreakpointMatch(ref, previous.get(ref.key),
                                 current.get(ref.key))
                 for ref in spec.targets
-                if self._state_matches(spec, current.get(ref.key))]
+                if self._state_matches(spec, current.get(ref.key),
+                                       session, ref)]
 
     @staticmethod
-    def _state_matches(spec: BreakpointSpec, value: str | None) -> bool:
+    def _state_matches(spec: BreakpointSpec, value: str | None,
+                       session: Any = None, ref: Any = None) -> bool:
         if value is None:
             return False
         for state in spec.effective_states():
-            if state == "Failed" and spec.targets \
-                    and spec.targets[0].kind is ElementKind.BLOCK:
+            if state == "Failed" and ref is not None \
+                    and ref.kind is ElementKind.BLOCK:
                 if value in ("Repairing", "RepHold"):
                     return True
+                if value == "Done":
+                    # Done is a failure only when the block stopped working
+                    # without repair or spare; the End_sim closing flush is
+                    # not a failure (and may leave an older comment behind).
+                    comments = getattr(session, "transition_comments", {}) \
+                        if session is not None else {}
+                    return comments.get(ref.id) in ("No_repair",
+                                                    "No_spares")
             elif value == state:
                 return True
         return False
 
     @classmethod
-    def _state_condition(cls, spec: BreakpointSpec, states: dict) -> bool:
-        values = [states.get(ref.key) for ref in spec.targets]
+    def _state_condition(cls, spec: BreakpointSpec, states: dict,
+                         session: Any = None) -> bool:
+        values = [(ref, states.get(ref.key)) for ref in spec.targets]
         if spec.mode is BreakpointMode.ANY_STATE:
-            return any(cls._state_matches(spec, value) for value in values)
+            return any(cls._state_matches(spec, value, session, ref)
+                       for ref, value in values)
         if spec.mode is BreakpointMode.ALL_STATE:
             return bool(values) and all(
-                cls._state_matches(spec, value) for value in values)
+                cls._state_matches(spec, value, session, ref)
+                for ref, value in values)
         return False
 
 

@@ -86,7 +86,7 @@ class BreakpointMixin(_Base):
                 continue
             hidden: set[str] = set()
             if dist == 18:
-                hidden.update(("Repairing", "RepHold", "Failed"))
+                hidden.update(("Repairing", "RepHold"))
             uses_pm = str(row.get("usesPM", "")).strip().lower()
             if uses_pm in ("0", "false", "no"):
                 hidden.update(("PM", "PMhold"))

@@ -297,3 +297,21 @@ def test_failed_does_not_match_done():
         session, {("block", 1): "Running"}, {("block", 1): "Done"},
         runtime_for(plan))
     assert hits == []
+
+
+def test_failed_matches_done_only_when_the_block_failed_without_repair():
+    block = _Block(1, "Cell_Modem")
+    session = _Session(_Model(blocks_by_id={1: block}))
+    session.transition_comments = {1: "No_repair"}
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(_block_ref(),), state="Failed")
+    plan = BreakpointPlan.from_specs([spec])
+    hits = plan.evaluate(
+        session, {("block", 1): "Running"}, {("block", 1): "Done"},
+        runtime_for(plan))
+    assert hits
+    session.transition_comments = {1: "End_sim"}
+    hits = plan.evaluate(
+        session, {("block", 1): "Running"}, {("block", 1): "Done"},
+        runtime_for(plan))
+    assert hits == []
