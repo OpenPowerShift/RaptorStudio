@@ -3540,5 +3540,6 @@
   "Debug run paused — select Continue to resume": "デバッグ実行を一時停止しました — 「続行」で再開します",
   "Paused — t = {time:.3f}. Select Continue to resume.": "一時停止 — t = {time:.3f}。「続行」で再開します。",
   "Failed (any failure)": "故障（あらゆる故障）",
-  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。"
+  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。",
+  "Debug run — run {run} of {runs} (select Continue to resume)": "デバッグ実行 — 実行 {run}/{runs}（「続行」で再開）"
 }

@@ -48,6 +48,11 @@ class StepSession:
         self.ctx = ctx
         self.model = ctx.model
         self.rbd_file = rbd_file
+        #: Event states immediately before kickoff. Some events resolve at
+        #: t = 0 during kickoff, before the debugger can observe a step.
+        self.kickoff_previous_states: dict[tuple[str, int], str] = {}
+        self.steps_taken = 0
+        self._capture_kickoff_states()
         self.num_runs = num_runs
         self.run_index = 0
         #: One `(event_log_lines, RunReportData | None)` per run finished so far (the current run is not in it).
@@ -55,9 +60,20 @@ class StepSession:
         self.completed: list[tuple[list[str], object]] = []
         #: True once a `finish_all(should_stop=...)` was stopped part-way: the session is over.
         self.stopped = False
+        self._capture_kickoff_states()
         with observing(self._observer):
             self._driver = SingleRunDriver(ctx, 0)
             self._driver.kickoff()
+
+    def _capture_kickoff_states(self) -> None:
+        from raptor.core.debug.refs import ElementKind
+        self.kickoff_previous_states = {}
+        for event in self.ctx.model.events_by_id.values():
+            status = getattr(event, "op_status", None)
+            value = getattr(status, "value", status)
+            if value:
+                self.kickoff_previous_states[
+                    (ElementKind.EVENT.value, int(event.id))] = str(value)
 
     @property
     def logs(self) -> list[str]:
@@ -132,7 +148,10 @@ class StepSession:
         # A finalized (or Finish-stopped) session is immutable.
         if self._driver.finalized or self.stopped:
             return False
-        return self._driver.step_once()
+        advanced = self._driver.step_once()
+        if advanced:
+            self.steps_taken += 1
+        return advanced
 
     def step_to_change(self) -> bool:
         """Raptor 7's Step (`TimeAdvance`): run on until an instant in
@@ -167,6 +186,8 @@ class StepSession:
         self.run_index += 1
         self._last_report = None
         self._observer.comments.clear()
+        self.steps_taken = 0
+        self._capture_kickoff_states()
         with observing(self._observer):
             self._driver = SingleRunDriver(self.ctx, self.run_index)
             self._driver.kickoff()

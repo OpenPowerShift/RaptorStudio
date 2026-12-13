@@ -55,6 +55,10 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
     runtime = runtime if runtime is not None else {}
     prev_statuses = {b.id: b.op_status for b in session.blocks}
     prev_lines = len(session.logs)
+    if plan is not None:
+        initial = plan.evaluate_kickoff(session, runtime)
+        if initial:
+            return "breakpoint", prev_statuses, prev_lines, initial
     if target_time is not None and session.time >= target_time:
         return "budget", prev_statuses, prev_lines, []
     while True:
@@ -558,6 +562,11 @@ class StepMixin(_Base):
             prev_lines = len(session.logs)
             plan = self._breakpoint_plan()
             runtime = self._seed_breakpoint_runtime(plan, session)
+            initial = plan.evaluate_kickoff(session, runtime)
+            if initial:
+                self._refresh_live_step_view(session)
+                self._show_breakpoint_stop(initial, session)
+                return
             # Step pauses only when system state actually changed (Raptor 7's
             # TimeAdvance `IF SystemStateChange`): silent
             # calendar wakes (GenerateAoPlotData's AoPlotInterval timer,
@@ -609,6 +618,11 @@ class StepMixin(_Base):
             prev_lines = len(session.logs)
             plan = self._breakpoint_plan()
             runtime = self._seed_breakpoint_runtime(plan, session)
+            initial = plan.evaluate_kickoff(session, runtime)
+            if initial:
+                self._refresh_live_step_view(session)
+                self._show_breakpoint_stop(initial, session)
+                return
             prev_states = snapshot(session, plan.targets())
             advanced = session.step_to_change()
             self._refresh_live_step_view(session)
@@ -780,6 +794,7 @@ class StepMixin(_Base):
                     session.jump_to_next_run_start()
                     for runtime_item in runtime.values():
                         runtime_item.seeded = False
+                        runtime_item.initial_checked = False
                     plan.seed(session, runtime)
                     state["prev"] = {
                         b.id: b.op_status for b in session.blocks}
@@ -1022,6 +1037,18 @@ class StepMixin(_Base):
         if reseed is not None:
             reseed(session)
             self._sync_breakpoints_panel()
+        plan = self._breakpoint_plan()
+        runtime = self._seed_breakpoint_runtime(plan, session)
+        initial = plan.evaluate_kickoff(session, runtime)
+        if initial:
+            self._refresh_live_step_view(session, pump=pump)
+            self._show_breakpoint_stop(initial, session)
+            self._statusbar.showMessage(
+                tr("Debug run — run {run} of {runs} (select Continue to "
+                   "resume)").format(run=session.run_index + 1,
+                                     runs=session.num_runs), 6000)
+            self._refresh_commands()
+            return
         # Snapshot AFTER the jump: it replaces the driver's log list, so
         # a `prev_lines` taken before points past the new run's lines and
         # Focus Event would have no row to select.
@@ -1056,6 +1083,19 @@ class StepMixin(_Base):
                 reseed = getattr(self, "_reseed_breakpoint_runtime", None)
                 if reseed is not None:
                     reseed(session)
+                plan = self._breakpoint_plan()
+                runtime = self._seed_breakpoint_runtime(plan, session)
+                initial = plan.evaluate_kickoff(session, runtime)
+                if initial:
+                    self._refresh_live_step_view(session)
+                    self._show_breakpoint_stop(initial, session)
+                    self._statusbar.showMessage(
+                        tr("Debug run — run {run} of {runs} (select Continue "
+                           "to resume)").format(
+                               run=session.run_index + 1,
+                               runs=session.num_runs), 6000)
+                    self._refresh_commands()
+                    return
                 prev = {b.id: b.op_status for b in session.blocks}
                 prev_lines = len(session.logs)
                 session.step_to_change()

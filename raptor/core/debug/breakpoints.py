@@ -106,6 +106,7 @@ class BreakpointRuntime:
     paused: int = 0
     last_true: bool = False
     seeded: bool = False
+    initial_checked: bool = False
 
 
 @dataclass(frozen=True)
@@ -158,6 +159,43 @@ class BreakpointPlan:
                              BreakpointMode.ALL_STATE):
                 rt.last_true = self._state_condition(spec, prev, session)
             rt.seeded = True
+
+    def evaluate_kickoff(self, session: Any,
+                         runtime: dict[str, BreakpointRuntime]
+                         ) -> list[BreakpointHit]:
+        """Fire on an event that resolved at t = 0 during kickoff.
+
+        The first advance happens after kickoff, so an event can already be
+        Success or Failure before a step is visible. Compare against the
+        event states captured immediately before kickoff, once per run."""
+        previous = getattr(session, "kickoff_previous_states", None) or {}
+        if not previous:
+            return []
+        current = {ref.key: _state(session, ref) for ref in self.targets()}
+        hits: list[BreakpointHit] = []
+        for spec in self.specs:
+            rt = runtime.setdefault(spec.id, BreakpointRuntime())
+            if rt.initial_checked:
+                continue
+            rt.initial_checked = True
+            if not spec.targets or any(
+                    ref.kind is not ElementKind.EVENT
+                    for ref in spec.targets):
+                continue
+            keys = [ref.key for ref in spec.targets]
+            if any(key not in current for key in keys):
+                continue
+            prior = {key: previous.get(key) for key in keys}
+            matches = self._matched(spec, rt, prior, current, session)
+            if not matches:
+                continue
+            rt.matched += 1
+            if rt.matched > spec.ignore_first:
+                rt.paused += 1
+                hits.append(BreakpointHit(
+                    spec.id, spec.default_name(), rt.matched, rt.paused,
+                    spec.summary(), tuple(matches)))
+        return hits
 
     def evaluate(self, session: Any, previous: dict, current: dict,
                  runtime: dict[str, BreakpointRuntime]) -> list[BreakpointHit]:

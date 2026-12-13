@@ -59,6 +59,14 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901
     entries = 0
     log_from = len(session.logs)
     breakpoints_off = plan is None or not plan.specs
+    if plan is not None:
+        initial = plan.evaluate_kickoff(session, runtime)
+        if initial:
+            return AdvanceResult("breakpoint", hits=initial, runtime=runtime,
+                                 time=session.time,
+                                 run=session.run_index + 1, entries=0,
+                                 log_from=log_from,
+                                 breakpoints_off=breakpoints_off)
     if policy.max_time is not None and session.time >= policy.max_time:
         return AdvanceResult("time_limit", runtime=runtime,
                              time=session.time,

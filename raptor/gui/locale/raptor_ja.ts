@@ -9145,6 +9145,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>デバッグ実行を一時停止しました — 「続行」で再開します</translation>
     </message>
     <message>
+      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
+      <translation>デバッグ実行 — 実行 {run}/{runs}（「続行」で再開）</translation>
+    </message>
+    <message>
       <source>Next Time — t = {time:.3f}</source>
       <translation>次の時刻 — t = {time:.3f}</translation>
     </message>

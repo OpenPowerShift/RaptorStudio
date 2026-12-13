@@ -9145,6 +9145,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Execução de depuração pausada — selecione Continuar para retomar</translation>
     </message>
     <message>
+      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
+      <translation>Execução de depuração — execução {run} de {runs} (selecione Continuar para retomar)</translation>
+    </message>
+    <message>
       <source>Next Time — t = {time:.3f}</source>
       <translation>Próximo instante — t = {time:.3f}</translation>
     </message>

@@ -3556,5 +3556,6 @@
   "Debug run paused — select Continue to resume": "调试运行已暂停 — 选择“继续”以恢复",
   "Paused — t = {time:.3f}. Select Continue to resume.": "已暂停 — t = {time:.3f}。选择“继续”以恢复。",
   "Failed (any failure)": "故障（任何故障）",
-  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "所选块没有修复分布，因此隐藏了修复状态；当块停止工作时，“故障”仍会捕获“完成”。"
+  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "所选块没有修复分布，因此隐藏了修复状态；当块停止工作时，“故障”仍会捕获“完成”。",
+  "Debug run — run {run} of {runs} (select Continue to resume)": "调试运行 — 第 {run} 次运行，共 {runs} 次（选择“继续”以恢复）"
 }

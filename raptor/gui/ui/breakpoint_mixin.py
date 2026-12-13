@@ -325,6 +325,7 @@ class BreakpointMixin(_Base):
             return
         for runtime in self._breakpoint_runtime.values():
             runtime.seeded = False
+            runtime.initial_checked = False
         self._seed_breakpoint_runtime(self._breakpoint_plan(), session)
 
     def _seed_breakpoint_runtime(self, plan: BreakpointPlan,
@@ -334,6 +335,11 @@ class BreakpointMixin(_Base):
             runtime = runtime_for(plan)
             self._breakpoint_runtime = runtime
         plan.seed(session, runtime)
+        if int(getattr(session, "steps_taken", 0) or 0) > 0:
+            # A breakpoint created mid-session must not fire for a kickoff
+            # event the user has already stepped past.
+            for spec in plan.specs:
+                runtime.setdefault(spec.id, BreakpointRuntime()).initial_checked = True
         return runtime
 
     def _on_canvas_breakpoint_requested(self, kind: str,

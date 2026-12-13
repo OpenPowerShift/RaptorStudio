@@ -9143,6 +9143,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>调试运行已暂停 — 选择“继续”以恢复</translation>
     </message>
     <message>
+      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
+      <translation>调试运行 — 第 {run} 次运行，共 {runs} 次（选择“继续”以恢复）</translation>
+    </message>
+    <message>
       <source>Next Time — t = {time:.3f}</source>
       <translation>下次时间 — t = {time:.3f}</translation>
     </message>

@@ -694,3 +694,25 @@ def test_clearing_a_pause_clears_the_highlight(win):
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert not item.font(1).bold()
     assert item.data(1, Qt.ItemDataRole.ForegroundRole) is None
+
+
+def test_an_event_that_resolves_at_kickoff_stops_the_first_continue(win, qapp):
+    win._load_into_app(load_rbd("tests/golden/Events/input.rbd"),
+                       "tests/golden/Events/input.rbd")
+    win._set_exp_field("trials", 1)
+    event = next(r for r in win._all_element_refs()
+                 if r.kind is ElementKind.EVENT and r.name == "P=0.53")
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(event,), state="Failure")
+    win._breakpoints_specs = [spec]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._on_step_continue()
+    _wait(win, qapp)
+    assert "Simulation paused at breakpoint" in (
+        win._breakpoints_panel.stop_note.text())
+    assert "P=0.53" in win._breakpoints_panel.stop_note.text()
+    assert win._step_session is not None
+    assert win._step_session.time == pytest.approx(0.0)
+    assert win._breakpoint_runtime[spec.id].paused == 1

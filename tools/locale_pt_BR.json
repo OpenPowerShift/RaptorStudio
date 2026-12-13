@@ -3812,5 +3812,6 @@
   "Debug run paused — select Continue to resume": "Execução de depuração pausada — selecione Continuar para retomar",
   "Paused — t = {time:.3f}. Select Continue to resume.": "Pausado — t = {time:.3f}. Selecione Continuar para retomar.",
   "Failed (any failure)": "Falhou (qualquer falha)",
-  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou ainda captura Concluído quando o bloco para de funcionar. "
+  "Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. ": "Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou ainda captura Concluído quando o bloco para de funcionar. ",
+  "Debug run — run {run} of {runs} (select Continue to resume)": "Execução de depuração — execução {run} de {runs} (selecione Continuar para retomar)"
 }

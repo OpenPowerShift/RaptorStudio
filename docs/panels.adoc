@@ -563,7 +563,8 @@ on the canvas and choosing *Breakpoint…*. Creating one from the canvas
 opens the dock on the new row and confirms it in the status bar.
 The panel shows an empty state when the model has no breakpoints. During a
 run or Continue it is read-only and says that breakpoints are locked; the
-lock lifts when the run ends or pauses. Editing a definition, a row's
+lock lifts when the run ends or pauses. An event that resolves at t = 0
+during kickoff is checked by the first Step or Continue. Editing a definition, a row's
 *Enabled* box or *Breakpoints active* marks the model dirty and is saved in
 the model's `debug` section. Deleting asks for confirmation first.
 
