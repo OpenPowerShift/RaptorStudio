@@ -1812,7 +1812,9 @@ class FileIoMixin(_Base):
         name = re.sub(r'[\\/:*?"<>|]+', "_", meta.get("name") or "") \
             or getattr(self, "_untitled_name", None) or "Untitled"
         recent = [p for p in settings.get_list("files/recent") if p]
-        folder = (os.path.dirname(recent[0]) if recent
+        # A recent entry can be relative (an example opened by a relative
+        # path). Save As must still propose an absolute folder.
+        folder = (os.path.dirname(os.path.abspath(recent[0])) if recent
                   else os.path.join(os.path.expanduser("~"), "Documents"))
         if not os.path.isdir(folder):
             folder = os.path.expanduser("~")
