@@ -100,26 +100,40 @@ def test_both_chips_read_the_canvas_zoom_whatever_changed_it(win):
 
 
 def test_the_value_keeps_one_cell_for_every_ordinary_zoom(win):
-    """9% to 1000% must not move the menu arrow or the readouts left of it."""
+    """1% to 500% must not move the menu arrow or the readouts left of it."""
     chip = win._zoom_chip
     widths = set()
-    for percent in (9, 55, 100, 999, 1000):
+    for percent in (1, 9, 55, 100, 250, 500):
         chip.set_zoom(percent)
         widths.add(chip.width())
     assert len(widths) == 1, widths
-    # A five-digit zoom is only reachable through the dialog; rather than
-    # cut the number, the chip grows.
-    before = chip.width()
-    chip.set_zoom(10000)
-    assert chip.width() > before
-    assert chip.text() == "10000%"
+
+
+def test_zoom_paths_are_clamped_to_1_to_500_percent(win):
+    v = win._diagram_dock.view
+    for change in (
+            lambda: v.set_zoom_percent(0.1),
+            lambda: v.zoom_by(0.0001),
+            lambda: v.fit_all(),
+            lambda: v.reset_zoom(),
+    ):
+        change()
+        assert 1 <= v.zoom_percent() <= 500
+    v.set_zoom_percent(500)
+    assert v.zoom_percent() == 500
+    v.zoom_by(10)
+    assert v.zoom_percent() == 500
+    v.set_zoom_percent(1)
+    assert v.zoom_percent() == 1
+    v.zoom_by(0.01)
+    assert v.zoom_percent() == 1
 
 
 def test_the_chip_reports_the_cell_it_actually_occupies(win):
     """The bar's fit code measures `sizeHint`; a reserved cell wider than
     the current text must be reported, or the readouts get squeezed."""
     chip = win._zoom_chip
-    for percent in (9, 100, 1000):
+    for percent in (1, 100, 500):
         chip.set_zoom(percent)
         assert chip.sizeHint().width() >= chip.width()
         assert chip.sizeHint().width() == chip.minimumSizeHint().width()
@@ -209,8 +223,8 @@ def test_the_canvas_chip_sits_inside_the_canvas_corner(win):
     # Top-right: clear of the minimap and the state-colour legend, which
     # both live at the bottom of the viewport.
     assert g.left() > vp.center().x()
-    # A five-digit zoom grows the chip; it still stays inside the inset.
-    chip.set_zoom(10000)
+    # The largest supported zoom still stays inside the inset.
+    chip.set_zoom(500)
     _settle()
     assert vp.right() - chip.geometry().right() >= 9
 

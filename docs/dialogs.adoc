@@ -1644,7 +1644,7 @@ an exact zoom for the canvas. The dialog is modal.
 |===
 |Control |Kind |What it does
 
-|*Zoom:* |number |2.0 % to 400000.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
+|*Zoom:* |number |1.0 % to 500.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
 |*OK* |button |Keeps the zoom shown in the box and closes the dialog.
 |*Cancel* |button |Restores the zoom the canvas had before the dialog opened and closes it.
 |*Help* |button |Opens this section.
