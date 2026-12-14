@@ -89,7 +89,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "view.theme": "T", "view.prefs": "P",
         "view.tag_colours": "Y",
         "view.focus": "M", "view.show_annotations": "W",
-        "view.show_comment_notes": "C",
+        "view.show_comment_notes": "C", "view.reset_layout": "L",
     },
     "Help": {
         "help.guide": "G", "help.manual": "M", "help.formulas": "O",

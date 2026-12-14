@@ -3439,6 +3439,11 @@
        "kind": "action",
        "large": false,
        "text": "Data Tables"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Reset Layout"
       }
      ],
      "title": "Panels"

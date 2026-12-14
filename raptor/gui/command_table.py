@@ -1898,11 +1898,9 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
-                        # Tags and Reset Layout have no button here: ten
-                        # panel controls add a column and shrink View ▸
-                        # Appearance at 1280 px. Data ▸ Tags opens Tags;
-                        # both commands stay for command search.
-                        Btn("view.data_tables")),
+                        # Tags has no button here: Data ▸ Tags opens Tags.
+                        Btn("view.data_tables"),
+                        Btn("view.reset_layout")),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with
        # Preferences large the tab did not fit 1280 px on CI fonts
