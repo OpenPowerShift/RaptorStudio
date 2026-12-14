@@ -1013,6 +1013,21 @@ def _build_stylesheet(c: dict) -> str:
     QLineEdit:focus {{
         border-color: {c['accent']};
     }}
+    /* An editable QComboBox already draws its own frame and padding around
+       the embedded editor. Letting the global QLineEdit rule also apply
+       gave the inner editor a second border and 6px padding on each side,
+       clipping the first character of narrow entries such as "All
+       elements". Keep the embedded editor flush and transparent. */
+    QComboBox QLineEdit {{
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+    }}
+    QComboBox QLineEdit:focus {{
+        border: none;
+    }}
     QLabel {{
         background: transparent;
         color: {c['text']};
