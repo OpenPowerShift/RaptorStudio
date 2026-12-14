@@ -577,10 +577,7 @@ class RunMixin(_Base):
             return
         # A spin box commits on editingFinished, which F5 does not cause.
         # Clear focus so the number on screen is the number the run uses.
-        focused = QApplication.focusWidget()
-        if focused is not None:
-            focused.clearFocus()
-            QApplication.processEvents()
+        self._commit_pending_run_edits()
         # Failure Effects View holds live engine objects of its own. A
         # new run supersedes it; leave it explicitly instead of making
         # Run unavailable because a toggle on another tab is on.
