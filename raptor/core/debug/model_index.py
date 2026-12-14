@@ -18,8 +18,11 @@ _LINK_ATTRS = ("ColdPri", "AProb", "AutoTime", "ManTime", "CapPri",
 
 def _int(value: Any, default: int = 0) -> int:
     try:
-        return int(float(str(value).strip()))
-    except (TypeError, ValueError):
+        number = float(str(value).strip())
+        if not (number == number and abs(number) != float("inf")):
+            return default
+        return int(number)
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -82,7 +85,7 @@ class DebugScope:
                     return cls(mode="subtree", hierarchy_id=int(h["id"]),
                                hierarchy_path=_str(h.get("path")),
                                hierarchy_name=_str(h.get("name")))
-                except (KeyError, TypeError, ValueError):
+                except (KeyError, TypeError, ValueError, OverflowError):
                     return cls(mode="all")
             return cls(mode="all")
         if mode == "depth":
@@ -103,6 +106,7 @@ class LinkInfo:
     call_ordinal: int
     row_index: int
     file_id: int = 0
+    parent_id: int = 0
 
 
 @dataclass
@@ -257,6 +261,7 @@ class ModelIndex:
                 "id": new_id, "from_key": from_key, "to_key": to_key,
                 "fingerprint": fp, "row_index": row_index,
                 "file_id": _int(row.get("ID"), 0),
+                "parent_id": _int(row.get("pID"), 0),
             })
         # Endpoint-level parallel lists (call ordinal).
         endpoint_lists: dict[tuple, list[dict[str, Any]]] = {}
@@ -285,7 +290,8 @@ class ModelIndex:
                     group_ordinal=group_ordinal, group_size=len(group),
                     call_ordinal=call_ordinal,
                     row_index=int(item["row_index"]),
-                    file_id=int(item.get("file_id", 0) or 0))
+                    file_id=int(item.get("file_id", 0) or 0),
+                    parent_id=int(item.get("parent_id", 0) or 0))
                 self.links[item["id"]] = link_info
                 self.link_endpoints.setdefault(endpoints, []).append(link_info)
                 self._add(ref, visible=True)
@@ -425,26 +431,54 @@ class ModelIndex:
                 f"{noun}; ordinals start at 0)")
         return items[ordinal].ref
 
-    def resolve_saved_ref(self, saved: ElementRef) -> tuple[ElementRef, str]:
-        """Reattach one saved ref. Returns (live_ref, issue); issue empty ok."""
+    @staticmethod
+    def _identity_issue(saved: ElementRef, live: ElementRef) -> str:
+        """Saved label/path identity must still describe the live element.
+
+        A reused id (or renamed element) is a different element and must not
+        silently receive an old breakpoint."""
+        if saved.name and live.name and saved.name != live.name:
+            return (f"element changed: {saved.label()} is now "
+                    f"{live.label()}")
+        if saved.path and live.path and saved.path != live.path:
+            return (f"element changed: {saved.label()} is now "
+                    f"{live.label()}")
+        return ""
+
+    def resolve_saved_ref(self, saved: ElementRef, *,
+                          strict_identity: bool = False
+                          ) -> tuple[ElementRef, str]:
+        """Reattach one saved ref. Returns (live_ref, issue); issue empty ok.
+
+        Normal load treats a matching id as the same element and refreshes
+        its display metadata after a rename (issue #589). Import uses
+        ``strict_identity=True`` so a colliding id/name from another model
+        is invalid instead of silently retargeted."""
         if saved.kind is ElementKind.LINK:
-            return self._resolve_saved_link(saved)
-        live = self.by_key.get(saved.key)
-        if live is None:
-            return saved, f"missing element: {saved.label()}"
+            return self._resolve_saved_link(saved,
+                                            strict_identity=strict_identity)
         if saved.kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL,
                           ElementKind.PHASE):
-            # Named targets must still exist by name; look up by saved name.
+            # Named targets are synthetic/positional ids: resolve by name so
+            # deleting an earlier pool does not invalidate the remaining one.
             if saved.name:
                 matches = [r for r in self.kind_refs(saved.kind)
                            if r.name == saved.name]
                 if len(matches) == 1:
                     return matches[0], ""
                 return saved, f"missing {saved.kind.value}: {saved.name}"
-            return live, ""
+        live = self.by_key.get(saved.key)
+        if live is None:
+            return saved, f"missing element: {saved.label()}"
+        if strict_identity:
+            identity = self._identity_issue(saved, live)
+            if identity:
+                return saved, identity
         return live, ""
 
-    def _resolve_saved_link(self, saved: ElementRef) -> tuple[ElementRef, str]:
+    def _resolve_saved_link(self, saved: ElementRef, *,
+                            strict_identity: bool = False
+                            ) -> tuple[ElementRef, str]:
         if saved.from_ref is None or saved.to_ref is None:
             return saved, f"link reference is incomplete: {saved.label()}"
         from_live = self.by_key.get(saved.from_ref.key)
@@ -453,6 +487,12 @@ class ModelIndex:
             missing = saved.from_ref if from_live is None else saved.to_ref
             return saved, (f"missing link endpoint: "
                            f"{missing.label()} ({saved.label()})")
+        if strict_identity:
+            for endpoint_saved, endpoint_live in (
+                    (saved.from_ref, from_live), (saved.to_ref, to_live)):
+                issue = self._identity_issue(endpoint_saved, endpoint_live)
+                if issue:
+                    return saved, f"{issue} ({saved.label()})"
         items = self.link_endpoints.get((from_live.key, to_live.key), [])
         group = [li for li in items if li.fingerprint == saved.fingerprint]
         if not group:

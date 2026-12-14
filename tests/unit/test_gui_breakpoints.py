@@ -302,7 +302,7 @@ def test_continue_limits_names_the_display_unit(win):
     assert "scheduler entries" in dlg.entries_box.text()
 
 
-def test_a_disabled_definition_does_not_enable_continue(win):
+def test_disabled_definitions_keep_continue_enabled_but_invalid_do_not(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
     win._breakpoints_specs = [BreakpointSpec(
         enabled=False, mode=BreakpointMode.ENTERS, targets=(ref,),
@@ -310,7 +310,34 @@ def test_a_disabled_definition_does_not_enable_continue(win):
     win._breakpoints_active = True
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
+    assert win._step_continue_action.isEnabled()
+    # All-invalid definitions do not count as usable.
+    win._breakpoints_specs = [BreakpointSpec(
+        enabled=True, mode=BreakpointMode.ENTERS, targets=(ref,),
+        state="Repairing", issue="missing element: Gone")]
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
     assert not win._step_continue_action.isEnabled()
+
+
+def test_all_disabled_rows_continue_runs_to_run_end(win, qapp):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        enabled=False, mode=BreakpointMode.ENTERS, targets=(ref,),
+        state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._set_exp_field("trials", 2)
+    finished = []
+    win._begin_step_finish = lambda: finished.append(1)
+    win._on_step_continue()
+    # Wait for the run-end banner (Continue stops at the end of run 1).
+    _wait(win, qapp, 30.0)
+    assert win._step_session is not None
+    assert win._step_session.run_index == 0
+    assert "end of run 1" in win._breakpoints_panel.stop_note.text()
+    assert finished == []
 
 
 def test_state_labels_use_the_canvas_vocabulary_for_every_kind():

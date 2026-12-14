@@ -2448,7 +2448,15 @@ The editor has two condition modes, chosen at the top:
   active state becomes* and *Capacity lost above* (only when Capacity
   Analysis is on). State choices follow the canvas legend; impossible states
   for a block are hidden. *Any selected element changes* includes startup
-  transitions at t = 0, so use *Ignore first* to skip them.
+  transitions at t = 0, so use *Ignore first* to skip them. A preset that
+  cannot fire is refused with a reason: *Run starts* must be later than the
+  current run and no later than the configured run count (the last run has no
+  next start); *Time reaches* must be later than the current time and, on a
+  time-terminated model, no later than the run length (on FailSim/CycleSim a
+  future time inside the safety horizon is allowed with a warning that the
+  run may end first, and one beyond the horizon is refused); a target already
+  true at the paused position is refused because the rising-edge seed rule
+  cannot fire it until it becomes false and true again.
 * *Advanced* is a token-aware expression editor. Readable expressions such as
   `entered(block("Pump_A"), "Repairing")`, `system.color == "Red"`,
   `hier("Line_A").out.status == "Bad"`, `resource("Crew").waiting > 0`,
@@ -2461,25 +2469,24 @@ The editor has two condition modes, chosen at the top:
 
 |Name |text |Optional. The row label and the name in the pause report. Empty uses the condition text or the element/mode/state wording when available.
 |Enabled |tick box |Whether Continue, Step, Next Time, Multi and Run to time may stop on this definition. A disabled definition stays in the model and the dock.
-|Condition |radio buttons |Switches between *Simple* and *Advanced*. Advanced text that the simple builder cannot represent keeps Simple disabled with an explanation instead of rewriting the text. Clicking *OK* with an invalid expression is refused and shows the line and column.
-|Preset |list |Simple mode only. Chooses the condition type; its pickers change with the preset.
+|Condition |radio buttons |Switches between *Simple* and *Advanced*. Advanced text that the simple builder cannot represent keeps Advanced selected with an explanation instead of rewriting the text. Switching a representable expression to Simple asks for confirmation because the generated Simple expression replaces the text. Clicking *OK* with an invalid expression is refused and shows the line and column, and moves the caret to the error.
+|Preset |list |Simple mode only. Chooses the condition type; its pickers change with the preset. Impossible targets are refused with a reason in the note below the pickers.
 |Element / Selected |list |Simple element condition: the watched element (type to search; links show *A → B (#1)*) and an optional multi-target selection. *Use several…* adds targets and selects the multi-element modes.
 |States |check boxes |Type-aware states in the canvas vocabulary. *Failed (any failure)* covers Failed, in repair, Repair hold, and Done after an unfixable failure; the ordinary run-end Done does not match.
 |When |list |Simple element condition shape: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
 |Insert reference… |button |Advanced mode: inserts a block, node, event, hierarchy, link, resource, spare pool or phase reference at the caret.
 |Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text.
 |? Options |button |Advanced mode: shows valid choices at the caret (the same as pressing *?* in the editor). `Ctrl+Space` opens suggestions while typing.
-|Help |button |Opens Expression help (also F1).
-|Expression area |editor |Advanced mode: syntax highlighting uses the canvas state colours for state values. Click a highlighted reference, property or state to change it with a picker; text can still be typed and edited normally. State choices are type-aware. Errors show line and column and underline the problem span.
+|Help |button |Opens Expression help (also F1). It works without the bundled documentation tree.
+|Expression area |editor |Advanced mode: syntax highlighting uses the canvas state colours for state values. Click a highlighted reference, property or state to change it with a picker, including a check mark on the current choice and only states the selected block can reach; text can still be typed and edited normally. State choices are type-aware. Errors show line and column, an alert icon and underline the problem span. Using a numeric internal id such as `block(12)` shows a warning that readable names are preferred. `?` shows options at the caret, Ctrl+Space opens suggestions, Tab accepts while the suggestion popup is open, and Esc closes the popup first.
 |References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas (behind the dialog; close the dialog to see it).
 |When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing. Logpoint messages use `{expression}` placeholders, for example `Pump_A entered {block("Pump_A").state} at t={time}`; *{time}*, *{run}* and *{event_count}* buttons insert common placeholders.
 |Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
 |Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
 |Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.
 |Check timing |list |*After every scheduler entry* (default) or *End of each time instant*: finish all entries at the same simulation time first; transitions are the net change across that instant.
-|Ignore first |number |Legacy/simple control kept in sync with the hit policy: skip the first N matches.
-|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The paused position is a preview, not an evaluation point: a condition already true pauses only on the next rising edge.
-|OK / Cancel |buttons |*OK* validates, saves the definition in the model and marks it dirty. *Cancel* changes nothing. *Help* opens the Breakpoints dialog help; *F1* opens Expression help from the editor.
+|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The paused position is a preview, not an evaluation point: a condition already true pauses only on the next rising edge. A transition condition such as `entered(...)` or `changed(...)` says it is not a transition at the paused position rather than reporting a bare False.
+|OK / Cancel |buttons |*OK* validates, saves the definition in the model and marks it dirty. *Cancel* changes nothing. *Help* and *F1* open Expression help.
 |===
 
 Advanced expressions support transitions (`changed`, `entered`, `left`,
@@ -2498,8 +2505,9 @@ the dock.
 === Expression help
 
 *Expression help* is the searchable reference for building Advanced
-conditions and log messages. Open it from the editor's *Help* or *? Options*
-controls, or press *F1*. It explains rising-edge firing, per-entry and
+conditions and log messages. Open it from the editor's *Help* button (or the
+standard dialog *Help* button) or press *F1* inside the editor; it does not
+depend on the bundled documentation tree being built. It explains rising-edge firing, per-entry and
 per-instant timing, state aliases and colours, every function and context
 field, operator and literal rules, capacity requirements, duplicate-name id
 fallbacks, and worked examples. The Search box finds text and scrolls to the
@@ -2511,8 +2519,9 @@ first match.
 *New group…* in the Breakpoints dock more menu creates an AND/OR group over
 existing breakpoint conditions; double-click a group row (or select it and
 press Enter) to edit it. The group has a name, an enabled box, a *Match*
-choice (*All conditions are true (AND)* or *Any condition is true (OR)*) and
-a checklist of member breakpoints. Grouped breakpoints become
+choice (*All conditions are true (AND)* or *Any condition is true (OR)*), a
+member checklist, and the group's trigger, check timing, hit policy and run
+scope (a reversed run range is refused). Grouped breakpoints become
 condition-only: the group owns triggering, hit policy, run scope and check
 timing, and members do not pause on their own. Removing a group returns its
 members to standalone breakpoints. A group with no enabled member conditions
@@ -2532,7 +2541,7 @@ simulated, including when the model has no breakpoints.
 |Control |Kind |What it does
 
 |Stop after scheduler entries |tick box and number |Stop once this many scheduler entries have been processed, counted from the current position. Off means no entry bound.
-|Stop at time |tick box and number |Stop when the displayed simulation time reaches this value. The label names the model's display unit. Off means no time bound. Time limits apply per run and reset at a run boundary.
+|Stop at time |tick box and number |Stop at the first scheduler entry at or past this displayed simulation time. The label names the model's display unit. Off means no time bound. Time limits apply per run and reset at a run boundary; the actual stop time can be later than the target when the next entry jumps ahead, and the stop report shows both the requested target and the actual time.
 |Run boundary |radio buttons |*Stop at the end of the current run*, or *Continue into the next run, then stop at its end*. The second choice crosses one run boundary and is disabled on the last configured run.
 |===
 

@@ -80,6 +80,9 @@ class StepTerminateMixin(_Base):
         def _sync_run_settings_lock(self, *, announce: bool = ...) -> None: ...
 
     def _on_step_restart(self):
+        gate = getattr(self, "_breakpoint_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         """B-11 Restart: tear down the current stepped session and start
         an identical fresh one (kickoff resets everything; RNG streams
         reseed from the table, matching a brand-new session)."""
@@ -424,6 +427,9 @@ class StepTerminateMixin(_Base):
             self._step_finalize_state = None
             self._step_finalize_thread = None
             self._run_in_progress = False
+            panel = getattr(self, "_breakpoints_panel", None)
+            if panel is not None:
+                panel.clear_stop()
             if finish:
                 # The progress line belongs to the finishing work, not to
                 # the idle results screen (#230).

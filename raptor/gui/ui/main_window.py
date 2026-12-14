@@ -946,6 +946,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.set_read_only(state.run != "idle")
+            panel.set_transport_state(
+                can_continue=(self._step_continue_action.isEnabled()
+                              if hasattr(self, "_step_continue_action")
+                              else None),
+                pause_enabled=(getattr(self, "_step_continue_state", None)
+                               is not None))
         backstage = getattr(self, "_backstage", None)
         if backstage is not None:
             backstage.sync_state()
@@ -1691,6 +1697,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
         if callable(refresh_chips):
             refresh_chips()
+        sync_panel = getattr(self, "_sync_breakpoints_panel", None)
+        if callable(sync_panel):
+            sync_panel()
 
     def _sync_hier_up_action(self) -> None:
         """The ribbon's Up button is hierarchy navigation only."""
@@ -2537,6 +2546,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._apply_action_icons()
         self._apply_dock_icons()
         self._live_log_panel.refresh_colours()
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel._pause_icon_cache = None
+            self._sync_breakpoints_panel()
         # Status-bar pieces whose colours are chosen in Python rather than
         # inherited from the global stylesheet: the traffic-light dots, the
         # validation tick/cross and the results-in-file glyph.

@@ -17,8 +17,8 @@ from collections.abc import Sequence
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QToolButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.api.tables import parse_event_log_line
@@ -98,6 +98,16 @@ class LiveLogPanel(QWidget):
         self.filter_combo.currentIndexChanged.connect(self._on_filter_changed)
         filt.addWidget(self.filter_combo, 1)
         lay.addLayout(filt)
+        find_row = QHBoxLayout()
+        find_row.setContentsMargins(0, 0, 0, 0)
+        find_row.addWidget(QLabel("Find:"))
+        self.search_edit = QLineEdit()
+        self.search_edit.setPlaceholderText(
+            "Search rows (element, state or message)")
+        self.search_edit.setClearButtonEnabled(True)
+        self.search_edit.setAccessibleName("Search live log rows")
+        find_row.addWidget(self.search_edit, 1)
+        lay.addLayout(find_row)
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Time", "Type", "Element", "State", "Detail"])
@@ -105,7 +115,16 @@ class LiveLogPanel(QWidget):
         self.tree.setUniformRowHeights(True)
         self.tree.setAlternatingRowColors(True)
         self.tree.setAccessibleName("Live event log")
+        header = self.tree.header()
+        header.setStretchLastSection(True)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         lay.addWidget(self.tree, 1)
+        self.filter_empty = QLabel("", self)
+        self.filter_empty.setObjectName("SectionNote")
+        self.filter_empty.setWordWrap(True)
+        self.filter_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.filter_empty.setVisible(False)
+        lay.addWidget(self.filter_empty)
 
         # Whole-run state, all reset by `clear()`.
         self._runs: list[Sequence[str]] = []     # finished runs' lines
@@ -115,12 +134,14 @@ class LiveLogPanel(QWidget):
         self._fed = 0                            # lines of `_shown` in tree
         self._highlighted: list[QTreeWidgetItem] = []
         self._cut = 0                            # rows dropped from the top
+        self._filter_rows: list[int] = []        # raw indices shown when filtered
         self._t = 0.0
         self._building = False
 
         self.run_combo.currentIndexChanged.connect(self._on_combo)
         self.prev_button.clicked.connect(lambda: self._step_run(-1))
         self.next_button.clicked.connect(lambda: self._step_run(+1))
+        self.search_edit.textChanged.connect(self._on_filter_changed)
         self._sync_buttons()
 
     # -- public ---------------------------------------------------------
@@ -160,7 +181,13 @@ class LiveLogPanel(QWidget):
             self._show_run(self.current_index)
             self._update_status()
             self._sync_buttons()
-        row = index - self._cut
+        if self._is_filtered():
+            try:
+                row = self._filter_rows.index(index)
+            except ValueError:
+                return False
+        else:
+            row = index - self._cut
         if row < 0 or row >= self.tree.topLevelItemCount():
             return False
         item = self.tree.topLevelItem(row)
@@ -196,6 +223,12 @@ class LiveLogPanel(QWidget):
         self._building = True
         self.run_combo.clear()
         self._building = False
+        if hasattr(self, "search_edit"):
+            blocker_s = QSignalBlocker(self.search_edit)
+            try:
+                self.search_edit.clear()
+            finally:
+                blocker_s.unblock()
         self.status.setText("")
         self._sync_buttons()
 
@@ -296,19 +329,41 @@ class LiveLogPanel(QWidget):
         data = combo.currentData() if combo is not None else None
         return str(data) if data is not None else "all"
 
+    def _search_text(self) -> str:
+        edit = getattr(self, "search_edit", None)
+        return edit.text().strip().casefold() if edit is not None else ""
+
+    def _is_filtered(self) -> bool:
+        return self._filter_mode() != "all" or bool(self._search_text())
+
     def _line_matches(self, line: str) -> bool:
         mode = self._filter_mode()
-        if mode == "all":
-            return True
-        parts = [p.strip() for p in line.split("\t")]
-        kind = parts[1].lower() if len(parts) > 1 else ""
-        if mode == "logpoints":
-            return kind == "logpoint"
-        return kind != "logpoint"
+        if mode != "all":
+            parts = [p.strip() for p in line.split("\t")]
+            kind = parts[1].lower() if len(parts) > 1 else ""
+            if mode == "logpoints" and kind != "logpoint":
+                return False
+            if mode == "events" and kind == "logpoint":
+                return False
+        needle = self._search_text()
+        return not (needle and needle not in line.casefold())
 
     def _on_filter_changed(self, *_args) -> None:
         self._show_run(self._shown)
         self._update_status()
+        self._update_filter_empty()
+
+    def _update_filter_empty(self) -> None:
+        if not hasattr(self, "filter_empty"):
+            return
+        blank = self._is_filtered() and self.tree.topLevelItemCount() == 0
+        total = len(self._lines_of(self._shown))
+        if blank:
+            self.filter_empty.setText(
+                f"No rows match the selected filter/search for this run "
+                f"({total} total events). Clear the search or choose All rows "
+                "to see them.")
+        self.filter_empty.setVisible(blank)
 
     def _show_run(self, run: int) -> None:
         """Rebuild the tree from the chosen run (the newest ROW_CAP rows)."""
@@ -324,7 +379,8 @@ class LiveLogPanel(QWidget):
             self._highlighted = []
             self._focus_row = None
             lines = self._lines_of(run)
-            if self._filter_mode() == "all":
+            if not self._is_filtered():
+                self._filter_rows = []
                 start = max(0, len(lines) - ROW_CAP)
                 self._cut = start
                 self._fed = start
@@ -335,9 +391,11 @@ class LiveLogPanel(QWidget):
             else:
                 self._cut = 0
                 self._fed = len(lines)
-                shown = [ln for ln in lines if self._line_matches(ln)]
-                shown = shown[-ROW_CAP:]
-                self._add_rows(shown)
+                pairs = [(i, ln) for i, ln in enumerate(lines)
+                         if self._line_matches(ln)]
+                pairs = pairs[-ROW_CAP:]
+                self._filter_rows = [i for i, _ln in pairs]
+                self._add_rows([ln for _i, ln in pairs])
                 if self.following:
                     self._apply_highlight(self._last_step_rows(len(lines)))
         finally:
@@ -361,15 +419,27 @@ class LiveLogPanel(QWidget):
         new = lines[self._fed:]
         if not new:
             return
-        self._add_rows(new)
+        filtered = self._is_filtered()
+        if not filtered:
+            visible_new = new
+        else:
+            visible_new = [ln for ln in new if self._line_matches(ln)]
+            self._filter_rows.extend(
+                self._fed + i for i, ln in enumerate(new)
+                if self._line_matches(ln))
+        if visible_new:
+            self._add_rows(visible_new)
         self._fed = len(lines)
         extra = self.tree.topLevelItemCount() - ROW_CAP
         if extra > 0:
             for _ in range(extra):
                 self.tree.takeTopLevelItem(0)
-            self._cut += extra
+            if not filtered:
+                self._cut += extra
+            elif len(self._filter_rows) >= extra:
+                del self._filter_rows[:extra]
 
-    def _append_new_lines(self) -> None:
+    def _append_new_lines(self) -> None:  # noqa: C901
         lines = self._current
         if len(lines) < self._fed:           # the run restarted under us
             self._show_run(self.current_index)
@@ -377,9 +447,14 @@ class LiveLogPanel(QWidget):
         new = lines[self._fed:]
         if not new:
             return
-        mode = self._filter_mode()
-        visible_new = new if mode == "all" else [
-            ln for ln in new if self._line_matches(ln)]
+        filtered = self._is_filtered()
+        if not filtered:
+            visible_new = new
+        else:
+            visible_new = [ln for ln in new if self._line_matches(ln)]
+            self._filter_rows.extend(
+                self._fed + i for i, ln in enumerate(new)
+                if self._line_matches(ln))
         if visible_new:
             self._add_rows(visible_new)
         self._fed = len(lines)
@@ -388,8 +463,11 @@ class LiveLogPanel(QWidget):
         if extra > 0:
             for _ in range(extra):
                 self.tree.takeTopLevelItem(0)
-            self._cut += extra
-        if mode == "all":
+            if not filtered:
+                self._cut += extra
+            elif len(self._filter_rows) >= extra:
+                del self._filter_rows[:extra]
+        if not filtered:
             self._apply_highlight(self._last_step_rows(len(lines), len(new)))
         elif visible_new:
             self._apply_highlight(self._last_step_rows(
@@ -511,9 +589,14 @@ class LiveLogPanel(QWidget):
             parts.append(f"t = {self._t:.3f}")
         else:
             parts.append("finished")
-        parts.append(f"{total_lines:,} events")
+        if not self._is_filtered():
+            parts.append(f"{total_lines:,} events")
+        else:
+            shown = self.tree.topLevelItemCount()
+            parts.append(f"showing {shown:,} of {total_lines:,} rows")
         text = " · ".join(parts)
         if self._cut:
             text += (f" — showing the newest {total_lines - self._cut:,}; "
                      "the full log is in the Results Event Log when the runs end")
         self.status.setText(text)
+        self._update_filter_empty()

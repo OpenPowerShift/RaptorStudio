@@ -129,7 +129,11 @@ time** are in the **More Steps** menu):
   *Show* / *References* links jump to the element on the canvas.
 
 The same breakpoints stop **Step**, **Next Time**, **Multi** and **Run to
-time**, so a single step can stop as soon as the condition fires. A
+time**, so a single step can stop as soon as the condition fires. Simple
+presets refuse targets that can never fire (past times, run numbers outside
+the configured trials, or a state already true at the paused position). A
+time limit stops at the first scheduler entry at or past its target, so the
+actual stop time can be later than the number entered. A
 comfortable rhythm: create the breakpoint, select **Continue** to reach
 the failure, then single-step through the drama. Use **Run to time**
 when the interesting era is a date rather than a failure.

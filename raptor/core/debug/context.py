@@ -336,22 +336,29 @@ class DebugContext:
 
 # ---- logpoint message templates ------------------------------------------
 
-def parse_log_template(message: str) -> list[tuple[str, str]]:  # noqa: C901, PLR0912, PLR0915
-    """Split ``Pump {block("A").state} at {time}`` into parts.
+def parse_log_template_spans(  # noqa: C901, PLR0912, PLR0915
+        message: str) -> list[tuple[str, str, int, int]]:
+    """Split a log template and keep each part's source span.
 
-    Returns ``[("text", "..."), ("expr", "...")]``.  ``{{`` and ``}}`` are
-    literal braces.  Raises ValueError on an unclosed brace.
-    """
-    parts: list[tuple[str, str]] = []
+    Returns ``[(kind, payload, start, end), ...]``; text payloads are
+    unescaped display text, expr payloads are stripped expressions and their
+    span points at the expression inside the braces. ``{{``/``}}`` are
+    literal braces; raises ValueError on unclosed/unmatched braces."""
+    parts: list[tuple[str, str, int, int]] = []
     buf: list[str] = []
+    buf_start = 0
     i, n = 0, len(message or "")
     while i < n:
         c = message[i]
         if c == "{" and i + 1 < n and message[i + 1] == "{":
+            if not buf:
+                buf_start = i
             buf.append("{")
             i += 2
             continue
         if c == "}" and i + 1 < n and message[i + 1] == "}":
+            if not buf:
+                buf_start = i
             buf.append("}")
             i += 2
             continue
@@ -360,7 +367,7 @@ def parse_log_template(message: str) -> list[tuple[str, str]]:  # noqa: C901, PL
                              "literal brace")
         if c == "{":
             if buf:
-                parts.append(("text", "".join(buf)))
+                parts.append(("text", "".join(buf), buf_start, i))
                 buf = []
             j = i + 1
             depth = 1
@@ -384,17 +391,33 @@ def parse_log_template(message: str) -> list[tuple[str, str]]:  # noqa: C901, PL
                 j += 1
             if depth:
                 raise ValueError("unclosed '{' in log message")
-            expr = message[i + 1:j].strip()
+            raw = message[i + 1:j]
+            expr = raw.strip()
             if not expr:
                 raise ValueError("empty {...} placeholder in log message")
-            parts.append(("expr", expr))
+            leading = len(raw) - len(raw.lstrip())
+            ep_start = i + 1 + leading
+            parts.append(("expr", expr, ep_start, ep_start + len(expr)))
             i = j + 1
             continue
+        if not buf:
+            buf_start = i
         buf.append(c)
         i += 1
     if buf:
-        parts.append(("text", "".join(buf)))
+        parts.append(("text", "".join(buf), buf_start, n))
     return parts
+
+
+def parse_log_template(message: str) -> list[tuple[str, str]]:
+    """Split ``Pump {block("A").state} at {time}`` into parts.
+
+    Returns ``[("text", "..."), ("expr", "...")]``.  ``{{`` and ``}}`` are
+    literal braces.  Raises ValueError on an unclosed brace.
+    """
+    return [(kind, payload)
+            for kind, payload, _start, _end
+            in parse_log_template_spans(message)]
 
 
 def render_log_template(parts: list[tuple[str, Any]], ctx: DebugContext) -> str:

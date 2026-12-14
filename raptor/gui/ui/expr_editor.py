@@ -49,7 +49,7 @@ _NODE_COLOURS = {
     "NodeStandby": APPENDIX_D_STATE_COLOURS["warm_standby"],
 }
 _EVENT_COLOURS = {
-    "Armed": APPENDIX_D_STATE_COLOURS["idle"],
+    "Armed": "#6080A0",          # canvas diagram_live event-armed colour
     "Success": APPENDIX_D_STATE_COLOURS["running"],
     "Failure": APPENDIX_D_STATE_COLOURS["repairing"],
 }
@@ -61,8 +61,8 @@ _SYSTEM_COLOURS = {
 }
 _ACTIVE_COLOURS = {
     "Active": APPENDIX_D_STATE_COLOURS["running"],
-    "Cut": APPENDIX_D_STATE_COLOURS["done"],
-    "Linked": APPENDIX_D_STATE_COLOURS["warm_standby"],
+    "Cut": "#6B7280",            # neutral grey, distinct from failure states
+    "Linked": "#0F766E",         # teal, distinct from Standby blue
 }
 _MISSION_COLOURS = {
     "Mission": APPENDIX_D_STATE_COLOURS["running"],
@@ -166,7 +166,10 @@ class _SuggestionPopup(QFrame):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(2, 2, 2, 2)
         lay.setSpacing(0)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.list = QListWidget(self)
+        self.list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.list.setUniformItemSizes(False)
         self.list.setMinimumWidth(300)
         self.list.setMaximumHeight(240)
@@ -287,24 +290,27 @@ class ExpressionEdit(QPlainTextEdit):
             return self._compiled
         self._in_validate = True
         try:
-            text = self.toPlainText().strip()
+            text = self.toPlainText()
             self._compiled = None
             self._error = None
             self._tokens = []
-            if self._index is not None and text:
+            if self._index is not None and text.strip():
                 try:
                     self._compiled = compile_expression(
                         text, self._index,
                         capacity_analysis=self._capacity)
                 except ExpressionError as exc:
                     self._error = exc
-            elif not text:
+                except RecursionError:
+                    self._error = ExpressionError(
+                        "expression is nested too deeply", 0, len(text))
+            elif not text.strip():
                 self._error = ExpressionError("enter a condition", 0, 0)
             self._tokens = (editable_tokens(self._compiled)
                             if self._compiled is not None else [])
             self._apply_highlight(text)
             msg = (format_error(text, self._error)
-                   if self._error is not None and text else "")
+                   if self._error is not None and text.strip() else "")
             self.validation_changed.emit(self._compiled is not None, msg)
             _ = emit
             return self._compiled
@@ -314,7 +320,19 @@ class ExpressionEdit(QPlainTextEdit):
     def set_validation(self, error: ExpressionError | None) -> None:
         """Show an externally computed error (e.g. resolved refs)."""
         self._error = error
-        self._apply_highlight(self.toPlainText().strip())
+        self._apply_highlight(self.toPlainText())
+
+    def jump_to_error(self) -> None:
+        """Put the caret on the validation error and scroll it into view."""
+        if self._error is None:
+            return
+        text = self.toPlainText()
+        pos = max(0, min(len(text), int(self._error.pos)))
+        cur = self.textCursor()
+        cur.setPosition(pos)
+        self.setTextCursor(cur)
+        self.ensureCursorVisible()
+        self.setFocus()
 
     def _apply_highlight(self, text: str) -> None:  # noqa: C901
         spans: list[tuple[int, int, QTextCharFormat]] = []
@@ -467,30 +485,46 @@ class ExpressionEdit(QPlainTextEdit):
         inside, quote_start = self._inside_string(pos)
         if inside:
             content_start = quote_start + 1
+            head = prefix[:quote_start + 1]
             # Name completion inside target constructor strings.
             m = re.search(
                 r'(block|node|event|hier|resource|spare_pool)\(\s*"\s*$',
-                prefix[:quote_start])
+                head)
             if m:
                 kind = ElementKind(m.group(1))
                 out: list[Suggestion] = []
                 seen: set[str] = set()
+                tail = text[pos:]
+                suffix = ""
+                if not tail.startswith(('"', "'")):
+                    suffix += '"'
+                    if not tail.lstrip().startswith(")"):
+                        suffix += ")"
                 for ref in self._index.kind_refs(kind):
-                    if ref.key not in self._index.visible_keys:
+                    if kind not in (ElementKind.RESOURCE,
+                                    ElementKind.SPARE_POOL,
+                                    ElementKind.PHASE) and \
+                            ref.key not in self._index.visible_keys:
                         continue
                     label = ref.label()
                     if label in seen:
                         continue
                     seen.add(label)
                     out.append(Suggestion(
-                        label=label, insert=label,
+                        label=label, insert=label + suffix,
                         detail=ref.kind.value,
                         replace_start=content_start, replace_end=pos))
                 return out
-            fam = self._state_family_for_prefix(prefix[:quote_start])
+            fam = self._state_family_for_prefix(head)
             if fam:
                 family, kind_name = fam
                 out = []
+                tail = text[pos:]
+                suffix = ""
+                if not tail.startswith(('"', "'")):
+                    suffix += '"'
+                    if not tail.lstrip().startswith(")"):
+                        suffix += ")"
                 if family in ("active", "colour", "mission"):
                     values = {
                         "active": ACTIVE_STATES,
@@ -499,21 +533,46 @@ class ExpressionEdit(QPlainTextEdit):
                     }[family]
                     for token in values:
                         out.append(Suggestion(
-                            label=token, insert=token, detail=family,
+                            label=token, insert=token + suffix, detail=family,
                             replace_start=content_start, replace_end=pos,
                             swatch_family=family, swatch_token=token))
                     return out
                 kind = ElementKind(kind_name)
                 for label, token in state_labels(kind):
+                    display = label if (label == token or "(" in label) \
+                        else f"{label} ({token})"
                     out.append(Suggestion(
-                        label=f"{label}" if label == token
-                        else f"{label} ({token})",
-                        insert=token,
-                        detail="state",
+                        label=display, insert=token + suffix, detail=token,
                         replace_start=content_start, replace_end=pos,
                         swatch_family=family, swatch_token=token))
                 return out
             return []
+        # Constructor argument assist: block( / node( / event( / hier( /
+        # resource( / spare_pool( at the cursor.
+        argm = re.search(
+            r"\b(block|node|event|hier|resource|spare_pool)\(\s*$", prefix)
+        if argm:
+            kind = ElementKind(argm.group(1))
+            out_arg: list[Suggestion] = []
+            import json as _json
+            for ref in self._index.kind_refs(kind):
+                if kind not in (ElementKind.RESOURCE,
+                                ElementKind.SPARE_POOL) and \
+                        ref.key not in self._index.visible_keys and \
+                        kind is ElementKind.NODE:
+                    continue
+                label = ref.label()
+                if label in self._index.duplicate_labels:
+                    insert = f"{int(ref.id)})"
+                elif kind in (ElementKind.RESOURCE,
+                              ElementKind.SPARE_POOL):
+                    insert = f"{_json.dumps(ref.name)})"
+                else:
+                    insert = f"{_json.dumps(label)})"
+                out_arg.append(Suggestion(
+                    label=label, insert=insert, detail=kind.value,
+                    replace_start=argm.end(), replace_end=pos))
+            return out_arg
         # Attributes after a dot or property chain.
         fields: dict = {}
         cm = re.search(
@@ -542,6 +601,41 @@ class ExpressionEdit(QPlainTextEdit):
                 detail=fld.type_name + " — " + fld.summary,
                 replace_start=pos, replace_end=pos)
                 for fname, fld in sorted(fields.items())]
+        # Partial property name after a dot: block(4).st / system.co
+        fields = {}
+        replace_start = pos
+        cm2 = re.search(
+            r"(block|node|event|hier|link|resource|spare_pool)"
+            r"\([^)]*\)((?:\.[A-Za-z_]\w*)*)\.([A-Za-z_]\w*)$", prefix)
+        ctx2 = re.search(r"\b(system|phase|capacity)\.([A-Za-z_]\w*)$", prefix)
+        prefix_prop = ""
+        if ctx2:
+            fields = dict(CONTEXT_FIELDS.get(ctx2.group(1), {}))
+            prefix_prop = ctx2.group(2).casefold()
+            replace_start = ctx2.start(2)
+        elif cm2:
+            kind = ElementKind(cm2.group(1))
+            tail = cm2.group(2).lstrip(".")
+            prefix_prop = cm2.group(3).casefold()
+            replace_start = cm2.start(3)
+            if kind is ElementKind.HIER and tail in ("in", "out"):
+                kind = ElementKind.NODE
+            elif kind is ElementKind.HIER and (tail.endswith(".in")
+                                              or tail.endswith(".out")):
+                kind = ElementKind.NODE
+            if kind is ElementKind.HIER and tail:
+                fields = dict(REF_FIELDS[ElementKind.NODE])
+            else:
+                fields = dict(REF_FIELDS.get(kind, {}))
+            if kind is ElementKind.NODE and not self._capacity:
+                fields.pop("flow", None)
+        if fields:
+            return [Suggestion(
+                label=f".{fname}", insert=fname,
+                detail=fld.type_name + " — " + fld.summary,
+                replace_start=replace_start, replace_end=pos)
+                for fname, fld in sorted(fields.items())
+                if fname.casefold().startswith(prefix_prop)]
         ident, start = self._prefix_identifier()
         ident_low = ident.casefold()
         out = []
@@ -598,7 +692,7 @@ class ExpressionEdit(QPlainTextEdit):
         pos = self.viewport().mapToGlobal(rect.bottomLeft())
         self._popup.setGeometry(QRect(pos, QSize(rect.width(), 260)))
         self._popup.show()
-        self._popup.list.setFocus(Qt.FocusReason.PopupFocusReason)
+        self.setFocus(Qt.FocusReason.OtherFocusReason)
         self._popup_visible = True
 
     def close_popup(self) -> None:
@@ -623,7 +717,12 @@ class ExpressionEdit(QPlainTextEdit):
         cur = self.textCursor()
         pos = cur.position()
         text = self.toPlainText()
-        if pos > 0 and text[pos - 1] == ".":
+        if pos > 0 and text[pos - 1] in ".(":
+            self.show_completion()
+            return
+        # Inside a quoted string after an opening quote or state/name prefix.
+        inside, quote_start = self._inside_string(pos)
+        if inside and pos > quote_start:
             self.show_completion()
             return
         prefix, start = self._prefix_identifier()
@@ -634,7 +733,10 @@ class ExpressionEdit(QPlainTextEdit):
         if self._in_validate:
             return
         self.validate(emit=False)
-        self._auto_timer.start()
+        if self._popup_visible and self.hasFocus():
+            self.show_completion()
+        else:
+            self._auto_timer.start()
 
     # -- keyboard / mouse ---------------------------------------------
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802

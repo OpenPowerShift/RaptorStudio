@@ -70,7 +70,9 @@ class ContinueLimitsDialog(QDialog):
             tr("A time limit applies to this run only"))
         note = QLabel(
             "The advance stops at the first breakpoint or limit, or at the "
-            "chosen run boundary. Time limits apply per run and reset at a "
+            "chosen run boundary. A time limit stops at the first scheduler "
+            "entry at or past the target, so the actual stop time can be "
+            "later than the target. Time limits apply per run and reset at a "
             "run boundary.")
         note.setWordWrap(True)
         note.setObjectName("SectionNote")

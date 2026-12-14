@@ -27,9 +27,10 @@ from raptor.core.debug.refs import (
 )
 
 MAX_SOURCE = 4096
-MAX_AST_DEPTH = 32
+MAX_AST_DEPTH = 128
 MAX_LIST_ITEMS = 100
 MAX_NODES = 5000
+MAX_TOKENS = 512
 
 
 class ExpressionError(ValueError):
@@ -342,6 +343,10 @@ def tokenize(source: str) -> list[Token]:  # noqa: C901, PLR0912, PLR0915
             i += 1
             continue
         raise ExpressionError(f"unexpected character {c!r}", i, i + 1)
+    if len(tokens) > MAX_TOKENS:
+        raise ExpressionError(
+            f"expression has too many tokens (limit {MAX_TOKENS})",
+            tokens[MAX_TOKENS].start, tokens[MAX_TOKENS].end)
     tokens.append(Token("EOF", "", n, n, None))
     return tokens
 
@@ -405,7 +410,14 @@ class _Parser:
     def parse_not(self) -> Node:
         tok = self.accept("IDENT", "not")
         if tok is not None:
-            operand = self.parse_not()
+            self.depth += 1
+            if self.depth > MAX_AST_DEPTH + 8:
+                raise ExpressionError("expression is nested too deeply",
+                                      tok.start, tok.end)
+            try:
+                operand = self.parse_not()
+            finally:
+                self.depth -= 1
             return Unary(pos=tok.start, end=operand.end, op="not",
                          operand=operand)
         return self.parse_comparison()
@@ -447,7 +459,14 @@ class _Parser:
         tok = self.peek()
         if tok.kind == "OP" and tok.text in ("+", "-"):
             self.advance()
-            operand = self.parse_unary()
+            self.depth += 1
+            if self.depth > MAX_AST_DEPTH + 8:
+                raise ExpressionError("expression is nested too deeply",
+                                      tok.start, tok.end)
+            try:
+                operand = self.parse_unary()
+            finally:
+                self.depth -= 1
             return Unary(pos=tok.start, end=operand.end, op=tok.text,
                          operand=operand)
         return self.parse_postfix()
@@ -657,11 +676,7 @@ class _Compiler:
                     raise self.err(
                         "a list may only contain element references", item)
                 kinds.add(t.kind)
-            if len(kinds) != 1:
-                raise self.err(
-                    "all references in one list must have the same element "
-                    "kind", node)
-            node.elem_kind = next(iter(kinds))
+            node.elem_kind = next(iter(kinds)) if len(kinds) == 1 else None
             node.value_type = ValueType("list", kind=node.elem_kind,
                                         elem_kind=node.elem_kind)
             return node.value_type
@@ -734,8 +749,10 @@ class _Compiler:
             if not isinstance(ordinal, Literal) or ordinal.lit_type != "int":
                 raise self.err("link ordinal must be an integer literal",
                                ordinal)
-            from_ref = getattr(args[0], "ref", None)
-            to_ref = getattr(args[1], "ref", None)
+            from_ref = (getattr(args[0], "ref", None)
+                        or getattr(args[0], "child_ref", None))
+            to_ref = (getattr(args[1], "ref", None)
+                      or getattr(args[1], "child_ref", None))
             if from_ref is None or to_ref is None:
                 raise self.err("link endpoints did not resolve", node)
             try:
@@ -779,6 +796,10 @@ class _Compiler:
                                node)
             t = self._check(args[0])
             if t.base != "list" or t.kind is None:
+                if t.base == "list" and t.kind is None:
+                    raise self.err(
+                        f"{name}() needs references of one element kind",
+                        args[0])
                 raise self.err(
                     f"{name}() expects a list of element references", args[0])
             token = self._check_state_literal(args[1], t.kind)
@@ -928,6 +949,12 @@ class _Compiler:
             return node.value_type
         if op not in _COMP_OPS:
             raise self.err(f"unsupported operator {op!r}", node)
+        if op not in ("==", "!=") and any(
+                t.base in ("state", "active", "colour", "mission")
+                for t in (lt, rt)):
+            raise self.err(
+                "states, colours and active states support only == and !=",
+                node)
         # Equality / ordering comparisons.
         state_bases = {"state"}
         enum_bases = {"active", "colour", "mission"}
@@ -1025,10 +1052,14 @@ def compile_expression(source: str, index: ModelIndex, *,
     text = str(source or "").strip()
     if not text:
         raise ExpressionError("enter a condition", 0, len(str(source or "")))
-    parser = _Parser(tokenize(text))
-    ast = parser.parse()
-    compiler = _Compiler(index, capacity_analysis)
-    root = compiler.compile(ast)
+    try:
+        parser = _Parser(tokenize(text))
+        ast = parser.parse()
+        compiler = _Compiler(index, capacity_analysis)
+        root = compiler.compile(ast)
+    except RecursionError:
+        raise ExpressionError("expression is nested too deeply", 0,
+                              len(text)) from None
     if root.base != "bool":
         raise ExpressionError(
             "the condition must be true or false; compare a field, for "
@@ -1086,7 +1117,11 @@ def ast_to_dict(node: Node) -> dict:  # noqa: C901, PLR0912
     raise ValueError(f"unknown AST node {type(node).__name__}")
 
 
-def ast_from_dict(raw: Any, refs: dict[str, ElementRef]) -> Node:  # noqa: C901, PLR0912
+def ast_from_dict(  # noqa: C901, PLR0912, PLR0915
+        raw: Any, refs: dict[str, ElementRef],
+        depth: int = 0) -> Node:
+    if depth > MAX_AST_DEPTH:
+        raise ValueError("stored expression tree is too deep")
     if not isinstance(raw, dict):
         raise ValueError("invalid stored expression tree")
     kind = raw.get("node")
@@ -1094,50 +1129,83 @@ def ast_from_dict(raw: Any, refs: dict[str, ElementRef]) -> Node:  # noqa: C901,
         lit_kind = str(raw.get("lit_type", "str"))
         value = raw.get("value")
         if lit_kind == "bool":
+            if not isinstance(value, bool):
+                raise ValueError("invalid boolean literal in stored tree")
             value = bool(value)
         elif lit_kind == "int":
-            value = int(value or 0)
+            if isinstance(value, bool) or value is None:
+                raise ValueError("invalid integer literal in stored tree")
+            number = float(value)
+            if not (number == number and abs(number) != float("inf")):
+                raise ValueError("invalid integer literal in stored tree")
+            value = int(number)
         elif lit_kind == "float":
-            value = float(value or 0.0)
+            if isinstance(value, bool) or value is None:
+                raise ValueError("invalid number literal in stored tree")
+            number = float(value)
+            if number != number or abs(number) == float("inf"):
+                raise ValueError("invalid number literal in stored tree")
+            value = number
+        elif lit_kind == "str":
+            if not isinstance(value, str):
+                value = str(value or "")
         else:
-            value = str(value or "")
+            raise ValueError("unknown literal type in stored tree")
         sk = raw.get("state_kind")
+        try:
+            skind = ElementKind(sk) if sk else None
+        except ValueError:
+            raise ValueError("unknown state kind in stored tree") from None
         return Literal(value=value, lit_type=lit_kind,
-                       state_kind=ElementKind(sk) if sk else None,
+                       state_kind=skind,
                        state_family=str(raw.get("state_family") or ""))
     if kind == "name":
         return Name(name=str(raw.get("name") or ""))
     if kind == "attr":
-        return Attr(obj=ast_from_dict(raw.get("obj"), refs),
+        return Attr(obj=ast_from_dict(raw.get("obj"), refs, depth + 1),
                     name=str(raw.get("name") or ""))
     if kind == "call":
+        args_raw = raw.get("args")
+        if not isinstance(args_raw, list):
+            raise ValueError("invalid call arguments in stored tree")
         call = Call(name=str(raw.get("name") or ""),
-                    args=[ast_from_dict(a, refs) for a in raw.get("args") or []])
+                    args=[ast_from_dict(a, refs, depth + 1)
+                          for a in args_raw])
         key = str(raw.get("ref_key") or "")
         if key:
             call.ref_key = key
             call.ref = refs.get(key)
         sk = raw.get("state_kind")
         if sk:
-            call.state_kind = ElementKind(sk)
+            try:
+                call.state_kind = ElementKind(sk)
+            except ValueError:
+                raise ValueError("unknown state kind in stored tree") from None
             call.state_token = str(raw.get("state_token") or "")
         return call
     if kind == "unary":
         return Unary(op=str(raw.get("op") or ""),
-                     operand=ast_from_dict(raw.get("operand"), refs))
+                     operand=ast_from_dict(raw.get("operand"), refs,
+                                           depth + 1))
     if kind == "binary":
         b = Binary(op=str(raw.get("op") or ""),
-                   left=ast_from_dict(raw.get("left"), refs),
-                   right=ast_from_dict(raw.get("right"), refs),
+                   left=ast_from_dict(raw.get("left"), refs, depth + 1),
+                   right=ast_from_dict(raw.get("right"), refs, depth + 1),
                    compare_kind=str(raw.get("compare_kind") or ""),
                    enum_family=str(raw.get("enum_family") or ""))
         sk = raw.get("state_kind")
         if sk:
-            b.state_kind = ElementKind(sk)
+            try:
+                b.state_kind = ElementKind(sk)
+            except ValueError:
+                raise ValueError("unknown state kind in stored tree") from None
         return b
     if kind == "list":
-        return ListExpr(items=[ast_from_dict(a, refs)
-                               for a in raw.get("items") or []])
+        items_raw = raw.get("items")
+        if not isinstance(items_raw, list):
+            raise ValueError("invalid list items in stored tree")
+        return ListExpr(items=[ast_from_dict(a, refs, depth + 1)
+                               for a in items_raw])
     raise ValueError(f"unknown stored expression node {kind!r}")
 
 
@@ -1148,33 +1216,89 @@ def serialise_expression(compiled: CompiledExpression) -> tuple[dict, list[dict]
     return ast_to_dict(compiled.ast), refs
 
 
-def load_stored_expression(raw_ast: Any, raw_refs: Any, index: ModelIndex, *,
-                           capacity_analysis: bool | None = None
-                           ) -> tuple[CompiledExpression | None, str]:
+def load_stored_expression(  # noqa: C901, PLR0912
+        raw_ast: Any, raw_refs: Any, index: ModelIndex, *,
+        capacity_analysis: bool | None = None,
+        require_bool: bool = True,
+        strict_identity: bool = False
+        ) -> tuple[CompiledExpression | None, str]:
     """Resolve stored refs, render readable source and compile it again.
 
     Returns ``(compiled, issue)``.  A missing/changed ref leaves the spec
     invalid rather than silently rebinding it.
     """
     live: dict[str, ElementRef] = {}
-    for item in raw_refs or []:
+    if not isinstance(raw_refs, list):
+        return None, "stored references are malformed"
+    for item in raw_refs:
         if not isinstance(item, dict):
-            continue
+            return None, "stored reference entry is malformed"
         key = str(item.get("key") or "")
         saved = ref_from_dict(item)
         if not key or saved is None:
-            continue
-        ref, issue = index.resolve_saved_ref(saved)
+            return None, "stored reference entry is malformed"
+        ref, issue = index.resolve_saved_ref(
+            saved, strict_identity=strict_identity)
         if issue:
             return None, issue
         live[key] = ref
+
+    def ref_keys(node: Any) -> list[str]:
+        found: list[str] = []
+        stack = [node]
+        visited = 0
+        while stack:
+            item = stack.pop()
+            visited += 1
+            if visited > MAX_NODES:
+                raise ValueError("stored expression tree is too large")
+            if isinstance(item, dict):
+                key = item.get("ref_key")
+                if isinstance(key, str) and key:
+                    found.append(key)
+                stack.extend(v for v in item.values()
+                             if isinstance(v, (dict, list)))
+            elif isinstance(item, list):
+                stack.extend(v for v in item
+                             if isinstance(v, (dict, list)))
+        return found
+
+    try:
+        keys = ref_keys(raw_ast)
+    except ValueError as exc:
+        return None, str(exc)
+    if any(k not in live for k in keys):
+        return None, "stored reference is missing or corrupt"
     try:
         ast = ast_from_dict(raw_ast, live)
         source = render_ast(ast, index)
-        return compile_expression(source, index,
-                                  capacity_analysis=capacity_analysis), ""
-    except (ExpressionError, ValueError) as exc:
-        return None, str(exc)
+        compiler_fn = (compile_expression if require_bool
+                       else compile_value_expression)
+        compiled = compiler_fn(source, index,
+                               capacity_analysis=capacity_analysis)
+        # The rendered call may resolve differently (for example a mixed
+        # fingerprint parallel link group); verify identity against the
+        # saved structural refs and invalidate instead of retargeting.
+        for key in keys:
+            saved_ref = live[key]
+            got = compiled.refs.get(key)
+            if got is None:
+                return None, "stored reference did not resolve"
+            if saved_ref.kind is ElementKind.LINK:
+                s_info = index.link_info(saved_ref)
+                g_info = index.link_info(got)
+                if s_info is None or g_info is None or \
+                        (s_info.from_key, s_info.to_key) != (
+                            g_info.from_key, g_info.to_key) or \
+                        s_info.fingerprint != g_info.fingerprint:
+                    return None, "parallel link changed or is gone"
+            elif got.key != saved_ref.key:
+                return None, "stored reference changed"
+        return compiled, ""
+    except (ExpressionError, ValueError, TypeError, OverflowError,
+            RecursionError) as exc:
+        return None, str(exc) if not isinstance(exc, RecursionError) else \
+            "stored expression tree is too deep"
 
 
 def _format_literal(node: Literal) -> str:
@@ -1191,18 +1315,48 @@ def _format_literal(node: Literal) -> str:
 
 
 def _format_ref_arg(ref: ElementRef, index: ModelIndex | None) -> str:
+    import json
     if index is not None and ref.kind in ELEMENT_KINDS \
             and ref.kind is not ElementKind.LINK:
         if ref.label() in index.duplicate_labels:
             return str(int(ref.id))
-    return f'"{ref.label() if ref.kind is not ElementKind.LINK else ref.name}"'
+    text = ref.label() if ref.kind is not ElementKind.LINK else ref.name
+    return json.dumps(text)
+
+
+def _render_ref_expr(ref: ElementRef, index: ModelIndex | None) -> str:
+    """Readable constructor expression for one resolved reference."""
+    import json
+    kind = ref.kind
+    if kind is ElementKind.LINK:
+        if index is not None and ref.from_ref is not None \
+                and ref.to_ref is not None:
+            info = index.link_info(ref)
+            ordinal = info.call_ordinal if info is not None else 0
+            return (f"link({_render_ref_expr(ref.from_ref, index)}, "
+                    f"{_render_ref_expr(ref.to_ref, index)}, {ordinal})")
+        return f"link({ref.label()})"
+    if kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL):
+        return f"{kind.value}({json.dumps(ref.name)})"
+    if kind is ElementKind.PHASE:
+        return f"phase.index == {int(ref.id)}"
+    if kind is ElementKind.NODE and index is not None and \
+            index.node_types.get(int(ref.id)) in (4, 5):
+        hid = index.element_hier.get(ref.key, 0)
+        h_ref = index.hierarchy_ref(hid)
+        if h_ref is not None:
+            hinfo = index.hiers.get(hid) or {}
+            suffix = ".in" if int(ref.id) == int(hinfo.get("in_id", 0)) \
+                else ".out"
+            return _render_ref_expr(h_ref, index) + suffix
+    return f"{kind.value}({_format_ref_arg(ref, index)})"
 
 
 _PREC = {"or": 1, "and": 2, "not": 3, "==": 4, "!=": 4, "<": 4, "<=": 4,
          ">": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6}
 
 
-def render_ast(  # noqa: C901
+def render_ast(  # noqa: C901, PLR0912
         node: Node, index: ModelIndex | None = None,
         parent_prec: int = 0, right_child: bool = False) -> str:
     """Render readable expression source from an AST."""
@@ -1215,11 +1369,13 @@ def render_ast(  # noqa: C901
         return f"{render_ast(node.obj, index)}.{node.name}"
     if isinstance(node, Call):
         if node.name == "link":
+            if index is not None and node.ref is not None:
+                return _render_ref_expr(node.ref, index)
             args = ", ".join(render_ast(a, index) for a in node.args)
             return f"link({args})"
         if node.ref is not None and node.name in (
                 "block", "node", "event", "hier", "resource", "spare_pool"):
-            return f"{node.name}({_format_ref_arg(node.ref, index)})"
+            return _render_ref_expr(node.ref, index)
         args = ", ".join(render_ast(a, index) for a in node.args)
         return f"{node.name}({args})"
     if isinstance(node, ListExpr):
@@ -1519,9 +1675,13 @@ def compile_value_expression(source: str, index: ModelIndex, *,
     text = str(source or "").strip()
     if not text:
         raise ExpressionError("enter a value", 0, len(str(source or "")))
-    ast = _Parser(tokenize(text)).parse()
-    compiler = _Compiler(index, capacity_analysis)
-    root = compiler.compile(ast)
+    try:
+        ast = _Parser(tokenize(text)).parse()
+        compiler = _Compiler(index, capacity_analysis)
+        root = compiler.compile(ast)
+    except RecursionError:
+        raise ExpressionError("expression is nested too deeply", 0,
+                              len(text)) from None
     return CompiledExpression(source=text, ast=ast, refs=compiler.refs,
                               root_type=root)
 

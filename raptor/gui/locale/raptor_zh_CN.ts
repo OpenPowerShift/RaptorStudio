@@ -1545,8 +1545,8 @@
       <translation>在指定时刻停止</translation>
     </message>
     <message>
-      <source>The advance stops at the first breakpoint or limit, or at the chosen run boundary. Time limits apply per run and reset at a run boundary.</source>
-      <translation>The advance stops at the first breakpoint or limit, or at the chosen run boundary. Time limits apply per run and reset at a run boundary.</translation>
+      <source>The advance stops at the first breakpoint or limit, or at the chosen run boundary. A time limit stops at the first scheduler entry at or past the target, so the actual stop time can be later than the target. Time limits apply per run and reset at a run boundary.</source>
+      <translation>推进会在第一个断点或限制处停止，或在所选的运行边界停止。时间限制在达到或超过目标的第一个调度器条目处停止，因此实际停止时间可能晚于目标。时间限制按每次运行生效，并在运行边界重置。</translation>
     </message>
     <message>
       <source>Run boundary:</source>
@@ -2489,6 +2489,10 @@
       <translation>Preview this condition at the current paused position</translation>
     </message>
     <message>
+      <source>Open Expression help (F1 does the same)</source>
+      <translation>打开表达式帮助（F1 同样有效）</translation>
+    </message>
+    <message>
       <source>Pause the run</source>
       <translation>暂停运行</translation>
     </message>
@@ -2529,6 +2533,14 @@
       <translation>仅运行…</translation>
     </message>
     <message>
+      <source>From run…</source>
+      <translation>从运行…开始</translation>
+    </message>
+    <message>
+      <source>Up to run…</source>
+      <translation>直到运行…</translation>
+    </message>
+    <message>
       <source>Runs … to …</source>
       <translation>运行 … 至 …</translation>
     </message>
@@ -2561,8 +2573,8 @@
       <translation>Every Nth match</translation>
     </message>
     <message>
-      <source>th match (1 = every match)</source>
-      <translation>th match (1 = every match)</translation>
+      <source>match after that (1 = every match)</source>
+      <translation>match after that (1 = every match)</translation>
     </message>
     <message>
       <source>After every scheduler entry</source>
@@ -2701,8 +2713,8 @@
       <translation>Show choices at the caret (also press ? in the editor)</translation>
     </message>
     <message>
-      <source>Help</source>
-      <translation>帮助</translation>
+      <source>Expression help</source>
+      <translation>表达式帮助</translation>
     </message>
     <message>
       <source>Expression validation</source>
@@ -2757,6 +2769,10 @@
       <translation>要监视的元素</translation>
     </message>
     <message>
+      <source>Breakpoint condition mode</source>
+      <translation>Breakpoint condition mode</translation>
+    </message>
+    <message>
       <source>Condition to watch</source>
       <translation>要监视的条件</translation>
     </message>
@@ -2769,12 +2785,68 @@
       <translation>时间单位</translation>
     </message>
     <message>
+      <source>Resource field</source>
+      <translation>Resource field</translation>
+    </message>
+    <message>
+      <source>Resource comparison</source>
+      <translation>Resource comparison</translation>
+    </message>
+    <message>
+      <source>Resource value</source>
+      <translation>Resource value</translation>
+    </message>
+    <message>
+      <source>Spare pool field</source>
+      <translation>Spare pool field</translation>
+    </message>
+    <message>
+      <source>Spare pool comparison</source>
+      <translation>Spare pool comparison</translation>
+    </message>
+    <message>
+      <source>Spare pool value</source>
+      <translation>Spare pool value</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed comparison</source>
+      <translation>Hierarchy failed comparison</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed count</source>
+      <translation>Hierarchy failed count</translation>
+    </message>
+    <message>
+      <source>Hierarchy active state</source>
+      <translation>Hierarchy active state</translation>
+    </message>
+    <message>
       <source>is</source>
       <translation>is</translation>
     </message>
     <message>
+      <source>Capacity metric</source>
+      <translation>Capacity metric</translation>
+    </message>
+    <message>
+      <source>Capacity comparison</source>
+      <translation>Capacity comparison</translation>
+    </message>
+    <message>
+      <source>Capacity value</source>
+      <translation>Capacity value</translation>
+    </message>
+    <message>
+      <source>Entered at t={time} in run {run}</source>
+      <translation>在第 {run} 次运行的 t={time} 进入</translation>
+    </message>
+    <message>
       <source>References:</source>
       <translation>引用:</translation>
+    </message>
+    <message>
+      <source>Expression validation error</source>
+      <translation>表达式验证错误</translation>
     </message>
     <message>
       <source>Selected targets</source>
@@ -2817,12 +2889,16 @@
       <translation>资源</translation>
     </message>
     <message>
+      <source>Choose a reference:</source>
+      <translation>选择引用：</translation>
+    </message>
+    <message>
       <source>Capacity Analysis is off — enable it in Project Settings</source>
       <translation>Capacity Analysis is off — enable it in Project Settings</translation>
     </message>
     <message>
-      <source>This hand-written expression cannot be shown in Simple mode; keep editing it in Advanced.</source>
-      <translation>This hand-written expression cannot be shown in Simple mode; keep editing it in Advanced.</translation>
+      <source>Choose a block, node, event, hierarchy, link, resource or spare pool to insert at the caret:</source>
+      <translation>选择要插入到光标处的块、节点、事件、层次体系、链接、资源池或备件池：</translation>
     </message>
     <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
@@ -2841,6 +2917,10 @@
       <translation>所选块不使用预防性维护，因此隐藏了维护状态。</translation>
     </message>
     <message>
+      <source>Preset validation error</source>
+      <translation>预设验证错误</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>多元素断点使用“任一选定元素进入某状态”</translation>
     </message>
@@ -2851,6 +2931,14 @@
     <message>
       <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
       <translation>“故障、修复中”和“等待修复”的快捷方式。“完成”是单独的状态。</translation>
+    </message>
+    <message>
+      <source>Switch to Simple</source>
+      <translation>切换到简单模式</translation>
+    </message>
+    <message>
+      <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
+      <translation>切换到简单模式将用简单字段生成的表达式替换当前表达式。继续吗？</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -3081,6 +3169,10 @@
       <translation>缺失或已替换的元素：{names}</translation>
     </message>
     <message>
+      <source>The saved stop scope no longer exists; using all levels</source>
+      <translation>保存的停止范围已不存在；将使用所有层级</translation>
+    </message>
+    <message>
       <source>Breakpoint added: {name}</source>
       <translation>已添加断点：{name}</translation>
     </message>
@@ -3189,12 +3281,20 @@
       <translation>深度 ≤</translation>
     </message>
     <message>
+      <source>In:</source>
+      <translation>In:</translation>
+    </message>
+    <message>
       <source>Scope hierarchy</source>
       <translation>Scope hierarchy</translation>
     </message>
     <message>
       <source>Hierarchy whose subtree is in scope</source>
       <translation>Hierarchy whose subtree is in scope</translation>
+    </message>
+    <message>
+      <source>Levels:</source>
+      <translation>Levels:</translation>
     </message>
     <message>
       <source>Scope depth</source>
@@ -3241,8 +3341,8 @@
       <translation>Watch expressions</translation>
     </message>
     <message>
-      <source>e.g. block("Pump_A").state or time &gt;= 100</source>
-      <translation>e.g. block("Pump_A").state or time &gt;= 100</translation>
+      <source>e.g. time &gt;= 100 or block("&lt;name&gt;").state</source>
+      <translation>例如 time &gt;= 100 或 block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3279,6 +3379,10 @@
     <message>
       <source>Remove the selected breakpoint (asks first)</source>
       <translation>删除选定的断点（会先询问）</translation>
+    </message>
+    <message>
+      <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
+      <translation>在上方输入表达式，然后选择“添加”（例如 time 或 block("Pump_A").state）。</translation>
     </message>
     <message>
       <source>Unavailable while a run is in progress</source>
@@ -3343,6 +3447,10 @@
     <message>
       <source>logpoint</source>
       <translation>日志点</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {logged} logged, {matched} matched</source>
+      <translation>{name}。{state}；已记录 {logged} 次，已匹配 {matched} 次</translation>
     </message>
     <message>
       <source>{name}. {state}; {paused} paused, {matched} matched</source>
@@ -4315,6 +4423,10 @@
     <message>
       <source>Collapse Selection</source>
       <translation>折叠所选</translation>
+    </message>
+    <message>
+      <source>Help</source>
+      <translation>帮助</translation>
     </message>
     <message>
       <source>Open the help for this dialog (F1 does the same)</source>
@@ -5441,10 +5553,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>Open Expression help (F1)</translation>
     </message>
     <message>
-      <source>Expression help</source>
-      <translation>表达式帮助</translation>
-    </message>
-    <message>
       <source>Builder subject</source>
       <translation>Builder subject</translation>
     </message>
@@ -5531,6 +5639,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Search:</source>
       <translation>搜索:</translation>
+    </message>
+    <message>
+      <source>No matches for “{text}”.</source>
+      <translation>No matches for “{text}”.</translation>
     </message>
     <message>
       <source>Link not opened</source>
@@ -6009,8 +6121,16 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>缩放已设为 %1%</translation>
     </message>
     <message>
+      <source>Group name</source>
+      <translation>Group name</translation>
+    </message>
+    <message>
       <source>Optional; e.g. Power fault while pumping</source>
       <translation>Optional; e.g. Power fault while pumping</translation>
+    </message>
+    <message>
+      <source>Group match</source>
+      <translation>Group match</translation>
     </message>
     <message>
       <source>All conditions are true (AND)</source>
@@ -6025,16 +6145,72 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>匹配:</translation>
     </message>
     <message>
+      <source>Group trigger</source>
+      <translation>Group trigger</translation>
+    </message>
+    <message>
+      <source>Group check timing</source>
+      <translation>Group check timing</translation>
+    </message>
+    <message>
+      <source>Group ignore first matches</source>
+      <translation>Group ignore first matches</translation>
+    </message>
+    <message>
+      <source>Ignore first:</source>
+      <translation>忽略前：</translation>
+    </message>
+    <message>
+      <source>Group every Nth match</source>
+      <translation>Group every Nth match</translation>
+    </message>
+    <message>
+      <source>Act on every Nth match:</source>
+      <translation>Act on every Nth match:</translation>
+    </message>
+    <message>
+      <source>Group run scope</source>
+      <translation>Group run scope</translation>
+    </message>
+    <message>
+      <source>Group run scope from</source>
+      <translation>Group run scope from</translation>
+    </message>
+    <message>
+      <source>Group run scope to</source>
+      <translation>Group run scope to</translation>
+    </message>
+    <message>
       <source>Grouped breakpoints become condition-only: the group owns when it pauses. Members do not pause on their own.</source>
       <translation>Grouped breakpoints become condition-only: the group owns when it pauses. Members do not pause on their own.</translation>
+    </message>
+    <message>
+      <source>Members (tick the breakpoints to include):</source>
+      <translation>成员（勾选要包含的断点）：</translation>
     </message>
     <message>
       <source>Group members</source>
       <translation>Group members</translation>
     </message>
     <message>
+      <source>Tick each breakpoint that belongs to this group</source>
+      <translation>勾选属于此组的每个断点</translation>
+    </message>
+    <message>
+      <source>Edit group</source>
+      <translation>Edit group</translation>
+    </message>
+    <message>
+      <source>New group</source>
+      <translation>New group</translation>
+    </message>
+    <message>
       <source>Choose at least one member breakpoint.</source>
       <translation>Choose at least one member breakpoint.</translation>
+    </message>
+    <message>
+      <source>Run scope start cannot be after its end.</source>
+      <translation>运行范围起始不能晚于结束。</translation>
     </message>
     <message>
       <source>Opened the PDF manual</source>
@@ -7513,6 +7689,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Filter the Live Log to logpoint messages or ordinary events</source>
       <translation>Filter the Live Log to logpoint messages or ordinary events</translation>
+    </message>
+    <message>
+      <source>Search rows (element, state or message)</source>
+      <translation>搜索行（元素、状态或消息）</translation>
+    </message>
+    <message>
+      <source>Search live log rows</source>
+      <translation>搜索实时日志行</translation>
     </message>
     <message>
       <source>Live event log</source>
@@ -9739,6 +9923,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>仿真在断点处暂停 — {detail} — {run}，t = {time:.3f}。“继续”会恢复；“单步”推进一个调度条目。</translation>
     </message>
     <message>
+      <source>Logpoint message row — open Breakpoints to see its condition</source>
+      <translation>日志点消息行 — 打开“断点”以查看其条件</translation>
+    </message>
+    <message>
       <source>Step Failed</source>
       <translation>单步失败</translation>
     </message>
@@ -9811,6 +9999,26 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>多步 — t = {time:.3f}</translation>
     </message>
     <message>
+      <source>Breakpoints off — ran to the end of run {run} of {runs}</source>
+      <translation>断点已关闭 — 已运行到第 {run} 次运行（共 {runs} 次）结束</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of run {run} of {runs}</source>
+      <translation>Stopped at the end of run {run} of {runs}</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of run {run}</source>
+      <translation>断点已关闭 — 已运行到第 {run} 次运行结束</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of run {run} — Continue starts run {next}</source>
+      <translation>Stopped at the end of run {run} — Continue starts run {next}</translation>
+    </message>
+    <message>
+      <source>Reached the end of run {run} — Continue starts run {next}</source>
+      <translation>已到达第 {run} 次运行结束 — “继续”将开始第 {next} 次运行</translation>
+    </message>
+    <message>
       <source>Paused — t = {time:.3f}. Select Continue to resume.</source>
       <translation>已暂停 — t = {time:.3f}。选择“继续”以恢复。</translation>
     </message>
@@ -9819,12 +10027,12 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>继续在 {count} 个调度{unit}后停止，t = {time:.3f}</translation>
     </message>
     <message>
-      <source>Breakpoints off — ran to the run end</source>
-      <translation>断点已关闭 — 已运行到运行结束</translation>
-    </message>
-    <message>
       <source>Stopped at entry limit — t = {time:.3f}</source>
       <translation>在条目限制处停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit ({target:g} requested) — t = {time:.3f}</source>
+      <translation>已在时间限制处停止（请求 {target:g}）— t = {time:.3f}</translation>
     </message>
     <message>
       <source>Stopped at time limit — t = {time:.3f}</source>

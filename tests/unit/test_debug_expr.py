@@ -509,3 +509,390 @@ def test_legacy_v1_rule_and_expression_rule_can_share_a_plan(two_block):
     cur = snapshot_states(session, plan.targets())
     hits = plan.evaluate(session, prev, cur, rt)
     assert isinstance(hits, list)
+
+
+def test_malformed_json_and_deep_expressions_are_rejected_without_crashing(two_block):
+    _rbd, idx = two_block
+    doc = store.document_from_dict(
+        {"breakpoints": 5, "watch": 5, "groups": 5, "scope": 5})
+    assert doc.specs == [] and doc.watch == [] and doc.groups == []
+    raw = {"version": 2, "breakpoints": [{
+        "id": "x", "mode": "enters", "name": "bad", "enabled": "false",
+        "ignore_first": float("inf"), "every_n": "xyz",
+        "run_from": float("inf"), "run_to": float("-inf"),
+        "states": "Done",
+        "targets": [{"kind": "block", "id": 4, "path": "unnamed",
+                     "name": "unnamed"}],
+    }], "groups": [{"id": "g", "match": "all", "every_n": "xyz"}],
+        "watch": "time"}
+    doc2 = store.document_from_dict(raw, index=idx)
+    assert doc2.watch == [] and doc2.groups[0]["every_n"] == 1
+    assert doc2.specs[0].enabled is False
+    assert doc2.specs[0].ignore_first == 0
+    # Recursive and over-long token expressions become ExpressionError.
+    for src in ("not " * 1000 + "True", "-" * 1000 + "1",
+                " + ".join(["time >= 0"] * 300)):
+        with pytest.raises(ExpressionError):
+            compile_expression(src, idx)
+    # Long flat chains up to token/ref caps still compile.
+    chain = " and ".join(["time >= 0"] * 40)
+    assert compile_expression(chain, idx) is not None
+    # Ordering states/enums is rejected, not evaluated as !=.
+    for src in ('block(4).state <= "Running"', 'system.color < "Green"'):
+        with pytest.raises(ExpressionError):
+            compile_expression(src, idx)
+    # Missing stored refs must invalidate rather than re-resolve by name.
+    c = compile_expression('block(4).state == "Failed"', idx)
+    ast, refs = serialise_expression(c)
+    _compiled, issue = load_stored_expression(ast, [], idx)
+    assert (issue and "missing" in issue) or "malformed" in issue
+    # Corrupt AST shapes and deep trees are rejected without RecursionError.
+    bad_ast = {"node": "call", "name": "block", "args": 5}
+    _compiled, issue = load_stored_expression(bad_ast, refs, idx)
+    assert issue
+    deep: dict = {"node": "name", "name": "time"}
+    for _ in range(300):
+        deep = {"node": "unary", "op": "not", "operand": deep}
+    _compiled, issue = load_stored_expression(deep, refs, idx)
+    assert issue
+
+
+def test_names_with_quotes_and_backslashes_roundtrip(two_block):
+    rbd, _idx = two_block
+    import copy
+    clone = copy.deepcopy(rbd)
+    row = next(r for r in clone.sections["BLOCK_DATA"].rows
+               if str(r.get("ID")) == "4")
+    row["blockName"] = 'Pump "A" \\ x'
+    idx = ModelIndex.from_rbd(clone)
+    c = compile_expression('block(4).state == "Running"', idx)
+    ast, refs = serialise_expression(c)
+    again, issue = load_stored_expression(ast, refs, idx)
+    assert issue == "" and again is not None
+    assert 'Pump \\"A\\" \\\\ x' in again.source or 'Pump \\"A\\" \\\\ x' in render_ast(
+        c.ast, idx)
+    assert compile_expression(again.source, idx).refs
+
+
+def test_begin_run_carries_edges_for_run_scope_and_orphan_groups_are_standalone(two_block):
+    _rbd, idx = two_block
+    spec = _spec("run == 2", idx)
+    plan = BreakpointPlan.from_specs([spec])
+    rt = runtime_for(plan)
+    s1 = _block_session([BlockStatus.REPAIRING])
+    plan.seed(s1, rt)
+    assert rt[spec.id].last_true is False
+    s2 = _block_session([BlockStatus.REPAIRING])
+    s2.run_index = 1
+    plan.begin_run(s2, rt)
+    # Edges carry across the run boundary (not reseeded true at run 2).
+    assert rt[spec.id].last_true is False
+    prev = snapshot_states(s2, plan.targets())
+    s2.step()
+    cur = snapshot_states(s2, plan.targets())
+    hits = plan.evaluate(s2, prev, cur, rt)
+    assert [h.id for h in hits] == [spec.id]
+    # A spec whose group_id has no group definition is not silently lost.
+    orphan = _spec('block(4).state == "Repairing"', idx)
+    orphan.group_id = "missing-group"
+    plan2 = BreakpointPlan.from_specs([orphan], groups=[])
+    assert orphan.id not in plan2.grouped_ids
+    rt2 = runtime_for(plan2)
+    s3 = _block_session([BlockStatus.REPAIRING])
+    plan2.seed(s3, rt2)
+    prev = snapshot_states(s3, plan2.targets())
+    s3.step()
+    cur = snapshot_states(s3, plan2.targets())
+    assert plan2.evaluate(s3, prev, cur, rt2)
+
+def test_instant_kickoff_waits_and_duplicate_groups_are_ignored(two_block):
+    _rbd, idx = two_block
+    spec = _spec('time >= 0', idx, timing="instant")
+    plan = BreakpointPlan.from_specs([spec])
+    rt = runtime_for(plan)
+    session = _block_session([BlockStatus.RUNNING])
+    plan.seed(session, rt)
+    assert rt[spec.id].last_true is True   # seeded, not fired at kickoff
+    # Duplicate group ids are ignored rather than sharing one runtime key.
+    a = _spec('block(4).state == "Running"', idx)
+    a.group_id = "g"
+    raw = [{"id": "g", "name": "One", "match": "all"},
+           {"id": "g", "name": "Two", "match": "all"}]
+    p = BreakpointPlan.from_specs([a], groups=raw)
+    assert len(p.groups) == 1 and p.groups[0].name == "One"
+    # Group member with a disabled group is not evaluated standalone.
+    raw_disabled = [{"id": "g", "enabled": False, "match": "all"}]
+    p2 = BreakpointPlan.from_specs([a], groups=raw_disabled)
+    rt2 = runtime_for(p2)
+    s = _block_session([BlockStatus.REPAIRING])
+    plan2_prev = snapshot_states(s, p2.targets())
+    s.step()
+    assert p2.evaluate(s, plan2_prev, snapshot_states(s, p2.targets()),
+                       rt2) == []
+
+
+def test_mixed_kind_changed_any_works_but_state_helpers_require_one_kind(two_block):
+    _rbd, idx = two_block
+    node = idx.kind_refs(ElementKind.NODE)[0]
+    c = compile_expression(
+        f'changed_any([block(4), node({node.id})])', idx)
+    assert c is not None
+    for src in (f'entered_any([block(4), node({node.id})], "Failed")',
+                f'any_in([block(4), node({node.id})], "Failed")',
+                f'all_in([block(4), node({node.id})], "Failed")'):
+        with pytest.raises(ExpressionError):
+            compile_expression(src, idx)
+
+
+def test_debug_v2_document_passes_rbds_schema_and_roundtrips(two_block):
+    import copy
+    import json as _json
+    from raptor.core.fileio.rbds import parse_rbds, render_rbds
+    from raptor.core.fileio.rbds_schema import check_document
+    rbd, idx = two_block
+    clone = copy.deepcopy(rbd)
+    a = _spec('block(4).state == "Failed"', idx, name="A")
+    b = _spec('time > 0', idx, name="Log", action="log", message="t={time}")
+    compile_spec_log_parts(b, idx)
+    a.group_id = b.group_id = "g1"
+    store.save(
+        clone, [a, b], active=True,
+        scope=DebugScope("depth", depth=2), watch=["time"],
+        groups=[{"id": "g1", "name": "G", "enabled": True, "match": "all"}])
+    text = render_rbds(clone)
+    data = _json.loads(text)
+    assert check_document(data) == []
+    back = parse_rbds(text)
+    doc = store.load_document(back, index=idx)
+    assert len(doc.specs) == 2 and doc.watch == ["time"]
+    assert doc.groups and doc.scope.mode == "depth"
+    assert doc.specs[1].action == "log"
+    assert doc.specs[0].compiled is not None
+
+
+def test_link_ref_render_uses_live_position_but_verifies_saved_identity(hier_model):
+    _rbd, idx = hier_model
+    info = next((li for li in idx.links.values()
+                 if li.from_key[0] == "block" and li.to_key[0] == "block"), None)
+    if info is None:
+        info = next(iter(idx.links.values()))
+    src = "changed(" + __import__(
+        "raptor.gui.ui.expr_builder", fromlist=["ref_call"]).ref_call(
+            info.ref, idx) + ")"
+    c = compile_expression(src, idx)
+    ast, refs = serialise_expression(c)
+    again, issue = load_stored_expression(ast, refs, idx)
+    assert issue == "" and again is not None
+    # Removing the stored ref entry invalidates instead of re-resolving.
+    trimmed = [r for r in refs if r.get("kind") != "link"]
+    _again, issue = load_stored_expression(ast, trimmed, idx)
+    assert issue and ("missing" in issue or "corrupt" in issue)
+
+
+def test_logpoint_placeholder_parts_persist_value_ast_and_positions(two_block):
+    import copy
+    _rbd, idx = two_block
+    spec = _spec('time >= 0', idx, action='log',
+                 message='Pump {block(4).state} at {time}')
+    compile_spec_log_parts(spec, idx)
+    assert spec.element_refs() and any(r.id == 4 for r in spec.element_refs())
+    raw = store.to_dict([spec], active=True)
+    assert raw["breakpoints"][0]["log_parts"]
+    doc = store.document_from_dict(copy.deepcopy(raw), index=idx)
+    loaded = doc.specs[0]
+    assert loaded.issue == ""
+    assert [p[0] for p in loaded._log_parts] == ["text", "expr", "text", "expr"]
+    assert loaded._log_parts[1][1].source == "block(4).state"
+    # Corrupting a placeholder's structural ref stays invalid rather than
+    # resolving the placeholder by name again.
+    bad = copy.deepcopy(raw)
+    for part in bad["breakpoints"][0]["log_parts"]:
+        if part.get("kind") == "expr":
+            for ref in part.get("refs") or []:
+                if ref.get("kind") == "block":
+                    ref["path"] = "Replacement"
+                    ref["name"] = "Replacement"
+    doc_bad = store.document_from_dict(bad, index=idx, strict_identity=True)
+    assert "element changed" in doc_bad.specs[0].issue
+    # Error position points inside the second occurrence, not the first.
+    msg = "first {time} second {time +}"
+    broken = _spec('time >= 0', idx, action='log', message=msg)
+    with pytest.raises(ExpressionError) as exc:
+        compile_spec_log_parts(broken, idx)
+    assert exc.value.pos >= msg.index("second")
+    assert exc.value.pos >= msg.index("{time +}") + 1
+    multi = "ok {time}\nbad {time +}"
+    broken2 = _spec('time >= 0', idx, action='log', message=multi)
+    with pytest.raises(ExpressionError) as exc2:
+        compile_spec_log_parts(broken2, idx)
+    assert "line 2" in str(exc2.value).lower()
+
+
+def test_parallel_link_identity_after_delete_and_insertion(hier_model):
+    import copy
+    rbd, _idx = hier_model
+    clone = copy.deepcopy(rbd)
+    links = clone.sections["LINK_DATA"].rows
+    base = dict(links[0])
+    # Add a parallel link with the same endpoints and a different static
+    # attribute (different fingerprint).
+    extra = dict(base)
+    extra["ID"] = "999"
+    extra["ColdPri"] = "99"
+    links.append(extra)
+    idx1 = ModelIndex.from_rbd(clone)
+    ref_call = __import__(
+        "raptor.gui.ui.expr_builder", fromlist=["ref_call"]).ref_call
+    info = next(li for li in idx1.links.values() if li.file_id == 999)
+    src = "changed(" + ref_call(info.ref, idx1) + ")"
+    c = compile_expression(src, idx1)
+    ast, refs = serialise_expression(c)
+    # Delete the earlier parallel link: the saved link is still structurally
+    # valid and points at the same fingerprint, renumbered to ordinal 0.
+    clone2 = copy.deepcopy(clone)
+    rows2 = clone2.sections["LINK_DATA"].rows
+    rows2[:] = [r for r in rows2 if r.get("ID") != base["ID"]]
+    idx2 = ModelIndex.from_rbd(clone2)
+    again, issue = load_stored_expression(ast, refs, idx2)
+    assert issue == "" and again is not None
+    live_info2 = next(li for li in idx2.links.values() if li.file_id == 999)
+    assert any(r.fingerprint == live_info2.fingerprint
+               for r in again.refs.values())
+    assert ", 0)" in again.source
+    # Insert a different link before it: still binds by structural identity
+    # (the live ordinal changes) and never retargets to the inserted link.
+    clone3 = copy.deepcopy(clone2)
+    rows3 = clone3.sections["LINK_DATA"].rows
+    inserted = dict(base)
+    inserted["ID"] = "1000"
+    inserted["ColdPri"] = "1"
+    rows3.insert(0, inserted)
+    idx3 = ModelIndex.from_rbd(clone3)
+    again3, issue3 = load_stored_expression(ast, refs, idx3)
+    assert issue3 == "" and again3 is not None
+    got_links = [r for r in again3.refs.values()
+                 if r.kind is ElementKind.LINK]
+    live_info3 = next(li for li in idx3.links.values() if li.file_id == 999)
+    inserted_link = next(li for li in idx3.links.values()
+                         if li.file_id == 1000).ref
+    assert len(got_links) == 1
+    assert got_links[0].fingerprint == live_info3.fingerprint
+    assert got_links[0].id != inserted_link.id
+    assert ", 1)" in again3.source
+    # Same-fingerprint parallel group size change invalidates.
+    clone4 = copy.deepcopy(rbd)
+    rows4 = clone4.sections["LINK_DATA"].rows
+    twin = dict(rows4[0])
+    twin["ID"] = "1001"
+    rows4.append(twin)
+    idx4 = ModelIndex.from_rbd(clone4)
+    info4 = next(li for li in idx4.links.values() if li.file_id == 1001)
+    src4 = "changed(" + ref_call(info4.ref, idx4) + ")"
+    c4 = compile_expression(src4, idx4)
+    ast4, refs4 = serialise_expression(c4)
+    clone5 = copy.deepcopy(clone4)
+    clone5.sections["LINK_DATA"].rows[:] = [
+        r for r in clone5.sections["LINK_DATA"].rows if r.get("ID") != "1001"]
+    idx5 = ModelIndex.from_rbd(clone5)
+    _bad, issue5 = load_stored_expression(ast4, refs4, idx5)
+    assert "parallel links changed" in issue5
+
+
+def test_saved_ref_rename_updates_display_but_strict_import_rejects(phased_model):
+    import copy
+    rbd, idx = phased_model
+    assert len(idx.resources) >= 1
+    res = idx.resources[0]
+    from raptor.core.debug.refs import ref_from_dict, ref_to_dict
+    saved_res = ref_from_dict(ref_to_dict(res))
+    clone = copy.deepcopy(rbd)
+    res_rows = clone.sections["RESOURCE_DATA"].rows
+    # Remove the earlier resource row if present: named lookup survives a
+    # shifted synthetic id.
+    if len(res_rows) > 1:
+        res_rows[:] = [r for r in res_rows if r is not res_rows[0]]
+    idx_shift = ModelIndex.from_rbd(clone)
+    live, issue = idx_shift.resolve_saved_ref(saved_res)
+    assert issue == "" and live.name == res.name
+    # Rename a block: normal load treats the id as the same element and
+    # refreshes its display; strict import treats the mismatch as invalid.
+    rbd2 = copy.deepcopy(rbd)
+    blk = next(r for r in idx.kind_refs(ElementKind.BLOCK))
+    row = next(r for r in rbd2.sections["BLOCK_DATA"].rows
+               if str(r.get("ID")) == str(blk.id))
+    row["blockName"] = "RenamedBlock"
+    idx2 = ModelIndex.from_rbd(rbd2)
+    saved_blk = ref_from_dict(ref_to_dict(blk))
+    live2, issue2 = idx2.resolve_saved_ref(saved_blk)
+    assert issue2 == "" and live2.name == "RenamedBlock"
+    _live3, issue3 = idx2.resolve_saved_ref(saved_blk, strict_identity=True)
+    assert "element changed" in issue3
+    c = compile_expression(f'block({blk.id}).state == "Running"', idx)
+    ast, refs = serialise_expression(c)
+    again, load_issue = load_stored_expression(ast, refs, idx2)
+    assert load_issue == "" and again is not None
+    assert "RenamedBlock" in again.source
+    _again_bad, strict_issue = load_stored_expression(
+        ast, refs, idx2, strict_identity=True)
+    assert "element changed" in strict_issue
+
+
+def test_advance_cross_run_carries_edges_and_resumes_next_run(two_block):
+    rbd, idx = two_block
+    session = StepSession(rbd, num_runs=3)
+    spec = _spec("run == 2", idx)
+    plan = BreakpointPlan.from_specs([spec])
+    runtime = runtime_for(plan)
+    plan.seed(session, runtime)
+    assert runtime[spec.id].last_true is False
+    result = advance(session, AdvancePolicy(
+        plan=plan, runtime=runtime, max_entries=2_000_000, cross_run=True))
+    assert result.reason == "breakpoint"
+    assert result.run == 2 and session.run_index == 1
+    assert result.hits and result.hits[0].id == spec.id
+    # A call left at run end starts the next run on the next call.
+    session2 = StepSession(rbd, num_runs=3)
+    first = advance(session2, AdvancePolicy(plan=None, max_entries=2_000_000))
+    assert first.reason == "end" and session2.run_index == 0
+    second = advance(session2, AdvancePolicy(plan=None, max_entries=2_000_000))
+    assert second.reason == "end" and session2.run_index == 1
+
+
+def test_advance_wall_clock_and_logpoints_do_not_count_as_visible_change():
+    class _LogSession:
+        def __init__(self):
+            self.time = 0.0
+            self.logs = []
+            self.steps = 0
+
+        def step(self):
+            if self.steps >= 3:
+                return False
+            self.steps += 1
+            self.time += 1.0
+            self.logs.append(f"{self.time:.3f}\tLogpoint\tLP\tLogpoint\tx")
+            return True
+
+    s = _LogSession()
+    result = advance(s, AdvancePolicy(plan=None, stop_on_visible_change=True,
+                                      max_entries=100))
+    assert result.reason == "end" and result.entries == 3
+    s2 = _LogSession()
+    result2 = advance(s2, AdvancePolicy(plan=None,
+                                        wall_clock_seconds=0.0))
+    assert result2.reason == "wall_clock_limit"
+
+
+def test_cli_trace_expression_errors_and_granularity():
+    from raptor.api import stepping
+    rbd = load_rbd("tests/golden/TwoBlockRedundancy/input.rbd")
+    with pytest.raises(stepping.StepError) as exc:
+        list(stepping.trace(rbd, break_on='block("Nope").state == "Running"'))
+    assert "Line 1, column" in str(exc.value)
+    change_recs = list(stepping.trace(
+        rbd, break_on="time > 0.5", granularity="change", events=50))
+    entry_recs = list(stepping.trace(
+        rbd, break_on="time > 0.5", granularity="entry", events=50))
+    assert change_recs and entry_recs
+    assert len(change_recs) < len(entry_recs)
+    assert change_recs[-1]["time"] > 0.5

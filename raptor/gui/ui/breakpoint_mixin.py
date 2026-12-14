@@ -51,6 +51,7 @@ class BreakpointMixin(_Base):
         def _refresh_commands(self, *args: Any, **kwargs: Any) -> None: ...
         def _set_dock_icon(self, dock: Any, name: str,
                            token: str = ...) -> None: ...
+        def _current_experiment(self) -> dict: ...
 
     # -- dock construction ---------------------------------------------
     def _build_breakpoints_dock(self) -> None:
@@ -205,12 +206,16 @@ class BreakpointMixin(_Base):
                                detail=", ".join(impossible[:3]))
         return ""
 
-    def _debug_rule_problems(self) -> list[tuple[BreakpointSpec, str]]:  # noqa: C901
+    def _debug_rule_problems(self) -> list[tuple[BreakpointSpec, str]]:  # noqa: C901, PLR0912
         """Active rules that cannot run against the current model."""
         problems: list[tuple[BreakpointSpec, str]] = []
         if not getattr(self, "_breakpoints_active", True):
             return problems
         idx = self._debug_index()
+        try:
+            num_runs = int(self._current_experiment()["trials"])
+        except Exception:
+            num_runs = idx.num_runs
         for spec in getattr(self, "_breakpoints_specs", []):
             if not spec.enabled:
                 continue
@@ -231,15 +236,46 @@ class BreakpointMixin(_Base):
                     and not spec.expression and not spec.targets:
                 error = "choose at least one element"
             if error is None and spec.run_from is not None \
-                    and spec.run_from > idx.num_runs:
+                    and spec.run_from > num_runs:
                 error = (f"run scope starts at run {spec.run_from}, but the "
-                         f"model has {idx.num_runs} run(s)")
+                         f"model has {num_runs} run(s)")
             if error is None and spec.run_to is not None \
-                    and spec.run_to > idx.num_runs:
+                    and spec.run_to > num_runs:
                 error = (f"run scope ends at run {spec.run_to}, but the model "
-                         f"has {idx.num_runs} run(s)")
+                         f"has {num_runs} run(s)")
             if error:
                 problems.append((spec, error))
+        # Group policy validation (run bounds, ordering, numerics) is reported
+        # against the first enabled member so the gate can disable it.
+        gids = {g.get("id"): g for g in getattr(self, "_breakpoint_groups", [])
+                if isinstance(g, dict)}
+        for g in gids.values():
+            if not g.get("enabled", True):
+                continue
+            members = [s for s in getattr(self, "_breakpoints_specs", [])
+                       if s.enabled and s.group_id == g.get("id")]
+            if not members:
+                continue
+            gerr = ""
+            try:
+                rf = g.get("run_from")
+                rt = g.get("run_to")
+                if rf is not None and (int(rf) < 1 or int(rf) > num_runs):
+                    gerr = (f"group run scope starts at run {rf}, but the "
+                            f"model has {num_runs} run(s)")
+                elif rt is not None and (int(rt) < 1 or int(rt) > num_runs):
+                    gerr = (f"group run scope ends at run {rt}, but the model "
+                            f"has {num_runs} run(s)")
+                elif rf is not None and rt is not None and int(rf) > int(rt):
+                    gerr = "group run scope start cannot be after its end"
+                elif int(g.get("every_n", 1) or 1) < 1:
+                    gerr = "group every-N must be at least 1"
+                elif int(g.get("ignore_first", 0) or 0) < 0:
+                    gerr = "group ignore-first cannot be negative"
+            except (TypeError, ValueError, OverflowError):
+                gerr = "group policy contains an invalid number"
+            if gerr:
+                problems.append((members[0], gerr))
         return problems
 
     def _debug_validation_gate(self, action_label: str = "run") -> bool:
@@ -274,7 +310,7 @@ class BreakpointMixin(_Base):
             return False
         for spec, _reason in problems:
             spec.enabled = False
-        self._breakpoint_runtime.clear()
+            self._breakpoint_runtime.pop(spec.id, None)
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()
@@ -356,8 +392,8 @@ class BreakpointMixin(_Base):
         spec.targets = tuple(kept)
         return changed
 
-    def _revalidate_expression_spec(self, spec: BreakpointSpec,
-                                    idx: ModelIndex) -> bool:
+    def _revalidate_expression_spec(  # noqa: C901, PLR0912, PLR0915
+            self, spec: BreakpointSpec, idx: ModelIndex) -> bool:
         """Re-resolve one expression spec against a fresh ModelIndex."""
         ast = refs = None
         if spec.compiled is not None:
@@ -368,6 +404,39 @@ class BreakpointMixin(_Base):
         elif spec.stored_ast is not None and spec.stored_refs is not None:
             ast, refs = spec.stored_ast, spec.stored_refs
         if ast is None or refs is None:
+            if spec.compiled is None and spec.expression.strip():
+                old = spec.issue
+                try:
+                    healed = compile_expression(
+                        spec.expression, idx,
+                        capacity_analysis=idx.capacity_analysis)
+                except ExpressionError as exc:
+                    from raptor.core.debug.expr import format_error
+                    spec.issue = format_error(spec.expression, exc)
+                    return spec.issue != old
+                spec.compiled = healed
+                spec.expression = healed.source
+                spec.targets = healed.targets()
+                spec.issue = ""
+                if spec.action == "log":
+                    raw = spec.log_stored
+                    if raw is not None:
+                        from raptor.core.debug.store import load_log_parts
+                        parts, log_issue = load_log_parts(
+                            raw, idx, capacity_analysis=idx.capacity_analysis)
+                        if log_issue:
+                            spec.issue = log_issue
+                            spec._log_parts = []
+                        elif parts is not None:
+                            spec._log_parts = list(parts)
+                    else:
+                        try:
+                            compile_spec_log_parts(
+                                spec, idx,
+                                capacity_analysis=idx.capacity_analysis)
+                        except (ValueError, ExpressionError) as exc:
+                            spec.issue = str(exc)
+                return True
             return False
         old_issue = spec.issue
         compiled, issue = load_stored_expression(
@@ -387,15 +456,49 @@ class BreakpointMixin(_Base):
         spec.targets = compiled.targets()
         spec.issue = ""
         if spec.action == "log":
-            try:
-                compile_spec_log_parts(spec, idx,
-                                       capacity_analysis=idx.capacity_analysis)
-            except (ValueError, ExpressionError) as exc:
-                spec.issue = str(exc)
-                changed = True
+            raw = spec.log_stored
+            if raw is None and getattr(spec, "_log_parts", None):
+                from raptor.core.debug.breakpoints import serialise_log_parts
+                raw = serialise_log_parts(spec._log_parts)
+            if raw is not None:
+                from raptor.core.debug.store import load_log_parts
+                parts, log_issue = load_log_parts(
+                    raw, idx, capacity_analysis=idx.capacity_analysis)
+                if log_issue:
+                    spec.issue = log_issue
+                    spec._log_parts = []
+                    changed = True
+                elif parts is not None:
+                    spec._log_parts = list(parts)
+                    spec.log_stored = raw
+            else:
+                try:
+                    compile_spec_log_parts(
+                        spec, idx, capacity_analysis=idx.capacity_analysis)
+                except (ValueError, ExpressionError) as exc:
+                    spec.issue = str(exc)
+                    changed = True
         return changed
 
-    def _load_breakpoints_from_model(self) -> None:
+    def _validated_scope(self, scope: DebugScope, idx: ModelIndex) -> DebugScope:
+        if scope.mode == "current" and self._current_hierarchy_id() is None:
+            return DebugScope()
+        if scope.mode == "subtree":
+            live = idx.hierarchy_ref(scope.hierarchy_id)
+            if live is None and scope.hierarchy_path:
+                try:
+                    live = idx.resolve_name(ElementKind.HIER,
+                                            scope.hierarchy_path)
+                except ValueError:
+                    live = None
+            if live is None:
+                return DebugScope()
+            return DebugScope("subtree", live.id, live.path, live.name)
+        if scope.mode == "depth":
+            return DebugScope("depth", depth=max(1, int(scope.depth)))
+        return scope
+
+    def _load_breakpoints_from_model(self) -> None:  # noqa: C901
         if not hasattr(self, "_breakpoints_specs"):
             return
         self._breakpoints_loading = True
@@ -404,6 +507,11 @@ class BreakpointMixin(_Base):
             doc = store.load_document(
                 self._rbd, index=idx,
                 capacity_analysis=idx.capacity_analysis)
+            scope = self._validated_scope(doc.scope, idx)
+            if scope != doc.scope and hasattr(self, "_statusbar"):
+                self._statusbar.showMessage(
+                    tr("The saved stop scope no longer exists; using all "
+                       "levels"), 6000)
             specs = [cleaned_spec(spec) for spec in doc.specs]
             current = {(r.kind, r.id): r for r in self._all_element_refs()}
             for spec in specs:
@@ -411,7 +519,7 @@ class BreakpointMixin(_Base):
                     self._resolve_spec_targets(spec, current, fresh=True)
             self._breakpoints_specs = specs
             self._breakpoints_active = doc.active
-            self._breakpoints_scope = doc.scope
+            self._breakpoints_scope = scope
             self._watch_expressions = list(doc.watch)
             self._breakpoint_groups = list(doc.groups)
             self._breakpoint_runtime = {}
@@ -438,7 +546,12 @@ class BreakpointMixin(_Base):
                     changed = True
             elif self._resolve_spec_targets(spec, current):
                 changed = True
-        # Revalidate scope/logparts/group references on any model change.
+        # Revalidate the saved scope when its hierarchy disappears.
+        current_scope = getattr(self, "_breakpoints_scope", DebugScope())
+        validated = self._validated_scope(current_scope, idx)
+        if validated != current_scope:
+            self._breakpoints_scope = validated
+            changed = True
         _ = changed
         self._sync_breakpoints_panel()
         self._refresh_commands(
@@ -483,6 +596,7 @@ class BreakpointMixin(_Base):
         view = getattr(getattr(self, "_diagram_dock", None), "view", None)
         if view is None:
             return []
+        idx = self._debug_index()
         by_key = {(r.kind, r.id): r for r in self._all_element_refs()}
         selected: list[ElementRef] = []
         try:
@@ -496,6 +610,25 @@ class BreakpointMixin(_Base):
                        + [(ElementKind.EVENT, i) for i in events]
                        + [(ElementKind.HIER, i) for i in hiers])
                 selected = [by_key[k] for k in ids if k in by_key]
+                # Canvas connectors are not in selected_elements(); links use
+                # the file id while ModelIndex keys use the engine id.
+                try:
+                    from raptor.gui.ui.diagram_link_items import _LinkItem
+                    scene = view.scene()
+                    if scene is not None:
+                        seen = {r.key for r in selected}
+                        for item in scene.selectedItems():
+                            if not isinstance(item, _LinkItem):
+                                continue
+                            fid = int(getattr(item, "_link_num", 0) or 0)
+                            for info in idx.links.values():
+                                if info.file_id == fid and \
+                                        info.ref.key not in seen:
+                                    selected.append(info.ref)
+                                    seen.add(info.ref.key)
+                                    break
+                except Exception:
+                    pass
         except Exception:
             return []
         return selected
@@ -512,6 +645,24 @@ class BreakpointMixin(_Base):
         return BreakpointPlan.from_specs(
             getattr(self, "_breakpoints_specs", []), allowed_ids=allowed,
             groups=getattr(self, "_breakpoint_groups", []))
+
+    def _reset_breakpoint_edge(self, bid: str) -> None:
+        """Clear only edge/seeding state; counters persist."""
+        rt = getattr(self, "_breakpoint_runtime", {}).get(bid)
+        if rt is None:
+            return
+        rt.last_true = False
+        rt.seeded = False
+        rt.initial_checked = False
+        rt.instant_prev = None
+
+    def _reset_breakpoint_edges(self, ids: list[str] | None = None) -> None:
+        runtime = getattr(self, "_breakpoint_runtime", None)
+        if not runtime:
+            return
+        targets = list(runtime) if ids is None else list(ids)
+        for bid in targets:
+            self._reset_breakpoint_edge(bid)
 
     def _reseed_breakpoint_runtime(self, session: Any) -> None:
         """Carry rising edges across runs; re-seed legacy structured specs."""
@@ -535,7 +686,7 @@ class BreakpointMixin(_Base):
         return runtime
 
     # -- navigation -----------------------------------------------------
-    def _show_ref_on_canvas(self, ref: ElementRef) -> bool:  # noqa: C901
+    def _show_ref_on_canvas(self, ref: ElementRef) -> bool:  # noqa: C901, PLR0912
         """Navigate the canvas to an element reference."""
         view = getattr(getattr(self, "_diagram_dock", None), "view", None)
         if view is None:
@@ -545,7 +696,16 @@ class BreakpointMixin(_Base):
         ok = False
         try:
             if kind is ElementKind.LINK:
-                ok = bool(view.locate_link(oid))
+                link_info = idx.links.get(oid)
+                file_id = int(link_info.file_id) if link_info is not None else oid
+                parent_hid = int(getattr(link_info, "parent_id", 0) or 0)
+                if parent_hid:
+                    try:
+                        if int(getattr(view, "_current_parent", 0) or 0) != parent_hid:
+                            view.enter_level(parent_hid)
+                    except Exception:
+                        pass
+                ok = bool(view.locate_link(file_id))
             elif kind in (ElementKind.BLOCK, ElementKind.NODE,
                           ElementKind.EVENT, ElementKind.HIER):
                 # Internal hierarchy In/Out nodes are not canvas items:
@@ -682,6 +842,10 @@ class BreakpointMixin(_Base):
         idx = self._debug_index()
         units, display, current = self._units_info()
         session = getattr(self, "_step_session", None)
+        try:
+            num_runs = int(self._current_experiment()["trials"])
+        except Exception:
+            num_runs = idx.num_runs
         dlg.configure(
             index=idx, capacity_analysis=idx.capacity_analysis,
             show_ref_callback=self._show_ref_on_canvas,
@@ -690,7 +854,7 @@ class BreakpointMixin(_Base):
             units=units, display_unit=display, current_time=current,
             current_run=(int(getattr(session, "run_index", 0)) + 1
                          if session is not None else 1),
-            num_runs=idx.num_runs)
+            num_runs=num_runs)
 
     def _open_breakpoint_dialog(self, targets: list[ElementRef]) -> None:
         if self._breakpoints_locked():
@@ -755,7 +919,13 @@ class BreakpointMixin(_Base):
             new.targets = new.compiled.targets()
         idx = self._breakpoints_specs.index(spec)
         self._breakpoints_specs[idx] = new
-        self._breakpoint_runtime.pop(bid, None)
+        if (new.expression != spec.expression
+                or int(new.ignore_first) != int(spec.ignore_first)
+                or int(new.every_n) != int(spec.every_n)):
+            self._breakpoint_runtime.pop(bid, None)
+        elif (new.fire_on != spec.fire_on or new.timing != spec.timing
+              or new.action != spec.action or new.message != spec.message):
+            self._reset_breakpoint_edge(bid)
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._breakpoints_panel.select_breakpoint(new.id)
@@ -772,6 +942,7 @@ class BreakpointMixin(_Base):
             return
         new = cleaned_spec(spec)
         new.id = uuid4().hex
+        new.group_id = ""
         new.name = (spec.name + " copy") if spec.name.strip() else ""
         specs = list(self._breakpoints_specs)
         specs.insert(specs.index(spec) + 1, new)
@@ -809,7 +980,7 @@ class BreakpointMixin(_Base):
         if spec is None or bool(enabled) == spec.enabled:
             return
         spec.enabled = bool(enabled)
-        self._breakpoint_runtime.pop(bid, None)
+        self._reset_breakpoint_edge(bid)
         self._persist_breakpoints(sync=False)
         if not self._breakpoint_plan().specs:
             self._breakpoints_panel.clear_stop()
@@ -821,7 +992,7 @@ class BreakpointMixin(_Base):
             self._sync_breakpoints_panel()
             return
         self._breakpoints_active = bool(active)
-        self._breakpoint_runtime = {}
+        self._reset_breakpoint_edges()
         self._persist_breakpoints()
         if not active:
             self._breakpoints_panel.clear_stop()
@@ -854,7 +1025,7 @@ class BreakpointMixin(_Base):
         elif scope.mode == "depth":
             scope = DebugScope("depth", depth=max(1, int(scope.depth)))
         self._breakpoints_scope = scope
-        self._breakpoint_runtime = {}
+        self._reset_breakpoint_edges()
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()
@@ -877,6 +1048,11 @@ class BreakpointMixin(_Base):
             fn()
 
     # -- watch / groups (extended in later phases) ----------------------
+    def _refresh_watch_values(self) -> None:
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None and hasattr(panel, "update_watch_values"):
+            panel.update_watch_values(self._watch_values())
+
     def _watch_values(self) -> list[tuple[str, str, bool]]:
         """Evaluate watch expressions at the current paused position."""
         idx = self._debug_index()
@@ -972,20 +1148,28 @@ class BreakpointMixin(_Base):
             "name": data["name"],
             "enabled": data["enabled"],
             "match": data["match"],
-            "fire_on": group.get("fire_on", "rising_edge"),
-            "run_from": group.get("run_from"),
-            "run_to": group.get("run_to"),
-            "ignore_first": int(group.get("ignore_first", 0) or 0),
-            "every_n": int(group.get("every_n", 1) or 1),
-            "timing": group.get("timing", "entry"),
+            "fire_on": data.get("fire_on",
+                                group.get("fire_on", "rising_edge")),
+            "run_from": data.get("run_from", group.get("run_from")),
+            "run_to": data.get("run_to", group.get("run_to")),
+            "ignore_first": int(data.get(
+                "ignore_first", group.get("ignore_first", 0)) or 0),
+            "every_n": int(data.get(
+                "every_n", group.get("every_n", 1)) or 1),
+            "timing": data.get("timing", group.get("timing", "entry")),
         })
         chosen = set(data["member_ids"])
+        affected = []
         for spec in self._breakpoints_specs:
             if spec.id in chosen:
+                if spec.group_id != gid:
+                    affected.append(spec.id)
                 spec.group_id = gid
             elif spec.group_id == gid:
                 spec.group_id = ""
+                affected.append(spec.id)
         self._breakpoint_runtime.pop(gid, None)
+        self._reset_breakpoint_edges(affected)
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()
@@ -1012,7 +1196,7 @@ class BreakpointMixin(_Base):
         if group is None:
             return
         group["enabled"] = bool(enabled)
-        self._breakpoint_runtime.pop(gid, None)
+        self._reset_breakpoint_edge(gid)
         self._persist_breakpoints(sync=False)
         QTimer.singleShot(0, self._sync_breakpoints_panel)
         self._refresh_commands()
@@ -1034,10 +1218,13 @@ class BreakpointMixin(_Base):
             return
         self._breakpoint_groups = [
             g for g in self._breakpoint_groups if g.get("id") != gid]
+        affected = []
         for spec in self._breakpoints_specs:
             if spec.group_id == gid:
                 spec.group_id = ""
+                affected.append(spec.id)
         self._breakpoint_runtime.pop(gid, None)
+        self._reset_breakpoint_edges(affected)
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()
@@ -1100,10 +1287,9 @@ class BreakpointMixin(_Base):
         # key -> aggregate info
         buckets: dict[tuple[str, int], dict[str, Any]] = {}
         for spec in specs:
-            if spec.group_id and any(
-                    g.get("id") == spec.group_id and not g.get("enabled", True)
-                    for g in getattr(self, "_breakpoint_groups", [])):
-                continue
+            group_disabled = bool(spec.group_id and any(
+                g.get("id") == spec.group_id and not g.get("enabled", True)
+                for g in getattr(self, "_breakpoint_groups", [])))
             refs_in_spec: dict[tuple[str, int], ElementRef] = {}
             for ref in spec.element_refs():
                 if ref.kind not in ELEMENT_KINDS:
@@ -1124,13 +1310,16 @@ class BreakpointMixin(_Base):
             in_scope = idx.refs_in_scope(spec.element_refs(), scope, cur_hier)
             error = validate_spec(spec) is not None
             active = bool(spec.enabled and self._breakpoints_active
-                          and in_scope and not error)
+                          and in_scope and not error and not group_disabled)
             for ref_key, item_ref in refs_in_spec.items():
                 b = buckets.setdefault(ref_key, {
                     "ref": item_ref, "names": [], "count": 0,
                     "any_active": False, "all_log": True,
                     "any_invalid": False, "first_id": spec.id,
+                    "active_id": None,
                 })
+                if active and b["active_id"] is None:
+                    b["active_id"] = spec.id
                 if spec.id not in [x[0] for x in b["names"]]:
                     b["names"].append((spec.id, name_label(spec),
                                        "enabled" if active else (
@@ -1144,6 +1333,7 @@ class BreakpointMixin(_Base):
             BreakpointChip, anchor_link_midpoint, anchor_top_right,
         )
         chips = []
+        placed_anchors: list[Any] = []
         for info in buckets.values():
             bucket_ref: ElementRef = info["ref"]
             item = None
@@ -1184,12 +1374,23 @@ class BreakpointMixin(_Base):
             names = "; ".join(f"{n} ({st})" for _bid, n, st in info["names"][:4])
             tip = (f"{info['count']} breakpoint condition(s) reference "
                    f"{bucket_ref.label()}: {names}. Click to open the Breakpoints dock.")
-            first_id = info["first_id"]
+            first_id = info["active_id"] or info["first_id"]
             chip = BreakpointChip(
                 text, tip,
                 lambda b=first_id: self._on_breakpoint_chip_clicked(b),  # type: ignore[misc]
                 dimmed=not info["any_active"], warn=info["any_invalid"],
                 log_only=info["all_log"])
+            # Parallel links share an endpoint midpoint: stack overlapping
+            # chips downward instead of drawing them on top of each other.
+            for _ in range(32):
+                collision = next(
+                    (p for p in placed_anchors
+                     if abs(anchor.x() - p.x()) < 28
+                     and abs(anchor.y() - p.y()) < chip.HEIGHT + 2), None)
+                if collision is None:
+                    break
+                anchor.setY(collision.y() + chip.HEIGHT + 2)
+            placed_anchors.append(anchor)
             chip.setPos(anchor)
             scene.addItem(chip)
             chips.append(chip)
@@ -1209,12 +1410,14 @@ class BreakpointMixin(_Base):
         if kind and int(element_id):
             raw_kind = str(kind).lower()
             raw_kind = {"hier": "hier", "hierarchy": "hier"}.get(raw_kind, raw_kind)
-            ref = idx.by_key.get((raw_kind, int(element_id)))
-            if ref is None and raw_kind == "link":
+            ref = None
+            if raw_kind == "link":
                 for info in idx.links.values():
                     if info.file_id == int(element_id):
                         ref = info.ref
                         break
+            else:
+                ref = idx.by_key.get((raw_kind, int(element_id)))
         is_multi = not ref
         create = menu.addAction("Breakpoint…")
         if ref is not None:
@@ -1273,7 +1476,10 @@ class BreakpointMixin(_Base):
         try:
             compiled = compile_expression(
                 expr, idx, capacity_analysis=idx.capacity_analysis)
-        except ExpressionError:
+        except ExpressionError as exc:
+            from raptor.core.debug.expr import format_error
+            self._statusbar.showMessage(
+                format_error(expr, exc), 8000)
             return
         spec = BreakpointSpec(
             expression=compiled.source, compiled=compiled,
@@ -1359,7 +1565,8 @@ class BreakpointMixin(_Base):
             msgbox.critical(self, "Import failed",
                             f"Could not read {path}:\n{exc}")
             return
-        if not isinstance(raw, dict) or "breakpoints" not in raw:
+        if not isinstance(raw, dict) or \
+                not isinstance(raw.get("breakpoints"), list):
             from raptor.gui.ui import msgbox
             msgbox.critical(
                 self, "Import failed",
@@ -1393,19 +1600,25 @@ class BreakpointMixin(_Base):
         elif clicked is merge_btn:
             self._apply_debug_import(raw, "merge")
 
-    def _apply_debug_import(self, raw: Any, mode: str = "replace"
+    def _apply_debug_import(self, raw: Any, mode: str = "replace"  # noqa: C901
                             ) -> int:
         """Apply parsed debug JSON; returns the number of added specs."""
-        if self._breakpoints_locked() or not isinstance(raw, dict):
+        if self._breakpoints_locked() or not isinstance(raw, dict) or \
+                not isinstance(raw.get("breakpoints"), list):
             return 0
         idx = self._debug_index()
         doc = store.document_from_dict(
-            raw, index=idx, capacity_analysis=idx.capacity_analysis)
+            raw, index=idx, capacity_analysis=idx.capacity_analysis,
+            strict_identity=True)
+        current_refs = {(r.kind, r.id): r for r in self._all_element_refs()}
+        for spec in doc.specs:
+            if spec.compiled is None and not spec.expression:
+                self._resolve_spec_targets(spec, current_refs, fresh=True)
         existing_ids = {s.id for s in self._breakpoints_specs}
         if mode == "replace":
             self._breakpoints_specs = list(doc.specs)
             self._breakpoints_active = doc.active
-            self._breakpoints_scope = doc.scope
+            self._breakpoints_scope = self._validated_scope(doc.scope, idx)
             self._watch_expressions = list(doc.watch)
             self._breakpoint_groups = list(doc.groups)
             self._breakpoint_runtime = {}
@@ -1420,10 +1633,12 @@ class BreakpointMixin(_Base):
             for w in doc.watch:
                 if w not in self._watch_expressions:
                     self._watch_expressions.append(w)
-            group_ids = {g.get("id") for g in self._breakpoint_groups}
+            group_ids = {str(g.get("id")) for g in self._breakpoint_groups}
             for g in doc.groups:
-                if g.get("id") not in group_ids:
+                gid = str(g.get("id") or "")
+                if gid and gid not in group_ids:
                     self._breakpoint_groups.append(g)
+                    group_ids.add(gid)
         self._breakpoint_runtime.clear()
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
@@ -1449,12 +1664,14 @@ class BreakpointMixin(_Base):
                 oid = int(item.get("id", 0))
             except (TypeError, ValueError):
                 continue
-            ref = idx.by_key.get((kind, oid))
-            if ref is None and kind == "link":
+            ref = None
+            if kind == "link":
                 for info in idx.links.values():
                     if info.file_id == oid:
                         ref = info.ref
                         break
+            else:
+                ref = idx.by_key.get((kind, oid))
             if ref is None and kind == "hier":
                 ref = idx.by_key.get(("hier", oid))
             if ref is not None and ref.kind in ELEMENT_KINDS \
@@ -1465,4 +1682,16 @@ class BreakpointMixin(_Base):
             self._open_breakpoint_dialog(refs)
 
     def _breakpoint_has_any(self) -> bool:
-        return bool(self._breakpoint_plan().specs)
+        """True when at least one valid definition exists (even if disabled).
+
+        Per-row disabled flags and the global active switch are the
+        "temporarily off" workflow: Continue stays enabled and runs to the
+        current run's end. Only missing definitions or all-invalid rules
+        disable Continue.
+        """
+        from raptor.core.debug.breakpoints import validate_spec
+        for spec in getattr(self, "_breakpoints_specs", []):
+            if validate_spec(spec) is None and (
+                    spec.compiled is not None or spec.targets):
+                return True
+        return False

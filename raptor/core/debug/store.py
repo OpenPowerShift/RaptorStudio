@@ -11,6 +11,7 @@ from raptor.core.debug.breakpoints import (
     BreakpointSpec,
     cleaned_spec,
     compile_spec_log_parts,
+    serialise_log_parts,
 )
 from raptor.core.debug.expr import (
     ExpressionError,
@@ -48,15 +49,64 @@ def _ref_from_dict(raw: Any) -> ElementRef | None:
 
 
 def _to_int_or_none(value: Any) -> int | None:
-    if value is None or value == "":
+    if value is None or value == "" or isinstance(value, bool):
         return None
     try:
-        return int(value)
-    except (TypeError, ValueError):
+        number = float(value)
+        if not (number == number and abs(number) != float("inf")):
+            return None
+        return int(number)
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
-def to_dict(specs: Any, *, active: bool = True,
+def _to_bool(value: Any, default: bool = True) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if low in ("0", "false", "no", "off", ""):
+            return False
+        if low in ("1", "true", "yes", "on"):
+            return True
+    return default
+
+
+def _safe_nonneg(value: Any, default: int = 0) -> int:
+    got = _to_int_or_none(value)
+    return max(0, got) if got is not None else default
+
+
+def load_log_parts(raw: Any, index: Any, *,
+                   capacity_analysis: bool | None = None,
+                   strict_identity: bool = False
+                   ) -> tuple[list[tuple[str, Any]] | None, str]:
+    """Resolve stored logpoint message parts against the current model."""
+    if not isinstance(raw, list):
+        return None, "log message parts are malformed"
+    parts: list[tuple[str, Any]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            return None, "log message part is malformed"
+        kind = item.get("kind")
+        if kind == "text":
+            parts.append(("text", str(item.get("text") or "")))
+        elif kind == "expr":
+            compiled, issue = load_stored_expression(
+                item.get("ast"), item.get("refs"), index,
+                capacity_analysis=capacity_analysis, require_bool=False,
+                strict_identity=strict_identity)
+            if issue:
+                return None, f"log message: {issue}"
+            parts.append(("expr", compiled))
+        else:
+            return None, "log message part is malformed"
+    return parts, ""
+
+
+def to_dict(specs: Any, *, active: bool = True,  # noqa: C901, PLR0912
             scope: DebugScope | None = None,
             watch: list[str] | None = None,
             groups: list[dict] | None = None) -> dict:
@@ -83,6 +133,13 @@ def to_dict(specs: Any, *, active: bool = True,
         }
         if clean.group_id:
             item["group"] = clean.group_id
+        if clean.action == "log":
+            if clean.log_stored is not None:
+                item["log_parts"] = clean.log_stored
+            elif getattr(clean, "_log_parts", None):
+                item["log_parts"] = serialise_log_parts(clean._log_parts)
+        if clean.simple_state:
+            item["simple_state"] = dict(clean.simple_state)
         if clean.compiled is not None:
             ast, refs = serialise_expression(clean.compiled)
             item["expression"] = clean.compiled.source
@@ -110,33 +167,37 @@ def to_dict(specs: Any, *, active: bool = True,
 
 def _load_one(  # noqa: C901, PLR0912, PLR0915
         item: dict, index: Any, capacity_analysis: bool | None,
-        seen_ids: set[str]) -> BreakpointSpec | None:
+        seen_ids: set[str], *, strict_identity: bool = False
+        ) -> BreakpointSpec | None:
     try:
         mode = BreakpointMode(str(item.get("mode", "enters")))
     except ValueError:
         _LOG.warning("ignoring a breakpoint with unknown mode %r",
                      item.get("mode"))
         return None
+    raw_targets = item.get("targets")
+    if not isinstance(raw_targets, list):
+        raw_targets = []
     targets = tuple(
-        ref for ref in (_ref_from_dict(r) for r in item.get("targets") or [])
+        ref for ref in (_ref_from_dict(r) for r in raw_targets)
         if ref is not None)
-    try:
-        ignore_first = max(0, int(item.get("ignore_first", 0)))
-    except (TypeError, ValueError):
-        ignore_first = 0
+    ignore_first = _safe_nonneg(item.get("ignore_first", 0))
     bid = str(item.get("id") or "")
     if not bid or bid in seen_ids:
         bid = uuid4().hex
     seen_ids.add(bid)
-    states = tuple(str(s) for s in item.get("states") or () if str(s))
+    raw_states = item.get("states")
+    if isinstance(raw_states, str):
+        raw_states = [raw_states]
+    elif not isinstance(raw_states, list):
+        raw_states = []
+    states = tuple(str(s) for s in raw_states
+                   if s is not None and str(s))
     if not states and item.get("state"):
         states = (str(item["state"]),)
     run_from = _to_int_or_none(item.get("run_from"))
     run_to = _to_int_or_none(item.get("run_to"))
-    try:
-        every_n = max(1, int(item.get("every_n", 1) or 1))
-    except (TypeError, ValueError):
-        every_n = 1
+    every_n = max(1, _to_int_or_none(item.get("every_n", 1)) or 1)
     action = str(item.get("action") or "pause")
     if action not in ("pause", "log"):
         action = "pause"
@@ -157,7 +218,8 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
         if has_tree:
             compiled, issue = load_stored_expression(
                 item.get("ast"), item.get("refs"), index,
-                capacity_analysis=capacity_analysis)
+                capacity_analysis=capacity_analysis, require_bool=False,
+                strict_identity=strict_identity)
             if compiled is not None:
                 expression_text = compiled.source
         else:
@@ -172,7 +234,7 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
     spec = BreakpointSpec(
         id=bid,
         name=str(item.get("name") or ""),
-        enabled=bool(item.get("enabled", True)),
+        enabled=_to_bool(item.get("enabled", True), True),
         mode=mode, targets=targets,
         state=states[0] if states else "",
         states=states,
@@ -184,11 +246,25 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
         fire_on=fire_on, run_from=run_from, run_to=run_to,
         every_n=every_n, timing=timing,
         group_id=str(item.get("group") or item.get("group_id") or ""),
+        simple_state=dict(item.get("simple_state") or {})
+        if isinstance(item.get("simple_state"), dict) else {},
         issue=issue)
     if compiled is None and has_tree:
         spec.stored_ast = item.get("ast")
         spec.stored_refs = item.get("refs")
-    if compiled is not None and action == "log":
+    raw_log_parts = item.get("log_parts")
+    if action == "log" and raw_log_parts is not None:
+        spec.log_stored = raw_log_parts
+        if index is not None and compiled is not None:
+            parts, log_issue = load_log_parts(
+                raw_log_parts, index, capacity_analysis=capacity_analysis,
+                strict_identity=strict_identity)
+            if log_issue:
+                spec.issue = spec.issue or log_issue
+                spec._log_parts = []
+            else:
+                spec._log_parts = list(parts or ())
+    elif compiled is not None and action == "log" and index is not None:
         try:
             compile_spec_log_parts(spec, index,
                                    capacity_analysis=capacity_analysis)
@@ -199,28 +275,64 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
     return spec
 
 
-def document_from_dict(raw: Any, *, index: Any = None,
-                       capacity_analysis: bool | None = None) -> DebugDocument:
+def document_from_dict(raw: Any, *, index: Any = None,  # noqa: C901, PLR0912, PLR0913
+                       capacity_analysis: bool | None = None,
+                       strict_identity: bool = False) -> DebugDocument:
     if not isinstance(raw, dict):
         return DebugDocument()
-    active = bool(raw.get("active", True))
+    active = _to_bool(raw.get("active", True), True)
     try:
         version = int(raw.get("version", 1) or 1)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         version = 1
     if version > _VERSION:
         _LOG.warning("debug section version %s is newer than this build; "
                      "unsupported breakpoints are skipped", version)
     specs: list[BreakpointSpec] = []
     seen_ids: set[str] = set()
-    for item in raw.get("breakpoints") or []:
+    raw_breakpoints = raw.get("breakpoints")
+    if not isinstance(raw_breakpoints, list):
+        raw_breakpoints = []
+    for item in raw_breakpoints:
         if not isinstance(item, dict):
             continue
-        spec = _load_one(item, index, capacity_analysis, seen_ids)
+        spec = _load_one(item, index, capacity_analysis, seen_ids,
+                         strict_identity=strict_identity)
         if spec is not None:
             specs.append(spec)
-    watch = [str(w) for w in raw.get("watch") or [] if str(w).strip()]
-    groups = [dict(g) for g in raw.get("groups") or [] if isinstance(g, dict)]
+    raw_watch = raw.get("watch")
+    watch = ([str(w) for w in raw_watch if str(w).strip()]
+             if isinstance(raw_watch, list) else [])
+    raw_groups = raw.get("groups")
+    groups: list[dict] = []
+    seen_groups: set[str] = set()
+    if isinstance(raw_groups, list):
+        for raw_g in raw_groups:
+            if not isinstance(raw_g, dict):
+                continue
+            gid = str(raw_g.get("id") or "")
+            if not gid or gid in seen_groups:
+                continue
+            seen_groups.add(gid)
+            match = str(raw_g.get("match") or "all")
+            fire = str(raw_g.get("fire_on") or "rising_edge")
+            timing = str(raw_g.get("timing") or "entry")
+            group = {
+                "id": gid,
+                "name": str(raw_g.get("name") or ""),
+                "enabled": _to_bool(raw_g.get("enabled", True), True),
+                "match": match if match in ("all", "any") else "all",
+                "fire_on": fire if fire in ("rising_edge", "level")
+                else "rising_edge",
+                "timing": timing if timing in ("entry", "instant")
+                else "entry",
+                "ignore_first": _safe_nonneg(raw_g.get("ignore_first", 0)),
+                "every_n": max(1, _to_int_or_none(
+                    raw_g.get("every_n", 1)) or 1),
+                "run_from": _to_int_or_none(raw_g.get("run_from")),
+                "run_to": _to_int_or_none(raw_g.get("run_to")),
+            }
+            groups.append(group)
     scope = DebugScope.from_dict(raw.get("scope"))
     return DebugDocument(specs=specs, active=active, scope=scope,
                          watch=watch, groups=groups)

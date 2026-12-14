@@ -1692,7 +1692,7 @@ readable forms such as `entered(block("Pump_A"), "Repairing")`,
 `system.color == "Red"`, `hier("Line_A").out.status == "Bad"`,
 `resource("Crew").waiting > 0` and `capacity.lost > 0`. Logpoints write
 messages to the Live Log and Results without pausing; the Live Log and Results
-Event Log have a type filter for them. Right-click an element for
+Event Log have a type filter for them (the Live Log also has a Find search box). Right-click an element for
 *Breakpoints ▸* actions, including *Pause when this changes…*. The More Steps items name the values they will use, for
 example *Multi (10 events)…* and *Run to 100 hours…*.
 
@@ -1706,8 +1706,13 @@ breakpoint fires, the run ends, a limit in **Continue with limits…** is
 reached, or **Stop** is selected. **More Steps** holds **Step to next
 change**, **Multi** (advance N events), **Run to time**, **Continue all
 runs…** and **Continue with limits…**. Continue stops at the end of the
-current trial; Continue all runs crosses every remaining trial until a
-breakpoint fires or the last run ends. Step, Next Time, Multi and Run to
+current trial; pressing Continue again starts the next trial without reseeding
+the rising-edge conditions, so a condition on `run == 2` can fire there.
+Continue all runs crosses every remaining trial until a breakpoint fires or
+the last run ends. A time limit stops at the first scheduler entry at or past
+the target, so the report can show a later actual time than the target. Simple
+presets refuse targets that cannot fire, and invalid active rules are reported
+before a Simulate or debug run starts. Step, Next Time, Multi and Run to
 time stop at the same breakpoints as Continue. **Restart** discards the stepped run and begins a
 fresh one;
 **Terminate** finalizes at the current sim time and keeps partial results;

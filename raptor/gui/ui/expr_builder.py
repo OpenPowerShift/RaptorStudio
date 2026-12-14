@@ -40,6 +40,9 @@ _HIER_FIELDS = [
 
 
 def _as_kind(subject) -> ElementKind | None:
+    if str(subject) in ("system", "phase", "capacity", "time", "run",
+                        "runs", "event_count"):
+        return None
     try:
         return ElementKind(str(subject))
     except ValueError:
@@ -57,14 +60,23 @@ def ref_call(ref, index: ModelIndex) -> str:
             ordinal = info.call_ordinal if info is not None else 0
             return (f"link({ref_call(from_ref, index)}, "
                     f"{ref_call(to_ref, index)}, {ordinal})")
+    import json
     if kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL):
-        return f'{kind.value}("{ref.name}")'
+        return f'{kind.value}({json.dumps(ref.name)})'
     if kind is ElementKind.PHASE:
         return f"phase.index == {ref.id}"
+    if kind is ElementKind.NODE and index.node_types.get(int(ref.id)) in (4, 5):
+        hid = index.element_hier.get(ref.key, 0)
+        h_ref = index.hierarchy_ref(hid)
+        if h_ref is not None:
+            hinfo = index.hiers.get(hid) or {}
+            if int(ref.id) == int(hinfo.get("in_id", 0)):
+                return ref_call(h_ref, index) + ".in"
+            return ref_call(h_ref, index) + ".out"
     label = ref.label()
     if label in index.duplicate_labels:
         return f"{kind.value}({ref.id})"
-    return f'{kind.value}("{label}")'
+    return f'{kind.value}({json.dumps(label)})'
 
 
 class ExpressionBuilderPane(QWidget):
@@ -89,7 +101,6 @@ class ExpressionBuilderPane(QWidget):
         self.help_button = QPushButton("?")
         self.help_button.setToolTip(tr("Open Expression help (F1)"))
         self.help_button.setAccessibleName(tr("Expression help"))
-        self.help_button.setFixedWidth(26)
         self.help_button.clicked.connect(self.help_requested)
         lay.addWidget(self.help_button, 0, 5, 1, 1, Qt.AlignmentFlag.AlignRight)
 

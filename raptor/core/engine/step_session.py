@@ -207,6 +207,7 @@ class StepSession:
         self.finish_run()
         if not self.has_next_run:
             return False
+        self._advance_at_run_end = False
         self._bank_capacity()
         self.completed.append((self._driver.logs, getattr(self, "_last_report", None)))
         self.run_index += 1

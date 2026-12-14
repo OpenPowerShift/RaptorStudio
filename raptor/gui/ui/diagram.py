@@ -2304,6 +2304,46 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     def snap_enabled(self, value: bool) -> None:
         self._snap_enabled = value
 
+    def selected_refs(self):
+        """Selected elements and links as structural debugger references.
+
+        Links are included via their file id (``_LinkItem._link_num``); the
+        ModelIndex resolves them to engine ids and carries link identity
+        (endpoints, fingerprint, ordinal, group size). Hierarchies count as
+        structural refs too."""
+        rbd = getattr(self, "_rbd_ref", None)
+        if rbd is None:
+            return []
+        try:
+            from raptor.core.debug.model_index import ModelIndex
+            idx = ModelIndex.from_rbd(rbd)
+        except Exception:
+            return []
+        blocks, nodes, events, hiers = self.selected_elements()
+        out = []
+        for kind, ids in (("block", blocks), ("node", nodes),
+                          ("event", events), ("hier", hiers)):
+            for oid in ids:
+                ref = idx.by_key.get((kind, int(oid)))
+                if ref is not None:
+                    out.append(ref)
+        try:
+            from raptor.gui.ui.diagram_link_items import _LinkItem
+            items = self._scene.selectedItems()
+        except Exception:
+            items = []
+        for item in items:
+            if not isinstance(item, _LinkItem):
+                continue
+            fid = int(getattr(item, "_link_num", 0) or 0)
+            if not fid:
+                continue
+            for info in idx.links.values():
+                if info.file_id == fid and info.ref not in out:
+                    out.append(info.ref)
+                    break
+        return out
+
     def selected_elements(self) -> tuple[list[int], list[int], list[int],
                                          list[int]]:
         """Selected (blocks, regular nodes, events, hierarchies): the model

@@ -14,6 +14,8 @@ from raptor.core.debug.expr import (
 )
 from raptor.core.debug.refs import ElementKind, state_labels
 from raptor.gui.i18n import tr
+from raptor.gui.resources.design_tokens import px
+from raptor.gui.ui.modality import fit_dialog
 
 
 def _function_rows() -> str:
@@ -65,7 +67,6 @@ def _state_rows() -> str:
 def build_help_html() -> str:
     return f"""
 <style>
- body {{ font-size: 10pt; }}
  h2 {{ margin-top: 14px; }}
  code {{ font-family: monospace; }}
  td {{ padding: 2px 8px 2px 0; vertical-align: top; }}
@@ -148,7 +149,7 @@ class ExpressionHelpDialog(QDialog):
     def __init__(self, parent: QWidget | None = None, *, anchor: str = ""):
         super().__init__(parent)
         self.setWindowTitle(tr("Expression help"))
-        self.setMinimumSize(620, 480)
+        self.setMinimumSize(px(520), px(360))
         lay = QVBoxLayout(self)
         bar = QHBoxLayout()
         bar.addWidget(QLabel(tr("Search:")))
@@ -159,6 +160,9 @@ class ExpressionHelpDialog(QDialog):
         self.search_edit.setAccessibleName(tr("Search expression help"))
         bar.addWidget(self.search_edit, 1)
         lay.addLayout(bar)
+        self.search_status = QLabel("", self)
+        self.search_status.setObjectName("SectionNote")
+        lay.addWidget(self.search_status)
         self.browser = QTextBrowser()
         self.browser.setOpenExternalLinks(False)
         self.browser.setHtml(build_help_html())
@@ -172,17 +176,22 @@ class ExpressionHelpDialog(QDialog):
         self._last_needle = ""
         if anchor:
             self.browser.scrollToAnchor(anchor)
+        fit_dialog(self, 680, 560)
 
     def _find_next(self, text: str) -> None:
         needle = text.strip()
         if not needle:
+            self.search_status.setText("")
             return
         if needle != self._last_needle:
             self._last_needle = needle
             self.browser.moveCursor(QTextCursor.MoveOperation.Start)
-        if not self.browser.find(needle):
+        found = self.browser.find(needle)
+        if not found:
             self.browser.moveCursor(QTextCursor.MoveOperation.Start)
-            self.browser.find(needle)
+            found = self.browser.find(needle)
+        self.search_status.setText(
+            "" if found else tr("No matches for “{text}”.").format(text=needle))
 
 
 def show_expression_help(parent: QWidget | None, *, anchor: str = "") -> None:

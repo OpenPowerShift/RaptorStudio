@@ -16,7 +16,9 @@ from raptor.core.debug.breakpoints import (
     BreakpointPlan, BreakpointSpec, runtime_for,
 )
 from raptor.core.debug.context import at_instant_end
-from raptor.core.debug.expr import ExpressionError, compile_expression
+from raptor.core.debug.expr import (
+    ExpressionError, compile_expression, format_error,
+)
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import snapshot_states
 
@@ -86,26 +88,21 @@ class _Recorder:
         return out
 
 
-def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None,  # noqa: C901, PLR0912
+def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None,  # noqa: C901, PLR0912, PLR0915
           break_on: str | None = None, granularity: str = "change", run: int = 1) -> Iterator[dict]:
     """Yield one record per stop: `{"run", "step", "time", "system", "failed", "log", "changes"}`.
 
     `changes` lists `{"id", "name", "from", "to"}` for every block whose status moved since the previous stop;
     `log` holds the event-log lines written since then. Stops after `events` records, at the first stop at or past
-    `until`, when the block `break_on` changes status, or when the run has nothing left (then one final record
-    with `"done": true` follows the closing passes)."""
+    `until`, when the block `break_on` changes status (or the breakpoint expression fires), or when the run has
+    nothing left (then one final record with `"done": true` follows the closing passes)."""
     session = _open_session(rbd, granularity, run)
     recorder = _Recorder(session, run)
     # `--break` accepts a block name/number (Raptor 7's original selector) or
     # a debugger condition expression compiled by the same compiler as the
-    # GUI. Expressions are evaluated after every scheduler entry.
-    expr_plan = None
-    expr_runtime = None
-    if break_on:
-        try:
-            expr_plan = _expression_plan(rbd, break_on)
-        except ExpressionError:
-            expr_plan = None
+    # GUI. Expressions are evaluated after every scheduler entry; the
+    # presentation still follows --fine/granularity.
+    expr_plan = _expression_plan(rbd, break_on) if break_on else None
     if expr_plan is not None:
         expr_runtime = runtime_for(expr_plan)
         expr_plan.seed(session, expr_runtime)
@@ -116,20 +113,46 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
             return
         refs = expr_plan.targets()
         n = 0
-        while events is None or n < events:
+
+        def step_evaluated():
             prev = snapshot_states(session, refs)
             more = session.step()
+            if not more:
+                return False, []
+            cur = snapshot_states(session, refs)
+            found = expr_plan.evaluate(session, prev, cur, expr_runtime,
+                                       timing="entry")
+            if expr_plan.has_instant and at_instant_end(session):
+                found += expr_plan.evaluate(session, prev, cur, expr_runtime,
+                                            timing="instant")
+            return True, found
+
+        while events is None or n < events:
+            hits = []
+            if granularity == "entry":
+                more, hits = step_evaluated()
+            else:
+                cascade = session.cascade
+                scheduler = session._driver.scheduler
+                checks = (cascade.status_checks
+                          if session.time > 0.0 or cascade.status_checks
+                          else -1)
+                more = False
+                while True:
+                    changed = (cascade._system_state_changed
+                               or cascade.status_checks != checks)
+                    nxt = scheduler.next_time()
+                    if changed and (nxt is None or nxt > scheduler.time):
+                        more = True
+                        break
+                    more, hits = step_evaluated()
+                    if not more or hits:
+                        break
             n += 1
             if not more:
                 session.finish_run()
                 yield recorder.record(n, True)
                 return
-            cur = snapshot_states(session, refs)
-            hits = expr_plan.evaluate(session, prev, cur, expr_runtime,
-                                      timing="entry")
-            if expr_plan.has_instant and at_instant_end(session):
-                hits += expr_plan.evaluate(session, prev, cur, expr_runtime,
-                                           timing="instant")
             record = recorder.record(n, False)
             yield record
             if hits:
@@ -155,14 +178,22 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
             return
 
 
-def _expression_plan(rbd: RbdFile, break_on: str) -> BreakpointPlan:
-    """Compile a --break expression; raises ExpressionError when not one."""
+def _expression_plan(rbd: RbdFile, break_on: str) -> BreakpointPlan | None:
+    """Compile a --break expression; None when it is a block selector.
+
+    A syntax/type/name error in an expression raises StepError with the
+    compiler's line/column message instead of falling back to a block name."""
     text = break_on.strip()
+    if not text:
+        return None
     if "(" not in text and not any(op in text for op in ("==", "!=", ">", "<")):
-        raise ExpressionError("not an expression")
+        return None
     index = ModelIndex.from_rbd(rbd)
-    compiled = compile_expression(
-        text, index, capacity_analysis=index.capacity_analysis)
+    try:
+        compiled = compile_expression(
+            text, index, capacity_analysis=index.capacity_analysis)
+    except ExpressionError as exc:
+        raise StepError(format_error(text, exc)) from None
     spec = BreakpointSpec(expression=compiled.source, compiled=compiled,
                           targets=compiled.targets())
     return BreakpointPlan.from_specs([spec])

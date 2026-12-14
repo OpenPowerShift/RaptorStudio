@@ -141,9 +141,7 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     "can_simulate": _can_simulate,
     # Continue needs a target: without a breakpoint it would be a second
     # Finish. It runs only while idle, like Step.
-    "can_continue_step": lambda s: _can_simulate(s) and (
-        s.breakpoint_selected
-        or (s.breakpoints_defined and not s.breakpoints_active)),
+    "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
     # Limits make Continue useful without a breakpoint: it then advances to
     # the first limit or the run end.
     "can_continue_limits": _can_simulate,

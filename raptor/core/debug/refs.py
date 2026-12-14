@@ -168,7 +168,8 @@ def canonical_state(kind: ElementKind, text: str) -> str:
         by_value = {str(v.value).casefold(): str(v.value) for v in enum}
         canonical = by_value.get(token.casefold())
     if canonical is None:
-        choices = ", ".join(sorted({str(v.value) for v in STATE_ENUMS[kind]}))
+        pairs = state_labels(kind)
+        choices = ", ".join(sorted({label for label, _token in pairs}))
         raise ValueError(f"{token!r} is not a {kind.value} state ({choices})")
     return canonical
 
@@ -396,7 +397,7 @@ def ref_from_dict(raw: Any) -> ElementRef | None:
         ref = ElementRef(kind, int(raw["id"]),
                          str(raw.get("path") or ""),
                          str(raw.get("name") or ""))
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return None
     if kind is ElementKind.LINK:
         from_ref = ref_from_dict(raw.get("from"))
@@ -408,6 +409,6 @@ def ref_from_dict(raw: Any) -> ElementRef | None:
                 ordinal=int(raw.get("ordinal", 0) or 0),
                 fingerprint=str(raw.get("fingerprint") or ""),
                 group_size=int(raw.get("group_size", 0) or 0))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
     return ref

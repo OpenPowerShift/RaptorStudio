@@ -99,20 +99,21 @@ class BreakpointsPanel(QWidget):
         transport.setSpacing(2)
         self.transport_buttons: dict[str, QToolButton] = {}
         for key, symbol, label, tip in (
-                ("continue", "▶", "Continue",
+                ("continue", "Continue", "Continue",
                  "Continue until a breakpoint fires or the run ends"),
-                ("pause", "⏸", "Pause",
+                ("pause", "Pause", "Pause",
                  "Pause Continue after the current scheduler entry"),
-                ("step", "⏭", "Step",
-                 "Advance one scheduler entry (step to the next change)"),
-                ("next_time", "⏩", "Next Time",
+                ("step", "Step", "Step",
+                 "Advance one scheduler entry"),
+                ("next_time", "Next", "Next Time",
                  "Advance until simulation time moves forward")):
             btn = QToolButton()
             btn.setText(symbol)
             btn.setToolTip(f"{label} — {tip}")
             btn.setAccessibleName(label)
             btn.setAutoRaise(True)
-            btn.setFixedSize(px(28), px(26))
+            btn.setMinimumHeight(px(26))
+            btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
             btn.clicked.connect(
                 lambda _c=False, k=key: self.transport_requested.emit(k))
             transport.addWidget(btn)
@@ -178,10 +179,14 @@ class BreakpointsPanel(QWidget):
         lay.addLayout(scope_row)
         scope_extra = QHBoxLayout()
         scope_extra.setContentsMargins(0, 0, 0, 0)
+        self.scope_in_label = QLabel("In:")
+        scope_extra.addWidget(self.scope_in_label)
         self.scope_target_combo = searchable(QComboBox())
         self.scope_target_combo.setAccessibleName("Scope hierarchy")
         self.scope_target_combo.setToolTip("Hierarchy whose subtree is in scope")
         scope_extra.addWidget(self.scope_target_combo, 1)
+        self.scope_depth_label = QLabel("Levels:")
+        scope_extra.addWidget(self.scope_depth_label)
         self.scope_depth_spin = QSpinBox()
         self.scope_depth_spin.setRange(1, 12)
         self.scope_depth_spin.setValue(1)
@@ -279,11 +284,14 @@ class BreakpointsPanel(QWidget):
         self.watch_tree.setWordWrap(True)
         self.watch_tree.setAlternatingRowColors(True)
         self.watch_tree.setAccessibleName("Watch expressions")
+        wh = self.watch_tree.header()
+        wh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        wh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.watch_tree.itemSelectionChanged.connect(self._sync_watch_buttons)
         lay.addWidget(self.watch_tree, 1)
         self.watch_edit = QLineEdit()
         self.watch_edit.setPlaceholderText(
-            'e.g. block("Pump_A").state or time >= 100')
+            'e.g. time >= 100 or block("<name>").state')
         self.watch_edit.setAccessibleName("New watch expression")
         self.watch_edit.returnPressed.connect(self._add_watch)
         lay.addWidget(self.watch_edit)
@@ -313,11 +321,15 @@ class BreakpointsPanel(QWidget):
             item = QTreeWidgetItem([expr, text])
             item.setData(0, Qt.ItemDataRole.UserRole, expr)
             item.setToolTip(0, expr)
-            item.setToolTip(1, "" if ok else text)
+            item.setToolTip(1, text)
             if not ok:
                 item.setForeground(1, QColor(active_colour()["stop"]))
             self.watch_tree.addTopLevelItem(item)
         self._sync_watch_buttons()
+
+    def update_watch_values(self, values: list[tuple[str, str, bool]]) -> None:
+        self._watch_values = list(values or [])
+        self._render_watch()
 
     def _sync_watch_buttons(self) -> None:
         if not hasattr(self, "watch_add_button"):
@@ -332,7 +344,15 @@ class BreakpointsPanel(QWidget):
     def _add_watch(self) -> None:
         expr = self.watch_edit.text().strip()
         if not expr:
+            self.watch_note.setText(
+                "Enter an expression above, then select Add (for example "
+                "time or block(\"Pump_A\").state).")
+            self.watch_note.setVisible(True)
+            self.watch_edit.setFocus()
             return
+        self.watch_note.setText(
+            "Values update when the simulation pauses. Invalid expressions "
+            "show their reason.")
         if expr not in self._watch:
             self._watch.append(expr)
         self.watch_edit.clear()
@@ -431,7 +451,9 @@ class BreakpointsPanel(QWidget):
     def _sync_scope_widgets(self) -> None:
         mode = str(self.scope_combo.currentData() or "all")
         self.scope_target_combo.setVisible(mode == "subtree")
+        self.scope_in_label.setVisible(mode == "subtree")
         self.scope_depth_spin.setVisible(mode == "depth")
+        self.scope_depth_label.setVisible(mode == "depth")
 
     def _scope_ui_changed(self, *_args) -> None:
         self._sync_scope_widgets()
@@ -497,10 +519,20 @@ class BreakpointsPanel(QWidget):
                     item.setEnabled(True)
                     item.setToolTip(
                         f"Only elements in {current_hierarchy.label()}")
+        si = self.scope_combo.findData("subtree")
+        if si >= 0 and hasattr(model, "item"):
+            item = model.item(si)
+            if item is not None:
+                has_h = self.scope_target_combo.count() > 0
+                item.setEnabled(has_h)
+                item.setToolTip(
+                    "Choose a hierarchy subtree" if has_h
+                    else "This model has no hierarchies")
 
     def set_transport_state(self, *, can_continue: bool | None = None,
-                            pause_enabled: bool = False) -> None:
-        self._pause_enabled = bool(pause_enabled)
+                            pause_enabled: bool | None = None) -> None:
+        if pause_enabled is not None:
+            self._pause_enabled = bool(pause_enabled)
         if can_continue is not None:
             self._can_continue = bool(can_continue)
         can = bool(getattr(self, "_can_continue", False))
@@ -610,7 +642,7 @@ class BreakpointsPanel(QWidget):
             self.add_button.setFocus()
 
     @staticmethod
-    def _row_text(spec: BreakpointSpec) -> tuple[str, str]:
+    def _row_text(spec: BreakpointSpec) -> tuple[str, str]:  # noqa: C901
         name = name_label(spec)
         summary = summary_label(spec)
         extras: list[str] = []
@@ -637,6 +669,8 @@ class BreakpointsPanel(QWidget):
             summary = f"{summary} · " + " · ".join(extras)
         if name == summary:
             return name, name
+        if summary.startswith(name) and len(name) > 0:
+            return name, summary
         return name, f"{name} — {summary}"
 
     def select_breakpoint(self, bid: str) -> None:
@@ -717,7 +751,7 @@ class BreakpointsPanel(QWidget):
                 title = str(group.get("name") or "Group")
                 mode_txt = ("All must be true" if group.get("match", "all")
                             == "all" else "Any must be true")
-                text = (f"▾ {title}\nGroup — {mode_txt} · {count} "
+                text = (f"{title}\nGroup — {mode_txt} · {count} "
                         f"condition(s)")
                 gitem = QTreeWidgetItem(["", text, f"{rt.paused} / {rt.matched}"])
                 gitem.setData(0, Qt.ItemDataRole.UserRole, gid)
@@ -752,12 +786,17 @@ class BreakpointsPanel(QWidget):
                 state = (tr("enabled") if spec.enabled else tr("disabled"))
                 if is_log:
                     state = tr("logpoint") + ", " + state
-                item.setData(
-                    0, Qt.ItemDataRole.AccessibleTextRole,
-                    tr("{name}. {state}; {paused} paused, {matched} matched")
-                    .format(name=text.replace(chr(10), " — "), state=state,
-                            paused=rt.paused if not is_log else rt.logged,
-                            matched=rt.matched))
+                if is_log:
+                    acc = tr("{name}. {state}; {logged} logged, {matched} "
+                             "matched").format(
+                                 name=text.replace(chr(10), " — "), state=state,
+                                 logged=rt.logged, matched=rt.matched)
+                else:
+                    acc = tr("{name}. {state}; {paused} paused, {matched} "
+                             "matched").format(
+                                 name=text.replace(chr(10), " — "), state=state,
+                                 paused=rt.paused, matched=rt.matched)
+                item.setData(0, Qt.ItemDataRole.AccessibleTextRole, acc)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
                     0, Qt.CheckState.Checked if spec.enabled
@@ -784,6 +823,7 @@ class BreakpointsPanel(QWidget):
             self._building = False
         self.empty.setVisible(not self._specs)
         self.tree.setVisible(bool(self._specs))
+        self.note.setVisible(not self._specs)
         self.set_read_only(read_only)
         if can_continue is not None or pause_enabled is not None:
             self.set_transport_state(can_continue=can_continue,
@@ -810,6 +850,7 @@ class BreakpointsPanel(QWidget):
         self.note.setText(
             tr("Breakpoints are locked while a run is in progress.")
             if read_only else self._idle_note)
+        self.note.setVisible(read_only or not self._specs)
         self.empty.setText(
             tr("Breakpoints cannot be added while a run is in progress.")
             if read_only else self._empty_text)
@@ -828,6 +869,7 @@ class BreakpointsPanel(QWidget):
         self.show_button.setEnabled(selected)
         self.add_button.setEnabled(not read_only)
         self.duplicate_action.setEnabled(selected and not read_only)
+        self.new_group_action.setEnabled(not read_only)
         self.export_action.setEnabled(not read_only)
         self.import_action.setEnabled(not read_only)
         self.more_button.setEnabled(True)
