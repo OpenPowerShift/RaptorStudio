@@ -337,3 +337,23 @@ def test_an_any_state_event_watches_the_kickoff_failure():
     plan.seed(session, runtime)
     hits = plan.evaluate_kickoff(session, runtime)
     assert hits and hits[0].paused == 1
+
+
+def test_a_kickoff_event_can_be_checked_again_at_the_next_trial():
+    event = _Event(1, "P=0.72", EventStatus.FAILURE)
+    session = _Session(_Model(events_by_id={1: event}))
+    session.kickoff_previous_states = {("event", 1): "Armed"}
+    spec = BreakpointSpec(
+        mode=BreakpointMode.ENTERS,
+        targets=(ElementRef(ElementKind.EVENT, 1, "P=0.72", "P=0.72"),),
+        state="Failure")
+    plan = BreakpointPlan.from_specs([spec])
+    runtime = runtime_for(plan)
+    plan.seed(session, runtime)
+    assert plan.evaluate_kickoff(session, runtime)
+    assert plan.evaluate_kickoff(session, runtime) == []
+    # The run loop clears this at each trial boundary before seeding again.
+    runtime[spec.id].initial_checked = False
+    runtime[spec.id].seeded = False
+    plan.seed(session, runtime)
+    assert plan.evaluate_kickoff(session, runtime)
