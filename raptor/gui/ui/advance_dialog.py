@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
-    QLabel, QSpinBox, QVBoxLayout, QWidget,
+    QButtonGroup, QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+    QFormLayout, QLabel, QRadioButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from raptor.gui.i18n import tr
@@ -12,8 +12,9 @@ from raptor.gui.i18n import tr
 class ContinueLimitsDialog(QDialog):
     """Ask for a scheduler-entry or simulation-time bound."""
 
-    def __init__(self, parent: QWidget, *, units: str,
-                 current_time: float):
+    def __init__(self, parent: QWidget, *, units: str,  # noqa: PLR0915
+                 current_time: float, current_run: int = 1,
+                 num_runs: int = 1):
         super().__init__(parent)
         self.setWindowTitle("Continue with limits")
         self.setMinimumWidth(360)
@@ -44,9 +45,33 @@ class ContinueLimitsDialog(QDialog):
         self.time_box.toggled.connect(self.time_spin.setEnabled)
         form.addRow(self.time_box, self.time_spin)
 
+        boundary = QLabel(tr("Run boundary:"))
+        lay.addWidget(boundary)
+        self.run_stop_radio = QRadioButton(
+            tr("Stop at the end of the current run"))
+        self.run_next_radio = QRadioButton(
+            tr("Continue into the next run, then stop at its end"))
+        self.run_stop_radio.setChecked(True)
+        self._run_group = QButtonGroup(self)
+        self._run_group.addButton(self.run_stop_radio)
+        self._run_group.addButton(self.run_next_radio)
+        lay.addWidget(self.run_stop_radio)
+        lay.addWidget(self.run_next_radio)
+        if int(current_run) >= int(num_runs) or int(num_runs) <= 1:
+            self.run_next_radio.setEnabled(False)
+            self.run_next_radio.setToolTip(
+                tr("This is the last configured run; there is no next run"))
+        else:
+            self.run_next_radio.setToolTip(
+                tr("Crosses one run boundary: time limits restart in the "
+                   "next run and the advance stops at its end unless a "
+                   "breakpoint or limit stops earlier"))
+        self.run_stop_radio.setToolTip(
+            tr("A time limit applies to this run only"))
         note = QLabel(
-            "The advance stops at the first breakpoint or limit. With no "
-            "breakpoints it runs to the run end unless a limit stops it.")
+            "The advance stops at the first breakpoint or limit, or at the "
+            "chosen run boundary. Time limits apply per run and reset at a "
+            "run boundary.")
         note.setWordWrap(True)
         note.setObjectName("SectionNote")
         lay.addLayout(form)
@@ -67,3 +92,8 @@ class ContinueLimitsDialog(QDialog):
             else None
         target = self.time_spin.value() if self.time_box.isChecked() else None
         return entries, target
+
+    def cross_runs(self) -> bool:
+        """True when the user chose to cross one run boundary."""
+        return bool(self.run_next_radio.isChecked()
+                    and self.run_next_radio.isEnabled())

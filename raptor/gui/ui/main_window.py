@@ -1074,6 +1074,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._diagram_dock.view.fev_menu_requested.connect(self._on_fev_menu)
         self._diagram_dock.view.breakpoint_requested.connect(
             self._on_canvas_breakpoint_requested)
+        self._diagram_dock.view.breakpoint_submenu_builder = (  # type: ignore[attr-defined]
+            self._build_breakpoint_submenu)
         self._diagram_dock.view.element_created.connect(
             lambda kind, _oid: self._refresh_goto_combo()
             if kind == "hier" else None)
@@ -1686,6 +1688,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._statusbar.showMessage(
                 f"Viewing hierarchy level: {name.name} (double-click an "
                 f"Out marker or use Up/Home to return)", 6000)
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
 
     def _sync_hier_up_action(self) -> None:
         """The ribbon's Up button is hierarchy navigation only."""

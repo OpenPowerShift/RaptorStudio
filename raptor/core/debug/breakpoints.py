@@ -1,8 +1,8 @@
-"""Structured breakpoints for the first debugger phase.
+"""Breakpoint definitions, compiled plans and evaluation.
 
-Phase 1a deliberately uses a small structured model rather than arbitrary
-expressions. The GUI simple builder edits these specs; phase 1b adds the
-expression writer and link/hierarchy attributes.
+Phase 1a's structured modes remain as a legacy path for old files and tests;
+new breakpoints carry a compiled expression plus an optional readable summary.
+The plan is immutable and Qt-free; evaluation never mutates the model.
 """
 from __future__ import annotations
 
@@ -11,7 +11,25 @@ from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
-from raptor.core.debug.refs import ElementKind, ElementRef, canonical_state
+from raptor.core.debug.context import (
+    DebugContext,
+    parse_log_template,
+    render_log_template,
+)
+from raptor.core.debug.expr import (
+    CompiledExpression,
+    ExpressionError,
+    compile_expression,
+    compile_value_expression,
+)
+from raptor.core.debug.refs import (
+    ElementKind,
+    ElementRef,
+    StateValue,
+    canonical_state,
+    snapshot_states,
+    state_value_of,
+)
 
 
 class BreakpointMode(StrEnum):
@@ -36,14 +54,33 @@ class BreakpointSpec:
     id: str = field(default_factory=lambda: uuid4().hex)
     name: str = ""
     enabled: bool = True
+    # Legacy structured condition fields (phase 1a files and simple tests).
     mode: BreakpointMode = BreakpointMode.ENTERS
     targets: tuple[ElementRef, ...] = ()
     state: str = ""
     states: tuple[str, ...] = ()
     ignore_first: int = 0
-    issue: str = ""                 # transient: missing/replaced ref, not saved
+    # Expression-backed condition and debugger policy.
+    expression: str = ""
+    compiled: CompiledExpression | None = field(
+        default=None, compare=False, repr=False)
+    source_mode: str = "simple"        # simple | advanced
+    action: str = "pause"              # pause | log
+    message: str = ""
+    fire_on: str = "rising_edge"       # rising_edge | level
+    run_from: int | None = None
+    run_to: int | None = None
+    every_n: int = 1
+    timing: str = "entry"              # entry | instant
+    group_id: str = ""
+    # Transient state, never saved.
+    issue: str = ""
     missing_keys: set[tuple[str, int]] = field(
         default_factory=set, compare=False, repr=False)
+    _log_parts: list[tuple[str, Any]] = field(
+        default_factory=list, compare=False, repr=False)
+    stored_ast: Any = field(default=None, compare=False, repr=False)
+    stored_refs: Any = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.mode, BreakpointMode):
@@ -55,13 +92,29 @@ class BreakpointSpec:
         elif self.state:
             self.states = (self.state,)
 
+    @property
+    def computed(self) -> bool:
+        return self.compiled is not None or bool(self.expression)
+
     def effective_states(self) -> tuple[str, ...]:
-        """All states this condition accepts; `state` is the first."""
         if self.states:
             return self.states
         return (self.state,) if self.state else ()
 
+    def in_run(self, run: int) -> bool:
+        if self.run_from is not None and run < self.run_from:
+            return False
+        return not (self.run_to is not None and run > self.run_to)
+
+    def element_refs(self) -> tuple[ElementRef, ...]:
+        """Element refs used by this condition (expression or legacy)."""
+        if self.compiled is not None:
+            return self.compiled.targets()
+        return tuple(self.targets)
+
     def summary(self) -> str:
+        if self.computed and self.expression.strip():
+            return self.expression.strip()
         if not self.targets:
             return "no element"
         names = ", ".join(t.label() for t in self.targets[:3])
@@ -83,6 +136,8 @@ class BreakpointSpec:
     def default_name(self) -> str:
         if self.name.strip():
             return self.name.strip()
+        if self.computed and self.expression.strip():
+            return self.expression.strip()
         if self.targets:
             base = self.targets[0].label()
             if len(self.targets) > 1:
@@ -104,9 +159,11 @@ class BreakpointSpec:
 class BreakpointRuntime:
     matched: int = 0
     paused: int = 0
+    logged: int = 0
     last_true: bool = False
     seeded: bool = False
     initial_checked: bool = False
+    instant_prev: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -127,97 +184,518 @@ class BreakpointHit:
 
 
 @dataclass(frozen=True)
+class LogRecord:
+    id: str
+    name: str
+    message: str
+    time: float
+    run: int
+    matched: int
+    line: str = ""
+
+
+@dataclass(frozen=True)
+class GroupSpec:
+    """A named AND/OR combination of member conditions (Phase 3)."""
+
+    id: str
+    name: str = ""
+    enabled: bool = True
+    match: str = "all"          # all | any
+    fire_on: str = "rising_edge"
+    run_from: int | None = None
+    run_to: int | None = None
+    ignore_first: int = 0
+    every_n: int = 1
+    timing: str = "entry"
+    members: tuple[BreakpointSpec, ...] = ()
+
+    @property
+    def title(self) -> str:
+        return self.name.strip() or "Group"
+
+    def in_run(self, run: int) -> bool:
+        if self.run_from is not None and run < self.run_from:
+            return False
+        return not (self.run_to is not None and run > self.run_to)
+
+
+def group_spec_from_dict(raw: dict, members: tuple[BreakpointSpec, ...]
+                         ) -> GroupSpec:
+    def _io(v):
+        if v is None or v == "":
+            return None
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return None
+    match = str(raw.get("match") or "all")
+    if match not in ("all", "any"):
+        match = "all"
+    fire = str(raw.get("fire_on") or "rising_edge")
+    if fire not in ("rising_edge", "level"):
+        fire = "rising_edge"
+    timing = str(raw.get("timing") or "entry")
+    if timing not in ("entry", "instant"):
+        timing = "entry"
+    return GroupSpec(
+        id=str(raw.get("id") or ""), name=str(raw.get("name") or ""),
+        enabled=bool(raw.get("enabled", True)), match=match,
+        fire_on=fire, run_from=_io(raw.get("run_from")),
+        run_to=_io(raw.get("run_to")),
+        ignore_first=max(0, int(raw.get("ignore_first", 0) or 0)),
+        every_n=max(1, int(raw.get("every_n", 1) or 1)),
+        timing=timing, members=members)
+
+
+def compile_spec_expression(spec: BreakpointSpec, index: Any, *,
+                            capacity_analysis: bool | None = None
+                            ) -> CompiledExpression:
+    """Compile ``spec.expression`` against ``index``; raises ExpressionError."""
+    compiled = compile_expression(
+        spec.expression, index, capacity_analysis=capacity_analysis)
+    spec.compiled = compiled
+    spec.expression = compiled.source
+    spec.issue = ""
+    return compiled
+
+
+def compile_spec_log_parts(spec: BreakpointSpec, index: Any, *,
+                           capacity_analysis: bool | None = None) -> None:
+    """Validate and compile {...} placeholders in a logpoint message."""
+    if spec.action != "log":
+        spec._log_parts = []
+        return
+    text = spec.message or ""
+    if not text.strip():
+        raise ValueError("enter a log message")
+    try:
+        raw_parts = parse_log_template(text)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from None
+    parts: list[tuple[str, Any]] = []
+    for kind, payload in raw_parts:
+        if kind == "text":
+            parts.append((kind, payload))
+        else:
+            try:
+                parts.append((kind, compile_value_expression(
+                    payload, index, capacity_analysis=capacity_analysis)))
+            except ExpressionError as exc:
+                # Express the error in the template's own coordinates.
+                idx = text.find(payload)
+                raise ExpressionError(
+                    f"log message placeholder: {exc.message}",
+                    max(0, idx + exc.pos), max(0, idx + exc.end)) from None
+    spec._log_parts = parts
+
+
+@dataclass(frozen=True)
 class BreakpointPlan:
     specs: tuple[BreakpointSpec, ...] = ()
+    #: IDs allowed to pause/log (dock-wide scope filter); None = all.
+    allowed_ids: frozenset[str] | None = None
+    groups: tuple[GroupSpec, ...] = ()
 
     @classmethod
-    def from_specs(cls, specs: Any) -> BreakpointPlan:
+    def from_specs(cls, specs: Any, *,
+                   allowed_ids: frozenset[str] | None = None,
+                   groups: list[dict] | None = None
+                   ) -> BreakpointPlan:
         clean = [cleaned_spec(s) for s in specs]
-        return cls(tuple(
-            s for s in clean
-            if s.enabled and s.targets and validate_spec(s) is None))
+        active = [s for s in clean
+                  if s.enabled and validate_spec(s) is None
+                  and (s.targets or s.computed)]
+        group_specs: list[GroupSpec] = []
+        for raw in groups or []:
+            if not isinstance(raw, dict):
+                continue
+            gid = str(raw.get("id") or "")
+            if not gid:
+                continue
+            members = tuple(
+                s for s in active
+                if s.group_id == gid and s.compiled is not None)
+            group_specs.append(group_spec_from_dict(raw, members))
+        return cls(tuple(active), allowed_ids, tuple(group_specs))
+
+    def scoped(self, allowed_ids: frozenset[str] | None) -> BreakpointPlan:
+        return BreakpointPlan(self.specs, allowed_ids, self.groups)
+
+    @property
+    def grouped_ids(self) -> frozenset[str]:
+        return frozenset(s.id for s in self.specs if s.group_id)
+
+    def group_allowed(self, group: GroupSpec) -> bool:
+        if self.allowed_ids is None:
+            return True
+        return bool(group.members) and all(
+            m.id in self.allowed_ids for m in group.members)
+
+    def _standalone(self):
+        grouped = self.grouped_ids
+        return [s for s in self.specs if s.id not in grouped]
+
+    def is_allowed(self, spec: BreakpointSpec) -> bool:
+        return self.allowed_ids is None or spec.id in self.allowed_ids
+
+    @property
+    def entry_specs(self) -> tuple[BreakpointSpec, ...]:
+        return tuple(s for s in self._standalone() if s.timing != "instant")
+
+    @property
+    def instant_specs(self) -> tuple[BreakpointSpec, ...]:
+        return tuple(s for s in self._standalone() if s.timing == "instant")
+
+    @property
+    def has_instant(self) -> bool:
+        if any(s.timing == "instant" for s in self._standalone()
+               if s.compiled is not None):
+            return True
+        return any(g.enabled and g.members and g.timing == "instant"
+                   for g in self.groups)
+
+    def _eval_group(self, group: GroupSpec, ctx: Any):
+        from raptor.core.debug.expr import evaluate_expression
+        vals = []
+        for member in group.members:
+            if member.compiled is None:
+                continue
+            try:
+                vals.append(bool(evaluate_expression(member.compiled, ctx)))
+            except Exception:
+                vals.append(False)
+        if not vals:
+            return None
+        return all(vals) if group.match == "all" else any(vals)
+
+    def _group_hit(self, group: GroupSpec, rt: BreakpointRuntime) -> BreakpointHit:
+        names = ", ".join(m.default_name() for m in group.members[:3])
+        summary = (("all" if group.match == "all" else "any") +
+                   f" of {len(group.members)}: {names}")
+        return BreakpointHit(group.id, group.title, rt.matched, rt.paused,
+                             summary)
 
     def targets(self) -> tuple[ElementRef, ...]:
         seen: dict[tuple[str, int], ElementRef] = {}
         for spec in self.specs:
-            for ref in spec.targets:
+            for ref in spec.element_refs():
                 seen.setdefault(ref.key, ref)
         return tuple(seen.values())
 
-    def seed(self, session: Any, runtime: dict[str, BreakpointRuntime]) -> None:
-        """Seed level conditions without firing (rising-edge semantics).
+    # -- seeding / run boundaries --------------------------------------
+    def seed(self, session: Any, runtime: dict[str, BreakpointRuntime]) -> None:  # noqa: C901, PLR0912
+        """Seed conditions without firing (rising-edge semantics).
 
-        Specs already in `runtime` keep their counters and edge state, so
-        calling this after the user adds a breakpoint mid-session seeds
-        only the new one and does not reset ignore-first."""
+        Specs already seeded keep their counters/edge state."""
+        refs = self.targets()
+        current = snapshot_states(session, refs)
         pre_kickoff = getattr(session, "kickoff_previous_states", None) or {}
-        prev = {
-            ref.key: (pre_kickoff.get(ref.key)
-                      if ref.kind is ElementKind.EVENT
-                      and ref.key in pre_kickoff
-                      else _state(session, ref))
-            for ref in self.targets()
-        }
-        for spec in self.specs:
+        # Legacy seed map: pre-kickoff events, current everything else.
+        legacy_prev = {}
+        for ref in refs:
+            if ref.kind is ElementKind.EVENT and ref.key in pre_kickoff:
+                legacy_prev[ref.key] = pre_kickoff[ref.key]
+            else:
+                value = current.get(ref.key)
+                legacy_prev[ref.key] = None if value is None else str(value)
+        # Seed context for expression specs: pre-kickoff event states are
+        # "Armed" so an event that resolves during kickoff produces an edge.
+        seed_current = dict(current)
+        for ref in refs:
+            if ref.kind is ElementKind.EVENT and ref.key in pre_kickoff:
+                seed_current[ref.key] = (
+                    StateValue(str(pre_kickoff[ref.key]), ref.kind)
+                    if current.get(ref.key) is not None else None)
+        seed_ctx = DebugContext(session, previous=seed_current,
+                                current=seed_current)
+        for spec in self._standalone():
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
             if rt.seeded:
                 continue
+            if spec.compiled is not None:
+                try:
+                    from raptor.core.debug.expr import evaluate_expression
+                    rt.last_true = bool(evaluate_expression(
+                        spec.compiled, seed_ctx))
+                except Exception:
+                    rt.last_true = False
+                if spec.timing == "instant":
+                    rt.instant_prev = dict(current)
+                rt.seeded = True
+                continue
+            # Legacy structured specs: only state-condition modes seed.
             if spec.mode in (BreakpointMode.ANY_STATE,
                              BreakpointMode.ALL_STATE):
-                rt.last_true = self._state_condition(spec, prev, session)
+                rt.last_true = self._state_condition(
+                    spec, legacy_prev, session)
+            rt.seeded = True
+        for group in self.groups:
+            if not group.enabled or not group.members:
+                continue
+            rt = runtime.setdefault(group.id, BreakpointRuntime())
+            if rt.seeded:
+                continue
+            value = self._eval_group(group, seed_ctx)
+            rt.last_true = bool(value)
+            if group.timing == "instant":
+                rt.instant_prev = dict(current)
             rt.seeded = True
 
-    def evaluate_kickoff(self, session: Any,
-                         runtime: dict[str, BreakpointRuntime]
-                         ) -> list[BreakpointHit]:
-        """Fire on an event that resolved at t = 0 during kickoff.
+    def begin_run(self, session: Any,
+                  runtime: dict[str, BreakpointRuntime]) -> None:
+        """Reset per-run evaluation state without losing rising edges.
 
-        The first advance happens after kickoff, so an event can already be
-        Success or Failure before a step is visible. Compare against the
-        event states captured immediately before kickoff, once per run."""
-        previous = getattr(session, "kickoff_previous_states", None) or {}
-        if not previous:
-            return []
-        current = {ref.key: _state(session, ref) for ref in self.targets()}
-        hits: list[BreakpointHit] = []
+        Expression specs keep last_true/counters across trials (so run == 2
+        produces an edge); legacy structured specs keep their previous
+        re-seed behaviour for kickoff events.
+        """
+        current = snapshot_states(session, self.targets())
         for spec in self.specs:
+            rt = runtime.setdefault(spec.id, BreakpointRuntime())
+            rt.initial_checked = False
+            if spec.compiled is not None:
+                if spec.timing == "instant":
+                    rt.instant_prev = dict(current)
+            else:
+                rt.seeded = False
+        for group in self.groups:
+            rt = runtime.setdefault(group.id, BreakpointRuntime())
+            rt.initial_checked = False
+            if group.timing == "instant":
+                rt.instant_prev = dict(current)
+        self.seed(session, runtime)
+
+    # -- kickoff -------------------------------------------------------
+    def evaluate_kickoff(  # noqa: C901, PLR0912, PLR0915
+            self, session: Any, runtime: dict[str, BreakpointRuntime],
+            *, log_out: list[LogRecord] | None = None) -> list[BreakpointHit]:
+        """Evaluate conditions changed by kickoff (events at t = 0)."""
+        pre_kickoff = getattr(session, "kickoff_previous_states", None) or {}
+        if not pre_kickoff:
+            return []
+        refs = self.targets()
+        current = snapshot_states(session, refs)
+        previous = dict(current)
+        for ref in refs:
+            if ref.kind is ElementKind.EVENT and ref.key in pre_kickoff:
+                value = current.get(ref.key)
+                if value is not None:
+                    previous[ref.key] = StateValue(
+                        str(pre_kickoff[ref.key]), ref.kind)
+        ctx = DebugContext(session, previous=previous, current=current)
+        before_ctx = DebugContext(session, previous=previous,
+                                  current=previous)
+        hits: list[BreakpointHit] = []
+        run = getattr(session, "run_index", 0) + 1
+        grouped = self.grouped_ids
+        for spec in self.specs:
+            if spec.id in grouped:
+                continue
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
             if rt.initial_checked:
                 continue
             rt.initial_checked = True
+            if spec.compiled is not None:
+                if not any(ref.kind is ElementKind.EVENT
+                           for ref in spec.element_refs()):
+                    continue
+                from raptor.core.debug.expr import evaluate_expression
+                try:
+                    now = bool(evaluate_expression(spec.compiled, ctx))
+                    before = bool(evaluate_expression(spec.compiled,
+                                                      before_ctx))
+                except Exception:
+                    continue
+                rt.last_true = now
+                matched = now and (spec.fire_on == "level" or not before)
+                if spec.timing == "instant":
+                    rt.instant_prev = dict(current)
+                if not matched:
+                    continue
+                if not self.is_allowed(spec) or not spec.in_run(run):
+                    continue
+                rt.matched += 1
+                if not _should_emit(rt, spec):
+                    continue
+                if spec.action == "log":
+                    record = _emit_log(session, spec, ctx, rt, run, log_out)
+                    if record is not None:
+                        pass
+                else:
+                    rt.paused += 1
+                    hits.append(_build_expression_hit(
+                        spec, rt, session, previous, current))
+                continue
+            # Legacy kickoff handling (events only).
+            if spec.mode not in (BreakpointMode.ENTERS,
+                                 BreakpointMode.ANY_CHANGES,
+                                 BreakpointMode.ANY_ENTERS,
+                                 BreakpointMode.ANY_STATE,
+                                 BreakpointMode.ALL_STATE):
+                continue
             if not spec.targets or any(
-                    ref.kind is not ElementKind.EVENT
-                    for ref in spec.targets):
+                    ref.kind is not ElementKind.EVENT for ref in spec.targets):
                 continue
-            keys = [ref.key for ref in spec.targets]
-            if any(key not in current for key in keys):
-                continue
-            prior = {key: previous.get(key) for key in keys}
-            matches = self._matched(spec, rt, prior, current, session)
+            legacy_prev = {
+                ref.key: (previous.get(ref.key)
+                          if previous.get(ref.key) is not None else None)
+                for ref in spec.targets}
+            legacy_cur = {
+                ref.key: (None if current.get(ref.key) is None
+                          else str(current.get(ref.key)))
+                for ref in spec.targets}
+            matches = self._matched(
+                spec, rt, {k: None if v is None else str(v)
+                           for k, v in legacy_prev.items()},
+                legacy_cur, session)
             if not matches:
                 continue
+            if not self.is_allowed(spec) or not spec.in_run(run):
+                continue
             rt.matched += 1
-            if rt.matched > spec.ignore_first:
-                rt.paused += 1
-                hits.append(BreakpointHit(
-                    spec.id, spec.default_name(), rt.matched, rt.paused,
-                    spec.summary(), tuple(matches)))
+            if not _should_emit(rt, spec):
+                continue
+            if spec.action == "log":
+                _emit_log(session, spec, ctx, rt, run, log_out)
+                continue
+            rt.paused += 1
+            hits.append(BreakpointHit(
+                spec.id, spec.default_name(), rt.matched, rt.paused,
+                spec.summary(), tuple(matches)))
+        # Phase 3 AND/OR groups at kickoff.
+        for group in self.groups:
+            if not group.enabled or not group.members:
+                continue
+            rt = runtime.setdefault(group.id, BreakpointRuntime())
+            if rt.initial_checked:
+                continue
+            rt.initial_checked = True
+            if not any(ref.kind is ElementKind.EVENT
+                       for m in group.members for ref in m.element_refs()):
+                continue
+            now = self._eval_group(group, ctx)
+            before = self._eval_group(group, before_ctx)
+            if now is None:
+                continue
+            rt.last_true = bool(now)
+            if group.timing == "instant":
+                rt.instant_prev = dict(current)
+            matched = bool(now) and (group.fire_on == "level"
+                                     or not bool(before))
+            if not matched or not self.group_allowed(group) \
+                    or not group.in_run(run):
+                continue
+            rt.matched += 1
+            if not _should_emit_policy(rt, group.ignore_first, group.every_n):
+                continue
+            rt.paused += 1
+            hits.append(self._group_hit(group, rt))
         return hits
 
-    def evaluate(self, session: Any, previous: dict, current: dict,
-                 runtime: dict[str, BreakpointRuntime]) -> list[BreakpointHit]:
+    # -- regular evaluation --------------------------------------------
+    def evaluate(  # noqa: C901, PLR0912, PLR0915
+            self, session: Any, previous: dict, current: dict,
+            runtime: dict[str, BreakpointRuntime], *,
+            timing: str = "entry",
+            log_out: list[LogRecord] | None = None) -> list[BreakpointHit]:
         hits: list[BreakpointHit] = []
+        ctx: DebugContext | None = None
+        run = getattr(session, "run_index", 0) + 1
+        grouped = self.grouped_ids
         for spec in self.specs:
+            if spec.id in grouped:
+                continue
+            if spec.compiled is not None and spec.timing != timing:
+                continue
+            if spec.compiled is None and timing != "entry":
+                continue
             rt = runtime.setdefault(spec.id, BreakpointRuntime())
+            if spec.compiled is not None:
+                if ctx is None:
+                    ctx = DebugContext(session, previous=previous,
+                                       current=current)
+                prev_map = previous
+                cur_map = current
+                if timing == "instant":
+                    if rt.instant_prev is None:
+                        rt.instant_prev = dict(previous or {})
+                    prev_map = rt.instant_prev
+                eval_ctx = DebugContext(session, previous=prev_map,
+                                        current=cur_map)
+                from raptor.core.debug.expr import evaluate_expression
+                try:
+                    now = bool(evaluate_expression(spec.compiled, eval_ctx))
+                except Exception:
+                    if timing == "instant":
+                        rt.instant_prev = dict(current or {})
+                    continue
+                edge = now and (spec.fire_on == "level" or not rt.last_true)
+                rt.last_true = now
+                if timing == "instant":
+                    rt.instant_prev = dict(current or {})
+                if not edge:
+                    continue
+                if not self.is_allowed(spec) or not spec.in_run(run):
+                    continue
+                rt.matched += 1
+                if not _should_emit(rt, spec):
+                    continue
+                if spec.action == "log":
+                    _emit_log(session, spec, eval_ctx, rt, run, log_out)
+                    continue
+                rt.paused += 1
+                hits.append(_build_expression_hit(
+                    spec, rt, session, prev_map, cur_map))
+                continue
+            # Legacy structured evaluation.
             matches = self._matched(spec, rt, previous, current, session)
             if not matches:
                 continue
+            if not self.is_allowed(spec) or not spec.in_run(run):
+                continue
             rt.matched += 1
-            if rt.matched > spec.ignore_first:
-                rt.paused += 1
-                hits.append(BreakpointHit(
-                    spec.id, spec.default_name(), rt.matched, rt.paused,
-                    spec.summary(), tuple(matches)))
+            if not _should_emit(rt, spec):
+                continue
+            if spec.action == "log":
+                if ctx is None:
+                    ctx = DebugContext(session, previous=previous,
+                                       current=current)
+                _emit_log(session, spec, ctx, rt, run, log_out)
+                continue
+            rt.paused += 1
+            hits.append(BreakpointHit(
+                spec.id, spec.default_name(), rt.matched, rt.paused,
+                spec.summary(), tuple(matches)))
+        # Phase 3 groups: all/any member conditions at this point.
+        for group in self.groups:
+            if not group.enabled or not group.members \
+                    or group.timing != timing:
+                continue
+            rt = runtime.setdefault(group.id, BreakpointRuntime())
+            prev_map = previous
+            if timing == "instant":
+                if rt.instant_prev is None:
+                    rt.instant_prev = dict(previous or {})
+                prev_map = rt.instant_prev
+            eval_ctx = DebugContext(session, previous=prev_map,
+                                    current=current)
+            now = self._eval_group(group, eval_ctx)
+            if timing == "instant":
+                rt.instant_prev = dict(current or {})
+            if now is None:
+                continue
+            edge = bool(now) and (group.fire_on == "level"
+                                  or not rt.last_true)
+            rt.last_true = bool(now)
+            if not edge or not self.group_allowed(group) \
+                    or not group.in_run(run):
+                continue
+            rt.matched += 1
+            if not _should_emit_policy(rt, group.ignore_first, group.every_n):
+                continue
+            rt.paused += 1
+            hits.append(self._group_hit(group, rt))
         return hits
 
     def _matched(self, spec: BreakpointSpec, rt: BreakpointRuntime,
@@ -270,9 +748,6 @@ class BreakpointPlan:
                 if value in ("Repairing", "RepHold"):
                     return True
                 if value == "Done":
-                    # Done is a failure only when the block stopped working
-                    # without repair or spare; the End_sim closing flush is
-                    # not a failure (and may leave an older comment behind).
                     comments = getattr(session, "transition_comments", {}) \
                         if session is not None else {}
                     return comments.get(ref.id) in ("No_repair",
@@ -295,20 +770,115 @@ class BreakpointPlan:
         return False
 
 
+def _should_emit_policy(rt: BreakpointRuntime, ignore_first: int,
+                        every_n: int) -> bool:
+    if rt.matched <= max(0, int(ignore_first)):
+        return False
+    every = max(1, int(every_n))
+    return not (every > 1
+                and (rt.matched - int(ignore_first)) % every != 0)
+
+
+def _should_emit(rt: BreakpointRuntime, spec: BreakpointSpec) -> bool:
+    return _should_emit_policy(rt, spec.ignore_first, spec.every_n)
+
+
+def _state_str(value: Any) -> str | None:
+    if value is None:
+        return None
+    return str(value)
+
+
+def _build_expression_hit(spec: BreakpointSpec, rt: BreakpointRuntime,
+                          session: Any, previous: dict,
+                          current: dict) -> BreakpointHit:
+    matches: list[BreakpointMatch] = []
+    for ref in spec.element_refs():
+        prev = previous.get(ref.key) if previous else None
+        cur = current.get(ref.key) if current else None
+        prev_s = _state_str(prev)
+        cur_s = _state_str(cur)
+        if prev_s != cur_s:
+            matches.append(BreakpointMatch(ref, prev_s, cur_s))
+    return BreakpointHit(spec.id, spec.default_name(), rt.matched,
+                         rt.paused, spec.summary(), tuple(matches))
+
+
+def _emit_log(session: Any, spec: BreakpointSpec, ctx: DebugContext,
+              rt: BreakpointRuntime, run: int,
+              log_out: list[LogRecord] | None) -> LogRecord | None:
+    try:
+        if getattr(spec, "_log_parts", None):
+            text = render_log_template(spec._log_parts, ctx)
+        else:
+            text = spec.message or spec.default_name()
+    except Exception:
+        text = spec.message or spec.default_name()
+    rt.logged += 1
+    name = spec.default_name()
+    line = ""
+    logs = getattr(session, "logs", None)
+    if logs is not None:
+        try:
+            clean_name = " ".join(str(name).split())
+            clean_text = " ".join(str(text).split())
+            line = f"{float(getattr(session, 'time', 0.0)):.6f}\tLogpoint" \
+                   f"\t{clean_name}\tLogpoint\t{clean_text}"
+            logs.append(line)
+        except Exception:
+            line = ""
+    record = LogRecord(spec.id, name, text,
+                       float(getattr(session, "time", 0.0)), run,
+                       rt.matched, line)
+    if log_out is not None:
+        log_out.append(record)
+    return record
+
+
 def _state(session: Any, ref: ElementRef) -> str | None:
-    # Local import avoids a cycle at module import time.
-    from raptor.core.debug.refs import state_of
-    return state_of(session, ref)
+    value = state_value_of(session, ref)
+    return None if value is None else str(value)
 
 
 def runtime_for(plan: BreakpointPlan) -> dict[str, BreakpointRuntime]:
-    return {spec.id: BreakpointRuntime() for spec in plan.specs}
+    out = {spec.id: BreakpointRuntime() for spec in plan.specs}
+    for group in plan.groups:
+        out.setdefault(group.id, BreakpointRuntime())
+    return out
 
 
-def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901
+def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901, PLR0912
     """Return a human-readable validation error, or None."""
     if spec.issue:
         return spec.issue
+    if spec.computed:
+        if spec.compiled is None:
+            return "condition is not compiled"
+        if spec.action not in ("pause", "log"):
+            return "unknown breakpoint action"
+        if spec.action == "log":
+            if not str(spec.message or "").strip():
+                return "enter a log message"
+            try:
+                parse_log_template(spec.message)
+            except ValueError as exc:
+                return str(exc)
+        if spec.fire_on not in ("rising_edge", "level"):
+            return "unknown firing mode"
+        if spec.timing not in ("entry", "instant"):
+            return "unknown check timing"
+        if spec.ignore_first < 0:
+            return "ignore-first cannot be negative"
+        if int(spec.every_n) < 1:
+            return "every-N must be at least 1"
+        if spec.run_from is not None and int(spec.run_from) < 1:
+            return "run scope must start at run 1 or later"
+        if spec.run_to is not None and int(spec.run_to) < 1:
+            return "run scope must end at run 1 or later"
+        if spec.run_from is not None and spec.run_to is not None \
+                and int(spec.run_from) > int(spec.run_to):
+            return "run scope start cannot be after its end"
+        return None
     if not spec.targets:
         return "choose at least one element"
     if spec.mode is BreakpointMode.ENTERS and len(spec.targets) != 1:
@@ -330,6 +900,8 @@ def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901
             return "a state condition needs one element kind"
     if spec.ignore_first < 0:
         return "ignore-first cannot be negative"
+    if int(spec.every_n) < 1:
+        return "every-N must be at least 1"
     return None
 
 
@@ -350,4 +922,15 @@ def cleaned_spec(spec: BreakpointSpec) -> BreakpointSpec:
         id=spec.id, name=spec.name.strip(), enabled=spec.enabled,
         mode=spec.mode, targets=targets, state=state,
         states=tuple(states),
-        ignore_first=max(0, int(spec.ignore_first)), issue=spec.issue)
+        ignore_first=max(0, int(spec.ignore_first)), issue=spec.issue,
+        expression=str(spec.expression or ""),
+        compiled=spec.compiled, source_mode=spec.source_mode,
+        action=spec.action, message=str(spec.message or ""),
+        fire_on=spec.fire_on,
+        run_from=spec.run_from, run_to=spec.run_to,
+        every_n=max(1, int(spec.every_n)), timing=spec.timing,
+        group_id=spec.group_id,
+        missing_keys=set(spec.missing_keys),
+        _log_parts=list(getattr(spec, "_log_parts", []) or []),
+        stored_ast=getattr(spec, "stored_ast", None),
+        stored_refs=getattr(spec, "stored_refs", None))

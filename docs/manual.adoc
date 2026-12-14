@@ -1683,7 +1683,17 @@ Event**, plus the **More Steps** menu for the less common ways to advance
 breakpoint definitions — are in the Debug tab's **Step Settings** group:
 **Multi-step events**, **Run to** (in the model's display unit, for example
 *Run to (hours)*) and the **Breakpoints…** button, which opens the
-Breakpoints dock. The More Steps items name the values they will use, for
+Breakpoints dock. The dock also has small Continue, Pause, Step and Next Time
+transport buttons, a dock-wide stop *Scope*, and a *Watch* tab for expressions
+evaluated at the paused position. The breakpoint editor offers *Simple*
+presets and an *Advanced* token-aware expression editor with completion,
+`?` options, an embedded Builder and Expression help (F1); conditions can use
+readable forms such as `entered(block("Pump_A"), "Repairing")`,
+`system.color == "Red"`, `hier("Line_A").out.status == "Bad"`,
+`resource("Crew").waiting > 0` and `capacity.lost > 0`. Logpoints write
+messages to the Live Log and Results without pausing; the Live Log and Results
+Event Log have a type filter for them. Right-click an element for
+*Breakpoints ▸* actions, including *Pause when this changes…*. The More Steps items name the values they will use, for
 example *Multi (10 events)…* and *Run to 100 hours…*.
 
 Select **Step** to start an interactive single run: the first selection

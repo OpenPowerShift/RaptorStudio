@@ -16,7 +16,9 @@ from PySide6.QtWidgets import (
 
 from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.engine.step_session import StepSession
-from raptor.core.debug.advance import AdvancePolicy, advance, snapshot
+from raptor.core.debug.advance import AdvancePolicy, AdvanceResult, advance
+from raptor.core.debug.context import at_instant_end
+from raptor.core.debug.refs import snapshot_states
 from raptor.core.debug.breakpoints import BreakpointPlan
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
@@ -38,6 +40,11 @@ else:
     _Base = object
 
 
+def _event_log_count(logs) -> int:
+    """Count log lines that are not synthetic Logpoint rows."""
+    return sum(1 for line in logs if "\tLogpoint\t" not in line)
+
+
 def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
                      target_time=None, until_time_changes=False,
                      should_stop=None, on_step=None):
@@ -55,6 +62,7 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
     runtime = runtime if runtime is not None else {}
     prev_statuses = {b.id: b.op_status for b in session.blocks}
     prev_lines = len(session.logs)
+    prev_visible = _event_log_count(session.logs)
     if plan is not None:
         initial = plan.evaluate_kickoff(session, runtime)
         if initial:
@@ -64,18 +72,22 @@ def _advance_session(session, *, plan=None, runtime=None, max_steps=None,
     while True:
         if should_stop is not None and should_stop():
             return "stopped", prev_statuses, prev_lines, []
-        prev_states = snapshot(session, refs)
+        prev_states = snapshot_states(session, refs)
         advanced = session.step()
         if advanced and on_step is not None:
             on_step(session)
         if not advanced:
             return "end", prev_statuses, prev_lines, []
         if plan is not None:
-            hits = plan.evaluate(session, prev_states,
-                                 snapshot(session, refs), runtime)
+            current = snapshot_states(session, refs)
+            hits = plan.evaluate(session, prev_states, current, runtime,
+                                 timing="entry")
+            if plan.has_instant and at_instant_end(session):
+                hits += plan.evaluate(session, prev_states, current,
+                                      runtime, timing="instant")
             if hits:
                 return "breakpoint", prev_statuses, prev_lines, hits
-        if advanced and len(session.logs) == prev_lines \
+        if advanced and _event_log_count(session.logs) == prev_visible \
                 and target_time is None and max_steps is None:
             # A silent calendar wake does not pause a Next Time/Continue
             # advance, but the breakpoint check above already had its say.
@@ -454,7 +466,7 @@ class StepMixin(_Base):
         parsed: list[tuple[int, list[str]]] = []
         for offset, line in enumerate(new_lines):
             parts = [p.strip() for p in line.split("\t")]
-            if len(parts) >= 4:
+            if len(parts) >= 4 and parts[1] != "Logpoint":
                 parsed.append((prev_line_count + offset,
                                parts))  # time, Kind, Name, Status, [comment]
         described: tuple[int, list[str]] | None = None
@@ -554,12 +566,16 @@ class StepMixin(_Base):
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
             return
+        gate = getattr(self, "_breakpoint_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         try:
             session = self._ensure_step_session()
             if session is None:           # isolation refused; user told why
                 return
             prev = {b.id: b.op_status for b in session.blocks}
             prev_lines = len(session.logs)
+            prev_visible = _event_log_count(session.logs)
             plan = self._breakpoint_plan()
             runtime = self._seed_breakpoint_runtime(plan, session)
             initial = plan.evaluate_kickoff(session, runtime)
@@ -576,13 +592,17 @@ class StepMixin(_Base):
             # breakpoint still gets the chance to stop on one.
             hits = []
             while True:
-                prev_states = snapshot(session, plan.targets())
+                prev_states = snapshot_states(session, plan.targets())
                 advanced = session.step()
                 if advanced:
-                    hits = plan.evaluate(
-                        session, prev_states,
-                        snapshot(session, plan.targets()), runtime)
-                if hits or not advanced or len(session.logs) > prev_lines:
+                    current = snapshot_states(session, plan.targets())
+                    hits = plan.evaluate(session, prev_states, current,
+                                         runtime, timing="entry")
+                    if plan.has_instant and at_instant_end(session):
+                        hits += plan.evaluate(session, prev_states, current,
+                                              runtime, timing="instant")
+                if hits or not advanced or \
+                        _event_log_count(session.logs) > prev_visible:
                     break
             self._refresh_live_step_view(session)
             if not advanced:
@@ -610,6 +630,9 @@ class StepMixin(_Base):
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
             return
+        gate = getattr(self, "_breakpoint_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         try:
             session = self._ensure_step_session()
             if session is None:           # isolation refused; user told why
@@ -623,15 +646,19 @@ class StepMixin(_Base):
                 self._refresh_live_step_view(session)
                 self._show_breakpoint_stop(initial, session)
                 return
-            prev_states = snapshot(session, plan.targets())
+            prev_states = snapshot_states(session, plan.targets())
             advanced = session.step_to_change()
             self._refresh_live_step_view(session)
             if not advanced:
                 self._end_of_stepped_run(session)
                 return
             self._describe_and_focus_step(session, prev, prev_lines)
-            hits = plan.evaluate(session, prev_states,
-                                 snapshot(session, plan.targets()), runtime)
+            current = snapshot_states(session, plan.targets())
+            hits = plan.evaluate(session, prev_states, current, runtime,
+                                 timing="entry")
+            if plan.has_instant and at_instant_end(session):
+                hits += plan.evaluate(session, prev_states, current, runtime,
+                                      timing="instant")
             if hits:
                 self._show_breakpoint_stop(hits, session)
         except Exception:
@@ -654,6 +681,9 @@ class StepMixin(_Base):
         if self._step_finalize_state is not None \
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
+            return False
+        gate = getattr(self, "_breakpoint_validation_gate", None)
+        if callable(gate) and not gate():
             return False
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
@@ -714,7 +744,8 @@ class StepMixin(_Base):
 
     def _on_step_continue(self, *, max_entries: int | None = None,
                           max_time: float | None = None,
-                          cross_runs: bool = False):
+                          cross_runs: bool = False,
+                          cross_one: bool = False):
         """Continue: run the stepped session at full speed until any enabled
         breakpoint, an optional time/entry limit, the run ends, or Stop is
         pressed.
@@ -725,6 +756,9 @@ class StepMixin(_Base):
         if self._rbd is None or self._step_finalize_state is not None \
                 or self._step_continue_state is not None \
                 or self._step_continue_presenting:
+            return
+        gate = getattr(self, "_breakpoint_validation_gate", None)
+        if callable(gate) and not gate():
             return
         plan = self._breakpoint_plan()
         session = self._ensure_step_session()
@@ -780,6 +814,7 @@ class StepMixin(_Base):
                 remaining = max_entries
                 total_entries = 0
                 result = None
+                boundaries = 0
                 while True:
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
@@ -791,11 +826,19 @@ class StepMixin(_Base):
                     if result.reason != "end" or not cross_runs \
                             or not session.has_next_run:
                         break
+                    if cross_one and boundaries >= 1:
+                        break
                     session.jump_to_next_run_start()
-                    for runtime_item in runtime.values():
-                        runtime_item.seeded = False
-                        runtime_item.initial_checked = False
-                    plan.seed(session, runtime)
+                    boundaries += 1
+                    plan.begin_run(session, runtime)
+                    kick = plan.evaluate_kickoff(session, runtime)
+                    if kick:
+                        result = AdvanceResult(
+                            "breakpoint", hits=list(kick), runtime=runtime,
+                            time=session.time, run=session.run_index + 1,
+                            entries=total_entries, log_from=0,
+                            breakpoints_off=not plan.specs)
+                        break
                     state["prev"] = {
                         b.id: b.op_status for b in session.blocks}
                     state["prev_lines"] = len(session.logs)
@@ -856,15 +899,26 @@ class StepMixin(_Base):
             current_native, units, getattr(self._rbd, "display_unit", None))
         display_unit = getattr(self._rbd, "display_unit", None)
         from raptor.gui.ui.modality import exec_dialog
-        dlg = ContinueLimitsDialog(self, units=display_unit or units or "time",
-                                   current_time=current)
+        session = getattr(self, "_step_session", None)
+        current_run = (int(getattr(session, "run_index", 0)) + 1
+                       if session is not None else 1)
+        try:
+            num_runs = int(self._current_experiment()["trials"])
+        except Exception:
+            num_runs = 1
+        dlg = ContinueLimitsDialog(
+            self, units=display_unit or units or "time",
+            current_time=current, current_run=current_run,
+            num_runs=num_runs)
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         entries, display_target = dlg.limits()
         target = (display_to_native(display_target, units,
                                     getattr(self._rbd, "display_unit", None))
                   if display_target is not None else None)
-        self._on_step_continue(max_entries=entries, max_time=target)
+        cross = dlg.cross_runs()
+        self._on_step_continue(max_entries=entries, max_time=target,
+                               cross_runs=cross, cross_one=cross)
 
     def _step_continue_poll_tick(self):
         """Present a Continue result on the GUI thread, or refresh its clock

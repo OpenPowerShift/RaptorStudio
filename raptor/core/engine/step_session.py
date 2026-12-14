@@ -52,6 +52,8 @@ class StepSession:
         #: t = 0 during kickoff, before the debugger can observe a step.
         self.kickoff_previous_states: dict[tuple[str, int], str] = {}
         self.steps_taken = 0
+        #: Entries processed in the whole stepped session (not reset per run).
+        self.entry_count = 0
         self._capture_kickoff_states()
         self.num_runs = num_runs
         self.run_index = 0
@@ -131,6 +133,26 @@ class StepSession:
         return self._driver.cascade
 
     @property
+    def system_state(self):
+        """This run's live SystemState (color, mission, failed count)."""
+        return self._driver.cascade.system_state
+
+    @property
+    def resource_queues(self) -> dict:
+        """Live resource pool queues keyed by pool name (current run)."""
+        return self._driver._resource_queues
+
+    @property
+    def spare_queues(self) -> dict:
+        """Live spare pool queues keyed by pool name (current run)."""
+        return self._driver._spare_queues
+
+    @property
+    def capacity_state(self):
+        """Live capacity state for this run, or None when capacity is off."""
+        return self._driver.capacity_state
+
+    @property
     def blocks(self) -> list:
         return list(self._driver.all_blocks_list)
 
@@ -154,6 +176,7 @@ class StepSession:
         advanced = self._driver.step_once()
         if advanced:
             self.steps_taken += 1
+            self.entry_count += 1
         return advanced
 
     def step_to_change(self) -> bool:

@@ -47,7 +47,7 @@ class LiveLogPanel(QWidget):
     #: The row Focus Event selected for the latest step.
     _focus_row: QTreeWidgetItem | None = None
 
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None):  # noqa: PLR0915
         super().__init__(parent)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -84,6 +84,20 @@ class LiveLogPanel(QWidget):
         self.status.setWordWrap(True)
         self.status.setAccessibleName("Live log position")
         lay.addWidget(self.status)
+
+        filt = QHBoxLayout()
+        filt.setContentsMargins(0, 0, 0, 0)
+        filt.addWidget(QLabel("Show:"))
+        self.filter_combo = QComboBox()
+        self.filter_combo.addItem("All rows", "all")
+        self.filter_combo.addItem("Logpoints", "logpoints")
+        self.filter_combo.addItem("Events (no logpoints)", "events")
+        self.filter_combo.setAccessibleName("Live log row filter")
+        self.filter_combo.setToolTip(
+            "Filter the Live Log to logpoint messages or ordinary events")
+        self.filter_combo.currentIndexChanged.connect(self._on_filter_changed)
+        filt.addWidget(self.filter_combo, 1)
+        lay.addLayout(filt)
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Time", "Type", "Element", "State", "Detail"])
@@ -277,6 +291,25 @@ class LiveLogPanel(QWidget):
             return self._runs[run]
         return self._current
 
+    def _filter_mode(self) -> str:
+        combo = getattr(self, "filter_combo", None)
+        data = combo.currentData() if combo is not None else None
+        return str(data) if data is not None else "all"
+
+    def _line_matches(self, line: str) -> bool:
+        mode = self._filter_mode()
+        if mode == "all":
+            return True
+        parts = [p.strip() for p in line.split("\t")]
+        kind = parts[1].lower() if len(parts) > 1 else ""
+        if mode == "logpoints":
+            return kind == "logpoint"
+        return kind != "logpoint"
+
+    def _on_filter_changed(self, *_args) -> None:
+        self._show_run(self._shown)
+        self._update_status()
+
     def _show_run(self, run: int) -> None:
         """Rebuild the tree from the chosen run (the newest ROW_CAP rows)."""
         self._shown = run
@@ -291,13 +324,22 @@ class LiveLogPanel(QWidget):
             self._highlighted = []
             self._focus_row = None
             lines = self._lines_of(run)
-            start = max(0, len(lines) - ROW_CAP)
-            self._cut = start
-            self._fed = start
-            self._add_rows(lines[start:])
-            self._fed = len(lines)
-            if self.following:
-                self._apply_highlight(self._last_step_rows(len(lines)))
+            if self._filter_mode() == "all":
+                start = max(0, len(lines) - ROW_CAP)
+                self._cut = start
+                self._fed = start
+                self._add_rows(lines[start:])
+                self._fed = len(lines)
+                if self.following:
+                    self._apply_highlight(self._last_step_rows(len(lines)))
+            else:
+                self._cut = 0
+                self._fed = len(lines)
+                shown = [ln for ln in lines if self._line_matches(ln)]
+                shown = shown[-ROW_CAP:]
+                self._add_rows(shown)
+                if self.following:
+                    self._apply_highlight(self._last_step_rows(len(lines)))
         finally:
             self.tree.setUpdatesEnabled(True)
         if self.following:
@@ -335,7 +377,11 @@ class LiveLogPanel(QWidget):
         new = lines[self._fed:]
         if not new:
             return
-        self._add_rows(new)
+        mode = self._filter_mode()
+        visible_new = new if mode == "all" else [
+            ln for ln in new if self._line_matches(ln)]
+        if visible_new:
+            self._add_rows(visible_new)
         self._fed = len(lines)
         # Keep the tree bounded: the session still holds every line.
         extra = self.tree.topLevelItemCount() - ROW_CAP
@@ -343,7 +389,11 @@ class LiveLogPanel(QWidget):
             for _ in range(extra):
                 self.tree.takeTopLevelItem(0)
             self._cut += extra
-        self._apply_highlight(self._last_step_rows(len(lines), len(new)))
+        if mode == "all":
+            self._apply_highlight(self._last_step_rows(len(lines), len(new)))
+        elif visible_new:
+            self._apply_highlight(self._last_step_rows(
+                len(lines), len(visible_new)))
         if self._follow_latest:
             self.tree.scrollToBottom()
 

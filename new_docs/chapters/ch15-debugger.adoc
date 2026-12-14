@@ -108,7 +108,25 @@ time** are in the **More Steps** menu):
   (any failure)* condition. With a logistic delay the failure is logged earlier as
   *Repair hold*, and *Repairing* is when repair starts. Breakpoints are
   saved in the model; *Breakpoints active* turns the set off without losing
-  the definitions.
+  the definitions. The dock also has small Continue/Pause/Step/Next Time
+  buttons, a *Scope* stop filter (all levels, current hierarchy, subtree or
+  depth), and a *Watch* tab.
+* **Expressions and logpoints** — switch the editor to *Advanced* to write
+  readable conditions such as `entered(block("Pump_A"), "Repairing")`,
+  `system.color == "Red"`, `hier("Line_A").out.status == "Bad"`,
+  `resource("Crew").waiting > 0`, `spare_pool("Pumps").stock == 0` or
+  `capacity.lost > 0`. Press *?* for options at the caret, *Ctrl+Space* for
+  suggestions, click a highlighted reference/property/state to change it, or
+  open *Builder* to pick fields. *Help* or F1 opens the searchable Expression
+  help. *When matched* can write a logpoint message (using `{time}`, `{run}`
+  or `{expression}` placeholders) instead of pausing; logpoint rows appear in
+  the Live Log and Results Event Log, where the *Show*/*Type* filter can hide
+  or show them. *Check timing* can wait for the end of each simulation time
+  instant, *Runs* limits a condition to particular trials, and *Hit policy*
+  supports ignore-first-N and every-N. Right-click elements for *Breakpoints
+  ▸* actions, including *Pause when this changes…*; referenced canvas elements
+  get small breakpoint chips (toggle *Show canvas chips* in the dock menu), and
+  *Show* / *References* links jump to the element on the canvas.
 
 The same breakpoints stop **Step**, **Next Time**, **Multi** and **Run to
 time**, so a single step can stop as soon as the condition fires. A

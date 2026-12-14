@@ -1,62 +1,147 @@
-"""Breakpoints dock: list, active switch and simple CRUD for phase 1a."""
+"""Breakpoints dock: debug transport, scope, list and actions."""
 from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import QModelIndex, QSize, Qt, Signal
+from PySide6.QtCore import QMimeData, QModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QSizePolicy, QHBoxLayout, QHeaderView, QLabel,
-    QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QCheckBox, QComboBox, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QSpinBox,
+    QTabWidget, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+    QWidget,
 )
 
-from raptor.core.debug.breakpoints import BreakpointRuntime, BreakpointSpec, validate_spec
+from raptor.core.debug.breakpoints import (
+    BreakpointRuntime, BreakpointSpec, validate_spec,
+)
+from raptor.core.debug.model_index import DebugScope, ModelIndex
+from raptor.core.debug.refs import ElementKind, ElementRef
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.breakpoint_labels import name_label, summary_label
+from raptor.gui.ui.element_picker import searchable
+
+
+GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 
 
 class _BreakpointTree(QTreeWidget):
-    """The list with the keyboard shortcuts a list is expected to have."""
-
     edit_key = Signal(str)
     delete_key = Signal(str)
+    group_edit_key = Signal(str)
+    group_delete_key = Signal(str)
 
-    def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt override
+    def keyPressEvent(self, event) -> None:  # noqa: N802
         item = self.currentItem()
         bid = (str(item.data(0, Qt.ItemDataRole.UserRole))
                if item is not None else "")
+        is_group = bool(item is not None and item.data(0, GROUP_ROLE) == "group")
         if bid and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            self.edit_key.emit(bid)
+            (self.group_edit_key if is_group else self.edit_key).emit(bid)
             return
         if bid and event.key() == Qt.Key.Key_Delete:
-            self.delete_key.emit(bid)
+            (self.group_delete_key if is_group else self.delete_key).emit(bid)
             return
         super().keyPressEvent(event)
 
 
 class BreakpointsPanel(QWidget):
-    """A compact breakpoint list.
-
-    The panel is intentionally a list, not an editor: the editor dialog owns
-    the fields, so the dock fits the right-hand 340 px column.
-    """
+    """The Breakpoints dock's list, transport and scope controls."""
 
     add_requested = Signal()
     edit_requested = Signal(str)
     delete_requested = Signal(str)
+    duplicate_requested = Signal(str)
+    show_requested = Signal(str)
     toggle_requested = Signal(str, bool)
     active_changed = Signal(bool)
+    scope_requested = Signal(object)
+    transport_requested = Signal(str)
+    watch_changed = Signal(list)
+    export_requested = Signal()
+    import_requested = Signal()
+    chips_toggled = Signal(bool)
+    watch_make_breakpoint = Signal(str)
+    refs_dropped = Signal(list)
+    group_new_requested = Signal()
+    group_edit_requested = Signal(str)
+    group_toggle_requested = Signal(str, bool)
+    group_remove_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None):  # noqa: PLR0915
         super().__init__(parent)
         self._specs: list[BreakpointSpec] = []
         self._runtime: dict[str, BreakpointRuntime] = {}
         self._paused_ids: set[str] = set()
+        self._in_scope: dict[str, bool] = {}
+        self._index: ModelIndex | None = None
         self._building = False
-        lay = QVBoxLayout(self)
+        self._read_only = False
+        self._pause_enabled = False
+        self._watch: list[str] = []
+        self._watch_values: list[tuple[str, str, bool]] = []
+        self._groups: list[dict] = []
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
+        self.bp_page = QWidget()
+        lay = QVBoxLayout(self.bp_page)
         lay.setContentsMargins(SPACING["sm"], SPACING["xs"],
                                SPACING["sm"], SPACING["sm"])
+        lay.setSpacing(4)
+
+        # Contextual debug transport (same commands as the Debug ribbon).
+        transport = QHBoxLayout()
+        transport.setContentsMargins(0, 0, 0, 0)
+        transport.setSpacing(2)
+        self.transport_buttons: dict[str, QToolButton] = {}
+        for key, symbol, label, tip in (
+                ("continue", "▶", "Continue",
+                 "Continue until a breakpoint fires or the run ends"),
+                ("pause", "⏸", "Pause",
+                 "Pause Continue after the current scheduler entry"),
+                ("step", "⏭", "Step",
+                 "Advance one scheduler entry (step to the next change)"),
+                ("next_time", "⏩", "Next Time",
+                 "Advance until simulation time moves forward")):
+            btn = QToolButton()
+            btn.setText(symbol)
+            btn.setToolTip(f"{label} — {tip}")
+            btn.setAccessibleName(label)
+            btn.setAutoRaise(True)
+            btn.setFixedSize(px(28), px(26))
+            btn.clicked.connect(
+                lambda _c=False, k=key: self.transport_requested.emit(k))
+            transport.addWidget(btn)
+            self.transport_buttons[key] = btn
+        transport.addStretch(1)
+        self.more_button = QToolButton()
+        self.more_button.setText("⋯")
+        self.more_button.setToolTip("More breakpoint actions")
+        self.more_button.setAccessibleName("More breakpoint actions")
+        self.more_button.setAutoRaise(True)
+        self.more_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.more_menu = QMenu(self.more_button)
+        self.new_group_action = self.more_menu.addAction("New group…")
+        self.new_group_action.triggered.connect(self.group_new_requested)
+        self.more_menu.addSeparator()
+        self.duplicate_action = self.more_menu.addAction("Duplicate")
+        self.duplicate_action.triggered.connect(self._duplicate_selected)
+        self.more_menu.addSeparator()
+        self.export_action = self.more_menu.addAction("Export breakpoints…")
+        self.export_action.triggered.connect(self.export_requested)
+        self.import_action = self.more_menu.addAction("Import breakpoints…")
+        self.import_action.triggered.connect(self.import_requested)
+        self.chips_action = self.more_menu.addAction("Show canvas chips")
+        self.chips_action.setCheckable(True)
+        self.chips_action.setChecked(True)
+        self.chips_action.toggled.connect(self.chips_toggled)
+        self.more_button.setMenu(self.more_menu)
+        transport.addWidget(self.more_button)
+        lay.addLayout(transport)
 
         self.stop_note = QLabel("")
         self.stop_note.setObjectName("SectionNote")
@@ -71,6 +156,44 @@ class BreakpointsPanel(QWidget):
             "choices. Disabled breakpoints stay saved in the model.")
         self.active_box.toggled.connect(self._on_active)
         lay.addWidget(self.active_box)
+
+        # Dock-wide stop scope.
+        scope_row = QHBoxLayout()
+        scope_row.setContentsMargins(0, 0, 0, 0)
+        scope_label = QLabel("Scope:")
+        scope_label.setToolTip(
+            "Only breakpoints whose elements are inside this scope can "
+            "pause. The simulation still processes every event. Conditions "
+            "with only global fields (time, run, system, resources, spare "
+            "pools, phases, capacity) are not filtered.")
+        scope_row.addWidget(scope_label)
+        self.scope_combo = QComboBox()
+        self.scope_combo.setAccessibleName("Breakpoint stop scope")
+        self.scope_combo.setToolTip(scope_label.toolTip())
+        self.scope_combo.addItem("All levels", "all")
+        self.scope_combo.addItem("Current hierarchy", "current")
+        self.scope_combo.addItem("Subtree…", "subtree")
+        self.scope_combo.addItem("Depth ≤", "depth")
+        scope_row.addWidget(self.scope_combo, 1)
+        lay.addLayout(scope_row)
+        scope_extra = QHBoxLayout()
+        scope_extra.setContentsMargins(0, 0, 0, 0)
+        self.scope_target_combo = searchable(QComboBox())
+        self.scope_target_combo.setAccessibleName("Scope hierarchy")
+        self.scope_target_combo.setToolTip("Hierarchy whose subtree is in scope")
+        scope_extra.addWidget(self.scope_target_combo, 1)
+        self.scope_depth_spin = QSpinBox()
+        self.scope_depth_spin.setRange(1, 12)
+        self.scope_depth_spin.setValue(1)
+        self.scope_depth_spin.setAccessibleName("Scope depth")
+        self.scope_depth_spin.setToolTip(
+            "Home canvas = level 1; elements inside a hierarchy add one level")
+        scope_extra.addWidget(self.scope_depth_spin)
+        lay.addLayout(scope_extra)
+        self.scope_combo.currentIndexChanged.connect(self._scope_ui_changed)
+        self.scope_target_combo.currentIndexChanged.connect(
+            self._scope_ui_changed)
+        self.scope_depth_spin.valueChanged.connect(self._scope_ui_changed)
 
         self._idle_note = tr(
             "Continue, Step, Next Time, Multi and Run to time stop at any "
@@ -95,19 +218,20 @@ class BreakpointsPanel(QWidget):
             QAbstractItemView.SelectionMode.SingleSelection)
         self.tree.setAccessibleName("Breakpoints")
         self.tree.itemChanged.connect(self._on_item_changed)
-        self.tree.itemDoubleClicked.connect(
-            lambda item, col: self.edit_requested.emit(
-                str(item.data(0, Qt.ItemDataRole.UserRole)))
-            if col == 1 else None)
+        self.tree.itemDoubleClicked.connect(self._on_double_clicked)
+        self.tree.itemSelectionChanged.connect(self._sync_buttons)
+        self.tree.itemClicked.connect(self._on_item_clicked)
         self.tree.edit_key.connect(self.edit_requested)
         self.tree.delete_key.connect(self.delete_requested)
+        self.tree.group_edit_key.connect(self.group_edit_requested)
+        self.tree.group_delete_key.connect(self.group_remove_requested)
         header = self.tree.headerItem()
         if header is not None:
             header.setToolTip(0, tr("Turn this breakpoint on or off"))
             header.setToolTip(2, tr(
                 "Paused: how often this breakpoint stopped an advance. "
-                "Matched: how often its condition became true, including "
-                "ignored matches."))
+                "Logged: how often a logpoint wrote a message. Matched: how "
+                "often its condition became true, including ignored matches."))
         lay.addWidget(self.tree, 1)
 
         self._empty_text = tr(
@@ -122,7 +246,114 @@ class BreakpointsPanel(QWidget):
         lay.addWidget(self.empty, 1)
 
         lay.addLayout(self._build_buttons())
+        self.tabs.addTab(self.bp_page, "Breakpoints")
+        self._build_watch_page()
+        root.addWidget(self.tabs)
+        self.drop_hint = QLabel(
+            "Drop to create a breakpoint from the selected elements "
+            "(Ctrl+Shift drag)")
+        self.drop_hint.setObjectName("SectionNote")
+        self.drop_hint.setWordWrap(True)
+        self.drop_hint.setVisible(False)
+        root.addWidget(self.drop_hint)
+        self.setAcceptDrops(True)
+        self.tree.setAcceptDrops(False)
+        self._sync_scope_widgets()
         self._sync_buttons()
+
+    def _build_watch_page(self) -> None:
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(SPACING["sm"], SPACING["xs"],
+                               SPACING["sm"], SPACING["sm"])
+        lay.setSpacing(4)
+        self.watch_note = QLabel(
+            "Values update when the simulation pauses. Invalid expressions "
+            "show their reason.")
+        self.watch_note.setObjectName("SectionNote")
+        self.watch_note.setWordWrap(True)
+        lay.addWidget(self.watch_note)
+        self.watch_tree = QTreeWidget()
+        self.watch_tree.setHeaderLabels(["Watch expression", "Value"])
+        self.watch_tree.setRootIsDecorated(False)
+        self.watch_tree.setWordWrap(True)
+        self.watch_tree.setAlternatingRowColors(True)
+        self.watch_tree.setAccessibleName("Watch expressions")
+        self.watch_tree.itemSelectionChanged.connect(self._sync_watch_buttons)
+        lay.addWidget(self.watch_tree, 1)
+        self.watch_edit = QLineEdit()
+        self.watch_edit.setPlaceholderText(
+            'e.g. block("Pump_A").state or time >= 100')
+        self.watch_edit.setAccessibleName("New watch expression")
+        self.watch_edit.returnPressed.connect(self._add_watch)
+        lay.addWidget(self.watch_edit)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        self.watch_add_button = QPushButton("Add")
+        self.watch_remove_button = QPushButton("Remove")
+        self.watch_make_button = QPushButton("Make breakpoint…")
+        self.watch_add_button.clicked.connect(self._add_watch)
+        self.watch_remove_button.clicked.connect(self._remove_watch)
+        self.watch_make_button.clicked.connect(self._make_watch_breakpoint)
+        row.addWidget(self.watch_add_button)
+        row.addWidget(self.watch_remove_button)
+        row.addStretch(1)
+        row.addWidget(self.watch_make_button)
+        lay.addLayout(row)
+        self.tabs.addTab(page, "Watch")
+        self._render_watch()
+
+    def _render_watch(self) -> None:
+        if not hasattr(self, "watch_tree"):
+            return
+        values = {expr: (text, ok) for expr, text, ok in self._watch_values}
+        self.watch_tree.clear()
+        for expr in self._watch:
+            text, ok = values.get(expr, ("—", True))
+            item = QTreeWidgetItem([expr, text])
+            item.setData(0, Qt.ItemDataRole.UserRole, expr)
+            item.setToolTip(0, expr)
+            item.setToolTip(1, "" if ok else text)
+            if not ok:
+                item.setForeground(1, QColor(active_colour()["stop"]))
+            self.watch_tree.addTopLevelItem(item)
+        self._sync_watch_buttons()
+
+    def _sync_watch_buttons(self) -> None:
+        if not hasattr(self, "watch_add_button"):
+            return
+        ro = bool(getattr(self, "_read_only", False))
+        selected = self.watch_tree.currentItem() is not None
+        self.watch_add_button.setEnabled(not ro)
+        self.watch_edit.setEnabled(not ro)
+        self.watch_remove_button.setEnabled(selected and not ro)
+        self.watch_make_button.setEnabled(selected and not ro)
+
+    def _add_watch(self) -> None:
+        expr = self.watch_edit.text().strip()
+        if not expr:
+            return
+        if expr not in self._watch:
+            self._watch.append(expr)
+        self.watch_edit.clear()
+        self._render_watch()
+        self.watch_changed.emit(list(self._watch))
+
+    def _remove_watch(self) -> None:
+        item = self.watch_tree.currentItem()
+        if item is None:
+            return
+        expr = str(item.data(0, Qt.ItemDataRole.UserRole))
+        if expr in self._watch:
+            self._watch.remove(expr)
+        self._render_watch()
+        self.watch_changed.emit(list(self._watch))
+
+    def _make_watch_breakpoint(self) -> None:
+        item = self.watch_tree.currentItem()
+        if item is not None:
+            self.watch_make_breakpoint.emit(
+                str(item.data(0, Qt.ItemDataRole.UserRole)))
 
     def _build_buttons(self) -> QHBoxLayout:
         buttons = QHBoxLayout()
@@ -130,6 +361,9 @@ class BreakpointsPanel(QWidget):
         self.add_button = QPushButton("New…")
         self.edit_button = QPushButton("Edit…")
         self.delete_button = QPushButton("Delete")
+        self.show_button = QPushButton("Show")
+        self.show_button.setToolTip(
+            "Show the selected breakpoint's element on the canvas")
         self.add_button.setToolTip(
             "Create a breakpoint from the current canvas selection")
         self.edit_button.setToolTip("Change the selected breakpoint")
@@ -138,12 +372,150 @@ class BreakpointsPanel(QWidget):
         self.add_button.clicked.connect(self.add_requested)
         self.edit_button.clicked.connect(self._edit_selected)
         self.delete_button.clicked.connect(self._delete_selected)
+        self.show_button.clicked.connect(self._show_selected)
         buttons.addWidget(self.add_button)
         buttons.addWidget(self.edit_button)
         buttons.addWidget(self.delete_button)
+        buttons.addWidget(self.show_button)
         buttons.addStretch(1)
         return buttons
 
+    # -- selection helpers ---------------------------------------------
+    def _on_double_clicked(self, item: QTreeWidgetItem, column: int) -> None:
+        if column != 1:
+            return
+        bid = str(item.data(0, Qt.ItemDataRole.UserRole))
+        if item.data(0, GROUP_ROLE) == "group":
+            self.group_edit_requested.emit(bid)
+        else:
+            self.edit_requested.emit(bid)
+
+    def selected_group_id(self) -> str | None:
+        item = self.tree.currentItem()
+        if item is not None and item.data(0, GROUP_ROLE) == "group":
+            return str(item.data(0, Qt.ItemDataRole.UserRole))
+        return None
+
+    def _edit_selected(self) -> None:
+        gid = self.selected_group_id()
+        if gid:
+            self.group_edit_requested.emit(gid)
+            return
+        bid = self.selected_id()
+        if bid:
+            self.edit_requested.emit(bid)
+
+    def _delete_selected(self) -> None:
+        gid = self.selected_group_id()
+        if gid:
+            self.group_remove_requested.emit(gid)
+            return
+        bid = self.selected_id()
+        if bid:
+            self.delete_requested.emit(bid)
+
+    def _show_selected(self) -> None:
+        bid = self.selected_id()
+        if bid:
+            self.show_requested.emit(bid)
+
+    def _duplicate_selected(self) -> None:
+        bid = self.selected_id()
+        if bid:
+            self.duplicate_requested.emit(bid)
+
+    def _on_item_clicked(self, item: QTreeWidgetItem, column: int) -> None:
+        _ = item, column
+        # A normal click selects the row; double-click/Enter edits.
+
+    def _sync_scope_widgets(self) -> None:
+        mode = str(self.scope_combo.currentData() or "all")
+        self.scope_target_combo.setVisible(mode == "subtree")
+        self.scope_depth_spin.setVisible(mode == "depth")
+
+    def _scope_ui_changed(self, *_args) -> None:
+        self._sync_scope_widgets()
+        if self._building or self._read_only:
+            return
+        self.scope_requested.emit(self._build_scope_from_ui())
+
+    def _build_scope_from_ui(self) -> DebugScope:
+        mode = str(self.scope_combo.currentData() or "all")
+        if mode == "subtree":
+            ref = self.scope_target_combo.currentData()
+            if isinstance(ref, ElementRef):
+                return DebugScope("subtree", ref.id, ref.path, ref.name)
+            mode = "all"
+        if mode == "depth":
+            return DebugScope("depth", depth=int(self.scope_depth_spin.value()))
+        if mode == "current":
+            return DebugScope("current")
+        return DebugScope()
+
+    def _set_scope_ui(self, scope: DebugScope) -> None:
+        idx = self.scope_combo.findData(scope.mode or "all")
+        self.scope_combo.setCurrentIndex(max(0, idx))
+        if scope.mode == "subtree" and scope.hierarchy_id is not None:
+            for i in range(self.scope_target_combo.count()):
+                ref = self.scope_target_combo.itemData(i)
+                if isinstance(ref, ElementRef) and ref.id == scope.hierarchy_id:
+                    self.scope_target_combo.setCurrentIndex(i)
+                    break
+        elif scope.mode == "subtree" and scope.hierarchy_name:
+            i = self.scope_target_combo.findText(scope.hierarchy_name)
+            if i >= 0:
+                self.scope_target_combo.setCurrentIndex(i)
+        if scope.mode == "depth":
+            self.scope_depth_spin.setValue(max(1, int(scope.depth)))
+        self._sync_scope_widgets()
+
+    def set_scope_options(self, index: ModelIndex | None,
+                          current_hierarchy: ElementRef | None) -> None:
+        self._index = index
+        self.scope_target_combo.blockSignals(True)
+        self.scope_target_combo.clear()
+        max_depth = 1
+        if index is not None:
+            for ref in index.kind_refs(ElementKind.HIER):
+                self.scope_target_combo.addItem(index.label_for(ref), ref)
+            max_depth = max(
+                [int(info.get("depth", 1)) for info in index.hiers.values()]
+                or [1]) + 1
+        self.scope_target_combo.blockSignals(False)
+        self.scope_depth_spin.setMaximum(max(1, max_depth + 1))
+        model = self.scope_combo.model()
+        i = self.scope_combo.findData("current")
+        if i >= 0 and hasattr(model, "item"):
+            item = model.item(i)
+            if item is not None:
+                if current_hierarchy is None:
+                    item.setEnabled(False)
+                    item.setToolTip(
+                        "Open a hierarchy on the canvas to use Current "
+                        "hierarchy")
+                else:
+                    item.setEnabled(True)
+                    item.setToolTip(
+                        f"Only elements in {current_hierarchy.label()}")
+
+    def set_transport_state(self, *, can_continue: bool | None = None,
+                            pause_enabled: bool = False) -> None:
+        self._pause_enabled = bool(pause_enabled)
+        if can_continue is not None:
+            self._can_continue = bool(can_continue)
+        can = bool(getattr(self, "_can_continue", False))
+        running = self._read_only
+        self.transport_buttons["continue"].setEnabled(can and not running)
+        self.transport_buttons["step"].setEnabled(not running)
+        self.transport_buttons["next_time"].setEnabled(not running)
+        self.transport_buttons["pause"].setEnabled(
+            running and self._pause_enabled)
+        self.transport_buttons["continue"].setToolTip(
+            "Continue until a breakpoint fires or the run ends"
+            if can else
+            "Continue needs at least one enabled, valid breakpoint")
+
+    # -- stop report / paused highlight --------------------------------
     def show_stop(self, text: str, *, matched_ids: Any = ()) -> None:
         self.stop_note.setText(text)
         self.stop_note.setVisible(bool(text))
@@ -161,11 +533,6 @@ class BreakpointsPanel(QWidget):
         self.show_stop("")
 
     def reveal_paused(self) -> None:
-        """Bring the first matched condition into view without selecting it.
-
-        Selecting it would paint the highlight in the selection colour and
-        hide the amber pause tint.
-        """
         if not self._paused_ids:
             return
         for i in range(self.tree.topLevelItemCount()):
@@ -201,7 +568,6 @@ class BreakpointsPanel(QWidget):
         return icon
 
     def _apply_paused_highlight(self) -> None:
-        """Colour the rows the debugger just paused on."""
         colour = QColor(active_colour()["warn"])
         icon = self._pause_icon() if self._paused_ids else QIcon()
         self._building = True
@@ -238,24 +604,42 @@ class BreakpointsPanel(QWidget):
             self._building = False
 
     def focus_list(self) -> None:
-        """Put the keyboard where the panel's actions are."""
         if self.tree.topLevelItemCount():
             self.tree.setFocus()
         else:
             self.add_button.setFocus()
 
-
     @staticmethod
     def _row_text(spec: BreakpointSpec) -> tuple[str, str]:
         name = name_label(spec)
         summary = summary_label(spec)
+        extras: list[str] = []
+        if getattr(spec, "action", "pause") == "log":
+            extras.append(tr("Logpoint"))
         if spec.ignore_first:
-            summary += " · " + tr("skip first {count}").format(
-                count=spec.ignore_first)
-        return name, name if summary == name else f"{name} — {summary}"
+            extras.append(tr("skip first {count}").format(
+                count=spec.ignore_first))
+        if getattr(spec, "every_n", 1) > 1:
+            extras.append(tr("every {count}").format(count=spec.every_n))
+        if getattr(spec, "fire_on", "rising_edge") == "level":
+            extras.append(tr("while true"))
+        if getattr(spec, "timing", "entry") == "instant":
+            extras.append(tr("end of instant"))
+        if getattr(spec, "run_from", None) == getattr(spec, "run_to", None) \
+                and getattr(spec, "run_from", None) is not None:
+            extras.append(tr("run {run} only").format(run=spec.run_from))
+        elif getattr(spec, "run_from", None) is not None \
+                or getattr(spec, "run_to", None) is not None:
+            a = spec.run_from or 1
+            b = spec.run_to if spec.run_to is not None else "…"
+            extras.append(tr("runs {a}–{b}").format(a=a, b=b))
+        if extras:
+            summary = f"{summary} · " + " · ".join(extras)
+        if name == summary:
+            return name, name
+        return name, f"{name} — {summary}"
 
     def select_breakpoint(self, bid: str) -> None:
-        """Select and reveal one definition after an edit or a new row."""
         for i in range(self.tree.topLevelItemCount()):
             item = self.tree.topLevelItem(i)
             if item is None:
@@ -268,20 +652,45 @@ class BreakpointsPanel(QWidget):
 
     def selected_id(self) -> str | None:
         item = self.tree.currentItem()
-        return None if item is None else str(
-            item.data(0, Qt.ItemDataRole.UserRole))
+        if item is None or item.data(0, GROUP_ROLE) == "group":
+            return None
+        return str(item.data(0, Qt.ItemDataRole.UserRole))
 
-    def set_state(self, specs: Any, runtime: Any, *, active: bool,  # noqa: PLR0915
-                  read_only: bool) -> None:
+    # -- state rendering -----------------------------------------------
+    def set_state(self, specs: Any, runtime: Any, *, active: bool,  # noqa: C901, PLR0912, PLR0915
+                  read_only: bool, scope: DebugScope | None = None,
+                  index: ModelIndex | None = None,
+                  in_scope: dict[str, bool] | None = None,
+                  current_hierarchy: ElementRef | None = None,
+                  watch: list[str] | None = None,
+                  watch_values: list[tuple[str, str, bool]] | None = None,
+                  groups: list[dict] | None = None,
+                  can_continue: bool | None = None,
+                  pause_enabled: bool | None = None) -> None:
         selected = self.selected_id()
         scroll = self.tree.verticalScrollBar().value()
         self._specs = list(specs)
         self._runtime = dict(runtime or {})
+        self._in_scope = dict(in_scope or {})
+        if watch is not None:
+            self._watch = [str(w) for w in watch]
+        self._watch_values = list(watch_values or [])
+        if groups is not None:
+            self._groups = [dict(g) for g in groups]
         self._building = True
         try:
             self.active_box.blockSignals(True)
             self.active_box.setChecked(bool(active))
             self.active_box.blockSignals(False)
+            self.scope_combo.blockSignals(True)
+            self.scope_target_combo.blockSignals(True)
+            self.scope_depth_spin.blockSignals(True)
+            self.set_scope_options(index, current_hierarchy)
+            if scope is not None:
+                self._set_scope_ui(scope)
+            self.scope_combo.blockSignals(False)
+            self.scope_target_combo.blockSignals(False)
+            self.scope_depth_spin.blockSignals(False)
             header = self.tree.header()
             if header is not None:
                 header.setStretchLastSection(False)
@@ -299,11 +708,40 @@ class BreakpointsPanel(QWidget):
                 - self.tree.columnWidth(0) - self.tree.columnWidth(2) - 8)
             self.tree.clear()
             chosen = None
+            for group in self._groups:
+                gid = str(group.get("id") or "")
+                if not gid:
+                    continue
+                rt = self._runtime.get(gid, BreakpointRuntime())
+                count = sum(1 for s in self._specs if s.group_id == gid)
+                title = str(group.get("name") or "Group")
+                mode_txt = ("All must be true" if group.get("match", "all")
+                            == "all" else "Any must be true")
+                text = (f"▾ {title}\nGroup — {mode_txt} · {count} "
+                        f"condition(s)")
+                gitem = QTreeWidgetItem(["", text, f"{rt.paused} / {rt.matched}"])
+                gitem.setData(0, Qt.ItemDataRole.UserRole, gid)
+                gitem.setData(0, GROUP_ROLE, "group")
+                gitem.setFlags(gitem.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                enabled = bool(group.get("enabled", True))
+                gitem.setCheckState(
+                    0, Qt.CheckState.Checked if enabled
+                    else Qt.CheckState.Unchecked)
+                gitem.setToolTip(1, text)
+                gitem.setData(
+                    0, Qt.ItemDataRole.AccessibleTextRole,
+                    f"Group {title}. {'enabled' if enabled else 'disabled'}; "
+                    f"{rt.paused} paused, {rt.matched} matched")
+                self.tree.addTopLevelItem(gitem)
+                if gid == selected:
+                    chosen = gitem
             for spec in self._specs:
                 rt = self._runtime.get(spec.id, BreakpointRuntime())
                 name, text = self._row_text(spec)
-                item = QTreeWidgetItem([
-                    "", text, f"{rt.paused} / {rt.matched}"])
+                is_log = getattr(spec, "action", "pause") == "log"
+                count_text = (f"{rt.logged} / {rt.matched}" if is_log
+                              else f"{rt.paused} / {rt.matched}")
+                item = QTreeWidgetItem(["", text, count_text])
                 needed = self.tree.fontMetrics().boundingRect(
                     0, 0, width, 10_000,
                     Qt.TextFlag.TextWordWrap, text).height() + px(8)
@@ -312,22 +750,33 @@ class BreakpointsPanel(QWidget):
                 item.setSizeHint(1, hint)
                 item.setData(0, Qt.ItemDataRole.UserRole, spec.id)
                 state = (tr("enabled") if spec.enabled else tr("disabled"))
+                if is_log:
+                    state = tr("logpoint") + ", " + state
                 item.setData(
                     0, Qt.ItemDataRole.AccessibleTextRole,
                     tr("{name}. {state}; {paused} paused, {matched} matched")
                     .format(name=text.replace(chr(10), " — "), state=state,
-                            paused=rt.paused, matched=rt.matched))
+                            paused=rt.paused if not is_log else rt.logged,
+                            matched=rt.matched))
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
                     0, Qt.CheckState.Checked if spec.enabled
                     else Qt.CheckState.Unchecked)
                 item.setToolTip(1, text)
                 error = validate_spec(spec)
+                allowed_here = self._in_scope.get(spec.id, True)
                 if error:
                     item.setText(1, f"⚠ {name}\n{tr(error)}")
                     item.setToolTip(1, f"{text}\n{error}")
                     item.setForeground(
                         1, QColor(active_colour()["stop"]))
+                elif not allowed_here and scope is not None \
+                        and scope.mode not in ("", "all"):
+                    item.setText(1, f"{text}\n{tr('Outside scope')}")
+                    item.setToolTip(
+                        1, f"{text}\nOutside the current stop scope")
+                    item.setForeground(
+                        1, QColor(active_colour()["muted"]))
                 self.tree.addTopLevelItem(item)
                 if spec.id == selected:
                     chosen = item
@@ -336,6 +785,9 @@ class BreakpointsPanel(QWidget):
         self.empty.setVisible(not self._specs)
         self.tree.setVisible(bool(self._specs))
         self.set_read_only(read_only)
+        if can_continue is not None or pause_enabled is not None:
+            self.set_transport_state(can_continue=can_continue,
+                                     pause_enabled=bool(pause_enabled))
         if chosen is None and self.tree.topLevelItemCount() \
                 and not self._paused_ids:
             chosen = self.tree.topLevelItem(0)
@@ -343,13 +795,18 @@ class BreakpointsPanel(QWidget):
             self.tree.setCurrentItem(chosen)
         self.tree.verticalScrollBar().setValue(scroll)
         self._apply_paused_highlight()
+        self._render_watch()
         self._sync_buttons()
 
     def set_read_only(self, read_only: bool) -> None:
         self._read_only = bool(read_only)
         self.active_box.setEnabled(not read_only)
-        self.tree.setEnabled(True)        # remains scrollable while locked
+        self.scope_combo.setEnabled(not read_only)
+        self.scope_target_combo.setEnabled(not read_only)
+        self.scope_depth_spin.setEnabled(not read_only)
+        self.tree.setEnabled(True)
         self._sync_buttons()
+        self.set_transport_state()
         self.note.setText(
             tr("Breakpoints are locked while a run is in progress.")
             if read_only else self._idle_note)
@@ -358,30 +815,97 @@ class BreakpointsPanel(QWidget):
             if read_only else self._empty_text)
         reason = tr("Unavailable while a run is in progress") if read_only else ""
         self.tree.setAccessibleDescription(reason)
-        for button in (self.add_button, self.edit_button, self.delete_button):
+        for button in (self.add_button, self.edit_button,
+                       self.delete_button, self.show_button):
             button.setAccessibleDescription(reason)
 
     def _sync_buttons(self) -> None:
-        has = self.selected_id() is not None and not getattr(
-            self, "_read_only", False)
-        self.edit_button.setEnabled(has)
-        self.delete_button.setEnabled(has)
-        self.add_button.setEnabled(not getattr(self, "_read_only", False))
+        read_only = bool(getattr(self, "_read_only", False))
+        selected = self.selected_id() is not None
+        group_sel = self.selected_group_id() is not None
+        self.edit_button.setEnabled((selected or group_sel) and not read_only)
+        self.delete_button.setEnabled((selected or group_sel) and not read_only)
+        self.show_button.setEnabled(selected)
+        self.add_button.setEnabled(not read_only)
+        self.duplicate_action.setEnabled(selected and not read_only)
+        self.export_action.setEnabled(not read_only)
+        self.import_action.setEnabled(not read_only)
+        self.more_button.setEnabled(True)
+        self._sync_watch_buttons()
+        # Keep transport buttons in sync (they depend on _read_only).
+        if hasattr(self, "transport_buttons"):
+            self.set_transport_state()
 
-    def _edit_selected(self) -> None:
-        bid = self.selected_id()
-        if bid:
-            self.edit_requested.emit(bid)
+    # -- explicit-modifier drag/drop from the canvas --------------------
+    @staticmethod
+    def _has_drop_modifier(event) -> bool:
+        mods = event.modifiers()
+        shift = bool(mods & Qt.KeyboardModifier.ShiftModifier)
+        primary = bool(mods & (Qt.KeyboardModifier.ControlModifier
+                               | Qt.KeyboardModifier.MetaModifier))
+        return shift and primary
 
-    def _delete_selected(self) -> None:
-        bid = self.selected_id()
-        if bid:
-            self.delete_requested.emit(bid)
+    @staticmethod
+    def _drop_refs(event) -> list[dict]:
+        mime = event.mimeData()
+        if not isinstance(mime, QMimeData) or \
+                not mime.hasFormat("application/x-raptor-refs"):
+            return []
+        import json
+        try:
+            raw_mime = mime.data("application/x-raptor-refs")
+            data = json.loads(raw_mime.toStdString())
+            return [d for d in data if isinstance(d, dict)]
+        except Exception:
+            return []
+
+    def dragEnterEvent(self, event) -> None:  # noqa: N802
+        refs = self._drop_refs(event)
+        if refs and self._has_drop_modifier(event) and not self._read_only:
+            self.drop_hint.setText(
+                f"Drop to create a breakpoint from {len(refs)} selected "
+                "element(s)")
+            self.drop_hint.setVisible(True)
+            event.acceptProposedAction()
+            return
+        event.ignore()
+
+    def dragMoveEvent(self, event) -> None:  # noqa: N802
+        if self._drop_refs(event) and self._has_drop_modifier(event) \
+                and not self._read_only:
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragLeaveEvent(self, event) -> None:  # noqa: N802
+        self.drop_hint.setVisible(False)
+        super().dragLeaveEvent(event)
+
+    def dropEvent(self, event) -> None:  # noqa: N802
+        self.drop_hint.setVisible(False)
+        refs = self._drop_refs(event)
+        if refs and self._has_drop_modifier(event) and not self._read_only:
+            event.acceptProposedAction()
+            self.refs_dropped.emit(refs)
+        else:
+            event.ignore()
 
     def _on_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if self._building or column != 0:
             return
-        if getattr(self, "_read_only", False):
+        if item.data(0, GROUP_ROLE) == "group":
+            gid = str(item.data(0, Qt.ItemDataRole.UserRole))
+            checked = item.checkState(0) == Qt.CheckState.Checked
+            if self._read_only:
+                self._building = True
+                try:
+                    self._sync_breakpoints_group_check(gid, item)
+                finally:
+                    self._building = False
+                return
+            self.group_toggle_requested.emit(gid, checked)
+            return
+        if self._read_only:
             bid = str(item.data(0, Qt.ItemDataRole.UserRole))
             spec = next((s for s in self._specs if s.id == bid), None)
             self._building = True
@@ -397,8 +921,15 @@ class BreakpointsPanel(QWidget):
         spec = next((s for s in self._specs if s.id == bid), None)
         checked = item.checkState(0) == Qt.CheckState.Checked
         if spec is not None and checked == spec.enabled:
-            return      # a font/colour refresh, not a user click
+            return
         self.toggle_requested.emit(bid, checked)
+
+    def _sync_breakpoints_group_check(self, gid: str,
+                                      item: QTreeWidgetItem) -> None:
+        group = next((g for g in self._groups if g.get("id") == gid), None)
+        enabled = bool(group.get("enabled", True)) if group is not None else True
+        item.setCheckState(
+            0, Qt.CheckState.Checked if enabled else Qt.CheckState.Unchecked)
 
     def _on_active(self, checked: bool) -> None:
         if not self._building:

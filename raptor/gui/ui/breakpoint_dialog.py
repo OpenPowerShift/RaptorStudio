@@ -1,25 +1,36 @@
-"""Simple breakpoint editor for phase 1a."""
+"""Breakpoint editor: Simple presets, Advanced expression workspace and Builder."""
 from __future__ import annotations
 
+import json
 from collections import Counter
-from itertools import pairwise
+from typing import Any
 from uuid import uuid4
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-    QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton,
-    QSpinBox, QVBoxLayout, QWidget,
+    QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
+    QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QLineEdit, QListWidget, QMenu, QPushButton, QRadioButton, QSpinBox,
+    QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from raptor.core.debug.breakpoints import (
-    BreakpointMode, BreakpointSpec, validate_spec,
+    BreakpointMode, BreakpointSpec, compile_spec_log_parts, validate_spec,
 )
-from raptor.core.debug.refs import ElementKind, ElementRef
+from raptor.core.debug.expr import (
+    ExpressionError, compile_expression, evaluate_expression, format_error,
+)
+from raptor.core.debug.model_index import ModelIndex
+from raptor.core.debug.refs import (
+    ACTIVE_STATES, SYSTEM_COLOURS, ElementKind, ElementRef, canonical_state,
+    state_labels,
+)
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import active_colour, px
 from raptor.gui.ui.breakpoint_labels import mode_label, state_pairs
+from raptor.gui.ui.expr_builder import ExpressionBuilderPane, ref_call
+from raptor.gui.ui.expr_editor import ExpressionEdit, state_swatch_icon
 from raptor.gui.ui.modality import fit_dialog
 from raptor.gui.ui.element_picker import searchable
 
@@ -30,24 +41,76 @@ def _kind_label(kind: ElementKind) -> str:
         ElementKind.NODE: tr("Node"),
         ElementKind.EVENT: tr("Event"),
         ElementKind.HIER: tr("Hierarchy"),
+        ElementKind.LINK: tr("Link"),
+        ElementKind.RESOURCE: tr("Resource"),
+        ElementKind.SPARE_POOL: tr("Spare pool"),
+        ElementKind.PHASE: tr("Phase"),
     }.get(kind, kind.value)
 
 
-class BreakpointDialog(QDialog):
-    """Create or edit one structured breakpoint."""
+def _num_text(value: float) -> str:
+    f = float(value)
+    if f.is_integer() and abs(f) < 1e15:
+        return str(int(f))
+    return f"{f:.12g}"
 
-    def __init__(self, parent: QWidget, *, spec: BreakpointSpec | None = None,
-                 targets: list[ElementRef] | None = None,
-                 all_refs: list[ElementRef] | None = None,
-                 state_policy: dict[tuple[str, int], frozenset[str]]
-                 | None = None):
+
+class _RefPickDialog(QDialog):
+    """Small searchable picker used when clicking a reference token."""
+
+    def __init__(self, parent: QWidget, title: str, index: ModelIndex,
+                 refs: list[ElementRef], current_key: tuple[str, int] | None):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self._refs = list(refs)
+        lay = QVBoxLayout(self)
+        self.combo = searchable(QComboBox())
+        self.combo.setAccessibleName(title)
+        for ref in self._refs:
+            self.combo.addItem(index.label_for(ref), ref)
+        if current_key is not None:
+            for i, ref in enumerate(self._refs):
+                if ref.key == current_key:
+                    self.combo.setCurrentIndex(i)
+                    break
+        lay.addWidget(self.combo)
+        box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                               | QDialogButtonBox.StandardButton.Cancel)
+        box.accepted.connect(self.accept)
+        box.rejected.connect(self.reject)
+        lay.addWidget(box)
+        fit_dialog(self, 460, 130)
+
+    def selected(self) -> ElementRef | None:
+        return self.combo.currentData()
+
+
+class BreakpointDialog(QDialog):
+    """Create or edit one breakpoint (Simple or Advanced)."""
+
+    def __init__(  # noqa: PLR0915
+            self, parent: QWidget, *, spec: BreakpointSpec | None = None,
+            targets: list[ElementRef] | None = None,
+            all_refs: list[ElementRef] | None = None,
+            state_policy: dict[tuple[str, int], frozenset[str]]
+            | None = None):
         super().__init__(parent)
         if spec is not None:
             self.setWindowTitle("Edit breakpoint")
         else:
             self.setWindowTitle("New breakpoint")
-        self.setMinimumWidth(px(520))
+        self.setMinimumWidth(px(620))
         self._spec = spec
+        self._index: ModelIndex | None = None
+        self._capacity = False
+        self._show_ref_callback = None
+        self._context_provider = None
+        self._paused_text = ""
+        self._units = ""
+        self._display_unit = None
+        self._current_time_native = 0.0
+        self._current_run = 1
+        self._num_runs = 1
         self._all_refs = list(all_refs or [])
         self._state_policy = dict(state_policy or {})
         counts = Counter(ref.label() for ref in self._all_refs)
@@ -58,8 +121,56 @@ class BreakpointDialog(QDialog):
         self._default_state_pending = spec is None
         self._last_states: tuple[str, ...] = (
             spec.effective_states() if spec is not None else ())
-        lay = QVBoxLayout(self)
-        self._build_form(lay, initial, spec)
+        self._simple_initialized = False
+        self._last_simple_expression = ""
+
+        outer = QVBoxLayout(self)
+        top = QFormLayout()
+        self.name_edit = QLineEdit(spec.name if spec is not None else "")
+        self.name_edit.setPlaceholderText("Optional; defaults to the condition")
+        top.addRow("Name:", self.name_edit)
+        self.enabled_box = QCheckBox("Enabled")
+        self.enabled_box.setChecked(spec.enabled if spec is not None else True)
+        top.addRow("", self.enabled_box)
+        outer.addLayout(top)
+
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(QLabel("Condition:", self))
+        self.simple_radio = QRadioButton("Simple")
+        self.advanced_radio = QRadioButton("Advanced")
+        self._mode_group = QButtonGroup(self)
+        self._mode_group.addButton(self.simple_radio)
+        self._mode_group.addButton(self.advanced_radio)
+        self.simple_radio.setChecked(True)
+        mode_row.addWidget(self.simple_radio)
+        mode_row.addWidget(self.advanced_radio)
+        mode_row.addStretch(1)
+        outer.addLayout(mode_row)
+
+        self.stack = QStackedWidget()
+        self._build_simple_page(initial, spec)
+        self._build_advanced_page()
+        outer.addWidget(self.stack, 1)
+
+        # Shared action / firing policy controls.
+        self._build_policy_controls(outer, spec)
+
+        self.error = QLabel("", self)
+        self.error.setWordWrap(True)
+        self.error.setStyleSheet(f"color: {active_colour()['stop']};")
+        outer.addWidget(self.error)
+
+        ev = QHBoxLayout()
+        self.evaluate_button = QPushButton("Evaluate now")
+        self.evaluate_button.setToolTip(
+            "Preview this condition at the current paused position")
+        self.evaluate_button.clicked.connect(self._evaluate_now)
+        ev.addWidget(self.evaluate_button)
+        self.evaluate_label = QLabel("", self)
+        self.evaluate_label.setObjectName("SectionNote")
+        self.evaluate_label.setWordWrap(True)
+        ev.addWidget(self.evaluate_label, 1)
+        outer.addLayout(ev)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
@@ -69,89 +180,323 @@ class BreakpointDialog(QDialog):
         add_help_to_box(self, buttons)
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
-        lay.addWidget(buttons)
+        outer.addWidget(buttons)
+        self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+
         self.mode_combo.currentIndexChanged.connect(self._refresh_states)
         self.element_combo.currentIndexChanged.connect(self._refresh_states)
+        self.preset_combo.currentIndexChanged.connect(self._preset_changed)
+        self.simple_radio.toggled.connect(self._mode_toggled)
+        self.advanced_radio.toggled.connect(self._mode_toggled)
+        self.expr_edit.validation_changed.connect(self._expr_validated)
+        self.expr_edit.token_clicked.connect(self._edit_token)
+        self.expr_edit.help_requested.connect(self._open_help)
+        self.builder_button.toggled.connect(self._toggle_builder)
+        self.builder_pane.insert_field.connect(self._insert_at_cursor)
+        self.builder_pane.insert_condition.connect(self._insert_condition)
+        self.builder_pane.help_requested.connect(self._open_help)
+        self.insert_ref_button.clicked.connect(self._insert_reference)
+        self.options_button.clicked.connect(self._show_options)
+        self.help_button.clicked.connect(self._open_help)
+
         self._sync_mode()
         self._refresh_states()
+        self._preset_changed()
+        self._sync_policy_note()
         self._apply_tab_order()
-        fit_dialog(self, 620, 420)
+        self._load_initial_mode(spec)
+        self._sync_evaluate_button()
+        fit_dialog(self, 780, 640)
 
+    # -- configuration from the main window ----------------------------
+    def configure(self, *, index: ModelIndex | None = None,
+                  capacity_analysis: bool | None = None,
+                  show_ref_callback=None, context_provider=None,
+                  paused_text: str = "", units: str = "",
+                  display_unit: Any = None, current_time: float = 0.0,
+                  current_run: int = 1, num_runs: int = 1) -> None:
+        self._index = index
+        self._capacity = bool(index.capacity_analysis if index is not None
+                              and capacity_analysis is None
+                              else capacity_analysis)
+        self._show_ref_callback = show_ref_callback
+        self._context_provider = context_provider
+        self._paused_text = paused_text
+        self._units = units
+        self._display_unit = display_unit
+        self._current_time_native = float(current_time)
+        self._current_run = int(current_run)
+        self._num_runs = max(1, int(num_runs))
+        self.expr_edit.set_context(index, self._capacity)
+        self.builder_pane.set_context(index, self._capacity)
+        self._populate_preset_targets()
+        self.run_from_spin.setMaximum(max(1, self._num_runs))
+        self.run_to_spin.setMaximum(max(1, self._num_runs))
+        self.run_from_spin.setValue(max(1, min(self.run_from_spin.value(),
+                                                self._num_runs)))
+        self.run_to_spin.setValue(max(self.run_from_spin.value(),
+                                      min(self.run_to_spin.value(),
+                                          self._num_runs)))
+        self._sync_time_unit()
+        self._sync_evaluate_button()
+        self._refresh_specified_mode()
 
-    def _build_form(self, lay: QVBoxLayout, initial: list[ElementRef],
-                    spec: BreakpointSpec | None) -> None:
+    def _refresh_specified_mode(self) -> None:
+        if self._spec is None:
+            return
+        if self._spec.computed:
+            if self._spec.source_mode == "simple" and self._load_simple_from_expression(
+                    self._spec.expression):
+                self.simple_radio.setChecked(True)
+            else:
+                self.advanced_radio.setChecked(True)
+                self.expr_edit.set_expression(self._spec.expression)
+                if self._spec.compiled is not None:
+                    self._expr_validated(True, "")
+                elif self._spec.issue:
+                    self.expr_edit.set_validation(
+                        ExpressionError(self._spec.issue, 0, 0))
+                    self._expr_validated(False, self._spec.issue)
+
+    def _load_initial_mode(self, spec: BreakpointSpec | None) -> None:
+        if spec is not None and spec.computed and self._index is None:
+            self.advanced_radio.setChecked(True)
+            self.expr_edit.set_expression(spec.expression)
+
+    # -- shared policy controls ----------------------------------------
+    def _build_policy_controls(self, outer, spec: BreakpointSpec | None) -> None:  # noqa: PLR0915
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(4)
+        row = 0
+        grid.addWidget(QLabel("When matched:", self), row, 0)
+        self.pause_radio = QRadioButton("Pause the run")
+        self.log_radio = QRadioButton("Write a log message")
+        self._action_group = QButtonGroup(self)
+        self._action_group.addButton(self.pause_radio)
+        self._action_group.addButton(self.log_radio)
+        self._action_group.addButton(self.pause_radio)
+        action_row = QHBoxLayout()
+        action_row.setContentsMargins(0, 0, 0, 0)
+        action_row.addWidget(self.pause_radio)
+        action_row.addWidget(self.log_radio)
+        action_row.addStretch(1)
+        aw = QWidget()
+        aw.setLayout(action_row)
+        grid.addWidget(aw, row, 1, 1, 4)
+        row += 1
+        self.message_label = QLabel("Message:")
+        self.message_edit = QLineEdit(
+            spec.message if spec is not None else "")
+        self.message_edit.setPlaceholderText(
+            'Pump_A entered {block("Pump_A").state} at t={time}')
+        self.message_edit.setAccessibleName("Log message")
+        msg_row = QHBoxLayout()
+        msg_row.setContentsMargins(0, 0, 0, 0)
+        msg_row.addWidget(self.message_edit, 1)
+        for token in ("time", "run", "event_count"):
+            btn = QPushButton("{" + token + "}")
+            btn.setToolTip(f"Insert {{{token}}} into the message")
+            btn.setMaximumWidth(84)
+            btn.clicked.connect(
+                lambda _c=False, t=token: self.message_edit.insert("{" + t + "}"))
+            msg_row.addWidget(btn)
+        mw = QWidget()
+        mw.setLayout(msg_row)
+        grid.addWidget(self.message_label, row, 0)
+        grid.addWidget(mw, row, 1, 1, 4)
+        self.message_row = mw
+        row += 1
+        grid.addWidget(QLabel("Trigger:", self), row, 0)
+        self.fire_combo = QComboBox()
+        self.fire_combo.addItem("When it becomes true (rising edge)",
+                                "rising_edge")
+        self.fire_combo.addItem("Every entry while it stays true", "level")
+        self.fire_combo.setAccessibleName("Breakpoint trigger")
+        grid.addWidget(self.fire_combo, row, 1, 1, 4)
+        row += 1
+        grid.addWidget(QLabel("Runs:", self), row, 0)
+        self.runs_combo = QComboBox()
+        self.runs_combo.addItem("All runs", "all")
+        self.runs_combo.addItem("Only run…", "only")
+        self.runs_combo.addItem("Runs … to …", "range")
+        self.runs_combo.setAccessibleName("Breakpoint run scope")
+        self.run_from_spin = QSpinBox()
+        self.run_from_spin.setRange(1, 1_000_000)
+        self.run_from_spin.setAccessibleName("Run scope from")
+        self.run_to_spin = QSpinBox()
+        self.run_to_spin.setRange(1, 1_000_000)
+        self.run_to_spin.setAccessibleName("Run scope to")
+        self.run_to_label = QLabel("to")
+        runs_row = QHBoxLayout()
+        runs_row.setContentsMargins(0, 0, 0, 0)
+        runs_row.addWidget(self.runs_combo)
+        runs_row.addWidget(self.run_from_spin)
+        runs_row.addWidget(self.run_to_label)
+        runs_row.addWidget(self.run_to_spin)
+        runs_row.addStretch(1)
+        rw = QWidget()
+        rw.setLayout(runs_row)
+        grid.addWidget(rw, row, 1, 1, 4)
+        row += 1
+        grid.addWidget(QLabel("Hit policy:", self), row, 0)
+        self.ignore_spin = QSpinBox()
+        self.ignore_spin.setRange(0, 1_000_000)
+        self.ignore_spin.setToolTip(
+            "Skip the first N matches; later matches are still eligible")
+        self.ignore_spin.setAccessibleName("Ignore first matches")
+        self.ignore_label = QLabel("Ignore first matches", self)
+        policy_row1 = QHBoxLayout()
+        policy_row1.setContentsMargins(0, 0, 0, 0)
+        policy_row1.addWidget(self.ignore_spin)
+        policy_row1.addWidget(self.ignore_label)
+        policy_row1.addStretch(1)
+        pw1 = QWidget()
+        pw1.setLayout(policy_row1)
+        grid.addWidget(pw1, row, 1, 1, 4)
+        row += 1
+        self.every_box = QCheckBox("Then act on every")
+        self.every_spin = QSpinBox()
+        self.every_spin.setRange(1, 1_000_000)
+        self.every_spin.setValue(1)
+        self.every_spin.setAccessibleName("Every Nth match")
+        self.every_tail = QLabel("th match (1 = every match)", self)
+        policy_row2 = QHBoxLayout()
+        policy_row2.setContentsMargins(0, 0, 0, 0)
+        policy_row2.addWidget(self.every_box)
+        policy_row2.addWidget(self.every_spin)
+        policy_row2.addWidget(self.every_tail)
+        policy_row2.addStretch(1)
+        pw2 = QWidget()
+        pw2.setLayout(policy_row2)
+        grid.addWidget(pw2, row, 1, 1, 4)
+        row += 1
+        grid.addWidget(QLabel("Check timing:", self), row, 0)
+        self.timing_combo = QComboBox()
+        self.timing_combo.addItem("After every scheduler entry", "entry")
+        self.timing_combo.addItem("End of each time instant", "instant")
+        self.timing_combo.setAccessibleName("Breakpoint check timing")
+        grid.addWidget(self.timing_combo, row, 1, 1, 4)
+        row += 1
+        self.policy_note = QLabel("", self)
+        self.policy_note.setObjectName("SectionNote")
+        self.policy_note.setWordWrap(True)
+        grid.addWidget(self.policy_note, row, 0, 1, 5)
+        outer.addLayout(grid)
+
+        # Initial values from the edited spec.
+        if spec is not None:
+            if spec.action == "log":
+                self.log_radio.setChecked(True)
+            self.message_edit.setText(spec.message or "")
+            fi = self.fire_combo.findData(spec.fire_on)
+            if fi >= 0:
+                self.fire_combo.setCurrentIndex(fi)
+            if spec.run_from is not None and spec.run_to is not None \
+                    and spec.run_from != spec.run_to:
+                self.runs_combo.setCurrentIndex(
+                    self.runs_combo.findData("range"))
+                self.run_from_spin.setValue(int(spec.run_from))
+                self.run_to_spin.setValue(int(spec.run_to))
+            elif spec.run_from is not None:
+                self.runs_combo.setCurrentIndex(
+                    self.runs_combo.findData("only"))
+                self.run_from_spin.setValue(int(spec.run_from))
+                self.run_to_spin.setValue(
+                    int(spec.run_to if spec.run_to is not None
+                        else spec.run_from))
+            else:
+                self.run_from_spin.setValue(1)
+                self.run_to_spin.setValue(
+                    max(1, int(spec.run_to if spec.run_to is not None else 2)))
+            self.ignore_spin.setValue(int(spec.ignore_first))
+            if int(spec.every_n) > 1:
+                self.every_box.setChecked(True)
+                self.every_spin.setValue(int(spec.every_n))
+            else:
+                self.every_spin.setValue(1)
+            ti = self.timing_combo.findData(spec.timing)
+            if ti >= 0:
+                self.timing_combo.setCurrentIndex(ti)
+        else:
+            self.run_to_spin.setValue(2)
+        self._runs_sync()
+        self._action_sync()
+        for sig in (self.log_radio.toggled, self.fire_combo.currentIndexChanged,
+                    self.runs_combo.currentIndexChanged,
+                    self.ignore_spin.valueChanged,
+                    self.every_box.toggled, self.every_spin.valueChanged,
+                    self.timing_combo.currentIndexChanged):
+            sig.connect(self._sync_policy_note)
+        self.runs_combo.currentIndexChanged.connect(self._runs_sync)
+        self.log_radio.toggled.connect(self._action_sync)
+        self.every_box.toggled.connect(
+            lambda checked: self.every_spin.setEnabled(bool(checked)))
+
+    def _runs_sync(self) -> None:
+        mode = str(self.runs_combo.currentData() or "all")
+        self.run_from_spin.setVisible(mode in ("only", "range"))
+        self.run_to_spin.setVisible(mode == "range")
+        self.run_to_label.setVisible(mode == "range")
+
+    def _action_sync(self) -> None:
+        is_log = self.log_radio.isChecked()
+        self.message_label.setVisible(is_log)
+        self.message_row.setVisible(is_log)
+        self._sync_policy_note()
+
+    def _policy_values(self) -> dict:
+        runs_mode = str(self.runs_combo.currentData() or "all")
+        run_from = run_to = None
+        if runs_mode == "only":
+            run_from = run_to = int(self.run_from_spin.value())
+        elif runs_mode == "range":
+            run_from = int(self.run_from_spin.value())
+            run_to = int(self.run_to_spin.value())
+        return {
+            "action": "log" if self.log_radio.isChecked() else "pause",
+            "message": self.message_edit.text(),
+            "fire_on": str(self.fire_combo.currentData() or "rising_edge"),
+            "run_from": run_from,
+            "run_to": run_to,
+            "every_n": int(self.every_spin.value())
+            if self.every_box.isChecked() else 1,
+            "timing": str(self.timing_combo.currentData() or "entry"),
+        }
+
+    # -- Simple page ---------------------------------------------------
+    def _build_simple_page(  # noqa: C901, PLR0912, PLR0915
+            self, initial: list[ElementRef],
+            spec: BreakpointSpec | None) -> None:
+        self.simple_page = QWidget()
+        lay = QVBoxLayout(self.simple_page)
+        lay.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         self._form = form
-        self.name_edit = QLineEdit(spec.name if spec is not None else "")
-        self.name_edit.setPlaceholderText("Optional; defaults to the condition")
-        form.addRow("Name:", self.name_edit)
-        self.enabled_box = QCheckBox("Enabled")
-        self.enabled_box.setChecked(spec.enabled if spec is not None else True)
-        form.addRow("", self.enabled_box)
+        self.preset_combo = QComboBox()
+        self.preset_combo.setAccessibleName("Condition preset")
+        for label, key in (
+                ("Element condition", "element"),
+                ("System colour becomes", "system_colour"),
+                ("Time reaches", "time"),
+                ("Run starts", "run"),
+                ("Resource condition", "resource"),
+                ("Spare pool condition", "spare"),
+                ("Phase becomes", "phase"),
+                ("Hierarchy failed blocks reaches", "hier_failed"),
+                ("Hierarchy active state becomes", "hier_active"),
+                ("Capacity lost above", "capacity_lost")):
+            self.preset_combo.addItem(label, key)
+        form.addRow("Preset:", self.preset_combo)
 
+        # Element picker (existing API kept for tests and Simple builder).
         self.element_combo = searchable(QComboBox())
         self.element_combo.setAccessibleName(tr("Breakpoint element"))
         self.element_combo.setAccessibleDescription(tr("Element to watch"))
         self.element_combo.addItem("Choose an element…", None)
         for ref in self._all_refs:
             self.element_combo.addItem(self._ref_text(ref), ref)
-        form.addRow("Element:", self._build_element_row())
-
-        self.element_combo.setVisible(not self._multi)
-        if initial:
-            self._select_ref(initial[0])
-        else:
-            self.element_combo.setCurrentIndex(0)
-        form.addRow("Selected:", self._build_targets(initial))
-
-        self.mode_combo = self._build_mode_combo()
-        self.mode_combo.setAccessibleDescription(tr("Condition to watch"))
-        if spec is not None:
-            self.mode_combo.setCurrentIndex(
-                max(0, self.mode_combo.findData(spec.mode.value)))
-        form.addRow("When:", self.mode_combo)
-
-        form.addRow("States:", self._build_state_box())
-        self.state_hint = QLabel("")
-        self.state_hint.setObjectName("SectionNote")
-        self.state_hint.setWordWrap(True)
-        form.addRow("", self.state_hint)
-
-        self.ignore_spin = QSpinBox()
-        self.ignore_spin.setRange(0, 1_000_000)
-        self.ignore_spin.setToolTip(
-            "Skip the first N matches; later matches still stop")
-        self.ignore_spin.setValue(spec.ignore_first if spec is not None else 0)
-        form.addRow("Ignore first:", self.ignore_spin)
-
-        self.error = QLabel("")
-        self.error.setWordWrap(True)
-        self.error.setStyleSheet(
-            f"color: {active_colour()['stop']};")
-        form.addRow("", self.error)
-        lay.addLayout(form)
-        # Keep the inactive target control and its label out of the form.
-        try:
-            form.setRowVisible(2, not self._multi)
-            form.setRowVisible(3, self._multi)
-        except AttributeError:
-            pass
-
-
-
-
-
-    def _build_state_box(self) -> QWidget:
-        self.state_box = QWidget()
-        self.state_grid = QGridLayout(self.state_box)
-        self.state_grid.setContentsMargins(0, 0, 0, 0)
-        self.state_grid.setHorizontalSpacing(8)
-        self.state_checks: dict[str, QCheckBox] = {}
-        self.state_box.setAccessibleDescription(
-            tr("Select one or more states to watch"))
-        return self.state_box
-
-    def _build_element_row(self) -> QWidget:
         self.element_row = QWidget()
         element_lay = QHBoxLayout(self.element_row)
         element_lay.setContentsMargins(0, 0, 0, 0)
@@ -159,8 +504,584 @@ class BreakpointDialog(QDialog):
         self.multi_button = QPushButton("Use several…")
         self.multi_button.clicked.connect(self._switch_to_multi)
         element_lay.addWidget(self.multi_button)
-        return self.element_row
+        self._element_form_label = QLabel("Element:")
+        form.addRow(self._element_form_label, self.element_row)
+        self._element_form_row = form.rowCount() - 1
 
+        self._targets_form_label = QLabel("Selected:")
+        self.targets_box = self._build_targets(initial)
+        form.addRow(self._targets_form_label, self.targets_box)
+        self._targets_form_row = form.rowCount() - 1
+        self.targets_box.setVisible(self._multi)
+        self._targets_form_label.setVisible(self._multi)
+        self.element_combo.setVisible(not self._multi)
+        self.element_row.setVisible(not self._multi)
+        self._element_form_label.setVisible(not self._multi)
+        if initial:
+            self._select_ref(initial[0])
+        else:
+            self.element_combo.setCurrentIndex(0)
+
+        self.mode_combo = self._build_mode_combo()
+        self.mode_combo.setAccessibleDescription(tr("Condition to watch"))
+        if spec is not None and not spec.computed:
+            self.mode_combo.setCurrentIndex(
+                max(0, self.mode_combo.findData(spec.mode.value)))
+        self._mode_form_label = QLabel("When:")
+        form.addRow(self._mode_form_label, self.mode_combo)
+        self._mode_form_row = form.rowCount() - 1
+
+        self._states_form_label = QLabel("States:")
+        self.state_box = QWidget()
+        self.state_grid = QGridLayout(self.state_box)
+        self.state_grid.setContentsMargins(0, 0, 0, 0)
+        self.state_grid.setHorizontalSpacing(8)
+        self.state_checks: dict[str, QCheckBox] = {}
+        self.state_box.setAccessibleDescription(
+            tr("Select one or more states to watch"))
+        form.addRow(self._states_form_label, self.state_box)
+        self._states_form_row = form.rowCount() - 1
+        self.state_hint = QLabel("")
+        self.state_hint.setObjectName("SectionNote")
+        self.state_hint.setWordWrap(True)
+        form.addRow("", self.state_hint)
+        self._hint_form_row = form.rowCount() - 1
+
+        # Preset-specific controls live in a stack.
+        self.preset_stack = QStackedWidget()
+        self.preset_stack.addWidget(QWidget())     # 0: element condition
+        # System colour
+        sys_page = QWidget()
+        sl = QFormLayout(sys_page)
+        sl.setContentsMargins(0, 0, 0, 0)
+        self.system_colour_combo = QComboBox()
+        self.system_colour_combo.setAccessibleName("System colour")
+        for token in SYSTEM_COLOURS:
+            self.system_colour_combo.addItem(token, token)
+        self.system_colour_combo.setCurrentIndex(2)  # Red
+        sl.addRow("System is:", self.system_colour_combo)
+        self.preset_stack.addWidget(sys_page)
+        # Time
+        time_page = QWidget()
+        tl = QFormLayout(time_page)
+        tl.setContentsMargins(0, 0, 0, 0)
+        self.time_spin = QDoubleSpinBox()
+        self.time_spin.setDecimals(3)
+        self.time_spin.setRange(0.0, 1e12)
+        self.time_spin.setValue(100.0)
+        self.time_spin.setAccessibleName("Time target")
+        self.time_unit_label = QLabel(tr("time units"))
+        tr_row = QHBoxLayout()
+        tr_row.addWidget(self.time_spin, 1)
+        tr_row.addWidget(self.time_unit_label)
+        tw = QWidget()
+        tw.setLayout(tr_row)
+        tr_row.setContentsMargins(0, 0, 0, 0)
+        tl.addRow("Time reaches:", tw)
+        self.preset_stack.addWidget(time_page)
+        # Run
+        run_page = QWidget()
+        rl = QFormLayout(run_page)
+        rl.setContentsMargins(0, 0, 0, 0)
+        self.run_spin = QSpinBox()
+        self.run_spin.setRange(1, 1_000_000)
+        self.run_spin.setValue(2)
+        self.run_spin.setAccessibleName("Run number")
+        rl.addRow("Run starts:", self.run_spin)
+        self.preset_stack.addWidget(run_page)
+        # Resource
+        res_page = QWidget()
+        rsl = QFormLayout(res_page)
+        rsl.setContentsMargins(0, 0, 0, 0)
+        self.resource_combo = searchable(QComboBox())
+        self.resource_combo.setAccessibleName("Resource pool")
+        self.resource_field_combo = QComboBox()
+        for fname, label in (("available", "Available"), ("busy", "Busy"),
+                             ("waiting", "Waiting"),
+                             ("emergency_orders", "Emergency orders")):
+            self.resource_field_combo.addItem(label, fname)
+        self.resource_op_combo = QComboBox()
+        for op in ("==", "!=", "<", "<=", ">", ">="):
+            self.resource_op_combo.addItem(op, op)
+        self.resource_op_combo.setCurrentText(">=")
+        self.resource_value_edit = QLineEdit("1")
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.resource_combo, 1)
+        row.addWidget(self.resource_field_combo)
+        row.addWidget(self.resource_op_combo)
+        row.addWidget(self.resource_value_edit)
+        rw = QWidget()
+        rw.setLayout(row)
+        rsl.addRow("Resource:", rw)
+        self.preset_stack.addWidget(res_page)
+        # Spare pool
+        sp_page = QWidget()
+        spl = QFormLayout(sp_page)
+        spl.setContentsMargins(0, 0, 0, 0)
+        self.spare_combo = searchable(QComboBox())
+        self.spare_combo.setAccessibleName("Spare pool")
+        self.spare_field_combo = QComboBox()
+        self.spare_field_combo.addItem("Stock", "stock")
+        self.spare_field_combo.addItem("On order", "on_order")
+        self.spare_op_combo = QComboBox()
+        for op in ("==", "!=", "<", "<=", ">", ">="):
+            self.spare_op_combo.addItem(op, op)
+        self.spare_value_edit = QLineEdit("0")
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.spare_combo, 1)
+        row.addWidget(self.spare_field_combo)
+        row.addWidget(self.spare_op_combo)
+        row.addWidget(self.spare_value_edit)
+        spw = QWidget()
+        spw.setLayout(row)
+        spl.addRow("Spare pool:", spw)
+        self.preset_stack.addWidget(sp_page)
+        # Phase
+        ph_page = QWidget()
+        phl = QFormLayout(ph_page)
+        phl.setContentsMargins(0, 0, 0, 0)
+        self.phase_combo = searchable(QComboBox())
+        self.phase_combo.setAccessibleName("Phase")
+        phl.addRow("Current phase is:", self.phase_combo)
+        self.preset_stack.addWidget(ph_page)
+        # Hierarchy failed
+        hf_page = QWidget()
+        hfl = QFormLayout(hf_page)
+        hfl.setContentsMargins(0, 0, 0, 0)
+        self.hier_failed_combo = searchable(QComboBox())
+        self.hier_failed_combo.setAccessibleName("Hierarchy")
+        self.hier_failed_op = QComboBox()
+        for op in (">=", "==", ">", "<=", "<"):
+            self.hier_failed_op.addItem(op, op)
+        self.hier_failed_spin = QSpinBox()
+        self.hier_failed_spin.setRange(0, 1_000_000)
+        self.hier_failed_spin.setValue(1)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.hier_failed_combo, 1)
+        row.addWidget(self.hier_failed_op)
+        row.addWidget(self.hier_failed_spin)
+        hfw = QWidget()
+        hfw.setLayout(row)
+        hfl.addRow("Hierarchy failed count:", hfw)
+        self.preset_stack.addWidget(hf_page)
+        # Hierarchy active
+        ha_page = QWidget()
+        hal = QFormLayout(ha_page)
+        hal.setContentsMargins(0, 0, 0, 0)
+        self.hier_active_combo = searchable(QComboBox())
+        self.hier_active_combo.setAccessibleName("Hierarchy")
+        self.hier_active_state_combo = QComboBox()
+        for token in ACTIVE_STATES:
+            self.hier_active_state_combo.addItem(token, token)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.hier_active_combo, 1)
+        row.addWidget(QLabel("is"))
+        row.addWidget(self.hier_active_state_combo)
+        haw = QWidget()
+        haw.setLayout(row)
+        hal.addRow("Hierarchy active state:", haw)
+        self.preset_stack.addWidget(ha_page)
+        # Capacity
+        cap_page = QWidget()
+        capl = QFormLayout(cap_page)
+        capl.setContentsMargins(0, 0, 0, 0)
+        self.capacity_metric_combo = QComboBox()
+        for label, key in (("Lost flow", "lost"), ("Flow", "flow"),
+                           ("Capacity", "capacity")):
+            self.capacity_metric_combo.addItem(label, key)
+        self.capacity_op_combo = QComboBox()
+        for op in (">=", "==", ">", "<=", "<"):
+            self.capacity_op_combo.addItem(op, op)
+        self.capacity_value_edit = QLineEdit("0")
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.capacity_metric_combo)
+        row.addWidget(self.capacity_op_combo)
+        row.addWidget(self.capacity_value_edit)
+        capw = QWidget()
+        capw.setLayout(row)
+        capl.addRow("Capacity:", capw)
+        self.preset_stack.addWidget(cap_page)
+        form.addRow("", self.preset_stack)
+        lay.addLayout(form)
+        self.stack.addWidget(self.simple_page)
+
+    def _populate_preset_targets(self) -> None:
+        idx = self._index
+        if idx is None:
+            return
+        for combo, kind in ((self.resource_combo, ElementKind.RESOURCE),
+                            (self.spare_combo, ElementKind.SPARE_POOL)):
+            combo.clear()
+            for ref in idx.kind_refs(kind):
+                combo.addItem(ref.label(), ref)
+        for combo in (self.phase_combo,):
+            combo.clear()
+            for row in idx.phase_rows:
+                combo.addItem(
+                    f"{row['index']} — {row['name']}", row["index"])
+        for combo in (self.hier_failed_combo, self.hier_active_combo):
+            combo.clear()
+            for ref in idx.kind_refs(ElementKind.HIER):
+                combo.addItem(idx.label_for(ref), ref)
+        # Disable Capacity preset when analysis is off.
+        i = self.preset_combo.findData("capacity_lost")
+        model = self.preset_combo.model()
+        item = (model.item(i) if isinstance(model, QStandardItemModel)
+                and i >= 0 else None)
+        if item is not None:
+            item.setEnabled(bool(self._capacity))
+            if not self._capacity:
+                item.setToolTip(
+                    "Capacity Analysis is off — enable it in Project Settings")
+        self.run_spin.setMaximum(max(1, self._num_runs))
+
+    def _sync_time_unit(self) -> None:
+        unit = self._display_unit or self._units or "time"
+        self.time_unit_label.setText(str(unit))
+        self.time_spin.setToolTip(
+            f"Entered in {unit}; saved in the model's native time unit")
+
+    def _preset_changed(self) -> None:
+        if not hasattr(self, "preset_combo"):
+            return
+        key = self.preset_combo.currentData()
+        order = ["element", "system_colour", "time", "run", "resource",
+                 "spare", "phase", "hier_failed", "hier_active",
+                 "capacity_lost"]
+        page = order.index(key) if key in order else 0
+        if self._index is not None:
+            self.preset_stack.setCurrentIndex(page)
+            is_element = key == "element"
+            self._mode_form_label.setVisible(is_element)
+            self.mode_combo.setVisible(is_element)
+            self._states_form_label.setVisible(is_element)
+            self.state_box.setVisible(is_element)
+            self.state_hint.setVisible(is_element)
+            self._element_form_label.setVisible(is_element and not self._multi)
+            self.element_row.setVisible(is_element and not self._multi)
+            self._targets_form_label.setVisible(is_element and self._multi)
+            self.targets_box.setVisible(is_element and self._multi)
+            if not is_element:
+                self.state_hint.setVisible(False)
+            else:
+                self._refresh_states()
+        else:
+            self.preset_stack.setCurrentIndex(0)
+        self._clear_error()
+        self._sync_evaluate_button()
+
+    # -- Advanced page -------------------------------------------------
+    def _build_advanced_page(self) -> None:
+        self.advanced_page = QWidget()
+        lay = QVBoxLayout(self.advanced_page)
+        lay.setContentsMargins(0, 0, 0, 0)
+        bar = QHBoxLayout()
+        self.insert_ref_button = QPushButton("Insert reference…")
+        self.insert_ref_button.setToolTip(
+            "Pick a block, node, event, hierarchy, link, resource or spare pool")
+        self.builder_button = QPushButton("Builder")
+        self.builder_button.setCheckable(True)
+        self.options_button = QPushButton("? Options")
+        self.options_button.setToolTip(
+            "Show choices at the caret (also press ? in the editor)")
+        self.help_button = QPushButton("Help")
+        for b in (self.insert_ref_button, self.builder_button,
+                  self.options_button, self.help_button):
+            bar.addWidget(b)
+        bar.addStretch(1)
+        lay.addLayout(bar)
+        self.expr_edit = ExpressionEdit()
+        self.expr_edit.setMinimumHeight(px(150))
+        lay.addWidget(self.expr_edit, 1)
+        self.expr_error = QLabel("", self)
+        self.expr_error.setObjectName("SectionNote")
+        self.expr_error.setWordWrap(True)
+        self.expr_error.setAccessibleName("Expression validation")
+        lay.addWidget(self.expr_error)
+        self.refs_bar = QWidget()
+        self.refs_layout = QHBoxLayout(self.refs_bar)
+        self.refs_layout.setContentsMargins(0, 0, 0, 0)
+        self.refs_layout.setSpacing(4)
+        self.refs_layout.addWidget(QLabel("References:", self))
+        self.refs_layout.addStretch(1)
+        lay.addWidget(self.refs_bar)
+        self.builder_pane = ExpressionBuilderPane()
+        self.builder_pane.setVisible(False)
+        frame = QFrame()
+        frame.setFrameShape(QFrame.Shape.StyledPanel)
+        fl = QVBoxLayout(frame)
+        fl.setContentsMargins(6, 6, 6, 6)
+        fl.addWidget(self.builder_pane)
+        self.builder_frame = frame
+        self.builder_frame.setVisible(False)
+        lay.addWidget(self.builder_frame)
+        self.stack.addWidget(self.advanced_page)
+
+    def _expr_validated(self, ok: bool, msg: str) -> None:
+        self.expr_error.setText(msg)
+        self.expr_error.setVisible(bool(msg))
+        if self.advanced_radio.isChecked() and hasattr(self, "ok_button") \
+                and self.ok_button is not None:
+            self.ok_button.setEnabled(bool(ok))
+        self._update_ref_chips()
+        self._sync_evaluate_button()
+
+    def _update_ref_chips(self) -> None:
+        if not hasattr(self, "refs_layout"):
+            return
+        while self.refs_layout.count() > 2:
+            item = self.refs_layout.takeAt(2)
+            w = item.widget() if item is not None else None
+            if w is not None:
+                w.deleteLater()
+        compiled = self.expr_edit.compiled
+        if compiled is None or self._index is None:
+            return
+        seen: set[tuple[str, int]] = set()
+        shown = 0
+        for tok in compiled.refs.values():
+            if tok.key in seen:
+                continue
+            if tok.kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL,
+                            ElementKind.PHASE):
+                continue
+            seen.add(tok.key)
+            if shown >= 4:
+                more = QLabel(f"+{len(compiled.refs) - shown}", self)
+                self.refs_layout.addWidget(more)
+                break
+            btn = QPushButton(self._index.label_for(tok), self)
+            btn.setFlat(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setToolTip(f"Show {tok.label()} on the canvas")
+            btn.setAccessibleName(f"Show {tok.label()} on canvas")
+            btn.setStyleSheet("text-align:left; border:none; padding:1px;")
+            btn.clicked.connect(lambda _c=False, r=tok: self._show_on_canvas(r))
+            self.refs_layout.addWidget(btn)
+            shown += 1
+        self.refs_layout.addStretch(1)
+
+    def _show_on_canvas(self, ref: ElementRef) -> None:
+        if self._show_ref_callback is not None:
+            try:
+                self._show_ref_callback(ref)
+            except Exception:
+                pass
+
+    def _emit_ref(self, ref: ElementRef) -> None:
+        if self._index is None:
+            return
+        self._insert_at_cursor(ref_call(ref, self._index))
+
+    def _insert_reference(self) -> None:
+        if self._index is None:
+            return
+        candidates = [r for r in self._index.elements]
+        candidates += self._index.resources + self._index.spare_pools
+        dlg = _RefPickDialog(self, "Insert reference", self._index,
+                             candidates, None)
+        from raptor.gui.ui.modality import exec_dialog
+        if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
+            return
+        ref = dlg.selected()
+        if ref is not None:
+            self._insert_at_cursor(ref_call(ref, self._index))
+
+    def _insert_at_cursor(self, text: str) -> None:
+        self.expr_edit.setFocus()
+        cur = self.expr_edit.textCursor()
+        cur.insertText(text)
+        self.expr_edit.setTextCursor(cur)
+        self._switch_to_advanced_if_needed()
+        self.expr_edit.validate()
+
+    def _insert_condition(self, condition: str) -> None:
+        existing = self.expr_edit.toPlainText().strip()
+        if not existing:
+            self.expr_edit.setPlainText(condition)
+        else:
+            join = self.builder_pane.join_combo.currentData() or "and"
+            self.expr_edit.setPlainText(f"{existing} {join} {condition}")
+        cur = self.expr_edit.textCursor()
+        cur.movePosition(cur.MoveOperation.End)
+        self.expr_edit.setTextCursor(cur)
+        self._switch_to_advanced_if_needed()
+        self.expr_edit.validate()
+
+    def _switch_to_advanced_if_needed(self) -> None:
+        if self.simple_radio.isChecked() and self._index is not None:
+            expr, _err = self._build_simple_expression()
+            if expr and not self.expr_edit.toPlainText().strip():
+                self.expr_edit.setPlainText(expr)
+            self.advanced_radio.setChecked(True)
+
+    def _toggle_builder(self, checked: bool) -> None:
+        self.builder_frame.setVisible(bool(checked))
+        if checked and self._index is not None:
+            self.builder_pane.set_context(self._index, self._capacity)
+
+    def _show_options(self) -> None:
+        if self.simple_radio.isChecked() and self._index is not None:
+            self._switch_to_advanced_if_needed()
+        self.expr_edit.setFocus()
+        self.expr_edit.show_options()
+
+    def _open_help(self) -> None:
+        from raptor.gui.ui.expression_help import show_expression_help
+        show_expression_help(self)
+
+    def _edit_token(self, token) -> None:  # noqa: C901, PLR0912, PLR0915
+        if self._index is None:
+            return
+        compiled = self.expr_edit.compiled
+        if compiled is None:
+            return
+        if token.kind == "state":
+            menu = QMenu(self)
+            family = token.state_family
+            if family in ("active", "colour", "mission"):
+                values = {"active": ACTIVE_STATES, "colour": SYSTEM_COLOURS,
+                          "mission": ("Mission", "NonMission")}[family]
+                for val in values:
+                    act = menu.addAction(state_swatch_icon(family, val), val)
+                    act.setData(val)
+            else:
+                kind = ElementKind(family)
+                for label, canonical in state_labels(kind):
+                    text = label if label == canonical \
+                        else f"{label} ({canonical})"
+                    act = menu.addAction(
+                        state_swatch_icon(family, canonical), text)
+                    act.setData(canonical)
+            chosen = self._exec_menu(menu)
+            if chosen is not None:
+                self._replace_span(token.start, token.end,
+                                   json.dumps(str(chosen.data())))
+            return
+        if token.kind == "property":
+            root = token.attr_root
+            options: list[tuple[str, str]] = []
+            if root == "hier":
+                if token.attr_path in ("in", "out"):
+                    options = [("In node", ".in"), ("Out node", ".out")]
+                else:
+                    options = [
+                        ("Out status", ".status"),
+                        ("In status", ".in.status"),
+                        ("Out node status", ".out.status"),
+                        ("Failed block count", ".failed"),
+                        ("Active state", ".active"),
+                        ("Name", ".name"), ("Path", ".path")]
+            elif root in ("system", "phase", "capacity"):
+                from raptor.core.debug.expr import CONTEXT_FIELDS
+                options = [(name, "." + name)
+                           for name in CONTEXT_FIELDS.get(root, {})]
+                if root == "capacity" and not self._capacity:
+                    options = []
+            else:
+                from raptor.core.debug.expr import REF_FIELDS
+                attr_kind: ElementKind | None
+                try:
+                    attr_kind = ElementKind(root)
+                except ValueError:
+                    attr_kind = None
+                if attr_kind is not None:
+                    options = [(name, "." + name)
+                               for name in REF_FIELDS.get(attr_kind, {})]
+                    if attr_kind is ElementKind.NODE and not self._capacity:
+                        options = [(n, p) for n, p in options if n != "flow"]
+            if not options:
+                return
+            menu = QMenu(self)
+            for label, suffix in options:
+                act = menu.addAction(label)
+                act.setData(suffix)
+            chosen = self._exec_menu(menu)
+            if chosen is not None:
+                self._replace_span(token.start, token.end,
+                                   str(chosen.data()))
+            return
+        if token.kind in ("ref", "link"):
+            current = compiled.refs.get(token.ref_key)
+            if token.kind == "link":
+                refs = [info.ref for info in self._index.links.values()]
+                title = "Choose link"
+            else:
+                if current is None:
+                    return
+                kind = current.kind
+                refs = self._index.kind_refs(kind)
+                title = f"Choose {kind.value}"
+            dlg = _RefPickDialog(self, title, self._index, refs,
+                                 current.key if current is not None else None)
+            from raptor.gui.ui.modality import exec_dialog
+            if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
+                return
+            ref = dlg.selected()
+            if ref is not None:
+                self._replace_span(token.start, token.end,
+                                   ref_call(ref, self._index))
+
+    def _exec_menu(self, menu: QMenu):
+        """Test seam for token picker menus."""
+        return menu.exec(self.mapToGlobal(self.rect().center()))
+
+    def _replace_span(self, start: int, end: int, text: str) -> None:
+        cur = self.expr_edit.textCursor()
+        cur.setPosition(max(0, start))
+        cur.setPosition(max(0, end), cur.MoveMode.KeepAnchor)
+        cur.insertText(text)
+        self.expr_edit.setTextCursor(cur)
+        self.expr_edit.validate()
+
+    def _mode_toggled(self, _checked: bool = False) -> None:
+        if not hasattr(self, "stack"):
+            return
+        if self.advanced_radio.isChecked():
+            if self.simple_radio.isChecked():
+                pass
+            self.stack.setCurrentWidget(self.advanced_page)
+            self._ensure_advanced_from_simple()
+            self._clear_error()
+            self.expr_edit.validate()
+            return
+        # Advanced -> Simple: only when the source is generated by Simple.
+        if self.expr_edit.toPlainText().strip():
+            current = self.expr_edit.toPlainText().strip()
+            if current != self._last_simple_expression and \
+                    not self._load_simple_from_expression(current):
+                # Not representable: stay in Advanced and explain.
+                self.simple_radio.blockSignals(True)
+                self.simple_radio.setChecked(False)
+                self.advanced_radio.setChecked(True)
+                self.simple_radio.blockSignals(False)
+                self.simple_radio.setEnabled(False)
+                self.simple_radio.setToolTip(
+                    "This hand-written expression cannot be shown in Simple "
+                    "mode; keep editing it in Advanced.")
+                self._show_error(
+                    "Simple mode cannot represent this hand-written "
+                    "expression. Edit it in Advanced, or clear it to start "
+                    "a simple condition.")
+                return
+        self.stack.setCurrentWidget(self.simple_page)
+        self._preset_changed()
+        self._clear_error()
+
+    def _ensure_advanced_from_simple(self) -> None:
+        if self._index is None:
+            return
+        expr, _err = self._build_simple_expression()
+        if expr and (self._spec is None or not self._spec.computed):
+            self.expr_edit.setPlainText(expr)
+            self._last_simple_expression = expr
+
+    # -- legacy/simple helper methods (kept API-compatible) -----------
     def _build_targets(self, initial: list[ElementRef]) -> QWidget:
         self.targets_list = QListWidget()
         self.targets_list.setMaximumHeight(90)
@@ -215,7 +1136,6 @@ class BreakpointDialog(QDialog):
         return combo
 
     def _apply_default_state(self) -> None:
-        """A new breakpoint starts on the state its kind usually fails in."""
         refs = self._targets()
         if not refs:
             return
@@ -224,6 +1144,7 @@ class BreakpointDialog(QDialog):
             ElementKind.NODE: "Down",
             ElementKind.EVENT: "Failure",
             ElementKind.HIER: "Down",
+            ElementKind.LINK: "LinkDown",
         }
         token = defaults.get(refs[0].kind)
         box = self.state_checks.get(token or "")
@@ -238,14 +1159,12 @@ class BreakpointDialog(QDialog):
                 Qt.ItemDataRole.UserRole, ref)
 
     def _ref_text(self, ref: ElementRef) -> str:
-        """A picker row; duplicates carry their id so they are distinct."""
         text = f"{_kind_label(ref.kind)} — {ref.label()}"
         if ref.label() in getattr(self, "_duplicate_labels", set()):
             text += f" [{ref.id}]"
         return text
 
     def _switch_to_multi(self) -> None:
-        """Turn a single-element dialog into a group breakpoint."""
         if self._multi:
             return
         ref = self.element_combo.currentData()
@@ -253,9 +1172,9 @@ class BreakpointDialog(QDialog):
         if ref is not None:
             self._add_target(ref)
         self.element_row.setVisible(False)
+        self._element_form_label.setVisible(False)
         self.targets_box.setVisible(True)
-        self._form.setRowVisible(2, False)
-        self._form.setRowVisible(3, True)
+        self._targets_form_label.setVisible(True)
         self._refresh_states()
 
     def _add_target_from_combo(self) -> None:
@@ -296,6 +1215,11 @@ class BreakpointDialog(QDialog):
                 self.element_combo.blockSignals(False)
                 return
 
+    def _current_preset(self) -> str:
+        if self._index is None:
+            return "element"
+        return str(self.preset_combo.currentData() or "element")
+
     def _sync_mode(self) -> None:
         mode = BreakpointMode(str(self.mode_combo.currentData()))
         target = None
@@ -313,7 +1237,11 @@ class BreakpointDialog(QDialog):
                 self.mode_combo.setCurrentIndex(index)
                 self.mode_combo.blockSignals(False)
 
-    def _refresh_states(self) -> None:  # noqa: C901 - one form, five modes
+    def _refresh_states(self) -> None:  # noqa: C901
+        if not hasattr(self, "state_grid"):
+            return
+        if self._current_preset() != "element" and self._index is not None:
+            return
         self._sync_mode()
         refs = self._targets()
         selected = self.selected_states() or self._last_states
@@ -360,7 +1288,8 @@ class BreakpointDialog(QDialog):
             hint = tr("Maintenance states are hidden because a selected block "
                       "does not use PM. ") + hint
         self.state_hint.setText(hint)
-        self.state_hint.setVisible(True)
+        if self._current_preset() == "element":
+            self.state_hint.setVisible(True)
 
     def _clear_state_checks(self) -> None:
         while self.state_grid.count():
@@ -372,8 +1301,7 @@ class BreakpointDialog(QDialog):
         self.state_checks = {}
 
     def _state_options(self, kind: ElementKind, refs: list[ElementRef],
-                       mode: BreakpointMode,
-                       selected: tuple[str, ...]
+                       mode: BreakpointMode, selected: tuple[str, ...]
                        ) -> tuple[list[tuple[str, str]], set[str]]:
         pairs = state_pairs(kind)
         if kind is not ElementKind.BLOCK or not self._state_policy:
@@ -406,10 +1334,9 @@ class BreakpointDialog(QDialog):
             self.state_grid.addWidget(box, index // 2, index % 2)
             self.state_checks[token] = box
         self._last_states = self.selected_states()
-        self._apply_tab_order()
 
     def _apply_tab_order(self) -> None:
-        """States come before Ignore first and the buttons in the tab chain."""
+        from itertools import pairwise
         chain: list[QWidget] = [self.name_edit, self.enabled_box]
         if self._multi:
             chain += [self.targets_list, self.target_add_combo,
@@ -426,32 +1353,489 @@ class BreakpointDialog(QDialog):
 
     def _state_changed(self, _checked: bool = False) -> None:
         self._last_states = self.selected_states()
+        self._sync_policy_note()
 
     def selected_states(self) -> tuple[str, ...]:
         return tuple(token for token in self.state_checks
                      if self.state_checks[token].isChecked())
 
     def select_states(self, states: tuple[str, ...]) -> None:
-        """Check exactly `states`; used by tests and restored edits."""
         for token, box in self.state_checks.items():
             box.setChecked(token in states)
         self._last_states = self.selected_states()
 
-    def _accept(self) -> None:
-        refs = self._targets()
-        mode = BreakpointMode(str(self.mode_combo.currentData()))
-        states = self.selected_states() if refs else ()
-        state = states[0] if states else ""
-        spec = BreakpointSpec(
-            id=(self._spec.id if self._spec is not None else uuid4().hex),
-            name=self.name_edit.text().strip(),
-            enabled=self.enabled_box.isChecked(),
-            mode=mode, targets=tuple(refs), state=state, states=states,
-            ignore_first=self.ignore_spin.value())
+    # -- building the expression ---------------------------------------
+    def _simple_error(self, msg: str) -> tuple[str, str]:
+        return "", msg
+
+    def _build_simple_expression(self) -> tuple[str, str]:  # noqa: C901, PLR0912, PLR0915
+        """Return (expression, error) for the current Simple fields."""
+        preset = self._current_preset()
+        if preset == "element":
+            refs = self._targets()
+            if not refs:
+                return self._simple_error("choose at least one element")
+            mode = BreakpointMode(str(self.mode_combo.currentData()))
+            if self._index is not None:
+                self._sync_mode()
+                mode = BreakpointMode(str(self.mode_combo.currentData()))
+            calls = []
+            for ref in refs:
+                if self._index is not None:
+                    calls.append(ref_call(ref, self._index))
+                else:
+                    calls.append(f'{ref.kind.value}("{ref.label()}")')
+            states = self.selected_states()
+            state_mode = mode in (BreakpointMode.ENTERS,
+                                  BreakpointMode.ANY_ENTERS,
+                                  BreakpointMode.ANY_STATE,
+                                  BreakpointMode.ALL_STATE)
+            if state_mode:
+                if not states:
+                    return self._simple_error("choose a state")
+                try:
+                    canon = [canonical_state(refs[0].kind, s) for s in states]
+                except ValueError as exc:
+                    return self._simple_error(str(exc))
+                # Drop repair states already covered by Failed.
+                if "Failed" in canon:
+                    canon = [s for s in canon
+                             if s not in ("Repairing", "RepHold")]
+            else:
+                canon = []
+            if mode is BreakpointMode.ENTERS:
+                return " or ".join(f"entered({calls[0]}, {json.dumps(s)})"
+                                   for s in canon), ""
+            if mode is BreakpointMode.ANY_CHANGES:
+                if len(calls) == 1:
+                    return f"changed({calls[0]})", ""
+                return f"changed_any([{', '.join(calls)}])", ""
+            if mode is BreakpointMode.ANY_ENTERS:
+                return " or ".join(
+                    f"entered_any([{', '.join(calls)}], {json.dumps(s)})"
+                    for s in canon), ""
+            if mode is BreakpointMode.ANY_STATE:
+                return " or ".join(
+                    f"any_in([{', '.join(calls)}], {json.dumps(s)})"
+                    for s in canon), ""
+            # ALL_STATE: every target is in any of the selected states.
+            per_ref = []
+            for call in calls:
+                per_ref.append("(" + " or ".join(
+                    f"{call}.state == {json.dumps(s)}" for s in canon) + ")")
+            return " and ".join(per_ref), ""
+        if self._index is None:
+            return self._simple_error("Simple presets need a model")
+        if preset == "system_colour":
+            token = str(self.system_colour_combo.currentData() or "Red")
+            return f"system.color == {json.dumps(token)}", ""
+        if preset == "time":
+            from raptor.core.units_conv import display_to_native
+            value = float(self.time_spin.value())
+            native = display_to_native(value, self._units or "time",
+                                       self._display_unit) \
+                if self._units else value
+            return f"time >= {_num_text(native)}", ""
+        if preset == "run":
+            return f"run == {int(self.run_spin.value())}", ""
+        if preset == "resource":
+            ref = self.resource_combo.currentData()
+            if ref is None:
+                return self._simple_error("choose a resource pool")
+            val = self._format_number(self.resource_value_edit.text())
+            if val is None:
+                return self._simple_error("resource value must be a number")
+            fld = self.resource_field_combo.currentData()
+            op = self.resource_op_combo.currentData() or ">="
+            return (f"resource({json.dumps(ref.name)}).{fld} {op} {val}",
+                    "")
+        if preset == "spare":
+            ref = self.spare_combo.currentData()
+            if ref is None:
+                return self._simple_error("choose a spare pool")
+            val = self._format_number(self.spare_value_edit.text())
+            if val is None:
+                return self._simple_error("spare pool value must be a number")
+            fld = self.spare_field_combo.currentData()
+            op = self.spare_op_combo.currentData() or "=="
+            return (f"spare_pool({json.dumps(ref.name)}).{fld} {op} {val}",
+                    "")
+        if preset == "phase":
+            idx = self.phase_combo.currentData()
+            if idx is None:
+                return self._simple_error("choose a phase")
+            return f"phase.index == {int(idx)}", ""
+        if preset == "hier_failed":
+            ref = self.hier_failed_combo.currentData()
+            if ref is None:
+                return self._simple_error("choose a hierarchy")
+            op = self.hier_failed_op.currentData() or ">="
+            return (f"{ref_call(ref, self._index)}.failed {op} "
+                    f"{int(self.hier_failed_spin.value())}", "")
+        if preset == "hier_active":
+            ref = self.hier_active_combo.currentData()
+            if ref is None:
+                return self._simple_error("choose a hierarchy")
+            token = self.hier_active_state_combo.currentData() or "Active"
+            return (f"{ref_call(ref, self._index)}.active == "
+                    f"{json.dumps(token)}", "")
+        if preset == "capacity_lost":
+            if not self._capacity:
+                return self._simple_error(
+                    "Capacity Analysis is off — enable it in Project Settings")
+            val = self._format_number(self.capacity_value_edit.text())
+            if val is None:
+                return self._simple_error("capacity value must be a number")
+            metric = self.capacity_metric_combo.currentData() or "lost"
+            op = self.capacity_op_combo.currentData() or ">="
+            return f"capacity.{metric} {op} {val}", ""
+        return self._simple_error("choose a preset")
+
+    @staticmethod
+    def _format_number(text: str) -> str | None:
+        try:
+            v = float(str(text).strip())
+        except ValueError:
+            return None
+        return _num_text(v)
+
+    def _load_simple_from_expression(self, expression: str) -> bool:  # noqa: C901, PLR0912
+        """Try to show an expression in Simple mode; False if not representable."""
+        if self._index is None or not expression.strip():
+            return False
+        if expression.strip() == self._last_simple_expression:
+            return True
+        import re
+        text = expression.strip()
+        if re.fullmatch(r"system\.color == \"(Green|Yellow|Red|Done)\"", text):
+            self.preset_combo.setCurrentIndex(
+                self.preset_combo.findData("system_colour"))
+            token = text.split('"')[1]
+            self.system_colour_combo.setCurrentIndex(
+                self.system_colour_combo.findData(token))
+            self._last_simple_expression = text
+            return True
+        m = re.fullmatch(r"time >= ([-+0-9.eE]+)", text)
+        if m:
+            self.preset_combo.setCurrentIndex(self.preset_combo.findData("time"))
+            # Display conversion: best effort; show native as value when
+            # no conversion callback details are available.
+            self.time_spin.setValue(float(m.group(1)))
+            self._last_simple_expression = text
+            return True
+        m = re.fullmatch(r"run == (\d+)", text)
+        if m:
+            self.preset_combo.setCurrentIndex(self.preset_combo.findData("run"))
+            self.run_spin.setValue(int(m.group(1)))
+            self._last_simple_expression = text
+            return True
+        m = re.fullmatch(r"phase\.index == (\d+)", text)
+        if m:
+            self.preset_combo.setCurrentIndex(self.preset_combo.findData("phase"))
+            idx = self.phase_combo.findData(int(m.group(1)))
+            if idx >= 0:
+                self.phase_combo.setCurrentIndex(idx)
+            self._last_simple_expression = text
+            return True
+        # Element expressions are representable when they equal generated
+        # source from the current element fields, or when they are a single
+        # entered/changed condition we can decode.
+        if self._fill_simple_element_from_expression(text):
+            return True
+        # Non-element presets generated by Simple are regenerated and compared.
+        preset = self._current_preset()
+        if preset != "element":
+            built, _ = self._build_simple_expression()
+            if built == text:
+                self._last_simple_expression = text
+                return True
+        return False
+
+    def _fill_simple_element_from_expression(self, text: str) -> bool:
+        import re
+        idx = self._index
+        if idx is None:
+            return False
+        # changed(ref) / changed_any([...])
+        m = re.fullmatch(r"changed\((.+)\)", text)
+        if m:
+            call = m.group(1)
+            ref = self._parse_call_ref(call)
+            if ref is not None:
+                self.preset_combo.setCurrentIndex(
+                    self.preset_combo.findData("element"))
+                self._set_simple_element_refs([ref])
+                self.mode_combo.setCurrentIndex(
+                    self.mode_combo.findData(BreakpointMode.ANY_CHANGES))
+                self._last_simple_expression = text
+                return True
+        m = re.fullmatch(r"entered\((.+), \"([^\"]+)\"\)", text)
+        if m:
+            ref = self._parse_call_ref(m.group(1))
+            if ref is not None:
+                self.preset_combo.setCurrentIndex(
+                    self.preset_combo.findData("element"))
+                self._set_simple_element_refs([ref])
+                self.mode_combo.setCurrentIndex(
+                    self.mode_combo.findData(BreakpointMode.ENTERS))
+                try:
+                    canon = canonical_state(ref.kind, m.group(2))
+                except ValueError:
+                    return False
+                self._refresh_states()
+                self.select_states((canon,))
+                self._last_simple_expression = text
+                return True
+        return False
+
+    def _parse_call_ref(self, call: str) -> ElementRef | None:
+        import re
+        idx = self._index
+        if idx is None:
+            return None
+        call = call.strip()
+        for kind in (ElementKind.BLOCK, ElementKind.NODE, ElementKind.EVENT,
+                     ElementKind.HIER):
+            m = re.fullmatch(kind.value + r"\(\"(.+)\"\)", call)
+            if m:
+                try:
+                    return idx.resolve_name(kind, m.group(1))
+                except ValueError:
+                    return None
+            m = re.fullmatch(kind.value + r"\((\d+)\)", call)
+            if m:
+                try:
+                    return idx.resolve_name(kind, int(m.group(1)))
+                except ValueError:
+                    return None
+        return None
+
+    def _set_simple_element_refs(self, refs: list[ElementRef]) -> None:
+        if len(refs) == 1:
+            self._multi = False
+            self.element_row.setVisible(True)
+            self._element_form_label.setVisible(True)
+            self.targets_box.setVisible(False)
+            self._targets_form_label.setVisible(False)
+            self._select_ref(refs[0])
+            if self.element_combo.currentData() is None:
+                # A ref from the model may not be in all_refs (tests).
+                self.element_combo.addItem(self._ref_text(refs[0]), refs[0])
+                self._select_ref(refs[0])
+        else:
+            self._multi = True
+            self.targets_list.clear()
+            for ref in refs:
+                self._add_target(ref)
+            self.element_row.setVisible(False)
+            self._element_form_label.setVisible(False)
+            self.targets_box.setVisible(True)
+            self._targets_form_label.setVisible(True)
+
+    # -- evaluate now / errors -----------------------------------------
+    def _sync_evaluate_button(self) -> None:
+        ready = self._context_provider is not None and bool(self._paused_text)
+        if hasattr(self, "evaluate_button"):
+            self.evaluate_button.setEnabled(ready)
+            self.evaluate_button.setToolTip(
+                self._paused_text if ready else
+                "Start or pause a stepped run to evaluate this condition")
+        if not ready:
+            self.evaluate_label.setText("")
+
+    def _evaluate_now(self) -> None:
+        if self._context_provider is None or self._index is None:
+            return
+        expr, err = self._current_expression_for_evaluation()
+        if err or not expr:
+            self.evaluate_label.setText(err or "Enter a condition")
+            return
+        try:
+            compiled = compile_expression(
+                expr, self._index, capacity_analysis=self._capacity)
+        except ExpressionError as exc:
+            self.evaluate_label.setText(format_error(expr, exc))
+            return
+        ctx = self._context_provider()
+        if ctx is None:
+            self.evaluate_label.setText(
+                "Start or pause a stepped run to evaluate this condition")
+            return
+        try:
+            result = evaluate_expression(compiled, ctx)
+        except Exception as exc:
+            self.evaluate_label.setText(str(exc))
+            return
+        where = self._paused_text
+        if result:
+            self.evaluate_label.setText(
+                f"True — {where}. Already true here; Continue stops on the "
+                "next rising edge.")
+        else:
+            self.evaluate_label.setText(f"False — {where}")
+
+    def _current_expression_for_evaluation(self) -> tuple[str, str]:
+        if self.advanced_radio.isChecked():
+            compiled = self.expr_edit.validate(emit=False)
+            if compiled is not None:
+                return compiled.source, ""
+            text = self.expr_edit.toPlainText().strip()
+            if self._index is not None:
+                try:
+                    compile_expression(text, self._index,
+                                       capacity_analysis=self._capacity)
+                except ExpressionError as exc:
+                    return "", format_error(text, exc)
+            return "", "Enter a valid condition"
+        return self._build_simple_expression()
+
+    def _clear_error(self) -> None:
+        self.error.setText("")
+
+    def _show_error(self, text: str) -> None:
+        self.error.setText(text)
+
+    def _sync_policy_note(self) -> None:  # noqa: C901, PLR0912
+        if not hasattr(self, "policy_note"):
+            return
+        if not hasattr(self, "pause_radio"):
+            return
+        verb = "Logs" if self.log_radio.isChecked() else "Pauses"
+        n = max(0, int(self.ignore_spin.value()))
+        every = max(1, int(self.every_spin.value())) \
+            if self.every_box.isChecked() else 1
+        level = str(self.fire_combo.currentData() or "rising_edge") == "level"
+        if level:
+            prefix = "While this stays true, "
+            unit = "entry" if n == 0 else f"after skipping {n} " + \
+                ("entry" if n == 1 else "entries")
+        else:
+            prefix = ""
+            unit = "match"
+        if n == 0 and every == 1:
+            text = (f"{prefix}{verb.lower()} on every {unit}."
+                    if prefix else f"{verb} on every match.")
+        elif every == 1:
+            target = n + 1
+            suffix = "th"
+            if target % 100 in (11, 12, 13):
+                suffix = "th"
+            elif target % 10 == 1:
+                suffix = "st"
+            elif target % 10 == 2:
+                suffix = "nd"
+            elif target % 10 == 3:
+                suffix = "rd"
+            if prefix:
+                text = (f"{prefix}{verb.lower()} on the {target}{suffix} {unit}, "
+                        "then every entry while it stays true.")
+            else:
+                text = (f"{verb} on the {target}{suffix} match, then every "
+                        "match.")
+        else:
+            first = n + every
+            if prefix:
+                text = (f"{prefix}{verb.lower()} on every {every}th entry "
+                        f"after skipping {n} ({first}, {first + every}, …).")
+            else:
+                text = (f"{verb} on every {every}th match after skipping {n} "
+                        f"({first}, {first + every}, {first + 2 * every}…).")
+        self.policy_note.setText(text)
+
+    # -- accept --------------------------------------------------------
+    def _accept(self) -> None:  # noqa: C901, PLR0912, PLR0915
+        self._clear_error()
+        # Legacy path: no model index (phase 1a tests and old callers).
+        if self._index is None and not self.advanced_radio.isChecked():
+            refs = self._targets()
+            mode = BreakpointMode(str(self.mode_combo.currentData()))
+            states = self.selected_states() if refs else ()
+            state = states[0] if states else ""
+            spec = BreakpointSpec(
+                id=(self._spec.id if self._spec is not None else uuid4().hex),
+                name=self.name_edit.text().strip(),
+                enabled=self.enabled_box.isChecked(),
+                mode=mode, targets=tuple(refs), state=state, states=states,
+                ignore_first=self.ignore_spin.value(),
+                **self._policy_values())
+            error = validate_spec(spec)
+            if error:
+                self.error.setText(tr(error))
+                return
+            self._result = spec
+            self.accept()
+            return
+        if self.advanced_radio.isChecked():
+            if self._index is None:
+                self._show_error("Advanced expressions need a loaded model")
+                return
+            compiled = self.expr_edit.validate(emit=False)
+            if compiled is None:
+                text = self.expr_edit.toPlainText().strip()
+                if not text:
+                    self._show_error("enter a condition")
+                elif self.expr_edit.validation_error is not None:
+                    self._show_error(format_error(
+                        text, self.expr_edit.validation_error))
+                else:
+                    self._show_error("the condition is not valid")
+                self.expr_edit.setFocus()
+                return
+            spec = BreakpointSpec(
+                id=(self._spec.id if self._spec is not None else uuid4().hex),
+                name=self.name_edit.text().strip(),
+                enabled=self.enabled_box.isChecked(),
+                expression=compiled.source, compiled=compiled,
+                source_mode="advanced", targets=compiled.targets(),
+                ignore_first=self.ignore_spin.value(),
+                **self._policy_values())
+        else:
+            if self._index is None:
+                self._show_error("Simple presets need a loaded model")
+                return
+            expr, err = self._build_simple_expression()
+            if err:
+                self._show_error(tr(err))
+                return
+            try:
+                compiled = compile_expression(
+                    expr, self._index, capacity_analysis=self._capacity)
+            except ExpressionError as exc:
+                self._show_error(format_error(expr, exc))
+                return
+            elements = self._targets() if self._current_preset() == "element" \
+                else []
+            mode = BreakpointMode(str(self.mode_combo.currentData())) \
+                if self._current_preset() == "element" else BreakpointMode.ENTERS
+            states = self.selected_states() \
+                if self._current_preset() == "element" else ()
+            spec = BreakpointSpec(
+                id=(self._spec.id if self._spec is not None else uuid4().hex),
+                name=self.name_edit.text().strip(),
+                enabled=self.enabled_box.isChecked(),
+                mode=mode, targets=tuple(elements),
+                state=states[0] if states else "",
+                states=tuple(states),
+                expression=compiled.source, compiled=compiled,
+                source_mode="simple",
+                ignore_first=self.ignore_spin.value(),
+                **self._policy_values())
+        if self._spec is not None:
+            spec.group_id = self._spec.group_id
+        if spec.action == "log" and self._index is not None \
+                and spec.compiled is not None:
+            try:
+                compile_spec_log_parts(
+                    spec, self._index, capacity_analysis=self._capacity)
+            except (ValueError, ExpressionError) as exc:
+                self._show_error(str(exc))
+                return
         error = validate_spec(spec)
         if error:
-            self.error.setText(tr(error))
+            self._show_error(tr(error))
             return
+        if spec.compiled is not None:
+            spec.targets = spec.compiled.targets()
         self._result = spec
         self.accept()
 

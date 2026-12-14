@@ -1,0 +1,715 @@
+"""Token-aware expression editor, completion popup and syntax highlighting."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QColor, QFont, QFontDatabase, QKeyEvent, QSyntaxHighlighter, QTextCharFormat,
+    QTextCursor,
+)
+from PySide6.QtWidgets import (
+    QFrame, QLabel, QListWidget, QListWidgetItem, QPlainTextEdit,
+    QVBoxLayout,
+)
+
+from raptor.core.debug.expr import (
+    CONTEXT_FIELDS, CONTEXTS, FUNCTIONS, REF_FIELDS, EditableToken,
+    ExpressionError, compile_expression, editable_tokens, format_error,
+)
+from raptor.core.debug.model_index import ModelIndex
+from raptor.core.debug.refs import (
+    ACTIVE_STATES, MISSION_STATES, SYSTEM_COLOURS, ElementKind,
+    state_labels,
+)
+from raptor.gui.resources.design_tokens import (
+    APPENDIX_D_STATE_COLOURS, active_colour,
+)
+from raptor.gui.ui.contrast import readable_text_colour
+
+# Canvas state colours for state literals (same palette as the diagram).
+_BLOCK_COLOURS = {
+    "Running": APPENDIX_D_STATE_COLOURS["running"],
+    "Repairing": APPENDIX_D_STATE_COLOURS["repairing"],
+    "RepHold": APPENDIX_D_STATE_COLOURS["hold"],
+    "Done": APPENDIX_D_STATE_COLOURS["done"],
+    "Idle": APPENDIX_D_STATE_COLOURS["idle"],
+    "Standby": APPENDIX_D_STATE_COLOURS["warm_standby"],
+    "PM": APPENDIX_D_STATE_COLOURS["maintenance"],
+    "PMhold": APPENDIX_D_STATE_COLOURS["pm_hold"],
+    "Failed": APPENDIX_D_STATE_COLOURS["repairing"],
+}
+_NODE_COLOURS = {
+    "AllUp": APPENDIX_D_STATE_COLOURS["running"],
+    "Down": APPENDIX_D_STATE_COLOURS["repairing"],
+    "Degraded": APPENDIX_D_STATE_COLOURS["degraded"],
+    "NodeIdle": APPENDIX_D_STATE_COLOURS["idle"],
+    "NodePM": APPENDIX_D_STATE_COLOURS["maintenance"],
+    "NodeStandby": APPENDIX_D_STATE_COLOURS["warm_standby"],
+}
+_EVENT_COLOURS = {
+    "Armed": APPENDIX_D_STATE_COLOURS["idle"],
+    "Success": APPENDIX_D_STATE_COLOURS["running"],
+    "Failure": APPENDIX_D_STATE_COLOURS["repairing"],
+}
+_SYSTEM_COLOURS = {
+    "Green": APPENDIX_D_STATE_COLOURS["running"],
+    "Yellow": APPENDIX_D_STATE_COLOURS["degraded"],
+    "Red": APPENDIX_D_STATE_COLOURS["repairing"],
+    "Done": APPENDIX_D_STATE_COLOURS["done"],
+}
+_ACTIVE_COLOURS = {
+    "Active": APPENDIX_D_STATE_COLOURS["running"],
+    "Cut": APPENDIX_D_STATE_COLOURS["done"],
+    "Linked": APPENDIX_D_STATE_COLOURS["warm_standby"],
+}
+_MISSION_COLOURS = {
+    "Mission": APPENDIX_D_STATE_COLOURS["running"],
+    "NonMission": APPENDIX_D_STATE_COLOURS["idle"],
+}
+
+
+def state_colour(family: str, token: str) -> str | None:
+    """Canvas colour hex for a state literal family/token."""
+    if family in ("block", "hier"):
+        # hier status uses node palette; direct .status tokens are node names.
+        if token in _BLOCK_COLOURS and family == "block":
+            return _BLOCK_COLOURS[token]
+        return _NODE_COLOURS.get(token)
+    if family == "node":
+        return _NODE_COLOURS.get(token)
+    if family == "event":
+        return _EVENT_COLOURS.get(token)
+    if family == "link":
+        node = {"LinkUp": "AllUp", "LinkDown": "Down",
+                "LinkDegraded": "Degraded", "LinkIdle": "NodeIdle",
+                "LinkPM": "NodePM", "LinkStandby": "NodeStandby",
+                "LinkDone": "Down"}.get(token)
+        return _NODE_COLOURS.get(node or "") or _BLOCK_COLOURS.get(token)
+    if family == "colour":
+        return _SYSTEM_COLOURS.get(token)
+    if family == "active":
+        return _ACTIVE_COLOURS.get(token)
+    if family == "mission":
+        return _MISSION_COLOURS.get(token)
+    return None
+
+
+def state_swatch_icon(family: str, token: str):
+    """Small colour swatch usable in a menu or list item."""
+    from PySide6.QtGui import QIcon, QPainter, QPixmap
+    hexcol = state_colour(family, token) or active_colour().get("muted", "#888")
+    pix = QPixmap(14, 14)
+    pix.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor(hexcol))
+    if token == "Failed":
+        # Composite failure: diagonal stripes hint at Repairing/RepHold/Done.
+        p.setBrush(QColor(APPENDIX_D_STATE_COLOURS["repairing"]))
+        p.drawRoundedRect(1, 1, 12, 12, 3, 3)
+        p.setBrush(QColor(APPENDIX_D_STATE_COLOURS["hold"]))
+        p.drawRect(1, 7, 12, 2)
+        p.setBrush(QColor(APPENDIX_D_STATE_COLOURS["done"]))
+        p.drawRect(1, 10, 12, 3)
+    else:
+        p.drawRoundedRect(1, 1, 12, 12, 3, 3)
+    p.end()
+    return QIcon(pix)
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    label: str
+    insert: str
+    detail: str = ""
+    replace_start: int = 0
+    replace_end: int = 0
+    swatch_family: str = ""
+    swatch_token: str = ""
+
+
+class _Highlighter(QSyntaxHighlighter):
+    def __init__(self, document):
+        super().__init__(document)
+        self._spans: list[tuple[int, int, QTextCharFormat]] = []
+
+    def set_spans(self, spans):
+        self._spans = list(spans)
+        self.rehighlight()
+
+    def highlightBlock(self, text: str) -> None:  # noqa: N802
+        doc = self.document()
+        block = doc.findBlockByNumber(self.currentBlock().blockNumber())
+        start = block.position()
+        end = start + len(text)
+        for s, e, fmt in self._spans:
+            if e <= start or s >= end:
+                continue
+            a = max(s, start) - start
+            b = min(e, end) - start
+            if b > a:
+                self.setFormat(a, b - a, fmt)
+
+
+class _SuggestionPopup(QFrame):
+    """Popup list of completions, anchored under the caret."""
+
+    chosen = Signal(object)
+    help_requested = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent, Qt.WindowType.Popup)
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(2, 2, 2, 2)
+        lay.setSpacing(0)
+        self.list = QListWidget(self)
+        self.list.setUniformItemSizes(False)
+        self.list.setMinimumWidth(300)
+        self.list.setMaximumHeight(240)
+        self.list.itemClicked.connect(self._pick)
+        lay.addWidget(self.list)
+        self.footer = QLabel("F1 Expression help  ·  Esc closes", self)
+        self.footer.setObjectName("SectionNote")
+        self.footer.setContentsMargins(4, 2, 4, 2)
+        lay.addWidget(self.footer)
+        self._items: list[Suggestion] = []
+
+    def set_suggestions(self, items: list[Suggestion]) -> None:
+        self._items = list(items)
+        self.list.clear()
+        for sug in self._items:
+            it = QListWidgetItem(
+                f"{sug.label}    {sug.detail}" if sug.detail else sug.label)
+            if sug.swatch_family and sug.swatch_token:
+                it.setIcon(state_swatch_icon(sug.swatch_family,
+                                             sug.swatch_token))
+            it.setData(Qt.ItemDataRole.UserRole, sug)
+            self.list.addItem(it)
+        if self._items:
+            self.list.setCurrentRow(0)
+        self.setVisible(bool(self._items))
+
+    def _pick(self, _item=None) -> None:
+        it = self.list.currentItem()
+        if it is None:
+            return
+        self.chosen.emit(it.data(Qt.ItemDataRole.UserRole))
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter,
+                           Qt.Key.Key_Tab):
+            self._pick()
+            event.accept()
+            return
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+            event.accept()
+            return
+        if event.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up):
+            row = self.list.currentRow()
+            delta = 1 if event.key() == Qt.Key.Key_Down else -1
+            row = max(0, min(self.list.count() - 1, row + delta))
+            self.list.setCurrentRow(row)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
+class ExpressionEdit(QPlainTextEdit):
+    """Expression source editor with completion, ? options and token clicks."""
+
+    token_clicked = Signal(object)
+    help_requested = Signal()
+    validation_changed = Signal(bool, str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        font = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
+        font.setPointSize(max(9, font.pointSize()))
+        self.setFont(font)
+        self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        self.setTabChangesFocus(True)
+        self.setPlaceholderText(
+            'e.g. entered(block("Pump_A"), "Repairing") — press ? for '
+            'options, Ctrl+Space for suggestions')
+        self.setAccessibleName("Breakpoint expression")
+        self.setAccessibleDescription(
+            "Expression editor. Press ? for available fields, Ctrl+Space "
+            "for suggestions, F1 for expression help.")
+        self._index: ModelIndex | None = None
+        self._capacity = False
+        self._compiled = None
+        self._error: ExpressionError | None = None
+        self._tokens: list[EditableToken] = []
+        self._highlighter = _Highlighter(self.document())
+        self._popup = _SuggestionPopup(self)
+        self._popup.chosen.connect(self._insert_suggestion)
+        self._popup.help_requested.connect(self.help_requested)
+        self._popup_visible = False
+        self._in_validate = False
+        self._press_pos: QPoint | None = None
+        self._auto_timer = QTimer(self)
+        self._auto_timer.setSingleShot(True)
+        self._auto_timer.setInterval(150)
+        self._auto_timer.timeout.connect(self._auto_complete)
+        self.textChanged.connect(self._on_text_changed)
+        self.cursorPositionChanged.connect(self._clear_error_selection)
+
+    # -- setup / validation -------------------------------------------
+    def set_context(self, index: ModelIndex | None,
+                    capacity_analysis: bool | None = None) -> None:
+        self._index = index
+        self._capacity = (index.capacity_analysis if capacity_analysis is None
+                          and index is not None else bool(capacity_analysis))
+        self.validate(emit=False)
+
+    @property
+    def compiled(self):
+        return self._compiled
+
+    @property
+    def validation_error(self) -> ExpressionError | None:
+        return self._error
+
+    def set_expression(self, text: str) -> None:
+        self.setPlainText(text)
+        self.validate(emit=False)
+
+    def expression(self) -> str:
+        return self.toPlainText().strip()
+
+    def validate(self, *, emit: bool = True):
+        if self._in_validate:
+            return self._compiled
+        self._in_validate = True
+        try:
+            text = self.toPlainText().strip()
+            self._compiled = None
+            self._error = None
+            self._tokens = []
+            if self._index is not None and text:
+                try:
+                    self._compiled = compile_expression(
+                        text, self._index,
+                        capacity_analysis=self._capacity)
+                except ExpressionError as exc:
+                    self._error = exc
+            elif not text:
+                self._error = ExpressionError("enter a condition", 0, 0)
+            self._tokens = (editable_tokens(self._compiled)
+                            if self._compiled is not None else [])
+            self._apply_highlight(text)
+            msg = (format_error(text, self._error)
+                   if self._error is not None and text else "")
+            self.validation_changed.emit(self._compiled is not None, msg)
+            _ = emit
+            return self._compiled
+        finally:
+            self._in_validate = False
+
+    def set_validation(self, error: ExpressionError | None) -> None:
+        """Show an externally computed error (e.g. resolved refs)."""
+        self._error = error
+        self._apply_highlight(self.toPlainText().strip())
+
+    def _apply_highlight(self, text: str) -> None:  # noqa: C901
+        spans: list[tuple[int, int, QTextCharFormat]] = []
+        c = active_colour()
+        accent = QColor(c.get("accent", "#1371BB"))
+        text_col = QColor(c.get("text", "#132238"))
+        muted = QColor(c.get("muted", "#5D7080"))
+
+        def add(start: int, end: int, fmt: QTextCharFormat):
+            if end > start:
+                spans.append((start, end, fmt))
+
+        # Keywords/numbers/basic punctuation highlighting works even while
+        # the expression is invalid or partially typed.
+        kw_fmt = QTextCharFormat()
+        kw_fmt.setForeground(accent)
+        kw_fmt.setFontWeight(QFont.Weight.Bold)
+        for m in re.finditer(r"\b(and|or|not|True|False|true|false)\b", text):
+            add(m.start(), m.end(), kw_fmt)
+        num_fmt = QTextCharFormat()
+        num_fmt.setForeground(QColor(c.get("relationship", "#8A4B08")))
+        for m in re.finditer(r"\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b", text):
+            add(m.start(), m.end(), num_fmt)
+        # Function and context names.
+        func_fmt = QTextCharFormat()
+        func_fmt.setForeground(accent)
+        for m in re.finditer(r"\b([A-Za-z_]\w*)\s*(?=\()", text):
+            add(m.start(1), m.end(1), func_fmt)
+        ctx_fmt = QTextCharFormat()
+        ctx_fmt.setForeground(accent)
+        ctx_fmt.setFontItalic(True)
+        for m in re.finditer(r"\b(time|run|runs|event_count|system|phase|capacity)\b", text):
+            add(m.start(), m.end(), ctx_fmt)
+        # Error underline.
+        if self._error is not None:
+            err_fmt = QTextCharFormat()
+            err_fmt.setUnderlineStyle(
+                QTextCharFormat.UnderlineStyle.WaveUnderline)
+            err_fmt.setUnderlineColor(QColor(active_colour()["stop"]))
+            start = max(0, min(len(text), self._error.pos))
+            end = max(start + 1, min(len(text), self._error.end))
+            add(start, end, err_fmt)
+        # Compiled state literals and property tokens.
+        if self._compiled is not None:
+            for tok in self._tokens:
+                if tok.kind == "state":
+                    fmt = self._token_format(
+                        tok.text, tok.state_family, state_colour)
+                    add(tok.start, tok.end, fmt)
+                elif tok.kind == "property":
+                    fmt = QTextCharFormat()
+                    fmt.setForeground(QColor(c.get("relationship",
+                                                    "#8A4B08")))
+                    fmt.setFontUnderline(False)
+                    add(tok.start, tok.end, fmt)
+                elif tok.kind == "ref":
+                    fmt = QTextCharFormat()
+                    fmt.setForeground(text_col)
+                    fmt.setFontWeight(QFont.Weight.DemiBold)
+                    add(tok.start, tok.end, fmt)
+            # Function args strings (names) neutral; state tokens override.
+        _ = muted
+        self._highlighter.set_spans(spans)
+
+    @staticmethod
+    def _token_format(text: str, family: str, colour_fn) -> QTextCharFormat:
+        fmt = QTextCharFormat()
+        # Strip quotes to get the token.
+        token = text.strip()
+        if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
+            token = token[1:-1]
+        hexcol = colour_fn(family, token) or active_colour().get("muted", "#888")
+        fmt.setBackground(QColor(hexcol))
+        fg = readable_text_colour(hexcol)
+        fmt.setForeground(QColor(fg))
+        fmt.setFontWeight(QFont.Weight.DemiBold)
+        return fmt
+
+    # -- completion ----------------------------------------------------
+    def _prefix_identifier(self) -> tuple[str, int]:
+        cur = self.textCursor()
+        pos = cur.position()
+        text = self.toPlainText()
+        i = pos
+        while i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_"):
+            i -= 1
+        return text[i:pos], i
+
+    def _inside_string(self, pos: int) -> tuple[bool, int]:
+        text = self.toPlainText()
+        quote = ""
+        start = 0
+        i = 0
+        while i < pos:
+            ch = text[i]
+            if quote:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+                start = i
+            i += 1
+        return bool(quote), start
+
+    def _state_family_for_prefix(self, prefix: str) -> tuple[str, str] | None:  # noqa: C901
+        m = re.search(
+            r'(block|node|event|hier|link)\([^)]*\)((?:\.[A-Za-z_]\w*)*)'
+            r'\.(state|status|active)\s*(?:==|!=)\s*"\s*$', prefix)
+        if m:
+            kind, chain, prop = m.group(1), m.group(2), m.group(3)
+            if prop == "active":
+                return "active", "active"
+            if kind == "hier" and ".out" in (chain or ""):
+                return "node", "node"
+            if kind == "hier" and ".in" in (chain or ""):
+                return "node", "node"
+            return kind, kind
+        m = re.search(
+            r'(system\.color|phase\.mission)\s*(?:==|!=)\s*"\s*$', prefix)
+        if m:
+            if m.group(1) == "system.color":
+                return "colour", "colour"
+            return "mission", "mission"
+        m = re.search(
+            r'(?:entered|left)\(\s*(block|node|event|hier|link)\([^)]*\)'
+            r'\s*,\s*"\s*$', prefix)
+        if m:
+            return m.group(1), m.group(1)
+        m = re.search(
+            r'(?:entered_any|any_in|all_in)\(\s*\[([^\]]*)\]\s*,\s*"\s*$',
+            prefix)
+        if m:
+            inner = m.group(1)
+            for kind in ("block", "node", "event", "hier", "link"):
+                if kind + "(" in inner:
+                    return kind, kind
+        return None
+
+    def _make_suggestions(  # noqa: C901, PLR0912, PLR0915
+            self, *, all_options: bool = False) -> list[Suggestion]:
+        if self._index is None:
+            return []
+        cur = self.textCursor()
+        pos = cur.position()
+        text = self.toPlainText()
+        prefix = text[:pos]
+        inside, quote_start = self._inside_string(pos)
+        if inside:
+            content_start = quote_start + 1
+            # Name completion inside target constructor strings.
+            m = re.search(
+                r'(block|node|event|hier|resource|spare_pool)\(\s*"\s*$',
+                prefix[:quote_start])
+            if m:
+                kind = ElementKind(m.group(1))
+                out: list[Suggestion] = []
+                seen: set[str] = set()
+                for ref in self._index.kind_refs(kind):
+                    if ref.key not in self._index.visible_keys:
+                        continue
+                    label = ref.label()
+                    if label in seen:
+                        continue
+                    seen.add(label)
+                    out.append(Suggestion(
+                        label=label, insert=label,
+                        detail=ref.kind.value,
+                        replace_start=content_start, replace_end=pos))
+                return out
+            fam = self._state_family_for_prefix(prefix[:quote_start])
+            if fam:
+                family, kind_name = fam
+                out = []
+                if family in ("active", "colour", "mission"):
+                    values = {
+                        "active": ACTIVE_STATES,
+                        "colour": SYSTEM_COLOURS,
+                        "mission": MISSION_STATES,
+                    }[family]
+                    for token in values:
+                        out.append(Suggestion(
+                            label=token, insert=token, detail=family,
+                            replace_start=content_start, replace_end=pos,
+                            swatch_family=family, swatch_token=token))
+                    return out
+                kind = ElementKind(kind_name)
+                for label, token in state_labels(kind):
+                    out.append(Suggestion(
+                        label=f"{label}" if label == token
+                        else f"{label} ({token})",
+                        insert=token,
+                        detail="state",
+                        replace_start=content_start, replace_end=pos,
+                        swatch_family=family, swatch_token=token))
+                return out
+            return []
+        # Attributes after a dot or property chain.
+        fields: dict = {}
+        cm = re.search(
+            r"(block|node|event|hier|link|resource|spare_pool)"
+            r"\([^)]*\)((?:\.[A-Za-z_]\w*)*)\.\s*$", prefix)
+        ctxm = re.search(r"\b(system|phase|capacity)\.\s*$", prefix)
+        if ctxm:
+            fields = dict(CONTEXT_FIELDS.get(ctxm.group(1), {}))
+        elif cm:
+            kind = ElementKind(cm.group(1))
+            tail = cm.group(2).lstrip(".")
+            if kind is ElementKind.HIER and tail in ("in", "out"):
+                kind = ElementKind.NODE
+            elif kind is ElementKind.HIER and (tail.endswith(".in")
+                                              or tail.endswith(".out")):
+                kind = ElementKind.NODE
+            if kind is ElementKind.HIER and tail:
+                fields = dict(REF_FIELDS[ElementKind.NODE])
+            else:
+                fields = dict(REF_FIELDS.get(kind, {}))
+            if kind is ElementKind.NODE and not self._capacity:
+                fields.pop("flow", None)
+        if fields:
+            return [Suggestion(
+                label=f".{fname}", insert=fname,
+                detail=fld.type_name + " — " + fld.summary,
+                replace_start=pos, replace_end=pos)
+                for fname, fld in sorted(fields.items())]
+        ident, start = self._prefix_identifier()
+        ident_low = ident.casefold()
+        out = []
+
+        def matches(text_value: str) -> bool:
+            return not ident_low or text_value.casefold().startswith(ident_low)
+
+        if all_options or ident_low:
+            # State aliases are also handy after '?', so include names/context.
+            for name, info in FUNCTIONS.items():
+                if matches(name):
+                    out.append(Suggestion(
+                        label=f"{name}()", insert=f"{name}(",
+                        detail=info.signature + " — " + info.summary,
+                        replace_start=start, replace_end=pos))
+            for name, desc in CONTEXTS.items():
+                if matches(name):
+                    out.append(Suggestion(
+                        label=name, insert=name, detail=desc,
+                        replace_start=start, replace_end=pos))
+            for name in ("True", "False"):
+                if matches(name):
+                    out.append(Suggestion(
+                        label=name, insert=name, detail="boolean",
+                        replace_start=start, replace_end=pos))
+        if all_options and not out:
+            # Fallback showing everything useful.
+            for name, info in FUNCTIONS.items():
+                out.append(Suggestion(
+                    label=f"{name}()", insert=f"{name}(",
+                    detail=info.signature + " — " + info.summary,
+                    replace_start=start, replace_end=pos))
+            for name, desc in CONTEXTS.items():
+                out.append(Suggestion(
+                    label=name, insert=name, detail=desc,
+                    replace_start=start, replace_end=pos))
+        return out
+
+    def show_options(self) -> None:
+        self._show_suggestions(all_options=True)
+
+    def show_completion(self) -> None:
+        self._show_suggestions(all_options=False)
+
+    def _show_suggestions(self, *, all_options: bool) -> None:
+        items = self._make_suggestions(all_options=all_options)
+        if not items:
+            self._popup.setVisible(False)
+            self._popup_visible = False
+            return
+        self._popup.set_suggestions(items)
+        rect = self.cursorRect()
+        rect.setWidth(max(300, min(520, self.width() - 8)))
+        pos = self.viewport().mapToGlobal(rect.bottomLeft())
+        self._popup.setGeometry(QRect(pos, QSize(rect.width(), 260)))
+        self._popup.show()
+        self._popup.list.setFocus(Qt.FocusReason.PopupFocusReason)
+        self._popup_visible = True
+
+    def close_popup(self) -> None:
+        self._popup.close()
+        self._popup_visible = False
+
+    def _insert_suggestion(self, sug: Suggestion) -> None:
+        cur = self.textCursor()
+        cur.setPosition(sug.replace_start)
+        cur.setPosition(sug.replace_end, QTextCursor.MoveMode.KeepAnchor)
+        cur.insertText(sug.insert)
+        self.setTextCursor(cur)
+        self.close_popup()
+        self.setFocus()
+        # If we inserted a function call open paren, show its completion.
+        if sug.insert.endswith("("):
+            self.show_completion()
+
+    def _auto_complete(self) -> None:
+        if self._popup_visible or not self.hasFocus():
+            return
+        cur = self.textCursor()
+        pos = cur.position()
+        text = self.toPlainText()
+        if pos > 0 and text[pos - 1] == ".":
+            self.show_completion()
+            return
+        prefix, start = self._prefix_identifier()
+        if prefix and start != pos:
+            self.show_completion()
+
+    def _on_text_changed(self) -> None:
+        if self._in_validate:
+            return
+        self.validate(emit=False)
+        self._auto_timer.start()
+
+    # -- keyboard / mouse ---------------------------------------------
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if self._popup_visible and self._popup.isVisible():
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter,
+                               Qt.Key.Key_Tab, Qt.Key.Key_Down,
+                               Qt.Key.Key_Up, Qt.Key.Key_Escape):
+                self._popup.keyPressEvent(event)
+                return
+        if event.key() == Qt.Key.Key_Space and \
+                event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self.show_completion()
+            event.accept()
+            return
+        if event.key() == Qt.Key.Key_F1:
+            self.help_requested.emit()
+            event.accept()
+            return
+        if event.text() == "?":
+            pos = self.textCursor().position()
+            inside, _ = self._inside_string(pos)
+            if not inside:
+                self.show_options()
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        self._press_pos = event.position().toPoint()
+        self.close_popup()
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        super().mouseReleaseEvent(event)
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        if self._press_pos is not None and \
+                (event.position().toPoint() - self._press_pos).manhattanLength() > 4:
+            return
+        cur = self.cursorForPosition(event.position().toPoint())
+        pos = cur.position()
+        token = self._token_at(pos)
+        if token is not None:
+            self.select_token(token)
+            self.token_clicked.emit(token)
+
+    def _token_at(self, pos: int) -> EditableToken | None:
+        candidates = [t for t in self._tokens if t.start <= pos <= t.end]
+        if not candidates:
+            # Also allow clicks just after the token (closing paren/quote).
+            candidates = [t for t in self._tokens
+                          if t.start <= pos - 1 <= t.end]
+        if not candidates:
+            return None
+        # Prefer property/state/innermost reference over outer link call.
+        priority = {"property": 0, "state": 1, "ref": 2, "link": 3}
+        candidates.sort(key=lambda t: (priority.get(t.kind, 9),
+                                       t.end - t.start))
+        return candidates[0]
+
+    def select_token(self, token: EditableToken) -> None:
+        cur = self.textCursor()
+        cur.setPosition(token.start)
+        cur.setPosition(token.end, QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(cur)
+
+    def _clear_error_selection(self) -> None:
+        pass
+
+    def focusOutEvent(self, event) -> None:  # noqa: N802
+        # Popup focus is handled by Qt.Popup; don't close on internal focus.
+        super().focusOutEvent(event)
+
+    def event(self, event) -> bool:
+        if event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_F1:
+            self.help_requested.emit()
+            return True
+        return super().event(event)

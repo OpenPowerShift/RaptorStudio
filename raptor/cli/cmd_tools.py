@@ -283,8 +283,10 @@ def add_parser(sub: Any) -> None:
                     help="step run N (default 1); runs 1 to N-1 are jumped over, as the window's Jump does")
     st.add_argument("--until", type=float, metavar="T", help="stop at the first stop at or past time T")
     st.add_argument("--events", type=int, metavar="N", help="stop after N stops")
-    st.add_argument("--break", dest="break_on", metavar="SEL",
-                    help="stop when this block (name or number) changes status")
+    st.add_argument("--break", dest="break_on", metavar="SEL_OR_EXPR",
+                    help="stop when this block (name or number) changes status, "
+                         "or evaluate a debugger condition expression after each "
+                         "entry, e.g. 'entered(block(\"Pump_A\"), \"Repairing\")'")
     st.add_argument("--fine", action="store_true",
                     help="advance one calendar entry per stop instead of one state change")
     st.add_argument("-f", "--format", choices=("ndjson", "text"), default="ndjson")

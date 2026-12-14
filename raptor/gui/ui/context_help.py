@@ -63,6 +63,11 @@ DIALOG_TITLES: dict[str, Target] = {
     "Edit breakpoint": (help_targets.DIALOGS, "dialog-breakpoint"),
     "Continue with limits": (help_targets.DIALOGS,
                              "dialog-continue-limits"),
+    "Expression help": (help_targets.DIALOGS, "dialog-expression-help"),
+    "New group": (help_targets.DIALOGS, "dialog-breakpoint-group"),
+    "Edit group": (help_targets.DIALOGS, "dialog-breakpoint-group"),
+    "Import breakpoints": (help_targets.DIALOGS,
+                           "dialog-import-breakpoints"),
     "failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "repair distribution": (help_targets.DIALOGS, "dialog-distribution"),
     "Failure distribution": (help_targets.DIALOGS, "dialog-distribution"),
@@ -134,6 +139,10 @@ DIALOG_CLASSES: dict[str, Target] = {
     "BreakpointDialog": (help_targets.DIALOGS, "dialog-breakpoint"),
     "ContinueLimitsDialog": (help_targets.DIALOGS,
                              "dialog-continue-limits"),
+    "ExpressionHelpDialog": (help_targets.DIALOGS,
+                             "dialog-expression-help"),
+    "GroupDialog": (help_targets.DIALOGS, "dialog-breakpoint-group"),
+    "_RefPickDialog": (help_targets.DIALOGS, "dialog-breakpoint"),
 }
 
 #: Dock title -> target, for docks whose class is a base Qt class or whose

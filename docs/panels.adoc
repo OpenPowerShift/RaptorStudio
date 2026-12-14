@@ -522,7 +522,8 @@ session is active.
 any run that has already finished, so you can read run 1 while run 2 is
 stepped.
 |Position line |The current simulated time and the state of the step.
-|Event tree |Time, Type, Element, State and Detail for each event.
+|Show |Filter the log to *All rows*, *Logpoints* (messages written by debugger logpoints) or *Events (no logpoints)*.
+|Event tree |Time, Type, Element, State and Detail for each event. Logpoint rows carry Type *Logpoint* and the rendered message in Detail.
 |A row |Click to find the element on the diagram.
 |===
 
@@ -538,35 +539,77 @@ unless you choose that run in the selector.
 
 The Breakpoints dock is a tab beside the Model Explorer, on the left, so the
 Live Log can stay open on the right while a condition is being edited. It
-lists the debugger's breakpoints and keeps them in the model, including
-disabled definitions.
+lists breakpoints, logpoints, groups and watch expressions, and keeps them in
+the model, including disabled definitions.
 
 [cols="2,5",options="header"]
 |===
 |Control |What it does
 
-|Breakpoints active |Turns every breakpoint off or on without losing the
-individual check marks. Saved with the model. With it off, Continue runs
-to the end of the current trial.
-|Breakpoint row |The *Enabled* check box turns one breakpoint on or off; the
-text names it and the state condition it watches. A missing element is
-marked in red and cannot stop a run.
-|New… / Edit… / Delete |Creates, edits or removes a breakpoint definition.
-|Paused/Matched |How often the breakpoint caused a stop and how often its
-condition matched. When the debugger pauses, the matched rows are tinted
-amber with a pause marker, and the note above the list says what matched and
-at which run and time; the status bar keeps its normal event description.
+|Transport buttons |Small *Continue*, *Pause*, *Step* and *Next Time* buttons at
+the top mirror the Debug ribbon's commands and enabled state. While a debug run
+is advancing only *Pause* is enabled. Hover text names each command.
+|Stop note |Sticky report at the top: why the advance stopped (breakpoint,
+logpoint/limit, run end, Pause or invalid rules), what matched, the run and
+the time. Matched rows are tinted amber with a pause marker.
+|Breakpoints active |Turns every breakpoint, logpoint and group off or on
+without losing individual check marks. Saved with the model. With it off,
+Continue runs to the end of the current run.
+|Scope |*All levels* (default), *Current hierarchy* (the hierarchy open on the
+canvas; disabled at Home), *Subtree…* with a hierarchy picker, or *Depth ≤ N*
+(Home elements are level 1, one more level per nested hierarchy). The filter
+mutes breakpoints whose element references are outside the scope; the
+simulation still processes every event. Conditions that reference only global
+fields (time, run, system, resources, spare pools, phases, capacity) are never
+filtered. Saved with the debug section.
+|Breakpoints tab |Two-line rows show enabled check box, name, condition summary
+and *Paused / Matched* (logpoints show *Logged / Matched*). Invalid rules are
+marked with a warning and reason; rows outside the stop scope say *Outside
+scope*. Run scopes, every-N, level mode, end-of-instant timing and logpoints
+are noted on the row. Double-click or Enter edits; Delete removes after
+confirmation.
+|New… / Edit… / Delete / Show |Creates, edits, deletes or reveals definitions.
+*Show* navigates the canvas to the selected definition's elements (when a
+condition references several elements it lists them to choose from). The same
+navigation is available from the *References* links in the expression editor,
+the canvas chips and the right-click Breakpoints submenu.
+|Watch tab |Watch expressions with their value at the paused position. Add an
+expression and press Enter; *Remove* deletes it; *Make breakpoint…* opens the
+editor prefilled. Invalid expressions show their reason. Values update when
+the simulation pauses; watch expressions are saved in the debug section.
+|More menu |*New group…*, *Duplicate*, *Export breakpoints…*, *Import
+breakpoints…* and *Show canvas chips*. Groups combine member conditions with
+AND or OR, own triggering/hit policy/timing, and members become condition-only.
 |===
 
-Open the panel from *Debug ▸ Breakpoints…* or by right-clicking an element
-on the canvas and choosing *Breakpoint…*. Creating one from the canvas
-opens the dock on the new row and confirms it in the status bar.
-The panel shows an empty state when the model has no breakpoints. During a
-run or Continue it is read-only and says that breakpoints are locked; the
-lock lifts when the run ends or pauses. An event that resolves at t = 0
-during kickoff is checked by the first Step or Continue. Editing a definition, a row's
-*Enabled* box or *Breakpoints active* marks the model dirty and is saved in
-the model's `debug` section. Deleting asks for confirmation first.
+Open the panel from *Debug ▸ Breakpoints…*, the dock's *Show* action or by
+right-clicking an element on the canvas and choosing *Breakpoints ▸
+Breakpoint…*. The canvas submenu also lists existing breakpoints on that
+element (toggle *Enabled*, *Edit…*, *Remove…*) and *Pause when this changes…*,
+which creates a `changed(...)`/`changed_any(...)` condition. Canvas chips (a
+breakpoint glyph plus a reference count) appear at the element's top-right
+corner, at link midpoints, and on hierarchy ovals; disabled or out-of-scope
+chips are dimmed, logpoint-only chips use a log glyph, and clicking a chip
+opens the dock on its first referencing rule. *Show canvas chips* toggles them
+all; the same chips appear in Failure Effects View, where breakpoints are
+created but never evaluated.
+
+Drag selected canvas elements onto the dock with **Ctrl+Shift** (Cmd+Shift on
+macOS) to open the New breakpoint dialog prefilled with them; ordinary drags
+still move elements. *Export breakpoints…* writes JSON with version, active
+switch, scope, breakpoints (including disabled and invalid definitions), watch
+expressions and groups. *Import breakpoints…* previews the counts and offers
+*Replace current* or *Add to current*; malformed files change nothing, while
+missing references import as invalid rows with reasons.
+
+The panel shows an empty state when the model has no definitions. During a
+run or Continue it is read-only and says that breakpoints are locked; the lock
+lifts when the run ends or pauses. An event that resolves at t = 0 during
+kickoff is checked by the first Step or Continue. Invalid active rules are
+reported before a Simulate or debug run starts and can be disabled in one
+click. Editing a definition, row, group, watch expression, scope or
+*Breakpoints active* marks the model dirty and is saved in the model's `debug`
+section.
 
 [[panel-failure-effects]]
 == Failure Effects

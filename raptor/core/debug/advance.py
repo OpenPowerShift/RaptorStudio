@@ -1,17 +1,19 @@
-"""Qt-free advance controller for structured phase-1 breakpoints."""
+"""Qt-free advance controller for conditional breakpoints and logpoints."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
 from raptor.core.debug.breakpoints import (
     BreakpointHit,
     BreakpointPlan,
     BreakpointRuntime,
+    LogRecord,
     runtime_for,
 )
-from raptor.core.debug.refs import ElementRef, state_of
+from raptor.core.debug.context import at_instant_end
+from raptor.core.debug.refs import ElementRef, snapshot_states, state_of
 
 
 @dataclass
@@ -21,6 +23,10 @@ class AdvancePolicy:
     max_entries: int | None = None
     max_time: float | None = None
     stop_event: Any = None
+    wall_clock_seconds: float | None = None
+    stop_on_time_change: bool = False
+    stop_on_visible_change: bool = False
+    report_stop: bool = False
 
     def runtime_map(self) -> dict[str, BreakpointRuntime]:
         if not self.runtime and self.plan is not None:
@@ -38,18 +44,34 @@ class AdvanceResult:
     entries: int = 0
     log_from: int = 0
     breakpoints_off: bool = False
+    logs: list[LogRecord] = field(default_factory=list)
+    last_change: Any = None
+    errors: list[str] = field(default_factory=list)
 
 
 def snapshot(session: Any, refs: tuple[ElementRef, ...]) -> dict:
+    """Legacy string snapshot kept for callers and tests."""
     return {ref.key: state_of(session, ref) for ref in refs}
 
 
-def advance(session: Any, policy: AdvancePolicy,  # noqa: C901
+def _result(reason: str, session: Any, runtime: dict, entries: int,
+            log_from: int, off: bool, *, hits=None, logs=None) -> AdvanceResult:
+    return AdvanceResult(
+        reason, hits=list(hits or ()), runtime=runtime,
+        time=float(getattr(session, "time", 0.0)),
+        run=int(getattr(session, "run_index", 0)) + 1,
+        entries=entries, log_from=log_from, breakpoints_off=off,
+        logs=list(logs or ()))
+
+
+def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
             on_step: Callable[[Any], None] | None = None) -> AdvanceResult:
     """Advance a StepSession until a breakpoint, limit, run end or stop.
 
-    The caller owns the session; this function never touches Qt. `runtime`
-    is session-scoped and is updated in place, then returned in the result.
+    The caller owns the session; this function never touches Qt.  ``runtime``
+    is session-scoped and updated in place, then returned in the result.
+    Logpoint lines are queued in ``AdvanceResult.logs`` and also appended to
+    the session event log as Type=Logpoint (kept in chronological order).
     """
     runtime = policy.runtime_map()
     plan = policy.plan
@@ -57,59 +79,53 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901
         plan.seed(session, runtime)
     refs = plan.targets() if plan is not None else ()
     entries = 0
+    start_time = float(getattr(session, "time", 0.0))
     log_from = len(session.logs)
+    logs: list[LogRecord] = []
     breakpoints_off = plan is None or not plan.specs
     if plan is not None:
-        initial = plan.evaluate_kickoff(session, runtime)
+        initial = plan.evaluate_kickoff(session, runtime, log_out=logs)
         if initial:
-            return AdvanceResult("breakpoint", hits=initial, runtime=runtime,
-                                 time=session.time,
-                                 run=session.run_index + 1, entries=0,
-                                 log_from=log_from,
-                                 breakpoints_off=breakpoints_off)
+            return _result("breakpoint", session, runtime, 0, log_from,
+                           breakpoints_off, hits=initial, logs=logs)
     if policy.max_time is not None and session.time >= policy.max_time:
-        return AdvanceResult("time_limit", runtime=runtime,
-                             time=session.time,
-                             run=session.run_index + 1, entries=0,
-                             log_from=log_from,
-                             breakpoints_off=breakpoints_off)
+        return _result("time_limit", session, runtime, 0, log_from,
+                       breakpoints_off, logs=logs)
     while True:
         if policy.stop_event is not None and policy.stop_event.is_set():
-            return AdvanceResult("cancelled", runtime=runtime,
-                                 time=session.time,
-                                 run=session.run_index + 1,
-                                 entries=entries, log_from=log_from,
-                                 breakpoints_off=breakpoints_off)
-        previous = snapshot(session, refs)
+            return _result("cancelled", session, runtime, entries, log_from,
+                           breakpoints_off, logs=logs)
+        previous = snapshot_states(session, refs)
         advanced = session.step()
         if on_step is not None:
             on_step(session)
         if not advanced:
-            return AdvanceResult("end", runtime=runtime, time=session.time,
-                                 run=session.run_index + 1,
-                                 entries=entries, log_from=log_from,
-                                 breakpoints_off=breakpoints_off)
+            return _result("end", session, runtime, entries, log_from,
+                           breakpoints_off, logs=logs)
         entries += 1
-        current = snapshot(session, refs)
+        current = snapshot_states(session, refs)
+        hits: list[BreakpointHit] = []
         if plan is not None:
-            hits = plan.evaluate(session, previous, current, runtime)
+            hits = plan.evaluate(session, previous, current, runtime,
+                                 timing="entry", log_out=logs)
+            if plan.has_instant and at_instant_end(session):
+                hits += plan.evaluate(session, previous, current, runtime,
+                                      timing="instant", log_out=logs)
             if hits:
-                return AdvanceResult("breakpoint", hits=hits, runtime=runtime,
-                                     time=session.time,
-                                     run=session.run_index + 1,
-                                     entries=entries, log_from=log_from,
-                                     breakpoints_off=breakpoints_off)
+                return _result("breakpoint", session, runtime, entries,
+                               log_from, breakpoints_off, hits=hits, logs=logs)
         if policy.max_entries is not None \
                 and entries >= policy.max_entries:
-            return AdvanceResult("entry_limit", runtime=runtime,
-                                 time=session.time,
-                                 run=session.run_index + 1,
-                                 entries=entries, log_from=log_from,
-                                 breakpoints_off=breakpoints_off)
+            return _result("entry_limit", session, runtime, entries, log_from,
+                           breakpoints_off, logs=logs)
         if policy.max_time is not None \
                 and session.time >= policy.max_time:
-            return AdvanceResult("time_limit", runtime=runtime,
-                                 time=session.time,
-                                 run=session.run_index + 1,
-                                 entries=entries, log_from=log_from,
-                                 breakpoints_off=breakpoints_off)
+            return _result("time_limit", session, runtime, entries, log_from,
+                           breakpoints_off, logs=logs)
+        if policy.stop_on_visible_change and len(session.logs) > log_from:
+            return _result("visible_change", session, runtime, entries,
+                           log_from, breakpoints_off, logs=logs)
+        if policy.stop_on_time_change and entries > 0 and \
+                float(getattr(session, "time", 0.0)) > start_time:
+            return _result("time_change", session, runtime, entries,
+                           log_from, breakpoints_off, logs=logs)
