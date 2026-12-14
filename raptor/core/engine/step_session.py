@@ -65,12 +65,15 @@ class StepSession:
             self._driver = SingleRunDriver(ctx, 0)
             self._driver.kickoff()
 
-    def _capture_kickoff_states(self) -> None:
+    def _capture_kickoff_states(self, *, armed: bool = False) -> None:
         from raptor.core.debug.refs import ElementKind
         self.kickoff_previous_states = {}
         for event in self.ctx.model.events_by_id.values():
-            status = getattr(event, "op_status", None)
-            value = getattr(status, "value", status)
+            if armed:
+                value = "Armed"      # events always start a trial armed
+            else:
+                status = getattr(event, "op_status", None)
+                value = str(getattr(status, "value", status) or "")
             if value:
                 self.kickoff_previous_states[
                     (ElementKind.EVENT.value, int(event.id))] = str(value)
@@ -187,7 +190,7 @@ class StepSession:
         self._last_report = None
         self._observer.comments.clear()
         self.steps_taken = 0
-        self._capture_kickoff_states()
+        self._capture_kickoff_states(armed=True)
         with observing(self._observer):
             self._driver = SingleRunDriver(self.ctx, self.run_index)
             self._driver.kickoff()
