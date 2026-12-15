@@ -12,10 +12,10 @@ RAPTOR was originally created at **ARINC** by:
 - Tony Malerich
 - Elizabeth Grimes
 
-The original source was later released as open source by
+The original source was later released publicly by
 **Booz Allen Hamilton** (https://github.com/boozallen/raptor) under the
 **Booz Allen Public License v1.0**. We gratefully thank Booz Allen
-Hamilton for making RAPTOR open source, without which this project
+Hamilton for making the RAPTOR source public, without which this project
 would not exist. The original RAPTOR code and its documentation remain
 © ARINC and Booz Allen Hamilton; see `LICENSE` (Booz Allen Public
 License v1.0).

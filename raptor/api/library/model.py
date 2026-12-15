@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -63,8 +65,21 @@ _FIELD_FILTER = {"block": portable_fields, "node": portable_fields}
 
 def applicable_fields(part: Any) -> dict[str, Any]:
     """The fields applying or syncing `part` writes: all of them, less a
-    model-specific dependency (see `portable_fields`)."""
-    return _FIELD_FILTER.get(part.kind, dict)(part.fields)
+    model-specific dependency (see `portable_fields`).
+
+    A block part that says preventive maintenance is off carries no
+    meaningful PM settings: the block keeps its own (often zero) values,
+    and comparing them made every reopened model report a phantom sync.
+    """
+    fields = _FIELD_FILTER.get(part.kind, dict)(part.fields)
+    if part.kind == "block" and "uses_pm" in fields:
+        try:
+            if float(fields["uses_pm"]) == 0.0:
+                fields = {name: value for name, value in fields.items()
+                          if not name.startswith("pm_")}
+        except (TypeError, ValueError):
+            pass
+    return fields
 
 #: Fields per element kind; identity, placement and names are never here.
 KIND_FIELDS: dict[str, tuple[str, ...]] = {
@@ -97,6 +112,11 @@ _PARAM_FIELDS = {
 def _slug(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return slug or "part"
+
+
+def part_id(name: str, *, assembly: bool = False) -> str:
+    """The id a new part or assembly gets from its display name."""
+    return f"asm-{_slug(name)}" if assembly else _slug(name)
 
 
 #: Where a part type's numbers came from.
@@ -160,6 +180,9 @@ class Library:
     name: str
     parts: dict[str, PartType] = field(default_factory=dict)
     path: str = ""
+    #: Why the file could not be read (the GUI's "missing" state); empty
+    #: for a library that loaded, and never written to the file.
+    error: str = ""
 
     def get(self, part_id: str) -> PartType | None:
         if part_id in self.parts:
@@ -176,7 +199,8 @@ class Library:
 
     @classmethod
     def from_dict(cls, doc: dict[str, Any], *, path: str = "") -> Library:
-        if doc.get("format") != "raptor-studio-part-library":
+        if not isinstance(doc, dict) or \
+                doc.get("format") != "raptor-studio-part-library":
             raise ValueError(
                 "not a raptor-studio-part-library file; import .rbl/.json "
                 "with 'raptor library import'")
@@ -300,8 +324,29 @@ def read_library(path: str | Path) -> Library:
 
 
 def write_library(library: Library, path: str | Path) -> str:
-    Path(path).write_text(json.dumps(library.to_dict(), indent=1) + "\n",
-                          encoding="utf-8")
+    """Write a library atomically: a failed write cannot truncate it.
+
+    Shared libraries are written immediately while a model is open, so a
+    disk-full/permission failure must leave the previous file intact.
+    """
+    target = Path(path)
+    text = json.dumps(library.to_dict(), indent=1) + "\n"
+    mode = (target.stat().st_mode & 0o777) if target.exists() else 0o644
+    handle, temporary = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, mode)
+        os.replace(temporary, target)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
     return str(path)
 
 

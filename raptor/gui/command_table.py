@@ -332,9 +332,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_state_legend_action",
         text="State Legend",
         icon="state_legend_icon:text",
-        tooltip=("Show or hide the state colour key at the bottom right of "
-                 "the canvas while a Debug session, an animated run or "
-                 "Failure Effects View colours the blocks"),
+        tooltip=("Show or hide the state colour legend along the bottom edge "
+                 "of the canvas, starting at the left, while a Debug "
+                 "session, an animated run, or Failure Effects View colours "
+                 "the elements. When the legend would reach the minimap, the "
+                 "minimap moves up to stay clear of it."),
         handler="_set_state_legend_shown",
         on="toggled",
         checkable=True,
@@ -628,6 +630,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_show_zoom_percent",
         enabled_when="model_open"),
     CommandSpec(
+        id="arrange.actual_size",
+        attr="_actual_size_action",
+        text="Actual Size (100%)",
+        icon="actual_size_icon:accent",
+        tooltip="Actual size: draw the model at 100% zoom",
+        handler="_set_zoom_to",
+        args=(100,),
+        enabled_when="model_open"),
+    CommandSpec(
         id="arrange.zoom_in",
         attr="_zoom_in_action",
         text="Zoom In",
@@ -883,6 +894,16 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="F6",
         enabled_when="can_simulate"),
     CommandSpec(
+        id="sim.step_continue",
+        attr="_step_continue_action",
+        text="Continue",
+        icon="continue_icon:go",
+        tooltip=(
+            "Continue at full speed until the block chosen in Pause when "
+            "fails enters Repairing (or the run ends)"),
+        handler="_on_step_continue",
+        enabled_when="can_continue_step"),
+    CommandSpec(
         id="sim.step_next_time",
         attr="_step_next_time_action",
         text="Next Time",
@@ -1081,6 +1102,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_stop_run_action",
         text="Stop",
         icon="_stop_sq:stop",
+        tooltip=("Stop the current run. During Debug ▸ Continue, pause the "
+                 "stepped session after the current event"),
         handler="_stop_bg_run",
         enabled_when="run_active"),
     CommandSpec(
@@ -1639,6 +1662,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_open_doc",
         args=(help_targets.FORMULAS,)),
     CommandSpec(
+        id="help.pdf",
+        attr="_pdf_manual_action",
+        text="PDF Manual",
+        icon="pdf_manual_icon:accent",
+        tooltip=(
+            "Open the complete PDF manual: the tutorial, the reference, "
+            "keyboard shortcuts, formulas and the appendices"),
+        handler="_open_pdf_manual"),
+    CommandSpec(
         id="help.shortcuts",
         attr="_shortcuts_action",
         text="Keyboard Shortcuts",
@@ -1810,10 +1842,12 @@ LAYOUT: tuple[Page, ...] = (
     # cross between two. (Raptor 7 keeps its Failure Effects view a
     # sibling of the Simulation view, not a step removed from it.)
     _p("Debug", "_debug_page_index",
-       Group("Step", (Btn("sim.step", True), Btn("sim.step_next_time", True),
+       Group("Step", (Btn("sim.step", True), Btn("sim.step_continue", True),
+                      Btn("sim.step_next_time", True),
                       Btn("sim.step_finish", True),
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
-                      Btn("sim.terminate"), Btn("view.focus_event")),
+                      Btn("sim.stop_run"), Btn("sim.terminate"),
+                      Btn("view.focus_event")),
              priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).
@@ -1882,8 +1916,64 @@ LAYOUT: tuple[Page, ...] = (
        Group("Documentation", (Btn("help.guide", True),
                                Btn("help.manual", True),
                                Btn("help.formulas", True),
+                               Btn("help.pdf"),
                                Btn("help.mcp"),
                                Btn("help.shortcuts", True)), priority=4),
        Group("Support", (Btn("help.about", True),
                          Btn("help.report_issue", True)), priority=2)),
 )
+
+
+#: The headings of Run a command's empty list, in ribbon order. "File" is
+#: the File view; the rest are the ribbon pages.
+PALETTE_ORDER: tuple[str, ...] = ("File", *(page.title for page in LAYOUT))
+
+#: Where a shortcut- or menu-only command is grouped when it has no button
+#: on a page. The prefix is the old tab the id grew up on; most of these
+#: now belong to a differently named page or the File view. Explicit
+#: entries win, because `arrange.actual_size` lives in View.
+_PALETTE_PREFIX: dict[str, str] = {
+    "file": "File",
+    "home": "Model",
+    "model": "Model",
+    "arrange": "Arrange",
+    "data": "Data",
+    "sim": "Simulate",
+    "analyse": "Analyse",
+    "results": "Results",
+    "view": "View",
+    "help": "Help",
+}
+_PALETTE_EXCEPTIONS: dict[str, str] = {
+    "arrange.actual_size": "View",
+    # Data ▸ Tags opens the Tags panel; the command's id grew up on View.
+    "view.tags_toggle": "Data",
+    # Run to time is in Debug ▸ Step ▸ More Steps, under a Custom control.
+    "sim.run_to": "Debug",
+}
+
+
+def palette_areas() -> dict[str, str]:
+    """The Run a command heading for every command in the palette.
+
+    A command goes under the page that shows it -- or, when it is only on
+    a menu or a shortcut, under the page whose subject it shares. The
+    caller (the palette) decides the order of the headings; this table
+    only says which one applies.
+    """
+    areas: dict[str, str] = {}
+    for page in LAYOUT:
+        for group in page.groups:
+            for item in group.items:
+                if isinstance(item, Btn):
+                    areas[item.id] = page.title
+    for _title, ids in BACKSTAGE:
+        for command_id in ids:
+            areas.setdefault(command_id, "File")
+    for command_id in BACKSTAGE_ACTIONS:
+        areas.setdefault(command_id, "Help")
+    for spec in COMMANDS:
+        prefix = spec.id.split(".", 1)[0]
+        areas.setdefault(spec.id, _PALETTE_EXCEPTIONS.get(
+            spec.id, _PALETTE_PREFIX.get(prefix, "Help")))
+    return areas

@@ -22,6 +22,7 @@ to QDesktopServices.
 from __future__ import annotations
 
 import json
+import logging
 import weakref
 from pathlib import Path
 from typing import Any, cast
@@ -33,6 +34,8 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QLineEdit,
 
 from raptor.bundled import candidate_roots, help_site_root
 from raptor.gui.ui import help_targets
+
+log = logging.getLogger(__name__)
 try:                                    # heavy optional dependency
     # Availability check only -- the names are re-imported locally at
     # their use sites (F401 is intentional here).
@@ -314,7 +317,12 @@ class _HelpDocumentNavigation:
   return true;
 }})();
 """
-        self._view.page().runJavaScript(script)
+        self._view.page().runJavaScript(
+            script,
+            0,
+            lambda found: None if found else log.warning(
+                "Help anchor %r is missing from %s", anchor,
+                self._view.url().toString()))
 
     def _present(self) -> None:
         window = cast(Any, self)

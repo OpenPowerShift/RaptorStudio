@@ -221,9 +221,13 @@ def test_about_box_names_the_licences(window, monkeypatch):
     assert "Apache License 2.0" in body and "Booz Allen" in body
 
 
-def test_context_help_defaults_to_the_manual_front_page(window, monkeypatch):
+def test_context_help_defaults_to_the_help_overview(window, monkeypatch):
     calls = []
     monkeypatch.setattr(window, "_open_doc", lambda *a: calls.append(a))
     monkeypatch.setattr(QApplication, "focusWidget", staticmethod(lambda: None))
+    monkeypatch.setattr(QApplication, "activeWindow", staticmethod(lambda: None))
+    monkeypatch.setattr(QApplication, "activeModalWidget",
+                        staticmethod(lambda: None))
+    monkeypatch.setattr(window, "_ribbon", None)
     window._open_context_help()
-    assert calls[0][0] == help_targets.MANUAL
+    assert calls[0] == (help_targets.HELP, "help-layers")

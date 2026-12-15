@@ -753,6 +753,62 @@ application is given the first palette colour no other tag shows (see
 most 400 characters. An entry with no elements carrying the tag (`"spares":
 {}` above) is a tag created on purpose and kept.
 
+## Part Library (`part_links`, `part_libraries`)
+
+The Part Library is saved in two optional top-level keys. Both are
+bookkeeping and UI state: applying a part writes ordinary element columns,
+so the engine and any `.rbd` export still see normal rows.
+
+`part_links` holds the model's own parts and the elements that follow
+them:
+
+```json
+"part_links": {
+  "parts": {
+    "pump-centrifugal": {
+      "id": "pump-centrifugal", "name": "Pump, centrifugal",
+      "kind": "block", "basis": "handbook", "source": "OREDA 2015",
+      "fields": {"fail_dist": 4, "fail_params": [0, 1], "repair_dist": 7}
+    }
+  },
+  "blocks": {
+    "3": {"part": "pump-centrifugal", "version": "9ff13a082112",
+           "overrides": ["repair_params"], "library": "", "kind": "block"}
+  },
+  "elements": {
+    "node:7": {"part": "junction", "version": "...", "overrides": [],
+                "library": "/team/libs/nodes.rbdlib", "kind": "node"}
+  }
+}
+```
+
+- `parts` is the model's own copy of every part it saved or applied, so a
+  model whose external library has moved still works.
+- `blocks`/`elements` record the part, the version last applied, fields
+  changed by hand (which sync leaves alone), and the library path recorded
+  when the part was applied. Older files may have `blocks` only.
+
+`part_libraries` is the list of `.rbdlib` files attached in the Part
+Library dock, in display order:
+
+```json
+"part_libraries": [
+  "/home/team/libs/pumps.rbdlib"
+]
+```
+
+Paths are absolute, so Save As, undo and version restore keep pointing at
+the same file. The parts stay in the library file; the model only
+remembers which files it uses. A missing path is not fatal: the dock shows
+it as missing and offers *Locate missing library…*, *Reload attached
+libraries* and *Forget this library*. The `.rbdlib` document itself is
+`{"format": "raptor-studio-part-library", "version": 1, "name": "...",
+"parts": [...]}` (see `raptor.api.library.model`).
+
+The legacy `.rbd` format has no place for either key. Saving an `.rbds`
+that has parts, links or attachments as `.rbd` drops them (the element
+values stay); the application warns and offers Save As `.rbds` first.
+
 ## Result targets (.rbds only)
 
 `targets` holds the dashed target lines from the Charts tab, as fractions

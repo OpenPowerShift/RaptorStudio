@@ -12,7 +12,9 @@ from raptor.api.library import (
     link_block, link_record, part_from_block, pending_updates, read_library,
     reset_override, set_override, write_library,
 )
-from raptor.api.library.model import PartType, import_legacy
+from raptor.api.library.model import (
+    PartType, applicable_fields, import_legacy,
+)
 from raptor.api.workspace import Workspace
 from raptor.core.fileio.rbd import load_rbd
 
@@ -40,6 +42,21 @@ def test_a_library_round_trips_through_its_file(tmp_path):
     back = read_library(path)
     assert back.name == "Site"
     assert back.parts[part.id].to_dict() == part.to_dict()
+
+
+def test_a_part_with_pm_off_does_not_carry_pm_fields_into_comparison():
+    """The file keeps PM defaults even when PM is off; comparing them made
+    every reopened library model report a phantom change to sync."""
+    off = PartType("p", "P", kind="block", fields={
+        "uses_pm": 0.0, "pm_freq": 100.0, "pm_spare": 1.0,
+        "fail_dist": 4.0})
+    fields = applicable_fields(off)
+    assert fields["uses_pm"] == 0.0 and fields["fail_dist"] == 4.0
+    assert "pm_freq" not in fields and "pm_spare" not in fields
+
+    on = PartType("p", "P", kind="block", fields={
+        "uses_pm": 1.0, "pm_freq": 200.0})
+    assert applicable_fields(on)["pm_freq"] == 200.0
 
 
 def test_a_part_captures_the_block_data_but_not_identity(tmp_path):
@@ -73,7 +90,7 @@ def test_pending_updates_and_apply_respect_an_override(tmp_path):
 
     changed = dict(part.fields)
     changed["repair_params"] = [3.0, 1.0, 0.0]
-    changed["pm_freq"] = 123.0
+    changed["initial_cost"] = 123.0
     new_part = PartType.from_dict({**part.to_dict(), "fields": changed})
     library = Library("Site", {new_part.id: new_part})
     pending = pending_updates(ws.get(mid).rbd, library)
@@ -82,7 +99,7 @@ def test_pending_updates_and_apply_respect_an_override(tmp_path):
     set_override(ws, mid, row["ID"], "repair_params")
     result = apply_updates(ws, mid, library=library, dry_run=False)
     applied_fields = result["applied"][0]["fields"]
-    assert "pm_freq" in applied_fields
+    assert "initial_cost" in applied_fields
     assert "repair_params" not in applied_fields
     record = link_record(ws.get(mid).rbd, row["ID"])
     assert "repair_params" in record["overrides"]

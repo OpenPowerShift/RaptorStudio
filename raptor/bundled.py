@@ -44,6 +44,25 @@ def data_root() -> Path:
 
 
 @cache
+def manual_pdf() -> Path | None:
+    """The bundled RAPTOR Studio PDF manual, or None when not installed.
+
+    The wheel installs it under the data directory, PyInstaller under the
+    bundle root.  A source checkout finds it after
+    ``python tools/build_manual_pdf.py``.
+    """
+    for root in candidate_roots():
+        for relative in ("manual/raptor-studio-manual.pdf",
+                         "manual/raptor-studio-manual-unstable.pdf",
+                         "new_docs/manual/raptor-studio-manual.pdf",
+                         "docs/raptor-studio-manual.pdf"):
+            path = root / relative
+            if path.is_file():
+                return path
+    return None
+
+
+@cache
 def help_site_root() -> Path | None:
     """The offline Antora Help tree, or None when it is not installed.
 

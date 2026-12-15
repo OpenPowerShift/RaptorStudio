@@ -351,6 +351,8 @@ class RunPanel(QWidget):
         opt.addRow("Shared random streams:", self._scope_streams)
         dlg.addWidget(self._scope_options)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        from raptor.gui.ui.dialog_help import add_help_to_box
+        add_help_to_box(self._scope_dialog, buttons)
         buttons.rejected.connect(self._scope_dialog.close)
         dlg.addWidget(buttons)
         return row

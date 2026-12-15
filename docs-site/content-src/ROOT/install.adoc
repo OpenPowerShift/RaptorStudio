@@ -114,5 +114,8 @@ a model from scratch in about twenty minutes.
 
 * xref:user-guide-start:index.adoc[User Guide] — learn the method.
 * xref:reference:manual.adoc[Reference Manual] — look up a control or field.
+* xref:reference:dialogs.adoc[Dialog reference] — every dialog, field by field.
+* xref:reference:panels.adoc[Panel reference] — every panel in the main
+  window.
 * xref:mcp:mcp-guide.adoc[MCP guide] — connect an AI assistant.
 * xref:formats:rbds-format.adoc[`.rbds` format] — read or write a model file.

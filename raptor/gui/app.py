@@ -11,12 +11,14 @@ import faulthandler
 import logging
 import os
 import signal
+import subprocess
 import sys
 from typing import cast
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QTimer
 from PySide6.QtWidgets import QApplication
+from raptor import __version__
 from raptor.gui.ui.main_window import MainWindow
 
 def _debug_log_path(create: bool = True) -> Path:
@@ -206,11 +208,77 @@ class RaptorApplication(QApplication):
         return super().event(event)
 
 
-def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
-        splash_fade_ms: int | None = None) -> int:
-    if argv is None:
-        argv = sys.argv
+def _attach_parent_console() -> None:
+    """A windowed Windows build has no std streams. Attach to the terminal
+    that launched it so `--version` is visible when run by hand. A frozen
+    GUI launched from Explorer has no parent console; the version file is
+    the fallback there (and the reliable channel in CI)."""
+    if sys.platform != "win32" or sys.stdout is not None:
+        return
+    import ctypes
+    try:
+        if not ctypes.windll.kernel32.AttachConsole(-1):
+            return
+        # These handles must live for the rest of the process, not a block.
+        sys.stdout = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+        sys.stderr = open("CONOUT$", "w", encoding="utf-8",  # noqa: SIM115
+                          buffering=1)
+    except (AttributeError, OSError):
+        return
+
+
+class _VersionAction(argparse.Action):
+    """`--version` that also works in the windowed Windows build, where
+    argparse's stock version action would write to a None stdout and exit
+    silently."""
+
+    def __init__(self, option_strings: list[str], **kwargs: object) -> None:
+        super().__init__(option_strings, nargs=0, **kwargs)  # type: ignore[arg-type]
+
+    def __call__(self, parser: argparse.ArgumentParser,
+                 namespace: argparse.Namespace, values: object,
+                 option_string: str | None = None) -> None:
+        text = f"RAPTOR Studio {__version__}"
+        # Write the file first: a broken console/pipe must not deny CI the
+        # one channel a windowed Windows build can use.
+        target = os.environ.get("RAPTOR_VERSION_FILE")
+        if target:
+            try:
+                Path(target).write_text(text + "\n", encoding="utf-8")
+            except OSError:
+                pass
+        _attach_parent_console()
+        if sys.stdout is not None:
+            print(text)
+        parser.exit()
+
+
+def _open_manual() -> int:
+    """Open the bundled PDF manual in the desktop viewer."""
+    from raptor.bundled import manual_pdf
+    path = manual_pdf()
+    if path is None:
+        print("The PDF manual is not installed with this copy of "
+              "RAPTOR Studio. Download it from the documentation site.",
+              file=sys.stderr)
+        return 1
+    try:
+        if sys.platform == "win32":
+            os.startfile(str(path))  # type: ignore[attr-defined]
+        elif sys.platform == "darwin":
+            subprocess.run(["open", str(path)], check=False)
+        else:
+            subprocess.run(["xdg-open", str(path)], check=False)
+    except OSError as exc:
+        print(f"Could not open {path}: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="raptor.gui.app", add_help=False)
+    parser.add_argument("--version", action=_VersionAction)
     parser.add_argument(
         "--debug", action="store_true",
         help="verbose model-load/render tracing + a native-crash "
@@ -220,6 +288,9 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
         "--mcp", action="store_true", default=False,
         help="Start the MCP server instead of the GUI (no Qt required).")
     parser.add_argument(
+        "--manual", action="store_true", default=False,
+        help="Open the bundled PDF manual and exit.")
+    parser.add_argument(
         "model", nargs="?", default=None,
         help="a .rbd or .rbds model to open at start-up")
     parser.add_argument(
@@ -228,12 +299,24 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     parser.add_argument(
         "--theme", choices=("light", "dark"), default=None,
         help="set the theme (saved, like the View menu choice)")
+    return parser
+
+
+def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
+        splash_fade_ms: int | None = None) -> int:
+    if argv is None:
+        argv = sys.argv
+    parser = _build_parser()
     args, qt_argv = parser.parse_known_args(argv[1:])
 
     # --mcp: skip all Qt setup and hand off to the MCP server
     if args.mcp:
         from raptor.mcp.server import main as mcp_main
         return mcp_main([a for a in argv[1:] if a != "--mcp"])
+
+    # --manual: open the PDF in the desktop's own viewer, no window needed.
+    if args.manual:
+        return _open_manual()
 
     if args.debug or os.environ.get("RAPTOR_GUI_DEBUG"):
         _configure_debug_tracing()

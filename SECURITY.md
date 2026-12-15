@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-Security fixes go into the latest minor release (currently 0.8.x).
+Security fixes go into the latest published minor release. Older minors do
+not receive backports; upgrade to the newest release before reporting.
 
 ## Reporting a vulnerability
 

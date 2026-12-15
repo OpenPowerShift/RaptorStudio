@@ -337,6 +337,15 @@ def build_schema() -> dict[str, Any]:
                                "a saved assembly has it; it was reported as "
                                "an unknown key.",
                 "additionalProperties": True},
+            "part_libraries": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "description": "The .rbdlib files this model has attached "
+                               "(raptor.api.library.attachments), by absolute "
+                               "path. The parts stay in the library files; "
+                               "the model remembers which ones it uses so "
+                               "reopening it restores them. A moved library "
+                               "is shown as missing and can be located."},
         },
         "patternProperties": {_EXTENSION: {}},
         "additionalProperties": False,

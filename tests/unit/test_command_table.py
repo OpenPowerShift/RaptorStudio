@@ -29,6 +29,9 @@ OFF_RIBBON = {
     "home.undo", "home.redo",
     # Shortcut/dialog first: Ctrl+Shift+P / Ctrl+K and the grid's Ctrl+H.
     "view.command_search", "data.find_replace",
+    # Menu-only zoom command in the status-bar/canvas zoom chip's menu;
+    # the View ribbon's Zoom group is already at its width limit.
+    "arrange.actual_size",
     # A modeless dialog opened by Ctrl+Shift+H; a ribbon button pushed
     # View's other tools off a 1280 px window.
     "view.undo_history",
@@ -74,6 +77,21 @@ def test_ids_and_attrs_are_unique():
         [i for i in ids if ids.count(i) > 1]
     assert len(attrs) == len(set(attrs)), \
         [a for a in attrs if attrs.count(a) > 1]
+
+
+def test_every_palette_command_has_one_real_heading():
+    from raptor.gui.command_table import PALETTE_ORDER, palette_areas
+    areas = palette_areas()
+    missing = [c.id for c in COMMANDS if c.id not in areas]
+    assert not missing, missing
+    assert set(areas.values()) <= set(PALETTE_ORDER)
+    assert areas["file.save"] == "File"
+    assert areas["home.duplicate"] == "Model"
+    assert areas["arrange.fit"] == "View"
+    assert areas["arrange.actual_size"] == "View"
+    assert areas["view.tags_toggle"] == "Data"
+    assert areas["sim.run_to"] == "Debug"
+    assert areas["results.weak_color"] == "Results"
 
 
 def test_every_layout_button_names_a_real_command():

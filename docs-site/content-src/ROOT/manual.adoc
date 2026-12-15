@@ -1,0 +1,47 @@
+= RAPTOR Studio Manual (PDF)
+:toc: no
+:description: Download the complete RAPTOR Studio manual as a PDF: tutorial, reference, keyboard shortcuts, formulas and appendices.
+
+The complete manual is available as one PDF: the tutorial book, the
+field-by-field reference, every keyboard shortcut, every reported formula,
+the glossary, the IEC 61078 appendix and the licence and credits.
+
+[cols="1,2",options="header"]
+|===
+|Edition |Download
+
+|*Current unstable*
+|Built from the development branch on every documentation change. It may
+describe a feature that is not in the latest release.
++
+link:https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf[Download the unstable PDF]
+
+|*Latest published*
+|The edition attached to the most recent GitHub Release. It has no
+`-unstable` suffix and matches the released application.
++
+link:https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf[Download the latest published PDF]
+|===
+
+Earlier published editions stay attached to their GitHub Releases as
+`raptor-studio-manual-<version>.pdf`.
+
+The PDF is also installed with the Windows, macOS and Linux desktop
+applications. On Windows it is in the Start menu; on Linux it has its own
+application-menu entry; in the application use *Help ▸ PDF Manual*.
+
+The HTML pages on this site remain the recommended edition for screen
+readers, browser zoom and following links. The PDF is the edition for
+printing, offline reading and attaching to a review pack.
+
+== What is in the PDF
+
+* **Part I — Tutorial.** *Break It Before It Breaks*, twenty-three short
+  chapters with a model for each chapter.
+* **Part II — Reference.** The workflow reference, every dialog field,
+  every panel, every ribbon control, and the Advisor rule catalogue.
+* **Part III — Keyboard Shortcuts.** Every shortcut, key tip and canvas
+  gesture.
+* **Part IV — Formulas.** Every metric the engine reports, as an equation.
+* **Appendices.** Glossary, IEC 61078, developer options, licence and
+  credits.

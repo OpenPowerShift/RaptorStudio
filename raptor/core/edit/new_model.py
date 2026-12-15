@@ -17,6 +17,12 @@ default link row, every section's COLUMN LIST, and the complete
 here as values -- they are applied on top, by `build_new_model`, from
 `RunDefaults`. Stripping the numbers out of the embedded string instead
 would break every `.rbds` read in the application.
+
+The placed rows are one layout layer apart on the drawing grid: Start at
+1.25, Block_1 at 3.75 and End at 6.25, all at ROW_CENTRE (92.5). File >
+New therefore opens a compact chain at a readable fit, and Auto Layout
+has nothing to move. The old template put them at 5/50/95 -- a 6,480 px
+strip that opened at 13 %.
 """
 
 NEW_MODEL_TEXT = """\
@@ -42,7 +48,7 @@ EndOfHierarchyData
 /___BLOCK_DATA___
 blockName ID xPos yPos ParentId In Out Phasing SimStart AmtExhausted FDist #FParam FStream FParam1 FParam2 FParam3 RDist #RParam RStream RParam1 RParam2 RParam3 SBStress GDType GDRate GDLimit SparePoolName SpType RSO Stock NewSp ArriveEvery ESO EmerTime SLO Level Quan SLOTime Pre-LDTDist Param1 Param2 Param3 Post-LDTDist Param1 Param2 Param3 NumRes #Res1Rep #Res1pmRep Resource1Name usesPM PMSpare PMRefresh PMMisDefer PMFailReset PMReqDefer PMStaggerTime PMFreq pmTriggered pmTrig Dist Param1 Param2 Param3 DepNum DepNothing DepIdle DepPM DepFail DepPMThresh defDepStateIdle DepType initial Running standby idle repHold repPerTime repFixed donePerTime doneFixed pmHoldCost pmCost pmFixedCost perSpare emerShipping addDone
 unnamed 0 0.000000 0.000000 0 0 0 0 3 0.000000 4 2 203 100.000000 0.000000 0.000000 7 2 203 10.000000 2.000000 0.000000 0.000 0 1.000000 0.500000 unnamed Infinite 0 100 1 720.000000 0 24.000000 0 0 1 24.000000 19 0.000000 0.000000 0.000000 19 0.000000 0.000000 0.000000 0 1 1 None 0 0 0 0 0 0 0.000000 100.000000 0 none 19 1.000000 0.000000 0.000000 0 0.00 100.00 0.00 0.00 75.00 0 None 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0
-Block_1 1 50.000000 91.250000 0 0 0 0 3 0.000000 4 2 203 100.000000 0.000000 0.000000 7 2 203 10.000000 2.000000 0.000000 0.000 0 1.000000 0.500000 unnamed Infinite 0 100 1 720.000000 0 24.000000 0 0 1 24.000000 19 0.000000 0.000000 0.000000 19 0.000000 0.000000 0.000000 0 1 1 None 0 0 0 0 0 0 0.000000 100.000000 0 none 19 1.000000 0.000000 0.000000 0 0.00 100.00 0.00 0.00 75.00 0 None 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0
+Block_1 1 3.750000 92.500000 0 0 0 0 3 0.000000 4 2 203 100.000000 0.000000 0.000000 7 2 203 10.000000 2.000000 0.000000 0.000 0 1.000000 0.500000 unnamed Infinite 0 100 1 720.000000 0 24.000000 0 0 1 24.000000 19 0.000000 0.000000 0.000000 19 0.000000 0.000000 0.000000 0 1 1 None 0 0 0 0 0 0 0.000000 100.000000 0 none 19 1.000000 0.000000 0.000000 0 0.00 100.00 0.00 0.00 75.00 0 None 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0
 EndOfBlockData
 /___EVENT_DATA___
 eventName ID xPos yPos ParentId In Out Phasing Distro failStream failVal InitCost OpCost RepCost
@@ -61,8 +67,8 @@ TriggerName IDnum Repeats InitUsed Dist Param1 Param2 Param3
 EndOfTriggerData
 /___NODE_DATA___
 Name ID xPos yPos parent Type k n Out Cold PR Autos k* Phases depNum depType divFlow fullflow repCap repNA
-start 1 5.000000 91.250000 0 1 0 0 1 0 0 0 0 0 0 None 1 1 0 0
-end 2 95.000000 91.250000 0 3 -1 1 0 0 0 0 0 0 0 None 1 1 0 0
+start 1 1.250000 92.500000 0 1 0 0 1 0 0 0 0 0 0 None 1 1 0 0
+end 2 6.250000 92.500000 0 3 -1 1 0 0 0 0 0 0 0 None 1 1 0 0
 EndOfNodeData
 /___LINK_DATA___
 ID FromType FromID ToType ToID pID ColdPri AProb AutoTime ManTime CapPri nomFlow MaxFlow

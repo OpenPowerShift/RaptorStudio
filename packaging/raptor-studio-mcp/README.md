@@ -1,7 +1,7 @@
 # raptor-studio-mcp
 
 The [Model Context Protocol](https://modelcontextprotocol.io) server for
-[RAPTOR Studio](https://github.com/openpowershift/RaptorStudio), an open-source
+[RAPTOR Studio](https://github.com/openpowershift/RaptorStudio), a source-available
 reliability block diagram simulator. It lets an AI assistant build, validate,
 simulate and compare RBD models, and read the results.
 

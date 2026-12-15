@@ -247,10 +247,13 @@ class AnalysisDialog(QDialog):
         metrics = QFontMetrics(bold)
         for button in (self._run_btn, self._apply_btn):
             button.setMinimumWidth(metrics.horizontalAdvance(button.text()) + 32)
-        # Copy on its own at the left; on the right the order of the work:
-        # Run (Stop), then the button that writes the answer into the model,
-        # then Close. The write button becomes the default once it can act.
+        # Copy on its own at the left; Help next to it; on the right the
+        # order of the work: Run (Stop), then the button that writes the
+        # answer into the model, then Close. The write button becomes the
+        # default once it can act.
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         buttons.addWidget(self._copy_btn)
         buttons.addStretch(1)
         buttons.addWidget(self._run_btn)

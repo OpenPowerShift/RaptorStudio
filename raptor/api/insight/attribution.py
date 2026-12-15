@@ -37,6 +37,8 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.core.portable_io import pread, pwrite
+
 from raptor.api.insight.capacity_attribution import (
     CapacityRun, CapacityTracker, aggregate_capacity,
 )
@@ -259,7 +261,6 @@ class TrialSpool:
         self._finalizer = weakref.finalize(self, _remove, fd, self.path)
 
     def write(self, extras: TrialExtras) -> None:
-        import os
         import pickle
         import zlib
         blob = zlib.compress(pickle.dumps(extras, protocol=pickle.HIGHEST_PROTOCOL), 1)
@@ -268,19 +269,18 @@ class TrialSpool:
         view = memoryview(blob)
         offset = self._end
         while view:
-            written = os.pwrite(self._fd, view, self._end)
+            written = pwrite(self._fd, view, self._end)
             self._end += written
             view = view[written:]
         self.index.append((offset, len(blob)))
 
     def read(self, i: int) -> TrialExtras:
-        import os
         import pickle
         import zlib
         if self._closed:
             return TrialExtras()
         offset, size = self.index[i]
-        blob = os.pread(self._fd, size, offset) if size else b""
+        blob = pread(self._fd, size, offset) if size else b""
         return pickle.loads(zlib.decompress(blob)) if blob else TrialExtras()  # noqa: S301
 
     def __len__(self) -> int:

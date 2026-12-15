@@ -117,6 +117,8 @@ class DiffDialog(QDialog):
         lay.addWidget(self._tree, 1)
 
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         export = QPushButton("Export…")
         export.clicked.connect(self._export)
         refresh = QPushButton("Refresh")

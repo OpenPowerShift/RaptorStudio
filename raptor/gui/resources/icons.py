@@ -110,6 +110,23 @@ def _magnifier(p: QPainter, c: QColor):
     p.drawLine(28, 28, 40, 40)    # handle
 
 
+def zoom_icon(colour: str) -> QIcon:
+    """Magnifier alone: the status bar's zoom level (the value follows)."""
+    return _icon("zoom", colour, _magnifier)
+
+
+def actual_size_icon(colour: str) -> QIcon:
+    """A ``1:1`` glyph: draw the model at its native scale."""
+    def draw(p: QPainter, c: QColor):
+        font = QFont()
+        font.setPixelSize(28)
+        font.setBold(True)
+        p.setFont(font)
+        p.setPen(c)
+        p.drawText(QRectF(0, 0, 48, 48), Qt.AlignmentFlag.AlignCenter, "1:1")
+    return _icon("actual_size", colour, draw)
+
+
 def zoom_in_icon(colour: str) -> QIcon:
     def draw(p: QPainter, c: QColor):
         _magnifier(p, c)
@@ -807,6 +824,18 @@ def _skip_end(colour: str) -> QIcon:
         p.drawPolygon(polygon)
         p.drawRect(30, 8, 6, 32)
     return _icon("jump", colour, draw)
+
+
+def continue_icon(colour: str) -> QIcon:
+    """Continue: a play triangle against a stop bar -- run at full speed
+    until the breakpoint (the bar) stops the stepped session."""
+    def draw(p: QPainter, c: QColor):
+        p.setBrush(c)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.drawPolygon(QPolygonF([QPointF(8, 8), QPointF(30, 24),
+                                 QPointF(8, 40)]))
+        p.drawRect(34, 8, 6, 32)
+    return _icon("continue", colour, draw)
 
 
 def next_time_icon(colour: str) -> QIcon:
@@ -2521,6 +2550,25 @@ def manual_icon(colour: str) -> QIcon:
         p.drawPolygon(QPolygonF([QPointF(24, 5), QPointF(32, 5), QPointF(32, 22),
                                  QPointF(28, 18), QPointF(24, 22)]))
     return _icon("manual", colour, draw)
+
+
+def pdf_manual_icon(colour: str) -> QIcon:
+    """PDF Manual: a closed book carrying a PDF badge."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c)
+        p.drawRoundedRect(QRectF(9, 3, 30, 42), 3, 3)
+        p.drawLine(15, 3, 15, 45)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawRoundedRect(QRectF(4, 27, 30, 13), 2, 2)
+        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        f = QFont("sans-serif")
+        f.setBold(True)
+        f.setPixelSize(8)
+        p.setFont(f)
+        p.setPen(QPen(c))
+        p.drawText(QRectF(4, 27, 30, 13), Qt.AlignmentFlag.AlignCenter, "PDF")
+    return _icon("pdf-manual", colour, draw)
 
 
 def formulas_icon(colour: str) -> QIcon:

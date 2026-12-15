@@ -65,23 +65,27 @@ class StepTerminateMixin(_Base):
         def _present_run_results(self, event_logs: Any, eor_lines: Any, final_lines: Any, report_data: Any, ao_lines: list[str] | None = ..., cap_lines: list[str] | None = ..., manifest: Any = ...) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
-        def _refresh_live_step_view(self, session: Any) -> Any: ...
+        def _refresh_live_step_view(self, session: Any, *, pump: bool = ...) -> Any: ...
         def _reset_live_log(self) -> Any: ...
         _run_in_progress: bool
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_ao: list[str]
         _step_finalize_state: Any
         _step_finalize_thread: Any
+        _step_continue_state: Any
+        _step_continue_presenting: bool
         _step_finalize_timer: PySide6.QtCore.QTimer
         _step_session: Any
         _step_sink: list
-        def _sync_run_settings_lock(self) -> None: ...
+        def _sync_run_settings_lock(self, *, announce: bool = ...) -> None: ...
 
     def _on_step_restart(self):
         """B-11 Restart: tear down the current stepped session and start
         an identical fresh one (kickoff resets everything; RNG streams
         reseed from the table, matching a brand-new session)."""
-        if self._rbd is None or self._step_finalize_state is not None:
+        if self._rbd is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return
         self._invalidate_step_session()
         if self._ensure_step_session() is None:
@@ -223,7 +227,9 @@ class StepTerminateMixin(_Base):
         finished result on its own thread. See
         `_step_finalize_poll_tick`. No hierarchy level is entered or left.
         """
-        if self._step_session is None or self._step_finalize_state is not None:
+        if self._step_session is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return
         session = self._step_session
         self._reset_live_log()
@@ -257,6 +263,14 @@ class StepTerminateMixin(_Base):
         self._launch_step_finalize(state, job)
 
     def _on_step_finish(self):
+        """Finish the stepped run from the ribbon. Refused while Continue
+        is still painting its result; `_end_of_stepped_run` calls
+        `_begin_step_finish` directly once the last run has ended."""
+        if self._step_continue_presenting:
+            return
+        self._begin_step_finish()
+
+    def _begin_step_finish(self):
         """Complete the stepped run (remaining events + closing passes) and
         every later run, then present results exactly like a normal batch.
 
@@ -264,7 +278,8 @@ class StepTerminateMixin(_Base):
         its progress bar, estimate and Stop (#386): on the GUI thread the
         window could not repaint until the last run ended. Stop abandons the
         run in hand, as a batch Stop does; the finished runs are presented."""
-        if self._step_session is None or self._step_finalize_state is not None:
+        if self._step_session is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None:
             return
         session = self._step_session
         # Read on the GUI thread before the worker owns the session. The

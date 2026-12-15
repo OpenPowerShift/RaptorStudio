@@ -430,8 +430,8 @@
       <translation>状態の凡例</translation>
     </message>
     <message>
-      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
-      <translation>デバッグセッション、アニメーション実行、故障影響ビューがブロックを色分けしている間、キャンバス右下の状態色の凡例を表示または非表示にします</translation>
+      <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、キャンバスの下端に沿って左から表示される状態色の凡例を表示または非表示にします。凡例がミニマップに重なるとき、ミニマップは上に移動して凡例を避けます。</translation>
     </message>
     <message>
       <source>Annotations</source>
@@ -650,6 +650,14 @@
       <translation>ズーム率：正確なズーム率を設定します</translation>
     </message>
     <message>
+      <source>Actual Size (100%)</source>
+      <translation>実際のサイズ (100%)</translation>
+    </message>
+    <message>
+      <source>Actual size: draw the model at 100% zoom</source>
+      <translation>実際のサイズ：モデルを 100% ズームで表示します</translation>
+    </message>
+    <message>
       <source>Zoom In</source>
       <translation>拡大</translation>
     </message>
@@ -842,6 +850,14 @@
       <translation>シミュレーションを 1 イベント進めます (F6)。状態がイベントごとに変化する様子を確認できます</translation>
     </message>
     <message>
+      <source>Continue</source>
+      <translation>続行</translation>
+    </message>
+    <message>
+      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
+      <translation>「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します</translation>
+    </message>
+    <message>
       <source>Next Time</source>
       <translation>次の時刻</translation>
     </message>
@@ -980,6 +996,10 @@
     <message>
       <source>Stop</source>
       <translation>停止</translation>
+    </message>
+    <message>
+      <source>Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event</source>
+      <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
       <source>Jump</source>
@@ -1388,6 +1408,14 @@
     <message>
       <source>Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page</source>
       <translation>信頼性計算式のクイックリファレンス — エンジンが報告するすべての指標（可用性、MTBDE、MDT、信頼性、SEM）、分布表、RBD モデルの限界を 1 ページにまとめています</translation>
+    </message>
+    <message>
+      <source>PDF Manual</source>
+      <translation>PDF マニュアル</translation>
+    </message>
+    <message>
+      <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
+      <translation>完全な PDF マニュアルを開きます：チュートリアル、リファレンス、キーボードショートカット、数式、付録</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -2007,6 +2035,10 @@
     <message>
       <source>Resume</source>
       <translation>再開</translation>
+    </message>
+    <message>
+      <source>Stop requested — pausing Continue after the current event…</source>
+      <translation>停止を要求しました — 現在のイベントの後に続行を一時停止します…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -3353,8 +3385,8 @@
       <translation>ヘルプ</translation>
     </message>
     <message>
-      <source>Open the help for this dialog</source>
-      <translation>このダイアログのヘルプを開く</translation>
+      <source>Open the help for this dialog (F1 does the same)</source>
+      <translation>このダイアログのヘルプを開く（F1 も同じ）</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -3497,8 +3529,8 @@
       <translation>キャンバスの凡例：</translation>
     </message>
     <message>
-      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
-      <translation>デバッグセッション、アニメーション実行、または故障影響ビューがブロックを色分けしている間、色の凡例がキャンバスの右下に表示されます。</translation>
+      <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>デバッグセッション、アニメーション実行、または故障影響ビューが要素を色分けしている間、状態色の凡例がキャンバスの下端に沿って左から表示されます。凡例がミニマップに重なる位置にあるとき、ミニマップは上に移動して凡例を避けます。</translation>
     </message>
     <message>
       <source>System language</source>
@@ -4725,6 +4757,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>インポートに失敗しました</translation>
     </message>
     <message>
+      <source>Part Library not supported in the .rbd format</source>
+      <translation>.rbd 形式は部品ライブラリに対応していません</translation>
+    </message>
+    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>.rbd 形式では式はサポートされません</translation>
     </message>
@@ -4763,6 +4799,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Versions not copied</source>
       <translation>バージョンはコピーされませんでした</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
+
+Element values stay as they are, but linked elements stop following their part types and the model stops remembering its library files. Save in .rbds (or .rbdz) to keep them.</source>
+      <translation>.rbd 形式は部品ライブラリを保存できません。このモデルを .rbd として保存すると {lost} が破棄されます。
+
+要素の値はそのまま残りますが、リンクされた要素は部品タイプに従わなくなり、モデルはライブラリファイルを記憶しなくなります。保持するには .rbds（または .rbdz）で保存してください。</translation>
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -4811,6 +4855,14 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>アーカイブを保存しました：{name}（モデルのみ — 結果を含めるにはモデルを実行してください）</translation>
+    </message>
+    <message>
+      <source>Save As .rbds (keeps the library)</source>
+      <translation>.rbds として保存（ライブラリを保持）</translation>
+    </message>
+    <message>
+      <source>Save .rbd without it</source>
+      <translation>ライブラリなしで .rbd を保存</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -4909,20 +4961,20 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>先に階層の楕円を選択してから、階層にズームしてください</translation>
     </message>
     <message>
+      <source>Zoom set to %1%</source>
+      <translation>ズームを %1% に設定しました</translation>
+    </message>
+    <message>
+      <source>Opened the PDF manual</source>
+      <translation>PDF マニュアルを開きました</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md が見つかりません</translation>
     </message>
     <message>
-      <source>Help bundle not found</source>
-      <translation>ヘルプバンドルが見つかりません</translation>
-    </message>
-    <message>
-      <source>The offline Antora Help bundle is not installed.
-
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
-      <translation>オフラインの Antora ヘルプバンドルがインストールされていません。
-
-リポジトリのチェックアウトから `python tools/setup_help.py` を実行してください（または docs-site/ で `npm run build:app`）。それ以外の場合は、help-site.zip を含むパッケージから RAPTOR Studio を再インストールしてください。</translation>
+      <source>Help page not found</source>
+      <translation>ヘルプページが見つかりません</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>
@@ -4931,6 +4983,22 @@ From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in doc
     <message>
       <source>About RAPTOR Studio</source>
       <translation>RAPTOR Studio のバージョン情報</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy.</source>
+      <translation>このコピーには PDF マニュアルがインストールされていません。</translation>
+    </message>
+    <message>
+      <source>PDF manual not found</source>
+      <translation>PDF マニュアルが見つかりません</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+      <translation>この RAPTOR Studio のコピーには PDF マニュアルがインストールされていません。
+
+ドキュメントサイトから最新版をダウンロードするか、manual/raptor-studio-manual.pdf を含むパッケージから再インストールしてください。</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>
@@ -6131,6 +6199,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>カテゴリ：</translation>
     </message>
     <message>
+      <source>This model (saved with the model)</source>
+      <translation>このモデル（モデルと一緒に保存）</translation>
+    </message>
+    <message>
+      <source>New library file…</source>
+      <translation>新しいライブラリファイル…</translation>
+    </message>
+    <message>
+      <source>This model: saved when you save the model. A library file: written now, and shared with every model that attaches it.</source>
+      <translation>このモデル：モデルを保存すると一緒に保存されます。ライブラリファイル：すぐに書き込まれ、このファイルを関連付けたすべてのモデルで共有されます。</translation>
+    </message>
+    <message>
+      <source>Save to</source>
+      <translation>保存先</translation>
+    </message>
+    <message>
+      <source>Save to:</source>
+      <translation>保存先：</translation>
+    </message>
+    <message>
       <source>Assembly — a copy of the selection to insert anywhere</source>
       <translation>アセンブリ — 選択範囲のコピー。任意の場所に挿入できます</translation>
     </message>
@@ -6167,6 +6255,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ライブラリファイルを開く…</translation>
     </message>
     <message>
+      <source>Locate missing library…</source>
+      <translation>見つからないライブラリを指定…</translation>
+    </message>
+    <message>
+      <source>Reload attached libraries</source>
+      <translation>関連付けたライブラリを再読み込み</translation>
+    </message>
+    <message>
       <source>Export model parts to a library file…</source>
       <translation>モデルの部品をライブラリファイルにエクスポート…</translation>
     </message>
@@ -6179,8 +6275,24 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択範囲を部品タイプからリンク解除します</translation>
     </message>
     <message>
+      <source>Forget this library</source>
+      <translation>このライブラリを解除</translation>
+    </message>
+    <message>
       <source>Remove this entry from the model</source>
       <translation>このエントリをモデルから削除します</translation>
+    </message>
+    <message>
+      <source>Part source filter</source>
+      <translation>部品ソースフィルター</translation>
+    </message>
+    <message>
+      <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
+      <translation>一覧に表示する部品の範囲。'このモデル' と表示された項目はモデルと一緒に保存され、ライブラリファイルは関連付けたすべてのモデルで共有されます。</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Insert</source>
@@ -6199,6 +6311,26 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択した要素をアセンブリとして、または 1 つのブロックの値を部品タイプとして保存します</translation>
     </message>
     <message>
+      <source>All sources</source>
+      <translation>すべてのソース</translation>
+    </message>
+    <message>
+      <source>library file</source>
+      <translation>ライブラリファイル</translation>
+    </message>
+    <message>
+      <source>Replace part in model</source>
+      <translation>モデル内の部品を置き換え</translation>
+    </message>
+    <message>
+      <source>New part library</source>
+      <translation>新しい部品ライブラリ</translation>
+    </message>
+    <message>
+      <source>Part library (*.rbdlib)</source>
+      <translation>部品ライブラリ (*.rbdlib)</translation>
+    </message>
+    <message>
       <source>Open part library</source>
       <translation>部品ライブラリを開く</translation>
     </message>
@@ -6211,20 +6343,16 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>部品をライブラリにエクスポート</translation>
     </message>
     <message>
-      <source>Part library (*.rbdlib)</source>
-      <translation>部品ライブラリ (*.rbdlib)</translation>
-    </message>
-    <message>
-      <source>Open or create a model to use the library.</source>
-      <translation>ライブラリを使用するには、モデルを開くか新規作成してください。</translation>
-    </message>
-    <message>
       <source>Apply to selection</source>
       <translation>選択範囲に適用</translation>
     </message>
     <message>
       <source>Choose an entry in the library first.</source>
       <translation>先にライブラリでエントリを選択してください。</translation>
+    </message>
+    <message>
+      <source>Kept the existing part in this model; nothing was saved.</source>
+      <translation>このモデルの既存の部品を保持しました。何も保存されていません。</translation>
     </message>
     <message>
       <source>Select elements on the canvas first (a hierarchy brings everything inside it).</source>
@@ -6247,12 +6375,28 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>選択範囲に部品リンクはありません。</translation>
     </message>
     <message>
+      <source>Choose a library part, or a library in the source filter, first.</source>
+      <translation>先にライブラリの部品、またはソースフィルターのライブラリを選択してください。</translation>
+    </message>
+    <message>
       <source>The model holds no parts to export.</source>
       <translation>モデルにエクスポートできる部品がありません。</translation>
     </message>
     <message>
+      <source>Open a model first; parts stay listed so you can see which libraries the next model can attach.</source>
+      <translation>先にモデルを開いてください。部品は一覧に残り、次のモデルが関連付けられるライブラリを確認できます。</translation>
+    </message>
+    <message>
+      <source>Replace part in library</source>
+      <translation>ライブラリ内の部品を置き換え</translation>
+    </message>
+    <message>
       <source>Library</source>
       <translation>ライブラリ</translation>
+    </message>
+    <message>
+      <source>No library file chosen; nothing was saved.</source>
+      <translation>ライブラリファイルが選択されていません。何も保存されていません。</translation>
     </message>
     <message>
       <source>Live event log — stepping / animated run</source>
@@ -6325,10 +6469,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Model Explorer</source>
       <translation>モデルエクスプローラ</translation>
-    </message>
-    <message>
-      <source>Part Library</source>
-      <translation>部品ライブラリ</translation>
     </message>
     <message>
       <source>Inspector</source>
@@ -6481,6 +6621,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Wait for the export to finish before closing</source>
       <translation>閉じる前にエクスポートの完了を待ってください</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>続行を停止しています — 閉じる前に一時停止します…</translation>
     </message>
     <message>
       <source>Simulation running</source>
@@ -7811,12 +7955,12 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>ブレークポイントなし</translation>
     </message>
     <message>
-      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>ブレークポイント：ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
+      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>ブレークポイント：続行、ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
     </message>
     <message>
-      <source>Pause when block fails</source>
-      <translation>ブロック故障時に一時停止</translation>
+      <source>Pause when fails</source>
+      <translation>故障時に一時停止</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -7953,10 +8097,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Multi-step events</source>
       <translation>複数ステップのイベント</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障時に一時停止</translation>
     </message>
     <message>
       <source>Links</source>
@@ -8549,6 +8689,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>ステップ失敗</translation>
     </message>
     <message>
+      <source>Continue Failed</source>
+      <translation>続行に失敗しました</translation>
+    </message>
+    <message>
+      <source>Continue discarded — the model changed</source>
+      <translation>続行を破棄しました — モデルが変更されました</translation>
+    </message>
+    <message>
+      <source>Continue failed — see the message above</source>
+      <translation>続行に失敗しました — 上記のメッセージを確認してください</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>ジャンプ失敗</translation>
     </message>
@@ -8959,6 +9111,18 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Mean downtime change</source>
       <translation>平均ダウンタイムの変化</translation>
+    </message>
+    <message>
+      <source>Current canvas zoom. Activate for the zoom controls.</source>
+      <translation>現在のキャンバスのズームです。有効にするとズーム操作が開きます。</translation>
+    </message>
+    <message>
+      <source>Zoom %1% — click for Fit, Actual Size, Zoom In/Out, Selection or an exact percentage</source>
+      <translation>ズーム %1% — クリックで全体表示、実際のサイズ、拡大/縮小、選択範囲、または正確なパーセント</translation>
+    </message>
+    <message>
+      <source>Zoom %1%</source>
+      <translation>ズーム %1%</translation>
     </message>
     <message>
       <source>Type to search…</source>
@@ -13743,8 +13907,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>図を PNG として保存</translation>
     </message>
     <message>
-      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is an open-source reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR as open source, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
-      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio は、システムを信頼性ブロック図としてモデル化し、数千回のミッション試行をシミュレーションして、信頼性、可用性、保全性、コスト、容量、予備品供給、弱点の結果を生成するオープンソースの信頼性シミュレーションツールです。&lt;/p&gt;&lt;p&gt;&lt;b&gt;クレジット。&lt;/b&gt;RAPTOR はもともと ARINC で Chuck Carter、Steve Brown、Tony Malerich、Elizabeth Grimes によって作成されました。RAPTOR をオープンソースとして公開してくださった &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; に感謝します。この移植版は、その公開なしには存在しませんでした。&lt;/p&gt;&lt;p&gt;&lt;b&gt;ライセンス。&lt;/b&gt;Raptor 7 由来の素材は &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt;（© ARINC / Booz Allen Hamilton）の下でライセンスされています。この移植版の新しいコードは &lt;b&gt;Apache License 2.0&lt;/b&gt;（© 2026 OpenPowerShift）の下でライセンスされています。Qt for Python (LGPL-3.0) を使用して構築されています。配布物の LICENSE、NOTICE.md、THIRD_PARTY_NOTICES.md を参照してください。&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
+      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
+      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio は、システムを信頼性ブロック図としてモデル化し、数千回のミッション試行をシミュレーションして、信頼性、可用性、保全性、コスト、容量、予備品供給、弱点の結果を生成するソース公開型の信頼性シミュレーションツールです。&lt;/p&gt;&lt;p&gt;&lt;b&gt;クレジット。&lt;/b&gt;RAPTOR はもともと ARINC で Chuck Carter、Steve Brown、Tony Malerich、Elizabeth Grimes によって作成されました。RAPTOR のソースを公開してくださった &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; に感謝します。この移植版は、その公開なしには存在しませんでした。&lt;/p&gt;&lt;p&gt;&lt;b&gt;ライセンス。&lt;/b&gt;Raptor 7 由来の素材は &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt;（© ARINC / Booz Allen Hamilton）の下でライセンスされています。この移植版の新しいコードは &lt;b&gt;Apache License 2.0&lt;/b&gt;（© 2026 OpenPowerShift）の下でライセンスされています。Qt for Python (LGPL-3.0) を使用して構築されています。配布物の LICENSE、NOTICE.md、THIRD_PARTY_NOTICES.md を参照してください。&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
   </context>
   <context>
@@ -13767,6 +13931,18 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Type a command, e.g. duplicate, check, export…</source>
       <translation>コマンドを入力（例：複製、チェック、エクスポート）…</translation>
+    </message>
+    <message>
+      <source>Recent commands</source>
+      <translation>最近使用したコマンド</translation>
+    </message>
+    <message>
+      <source>On this canvas</source>
+      <translation>このキャンバス上</translation>
+    </message>
+    <message>
+      <source>File</source>
+      <translation>ファイル</translation>
     </message>
   </context>
 </TS>

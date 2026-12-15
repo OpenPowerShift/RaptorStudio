@@ -1,0 +1,49 @@
+name: Cross-platform smoke
+
+# The regular PR matrix is Ubuntu-only. This checks that the package imports
+# and a small offscreen GUI slice runs on Windows and macOS, and on the
+# newest Python. It is deliberately off the pull-request path so regular PRs
+# keep their current wall time; run it manually for a risky branch.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "47 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-platform-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: ubuntu-latest, python: "3.14" }
+          - { os: windows-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.14" }
+          - { os: macos-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.14" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-qt
+        with:
+          python-version: ${{ matrix.python }}
+          extras: dev,mcp
+      - name: Import and offscreen GUI smoke
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: bash
+        run: |
+          python -c "import raptor, PySide6; print('raptor', raptor.__version__, 'Qt', PySide6.__version__)"
+          pytest tests/unit/test_gui_minimap.py tests/unit/test_canvas_layers.py \
+            -q -p no:cacheprovider

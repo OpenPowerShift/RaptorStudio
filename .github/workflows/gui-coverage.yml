@@ -34,7 +34,7 @@ jobs:
     outputs:
       run: ${{ steps.scope.outputs.run }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Scope the diff
@@ -94,7 +94,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-python-qt
         with:
           python-version: "3.13"
@@ -111,7 +111,7 @@ jobs:
         run: >-
           pytest -q -n 4 -p no:cacheprovider -m "$MARKERS"
           --cov="$PACKAGE" --cov-branch --cov-context=test --cov-report=
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: gui-cov-${{ matrix.shard }}
@@ -126,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-python-qt
         with:
           python-version: "3.13"
@@ -145,12 +145,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-python-qt
         with:
           python-version: "3.13"
           extras: "dev"
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: gui-cov-*
           merge-multiple: true
@@ -211,7 +211,7 @@ jobs:
             [ -n "$missing" ] && echo "No coverage file from shard(s):$missing" >&2
             exit 1
           fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: gui-coverage
@@ -225,3 +225,37 @@ jobs:
         run: |
           echo "measure=${{ needs.measure.result }} write-back=${{ needs.write-back.result }}"
           exit 1
+
+  gui-gate:
+    # Required check that also passes when the coverage run was deliberately
+    # skipped (release metadata). It turns the shard/report failures into one
+    # stable check name for branch protection.
+    name: gui-gate
+    if: always()
+    needs: [changes, measure, write-back, report]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require coverage to pass or be deliberately skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed=$(jq -r 'to_entries[]
+            | select(.value.result == "failure" or .value.result == "cancelled")
+            | .key' <<< "$NEEDS")
+          if [ -n "$failed" ]; then
+            echo "Failed jobs:"; echo "$failed"
+            exit 1
+          fi
+          # Only the scoper may disable coverage (release metadata). An
+          # accidental skip must fail the required check, not pass it.
+          # When a job is added to this workflow, add it to `needs` above.
+          skipped=$(jq -r 'to_entries[]
+            | select(.value.result == "skipped")
+            | .key' <<< "$NEEDS")
+          if [ -n "$skipped" ] \
+             && [ "${{ needs.changes.outputs.run }}" != "false" ]; then
+            echo "Unexpected skipped jobs:"; echo "$skipped"
+            exit 1
+          fi
+          echo "Coverage passed or was intentionally skipped."

@@ -4,6 +4,8 @@ Expects on `self`: `_step_session`, `_rbd`, `_diagram_dock`, `_statusbar` and th
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+import threading
+import time
 
 
 from raptor.gui.ui import msgbox
@@ -15,6 +17,7 @@ from PySide6.QtWidgets import (
 from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.model import BlockStatus
 from raptor.core.engine.step_session import StepSession
+from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
 
 
 
@@ -30,6 +33,63 @@ if TYPE_CHECKING:
     import raptor.gui.ui.run_panel
 else:
     _Base = object
+
+
+def _breakpoint_entered(session, prev_status, bid) -> bool:
+    """True when `bid` newly entered Repairing during the last step.
+
+    Pure, so Continue's worker thread can call it without touching the
+    breakpoint combo (a Qt widget belongs to the GUI thread)."""
+    if bid is None:
+        return False
+    for b in session.blocks:
+        if b.id == bid:
+            return (b.op_status == BlockStatus.REPAIRING
+                    and prev_status.get(b.id) != BlockStatus.REPAIRING)
+    return False
+
+
+def _advance_session(session, *, bid=None, max_steps=None, target_time=None,
+                     until_time_changes=False, should_stop=None,
+                     on_step=None):
+    """Advance `session` without touching Qt.
+
+    Shared by the Next Time/Multi/Run-To driver and by Continue's worker
+    thread (`Step` and `Step to next change` run their own single call).
+    Returns
+    `(outcome, prev_statuses, prev_lines)` where `outcome` is one of
+    "end", "breakpoint", "budget" or "stopped"; `prev_statuses` and
+    `prev_lines` are from before the advance, so the caller can describe
+    the last change."""
+    start_time = session.time if until_time_changes else None
+    prev_statuses = {b.id: b.op_status for b in session.blocks}
+    prev_lines = len(session.logs)
+    while True:
+        if should_stop is not None and should_stop():
+            return "stopped", prev_statuses, prev_lines
+        prev = {b.id: b.op_status for b in session.blocks}
+        advanced = session.step()
+        if advanced and on_step is not None:
+            on_step(session)
+        if advanced and len(session.logs) == prev_lines \
+                and target_time is None and max_steps is None:
+            # Step pauses only on a system state change; a silent
+            # calendar wake (AoPlot/InterimCost interval timers, no log
+            # lines) is sailed through. Run-To and budgeted Multi keep
+            # their exact one-entry semantics.
+            continue
+        if not advanced:
+            return "end", prev_statuses, prev_lines
+        if _breakpoint_entered(session, prev, bid):
+            return "breakpoint", prev_statuses, prev_lines
+        if max_steps is not None:
+            max_steps -= 1
+            if max_steps <= 0:
+                return "budget", prev_statuses, prev_lines
+        if target_time is not None and session.time >= target_time:
+            return "budget", prev_statuses, prev_lines
+        if until_time_changes and session.time > start_time:
+            return "budget", prev_statuses, prev_lines
 
 
 class StepMixin(_Base):
@@ -63,8 +123,9 @@ class StepMixin(_Base):
         _live_log_session_shown: bool
         _live_log_tree: PySide6.QtWidgets.QTreeWidget
         _live_sim_action: PySide6.QtGui.QAction
+        def _leave_fev(self) -> None: ...
         def _on_fev_log_close(self) -> None: ...
-        def _on_step_finish(self) -> None: ...
+        def _begin_step_finish(self) -> None: ...
         def _prepare_run_model(self, copy: bool = ...) -> Any: ...
         def _present_run_results(self, event_logs: Any, eor_lines: Any, final_lines: Any, report_data: Any, ao_lines: list[str] | None = ..., cap_lines: list[str] | None = ..., manifest: Any = ...) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
@@ -76,22 +137,33 @@ class StepMixin(_Base):
         _run_panel: raptor.gui.ui.run_panel.RunPanel
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
+        _run_in_progress: bool
         _run_to_time_spin: PySide6.QtWidgets.QDoubleSpinBox
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_ao: list[str]
         _step_count_spin: PySide6.QtWidgets.QSpinBox
+        _step_continue_state: Any
+        _step_continue_thread: Any
+        _step_continue_timer: PySide6.QtCore.QTimer
+        _step_continue_presenting: bool
         _step_finalize_state: Any
         _step_isolation: Any  # really None
         _step_session: Any
         _step_sink: list
         def _sync_dock_tab_bars(self) -> Any: ...
-        def _sync_run_settings_lock(self) -> None: ...
+        def _sync_run_settings_lock(self, *, announce: bool = ...) -> None: ...
         def _update_system_swatch(self, colour: Any, force: bool = ...) -> None: ...
 
     def _ensure_step_session(self):
         """Lazily build the interactive single-run session. Full kickoff
         (resets + synchronous initialization) happens HERE, synchronously,
         without advancing the clock."""
+        if getattr(self, "_fev", None) is not None:
+            # Stepping is a simulation, so it supersedes Failure Effects
+            # View exactly as Run does. Leaving both modes open let a step
+            # repaint the canvas while the FEV toggle and panel still
+            # claimed to show the FEV state.
+            self._leave_fev()
         if self._step_session is None or self._step_sink is None:
             # Step honours the Run panel's scope like Run does: a hierarchy
             # scope steps the isolated extract. The extract keeps the source
@@ -129,10 +201,9 @@ class StepMixin(_Base):
         return self._step_session
 
     def _bp_name(self):
-        """The chosen breakpoint block name, from whichever control holds
-        it. The combo now lives in the Run panel (the ribbon has no room
-        for it), and `_breakpoint_combo` is kept as an alias so the
-        existing reads keep working."""
+        """The chosen breakpoint block name, from the Debug ribbon's
+        Pause when fails control. Reads the canvas first (it holds a
+        rename until it is written back), then the model rows."""
         bid = self._breakpoint_combo.currentData()
         if bid is None or self._rbd is None:
             return None
@@ -147,14 +218,8 @@ class StepMixin(_Base):
         """True when the selected block newly entered Repairing during
         the last step (a block "fails" = Running→Repairing transition;
         BlockStatus has no FAILED state of its own)."""
-        bid = self._breakpoint_combo.currentData()
-        if bid is None:
-            return False
-        for b in session.blocks:
-            if b.id == bid:          # by id: names need not be unique
-                return (b.op_status == BlockStatus.REPAIRING
-                        and prev_status.get(b.id) != BlockStatus.REPAIRING)
-        return False
+        return _breakpoint_entered(session, prev_status,
+                                   self._breakpoint_combo.currentData())
 
     def _show_inspector_dock(self, *, expand_minimized: bool = False):
         """Bring the Inspector dock to front -- same show()+raise_()
@@ -285,7 +350,7 @@ class StepMixin(_Base):
         name = getattr(iso, "hierarchy", "") if iso is not None else ""
         return f" hierarchy “{name}”" if name else ""
 
-    def _refresh_live_step_view(self, session):
+    def _refresh_live_step_view(self, session, *, pump: bool = True):
         # Refresh after every step (no throttle -- stepping is user-paced,
         # the whole point is watching each event land).
         live = self._live_sim_action.isChecked()
@@ -335,7 +400,13 @@ class StepMixin(_Base):
             self._results.show_live_logs(
                 [lg for lg, _ in session.completed] + [logs],
                 session.num_runs)
-        QApplication.processEvents()
+        if pump:
+            # A user action runs this on the GUI thread and wants the
+            # repaint now. Continue's poll calls it with pump=False: it
+            # returns to the event loop straight after, and pumping inside
+            # the presentation would deliver input while the result is
+            # still being painted.
+            QApplication.processEvents()
 
     def _describe_and_focus_step(self, session, prev_statuses,
                                  prev_line_count):
@@ -448,7 +519,9 @@ class StepMixin(_Base):
         self._sync_run_settings_lock()
 
     def _on_step(self):
-        if self._rbd is None or self._step_finalize_state is not None:
+        if self._rbd is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return
         try:
             session = self._ensure_step_session()
@@ -487,7 +560,9 @@ class StepMixin(_Base):
 
     def _on_step_change(self):
         """Step to the next system-state change (Raptor 7's Step; `StepSession.step_to_change`)."""
-        if self._rbd is None or self._step_finalize_state is not None:
+        if self._rbd is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return
         try:
             session = self._ensure_step_session()
@@ -522,42 +597,19 @@ class StepMixin(_Base):
         (`until_time_changes`), or the run ends. Focuses/describes only
         the LAST change (per-event centring during a multi-step would
         be seizure-inducing). Returns True if a breakpoint fired."""
-        if self._step_finalize_state is not None:
+        if self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return False
         session = self._ensure_step_session()
         if session is None:               # isolation refused; user told why
             return False
-        start_time = session.time if until_time_changes else None
-        fired = False
-        done = False
-        prev_statuses = {b.id: b.op_status for b in session.blocks}
-        prev_lines = len(session.logs)
-        while not done:
-            prev = {b.id: b.op_status for b in session.blocks}
-            advanced = session.step()
-            if advanced and len(session.logs) == prev_lines \
-                    and target_time is None and max_steps is None:
-                # Step pauses only on a system state change; a silent
-                # calendar wake (AoPlot/InterimCost interval timers, no
-                # log lines) is sailed through -- skipping it keeps Next
-                # Time/stepping off nonexistent times. Run-To and
-                # budgeted Multi keep their exact one-entry semantics.
-                continue
-            if not advanced:
-                done = True          # run out of events -> auto-finish below
-                break
-            if self._breakpoint_hit(session, prev):
-                fired = True
-                break
-            if max_steps is not None:
-                max_steps -= 1
-                if max_steps <= 0:
-                    break
-            if target_time is not None and session.time >= target_time:
-                break
-            if until_time_changes and session.time > start_time:
-                break
-        if done:
+        outcome, prev_statuses, prev_lines = _advance_session(
+            session, bid=self._breakpoint_combo.currentData(),
+            max_steps=max_steps, target_time=target_time,
+            until_time_changes=until_time_changes)
+        fired = outcome == "breakpoint"
+        if outcome == "end":
             self._end_of_stepped_run(session)
         else:
             # Multi/Run-To/Next-Time are one user action: paint and tell
@@ -591,6 +643,181 @@ class StepMixin(_Base):
             return
         n = self._step_count_spin.value()
         self._advance_until(max_steps=n)
+
+    def _on_step_continue(self):
+        """Continue: run the stepped session at full speed until the
+        chosen block enters Repairing, the run ends, or Stop is pressed.
+
+        The events run on a worker thread (the session is not thread-safe,
+        so the GUI only reads plain state until the worker reports done);
+        it then paints the final position. A long Continue therefore
+        leaves the window responsive and Stop can interrupt it."""
+        if self._rbd is None or self._step_finalize_state is not None \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
+            return
+        bid = self._breakpoint_combo.currentData()
+        if bid is None:
+            return
+        target = self._bp_name() or "the breakpoint"
+        session = self._ensure_step_session()
+        if session is None:               # isolation refused; user told why
+            return
+        stop_ev = threading.Event()
+        state = {
+            "done": False, "error": None, "outcome": None,
+            "prev": None, "prev_lines": 0, "t": session.time,
+            "session": session, "stop_ev": stop_ev, "discard": False,
+            "discard_message": None, "shown_t": None, "target": target,
+            "rbd": self._rbd,
+        }
+        self._step_continue_state = state
+        self._run_in_progress = True
+        self._disable_run_panel_for_run()
+        self._statusbar.showMessage(
+            f"Continuing to {target} — select Stop to pause")
+
+        def worker():
+            # Same cyclic-GC rule as the other worker-thread paths: never
+            # let a pass walk Qt wrappers owned by the GUI thread.
+            _suppress_cyclic_gc()
+            try:
+                outcome, prev, prev_lines = _advance_session(
+                    session, bid=bid, should_stop=stop_ev.is_set,
+                    on_step=lambda s: state.__setitem__("t", s.time))
+                state.update(outcome=outcome, prev=prev,
+                             prev_lines=prev_lines)
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                state["error"] = (
+                    "".join(traceback.format_exception_only(type(e), e)
+                            ).strip()
+                    + "\n" + traceback.format_exc(limit=8))
+            finally:
+                _resume_cyclic_gc()
+                state["done"] = True
+
+        thread = threading.Thread(target=worker, daemon=True,
+                                  name="raptor-step-continue")
+        self._step_continue_thread = thread
+        try:
+            thread.start()
+        except Exception as e:
+            self._step_continue_thread = None
+            self._step_continue_state = None
+            self._run_in_progress = False
+            self._sync_run_settings_lock()
+            msgbox.critical(
+                self, "Continue Failed",
+                f"The Continue worker could not start:\n\n{e}")
+            return
+        self._step_continue_timer.start()
+
+    def _step_continue_poll_tick(self):
+        """Present a Continue's result on the GUI thread, or refresh its
+        clock while the worker is still running."""
+        state = self._step_continue_state
+        if state is None:
+            self._step_continue_timer.stop()
+            return
+        if not state["done"]:
+            if state.get("discard") or state["stop_ev"].is_set():
+                # Stop or discard already told the user what is happening;
+                # the 100 ms clock must not overwrite that message while a
+                # long event finishes.
+                return
+            t = float(state.get("t") or 0.0)
+            if t != state.get("shown_t"):
+                state["shown_t"] = t
+                self._statusbar.showMessage(
+                    f"Continuing to {state.get('target') or 'the breakpoint'}"
+                    f" — t = {t:.3f} (select Stop to pause)")
+            return
+        self._step_continue_timer.stop()
+        self._step_continue_thread = None
+        self._step_continue_state = None
+        # Keep the commands locked while the result is painted. A Finish
+        # can take the session over from the "end" branch, so only clear
+        # the run flag if no finalize owns it.
+        self._step_continue_presenting = True
+        try:
+            if self._rbd is not state.get("rbd"):
+                self._end_step_session()
+                self._reset_live_log()
+                self._statusbar.showMessage(
+                    "Continue discarded — the model changed", 6000)
+                return
+            if state.get("discard"):
+                message = state.get("discard_message") or "Continue stopped"
+                self._end_step_session()
+                self._reset_live_log()
+                self._statusbar.showMessage(message, 6000)
+                return
+            if state.get("error"):
+                msgbox.critical(
+                    self, "Continue Failed",
+                    "The simulation could not be continued:\n\n"
+                    + str(state["error"]))
+                self._end_step_session()
+                self._reset_live_log()
+                self._statusbar.showMessage(
+                    "Continue failed — see the message above", 6000)
+                return
+            session = state["session"]
+            outcome = state.get("outcome")
+            if outcome == "end":
+                self._end_of_stepped_run(session, pump=False)
+                return
+            self._refresh_live_step_view(session, pump=False)
+            description = self._describe_and_focus_step(
+                session, state.get("prev") or {},
+                int(state.get("prev_lines") or 0))
+            if outcome == "breakpoint":
+                self._statusbar.showMessage(
+                    f"BREAKPOINT — {state.get('target') or 'the breakpoint'}"
+                    f" entered Repairing at t = {session.time:.3f}")
+            else:
+                self._statusbar.showMessage(
+                    f"Continue paused at t = {session.time:.3f} — select "
+                    "Continue to resume"
+                    + (f" — {description}" if description else ""))
+        finally:
+            self._step_continue_presenting = False
+            if self._step_finalize_state is None:
+                self._run_in_progress = False
+                self._sync_run_settings_lock(announce=False)
+
+    def _discard_step_continue(self, message: str | None = None) -> None:
+        """Stop a running Continue and discard its result (model edited,
+        window closing). The worker winds down after the event in hand;
+        its poll clears the state."""
+        state = self._step_continue_state
+        if state is None:
+            return
+        state["discard"] = True
+        state["stop_ev"].set()
+        # The worker still has the event in hand; do not leave the old
+        # session's colours over a model the user has just edited.
+        self._diagram_dock.view.clear_live_states()
+        self._reset_live_log()
+        if message:
+            state["discard_message"] = message
+            self._statusbar.showMessage(message, 6000)
+
+    def _wait_step_continue(self, timeout: float = 15.0) -> bool:
+        """Pump events until a discarded Continue worker is done and its
+        poll has cleared the state. True when nothing is left."""
+        thread = self._step_continue_thread
+        deadline = time.monotonic() + timeout
+        while thread is not None and thread.is_alive() \
+                and time.monotonic() < deadline:
+            QApplication.processEvents()
+            thread.join(0.02)
+        state = self._step_continue_state
+        if state is not None and state.get("done"):
+            self._step_continue_poll_tick()
+        return self._step_continue_state is None
 
     def _on_run_to(self):
         if self._rbd is None:
@@ -662,15 +889,21 @@ class StepMixin(_Base):
         idx = combo.findData(current) if current is not None else -1
         combo.setCurrentIndex(idx if idx > 0 else 0)
         combo.blockSignals(False)
+        # Only Continue depends on the choice. Reuse the last validity
+        # answer: populating follows an edit, where asking for validity now
+        # would run the whole-model pass ahead of its debounce.
+        self._refresh_commands(
+            self._command_state(reuse_validity=True),
+            only={"can_continue_step"})
 
-    def _end_of_stepped_run(self, session) -> None:
+    def _end_of_stepped_run(self, session, *, pump: bool = True) -> None:
         """A stepped run has no events left. Raptor 7 stays in step mode
         across trials: the next trial starts and pauses at its first
         change (what Jump does). Only after the last trial do the results
         come up. This used to call Finish, which ran every remaining trial
         at full speed -- one stepped run, then hundreds unseen."""
         if not session.has_next_run:
-            self._on_step_finish()
+            self._begin_step_finish()
             return
         session.jump_to_next_run_start()
         # Snapshot AFTER the jump: it replaces the driver's log list, so
@@ -683,7 +916,7 @@ class StepMixin(_Base):
             # The new run paused on its kickoff rows (they were already in
             # the fresh log); they are the event to show.
             prev_lines = 0
-        self._refresh_live_step_view(session)
+        self._refresh_live_step_view(session, pump=pump)
         description = self._describe_and_focus_step(session, prev, prev_lines)
         self._statusbar.showMessage(
             f"Run {session.run_index} finished — now stepping run "
@@ -696,7 +929,9 @@ class StepMixin(_Base):
         """Jump: the rest of this run goes by, and the next run stops at its first
         change (`StepSession.jump_to_next_run_start`)."""
         session = self._step_session
-        if session is None or not session.has_next_run:
+        if session is None or not session.has_next_run \
+                or self._step_continue_state is not None \
+                or self._step_continue_presenting:
             return
         try:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)

@@ -491,7 +491,7 @@ class RunExperimentMixin:
             f"{label} plot needs the {label} analysis — tick it above "
             f"first", 8000)
 
-    def _sync_run_settings_lock(self) -> None:
+    def _sync_run_settings_lock(self, *, announce: bool = True) -> None:
         """Derive the run-settings lock from live state, and apply it.
 
         DERIVED, not remembered, on purpose. The lock has several entries
@@ -526,7 +526,7 @@ class RunExperimentMixin:
         if hide is not None:
             hide(getattr(self, "_step_session", None) is not None
                  and not getattr(self, "_run_in_progress", False))
-        if active:
+        if active and announce:
             self._statusbar.showMessage(
                 "Run settings are locked while the run is in progress")
         # Whether a stepped session exists (and has a later run to Jump to) is part of command availability.

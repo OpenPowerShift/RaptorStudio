@@ -282,8 +282,10 @@ class _FakePage:
         self.scripts: list[str] = []
         self.loading = False
 
-    def runJavaScript(self, script):
+    def runJavaScript(self, script, world=0, callback=None):
         self.scripts.append(script)
+        if callback is not None:
+            callback(True)
 
     def isLoading(self):
         return self.loading
@@ -628,3 +630,31 @@ def test_late_superseded_start_does_not_strand_anchor_on_failure(
     assert nav._pending_anchor is None
     nav._document_loaded(True, QUrl.fromLocalFile(str(book)))
     assert nav._view.page().scripts == []
+
+
+def test_help_pdf_manual_opens_the_bundled_file(two_windows, monkeypatch,
+                                                tmp_path):
+    w1, _w2, _service = two_windows
+    pdf = tmp_path / "raptor-studio-manual.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    import raptor.bundled as bundled
+    from raptor.gui.ui import help_mixin
+    monkeypatch.setattr(bundled, "manual_pdf", lambda: pdf)
+    opened: list[QUrl] = []
+    monkeypatch.setattr(help_mixin.QDesktopServices, "openUrl",
+                        lambda url: opened.append(url))
+
+    w1._open_pdf_manual()
+
+    assert opened and opened[0].toLocalFile() == str(pdf)
+
+
+def test_help_pdf_manual_says_when_it_is_not_installed(two_windows,
+                                                       monkeypatch):
+    w1, _w2, _service = two_windows
+    import raptor.bundled as bundled
+    monkeypatch.setattr(bundled, "manual_pdf", lambda: None)
+
+    w1._open_pdf_manual()
+
+    assert "not installed" in w1._statusbar.currentMessage()

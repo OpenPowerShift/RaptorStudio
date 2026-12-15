@@ -14,5 +14,7 @@
 # review changes to it, its test and the workflows that call it.
 /tools/release_metadata_scope.py @danyill
 /tests/unit/test_release_metadata_scope.py @danyill
-/.github/workflows/tests.yml @danyill
-/.github/workflows/release-please.yml @danyill
+/.github/workflows/ @danyill
+/.github/actions/ @danyill
+/.github/dependabot.yml @danyill
+/installer/ @danyill

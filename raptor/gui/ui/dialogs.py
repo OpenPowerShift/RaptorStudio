@@ -146,7 +146,7 @@ def choice_box(parent, title: str, text: str,
 
 def _add_help_button(dlg, win, buttons_lay):
     """Help button: opens the documentation at the section covering this
-    dialog (`dialog_help.DIALOG_HELP`; F1 context help otherwise)."""
+    dialog (`context_help`; F1 context help otherwise)."""
     del win     # the dialog's own parent chain finds the window
     from raptor.gui.ui.dialog_help import help_button
     b = help_button(dlg)
@@ -292,6 +292,8 @@ def import_block_library(win):
 
     add_btn.clicked.connect(do_add)
     upd_btn.clicked.connect(do_update)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     buttons.addWidget(all_btn)
     buttons.addStretch(1)
     buttons.addWidget(add_btn)
@@ -346,6 +348,8 @@ def show_spof_dialog(win):
     lay.addWidget(items, 1)
     buttons = QHBoxLayout()
     buttons.setSpacing(8)
+    from raptor.gui.ui.dialog_help import add_help_button
+    add_help_button(dlg, buttons)
     export_btn = QPushButton("Export…")
     close_btn = QPushButton("Close")
     close_btn.clicked.connect(dlg.reject)
@@ -769,9 +773,11 @@ def show_preferences(win):
         "appearance/state_legend", True))
     _pref_row(
         app_form, "Canvas legend:", state_legend,
-        "While a Debug session, an animated run or Failure Effects View "
-        "colours the blocks, a key to the colours sits at the bottom right "
-        "of the canvas.", "app")
+        "While a Debug session, an animated run, or Failure Effects View "
+        "colours the elements, the state colour legend runs along the "
+        "bottom edge of the canvas, starting at the left. When the legend "
+        "would reach the minimap, the minimap moves up to stay clear of "
+        "it.", "app")
 
     from raptor.gui import i18n as _i18n
     language = QComboBox()

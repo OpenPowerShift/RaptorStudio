@@ -52,7 +52,12 @@ class ZoomMixin(_Base):
         def _force_sublabels(self) -> Any: ...
         _scene: PySide6.QtWidgets.QGraphicsScene
         _user_zoomed: bool
+        zoom_changed: Any
         def enter_level(self, hier_id: int) -> Any: ...
+
+    def _notify_zoom(self) -> None:
+        """Tell the window the canvas percentage changed (zoom chips)."""
+        self.zoom_changed.emit(self.zoom_percent())
 
     def zoom_by(self, factor: float):
         """Multiplicative zoom, clamped only at the extreme ends."""
@@ -61,6 +66,7 @@ class ZoomMixin(_Base):
         self.scale(target / current, target / current)
         self._user_zoomed = True
         self._apply_lod()
+        self._notify_zoom()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -69,6 +75,7 @@ class ZoomMixin(_Base):
         # beyond the model for panning).
         if not self._user_zoomed and getattr(self, "_content_rect", None):
             self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
+            self._notify_zoom()
         self._apply_lod()
         legend = getattr(self, "_state_legend", None)
         if legend is not None:
@@ -87,6 +94,7 @@ class ZoomMixin(_Base):
         self.scale(target / current, target / current)
         self._user_zoomed = True
         self._apply_lod()
+        self._notify_zoom()
         return True
 
     def reset_zoom(self):
@@ -94,6 +102,7 @@ class ZoomMixin(_Base):
         if getattr(self, "_content_rect", None):
             self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
         self._apply_lod()
+        self._notify_zoom()
 
     def _apply_lod(self):
         """Semantic zoom for element text. Two modes, by scale:
@@ -228,6 +237,7 @@ class ZoomMixin(_Base):
         self._user_zoomed = True
         self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
         self._apply_lod()
+        self._notify_zoom()
         return True
 
     def zoom_to_selection(self) -> int:

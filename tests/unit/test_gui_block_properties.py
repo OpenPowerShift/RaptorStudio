@@ -699,14 +699,15 @@ def test_block_defaults_change_the_app_not_the_model_file(qapp, monkeypatch):
 def test_block_defaults_dialog_title_says_what_it_covers(qapp, monkeypatch):
     """G44: the dialog sets only failure, repair and sparing for a new
     block, and its title says so; its Help still opens its section."""
-    from raptor.gui.ui.dialog_help import help_target
+    from raptor.gui.ui import context_help
     from raptor.gui.ui.main_window import MainWindow
     win = MainWindow()
     win._load_into_app(load_rbd(os.path.join(GOLD, "HierarchyExample", "input.rbd")), None)
     seen = {}
     _defaults_dialog_probe(win, monkeypatch, lambda dlg: seen.update(title=dlg.windowTitle()))
     assert seen["title"] == "New block: failure, repair and sparing"
-    assert help_target(seen["title"]) == (help_targets.MANUAL, "block-defaults")
+    assert context_help.resolve_title(seen["title"]) == (
+        help_targets.DIALOGS, "dialog-new-block")
 
 
 # ---------------------------------------------------------------------

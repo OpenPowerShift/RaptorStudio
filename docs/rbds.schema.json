@@ -2636,6 +2636,14 @@
    "type": "object",
    "description": "The Part Library entries kept in this model (assemblies and part types, under 'parts') and which elements follow a part type (raptor.api.library.links). Every model with a saved assembly has it; it was reported as an unknown key.",
    "additionalProperties": true
+  },
+  "part_libraries": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "The .rbdlib files this model has attached (raptor.api.library.attachments), by absolute path. The parts stay in the library files; the model remembers which ones it uses so reopening it restores them. A moved library is shown as missing and can be located."
   }
  },
  "patternProperties": {

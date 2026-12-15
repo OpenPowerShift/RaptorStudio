@@ -220,6 +220,8 @@ class RecommendDialog(QDialog):
         close = QPushButton("Close")
         close.clicked.connect(self.close)
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         buttons.addWidget(self._apply_btn)
         buttons.addWidget(self._copy_btn)
         buttons.addStretch(1)

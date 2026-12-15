@@ -7,6 +7,7 @@ approves the `pypi` job, after the same files have been published to TestPyPI an
 ```
 merge to main ─▶ release-please PR ─▶ merge it ─▶ tag vX.Y.Z + GitHub Release
   ─▶ tests ─▶ build ─▶ TestPyPI ─▶ smoke test ─▶ ⏸ approve ─▶ PyPI ─▶ MCP Registry
+                                                                  ├─▶ PDF manual ─▶ Release asset
                                                                   └─▶ installers ─▶ SHA256SUMS
 ```
 
@@ -15,6 +16,11 @@ The release also builds the offline Antora Help bundle (`docs-bundle` →
 installer, so the in-app Help viewer has the same search, diagrams and
 theme as the published site. The docs-site build is therefore a release
 input; do not remove `npm run build:app` from `release.yml`.
+
+The `manual-pdf` job builds the complete AsciiDoc manual with the RAPTOR
+Studio theme and the released version number, attaches
+`raptor-studio-manual.pdf` and the versioned copy to the Release, and
+uploads the artifact that every installer bundles.
 
 ## One-time setup
 
@@ -166,8 +172,11 @@ These run on their own, about 30 minutes:
 - **Publish raptor-studio to PyPI**, then **Publish raptor-studio-mcp to PyPI**.
 - **Publish to the MCP Registry**: checks `server.json` matches the tag, then retries for up to five minutes while PyPI
   catches up.
-- **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, uploaded to the GitHub Release.
-- **SHA256SUMS**, plus the install notes appended to the Release text.
+- **PDF manual**: `raptor-studio-manual.pdf` and `raptor-studio-manual-<version>.pdf`, attached to the Release and
+  bundled into every installer.
+- **Installers** for Windows, macOS (Apple Silicon and Intel) and Linux, smoke-tested and uploaded to the GitHub
+  Release, together with their CycloneDX SBOMs.
+- **SHA256SUMS**, covering the PDFs, installers and SBOMs, plus the install notes appended to the Release text.
 
 ### 7. Verify the release
 
@@ -180,10 +189,12 @@ uvx raptor-studio-mcp --help
 
 Then:
 
-- The Release page lists six installers and `SHA256SUMS.txt`; download them and run `sha256sum -c SHA256SUMS.txt`.
+- The Release page lists six installers, the PDF manual (current and versioned), five SBOMs (one bundle inventory
+  per platform, plus `sbom-python-dependencies.cdx.json`) and `SHA256SUMS.txt`; download **all** assets to one
+  directory and run `sha256sum -c SHA256SUMS.txt`.
 - Install at least one installer on a clean machine. It should launch, open an example, simulate, export a PDF, and
-  open help with **F1**. The installers are unsigned, so expect the operating system's warning; the Release text says
-  how to get past it.
+  open help with **F1**, and open the PDF manual from the Start menu / application menu (or **Help ▸ PDF Manual**).
+  The installers are unsigned, so expect the operating system's warning; the Release text says how to get past it.
 - Search for `raptor-studio` in the [MCP Registry](https://registry.modelcontextprotocol.io/) and check the version.
 
 ## When something goes wrong after approval

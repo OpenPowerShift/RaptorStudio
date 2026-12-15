@@ -1,14 +1,14 @@
 # RAPTOR Studio
 
-An open-source reliability block diagram (RBD) simulator for Windows, macOS and Linux. Draw a diagram of parts that
+A source-available reliability block diagram (RBD) simulator for Windows, macOS and Linux. Draw a diagram of parts that
 can fail and be repaired, run thousands of simulated futures, and read availability, reliability, maintenance,
 spares and cost numbers like an engineer. Then let it tell you **what is driving the downtime, and which fix is worth
 making**, tested before you spend anything.
 
 ![RAPTOR Studio: draw a system, simulate it, see what drives the downtime, test a fix (animated tour of the application)](https://raw.githubusercontent.com/openpowershift/RaptorStudio/main/docs/readme/app-tour.gif)
 
-RAPTOR Studio carries on from Raptor 7, the simulator written at ARINC and released as open source by Booz Allen
-Hamilton. Its simulation engine was ported from Raptor 7's own source and checked, event by event, against what Raptor 7
+RAPTOR Studio carries on from Raptor 7, the simulator written at ARINC and released publicly under the Booz Allen
+Public License by Booz Allen Hamilton. Its simulation engine was ported from Raptor 7's own source and checked, event by event, against what Raptor 7
 itself writes, so the numbers are the ones reliability engineers already trust. Models made in Raptor 7 open here.
 Around that engine is a new application, a command line, and an AI-assistant server, and every analysis below works
 the same way in all three.
@@ -59,8 +59,9 @@ organisations, and nobody may charge a fee for it without Booz Allen Hamilton's 
   prints a summary of the features either side cannot represent — capacity products, PM tasks, spares, cost models
   and the rest — so a conversion never loses something silently. See [`docs/AWB_FORMAT.md`](docs/AWB_FORMAT.md).
 - **Documentation that ships with it.** _Break It Before It Breaks_, a 28-chapter tutorial book with a model for each
-  chapter that opens from the page, a field-by-field reference manual, and a formulas page. **F1** opens the right
-  section.
+  chapter that opens from the page, a field-by-field reference manual, and a formulas page. The same sources build
+  a complete, themed PDF manual, attached to every release and installed with the desktop applications. **F1** opens
+  the right section; **Help ▸ PDF Manual** opens the book.
 
 ## From "how good is it?" to "what should we do?"
 
@@ -149,8 +150,8 @@ Grab the installer for your platform from the
 | `raptor-studio-*-linux-amd64.deb`      | Debian/Ubuntu (x64)               | Double-click or `sudo apt install ./…deb`        |
 | `raptor-studio-*-linux-x86_64.AppImage` | Most Linux distros (x64)         | `chmod +x` the file, then run it                 |
 
-Verify the checksums against `SHA256SUMS.txt` in the same release. The installers carry the desktop application only;
-the `raptor` command line and the MCP server come with the pip package (below).
+Verify the checksums against `SHA256SUMS.txt` in the same release. The installers carry the desktop application and
+the complete PDF manual; the `raptor` command line and the MCP server come with the pip package (below).
 
 **File types:** the Windows installer, macOS app and `.deb` register `.rbds` and `.rbd` so a double-click opens the model
 in RAPTOR Studio. On a machine with Raptor 7, `.rbd` keeps opening Raptor 7 by default and RAPTOR Studio is added under
@@ -318,6 +319,7 @@ and installers ship.
 | `raptor/`               | The application: `core/` engine, `api/`, `cli/`, `gui/`, `mcp/`, `render/`                                                                                        |
 | `tests/`                | `unit/`, `behaviour/`, `integration/` (incl. `sweeps/`), `golden/` (Raptor 7's captured output; large captures gzipped), `fixtures/` (probe models), `ladder/`, `data/` (shared sample models) |
 | `new_docs/`             | User Guide (tutorial book), its models and build tools                                                                                                            |
+| `manual/`               | The AsciiDoc master, RAPTOR Studio PDF theme, fonts, cover art and build script for the complete PDF manual                                                       |
 | `docs/`                 | Reference manual, [engine design](https://github.com/openpowershift/RaptorStudio/blob/main/docs/engine-design/README.adoc), [MCP guide](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP.md) and [tool reference](https://github.com/openpowershift/RaptorStudio/blob/main/docs/MCP-reference.md), [analytical solver](https://github.com/openpowershift/RaptorStudio/blob/main/docs/ANALYTICAL.md), formulas, [keyboard shortcuts](https://github.com/openpowershift/RaptorStudio/blob/main/docs/KEYBOARD_SHORTCUTS.md), [`.rbds` file format](https://github.com/openpowershift/RaptorStudio/blob/main/docs/RBDS_FORMAT.md), [AWB interchange](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_FORMAT.md) and [AWB validation](https://github.com/openpowershift/RaptorStudio/blob/main/docs/AWB_VALIDATION.md), [IEC 61078](https://github.com/openpowershift/RaptorStudio/blob/main/docs/IEC61078.md) |
 | `docs-site/`            | Antora playbook, supplemental UI and the content generator that publishes <https://openpowershift.github.io/RaptorStudio/> |
 | `tools/`                | Developer tools the tests and CI run: engine snapshot, coverage, type gate, doc generators                                                                        |
@@ -346,8 +348,8 @@ Directions under consideration — ideas, not commitments, in no fixed order:
 ## Licence & credits
 
 RAPTOR was originally created at ARINC (Chuck Carter, Steve Brown,
-Tony Malerich, Elizabeth Grimes) and released as open source by
-**Booz Allen Hamilton** — many thanks to BAH. RAPTOR-derived material
+Tony Malerich, Elizabeth Grimes) and released publicly under the Booz Allen
+Public License by **Booz Allen Hamilton** — many thanks to BAH. RAPTOR-derived material
 stays under the **Booz Allen Public License v1.0** (`LICENSE`); new
 code in this port is licensed under the **Apache License 2.0**
 (`LICENSES/Apache-2.0.txt`). See `NOTICE.md` for attribution details.

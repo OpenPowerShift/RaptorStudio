@@ -482,8 +482,14 @@ The **Part Library** tab beside the Explorer keeps two kinds of entry:
   another model resets them.
 
 Select the elements and press **Save selection…**: the dialog offers an
-assembly, or a part type when the selection is a single element. The command
-line and MCP do the same:
+assembly, or a part type when the selection is a single element. *Save to*
+chooses between this model and a shared `.rbdlib` file. Parts kept in the
+model are saved with it (save as `.rbds` or `.rbdz`; a legacy `.rbd` warns
+before dropping them), and an attached library file is remembered by the
+model, so reopening the model restores it. The filtered list shows which
+parts come from the model and which come from each library. New entries
+start with a free name (`Pump`, `Pump 2`, …), and an existing name asks
+before replacing it. The command line and MCP do the same:
 
 [source,bash]
 ----

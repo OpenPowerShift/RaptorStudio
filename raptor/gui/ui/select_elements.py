@@ -136,6 +136,8 @@ class SelectElementsDialog(QDialog):
         # then OK order), and OK is the default: the old box put OK on the
         # left, which read as a different dialog from the rest of the app.
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(self, buttons)
         buttons.addStretch(1)
         cancel = QPushButton("Cancel")
         cancel.setAutoDefault(False)

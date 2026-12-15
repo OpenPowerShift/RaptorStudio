@@ -10,6 +10,16 @@
    "text": "About",
    "tooltip": "About RAPTOR Studio \u2014 version, credits and licence"
   },
+  "_actual_size_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Actual Size (100%)",
+   "tooltip": "Actual size: draw the model at 100% zoom.\n\nUnavailable: open or create a model first."
+  },
   "_add_block_tool": {
    "checkable": true,
    "checked": false,
@@ -1171,6 +1181,16 @@
    "text": "Pause",
    "tooltip": "Pause or resume the run (F9; Esc also pauses, Esc again stops)\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
   },
+  "_pdf_manual_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "PDF Manual",
+   "tooltip": "Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices"
+  },
   "_phases_action": {
    "checkable": false,
    "checked": false,
@@ -1675,7 +1695,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "State Legend",
-   "tooltip": "Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks"
+   "tooltip": "Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it."
   },
   "_step_action": {
    "checkable": false,
@@ -1700,6 +1720,16 @@
    ],
    "text": "Step to next change",
    "tooltip": "Step to the next change (F10): run on until an instant in which something changed state has been analysed, then pause (Step itself advances one calendar entry)\n\nUnavailable: open or create a model first."
+  },
+  "_step_continue_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue",
+   "tooltip": "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)\n\nUnavailable: open or create a model first."
   },
   "_step_finish_action": {
    "checkable": false,
@@ -1753,7 +1783,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Stop",
-   "tooltip": "Stop.\n\nUnavailable: no run is in progress."
+   "tooltip": "Stop the current run. During Debug \u25b8 Continue, pause the stepped session after the current event.\n\nUnavailable: no run is in progress."
   },
   "_sweep_action": {
    "checkable": false,
@@ -1955,6 +1985,7 @@
  "enabled": {
   "after_close": {
    "_about_action": true,
+   "_actual_size_action": false,
    "_add_block_tool": false,
    "_add_event_tool": false,
    "_add_hier_tool": false,
@@ -2065,6 +2096,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": false,
    "_pool_actions[RESOURCE_DATA]": false,
    "_pool_actions[SPARE_POOL_DATA]": false,
@@ -2115,6 +2147,7 @@
    "_state_legend_action": true,
    "_step_action": false,
    "_step_change_action": false,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -2141,6 +2174,7 @@
   },
   "after_load": {
    "_about_action": true,
+   "_actual_size_action": true,
    "_add_block_tool": true,
    "_add_event_tool": true,
    "_add_hier_tool": true,
@@ -2251,6 +2285,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": true,
    "_pool_actions[RESOURCE_DATA]": true,
    "_pool_actions[SPARE_POOL_DATA]": true,
@@ -2301,6 +2336,7 @@
    "_state_legend_action": true,
    "_step_action": true,
    "_step_change_action": true,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": true,
@@ -2327,6 +2363,7 @@
   },
   "initial": {
    "_about_action": true,
+   "_actual_size_action": false,
    "_add_block_tool": false,
    "_add_event_tool": false,
    "_add_hier_tool": false,
@@ -2437,6 +2474,7 @@
    "_paste_action": false,
    "_paste_data_action": false,
    "_pause_action": false,
+   "_pdf_manual_action": true,
    "_phases_action": false,
    "_pool_actions[RESOURCE_DATA]": false,
    "_pool_actions[SPARE_POOL_DATA]": false,
@@ -2487,6 +2525,7 @@
    "_state_legend_action": true,
    "_step_action": false,
    "_step_change_action": false,
+   "_step_continue_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
@@ -3051,6 +3090,11 @@
       {
        "kind": "action",
        "large": true,
+       "text": "Continue"
+      },
+      {
+       "kind": "action",
+       "large": true,
        "text": "Next Time"
       },
       {
@@ -3067,6 +3111,11 @@
        "kind": "action",
        "large": false,
        "text": "Restart"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Stop"
       },
       {
        "kind": "action",
@@ -3479,6 +3528,11 @@
        "kind": "action",
        "large": true,
        "text": "Formulas"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "PDF Manual"
       },
       {
        "kind": "action",

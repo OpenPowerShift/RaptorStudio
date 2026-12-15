@@ -228,6 +228,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: Terminate finalize worker poll (ms). Short enough that results
     #: appear as soon as the worker finishes, long enough not to spin.
     _STEP_FINALIZE_POLL_MS = 50
+    #: Continue worker poll (ms): refreshes the status-bar clock while the
+    #: worker advances the stepped session to the breakpoint.
+    _STEP_CONTINUE_POLL_MS = 100
     #: the stepping session, the background-run thread and its last progress/bar keys (None when idle)
     _bg_thread: Any = None
     _bg_last_progress: Any = None
@@ -237,6 +240,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     #: cross-thread Qt calls), plus the thread itself.
     _step_finalize_state: Any = None
     _step_finalize_thread: Any = None
+    #: A Continue running on a worker thread: plain state dict plus the
+    #: thread, polled by `_step_continue_timer` (no cross-thread Qt calls).
+    _step_continue_state: Any = None
+    _step_continue_thread: Any = None
+    #: True while `_step_continue_poll_tick` is painting the result; the
+    #: commands stay locked until the paint has finished.
+    _step_continue_presenting: bool = False
     #: The background worker has finished its baseline and is now spending
     #: the user's time on importance variants. The baseline has already
     #: been put on screen once (`_bg_baseline_presented`), so the poll must
@@ -301,6 +311,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._step_finalize_timer.setInterval(self._STEP_FINALIZE_POLL_MS)
         self._step_finalize_timer.timeout.connect(
             self._step_finalize_poll_tick)
+        # Continue runs a stepped session on a worker thread until the
+        # breakpoint fires. The worker only writes a plain state dict;
+        # this timer reads it on the GUI thread.
+        self._step_continue_timer = QTimer(self)
+        self._step_continue_timer.setInterval(self._STEP_CONTINUE_POLL_MS)
+        self._step_continue_timer.timeout.connect(
+            self._step_continue_poll_tick)
         # Canvas selection -> Inspector rebuild is debounced (see
         # `_on_canvas_block_selected`): one rebuild for a burst of clicks.
         self._pending_block_selection: int | None = None
@@ -392,17 +409,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self.addActions([a for a in self._commands.actions.values()
                          if not a.shortcut().isEmpty()])
 
-        # F1 = context help: jump from the focused dock/dialog to the
-        # matching section of the reference manual (see _open_context_help).
-        self._context_help_anchor = {}
-        help_sc = QShortcut(QKeySequence("F1"), self)
-        # Ctrl+S/Z/Y "anywhere in this window" regardless of which child
-        # has focus: one QAction each, at WindowShortcut context (the Qt
-        # default). ApplicationShortcut made a second open model window a
-        # second global Ctrl+Z, which Qt reports as "QAction::event:
-        # Ambiguous shortcut overload"; a window context only competes
-        # with itself, and the focused window's undo is the right one.
-        help_sc.activated.connect(self._open_context_help)
+        # F1 = context help: jump from the focused dock, dialog or ribbon tab
+        # to its reference section. A focus hook installs a window shortcut on
+        # the surface that owns focus; an application-wide event filter would
+        # see QtWebEngine's internal objects and segfault (#142).
+        from raptor.gui.ui.context_help_qt import install_context_help
+        install_context_help()
 
         # Alt+Up is the canvas fine-nudge chord. It cannot live on the
         # ribbon's Up button: a ribbon click must ALWAYS ascend, while the
@@ -811,6 +823,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             fev_active=getattr(self, "_fev", None) is not None,
             fev_phased=bool(getattr(getattr(self, "_fev", None), "phased", False)),
             step_next_run=bool(getattr(getattr(self, "_step_session", None), "has_next_run", False)),
+            breakpoint_selected=bool(
+                getattr(self, "_breakpoint_combo", None) is not None
+                and self._breakpoint_combo.currentData() is not None),
+            continuing=(getattr(self, "_step_continue_state", None) is not None
+                        or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
             stepping=getattr(self, "_step_session", None) is not None,
             has_results=bool(getattr(self, "_results", None)
@@ -978,18 +995,6 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     #: GitHub repo of this port (pyproject.toml's project.urls).
     GITHUB_REPO_URL = "https://github.com/openpowershift/RaptorStudio"
-
-
-    #: focused dock/dialog title (or ribbon tab name) -> manual anchor
-    _HELP_ANCHORS = {
-        "Project Settings": "system-settings",
-        "Results": "results",
-        "Run": "run-panel",
-        "Data Tables": "data-tables",
-        "Model Explorer": "data-tables",
-        "Simulate": "stepping",
-        "Inspector": "system-settings",
-    }
 
 
     #: Tracks every dock titlebar's own theme refresh -- the minimize
@@ -2003,7 +2008,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         when consumed. During a run: background runs pause on the first
         Esc and stop on the second (only the background path has a pause
         concept -- a synchronous run's `_sync_stop` is a one-way abort,
-        so Esc stops directly); stepped sessions stop too. With no run
+        so Esc stops directly); a Continue pauses, and a paused stepped
+        session is left alone. With no run
         active: False -- the focused widget's own Esc semantics (canvas
         tool-cancel, annotation-edit exit) take over via the re-dispatch;
         a stepped session is left alone (Terminate ends it)."""
@@ -2103,6 +2109,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # live readouts step aside while it shows.
         self._statusbar.temporaryMessageChanged.connect(
             lambda _on: self._fit_status_readouts())
+        # A permanent message (Loaded/Completed) also changes how much
+        # room the readouts and the zoom chip have. Re-fit after the bar
+        # has taken the message, or a width set before it was shown keeps
+        # the readouts at their old allowance and the text is clipped.
+        self._statusbar.messageChanged.connect(
+            lambda _message: QTimer.singleShot(
+                0, self, self._fit_status_readouts))
         # Run progress: a thin Material-style bar tracking
         # completed/total runs, alongside the "run N of M (X%)" text --
         # hidden at idle, shown for the run's duration.
@@ -2176,6 +2189,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._cores_chip.setStyleSheet(
             "QLabel { padding: 0 6px; font-weight: 600; }")
         self._statusbar.addPermanentWidget(self._cores_chip)
+        # Canvas zoom, beside the other view state. At narrow widths the
+        # status bar yields to the result readouts and the same chip
+        # floats at the canvas's top-right instead; both are hidden
+        # until a model is open and follow the canvas's `zoom_changed`.
+        from raptor.gui.ui.zoom_chip import ZoomChip
+        self._zoom_chip = ZoomChip()
+        self._zoom_chip.setVisible(False)
+        self._statusbar.addPermanentWidget(self._zoom_chip)
+        self._build_zoom_menu(self._zoom_chip)
+        self._canvas_zoom_chip = ZoomChip(
+            self._diagram_dock.view, canvas=True)
+        self._canvas_zoom_chip.anchor_to(self._diagram_dock.view)
+        self._canvas_zoom_chip.setVisible(False)
+        self._build_zoom_menu(self._canvas_zoom_chip)
         self._sync_cores_box()
 
     def _wire_signals(self):
@@ -2417,6 +2444,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._sync_chart_selection)
         self._diagram_dock.view.selection_changed.connect(
             self._inspector_forward_on_click)
+        self._diagram_dock.view.zoom_changed.connect(self._on_zoom_changed)
 
     def _wire_widget_hooks(self):
         # The Inspector's Anchor controls list this level's elements.
@@ -3271,6 +3299,11 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._on_fev_log_close()
         if getattr(self, "_fev_status_dialog", None) is not None:
             cast(Any, self)._fev_status_dialog.close()
+        if getattr(self, "_step_continue_state", None) is not None:
+            # The worker owns the session until it sees the stop flag; its
+            # poll ends the session afterwards.
+            self._discard_step_continue("Continue stopped — model edited")
+            return
         # A Terminate finalize may still be running; its results are for
         # the session being discarded, so drop them and let the worker
         # finish on its own.
@@ -3452,6 +3485,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         spin.setToolTip("100 = model units at native scale")
         form.addRow("Zoom:", spin)
         buttons = QHBoxLayout()
+        from raptor.gui.ui.dialog_help import add_help_button
+        add_help_button(dlg, buttons)
         ok = QPushButton("OK")
         cancel = QPushButton("Cancel")
         before = v.transform().m11()
@@ -3611,9 +3646,15 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 QTreeWidgetItem(root, [f"{name}  ({kind})"])
             tree.addTopLevelItem(root)
         lay.addWidget(tree, 1)
+        from raptor.gui.ui.dialog_help import add_help_button
+        from PySide6.QtWidgets import QHBoxLayout
+        row = QHBoxLayout()
+        add_help_button(dlg, row)
+        row.addStretch(1)
         close = QPushButton("Close")
         close.clicked.connect(dlg.reject)
-        lay.addWidget(close)
+        row.addWidget(close)
+        lay.addLayout(row)
         dlg.resize(520, 460)
         # Non-modal (`.show()`, not `.exec()`): a modal dialog blocks with
         # nothing able to dismiss it under headless/offscreen test
@@ -4395,6 +4436,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._canvas_room_timer.stop()
             self._inspector_select_timer.stop()
             self._step_finalize_timer.stop()
+            self._step_continue_timer.stop()
             self._close_report_streams()
             # Clean exit: drop the crash-recovery copy so it isn't
             # offered as a "crash" on the next launch.
@@ -4427,6 +4469,20 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         note, which read as the window ignoring the click (and in Qt 6 it
         also cancels Quit)."""
         from raptor.gui.ui.dialogs import question_box
+        if getattr(self, "_step_continue_state", None) is not None:
+            # Pause, do not discard: the unsaved-changes prompt may still
+            # be cancelled, and the user should get the stepped position
+            # back rather than lose it. If the close goes ahead, the
+            # window and session go with it.
+            state = self._step_continue_state
+            state["stop_ev"].set()
+            self._statusbar.showMessage(
+                "Stopping Continue — pausing before close…", 6000)
+            # 15 s is a safety valve, as for a finalize: if an event takes
+            # longer, the window may still close and the daemon worker
+            # runs on an orphaned session without touching Qt.
+            self._wait_step_continue(15.0)
+            return True
         finalize = getattr(self, "_step_finalize_state", None)
         if finalize is not None:
             # Closing discards the in-flight finalize: its results cannot

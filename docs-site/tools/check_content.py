@@ -58,9 +58,33 @@ def page_anchors(path: Path) -> set[str]:
 
 
 def page_ids(path: Path) -> set[str]:
-    """Explicit anchors plus the IDs Antora/Asciidoctor will generate."""
-    ids = page_anchors(path)
-    for line in path.read_text(encoding="utf-8").splitlines():
+    """Explicit anchors plus the IDs Antora/Asciidoctor will generate.
+
+    A page may include a partial (``include::partial$...[]``); Antora resolves
+    its headings and anchors into the page, so a checker that stops at the
+    page file would report a valid cross-reference as missing.
+    """
+    ids: set[str] = set()
+    _collect_ids(path, ids, set())
+    return ids
+
+
+INCLUDE_PARTIAL_RE = re.compile(r"^include::partial\$([\w./\-]+)\[\]\s*$")
+
+
+def _collect_ids(path: Path, ids: set[str], seen: set[Path]) -> None:
+    if path in seen or not path.is_file():
+        return
+    seen.add(path)
+    text = path.read_text(encoding="utf-8")
+    for line in text.splitlines():
+        m = ANCHOR_RE.match(line.strip())
+        if m:
+            ids.add(m.group(1))
+        include = INCLUDE_PARTIAL_RE.match(line.strip())
+        if include:
+            partial = path.parent.parent / "partials" / include.group(1)
+            _collect_ids(partial, ids, seen)
         m = HEADING_RE.match(line)
         if not m:
             continue
@@ -73,7 +97,6 @@ def page_ids(path: Path) -> set[str]:
         title = re.sub(r"[\s_]+", "-", title).strip("-")
         if title:
             ids.add(title)
-    return ids
 
 
 def resolve_target(target: str, page_module: str, pages: dict[str, Path]) -> tuple[str, str, str | None]:

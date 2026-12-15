@@ -20,6 +20,17 @@ def esc(s):
     return (s or "").replace("|", "\\|").strip()
 
 
+def anchor_slug(text: str) -> str:
+    """A stable AsciiDoc anchor fragment from a tab or group title."""
+    import re
+    slug = re.sub(r"[^\w]+", "-", (text or "").strip().lower())
+    return slug.strip("-") or "section"
+
+
+def _anchor_lines(prefix: str, title: str) -> list[str]:
+    return [f"[[{prefix}-{anchor_slug(title)}]]"]
+
+
 def control_name(widget, group):
     """What the user calls a field: its accessible name, its own text, or
     the label written beside it -- never the Qt class name."""
@@ -52,6 +63,7 @@ def _file_view_lines(w, esc, base_tooltip) -> list[str]:
     """The File view (the File button left of the tabs)."""
     out: list[str] = []
     from raptor.gui.command_table import BACKSTAGE, BACKSTAGE_ACTIONS
+    out.append("[[ui-file-view]]")
     out.append("=== File view")
     out.append("")
     out.append("The File button, left of the tabs, opens a full-page view:")
@@ -61,6 +73,7 @@ def _file_view_lines(w, esc, base_tooltip) -> list[str]:
     out.append("")
 
     def table(title, ids):
+        out.append(f"[[ui-file-{anchor_slug(title)}]]")
         out.append(f"==== {title}")
         out.append("")
         out.append("[cols=\"2,4,1\",options=\"header\"]")
@@ -85,7 +98,7 @@ def _data_table_lines(esc) -> list[str]:
     """The Data Tables column sets shown in the reference."""
     from raptor.gui.ui.data_tables import DataTablesDock
     cols = DataTablesDock._BLOCK_COLS
-    lines = ["=== Data Tables columns", "",
+    lines = ["[[ui-data-tables-columns]]", "=== Data Tables columns", "",
              "[cols=\"2,8\",options=\"header\"]", "|===",
              "|Tab |Columns",
              f"|Blocks |{esc(', '.join(cols))}",
@@ -112,7 +125,7 @@ def generate_lines():
 
     lines = []
     lines.append("[[generated-ui-reference]]")
-    lines.append("== Every ribbon control")
+    lines.append("== Ribbon controls, tab by tab")
     lines.append("")
     lines.append("Each ribbon tab, group by group: the control's name, what its")
     lines.append("tooltip says, and its shortcut (or, for a field, its kind and")
@@ -128,6 +141,7 @@ def generate_lines():
     for i in range(ribbon.tab_bar.count()):
         title = ribbon.tab_bar.tabText(i)
         page = ribbon._pages[i]
+        lines.append(f"[[ui-{anchor_slug(title)}-tab]]")
         lines.append(f"=== {title} tab")
         lines.append("")
         for group in page.findChildren(RibbonGroup):
@@ -166,6 +180,7 @@ def generate_lines():
                     rows.append((control_name(widget, group), tip, label))
             if not rows:
                 continue
+            lines.append(f"[[ui-{anchor_slug(title)}-{anchor_slug(gname)}]]")
             lines.append(f"==== {gname}")
             lines.append("")
             lines.append("[cols=\"2,4,1\",options=\"header\"]")

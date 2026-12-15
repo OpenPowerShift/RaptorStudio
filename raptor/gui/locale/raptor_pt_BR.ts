@@ -430,8 +430,8 @@
       <translation>Legenda de estados</translation>
     </message>
     <message>
-      <source>Show or hide the state colour key at the bottom right of the canvas while a Debug session, an animated run or Failure Effects View colours the blocks</source>
-      <translation>Mostra ou oculta a legenda de estados (código de cor) no canto inferior direito do quadro enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos</translation>
+      <source>Show or hide the state colour legend along the bottom edge of the canvas, starting at the left, while a Debug session, an animated run, or Failure Effects View colours the elements. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>Mostra ou oculta a legenda de cores de estado ao longo da borda inferior do quadro, começando à esquerda, enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os elementos. Quando a legenda chega ao minimapa, o minimapa sobe para ficar livre dela.</translation>
     </message>
     <message>
       <source>Annotations</source>
@@ -650,6 +650,14 @@
       <translation>Percentual de zoom: definir um percentual de zoom exato</translation>
     </message>
     <message>
+      <source>Actual Size (100%)</source>
+      <translation>Tamanho real (100%)</translation>
+    </message>
+    <message>
+      <source>Actual size: draw the model at 100% zoom</source>
+      <translation>Tamanho real: desenhar o modelo com zoom de 100%</translation>
+    </message>
+    <message>
       <source>Zoom In</source>
       <translation>Ampliar</translation>
     </message>
@@ -842,6 +850,14 @@
       <translation>Avançar a simulação UM evento (F6) — observe os estados mudarem evento a evento</translation>
     </message>
     <message>
+      <source>Continue</source>
+      <translation>Continuar</translation>
+    </message>
+    <message>
+      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
+      <translation>Continuar em velocidade máxima até o bloco escolhido em Pausar ao falhar entrar em Repairing (ou até a execução terminar)</translation>
+    </message>
+    <message>
       <source>Next Time</source>
       <translation>Próximo instante</translation>
     </message>
@@ -980,6 +996,10 @@
     <message>
       <source>Stop</source>
       <translation>Parar</translation>
+    </message>
+    <message>
+      <source>Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event</source>
+      <translation>Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual</translation>
     </message>
     <message>
       <source>Jump</source>
@@ -1388,6 +1408,14 @@
     <message>
       <source>Reliability formulas quick reference — every metric the engine reports (availability, MTBDE, MDT, reliability, SEM), the distribution table, and the limits of an RBD model, all on one page</source>
       <translation>Referência rápida de fórmulas de confiabilidade — cada métrica que o motor relata (disponibilidade, MTBDE, MDT, confiabilidade, SEM), a tabela de distribuições e os limites de um modelo RBD, tudo em uma página</translation>
+    </message>
+    <message>
+      <source>PDF Manual</source>
+      <translation>Manual em PDF</translation>
+    </message>
+    <message>
+      <source>Open the complete PDF manual: the tutorial, the reference, keyboard shortcuts, formulas and the appendices</source>
+      <translation>Abrir o manual completo em PDF: o tutorial, a referência, os atalhos de teclado, as fórmulas e os apêndices</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts</source>
@@ -2007,6 +2035,10 @@
     <message>
       <source>Resume</source>
       <translation>Retomar</translation>
+    </message>
+    <message>
+      <source>Stop requested — pausing Continue after the current event…</source>
+      <translation>Parada solicitada — pausando Continuar após o evento atual…</translation>
     </message>
     <message>
       <source>Jump — abandoning current run, starting next</source>
@@ -3353,8 +3385,8 @@
       <translation>Ajuda</translation>
     </message>
     <message>
-      <source>Open the help for this dialog</source>
-      <translation>Abrir a ajuda deste diálogo</translation>
+      <source>Open the help for this dialog (F1 does the same)</source>
+      <translation>Abrir a ajuda deste diálogo (F1 faz o mesmo)</translation>
     </message>
     <message>
       <source>Edit several rows</source>
@@ -3497,8 +3529,8 @@
       <translation>Legenda do quadro:</translation>
     </message>
     <message>
-      <source>While a Debug session, an animated run or Failure Effects View colours the blocks, a key to the colours sits at the bottom right of the canvas.</source>
-      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os blocos, uma legenda das cores fica no canto inferior direito do quadro.</translation>
+      <source>While a Debug session, an animated run, or Failure Effects View colours the elements, the state colour legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.</source>
+      <translation>Enquanto uma sessão de depuração, uma execução animada ou a Visualização de efeitos de falha colore os elementos, a legenda de cores de estado corre ao longo da borda inferior do quadro, começando à esquerda. Quando a legenda chega ao minimapa, o minimapa sobe para ficar livre dela.</translation>
     </message>
     <message>
       <source>System language</source>
@@ -4725,6 +4757,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Falha na importação</translation>
     </message>
     <message>
+      <source>Part Library not supported in the .rbd format</source>
+      <translation>Biblioteca de peças não suportada no formato .rbd</translation>
+    </message>
+    <message>
       <source>Formulas not supported in the .rbd format</source>
       <translation>Fórmulas não suportadas no formato .rbd</translation>
     </message>
@@ -4763,6 +4799,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Versions not copied</source>
       <translation>Versões não copiadas</translation>
+    </message>
+    <message>
+      <source>The .rbd format cannot store the Part Library. Saving this model as .rbd drops {lost}.
+
+Element values stay as they are, but linked elements stop following their part types and the model stops remembering its library files. Save in .rbds (or .rbdz) to keep them.</source>
+      <translation>O formato .rbd não pode armazenar a Biblioteca de peças. Salvar este modelo como .rbd descarta {lost}.
+
+Os valores dos elementos permanecem como estão, mas os elementos vinculados deixam de seguir seus tipos de peça e o modelo deixa de lembrar seus arquivos de biblioteca. Salve em .rbds (ou .rbdz) para mantê-los.</translation>
     </message>
     <message>
       <source>Restore {which} and its results?</source>
@@ -4811,6 +4855,14 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Saved archive: {name} (model only — run the model to include results)</source>
       <translation>Arquivo salvo: {name} (somente o modelo — execute o modelo para incluir resultados)</translation>
+    </message>
+    <message>
+      <source>Save As .rbds (keeps the library)</source>
+      <translation>Salvar como .rbds (mantém a biblioteca)</translation>
+    </message>
+    <message>
+      <source>Save .rbd without it</source>
+      <translation>Salvar .rbd sem ela</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -4909,20 +4961,20 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Selecione primeiro uma elipse de hierarquia e depois use Zoom na hierarquia</translation>
     </message>
     <message>
+      <source>Zoom set to %1%</source>
+      <translation>Zoom definido como %1%</translation>
+    </message>
+    <message>
+      <source>Opened the PDF manual</source>
+      <translation>Manual em PDF aberto</translation>
+    </message>
+    <message>
       <source>KEYBOARD_SHORTCUTS.md not found</source>
       <translation>KEYBOARD_SHORTCUTS.md não encontrado</translation>
     </message>
     <message>
-      <source>Help bundle not found</source>
-      <translation>Pacote de ajuda não encontrado</translation>
-    </message>
-    <message>
-      <source>The offline Antora Help bundle is not installed.
-
-From a checkout, run `python tools/setup_help.py` (or `npm run build:app` in docs-site/). Otherwise reinstall RAPTOR Studio from a package that includes help-site.zip.</source>
-      <translation>O pacote de ajuda Antora offline não está instalado.
-
-Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `npm run build:app` em docs-site/). Caso contrário, reinstale o RAPTOR Studio a partir de um pacote que inclua help-site.zip.</translation>
+      <source>Help page not found</source>
+      <translation>Página de ajuda não encontrada</translation>
     </message>
     <message>
       <source>Opening the GitHub issue tracker</source>
@@ -4931,6 +4983,22 @@ Em uma cópia local do repositório, execute `python tools/setup_help.py` (ou `n
     <message>
       <source>About RAPTOR Studio</source>
       <translation>Sobre o RAPTOR Studio</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy.</source>
+      <translation>O manual em PDF não está instalado nesta cópia.</translation>
+    </message>
+    <message>
+      <source>PDF manual not found</source>
+      <translation>Manual em PDF não encontrado</translation>
+    </message>
+    <message>
+      <source>The PDF manual is not installed with this copy of RAPTOR Studio.
+
+Download the latest edition from the documentation site, or reinstall from a package that includes manual/raptor-studio-manual.pdf.</source>
+      <translation>O manual em PDF não está instalado nesta cópia do RAPTOR Studio.
+
+Baixe a edição mais recente no site da documentação ou reinstale a partir de um pacote que inclua manual/raptor-studio-manual.pdf.</translation>
     </message>
     <message>
       <source>RAPTOR Studio Help</source>
@@ -6131,6 +6199,26 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Categoria:</translation>
     </message>
     <message>
+      <source>This model (saved with the model)</source>
+      <translation>Este modelo (salvo com o modelo)</translation>
+    </message>
+    <message>
+      <source>New library file…</source>
+      <translation>Novo arquivo de biblioteca…</translation>
+    </message>
+    <message>
+      <source>This model: saved when you save the model. A library file: written now, and shared with every model that attaches it.</source>
+      <translation>Este modelo: salvo quando você salva o modelo. Um arquivo de biblioteca: gravado agora e compartilhado com todos os modelos que o anexam.</translation>
+    </message>
+    <message>
+      <source>Save to</source>
+      <translation>Salvar em</translation>
+    </message>
+    <message>
+      <source>Save to:</source>
+      <translation>Salvar em:</translation>
+    </message>
+    <message>
       <source>Assembly — a copy of the selection to insert anywhere</source>
       <translation>Montagem — uma cópia da seleção para inserir em qualquer lugar</translation>
     </message>
@@ -6167,6 +6255,14 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Abrir arquivo de biblioteca…</translation>
     </message>
     <message>
+      <source>Locate missing library…</source>
+      <translation>Localizar biblioteca ausente…</translation>
+    </message>
+    <message>
+      <source>Reload attached libraries</source>
+      <translation>Recarregar bibliotecas anexadas</translation>
+    </message>
+    <message>
       <source>Export model parts to a library file…</source>
       <translation>Exportar peças do modelo para um arquivo de biblioteca…</translation>
     </message>
@@ -6179,8 +6275,24 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Desvincular a seleção de seus tipos de peça</translation>
     </message>
     <message>
+      <source>Forget this library</source>
+      <translation>Esquecer esta biblioteca</translation>
+    </message>
+    <message>
       <source>Remove this entry from the model</source>
       <translation>Remover esta entrada do modelo</translation>
+    </message>
+    <message>
+      <source>Part source filter</source>
+      <translation>Filtro de origem das peças</translation>
+    </message>
+    <message>
+      <source>Which parts the list shows. Entries marked 'this model' are saved with the model; library files are shared with every model that attaches them.</source>
+      <translation>Quais peças a lista mostra. Entradas marcadas como 'este modelo' são salvas com o modelo; arquivos de biblioteca são compartilhados com todos os modelos que os anexam.</translation>
+    </message>
+    <message>
+      <source>Part Library</source>
+      <translation>Biblioteca de peças</translation>
     </message>
     <message>
       <source>Insert</source>
@@ -6199,6 +6311,26 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Salvar os elementos selecionados como uma montagem, ou os valores de um bloco como um tipo de peça</translation>
     </message>
     <message>
+      <source>All sources</source>
+      <translation>Todas as origens</translation>
+    </message>
+    <message>
+      <source>library file</source>
+      <translation>arquivo de biblioteca</translation>
+    </message>
+    <message>
+      <source>Replace part in model</source>
+      <translation>Substituir peça no modelo</translation>
+    </message>
+    <message>
+      <source>New part library</source>
+      <translation>Nova biblioteca de peças</translation>
+    </message>
+    <message>
+      <source>Part library (*.rbdlib)</source>
+      <translation>Biblioteca de peças (*.rbdlib)</translation>
+    </message>
+    <message>
       <source>Open part library</source>
       <translation>Abrir biblioteca de peças</translation>
     </message>
@@ -6211,20 +6343,16 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Exportar peças para uma biblioteca</translation>
     </message>
     <message>
-      <source>Part library (*.rbdlib)</source>
-      <translation>Biblioteca de peças (*.rbdlib)</translation>
-    </message>
-    <message>
-      <source>Open or create a model to use the library.</source>
-      <translation>Abra ou crie um modelo para usar a biblioteca.</translation>
-    </message>
-    <message>
       <source>Apply to selection</source>
       <translation>Aplicar à seleção</translation>
     </message>
     <message>
       <source>Choose an entry in the library first.</source>
       <translation>Escolha primeiro uma entrada na biblioteca.</translation>
+    </message>
+    <message>
+      <source>Kept the existing part in this model; nothing was saved.</source>
+      <translation>Mantida a peça existente neste modelo; nada foi salvo.</translation>
     </message>
     <message>
       <source>Select elements on the canvas first (a hierarchy brings everything inside it).</source>
@@ -6247,12 +6375,28 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>A seleção não tem vínculos de peça.</translation>
     </message>
     <message>
+      <source>Choose a library part, or a library in the source filter, first.</source>
+      <translation>Escolha primeiro uma peça de biblioteca ou uma biblioteca no filtro de origem.</translation>
+    </message>
+    <message>
       <source>The model holds no parts to export.</source>
       <translation>O modelo não contém peças para exportar.</translation>
     </message>
     <message>
+      <source>Open a model first; parts stay listed so you can see which libraries the next model can attach.</source>
+      <translation>Abra um modelo primeiro; as peças permanecem listadas para você ver quais bibliotecas o próximo modelo pode anexar.</translation>
+    </message>
+    <message>
+      <source>Replace part in library</source>
+      <translation>Substituir peça na biblioteca</translation>
+    </message>
+    <message>
       <source>Library</source>
       <translation>Biblioteca</translation>
+    </message>
+    <message>
+      <source>No library file chosen; nothing was saved.</source>
+      <translation>Nenhum arquivo de biblioteca escolhido; nada foi salvo.</translation>
     </message>
     <message>
       <source>Live event log — stepping / animated run</source>
@@ -6325,10 +6469,6 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Model Explorer</source>
       <translation>Explorador de modelo</translation>
-    </message>
-    <message>
-      <source>Part Library</source>
-      <translation>Biblioteca de peças</translation>
     </message>
     <message>
       <source>Inspector</source>
@@ -6481,6 +6621,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Wait for the export to finish before closing</source>
       <translation>Aguarde a exportação terminar antes de fechar</translation>
+    </message>
+    <message>
+      <source>Stopping Continue — pausing before close…</source>
+      <translation>Parando Continuar — pausando antes de fechar…</translation>
     </message>
     <message>
       <source>Simulation running</source>
@@ -7811,12 +7955,12 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Sem ponto de interrupção</translation>
     </message>
     <message>
-      <source>Breakpoint: Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>Ponto de interrupção: Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
+      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
+      <translation>Ponto de interrupção: Continuar, Avançar, Próximo instante e Mais passos param assim que o bloco escolhido falhar (entra em Repairing). Sem ponto de interrupção: nunca param antes</translation>
     </message>
     <message>
-      <source>Pause when block fails</source>
-      <translation>Pausar quando o bloco falhar</translation>
+      <source>Pause when fails</source>
+      <translation>Pausar ao falhar</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -7953,10 +8097,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Multi-step events</source>
       <translation>Eventos de passo múltiplo</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>Pausar ao falhar</translation>
     </message>
     <message>
       <source>Links</source>
@@ -8549,6 +8689,18 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha no passo</translation>
     </message>
     <message>
+      <source>Continue Failed</source>
+      <translation>Falha ao continuar</translation>
+    </message>
+    <message>
+      <source>Continue discarded — the model changed</source>
+      <translation>Continuar descartado — o modelo foi alterado</translation>
+    </message>
+    <message>
+      <source>Continue failed — see the message above</source>
+      <translation>Falha ao continuar — veja a mensagem acima</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>Falha ao saltar</translation>
     </message>
@@ -8959,6 +9111,18 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Mean downtime change</source>
       <translation>Variação do tempo de inatividade médio</translation>
+    </message>
+    <message>
+      <source>Current canvas zoom. Activate for the zoom controls.</source>
+      <translation>Zoom atual da tela. Ative para acessar os controles de zoom.</translation>
+    </message>
+    <message>
+      <source>Zoom %1% — click for Fit, Actual Size, Zoom In/Out, Selection or an exact percentage</source>
+      <translation>Zoom %1% — clique para Ajustar, Tamanho real, Ampliar/Reduzir, Seleção ou um percentual exato</translation>
+    </message>
+    <message>
+      <source>Zoom %1%</source>
+      <translation>Zoom %1%</translation>
     </message>
     <message>
       <source>Type to search…</source>
@@ -13743,8 +13907,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Salvar diagrama como PNG</translation>
     </message>
     <message>
-      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is an open-source reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR as open source, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
-      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;O RAPTOR Studio é uma ferramenta de simulação de confiabilidade de código aberto para modelar sistemas como diagramas de blocos de confiabilidade e simular milhares de ensaios de missão para produzir resultados de confiabilidade, disponibilidade, mantenabilidade, custo, capacidade, provisão de sobressalentes e elo fraco.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Créditos.&lt;/b&gt; O RAPTOR foi originalmente criado na ARINC por Chuck Carter, Steve Brown, Tony Malerich e Elizabeth Grimes. Agradecemos à &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; por liberar o RAPTOR como código aberto, sem o que este porte não existiria.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licença.&lt;/b&gt; O material derivado do Raptor 7 é licenciado sob a &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); o novo código deste porte é licenciado sob a &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Criado com Qt for Python (LGPL-3.0). Consulte LICENSE, NOTICE.md e THIRD_PARTY_NOTICES.md na distribuição.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
+      <source>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;RAPTOR Studio is a source-available reliability simulation tool for modelling systems as reliability block diagrams and simulating thousands of mission trials to produce Reliability, Availability, Maintainability and cost, capacity, sparing and weak-link results.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Credits.&lt;/b&gt; RAPTOR was originally created at ARINC by Chuck Carter, Steve Brown, Tony Malerich and Elizabeth Grimes. Our thanks go to &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; for releasing RAPTOR publicly under the &lt;b&gt;Booz Allen Public License&lt;/b&gt;, without which this port would not exist.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence.&lt;/b&gt; The Raptor 7-derived material is licensed under the &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); the new code in this port is licensed under the &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Built with Qt for Python (LGPL-3.0). See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the distribution.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</source>
+      <translation>&lt;h3&gt;RAPTOR Studio %1&lt;/h3&gt;&lt;p&gt;O RAPTOR Studio é uma ferramenta de simulação de confiabilidade de código disponível para modelar sistemas como diagramas de blocos de confiabilidade e simular milhares de ensaios de missão para produzir resultados de confiabilidade, disponibilidade, mantenabilidade, custo, capacidade, provisão de sobressalentes e elo fraco.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Créditos.&lt;/b&gt; O RAPTOR foi originalmente criado na ARINC por Chuck Carter, Steve Brown, Tony Malerich e Elizabeth Grimes. Agradecemos à &lt;b&gt;Booz Allen Hamilton&lt;/b&gt; por tornar o código do RAPTOR público, sem o que este porte não existiria.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licença.&lt;/b&gt; O material derivado do Raptor 7 é licenciado sob a &lt;b&gt;Booz Allen Public License v1.0&lt;/b&gt; (© ARINC / Booz Allen Hamilton); o novo código deste porte é licenciado sob a &lt;b&gt;Apache License 2.0&lt;/b&gt; (© 2026 OpenPowerShift). Criado com Qt for Python (LGPL-3.0). Consulte LICENSE, NOTICE.md e THIRD_PARTY_NOTICES.md na distribuição.&lt;/p&gt;&lt;p&gt;&lt;a href='%2'&gt;%2&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
   </context>
   <context>
@@ -13767,6 +13931,18 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Type a command, e.g. duplicate, check, export…</source>
       <translation>Digite um comando, por exemplo, duplicar, verificar, exportar…</translation>
+    </message>
+    <message>
+      <source>Recent commands</source>
+      <translation>Comandos recentes</translation>
+    </message>
+    <message>
+      <source>On this canvas</source>
+      <translation>Neste diagrama</translation>
+    </message>
+    <message>
+      <source>File</source>
+      <translation>Arquivo</translation>
     </message>
   </context>
 </TS>

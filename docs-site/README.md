@@ -15,6 +15,7 @@ where the application and tests already read it:
 | --- | --- | --- |
 | `new_docs/chapters/*.adoc` | `user-guide-start`, `user-guide-modelling`, `user-guide-operations`, `user-guide-analysis`, `user-guide-appendices` | 26 tutorial chapters and 3 appendices |
 | `docs/manual.adoc`, `docs/advisor.adoc` | `reference` | reference manual and Advisor catalogue |
+| `docs/help.adoc`, `docs/dialogs.adoc`, `docs/panels.adoc`, `docs/ui-reference.adoc` | `reference` | getting help, dialog and panel references, generated ribbon control list |
 | `docs/*.md` (accessibility, shortcuts, formats, MCP, ...) | `reference`, `mcp`, `formats`, `analytical`, `development` | hand-written guides |
 | `docs/engine-design/*.adoc` | `engine` | engine design pages |
 | `docs/formulas.adoc` | `formulas` | formulas quick reference |
@@ -37,6 +38,8 @@ Requirements:
 * Node.js 20 or newer
 * Python 3.10 or newer
 * [Pandoc](https://pandoc.org/) (for the Markdown guides)
+* Ruby 3.2 or newer and `asciidoctor-pdf` 2.3.x (the PDF manual; `gem install
+  asciidoctor-pdf -v 2.3.28 --no-document`)
 
 ```bash
 cd docs-site
@@ -54,6 +57,11 @@ and `new_docs/site` exist.
 `npm run build` also copies the locally installed Mermaid bundle and the
 repository's MathJax files into the supplemental UI, so the site works
 without a CDN.
+
+The PDF manual is built from the same sources with
+`python tools/build_manual_pdf.py`; the docs workflow adds the unstable
+edition to the site under `/manual/`, and the release workflow attaches the
+published edition to the GitHub Release. See `manual/README.md`.
 
 ## Why this setup
 

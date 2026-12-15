@@ -12,7 +12,16 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
 
+manual_pdf = ROOT / "manual" / "raptor-studio-manual.pdf"
+if not manual_pdf.is_file():
+    raise SystemExit(
+        "manual/raptor-studio-manual.pdf is missing -- run "
+        "`python tools/build_manual_pdf.py --status published` or download "
+        "the manual-pdf artifact before PyInstaller; the installer must "
+        "carry the manual")
+
 datas = [
+    (str(manual_pdf), "manual"),
     (str(ROOT / "new_docs" / "images"), "new_docs/images"),
     (str(ROOT / "new_docs" / "models"), "new_docs/models"),
     # The File view's example-model thumbnails.
@@ -156,6 +165,9 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    # A startup failure shows a short error dialog, not a full traceback.
+    # The release smoke bounds its wait, so a dialog cannot hang the job.
+    disable_windowed_traceback=True,
     # Embedded in raptor-studio.exe; the installer's file-type entries point
     # at it too. Regenerate with installer/make_icons.py.
     icon=str(ROOT / "installer" / "raptor-studio.ico")
