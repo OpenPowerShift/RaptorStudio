@@ -32,7 +32,7 @@ BOOK = os.path.join(NEW_DOCS, "book.adoc")
 
 ANCHOR_RE = re.compile(r"^\[\[([\w.\-]+)\]\]")
 XREF_RE = re.compile(r"<<([\w.\-]+)(?:,[^>]*)?>>")
-IMAGE_RE = re.compile(r"image::([^\[\s]+)\[")
+IMAGE_RE = re.compile(r"image::([^\[\s]+)\[([^\]]*)\]")
 OPSMODEL_RE = re.compile(r"opsmodel:([\w.\-]+)\[\]")
 INCLUDE_RE = re.compile(r"^include::chapters/([\w.\-]+\.adoc)\[\]")
 
@@ -65,8 +65,16 @@ def main():
     images = []      # (file, line_no, path)
     opsmodels = []    # (file, line_no, name)
     referenced_images = set()
+    failures_caption = []
+    failures_alt = []
+
+    def _is_caption(line: str) -> bool:
+        stripped = line.strip()
+        return (len(stripped) > 1 and stripped.startswith(".")
+                and not stripped.startswith(".."))
 
     for path in corpus:
+        previous_nonblank = ""
         with open(path, encoding="utf-8") as f:
             for i, line in enumerate(f, 1):
                 m = ANCHOR_RE.match(line.strip())
@@ -77,10 +85,25 @@ def main():
                 for m in IMAGE_RE.finditer(line):
                     images.append((path, i, m.group(1)))
                     referenced_images.add(m.group(1))
+                    alt = m.group(2).strip()
+                    if not alt:
+                        failures_alt.append((path, i, m.group(1)))
+                    if not _is_caption(previous_nonblank):
+                        failures_caption.append((path, i, m.group(1)))
                 for m in OPSMODEL_RE.finditer(line):
                     opsmodels.append((path, i, m.group(1)))
+                if line.strip():
+                    previous_nonblank = line
 
     failures = []
+    for path, lineno, rel in failures_caption:
+        failures.append(
+            f"{os.path.relpath(path, ROOT)}:{lineno}: image::{rel}[] "
+            "has no block title caption (.Caption immediately before it)")
+    for path, lineno, rel in failures_alt:
+        failures.append(
+            f"{os.path.relpath(path, ROOT)}:{lineno}: image::{rel}[] "
+            "has no alt text")
 
     for path, lineno, target in xrefs:
         if target not in anchors:

@@ -37,17 +37,23 @@ box that hides a whole sub-diagram inside itself.
 Open `models/Van1.rbds`. The home level is almost empty — two big
 ovals and some nodes:
 
+[[fig-van-loaded]]
+.Van1 home level
 image::van-loaded.png[Van1 home level: two subsystem ovals]
 
 Each oval is a door into a hidden drawing. Double-click **Engine_sub**
 (or use the Model Explorer tree) to descend:
 
+[[fig-van-engine-inside]]
+.Inside Engine_sub
 image::van-engine-inside.png[Inside Engine_sub: pump feeds core]
 
 Inside lives a plain series chain you could have drawn in <<ch-first-model>>.
 Climb back out (double-click the Out marker or the Up button) and
 descend into **Tires_sub** instead:
 
+[[fig-van-tires-inside]]
+.Inside Tires_sub
 image::van-tires-inside.png[Inside Tires_sub: four tires feed a vote]
 
 The four tires fan out from the In marker and rejoin at a vote node —

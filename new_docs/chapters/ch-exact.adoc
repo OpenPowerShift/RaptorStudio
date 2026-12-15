@@ -92,6 +92,8 @@ For Gauge4 the finished map has 7 questions, one for each part, against
 128 combinations. (`raptor analytic` reports 16 nodes: it also counts the
 two answers and the small maps that it builds on the way.)
 
+[[fig-exact-gauge4]]
+.Exact solver decision paths for Gauge4
 image::exact-gauge4.svg["The exact solver's questions for Gauge4 at day 90: the five series parts each lead to Silent on no; then Cell_Modem, yes to Reports (route A), no to Sat_Modem, yes to Reports (route B), no to Silent. Route A is 0.875 × 0.7400, route B is 0.875 × 0.2600 × 0.9172, and their sum is 0.856"]
 
 Each route to *Reports* is one way the gauge can work. The routes never
@@ -118,6 +120,8 @@ the answer.
 . Tick *Equation*.
 . Click *Compute*.
 
+[[fig-gauge4-exact-summary]]
+.Analytical Summary for Gauge4
 image::gauge4-exact-summary.png["The Analytical Analysis window for Gauge4, Summary tab: Reliability at 2160 hours 0.8564, MTTF 11,040 hours, hazard rate, failure density and B10 life 1,509 hours"]
 
 The *Summary* tab shows one card for each result, to four significant
@@ -191,6 +195,8 @@ Now the second question: which part matters most?
 . Click *Compute*.
 . Select the *Elements* tab.
 
+[[fig-gauge4-exact-elements]]
+.Analytical Elements and importance measures for Gauge4
 image::gauge4-exact-elements.png["The Elements tab for Gauge4: each part's reliability and MTTF, with the Birnbaum, RAW, RRW, Fussell–Vesely and criticality importance measures, sorted by criticality; DC_DC_Converter and Level_Logger at the top, Battery at the bottom"]
 
 Two columns answer the question.
@@ -329,6 +335,8 @@ The solver answers only what it can answer exactly.
 . Select *Analyse → Analytical…*.
 . Click *Compute*.
 
+[[fig-gauge3dep-exact-refused]]
+.Analytical solver refusing a model with a dependency
 image::gauge3dep-exact-refused.png["The solver refuses Gauge3Dep: This model is outside the static solver. Block 7 Sat_Modem has a dependency; choose whether dependencies are up or down. A button reads Choose a dependency treatment"]
 
 The solver names the first part that stops it, and says why. It cannot

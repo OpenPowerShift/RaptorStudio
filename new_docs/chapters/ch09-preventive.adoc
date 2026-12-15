@@ -74,6 +74,8 @@ The Overview tab summarizes a run at a glance — this one is
 `CarCare1.rbds` at 20 trials, so its numbers wobble a little from the
 200-trial figures below, exactly as <<ch-trials>> predicts:
 
+[[fig-carcare-results]]
+.CarCare1 results at a glance
 image::carcare-results.png[CarCare1 Overview tab: availability, MTBDE, MDT and system health bar]
 
 Typical results at 200 trials:

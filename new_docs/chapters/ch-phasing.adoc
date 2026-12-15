@@ -46,6 +46,8 @@ the mission runs.
 Open `models/CarWash1.rbds`. Two blocks in series, same shape as
 <<ch-first-model>>'s lantern — except one of them looks different:
 
+[[fig-carwash-loaded]]
+.CarWash1: Track_Motor and the phased Blower
 image::carwash-loaded.png[CarWash1: Track_Motor and a hatched, phased Blower block]
 
 The diagonal hatching on **Blower** is RAPTOR Studio's marker for a

@@ -131,6 +131,8 @@ To see how fast the turbine leaves its honeymoon, run it for its whole
 . Untick *Detailed event log*: with it, this run writes about 600 MB.
 . Press kbd:[F5]. If the *Long simulation* window opens, click *Run*.
 
+[[fig-turbine-run-settings]]
+.Turbine1 run settings
 image::turbine-run-settings.png["The Run panel for the 20-year run: Stop at Time after 175200 hours; in the Recording group Detailed event log is unticked and Availability plot is ticked, with Sample every 8760 hours. Statistics from shows 87600 hours, the value of the next section"]
 
 The *Availability* card now shows about *0.990*: the average over the 20
@@ -142,6 +144,8 @@ To see the shape:
 . Select *Over time*, then *Availability across all runs*. (*Has the run
   settled?* is about the number of trials, <<ch-trials>>, not this.)
 
+[[fig-turbine-life-band]]
+.Turbine1 availability over 20 years
 image::turbine-life-band.png["Turbine1 over 20 years, Charts tab, Availability across all runs: the mean availability so far starts near 0.995 and falls towards 0.990, with the band of 8 runs in 10 around it"]
 
 This chart shows each run's *availability so far*: the average from year 1
@@ -155,6 +159,8 @@ does not draw this chart. We made it from the same run's recorded samples
 (*Export ▸ Save the recorded plot rows…* on the *Charts* tab): the mean of
 each year over the 1,000 runs.
 
+[[fig-turbine-honeymoon]]
+.Turbine1 annual availability and the burn-in period
 image::turbine-honeymoon.svg["Turbine1, availability of each year over 20 years, 1,000 trials: year 1 is 0.9953, the values fall to about 0.990 by year 6 and stay near the exact long-run value 0.9893 from about year 8; the average from year 1 falls more slowly to 0.9904 at year 20"]
 
 Read the figure:
@@ -281,6 +287,8 @@ Model T07:
   exponential law at 0: age does not change them.
 . Press kbd:[F5]. The run is one year, as in <<ch-repair>>.
 
+[[fig-turbine-start-age]]
+.Gearbox start state settings
 image::turbine-start-age.png["Turbine1 with Gearbox selected: the Inspector's General tab, Simulation group, with Start state Start Up — Some life exhausted, Amount exhausted 0.000 and Start age (hours) 70080"]
 
 *Amount exhausted*, above *Start age*, is Raptor 7's field for the same
