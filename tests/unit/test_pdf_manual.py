@@ -7,7 +7,6 @@ installers, wheel and release workflow actually carry the file.
 """
 from __future__ import annotations
 
-import os
 import re
 import shutil
 import stat
