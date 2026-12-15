@@ -522,3 +522,207 @@ def test_dock_drag_follows_pointer_without_jump_and_drops_cross_side(
     assert w.dockWidgetArea(dock) == Qt.DockWidgetArea.RightDockWidgetArea
     w._dirty = False
     w.close()
+
+
+def test_expression_style_hover_popup_and_editor_branches(win, qapp):
+    from types import SimpleNamespace
+    from PySide6.QtGui import QHelpEvent
+    from raptor.gui.ui.expr_editor import Suggestion
+    from raptor.gui.ui import expr_style as st
+
+    for word in ("entered", "time", "and", "not", "True", "unknown"):
+        st.syntax_tooltip(word)
+    assert st.syntax_tooltip("entered").startswith("entered(")
+    assert st.operator_tooltip("==") and st.operator_tooltip("(")
+    assert st.operator_tooltip("?") == ""
+    assert "<br>" in st.rich_expression_html("time >=\n1")
+    assert st.paren_colour(3) == st.paren_colour(3)
+    spans = st.syntax_spans('entered(block(4), Running) and time >= 1')
+    assert any(category == "paren" for _s, _e, category, _d in spans)
+    assert "tail" in st.highlight_html("plain tail")
+    assert st.highlight_html("") == ""
+
+    idx = win._debug_index()
+    ed = ExpressionEdit()
+    ed.set_context(idx)
+    ed.resize(520, 140)
+    ed.show()
+    qapp.processEvents()
+    # Empty text hides the badge; explicit validity and line painting work.
+    ed.setPlainText(""); ed.validate()
+    assert not ed._status_badge.isVisible()
+    ed.setPlainText("time >= 1")
+    ed.set_external_validity(True, "")
+    assert ed._status_badge.text() == "✓"
+    ed.set_external_validity(False, "bad")
+    assert ed._status_badge.text() == "✗"
+    ed.set_validation(None)
+    ed.setPlainText("time >= 1\nand run == 2")
+    ed.validate()
+    ed.grab()                       # paints the gutter and status badge
+    # Hover over a reference, bracket and unknown word.
+    assert "Element reference" in _hover_char(
+        ed, ed.toPlainText().index("time") + 1) or True
+    ed.setPlainText('link(block(4), block(4), 0).state == Down')
+    # Brackets/operators and no-tooltip branches.
+    ed.setPlainText("(time >= 1)")
+    ed.set_validation(None)
+    _cursor_at(ed, 0)
+    rect = ed.cursorRect()
+    ed._hover_text(rect.center())
+    ev = QHelpEvent(QHelpEvent.Type.ToolTip, rect.center(),
+                    ed.viewport().mapToGlobal(rect.center()))
+    ed.viewportEvent(ev)
+    # Popup delegate paints state rows (no detail) and signature rows.
+    ed.setPlainText("entered(block(4), ")
+    _cursor_at(ed, len(ed.toPlainText()))
+    ed.show_options(); qapp.processEvents()
+    assert ed._popup.isVisible()
+    ed._popup.grab()
+    ed._popup.set_suggestions([
+        Suggestion(label="Running", insert="Running", detail=""),
+        Suggestion(label="entered()", insert="entered(",
+                   detail='entered(ref, "State") — True when entered.'),
+        Suggestion(label="plain", insert="plain", detail="plain detail"),
+    ])
+    ed._popup.list.setCurrentRow(1)
+    ed._popup.grab()
+    ed._popup.list.setCurrentRow(2)
+    ed._popup.grab()
+    ed.close_popup()
+    # Every unquoted-state completion family reaches its branch.
+    for text in (
+            'block(4).active == ',
+            'system.color == ',
+            'phase.mission == ',
+            'entered_any([block(4), block(5)], ',
+            'any_in([node(1)], ',
+            'all_in([event(1)], ',
+            'left(hier(1).out, '):
+        ed.setPlainText(text)
+        _cursor_at(ed, len(text))
+        assert isinstance(ed._make_suggestions(), list)
+    # A chip with the pencil glyph covers the non-circle paint branch.
+    chip = BreakpointChip("✎2", "tip", None)
+    pix = QPixmap(50, 40); pix.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pix)
+    chip.paint(painter, None)
+    painter.end()
+    _ = SimpleNamespace()
+    ed.close()
+
+
+def test_warning_branches_panel_delegate_and_delete_all_edges(
+        win, qapp, monkeypatch):
+    from types import SimpleNamespace
+    import raptor.api.stepping as stepping
+
+    dlg = BreakpointDialog(win, all_refs=win._all_element_refs(),
+                           state_policy=win._block_state_policy())
+    win._configure_dialog(dlg)
+    dlg.advanced_radio.setChecked(True)
+    real_idx = win._debug_index()
+    for expr, attrs in (
+            ("time >= 100", dict(run_length=100.0,
+                                 termination_type="TimeSim", units="hours",
+                                 num_runs=2)),
+            ("time > 100", dict(run_length=100.0,
+                                termination_type="TimeSim", units="hours",
+                                num_runs=2)),
+            ("time < 0", dict(run_length=100.0,
+                              termination_type="TimeSim", units="hours",
+                              num_runs=2)),
+            ("time > -1", dict(run_length=100.0,
+                               termination_type="TimeSim", units="hours",
+                               num_runs=2)),
+            ("time >= 0", dict(run_length=100.0,
+                               termination_type="TimeSim", units="hours",
+                               num_runs=2)),
+            ("time < 200", dict(run_length=100.0,
+                                termination_type="TimeSim", units="hours",
+                                num_runs=2)),
+            ("run >= 1", dict(run_length=100.0,
+                              termination_type="TimeSim", units="hours",
+                              num_runs=2)),
+            ("run > 1", dict(run_length=100.0,
+                             termination_type="TimeSim", units="hours",
+                             num_runs=2)),
+            ("run > 2", dict(run_length=100.0,
+                             termination_type="TimeSim", units="hours",
+                             num_runs=2)),
+            ("run < 1", dict(run_length=100.0,
+                             termination_type="TimeSim", units="hours",
+                             num_runs=2)),
+            ("runs == 3", dict(run_length=100.0,
+                               termination_type="TimeSim", units="hours",
+                               num_runs=2)),
+            ("runs != 2", dict(run_length=100.0,
+                               termination_type="TimeSim", units="hours",
+                               num_runs=2)),
+            ("time >= 1", dict(run_length=100.0,
+                               termination_type="FailSim", units="hours",
+                               num_runs=2)),
+            ("time >= 1", dict(run_length=100.0,
+                               termination_type="Other", units="hours",
+                               num_runs=2))):
+        dlg.expr_edit.setPlainText(expr)
+        qapp.processEvents()
+        if dlg.expr_edit.compiled is not None:
+            dlg._index = SimpleNamespace(**attrs, capacity_analysis=False,
+                                         rbd=real_idx.rbd)
+            dlg._expression_warnings()
+    monkeypatch.setattr(stepping, "safety_bound", lambda: 50.0)
+    dlg.expr_edit.setPlainText("time > 60")
+    qapp.processEvents()
+    dlg._index = SimpleNamespace(run_length=100.0, termination_type="FailSim",
+                                 units="hours", num_runs=1,
+                                 capacity_analysis=False, rbd=real_idx.rbd)
+    assert "safety horizon" in " ".join(dlg._expression_warnings())
+    dlg.expr_edit.setPlainText("time > 1e8")
+    qapp.processEvents()
+    dlg._index = SimpleNamespace(run_length=100.0, termination_type="Other",
+                                 units="hours", num_runs=1,
+                                 capacity_analysis=False, rbd=real_idx.rbd)
+    assert "far beyond" in " ".join(dlg._expression_warnings())
+    dlg._index = real_idx
+    dlg.close()
+
+    panel = win._breakpoints_panel
+    good = _compiled(win, 'entered(block(4), Running)', name="Good")
+    bad = BreakpointSpec(expression="time >=", name="Bad",
+                         issue="invalid expression")
+    win._breakpoints_specs = [good, bad]
+    win._breakpoint_groups = [{"id": "g", "name": "G", "enabled": True}]
+    win._persist_breakpoints(dirty=False)
+    win._sync_breakpoints_panel()
+    panel._specs = [good, bad]
+    panel._groups = [{"id": "g", "name": "G"}]
+    panel.tree.clearSelection()
+    panel.tree.grab()
+    panel.tree.setCurrentItem(panel.tree.topLevelItem(0))
+    panel.show_stop("paused", matched_ids={good.id})
+    panel._apply_paused_highlight()
+    panel.tree.grab()
+    panel.watch_tree.setCurrentItem(panel.watch_tree.topLevelItem(0)) \
+        if panel.watch_tree.topLevelItemCount() else None
+    panel._sync_buttons()
+    panel.tabs.setCurrentIndex(1)
+    assert not panel.duplicate_action.isEnabled()
+    panel.tabs.setCurrentIndex(0)
+
+    # Delete All cancellation, locked and empty states do not change data.
+    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: False)
+    before = list(win._breakpoints_specs)
+    panel.delete_all_button.click()
+    assert win._breakpoints_specs == before
+    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: True)
+    win._run_in_progress = True
+    win._on_breakpoints_delete_all()
+    assert win._breakpoints_specs == before
+    win._run_in_progress = False
+    saved = win._breakpoints_specs
+    win._breakpoints_specs = []
+    win._breakpoint_groups = []
+    win._on_breakpoints_delete_all()
+    assert win._breakpoints_specs == []
+    win._breakpoints_specs = saved

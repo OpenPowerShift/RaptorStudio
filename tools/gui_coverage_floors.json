@@ -23,6 +23,7 @@
         "raptor/gui/ui/breakpoint_chips.py",
         "raptor/gui/ui/expr_builder.py",
         "raptor/gui/ui/expr_editor.py",
+        "raptor/gui/ui/expr_style.py",
         "raptor/gui/ui/expression_help.py",
         "raptor/gui/ui/group_dialog.py"
       ],
