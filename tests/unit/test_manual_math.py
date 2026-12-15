@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import importlib.util
-import os
-import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -200,7 +198,7 @@ def test_linear_fallback_only_when_conversion_is_unavailable(bmp):
 
 
 def test_conversion_failure_falls_back_linear(bmp, tmp_path):
-    node = os.environ.get("RAPTOR_NODE") or shutil.which("node")
+    node = bmp._find_node()
     if node is None:
         pytest.skip("node is not installed")
     script = tmp_path / "broken.js"
@@ -258,7 +256,7 @@ def test_generated_pdf_sources_never_keep_raw_stem_or_placeholders(
 
 
 def test_mathjax_node_renders_representative_equations(bmp, tmp_path):
-    node = os.environ.get("RAPTOR_NODE") or shutil.which("node")
+    node = bmp._find_node()
     if node is None or not MATHJAX_MODULES.is_dir():
         pytest.skip("node and docs-site mathjax-full are needed")
     renderer = bmp.FormulaRenderer(tmp_path, node=node)
@@ -310,7 +308,7 @@ def test_mathjax_node_renders_representative_equations(bmp, tmp_path):
 
 
 def test_all_real_formulas_render_offline_without_warnings(bmp, tmp_path):
-    node = os.environ.get("RAPTOR_NODE") or shutil.which("node")
+    node = bmp._find_node()
     if node is None or not MATHJAX_MODULES.is_dir():
         pytest.skip("node and docs-site mathjax-full are needed")
     renderer = bmp.FormulaRenderer(tmp_path, node=node)
