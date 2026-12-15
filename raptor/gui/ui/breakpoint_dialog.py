@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 from collections import Counter
 from typing import Any
 from uuid import uuid4
@@ -211,6 +212,7 @@ class BreakpointDialog(QDialog):
         self.simple_radio.toggled.connect(self._on_simple_toggled)
         self.advanced_radio.toggled.connect(self._on_advanced_toggled)
         self.expr_edit.validation_changed.connect(self._expr_validated)
+        self.expr_edit.cursorPositionChanged.connect(self._sync_expr_position)
         self.expr_edit.token_clicked.connect(self._edit_token)
         self.expr_edit.help_requested.connect(self._open_help)
         self.builder_button.toggled.connect(self._toggle_builder)
@@ -1172,7 +1174,7 @@ class BreakpointDialog(QDialog):
         self._refresh_preset_note()
 
     # -- Advanced page -------------------------------------------------
-    def _build_advanced_page(self) -> None:
+    def _build_advanced_page(self) -> None:  # noqa: PLR0915
         self.advanced_page = QWidget()
         lay = QVBoxLayout(self.advanced_page)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -1195,6 +1197,11 @@ class BreakpointDialog(QDialog):
         self.expr_edit = ExpressionEdit()
         self.expr_edit.setMinimumHeight(px(150))
         lay.addWidget(self.expr_edit, 1)
+        self.expr_position = QLabel("", self)
+        self.expr_position.setObjectName("SectionNote")
+        self.expr_position.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.expr_position.setAccessibleName("Cursor line and column")
+        lay.addWidget(self.expr_position)
         self.expr_error = QLabel("", self)
         self.expr_error.setObjectName("SectionNote")
         self.expr_error.setWordWrap(True)
@@ -1226,6 +1233,7 @@ class BreakpointDialog(QDialog):
         self.builder_frame.setVisible(False)
         lay.addWidget(self.builder_frame)
         self.stack.addWidget(self.advanced_page)
+        self._sync_expr_position()
 
     def _impossible_state_error(self) -> str:
         """State literal that the selected block(s) can never reach."""
@@ -1276,7 +1284,10 @@ class BreakpointDialog(QDialog):
         else:
             self.expr_error.setAccessibleName("Expression validation")
             self.expr_error.setAccessibleDescription("")
-        self._update_internal_id_warning()
+        if hasattr(self, "expr_edit"):
+            self.expr_edit.set_external_validity(not msg, msg)
+        self._sync_expr_position()
+        self._update_expression_warning()
         if self.advanced_radio.isChecked() and hasattr(self, "ok_button") \
                 and self.ok_button is not None:
             self.ok_button.setEnabled(bool(ok))
@@ -1285,18 +1296,124 @@ class BreakpointDialog(QDialog):
         self._update_ref_chips()
         self._sync_evaluate_button()
 
-    def _update_internal_id_warning(self) -> None:
+    def _sync_expr_position(self) -> None:
+        if not hasattr(self, "expr_position") or not hasattr(self, "expr_edit"):
+            return
+        line, col = self.expr_edit.line_col()
+        self.expr_position.setText(f"Ln {line}, Col {col}")
+
+    def _expression_warnings(self) -> list[str]:  # noqa: C901, PLR0912, PLR0915
+        """Semantic warnings for constructs the compiler accepts."""
+        warnings: list[str] = []
+        text = self.expr_edit.toPlainText() if hasattr(self, "expr_edit") else ""
+        if re.search(r"\b(block|node|event|hier|link)\s*\(\s*\d+\s*[,)]",
+                     text):
+            warnings.append(
+                "Internal element id used. Ids are a fallback for duplicate "
+                "names; prefer a readable path/name so the rule stays clear.")
+        compiled = self.expr_edit.compiled             if hasattr(self, "expr_edit") else None
+        idx = self._index
+        if compiled is None or self._index is None:
+            return warnings
+        from raptor.core.debug.expr import Binary, Literal, Name
+        run_length = float(getattr(idx, "run_length", 0.0) or 0.0)
+        term = str(getattr(idx, "termination_type", "") or "")
+        model_unit = str(getattr(idx, "units", "") or self._units or "time")
+        num_runs = int(getattr(idx, "num_runs", self._num_runs) or 1)
+        seen: set[str] = set()
+
+        def add(message: str) -> None:
+            if message not in seen:
+                seen.add(message)
+                warnings.append(message)
+
+        def number(node) -> float | None:
+            if isinstance(node, Literal) and node.lit_type in ("int", "float"):
+                return float(node.value)
+            return None
+
+        nodes = []
+        stack = [compiled.ast]
+        while stack:
+            node = stack.pop()
+            if node is None:
+                continue
+            nodes.append(node)
+            for attr in ("left", "right", "operand", "obj"):
+                child = getattr(node, attr, None)
+                if child is not None:
+                    stack.append(child)
+            stack.extend(getattr(node, "args", ()) or ())
+            stack.extend(getattr(node, "items", ()) or ())
+        for node in nodes:
+            if not isinstance(node, Binary) or node.op not in (
+                    "==", "!=", "<", "<=", ">", ">="):
+                continue
+            left, right, op = node.left, node.right, node.op
+            if isinstance(right, Name) and number(left) is not None:
+                left, right = right, left
+                op = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}.get(op, op)
+            if not isinstance(left, Name):
+                continue
+            value = number(right)
+            if value is None:
+                continue
+            if left.name == "time":
+                if term == "TimeSim" and run_length > 0:
+                    impossible_time = (
+                        (op == ">" and value >= run_length)
+                        or (op in (">=", "==") and value > run_length))
+                    if impossible_time:
+                        add(f"time {op} {value:g} is beyond the run end "
+                            f"({run_length:g} {model_unit}); it can never "
+                            "be true.")
+                    elif op in ("<", "<=") and value > run_length:
+                        add(f"time {op} {value:g} is past the run end "
+                            f"({run_length:g} {model_unit}); it is true for "
+                            "the whole run and cannot fire on a rising edge.")
+                    elif op in (">=", ">", "==") and value < 0:
+                        add(f"time {op} {value:g} is negative; time starts "
+                            "at 0 and can never satisfy this.")
+                    elif op in ("<", "<=") and value <= 0:
+                        add(f"time {op} {value:g} is never true because time "
+                            "starts at 0.")
+                elif term in ("FailSim", "CycleSim"):
+                    try:
+                        from raptor.api.stepping import safety_bound
+                        horizon = float(safety_bound())
+                    except Exception:
+                        horizon = 1.0e7
+                    if op in (">", ">=", "==") and value > horizon:
+                        add(f"time {op} {value:g} is beyond the simulation "
+                            f"safety horizon ({horizon:g} {model_unit}).")
+                elif op in (">", ">=", "==") and value > 1.0e7:
+                    add(f"time {op} {value:g} is far beyond normal run "
+                        "lengths.")
+            elif left.name == "run":
+                impossible_run = (
+                    (op == ">" and value >= num_runs)
+                    or (op in (">=", "==") and value > num_runs)
+                    or (op in ("<", "<=", "==") and value < 1))
+                if impossible_run:
+                    add(f"run {op} {value:g} is outside the configured runs "
+                        f"(1 to {num_runs}); it can never be true.")
+            elif left.name == "runs":
+                if op in ("==", "!=") and int(value) != num_runs:
+                    add(f"runs is always {num_runs}; runs {op} {value:g} "
+                        "is constant.")
+        return warnings
+
+    def _update_expression_warning(self) -> None:
         if not hasattr(self, "expr_warning"):
             return
-        import re
-        text = self.expr_edit.toPlainText() if hasattr(self, "expr_edit") else ""
-        numeric = bool(re.search(
-            r"\b(block|node|event|hier|link)\s*\(\s*\d+\s*[,)]", text))
+        warnings = self._expression_warnings()
         self.expr_warning.setText(
-            "⚠ Internal element id used. Ids are a fallback for duplicate "
-            "names; prefer a readable path/name so the rule stays clear."
-            if numeric else "")
-        self.expr_warning.setVisible(numeric)
+            "\n".join("⚠ " + item for item in warnings))
+        self.expr_warning.setVisible(bool(warnings))
+
+    def _update_internal_id_warning(self) -> None:
+        """Compatibility alias used by older tests."""
+        self._update_expression_warning()
 
     def _update_ref_chips(self) -> None:
         if not hasattr(self, "refs_layout"):
@@ -1480,8 +1597,11 @@ class BreakpointDialog(QDialog):
                     add_state_action(family, canonical, text)
             chosen = self._exec_menu(menu)
             if chosen is not None:
-                self._replace_span(token.start, token.end,
-                                   json.dumps(str(chosen.data())))
+                raw_text = str(token.text).strip()
+                value = str(chosen.data())
+                quoted = raw_text[:1] in ('"', "'")
+                replacement = json.dumps(value) if quoted or not value.isidentifier() else value
+                self._replace_span(token.start, token.end, replacement)
             return
         if token.kind == "property":
             root = token.attr_root

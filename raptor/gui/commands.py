@@ -178,6 +178,10 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
         s.model_open and s.selected_structural >= 1),
     "can_copy": lambda s: (s.text_can_copy if s.text_editing else
                            s.model_open and s.selected_copyable >= 1),
+    # Duplicate/Array act on model elements only (not annotations), and
+    # do nothing while a text editor owns the keyboard.
+    "can_duplicate": lambda s: (
+        s.model_open and not s.text_editing and s.selected_elements >= 1),
     "can_paste": lambda s: (s.clipboard_has_text if s.text_editing else
                             s.model_open and s.clipboard_pastable),
     "has_deletable": lambda s: s.model_open and s.selected_copyable >= 1,
@@ -319,6 +323,9 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
     "can_copy": lambda s: (
         "open or create a model first" if not s.model_open else
         "select something to copy first"),
+    "can_duplicate": lambda s: (
+        "open or create a model first" if not s.model_open else
+        "select one or more elements to duplicate first"),
     "has_deletable": lambda s: (
         "open or create a model first" if not s.model_open else
         "select something to delete first"),

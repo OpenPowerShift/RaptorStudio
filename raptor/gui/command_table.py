@@ -397,7 +397,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Duplicate the selected elements in place (Ctrl+D)",
         handler="_edit_duplicate",
         shortcut="Ctrl+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.duplicate_parallel",
         attr="_duplicate_parallel_action",
@@ -407,7 +407,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
                 "neighbours (Ctrl+Alt+D)",
         handler="_edit_duplicate_parallel",
         shortcut="Ctrl+Alt+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.array",
         attr="_array_action",
@@ -415,7 +415,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="array_icon:text",
         tooltip="Duplicate the selection in a row or column",
         handler="_edit_array",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.paste_data",
         attr="_paste_data_action",

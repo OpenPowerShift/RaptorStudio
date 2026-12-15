@@ -1105,8 +1105,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             lambda: self._refresh_commands(
                 self._command_state(reuse_validity=True),
                 only={"has_selection", "has_structural_selection",
-                      "can_copy", "can_paste", "has_deletable",
-                      "can_collapse",
+                      "can_copy", "can_duplicate", "can_paste",
+                      "has_deletable", "can_collapse",
                       "has_movable_selection", "can_align", "can_mass_edit",
                       "can_zoom_hierarchy", "can_extract_hierarchy"}))
         # Paste follows the clipboard, which changes outside any selection
@@ -1276,7 +1276,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _on_clipboard_changed(self) -> None:
         self._refresh_commands(self._command_state(reuse_validity=True),
-                               only={"can_copy", "can_paste", "has_deletable"})
+                               only={"can_copy", "can_duplicate", "can_paste",
+                                     "has_deletable"})
 
     def _setup_docks(self):
         self._build_explorer_dock()
@@ -4648,6 +4649,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._refresh_commands(only={"run_settings_available"})
         except AttributeError:
             pass
+        # Breakpoint chips belong to the Debug page only.
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            try:
+                refresh_chips()
+            except RuntimeError:
+                pass
 
     def _sync_simulate_enabled_state(self):
         """Bring the command state in line with the model's validity.

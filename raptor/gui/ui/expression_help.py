@@ -15,6 +15,7 @@ from raptor.core.debug.expr import (
 from raptor.core.debug.refs import ElementKind, state_labels
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import px
+from raptor.gui.ui.expr_style import highlight_html
 from raptor.gui.ui.modality import fit_dialog
 
 
@@ -22,7 +23,8 @@ def _function_rows() -> str:
     rows = []
     for info in FUNCTIONS.values():
         rows.append(
-            f"<tr><td><code>{escape(info.signature)}</code></td>"
+            f"<tr><td title=\"{escape(info.summary)}\">"
+            f"<code>{highlight_html(info.signature)}</code></td>"
             f"<td>{escape(info.summary)}</td></tr>")
     return "".join(rows)
 
@@ -30,11 +32,16 @@ def _function_rows() -> str:
 def _context_rows() -> str:
     rows = []
     for name, desc in CONTEXTS.items():
-        rows.append(f"<tr><td><code>{name}</code></td><td>{escape(desc)}</td></tr>")
+        rows.append(
+            f"<tr><td title=\"{escape(desc)}\">"
+            f"<code>{highlight_html(name)}</code></td>"
+            f"<td>{escape(desc)}</td></tr>")
     for ctx, fields in CONTEXT_FIELDS.items():
         for fname, fld in fields.items():
+            expr = f"{ctx}.{fname}"
             rows.append(
-                f"<tr><td><code>{ctx}.{fname}</code></td>"
+                f"<tr><td title=\"{escape(fld.summary)}\">"
+                f"<code>{highlight_html(expr)}</code></td>"
                 f"<td>{escape(fld.type_name)} — {escape(fld.summary)}</td></tr>")
     return "".join(rows)
 
@@ -45,8 +52,10 @@ def _ref_rows() -> str:
                  ElementKind.HIER, ElementKind.LINK, ElementKind.RESOURCE,
                  ElementKind.SPARE_POOL):
         for fname, fld in REF_FIELDS.get(kind, {}).items():
+            expr = f"{kind.value}.{fname}"
             rows.append(
-                f"<tr><td><code>{kind.value}.{fname}</code></td>"
+                f"<tr><td title=\"{escape(fld.summary)}\">"
+                f"<code>{highlight_html(expr)}</code></td>"
                 f"<td>{escape(fld.type_name)} — {escape(fld.summary)}</td></tr>")
     return "".join(rows)
 
@@ -69,6 +78,7 @@ def build_help_html() -> str:
 <style>
  h2 {{ margin-top: 14px; }}
  code {{ font-family: monospace; }}
+ pre {{ font-family: monospace; }}
  td {{ padding: 2px 8px 2px 0; vertical-align: top; }}
 </style>
 <h1>Expression help</h1>
@@ -80,20 +90,21 @@ suggestions, and click a highlighted reference, property or state to change
 it. <b>F1</b> opens this help.</p>
 
 <h2 id="examples">Examples</h2>
-<pre>entered(block("Pump_A"), "Repairing")
-block("Pump_A").state == "Failed" and block("Pump_B").state == "Running"
-system.color == "Red"
-time &gt;= 100 and time &lt; 200
-run == 2 and phase.mission == "Mission"
-changed(block("Pump_A"))
-changed_any([block("Line_A / Pump_1"), block("Line_A / Pump_2")])
-entered_any([block("A"), block("B")], "Repairing")
-hier("Line_A").out.status == "Bad"
-hier("Line_A").failed &gt;= 2
-resource("Crew").waiting &gt; 0
-spare_pool("Pumps").stock == 0
-capacity.lost &gt; 0
-link(block("A"), block("B"), 0).status == "Down"</pre>
+<pre><span style="color:#1371BB;font-weight:600;">entered</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_A&quot;</span><span style="color:#B45309;font-weight:600;">)</span>, <span style="color:#166534;">&quot;Repairing&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span>
+<span style="color:#1371BB;font-weight:600;">block</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_A&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.state</span> == <span style="color:#166534;">&quot;Failed&quot;</span> <span style="color:#6D28D9;font-weight:600;">and</span> <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_B&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.state</span> == <span style="color:#166534;">&quot;Running&quot;</span>
+<span style="color:#1371BB;font-weight:600;">block</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_A&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.state</span> == <span style="color:#0F5E3A;font-weight:600;">Failed</span> <span style="color:#6D28D9;font-weight:600;">and</span> <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_B&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.state</span> == <span style="color:#0F5E3A;font-weight:600;">Running</span>
+<span style="color:#1371BB;">system</span><span style="color:#7454A6;">.color</span> == <span style="color:#0F5E3A;font-weight:600;">Red</span>
+<span style="color:#1371BB;">time</span> &gt;= <span style="color:#7454A6;">100</span> <span style="color:#6D28D9;font-weight:600;">and</span> <span style="color:#1371BB;">time</span> &lt; <span style="color:#7454A6;">200</span>
+<span style="color:#1371BB;">run</span> == <span style="color:#7454A6;">2</span> <span style="color:#6D28D9;font-weight:600;">and</span> <span style="color:#1371BB;">phase</span><span style="color:#7454A6;">.mission</span> == <span style="color:#0F5E3A;font-weight:600;">Mission</span>
+<span style="color:#1371BB;font-weight:600;">changed</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;Pump_A&quot;</span><span style="color:#B45309;font-weight:600;">)</span><span style="color:#1D4ED8;font-weight:600;">)</span>
+<span style="color:#1371BB;font-weight:600;">changed_any</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#B45309;font-weight:600;">[</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#6D28D9;font-weight:600;">(</span><span style="color:#166534;">&quot;Line_A / Pump_1&quot;</span><span style="color:#6D28D9;font-weight:600;">)</span>, <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#6D28D9;font-weight:600;">(</span><span style="color:#166534;">&quot;Line_A / Pump_2&quot;</span><span style="color:#6D28D9;font-weight:600;">)</span><span style="color:#B45309;font-weight:600;">]</span><span style="color:#1D4ED8;font-weight:600;">)</span>
+<span style="color:#1371BB;font-weight:600;">entered_any</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#B45309;font-weight:600;">[</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#6D28D9;font-weight:600;">(</span><span style="color:#166534;">&quot;A&quot;</span><span style="color:#6D28D9;font-weight:600;">)</span>, <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#6D28D9;font-weight:600;">(</span><span style="color:#166534;">&quot;B&quot;</span><span style="color:#6D28D9;font-weight:600;">)</span><span style="color:#B45309;font-weight:600;">]</span>, <span style="color:#0F5E3A;font-weight:600;">Repairing</span><span style="color:#1D4ED8;font-weight:600;">)</span>
+<span style="color:#1371BB;font-weight:600;">hier</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Line_A&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.out</span><span style="color:#7454A6;">.status</span> == <span style="color:#0F5E3A;font-weight:600;">Bad</span>
+<span style="color:#1371BB;font-weight:600;">hier</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Line_A&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.failed</span> &gt;= <span style="color:#7454A6;">2</span>
+<span style="color:#1371BB;font-weight:600;">resource</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Crew&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.waiting</span> &gt; <span style="color:#7454A6;">0</span>
+<span style="color:#1371BB;font-weight:600;">spare_pool</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#166534;">&quot;Pumps&quot;</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.stock</span> == <span style="color:#7454A6;">0</span>
+<span style="color:#1371BB;">capacity</span><span style="color:#7454A6;">.lost</span> &gt; <span style="color:#7454A6;">0</span>
+<span style="color:#1371BB;font-weight:600;">link</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;A&quot;</span><span style="color:#B45309;font-weight:600;">)</span>, <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;B&quot;</span><span style="color:#B45309;font-weight:600;">)</span>, <span style="color:#7454A6;">0</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.status</span> == <span style="color:#0F5E3A;font-weight:600;">Down</span></pre>
 
 <h2 id="lifecycle">When conditions are checked</h2>
 <p>Breakpoints are evaluated after every scheduler entry, including silent
@@ -125,7 +136,10 @@ available units.</p>
 
 <h2 id="states">States and aliases</h2>
 <table>{_state_rows()}</table>
-<p>Active states: Active, Cut, Linked. System colours: Green, Yellow, Red,
+<p>State names may be quoted or bare: <code>entered(block("Pump_A"), Repairing)</code>
+and <code>block("Pump_A").state == Failed</code> work as well as their quoted
+forms; press <b>?</b> after the comma or comparison operator to pick a state.
+Active states: Active, Cut, Linked. System colours: Green, Yellow, Red,
 Done. Mission states: Mission, NonMission.</p>
 
 <h2 id="operators">Operators</h2>

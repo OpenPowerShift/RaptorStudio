@@ -334,8 +334,14 @@ def test_dock_columns_and_stop_note_fit(win, qapp):
     panel.set_state([spec], {}, active=True, read_only=False,
                     scope=DebugScope(), index=win._debug_index(),
                     in_scope={spec.id: True})
-    assert panel.tree.columnWidth(0) <= 54
-    assert panel.tree.columnWidth(2) <= 96
+    from PySide6.QtGui import QFontMetrics
+    header = panel.tree.header()
+    metrics = QFontMetrics(header.font())
+    for column in (0, 2):
+        label = panel.tree.headerItem().text(column)
+        assert panel.tree.columnWidth(column) >= (
+            metrics.horizontalAdvance(label) + 12), label
+    assert header.height() >= metrics.height()
     panel.show_stop("A long stop report " * 12, matched_ids={spec.id})
     qapp.processEvents()
     assert panel.stop_note.minimumHeight() > 0

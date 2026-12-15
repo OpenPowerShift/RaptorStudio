@@ -1573,6 +1573,10 @@
       <translation>Cruza um limite de execução: os limites de tempo reiniciam na próxima execução e o avanço para no fim dela, a menos que um ponto de interrupção ou limite pare antes</translation>
     </message>
     <message>
+      <source>⚠ Stop time is after the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>⚠ O horário de parada é posterior ao fim da execução ({end:g} {unit}); a execução terminará antes.</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>Por quê?</translation>
     </message>
@@ -2721,6 +2725,10 @@
       <translation>Ajuda de expressões</translation>
     </message>
     <message>
+      <source>Cursor line and column</source>
+      <translation>Linha e coluna do cursor</translation>
+    </message>
+    <message>
       <source>Expression validation</source>
       <translation>Validação da expressão</translation>
     </message>
@@ -3205,6 +3213,10 @@
       <translation>Excluir ponto de interrupção</translation>
     </message>
     <message>
+      <source>Delete all breakpoints</source>
+      <translation>Excluir todos os pontos de interrupção</translation>
+    </message>
+    <message>
       <source>Create at least one breakpoint before grouping them</source>
       <translation>Crie pelo menos um ponto de interrupção antes de agrupá-los</translation>
     </message>
@@ -3273,6 +3285,10 @@
       <translation>Ponto de interrupção atualizado: {name}</translation>
     </message>
     <message>
+      <source>Deleted all breakpoints ({count})</source>
+      <translation>Todos os pontos de interrupção foram excluídos ({count})</translation>
+    </message>
+    <message>
       <source>Exported {count} breakpoint(s) to {path}</source>
       <translation>{count} ponto(s) de interrupção exportado(s) para {path}</translation>
     </message>
@@ -3285,16 +3301,20 @@
       <translation>Regras de ponto de interrupção precisam de atenção antes de {action}</translation>
     </message>
     <message>
-      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
-      <translation>Excluir o ponto de interrupção “{name}”? Isso não pode ser desfeito.</translation>
+      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
+      <translation>Excluir o ponto de interrupção “{name}”? Você pode desfazer com Desfazer.</translation>
+    </message>
+    <message>
+      <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
+      <translation>Excluir todos os {count} ponto(s) de interrupção? Você pode desfazer com Desfazer.</translation>
     </message>
     <message>
       <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
       <translation>Remover o grupo “{name}”? Seus pontos de interrupção membros voltam a ser independentes.</translation>
     </message>
     <message>
-      <source>Remove {count} breakpoint(s) that reference {name}? This cannot be undone.</source>
-      <translation>Remover {count} ponto(s) de interrupção que referenciam {name}? Isso não pode ser desfeito.</translation>
+      <source>Remove {count} breakpoint(s) that reference {name}? You can undo this with Undo.</source>
+      <translation>Remover {count} ponto(s) de interrupção que referenciam {name}? Você pode desfazer com Desfazer.</translation>
     </message>
     <message>
       <source>Shown on canvas: {name}</source>
@@ -3457,6 +3477,10 @@
       <translation>Excluir</translation>
     </message>
     <message>
+      <source>Delete All</source>
+      <translation>Excluir todos</translation>
+    </message>
+    <message>
       <source>Show the selected breakpoint's element on the canvas</source>
       <translation>Mostrar na tela o elemento do ponto de interrupção selecionado</translation>
     </message>
@@ -3469,8 +3493,12 @@
       <translation>Alterar o ponto de interrupção selecionado</translation>
     </message>
     <message>
-      <source>Remove the selected breakpoint (asks first)</source>
-      <translation>Remover o ponto de interrupção selecionado (pergunta antes)</translation>
+      <source>Remove the selected breakpoint (asks first; undoable)</source>
+      <translation>Remover o ponto de interrupção selecionado (pergunta antes; desfazível)</translation>
+    </message>
+    <message>
+      <source>Remove all breakpoints (asks first; undoable)</source>
+      <translation>Remover todos os pontos de interrupção (pergunta antes; desfazível)</translation>
     </message>
     <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
@@ -10175,6 +10203,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>entries</source>
       <translation>entradas</translation>
+    </message>
+    <message>
+      <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>Executar até o tempo ultrapassa o fim da execução ({end:g} {unit}); a execução terminará antes.</translation>
     </message>
     <message>
       <source>Run to time — t = {time:.3f}</source>

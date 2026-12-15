@@ -354,11 +354,14 @@ class ContextMenuMixin:
         paste_act.setEnabled(self.can_paste())
         dup_menu = menu.addMenu("Duplicate")
         dup_act = dup_menu.addAction("Duplicate")
-        dup_act.setEnabled(n_sel > 0 or n_annos > 0)
+        # Duplicate/Array only act on model elements; a selection of just
+        # annotations would otherwise leave an enabled item that does nothing.
+        can_dup = self.selected_element_count() > 0
+        dup_act.setEnabled(can_dup)
         par_act = dup_menu.addAction("Duplicate in Parallel…")
-        par_act.setEnabled(kind == "Block" and n_sel == 1)
+        par_act.setEnabled(kind == "Block" and can_dup and n_sel == 1)
         arr_act = dup_menu.addAction("Array…")
-        arr_act.setEnabled(n_sel > 0 or n_annos > 0)
+        arr_act.setEnabled(can_dup)
         # Paste Special: the dialog, and the three quick ones that need
         # no questions (tags, comment, failure and repair data).
         special_menu = menu.addMenu("Paste Special")

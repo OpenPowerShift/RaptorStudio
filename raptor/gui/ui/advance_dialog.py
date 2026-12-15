@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.i18n import tr
+from raptor.gui.resources.design_tokens import active_colour
 
 
 class ContinueLimitsDialog(QDialog):
@@ -14,7 +15,7 @@ class ContinueLimitsDialog(QDialog):
 
     def __init__(self, parent: QWidget, *, units: str,  # noqa: PLR0915
                  current_time: float, current_run: int = 1,
-                 num_runs: int = 1):
+                 num_runs: int = 1, run_end: float | None = None):
         super().__init__(parent)
         self.setWindowTitle("Continue with limits")
         self.setMinimumWidth(360)
@@ -32,6 +33,7 @@ class ContinueLimitsDialog(QDialog):
         self.entries_box.toggled.connect(self.entries_spin.setEnabled)
         form.addRow(self.entries_box, self.entries_spin)
 
+        self._time_unit = units if units and units != "time" else "time"
         label = tr("Stop at time")
         if units and units != "time":
             label += f" ({units})"
@@ -68,6 +70,16 @@ class ContinueLimitsDialog(QDialog):
                    "breakpoint or limit stops earlier"))
         self.run_stop_radio.setToolTip(
             tr("A time limit applies to this run only"))
+        self.time_warning = QLabel("")
+        self.time_warning.setObjectName("SectionNote")
+        self.time_warning.setWordWrap(True)
+        self.time_warning.setStyleSheet(
+            f"color: {active_colour()['warn']};")
+        self.time_warning.setVisible(False)
+        form.addRow(self.time_warning)
+        self._run_end = run_end
+        self.time_box.toggled.connect(self._sync_time_warning)
+        self.time_spin.valueChanged.connect(self._sync_time_warning)
         note = QLabel(
             "The advance stops at the first breakpoint or limit, or at the "
             "chosen run boundary. A time limit stops at the first scheduler "
@@ -88,6 +100,23 @@ class ContinueLimitsDialog(QDialog):
         lay.addWidget(buttons)
         from raptor.gui.ui.modality import fit_dialog
         fit_dialog(self, 440, 220)
+
+    def _sync_time_warning(self, *_args) -> None:
+        if not hasattr(self, "time_warning"):
+            return
+        if not self.time_box.isChecked() or self._run_end is None:
+            self.time_warning.setText("")
+            self.time_warning.setVisible(False)
+            return
+        if float(self.time_spin.value()) > float(self._run_end):
+            self.time_warning.setText(tr(
+                "⚠ Stop time is after the run end ({end:g} {unit}); the run "
+                "will end first.").format(
+                    end=float(self._run_end), unit=self._time_unit))
+            self.time_warning.setVisible(True)
+        else:
+            self.time_warning.setText("")
+            self.time_warning.setVisible(False)
 
     def limits(self) -> tuple[int | None, float | None]:
         entries = self.entries_spin.value() if self.entries_box.isChecked() \

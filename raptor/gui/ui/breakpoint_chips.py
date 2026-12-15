@@ -1,45 +1,61 @@
-"""Small fixed-size breakpoint chips anchored on canvas elements."""
+"""Small breakpoint badges anchored on canvas elements."""
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QGraphicsItem
 
-from raptor.gui.resources.design_tokens import active_colour, px
+from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.contrast import readable_text_colour
 
 
 class BreakpointChip(QGraphicsItem):
-    """A tiny badge (glyph + optional count) attached to one element."""
+    """A tiny badge (glyph + optional count) attached to one element.
 
-    HEIGHT = float(max(24, px(22)))
+    Drawn in scene units (not ``ItemIgnoresTransformations``) so the badge
+    stays proportional to blocks and nodes when the canvas zooms, and is
+    measured from the element's actual shape rather than its padded
+    bounding rect so it sits snug against the corner.
+    """
+
+    HEIGHT = 18.0
 
     def __init__(self, text: str, tooltip: str, on_click: Callable[[], None],
                  *, dimmed: bool = False, warn: bool = False,
                  log_only: bool = False) -> None:
         super().__init__()
-        self._text = text
+        self._text = str(text)
+        self._glyph = self._text[:1]
+        self._count = self._text[1:] if self._glyph in ("●", "✎") else ""
         self._on_click = on_click
         self._dimmed = dimmed
         self._warn = warn
         self._log_only = log_only
-        self._font = QFont("sans-serif", 8)
+        self._font = QFont("sans-serif")
+        self._font.setPixelSize(max(9, round(self.HEIGHT * 0.62)))
         self._font.setBold(True)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations,
-                     True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsFocusable, True)
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(tooltip)
         self.setZValue(30)
-        metrics = self._metrics()
-        self._w = max(self.HEIGHT, metrics + 14.0)
+        self._w = self._measure_width()
 
-    def _metrics(self) -> float:
-        from PySide6.QtGui import QFontMetricsF
-        return float(QFontMetricsF(self._font).horizontalAdvance(self._text))
+    def _measure_width(self) -> float:
+        metrics = QFontMetricsF(self._font)
+        if self._glyph == "●":
+            diameter = self.HEIGHT * 0.44
+            if self._count:
+                return max(
+                    self.HEIGHT,
+                    diameter + 2.0
+                    + metrics.horizontalAdvance(self._count) + 9.0)
+            return self.HEIGHT
+        return max(
+            self.HEIGHT,
+            metrics.horizontalAdvance(self._text) + 10.0)
 
     def boundingRect(self) -> QRectF:  # noqa: N802
         # Anchored at the element's top-right corner, extending outward.
@@ -77,9 +93,41 @@ class BreakpointChip(QGraphicsItem):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(rect.adjusted(1.5, 1.5, -1.5, -1.5),
                                     5.0, 5.0)
-        painter.setFont(self._font)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QPen(ink))
-        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self._text)
+        if self._glyph == "●":
+            # Draw the state dot geometrically: a font glyph's optical
+            # centre sits low and made the circle look off-centre.
+            diameter = self.HEIGHT * 0.44
+            cy = rect.center().y()
+            if self._count:
+                metrics = QFontMetricsF(self._font)
+                text_w = metrics.horizontalAdvance(self._count)
+                total = diameter + 2.0 + text_w
+                left = rect.center().x() - total / 2.0
+                dot_rect = QRectF(left, cy - diameter / 2.0,
+                                  diameter, diameter)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QBrush(ink))
+                painter.drawEllipse(dot_rect)
+                painter.setPen(QPen(ink))
+                painter.setFont(self._font)
+                text_rect = QRectF(left + diameter + 2.0, rect.top(),
+                                  text_w + 2.0, rect.height())
+                painter.drawText(
+                    text_rect,
+                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                    self._count)
+            else:
+                dot_rect = QRectF(rect.center().x() - diameter / 2.0,
+                                  cy - diameter / 2.0,
+                                  diameter, diameter)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QBrush(ink))
+                painter.drawEllipse(dot_rect)
+        else:
+            painter.setFont(self._font)
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self._text)
         painter.restore()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
@@ -101,7 +149,18 @@ class BreakpointChip(QGraphicsItem):
 
 
 def anchor_top_right(item) -> QPointF:
-    """Scene point at an item's top-right corner."""
+    """Scene point at an item's visual top-right corner.
+
+    Blocks and nodes carry generous painting bounds for their labels and
+    corner badges; anchoring to ``sceneBoundingRect`` floated the chip
+    well away from the shape. Use the item's own rect when it has one.
+    """
+    try:
+        rect = item.rect()
+        if rect is not None and hasattr(item, "mapToScene"):
+            return item.mapToScene(rect.topRight())
+    except Exception:
+        pass
     rect = item.sceneBoundingRect()
     return QPointF(rect.right(), rect.top())
 

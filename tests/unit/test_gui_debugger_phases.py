@@ -189,6 +189,9 @@ def test_chips_show_on_canvas_navigation_and_context_submenu(win, qapp):
     win._breakpoints_specs = [spec]
     win._breakpoints_active = True
     win._persist_breakpoints(dirty=False)
+    # Breakpoint chips are shown on the Debug page only.
+    win._ribbon.select_page_index(win._debug_page_index)
+    qapp.processEvents()
     win._sync_breakpoints_panel()
     app = qapp
     app.processEvents()
@@ -213,6 +216,13 @@ def test_chips_show_on_canvas_navigation_and_context_submenu(win, qapp):
     win._breakpoints_panel.chips_action.setChecked(False)
     assert win._breakpoint_chip_items == []
     win._breakpoints_panel.chips_action.setChecked(True)
+    assert len(win._breakpoint_chip_items) == 1
+    # Switching away from Debug hides the chips; returning shows them.
+    win._ribbon.select_page_index(win._model_page_index)
+    app.processEvents()
+    assert win._breakpoint_chip_items == []
+    win._ribbon.select_page_index(win._debug_page_index)
+    app.processEvents()
     assert len(win._breakpoint_chip_items) == 1
 
 

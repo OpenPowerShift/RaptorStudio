@@ -1,15 +1,19 @@
 """Breakpoints dock: debug transport, scope, list and actions."""
 from __future__ import annotations
 
+from html import escape
 from typing import Any
 
 from PySide6.QtCore import QMimeData, QModelIndex, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPixmap
+from PySide6.QtGui import (
+    QBrush, QColor, QFontMetrics, QIcon, QPainter, QPixmap, QPalette,
+    QTextDocument,
+)
 from PySide6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QSpinBox,
-    QTabWidget, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
-    QWidget,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
+    QSpinBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTabWidget,
+    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from raptor.core.debug.breakpoints import (
@@ -21,10 +25,71 @@ from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import SPACING, active_colour, px
 from raptor.gui.ui.breakpoint_labels import name_label, summary_label
 from raptor.gui.ui.element_picker import searchable
+from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
 
 
 GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 OUT_OF_SCOPE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
+EXPR_ROLE = int(Qt.ItemDataRole.UserRole) + 3
+
+
+class _ExpressionDelegate(QStyledItemDelegate):
+    """Render a breakpoint/watch row with its expression highlighted.
+
+    The tree keeps plain text for accessibility, tooltips and tests; this
+    delegate paints the rich monospace form only on screen.
+    """
+
+    def paint(self, painter, option, index) -> None:  # noqa: N802
+        payload = index.data(EXPR_ROLE)
+        if not isinstance(payload, tuple) or len(payload) != 2:
+            super().paint(painter, option, index)
+            return
+        display_text, expr_text = payload
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""
+        widget = opt.widget
+        style = widget.style() if widget is not None else QApplication.style()
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt,
+                          painter, widget)
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        brush = index.data(Qt.ItemDataRole.ForegroundRole)
+        if selected:
+            text_colour = option.palette.color(
+                QPalette.ColorRole.HighlightedText)
+        elif isinstance(brush, QBrush) and brush.style() != Qt.BrushStyle.NoBrush:
+            text_colour = brush.color()
+        else:
+            text_colour = option.palette.color(QPalette.ColorRole.Text)
+        colour_name = text_colour.name()
+        text = str(display_text)
+        expr = str(expr_text or "")
+        if expr and expr in text:
+            at = text.find(expr)
+            before, after = text[:at], text[at + len(expr):]
+            markup = (
+                f'<span style="color:{colour_name}">'
+                f'{escape(before).replace(chr(10), "<br>")}</span>'
+                f'{rich_expression_html(expr)}'
+                f'<span style="color:{colour_name}">'
+                f'{escape(after).replace(chr(10), "<br>")}</span>')
+        else:
+            markup = (
+                f'<span style="color:{colour_name};font-family:monospace">'
+                f'{escape(text).replace(chr(10), "<br>")}</span>')
+        content = option.rect.adjusted(4, 2, -4, -2)
+        width = max(10, content.width())
+        doc = QTextDocument()
+        doc.setDocumentMargin(0)
+        doc.setDefaultFont(monospace_font())
+        doc.setHtml(markup)
+        doc.setTextWidth(width)
+        painter.save()
+        painter.setClipRect(option.rect)
+        painter.translate(content.left(), content.top())
+        doc.drawContents(painter)
+        painter.restore()
 
 
 class _BreakpointTree(QTreeWidget):
@@ -69,6 +134,7 @@ class BreakpointsPanel(QWidget):
     group_edit_requested = Signal(str)
     group_toggle_requested = Signal(str, bool)
     group_remove_requested = Signal(str)
+    delete_all_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None):  # noqa: PLR0915
         super().__init__(parent)
@@ -223,6 +289,7 @@ class BreakpointsPanel(QWidget):
         self.tree.setSelectionMode(
             QAbstractItemView.SelectionMode.SingleSelection)
         self.tree.setAccessibleName("Breakpoints")
+        self.tree.setItemDelegateForColumn(1, _ExpressionDelegate(self.tree))
         self.tree.itemChanged.connect(self._on_item_changed)
         self.tree.itemDoubleClicked.connect(self._on_double_clicked)
         self.tree.itemSelectionChanged.connect(self._sync_buttons)
@@ -253,6 +320,7 @@ class BreakpointsPanel(QWidget):
 
         lay.addLayout(self._build_buttons())
         self.tabs.addTab(self.bp_page, "Breakpoints")
+        self.tabs.currentChanged.connect(lambda _i: self._sync_buttons())
         self._build_watch_page()
         root.addWidget(self.tabs)
         self.drop_hint = QLabel(
@@ -288,6 +356,8 @@ class BreakpointsPanel(QWidget):
         wh = self.watch_tree.header()
         wh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         wh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.watch_tree.setItemDelegateForColumn(
+            0, _ExpressionDelegate(self.watch_tree))
         self.watch_tree.itemSelectionChanged.connect(self._sync_watch_buttons)
         self.watch_tree.itemChanged.connect(self._on_watch_item_changed)
         self._rendering_watch = False
@@ -327,6 +397,8 @@ class BreakpointsPanel(QWidget):
                 item.setData(0, Qt.ItemDataRole.UserRole, expr)
                 item.setToolTip(0, expr)
                 item.setToolTip(1, text)
+                item.setData(0, EXPR_ROLE, (expr, expr))
+                item.setFont(0, monospace_font())
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
                 if not ok:
                     item.setForeground(1, QColor(active_colour()["stop"]))
@@ -429,6 +501,7 @@ class BreakpointsPanel(QWidget):
         self.add_button = QPushButton("New…")
         self.edit_button = QPushButton("Edit…")
         self.delete_button = QPushButton("Delete")
+        self.delete_all_button = QPushButton("Delete All")
         self.show_button = QPushButton("Show")
         self.show_button.setToolTip(
             "Show the selected breakpoint's element on the canvas")
@@ -436,14 +509,18 @@ class BreakpointsPanel(QWidget):
             "Create a breakpoint from the current canvas selection")
         self.edit_button.setToolTip("Change the selected breakpoint")
         self.delete_button.setToolTip(
-            "Remove the selected breakpoint (asks first)")
+            "Remove the selected breakpoint (asks first; undoable)")
+        self.delete_all_button.setToolTip(
+            "Remove all breakpoints (asks first; undoable)")
         self.add_button.clicked.connect(self.add_requested)
         self.edit_button.clicked.connect(self._edit_selected)
         self.delete_button.clicked.connect(self._delete_selected)
+        self.delete_all_button.clicked.connect(self.delete_all_requested)
         self.show_button.clicked.connect(self._show_selected)
         buttons.addWidget(self.add_button)
         buttons.addWidget(self.edit_button)
         buttons.addWidget(self.delete_button)
+        buttons.addWidget(self.delete_all_button)
         buttons.addWidget(self.show_button)
         buttons.addStretch(1)
         return buttons
@@ -458,8 +535,15 @@ class BreakpointsPanel(QWidget):
         else:
             self.edit_requested.emit(bid)
 
+    def _selected_item(self):
+        selected = self.tree.selectedItems()
+        current = self.tree.currentItem()
+        if current is not None and current in selected:
+            return current
+        return selected[0] if selected else None
+
     def selected_group_id(self) -> str | None:
-        item = self.tree.currentItem()
+        item = self._selected_item()
         if item is not None and item.data(0, GROUP_ROLE) == "group":
             return str(item.data(0, Qt.ItemDataRole.UserRole))
         return None
@@ -757,7 +841,7 @@ class BreakpointsPanel(QWidget):
                 return
 
     def selected_id(self) -> str | None:
-        item = self.tree.currentItem()
+        item = self._selected_item()
         if item is None or item.data(0, GROUP_ROLE) == "group":
             return None
         return str(item.data(0, Qt.ItemDataRole.UserRole))
@@ -804,10 +888,25 @@ class BreakpointsPanel(QWidget):
                     1, QHeaderView.ResizeMode.Stretch)
                 header.setSectionResizeMode(
                     2, QHeaderView.ResizeMode.Fixed)
+                metrics = QFontMetrics(header.font())
+                item0 = self.tree.headerItem()
+                text0 = (item0.text(0) if item0 is not None else "") \
+                    or "Enabled"
+                text2 = (item0.text(2) if item0 is not None else "") \
+                    or "Paused/Matched"
+                # Size to the header font itself, with room for the
+                # stylesheet's 6 px horizontal padding on both sides and
+                # the check box indicator: the old 54/96 px caps clipped
+                # "Enabled" and "Paused/Matched".
                 self.tree.setColumnWidth(
-                    0, max(px(38), min(px(54), header.sectionSizeHint(0))))
+                    0, max(px(54), metrics.horizontalAdvance(text0)
+                           + px(24)))
                 self.tree.setColumnWidth(
-                    2, max(px(76), min(px(96), header.sectionSizeHint(2))))
+                    2, max(px(96), metrics.horizontalAdvance(text2)
+                           + px(24)))
+                header.setMinimumHeight(
+                    max(header.minimumHeight(),
+                        metrics.height() + px(12)))
             width = max(
                 px(100), self.tree.viewport().width()
                 - self.tree.columnWidth(0) - self.tree.columnWidth(2) - 8)
@@ -874,6 +973,8 @@ class BreakpointsPanel(QWidget):
                     0, Qt.CheckState.Checked if spec.enabled
                     else Qt.CheckState.Unchecked)
                 item.setToolTip(1, text)
+                expression_text = summary_label(spec)
+                item.setFont(1, monospace_font())
                 error = validate_spec(spec)
                 allowed_here = self._in_scope.get(spec.id, True)
                 display_text = text
@@ -897,7 +998,8 @@ class BreakpointsPanel(QWidget):
                     item.setData(0, OUT_OF_SCOPE_ROLE, True)
                 else:
                     item.setText(1, display_text)
-                needed = self.tree.fontMetrics().boundingRect(
+                item.setData(1, EXPR_ROLE, (display_text, expression_text))
+                needed = QFontMetrics(monospace_font()).boundingRect(
                     0, 0, width, 10_000,
                     Qt.TextFlag.TextWordWrap, display_text).height() + px(8)
                 hint = QSize(0, max(px(36), needed))
@@ -944,7 +1046,8 @@ class BreakpointsPanel(QWidget):
         reason = tr("Unavailable while a run is in progress") if read_only else ""
         self.tree.setAccessibleDescription(reason)
         for button in (self.add_button, self.edit_button,
-                       self.delete_button, self.show_button):
+                       self.delete_button, self.delete_all_button,
+                       self.show_button):
             button.setAccessibleDescription(reason)
 
     def _sync_buttons(self) -> None:
@@ -955,7 +1058,13 @@ class BreakpointsPanel(QWidget):
         self.delete_button.setEnabled((selected or group_sel) and not read_only)
         self.show_button.setEnabled(selected)
         self.add_button.setEnabled(not read_only)
-        self.duplicate_action.setEnabled(selected and not read_only)
+        has_any = bool(getattr(self, "_specs", []) or
+                       getattr(self, "_groups", []))
+        self.delete_all_button.setEnabled(has_any and not read_only)
+        on_breakpoints = (not hasattr(self, "tabs")
+                          or self.tabs.currentWidget() is self.bp_page)
+        self.duplicate_action.setEnabled(
+            selected and not read_only and on_breakpoints)
         self.new_group_action.setEnabled(not read_only)
         self.export_action.setEnabled(not read_only)
         self.import_action.setEnabled(not read_only)

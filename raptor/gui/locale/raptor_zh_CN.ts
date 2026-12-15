@@ -1573,6 +1573,10 @@
       <translation>跨越一次运行边界：时间限制在下次运行重新开始，推进会在该次运行结束时停止，除非断点或限制提前停止</translation>
     </message>
     <message>
+      <source>⚠ Stop time is after the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>⚠ 停止时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>为什么？</translation>
     </message>
@@ -2721,6 +2725,10 @@
       <translation>表达式帮助</translation>
     </message>
     <message>
+      <source>Cursor line and column</source>
+      <translation>光标行和列</translation>
+    </message>
+    <message>
       <source>Expression validation</source>
       <translation>表达式验证</translation>
     </message>
@@ -3205,6 +3213,10 @@
       <translation>删除断点</translation>
     </message>
     <message>
+      <source>Delete all breakpoints</source>
+      <translation>删除所有断点</translation>
+    </message>
+    <message>
       <source>Create at least one breakpoint before grouping them</source>
       <translation>请先创建至少一个断点再分组</translation>
     </message>
@@ -3273,6 +3285,10 @@
       <translation>已更新断点：{name}</translation>
     </message>
     <message>
+      <source>Deleted all breakpoints ({count})</source>
+      <translation>已删除所有断点（{count}）</translation>
+    </message>
+    <message>
       <source>Exported {count} breakpoint(s) to {path}</source>
       <translation>已将 {count} 个断点导出到 {path}</translation>
     </message>
@@ -3285,16 +3301,20 @@
       <translation>{action}之前断点规则需要处理</translation>
     </message>
     <message>
-      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
-      <translation>删除断点“{name}”？此操作无法撤销。</translation>
+      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
+      <translation>删除断点“{name}”？可用“撤销”恢复。</translation>
+    </message>
+    <message>
+      <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
+      <translation>删除全部 {count} 个断点？可用“撤销”恢复。</translation>
     </message>
     <message>
       <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
       <translation>移除组“{name}”？其成员断点将再次独立。</translation>
     </message>
     <message>
-      <source>Remove {count} breakpoint(s) that reference {name}? This cannot be undone.</source>
-      <translation>移除引用 {name} 的 {count} 个断点？此操作不可撤销。</translation>
+      <source>Remove {count} breakpoint(s) that reference {name}? You can undo this with Undo.</source>
+      <translation>移除引用 {name} 的 {count} 个断点？可用“撤销”恢复。</translation>
     </message>
     <message>
       <source>Shown on canvas: {name}</source>
@@ -3457,6 +3477,10 @@
       <translation>删除</translation>
     </message>
     <message>
+      <source>Delete All</source>
+      <translation>全部删除</translation>
+    </message>
+    <message>
       <source>Show the selected breakpoint's element on the canvas</source>
       <translation>在画布上显示所选断点的元素</translation>
     </message>
@@ -3469,8 +3493,12 @@
       <translation>更改选定的断点</translation>
     </message>
     <message>
-      <source>Remove the selected breakpoint (asks first)</source>
-      <translation>删除选定的断点（会先询问）</translation>
+      <source>Remove the selected breakpoint (asks first; undoable)</source>
+      <translation>移除所选断点（先确认；可撤销）</translation>
+    </message>
+    <message>
+      <source>Remove all breakpoints (asks first; undoable)</source>
+      <translation>移除所有断点（先确认；可撤销）</translation>
     </message>
     <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
@@ -10173,6 +10201,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>entries</source>
       <translation>条目</translation>
+    </message>
+    <message>
+      <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>运行到时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
     </message>
     <message>
       <source>Run to time — t = {time:.3f}</source>

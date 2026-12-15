@@ -114,6 +114,8 @@ class StepMixin(_Base):
         _debug_page_index: int
         _breakpoints_active: bool
         _breakpoint_runtime: dict
+        def _debug_index(self, refresh: bool = ...) -> Any: ...
+        def _units_info(self) -> tuple[str, Any, float]: ...
         def _breakpoint_plan(self) -> BreakpointPlan: ...
         def _seed_breakpoint_runtime(self, plan: BreakpointPlan, session: Any) -> dict: ...
         def _sync_breakpoints_panel(self) -> None: ...
@@ -989,10 +991,18 @@ class StepMixin(_Base):
             num_runs = int(self._current_experiment()["trials"])
         except Exception:
             num_runs = 1
+        run_end = None
+        try:
+            idx = self._debug_index()
+            if idx.termination_type == "TimeSim" and idx.run_length > 0:
+                run_end = native_to_display(
+                    float(idx.run_length), units, display_unit)
+        except Exception:
+            run_end = None
         dlg = ContinueLimitsDialog(
             self, units=display_unit or units or "time",
             current_time=current, current_run=current_run,
-            num_runs=num_runs)
+            num_runs=num_runs, run_end=run_end)
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         entries, display_target = dlg.limits()
@@ -1221,6 +1231,17 @@ class StepMixin(_Base):
             self._statusbar.showMessage(
                 tr("Run to time must be later than the current time"), 6000)
             return
+        try:
+            idx = self._debug_index()
+            if idx.termination_type == "TimeSim" and idx.run_length > 0 \
+                    and target > float(idx.run_length):
+                unit = self._units_info()[0] or idx.units or "time"
+                self._statusbar.showMessage(
+                    tr("Run to time is past the run end ({end:g} {unit}); "
+                       "the run will end first.").format(
+                           end=float(idx.run_length), unit=unit), 8000)
+        except Exception:
+            pass
         self._advance_until(target_time=target)
 
     def _end_of_stepped_run(self, session, *, pump: bool = True) -> None:

@@ -1,10 +1,12 @@
 """Breakpoints dock, debug persistence, scope, validation and navigation."""
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import QDockWidget, QMenu
 
 from raptor.core.debug import store
@@ -22,13 +24,41 @@ from raptor.core.debug.refs import ELEMENT_KINDS, ElementKind, ElementRef
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import px
 from raptor.gui.ui.breakpoint_dialog import BreakpointDialog
-from raptor.gui.ui.breakpoint_labels import name_label, state_label
+from raptor.gui.ui.breakpoint_labels import (
+    name_label, state_label, summary_label,
+)
+from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
 from raptor.gui.ui.breakpoints_panel import BreakpointsPanel
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QMainWindow as _Base
 else:
     _Base = object
+
+
+class BreakpointCommand(QUndoCommand):
+    """One undoable step for a breakpoint/watch/group document change.
+
+    The debug document is small, so redo/undo apply complete snapshots:
+    that makes add, edit, duplicate, delete, Delete All and import behave
+    identically and keeps counters/specs/scope/inactive rules consistent.
+    """
+
+    def __init__(self, window: Any, before: dict[str, Any],
+                 after: dict[str, Any], text: str) -> None:
+        super().__init__(text)
+        self._window = window
+        self._before = before
+        self._after = after
+
+    def _apply(self, snapshot: dict[str, Any]) -> None:
+        self._window._restore_breakpoint_snapshot(snapshot)
+
+    def redo(self) -> None:
+        self._apply(self._after)
+
+    def undo(self) -> None:
+        self._apply(self._before)
 
 
 class BreakpointMixin(_Base):
@@ -85,6 +115,8 @@ class BreakpointMixin(_Base):
             self._on_group_toggle)
         self._breakpoints_panel.group_remove_requested.connect(
             self._on_group_remove)
+        self._breakpoints_panel.delete_all_requested.connect(
+            self._on_breakpoints_delete_all)
         self._breakpoints_panel.export_requested.connect(
             self._export_breakpoints)
         self._breakpoints_panel.import_requested.connect(
@@ -574,6 +606,57 @@ class BreakpointMixin(_Base):
             self._debug_dirty = True
             self._mark_dirty()
 
+    def _breakpoint_snapshot(self) -> dict[str, Any]:  # noqa: C901
+        """Deep, self-contained copy of everything the debug record holds."""
+        return {
+            "specs": copy.deepcopy(getattr(self, "_breakpoints_specs", [])),
+            "active": bool(getattr(self, "_breakpoints_active", True)),
+            "scope": copy.deepcopy(
+                getattr(self, "_breakpoints_scope", DebugScope())),
+            "watch": copy.deepcopy(
+                getattr(self, "_watch_expressions", [])),
+            "groups": copy.deepcopy(
+                getattr(self, "_breakpoint_groups", [])),
+            "runtime": copy.deepcopy(
+                getattr(self, "_breakpoint_runtime", {})),
+        }
+
+    @staticmethod
+    def _breakpoint_snapshots_equal(before: dict[str, Any],
+                                    after: dict[str, Any]) -> bool:
+        return all(
+            before.get(key) == after.get(key)
+            for key in ("specs", "active", "scope", "watch", "groups"))
+
+    def _restore_breakpoint_snapshot(self, snapshot: dict[str, Any]) -> None:
+        self._breakpoints_specs = copy.deepcopy(snapshot.get("specs", []))
+        self._breakpoints_active = bool(snapshot.get("active", True))
+        self._breakpoints_scope = copy.deepcopy(
+            snapshot.get("scope", DebugScope()))
+        self._watch_expressions = copy.deepcopy(snapshot.get("watch", []))
+        self._breakpoint_groups = copy.deepcopy(snapshot.get("groups", []))
+        self._breakpoint_runtime = copy.deepcopy(snapshot.get("runtime", {}))
+        if getattr(self, "_step_session", None) is None:
+            panel = getattr(self, "_breakpoints_panel", None)
+            if panel is not None:
+                panel.clear_stop()
+        self._persist_breakpoints()
+        refresh = getattr(self, "_refresh_commands", None)
+        if callable(refresh):
+            refresh()
+
+    def _commit_breakpoint_change(self, before: dict[str, Any],
+                                  after: dict[str, Any], text: str) -> bool:
+        """Push one undoable debug-document step; returns True if changed."""
+        if self._breakpoint_snapshots_equal(before, after):
+            return False
+        stack = getattr(self, "_undo_stack", None)
+        if stack is not None:
+            stack.push(BreakpointCommand(self, before, after, text))
+        else:
+            self._restore_breakpoint_snapshot(after)
+        return True
+
     def _reset_breakpoints(self) -> None:
         if not hasattr(self, "_breakpoints_specs"):
             return
@@ -876,9 +959,10 @@ class BreakpointMixin(_Base):
             spec.id = uuid4().hex
         if spec.compiled is not None:
             spec.targets = spec.compiled.targets()
+        before = self._breakpoint_snapshot()
         self._breakpoints_specs.append(spec)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Add breakpoint")
         self._breakpoints_panel.select_breakpoint(spec.id)
         self._show_breakpoints_dock()
         self._statusbar.showMessage(
@@ -918,6 +1002,7 @@ class BreakpointMixin(_Base):
             new.id = spec.id
         if new.compiled is not None:
             new.targets = new.compiled.targets()
+        before = self._breakpoint_snapshot()
         idx = self._breakpoints_specs.index(spec)
         self._breakpoints_specs[idx] = new
         if (new.expression != spec.expression
@@ -927,8 +1012,8 @@ class BreakpointMixin(_Base):
         elif (new.fire_on != spec.fire_on or new.timing != spec.timing
               or new.action != spec.action or new.message != spec.message):
             self._reset_breakpoint_edge(bid)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Edit breakpoint")
         self._breakpoints_panel.select_breakpoint(new.id)
         self._statusbar.showMessage(
             tr("Breakpoint updated: {name}").format(name=name_label(new)),
@@ -945,11 +1030,12 @@ class BreakpointMixin(_Base):
         new.id = uuid4().hex
         new.group_id = ""
         new.name = (spec.name + " copy") if spec.name.strip() else ""
+        before = self._breakpoint_snapshot()
         specs = list(self._breakpoints_specs)
         specs.insert(specs.index(spec) + 1, new)
         self._breakpoints_specs = specs
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Duplicate breakpoint")
         self._breakpoints_panel.select_breakpoint(new.id)
         self._refresh_commands()
 
@@ -962,15 +1048,45 @@ class BreakpointMixin(_Base):
         from raptor.gui.ui.dialogs import question_box
         if not question_box(
                 self, "Delete breakpoint",
-                tr("Delete the breakpoint “{name}”? This cannot be undone."
-                   ).format(name=name_label(spec)),
+                tr("Delete the breakpoint “{name}”? You can undo this "
+                   "with Undo.").format(name=name_label(spec)),
                 yes_text="Delete", no_text="Cancel"):
             return
+        before = self._breakpoint_snapshot()
         self._breakpoints_specs = [
             s for s in self._breakpoints_specs if s.id != bid]
         self._breakpoint_runtime.pop(bid, None)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Delete breakpoint")
+
+    def _on_breakpoints_delete_all(self) -> None:
+        """Remove every breakpoint/groups as one undoable command."""
+        if self._breakpoints_locked():
+            return
+        if not self._breakpoints_specs and not getattr(
+                self, "_breakpoint_groups", []):
+            return
+        from raptor.gui.ui.dialogs import question_box
+        count = len(self._breakpoints_specs)
+        if not question_box(
+                self, "Delete all breakpoints",
+                tr("Delete all {count} breakpoint(s)? You can undo this "
+                   "with Undo.").format(count=count),
+                yes_text="Delete all", no_text="Cancel"):
+            return
+        before = self._breakpoint_snapshot()
+        self._breakpoints_specs = []
+        self._breakpoint_groups = []
+        self._breakpoint_runtime = {}
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None and getattr(self, "_step_session", None) is None:
+            panel.clear_stop()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after,
+                                       "Delete all breakpoints")
+        self._statusbar.showMessage(
+            tr("Deleted all breakpoints ({count})").format(count=count),
+            5000)
         self._refresh_commands()
 
     def _on_breakpoint_toggle(self, bid: str, enabled: bool) -> None:
@@ -1104,9 +1220,10 @@ class BreakpointMixin(_Base):
             spec.id = uuid4().hex
         if spec.compiled is not None:
             spec.targets = spec.compiled.targets()
+        before = self._breakpoint_snapshot()
         self._breakpoints_specs.append(spec)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Add breakpoint")
         self._breakpoints_panel.select_breakpoint(spec.id)
         self._refresh_commands()
 
@@ -1283,6 +1400,17 @@ class BreakpointMixin(_Base):
         self._clear_breakpoint_chips()
         if not getattr(self, "_breakpoint_chips_enabled", True):
             return
+        # Breakpoint chips are a Debug-tab affordance: they should not
+        # clutter the canvas while the user is modelling, running or
+        # reading results.
+        ribbon = getattr(self, "_ribbon", None)
+        debug_page = getattr(self, "_debug_page_index", None)
+        if ribbon is not None and debug_page is not None:
+            try:
+                if ribbon.tab_bar.currentIndex() != debug_page:
+                    return
+            except RuntimeError:
+                return
         specs = [s for s in getattr(self, "_breakpoints_specs", [])
                  if s.element_refs()]
         if not specs or not hasattr(view, "scene"):
@@ -1344,42 +1472,59 @@ class BreakpointMixin(_Base):
         from raptor.gui.ui.breakpoint_chips import (
             BreakpointChip, anchor_link_midpoint, anchor_top_right,
         )
-        chips = []
-        placed_anchors: list[Any] = []
-        for info in buckets.values():
-            bucket_ref: ElementRef = info["ref"]
+        def _visible_item(candidate):
+            if candidate is None:
+                return False
+            try:
+                return candidate.scene() is not None
+            except RuntimeError:
+                return False
+
+        def _hierarchy_fallback(ref: ElementRef):
+            """Nearest displayed hierarchy oval for an element on another level."""
+            hid = int(idx.element_hier.get(ref.key, 0) or 0)
+            seen: set[int] = set()
+            while hid and hid not in seen:
+                seen.add(hid)
+                hitem = getattr(view, "_hier_items", {}).get(hid)
+                if _visible_item(hitem):
+                    return hitem, anchor_top_right(hitem)
+                hid = int(idx.element_hier.get(("hier", hid), 0) or 0)
+            return None, None
+
+        def _locate(ref: ElementRef):
             item = None
             anchor = None
-            if bucket_ref.kind is ElementKind.BLOCK:
-                item = getattr(view, "_block_items", {}).get(int(bucket_ref.id))
-                if item is not None:
-                    anchor = anchor_top_right(item)
-            elif bucket_ref.kind is ElementKind.NODE:
-                item = getattr(view, "_node_items", {}).get(int(bucket_ref.id))
-                if item is not None:
-                    anchor = anchor_top_right(item)
-            elif bucket_ref.kind is ElementKind.EVENT:
-                item = getattr(view, "_event_items", {}).get(int(bucket_ref.id))
-                if item is not None:
-                    anchor = anchor_top_right(item)
-            elif bucket_ref.kind is ElementKind.HIER:
-                item = getattr(view, "_hier_items", {}).get(int(bucket_ref.id))
-                if item is not None:
-                    anchor = anchor_top_right(item)
-            elif bucket_ref.kind is ElementKind.LINK:
-                link_info = idx.links.get(int(bucket_ref.id))
+            if ref.kind is ElementKind.BLOCK:
+                item = getattr(view, "_block_items", {}).get(int(ref.id))
+            elif ref.kind is ElementKind.NODE:
+                item = getattr(view, "_node_items", {}).get(int(ref.id))
+            elif ref.kind is ElementKind.EVENT:
+                item = getattr(view, "_event_items", {}).get(int(ref.id))
+            elif ref.kind is ElementKind.HIER:
+                item = getattr(view, "_hier_items", {}).get(int(ref.id))
+            elif ref.kind is ElementKind.LINK:
+                link_info = idx.links.get(int(ref.id))
                 file_id = int(link_info.file_id) if link_info is not None else 0
                 for li in getattr(view, "_links", []) or []:
                     if int(getattr(li, "_lnk_num", getattr(li, "_link_num", -1))) == file_id:
                         item = li
-                        anchor = anchor_link_midpoint(li)
+                        if _visible_item(li):
+                            anchor = anchor_link_midpoint(li)
                         break
+            if _visible_item(item):
+                return item, anchor or anchor_top_right(item)
+            # A named node/block living inside a hierarchy is not on the
+            # current level's canvas: its chip still belongs on the owning
+            # hierarchy oval so the rule is visible where it acts.
+            return _hierarchy_fallback(ref)
+
+        chips = []
+        placed_anchors: list[Any] = []
+        for info in buckets.values():
+            bucket_ref: ElementRef = info["ref"]
+            item, anchor = _locate(bucket_ref)
             if item is None or anchor is None:
-                continue
-            try:
-                if item.scene() is None:
-                    continue
-            except RuntimeError:
                 continue
             glyph = "✎" if info["all_log"] else "●"
             text = glyph + (str(info["count"]) if info["count"] > 1 else "")
@@ -1397,7 +1542,7 @@ class BreakpointMixin(_Base):
             for _ in range(32):
                 collision = next(
                     (p for p in placed_anchors
-                     if abs(anchor.x() - p.x()) < 28
+                     if abs(anchor.x() - p.x()) < max(28.0, chip._w + 4)
                      and abs(anchor.y() - p.y()) < chip.HEIGHT + 2), None)
                 if collision is None:
                     break
@@ -1415,8 +1560,8 @@ class BreakpointMixin(_Base):
             panel.select_breakpoint(bid)
 
     # -- element context-menu Breakpoints submenu ----------------------
-    def _build_breakpoint_submenu(self, menu: QMenu, kind: str,
-                                  element_id: int) -> None:  # noqa: C901
+    def _build_breakpoint_submenu(self, menu: QMenu,  # noqa: C901, PLR0912
+                                  kind: str, element_id: int) -> None:
         idx = self._debug_index()
         ref: ElementRef | None = None
         if kind and int(element_id):
@@ -1456,6 +1601,9 @@ class BreakpointMixin(_Base):
         menu.addSeparator()
         for spec in matching:
             sub = menu.addMenu(name_label(spec))
+            if spec.expression.strip() or spec.compiled is not None:
+                sub.setFont(monospace_font())
+                sub.setToolTip(rich_expression_html(summary_label(spec)))
             enable = sub.addAction("Enabled")
             enable.setCheckable(True)
             enable.setChecked(bool(spec.enabled))
@@ -1496,9 +1644,10 @@ class BreakpointMixin(_Base):
         spec = BreakpointSpec(
             expression=compiled.source, compiled=compiled,
             source_mode="advanced", targets=compiled.targets())
+        before = self._breakpoint_snapshot()
         self._breakpoints_specs.append(spec)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Add breakpoint")
         self._breakpoints_panel.select_breakpoint(spec.id)
         self._show_breakpoints_dock(focus=False)
         self._statusbar.showMessage(
@@ -1517,18 +1666,19 @@ class BreakpointMixin(_Base):
         if not question_box(
                 self, "Remove breakpoints",
                 tr("Remove {count} breakpoint(s) that reference {name}? "
-                   "This cannot be undone.").format(
+                   "You can undo this with Undo.").format(
                        count=len(matching), name=ref.label()),
                 yes_text="Remove", no_text="Cancel"):
             return
+        before = self._breakpoint_snapshot()
         ids = {s.id for s in matching}
         self._breakpoints_specs = [
             s for s in self._breakpoints_specs if s.id not in ids]
         for bid in ids:
             self._breakpoint_runtime.pop(bid, None)
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
-        self._refresh_commands()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after,
+                                       "Remove breakpoints")
 
     # -- JSON export / import and drag/drop -----------------------------
     def _export_breakpoints(self, path: str | None = None) -> bool:
@@ -1627,6 +1777,7 @@ class BreakpointMixin(_Base):
         for spec in doc.specs:
             if spec.compiled is None and not spec.expression:
                 self._resolve_spec_targets(spec, current_refs, fresh=True)
+        before = self._breakpoint_snapshot()
         existing_ids = {s.id for s in self._breakpoints_specs}
         if mode == "replace":
             self._breakpoints_specs = list(doc.specs)
@@ -1672,8 +1823,8 @@ class BreakpointMixin(_Base):
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:
                 panel.clear_stop()
-        self._persist_breakpoints()
-        self._sync_breakpoints_panel()
+        after = self._breakpoint_snapshot()
+        self._commit_breakpoint_change(before, after, "Import breakpoints")
         self._refresh_commands()
         invalid = sum(1 for s in doc.specs
                       if validate_spec(s) is not None)

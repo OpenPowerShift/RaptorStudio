@@ -1573,6 +1573,10 @@
       <translation>実行境界を 1 つ越えます: 時間制限は次の実行でリセットされ、ブレークポイントまたは制限で先に停止しない限りその実行の終わりで停止します</translation>
     </message>
     <message>
+      <source>⚠ Stop time is after the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>⚠ 停止時刻が実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
+    </message>
+    <message>
       <source>Why?</source>
       <translation>なぜ？</translation>
     </message>
@@ -2721,6 +2725,10 @@
       <translation>式のヘルプ</translation>
     </message>
     <message>
+      <source>Cursor line and column</source>
+      <translation>カーソルの行と列</translation>
+    </message>
+    <message>
       <source>Expression validation</source>
       <translation>式の検証</translation>
     </message>
@@ -3205,6 +3213,10 @@
       <translation>ブレークポイントを削除</translation>
     </message>
     <message>
+      <source>Delete all breakpoints</source>
+      <translation>すべてのブレークポイントを削除</translation>
+    </message>
+    <message>
       <source>Create at least one breakpoint before grouping them</source>
       <translation>グループ化する前にブレークポイントを少なくとも 1 つ作成してください</translation>
     </message>
@@ -3273,6 +3285,10 @@
       <translation>ブレークポイントを更新しました：{name}</translation>
     </message>
     <message>
+      <source>Deleted all breakpoints ({count})</source>
+      <translation>すべてのブレークポイントを削除しました（{count}）</translation>
+    </message>
+    <message>
       <source>Exported {count} breakpoint(s) to {path}</source>
       <translation>{count} 件のブレークポイントを {path} にエクスポートしました</translation>
     </message>
@@ -3285,16 +3301,20 @@
       <translation>{action}の前にブレークポイント規則の確認が必要です</translation>
     </message>
     <message>
-      <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
-      <translation>ブレークポイント“{name}”を削除しますか？この操作は元に戻せません。</translation>
+      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
+      <translation>ブレークポイント“{name}”を削除しますか？「元に戻す」で元に戻せます。</translation>
+    </message>
+    <message>
+      <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
+      <translation>すべての {count} 件のブレークポイントを削除しますか？「元に戻す」で元に戻せます。</translation>
     </message>
     <message>
       <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
       <translation>グループ“{name}”を削除しますか？メンバーのブレークポイントは単独に戻ります。</translation>
     </message>
     <message>
-      <source>Remove {count} breakpoint(s) that reference {name}? This cannot be undone.</source>
-      <translation>{name} を参照する {count} 件のブレークポイントを削除しますか？元に戻せません。</translation>
+      <source>Remove {count} breakpoint(s) that reference {name}? You can undo this with Undo.</source>
+      <translation>{name} を参照する {count} 件のブレークポイントを削除しますか？「元に戻す」で元に戻せます。</translation>
     </message>
     <message>
       <source>Shown on canvas: {name}</source>
@@ -3457,6 +3477,10 @@
       <translation>削除</translation>
     </message>
     <message>
+      <source>Delete All</source>
+      <translation>すべて削除</translation>
+    </message>
+    <message>
       <source>Show the selected breakpoint's element on the canvas</source>
       <translation>選択したブレークポイントの要素をキャンバスに表示</translation>
     </message>
@@ -3469,8 +3493,12 @@
       <translation>選択したブレークポイントを変更</translation>
     </message>
     <message>
-      <source>Remove the selected breakpoint (asks first)</source>
-      <translation>選択したブレークポイントを削除（確認あり）</translation>
+      <source>Remove the selected breakpoint (asks first; undoable)</source>
+      <translation>選択したブレークポイントを削除（確認あり・元に戻せます）</translation>
+    </message>
+    <message>
+      <source>Remove all breakpoints (asks first; undoable)</source>
+      <translation>すべてのブレークポイントを削除（確認あり・元に戻せます）</translation>
     </message>
     <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
@@ -10175,6 +10203,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>entries</source>
       <translation>エントリ</translation>
+    </message>
+    <message>
+      <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>指定時刻まで実行は実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
     </message>
     <message>
       <source>Run to time — t = {time:.3f}</source>

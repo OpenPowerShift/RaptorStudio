@@ -785,6 +785,7 @@ class _Compiler:
             if t.base != "ref" or t.kind not in STATE_KINDS:
                 raise self.err(f"{name}() expects an element reference",
                                args[0])
+            args[1] = self._bare_state_literal(args[1])
             token = self._check_state_literal(args[1], t.kind)
             node.state_kind = t.kind
             node.state_token = token
@@ -802,6 +803,7 @@ class _Compiler:
                         args[0])
                 raise self.err(
                     f"{name}() expects a list of element references", args[0])
+            args[1] = self._bare_state_literal(args[1])
             token = self._check_state_literal(args[1], t.kind)
             node.state_kind = t.kind
             node.state_token = token
@@ -811,10 +813,18 @@ class _Compiler:
             raise self.err(f"{name} is a value, not a function", node)
         raise self.err(f"unknown function {name!r}", node)
 
+    @staticmethod
+    def _bare_state_literal(node: Node) -> Node:
+        """Allow a bare state identifier where a quoted state is expected."""
+        if isinstance(node, Name):
+            return Literal(pos=node.pos, end=node.end, value=node.name,
+                           lit_type="str")
+        return node
+
     def _check_state_literal(self, node: Node, kind: ElementKind) -> str:
         self._check(node)
         if not isinstance(node, Literal) or node.lit_type != "str":
-            raise self.err("expected a quoted state name", node)
+            raise self.err("expected a state name (quoted or bare)", node)
         try:
             canonical = canonical_state(kind, str(node.value))
         except ValueError as exc:
@@ -933,8 +943,36 @@ class _Compiler:
 
     def _check_binary(self, node: Binary) -> ValueType:  # noqa: C901, PLR0912, PLR0915
         assert node.left is not None and node.right is not None
-        lt = self._check(node.left)
-        rt = self._check(node.right)
+
+        def check_operand(sub: Node):
+            if isinstance(sub, Name):
+                try:
+                    return self._check(sub), None
+                except ExpressionError as exc:
+                    if exc.message.startswith("unknown name"):
+                        return None, exc
+                    raise
+            return self._check(sub), None
+
+        lt, lerr = check_operand(node.left)
+        rt, rerr = check_operand(node.right)
+        if lerr is not None or rerr is not None:
+            if (lerr is not None and rerr is None and rt is not None
+                    and rt.base in ("state", "active", "colour", "mission")
+                    and isinstance(node.left, Name)):
+                node.left = self._bare_state_literal(node.left)
+                lt = self._check(node.left)
+                lerr = None
+            elif (rerr is not None and lerr is None and lt is not None
+                  and lt.base in ("state", "active", "colour", "mission")
+                  and isinstance(node.right, Name)):
+                node.right = self._bare_state_literal(node.right)
+                rt = self._check(node.right)
+                rerr = None
+            elif lerr is not None:
+                raise lerr
+            else:
+                raise rerr
         op = node.op
         if op in ("and", "or"):
             if lt.base != "bool" or rt.base != "bool":
@@ -982,7 +1020,7 @@ class _Compiler:
                     return node.value_type
                 raise self.err(
                     f"a {side.kind.value if side.kind else ''} state can only "
-                    "be compared with a quoted state name", node)
+                    "be compared with a state name", node)
         for side, other, _lnode, rnode in (
                 (lt, rt, node.left, node.right),
                 (rt, lt, node.right, node.left)):
