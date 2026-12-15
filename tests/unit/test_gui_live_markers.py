@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QApplication, QStyleOptionGraphicsItem
 
 from raptor.core.fileio.rbd import load_rbd
-from raptor.core.model import BlockStatus, ActiveStatus
+from raptor.core.model import BlockStatus
 from raptor.gui.ui.diagram_items import (
     _BlockItem, _EventItem, _HierItem, _LinkItem,
 )
