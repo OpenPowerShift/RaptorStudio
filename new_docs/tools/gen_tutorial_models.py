@@ -515,6 +515,76 @@ def turbine2() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ WindFarm4
+# ch-big-models: WindFarm3 after the reader has applied the contractor's
+# data pack to all 12 turbines. The reader starts from WindFarm3; this
+# file is the finished model, to check the work against and for the
+# chapters after it.
+#
+# * Crane_mobilisation = 72 h: ch-crews' decision (the framework contract,
+#   crane rigged in 3 days). One rate, 36 linked fields.
+# * The 12 converters got new power modules under the maker's service
+#   bulletin: failure mean 17,600 h (was 8,800 h). The reader changes the
+#   12 rows at once in the Data Tables (Whole model, Edit all levels).
+# * The contractor's fleet records for this gearbox type, fitted as in
+#   ch-distributions: Weibull shape 2.5, scale 85,000 h (mean 8.6 years;
+#   the generic figure of ch-repair is 70,000 h, mean 7.1 years). The
+#   reader makes the scale a rate, Gearbox_scale, and links the 12 gearboxes to it, so the
+#   lender's case with 70,000 h is one edit.
+# * Tags: "crane" on the 36 parts a crane changes, "crews" on the 48 the
+#   crews fix (Data > Tags), for scoping results later (ch-drivers).
+#
+# Same run as WindFarm3 (20 years, Statistics from 10, 1,000 trials, Weak
+# Link on); no event log (the chapter compares turbines, not events).
+# Hand check per turbine a year: converter faults 0.995 -> 0.498, each
+# about 18 h response + 12 h repair: 15 h; gearbox failures (long run)
+# 0.141 -> 0.116, each about 72 + 48 + 240 + 24 = 384 h: 10 h.
+CONVERTER_RETROFIT = 17600
+GEARBOX_SCALE_RECORDS = 85000
+CRANE_TAG, CREW_TAG = "crane", "crews"
+
+
+def _tag_turbine_parts(rbd) -> None:
+    """Tag every turbine part by who changes it: crane or crews."""
+    from raptor.core import tags as tag_model
+    from raptor.core.fileio.typed import row_int
+    for row in rbd.sections["BLOCK_DATA"].rows:
+        part = str(row.get("blockName", "")).rsplit("_", 1)[0]
+        tag = (CRANE_TAG if part in CRANE_PARTS
+               else CREW_TAG if part in CREW_PARTS else "")
+        if tag:
+            tag_model.add_tag(
+                rbd, tag_model.element_ref("block", row_int(row.get("ID"), 0)),
+                tag)
+    tag_model.set_tag_info(rbd, CRANE_TAG, description=(
+        "Gearbox, main bearing, generator: a change needs the crane"))
+    tag_model.set_tag_info(rbd, CREW_TAG, description=(
+        "Pitch, converter, control, yaw: the technician crews fix them"))
+
+
+def windfarm4() -> dict:
+    spec = windfarm3()
+    spec["name"] = "WindFarm4"
+    # WindFarm3's experiment (Weak Link on, event log for run 1) is kept,
+    # so a model diff against WindFarm3 shows only the data pack.
+    spec["rates"] = [
+        {"name": "Crane_mobilisation", "expr": str(FRAMEWORK_MOBILISATION),
+         "description": "Call to crane rigged at the turbine, hours "
+                        "(framework contract: 3 days)"},
+        {"name": "Gearbox_scale", "expr": str(GEARBOX_SCALE_RECORDS),
+         "description": "Gearbox life, Weibull scale in hours (shape 2.5). "
+                        "Contractor's fleet records; generic figure 70000"},
+    ]
+    for block in spec["blocks"]:
+        part = block["name"].rsplit("_", 1)[0]
+        if part == "Gearbox":
+            block["fail_params"] = [2.5, "@Gearbox_scale", 0]
+        elif part == "Converter":
+            block["fail_params"] = [CONVERTER_RETROFIT]
+    spec["_post"] = _tag_turbine_parts
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -727,7 +797,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
-          "Turbine2": turbine2,
+          "Turbine2": turbine2, "WindFarm4": windfarm4,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:
