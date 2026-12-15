@@ -1,16 +1,15 @@
-"""Band hand-overs: the one rule the GUI and MCP Auto Layout share.
+"""Band hand-overs: the one rule the GUI and SVG Auto Layout share.
 
-When Auto Layout wraps a level into bands with an explicit ``max_columns``,
-every band keeps the flow direction, so the next band's first element sits
-upstream of the previous band's last one. The link between them is a
-*hand-over*. It is drawn as one straight run, pinned by two routing points
-(stored in the file like any routing point), one just outside the exit side
-of the last element and one just outside the entry side of the first.
+When Auto Layout wraps a level into bands, the link from a band's last
+element to the next band's first element is a *hand-over*: it runs against
+the flow, so it leaves and enters by the sides facing the gap between the
+bands. The routing is computed geometrically from the element positions
+(exit/entry ports plus short stubs outside those sides), never stored as
+user routing points in the file.
 
 This module decides which links are hand-overs, which sides they use and
-where the two points go. It has no Qt and no model access, so the GUI canvas
-(`DiagramView`) and the API (`raptor.api.handover_points`, used by the MCP
-``auto_layout`` tool) both call it and cannot drift apart.
+where the route goes. It has no Qt and no model access, so the GUI canvas
+(`_LinkItem`), the SVG renderer and the layout engine all share it.
 
 A *box* is ``(cx, cy, half_w, half_h)`` in scene pixels.
 """
@@ -46,11 +45,15 @@ def handover_sides(source: Point, target: Point,
     tx, ty = target
     if direction in ("LR", "RL"):
         behind = tx < sx - 1.0 if direction == "LR" else tx > sx + 1.0
-        if behind:
+        # A hand-over returns to another band, so the target is behind the
+        # flow and on a different cross-axis row. A same-row backwards
+        # link (such as the links inside a right-to-left snaking band) or
+        # a plain vertical link uses the ordinary link rules.
+        if behind and abs(ty - sy) > 1.0:
             return ("bottom", "top") if ty >= sy else ("top", "bottom")
     elif direction in ("TB", "BT"):
         behind = ty < sy - 1.0 if direction == "TB" else ty > sy + 1.0
-        if behind:
+        if behind and abs(tx - sx) > 1.0:
             return ("right", "left") if tx >= sx else ("left", "right")
     return None
 
@@ -64,8 +67,8 @@ def side_port(box: Box, side: str) -> Point:
 
 def handover_points(source: Box, target: Box, direction: str,
                     stub: float = STUB) -> list[Point] | None:
-    """The two pinning points for a link from `source` to `target`, in
-    path order (near the source first), or None when it is no hand-over."""
+    """The two stub points for a link from `source` to `target`, in path
+    order (near the source first), or None when it is no hand-over."""
     sides = handover_sides((source[0], source[1]), (target[0], target[1]),
                            direction)
     if sides is None:
@@ -76,6 +79,29 @@ def handover_points(source: Box, target: Box, direction: str,
         dx, dy = SIDE_VECTOR[side]
         out.append((round(px + dx * stub, 2), round(py + dy * stub, 2)))
     return out
+
+
+def handover_polyline(source: Box, target: Box, direction: str,
+                      stub: float = STUB) -> list[Point] | None:
+    """The full orthogonal route for a band hand-over, from the exit port
+    through the two side stubs to the entry port; None when not a hand-over.
+
+    Computed on demand from the element boxes; it never creates or reads
+    routing points, so a point the user deleted cannot come back."""
+    sides = handover_sides((source[0], source[1]), (target[0], target[1]),
+                           direction)
+    points = handover_points(source, target, direction, stub)
+    if sides is None or points is None:
+        return None
+    p0 = side_port(source, sides[0])
+    p3 = side_port(target, sides[1])
+    first, second = points
+    route: list[Point] = [p0, first]
+    if (abs(second[0] - first[0]) > 0.5
+            and abs(second[1] - first[1]) > 0.5):
+        route.append((first[0], second[1]))
+    route.extend((second, p3))
+    return route
 
 
 def side_beside(box: Box, point: Point, reach: float = BESIDE_REACH) -> str | None:

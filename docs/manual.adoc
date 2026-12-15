@@ -550,7 +550,11 @@ elided and its tooltip has the full text), a 2.5-model-unit column and
 row pitch, drawn at 72 px per unit. The *Spacing* factor can open that
 pitch but cannot shrink it below the label envelope; a note that does not
 fit opens the affected row by whole grid steps. Moving one element never
-rescales the diagram.
+rescales the diagram. When a flow wraps to another band, the link across
+the band gap is drawn from the facing sides of the two elements as part
+of the layout; it is not saved as a routing point, and Auto Layout clears
+any routing points the user added because they belong to the old
+positions.
 
 Opening a model saved before the fixed grid converts it, keeping its
 arrangement: every element goes on the nearest grid point, and routing
