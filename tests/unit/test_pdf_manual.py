@@ -288,8 +288,7 @@ out.write_bytes(pdf)
 """
 
 def test_build_passes_version_and_date_to_the_pdf_and_text_has_them(tmp_path):
-    pdftotext = shutil.which("pdftotext")
-    if pdftotext is None:
+    if shutil.which("pdftotext") is None:
         pytest.skip("pdftotext is not installed")
     converter = tmp_path / "asciidoctor-pdf-stub"
     converter.write_text(_FAKE_CONVERTER, encoding="utf-8")
@@ -302,7 +301,7 @@ def test_build_passes_version_and_date_to_the_pdf_and_text_has_them(tmp_path):
          "--asciidoctor-pdf", str(converter)],
         cwd=REPO, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr + result.stdout
-    text = subprocess.run([pdftotext, str(output), "-"],
+    text = subprocess.run(["pdftotext", str(output), "-"],
                           capture_output=True, text=True).stdout
     assert "Version 9.8.7" in text
     assert "15 December 2026" in text
