@@ -579,3 +579,26 @@ Phase 3 only).
     Auto Layout, Array…, part-library import/export and tag application
     are now only in passing or not covered; reassign or drop them.
     `ch-drivers` in the Tags row is not an anchor.
+- 2026-12-16: **ch-big-models revised after three reviews.** Added the
+  lender's 97 % threshold (ten-year mean clears it; one turbine-year
+  AoStdDev 0.026; a bad 12-turbine year 0.966; ten-year 1 in 10 0.974,
+  0.971 with 70,000 h), the gearbox replacement money (0.3 changes a year,
+  ≈ $150k), the scale's estimation band (≈ 20 changes, ±9 %, 90 % range
+  73k–97k), exact-vs-simulated (9 h: 7 h spare wait, 2 h queue), and an
+  input check with *File → Differences…* (48 elements, Rates 2; a missed
+  converter 47). WindFarm4 now keeps WindFarm3's event log for run 1, so
+  the diff shows only the data pack. Q5 now uses the multi-row edit, not
+  Find and Replace. The 70,000 h figure is called "the generic figure of
+  ch-repair": ch-distributions has no gearbox survey. Follow-ups:
+  - Code: Find and Replace in the Data Tables searches only rows whose
+    cell widgets are built; unfiltered it found 4 of 13 "4400" cells, and
+    Replace all silently misses rows. (The earlier note that it found 13
+    came from a run in which every row was built.)
+  - Code (confirmed by review): typing over a rate-linked field in the
+    Data Tables keeps the link; Undo does not restore the typed value.
+  - Code (confirmed): Paste Special keeps a target's stale link and a
+    later Apply writes into the wrong parameter.
+  - Code: the Rates window shows a Markdown preview of the description
+    under the editor with no label, so it reads as a duplicate.
+  - Code: the Data Tables stats line ignores computed columns (thousands
+    separators).

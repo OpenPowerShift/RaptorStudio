@@ -20,7 +20,9 @@
   ],
   "importance": "none",
   "recording": {
-   "event_log": false,
+   "event_log": true,
+   "event_log_all_runs": false,
+   "event_log_runs": 1,
    "ao_plot": false,
    "capacity_plot": false,
    "cost_plot": false,
@@ -4311,7 +4313,7 @@
   {
    "name": "Gearbox_scale",
    "expr": "85000",
-   "description": "Gearbox life, Weibull scale in hours (shape 2.5). Contractor's fleet records; design figure 70000"
+   "description": "Gearbox life, Weibull scale in hours (shape 2.5). Contractor's fleet records; generic figure 70000"
   }
  ],
  "formulas": {

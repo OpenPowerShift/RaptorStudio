@@ -188,8 +188,8 @@ gauge has *Battery_2*, *Power_2* and *Comms_2*, and the third has
 *Battery_3* and so on. The original keeps the plain names.
 
 The copies are independent. If you change Battery_2, the other batteries
-do not change, and neither does the assembly. A later chapter shows how to
-change many parts at once.
+do not change, and neither does the assembly. <<ch-big-models>> shows how
+to change many parts at once.
 
 === Join the gauges: 2 of 3
 

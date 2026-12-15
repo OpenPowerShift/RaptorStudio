@@ -528,9 +528,9 @@ def turbine2() -> dict:
 #   12 rows at once in the Data Tables (Whole model, Edit all levels).
 # * The contractor's fleet records for this gearbox type, fitted as in
 #   ch-distributions: Weibull shape 2.5, scale 85,000 h (mean 8.6 years;
-#   the design figure was 70,000 h, mean 7.1 years). The reader makes the
-#   scale a rate, Gearbox_scale, and links the 12 gearboxes to it, so the
-#   lender's case with the design figure is one edit.
+#   the generic figure of ch-repair is 70,000 h, mean 7.1 years). The
+#   reader makes the scale a rate, Gearbox_scale, and links the 12 gearboxes to it, so the
+#   lender's case with 70,000 h is one edit.
 # * Tags: "crane" on the 36 parts a crane changes, "crews" on the 48 the
 #   crews fix (Data > Tags), for scoping results later (ch-drivers).
 #
@@ -565,15 +565,15 @@ def _tag_turbine_parts(rbd) -> None:
 def windfarm4() -> dict:
     spec = windfarm3()
     spec["name"] = "WindFarm4"
-    spec["experiment"] = {"analyses": ["weak"],
-                          "recording": {"event_log": False}}
+    # WindFarm3's experiment (Weak Link on, event log for run 1) is kept,
+    # so a model diff against WindFarm3 shows only the data pack.
     spec["rates"] = [
         {"name": "Crane_mobilisation", "expr": str(FRAMEWORK_MOBILISATION),
          "description": "Call to crane rigged at the turbine, hours "
                         "(framework contract: 3 days)"},
         {"name": "Gearbox_scale", "expr": str(GEARBOX_SCALE_RECORDS),
          "description": "Gearbox life, Weibull scale in hours (shape 2.5). "
-                        "Contractor's fleet records; design figure 70000"},
+                        "Contractor's fleet records; generic figure 70000"},
     ]
     for block in spec["blocks"]:
         part = block["name"].rsplit("_", 1)[0]

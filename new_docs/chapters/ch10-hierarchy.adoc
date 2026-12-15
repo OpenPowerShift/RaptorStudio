@@ -1,7 +1,7 @@
 [[ch-big-models]]
 == Working with Big Models
 
-*Time: about 45 minutes, with three runs.*
+*Time: about 60 minutes, with three runs.*
 *New ideas: editing many rows at once in the Data Tables, and a rate:
 one named value that many fields use.*
 
@@ -9,8 +9,7 @@ one named value that many fields use.*
 
 * Change one field on many parts, on every hierarchy level, with one
   edit in the *Data Tables*.
-* Check a bulk edit with the table's filters: every part changed, and no
-  other part.
+* Check a bulk edit by its inputs: filter counts and a model diff.
 * Make a *rate*, link fields to it, and then change all of them with one
   edit.
 * Tell which result shows a missed part, and which result hides it.
@@ -22,6 +21,7 @@ one named value that many fields use.*
   *Hierarchy*) and the exact solver for one turbine.
 * <<ch-hierarchy>> (hierarchies and the Model Explorer) and
   <<ch-distributions>> (the Weibull scale).
+* The SE from <<ch-trials>> and the exact solver from <<ch-exact>>.
 * The model `models/WindFarm3.rbds`. The model `models/WindFarm4.rbds` is
   the finished result of this chapter. Use it to check your work.
 +
@@ -29,42 +29,41 @@ opsmodel:WindFarm3[]
 
 === The story
 
-The Hillside model is now big. Each of the 12 turbines is a hierarchy of
-7 parts, so the model has 84 turbine parts, plus the grid connection,
-the transformer and two feeders.
-
-The owner wants to refinance the farm. The lender's engineer asks for a
-new forecast of turbine availability. The forecast must include the
-data pack that the maintenance contractor sent:
+The Hillside model is now big: 12 turbine hierarchies of 7 parts each,
+84 turbine parts. The owner wants to refinance the farm. The loan's base
+case assumes a turbine availability of at least 97 %. The lender's
+engineer asks for a new forecast that includes the maintenance
+contractor's data pack:
 
 . *The crane contract.* The owner signed the framework contract of
   <<ch-crews>>: the crane is rigged in **72 hours**. This applies to the
   36 parts that need the crane.
-. *The converter retrofit.* Last summer the maker put new power modules
-  in all 12 converters. Its test data gives a mean time to failure of
-  **17,600 hours**, twice the old 8,800 hours.
-. *The gearbox records.* The contractor looks after 50 turbines with
-  this gearbox. A fit to its records, as in <<ch-distributions>>, gives
-  Weibull shape 2.5 and scale **85,000 hours** (mean 8.6 years). The
-  model uses the maker's design figure, scale 70,000 hours (mean 7.1
-  years). The lender wants a forecast with each figure.
+. *The converter retrofit.* The farm's fault log shows that about half
+  of the converter faults were power-module faults. Last summer new
+  modules went into all 12 converters. They remove that failure mode, so
+  the contractor puts the converter at **17,600 hours**, twice 8,800.
+. *The gearbox records.* The model uses scale 70,000 hours (mean 7.1
+  years), the generic figure of <<ch-repair>>. The contractor's records
+  for this gearbox type, 50 turbines with about 20 changes, give Weibull
+  shape 2.5 and scale **85,000 hours** (mean 8.6 years). The lender
+  wants both cases.
 
-That is 60 fields in 12 hierarchies. If you edit one block at a time in
-the Inspector, that is 60 edits, and 60 chances to miss one. A missed
-field makes the forecast wrong for one turbine. As in <<ch-sparing>>, a
-turbine-hour lost is about $76.
+The crane contract is one edit: its 36 fields link to a rate. The other
+two changes are 24 fields in 12 hierarchies. One block at a time in the
+Inspector, that is 24 edits, and 24 chances to miss one. As in
+<<ch-sparing>>, a turbine-hour lost is about $76.
 
 === Predict first
 
 Write down three guesses.
 
-. In <<ch-crews>> the crane contract gave each turbine about 83 hours a
-  year. How many more hours do the converter and gearbox data give:
+. In <<ch-crews>> the crane contract saved each turbine about 83 hours a
+  year. How many more hours do the converter and gearbox data save:
   about 5, 25 or 80?
 . You forget one converter. Which result shows it: the farm's
   *Availability* card, the average of the 12 turbines, or that
   turbine's own row?
-. How much lower is the forecast with the design gearbox figure?
+. How much lower is the forecast with 70,000 hours?
 
 === Open the model and apply the crane contract
 
@@ -73,43 +72,43 @@ Write down three guesses.
   change the copy.
 . Select *Data → Rates…*.
 . Select *Crane_mobilisation*. *Used by* says *36 links*.
-. Set *Expression* to **72**.
+. Double-click the 336 in *Expression*, so that the number is selected.
+. Type **72**.
 . Click *Apply*.
 . Click *Close*.
 
-One edit changed 36 fields. This is the decision of <<ch-crews>>. The
-other two changes do not have a rate yet.
-
 === New idea: edit many rows at once
 
-The *Data Tables* show the model as a grid, with one row for each block.
-Usually the *Blocks* tab shows only the blocks of the level that is open
-on the canvas. Two boxes change this:
+The *Data Tables* show one row for each block. Usually the *Blocks* tab
+shows only the level that is open on the canvas. Two check boxes change
+this:
 
 * *Whole model* shows the blocks of every level, with a *Level* column.
 * *Edit all levels* lets you edit the rows of every level.
 
-A filter row under the column headings shows only the rows that match.
-When you select several rows and edit one cell, the same cell changes in
-all the selected rows. The change is one undo step.
+A filter row shows only the rows that match. When you select several
+rows and edit one cell, that cell changes in all of them, as one undo
+step.
 
 ==== Change the 12 converters
 
-. Select *View → Data Tables* (in the *Panels* group).
+. Select *View → Data Tables* (in the *Panels* group, or press
+  kbd:[Ctrl+Shift+D]).
 . Select the *Blocks* tab.
 . Tick *Whole model*. The table shows 88 blocks.
 . Tick *Edit all levels*.
 . Right-click the *Name* column heading.
 . Select *Filter rows*. A row of filter boxes opens under the headings.
-. In the filter box of the *Name* column, type **Converter*** (with the
+. In the filter box of the *Name* column, type `Converter*` (with the
   asterisk). The note at the bottom right says *Showing 12 of 88*.
 . Click the *Name* cell of the first row.
 . Hold kbd:[Shift] and click the *Name* cell of the last row. A yellow
   note says *12 rows selected. Editing a cell will change all 12.*
-. Click the *Failure Param 1* field of one selected row.
-. Type **17600** and press kbd:[Enter]. The *Edit several rows* window
-  asks *Apply to 12 rows?*
-. Click *Change 12 rows*.
+. Double-click the 8800 in the *Failure Param 1* cell of one selected
+  row, so that the number is selected.
+. Type **17600**.
+. Press kbd:[Enter].
+. If the *Edit several rows* window opens, click *Change 12 rows*.
 +
 [[fig-windfarm4-data-tables]]
 .The 12 converters after the edit
@@ -117,37 +116,28 @@ image::windfarm4-data-tables.png["The Data Tables, Blocks tab, with Whole model 
 
 ==== Check the edit
 
-A count tells you more than a look at the rows. Ask the table for the
-rows that are wrong:
+Ask the table for the rows that are wrong:
 
-. In the filter box of the *Failure Param 1* column, type **!=17600**.
+. In the filter box of the *Failure Param 1* column, type `!=17600`.
   The note says *Showing 0 of 88*: no converter kept its old value.
-. Delete the text in the *Name* filter box.
-. In the *Failure Param 1* filter box, replace the text with **=17600**.
-  The note says *Showing 12 of 88*: no other block got the new value.
 . Click *Clear* on the note. All 88 rows come back.
 
-Each count checks a different mistake. The first *12 of 88* says that
-the name filter found all 12 converters. Compare this count with the
-asset list: a filter finds names, not parts. *0 of 88* says that the
-edit missed no converter. The last *12 of 88* says that the edit reached
-no other block.
+The first count, *12 of 88*, says that the name filter found all 12
+converters. Compare it with the asset list: a filter finds names, not
+parts.
 
 === New idea: a rate
 
-A *rate* is a named value in the model's Rates library. A field that
-*links* to a rate shows `@` and the rate's name, for example
+A *rate* is a named value in the model's Rates library. A rate here is
+not a failure rate. It can hold any number: a delay, a life or a cost. A
+field that *links* to a rate shows `@` and the rate's name, for example
 `@Crane_mobilisation`, and takes the rate's value. When you change the
 rate and click *Apply*, every linked field changes. *Used by* counts the
 links.
 
 The Data Tables change many numbers once. A rate keeps many numbers the
-same when they change again. The gearbox scale needs a rate for three
-reasons:
-
-* The lender wants two forecasts, one with each gearbox figure.
-* The contractor updates its records every year.
-* The rate's description records where the number came from.
+same when they change again: the lender wants two gearbox cases, and the
+records change every year.
 
 ==== Make the rate
 
@@ -156,12 +146,9 @@ reasons:
 . Set *Name* to **Gearbox_scale**.
 . Set *Expression* to **85000**. *Value* shows 85000.
 . Set *Description* to **Gearbox life, Weibull scale in hours (shape
-  2.5). Contractor's fleet records; design figure 70000**.
+  2.5). Contractor's fleet records; generic figure 70000**.
 . Click *Apply*. *Used by* says *Nothing links to this rate.*
 . Click *Close*.
-
-A rate is a number with no unit. A field that links to it reads it in
-the model's time unit, here hours.
 
 ==== Link the 12 gearboxes
 
@@ -170,18 +157,16 @@ the model's time unit, here hours.
 . Under *T01*, click *Gearbox_01*. The canvas opens T01, and the
   Inspector shows Gearbox_01.
 . In the *Inspector*, select the *Failure* tab.
-. In *Failure Scale (hours)*, type **@Gearbox_scale** and press
-  kbd:[Enter]. *Mean (hours)* changes from 62,110 to 75,420. (The
-  📎 button beside the field does the same: select the rate, then click
-  *Use this rate*.)
+. Set *Failure Scale (hours)* to **@Gearbox_scale**. (The clip button
+  beside the field does the same: select the rate, then click *Use this
+  rate*.)
++
+*Mean (hours)* changes from 62,110 to 75,420.
 +
 [[fig-windfarm4-gearbox]]
 .Gearbox_01 linked to the rate
 image::windfarm4-gearbox.png["The Inspector for Gearbox_01, Failure tab. Type Weibull; Failure Shape 2.5; Failure Scale (hours) @Gearbox_scale with a clip button beside it; Failure Location (hours) 0; Mean (hours) 75,420"]
 . Do steps 2 to 4 for Gearbox_02 to Gearbox_12, under T02 to T12.
-
-Now check the links:
-
 . Select *Data → Rates…*.
 . Select *Gearbox_scale*. *Used by* says *12 links* and names the first
   five.
@@ -192,32 +177,49 @@ image::windfarm4-rates.png["The Rates window. The list holds Crane_mobilisation 
 . Click *Close*.
 
 The 12 links took 12 edits. You pay this cost once. After that, each
-gearbox case is one edit, and *Used by* tells you that none is missed.
+gearbox case is one edit.
+
+==== Check every input
+
+Compare your copy with the model you started from:
+
+. Select *File → Differences…*. The *Differences* window opens.
+. Select *Another model:*.
+. Click *Choose…* and open `models/WindFarm3.rbds`.
+. Read the summary: *48 elements changed; connections: same wiring*.
+  *Elements (48)* is 4 parts in each of the 12 turbines: the bearing and
+  the generator (crane delay), the converter (failure) and the gearbox
+  (failure, link and crane delay). *Rates (2)* is Crane_mobilisation and
+  Gearbox_scale.
+. Click *Close*.
+
+`raptor diff` (Going further) gives one row for each change: 72 element
+rows, 6 for each turbine, and the two rates.
 
 === Run it and read the answer
 
 The run is that of <<ch-crews>>: 20 years with *Statistics from* 10
-years, 1,000 trials, *Weak Link* analysis on.
+years, 1,000 trials, *Weak Link* analysis on. Hillside is in its
+eleventh year (<<ch-sparing>>), so years 10 to 20 of the run are the
+next ten years: the loan's term.
 
 Press kbd:[F5]. The run takes about 2 minutes on 8 cores.
 
-Read the turbines as in <<ch-crews>>: the *Report Text* tab, its *Final
-Results* tab, the *Availability_Data* table by *Hierarchy*. Each turbine's
-*AoMean* is about *0.976*. The average of the 12 is about 0.9762, with an
-SE of about 0.0001. With the crane contract only, it was about 0.9732
-(<<ch-crews>>). The data pack gives each turbine about 27 hours a year.
-For the farm, that is about 320 turbine-hours, 400 MWh and **$24,000 a
-year**.
+Read the *Availability_Data* table by *Hierarchy* as in <<ch-crews>>.
+Each turbine's *AoMean* is about *0.976*. The average of the 12 is about
+0.9762 (SE about 0.0001), against 0.9732 with the crane contract only.
+The data pack saves each turbine about 27 hours a year. For the farm,
+that is about 320 turbine-hours, 400 MWh and **$24,000 a year**.
 
 The farm's *Availability* card shows about *0.992* (SEM about 0.0002),
 the same as before. The 9-of-12 farm cannot see hours that one turbine
-loses at a time, as in <<ch-sparing>>. Your first guess: about 25.
+loses at a time, as in <<ch-sparing>>. Answer to guess 1: about 25.
 
 === Why the number is what it is
 
-Each change removes failures, and each failure costs its hours, as in
-<<ch-repair>>. For one turbine, with the long-run failure rates of
-<<ch-transients>>:
+Each change removes failures, and each failure costs its hours
+(<<ch-repair>>). For one turbine, with the long-run number of failures a
+year (<<ch-transients>>):
 
 [cols="4,2,2,3,2",options="header"]
 |===
@@ -225,20 +227,20 @@ Each change removes failures, and each failure costs its hours, as in
 costs |Hours saved a year
 |Converter, mean 8,800 h → 17,600 h |0.995 |0.498 |18 crew response + 12
 repair = 30 |15
-|Gearbox, scale 70,000 h → 85,000 h |0.141 |0.116 |72 + 48 lift window
-+ 240 repair + 24 recommissioning = 384 |10
+|Gearbox, scale 70,000 h → 85,000 h |0.141 |0.116
+|72 crane + 48 lift window + 240 repair + 24 recommissioning = 384 |10
 |*Total* | | | |*25*
 |===
 
 ****
 Failures a year = 8,760 h ÷ mean life.
 
-The Weibull mean = scale × Γ(1 + 1/shape) = 85,000 × 0.887 = 75,400 h.
+The Inspector shows the Weibull mean: 75,420 h with scale 85,000
+(Gearbox_01, step 4). For shape 2.5 the mean is always 0.887 × scale.
 ****
 
-The simulation gives about 27 hours. Fewer gearbox failures also empty
-the spare shelf less often, which saves about 4 more hours (a run with
-unlimited spares shows this).
+The simulation gives 2 hours more, because fewer gearbox failures empty
+the spare shelf less often.
 
 ==== Check it with the exact solver
 
@@ -249,21 +251,29 @@ unlimited spares shows this).
 . Set *Hierarchy* to *T01*.
 . Click *Compute*.
 
-The *Availability* card shows *0.9772*. In <<ch-crews>> the same check
-gave 0.9655. The crane contract adds about 0.0091 (80 hours), and the
-data pack adds about 0.0027 (24 hours). This agrees with the hand check.
+The *Availability* card shows *0.9772*, against 0.9655 in <<ch-crews>>.
+The crane contract adds about 0.0091 (80 hours), and the data pack about
+0.0027 (24 hours), as the hand check says.
 
-Now set *Hierarchy* to *T07* and click *Compute* again. The answer is
-0.9772 again. The 12 turbines have the same data, and the exact solver
-has no noise, so a turbine with a different answer has a different edit.
+The exact 0.9772 is about 9 hours a year above the simulated 0.9762.
+About 7 hours are the wait for a gearbox spare (a run with unlimited
+spares gives 0.9770), and about 2 hours are the queue for the crane and
+the crews. Both are the same for every turbine. So the exact solver
+compares turbines fairly, but it is not the forecast.
+
+Set *Hierarchy* to *T07* and click *Compute* again: 0.9772 again. The
+exact solver has no noise, so a turbine with a different answer has a
+different edit.
 
 === Change one thing: miss one part
 
-Predict: you forget Converter_07. Which result shows it?
+This tests your second guess.
 
 . In the *Model Explorer*, under *T07*, click *Converter_07*.
-. In the *Inspector*, on the *Failure* tab, set *Failure Mean (hours)*
-  to **8800**. Press kbd:[Enter].
+. In the *Inspector*, on the *Failure* tab, double-click the number in
+  *Failure Mean (hours)*, so that it is selected.
+. Type **8800**.
+. Press kbd:[Enter].
 . Press kbd:[F5].
 
 Read the turbine table:
@@ -277,25 +287,32 @@ Read the turbine table:
 |Farm *Availability* card |0.9921 |0.9923
 |===
 
-T07 is about 18 hours a year below its value with all 12 converters
-changed (the SE of this difference is about 2.5 hours). The average
-moves by one-twelfth of that, about 1.5 hours. The farm card goes *up*,
-by about one SEM: this is noise. Only the turbine's own row, or the exact
-solver with *Hierarchy* T07 (0.9756, 14.5 hours below T01), shows the
-mistake. Check an edit at the level where you made it.
+T07 loses about 18 hours a year (SE of the difference about 2.5 hours).
+The average moves by one-twelfth of that. The farm card goes *up*, by
+about one SEM: noise. Your second guess: only the turbine's
+own row, or the exact solver with *Hierarchy* T07 (0.9756, 14.5 hours
+below T01), shows the mistake.
+
+Outputs are a weak check: a smaller change would hide in the noise. A
+missed gearbox link costs about 9 hours, and the 12 turbines already
+spread over 6 hours. Check the inputs. *File → Differences…* now says
+*47 elements changed*, and `raptor diff` shows 11 Converter rows, not 12.
 
 Put the converter back:
 
-. In the *Inspector*, set *Failure Mean (hours)* of Converter_07 to
-  **17600**. Press kbd:[Enter].
+. In the *Inspector*, double-click the number in *Failure Mean (hours)*
+  of Converter_07.
+. Type **17600**.
+. Press kbd:[Enter].
 
 === Answer the lender
 
-The lender also wants the design gearbox figure. This is now one edit:
+The lender also wants the 70,000-hour figure. This is now one edit:
 
 . Select *Data → Rates…*.
 . Select *Gearbox_scale*.
-. Set *Expression* to **70000**.
+. Double-click the 85000 in *Expression*.
+. Type **70000**.
 . Click *Apply*.
 . Click *Close*.
 . Press kbd:[F5].
@@ -304,9 +321,11 @@ The turbines' average is about *0.9747*. Then put the rate back:
 
 . Select *Data → Rates…*.
 . Select *Gearbox_scale*.
-. Set *Expression* to **85000**.
+. Double-click the 70000 in *Expression*.
+. Type **85000**.
 . Click *Apply*.
 . Click *Close*.
+. Select *File → Save*.
 
 From 1,000-trial runs:
 
@@ -315,39 +334,67 @@ From 1,000-trial runs:
 |Forecast |Turbine availability |Hours down a turbine-year |Lost energy
 for the farm, $ a year
 |Crane contract only (<<ch-crews>>) |0.9732 |235 |214,000
-|Data pack, gearbox design figure (70,000 h) |0.9747 |222 |202,000
-|Data pack, gearbox records (85,000 h) |0.9762 |208 |190,000
+|Data pack, gearbox 70,000 h |0.9747 |222 |202,000
+|Data pack, gearbox 85,000 h (records) |0.9762 |208 |190,000
 |===
 
 ****
 Lost energy = hours down × 12 turbines × $76.
+
+Gearbox changes saved = 12 turbines × 0.025 a year = 0.3 a year; at
+$500,000 each, about $150,000 a year.
 ****
 
-With 1,000 trials the SE of each difference is about 1 hour a turbine a
-year, so the order is not noise.
+The two gearbox figures differ by 13 hours a turbine-year, about $12,000
+a year of lost energy. The gearboxes themselves cost more: 0.3 fewer
+changes a year is about $150,000 a year. The availability forecast
+hardly depends on the choice; the major-component reserve does. Answer
+to guess 3: 0.0015.
 
-Send the lender the forecast with the records: turbine availability
-about 97.6 %, and about 97.5 % with the design figure. The two gearbox
-figures differ by only 13 hours a turbine-year, about $12,000 a year for
-the farm. The financing does not depend on this choice. Your third
-guess: 0.0015. Keep the rate, so that next year's records are one edit.
+The SE of each difference is about 1 hour, so sampling error does not
+change the order. The scale itself is less sure. About 20 changes fix it
+to about ±1/(2.5 × √20) ≈ ±9 %: a 90 % range of about 73,000 to 97,000
+hours, with 70,000 near its low end. That doubt is larger than the gap.
+The records come from fleets without the half-yearly service of
+<<ch-pm>>; the base case leaves that service out until it has a track
+record, as an upside.
+
+==== Does it clear 97 %?
+
+The ten-year mean clears 97 % in both cases. A single year varies more.
+A run of 11 years with *Statistics from* 10 gives one turbine's year an
+*AoStdDev* of about 0.026, about ±230 hours. Downtime is skewed: most
+turbine-years lose little and a few lose a gearbox, so the median year
+(0.986) is above the mean. For the 12 turbines, a bad year (1 in 10) is
+about 0.966, below 97 %. Over the ten-year term the spread shrinks to
+about ±0.002: even with 70,000 hours, 9 terms in 10 end above 0.971.
+The gearbox-scale doubt does not shrink: it is the same for all 12
+turbines and all ten years.
+
+Send the lender: about 97.6 % over the term, 97.5 % with 70,000 hours,
+and single years down to about 96.6 %. Keep the rate for next year's
+records.
 
 .Limits of this model and of the tools
 [NOTE]
 ====
-* *Twelve identical turbines.* Real turbines differ in age, site and
-  history. Give a turbine its own data where you know it differs.
-* *Other sites' data.* The gearbox records come from other farms, and
-  the converter figure from the maker's tests.
-* *The Data Tables have no delay or resource columns.* Change these
-  through a rate, in the Inspector, or with `raptor set`.
-* *A typed number does not unlink a field.* If you type a number in the
-  Data Tables over a field that links to a rate, or paste over it with
-  Paste Special, the field keeps its link. The next *Apply* in the Rates
-  window writes the rate's value over your number. Change a linked field
-  through its rate. To unlink a field, type a number in the Inspector.
-* *Links are made one field at a time.* Make a rate before you copy a
-  part many times.
+* *Correlated data.* One scale serves all 12 gearboxes, so its doubt
+  does not average out. The model has no common cause, such as a serial
+  defect or a bad batch.
+* *The retrofit is not proven.* Until a year or two of field data
+  confirms the converter figure, the lender may count only part of the
+  gain. With half of it, each turbine loses about 7 hours more a year.
+* *Time, not energy.* Lifts wait for light wind; $76 is a flat average.
+* *Start ages.* Every turbine starts new (<<ch-transients>>).
+* *Configuration control.* Keep the baseline. Save each case as its own
+  file with a change note, and run *Differences…* before you send a
+  forecast. A rate's description is not a change log.
+* *Stale links.* Do not paste onto or type over a linked field. It keeps
+  its link, and a later *Apply* can write the rate into a different
+  parameter (an exponential's location, a lognormal's sd). *Undo* does
+  not recover it. To unlink a field, type a number in the Inspector.
+* *No delay or resource columns* in the Data Tables. Use a rate, the
+  Inspector or `raptor set`.
 ====
 
 === Other tools for big models
@@ -356,95 +403,84 @@ guess: 0.0015. Keep the rate, so that next year's records are one edit.
 |===
 |Tool |Where |Use it for
 |Find and Replace |kbd:[Ctrl+H] in the Data Tables |Replace a value in
-the rows that the filter shows. Tick *Whole cell*, so that 4400 does not
-also match 44000, and read the match count before you click *Replace
-all*.
-|Tags |*Data → Tags…*; *Select elements* in the Model Explorer |Label
-parts on many levels, for example *crane* and *crews*. Filter the Model
-Explorer and the *Results* panel (*Tag* box) by a tag. Tags never change
-the simulation. WindFarm4 has these two tags.
-|Mass Edit and the Inspector |*Data → Mass Edit…*, or select several
-blocks |Change many elements on one level, selected on the canvas.
-|Paste Special |kbd:[Ctrl+Shift+V] |Copy chosen data, for example
-*Logistics delays*, from one block to the selected blocks on one level.
-A rate link is not copied: the targets get the number.
+the rows that the filter shows. Filter the rows first, and check the
+count with the filter note. Tick *Whole cell*, so that 4400 does not
+also match 44000.
+|Tags |*Data → Tags…* |Label parts on many levels. Open WindFarm4 to see
+two tags, *crane* and *crews*; your copy has none.
+|Mass Edit |*Data → Mass Edit…* |Change many blocks selected on one
+canvas level.
+|Paste Special |kbd:[Ctrl+Shift+V] |Copy chosen data from one block to
+the selected blocks on one level. The source's rate link is not copied;
+a target's own link stays, so see Limits.
 |===
 
 === Check your understanding
 
 . After your converter edit, the *Name* filter `Converter*` says
   *Showing 11 of 88*. What does this tell you, and what do you do next?
-. You link only 11 gearboxes to *Gearbox_scale*: Gearbox_09 keeps the
-  design figure. By hand, about how many hours a year does T09 lose
-  against the other turbines? Which two checks find the mistake?
+. You link only 11 gearboxes to *Gearbox_scale*: Gearbox_09 keeps
+  70,000 hours. By hand, about how many hours a year does T09 lose
+  against the other turbines? Which checks find the mistake?
 . The lender asks for a case with a 26-week gearbox lead time. Do you
   make a rate, or edit rows in the Data Tables?
 . Next year the records give a scale of 95,000 hours. By hand, how many
-  more hours a turbine-year does this give?
+  more hours a turbine-year does this save?
 . *In the tool:* the pitch maker offers new pitch batteries, with a mean
   time to failure of 6,600 hours instead of 4,400. Predict the hours a
-  turbine-year that this gives. Then, in your copy:
-.. In the *Data Tables*, *Blocks* tab, clear the filters. Keep *Whole
-   model* and *Edit all levels* ticked.
-.. Press kbd:[Ctrl+H]. The *Find and Replace — Blocks* window opens.
-.. Set *Find* to **4400**.
-.. Tick *Whole cell*. Read the count: *13 match(es)*.
-.. Click *Cancel*.
-.. In the *Name* filter box, type **Pitch***.
-.. Press kbd:[Ctrl+H].
-.. Set *Find* to **4400**, and set *Replace with* to **6600**.
-.. Tick *Whole cell*. Read the count.
-.. Click *Replace all*.
+  turbine-year that this saves. Then, in your copy:
+.. In the *Data Tables*, *Blocks* tab, keep *Whole model* and *Edit all
+   levels* ticked.
+.. In the *Failure Param 1* filter box, type `=4400`. Read the note.
+.. Click *Clear* on the note.
+.. In the *Name* filter box, type `Pitch*`. The note says *Showing 12 of
+   88*.
+.. Click the *Name* cell of the first row.
+.. Hold kbd:[Shift] and click the *Name* cell of the last row.
+.. Double-click the 4400 in the *Failure Param 1* cell of one selected
+   row.
+.. Type **6600**.
+.. Press kbd:[Enter].
+.. In the *Failure Param 1* filter box, type `!=6600`. The note says
+   *Showing 0 of 88*.
 .. In the *Run* panel, set *Trials* to **200**.
 .. Press kbd:[F5] and read the turbines' average.
 .. Click the canvas, then press kbd:[Ctrl+Z] once. All 12 pitch systems
    show 4400 again.
 .. Set *Trials* back to **1000**.
+.. Select *File → Save*.
 
 .Answers
 [%collapsible]
 ====
-. One converter does not match the filter. It has a different name, or
-  the turbine has no converter. Clear the filter, type **Conv** in the
-  *Name* filter, and read the *Level* column: the turbine that is not in
-  the list has the odd one. Rename it, or edit its row. Then check the
-  counts again.
+. One converter has a different name, or a turbine has none. Type
+  `Conv` in the *Name* filter and read the *Level* column to find the
+  turbine that is missing. Edit its row, then check the counts again.
 . About 10 hours a year: 0.141 − 0.116 = 0.025 failures a year, at 384
-  hours each. *Used by* says *11 links*, not 12, and in the Data Tables
-  the filters `Gearbox*` on *Name* and `!=85000` on *Failure Param 2*
-  show one row. The exact solver with *Hierarchy* T09 also gives a lower
-  answer than T01.
+  hours each. T09's row alone may not show it: the turbines spread over
+  6 hours. The inputs do. *Used by* says *11 links*, not 12, and
+  *Differences…* shows Gearbox_09 with no link row. The exact solver
+  with *Hierarchy* T09 also gives a lower answer than T01.
 . Neither. The lead time is one field of the spare pool *Gearboxes*
   (*Data → Spare Pools…*), as in <<ch-sparing>>. A rate pays when many
   fields share a value.
 . About 5 hours. The mean is 95,000 × 0.887 = 84,300 hours, so 0.104
-  failures a year instead of 0.116: 0.012 × 384 hours = 4.7 hours. The
-  simulation gives a little more, because the spare shelf empties less
-  often. It is one edit of the rate.
+  failures a year instead of 0.116: 0.012 × 384 hours = 4.7 hours. It is
+  one edit of the rate.
 . About 16 hours by hand: the pitch faults fall from 1.99 to 1.33 a year,
-  and each costs 18 hours of crew response and 6 hours of repair. Without
-  the filter, *Find* finds 13 cells: Grid_Connection also has a mean of
-  4400 hours, so *Replace all* would have changed the grid too. With the
-  filter, it finds 12. With 200 trials the average goes from about 0.9762
-  to about 0.9783, about 18 hours (SE about 2 hours). The undo puts back
-  all 12 cells, because *Replace all* is one undo step.
+  and each costs 18 hours of crew response and 6 hours of repair. The
+  filter `=4400` shows *13 of 88*: Grid_Connection also has 4400, so an
+  edit by value alone would change the grid too. With 200 trials the
+  average goes from about 0.9762 to about 0.9783, about 18 hours (SE
+  about 2 hours). The multi-row edit is one undo step.
 ====
 
 === Going further: a parts list in a spreadsheet
 
-For a long parts list, change the model from a spreadsheet:
-
-. Select *File → Import → Data Table Template…*. Save the sheet. It has
-  one row for each block and the columns that *Import Table* reads.
-. Change the values in a spreadsheet program. Save it as `.xlsx` or
-  `.ods`.
-. Select *Data → Import Table…* and open the sheet. RAPTOR Studio checks
-  every row first. If one row has an error, it imports nothing. The
-  import is one undo step.
-
-To study one turbine on its own, select its oval and select *Model →
-Extract Hierarchy…*. The window lists what crosses the boundary, for
-example the shared crane and spare pool.
+For a long parts list, save a sheet with *File → Import → Data Table
+Template…*, fill it in a spreadsheet program, and read it back with
+*Data → Import Table…*. RAPTOR Studio checks every row first, imports
+nothing if one row has an error, and makes the import one undo step.
 
 From the command line:
 
@@ -454,28 +490,27 @@ raptor import-table MyWindFarm4.rbds contractor-parts.xlsx
 raptor set MyWindFarm4.rbds --set-file gearbox-links.txt --in-place
 raptor run MyWindFarm4.rbds -n 1000 -j 8 --set rate:Gearbox_scale=70000
 raptor analytic MyWindFarm4.rbds --mode availability --ignore spares,resources --hierarchy T07
-raptor extract MyWindFarm4.rbds --hierarchy T01 -o T01.rbds
+raptor diff models/WindFarm3.rbds MyWindFarm4.rbds
 ----
 
 `import-table` shows what it would change; add `--in-place` to write it.
-Each line of `gearbox-links.txt` links one field to an existing rate,
-for example `block:Gearbox_01.fail_params[1]=@Gearbox_scale`. An
-assistant can use the MCP tools `manage_rates`, `update_elements` (many
-elements in one save), `replace_in_table`, `tag_elements` and
-`import_table_data` (<<ch-mcp>>).
+Each line of `gearbox-links.txt` links one field to a rate, for example
+`block:Gearbox_01.fail_params[1]=@Gearbox_scale`. The MCP tools
+`manage_rates`, `update_elements`, `replace_in_table` and
+`import_table_data` do the same for an assistant (<<ch-mcp>>).
 
 === What you learned
 
 * The Data Tables, with *Whole model* and *Edit all levels*, change one
   field on many rows of every level with one edit.
-* Check a bulk edit with filters: the count of parts found, then the
-  rows that kept the old value (0), then the rows that have the new
-  value.
+* Check a bulk edit by its inputs: filter counts and a model diff.
 * A rate is one named value that many fields link to. Make it before
   the value changes again; *Used by* counts the links.
 * A missed part shows in its own turbine's row and in the exact solver
   for that turbine. The farm's availability and the turbines' average
   hide it.
+* A ten-year mean can clear a threshold that single years miss, and
+  doubt in shared data does not average out.
 
 Next chapter: when a part fails, how much output the system loses, not
 only whether it is up (<<ch-capacity>>).

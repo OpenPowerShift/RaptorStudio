@@ -61,7 +61,8 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # mean of the hierarchies' AoMean column in the Hierarchy Availability
 # table (Weak Link analysis on): in the wind farm, the average turbine
 # availability (ch-sparing). "Hierarchy_Availability:<name>" is one
-# hierarchy's own AoMean, for example one turbine (ch-big-models).
+# hierarchy's own AoMean, for example one turbine (ch-big-models);
+# "Hierarchy_AoStdDev" is the mean of the hierarchies' AoStdDev.
 #
 # The run-count override matters: several tutorial files ship with a
 # small trial count (a teaching default) while README.md's quoted number
@@ -162,6 +163,7 @@ REGISTRY = [
     ("WindFarm4.rbds", "Hierarchy_Availability:T07", 0.9743, 0.001, 200, "ch-big-models: Converter_07 missed (8,800 h); 1000 runs 1 core 0.97430, 18 h below 0.97638 (SE of the difference about 2.5 h; exact T07 0.9756, 14.5 h); the other 11: 0.9759 to 0.9769; gate 200 runs 0.97453", {"block": {"Converter_07": {"FParam1": 8800}}}),
     ("WindFarm4.rbds", "Hierarchy_Availability", 0.9761, 0.001, 200, "ch-big-models: Converter_07 missed, mean of the 12 turbines; 1000 runs 1 core 0.97607 (quoted 0.9761, 1.5 h below 0.97624); gate 200 runs 0.97616", {"block": {"Converter_07": {"FParam1": 8800}}}),
     ("WindFarm4.rbds", "Availability", 0.9923, 0.002, 200, "ch-big-models: Converter_07 missed, farm card; 1000 runs 1 core 0.99229 (quoted 0.9923, one SEM above 0.9921: noise); gate 200 runs 0.99270", {"block": {"Converter_07": {"FParam1": 8800}}}),
+    ("WindFarm4.rbds", "Hierarchy_AoStdDev", 0.026, 0.003, 200, "ch-big-models: one turbine-year's spread, a run of years 10 to 11 (run 96,360 h, Statistics from 87,600 h); 1000 runs 1 core mean AoStdDev 0.0263 (T01-T12 0.023 to 0.030; quoted about 0.026, about +-230 h), median turbine-year 0.986, mean 0.9758; 12-turbine year sd 0.0085, 1 in 10 below 0.966 (per-run script, not gated); ten-year 12-turbine mean sd 0.0021, 1 in 10 below 0.974 (70,000 h: sd 0.0024, 1 in 10 below 0.9714)", {"length": 96360, "stats_start": 87600}),
     ("WindFarm4.rbds", "Hierarchy_Availability", 0.9783, 0.001, 200, "ch-big-models Q5: pitch systems 6,600 h (Find and Replace on the 12 Pitch rows); 200 runs 1 core 0.97825 against 0.97623 (quoted about 0.9783, 18 h; hand 16 h)", {"block": {"Pitch_01": {"FParam1": 6600}, "Pitch_02": {"FParam1": 6600}, "Pitch_03": {"FParam1": 6600}, "Pitch_04": {"FParam1": 6600}, "Pitch_05": {"FParam1": 6600}, "Pitch_06": {"FParam1": 6600}, "Pitch_07": {"FParam1": 6600}, "Pitch_08": {"FParam1": 6600}, "Pitch_09": {"FParam1": 6600}, "Pitch_10": {"FParam1": 6600}, "Pitch_11": {"FParam1": 6600}, "Pitch_12": {"FParam1": 6600}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
@@ -449,11 +451,17 @@ def _hierarchy_rows(final):
     lines = final[start:]
     head = next(i for i, ln in enumerate(lines) if ln.startswith("Availability_Data"))
     rows = {}
+    spread = []
     for ln in lines[head + 2:]:
         parts = ln.split()
         if not parts:
             break
         rows[f"Hierarchy_Availability:{parts[0]}"] = float(parts[2])
+        spread.append(float(parts[4]))
+    if spread:
+        # the mean of the hierarchies' AoStdDev: how much one turbine's
+        # availability varies from trial to trial (ch-big-models)
+        rows["Hierarchy_AoStdDev"] = sum(spread) / len(spread)
     return rows
 
 
