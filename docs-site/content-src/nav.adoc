@@ -20,7 +20,7 @@
 *** xref:user-guide-operations:ch07-sparing.adoc[Gearboxes Don't Come Next Day]
 *** xref:user-guide-operations:ch-crews.adoc[One Crane, Twelve Turbines]
 *** xref:user-guide-operations:ch08-standby.adoc[The Generators in the Basement]
-*** xref:user-guide-operations:ch09-preventive.adoc[Preventive Maintenance: The Careful Commuter]
+*** xref:user-guide-operations:ch09-preventive.adoc[Change the Oil Before the Gearbox Goes]
 *** xref:user-guide-operations:ch10-hierarchy.adoc[Hierarchies: The Delivery Van, Tidied Up]
 *** xref:user-guide-operations:ch11-capacity.adoc[Capacity: The Thirsty Town]
 *** xref:user-guide-operations:ch12-cost.adoc[Cost: The Bill Arrives]

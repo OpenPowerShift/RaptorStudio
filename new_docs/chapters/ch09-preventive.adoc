@@ -1,188 +1,488 @@
 [[ch-pm]]
-== Preventive Maintenance: The Careful Commuter
+== Change the Oil Before the Gearbox Goes
 
-*Time: about 30 minutes.*
-*New ideas: scheduled service, refreshing the clock, the trade you
-actually made.*
+*Time: about 50 minutes, with eight runs.*
+*New ideas: preventive maintenance (PM) and its triggers, and
+restoration (how good as new a PM or a repair leaves a part).*
 
 === You will learn
 
-* What *preventive maintenance* (PM) means to a simulation.
-* How a PM schedule is written on a block.
-* How to compare "run it until it dies" against "service by the
-  calendar" using real numbers.
+* Give a block a *preventive maintenance* (PM) plan: how often, how long,
+  and what it leaves.
+* Start a PM from a block's own running hours or from a *trigger*, a
+  calendar shared by many blocks.
+* Set the *restoration* of a PM or a repair, between as good as new and
+  as bad as old.
+* Tell when PM pays: only for a part that wears out, and only when the PM
+  costs less than the failures it stops.
 
 === You need
 
-* <<ch-first-model>> through <<ch-standby>> finished.
-* The files `models/CarCare0.rbds` (no PM) and `models/CarCare1.rbds`
+* <<ch-distributions>> (the Weibull shape and the hazard), <<ch-trials>>
+  (the SE) and <<ch-crews>> (logistics delays and the crane contract).
+* <<ch-standby>> and your copy `MyHospital1.rbds`, for the hospital's
+  monthly test run.
+* The model `models/Turbine2.rbds`: Turbine1 with the waiting of
+  <<ch-crews>>.
 +
-opsmodel:CarCare1[]
-  (with PM).
+opsmodel:Turbine2[]
 
 === The story
 
-Your moped engine wears out. Its lifetime follows a **Weibull** curve
-with shape 2.0 and scale 800 h — that shape-2 curve is the classic
-"wear-out" signature from <<ch-distributions>>: unlikely to die young,
-increasingly likely to die old.
+Hillside's maintenance contractor offers two new services for each
+turbine:
 
-When it does fail, the breakdown repair is ugly: a Lognormal job
-averaging about **8 hours**, sometimes much longer (that fat right
-tail again).
+* *A gearbox service* every 6 months. The crew changes the oil filters,
+  takes an oil sample, looks at the bearings with an endoscope, and
+  replaces a bearing that shows damage. The turbine stops for **12
+  hours**. Price: **$4,000** a visit.
+* *A controls service* once a year. The crew replaces relays and boards
+  in the control cabinet. The turbine stops for **6 hours**. Price:
+  **$1,500** a visit.
 
-You have a better idea: every **400 hours**, do a scheduled service.
-A service takes only **2 hours**, and afterward the engine runs
-*like new*.
+The contractor says: "The controls fault one and a half times a year. New
+parts every year will stop that."
 
-Mission: **2000 hours** of commuting. Is the schedule worth it?
+A gearbox failure is expensive. A new gearbox costs about **$500,000**
+(<<ch-sparing>>), and the turbine stops for about 16 days. A turbine-hour
+lost is about **$76** (<<ch-crews>>). The owner asks: buy both services,
+one, or none?
 
-=== Two models, one question
+=== Predict first
 
-Open `CarCare0.rbds`. One block, `Moped_Engine`, between start and end:
+Write down three guesses.
 
-[cols="3,2"]
+. Does the yearly controls service reduce the control faults?
+. The gearbox service takes 24 hours a year. Does the turbine lose more
+  hours or fewer?
+. The gearbox service does not make the gearbox new. Does that matter?
+
+=== New idea: preventive maintenance
+
+*Preventive maintenance* (PM) is planned work on a part that has not
+failed. A PM plan has three properties:
+
+* *When*: after a number of the block's running hours (its *Frequency*),
+  or when a *trigger* fires (later in this chapter).
+* *How long*: a law for the PM's duration, as for a repair.
+* *What it leaves*: as good as new, or less. This is the second idea of
+  the chapter, *restoration*.
+
+Recall the hazard from <<ch-distributions>>: the chance that a part that
+has worked so far fails in the next hour. The gearbox has a Weibull shape
+of 2.5. Its hazard rises with age, so a younger gearbox is less likely to
+fail. The controls are exponential (shape 1). Their hazard is the same at
+every age, so new controls are no better than old ones.
+
+So PM pays only when two things are true. The part wears out (shape
+above 1), and each PM costs less than the failures that it stops:
+
+****
+Hours gained a year = failures stopped a year × hours each failure −
+PMs a year × hours each PM
+****
+
+=== Open the model
+
+. Select *File → Open* and open `models/Turbine2.rbds`.
+. Select *File → Save As* and save a copy as `MyTurbine2.rbds`. You
+  change the copy.
+
+Turbine2 has the seven parts of Turbine1 and the waiting of
+<<ch-crews>>, with that chapter's decision, the framework crane
+contract:
+
+[cols="3,4,4",options="header"]
 |===
-|Failure dist |Weibull(2.0, 800)
-|Repair dist |Lognormal, mean ≈ 8 h
-|PM |off
+|Repairs |Pre-repair delay |Post-repair delay
+|Gearbox, Main_Bearing, Generator |72 h plus exponential, mean 48 h
+(the crane and a lift window) |Fixed, 24 h (recommissioning)
+|Pitch, Converter, Control, Yaw |Lognormal, mean 18 h, sd 24 h (a
+crew) |none
 |===
 
-Now open `CarCare1.rbds` and select the engine. The PM rows appear:
+A gearbox failure costs 72 + 48 + 240 + 24 = 384 hours. One turbine
+cannot queue for its own crane, and the spares are infinite: the queue
+and the spare wait cost about 14 hours a year in WindFarm3, and this
+model leaves them out.
 
-[cols="4,2",options="header"]
+The run is the turbine's whole life: 20 years, 1,000 trials, with the
+event log off. A PM costs hours from the first year, but the gearbox
+wears out later, so a shorter run would be unfair to the PM.
+
+=== Run it and read the answer
+
+Press kbd:[F5]. The run takes about 3 seconds on 8 cores and about 13
+seconds on one core.
+
+The *Availability* card shows about *0.9765* (SEM about 0.0001):
+
+****
+Hours down a year = (1 − 0.9765) × 8,760 ≈ 206 (SE 1)
+****
+
+Select the *Report Text* tab, then *Final Results*, and find
+*Spares_Utilization* under *SPARING*. As in <<ch-standby>>, *AveUsed* is
+the number of failures in one 20-year run. The gearbox fails about *2.4*
+times, 0.12 times a year: about 47 hours a year. The controls fail about
+*29* times, 1.45 a year.
+
+=== Add the gearbox service
+
+. Select the *Gearbox* block.
+. In the *Inspector*, select the *PM* tab.
+. Tick *This block performs Preventive Maintenance*. The rest of the tab
+  appears.
+. Set *Frequency (hours)* to **4380** (6 months) and press kbd:[Tab].
+. In *PM Distribution*, make sure that *Type* is *Fixed*.
+. Set *PM Constant (hours)* to **12** and press kbd:[Tab].
+. Untick *Needs a spare to conduct PM*. An oil service does not use a
+  new gearbox.
+
+[[fig-turbine2-gearbox-pm]]
+.The gearbox service on the Gearbox's PM tab
+image::turbine2-gearbox-pm.png["The Inspector for Gearbox, PM tab: This block performs Preventive Maintenance is ticked; Frequency (hours) 4380; Type Fixed, PM Constant (hours) 12; Needs a spare to conduct PM is unticked; After PM is completed, refresh block like new is ticked"]
+
+Two defaults matter. *After PM is completed, refresh block like new* is
+ticked: each service makes the gearbox new. *A failure resets the time
+to next PM activity* is also ticked: after a failure the new gearbox
+waits 4,380 hours for its first service.
+
+. Press kbd:[F5].
+
+The turbine is down about *185* hours a year (SE 0.9): 21 hours a year
+fewer. *AveUsed* for the gearbox falls from 2.4 to about *0.04*.
+
+Check it. A new gearbox fails in its first 4,380 hours with a chance of
+1 − e^−(4,380/70,000)^2.5^ ≈ 0.001. Forty services in 20 years leave
+about 0.04 failures. The service saves the 47 hours a year of gearbox
+failures and costs 2 × 12 = 24 hours: a gain of about 23 hours. Your
+second guess: fewer hours.
+
+Now select the *Overview* tab. *MTBDE* fell from about 1,740 hours to
+about 1,270: the turbine now stops more often, but most stops are short
+and planned. *MTBM* (mean time between maintenance) counts every repair
+and every PM. It fell from about 1,700 to 1,250 hours. *MMT* (mean
+maintenance time) is the mean hands-on time of one action, without the
+waiting. It fell from about 17 to 11 hours. Never judge a PM plan by
+MTBDE alone: read the availability.
+
+=== Add the controls service with a trigger
+
+The contractor visits once a year by the calendar, not after 8,760 hours
+of the block's running. A *trigger* is a calendar clock for the whole
+model. When it fires, every block that uses it starts its PM, if the
+block is running, idle or in standby then. One trigger can send all the
+parts of a turbine for one visit.
+
+. Select *Data → Triggers…*. The *Triggers* window opens.
+. Click *Add*.
+. Set *Trigger name* to **Annual_service**.
+. Set *Type* to *Fixed*.
+. Set *Frequency distribution Constant (hours)* to **8760**.
+. Make sure that *Repeats* is ticked.
+. Click *Apply*.
+
+[[fig-turbine2-triggers]]
+.The Annual_service trigger in the Triggers window
+image::turbine2-triggers.png["The Triggers window: Annual_service, Type Fixed, Frequency distribution Constant (hours) 8760, Offset before first firing 0 hours, Repeats ticked. The note says that each firing sends 1 block for preventive maintenance (Control_System)"]
+
+. Click *Close*.
+. Select the *Control_System* block and its *PM* tab.
+. Tick *This block performs Preventive Maintenance*.
+. Tick *Triggered by a PM trigger*.
+. Set *Trigger name* to *Annual_service*.
+. Set *PM Constant (hours)* to **6** (*Type* *Fixed*) and press
+  kbd:[Tab].
+. Untick *Needs a spare to conduct PM*.
+. Press kbd:[F5].
+
+The turbine is down about *190* hours a year: about 5 hours more (SE
+1.2). The controls still fail about *29* times in 20 years. By hand, the
+trigger fires 19 times in 20 years, and 19 × 6 ÷ 20 ≈ 5.7 hours a year.
+Your first guess: the service changes nothing, because a new control
+board is as likely to fault as an old one. It only adds downtime and a
+fee.
+
+Take the controls service out again:
+
+. On the *Control_System*'s *PM* tab, untick *This block performs
+  Preventive Maintenance*.
+
+=== New idea: restoration
+
+*Refresh block like new* says that a 12-hour service makes a 7-year-old
+gearbox new. That is too good to be true. The crew replaces a damaged
+bearing, but the gears, the shafts and the other bearings keep their
+age.
+
+*Restoration* is how much of a part's age a PM or a repair takes away:
+
+* *As good as new*: all of it. The age goes back to 0.
+* *As bad as old*: none of it. The part is as worn as before.
+* *In between*: a share, the *restoration factor*. Type II takes away
+  that share of the whole age: with 0.5, a gearbox of 10,000 hours is
+  5,000 hours old after the service.
+
+RAPTOR Studio also has *Type I*, which takes away a share of the wear
+since the last PM or repair only: the part ages more slowly, but it is
+never made younger. This chapter uses Type II.
+
+First try *as bad as old*:
+
+. Select the *Gearbox* and its *PM* tab.
+. Untick *After PM is completed, refresh block like new*.
+. Press kbd:[F5].
+
+The turbine is down about *228* hours a year: 22 hours *more* than with
+no PM. A PM that restores nothing is only downtime. Now set the service
+in between:
+
+. Select the *Failure* tab and scroll down to the *Advanced* group.
+. Set *Restoration* to *Type II — restore total age*.
+. Set *Restoration factor* to **0.5** and press kbd:[Tab].
+
+[[fig-turbine2-restoration]]
+.Restoration Type II, factor 0.5, on the Gearbox's Failure tab
+image::turbine2-restoration.png["The Inspector for Gearbox, Failure tab, Advanced group: Standby stress 0, Duty cycle 1, Restoration Type II — restore total age, Restoration factor 0.5"]
+
+. Press kbd:[F5].
+
+The turbine is down about *188* hours a year, and the gearbox fails
+about *0.17* times in 20 years. Your third guess: here, a half-good
+service does nearly as well as a perfect one. A Type II service every 6
+months keeps the gearbox's age low, so it seldom fails.
+
+Restoration acts on repairs too. With *Restoration* set, a repaired
+gearbox also loses only half of its age, not all of it. Here that
+matters little, because the gearbox seldom fails between services.
+Question 5 shows a case where it matters.
+
+=== Answer the owner
+
+Nobody knows the restoration factor of an oil service. You can find what
+it must be. Each row is from 1,000 trials on one core, 20 years; the
+SE of each row's hours is about 1:
+
+[cols="3,2,2,3",options="header"]
 |===
-|Setting |Value
-|Uses PM |on
-|PM interval |400 h
-|PM duration |Fixed, 2 h
-|PM refresh |like new (clock resets)
-|Defer PM until idle |off
+|Gearbox service |Hours down a year |Gearbox failures in 20 years |Cost a turbine a year
+|None |206 |2.4 |$76,000
+|Like new |185 |0.04 |$23,000
+|Type II, factor 0.5 |188 |0.17 |$27,000
+|Type II, factor 0.2 |200 |0.81 |$43,000
+|Type II, factor 0.15 |207 |1.2 |$54,000
+|Type II, factor 0.1 |220 |1.9 |$73,000
+|As bad as old |228 |2.4 |$85,000
 |===
 
-[TIP]
-====
-The interval counts *operating time*, not wall time — same rule as the
-failure clock. An engine parked in winter does not need its 400-hour
-service while asleep.
-====
+****
+Cost a year = failures a year × $500,000 + hours down × $76 + 2 visits ×
+$4,000
+****
 
-=== Run both, then argue
+In hours, the service pays only if it stops 24 ÷ 384 ≈ 0.06 failures a
+year: half of the gearbox failures. That is a factor of about 0.15. In
+money it pays for much less, because a gearbox costs far more than its
+downtime: at a factor of 0.1 it still saves about $4,000 a turbine a
+year.
 
-Run each file at **200 trials** (set the run count before pressing F5).
-The Overview tab summarizes a run at a glance — this one is
-`CarCare1.rbds` at 20 trials, so its numbers wobble a little from the
-200-trial figures below, exactly as <<ch-trials>> predicts:
+The gearbox maker's records from other farms show about half as many
+gearbox changes with this service. That is the 0.15 row: no gain in
+hours, but about $22,000 a turbine a year, about **$270,000 a year** for
+the farm.
 
-image::carcare-results.png[CarCare1 Overview tab: availability, MTBDE, MDT and system health bar]
+Recommend the gearbox service and not the controls service. The
+controls service costs about 5 hours and $1,500 a turbine a year, about
+$22,000 a year for the farm, and stops no faults. Ask the contractor for
+the gearbox failure records before you sign: the decision depends on
+them.
 
-Typical results at 200 trials:
+=== The hospital's monthly test run
 
-[cols="5,2,2",options="header"]
-|===
-|Measure |CarCare0 (no PM) |CarCare1 (with PM)
-|Availability |about 0.990 |about 0.992
-|Mean downtime per stop (MDT) |about 8.1 h |about 3.3 h
-|MTBDE |about 969 h |about 423 h
-|System failures per run |about 2 |about 5
-|===
+In <<ch-standby>>, a set whose next start would fail stayed hidden until
+both starts failed. That cost about 3.5 of the 6.2 minutes a year with
+the bypass-isolation ATS. Real sets are test-run each month, and a test
+finds a flat starter battery.
 
-Read those numbers like a mechanic would:
+A test is a PM on the calendar. A frequency PM will not do: it counts
+the set's running hours, and a cold set does not run (<<ch-standby>>,
+Going further). A trigger fires by the calendar, also while a set waits
+in standby. Test the two sets two weeks apart, so that one set is always
+ready.
 
-* Availability barely moves. Both mopeds are up ~99% of the time.
-* But look at *how* they spend their down time. Without PM, the moped
-  vanishes into rare multi-hour breakdowns. With PM, it visits the
-  shop often — but each visit is a quick 2-hour service.
-* MTBDE *dropped*. That sounds bad! It is not: more frequent stops,
-  most of them planned. The event log shows them plainly —
+. Select *File → Open* and open your `MyHospital1.rbds`. It has the
+  bypass-isolation ATS (*Repair Mean (hours)* 0.5).
+. Select *Data → Triggers…*.
+. Click *Add*. Set *Trigger name* to **Test_A**, *Type* to *Fixed* and
+  *Frequency distribution Constant (hours)* to **730** (a month).
+. Click *Add*. Set *Trigger name* to **Test_B**, *Type* to *Fixed*,
+  *Frequency distribution Constant (hours)* to **730** and *Offset before
+  first firing* to **365**.
+. Click *Apply*, then *Close*.
+. Select *Gen_A* and its *PM* tab. Tick *This block performs Preventive
+  Maintenance*.
+. Tick *Triggered by a PM trigger* and set *Trigger name* to *Test_A*.
+. Set *PM Constant (hours)* to **0.5** (*Type* *Fixed*) and press
+  kbd:[Tab].
+. Do the same for *Gen_B*, with *Test_B*.
+. In the *Run* panel, set *Trials* to **200**.
+. Press kbd:[F5].
 
-----
-400.000   Block  Moped_Engine   PM_is_due   Scheduled_PM
-402.000   Block  Moped_Engine   Good        PM_done
-----
-
-[NOTE]
-====
-This is the single most useful habit in reliability work: never judge
-a policy by one number. "Failures per year" went *up* under PM, yet
-the commuter's life got better. Always pair frequency with cost per
-stop.
-====
-
-The trade in one line: PM converts rare, long, surprise outages into
-frequent, short, scheduled ones.
+The bus is dark about *2.4* minutes a year (SE 0.1), against 6.2
+without tests. After each test, the set goes back to standby, and
+RAPTOR Studio decides its next switchover again. So a failed start stays
+hidden for at most a month, as with a real test. With 1,000 trials the
+plant gives 2.5 minutes, and 2.4 with starts that never fail: the failed
+starts now cost about 0.15 minutes (SE 0.08). The hand value for
+independent starts in <<ch-standby>> is 0.2.
 
 .Limits of this model
 [NOTE]
 ====
-This model's PM refresh is "like new" — every 400-hour service resets
-the wear clock completely, as if the engine were replaced. Real
-servicing is rarely that perfect: a mechanic can tighten belts and
-change fluids without undoing every hour of wear, especially on parts
-the service does not touch. An *imperfect* PM (the block ages a little
-even after service) sits between "like new" and "no PM at all," and
-is more realistic for most mechanical parts. RAPTOR Studio's PM either
-refreshes the block fully or leaves its wear untouched, with nothing in
-between, so a real study would need to know which side of "like new"
-its own maintenance program actually falls on.
+* *One restoration for repairs and PM.* The factor acts on both. A
+  failed gearbox that is exchanged for a new one should be as good as
+  new; with a factor it is not. The error is small here only because
+  the gearbox seldom fails between services.
+* *The factor is a guess.* Base it on failure records with and without
+  the service, as in *Answer the owner*.
+* *An oil service also slows wear.* Clean oil makes a gearbox wear more
+  slowly. A longer Weibull scale models that better than a restoration.
+* *The controls are one block.* A part of the controls that does wear
+  out, such as a UPS battery, needs its own block and its own PM.
+* *No condition monitoring.* Real farms replace a bearing when the oil
+  sample or the vibration says so, not by the calendar.
+* *One turbine.* On the farm, 12 services every 6 months need a crew
+  plan: spread them with *At start-up, PM cycle has already elapsed*.
+* *A test can fall during an outage.* The model then stops the running
+  set for its test. With about 8 running hours a year, this is rare.
+* *Every PM stops the turbine.* Some real checks are done while it runs.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |Why did MTBDE fall from ~969 h to ~423 h even though PM makes the
-engine healthier?
-|2 |PM refresh is set to "like new." What would change if the service
-only restored half the remaining life?
-|3 |The engine's Weibull shape were 1.0 instead of 2.0. Would a
-400-hour service still be worth 2 hours of downtime? Think before
-simulating.
-|===
+. Why does a yearly service not reduce the control faults? What would a
+  controls service have to do to pay?
+. *By hand:* a turbine has the gearbox service like new. The manager
+  suggests a service once a year instead, also like new. A new gearbox
+  fails in its first 8,760 hours with a chance of about 0.006. About how
+  many hours a year does the change gain or lose?
+. The gearbox service made MTBDE fall from about 1,740 to 1,270 hours.
+  The manager says the turbine is now worse. What do you answer?
+. In <<ch-distributions>> you replaced the river gauge's batteries at 4
+  years. What must you tell RAPTOR Studio to find the best age, and why
+  can no PM help the Cell_Modem?
+. *In the tool:* an uptower repair fixes a failed gearbox in the nacelle
+  with new bearings, but the gearbox stays old. Model it in your copy
+  `MyTurbine2.rbds` as a Type II repair, factor 0.5, with no service.
+  Predict the hours. Then:
+.. Select the *Gearbox* and its *PM* tab.
+.. Untick *This block performs Preventive Maintenance*. *Restoration*
+   on the *Failure* tab stays *Type II*, 0.5.
+.. Press kbd:[F5].
+.. Read the availability and the gearbox's *AveUsed*.
+.. Tick *This block performs Preventive Maintenance* again.
 
 .Answers
 [%collapsible]
 ====
-. Because PM stops are frequent by design. Every 400 operating hours
-   there is a service, so the mean time between *all* stops falls —
-   but most of those stops are cheap planned ones instead of rare
-   expensive breakdowns.
-. Failures would still cluster after long service, so breakdowns would
-   creep back between PM visits: MDT and failure severity rise,
-   availability gains shrink. "Like new" refresh is what makes a
-   fixed interval safe.
-. No. Shape 1.0 means Exponential — constant risk, no aging. A
-   service cannot reset risk that does not grow; every PM visit buys
-   nothing and costs 2 hours. This is why PM pays on wear-out parts
-   (shape > 1) and wastes money on chance failures.
+. The hazard of an exponential part is the same at every age, so a new
+  board faults as often as an old one. The service adds 6 hours and a
+  fee. A controls service pays only if it removes a cause of faults (a
+  loose connection, old firmware): then the failure law itself changes.
+  Or give a wearing part, such as a UPS battery, its own block and PM.
+. It gains about 10 hours. One service a year costs 12 hours, not 24.
+  Failures rise from about 0.002 to about 0.006 a year, which costs
+  about 0.004 × 384 ≈ 1.5 hours. The simulation gives about 174 hours a
+  year against 185 (SE 0.9 each). Going further shows the tool's answer:
+  in hours, the best like-new interval is longer still.
+. MTBDE counts every stop, and the planned stops are short. The
+  turbine is down fewer hours a year, and the gearbox fails about 60
+  times less often. Judge by availability and cost.
+. The cost (or the hours) of a planned replacement and of a failure. For
+  the battery: about $300 at a visit, against $300 plus 45 silent days.
+  The best age falls as a silent day is worth more: with the
+  age-replacement formula of Going further, about 4.2 years at $5 a
+  silent day, 3.5 years at $10, 2.9 years at $20. The modem's shape is
+  0.7: its hazard falls with age, so a new modem is worse than an old
+  one, and the tool says *PM cannot pay*.
+. About 230 hours a year (SE 1), against 206 with exchanges: the gearbox
+  fails about 3.7 times in 20 years instead of 2.4. A repair that leaves
+  the gearbox old makes the next failure come sooner. A faster uptower
+  repair pays only if it saves more hours than these extra failures
+  cost.
 ====
 
-=== Exercise
+=== Going further: optimise PM, and growth and decay
 
-Tune the schedule. Try PM intervals of 300, 400, and 500 hours (100+
-trials each). For each, record availability and total downtime per
-run. Plot downtime against interval. Where does the curve bottom out,
-and why does moving the interval *down* eventually make things worse?
+The PM optimiser asks, for each block: is PM worthwhile, and how often?
+A formula screens each block first. It uses the *age-replacement* cost
+rate, for a Weibull life and a like-new PM:
 
-.Answer
-[%collapsible]
-====
-Total downtime per run has a U shape. At very short
-intervals the moped spends all its life being serviced (2 h × many
-visits). At very long intervals big Lognormal breakdowns dominate.
-The bottom sits somewhere near 400–600 h at these settings — and the
-exercise's real lesson is that the optimum exists and is findable by
-simulation.
-====
+****
+C(T) = (C~PM~ × R(T) + C~fail~ × F(T)) ÷ ∫~0~^T^ R(t) dt
+****
+
+Here T is the interval, R the chance of surviving to T and F = 1 − R.
+For availability, C~PM~ and C~fail~ are the hours of a PM and of a
+failure. Then the tool simulates no PM and 0.5 to 2 times the formula's
+interval with paired runs.
+
+. In `MyTurbine2.rbds`, select *Analyse → Maintenance…* (in the
+  *Optimise* group). The *Optimise maintenance* window opens.
+. Set *Best for* to *Availability*.
+. Set *Trials* to **200**.
+. Click *Run*. On 8 cores it takes about 2 minutes.
+. Read the table, then click *Close*; do not click *Apply*.
+
+For the exponential parts the *Formula screen* says *PM cannot pay*. For
+the gearbox, the formula's like-new interval is about 15,000 hours. For
+your Type II service the best simulated option is about 7,500 hours
+(0.5 times the formula's interval). The tool picks the best option on
+the same runs that measure it, so confirm it on fresh runs: 1,000 trials
+give about 181 hours a year against 188. But the gearbox now fails about
+0.38 times in 20 years instead of 0.17. At $500,000 a failure, that
+costs about $1,500 a turbine a year more than the fewer visits save. In
+hours the longer interval is better; in money it is not.
+
+Ignore the rows for the Generator and the Main_Bearing. They have no PM
+yet, so the tool used the *PM* tab's default: a 1-hour PM that makes the
+part new. That is not a real job.
+
+From the command line:
+
+[source,bash]
+----
+raptor optimise pm MyTurbine2.rbds --blocks Gearbox -n 200 -j 8
+raptor optimise pm MyTurbine2.rbds --blocks Gearbox --objective cost -n 200 -j 8
+----
+
+The cost objective needs cost data and *Cost* analysis, which
+<<ch-cost>> adds. An assistant uses the MCP tool `optimise_pm`
+(<<ch-mcp>>).
+
+*Growth and decay.* Restoration changes a block's age at each PM or
+repair. Growth and decay change its mean life after each failure. Tick
+*This block's mean life changes following a failure* (*Failure* tab,
+*Advanced* group), then choose a *Type* (*Linear*, *Geometric* or
+*Asymptotic*), a *Rate* and a *Limit*. *Decay* models a part that comes
+back a little weaker after each repair. *Growth* models a design that
+the maker improves after each failure, as in a new product's early
+years.
 
 === What you learned
 
-* PM is a second clock on a block: interval, duration, refresh rule.
-* Scheduled stops are visible as their own log events.
-* The right comparison is availability plus the *shape* of downtime —
-  not any single headline metric.
+* A PM plan has three parts: when (a block's running hours, or a
+  trigger on the calendar), how long, and what it leaves.
+* PM pays only on a part that wears out (Weibull shape above 1), and
+  only when it stops more failure hours or money than it costs. On a
+  part with random failures it only adds downtime.
+* Restoration sets how good as new a PM or repair leaves a part: as
+  good as new, as bad as old, or a share of its age. A PM that restores
+  nothing is only downtime.
+* A trigger counts calendar time, so it also tests a cold standby unit.
+* PM makes MTBDE fall even when it helps: judge it by availability and
+  cost.
 
-You now hold the full basic toolkit: series, parallel, k-of-n, all
-five life distributions, repairs, sparing, standby, and preventive
-maintenance. The next chapters move from parts to systems: shared
-pools, hierarchies, capacity, money, and finding your weakest link.
+Next chapter: the farm has 84 turbine parts. Tag them and change many at
+once (<<ch-big-models>>).
