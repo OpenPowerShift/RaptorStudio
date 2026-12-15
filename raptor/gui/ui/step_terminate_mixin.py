@@ -428,7 +428,7 @@ class StepTerminateMixin(_Base):
             self._step_finalize_thread = None
             self._run_in_progress = False
             panel = getattr(self, "_breakpoints_panel", None)
-            if panel is not None:
+            if panel is not None and not getattr(panel, "_stop_sticky", False):
                 panel.clear_stop()
             if finish:
                 # The progress line belongs to the finishing work, not to

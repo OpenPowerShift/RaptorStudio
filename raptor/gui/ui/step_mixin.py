@@ -1069,7 +1069,8 @@ class StepMixin(_Base):
                     if panel is not None:
                         panel.show_stop(
                             tr("Breakpoints off — ran to the end of run "
-                               "{run}").format(run=session.run_index + 1))
+                               "{run}").format(run=session.run_index + 1),
+                            sticky=True)
                     if session.has_next_run:
                         self._step_continue_at_run_end = True
                     self._statusbar.showMessage(

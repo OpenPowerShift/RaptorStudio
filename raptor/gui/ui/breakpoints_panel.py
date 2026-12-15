@@ -697,7 +697,9 @@ class BreakpointsPanel(QWidget):
         super().resizeEvent(event)
         self._sync_stop_note_height()
 
-    def show_stop(self, text: str, *, matched_ids: Any = ()) -> None:
+    def show_stop(self, text: str, *, matched_ids: Any = (),
+                  sticky: bool = False) -> None:
+        self._stop_sticky = bool(sticky) and bool(text)
         self.stop_note.setText(text)
         self.stop_note.setVisible(bool(text))
         self._sync_stop_note_height()
@@ -708,6 +710,7 @@ class BreakpointsPanel(QWidget):
         self._apply_paused_highlight()
 
     def clear_stop(self) -> None:
+        self._stop_sticky = False
         for i in range(self.tree.topLevelItemCount()):
             item = self.tree.topLevelItem(i)
             if item is not None and item.text(1).startswith("⏸ "):
