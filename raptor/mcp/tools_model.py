@@ -1698,6 +1698,35 @@ def _apply_layout_selection(rbd: Any,  # noqa: C901
     return applied
 
 
+def _layout_spacing(spacing: Any) -> float:
+    """Validate the public auto-layout spacing option."""
+    try:
+        value = float(spacing)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("spacing must be a positive number") from None
+    if not _MIN_SPACING <= value <= _MAX_SPACING:
+        raise ValueError(f"spacing must be between {_MIN_SPACING} and "
+                         f"{_MAX_SPACING}; got {value!r}")
+    return value
+
+
+def _apply_flow_directions(rbd: Any, levels: list[int] | None,
+                           direction: str) -> bool:
+    """Store the chosen layout direction for each changed level."""
+    if not levels:
+        return False
+    flows = getattr(rbd, "flow_directions", None)
+    if not isinstance(flows, dict):
+        rbd.flow_directions = flows = {}
+    changed = False
+    for level in levels:
+        key = str(level)
+        if flows.get(key) != direction:
+            flows[key] = direction
+            changed = True
+    return changed
+
+
 @mcp.tool(annotations=EDIT("Auto layout"))
 @guarded
 def auto_layout(model_id: str,
@@ -1762,13 +1791,7 @@ def auto_layout(model_id: str,
     routing_points_removed, refine_cut_short}.
     """
     _validate_layout_args(direction, max_columns)
-    try:
-        spacing = float(spacing)
-    except (TypeError, ValueError, OverflowError):
-        raise ValueError("spacing must be a positive number") from None
-    if not _MIN_SPACING <= spacing <= _MAX_SPACING:
-        raise ValueError(f"spacing must be between {_MIN_SPACING} and "
-                         f"{_MAX_SPACING}; got {spacing!r}")
+    spacing = _layout_spacing(spacing)
     if label_side not in ("auto", "left", "right"):
         raise ValueError("label_side must be auto, left or right")
     context.require_write()
@@ -1811,16 +1834,7 @@ def auto_layout(model_id: str,
     # draws them geometrically (raptor.core.fileio.band_handover).
     points_removed, levels = _clear_layout_routing_points(
         handle.rbd, hierarchy, selectors, all_levels)
-    flow_changed = False
-    if levels:
-        flows = getattr(handle.rbd, "flow_directions", None)
-        if not isinstance(flows, dict):
-            handle.rbd.flow_directions = flows = {}
-        for level in levels:
-            key = str(level)
-            if flows.get(key) != direction:
-                flows[key] = direction
-                flow_changed = True
+    flow_changed = _apply_flow_directions(handle.rbd, levels, direction)
     if applied or points_removed or flow_changed:
         ws.save(model_id)
     else:

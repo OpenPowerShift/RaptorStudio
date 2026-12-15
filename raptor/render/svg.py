@@ -375,6 +375,16 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
     return out, routed
 
 
+def _svg_defs(c: dict[str, str], widths: dict[int, float] | None) -> str:
+    """Arrow marker definitions; the fixed-size one is flow-only."""
+    fixed = (f'<marker id="arrow-fixed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" '
+             f'markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'
+             f'<path d="M0,0 L10,5 L0,10 z" fill="{c["link"]}"/></marker>') if widths else ""
+    return (f'<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" '
+            f'markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
+            f'fill="{c["link"]}"/></marker>{fixed}</defs>')
+
+
 def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
                zoom_to: list[Any] | None = None, margin: float = 12.0, theme: str = "light",
                include_annotations: bool = True,
@@ -423,16 +433,9 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
         h += 16.0 * len(legend) + 10.0
 
     widths = _flow_widths(flow) if layer is not None and flow and not advisor else None
-    # the fixed-size arrow is only for links drawn by flow, so a plain
-    # diagram carries just the one marker
-    fixed = (f'<marker id="arrow-fixed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" '
-             f'markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'
-             f'<path d="M0,0 L10,5 L0,10 z" fill="{c["link"]}"/></marker>') if widths else ""
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" '
            f'width="{w:.0f}" height="{h:.0f}" font-family="sans-serif">',
-           f'<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" '
-           f'markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
-           f'fill="{c["link"]}"/></marker>{fixed}</defs>',
+           _svg_defs(c, widths),
            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c["bg"]}"/>']
     # Annotations paint in the canvas's z bands (raptor.core.annotations):
     # links and hierarchy ovals sit at z -1, blocks/nodes/events at 0, so a
