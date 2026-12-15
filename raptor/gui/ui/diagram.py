@@ -2100,6 +2100,25 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         and the minimap could not reach the new outer bounds. The grid is
         regenerated for the new world so panning still has a grid.
         """
+        # Changing sceneRect/centering re-positions the grabber item while
+        # QGraphicsView is still delivering a drag release; let the release
+        # finish first, then recompute on the next event-loop turn.
+        try:
+            if self._scene.mouseGrabberItem() is not None:
+                if not getattr(self, "_scene_extents_pending", False):
+                    self._scene_extents_pending = True
+
+                    def flush() -> None:
+                        self._scene_extents_pending = False
+                        try:
+                            self._refresh_scene_extents()
+                        except RuntimeError:
+                            pass
+
+                    QTimer.singleShot(0, flush)
+                return
+        except RuntimeError:
+            return
         content = QRectF()
         for it in self._scene.items():
             if isinstance(it, _GridBackground):
