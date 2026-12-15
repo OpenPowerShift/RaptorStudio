@@ -480,3 +480,59 @@ Phase 3 only).
     start-page example.
   - ch-events should model the ATS's failure to transfer on demand, which
     is common to all sets (Auto Prob is drawn per link).
+
+- 2026-12-15: ch-pm (`ch09-preventive.adoc`) drafted as "Change the Oil
+  Before the Gearbox Goes" around Turbine2 (Turbine1 with ch-crews'
+  delays, framework contract; 20 years, 1,000 trials). New ideas: PM and
+  its triggers (frequency in running hours, triggers on the calendar), and
+  restoration (refresh like new, as bad as old, Type II factor). Numbers
+  (1 core, hours down a turbine-year): none 206; gearbox service like new
+  185; plus the yearly controls service on a trigger 190 (controls faults
+  unchanged); as bad as old 228; Type II 0.5 / 0.2 / 0.15 / 0.1: 188 /
+  200 / 207 / 220. Decision: buy the gearbox service (maker's records:
+  about half as many changes = factor 0.15, no gain in hours, ≈ $22k a
+  turbine-year in money, ≈ $270k a farm), not the controls service.
+  Promises kept: ch-standby's monthly test run (two triggers Test_A /
+  Test_B, 730 h, offset 365 h, PM 0.5 h: 2.4 min, SE 0.1, against 6.2;
+  1,000 runs 2.54 against 2.34 with the same tests and Auto Prob 1, so
+  the hidden-start term falls to ≈ 0.2 min, not "about half a minute":
+  ch08's sentence now says "about 0.2 minutes, as for independent
+  starts"; tests of 0.001 h give 2.61, within the noise); ch-distributions'
+  battery age (question 4: the age-replacement formula, 4.2 / 3.5 / 2.9
+  years at $5 / $10 / $20 a silent day); ch-transients' partial repair
+  (question 5, uptower repair 230 h); ch05's MTBM and MMT (read on the
+  Overview). CarCare0/1 stay as fixtures and start-page examples;
+  `carcare-results.png` deleted. `check_numbers.py` gained a "trigger"
+  override, the LOGISTICS means and "AveUsed:<block>". Follow-ups:
+  - Code: `optimise pm` (CLI, MCP, GUI *Optimise maintenance*) studies
+    blocks whose PM is off with the PM tab's default (Fixed 1 h, refresh
+    like new), so it recommends a 1-hour PM that renews a Generator or a
+    Main_Bearing. Skip blocks without a PM, or warn.
+  - Code: `optimise pm`'s formula screen assumes a like-new PM and ignores
+    the block's restoration; its "no PM" row keeps the block's Type II
+    repairs (for Turbine2's gearbox it is the uptower case, ≈ 230 h, not
+    the 206 h of exchanges as new). The chapter says both.
+  - Code: `optimise pm`'s caption names only `useful[0]` (Generator) when
+    three blocks are worthwhile.
+  - Code (RAPTOR Studio design, not Raptor 7: Raptor 7 has no restoration
+    factor): one restoration setting acts on repairs and on PM with
+    refresh off. "Repair new, PM partial" (a part exchanged on failure but
+    partly restored by PM) cannot be modelled; separate CM and PM factors
+    would fix it. With Type II, a gearbox exchanged on failure is left
+    85–90 % as old, so ch-pm's weak-service rows overstate failures
+    (0.15: 1.2 against ≈ 1.0 with exchanges as new; 0.1: 1.9 against
+    1.4). The chapter's Limits box says so.
+  - Code: `save_rbds` drops a non-canonical `_RestoreFactor` ("0.5" or the
+    float 0.5; "0.500000" survives), and likewise `_DutyCycle` and
+    `_StartAge`: `_split_row` / `_rebuilt_exactly` do not round-trip the
+    value, so the type is kept and a saved model becomes "as bad as old"
+    on repairs. The GUI writes %.6f and is safe; `raptor set` is safe.
+  - A triggered PM stops a set that is running during an outage
+    (Raptor 7 behaviour: triggers send running, idle or standby blocks).
+  - Code: `dialog_help.py` opens the Triggers window's Help at the top of
+    ch-pm; the trigger section is `_add_the_controls_service_with_a_trigger`.
+  - `raptor/gui/examples.py` still offers CarCare0/1 ("Moped") as the PM
+    start-page examples.
+  - WindFarm5 (the farm with a staggered PM plan, crew load) is not built.
+  - ch-exact line 320 and ch04 line 407 now say that ch-cost compares the
+    options and ch-pm shows how to find the best age (fixed after review).

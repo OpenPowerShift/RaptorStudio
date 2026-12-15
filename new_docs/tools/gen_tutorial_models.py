@@ -480,6 +480,41 @@ def windfarm3() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ Turbine2
+# ch-pm: Turbine1 with the waiting of ch-crews, after that chapter's
+# decision (the framework crane contract): a gearbox, main-bearing or
+# generator change waits 72 h for the crane plus a lift window
+# (exponential, mean 48 h), then 24 h of recommissioning after the
+# repair; a crew job waits lognormal 18 h, sd 24 h. One turbine, so no
+# crane queue and no spare wait (together about 14 h a turbine a year in
+# WindFarm3): infinite spares, no resource pools. No PM: the reader adds
+# it. Run the turbine's whole 20-year life (PM costs from day one, the
+# gearbox wears out later), 1,000 trials, Weak Link analysis on (block
+# tables), no event log (20 years of one turbine is hundreds of MB).
+# Hand check, per year: a gearbox failure costs 72 + 48 + 240 + 24 =
+# 384 h; Weibull 2.5 / 70,000 h fails about 0.12 times a year over the
+# first 20 years, about 47 h a year.
+FRAMEWORK_MOBILISATION = 72   # ch-crews' decision: crane rigged in 3 days
+
+
+def turbine2() -> dict:
+    spec = turbine1()
+    spec["name"] = "Turbine2"
+    spec["system"] = _system(1000, 20 * YEAR)
+    spec["experiment"] = {"analyses": ["weak"],
+                          "recording": {"event_log": False}}
+    for block in spec["blocks"]:
+        part = TURBINE_SHORT[block["name"]]
+        if part in CRANE_PARTS:
+            block.update(pre_ldt_dist=EXP,
+                         pre_ldt_params=[CRANE_WEATHER,
+                                         FRAMEWORK_MOBILISATION],
+                         post_ldt_dist=19, post_ldt_params=[24])
+        else:
+            block.update(pre_ldt_dist=LOGN, pre_ldt_params=[18, 24])
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -692,6 +727,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Quad1": quad1, "Hexa1": hexa1, "Octo1": octo1,
           "Turbine1": turbine1, "WindFarm1": windfarm1,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
+          "Turbine2": turbine2,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:
