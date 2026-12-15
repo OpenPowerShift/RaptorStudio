@@ -1792,7 +1792,11 @@ LAYOUT: tuple[Page, ...] = (
     _p("Arrange", "_arrange_page_index",
        Group("Layout", (Btn("model.auto_layout", True),
                         Custom("_build_layout_settings"),
-                        Btn("view.snap"), Btn("arrange.lock_positions"))),
+                        Btn("view.snap"), Btn("arrange.lock_positions"),
+                        # Reset Layout lives with the layout tools; keeping
+                        # it off View leaves that tab at full size on the
+                        # 1280 px ribbon without dropping another control.
+                        Btn("view.reset_layout"))),
        Group("Order", (Btn("arrange.order_front"),
                        Btn("arrange.order_forward"),
                        Btn("arrange.order_backward"),
@@ -1890,11 +1894,7 @@ LAYOUT: tuple[Page, ...] = (
                       # this column added one and shrank View ▸ Appearance
                       # at 1280 px on CI fonts. Preferences and
                       # command search turn it on and off.
-                      Btn("view.show_comment_notes"),
-                      # Reset Layout shares the spare slot in the last
-                      # column here so View still fits 1280 px on CI fonts
-                      # (ten panel toggles would add a fourth column).
-                      Btn("view.reset_layout")), priority=4),
+                      Btn("view.show_comment_notes")), priority=4),
        Group("Panels", (Btn("view.explorer_toggle"),
                         Btn("view.inspector_toggle"),
                         Btn("view.library_toggle"),

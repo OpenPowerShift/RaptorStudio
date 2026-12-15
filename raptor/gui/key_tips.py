@@ -42,7 +42,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "arrange.lock_positions": "P",
         "arrange.order_forward": "O", "arrange.order_backward": "K",
         "arrange.order_back": "B", "arrange.flip_h": "H",
-        "arrange.flip_v": "V",
+        "arrange.flip_v": "V", "view.reset_layout": "R",
     },
     "Data": {
         "data.phases": "P", "data.block_defaults": "D", "data.mass_edit": "M",
@@ -89,7 +89,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "view.theme": "T", "view.prefs": "P",
         "view.tag_colours": "Y",
         "view.focus": "M", "view.show_annotations": "W",
-        "view.show_comment_notes": "C", "view.reset_layout": "L",
+        "view.show_comment_notes": "C",
     },
     "Help": {
         "help.guide": "G", "help.manual": "M", "help.formulas": "O",
