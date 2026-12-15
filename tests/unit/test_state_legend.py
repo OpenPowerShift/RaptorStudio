@@ -270,7 +270,9 @@ def test_a_wide_canvas_leaves_the_minimap_on_the_bottom_edge(qapp):
     from raptor.gui.ui.state_legend import StateLegend
 
     dock = DiagramDock()
-    dock.resize(1600, 700)
+    # Wide enough for the expanded stress/phase legend beside the
+    # minimap even with the larger platform font metrics.
+    dock.resize(1800, 700)
     dock.show()
     view = dock.view
     view.load_rbd(load_rbds(MODEL))
