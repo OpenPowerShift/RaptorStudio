@@ -1,5 +1,6 @@
-"""Stepping without a trip to another ribbon tab: the Debug tab opens when a
-stepped run starts, and the stepping verbs have debugger-convention keys."""
+"""Starting a stepped run leaves the ribbon tab alone; the Debug tab comes
+forward only when a breakpoint stops the run, and the stepping verbs have
+debugger-convention keys."""
 from __future__ import annotations
 
 import os
@@ -35,13 +36,13 @@ def _tab(window) -> str:
     return bar.tabText(bar.currentIndex())
 
 
-def test_starting_a_stepped_run_opens_the_debug_tab(qapp, win):
+def test_starting_a_stepped_run_leaves_the_ribbon_tab_alone(qapp, win):
     win._ribbon.select_page("Model")
     win._step_action.trigger()
     qapp.processEvents()
     assert win._step_session is not None
-    assert _tab(win) == "Debug"
-    # A later step leaves the tab the user has chosen since alone.
+    assert _tab(win) == "Model"
+    # A later step also leaves the tab the user has chosen since alone.
     win._ribbon.select_page("View")
     win._step_action.trigger()
     qapp.processEvents()

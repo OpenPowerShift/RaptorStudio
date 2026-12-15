@@ -560,7 +560,10 @@ at which run and time; the status bar keeps its normal event description.
 
 Open the panel from *Debug ▸ Breakpoints…* or by right-clicking an element
 on the canvas and choosing *Breakpoint…*. Creating one from the canvas
-opens the dock on the new row and confirms it in the status bar.
+opens the dock on the new row and confirms it in the status bar. Starting a
+stepped run or Continue does not open the dock; when a breakpoint actually
+fires or pauses the run, the Debug tab and the dock come forward with the
+matched row highlighted.
 The panel shows an empty state when the model has no breakpoints. During a
 run or Continue it is read-only and says that breakpoints are locked; the
 lock lifts when the run ends or pauses. An event that resolves at t = 0

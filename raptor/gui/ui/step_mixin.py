@@ -18,6 +18,7 @@ from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.engine.step_session import StepSession
 from raptor.core.debug.advance import AdvancePolicy, advance, snapshot
 from raptor.core.debug.breakpoints import BreakpointPlan
+from raptor.gui import i18n
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
 from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
@@ -140,6 +141,13 @@ class StepMixin(_Base):
         _run_progress: PySide6.QtWidgets.QProgressBar
         _run_progress_label: PySide6.QtWidgets.QLabel
         _run_in_progress: bool
+        def _show_run_clock(self, mode: str, current: int, total: int, *,
+                            done: int | None = ..., complete: bool = ...,
+                            t: float | None = ..., eta: str | None = ...,
+                            eta_short: str | None = ...) -> None: ...
+        def _start_run_eta(self) -> None: ...
+        @staticmethod
+        def _threads_label(n: int) -> str: ...
         _run_to_time_spin: PySide6.QtWidgets.QDoubleSpinBox
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_ao: list[str]
@@ -199,18 +207,28 @@ class StepMixin(_Base):
             # writes the model and so trips the edit-during-run guard's
             # modal.
             self._disable_run_panel_for_run()
-            # A stepped run can be started from any tab (F6), and what it
-            # needs next -- Finish, Restart, Terminate, the other steps --
-            # is on Debug. Starting one used to leave the ribbon where it
-            # was, with nothing on screen to end the session by.
+            # Do not force the Debug ribbon tab just because a session
+            # exists: while Continue/Step advances, the normal run display
+            # stays up. The Debug page and Breakpoints dock come forward
+            # only when a breakpoint actually stops or pauses the run.
+        return self._step_session
+
+    def _show_breakpoint_presentation(self) -> None:
+        """Put the debugger controls in front: the Debug ribbon page and
+        the Breakpoints dock. Called only when a breakpoint actually fires
+        or pauses the advance (or when the user explicitly opens the dock);
+        starting a session or a preflight warning no longer changes chrome."""
+        ribbon = getattr(self, "_ribbon", None)
+        if ribbon is not None:
             try:
-                self._ribbon.select_page_index(self._debug_page_index)
+                ribbon.select_page_index(self._debug_page_index)
             except (AttributeError, KeyError):
                 pass
-        return self._step_session
+        self._show_breakpoints_dock(focus=False)
 
     def _show_breakpoint_stop(self, hits, session) -> None:
         """Show the hit in the dock; the status bar keeps its normal text."""
+        self._show_breakpoint_presentation()
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.show_stop(self._breakpoint_message(hits, session),
@@ -218,6 +236,33 @@ class StepMixin(_Base):
         self._sync_breakpoints_panel()
         if panel is not None:
             panel.reveal_paused()
+
+    def _show_continue_run_display(self, state: dict) -> None:
+        """Keep the normal run display while a debug Continue advances: the
+        run clock, progress and estimate, not a debug-specific status."""
+        session = state.get("session")
+        if session is None:
+            return
+        run_index = int(state.get("run", getattr(session, "run_index", 0))
+                        or 0)
+        total = max(int(getattr(session, "num_runs", 1) or 1), 1)
+        t = float(state.get("t", getattr(session, "time", 0.0)) or 0.0)
+        key = (run_index, round(t, 3))
+        if state.get("run_clock_key") == key:
+            return
+        state["run_clock_key"] = key
+        mode = i18n.tr("Running ({threads})").format(
+            threads=i18n.translate_source(self._threads_label(1)))
+        self._show_run_clock(mode, run_index + 1, total, done=run_index, t=t)
+        pct = 100 * run_index // total
+        if self._run_progress.value() != pct:
+            self._run_progress.setValue(pct)
+        self._run_progress_label.setText(f"{pct}%")
+
+    def _clear_continue_run_display(self) -> None:
+        self._run_progress.setVisible(False)
+        self._run_progress_label.setVisible(False)
+        self._clear_run_eta()
 
     def _hit_detail(self, hit) -> str:
         spec = next((s for s in getattr(self, "_breakpoints_specs", [])
@@ -734,7 +779,8 @@ class StepMixin(_Base):
         stop_ev = threading.Event()
         state = {
             "done": False, "error": None, "result": None,
-            "t": session.time, "session": session, "stop_ev": stop_ev,
+            "t": session.time, "run": session.run_index,
+            "session": session, "stop_ev": stop_ev,
             "discard": False, "discard_message": None,
             "rbd": self._rbd, "cross_runs": cross_runs,
             "prev": {b.id: b.op_status for b in session.blocks},
@@ -746,33 +792,35 @@ class StepMixin(_Base):
         if hasattr(self, "_breakpoints_panel"):
             self._breakpoints_panel.clear_stop()
         self._sync_breakpoints_panel()
-        self._statusbar.showMessage(
-            tr("Debug run — run {run} of {runs} (select Stop to pause)"
-               ).format(run=session.run_index + 1, runs=session.num_runs))
+        # Advance with the normal run display (run clock, progress and
+        # estimate). Breakpoint-specific chrome appears only on a stop.
+        self._start_run_eta()
+        self._run_progress.setRange(0, 100)
+        self._run_progress.setValue(
+            100 * session.run_index // max(session.num_runs, 1))
+        self._run_progress_label.setText(f"{self._run_progress.value()}%")
+        self._run_progress.setVisible(True)
+        self._run_progress_label.setVisible(True)
+        self._show_continue_run_display(state)
         outside = []
         check_scope = getattr(self, "_breakpoints_outside_scope", None)
         if check_scope is not None:
             outside = check_scope(plan, session)
+        preflight: list[str] = []
         if outside:
-            message = tr("{count} breakpoint target(s) are outside the run "
-                         "scope and will not fire").format(
-                             count=len(outside))
-            panel = getattr(self, "_breakpoints_panel", None)
-            if panel is not None:
-                self._show_breakpoints_dock(focus=False)
-                panel.show_stop(message)
-            self._statusbar.showMessage(
-                tr("Debug run — see Breakpoints for skipped conditions"),
-                8000)
+            preflight.append(
+                tr("{count} breakpoint target(s) are outside the run "
+                   "scope and will not fire").format(count=len(outside)))
         warning = getattr(self, "_breakpoint_preflight", lambda: "")()
         if warning:
+            preflight.append(warning)
+        if preflight:
+            # Keep the warnings available in the Breakpoints panel, but do
+            # not open the dock or replace the normal run status for them.
+            state["preflight"] = " ".join(preflight)
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:
-                self._show_breakpoints_dock(focus=False)
-                panel.show_stop(warning)
-            self._statusbar.showMessage(
-                tr("Debug run — see Breakpoints for skipped conditions"),
-                8000)
+                panel.show_stop(state["preflight"])
 
         def worker():
             _suppress_cyclic_gc()
@@ -784,9 +832,11 @@ class StepMixin(_Base):
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
                         max_entries=remaining, max_time=max_time)
-                    result = advance(
-                        session, policy,
-                        on_step=lambda s: state.__setitem__("t", s.time))
+                    def _on_step(s):
+                        state["t"] = s.time
+                        state["run"] = s.run_index
+
+                    result = advance(session, policy, on_step=_on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
                             or not session.has_next_run:
@@ -800,6 +850,8 @@ class StepMixin(_Base):
                         b.id: b.op_status for b in session.blocks}
                     state["prev_lines"] = len(session.logs)
                     state["t"] = session.time
+                    state["run"] = session.run_index
+                    state["run_clock_key"] = None
                     if remaining is not None:
                         remaining = max(0, remaining - result.entries)
                         if remaining <= 0:
@@ -827,6 +879,7 @@ class StepMixin(_Base):
             self._step_continue_thread = None
             self._step_continue_state = None
             self._run_in_progress = False
+            self._clear_continue_run_display()
             self._sync_run_settings_lock()
             self._sync_breakpoints_panel()
             msgbox.critical(
@@ -874,11 +927,14 @@ class StepMixin(_Base):
             self._step_continue_timer.stop()
             return
         if not state["done"]:
+            if not state.get("discard") and not state["stop_ev"].is_set():
+                self._show_continue_run_display(state)
             return
         self._step_continue_timer.stop()
         self._step_continue_thread = None
         self._step_continue_state = None
         self._step_continue_presenting = True
+        self._clear_continue_run_display()
         try:
             if self._rbd is not state.get("rbd"):
                 self._end_step_session()
@@ -925,13 +981,9 @@ class StepMixin(_Base):
                 session, state.get("prev") or {},
                 int(state.get("prev_lines") or 0))
             if result.reason == "breakpoint":
-                self._show_breakpoints_dock(focus=False)
-                if panel is not None:
-                    panel.show_stop(
-                        self._breakpoint_message(result.hits, session),
-                        matched_ids={hit.id for hit in result.hits})
-                    panel.reveal_paused()
+                self._show_breakpoint_stop(result.hits, session)
             elif result.reason == "cancelled":
+                self._show_breakpoint_presentation()
                 if panel is not None:
                     panel.show_stop(
                         tr("Paused — t = {time:.3f}. Select Continue to "
@@ -939,6 +991,7 @@ class StepMixin(_Base):
                 self._statusbar.showMessage(
                     tr("Debug run paused — select Continue to resume"), 6000)
             elif result.reason == "entry_limit":
+                self._show_breakpoint_presentation()
                 if panel is not None:
                     panel.show_stop(
                         tr("Stopped at entry limit — t = {time:.3f}").format(
@@ -950,6 +1003,7 @@ class StepMixin(_Base):
                            count=result.entries, unit=unit,
                            time=session.time))
             elif result.reason == "time_limit":
+                self._show_breakpoint_presentation()
                 if panel is not None:
                     panel.show_stop(
                         tr("Stopped at time limit — t = {time:.3f}").format(

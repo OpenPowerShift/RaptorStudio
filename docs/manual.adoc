@@ -1679,7 +1679,10 @@ The **Debug** tab's **Step** group contains the buttons you use repeatedly in a
 loop: **Step** (F6), **Continue**, **Next Time** (Shift+F6), **Finish** (F8),
 **Restart** (Ctrl+Shift+F5), **Stop**, **Terminate** (Shift+F5) and **Focus
 Event**, plus the **More Steps** menu for the less common ways to advance
-(**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count, run-to time,
+(**Step to next change** is F10). Starting a stepped run leaves the ribbon
+on the tab you are using; the Debug tab and Breakpoints dock come forward
+only when a breakpoint stops or pauses the run (or when you open
+**Breakpoints…** yourself). The *parameters* those need — multi-step count, run-to time,
 breakpoint definitions — are in the Debug tab's **Step Settings** group:
 **Multi-step events**, **Run to** (in the model's display unit, for example
 *Run to (hours)*) and the **Breakpoints…** button, which opens the
@@ -1693,7 +1696,9 @@ the status bar describes the last change. **Next Time**
 advances every event at the current sim time in one click. **Continue**
 starts or resumes the stepped run and advances at full speed until an enabled
 breakpoint fires, the run ends, a limit in **Continue with limits…** is
-reached, or **Stop** is selected. **More Steps** holds **Step to next
+reached, or **Stop** is selected. While Continue advances, the status bar
+shows the normal run clock and progress; breakpoint-specific chrome and the
+paused stop note appear only when it stops. **More Steps** holds **Step to next
 change**, **Multi** (advance N events), **Run to time**, **Continue all
 runs…** and **Continue with limits…**. Continue stops at the end of the
 current trial; Continue all runs crosses every remaining trial until a

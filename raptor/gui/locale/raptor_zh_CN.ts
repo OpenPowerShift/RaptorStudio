@@ -9099,10 +9099,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>单步失败</translation>
     </message>
     <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>调试运行 — 跳过的条件请参阅“断点”</translation>
-    </message>
-    <message>
       <source>Continue Failed</source>
       <translation>继续失败</translation>
     </message>
@@ -9129,10 +9125,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
       <translation>仿真在 t = {time:.3f}（{run}）暂停。“继续”会恢复；“单步”推进一个调度条目。</translation>
-    </message>
-    <message>
-      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
-      <translation>调试运行 — 第 {run} 次运行，共 {runs} 次（选择“停止”以暂停）</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>

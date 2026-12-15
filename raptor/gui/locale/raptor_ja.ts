@@ -9101,10 +9101,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>ステップ失敗</translation>
     </message>
     <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>デバッグ実行 — スキップされた条件は「ブレークポイント」を参照してください</translation>
-    </message>
-    <message>
       <source>Continue Failed</source>
       <translation>続行に失敗しました</translation>
     </message>
@@ -9131,10 +9127,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
       <translation>シミュレーションは t = {time:.3f}（{run}）で一時停止しました。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。</translation>
-    </message>
-    <message>
-      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
-      <translation>デバッグ実行 — 実行 {run}/{runs}（「停止」で一時停止）</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>

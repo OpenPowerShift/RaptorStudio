@@ -9101,10 +9101,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha no passo</translation>
     </message>
     <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>Execução de depuração — consulte Pontos de interrupção para condições ignoradas</translation>
-    </message>
-    <message>
       <source>Continue Failed</source>
       <translation>Falha ao continuar</translation>
     </message>
@@ -9131,10 +9127,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
       <translation>Simulação pausada em t = {time:.3f} ({run}). Continuar retoma; Avançar processa uma entrada do agendador.</translation>
-    </message>
-    <message>
-      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
-      <translation>Execução de depuração — execução {run} de {runs} (selecione Parar para pausar)</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>

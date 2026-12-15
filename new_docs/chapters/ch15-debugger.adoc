@@ -90,7 +90,9 @@ time** are in the **More Steps** menu):
 
 * **Continue** — with an enabled breakpoint, run at full speed until it
   fires, then stop with the diagram, Live Log and status bar at the event.
-  Select **Stop** to pause early. This is the debugger's usual Continue: it
+  While it runs the normal run clock and progress stay on screen; the
+  Debug tab and Breakpoints dock come forward only when it stops. Select
+  **Stop** to pause early. This is the debugger's usual Continue: it
   is how you ask "take me to the next interesting event" without guessing a
   time. **Continue all runs** in **More Steps** does the same across every
   remaining trial, so a failure in a later run does not need a click per
