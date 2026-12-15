@@ -8663,10 +8663,14 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Evento armado</translation>
     </message>
     <message>
+      <source>System status</source>
+      <translation>Status do sistema</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>Status atual do sistema (ao vivo):
-Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente inativo</translation>
+Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente inativo · Concluído = vida esgotada</translation>
     </message>
     <message>
       <source>Completed phase cycles this run (CycleSim termination condition)</source>

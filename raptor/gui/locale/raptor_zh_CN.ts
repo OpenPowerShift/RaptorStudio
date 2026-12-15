@@ -8661,10 +8661,14 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>事件已就绪</translation>
     </message>
     <message>
+      <source>System status</source>
+      <translation>系统状态</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>当前系统状态（实时）：
-绿色 = 完全正常 · 黄色 = 降级 · 红色 = 完全停机</translation>
+绿色 = 完全正常 · 黄色 = 降级 · 红色 = 完全停机 · 已完成 = 寿命耗尽</translation>
     </message>
     <message>
       <source>Completed phase cycles this run (CycleSim termination condition)</source>
