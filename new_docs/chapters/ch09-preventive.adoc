@@ -552,4 +552,5 @@ block's mean life changes following a failure*, *Failure* tab,
 * PM makes MTBDE fall even when it helps: judge it by availability and
   cost.
 
-Next chapter: models too big for one sheet (<<ch-big-models>>).
+Next chapter: change data on many parts at once, and miss none
+(<<ch-big-models>>).

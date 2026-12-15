@@ -255,14 +255,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 19-21. ch-hierarchy: the van's home level, then inside each oval.
-load("Van1")
-shot("van-loaded")
-descend("Engine_sub")
-shot("van-engine-inside")
-descend("Tires_sub")
-shot("van-tires-inside")
-
 # 22. ch-capacity: three pumps into the manifold.
 load("Water1")
 shot("water-loaded")
@@ -893,6 +885,66 @@ _sb.setValue(_sb.maximum())
 _settle(0.5)
 _inspector_crop("turbine2-restoration", ["Advanced"])
 v.scene().clearSelection()
+w._give_canvas_room(force=True)
+
+# 58-60. ch-big-models: WindFarm4, the finished model (the contractor's
+# data pack applied to all 12 turbines). The Data Tables' Blocks tab with
+# Whole model and Edit all levels ticked and the Name filter Converter*
+# (12 of 88 rows, Failure Param 1 17600); Gearbox_01's Failure tab with
+# the scale linked to @Gearbox_scale, cropped to the Inspector; the Rates
+# window with Gearbox_scale selected (Used by: 12 links). No run.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm4")
+_dt = w._data_tables
+w._data_tables_dock.show()
+w._data_tables_dock.raise_()
+w.resizeDocks([w._data_tables_dock], [560], _Qt.Orientation.Vertical)
+_dt._tabs.setCurrentWidget(_dt._blocks_table)
+_dt._whole_box.setChecked(True)
+_dt._edit_all_box.setChecked(True)
+_settle(0.5)
+_bar = _dt._filter_bars[_dt._blocks_table]
+_bar.set_shown(True)
+_bar._editors[0].setText("Converter*")
+_bar.apply()
+_settle(0.6)
+_dt.grab().save(os.path.join(IMG, "windfarm4-data-tables.png"), "PNG")
+print("shot windfarm4-data-tables")
+_bar.clear()
+_bar.set_shown(False)
+_dt._edit_all_box.setChecked(False)
+_dt._whole_box.setChecked(False)
+w._results_dock.raise_()
+w._give_canvas_room(force=True)
+_settle(0.3)
+descend("T01")
+v = w._diagram_dock.view
+_gb = next(bid for bid in v.blocks if v.blocks[bid].name == "Gearbox_01")
+v.scene().clearSelection()
+v._block_items[_gb].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Failure" in _tabs.tabText(i)))
+_settle(0.5)
+_inspector_crop("windfarm4-gearbox", ["Failure Distribution"])
+v.scene().clearSelection()
+v.go_home()
+app.processEvents()
+from raptor.gui.ui.rates_dialog import RatesDialog  # noqa: E402
+_rates = RatesDialog(w, w._rbd, w._mark_dirty, view=v)
+_rates.resize(640, 400)
+_rates.show()
+_rates.listw.setCurrentRow(next(i for i in range(_rates.listw.count())
+                                if _rates.listw.item(i).text()
+                                == "Gearbox_scale"))
+_settle(0.8)
+_rates.grab().save(os.path.join(IMG, "windfarm4-rates.png"), "PNG")
+print("shot windfarm4-rates")
+_rates.close()
 w._give_canvas_room(force=True)
 
 if CHECK:
