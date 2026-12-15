@@ -8669,16 +8669,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
 緑 = 完全稼働 · 黄 = 劣化 · 赤 = 完全ダウン</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>現在のフェーズとフェーズ数（ライブ）</translation>
     </message>
     <message>
-      <source>Current phase name</source>
-      <translation>現在のフェーズ名</translation>
+      <source>Active phase</source>
+      <translation>アクティブなフェーズ</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>現在のフェーズがミッションか（時間がミッション統計に算入される）、非ミッションか</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>

@@ -8667,16 +8667,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
 绿色 = 完全正常 · 黄色 = 降级 · 红色 = 完全停机</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>本次运行完成的阶段周期数（CycleSim 终止条件）</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>当前阶段及阶段计数（实时）</translation>
     </message>
     <message>
-      <source>Current phase name</source>
-      <translation>当前阶段名称</translation>
+      <source>Active phase</source>
+      <translation>活动阶段</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>当前阶段是否为任务阶段（时间计入任务统计）或非任务阶段</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>本次运行完成的阶段周期数（CycleSim 终止条件）</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>

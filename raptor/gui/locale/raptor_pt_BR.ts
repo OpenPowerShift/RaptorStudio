@@ -8669,16 +8669,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
 Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente inativo</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>Ciclos de fase concluídos nesta execução (condição de término CycleSim)</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>Fase atual e contagem de fases (ao vivo)</translation>
     </message>
     <message>
-      <source>Current phase name</source>
-      <translation>Nome da fase atual</translation>
+      <source>Active phase</source>
+      <translation>Fase ativa</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>Se a fase atual é uma missão (o tempo conta para as estatísticas de missão) ou não é missão</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>Ciclos de fase concluídos nesta execução (condição de término CycleSim)</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>
