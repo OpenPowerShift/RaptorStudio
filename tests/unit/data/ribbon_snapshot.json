@@ -1251,7 +1251,7 @@
     "Ctrl+,"
    ],
    "text": "Preferences\u2026",
-   "tooltip": "Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options (Ctrl+,)"
+   "tooltip": "Preferences: defaults for new models, working habits, advanced and developer options (Ctrl+,)"
   },
   "_preview_awb_action": {
    "checkable": false,

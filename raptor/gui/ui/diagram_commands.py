@@ -1242,6 +1242,54 @@ class IdCellCmd(_ViewCmd):
     def undo(self):
         self._set(self.old)
 
+class ModelDisplayCmd(_ViewCmd):
+    """Undoable model-level display unit/currency change (Project Settings)."""
+
+    needs_rule_check = False
+
+    def __init__(self, view, win,
+                 old: tuple[str, str | None],
+                 new: tuple[str, str | None]):
+        super().__init__(view, "Display settings")
+        self._win = win
+        self.old = old
+        self.new = new
+
+    def _go_to_own_level(self) -> None:
+        return          # model-wide, not tied to the level on screen
+
+    def _apply(self, values: tuple[str, str | None]) -> None:
+        win = self._win
+        currency, display_unit = values
+        rbd = getattr(win, "_rbd", None)
+        if rbd is None:
+            return
+        old_currency = getattr(rbd, "currency", "$")
+        rbd.currency = currency
+        rbd.display_unit = display_unit
+        win._inspector.set_display_unit(display_unit)
+        win._data_tables.set_display_unit(display_unit)
+        win._sync_run_panel_units()
+        win._update_readiness()
+        if hasattr(win, "_units_chip"):
+            from raptor.gui import i18n as _i18n
+            shown = display_unit or win._current_units()
+            shown = _i18n.translate_unit(shown) if shown else ""
+            win._units_chip.setText(
+                f" {_i18n.tr('units: %1').replace('%1', shown)} "
+                if shown else "")
+        win._apply_currency(changed=currency != old_currency)
+        win._refresh_inspector()
+
+    def redo(self) -> None:
+        self._apply(self.new)
+        self._done()
+
+    def undo(self) -> None:
+        self._apply(self.old)
+        self._done()
+
+
 class RowCellCmd(_ViewCmd):
     """Single-cell edit in a POSITION-addressed row (SYSTEM_DATA's single
     settings row has no key column)."""

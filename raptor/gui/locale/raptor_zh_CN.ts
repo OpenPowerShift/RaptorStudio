@@ -1310,8 +1310,8 @@
       <translation>首选项…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>首选项：新模型默认值、工作习惯、此模型的显示单位、高级和开发者选项</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>首选项：新模型默认值、工作习惯、高级和开发者选项</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -3233,6 +3233,10 @@
       <translation>文本标注 — 双击可编辑，拖动角部可调整大小</translation>
     </message>
     <message>
+      <source>units: %1</source>
+      <translation>单位：%1</translation>
+    </message>
+    <message>
       <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
       <translation>已链接 — 在故障影响视图中，此事件会跟随其主事件的状态（白色菱形）。</translation>
     </message>
@@ -3709,30 +3713,6 @@
       <translation>工作方式</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>选择要转换到的单位，或输入任意单位名称以仅重新标注而不转换</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>显示单位：</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>选取符号或代码，或输入你自己的</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>货币：</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>这些设置保存在模型文件 (.rbds) 中，而不是应用程序设置中——它们随模型一起移动，并且按模型独立保存。</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>此模型</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>新建模型最初使用的时间单位</translation>
     </message>
@@ -3741,8 +3721,8 @@
       <translation>新模型的时间单位：</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“此模型 ▸ 显示单位”或模型自身的项目设置。</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“项目设置 ▸ 显示单位”。</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -3871,6 +3851,30 @@
     <message>
       <source>Time units:</source>
       <translation>时间单位：</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>显示单位</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>选择要转换到的单位，或输入任意单位名称以仅重新标注而不转换</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>显示单位：</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>货币</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>选取符号或代码，或输入你自己的</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>货币：</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -4143,10 +4147,6 @@
     <message>
       <source>Preferences saved</source>
       <translation>首选项已保存</translation>
-    </message>
-    <message>
-      <source>units: %1</source>
-      <translation>单位：%1</translation>
     </message>
     <message>
       <source>Differences</source>
@@ -6313,6 +6313,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>All sources</source>
       <translation>所有来源</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>此模型</translation>
     </message>
     <message>
       <source>library file</source>

@@ -1310,8 +1310,8 @@
       <translation>環境設定…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>環境設定：新しいモデルの既定値、作業習慣、このモデルの表示単位、詳細および開発者オプション</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -3233,6 +3233,10 @@
       <translation>テキスト注釈 — ダブルクリックで編集、コーナーをドラッグしてサイズ変更します</translation>
     </message>
     <message>
+      <source>units: %1</source>
+      <translation>単位：%1</translation>
+    </message>
+    <message>
       <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
       <translation>リンク済み — このイベントは故障影響ビューでマスターの状態に従います（白いひし形）。</translation>
     </message>
@@ -3709,30 +3713,6 @@
       <translation>動作</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>表示単位：</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>通貨：</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>これらの設定はアプリケーション設定ではなく、モデルファイル（.rbds）に保存されます — 設定はモデルとともに移動し、モデルごとに保持されます。</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>このモデル</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>新しく作成したモデルが最初に使用する時間単位</translation>
     </message>
@@ -3741,8 +3721,8 @@
       <translation>新しいモデルの時間単位：</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、「このモデル」▸ 表示単位、またはモデル自体のプロジェクト設定を使用してください。</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、プロジェクト設定 ▸ 表示単位を使用してください。</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -3871,6 +3851,30 @@
     <message>
       <source>Time units:</source>
       <translation>時間単位：</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>表示単位</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>表示単位：</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>通貨</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>通貨：</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -4143,10 +4147,6 @@
     <message>
       <source>Preferences saved</source>
       <translation>環境設定を保存しました</translation>
-    </message>
-    <message>
-      <source>units: %1</source>
-      <translation>単位：%1</translation>
     </message>
     <message>
       <source>Differences</source>
@@ -6313,6 +6313,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>All sources</source>
       <translation>すべてのソース</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>このモデル</translation>
     </message>
     <message>
       <source>library file</source>

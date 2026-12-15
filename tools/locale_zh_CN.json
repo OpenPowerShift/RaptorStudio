@@ -3413,5 +3413,9 @@
   "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "全速继续，直到“故障时暂停”中所选的块进入 Repairing（或运行结束）",
   "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话",
   "Stopping Continue — pausing before close…": "正在停止“继续” — 关闭前暂停…",
-  "Continue discarded — the model changed": "“继续”已丢弃 — 模型已更改"
+  "Continue discarded — the model changed": "“继续”已丢弃 — 模型已更改",
+  "Display unit": "显示单位",
+  "Currency": "货币",
+  "The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.": "新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“项目设置 ▸ 显示单位”。",
+  "Preferences: defaults for new models, working habits, advanced and developer options": "首选项：新模型默认值、工作习惯、高级和开发者选项"
 }

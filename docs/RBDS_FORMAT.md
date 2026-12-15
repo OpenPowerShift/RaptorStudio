@@ -832,7 +832,7 @@ boxes in the Run panel, the Inspector and the pool dialogs, the Data Tables
 money columns ("Initial cost (€)"), the Results Cost page, the canvas Cost
 and Spares overlays, the optimisers, Recommend and Compare. Values are
 `"$"`, `"€"`, `"AUD"` and so on, at most 8 characters, set in
-**Preferences ▸ This model**.
+**Model ▸ Project Settings**.
 
 ```json
 "currency": "€"

@@ -3397,5 +3397,9 @@
   "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します",
   "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します",
   "Stopping Continue — pausing before close…": "続行を停止しています — 閉じる前に一時停止します…",
-  "Continue discarded — the model changed": "続行を破棄しました — モデルが変更されました"
+  "Continue discarded — the model changed": "続行を破棄しました — モデルが変更されました",
+  "Display unit": "表示単位",
+  "Currency": "通貨",
+  "The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.": "新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、プロジェクト設定 ▸ 表示単位を使用してください。",
+  "Preferences: defaults for new models, working habits, advanced and developer options": "環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション"
 }

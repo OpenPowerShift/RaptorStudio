@@ -3670,5 +3670,9 @@
   "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "Continuar em velocidade máxima até o bloco escolhido em Pausar ao falhar entrar em Repairing (ou até a execução terminar)",
   "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual",
   "Stopping Continue — pausing before close…": "Parando Continuar — pausando antes de fechar…",
-  "Continue discarded — the model changed": "Continuar descartado — o modelo foi alterado"
+  "Continue discarded — the model changed": "Continuar descartado — o modelo foi alterado",
+  "Display unit": "Unidade de exibição",
+  "Currency": "Moeda",
+  "The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.": "A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use as Configurações do projeto ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.",
+  "Preferences: defaults for new models, working habits, advanced and developer options": "Preferências: padrões para novos modelos, hábitos de trabalho, opções avançadas e de desenvolvedor"
 }

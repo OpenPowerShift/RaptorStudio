@@ -87,34 +87,32 @@ def test_an_unchanged_palette_is_still_the_default(qapp, monkeypatch):
     assert settings.get("appearance/chart_palette") == palette.DEFAULT
 
 
-def test_the_currency_is_a_model_setting(qapp, monkeypatch):
-    from raptor.gui.ui.dialogs import _SectionPages
-    grabbed = {}
+def test_the_currency_is_a_project_setting(qapp, monkeypatch):
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui.dialogs import show_system_config
+    from raptor.gui.ui.main_window import MainWindow
+    w = MainWindow()
+    w._load_into_app(load_rbd(os.path.join(
+        REPO, "tests", "golden", "TwoBlockRedundancy", "input.rbd")), "x")
 
     def mutate(dlg):
-        tabs = dlg.findChild(_SectionPages)
-        names = [tabs.tabText(i) for i in range(tabs.count())]
-        page = tabs.widget(names.index("This model"))
-        combo = next(c for c in page.findChildren(QComboBox)
-                     if c.lineEdit() is not None and c.lineEdit().accessibleName() == "Currency")
+        combo = next(c for c in dlg.findChildren(QComboBox)
+                     if c.accessibleName() == "Currency")
         assert combo.currentText() == "$"
         combo.setCurrentText("€")
-        page.resize(700, page.sizeHint().height())
-        grabbed["image"] = page.grab()
-    w = _open_prefs(qapp, monkeypatch, mutate)
+        return QDialog.Accepted
+    monkeypatch.setattr(QDialog, "exec", lambda self: (QApplication.processEvents(),
+                                                       mutate(self))[1])
+    show_system_config(w)
     assert w._rbd.currency == "€"
     assert w._dirty            # a model setting: the file needs saving
-    out = os.environ.get("RAPTOR_PREFS_GRAB")
-    if out:
-        grabbed["image"].save(out)
-    w._dirty = False           # no save prompt on close
+    w._dirty = False
     w.close()
 
 
-def test_with_no_model_currency_and_its_reset_are_unavailable(qapp, monkeypatch):
-    """G16: Currency (and its Reset) with no model open do nothing, so
-    they are disabled and say why, like Display unit."""
-    from PySide6.QtWidgets import QLabel, QPushButton
+def test_preferences_has_no_model_section_and_project_settings_has_both(qapp,
+                                                                       monkeypatch):
+    from PySide6.QtWidgets import QLabel
     from raptor.gui.ui.dialogs import _SectionPages
     from raptor.gui.ui.main_window import MainWindow
     seen = {}
@@ -123,20 +121,26 @@ def test_with_no_model_currency_and_its_reset_are_unavailable(qapp, monkeypatch)
         QApplication.processEvents()
         tabs = self.findChild(_SectionPages)
         names = [tabs.tabText(i) for i in range(tabs.count())]
-        page = tabs.widget(names.index("This model"))
-        combo = next(c for c in page.findChildren(QComboBox)
-                     if c.lineEdit() is not None
-                     and c.lineEdit().accessibleName() == "Currency")
-        seen["enabled"] = combo.isEnabled()
-        seen["resets"] = [b.isEnabled() for b in page.findChildren(QPushButton)
-                          if b.text() == "Reset"]
-        seen["notes"] = sum("No model is open, so this is unavailable" in lbl.text()
-                            for lbl in page.findChildren(QLabel))
+        seen["names"] = names
+        seen["labels"] = [lbl.text() for lbl in self.findChildren(QLabel)]
         return QDialog.Rejected
     monkeypatch.setattr(QDialog, "exec", fake_exec)
     w = MainWindow()
     w._show_preferences()
-    assert seen["enabled"] is False
-    assert seen["resets"] and not any(seen["resets"])
-    assert seen["notes"] == 2
+    assert "This model" not in seen["names"]
+    assert not any("Currency:" == lbl for lbl in seen["labels"])
+
+    w._new_file()
+    seen.clear()
+
+    def fake_settings_exec(self):
+        QApplication.processEvents()
+        seen["combos"] = [c.accessibleName() for c in self.findChildren(QComboBox)]
+        return QDialog.Rejected
+    from raptor.gui.ui.dialogs import show_system_config
+    monkeypatch.setattr(QDialog, "exec", fake_settings_exec)
+    show_system_config(w)
+    assert {"Display unit", "Currency"} <= set(seen["combos"])
+    w._dirty = False
+    w.close()
 

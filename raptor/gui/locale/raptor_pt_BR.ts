@@ -1310,8 +1310,8 @@
       <translation>Preferências…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>Preferências: padrões para novos modelos, hábitos de trabalho, unidade de exibição deste modelo, opções avançadas e de desenvolvedor</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>Preferências: padrões para novos modelos, hábitos de trabalho, opções avançadas e de desenvolvedor</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -3233,6 +3233,10 @@
       <translation>Anotação de texto — clique duas vezes para editar, arraste o canto para redimensionar</translation>
     </message>
     <message>
+      <source>units: %1</source>
+      <translation>unidades: %1</translation>
+    </message>
+    <message>
       <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
       <translation>Vinculado — este evento segue o estado do seu mestre na Visualização de efeitos de falha (losango branco).</translation>
     </message>
@@ -3709,30 +3713,6 @@
       <translation>Funcionamento</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>Escolha uma unidade para converter, ou digite qualquer nome de unidade para renomear sem converter</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>Unidade de exibição:</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>Escolha um símbolo ou código, ou digite o seu</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>Moeda:</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>Estas configurações são salvas no ARQUIVO DO MODELO (.rbds), não nas configurações do aplicativo — elas viajam com o modelo e são por modelo.</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>Este modelo</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
     </message>
@@ -3741,8 +3721,8 @@
       <translation>Unidades de tempo para novos modelos:</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use as Configurações do projeto ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -3871,6 +3851,30 @@
     <message>
       <source>Time units:</source>
       <translation>Unidades de tempo:</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>Unidade de exibição</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>Escolha uma unidade para converter, ou digite qualquer nome de unidade para renomear sem converter</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>Unidade de exibição:</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>Moeda</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>Escolha um símbolo ou código, ou digite o seu</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>Moeda:</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -4143,10 +4147,6 @@
     <message>
       <source>Preferences saved</source>
       <translation>Preferências salvas</translation>
-    </message>
-    <message>
-      <source>units: %1</source>
-      <translation>unidades: %1</translation>
     </message>
     <message>
       <source>Differences</source>
@@ -6313,6 +6313,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>All sources</source>
       <translation>Todas as origens</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>Este modelo</translation>
     </message>
     <message>
       <source>library file</source>
