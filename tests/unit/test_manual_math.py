@@ -4,7 +4,6 @@ from __future__ import annotations
 import importlib.util
 import os
 import shutil
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -169,7 +168,8 @@ def test_extracted_formulas_become_images_not_raw_stem(bmp):
     out = bmp._replace_stem(text, renderer=FakeRenderer(), warnings=[])
     assert "stem:[" not in out and "[stem]" not in out
     assert "_asciimath(" not in out
-    assert 'image:formula-0001.svg[alt="binom(n, i)",role=formula]' in out
+    assert ('image:formula-0001.svg[alt="pass:[binom(n, i)]",'
+            'role=formula]') in out
     assert ('image::formula-0002.svg[alt="A_o = ('
             '&quot;Green&quot; + &quot;Yellow&quot;) / (') in out
     assert "\n\nAfter." in out
@@ -234,13 +234,13 @@ def test_generated_pdf_sources_never_keep_raw_stem_or_placeholders(
         def render(self, requests):
             names = []
             self.out_dir.mkdir(parents=True, exist_ok=True)
-            for req in requests:
+            for _req in requests:
                 self.n += 1
                 name = f"formula-{self.n:04d}.svg"
                 (self.out_dir / name).write_text(
-                    f'<svg xmlns="http://www.w3.org/2000/svg" '
-                    f'width="10pt" height="10pt" viewBox="0 0 1000 1000">'
-                    f'<path d="M0 0"/></svg>', encoding="utf-8")
+                    '<svg xmlns="http://www.w3.org/2000/svg" '
+                    'width="10pt" height="10pt" viewBox="0 0 1000 1000">'
+                    '<path d="M0 0"/></svg>', encoding="utf-8")
                 names.append(name)
             return names
 

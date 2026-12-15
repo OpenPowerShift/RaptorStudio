@@ -366,9 +366,20 @@ def _find_node() -> str | None:
     return shutil.which("node")
 
 
-def _escape_attr(text: str) -> str:
-    return (text.replace("&", "&amp;").replace('"', "&quot;")
-            .replace("\n", " ").replace("\r", " "))
+def _escape_attr(text: str, *, inline: bool = True) -> str:
+    """Escape alt text so AsciiDoc keeps the AsciiMath expression literal.
+
+    AsciiMath includes ``((...))`` (indexterm syntax), ``"`` labels and
+    ``[...]`` brackets.  Inline image attributes run AsciiDoc inline
+    substitutions, so wrap them in a pass-through; block image alt text
+    does not expand macros, so neutralise the markup sequences directly.
+    """
+    escaped = (text.replace("&", "&amp;").replace('"', "&quot;")
+               .replace("\n", " ").replace("\r", " "))
+    if inline:
+        return f"pass:[{escaped.replace(']', '\\]')}]"
+    escaped = escaped.replace("((", "( (").replace("))", ") )")
+    return escaped.replace("<<", "&lt;&lt;").replace(">>", "&gt;&gt;")
 
 
 #: A [stem] display block: [stem], ++++, expression lines, ++++.
@@ -444,11 +455,12 @@ def _replace_stem(text: str, *, renderer: FormulaRenderer | None = None,
         req = requests[token]
         name = names[token] if token < len(names) else None
         if name:
-            alt = _escape_attr(req["expr"])
-            macro = (f'image::{name}[alt="{alt}",role=formula]'
-                     if req["display"]
-                     else f'image:{name}[alt="{alt}",role=formula]')
-            out.append(macro)
+            if req["display"]:
+                alt = _escape_attr(req["expr"], inline=False)
+                out.append(f'image::{name}[alt="{alt}",role=formula]')
+            else:
+                alt = _escape_attr(req["expr"])
+                out.append(f'image:{name}[alt="{alt}",role=formula]')
         else:
             if (renderer is not None and renderer.enabled
                     and warnings is not None):
