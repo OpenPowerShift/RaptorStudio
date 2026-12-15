@@ -232,10 +232,21 @@ class StepMixin(_Base):
         if panel is not None:
             panel.reveal_paused()
 
+    def _group_for_hit(self, hit):
+        return next(
+            (g for g in getattr(self, "_breakpoint_groups", [])
+             if isinstance(g, dict) and str(g.get("id")) == hit.id), None)
+
     def _hit_detail(self, hit) -> str:
         spec = next((s for s in getattr(self, "_breakpoints_specs", [])
                      if s.id == hit.id), None)
-        return hit_label(hit, spec) if spec is not None else hit.summary
+        if spec is not None:
+            return hit_label(hit, spec)
+        group = self._group_for_hit(hit)
+        if group is not None:
+            title = str(group.get("name") or "").strip() or tr("Group")
+            return f"{title}: {hit.summary}"
+        return hit.summary
 
     def _hit_label_with_name(self, hit) -> str:
         detail = self._hit_detail(hit)
@@ -853,7 +864,7 @@ class StepMixin(_Base):
             self._breakpoints_panel.clear_stop()
         self._sync_breakpoints_panel()
         self._statusbar.showMessage(
-            tr("Debug run — run {run} of {runs} (select Stop to pause)"
+            tr("Debug run — run {run} of {runs} (select Pause to pause)"
                ).format(run=session.run_index + 1, runs=session.num_runs))
         outside = []
         check_scope = getattr(self, "_breakpoints_outside_scope", None)
@@ -1040,6 +1051,7 @@ class StepMixin(_Base):
             panel = getattr(self, "_breakpoints_panel", None)
             self._step_continue_at_run_end = False
             if result.reason == "end":
+                self._refresh_live_step_view(session, pump=False)
                 breakpoints_off = bool(
                     getattr(result, "breakpoints_off", False))
                 if breakpoints_off:
@@ -1280,6 +1292,9 @@ class StepMixin(_Base):
         gate = getattr(self, "_breakpoint_validation_gate", None)
         if callable(gate) and not gate():
             return
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel.clear_stop()
         self._step_continue_at_run_end = False
         try:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)

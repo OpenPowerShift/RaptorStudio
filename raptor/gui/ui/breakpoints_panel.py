@@ -24,6 +24,7 @@ from raptor.gui.ui.element_picker import searchable
 
 
 GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 1
+OUT_OF_SCOPE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 
 
 class _BreakpointTree(QTreeWidget):
@@ -288,6 +289,8 @@ class BreakpointsPanel(QWidget):
         wh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         wh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.watch_tree.itemSelectionChanged.connect(self._sync_watch_buttons)
+        self.watch_tree.itemChanged.connect(self._on_watch_item_changed)
+        self._rendering_watch = False
         lay.addWidget(self.watch_tree, 1)
         self.watch_edit = QLineEdit()
         self.watch_edit.setPlaceholderText(
@@ -315,21 +318,54 @@ class BreakpointsPanel(QWidget):
         if not hasattr(self, "watch_tree"):
             return
         values = {expr: (text, ok) for expr, text, ok in self._watch_values}
-        self.watch_tree.clear()
-        for expr in self._watch:
-            text, ok = values.get(expr, ("—", True))
-            item = QTreeWidgetItem([expr, text])
-            item.setData(0, Qt.ItemDataRole.UserRole, expr)
-            item.setToolTip(0, expr)
-            item.setToolTip(1, text)
-            if not ok:
-                item.setForeground(1, QColor(active_colour()["stop"]))
-            self.watch_tree.addTopLevelItem(item)
+        self._rendering_watch = True
+        try:
+            self.watch_tree.clear()
+            for expr in self._watch:
+                text, ok = values.get(expr, ("—", True))
+                item = QTreeWidgetItem([expr, text])
+                item.setData(0, Qt.ItemDataRole.UserRole, expr)
+                item.setToolTip(0, expr)
+                item.setToolTip(1, text)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+                if not ok:
+                    item.setForeground(1, QColor(active_colour()["stop"]))
+                self.watch_tree.addTopLevelItem(item)
+        finally:
+            self._rendering_watch = False
         self._sync_watch_buttons()
 
     def update_watch_values(self, values: list[tuple[str, str, bool]]) -> None:
         self._watch_values = list(values or [])
         self._render_watch()
+
+    def _on_watch_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
+        if self._rendering_watch or item is None or column != 0:
+            return
+        if getattr(self, "_read_only", False):
+            self._render_watch()
+            return
+        old = str(item.data(0, Qt.ItemDataRole.UserRole) or "")
+        new = item.text(0).strip()
+        if not new:
+            self.watch_note.setText(
+                tr("A watch expression cannot be empty."))
+            self.watch_note.setVisible(True)
+            self._render_watch()
+            return
+        if new == old:
+            return
+        if new in self._watch and new != old:
+            self.watch_note.setText(
+                tr("That expression is already in the watch list."))
+            self.watch_note.setVisible(True)
+            self._render_watch()
+            return
+        if old in self._watch:
+            self._watch[self._watch.index(old)] = new
+        item.setData(0, Qt.ItemDataRole.UserRole, new)
+        item.setToolTip(0, new)
+        self.watch_changed.emit(list(self._watch))
 
     def _sync_watch_buttons(self) -> None:
         if not hasattr(self, "watch_add_button"):
@@ -349,6 +385,18 @@ class BreakpointsPanel(QWidget):
                 "time or block(\"Pump_A\").state).")
             self.watch_note.setVisible(True)
             self.watch_edit.setFocus()
+            return
+        if expr in self._watch:
+            self.watch_note.setText(
+                tr("That expression is already in the watch list."))
+            self.watch_note.setVisible(True)
+            self.watch_edit.selectAll()
+            self.watch_edit.setFocus()
+            for i in range(self.watch_tree.topLevelItemCount()):
+                item = self.watch_tree.topLevelItem(i)
+                if item is not None and item.text(0) == expr:
+                    self.watch_tree.setCurrentItem(item)
+                    break
             return
         self.watch_note.setText(
             "Values update when the simulation pauses. Invalid expressions "
@@ -548,9 +596,27 @@ class BreakpointsPanel(QWidget):
             "Continue needs at least one enabled, valid breakpoint")
 
     # -- stop report / paused highlight --------------------------------
+    def _sync_stop_note_height(self) -> None:
+        if not hasattr(self, "stop_note"):
+            return
+        if self.stop_note.isHidden() or not self.stop_note.text():
+            self.stop_note.setMinimumHeight(0)
+            return
+        width = max(60, self.width() - 2 * SPACING["sm"])
+        needed = self.stop_note.heightForWidth(width)
+        metric = self.stop_note.fontMetrics().boundingRect(
+            0, 0, width, 10_000, Qt.TextFlag.TextWordWrap,
+            self.stop_note.text()).height() + 4
+        self.stop_note.setMinimumHeight(max(0, needed, metric))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._sync_stop_note_height()
+
     def show_stop(self, text: str, *, matched_ids: Any = ()) -> None:
         self.stop_note.setText(text)
         self.stop_note.setVisible(bool(text))
+        self._sync_stop_note_height()
         self._paused_ids = set(matched_ids or ())
         if self._paused_ids:
             self.tree.clearSelection()
@@ -562,6 +628,7 @@ class BreakpointsPanel(QWidget):
             item = self.tree.topLevelItem(i)
             if item is not None and item.text(1).startswith("⏸ "):
                 item.setText(1, item.text(1)[2:])
+        self._paused_ids = set()
         self.show_stop("")
 
     def reveal_paused(self) -> None:
@@ -615,6 +682,8 @@ class BreakpointsPanel(QWidget):
                              if s.id == item.data(
                                  0, Qt.ItemDataRole.UserRole)), None)
                 error = validate_spec(spec) if spec is not None else None
+                out_of_scope = bool(
+                    item.data(0, OUT_OF_SCOPE_ROLE))
                 for column in range(3):
                     if paused:
                         item.setForeground(column, QBrush(colour))
@@ -625,6 +694,9 @@ class BreakpointsPanel(QWidget):
                         if column == 1 and error:
                             item.setForeground(
                                 column, QBrush(active_colour()["stop"]))
+                        elif column == 1 and out_of_scope:
+                            item.setForeground(
+                                column, QBrush(active_colour()["muted"]))
                         else:
                             item.setData(
                                 column,
@@ -733,10 +805,9 @@ class BreakpointsPanel(QWidget):
                 header.setSectionResizeMode(
                     2, QHeaderView.ResizeMode.Fixed)
                 self.tree.setColumnWidth(
-                    0, max(px(64), header.sectionSizeHint(0)))
+                    0, max(px(38), min(px(54), header.sectionSizeHint(0))))
                 self.tree.setColumnWidth(
-                    2, min(px(140),
-                           max(px(116), header.sectionSizeHint(2))))
+                    2, max(px(76), min(px(96), header.sectionSizeHint(2))))
             width = max(
                 px(100), self.tree.viewport().width()
                 - self.tree.columnWidth(0) - self.tree.columnWidth(2) - 8)
@@ -769,19 +840,20 @@ class BreakpointsPanel(QWidget):
                 self.tree.addTopLevelItem(gitem)
                 if gid == selected:
                     chosen = gitem
+            group_titles = {
+                str(g.get("id")): (str(g.get("name") or "").strip()
+                                   or tr("Group"))
+                for g in self._groups if isinstance(g, dict)}
             for spec in self._specs:
                 rt = self._runtime.get(spec.id, BreakpointRuntime())
                 name, text = self._row_text(spec)
+                group_title = group_titles.get(str(spec.group_id or ""))
+                if group_title:
+                    text = f"↳ {text}"
                 is_log = getattr(spec, "action", "pause") == "log"
                 count_text = (f"{rt.logged} / {rt.matched}" if is_log
                               else f"{rt.paused} / {rt.matched}")
                 item = QTreeWidgetItem(["", text, count_text])
-                needed = self.tree.fontMetrics().boundingRect(
-                    0, 0, width, 10_000,
-                    Qt.TextFlag.TextWordWrap, text).height() + px(8)
-                hint = QSize(0, max(px(36), needed))
-                item.setSizeHint(0, hint)
-                item.setSizeHint(1, hint)
                 item.setData(0, Qt.ItemDataRole.UserRole, spec.id)
                 state = (tr("enabled") if spec.enabled else tr("disabled"))
                 if is_log:
@@ -804,18 +876,33 @@ class BreakpointsPanel(QWidget):
                 item.setToolTip(1, text)
                 error = validate_spec(spec)
                 allowed_here = self._in_scope.get(spec.id, True)
+                display_text = text
                 if error:
-                    item.setText(1, f"⚠ {name}\n{tr(error)}")
-                    item.setToolTip(1, f"{text}\n{error}")
+                    display_text = f"⚠ {name}\n{tr(error)}"
+                    if group_title:
+                        display_text = f"↳ {display_text}"
+                    item.setText(1, display_text)
+                    item.setToolTip(
+                        1, f"{text}\n{group_title + ': ' if group_title else ''}{error}")
                     item.setForeground(
                         1, QColor(active_colour()["stop"]))
                 elif not allowed_here and scope is not None \
                         and scope.mode not in ("", "all"):
-                    item.setText(1, f"{text}\n{tr('Outside scope')}")
+                    display_text = f"{text}\n{tr('Outside scope')}"
+                    item.setText(1, display_text)
                     item.setToolTip(
                         1, f"{text}\nOutside the current stop scope")
                     item.setForeground(
                         1, QColor(active_colour()["muted"]))
+                    item.setData(0, OUT_OF_SCOPE_ROLE, True)
+                else:
+                    item.setText(1, display_text)
+                needed = self.tree.fontMetrics().boundingRect(
+                    0, 0, width, 10_000,
+                    Qt.TextFlag.TextWordWrap, display_text).height() + px(8)
+                hint = QSize(0, max(px(36), needed))
+                item.setSizeHint(0, hint)
+                item.setSizeHint(1, hint)
                 self.tree.addTopLevelItem(item)
                 if spec.id == selected:
                     chosen = item

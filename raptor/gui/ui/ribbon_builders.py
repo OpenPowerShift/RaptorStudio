@@ -385,7 +385,7 @@ class RibbonBuilders(_Base):
             "Continue with limits…", self)
         self._step_continue_limits_action.setToolTip(
             "Continue until a breakpoint, a scheduler-entry/time limit, the "
-            "run end or Stop")
+            "run end or Pause")
         self._step_continue_limits_action.triggered.connect(
             self._on_step_continue_limits)
         self._step_continue_limits_action.setEnabled(False)
@@ -405,6 +405,10 @@ class RibbonBuilders(_Base):
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
         self._step_menu.addAction(self._run_to_action)
+        jump = getattr(self, "_jump_action", None)
+        if jump is not None:
+            # Also reachable from the Debug tab, not only Simulate.
+            self._step_menu.addAction(jump)
         self._step_menu.addSeparator()
         self._step_menu.addAction(self._step_continue_all_action)
         self._step_menu.addAction(self._step_continue_limits_action)

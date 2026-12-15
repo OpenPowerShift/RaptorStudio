@@ -275,7 +275,8 @@ class BreakpointMixin(_Base):
             except (TypeError, ValueError, OverflowError):
                 gerr = "group policy contains an invalid number"
             if gerr:
-                problems.append((members[0], gerr))
+                for member in members:
+                    problems.append((member, gerr))
         return problems
 
     def _debug_validation_gate(self, action_label: str = "run") -> bool:
@@ -1144,6 +1145,8 @@ class BreakpointMixin(_Base):
             gid = str(group.get("id"))
             group = next((g for g in self._breakpoint_groups
                           if g.get("id") == gid), group)
+        before = dict(group)
+        before_members = set(self._group_member_ids(gid))
         group.update({
             "name": data["name"],
             "enabled": data["enabled"],
@@ -1168,8 +1171,17 @@ class BreakpointMixin(_Base):
             elif spec.group_id == gid:
                 spec.group_id = ""
                 affected.append(spec.id)
-        self._breakpoint_runtime.pop(gid, None)
-        self._reset_breakpoint_edges(affected)
+        # Editing a group's name (or enabling it) must not wipe its
+        # matched/paused counters. Only policy or membership changes reset
+        # the edge state; counters persist as they do for individual rules.
+        policy_changed = any(
+            group.get(k) != before.get(k)
+            for k in ("match", "fire_on", "timing", "run_from", "run_to",
+                      "ignore_first", "every_n")) \
+            or chosen != before_members
+        if policy_changed:
+            self._reset_breakpoint_edge(gid)
+            self._reset_breakpoint_edges(affected)
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()
@@ -1523,8 +1535,8 @@ class BreakpointMixin(_Base):
         import json
         from pathlib import Path
         if path is None:
-            from PySide6.QtWidgets import QFileDialog
-            path, _ = QFileDialog.getSaveFileName(
+            from raptor.gui.ui import filedialogs
+            path, _ = filedialogs.getSaveFileName(
                 self, "Export breakpoints", "breakpoints.json",
                 "Debug rules JSON (*.json)")
             if not path:
@@ -1553,8 +1565,9 @@ class BreakpointMixin(_Base):
             return
         import json
         from pathlib import Path
-        from PySide6.QtWidgets import QFileDialog, QMessageBox
-        path, _ = QFileDialog.getOpenFileName(
+        from PySide6.QtWidgets import QMessageBox
+        from raptor.gui.ui import filedialogs
+        path, _ = filedialogs.getOpenFileName(
             self, "Import breakpoints", "", "Debug rules JSON (*.json)")
         if not path:
             return
@@ -1600,7 +1613,7 @@ class BreakpointMixin(_Base):
         elif clicked is merge_btn:
             self._apply_debug_import(raw, "merge")
 
-    def _apply_debug_import(self, raw: Any, mode: str = "replace"  # noqa: C901
+    def _apply_debug_import(self, raw: Any, mode: str = "replace"  # noqa: C901, PLR0912, PLR0915
                             ) -> int:
         """Apply parsed debug JSON; returns the number of added specs."""
         if self._breakpoints_locked() or not isinstance(raw, dict) or \
@@ -1634,12 +1647,31 @@ class BreakpointMixin(_Base):
                 if w not in self._watch_expressions:
                     self._watch_expressions.append(w)
             group_ids = {str(g.get("id")) for g in self._breakpoint_groups}
+            remapped: dict[str, str] = {}
             for g in doc.groups:
                 gid = str(g.get("id") or "")
-                if gid and gid not in group_ids:
+                if not gid:
+                    continue
+                new_gid = gid
+                if gid in group_ids:
+                    new_gid = uuid4().hex
+                    remapped[gid] = new_gid
+                group_ids.add(new_gid)
+                if new_gid == gid:
                     self._breakpoint_groups.append(g)
-                    group_ids.add(gid)
+                else:
+                    clone = dict(g)
+                    clone["id"] = new_gid
+                    self._breakpoint_groups.append(clone)
+            if remapped:
+                for spec in new_specs:
+                    if spec.group_id in remapped:
+                        spec.group_id = remapped[spec.group_id]
         self._breakpoint_runtime.clear()
+        if getattr(self, "_step_session", None) is None:
+            panel = getattr(self, "_breakpoints_panel", None)
+            if panel is not None:
+                panel.clear_stop()
         self._persist_breakpoints()
         self._sync_breakpoints_panel()
         self._refresh_commands()

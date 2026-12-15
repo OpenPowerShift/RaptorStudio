@@ -1759,7 +1759,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Continue with limits\u2026",
-   "tooltip": "Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop.\n\nUnavailable: open or create a model first."
+   "tooltip": "Continue until a breakpoint, a scheduler-entry/time limit, the run end or Pause.\n\nUnavailable: open or create a model first."
   },
   "_step_finish_action": {
    "checkable": false,

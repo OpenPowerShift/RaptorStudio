@@ -1562,15 +1562,15 @@
     </message>
     <message>
       <source>A time limit applies to this run only</source>
-      <translation>A time limit applies to this run only</translation>
+      <translation>Um limite de tempo se aplica somente a esta execução</translation>
     </message>
     <message>
       <source>This is the last configured run; there is no next run</source>
-      <translation>This is the last configured run; there is no next run</translation>
+      <translation>Esta é a última execução configurada; não há próxima execução</translation>
     </message>
     <message>
       <source>Crosses one run boundary: time limits restart in the next run and the advance stops at its end unless a breakpoint or limit stops earlier</source>
-      <translation>Crosses one run boundary: time limits restart in the next run and the advance stops at its end unless a breakpoint or limit stops earlier</translation>
+      <translation>Cruza um limite de execução: os limites de tempo reiniciam na próxima execução e o avanço para no fim dela, a menos que um ponto de interrupção ou limite pare antes</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -2486,7 +2486,7 @@
     </message>
     <message>
       <source>Preview this condition at the current paused position</source>
-      <translation>Preview this condition at the current paused position</translation>
+      <translation>Pré-visualizar esta condição na posição pausada atual</translation>
     </message>
     <message>
       <source>Open Expression help (F1 does the same)</source>
@@ -2506,23 +2506,27 @@
     </message>
     <message>
       <source>Pump_A entered {block("Pump_A").state} at t={time}</source>
-      <translation>Pump_A entered {block("Pump_A").state} at t={time}</translation>
+      <translation>Pump_A entrou em {block("Pump_A").state} em t={time}</translation>
     </message>
     <message>
       <source>Log message</source>
       <translation>Mensagem de log</translation>
     </message>
     <message>
+      <source>Log message validation</source>
+      <translation>Validação da mensagem de log</translation>
+    </message>
+    <message>
       <source>When it becomes true (rising edge)</source>
-      <translation>When it becomes true (rising edge)</translation>
+      <translation>Quando se torna verdadeiro (borda de subida)</translation>
     </message>
     <message>
       <source>Every entry while it stays true</source>
-      <translation>Every entry while it stays true</translation>
+      <translation>A cada entrada enquanto permanecer verdadeiro</translation>
     </message>
     <message>
       <source>Breakpoint trigger</source>
-      <translation>Breakpoint trigger</translation>
+      <translation>Gatilho do ponto de interrupção</translation>
     </message>
     <message>
       <source>All runs</source>
@@ -2546,51 +2550,51 @@
     </message>
     <message>
       <source>Breakpoint run scope</source>
-      <translation>Breakpoint run scope</translation>
+      <translation>Escopo de execução do ponto de interrupção</translation>
     </message>
     <message>
       <source>Run scope from</source>
-      <translation>Run scope from</translation>
+      <translation>Escopo de execução de</translation>
     </message>
     <message>
       <source>Run scope to</source>
-      <translation>Run scope to</translation>
+      <translation>Escopo de execução até</translation>
     </message>
     <message>
       <source>Skip the first N matches; later matches are still eligible</source>
-      <translation>Skip the first N matches; later matches are still eligible</translation>
+      <translation>Pular as primeiras N correspondências; as seguintes ainda são elegíveis</translation>
     </message>
     <message>
       <source>Ignore first matches</source>
-      <translation>Ignore first matches</translation>
+      <translation>Ignorar primeiras correspondências</translation>
     </message>
     <message>
       <source>Then act on every</source>
-      <translation>Then act on every</translation>
+      <translation>Então agir a cada</translation>
     </message>
     <message>
       <source>Every Nth match</source>
-      <translation>Every Nth match</translation>
+      <translation>A cada N-ésima correspondência</translation>
     </message>
     <message>
       <source>match after that (1 = every match)</source>
-      <translation>match after that (1 = every match)</translation>
+      <translation>correspondência depois disso (1 = toda correspondência)</translation>
     </message>
     <message>
       <source>After every scheduler entry</source>
-      <translation>After every scheduler entry</translation>
+      <translation>Após cada entrada do agendador</translation>
     </message>
     <message>
       <source>End of each time instant</source>
-      <translation>End of each time instant</translation>
+      <translation>Fim de cada instante de tempo</translation>
     </message>
     <message>
       <source>Breakpoint check timing</source>
-      <translation>Breakpoint check timing</translation>
+      <translation>Verificação do ponto de interrupção</translation>
     </message>
     <message>
       <source>Condition preset</source>
-      <translation>Condition preset</translation>
+      <translation>Predefinição de condição</translation>
     </message>
     <message>
       <source>Preset:</source>
@@ -2622,15 +2626,15 @@
     </message>
     <message>
       <source>System colour</source>
-      <translation>System colour</translation>
+      <translation>Cor do sistema</translation>
     </message>
     <message>
       <source>System is:</source>
-      <translation>System is:</translation>
+      <translation>O sistema está:</translation>
     </message>
     <message>
       <source>Time target</source>
-      <translation>Time target</translation>
+      <translation>Alvo de tempo</translation>
     </message>
     <message>
       <source>Time reaches:</source>
@@ -2638,7 +2642,7 @@
     </message>
     <message>
       <source>Run number</source>
-      <translation>Run number</translation>
+      <translation>Número da execução</translation>
     </message>
     <message>
       <source>Run starts:</source>
@@ -2646,7 +2650,7 @@
     </message>
     <message>
       <source>Resource pool</source>
-      <translation>Resource pool</translation>
+      <translation>Pool de recursos</translation>
     </message>
     <message>
       <source>Resource:</source>
@@ -2658,11 +2662,11 @@
     </message>
     <message>
       <source>Stock</source>
-      <translation>Stock</translation>
+      <translation>Estoque</translation>
     </message>
     <message>
       <source>On order</source>
-      <translation>On order</translation>
+      <translation>Em pedido</translation>
     </message>
     <message>
       <source>Spare pool:</source>
@@ -2674,7 +2678,7 @@
     </message>
     <message>
       <source>Current phase is:</source>
-      <translation>Current phase is:</translation>
+      <translation>A fase atual é:</translation>
     </message>
     <message>
       <source>Hierarchy</source>
@@ -2682,11 +2686,11 @@
     </message>
     <message>
       <source>Hierarchy failed count:</source>
-      <translation>Hierarchy failed count:</translation>
+      <translation>Contagem de falhas da hierarquia:</translation>
     </message>
     <message>
       <source>Hierarchy active state:</source>
-      <translation>Hierarchy active state:</translation>
+      <translation>Estado ativo da hierarquia:</translation>
     </message>
     <message>
       <source>Capacity:</source>
@@ -2697,8 +2701,8 @@
       <translation>Inserir referência…</translation>
     </message>
     <message>
-      <source>Pick a block, node, event, hierarchy, link, resource or spare pool</source>
-      <translation>Pick a block, node, event, hierarchy, link, resource or spare pool</translation>
+      <source>Pick a block, node, event, hierarchy, link, resource, spare pool or phase</source>
+      <translation>Escolha um bloco, nó, evento, hierarquia, enlace, recurso, pool de reservas ou fase</translation>
     </message>
     <message>
       <source>Builder</source>
@@ -2710,7 +2714,7 @@
     </message>
     <message>
       <source>Show choices at the caret (also press ? in the editor)</source>
-      <translation>Show choices at the caret (also press ? in the editor)</translation>
+      <translation>Mostrar opções no cursor (também pressione ? no editor)</translation>
     </message>
     <message>
       <source>Expression help</source>
@@ -2718,15 +2722,11 @@
     </message>
     <message>
       <source>Expression validation</source>
-      <translation>Expression validation</translation>
+      <translation>Validação da expressão</translation>
     </message>
     <message>
       <source>Add</source>
       <translation>Adicionar</translation>
-    </message>
-    <message>
-      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
-      <translation>Selecione um ou mais estados; dispara quando a condição se torna verdadeira, não enquanto permanece verdadeira.</translation>
     </message>
     <message>
       <source>Edit breakpoint</source>
@@ -2770,7 +2770,7 @@
     </message>
     <message>
       <source>Breakpoint condition mode</source>
-      <translation>Breakpoint condition mode</translation>
+      <translation>Modo da condição do ponto de interrupção</translation>
     </message>
     <message>
       <source>Condition to watch</source>
@@ -2786,55 +2786,55 @@
     </message>
     <message>
       <source>Resource field</source>
-      <translation>Resource field</translation>
+      <translation>Campo do recurso</translation>
     </message>
     <message>
       <source>Resource comparison</source>
-      <translation>Resource comparison</translation>
+      <translation>Comparação de recurso</translation>
     </message>
     <message>
       <source>Resource value</source>
-      <translation>Resource value</translation>
+      <translation>Valor do recurso</translation>
     </message>
     <message>
       <source>Spare pool field</source>
-      <translation>Spare pool field</translation>
+      <translation>Campo do pool de sobressalentes</translation>
     </message>
     <message>
       <source>Spare pool comparison</source>
-      <translation>Spare pool comparison</translation>
+      <translation>Comparação do pool de sobressalentes</translation>
     </message>
     <message>
       <source>Spare pool value</source>
-      <translation>Spare pool value</translation>
+      <translation>Valor do pool de sobressalentes</translation>
     </message>
     <message>
       <source>Hierarchy failed comparison</source>
-      <translation>Hierarchy failed comparison</translation>
+      <translation>Comparação de falhas da hierarquia</translation>
     </message>
     <message>
       <source>Hierarchy failed count</source>
-      <translation>Hierarchy failed count</translation>
+      <translation>Contagem de falhas da hierarquia</translation>
     </message>
     <message>
       <source>Hierarchy active state</source>
-      <translation>Hierarchy active state</translation>
+      <translation>Estado ativo da hierarquia</translation>
     </message>
     <message>
       <source>is</source>
-      <translation>is</translation>
+      <translation>é</translation>
     </message>
     <message>
       <source>Capacity metric</source>
-      <translation>Capacity metric</translation>
+      <translation>Métrica de capacidade</translation>
     </message>
     <message>
       <source>Capacity comparison</source>
-      <translation>Capacity comparison</translation>
+      <translation>Comparação de capacidade</translation>
     </message>
     <message>
       <source>Capacity value</source>
-      <translation>Capacity value</translation>
+      <translation>Valor de capacidade</translation>
     </message>
     <message>
       <source>Entered at t={time} in run {run}</source>
@@ -2866,7 +2866,19 @@
     </message>
     <message>
       <source>Start or pause a stepped run to evaluate this condition</source>
-      <translation>Start or pause a stepped run to evaluate this condition</translation>
+      <translation>Inicie ou pause uma execução passo a passo para avaliar esta condição</translation>
+    </message>
+    <message>
+      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
+      <translation>Selecione um ou mais estados; dispara quando a condição se torna verdadeira, não enquanto permanece verdadeira.</translation>
+    </message>
+    <message>
+      <source>Logs</source>
+      <translation>Registra</translation>
+    </message>
+    <message>
+      <source>Pauses</source>
+      <translation>Pausa</translation>
     </message>
     <message>
       <source>Block</source>
@@ -2893,12 +2905,52 @@
       <translation>Escolha uma referência:</translation>
     </message>
     <message>
-      <source>Capacity Analysis is off — enable it in Project Settings</source>
-      <translation>Capacity Analysis is off — enable it in Project Settings</translation>
+      <source>Element condition</source>
+      <translation>Condição do elemento</translation>
     </message>
     <message>
-      <source>Choose a block, node, event, hierarchy, link, resource or spare pool to insert at the caret:</source>
-      <translation>Escolha um bloco, nó, evento, hierarquia, link, pool de recursos ou pool de sobressalentes para inserir no cursor:</translation>
+      <source>System colour becomes</source>
+      <translation>Cor do sistema se torna</translation>
+    </message>
+    <message>
+      <source>Time reaches</source>
+      <translation>O tempo atinge</translation>
+    </message>
+    <message>
+      <source>Run starts</source>
+      <translation>Execução inicia</translation>
+    </message>
+    <message>
+      <source>Resource condition</source>
+      <translation>Condição de recurso</translation>
+    </message>
+    <message>
+      <source>Spare pool condition</source>
+      <translation>Condição do pool de reservas</translation>
+    </message>
+    <message>
+      <source>Phase becomes</source>
+      <translation>Fase se torna</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed blocks reaches</source>
+      <translation>Blocos falhos da hierarquia atingem</translation>
+    </message>
+    <message>
+      <source>Hierarchy active state becomes</source>
+      <translation>Estado ativo da hierarquia se torna</translation>
+    </message>
+    <message>
+      <source>Capacity lost above</source>
+      <translation>Capacidade perdida acima de</translation>
+    </message>
+    <message>
+      <source>Capacity Analysis is off — enable it in Project Settings</source>
+      <translation>A Análise de Capacidade está desativada — ative-a em Configurações do Projeto</translation>
+    </message>
+    <message>
+      <source>Choose a block, node, event, hierarchy, link, resource, spare pool or phase to insert at the caret:</source>
+      <translation>Escolha um bloco, nó, evento, hierarquia, enlace, recurso, pool de reservas ou fase para inserir no cursor:</translation>
     </message>
     <message>
       <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
@@ -2917,12 +2969,24 @@
       <translation>Os estados de manutenção ficam ocultos porque um bloco selecionado não usa manutenção preventiva. </translation>
     </message>
     <message>
+      <source>{verb} on every entry while this stays true.</source>
+      <translation>{verb} a cada entrada enquanto isso permanecer verdadeiro.</translation>
+    </message>
+    <message>
+      <source>{verb} on every match.</source>
+      <translation>{verb} a cada correspondência.</translation>
+    </message>
+    <message>
       <source>Preset validation error</source>
       <translation>Erro de validação da predefinição</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>Um ponto de interrupção com vários elementos usa “qualquer elemento selecionado entra em um estado”</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds can only use “any selected element changes”</source>
+      <translation>Tipos mistos de elementos só podem usar “qualquer elemento selecionado muda”</translation>
     </message>
     <message>
       <source>Choose an element first.</source>
@@ -2933,12 +2997,40 @@
       <translation>Atalho para Falhou, em reparo e Retenção de reparo. Concluído é um estado separado.</translation>
     </message>
     <message>
+      <source>Select one or more states; {verb} on every entry while the condition stays true.</source>
+      <translation>Selecione um ou mais estados; {verb} a cada entrada enquanto a condição permanecer verdadeira.</translation>
+    </message>
+    <message>
       <source>Switch to Simple</source>
       <translation>Mudar para Simples</translation>
     </message>
     <message>
       <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
       <translation>Mudar para Simples substituirá a expressão atual pela gerada a partir dos campos Simples. Continuar?</translation>
+    </message>
+    <message>
+      <source>logs</source>
+      <translation>registra</translation>
+    </message>
+    <message>
+      <source>pauses</source>
+      <translation>pausa</translation>
+    </message>
+    <message>
+      <source>{verb} on entry {target}, then every entry while this stays true.</source>
+      <translation>{verb} na entrada {target}, depois a cada entrada enquanto isso permanecer verdadeiro.</translation>
+    </message>
+    <message>
+      <source>{verb} on match {target}, then every match.</source>
+      <translation>{verb} na correspondência {target}, depois a cada correspondência.</translation>
+    </message>
+    <message>
+      <source>{verb} on every {step} entries starting at entry {first} after skipping {n} while this stays true.</source>
+      <translation>{verb} a cada {step} entradas começando na entrada {first} após ignorar {n} enquanto isso permanecer verdadeiro.</translation>
+    </message>
+    <message>
+      <source>{verb} on every {step} matches starting at match {first} after skipping {n}.</source>
+      <translation>{verb} a cada {step} correspondências começando na correspondência {first} após ignorar {n}.</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -2966,7 +3058,7 @@
     </message>
     <message>
       <source>No condition</source>
-      <translation>No condition</translation>
+      <translation>Sem condição</translation>
     </message>
     <message>
       <source>{names} changes state</source>
@@ -3078,7 +3170,7 @@
     </message>
     <message>
       <source>Breakpoint rules need attention</source>
-      <translation>Breakpoint rules need attention</translation>
+      <translation>Regras de ponto de interrupção precisam de atenção</translation>
     </message>
     <message>
       <source>Breakpoint…</source>
@@ -3094,11 +3186,11 @@
     </message>
     <message>
       <source>Import breakpoints</source>
-      <translation>Import breakpoints</translation>
+      <translation>Importar pontos de interrupção</translation>
     </message>
     <message>
       <source>Debug rules JSON (*.json)</source>
-      <translation>Debug rules JSON (*.json)</translation>
+      <translation>Regras de depuração JSON (*.json)</translation>
     </message>
     <message>
       <source>Breakpoints are locked while a run is in progress</source>
@@ -3114,11 +3206,11 @@
     </message>
     <message>
       <source>Create at least one breakpoint before grouping them</source>
-      <translation>Create at least one breakpoint before grouping them</translation>
+      <translation>Crie pelo menos um ponto de interrupção antes de agrupá-los</translation>
     </message>
     <message>
       <source>Remove group</source>
-      <translation>Remove group</translation>
+      <translation>Remover grupo</translation>
     </message>
     <message>
       <source>Edit…</source>
@@ -3130,31 +3222,31 @@
     </message>
     <message>
       <source>Remove breakpoints</source>
-      <translation>Remove breakpoints</translation>
+      <translation>Remover pontos de interrupção</translation>
     </message>
     <message>
       <source>Export breakpoints</source>
-      <translation>Export breakpoints</translation>
+      <translation>Exportar pontos de interrupção</translation>
     </message>
     <message>
       <source>Import failed</source>
-      <translation>Import failed</translation>
+      <translation>Falha na importação</translation>
     </message>
     <message>
       <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
-      <translation>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</translation>
+      <translation>Este arquivo não é uma exportação de regras de depuração do Raptor Studio (falta a lista de breakpoints). Nada foi alterado.</translation>
     </message>
     <message>
       <source>This condition has no canvas elements to show</source>
-      <translation>This condition has no canvas elements to show</translation>
+      <translation>Esta condição não tem elementos na tela para mostrar</translation>
     </message>
     <message>
       <source>t = {time:.3f}, run {run} of {runs}, entry {entry}</source>
-      <translation>t = {time:.3f}, run {run} of {runs}, entry {entry}</translation>
+      <translation>t = {time:.3f}, execução {run} de {runs}, entrada {entry}</translation>
     </message>
     <message>
       <source>The chosen hierarchy no longer exists; stop scope is all levels</source>
-      <translation>The chosen hierarchy no longer exists; stop scope is all levels</translation>
+      <translation>A hierarquia escolhida não existe mais; o escopo de parada é todos os níveis</translation>
     </message>
     <message>
       <source>{count} breakpoint(s) are invalid and will be skipped</source>
@@ -3182,15 +3274,15 @@
     </message>
     <message>
       <source>Exported {count} breakpoint(s) to {path}</source>
-      <translation>Exported {count} breakpoint(s) to {path}</translation>
+      <translation>{count} ponto(s) de interrupção exportado(s) para {path}</translation>
     </message>
     <message>
       <source>Imported {count} breakpoint(s){invalid}</source>
-      <translation>Imported {count} breakpoint(s){invalid}</translation>
+      <translation>{count} ponto(s) de interrupção importado(s){invalid}</translation>
     </message>
     <message>
       <source>Breakpoint rules need attention before the {action}</source>
-      <translation>Breakpoint rules need attention before the {action}</translation>
+      <translation>Regras de ponto de interrupção precisam de atenção antes de {action}</translation>
     </message>
     <message>
       <source>Delete the breakpoint “{name}”? This cannot be undone.</source>
@@ -3198,23 +3290,23 @@
     </message>
     <message>
       <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
-      <translation>Remove the group “{name}”? Its member breakpoints become standalone again.</translation>
+      <translation>Remover o grupo “{name}”? Seus pontos de interrupção membros voltam a ser independentes.</translation>
     </message>
     <message>
       <source>Remove {count} breakpoint(s) that reference {name}? This cannot be undone.</source>
-      <translation>Remove {count} breakpoint(s) that reference {name}? This cannot be undone.</translation>
+      <translation>Remover {count} ponto(s) de interrupção que referenciam {name}? Isso não pode ser desfeito.</translation>
     </message>
     <message>
       <source>Shown on canvas: {name}</source>
-      <translation>Shown on canvas: {name}</translation>
+      <translation>Mostrado na tela: {name}</translation>
     </message>
     <message>
       <source>{name} is not a canvas element</source>
-      <translation>{name} is not a canvas element</translation>
+      <translation>{name} não é um elemento da tela</translation>
     </message>
     <message>
       <source>Could not show {name} on the canvas</source>
-      <translation>Could not show {name} on the canvas</translation>
+      <translation>Não foi possível mostrar {name} na tela</translation>
     </message>
     <message>
       <source> ({count} invalid)</source>
@@ -3222,7 +3314,7 @@
     </message>
     <message>
       <source>More breakpoint actions</source>
-      <translation>More breakpoint actions</translation>
+      <translation>Mais ações de ponto de interrupção</translation>
     </message>
     <message>
       <source>New group…</source>
@@ -3258,11 +3350,11 @@
     </message>
     <message>
       <source>Only breakpoints whose elements are inside this scope can pause. The simulation still processes every event. Conditions with only global fields (time, run, system, resources, spare pools, phases, capacity) are not filtered.</source>
-      <translation>Only breakpoints whose elements are inside this scope can pause. The simulation still processes every event. Conditions with only global fields (time, run, system, resources, spare pools, phases, capacity) are not filtered.</translation>
+      <translation>Somente pontos de interrupção cujos elementos estão neste escopo podem parar. A simulação ainda processa todos os eventos. Condições com apenas campos globais (tempo, execução, sistema, recursos, pools de sobressalentes, fases, capacidade) não são filtradas.</translation>
     </message>
     <message>
       <source>Breakpoint stop scope</source>
-      <translation>Breakpoint stop scope</translation>
+      <translation>Escopo de parada do ponto de interrupção</translation>
     </message>
     <message>
       <source>All levels</source>
@@ -3282,27 +3374,27 @@
     </message>
     <message>
       <source>In:</source>
-      <translation>In:</translation>
+      <translation>Em:</translation>
     </message>
     <message>
       <source>Scope hierarchy</source>
-      <translation>Scope hierarchy</translation>
+      <translation>Hierarquia do escopo</translation>
     </message>
     <message>
       <source>Hierarchy whose subtree is in scope</source>
-      <translation>Hierarchy whose subtree is in scope</translation>
+      <translation>Hierarquia cuja subárvore está no escopo</translation>
     </message>
     <message>
       <source>Levels:</source>
-      <translation>Levels:</translation>
+      <translation>Níveis:</translation>
     </message>
     <message>
       <source>Scope depth</source>
-      <translation>Scope depth</translation>
+      <translation>Profundidade do escopo</translation>
     </message>
     <message>
       <source>Home canvas = level 1; elements inside a hierarchy add one level</source>
-      <translation>Home canvas = level 1; elements inside a hierarchy add one level</translation>
+      <translation>Tela inicial = nível 1; elementos dentro de uma hierarquia somam um nível</translation>
     </message>
     <message>
       <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
@@ -3322,11 +3414,11 @@
     </message>
     <message>
       <source>Drop to create a breakpoint from the selected elements (Ctrl+Shift drag)</source>
-      <translation>Drop to create a breakpoint from the selected elements (Ctrl+Shift drag)</translation>
+      <translation>Solte para criar um ponto de interrupção a partir dos elementos selecionados (arraste com Ctrl+Shift)</translation>
     </message>
     <message>
       <source>Values update when the simulation pauses. Invalid expressions show their reason.</source>
-      <translation>Values update when the simulation pauses. Invalid expressions show their reason.</translation>
+      <translation>Os valores são atualizados quando a simulação pausa. Expressões inválidas mostram o motivo.</translation>
     </message>
     <message>
       <source>Watch expression</source>
@@ -3338,7 +3430,7 @@
     </message>
     <message>
       <source>Watch expressions</source>
-      <translation>Watch expressions</translation>
+      <translation>Expressões de observação</translation>
     </message>
     <message>
       <source>e.g. time &gt;= 100 or block("&lt;name&gt;").state</source>
@@ -3346,11 +3438,11 @@
     </message>
     <message>
       <source>New watch expression</source>
-      <translation>New watch expression</translation>
+      <translation>Nova expressão de observação</translation>
     </message>
     <message>
       <source>Make breakpoint…</source>
-      <translation>Make breakpoint…</translation>
+      <translation>Criar ponto de interrupção…</translation>
     </message>
     <message>
       <source>Watch</source>
@@ -3366,7 +3458,7 @@
     </message>
     <message>
       <source>Show the selected breakpoint's element on the canvas</source>
-      <translation>Show the selected breakpoint's element on the canvas</translation>
+      <translation>Mostrar na tela o elemento do ponto de interrupção selecionado</translation>
     </message>
     <message>
       <source>Create a breakpoint from the current canvas selection</source>
@@ -3394,7 +3486,15 @@
     </message>
     <message>
       <source>Paused: how often this breakpoint stopped an advance. Logged: how often a logpoint wrote a message. Matched: how often its condition became true, including ignored matches.</source>
-      <translation>Paused: how often this breakpoint stopped an advance. Logged: how often a logpoint wrote a message. Matched: how often its condition became true, including ignored matches.</translation>
+      <translation>Pausado: quantas vezes este ponto interrompeu um avanço. Registrado: quantas vezes um logpoint escreveu uma mensagem. Correspondido: quantas vezes sua condição se tornou verdadeira, incluindo correspondências ignoradas.</translation>
+    </message>
+    <message>
+      <source>A watch expression cannot be empty.</source>
+      <translation>Uma expressão observada não pode ficar vazia.</translation>
+    </message>
+    <message>
+      <source>That expression is already in the watch list.</source>
+      <translation>Essa expressão já está na lista de observação.</translation>
     </message>
     <message>
       <source>Logpoint</source>
@@ -3418,7 +3518,11 @@
     </message>
     <message>
       <source>Open a hierarchy on the canvas to use Current hierarchy</source>
-      <translation>Open a hierarchy on the canvas to use Current hierarchy</translation>
+      <translation>Abra uma hierarquia na tela para usar a Hierarquia atual</translation>
+    </message>
+    <message>
+      <source>Group</source>
+      <translation>Grupo</translation>
     </message>
     <message>
       <source>enabled</source>
@@ -3434,15 +3538,15 @@
     </message>
     <message>
       <source>every {count}</source>
-      <translation>every {count}</translation>
+      <translation>a cada {count}</translation>
     </message>
     <message>
       <source>run {run} only</source>
-      <translation>run {run} only</translation>
+      <translation>somente execução {run}</translation>
     </message>
     <message>
       <source>runs {a}–{b}</source>
-      <translation>runs {a}–{b}</translation>
+      <translation>execuções {a}–{b}</translation>
     </message>
     <message>
       <source>logpoint</source>
@@ -5550,39 +5654,39 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     </message>
     <message>
       <source>Open Expression help (F1)</source>
-      <translation>Open Expression help (F1)</translation>
+      <translation>Abrir ajuda de expressões (F1)</translation>
     </message>
     <message>
       <source>Builder subject</source>
-      <translation>Builder subject</translation>
+      <translation>Assunto do construtor</translation>
     </message>
     <message>
       <source>Builder target</source>
-      <translation>Builder target</translation>
+      <translation>Alvo do construtor</translation>
     </message>
     <message>
       <source>Builder property</source>
-      <translation>Builder property</translation>
+      <translation>Propriedade do construtor</translation>
     </message>
     <message>
       <source>Builder comparison</source>
-      <translation>Builder comparison</translation>
+      <translation>Comparação do construtor</translation>
     </message>
     <message>
       <source>Builder state or option value</source>
-      <translation>Builder state or option value</translation>
+      <translation>Valor de estado ou opção do construtor</translation>
     </message>
     <message>
       <source>Builder numeric value</source>
-      <translation>Builder numeric value</translation>
+      <translation>Valor numérico do construtor</translation>
     </message>
     <message>
       <source>Builder text value</source>
-      <translation>Builder text value</translation>
+      <translation>Valor de texto do construtor</translation>
     </message>
     <message>
       <source>Join with existing expression</source>
-      <translation>Join with existing expression</translation>
+      <translation>Combinar com a expressão existente</translation>
     </message>
     <message>
       <source>Insert field</source>
@@ -5591,6 +5695,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Insert condition</source>
       <translation>Inserir condição</translation>
+    </message>
+    <message>
+      <source>Open a model to use the Builder.</source>
+      <translation>Abra um modelo para usar o Construtor.</translation>
     </message>
     <message>
       <source>Field:</source>
@@ -5609,32 +5717,120 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>tempo</translation>
     </message>
     <message>
+      <source>Capacity Analysis is off — enable it in Project Settings to build capacity conditions.</source>
+      <translation>A Análise de Capacidade está desligada — ative-a em Configurações do Projeto para criar condições de capacidade.</translation>
+    </message>
+    <message>
+      <source>No values are available for this field.</source>
+      <translation>Nenhum valor disponível para este campo.</translation>
+    </message>
+    <message>
+      <source>Choose a field and target to build a condition.</source>
+      <translation>Escolha um campo e um alvo para criar uma condição.</translation>
+    </message>
+    <message>
+      <source>State</source>
+      <translation>Estado</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Status</translation>
+    </message>
+    <message>
+      <source>Active phase</source>
+      <translation>Fase ativa</translation>
+    </message>
+    <message>
+      <source>Path</source>
+      <translation>Caminho</translation>
+    </message>
+    <message>
+      <source>Flow</source>
+      <translation>Fluxo</translation>
+    </message>
+    <message>
+      <source>Failed count</source>
+      <translation>Contagem de falhas</translation>
+    </message>
+    <message>
+      <source>Available</source>
+      <translation>Disponível</translation>
+    </message>
+    <message>
+      <source>In use</source>
+      <translation>Em uso</translation>
+    </message>
+    <message>
+      <source>Waiting</source>
+      <translation>Aguardando</translation>
+    </message>
+    <message>
+      <source>Emergency orders</source>
+      <translation>Pedidos de emergência</translation>
+    </message>
+    <message>
+      <source>This model has no selectable {kind}.</source>
+      <translation>Este modelo não tem {kind} selecionável.</translation>
+    </message>
+    <message>
+      <source>block</source>
+      <translation>bloco</translation>
+    </message>
+    <message>
+      <source>node</source>
+      <translation>nó</translation>
+    </message>
+    <message>
+      <source>event</source>
+      <translation>evento</translation>
+    </message>
+    <message>
+      <source>hierarchy</source>
+      <translation>hierarquia</translation>
+    </message>
+    <message>
+      <source>link</source>
+      <translation>enlace</translation>
+    </message>
+    <message>
+      <source>resource pool</source>
+      <translation>pool de recursos</translation>
+    </message>
+    <message>
+      <source>spare pool</source>
+      <translation>pool de reservas</translation>
+    </message>
+    <message>
+      <source>phase</source>
+      <translation>fase</translation>
+    </message>
+    <message>
       <source>F1 Expression help  ·  Esc closes</source>
-      <translation>F1 Expression help  ·  Esc closes</translation>
+      <translation>F1 Ajuda de expressões  ·  Esc fecha</translation>
     </message>
     <message>
       <source>e.g. entered(block("Pump_A"), "Repairing") — press ? for options, Ctrl+Space for suggestions</source>
-      <translation>e.g. entered(block("Pump_A"), "Repairing") — press ? for options, Ctrl+Space for suggestions</translation>
+      <translation>ex.: entered(block("Pump_A"), "Repairing") — pressione ? para opções, Ctrl+Space para sugestões</translation>
     </message>
     <message>
       <source>Breakpoint expression</source>
-      <translation>Breakpoint expression</translation>
+      <translation>Expressão do ponto de interrupção</translation>
     </message>
     <message>
       <source>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</source>
-      <translation>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</translation>
+      <translation>Editor de expressões. Pressione ? para campos disponíveis, Ctrl+Space para sugestões, F1 para ajuda de expressões.</translation>
     </message>
     <message>
       <source>Find a function, field, state or example…</source>
-      <translation>Find a function, field, state or example…</translation>
+      <translation>Encontre uma função, campo, estado ou exemplo…</translation>
     </message>
     <message>
       <source>Search expression help</source>
-      <translation>Search expression help</translation>
+      <translation>Pesquisar ajuda de expressões</translation>
     </message>
     <message>
       <source>Expression help content</source>
-      <translation>Expression help content</translation>
+      <translation>Conteúdo da ajuda de expressões</translation>
     </message>
     <message>
       <source>Search:</source>
@@ -5642,7 +5838,7 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     </message>
     <message>
       <source>No matches for “{text}”.</source>
-      <translation>No matches for “{text}”.</translation>
+      <translation>Nenhuma correspondência para “{text}”.</translation>
     </message>
     <message>
       <source>Link not opened</source>
@@ -5735,10 +5931,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Category</source>
       <translation>Categoria</translation>
-    </message>
-    <message>
-      <source>State</source>
-      <translation>Estado</translation>
     </message>
     <message>
       <source>Detail</source>
@@ -6126,19 +6318,19 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>Optional; e.g. Power fault while pumping</source>
-      <translation>Optional; e.g. Power fault while pumping</translation>
+      <translation>Opcional; ex.: falha de energia durante bombeamento</translation>
     </message>
     <message>
       <source>Group match</source>
-      <translation>Group match</translation>
+      <translation>Correspondência do grupo</translation>
     </message>
     <message>
       <source>All conditions are true (AND)</source>
-      <translation>All conditions are true (AND)</translation>
+      <translation>Todas as condições são verdadeiras (E)</translation>
     </message>
     <message>
       <source>Any condition is true (OR)</source>
-      <translation>Any condition is true (OR)</translation>
+      <translation>Qualquer condição é verdadeira (OU)</translation>
     </message>
     <message>
       <source>Match:</source>
@@ -6146,15 +6338,15 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>Group trigger</source>
-      <translation>Group trigger</translation>
+      <translation>Gatilho do grupo</translation>
     </message>
     <message>
       <source>Group check timing</source>
-      <translation>Group check timing</translation>
+      <translation>Verificação do grupo</translation>
     </message>
     <message>
       <source>Group ignore first matches</source>
-      <translation>Group ignore first matches</translation>
+      <translation>Ignorar primeiras correspondências do grupo</translation>
     </message>
     <message>
       <source>Ignore first:</source>
@@ -6162,27 +6354,27 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>Group every Nth match</source>
-      <translation>Group every Nth match</translation>
+      <translation>A cada N-ésima correspondência do grupo</translation>
     </message>
     <message>
       <source>Act on every Nth match:</source>
-      <translation>Act on every Nth match:</translation>
+      <translation>Agir a cada N-ésima correspondência:</translation>
     </message>
     <message>
       <source>Group run scope</source>
-      <translation>Group run scope</translation>
+      <translation>Escopo de execução do grupo</translation>
     </message>
     <message>
       <source>Group run scope from</source>
-      <translation>Group run scope from</translation>
+      <translation>Escopo de execução do grupo de</translation>
     </message>
     <message>
       <source>Group run scope to</source>
-      <translation>Group run scope to</translation>
+      <translation>Escopo de execução do grupo até</translation>
     </message>
     <message>
       <source>Grouped breakpoints become condition-only: the group owns when it pauses. Members do not pause on their own.</source>
-      <translation>Grouped breakpoints become condition-only: the group owns when it pauses. Members do not pause on their own.</translation>
+      <translation>Pontos de interrupção agrupados tornam-se apenas condições: o grupo define quando ele para. Os membros não param por conta própria.</translation>
     </message>
     <message>
       <source>Members (tick the breakpoints to include):</source>
@@ -6198,15 +6390,15 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     </message>
     <message>
       <source>Edit group</source>
-      <translation>Edit group</translation>
+      <translation>Editar grupo</translation>
     </message>
     <message>
       <source>New group</source>
-      <translation>New group</translation>
+      <translation>Novo grupo</translation>
     </message>
     <message>
       <source>Choose at least one member breakpoint.</source>
-      <translation>Choose at least one member breakpoint.</translation>
+      <translation>Escolha pelo menos um ponto de interrupção membro.</translation>
     </message>
     <message>
       <source>Run scope start cannot be after its end.</source>
@@ -6569,32 +6761,16 @@ Salvá-las?</translation>
       <translation>Excluir a versão {name} de {name_file}? O modelo e os resultados guardados com ela são removidos; o arquivo fica cerca de {size} menor.</translation>
     </message>
     <message>
-      <source>block</source>
-      <translation>bloco</translation>
-    </message>
-    <message>
       <source>blocks</source>
       <translation>blocos</translation>
-    </message>
-    <message>
-      <source>node</source>
-      <translation>nó</translation>
     </message>
     <message>
       <source>nodes</source>
       <translation>nós</translation>
     </message>
     <message>
-      <source>event</source>
-      <translation>evento</translation>
-    </message>
-    <message>
       <source>events</source>
       <translation>eventos</translation>
-    </message>
-    <message>
-      <source>hierarchy</source>
-      <translation>hierarquia</translation>
     </message>
     <message>
       <source>hierarchies</source>
@@ -7684,11 +7860,11 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     </message>
     <message>
       <source>Live log row filter</source>
-      <translation>Live log row filter</translation>
+      <translation>Filtro de linhas do log ao vivo</translation>
     </message>
     <message>
       <source>Filter the Live Log to logpoint messages or ordinary events</source>
-      <translation>Filter the Live Log to logpoint messages or ordinary events</translation>
+      <translation>Filtrar o Log ao Vivo para mensagens de logpoint ou eventos comuns</translation>
     </message>
     <message>
       <source>Search rows (element, state or message)</source>
@@ -7963,12 +8139,20 @@ Continuar?</translation>
       <translation>Limpar os resultados na tela? {name} contém resultados salvos; eles são removidos do arquivo na próxima vez que você salvar.</translation>
     </message>
     <message>
+      <source>Logpoint row — open Breakpoints to see its condition</source>
+      <translation>Linha de logpoint — abra Pontos de interrupção para ver a condição</translation>
+    </message>
+    <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
       <translation>Escape — pausado (Esc novamente para parar, ou Pausar/Retomar para continuar)</translation>
     </message>
     <message>
       <source>Not available for the results on screen.</source>
       <translation>Não disponível para os resultados exibidos.</translation>
+    </message>
+    <message>
+      <source>Logpoint: {name} — {condition}</source>
+      <translation>Logpoint: {name} — {condition}</translation>
     </message>
     <message>
       <source>{stem} (copy of {version}, not saved)</source>
@@ -8568,7 +8752,7 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
     </message>
     <message>
       <source>Event log type filter</source>
-      <translation>Event log type filter</translation>
+      <translation>Filtro de tipo do registro de eventos</translation>
     </message>
     <message>
       <source>e.g. Failed, a block name…</source>
@@ -9191,8 +9375,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Continuar com limites…</translation>
     </message>
     <message>
-      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Stop</source>
-      <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo, o fim da execução ou Parar</translation>
+      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Pause</source>
+      <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo do agendador, o fim da execução ou Pausar</translation>
     </message>
     <message>
       <source>Continue all runs</source>
@@ -9965,8 +10149,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Simulação pausada em t = {time:.3f} ({run}). Continuar retoma; Avançar processa uma entrada do agendador.</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Stop to pause)</source>
-      <translation>Execução de depuração — execução {run} de {runs} (selecione Parar para pausar)</translation>
+      <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
+      <translation>Execução de depuração — execução {run} de {runs} (selecione Pausar para pausar)</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
@@ -10006,7 +10190,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Stopped at the end of run {run} of {runs}</source>
-      <translation>Stopped at the end of run {run} of {runs}</translation>
+      <translation>Parado no fim da execução {run} de {runs}</translation>
     </message>
     <message>
       <source>Breakpoints off — ran to the end of run {run}</source>
@@ -10014,7 +10198,7 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     </message>
     <message>
       <source>Stopped at the end of run {run} — Continue starts run {next}</source>
-      <translation>Stopped at the end of run {run} — Continue starts run {next}</translation>
+      <translation>Parado no fim da execução {run} — Continuar inicia a execução {next}</translation>
     </message>
     <message>
       <source>Reached the end of run {run} — Continue starts run {next}</source>
@@ -11199,10 +11383,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Outgoing link priorities</source>
       <translation>Prioridades dos vínculos de saída</translation>
-    </message>
-    <message>
-      <source>Status</source>
-      <translation>Status</translation>
     </message>
     <message>
       <source>Not applicable to this node type</source>
@@ -12985,10 +13165,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>element</source>
       <translation>elemento</translation>
-    </message>
-    <message>
-      <source>phase</source>
-      <translation>fase</translation>
     </message>
     <message>
       <source>step</source>
@@ -14885,10 +15061,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>Extended results</source>
       <translation>Resultados estendidos</translation>
-    </message>
-    <message>
-      <source>Flow</source>
-      <translation>Fluxo</translation>
     </message>
     <message>
       <source>Grand total</source>

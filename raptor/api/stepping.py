@@ -12,6 +12,7 @@ from typing import Any
 
 from raptor.core.engine.step_session import StepSession
 from raptor.core.fileio.rbd import RbdFile
+from raptor.core.fileio.typed import system_config_from_row
 from raptor.core.debug.breakpoints import (
     BreakpointPlan, BreakpointSpec, runtime_for,
 )
@@ -49,16 +50,28 @@ def _find(blocks, selector: str):
     return hits[0]
 
 
-def _open_session(rbd: RbdFile, granularity: str, run: int) -> StepSession:
+def _configured_runs(rbd: RbdFile) -> int:
+    try:
+        row = rbd.sections["SYSTEM_DATA"].rows[0]
+        return max(1, int(system_config_from_row(row).num_runs))
+    except Exception:
+        return 1
+
+
+def _open_session(rbd: RbdFile, granularity: str, run: int, *,
+                  jump: bool = True) -> StepSession:
     if granularity not in ("change", "entry"):
         raise StepError("granularity is 'change' or 'entry'")
     if run < 1:
         raise StepError("the run number starts at 1")
-    session = StepSession(rbd, num_runs=run)
-    if run > session.model.num_runs:
-        raise StepError(f"run {run} does not exist: the model has {session.model.num_runs} run(s)")
-    for _ in range(run - 1):
-        session.jump_to_next_run_start()
+    configured = _configured_runs(rbd)
+    if run > configured:
+        raise StepError(
+            f"run {run} does not exist: the model has {configured} run(s)")
+    session = StepSession(rbd, num_runs=configured)
+    if jump:
+        for _ in range(run - 1):
+            session.jump_to_next_run_start()
     return session
 
 
@@ -96,16 +109,24 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
     `log` holds the event-log lines written since then. Stops after `events` records, at the first stop at or past
     `until`, when the block `break_on` changes status (or the breakpoint expression fires), or when the run has
     nothing left (then one final record with `"done": true` follows the closing passes)."""
-    session = _open_session(rbd, granularity, run)
-    recorder = _Recorder(session, run)
     # `--break` accepts a block name/number (Raptor 7's original selector) or
     # a debugger condition expression compiled by the same compiler as the
     # GUI. Expressions are evaluated after every scheduler entry; the
     # presentation still follows --fine/granularity.
-    expr_plan = _expression_plan(rbd, break_on) if break_on else None
+    probe = _open_session(rbd, granularity, run, jump=False)
+    expr_plan = (_expression_plan(rbd, break_on, probe.blocks)
+                 if break_on else None)
     if expr_plan is not None:
+        # Seed in run 1 before jumping so cross-run edges such as
+        # `run == 2` carry their false -> true transition into the target
+        # run, exactly as the GUI's Jump does.
         expr_runtime = runtime_for(expr_plan)
-        expr_plan.seed(session, expr_runtime)
+        expr_plan.seed(probe, expr_runtime)
+        for _ in range(run - 1):
+            probe.jump_to_next_run_start()
+            expr_plan.begin_run(probe, expr_runtime)
+        session = probe
+        recorder = _Recorder(session, run)
         initial = expr_plan.evaluate_kickoff(session, expr_runtime)
         if initial:
             session.finish_run()
@@ -160,6 +181,10 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
             if until is not None and record["time"] >= until:
                 return
         return
+    for _ in range(run - 1):
+        probe.jump_to_next_run_start()
+    session = probe
+    recorder = _Recorder(session, run)
     watched = _find(recorder.blocks, break_on) if break_on else None
     advance = session.step_to_change if granularity == "change" else session.step
     n = 0
@@ -178,21 +203,35 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
             return
 
 
-def _expression_plan(rbd: RbdFile, break_on: str) -> BreakpointPlan | None:
+def safety_bound() -> float:
+    """The engine's simulation safety horizon (honours RAPTOR_SAFETY_BOUND)."""
+    from raptor.core.engine import driver
+    return float(driver.SAFETY_BOUND)
+
+
+def _expression_plan(rbd: RbdFile, break_on: str,
+                     blocks: Any = None) -> BreakpointPlan | None:
     """Compile a --break expression; None when it is a block selector.
 
-    A syntax/type/name error in an expression raises StepError with the
-    compiler's line/column message instead of falling back to a block name."""
+    An existing block name or number wins even when it contains punctuation
+    (a block called ``Pump(A)``). Otherwise a syntax/type/name error in an
+    expression raises StepError with the compiler's line/column message;
+    an unknown bare identifier falls back to the block selector path so the
+    error still names the missing block."""
     text = break_on.strip()
     if not text:
         return None
-    if "(" not in text and not any(op in text for op in ("==", "!=", ">", "<")):
+    if text.lstrip("-").isdigit():
+        return None
+    if blocks is not None and any(_name(b) == text for b in blocks):
         return None
     index = ModelIndex.from_rbd(rbd)
     try:
         compiled = compile_expression(
             text, index, capacity_analysis=index.capacity_analysis)
     except ExpressionError as exc:
+        if text.isidentifier() and exc.message.startswith("unknown name"):
+            return None
         raise StepError(format_error(text, exc)) from None
     spec = BreakpointSpec(expression=compiled.source, compiled=compiled,
                           targets=compiled.targets())

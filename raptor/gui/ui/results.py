@@ -3146,7 +3146,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _on_log_row_clicked(self, index):
         kind, name = self._log_model.data(
             index.siblingAtColumn(0), Qt.ItemDataRole.UserRole) or (None, None)
-        if kind not in ("block", "node") or not name:
+        if kind not in ("block", "node", "logpoint") or not name:
             return
         self.element_clicked.emit(kind, name)
 

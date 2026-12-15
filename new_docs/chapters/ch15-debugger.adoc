@@ -90,7 +90,7 @@ time** are in the **More Steps** menu):
 
 * **Continue** — with an enabled breakpoint, run at full speed until it
   fires, then stop with the diagram, Live Log and status bar at the event.
-  Select **Stop** to pause early. This is the debugger's usual Continue: it
+  Select **Pause** to pause early. This is the debugger's usual Continue: it
   is how you ask "take me to the next interesting event" without guessing a
   time. **Continue all runs** in **More Steps** does the same across every
   remaining trial, so a failure in a later run does not need a click per
@@ -110,7 +110,8 @@ time** are in the **More Steps** menu):
   saved in the model; *Breakpoints active* turns the set off without losing
   the definitions. The dock also has small Continue/Pause/Step/Next Time
   buttons, a *Scope* stop filter (all levels, current hierarchy, subtree or
-  depth), and a *Watch* tab.
+  depth), and a *Watch* tab where double-click or F2 edits a watch expression
+  in place. **Jump** is in **More Steps** as well as the Simulate tab.
 * **Expressions and logpoints** — switch the editor to *Advanced* to write
   readable conditions such as `entered(block("Pump_A"), "Repairing")`,
   `system.color == "Red"`, `hier("Line_A").out.status == "Bad"`,

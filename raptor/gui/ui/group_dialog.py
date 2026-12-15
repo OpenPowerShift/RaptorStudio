@@ -28,7 +28,7 @@ def _safe_int(value, default: int, low: int, high: int) -> int:
 class GroupDialog(QDialog):
     """Name, match mode, policy and member conditions for a breakpoint group."""
 
-    def __init__(  # noqa: C901, PLR0915
+    def __init__(  # noqa: C901, PLR0912, PLR0915
             self, parent: QWidget, *, specs: list, selected_ids: set[str],
             group: dict | None = None):
         super().__init__(parent)
@@ -128,6 +128,8 @@ class GroupDialog(QDialog):
         rl.setContentsMargins(0, 0, 0, 0)
         rl.addWidget(self.runs_combo)
         rl.addWidget(self.run_from_spin)
+        self.run_to_label = QLabel(tr("to"))
+        rl.addWidget(self.run_to_label)
         rl.addWidget(self.run_to_spin)
         form.addRow(tr("Runs:"), runs_row)
         self.runs_combo.currentIndexChanged.connect(self._runs_sync)
@@ -168,12 +170,26 @@ class GroupDialog(QDialog):
         box.accepted.connect(self._accept)
         box.rejected.connect(self.reject)
         lay.addWidget(box)
+        self.member_list.itemChanged.connect(self._clear_error)
+        for widget in (self.runs_combo, self.run_from_spin,
+                       self.run_to_spin, self.match_combo, self.fire_combo,
+                       self.timing_combo, self.ignore_spin, self.every_spin):
+            if hasattr(widget, "currentIndexChanged"):
+                widget.currentIndexChanged.connect(self._clear_error)
+            if hasattr(widget, "valueChanged"):
+                widget.valueChanged.connect(self._clear_error)
         fit_dialog(self, 520, 520)
 
     def _runs_sync(self) -> None:
         mode = str(self.runs_combo.currentData() or "all")
         self.run_from_spin.setVisible(mode in ("only", "range", "from"))
         self.run_to_spin.setVisible(mode in ("range", "upto"))
+        if hasattr(self, "run_to_label"):
+            self.run_to_label.setVisible(mode == "range")
+
+    def _clear_error(self) -> None:
+        if hasattr(self, "error"):
+            self.error.setText("")
 
     def _accept(self) -> None:
         ids = []

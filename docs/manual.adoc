@@ -1703,9 +1703,9 @@ the status bar describes the last change. **Next Time**
 advances every event at the current sim time in one click. **Continue**
 starts or resumes the stepped run and advances at full speed until an enabled
 breakpoint fires, the run ends, a limit in **Continue with limits…** is
-reached, or **Stop** is selected. **More Steps** holds **Step to next
-change**, **Multi** (advance N events), **Run to time**, **Continue all
-runs…** and **Continue with limits…**. Continue stops at the end of the
+reached, or **Pause** is selected. **More Steps** holds **Step to next
+change**, **Multi** (advance N events), **Run to time**, **Jump**, **Continue
+all runs…** and **Continue with limits…**. Continue stops at the end of the
 current trial; pressing Continue again starts the next trial without reseeding
 the rising-edge conditions, so a condition on `run == 2` can fire there.
 Continue all runs crosses every remaining trial until a breakpoint fires or

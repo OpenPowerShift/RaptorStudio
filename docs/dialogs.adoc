@@ -2475,12 +2475,12 @@ The editor has two condition modes, chosen at the top:
 |States |check boxes |Type-aware states in the canvas vocabulary. *Failed (any failure)* covers Failed, in repair, Repair hold, and Done after an unfixable failure; the ordinary run-end Done does not match.
 |When |list |Simple element condition shape: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
 |Insert reference… |button |Advanced mode: inserts a block, node, event, hierarchy, link, resource, spare pool or phase reference at the caret.
-|Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text.
+|Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text. *Run* and *Runs* start at 1 rather than an impossible 0, and the note under the controls says why insertion is unavailable (for example no selectable resource pool or Capacity Analysis off).
 |? Options |button |Advanced mode: shows valid choices at the caret (the same as pressing *?* in the editor). `Ctrl+Space` opens suggestions while typing.
 |Help |button |Opens Expression help (also F1). It works without the bundled documentation tree.
 |Expression area |editor |Advanced mode: syntax highlighting uses accessible tints of the canvas state colours for state values (at least 7:1 text contrast in every theme). Click a highlighted reference, property or state to change it with a picker, including a check mark on the current choice and only states the selected block can reach; text can still be typed and edited normally. State choices are type-aware. Errors show line and column, an alert icon and underline the problem span. Using a numeric internal id such as `block(12)` shows a warning that readable names are preferred. `?` shows options at the caret, Ctrl+Space opens suggestions, Tab accepts while the suggestion popup is open, and Esc closes the popup first.
 |References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas (behind the dialog; close the dialog to see it).
-|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing. Logpoint messages use `{expression}` placeholders, for example `Pump_A entered {block("Pump_A").state} at t={time}`; *{time}*, *{run}* and *{event_count}* buttons insert common placeholders.
+|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing. Logpoint messages use `{expression}` placeholders, for example `Pump_A entered {block("Pump_A").state} at t={time}`; *{time}*, *{run}* and *{event_count}* buttons insert common placeholders. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
 |Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
 |Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
 |Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.
@@ -2521,9 +2521,7 @@ existing breakpoint conditions; double-click a group row (or select it and
 press Enter) to edit it. The group has a name, an enabled box, a *Match*
 choice (*All conditions are true (AND)* or *Any condition is true (OR)*), a
 member checklist, and the group's trigger, check timing, hit policy and run
-scope (a reversed run range is refused). Grouped breakpoints become
-condition-only: the group owns triggering, hit policy, run scope and check
-timing, and members do not pause on their own. Removing a group returns its
+scope (a reversed run range is refused; *to* labels the range's end; errors clear as soon as a field changes). Editing a group's name or enabled state keeps its counters; changing policy or membership resets only the edge state. Grouped breakpoints become condition-only: the group owns triggering, hit policy, run scope and check timing, and members do not pause on their own. Removing a group returns its
 members to standalone breakpoints. A group with no enabled member conditions
 does not run.
 

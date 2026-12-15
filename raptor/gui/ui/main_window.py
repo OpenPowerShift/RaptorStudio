@@ -39,6 +39,8 @@ from raptor.gui.ui.run_progress_mixin import RunProgressMixin
 from raptor.gui.ui.file_io_mixin import FileIoMixin
 from raptor.gui.ui.step_mixin import StepMixin
 from raptor.gui.ui.breakpoint_mixin import BreakpointMixin
+from raptor.gui.ui.breakpoint_labels import name_label
+from raptor.gui.i18n import tr
 from raptor.gui.ui.dock_layout_mixin import DockLayoutMixin
 from raptor.gui.ui.validation_mixin import ValidationMixin
 from raptor.gui.ui import settings
@@ -1936,6 +1938,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _on_result_element_clicked(self, kind: str, name: str):
         v = self._diagram_dock.view
+        if kind == "logpoint":
+            spec = next(
+                (s for s in getattr(self, "_breakpoints_specs", [])
+                 if s.default_name() == name or s.name.strip() == name), None)
+            if spec is not None:
+                show = getattr(self, "_show_breakpoints_dock", None)
+                if callable(show):
+                    show(focus=False)
+                panel = getattr(self, "_breakpoints_panel", None)
+                if panel is not None:
+                    panel.select_breakpoint(spec.id)
+                self._statusbar.showMessage(
+                    tr("Logpoint: {name} — {condition}").format(
+                        name=name, condition=name_label(spec)), 5000)
+            else:
+                self._statusbar.showMessage(
+                    tr("Logpoint row — open Breakpoints to see its "
+                       "condition"), 4000)
+            return
         if kind == "hierarchy":
             if name in {"(no hierarchy)", "Not in a hierarchy", "other"}:
                 return

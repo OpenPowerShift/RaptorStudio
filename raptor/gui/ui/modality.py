@@ -28,6 +28,8 @@ def fit_dialog(dialog: QDialog, width: int, height: int) -> None:
         available = screen.availableGeometry()
         w = min(w, max(480, available.width() - 60))
         h = min(h, max(360, available.height() - 100))
+        dialog.setMinimumWidth(min(dialog.minimumWidth(), w))
+        dialog.setMinimumHeight(min(dialog.minimumHeight(), h))
     dialog.resize(w, h)
 
 

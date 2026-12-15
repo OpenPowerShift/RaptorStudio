@@ -281,6 +281,7 @@ class ExpressionEdit(QPlainTextEdit):
             "for suggestions, F1 for expression help.")
         self._index: ModelIndex | None = None
         self._capacity = False
+        self._state_policy: dict = {}
         self._compiled = None
         self._error: ExpressionError | None = None
         self._tokens: list[EditableToken] = []
@@ -306,6 +307,10 @@ class ExpressionEdit(QPlainTextEdit):
         self._capacity = (index.capacity_analysis if capacity_analysis is None
                           and index is not None else bool(capacity_analysis))
         self.validate(emit=False)
+
+    def set_state_policy(self, policy: dict) -> None:
+        """States that blocks can no longer reach, hidden from suggestions."""
+        self._state_policy = dict(policy or {})
 
     @property
     def compiled(self):
@@ -483,6 +488,56 @@ class ExpressionEdit(QPlainTextEdit):
             i += 1
         return bool(quote), start
 
+    @staticmethod
+    def _open_parens(text: str) -> int:
+        """Unbalanced '(' in text, ignoring string literals."""
+        depth = 0
+        quote = ""
+        i = 0
+        while i < len(text):
+            ch = text[i]
+            if quote:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")" and depth > 0:
+                depth -= 1
+            i += 1
+        return depth
+
+    def _hidden_states_for_family(self, family: str,
+                                  prefix_text: str) -> set[str]:
+        if not self._state_policy or self._index is None:
+            return set()
+        try:
+            kind = ElementKind(family)
+        except ValueError:
+            return set()
+        hidden: set[str] | None = None
+        for m in re.finditer(rf"\b{family}\(([^)]*)\)", prefix_text):
+            raw = m.group(1).strip()
+            if not raw:
+                continue
+            try:
+                if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+                    arg: object = raw[1:-1]
+                elif re.fullmatch(r"-?\d+", raw):
+                    arg = int(raw)
+                else:
+                    arg = raw
+                ref = self._index.resolve_name(kind, arg)
+            except Exception:
+                continue
+            current = set(self._state_policy.get(ref.key, frozenset()))
+            hidden = current if hidden is None else hidden & current
+        return hidden or set()
+
     def _state_family_for_prefix(self, prefix: str) -> tuple[str, str] | None:  # noqa: C901
         m = re.search(
             r'(block|node|event|hier|link)\([^)]*\)((?:\.[A-Za-z_]\w*)*)'
@@ -497,7 +552,8 @@ class ExpressionEdit(QPlainTextEdit):
                 return "node", "node"
             return kind, kind
         m = re.search(
-            r'(system\.color|phase\.mission)\s*(?:==|!=)\s*"\s*$', prefix)
+            r'(system\.color|system\.mission|phase\.mission)\s*'
+            r'(?:==|!=)\s*"\s*$', prefix)
         if m:
             if m.group(1) == "system.color":
                 return "colour", "colour"
@@ -541,8 +597,10 @@ class ExpressionEdit(QPlainTextEdit):
                 suffix = ""
                 if not tail.startswith(('"', "'")):
                     suffix += '"'
-                    if not tail.lstrip().startswith(")"):
+                    if not tail.lstrip().startswith(")") and \
+                            self._open_parens(head):
                         suffix += ")"
+                call_start = m.start()
                 for ref in self._index.kind_refs(kind):
                     if kind not in (ElementKind.RESOURCE,
                                     ElementKind.SPARE_POOL,
@@ -550,6 +608,18 @@ class ExpressionEdit(QPlainTextEdit):
                             ref.key not in self._index.visible_keys:
                         continue
                     label = ref.label()
+                    if label in self._index.duplicate_labels:
+                        # A quoted duplicate name is ambiguous; use the id
+                        # form the compiler recommends, replacing the call.
+                        if label in seen:
+                            continue
+                        seen.add(label)
+                        out.append(Suggestion(
+                            label=f"{label} [{ref.id}]",
+                            insert=f"{kind.value}({int(ref.id)})",
+                            detail=f"{ref.kind.value} · id {int(ref.id)}",
+                            replace_start=call_start, replace_end=pos))
+                        continue
                     if label in seen:
                         continue
                     seen.add(label)
@@ -566,8 +636,11 @@ class ExpressionEdit(QPlainTextEdit):
                 suffix = ""
                 if not tail.startswith(('"', "'")):
                     suffix += '"'
-                    if not tail.lstrip().startswith(")"):
+                    if not tail.lstrip().startswith(")") and \
+                            self._open_parens(head):
                         suffix += ")"
+                hidden = self._hidden_states_for_family(
+                    kind_name, head[:quote_start])
                 if family in ("active", "colour", "mission"):
                     values = {
                         "active": ACTIVE_STATES,
@@ -582,6 +655,8 @@ class ExpressionEdit(QPlainTextEdit):
                     return out
                 kind = ElementKind(kind_name)
                 for label, token in state_labels(kind):
+                    if token in hidden:
+                        continue
                     display = label if (label == token or "(" in label) \
                         else f"{label} ({token})"
                     out.append(Suggestion(
@@ -598,6 +673,8 @@ class ExpressionEdit(QPlainTextEdit):
             kind = ElementKind(argm.group(1))
             out_arg: list[Suggestion] = []
             import json as _json
+            tail = text[pos:]
+            closing = "" if tail.lstrip().startswith(")") else ")"
             for ref in self._index.kind_refs(kind):
                 if kind not in (ElementKind.RESOURCE,
                                 ElementKind.SPARE_POOL) and \
@@ -606,14 +683,20 @@ class ExpressionEdit(QPlainTextEdit):
                     continue
                 label = ref.label()
                 if label in self._index.duplicate_labels:
-                    insert = f"{int(ref.id)})"
+                    insert = f"{int(ref.id)}{closing}"
+                    display = f"{label} [{ref.id}]"
+                    detail = f"{kind.value} · id {int(ref.id)}"
                 elif kind in (ElementKind.RESOURCE,
                               ElementKind.SPARE_POOL):
-                    insert = f"{_json.dumps(ref.name)})"
+                    insert = f"{_json.dumps(ref.name)}{closing}"
+                    display = label
+                    detail = kind.value
                 else:
-                    insert = f"{_json.dumps(label)})"
+                    insert = f"{_json.dumps(label)}{closing}"
+                    display = label
+                    detail = kind.value
                 out_arg.append(Suggestion(
-                    label=label, insert=insert, detail=kind.value,
+                    label=display, insert=insert, detail=detail,
                     replace_start=argm.end(), replace_end=pos))
             return out_arg
         # Attributes after a dot or property chain.
@@ -854,6 +937,17 @@ class ExpressionEdit(QPlainTextEdit):
     def focusOutEvent(self, event) -> None:  # noqa: N802
         # Popup focus is handled by Qt.Popup; don't close on internal focus.
         super().focusOutEvent(event)
+
+    def focusNextPrevChild(self, next: bool) -> bool:  # noqa: N802
+        """Tab accepts an open completion popup before moving focus.
+
+        ``setTabChangesFocus(True)`` normally sends Tab through Qt's focus
+        traversal; intercept that only while the popup is open."""
+        if self._popup_visible and self._popup.isVisible():
+            self._popup._pick()
+            self._popup_visible = False
+            return True
+        return super().focusNextPrevChild(next)
 
     def event(self, event) -> bool:
         if event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_F1:

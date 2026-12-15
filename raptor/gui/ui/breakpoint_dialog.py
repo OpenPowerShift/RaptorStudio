@@ -1,6 +1,7 @@
 """Breakpoint editor: Simple presets, Advanced expression workspace and Builder."""
 from __future__ import annotations
 
+import itertools
 import json
 from collections import Counter
 from typing import Any
@@ -129,6 +130,7 @@ class BreakpointDialog(QDialog):
         self._simple_initialized = False
         self._last_simple_expression = ""
         self._mode_switching = False
+        self._state_hint_hidden: set[str] = set()
 
         root = QVBoxLayout(self)
         self._scroll_area = QScrollArea()
@@ -184,7 +186,7 @@ class BreakpointDialog(QDialog):
         self.evaluate_label.setObjectName("SectionNote")
         self.evaluate_label.setWordWrap(True)
         ev.addWidget(self.evaluate_label, 1)
-        outer.addLayout(ev)
+        root.addLayout(ev)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
@@ -250,6 +252,7 @@ class BreakpointDialog(QDialog):
         self._current_run = int(current_run)
         self._num_runs = max(1, int(num_runs))
         self.expr_edit.set_context(index, self._capacity)
+        self.expr_edit.set_state_policy(self._state_policy)
         self.builder_pane.set_context(index, self._capacity)
         self._populate_preset_targets()
         self.run_from_spin.setMaximum(1_000_000)
@@ -259,6 +262,24 @@ class BreakpointDialog(QDialog):
         self._sync_evaluate_button()
         self._refresh_specified_mode()
         self._refresh_preset_note()
+        self._apply_tab_order()
+
+    def _set_mode_radio(self, mode: str) -> None:
+        """Select the editor mode without firing the user-switch callback."""
+        self._mode_switching = True
+        try:
+            for radio in (self.simple_radio, self.advanced_radio):
+                radio.blockSignals(True)
+            if mode == "advanced":
+                self.advanced_radio.setChecked(True)
+                self.stack.setCurrentWidget(self.advanced_page)
+            else:
+                self.simple_radio.setChecked(True)
+                self.stack.setCurrentWidget(self.simple_page)
+        finally:
+            for radio in (self.simple_radio, self.advanced_radio):
+                radio.blockSignals(False)
+            self._mode_switching = False
 
     def _refresh_specified_mode(self) -> None:
         if self._spec is None:
@@ -266,15 +287,15 @@ class BreakpointDialog(QDialog):
         if self._spec.computed:
             if self._spec.source_mode == "simple" and self._spec.simple_state:
                 if self._restore_simple_state(self._spec.simple_state):
-                    self.simple_radio.setChecked(True)
-                    self.stack.setCurrentWidget(self.simple_page)
+                    self._last_simple_expression = self._spec.expression.strip()
+                    self._set_mode_radio("simple")
                     return
             if self._spec.source_mode == "simple" and self._load_simple_from_expression(
                     self._spec.expression):
-                self.simple_radio.setChecked(True)
-                self.stack.setCurrentWidget(self.simple_page)
+                self._last_simple_expression = self._spec.expression.strip()
+                self._set_mode_radio("simple")
             else:
-                self.advanced_radio.setChecked(True)
+                self._set_mode_radio("advanced")
                 self.expr_edit.set_expression(self._spec.expression)
                 if self._spec.compiled is not None:
                     self._expr_validated(True, "")
@@ -447,7 +468,7 @@ class BreakpointDialog(QDialog):
 
     def _load_initial_mode(self, spec: BreakpointSpec | None) -> None:
         if spec is not None and spec.computed and self._index is None:
-            self.advanced_radio.setChecked(True)
+            self._set_mode_radio("advanced")
             self.expr_edit.set_expression(spec.expression)
 
     # -- shared policy controls ----------------------------------------
@@ -492,6 +513,14 @@ class BreakpointDialog(QDialog):
         grid.addWidget(self.message_label, row, 0)
         grid.addWidget(mw, row, 1, 1, 4)
         self.message_row = mw
+        row += 1
+        self.message_error = QLabel("", self)
+        self.message_error.setWordWrap(True)
+        self.message_error.setStyleSheet(
+            f"color: {active_colour()['stop']};")
+        self.message_error.setVisible(False)
+        self.message_error.setAccessibleName("Log message validation")
+        grid.addWidget(self.message_error, row, 1, 1, 4)
         row += 1
         grid.addWidget(QLabel("Trigger:", self), row, 0)
         self.fire_combo = QComboBox()
@@ -626,6 +655,8 @@ class BreakpointDialog(QDialog):
             sig.connect(self._sync_policy_note)
         self.runs_combo.currentIndexChanged.connect(self._runs_sync)
         self.log_radio.toggled.connect(self._action_sync)
+        self.message_edit.textChanged.connect(self._validate_message_field)
+        self.fire_combo.currentIndexChanged.connect(self._update_state_hint)
         self.every_box.toggled.connect(
             lambda checked: self.every_spin.setEnabled(bool(checked)))
 
@@ -639,7 +670,12 @@ class BreakpointDialog(QDialog):
         is_log = self.log_radio.isChecked()
         self.message_label.setVisible(is_log)
         self.message_row.setVisible(is_log)
+        if hasattr(self, "message_error"):
+            self.message_error.setVisible(
+                is_log and bool(self.message_error.text()))
         self._sync_policy_note()
+        self._validate_message_field()
+        self._update_state_hint()
 
     def _policy_values(self) -> dict:
         runs_mode = str(self.runs_combo.currentData() or "all")
@@ -678,16 +714,16 @@ class BreakpointDialog(QDialog):
         self.preset_combo = QComboBox()
         self.preset_combo.setAccessibleName("Condition preset")
         for label, key in (
-                ("Element condition", "element"),
-                ("System colour becomes", "system_colour"),
-                ("Time reaches", "time"),
-                ("Run starts", "run"),
-                ("Resource condition", "resource"),
-                ("Spare pool condition", "spare"),
-                ("Phase becomes", "phase"),
-                ("Hierarchy failed blocks reaches", "hier_failed"),
-                ("Hierarchy active state becomes", "hier_active"),
-                ("Capacity lost above", "capacity_lost")):
+                (tr("Element condition"), "element"),
+                (tr("System colour becomes"), "system_colour"),
+                (tr("Time reaches"), "time"),
+                (tr("Run starts"), "run"),
+                (tr("Resource condition"), "resource"),
+                (tr("Spare pool condition"), "spare"),
+                (tr("Phase becomes"), "phase"),
+                (tr("Hierarchy failed blocks reaches"), "hier_failed"),
+                (tr("Hierarchy active state becomes"), "hier_active"),
+                (tr("Capacity lost above"), "capacity_lost")):
             self.preset_combo.addItem(label, key)
         form.addRow("Preset:", self.preset_combo)
 
@@ -1019,8 +1055,8 @@ class BreakpointDialog(QDialog):
                             f"({idx.run_length:g} {model_unit})."), warn
                 if tt in ("FailSim", "CycleSim"):
                     try:
-                        from raptor.core.engine.driver import SAFETY_BOUND
-                        horizon = float(SAFETY_BOUND)
+                        from raptor.api.stepping import safety_bound
+                        horizon = safety_bound()
                     except Exception:
                         horizon = 1.0e7
                     if time_target > horizon:
@@ -1143,7 +1179,8 @@ class BreakpointDialog(QDialog):
         bar = QHBoxLayout()
         self.insert_ref_button = QPushButton("Insert reference…")
         self.insert_ref_button.setToolTip(
-            "Pick a block, node, event, hierarchy, link, resource or spare pool")
+            "Pick a block, node, event, hierarchy, link, resource, spare "
+            "pool or phase")
         self.builder_button = QPushButton("Builder")
         self.builder_button.setCheckable(True)
         self.options_button = QPushButton("? Options")
@@ -1269,6 +1306,8 @@ class BreakpointDialog(QDialog):
             item = self.refs_layout.takeAt(1)
             w = item.widget() if item is not None else None
             if w is not None:
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
         self.refs_message.setText("")
         compiled = self.expr_edit.compiled
@@ -1320,10 +1359,11 @@ class BreakpointDialog(QDialog):
             return
         candidates = [r for r in self._index.elements]
         candidates += self._index.resources + self._index.spare_pools
+        candidates += self._index.phases
         dlg = _RefPickDialog(
             self, "Insert reference", self._index, candidates, None,
             prompt=tr("Choose a block, node, event, hierarchy, link, "
-                      "resource or spare pool to insert at the caret:"))
+                      "resource, spare pool or phase to insert at the caret:"))
         from raptor.gui.ui.modality import exec_dialog
         if exec_dialog(dlg) != QDialog.DialogCode.Accepted:
             return
@@ -1485,7 +1525,11 @@ class BreakpointDialog(QDialog):
             if chosen is not None:
                 suffix = str(chosen.data())
                 old_states = [t for t in compiled_tokens
-                              if t.kind == "state" and t.start >= token.end]
+                              if t.kind == "state"
+                              and (t.start >= token.end
+                                   or t.end <= token.start)]
+                old_states.sort(key=lambda t: min(
+                    abs(t.start - token.start), abs(t.end - token.end)))
                 self._replace_span(token.start, token.end, suffix)
                 if self.expr_edit.compiled is None and old_states:
                     self._fix_incompatible_literal(
@@ -1537,18 +1581,23 @@ class BreakpointDialog(QDialog):
             }.get(root, "Running")
         else:
             return
-        old = old_states[0]
-        start = old.start + delta
-        end = old.end + delta
         text = self.expr_edit.toPlainText()
-        if not (0 <= start <= end <= len(text)):
-            return
-        cur = self.expr_edit.textCursor()
-        cur.setPosition(start)
-        cur.setPosition(end, cur.MoveMode.KeepAnchor)
-        cur.insertText(json.dumps(replacement))
-        self.expr_edit.setTextCursor(cur)
-        self.expr_edit.validate()
+        for old in old_states:
+            shift = delta if old.start >= token.end else 0
+            start = old.start + shift
+            end = old.end + shift
+            if not (0 <= start <= end <= len(text)):
+                continue
+            cur = self.expr_edit.textCursor()
+            cur.setPosition(start)
+            cur.setPosition(end, cur.MoveMode.KeepAnchor)
+            cur.insertText(json.dumps(replacement))
+            self.expr_edit.setTextCursor(cur)
+            self.expr_edit.validate()
+            if self.expr_edit.compiled is not None:
+                return
+            # Try the next literal if more than one was incompatible.
+            text = self.expr_edit.toPlainText()
 
     def _replace_span(self, start: int, end: int, text: str) -> None:
         cur = self.expr_edit.textCursor()
@@ -1791,6 +1840,31 @@ class BreakpointDialog(QDialog):
                 self.mode_combo.setCurrentIndex(index)
                 self.mode_combo.blockSignals(False)
 
+    def _sync_mode_options(self, kinds: set[ElementKind]) -> None:
+        """Disable condition shapes that mixed kinds cannot express."""
+        model = self.mode_combo.model()
+        if not hasattr(model, "item"):
+            return
+        mixed = len(kinds) > 1
+        for i in range(self.mode_combo.count()):
+            item = model.item(i)
+            if item is None:
+                continue
+            data = str(self.mode_combo.itemData(i) or "")
+            if mixed and data != "any_changes":
+                item.setEnabled(False)
+                item.setToolTip(tr(
+                    "Mixed element kinds can only use “any selected element "
+                    "changes”"))
+            elif data == "enters" and self._multi:
+                item.setEnabled(False)
+                item.setToolTip(tr(
+                    "A multi-element breakpoint uses “any selected element "
+                    "enters a state”"))
+            else:
+                item.setEnabled(True)
+                item.setToolTip("")
+
     def _refresh_states(self) -> None:  # noqa: C901
         if not hasattr(self, "state_grid"):
             return
@@ -1806,11 +1880,13 @@ class BreakpointDialog(QDialog):
                               BreakpointMode.ALL_STATE)
         self._clear_state_checks()
         if not refs:
+            self._state_hint_hidden = set()
             self.state_hint.setText(
                 tr("Choose an element first.") if state_mode else "")
             self.state_hint.setVisible(state_mode)
             return
         kinds = {r.kind for r in refs}
+        self._sync_mode_options(kinds)
         if len(kinds) != 1:
             self.state_hint.setText(tr(
                 "Mixed element kinds have no common state; use "
@@ -1832,18 +1908,8 @@ class BreakpointDialog(QDialog):
         self._build_state_checks(pairs, selected)
         if not self.selected_states():
             self._apply_default_state()
-        hint = tr("Select one or more states; fires when the condition "
-                  "becomes true, not while it stays true.")
-        if hidden & {"Repairing", "RepHold"}:
-            hint = tr("Repair states are hidden because a selected block has "
-                      "no repair distribution; Failed still catches Done "
-                      "when the block stops working. ") + hint
-        if hidden & {"PM", "PMhold"}:
-            hint = tr("Maintenance states are hidden because a selected block "
-                      "does not use PM. ") + hint
-        self.state_hint.setText(hint)
-        if self._current_preset() == "element":
-            self.state_hint.setVisible(True)
+        self._state_hint_hidden = set(hidden)
+        self._update_state_hint()
         self._refresh_preset_note()
 
     def _clear_state_checks(self) -> None:
@@ -1891,10 +1957,40 @@ class BreakpointDialog(QDialog):
             self.state_grid.addWidget(box, index // 2, index % 2)
             self.state_checks[token] = box
         self._last_states = self.selected_states()
+        self._apply_tab_order()
 
     def _apply_tab_order(self) -> None:
-        """Let Qt's creation-order tab chain follow the layout."""
-        return
+        """Keep the dynamic state checkboxes in the middle of the chain.
+
+        Qt's implicit creation-order chain put checkboxes built by
+        ``_refresh_states`` after OK/Cancel/Help; chain the visible controls
+        explicitly so keyboard users reach states before the dialog buttons."""
+        if not hasattr(self, "ok_button") or self.ok_button is None:
+            return
+        order: list[Any] = [
+            self.name_edit, self.enabled_box,
+            self.simple_radio, self.advanced_radio,
+            self.preset_combo, self.element_combo, self.multi_button,
+            self.mode_combo,
+            *[self.state_checks[token] for token in self.state_checks],
+            self.pause_radio, self.log_radio, self.message_edit,
+            self.fire_combo, self.runs_combo, self.run_from_spin,
+            self.run_to_spin, self.ignore_spin, self.every_box,
+            self.every_spin, self.timing_combo,
+            self.insert_ref_button, self.builder_button,
+            self.options_button, self.help_button, self.expr_edit,
+            self.builder_pane.subject_combo, self.builder_pane.target_combo,
+            self.builder_pane.field_combo, self.builder_pane.op_combo,
+            self.builder_pane.number_edit, self.builder_pane.text_value,
+            self.builder_pane.combo_value, self.builder_pane.join_combo,
+            self.builder_pane.insert_field_button,
+            self.builder_pane.insert_condition_button,
+            self.evaluate_button, self.ok_button,
+            self.buttons.button(QDialogButtonBox.StandardButton.Cancel),
+        ]
+        widgets = [w for w in order if w is not None]
+        for first, second in itertools.pairwise(widgets):
+            QWidget.setTabOrder(first, second)
 
     def _state_changed(self, _checked: bool = False) -> None:
         self._last_states = self.selected_states()
@@ -2249,64 +2345,114 @@ class BreakpointDialog(QDialog):
     def _show_error(self, text: str) -> None:
         self.error.setText(text)
 
-    def _sync_policy_note(self) -> None:  # noqa: C901, PLR0912
+    def _message_validation_error(self) -> str:
+        if not hasattr(self, "message_edit") \
+                or not self.log_radio.isChecked() or self._index is None:
+            return ""
+        text = self.message_edit.text().strip()
+        if not text:
+            return "enter a log message"
+        try:
+            spec = BreakpointSpec(action="log", message=text)
+            compile_spec_log_parts(
+                spec, self._index, capacity_analysis=self._capacity)
+        except (ValueError, ExpressionError) as exc:
+            return str(exc)
+        return ""
+
+    def _validate_message_field(self) -> None:
+        if not hasattr(self, "message_error") \
+                or not hasattr(self, "message_edit"):
+            return
+        err = self._message_validation_error()
+        self.message_error.setText(err)
+        self.message_error.setVisible(bool(err))
+        if not hasattr(self, "ok_button") or self.ok_button is None:
+            return
+        if err:
+            self.ok_button.setEnabled(False)
+        elif self.log_radio.isChecked():
+            if self.advanced_radio.isChecked():
+                self.ok_button.setEnabled(
+                    self.expr_edit.compiled is not None
+                    and not self._impossible_state_error())
+            else:
+                self._refresh_preset_note()
+
+    def _update_state_hint(self) -> None:
+        if not hasattr(self, "state_hint"):
+            return
+        if self._current_preset() != "element" and self._index is not None:
+            return
+        hidden: set[str] = getattr(self, "_state_hint_hidden", set())
+        level = str(self.fire_combo.currentData() or "rising_edge") == "level"
+        verb = "logs" if self.log_radio.isChecked() else "pauses"
+        if level:
+            hint = tr(
+                "Select one or more states; {verb} on every entry while the "
+                "condition stays true.").format(
+                    verb=tr("logs") if verb == "logs" else tr("pauses"))
+        else:
+            hint = tr("Select one or more states; fires when the condition "
+                      "becomes true, not while it stays true.")
+        if hidden & {"Repairing", "RepHold"}:
+            hint = tr("Repair states are hidden because a selected block has "
+                      "no repair distribution; Failed still catches Done "
+                      "when the block stops working. ") + hint
+        if hidden & {"PM", "PMhold"}:
+            hint = tr("Maintenance states are hidden because a selected block "
+                      "does not use PM. ") + hint
+        self.state_hint.setText(hint)
+        if self._current_preset() == "element":
+            self.state_hint.setVisible(True)
+
+    def _sync_policy_note(self) -> None:
         if not hasattr(self, "policy_note"):
             return
         if not hasattr(self, "pause_radio"):
             return
-        verb = "Logs" if self.log_radio.isChecked() else "Pauses"
+        verb = tr("Logs") if self.log_radio.isChecked() else tr("Pauses")
         n = max(0, int(self.ignore_spin.value()))
         every = max(1, int(self.every_spin.value())) \
             if self.every_box.isChecked() else 1
         level = str(self.fire_combo.currentData() or "rising_edge") == "level"
-        if level:
-            prefix = "While this stays true, "
-            unit = "entry" if n == 0 else f"after skipping {n} " + \
-                ("entry" if n == 1 else "entries")
-        else:
-            prefix = ""
-            unit = "match"
         if n == 0 and every == 1:
-            text = (f"{prefix}{verb.lower()} on every {unit}."
-                    if prefix else f"{verb} on every match.")
+            text = (tr("{verb} on every entry while this stays true.")
+                    if level else tr("{verb} on every match."))
+            text = text.format(verb=verb)
         elif every == 1:
             target = n + 1
-            suffix = "th"
-            if target % 100 in (11, 12, 13):
-                suffix = "th"
-            elif target % 10 == 1:
-                suffix = "st"
-            elif target % 10 == 2:
-                suffix = "nd"
-            elif target % 10 == 3:
-                suffix = "rd"
+            if level:
+                text = tr(
+                    "{verb} on entry {target}, then every entry while this "
+                    "stays true.").format(verb=verb, target=target)
             else:
-                suffix = "th"
-            if prefix:
-                text = (f"{prefix}{verb.lower()} on the {target}{suffix} {unit}, "
-                        "then every entry while it stays true.")
-            else:
-                text = (f"{verb} on the {target}{suffix} match, then every "
-                        "match.")
+                text = tr(
+                    "{verb} on match {target}, then every match.").format(
+                        verb=verb, target=target)
         else:
             first = n + every
-            def _ord(value: int) -> str:
-                if value % 100 in (11, 12, 13):
-                    return f"{value}th"
-                return f"{value}" + {1: "st", 2: "nd",
-                                     3: "rd"}.get(value % 10, "th")
-            if prefix:
-                text = (f"{prefix}{verb.lower()} on every {_ord(every)} entry "
-                        f"after skipping {n} ({first}, {first + every}, …).")
+            if level:
+                text = tr(
+                    "{verb} on every {step} entries starting at entry "
+                    "{first} after skipping {n} while this stays true."
+                ).format(verb=verb, step=every, first=first, n=n)
             else:
-                text = (f"{verb} on every {_ord(every)} match after skipping "
-                        f"{n} ({first}, {first + every}, "
-                        f"{first + 2 * every}…).")
+                text = tr(
+                    "{verb} on every {step} matches starting at match "
+                    "{first} after skipping {n}.").format(
+                        verb=verb, step=every, first=first, n=n)
         self.policy_note.setText(text)
 
     # -- accept --------------------------------------------------------
     def _accept(self) -> None:  # noqa: C901, PLR0912, PLR0915
         self._clear_error()
+        if self.log_radio.isChecked() and self._index is not None:
+            msg_err = self._message_validation_error()
+            self._validate_message_field()
+            if msg_err:
+                self.message_edit.setFocus()
+                return
         # Legacy path: no model index (phase 1a tests and old callers).
         if self._index is None and not self.advanced_radio.isChecked():
             refs = self._targets()
@@ -2412,7 +2558,12 @@ class BreakpointDialog(QDialog):
                 compile_spec_log_parts(
                     spec, self._index, capacity_analysis=self._capacity)
             except (ValueError, ExpressionError) as exc:
-                self._show_error(str(exc))
+                if hasattr(self, "message_error"):
+                    self.message_error.setText(str(exc))
+                    self.message_error.setVisible(True)
+                    self.message_edit.setFocus()
+                else:
+                    self._show_error(str(exc))
                 return
         error = validate_spec(spec)
         if error:

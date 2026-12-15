@@ -11,7 +11,6 @@ from raptor.core.debug.expr import CONTEXT_FIELDS, REF_FIELDS
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
     ACTIVE_STATES, MISSION_STATES, SYSTEM_COLOURS, ElementKind,
-    state_labels,
 )
 from raptor.gui.i18n import tr
 from raptor.gui.ui.element_picker import searchable
@@ -155,6 +154,11 @@ class ExpressionBuilderPane(QWidget):
         self.insert_condition_button.clicked.connect(self._emit_condition)
         lay.addWidget(self.insert_field_button, 3, 2)
         lay.addWidget(self.insert_condition_button, 3, 3)
+        self.note = QLabel("")
+        self.note.setObjectName("SectionNote")
+        self.note.setWordWrap(True)
+        self.note.setVisible(False)
+        lay.addWidget(self.note, 4, 0, 1, 6)
         lay.setColumnStretch(2, 1)
         lay.setColumnStretch(3, 1)
         self._subject_changed()
@@ -208,15 +212,25 @@ class ExpressionBuilderPane(QWidget):
                                       "type": "number", "kind": None})
         elif subject is ElementKind.HIER:
             for path, label, typ, kind in _HIER_FIELDS:
-                self.field_combo.addItem(label, path)
+                self.field_combo.addItem(tr(label), path)
                 self._field_specs.append({"path": path, "label": label,
                                           "type": typ, "kind": kind})
         elif isinstance(subject, ElementKind):
             fields = dict(REF_FIELDS.get(subject, {}))
             if subject is ElementKind.NODE and not self._capacity:
                 fields.pop("flow", None)
+            labels = {
+                "state": tr("State"), "status": tr("Status"),
+                "active": tr("Active phase"), "name": tr("Name"),
+                "path": tr("Path"), "flow": tr("Flow"),
+                "failed": tr("Failed count"),
+                "available": tr("Available"), "busy": tr("In use"),
+                "waiting": tr("Waiting"),
+                "emergency_orders": tr("Emergency orders"),
+                "stock": tr("Stock"), "on_order": tr("On order"),
+            }
             for name, fld in fields.items():
-                self.field_combo.addItem(name, name)
+                self.field_combo.addItem(labels.get(name, name), name)
                 self._field_specs.append({
                     "path": name, "label": name,
                     "type": fld.type_name.lower(),
@@ -261,6 +275,9 @@ class ExpressionBuilderPane(QWidget):
                               ("<=", "<="), (">", ">"), (">=", ">=")):
                 self.op_combo.addItem(label, op)
             self.value_stack.setCurrentIndex(1)
+            if str(raw_subject) in ("run", "runs", "event_count") \
+                    and self.number_edit.text().strip() in ("", "0"):
+                self.number_edit.setText("1")
             self.number_edit.setVisible(True)
             self.number_value.setVisible(False)
         elif typ == "text":
@@ -279,17 +296,50 @@ class ExpressionBuilderPane(QWidget):
                         state_swatch_icon(family, token), token, token)
             elif family:
                 kind = ElementKind(family)
-                for label, token in state_labels(kind):
+                from raptor.gui.ui.breakpoint_labels import state_pairs
+                for label, token in state_pairs(kind):
                     self.combo_value.addItem(
-                        state_swatch_icon(family, token),
-                        f"{label} ({token})" if label != token else token,
-                        token)
-        self.insert_field_button.setEnabled(
-            self._field_expr() is not None)
+                        state_swatch_icon(family, token), label, token)
+        field_expr = self._field_expr()
+        self.insert_field_button.setEnabled(field_expr is not None)
         self.insert_condition_button.setEnabled(
-            self._field_expr() is not None
+            field_expr is not None
             and (typ in ("text",) or self.combo_value.count() > 0
                  or typ in ("number", "integer", "integers")))
+        self._sync_note(field_expr, typ)
+
+    def _sync_note(self, field_expr: str | None, typ: str) -> None:
+        if not hasattr(self, "note"):
+            return
+        raw_subject = self.subject_combo.currentData()
+        subject = _as_kind(raw_subject)
+        msg = ""
+        if self._index is None:
+            msg = tr("Open a model to use the Builder.")
+        elif field_expr is None:
+            if str(raw_subject) == "capacity" and not self._capacity:
+                msg = tr("Capacity Analysis is off — enable it in Project "
+                         "Settings to build capacity conditions.")
+            elif subject is not None and self.target_combo.currentData() is None:
+                kind_label = {
+                    ElementKind.BLOCK: tr("block"),
+                    ElementKind.NODE: tr("node"),
+                    ElementKind.EVENT: tr("event"),
+                    ElementKind.HIER: tr("hierarchy"),
+                    ElementKind.LINK: tr("link"),
+                    ElementKind.RESOURCE: tr("resource pool"),
+                    ElementKind.SPARE_POOL: tr("spare pool"),
+                    ElementKind.PHASE: tr("phase"),
+                }.get(subject, subject.value)
+                msg = tr("This model has no selectable {kind}.").format(
+                    kind=kind_label)
+            else:
+                msg = tr("Choose a field and target to build a condition.")
+        elif typ in ("state", "active", "colour", "mission") \
+                and self.combo_value.count() == 0:
+            msg = tr("No values are available for this field.")
+        self.note.setText(msg)
+        self.note.setVisible(bool(msg))
 
     # -- expression construction --------------------------------------
     def _field_expr(self) -> str | None:
@@ -345,10 +395,13 @@ class ExpressionBuilderPane(QWidget):
         expr = self._field_expr()
         if expr:
             self.insert_field.emit(expr)
+        else:
+            self._sync_note(expr, getattr(self, "_type", "text"))
 
     def _emit_condition(self) -> None:
         expr = self._field_expr()
         if not expr:
+            self._sync_note(expr, getattr(self, "_type", "text"))
             return
         op = self.op_combo.currentData() or "=="
         self.insert_condition.emit(f"{expr} {op} {self._value_literal()}")
