@@ -1890,7 +1890,11 @@ LAYOUT: tuple[Page, ...] = (
                       # this column added one and shrank View ▸ Appearance
                       # at 1280 px on CI fonts. Preferences and
                       # command search turn it on and off.
-                      Btn("view.show_comment_notes")), priority=4),
+                      Btn("view.show_comment_notes"),
+                      # Reset Layout shares the spare slot in the last
+                      # column here so View still fits 1280 px on CI fonts
+                      # (ten panel toggles would add a fourth column).
+                      Btn("view.reset_layout")), priority=4),
        Group("Panels", (Btn("view.explorer_toggle"),
                         Btn("view.inspector_toggle"),
                         Btn("view.library_toggle"),
@@ -1899,8 +1903,7 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
                         # Tags has no button here: Data ▸ Tags opens Tags.
-                        Btn("view.data_tables"),
-                        Btn("view.reset_layout")),
+                        Btn("view.data_tables")),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with
        # Preferences large the tab did not fit 1280 px on CI fonts

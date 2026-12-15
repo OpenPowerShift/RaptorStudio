@@ -3389,6 +3389,11 @@
        "kind": "action",
        "large": false,
        "text": "Comments"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Reset Layout"
       }
      ],
      "title": "Zoom and Show"
@@ -3439,11 +3444,6 @@
        "kind": "action",
        "large": false,
        "text": "Data Tables"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Reset Layout"
       }
      ],
      "title": "Panels"
