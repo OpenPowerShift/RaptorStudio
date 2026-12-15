@@ -59,20 +59,37 @@ def state_labels() -> dict[str, str]:
     }
 
 
-def legend_entries() -> list[tuple[str, str, str]]:
+def _hierarchy_label(key: str) -> str | None:
+    """Second meaning of a shared block colour when hierarchy ovals are on
+    screen, or None when the word is the same for both kinds."""
+    return {
+        "Running": i18n.tr("Good (hierarchy)"),
+        "Repairing": i18n.tr("Down (hierarchy)"),
+        "PM": i18n.tr("PM (hierarchy)"),
+    }.get(key)
+
+
+def legend_entries(view=None) -> list[tuple[str, str, str]]:
     """(state key, label, colour) for every live colour the canvas uses.
 
     The block states come first in `ORDER`; then the node/hierarchy and
-    event states whose colour no block state already shows. Most of those
-    share a block colour (a down node is the failing red), so only the
-    unique ones -- Degraded's yellow and an armed event's blue-grey -- are
-    added; deduplicating by colour keeps the strip compact.
+    event states whose colour no block state already shows. When the
+    visible level has hierarchy ovals, shared colours whose meaning differs
+    on an oval are labelled with both meanings separated by " / " (for
+    example ``Running / Good (hierarchy)``).
     """
     table = LiveOverlayMixin._LIVE_STATE_COLOURS
     labels = state_labels()
+    hierarchical = bool(getattr(view, "_hier_items", None))
     keys = [k for k in ORDER if k in table]
     keys += [k for k in table if k not in ORDER]
-    entries = [(k, labels.get(k, k), table[k]) for k in keys]
+    entries = []
+    for k in keys:
+        label = labels.get(k, k)
+        extra = _hierarchy_label(k) if hierarchical else None
+        if extra:
+            label = f"{label} / {extra}"
+        entries.append((k, label, table[k]))
     seen = {QColor(colour).name() for _key, _label, colour in entries}
     extra_sources = (
         (LiveOverlayMixin._NODE_STATE_COLOURS,
@@ -121,8 +138,8 @@ class StateLegend(QWidget):
 
     # -- content ---------------------------------------------------------
     def refresh(self) -> None:
-        """Re-read the colour table and labels (language may have changed)."""
-        self.entries = legend_entries()
+        """Re-read the colour table and labels (language/level may have changed)."""
+        self.entries = legend_entries(self._view)
         self.reposition()
 
     def _rows(self, avail: int) -> tuple[list[list[int]], list[int], int]:

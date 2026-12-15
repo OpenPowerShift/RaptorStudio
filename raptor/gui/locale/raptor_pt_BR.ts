@@ -8659,6 +8659,18 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Good (hierarchy)</source>
+      <translation>Bom (hierarquia)</translation>
+    </message>
+    <message>
+      <source>Down (hierarchy)</source>
+      <translation>Inoperante (hierarquia)</translation>
+    </message>
+    <message>
+      <source>PM (hierarchy)</source>
+      <translation>PM (hierarquia)</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>Evento armado</translation>
     </message>

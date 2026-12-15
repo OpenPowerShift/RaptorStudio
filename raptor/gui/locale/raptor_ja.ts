@@ -8659,6 +8659,18 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>完了</translation>
     </message>
     <message>
+      <source>Good (hierarchy)</source>
+      <translation>正常（階層）</translation>
+    </message>
+    <message>
+      <source>Down (hierarchy)</source>
+      <translation>ダウン（階層）</translation>
+    </message>
+    <message>
+      <source>PM (hierarchy)</source>
+      <translation>PM（階層）</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>イベント準備完了</translation>
     </message>

@@ -337,3 +337,26 @@ def test_transparent_to_mouse_and_not_in_the_scene(win):
     assert len(view._scene.items()) == before
     assert legend not in [i for i in view._scene.items()
                           if hasattr(i, "widget") and i.widget() is legend]
+
+
+def test_a_hierarchical_level_legend_explains_both_shared_meanings(qapp):
+    """Hierarchy ovals reuse block colours but mean Good/Down/PM; the
+    legend must not label an oval green only as Running."""
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui.diagram import DiagramDock
+    repo = Path(__file__).resolve().parent.parent.parent
+    d = DiagramDock()
+    d.resize(1000, 700)
+    d.show()
+    v = d.view
+    v.load_rbd(load_rbd(str(repo / "tests" / "golden" /
+                            "HierarchyExample" / "input.rbd")))
+    v.update_live_states(v.blocks)
+    qapp.processEvents()
+    labels = [label for _k, label, _c in v._state_legend.entries]
+    assert "Running / Good (hierarchy)" in labels
+    assert "Failed, in repair / Down (hierarchy)" in labels
+    assert "Maintenance / PM (hierarchy)" in labels
+    # Unique hierarchy/event colours stay listed too.
+    assert "Degraded" in labels and "Event armed" in labels
+    d.close()
