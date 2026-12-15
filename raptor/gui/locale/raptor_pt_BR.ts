@@ -8659,8 +8659,28 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Induced by dependency</source>
+      <translation>Induzido por dependência</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>Evento armado</translation>
+    </message>
+    <message>
+      <source>Under-stress</source>
+      <translation>Estresse abaixo</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>Estresse acima</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>Espera, estresse abaixo</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>Espera, estresse acima</translation>
     </message>
     <message>
       <source>Current system status (live):

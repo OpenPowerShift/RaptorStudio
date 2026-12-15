@@ -77,12 +77,14 @@ class LiveOverlayMixin:
     #: Running below 1 is DarkGreen, at 1 LimeGreen, above 1
     #: MediumSpringGreen -- so under-stress is the DARK green and over-stress the BRIGHT one
     #: (captured from Raptor 7 on Phasing3 2026-10-11: Thermal at stress 1.5 bright, at 0.5 dark;
-    #: these two used to be the other way round). A Standby block follows its standby stress the
-    #: same way: 0 Blue, below 1 SkyBlue, above 1 Turquoise.
+    #: these two used to be the other way round). Use the shared Appendix D
+    #: state tokens so the canvas, FEV and charts agree on the stress greens.
+    #: A Standby block follows its standby stress the same way: 0 Blue,
+    #: below 1 SkyBlue, above 1 Turquoise.
     _STRESS_COLOURS = {
         "nominal": APPENDIX_D_STATE_COLOURS["running"],
-        "under": "#1F7A1F",
-        "over": "#3CF08C",
+        "under": APPENDIX_D_STATE_COLOURS["understressed"],
+        "over": APPENDIX_D_STATE_COLOURS["overstressed"],
     }
     _STANDBY_STRESS_COLOURS = {
         "none": APPENDIX_D_STATE_COLOURS["warm_standby"],

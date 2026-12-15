@@ -8659,8 +8659,28 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>完了</translation>
     </message>
     <message>
+      <source>Induced by dependency</source>
+      <translation>依存関係による誘発</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>イベント準備完了</translation>
+    </message>
+    <message>
+      <source>Under-stress</source>
+      <translation>低ストレス</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>高ストレス</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>待機時低ストレス</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>待機時高ストレス</translation>
     </message>
     <message>
       <source>Current system status (live):

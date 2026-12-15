@@ -317,7 +317,7 @@ settings that do not match.
 |*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
 |*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
 |*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
-|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.
+|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
 |===
