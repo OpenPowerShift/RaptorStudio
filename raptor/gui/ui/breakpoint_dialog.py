@@ -463,7 +463,6 @@ class BreakpointDialog(QDialog):
         self._action_group = QButtonGroup(self)
         self._action_group.addButton(self.pause_radio)
         self._action_group.addButton(self.log_radio)
-        self._action_group.addButton(self.pause_radio)
         action_row = QHBoxLayout()
         action_row.setContentsMargins(0, 0, 0, 0)
         action_row.addWidget(self.pause_radio)
@@ -577,6 +576,8 @@ class BreakpointDialog(QDialog):
         if spec is not None:
             if spec.action == "log":
                 self.log_radio.setChecked(True)
+            else:
+                self.pause_radio.setChecked(True)
             self.message_edit.setText(spec.message or "")
             fi = self.fire_combo.findData(spec.fire_on)
             if fi >= 0:
@@ -613,6 +614,7 @@ class BreakpointDialog(QDialog):
             if ti >= 0:
                 self.timing_combo.setCurrentIndex(ti)
         else:
+            self.pause_radio.setChecked(True)
             self.run_to_spin.setValue(2)
         self._runs_sync()
         self._action_sync()

@@ -80,6 +80,42 @@ def test_state_colours_and_swatches_cover_every_family(qapp):
     assert not state_swatch_icon("unknown", "x").isNull()
 
 
+def test_state_token_and_chip_colours_meet_wcag(qapp):
+    from raptor.gui.resources.design_tokens import (
+        DARK_COLOUR, HIGH_CONTRAST_DARK, HIGH_CONTRAST_LIGHT, LIGHT_COLOUR,
+    )
+    from raptor.gui.ui.contrast import contrast_ratio
+    from raptor.gui.ui.expr_editor import accessible_state_highlight
+    themes = (LIGHT_COLOUR, DARK_COLOUR, HIGH_CONTRAST_LIGHT,
+              HIGH_CONTRAST_DARK)
+    families = {
+        "block": ("Running", "Repairing", "RepHold", "Done", "Idle",
+                  "Standby", "PM", "PMhold", "Failed"),
+        "node": ("AllUp", "Down", "Degraded", "NodeIdle", "NodePM",
+                 "NodeStandby"),
+        "event": ("Armed", "Success", "Failure"),
+        "colour": ("Green", "Yellow", "Red", "Done"),
+        "active": ("Active", "Cut", "Linked"),
+        "mission": ("Mission", "NonMission"),
+    }
+    for colours in themes:
+        for family, tokens in families.items():
+            for token in tokens:
+                base = state_colour(family, token)
+                bg, fg = accessible_state_highlight(
+                    base, colours["surface"])
+                assert contrast_ratio(bg, fg.name()) >= 7.0, (
+                    family, token, bg, fg.name())
+        # Interactive chips keep a 3:1 boundary against the canvas and
+        # 4.5:1 label/focus ink in every variant and theme.
+        for kwargs in ({}, {"dimmed": True}, {"warn": True},
+                       {"log_only": True}):
+            fill = BreakpointChip.fill_colour(colours, **kwargs).name()
+            assert contrast_ratio(fill, colours["canvas"]) >= 3.0, kwargs
+            ink = expr_editor.readable_text_colour(fill).name()
+            assert contrast_ratio(fill, ink) >= 4.5, kwargs
+
+
 def test_suggestion_popup_keyboard_and_empty_pick(qapp):
     p = _SuggestionPopup()
     picked = []

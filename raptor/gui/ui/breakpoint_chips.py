@@ -45,20 +45,25 @@ class BreakpointChip(QGraphicsItem):
         # Anchored at the element's top-right corner, extending outward.
         return QRectF(0.0, -self.HEIGHT, self._w, self.HEIGHT)
 
+    @staticmethod
+    def fill_colour(colour_map: dict, *, dimmed: bool = False,
+                    warn: bool = False, log_only: bool = False) -> QColor:
+        """Chip fill with >=3:1 contrast against the canvas in every theme."""
+        if dimmed:
+            # A muted grey is clearly dimmer than the accent but still a
+            # 4.5:1+ interactive boundary against every theme's canvas.
+            return QColor(colour_map.get("muted", "#5D7080"))
+        if warn:
+            return QColor(colour_map.get("warn", "#B26A00"))
+        if log_only:
+            return QColor(colour_map.get("relationship", "#8A4B08"))
+        return QColor(colour_map.get("accent", "#1371BB"))
+
     def paint(self, painter: QPainter, option, widget=None) -> None:  # noqa: N802
         colour_map = active_colour()
-        if self._dimmed:
-            base = QColor(colour_map.get("surface", "#FFFFFF"))
-            muted = QColor(colour_map.get("muted", "#5D7080"))
-            fill = QColor((base.red() + muted.red()) // 2,
-                          (base.green() + muted.green()) // 2,
-                          (base.blue() + muted.blue()) // 2)
-        elif self._warn:
-            fill = QColor(colour_map.get("warn", "#B26A00"))
-        elif self._log_only:
-            fill = QColor(colour_map.get("relationship", "#8A4B08"))
-        else:
-            fill = QColor(colour_map.get("accent", "#1371BB"))
+        fill = self.fill_colour(colour_map, dimmed=self._dimmed,
+                                warn=self._warn, log_only=self._log_only)
+        ink = readable_text_colour(fill.name())
         rect = self.boundingRect().adjusted(0.5, 0.5, -0.5, -0.5)
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -66,12 +71,14 @@ class BreakpointChip(QGraphicsItem):
         painter.setBrush(QBrush(fill))
         painter.drawRoundedRect(rect, 6.0, 6.0)
         if self.hasFocus():
-            painter.setPen(QPen(QColor(colour_map.get("accent", "#1371BB")),
-                                2))
+            # Focus ring uses the same high-contrast ink as the label; the
+            # theme accent used to be invisible on an accent-filled chip.
+            painter.setPen(QPen(ink, 2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), 5.0, 5.0)
+            painter.drawRoundedRect(rect.adjusted(1.5, 1.5, -1.5, -1.5),
+                                    5.0, 5.0)
         painter.setFont(self._font)
-        painter.setPen(QPen(QColor(readable_text_colour(fill.name()))))
+        painter.setPen(QPen(ink))
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self._text)
         painter.restore()
 

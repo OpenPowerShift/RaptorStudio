@@ -75,6 +75,7 @@ def _dialog(win, **kw):
 
 def test_simple_presets_build_compiled_expressions(win):
     dlg = _dialog(win)
+    assert dlg.pause_radio.isChecked() and not dlg.log_radio.isChecked()
     blk = next(r for r in win._all_element_refs()
                if r.kind is ElementKind.BLOCK and r.id == 4)
     dlg._select_ref(blk)

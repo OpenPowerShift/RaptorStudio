@@ -26,7 +26,7 @@ from raptor.core.debug.refs import (
 from raptor.gui.resources.design_tokens import (
     APPENDIX_D_STATE_COLOURS, active_colour,
 )
-from raptor.gui.ui.contrast import readable_text_colour
+from raptor.gui.ui.contrast import contrast_ratio, readable_text_colour
 
 # Canvas state colours for state literals (same palette as the diagram).
 _BLOCK_COLOURS = {
@@ -94,6 +94,42 @@ def state_colour(family: str, token: str) -> str | None:
     if family == "mission":
         return _MISSION_COLOURS.get(token)
     return None
+
+
+def _mix_hex(base: str, other: str, weight_other: float) -> str:
+    """Blend two hex colours; weight_other=0 keeps base, 1 returns other."""
+    a = QColor(base)
+    b = QColor(other)
+    w = max(0.0, min(1.0, float(weight_other)))
+    return QColor(
+        round(a.red() * (1 - w) + b.red() * w),
+        round(a.green() * (1 - w) + b.green() * w),
+        round(a.blue() * (1 - w) + b.blue() * w),
+    ).name()
+
+
+def accessible_state_highlight(base_hex: str, surface_hex: str, *,
+                               minimum: float = 7.0) -> tuple[str, QColor]:
+    """Background + text ink for a state token at WCAG AAA where possible.
+
+    The canvas state colour is the hue source; for saturated mid-luminance
+    fills such as pure red (#FF0000, black text is only 5.25:1) the fill is
+    tinted toward the theme surface until the chosen ink reaches ``minimum``
+    contrast. This keeps the state hue recognisable without glaring
+    black-on-bright-red blocks.
+    """
+    background = base_hex
+    ink = readable_text_colour(background)
+    if contrast_ratio(background, ink.name()) >= minimum:
+        return background, ink
+    for step in range(1, 21):
+        candidate = _mix_hex(base_hex, surface_hex, step / 20.0)
+        candidate_ink = readable_text_colour(candidate)
+        if contrast_ratio(candidate, candidate_ink.name()) >= minimum:
+            return candidate, candidate_ink
+    # Fallback: theme surface with its strongest ink.
+    ink = readable_text_colour(surface_hex)
+    return surface_hex, ink
 
 
 def state_swatch_icon(family: str, token: str):
@@ -409,9 +445,11 @@ class ExpressionEdit(QPlainTextEdit):
         token = text.strip()
         if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
             token = token[1:-1]
-        hexcol = colour_fn(family, token) or active_colour().get("muted", "#888")
-        fmt.setBackground(QColor(hexcol))
-        fg = readable_text_colour(hexcol)
+        colours = active_colour()
+        hexcol = colour_fn(family, token) or colours.get("muted", "#888")
+        background, fg = accessible_state_highlight(
+            hexcol, colours.get("surface", "#FFFFFF"))
+        fmt.setBackground(QColor(background))
         fmt.setForeground(QColor(fg))
         fmt.setFontWeight(QFont.Weight.DemiBold)
         return fmt
