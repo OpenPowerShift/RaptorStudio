@@ -254,6 +254,7 @@ class ExpressionEdit(QPlainTextEdit):
         self._popup.help_requested.connect(self.help_requested)
         self._popup_visible = False
         self._in_validate = False
+        self._applying_highlight = False
         self._press_pos: QPoint | None = None
         self._auto_timer = QTimer(self)
         self._auto_timer.setSingleShot(True)
@@ -395,7 +396,11 @@ class ExpressionEdit(QPlainTextEdit):
                     add(tok.start, tok.end, fmt)
             # Function args strings (names) neutral; state tokens override.
         _ = muted
-        self._highlighter.set_spans(spans)
+        self._applying_highlight = True
+        try:
+            self._highlighter.set_spans(spans)
+        finally:
+            self._applying_highlight = False
 
     @staticmethod
     def _token_format(text: str, family: str, colour_fn) -> QTextCharFormat:
@@ -730,7 +735,7 @@ class ExpressionEdit(QPlainTextEdit):
             self.show_completion()
 
     def _on_text_changed(self) -> None:
-        if self._in_validate:
+        if self._in_validate or self._applying_highlight:
             return
         self.validate(emit=False)
         if self._popup_visible and self.hasFocus():
@@ -745,10 +750,12 @@ class ExpressionEdit(QPlainTextEdit):
                                Qt.Key.Key_Tab, Qt.Key.Key_Down,
                                Qt.Key.Key_Up, Qt.Key.Key_Escape):
                 self._popup.keyPressEvent(event)
+                if event.key() == Qt.Key.Key_Escape:
+                    self._popup_visible = False
                 return
         if event.key() == Qt.Key.Key_Space and \
                 event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self.show_completion()
+            self.show_options()
             event.accept()
             return
         if event.key() == Qt.Key.Key_F1:
