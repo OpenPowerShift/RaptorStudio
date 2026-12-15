@@ -128,7 +128,7 @@ def test_preferences_has_no_model_section_and_project_settings_has_both(qapp,
     w = MainWindow()
     w._show_preferences()
     assert "This model" not in seen["names"]
-    assert not any("Currency:" == lbl for lbl in seen["labels"])
+    assert not any(lbl == "Currency:" for lbl in seen["labels"])
 
     w._new_file()
     seen.clear()
