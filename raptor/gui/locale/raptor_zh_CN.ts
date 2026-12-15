@@ -3233,24 +3233,8 @@
       <translation>文本标注 — 双击可编辑，拖动角部可调整大小</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>已链接 — 在故障影响视图中，此事件会跟随其主事件的状态（白色菱形）。</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>已切断 — 在故障影响视图中，此事件的路径被切断（黑色菱形）。</translation>
-    </message>
-    <message>
       <source>New hierarchy…</source>
       <translation>新建层级…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>已链接 — 在故障影响视图中，此块会跟随其主块的状态（白色方块）。</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>已切断 — 在故障影响视图中，此块的路径被切断（黑色方块）。</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -8657,6 +8641,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>已完成</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>已连接</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>事件已就绪</translation>
     </message>
@@ -9925,10 +9913,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Probability</source>
       <translation>概率</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>已连接</translation>
     </message>
     <message>
       <source>Active stress</source>

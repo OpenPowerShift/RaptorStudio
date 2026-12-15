@@ -3233,24 +3233,8 @@
       <translation>テキスト注釈 — ダブルクリックで編集、コーナーをドラッグしてサイズ変更します</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>リンク済み — このイベントは故障影響ビューでマスターの状態に従います（白いひし形）。</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>カット済み — このイベントのパスは故障影響ビューでカットされます（黒いひし形）。</translation>
-    </message>
-    <message>
       <source>New hierarchy…</source>
       <translation>新しい階層…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>リンク済み — このブロックは故障影響ビューでマスターの状態に従います（白い四角）。</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>カット済み — このブロックのパスは故障影響ビューでカットされます（黒い四角）。</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -8659,6 +8643,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>完了</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>リンク済み</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>イベント準備完了</translation>
     </message>
@@ -9927,10 +9915,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Probability</source>
       <translation>確率</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>リンク済み</translation>
     </message>
     <message>
       <source>Active stress</source>

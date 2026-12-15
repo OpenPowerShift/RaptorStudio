@@ -3670,5 +3670,13 @@
   "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "Continuar em velocidade máxima até o bloco escolhido em Pausar ao falhar entrar em Repairing (ou até a execução terminar)",
   "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual",
   "Stopping Continue — pausing before close…": "Parando Continuar — pausando antes de fechar…",
-  "Continue discarded — the model changed": "Continuar descartado — o modelo foi alterado"
+  "Continue discarded — the model changed": "Continuar descartado — o modelo foi alterado",
+  "Linked — this block follows its master's state in Failure Effects View (outer frame).": "Vinculado — este bloco segue o estado do seu mestre na Visualização de efeitos de falha (moldura externa).",
+  "Cut — this block's paths are cut in Failure Effects View (X marks on its links).": "Cortado — os caminhos deste bloco são cortados na Visualização de efeitos de falha (marcas X nas ligações).",
+  "Linked — this event follows its master's state in Failure Effects View (outer frame).": "Vinculado — este evento segue o estado do seu mestre na Visualização de efeitos de falha (moldura externa).",
+  "Cut — this event's paths are cut in Failure Effects View (X marks on its links).": "Cortado — os caminhos deste evento são cortados na Visualização de efeitos de falha (marcas X nas ligações).",
+  "Under-stress — shown by the lower-edge marker.": "Sob estresse — mostrado pelo marcador na borda inferior.",
+  "Over-stress — shown by the upper-edge marker.": "Sobre-estresse — mostrado pelo marcador na borda superior.",
+  "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "Vinculado — a saída desta hierarquia está vinculada na Visualização de efeitos de falha (moldura externa).",
+  "Cut — this hierarchy's output is cut in Failure Effects View (X marks on its links).": "Cortado — a saída desta hierarquia está cortada na Visualização de efeitos de falha (marcas X nas ligações)."
 }

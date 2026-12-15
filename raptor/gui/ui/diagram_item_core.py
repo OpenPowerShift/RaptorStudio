@@ -8,6 +8,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QPen, QBrush, QColor, QFont, QFontMetricsF, QPainter, QLinearGradient, QTransform,
+    QPolygonF,
 )
 from PySide6.QtWidgets import (
     QGraphicsItem,
@@ -45,6 +46,79 @@ PHASED_HATCH_OPACITY = 0.30
 
 
 PHASED_HATCH_TILE = 3.0
+
+#: Live Linked/Cut marker colours (distinct from the Appendix D state fills
+#: and from the out-of-service teal/red dashed outline).
+LINKED_MARKER_COLOUR = "#00897B"
+CUT_MARKER_COLOUR = "#C62828"
+
+
+def _draw_linked_frame(painter: QPainter, shape: str, geometry) -> None:
+    """The Linked marker: an outer frame/bridge around the element, clear of
+    its name/label and of the inner selection and result rings."""
+    painter.save()
+    pen = QPen(QColor(LINKED_MARKER_COLOUR), 2.0)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    if shape == "ellipse":
+        r = geometry.adjusted(-5, -5, 5, 5)
+        painter.drawEllipse(r)
+    elif shape == "rect":
+        r = geometry.adjusted(-4, -4, 4, 4)
+        painter.drawRoundedRect(r, 6, 6)
+        # Short bridge leads on the flow sides: the frame reads as a
+        # connection around the block rather than another selection ring.
+        cy = geometry.center().y()
+        painter.drawLine(QPointF(geometry.left() - 9, cy),
+                         QPointF(geometry.left() - 4, cy))
+        painter.drawLine(QPointF(geometry.right() + 4, cy),
+                         QPointF(geometry.right() + 9, cy))
+    else:
+        r = geometry.adjusted(-4, -4, 4, 4)
+        painter.drawRoundedRect(r, 6, 6)
+    painter.restore()
+
+
+def _draw_cut_x(painter: QPainter, centre: QPointF, size: float = 5.0) -> None:
+    """A clear X mark (used on links at a cut element boundary)."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    halo = QPen(QColor(COLOUR["surface"]), 4.0)
+    halo.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(halo)
+    for _pass in range(2):
+        pen = (halo if _pass == 0 else QPen(QColor(CUT_MARKER_COLOUR), 2.0))
+        if _pass == 1:
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen)
+        painter.drawLine(QPointF(centre.x() - size, centre.y() - size),
+                         QPointF(centre.x() + size, centre.y() + size))
+        painter.drawLine(QPointF(centre.x() - size, centre.y() + size),
+                         QPointF(centre.x() + size, centre.y() - size))
+    painter.restore()
+
+
+def _draw_stress_marker(painter: QPainter, rect: QRectF, state: str | None) -> None:
+    """An outside-edge chevron for under/over-stress: it never covers the
+    block name or the phased/FEV hatch and composes with Linked's frame."""
+    if state not in ("under", "over"):
+        return
+    painter.save()
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QBrush(QColor(COLOUR["text"])))
+    cx = rect.center().x()
+    if state == "over":
+        painter.drawPolygon(QPolygonF([
+            QPointF(cx - 5, rect.top() - 3),
+            QPointF(cx, rect.top() - 9),
+            QPointF(cx + 5, rect.top() - 3)]))
+    else:
+        painter.drawPolygon(QPolygonF([
+            QPointF(cx - 5, rect.bottom() + 3),
+            QPointF(cx, rect.bottom() + 9),
+            QPointF(cx + 5, rect.bottom() + 3)]))
+    painter.restore()
 
 
 def _phased_hatch(painter: QPainter, shape: str, geometry) -> None:
@@ -241,7 +315,9 @@ class _BlockItem(QGraphicsRectItem):
         self._name_text = name
         self._selected = False
         self._phased = False
-        self._link_cut: str | None = None  # None | "linked" | "cut" -- Raptor 7 overlay
+        self._link_cut: str | None = None  # None | "linked" | "cut" -- live/FEV marker
+        self._stress_marker: str | None = None  # None | "under" | "over"
+        self._live_tooltip = ""
         self._fev_hatch = False  # Failure Effects View: induced by a dependency
         self._result_badge: tuple[str, str | None] | None = None  # None | (glyph_str, colour_hex)
         #: A hollow dashed ring round the result badge: the result is
@@ -363,6 +439,22 @@ class _BlockItem(QGraphicsRectItem):
         self._name_text = name
         self._adjust_label()
 
+    def _refresh_indicator_tip(self) -> None:
+        parts = [self._live_tooltip] if self._live_tooltip else []
+        if self._link_cut == "linked":
+            parts.append(
+                "Linked — this block follows its master's state in "
+                "Failure Effects View (outer frame).")
+        elif self._link_cut == "cut":
+            parts.append(
+                "Cut — this block's paths are cut in Failure Effects "
+                "View (X marks on its links).")
+        if self._stress_marker == "under":
+            parts.append("Under-stress — shown by the lower-edge marker.")
+        elif self._stress_marker == "over":
+            parts.append("Over-stress — shown by the upper-edge marker.")
+        self.setToolTip("\n\n".join(p for p in parts if p))
+
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):
         """Solid state colour during the live simulation view (Appendix D).
         A normal retheme restores the themed gradient. `tooltip` explains
@@ -370,11 +462,13 @@ class _BlockItem(QGraphicsRectItem):
         live-painted so a selection change (itemChange) does not
         retheme over the state colour."""
         colour = QColor(colour_hex)
+        if tooltip:
+            self._live_tooltip = tooltip
         if getattr(self, "_live_colour", None) == colour.name():
             # Unchanged state: skip setBrush() (which would schedule a
             # repaint 30x/s during a run even when nothing changed).
             if tooltip:
-                self.setToolTip(tooltip)
+                self._refresh_indicator_tip()
             return
         self._live_colour = colour.name()
         self.setBrush(QBrush(colour))
@@ -385,8 +479,7 @@ class _BlockItem(QGraphicsRectItem):
         self._label.setDefaultTextColor(text)
         if self._sub is not None:
             self._sub.setDefaultTextColor(text)
-        if tooltip:
-            self.setToolTip(tooltip)
+        self._refresh_indicator_tip()
 
     def set_phased(self, phased: bool):
         """Raptor 7: "the ten elements that are displayed as
@@ -400,25 +493,24 @@ class _BlockItem(QGraphicsRectItem):
             self.update()
 
     def set_link_cut(self, state: str | None):
-        """Raptor 7: a LINKED component during a
-        live sim gets a white square overlay, a cut one a black square
-        -- "although a linked or cut component will possess an
-        overlaying square, the component's state can still be
-        determined", so this is a small corner badge, not a fill
-        (the state colour underneath from `set_live_fill` stays
-        visible). `state` is None (plain Active), "linked" or "cut"."""
+        """Mark a block Linked or Cut in the live/FEV view.
+
+        Linked is drawn as an outer frame/bridge around the block; Cut is
+        shown by an X on the links attached to the block, never by a square
+        over the block's name. `state` is None (plain Active), "linked" or
+        "cut"."""
         if self._link_cut != state:
             self._link_cut = state
-            if state == "linked":
-                self.setToolTip(
-                    "Linked — this block follows its master's state in "
-                    "Failure Effects View (white square).")
-            elif state == "cut":
-                self.setToolTip(
-                    "Cut — this block's paths are cut in Failure Effects "
-                    "View (black square).")
-            elif self.toolTip().startswith(("Linked", "Cut")):
-                self.setToolTip("")
+            self._refresh_indicator_tip()
+            self.update()
+
+    def set_stress_marker(self, state: str | None):
+        """Show under/over-stress as an outside-edge chevron. None (nominal
+        or not a phased running/standby block) clears it."""
+        state = state if state in ("under", "over") else None
+        if self._stress_marker != state:
+            self._stress_marker = state
+            self._refresh_indicator_tip()
             self.update()
 
     def set_fev_hatch(self, hatched: bool):
@@ -505,13 +597,9 @@ class _BlockItem(QGraphicsRectItem):
             painter.setBrush(QBrush(QColor("#000000"), Qt.BrushStyle.DiagCrossPattern))
             painter.drawRect(self.rect())
             painter.restore()
-        if self._link_cut:
-            painter.save()
-            fill = Qt.GlobalColor.white if self._link_cut == "linked" else Qt.GlobalColor.black
-            painter.setPen(QPen(Qt.GlobalColor.gray, 1))
-            painter.setBrush(QBrush(fill))
-            painter.drawRect(QRectF(self.rect().left() + 4, 4, 12, 12))
-            painter.restore()
+        if self._link_cut == "linked":
+            _draw_linked_frame(painter, "rect", self.rect())
+        _draw_stress_marker(painter, self.rect(), self._stress_marker)
         if self._result_badge:
             glyph, colour_hex = self._result_badge
             painter.save()

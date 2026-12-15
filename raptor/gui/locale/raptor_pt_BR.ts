@@ -3233,24 +3233,8 @@
       <translation>Anotação de texto — clique duas vezes para editar, arraste o canto para redimensionar</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>Vinculado — este evento segue o estado do seu mestre na Visualização de efeitos de falha (losango branco).</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>Cortado — os caminhos deste evento são cortados na Visualização de efeitos de falha (losango preto).</translation>
-    </message>
-    <message>
       <source>New hierarchy…</source>
       <translation>Nova hierarquia…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>Vinculado — este bloco segue o estado do seu mestre na Visualização de efeitos de falha (quadrado branco).</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>Cortado — os caminhos deste bloco são cortados na Visualização de efeitos de falha (quadrado preto).</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -8659,6 +8643,10 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>Vinculado</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>Evento armado</translation>
     </message>
@@ -9927,10 +9915,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Probability</source>
       <translation>Probabilidade</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>Vinculado</translation>
     </message>
     <message>
       <source>Active stress</source>

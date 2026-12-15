@@ -3397,5 +3397,13 @@
   "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)": "「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します",
   "Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event": "現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します",
   "Stopping Continue — pausing before close…": "続行を停止しています — 閉じる前に一時停止します…",
-  "Continue discarded — the model changed": "続行を破棄しました — モデルが変更されました"
+  "Continue discarded — the model changed": "続行を破棄しました — モデルが変更されました",
+  "Linked — this block follows its master's state in Failure Effects View (outer frame).": "リンク済み — このブロックは故障影響ビューでマスターの状態に従います（外枠）。",
+  "Cut — this block's paths are cut in Failure Effects View (X marks on its links).": "カット済み — このブロックのパスは故障影響ビューでカットされます（リンク上の X 印）。",
+  "Linked — this event follows its master's state in Failure Effects View (outer frame).": "リンク済み — このイベントは故障影響ビューでマスターの状態に従います（外枠）。",
+  "Cut — this event's paths are cut in Failure Effects View (X marks on its links).": "カット済み — このイベントのパスは故障影響ビューでカットされます（リンク上の X 印）。",
+  "Under-stress — shown by the lower-edge marker.": "低ストレス — 下端のマーカーで表示。",
+  "Over-stress — shown by the upper-edge marker.": "高ストレス — 上端のマーカーで表示。",
+  "Linked — this hierarchy's output is linked in Failure Effects View (outer frame).": "リンク済み — この階層の出力は故障影響ビューでリンクされています（外枠）。",
+  "Cut — this hierarchy's output is cut in Failure Effects View (X marks on its links).": "カット済み — この階層の出力は故障影響ビューでカットされています（リンク上の X 印）。"
 }

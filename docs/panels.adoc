@@ -540,7 +540,10 @@ Failure Effects View is a mode, not a run: the model is shown all-operating,
 with no samples drawn. Click a block to fail it, click it again to put it back.
 An element a dependency has forced to fail, idle or into maintenance is drawn
 hatched; clicking a hatched block cycles through the outcomes its dependency
-allows.
+allows. A Linked element gets a teal outer frame around it; a Cut element shows
+a red X on its links at the boundary rather than a badge over its text. On a
+phased block, under- and over-stress add a small chevron outside the lower or
+upper edge.
 
 The Failure Effects panel, a tab beside the Inspector, shows the same
 state as a table that updates on every click.

@@ -12,8 +12,8 @@ uses (a degraded hierarchy is pure yellow, not the block state Maintenance
 hold's gold; an armed phased event is its own blue-grey). Only the display
 order and the short translatable labels live here; a state in a table that
 is missing from the matching order is still listed (at the end) under its
-table key. Running's under/over-stress shades are deliberately not listed:
-they are variants of Running and the element's tooltip gives the stress.
+table key. Linked and Cut are explained here too, with their outer-frame
+and X-on-link markers.
 
 The widget is a child of the VIEW, not its viewport and not a scene item.
 `QGraphicsView` scrolls a viewport's child widgets with the scene, so a
@@ -25,12 +25,15 @@ the scene) never includes it either.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRect, Qt
-from PySide6.QtGui import QColor, QFontMetrics, QPainter
+from PySide6.QtCore import QEvent, QRect, QRectF, Qt
+from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import COLOUR
+from raptor.gui.ui.diagram_item_core import (
+    CUT_MARKER_COLOUR, LINKED_MARKER_COLOUR, _draw_cut_x,
+)
 from raptor.gui.ui.diagram_live import LiveOverlayMixin
 
 #: The order the states are commonly understood in: up states first, then
@@ -86,6 +89,10 @@ def legend_entries() -> list[tuple[str, str, str]]:
                 continue
             seen.add(QColor(colour).name())
             entries.append((key, extra_labels.get(key, key), colour))
+    # Marker keys: Linked's outer frame and Cut's X-on-link are ways a
+    # live canvas marks a component without covering its text.
+    entries.append(("Linked", i18n.tr("Linked"), LINKED_MARKER_COLOUR))
+    entries.append(("Cut", i18n.tr("Cut"), CUT_MARKER_COLOUR))
     return entries
 
 
@@ -207,11 +214,32 @@ class StateLegend(QWidget):
         for r in rows:
             x = _PAD
             for i in r:
-                _k, label, colour = self.entries[i]
-                p.setPen(QColor(COLOUR["border"]))
-                p.setBrush(QColor(colour))
-                p.drawRoundedRect(QRect(x, y + (row_h - _SWATCH) // 2,
-                                        _SWATCH, _SWATCH), 2, 2)
+                key, label, colour = self.entries[i]
+                swatch = QRect(x, y + (row_h - _SWATCH) // 2,
+                               _SWATCH, _SWATCH)
+                if key == "Linked":
+                    p.save()
+                    p.setPen(QPen(QColor(LINKED_MARKER_COLOUR), 1.5))
+                    p.setBrush(QColor(COLOUR["surface"]))
+                    p.drawRoundedRect(swatch, 2, 2)
+                    p.setPen(QPen(QColor(LINKED_MARKER_COLOUR), 1.0))
+                    p.setBrush(Qt.BrushStyle.NoBrush)
+                    p.drawLine(swatch.left() - 2, swatch.center().y(),
+                               swatch.left() + 1, swatch.center().y())
+                    p.drawLine(swatch.right() - 1, swatch.center().y(),
+                               swatch.right() + 2, swatch.center().y())
+                    p.restore()
+                elif key == "Cut":
+                    p.save()
+                    p.setPen(QColor(COLOUR["border"]))
+                    p.setBrush(QColor(COLOUR["surface"]))
+                    p.drawRoundedRect(swatch, 2, 2)
+                    _draw_cut_x(p, QRectF(swatch).center(), 3.0)
+                    p.restore()
+                else:
+                    p.setPen(QColor(COLOUR["border"]))
+                    p.setBrush(QColor(colour))
+                    p.drawRoundedRect(swatch, 2, 2)
                 p.setPen(text)
                 p.drawText(QRect(x + _SWATCH + _GAP, y,
                                  widths[i] - _SWATCH - _GAP + 2, row_h),

@@ -1750,7 +1750,11 @@ all-operating (phase 1, for a phased model), with nothing simulated and
 no dice thrown. Click a block to fail it, click it again to put it
 back; an element a dependency has forced to fail, idle or into
 maintenance is drawn hatched, and clicking a hatched block cycles
-through the other outcomes its dependency allows. **Fail** and
+through the other outcomes its dependency allows. In the live and
+Failure Effects views, Linked elements get a teal outer frame and Cut
+elements get a red X on their links at the boundary; a phased block's
+under- or over-stress adds a chevron outside its lower or upper edge, so
+markers never cover block text. **Fail** and
 **Repair** do the same for the selected block or event (or arm the next
 click). On a phased model **Prev Phase** and **Next Phase** move through
 the phases (applying each phase's Cut, Linked and stress changes),

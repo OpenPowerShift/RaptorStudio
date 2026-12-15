@@ -4,7 +4,7 @@ from __future__ import annotations
 import contextlib
 
 from raptor.gui.ui.diagram_item_core import (
-    _BlockItem, _NodeItem, _snap_of, _snapped_x, _snapped_y,
+    _BlockItem, _NodeItem, _draw_cut_x, _snap_of, _snapped_x, _snapped_y,
 )
 from raptor.gui.ui.diagram_element_items import _EventItem, _HierItem
 from collections.abc import Mapping
@@ -1090,6 +1090,14 @@ class _LinkItem(QGraphicsPathItem):
         painter.setBrush(QBrush(pen.color()))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.drawPolygon(self._head)
+        # A Cut element shows its cut on the connections at its boundary,
+        # never as a badge over the element/block text.
+        path = self.path()
+        if path.length() > 0:
+            if getattr(self._from, "_link_cut", None) == "cut":
+                _draw_cut_x(painter, path.pointAtPercent(0.06))
+            if getattr(self._to, "_link_cut", None) == "cut":
+                _draw_cut_x(painter, path.pointAtPercent(0.94))
 
 
 class _RouteGripItem(QGraphicsEllipseItem):
