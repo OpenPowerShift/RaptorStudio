@@ -47,6 +47,7 @@ class StatusSummaryMixin(_Base):
         _mission_label: PySide6.QtWidgets.QLabel
         _phase_label: PySide6.QtWidgets.QLabel
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
+        _live_status: raptor.gui.ui.window_support._NoMinimumWidth
         _readouts: raptor.gui.ui.window_support._NoMinimumWidth
         _statusbar: PySide6.QtWidgets.QStatusBar
         _summary_labels: dict[str, PySide6.QtWidgets.QLabel]
@@ -60,17 +61,18 @@ class StatusSummaryMixin(_Base):
             return
         from PySide6.QtWidgets import QLabel, QSizePolicy
         self._summary_labels = {}
-        # The readouts share one container that does not count toward the
-        # window's minimum width (they made it 916 px) and is hidden when
-        # the window is too narrow for it (`_fit_status_readouts`); the
-        # Results panel has the same numbers.
-        self._readouts = _NoMinimumWidth()
-        self._readouts.setSizePolicy(QSizePolicy.Policy.Preferred,
-                                     QSizePolicy.Policy.Preferred)
-        _ro = QHBoxLayout(self._readouts)
-        _ro.setContentsMargins(0, 0, 0, 0)
-        _ro.setSpacing(0)
-        self._statusbar.addPermanentWidget(self._readouts)
+        # The live system/phase group sits directly beside each other and
+        # outside the hideable summary readouts: a Step/Multi/Continue
+        # status message hides the summary cells, but the system-status
+        # square and the active phase chip must remain visible for the
+        # whole phased run, paused or stepping.
+        self._live_status = _NoMinimumWidth()
+        self._live_status.setSizePolicy(QSizePolicy.Policy.Preferred,
+                                        QSizePolicy.Policy.Preferred)
+        _live = QHBoxLayout(self._live_status)
+        _live.setContentsMargins(0, 0, 0, 0)
+        _live.setSpacing(0)
+        self._statusbar.addPermanentWidget(self._live_status)
         # System-status square: one small colour swatch replacing the
         # original's per-view status graphics -- any time Show Simulation
         # is on, the current system state is visible at a glance in the
@@ -94,7 +96,47 @@ class StatusSummaryMixin(_Base):
             "border: 1px solid #0b1220; "
             "border-radius: 3px; min-width: 14px; }")
         self._system_swatch.hide()
-        _ro.addWidget(self._system_swatch)
+        _live.addWidget(self._system_swatch)
+        # The active phase channel is next to the swatch (Raptor 7's
+        # panels 2/3/4); the mission flag follows it. Hidden until a
+        # phased run/FEV is active.
+        self._phase_label = QLabel("")
+        self._phase_label.setToolTip("Current phase and phase count (live)")
+        self._phase_label.setStyleSheet("QLabel { padding: 0 6px; }")
+        self._phase_label.setAccessibleName("Active phase")
+        self._freeze_status_label(
+            self._phase_label, "Phase 99/99 · " + "M" * 20)
+        self._phase_label.hide()
+        _live.addWidget(self._phase_label)
+        self._mission_label = QLabel("")
+        self._mission_label.setToolTip(
+            "Whether the current phase is a mission (time counts toward "
+            "mission statistics) or non-mission")
+        self._mission_label.setStyleSheet("QLabel { padding: 0 6px; }")
+        self._freeze_status_label(self._mission_label, "Nonmission")
+        self._mission_label.hide()
+        _live.addWidget(self._mission_label)
+        self._cycles_label = QLabel("")
+        self._cycles_label.setToolTip(
+            "Completed phase cycles this run (CycleSim termination "
+            "condition)")
+        # `QStatusBar QLabel` supplies the colour; no hardcoded bright text.
+        self._cycles_label.setStyleSheet("QLabel { padding: 0 6px; }")
+        self._freeze_status_label(self._cycles_label,
+                                  "999999 cycles completed")
+        self._cycles_label.hide()
+        _live.addWidget(self._cycles_label)
+        # The summary readouts share one container that does not count
+        # toward the window's minimum width (they made it 916 px) and is
+        # hidden when the window is too narrow for it
+        # (`_fit_status_readouts`); the Results panel has the same numbers.
+        self._readouts = _NoMinimumWidth()
+        self._readouts.setSizePolicy(QSizePolicy.Policy.Preferred,
+                                     QSizePolicy.Policy.Preferred)
+        _ro = QHBoxLayout(self._readouts)
+        _ro.setContentsMargins(0, 0, 0, 0)
+        _ro.setSpacing(0)
+        self._statusbar.addPermanentWidget(self._readouts)
         # Fixed widths for every live-updating readout: each label keeps
         # the width of its longest plausible rendering, centred inside
         # its cell, so updates don't shift the neighbouring items
@@ -128,41 +170,6 @@ class StatusSummaryMixin(_Base):
                     "QLabel { padding: 0 6px; font-weight: 600; }")
             self._freeze_status_label(
                 lbl, self._summary_sample(key, ""))
-        # Raptor 7's status-bar panels 2/3/4: "<N> cycles completed"
-        # for CycleSim models, the current phase name, and the
-        # MISSION/Nonmission flag -- shown only while a phased model is
-        # simulating, hidden otherwise (Raptor 7 clears panels 2/3 at
-        # batch end and only writes 3/4 when activePhases>0).
-        self._cycles_label = QLabel("")
-        self._cycles_label.setToolTip(
-            "Completed phase cycles this run (CycleSim termination "
-            "condition)")
-        # `QStatusBar QLabel` supplies the colour; no hardcoded bright text.
-        self._cycles_label.setStyleSheet(
-            "QLabel { padding: 0 6px; }")
-        self._freeze_status_label(self._cycles_label,
-                                  "999999 cycles completed")
-        self._cycles_label.hide()
-        self._statusbar.addPermanentWidget(self._cycles_label)
-        self._phase_label = QLabel("")
-        self._phase_label.setToolTip(
-            "Current phase name")
-        self._phase_label.setStyleSheet(
-            "QLabel { padding: 0 6px; }")
-        # phase names cap at 20 characters (Raptor's own rule); the
-        # label prefix is "Phase: "
-        self._freeze_status_label(self._phase_label, "Phase: " + "M" * 20)
-        self._phase_label.hide()
-        self._statusbar.addPermanentWidget(self._phase_label)
-        self._mission_label = QLabel("")
-        self._mission_label.setToolTip(
-            "Whether the current phase is a mission (time counts toward "
-            "mission statistics) or non-mission")
-        self._mission_label.setStyleSheet(
-            "QLabel { padding: 0 6px; }")
-        self._freeze_status_label(self._mission_label, "Nonmission")
-        self._mission_label.hide()
-        self._statusbar.addPermanentWidget(self._mission_label)
 
     def _summary_sample(self, key: str, units: str = "") -> str:
         base = self._SUMMARY_SAMPLES.get(key, "—")
@@ -231,8 +238,12 @@ class StatusSummaryMixin(_Base):
         phase_idx = int(getattr(system_state, "current_phase", 1) or 1)
         if 1 <= phase_idx <= len(phase_rows):
             from raptor.core.fileio.typed import phase_from_row
+            phase = phase_from_row(phase_rows[phase_idx - 1])
             self._phase_label.setText(
-                f"Phase: {phase_from_row(phase_rows[phase_idx - 1]).phase_name}")
+                f"Phase {phase_idx}/{len(phase_rows)} · {phase.phase_name}")
+            self._phase_label.setToolTip(
+                f"Active phase: {phase.phase_name} "
+                f"(phase {phase_idx} of {len(phase_rows)})")
             self._phase_label.show()
         else:
             self._phase_label.hide()
@@ -242,6 +253,20 @@ class StatusSummaryMixin(_Base):
                                  None) is MissionStatus.MISSION
             else "Nonmission")
         self._mission_label.show()
+
+    def _update_phase_labels_from_snapshot(self, snapshot) -> None:
+        """Refresh the phase chip from a worker poll's plain tuple:
+        `(phase_index, is_mission, cycles_completed)`."""
+        if not snapshot:
+            return
+        from types import SimpleNamespace
+        from raptor.core.engine.system_status import MissionStatus
+        idx, is_mission, cycles = snapshot
+        ph = SimpleNamespace(
+            current_phase=idx, term_counter=cycles,
+            mission_status=(MissionStatus.MISSION if is_mission
+                            else MissionStatus.NON_MISSION))
+        self._update_phase_labels(ph)
 
     def _hide_phase_labels(self) -> None:
         """Batch end / model closed: Raptor 7 clears its cycle and

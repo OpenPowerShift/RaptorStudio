@@ -3291,6 +3291,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # remembered -- see `_sync_run_settings_lock`.
         self._sync_run_settings_lock()
         self._live_log_session_shown = False
+        if getattr(self, "_step_finalize_state", None) is None:
+            self._hide_phase_labels()
         self._reset_right_docks()
         return True
 

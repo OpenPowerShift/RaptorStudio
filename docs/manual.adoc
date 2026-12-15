@@ -1715,7 +1715,11 @@ finds its element on the diagram.
 While **Animate** is on, the status bar shows a live
 **system-status square** (green = fully working, yellow = degraded,
 red = fully down) and cumulative readouts — availability (Ao), MTBDE, MDT, tracked
-average **R** (mission success), and the green/yellow/red time split.
+average **R** (mission success), and the green/yellow/red time split. For a
+phased model the active phase appears in its own chip directly beside the
+system-status square as *Phase n/N · name*, followed by *MISSION* or
+*Nonmission*; it stays visible while stepping, during Continue and in
+Failure Effects View, and clears when the run or view ends.
 
 During any run the left of the status bar is the **run clock**: *Run 3
 of 10*, then *t =* the simulated time (while Animate is on), then how the

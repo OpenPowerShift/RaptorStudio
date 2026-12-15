@@ -363,11 +363,12 @@ class StepMixin(_Base):
             session.blocks, model=session.model,
             phase=getattr(getattr(session.cascade, "system_state", None),
                           "current_phase", None))
-        # Status-bar system square tracks stepping too, including with
-        # Animate off (force shows it without the live-run gate).
-        self._update_system_swatch(
-            getattr(getattr(session.cascade, "system_state", None),
-                    "color", None), force=True)
+        # Status-bar system square and active-phase chip track stepping
+        # too, including with Animate off (force shows the square without
+        # the live-run gate).
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        self._update_system_swatch(getattr(ss, "color", None), force=True)
+        self._update_phase_labels(ss)
         # The Live Log belongs to the stepped session, not to the Animate
         # canvas overlay: show it even when Animate is off, so Step always
         # has an event list to read. Tabify/raise only on the session's
@@ -644,6 +645,18 @@ class StepMixin(_Base):
         n = self._step_count_spin.value()
         self._advance_until(max_steps=n)
 
+    @staticmethod
+    def _phase_snapshot(system_state):
+        """Plain-data phase snapshot for Continue's worker -> GUI poll:
+        `(phase_index, is_mission, cycles_completed)`."""
+        if system_state is None:
+            return None
+        from raptor.core.engine.system_status import MissionStatus
+        return (int(getattr(system_state, "current_phase", 1) or 1),
+                getattr(system_state, "mission_status", None)
+                is MissionStatus.MISSION,
+                int(getattr(system_state, "term_counter", 0) or 0))
+
     def _on_step_continue(self):
         """Continue: run the stepped session at full speed until the
         chosen block enters Repairing, the run ends, or Stop is pressed.
@@ -664,16 +677,24 @@ class StepMixin(_Base):
         if session is None:               # isolation refused; user told why
             return
         stop_ev = threading.Event()
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
         state = {
             "done": False, "error": None, "outcome": None,
             "prev": None, "prev_lines": 0, "t": session.time,
             "session": session, "stop_ev": stop_ev, "discard": False,
             "discard_message": None, "shown_t": None, "target": target,
             "rbd": self._rbd,
+            "phase": self._phase_snapshot(ss),
+            "system_color": (str(ss.color)
+                             if ss is not None
+                             and getattr(ss, "color", None) is not None
+                             else ""),
         }
         self._step_continue_state = state
         self._run_in_progress = True
         self._disable_run_panel_for_run()
+        self._update_phase_labels(ss)
+        self._update_system_swatch(getattr(ss, "color", None), force=True)
         self._statusbar.showMessage(
             f"Continuing to {target} — select Stop to pause")
 
@@ -682,9 +703,17 @@ class StepMixin(_Base):
             # let a pass walk Qt wrappers owned by the GUI thread.
             _suppress_cyclic_gc()
             try:
+                def _on_step(s):
+                    state["t"] = s.time
+                    ss = getattr(getattr(s, "cascade", None),
+                                 "system_state", None)
+                    state["phase"] = self._phase_snapshot(ss)
+                    if ss is not None and getattr(ss, "color", None) is not None:
+                        state["system_color"] = str(ss.color)
+
                 outcome, prev, prev_lines = _advance_session(
                     session, bid=bid, should_stop=stop_ev.is_set,
-                    on_step=lambda s: state.__setitem__("t", s.time))
+                    on_step=_on_step)
                 state.update(outcome=outcome, prev=prev,
                              prev_lines=prev_lines)
             except Exception as e:
@@ -728,8 +757,19 @@ class StepMixin(_Base):
                 # long event finishes.
                 return
             t = float(state.get("t") or 0.0)
-            if t != state.get("shown_t"):
-                state["shown_t"] = t
+            phase = state.get("phase")
+            key = (round(t, 3), phase)
+            if key != state.get("shown_t"):
+                state["shown_t"] = key
+                self._update_phase_labels_from_snapshot(phase)
+                colour = state.get("system_color")
+                if colour:
+                    try:
+                        from raptor.core.engine.system_status import SystemColor
+                        self._update_system_swatch(SystemColor(colour),
+                                                   force=True)
+                    except ValueError:
+                        pass
                 self._statusbar.showMessage(
                     f"Continuing to {state.get('target') or 'the breakpoint'}"
                     f" — t = {t:.3f} (select Stop to pause)")

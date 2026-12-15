@@ -589,8 +589,10 @@ mode (*Running (8 cores)*, *Paused*, *Stopping (8 cores)*) and the time left.
 Hover for the full sentence and the expected completion time.
 |Progress |The run's percentage and, during a save or export, the same kind of
 progress.
-|Live readouts |During *Animate*: the system-status square, Ao, MTBDE, MDT,
-tracked average R and the green/yellow/red time split.
+|Live readouts |During *Animate*: the system-status square, the active phase
+chip (*Phase n/N · name*, with *MISSION* or *Nonmission*) directly beside it
+for phased runs, Ao, MTBDE, MDT, tracked average R and the
+green/yellow/red time split.
 |Validation badge |The model's state: *✓ Model OK*, *✓ Model OK · N warnings*,
 or *✗ Invalid: N problems · M warnings*. Click for the Issues list (*F7*).
 |Overlay chip |The active canvas overlay and, for Focus, the slider that sets

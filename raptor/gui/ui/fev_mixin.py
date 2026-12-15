@@ -160,6 +160,25 @@ class FevMixin:
             # wait, not after it has vanished.
             QApplication.processEvents()
 
+    def _update_fev_phase_labels(self, session) -> None:
+        """Show the active phase chip beside the system swatch in FEV."""
+        from types import SimpleNamespace
+        from raptor.core.engine.system_status import MissionStatus
+        if not getattr(session, "phased", False):
+            self._hide_phase_labels()
+            return
+        phases = getattr(session.model, "phases", []) or []
+        idx = int(getattr(session, "phase_number", 1) or 1)
+        mission = (bool(phases[idx - 1].mission)
+                   if 1 <= idx <= len(phases) else False)
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        ph = SimpleNamespace(
+            current_phase=idx,
+            term_counter=int(getattr(ss, "term_counter", 0) or 0),
+            mission_status=(MissionStatus.MISSION if mission
+                            else MissionStatus.NON_MISSION))
+        self._update_phase_labels(ph)
+
     def _leave_fev(self) -> None:
         if self._fev is None:
             return
@@ -171,6 +190,7 @@ class FevMixin:
         view.set_fev_view_open(False)
         view.clear_live_states()
         self._update_system_swatch(None)
+        self._hide_phase_labels()
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
             fev_inspector_dock.hide()
@@ -194,6 +214,7 @@ class FevMixin:
             phase=s.phase_number if s.phased else None,
             progress=progress)
         self._update_system_swatch(s.system_color, force=True)
+        self._update_fev_phase_labels(s)
         show_criticality = self._fev_show_criticality()
         flow = s.capacity()
         fev_inspector = getattr(self, "_fev_inspector", None)

@@ -46,6 +46,7 @@ class StepTerminateMixin(_Base):
         def _build_run_manifest(self, rbd: Any = ..., isolation: Any = ..., seed: int = ...) -> dict: ...
         def _clear_failed_step(self) -> None: ...
         def _clear_run_eta(self) -> None: ...
+        def _hide_phase_labels(self) -> None: ...
         _last_run_model: Any  # really raptor.core.fileio.rbd.RbdFile | None
         _results: raptor.gui.ui.results.ResultsDock
         _run_progress: PySide6.QtWidgets.QProgressBar
@@ -430,6 +431,7 @@ class StepTerminateMixin(_Base):
                 self._run_progress.setVisible(False)
                 self._run_progress_label.setVisible(False)
                 self._clear_run_eta()
+            self._hide_phase_labels()
             try:
                 self._refresh_commands()
                 self._sync_run_settings_lock()
