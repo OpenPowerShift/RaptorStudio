@@ -111,6 +111,7 @@ class StepMixin(_Base):
         def _current_experiment(self) -> dict: ...
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         def _disable_run_panel_for_run(self) -> None: ...
+        def _ensure_dock_in_side_slot(self, dock: Any) -> None: ...
         _dock_chrome: dict
         _dock_stubs: dict
         _edit_run_abandoned: bool
@@ -257,11 +258,8 @@ class StepMixin(_Base):
         re-tabifying or raising on every event would pull the tab back
         from the Inspector and rebuild tab bars needlessly."""
         if show:
-            already = self._live_log_dock in \
-                self.tabifiedDockWidgets(self._inspector_dock)
-            if tabify and not already:
-                self.tabifyDockWidget(self._live_log_dock,
-                                      self._inspector_dock)
+            if tabify:
+                self._ensure_dock_in_side_slot(self._live_log_dock)
                 self._sync_dock_tab_bars()
             if not self._live_log_dock.isVisible():
                 self._live_log_dock.show()

@@ -104,7 +104,9 @@ class DockSlotChrome:
         self.glyph_collapse = _GLYPH_COLLAPSE[edge]
         self.glyph_expand = _GLYPH_EXPAND[edge]
         self.entries: list[dict[str, Any]] = [self._build_entry(d) for d in docks]
-        #: Other docks in the same area that this slot hid to collapse.
+        for entry in self.entries:
+            entry["slot"] = self
+        #: Other docks in the same side slot that this slot hid to collapse.
         #: Restored when the slot expands (see `_hide_area_siblings`).
         self._hidden_siblings: list[QDockWidget] = []
 
@@ -193,6 +195,41 @@ class DockSlotChrome:
                 "docked_width": None, "docked_height": None,
                 "minimized": False, "closed": False}
 
+    def sync_edge(self, dock: QDockWidget, edge: str) -> None:
+        """Update one entry's edge-dependent chrome after a left/right move."""
+        for e in self.entries:
+            if e["dock"] is not dock:
+                continue
+            e["edge"] = edge
+            stub = e.get("stub")
+            if stub is not None:
+                stub.set_edge(edge)
+            self._label_min_button(e, bool(e.get("minimized")))
+            break
+
+    def reapply_collapsed(self, e: dict[str, Any]) -> None:
+        """Re-apply a collapsed dock's geometry after its edge changes."""
+        dock = e["dock"]
+        try:
+            if dock.isFloating():
+                return
+        except RuntimeError:
+            return
+        edge = self.win._current_dock_edge(dock, e.get("edge"))
+        e["edge"] = edge
+        if e.get("closed"):
+            if edge in _SIDE:
+                self._hide_area_siblings(dock, False)
+                self._close_docked(e)
+            return
+        if e.get("minimized"):
+            if edge in _SIDE:
+                self._hide_side_extras(e, True)
+                self._minimize_side(e)
+            else:
+                self._minimize_bottom(e)
+            self._label_min_button(e, True)
+
     def _toggle_float(self, dock: QDockWidget) -> None:
         # The Results dock floats through its own path (it must re-apply its size caps).
         if dock is self.win._results_dock:
@@ -207,7 +244,9 @@ class DockSlotChrome:
                 or self.win._current_dock_edge(dock) not in _SIDE):
             dock.close()
         else:
-            self.set_closed(True)
+            target = next((e for e in self.entries
+                           if e["dock"] is dock), None)
+            self.set_closed(True, target=target)
 
     def wire(self) -> Callable[[bool], None]:
         """Register this slot with the window and connect its buttons.
@@ -231,26 +270,37 @@ class DockSlotChrome:
         req(win._dock_titlebar_rethemers).append(self.retheme)
         self.retheme()
         for e in self.entries:
-            e["min_btn"].clicked.connect(self.toggle_minimized)
-            e["set_minimized"] = self.set_minimized
+            dock = e["dock"]
+            e["min_btn"].clicked.connect(
+                lambda _c=False, entry=e: self.toggle_minimized(entry))
+            e["set_minimized"] = (
+                lambda minimized, entry=e:
+                self.set_minimized(minimized, target=entry))
             if e["stub"] is not None:
                 e["stub"].clicked.connect(
-                    lambda _c=False: self.set_closed(False))
-                win._dock_stubs[e["dock"]] = self.set_closed
+                    lambda _c=False, entry=e:
+                    self.set_closed(False, target=entry))
+                win._dock_stubs[dock] = (
+                    lambda closed, entry=e:
+                    self.set_closed(closed, target=entry))
 
         # Layout persistence: `saveState()` cannot see the chrome (a closed dock is
         # pinned to a 24 px stub, a minimized one to its title bar), so each slot says
         # how to read and set its own.
         if win._dock_chrome is None:
             win._dock_chrome = {}
-        first = self.entries[0]
-        win._dock_chrome[dock_id(first["dock"])] = {
-            "dock": first["dock"],
-            "get": lambda: {"closed": bool(first["closed"]),
-                            "minimized": bool(first["minimized"])},
-            "set_closed": self.set_closed if first["stub"] is not None else None,
-            "set_minimized": self.set_minimized,
-        }
+        for e in self.entries:
+            win._dock_chrome[dock_id(e["dock"])] = {
+                "dock": e["dock"],
+                "get": (lambda entry=e: {
+                    "closed": bool(entry["closed"]),
+                    "minimized": bool(entry["minimized"])}),
+                "set_closed": ((lambda closed, entry=e:
+                                self.set_closed(closed, target=entry))
+                               if e["stub"] is not None else None),
+                "set_minimized": (lambda minimized, entry=e:
+                                  self.set_minimized(minimized, target=entry)),
+            }
         return self.set_minimized
 
     # --------------------------------------------------------------- theming
@@ -290,18 +340,50 @@ class DockSlotChrome:
 
     # ------------------------------------------------------------- minimise
 
-    def toggle_minimized(self, _checked: bool = False) -> None:
+    def _entries_in_target_slot(self, target) -> list[dict[str, Any]]:
+        """Entries sharing *target*'s current dock slot edge."""
+        if target is None:
+            return list(self.entries)
+        target_entry: dict[str, Any] | None
+        if isinstance(target, dict):
+            target_entry = target
+        else:
+            target_entry = next(
+                (e for e in self.entries if e["dock"] is target), None)
+        if target_entry is None:
+            return list(self.entries)
+        try:
+            if target_entry["dock"].isFloating():
+                return [target_entry]
+        except RuntimeError:
+            return [target_entry]
+        edge = self.win._current_dock_edge(
+            target_entry["dock"], target_entry.get("edge"))
+        out = []
+        for e in self.entries:
+            try:
+                if e["dock"].isFloating():
+                    continue
+                if self.win._current_dock_edge(
+                        e["dock"], e.get("edge")) == edge:
+                    out.append(e)
+            except RuntimeError:
+                continue
+        return out or [target_entry]
+
+    def toggle_minimized(self, entry: dict[str, Any] | bool = False) -> None:
         # A user minimize/restore takes ownership back from the narrow-window compact
         # policy. (`_compact_minimized` is absent on a window that never set it up.)
+        target = entry if isinstance(entry, dict) else self.entries[0]
         try:
             self.win._compact_minimized.discard(
-                dock_id(self.entries[0]["dock"]))
+                dock_id(target["dock"]))
         except AttributeError:
             pass
-        self.set_minimized(not self.entries[0]["minimized"])
+        self.set_minimized(not target["minimized"], target=target)
 
-    def set_minimized(self, minimized: bool) -> None:
-        for e in self.entries:
+    def set_minimized(self, minimized: bool, *, target=None) -> None:
+        for e in self._entries_in_target_slot(target):
             dock = e["dock"]
             edge_now = self.win._current_dock_edge(dock, e.get("edge"))
             e["edge"] = edge_now
@@ -334,26 +416,40 @@ class DockSlotChrome:
         height until the group is restored."""
         from PySide6.QtWidgets import QTabBar
 
-        side = [e for e in self.entries if e.get("edge") in _SIDE]
-        if not side:
-            return
-        titles = {e["dock"].windowTitle() for e in side}
-        collapsed = all(e["minimized"] for e in side)
         try:
             bars = self.win.findChildren(QTabBar)
         except RuntimeError:        # the window is going away
             return
-        for bar in bars:
-            if bar.parent() is self.win and any(
-                    bar.tabText(i) in titles for i in range(bar.count())):
-                bar.setMaximumHeight(0 if collapsed else _NO_MAX)
-                bar.updateGeometry()
+        for edge in _SIDE:
+            side = []
+            for e in self.entries:
+                try:
+                    if self.win._current_dock_edge(
+                            e["dock"], e.get("edge")) == edge:
+                        side.append(e)
+                except RuntimeError:
+                    continue
+            if not side:
+                continue
+            titles = {e["dock"].windowTitle() for e in side}
+            collapsed = all(e["minimized"] for e in side)
+            for bar in bars:
+                if bar.parent() is self.win and any(
+                        bar.tabText(i) in titles
+                        for i in range(bar.count())):
+                    bar.setMaximumHeight(0 if collapsed else _NO_MAX)
+                    bar.setMinimumHeight(
+                        0 if collapsed else bar.sizeHint().height())
+                    bar.updateGeometry()
 
     def _label_min_button(self, e: dict[str, Any], minimized: bool) -> None:
         dock = e["dock"]
+        edge = e.get("edge") or self.edge
+        collapse = _GLYPH_COLLAPSE.get(edge, self.glyph_collapse)
+        expand = _GLYPH_EXPAND.get(edge, self.glyph_expand)
         text = (f"Restore {dock_id(dock)}" if minimized
                 else f"Minimize {dock_id(dock)}")
-        e["min_btn"].setText(self.glyph_expand if minimized else self.glyph_collapse)
+        e["min_btn"].setText(expand if minimized else collapse)
         e["min_btn"].setToolTip(text)
         e["min_btn"].setAccessibleName(text)
 
@@ -373,7 +469,14 @@ class DockSlotChrome:
     def _minimize_side(self, e: dict[str, Any]) -> None:
         dock = e["dock"]
         if not self._restoring_chrome():
-            e["docked_width"] = max(dock.width(), 1)
+            width = max(dock.width(), 1)
+            e["docked_width"] = width
+            edge = self.win._current_dock_edge(dock, e.get("edge"))
+            if edge in _SIDE:
+                e.setdefault("edge_widths", {})[edge] = width
+                remember = getattr(self.win, "_remember_side_width", None)
+                if remember is not None:
+                    remember(dock, edge)
         e["titlebar"].adjustSize()
         # A side slot that still has hidden/tabbed docks in its area keeps
         # the area at their width: the collapsed Advisor left a blank strip
@@ -388,15 +491,13 @@ class DockSlotChrome:
     def _hide_area_siblings(self, dock: QDockWidget, hide: bool) -> None:
         """Hide/restore the tabs behind this dock while it is collapsed.
 
-        QMainWindow sizes a side area by every dock in it, including the
-        tabs that are not in front, so collapsing the Advisor to its
-        titlebar still reserved the hidden Inspector's 340 px and left a
-        blank strip. Only tab-mates are touched; a visible side-by-side
-        panel keeps its place. They are shown and re-tabified on restore.
+        QMainWindow sizes a side area by every visible dock tab in it, so
+        collapsing one panel left its tab-mates reserving the full width
+        and a blank strip. Only visible tab-mates are touched and only
+        they come back; a panel already hidden by the user stays hidden.
         """
         if not hide:
-            siblings = [d for d in self._hidden_siblings
-                        if _alive(d)]
+            siblings = [d for d in self._hidden_siblings if _alive(d)]
             self._hidden_siblings = []
             for sibling in siblings:
                 sibling.show()
@@ -411,13 +512,12 @@ class DockSlotChrome:
         if self._hidden_siblings:
             return                      # already collapsed
         try:
-            # Left slots (Model Explorer | Part Library) want their tab bar
-            # kept: it is the way back to either panel. The right side's
-            # blank strip is the reported case.
-            if self.win._current_dock_edge(dock, self.edge) != "right":
+            if self.win._current_dock_edge(dock, self.edge) not in _SIDE:
                 return
+            own = {e["dock"] for e in self.entries}
             siblings = [d for d in self.win.tabifiedDockWidgets(dock)
-                        if d is not dock and not d.isFloating()]
+                        if d is not dock and d not in own
+                        and not d.isFloating() and d.isVisible()]
         except (AttributeError, RuntimeError):
             return
         for sibling in siblings:
@@ -428,7 +528,8 @@ class DockSlotChrome:
         dock = e["dock"]
         had_hidden = bool(self._hidden_siblings)
         self._hide_area_siblings(dock, False)
-        min_w = self.win._dock_min_dimension(e, "left")
+        edge_now = self.win._current_dock_edge(dock, e.get("edge")) or "left"
+        min_w = self.win._dock_min_dimension(e, edge_now)
         dock.setMaximumSize(_NO_MAX, _NO_MAX)
         self.win._set_dock_min_width(dock, min_w)
         dock.setMinimumHeight(0)
@@ -539,13 +640,14 @@ class DockSlotChrome:
 
     # ----------------------------------------------------------------- close
 
-    def set_closed(self, closed: bool) -> None:
+    def set_closed(self, closed: bool, *, target=None) -> None:
         """Swap each dock between its normal chrome and the rotated closed stub.
 
         A closed Model/Inspector shows its name rotated to face the user, and stays
         restorable by clicking. Docks without a stub (the bottom group) are skipped.
         """
-        for e in self.entries:
+        entries = self._entries_in_target_slot(target)
+        for e in entries:
             if e["stub"] is None:
                 continue
             try:
@@ -565,9 +667,8 @@ class DockSlotChrome:
                 self._close_docked(e)
             else:
                 self._reopen_docked(e)
-        # Sync every entry (the original synced only the loop's last one, which for
-        # the single-dock side slots that have stubs is the same dock).
-        for e in self.entries:
+        # Sync every touched entry.
+        for e in entries:
             self.sync_action(e["dock"])
         self.retheme()
 
@@ -605,7 +706,13 @@ class DockSlotChrome:
         if not e["minimized"] and not self._restoring_chrome():
             # Remember the width the user had before the stub pins the dock to 24 px.
             # Do not overwrite it when a minimised dock is already squeezed.
-            e["docked_width"] = max(dock.width(), int(e.get("docked_width") or 0))
+            width = max(dock.width(), int(e.get("docked_width") or 0))
+            e["docked_width"] = width
+            if edge_now in _SIDE:
+                e.setdefault("edge_widths", {})[edge_now] = width
+                remember = getattr(self.win, "_remember_side_width", None)
+                if remember is not None:
+                    remember(dock, edge_now)
         e["minimized"] = False
         e["content"].setVisible(False)
         dock.setTitleBarWidget(stub)

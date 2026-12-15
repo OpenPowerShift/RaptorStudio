@@ -643,9 +643,16 @@ here.* A search that matches nothing says so.
 [[panel-layout]]
 == Panel layout
 
-* Drag a panel by its title bar to dock it on another edge, float it, or drop
-it on another panel to tab them together.
-* Double-click a floating panel's title bar to dock it again.
+* Drag a panel by its title bar, or right-click the title bar and choose
+*Move to Left Dock* or *Move to Right Dock*, to move it between the side docks.
+Each side is one full-height tabbed slot: moving a panel there joins that
+side's tabs and brings the panel to the front. Right-click also offers
+*Move to Bottom Dock*.
+* Drag a panel's title bar off the window to float it; drop it on an edge to
+dock it again. Double-click a floating panel's title bar to dock it.
+* Drag the splitter at the edge of the canvas to widen or narrow a side dock.
+Side docks compress freely to a small floor, and the chosen width is remembered
+per side.
 * *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts every panel back
 where it starts, docked and open, and forgets the saved layout.
 * A closed side panel collapses to a rotated label; click the label to open it

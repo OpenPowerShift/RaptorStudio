@@ -7,7 +7,7 @@ decides when to use them (`dock_chrome.DockSlotChrome`).
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QDockWidget, QWidget
 
@@ -38,6 +38,25 @@ class _DockTitleBar(QWidget):
         self._dragging = False
         self._drag_offset = None
         self._awaiting_system_move = False
+
+    def minimumSizeHint(self) -> QSize:
+        """Let a side dock compress below its title text and buttons.
+
+        QDockWidget treats the title bar's minimum width as a hard floor.
+        The useful floor is the dock/slot floor enforced by the window
+        chrome; at very narrow widths the title bar clips its label and
+        keeps its buttons reachable.
+        """
+        hint = super().minimumSizeHint()
+        return QSize(24, hint.height())
+
+    def contextMenuEvent(self, event) -> None:
+        """Offer explicit dock moves without requiring a drag."""
+        handler = getattr(self._window, "_show_dock_context_menu", None)
+        if handler is not None and handler(self._dock, event.globalPos()):
+            event.accept()
+            return
+        super().contextMenuEvent(event)
 
     def _clear_drag(self) -> None:
         self._press_global = None
@@ -141,6 +160,11 @@ class _DockStub(QWidget):
         self._angle = angle
         self.setToolTip(f"{text} — click to restore this panel")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def set_edge(self, edge: str) -> None:
+        """Re-orient the stub when its dock moves between left and right."""
+        self._angle = -90.0 if edge == "left" else 90.0
+        self.update()
 
     def mousePressEvent(self, event) -> None:
         self.clicked.emit()

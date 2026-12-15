@@ -140,6 +140,9 @@ class FevMixin:
             fev_inspector.set_summary_provider(self._fev_text)
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
+            ensure = getattr(self, "_ensure_dock_in_side_slot", None)
+            if ensure is not None:
+                ensure(fev_inspector_dock)
             fev_inspector_dock.show()
             fev_inspector_dock.raise_()
         # Applying a new colour to every visible item is a bulk paint,
