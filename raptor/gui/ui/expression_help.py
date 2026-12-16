@@ -124,6 +124,10 @@ transitions are the net change across the whole instant.</p>
 Down/LinkDown. <code>Failed</code> for a block means Repairing, RepairHold, or
 Done when the block had no repair or spare. Ordinary run-end Done does not
 count.</p>
+<p><code>system.failed</code> and <code>hier(...).failed</code> count every
+block and event that is down, as Raptor 7 counts them: in repair, on hold,
+in maintenance (PM), idle or done. A block in planned maintenance therefore
+counts, although its <code>state</code> is not <code>"Failed"</code>.</p>
 <p>Capacity values need Capacity Analysis turned on in Project Settings;
 otherwise the expression is invalid and explains why. <code>spare_pool(...).on_order</code>
 is the number of outstanding emergency orders. <code>resource(...).waiting</code>

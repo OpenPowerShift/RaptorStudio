@@ -2135,8 +2135,9 @@ class BreakpointDialog(QDialog):
             box = QCheckBox(label)
             if token == "Failed":
                 box.setToolTip(tr(
-                    "Shortcut for Failed, in repair and Repair hold. "
-                    "Done is a separate state."))
+                    "Shortcut for Failed, in repair and Repair hold, and "
+                    "for Done when the block had no repair or spare left. "
+                    "Done at the normal end of the run does not count."))
             box.setChecked(token in selected)
             box.toggled.connect(self._state_changed)
             self.state_grid.addWidget(box, index // 2, index % 2)
@@ -2496,18 +2497,38 @@ class BreakpointDialog(QDialog):
         except Exception as exc:
             self.evaluate_label.setText(str(exc))
             return
+        self.evaluate_label.setText(
+            self._evaluation_text(compiled, ctx, bool(result)))
+
+    def _evaluation_text(self, compiled, ctx, result: bool) -> str:
+        """Say what the value means for this rule's trigger."""
         where = self._paused_text
+        transitions = bool(compiled.transition_calls())
+        level = self.fire_combo.currentData() == "level"
+        if result and transitions:
+            return tr("True — {where}. The transition happened at this "
+                      "entry.").format(where=where)
+        if result and level:
+            return tr("True — {where}. With this trigger, Continue stops at "
+                      "the next entry while it stays true.").format(
+                          where=where)
         if result:
-            self.evaluate_label.setText(
-                f"True — {where}. Already true here; Continue stops on the "
-                "next rising edge.")
-        elif any(fn + "(" in expr for fn in (
-                "entered", "left", "changed", "changed_any", "entered_any")):
-            self.evaluate_label.setText(
-                f"Not a transition at the paused position — {where}. "
-                "Transition conditions fire on the next matching entry.")
-        else:
-            self.evaluate_label.setText(f"False — {where}")
+            return tr("True — {where}. Already true here; Continue stops "
+                      "the next time it becomes true.").format(where=where)
+        if transitions:
+            previous = getattr(ctx, "previous", None)
+            untracked = [
+                ref.label() for ref in compiled.transition_refs()
+                if previous is None or ref.key not in previous]
+            if untracked:
+                return tr(
+                    "False — {where}. The debugger records changes only "
+                    "for elements a breakpoint or watch uses, so it cannot "
+                    "tell whether {names} changed at this entry."
+                    ).format(where=where, names=", ".join(untracked[:3]))
+            return tr("False — {where}. No matching transition at this "
+                      "entry.").format(where=where)
+        return tr("False — {where}").format(where=where)
 
     def _current_expression_for_evaluation(self) -> tuple[str, str]:
         if self.advanced_radio.isChecked():

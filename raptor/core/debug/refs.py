@@ -173,8 +173,18 @@ def canonical_state(kind: ElementKind, text: str) -> str:
         pairs = state_labels(kind)
         choices = ", ".join(sorted({label for label, _token in pairs}))
         article = "an" if kind.value[:1] in "aeiou" else "a"
+        hint = ""
+        if token.casefold() in _ACTIVE_ALIASES:
+            hint = (f"; {_ACTIVE_ALIASES[token.casefold()]} is an active "
+                    f"state: compare .active, for example "
+                    f'block("Pump_A").active == '
+                    f'"{_ACTIVE_ALIASES[token.casefold()]}"')
+        elif token.casefold() in ("mission", "nonmission"):
+            hint = (f"; {token} is a mission state: compare "
+                    "system.mission or phase.mission")
         raise ValueError(
-            f"{token!r} is not {article} {kind.value} state ({choices})")
+            f"{token!r} is not {article} {kind.value} state ({choices})"
+            f"{hint}")
     return canonical
 
 

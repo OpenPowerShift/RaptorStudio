@@ -35,6 +35,19 @@ _HIGHLIGHT_ALPHA = 80
 _FOCUS_ALPHA = 170
 
 
+def _show_logpoint_message(item: QTreeWidgetItem, colours: dict) -> None:
+    """A logpoint row's message goes in the State column, where a narrow
+    dock still shows it, instead of repeating "Logpoint" there."""
+    message = item.text(4)
+    item.setText(3, message)
+    item.setText(4, "")
+    item.setData(3, Qt.ItemDataRole.UserRole, message)
+    item.setToolTip(3, message)
+    item.setToolTip(2, message)
+    accent = QColor(colours.get("accent", "#1D4ED8"))
+    item.setForeground(1, accent)
+
+
 class LiveLogPanel(QWidget):
     """Run selector, status line and the event-log tree."""
 
@@ -98,6 +111,16 @@ class LiveLogPanel(QWidget):
         self.filter_combo.currentIndexChanged.connect(self._on_filter_changed)
         filt.addWidget(self.filter_combo, 1)
         lay.addLayout(filt)
+        # Offered after a Continue that wrote logpoint lines: the messages
+        # are easy to miss among the ordinary event rows.
+        self.logpoint_offer = QLabel("", self)
+        self.logpoint_offer.setObjectName("SectionNote")
+        self.logpoint_offer.setWordWrap(True)
+        self.logpoint_offer.setTextFormat(Qt.TextFormat.RichText)
+        self.logpoint_offer.linkActivated.connect(
+            lambda _href: self.show_only_logpoints())
+        self.logpoint_offer.setVisible(False)
+        lay.addWidget(self.logpoint_offer)
         find_row = QHBoxLayout()
         find_row.setContentsMargins(0, 0, 0, 0)
         find_row.addWidget(QLabel("Find:"))
@@ -207,6 +230,8 @@ class LiveLogPanel(QWidget):
         return True
 
     def clear(self) -> None:
+        if hasattr(self, "logpoint_offer"):
+            self.logpoint_offer.setVisible(False)
         self._runs = []
         self._current = []
         self._total = 0
@@ -348,7 +373,24 @@ class LiveLogPanel(QWidget):
         needle = self._search_text()
         return not (needle and needle not in line.casefold())
 
+    def offer_logpoint_filter(self, count: int) -> None:
+        """Point at the logpoint rows a Continue just wrote."""
+        if count <= 0 or self._filter_mode() == "logpoints":
+            self.logpoint_offer.setVisible(False)
+            return
+        self.logpoint_offer.setText(
+            i18n.tr("{count} logpoint message(s) added — "
+               "<a href=\"logpoints\">show only logpoints</a>").format(
+                   count=count))
+        self.logpoint_offer.setVisible(True)
+
+    def show_only_logpoints(self) -> None:
+        self.filter_combo.setCurrentIndex(
+            self.filter_combo.findData("logpoints"))
+
     def _on_filter_changed(self, *_args) -> None:
+        if hasattr(self, "logpoint_offer"):
+            self.logpoint_offer.setVisible(False)
         self._show_run(self._shown)
         self._update_status()
         self._update_filter_empty()
@@ -506,6 +548,9 @@ class LiveLogPanel(QWidget):
         c = active_colour()
         for line in lines:
             item = QTreeWidgetItem(self.tree, list(parse_event_log_line(line)))
+            if item.text(1).strip() == "Logpoint":
+                _show_logpoint_message(item, c)
+                continue
             colour = ResultsDock._state_colour(item.text(3), c)
             if colour is not None:
                 item.setForeground(3, colour)

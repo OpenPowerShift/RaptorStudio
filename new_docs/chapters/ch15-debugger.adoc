@@ -108,7 +108,8 @@ condition becomes true. Set one on the oven that matters:
 . Right-click `Main_Oven` and choose **Breakpoints ▸ Breakpoint…**. The
   dialog opens with the oven chosen and *Failed (any failure)* ticked.
 . Select **OK**. The breakpoint appears in the **Breakpoints** dock, and
-  a small chip marks the oven on the canvas.
+  a small chip marks the oven on the canvas. The large **Breakpoints…**
+  button on the **Debug** tab shows or hides that dock.
 . Select **Continue**. The run stops at the oven's next failure. The dock
   names the breakpoint and the time, and the status bar starts with
   *Breakpoint:*.

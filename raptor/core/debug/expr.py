@@ -114,7 +114,7 @@ CONTEXT_FIELDS: dict[str, dict[str, FieldInfo]] = {
     "system": {
         "color": FieldInfo("color", "Colour", "System colour: Green, Yellow, Red or Done."),
         "mission": FieldInfo("mission", "Mission", "Mission or NonMission."),
-        "failed": FieldInfo("failed", "Number", "Currently failed blocks and events."),
+        "failed": FieldInfo("failed", "Number", "Blocks and events currently down: in repair, on hold, in maintenance, idle or done, as Raptor 7 counts them."),
     },
     "phase": {
         "index": FieldInfo("index", "Number", "1-based current phase index."),
@@ -152,7 +152,7 @@ REF_FIELDS: dict[ElementKind, dict[str, FieldInfo]] = {
         "status": FieldInfo("status", "State", "Out-node status (Good, Bad, Degraded, …)."),
         "in": FieldInfo("in", "Node", "Hierarchy In node."),
         "out": FieldInfo("out", "Node", "Hierarchy Out node."),
-        "failed": FieldInfo("failed", "Number", "Currently failed elements in this hierarchy."),
+        "failed": FieldInfo("failed", "Number", "Blocks and events in this hierarchy currently down: in repair, on hold, in maintenance, idle or done."),
         "active": FieldInfo("active", "Active", "Out-node phase active state."),
         "name": FieldInfo("name", "Text", "Hierarchy name."),
         "path": FieldInfo("path", "Text", "Hierarchy path."),
@@ -1133,6 +1133,26 @@ class CompiledExpression:
             self.__dict__["_transition_calls"] = cached
         return cached
 
+    def transition_refs(self) -> tuple[ElementRef, ...]:
+        """Elements whose change a transition call tests."""
+        seen: dict[Any, ElementRef] = {}
+
+        def walk(node: Any) -> None:
+            if isinstance(node, Call):
+                if node.ref is not None:
+                    seen.setdefault(node.ref.key, node.ref)
+                for arg in node.args:
+                    walk(arg)
+            elif isinstance(node, ListExpr):
+                for item in node.items:
+                    walk(item)
+            elif isinstance(node, Attr):
+                walk(node.obj)
+
+        for call in self.transition_calls():
+            walk(call)
+        return tuple(seen.values())
+
     def transition_now(self, ctx: Any) -> bool:
         """True when one of its transition calls fired at this entry.
 
@@ -1327,12 +1347,16 @@ def load_stored_expression(  # noqa: C901, PLR0912
         raw_ast: Any, raw_refs: Any, index: ModelIndex, *,
         capacity_analysis: bool | None = None,
         require_bool: bool = True,
-        strict_identity: bool = False
+        strict_identity: bool = False,
+        source_hint: str = ""
         ) -> tuple[CompiledExpression | None, str]:
     """Resolve stored refs, render readable source and compile it again.
 
     Returns ``(compiled, issue)``.  A missing/changed ref leaves the spec
-    invalid rather than silently rebinding it.
+    invalid rather than silently rebinding it.  *source_hint* is the text
+    the user saved: when it still compiles to the stored tree it is kept,
+    so a reload shows ``"Bad"`` and short names as written; otherwise
+    (after a rename) the tree is rendered from the live model.
     """
     live: dict[str, ElementRef] = {}
     if not isinstance(raw_refs, list):
@@ -1376,11 +1400,16 @@ def load_stored_expression(  # noqa: C901, PLR0912
         return None, str(exc)
     if any(k not in live for k in keys):
         return None, "stored reference is missing or corrupt"
+    compiler_fn = (compile_expression if require_bool
+                   else compile_value_expression)
+    if source_hint.strip():
+        hinted = _compile_hint(source_hint, raw_ast, live, keys, index,
+                               compiler_fn, capacity_analysis)
+        if hinted is not None:
+            return hinted, ""
     try:
         ast = ast_from_dict(raw_ast, live)
         source = render_ast(ast, index)
-        compiler_fn = (compile_expression if require_bool
-                       else compile_value_expression)
         compiled = compiler_fn(source, index,
                                capacity_analysis=capacity_analysis)
         # The rendered call may resolve differently (for example a mixed
@@ -1406,6 +1435,27 @@ def load_stored_expression(  # noqa: C901, PLR0912
             RecursionError) as exc:
         return None, str(exc) if not isinstance(exc, RecursionError) else \
             "stored expression tree is too deep"
+
+
+def _compile_hint(text: str, raw_ast: Any, live: dict, keys: list[str],
+                  index: ModelIndex, compiler_fn: Any,
+                  capacity_analysis: bool | None
+                  ) -> CompiledExpression | None:
+    """The saved text, if it still means exactly the stored tree."""
+    try:
+        compiled = compiler_fn(text, index,
+                               capacity_analysis=capacity_analysis)
+        ast, _refs = serialise_expression(compiled)
+    except (ExpressionError, ValueError, TypeError, OverflowError,
+            RecursionError):
+        return None
+    if ast != raw_ast:
+        return None
+    for key in keys:
+        got = compiled.refs.get(key)
+        if got is None or got.key != live[key].key:
+            return None
+    return compiled
 
 
 def _format_literal(node: Literal) -> str:

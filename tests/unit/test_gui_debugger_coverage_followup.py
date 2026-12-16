@@ -197,7 +197,7 @@ def test_dialog_evaluate_message_policy_and_accept_branches(win, monkeypatch, qa
     assert d.evaluate_label.text().startswith("False")
     d.expr_edit.setPlainText('entered(block(4), "Running")')
     d._evaluate_now()
-    assert "Not a transition" in d.evaluate_label.text()
+    assert "cannot tell whether" in d.evaluate_label.text()
     # Invalid advanced expression in _current_expression_for_evaluation.
     d.expr_edit.setPlainText("time >=")
     expr, err = d._current_expression_for_evaluation()

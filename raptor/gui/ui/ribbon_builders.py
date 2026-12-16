@@ -462,8 +462,6 @@ class RibbonBuilders(_Base):
         self._run_to_label = label
         group.add_widget(box)
 
-        group.add_action(self._breakpoints_action)
-
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)
         self._run_to_time_spin.valueChanged.connect(self._sync_step_menu_text)

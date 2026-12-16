@@ -276,7 +276,11 @@ class StepMixin(_Base):
             return self._hit_detail(hit)
         group = self._group_for_hit(hit)
         if group is not None:
-            return str(group.get("name") or "").strip() or tr("Group")
+            title = str(group.get("name") or "").strip() or tr("Group")
+            if str(group.get("match", "all")) != "all" and hit.summary:
+                # An Any group names the member(s) that fired.
+                return f"{title} ({hit.summary})"
+            return title
         return hit.summary
 
     def _breakpoint_message(self, hits, session) -> str:
@@ -400,16 +404,18 @@ class StepMixin(_Base):
         if low == "logpoint":
             # A logpoint row names the rule, not a canvas element; select its
             # breakpoint in the dock when one matches.
-            spec = next(
-                (s for s in getattr(self, "_breakpoints_specs", [])
-                 if s.default_name() == name or s.name.strip() == name), None)
+            from raptor.core.debug.breakpoints import logpoint_spec_for
+            spec = logpoint_spec_for(
+                getattr(self, "_breakpoints_specs", []), name)
             if spec is not None:
                 self._show_breakpoints_dock(focus=False)
                 panel = getattr(self, "_breakpoints_panel", None)
                 if panel is not None:
                     panel.select_breakpoint(spec.id)
+                message = item.data(3, Qt.ItemDataRole.UserRole) or \
+                    item.text(4)
                 self._statusbar.showMessage(
-                    f"Logpoint: {name} — {item.text(4).strip()}", 5000)
+                    f"Logpoint: {name} — {str(message).strip()}", 5000)
             else:
                 self._statusbar.showMessage(
                     "Logpoint message row — open Breakpoints to see its "
@@ -1206,6 +1212,9 @@ class StepMixin(_Base):
                           ).format(count=logged)
                 self._statusbar.showMessage(
                     f"{current} · {note}" if current else note)
+                live = getattr(self, "_live_log_panel", None)
+                if live is not None and hasattr(live, "offer_logpoint_filter"):
+                    live.offer_logpoint_filter(logged)
             if self._step_finalize_state is None:
                 self._run_in_progress = False
                 flush = getattr(self, "_flush_pending_breakpoint_changes",

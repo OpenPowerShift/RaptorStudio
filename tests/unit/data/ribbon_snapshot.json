@@ -3172,6 +3172,16 @@
     {
      "items": [
       {
+       "kind": "action",
+       "large": true,
+       "text": "Breakpoints\u2026"
+      }
+     ],
+     "title": "Breakpoints"
+    },
+    {
+     "items": [
+      {
        "children": [
         "QLabel",
         "QSpinBox"
@@ -3188,11 +3198,6 @@
        "class": "QWidget",
        "kind": "widget",
        "large": false
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Breakpoints\u2026"
       }
      ],
      "title": "Step Settings"

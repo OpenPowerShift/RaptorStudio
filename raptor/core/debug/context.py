@@ -54,11 +54,15 @@ class DebugContext:
 
     def __init__(self, session: Any, *, previous: dict | None = None,
                  current: dict | None = None,
-                 transition_comments: dict | None = None):
+                 transition_comments: dict | None = None,
+                 untracked_unchanged: bool = False):
         self.session = session
         self.previous = previous
         self.current = current
         self._comments = transition_comments
+        #: With a partial *previous* map (a paused position), treat an
+        #: element missing from it as unchanged rather than unknown.
+        self.untracked_unchanged = untracked_unchanged
 
     # -- scalar context ------------------------------------------------
     @property
@@ -201,6 +205,8 @@ class DebugContext:
         if self.previous is not None:
             if ref.key in self.previous:
                 return _read_state_map(ref, self.previous)
+            if self.untracked_unchanged:
+                return self.element_state(ref)
             return None
         return self.element_state(ref)
 
@@ -428,16 +434,38 @@ def parse_log_template(message: str) -> list[tuple[str, str]]:
             in parse_log_template_spans(message)]
 
 
+def _time_units(ctx: DebugContext) -> str:
+    """The model's time unit (hours, days…), or "" when it has none."""
+    rbd = getattr(getattr(ctx, "session", None), "rbd_file", None)
+    if rbd is None:
+        return ""
+    try:
+        from raptor.core.fileio.typed import system_config_from_row
+        return str(system_config_from_row(
+            rbd.sections["SYSTEM_DATA"].rows[0]).units or "").strip()
+    except (ValueError, KeyError, IndexError, AttributeError, TypeError):
+        return ""
+
+
 def render_log_template(parts: list[tuple[str, Any]], ctx: DebugContext) -> str:
-    """Render parsed parts; expr parts are CompiledExpression values."""
+    """Render parsed parts; expr parts are CompiledExpression values.
+
+    A bare ``{time}`` carries the model's time unit ("301.02 hours")."""
     out: list[str] = []
+    units: str | None = None
     for kind, payload in parts:
         if kind == "text":
             out.append(str(payload))
         else:
             # One failing placeholder must not hide the others.
             try:
-                out.append(display_value(evaluate_value(payload, ctx)))
+                text = display_value(evaluate_value(payload, ctx))
+                if str(getattr(payload, "source", "")).strip() == "time":
+                    if units is None:
+                        units = _time_units(ctx)
+                    if units:
+                        text = f"{text} {units}"
+                out.append(text)
             except Exception as exc:  # noqa: BLE001 - shown inline
                 text = str(getattr(exc, "message", "") or exc)
                 out.append(f"⚠ {text}")

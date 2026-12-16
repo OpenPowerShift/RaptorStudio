@@ -851,20 +851,27 @@ def test_second_continue_resumes_next_run_without_reseeding_edges(win, qapp):
 
 
 def test_renamed_block_breakpoint_refreshes_display_not_retarget(win):
-    spec = _compiled_spec(win, 'block(4).state == "Failed"')
-    win._breakpoints_specs = [spec]
-    win._breakpoints_active = True
-    win._persist_breakpoints(dirty=False)
     row = next(r for r in win._rbd.sections["BLOCK_DATA"].rows
                if str(r.get("ID")) == "4")
     old = row.get("blockName")
+    row["blockName"] = "PumpOriginal"
+    win._debug_index(refresh=True)
+    by_name = _compiled_spec(win, 'block("PumpOriginal").state == "Failed"')
+    by_id = _compiled_spec(win, 'block(4).state == "Failed"')
+    win._breakpoints_specs = [by_name, by_id]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
     row["blockName"] = "PumpRenamed"
     try:
         win._load_breakpoints_from_model()
-        loaded = win._breakpoints_specs[0]
+        loaded, loaded_id = win._breakpoints_specs
         assert loaded.compiled is not None and loaded.issue == ""
+        # The stale name is rendered from the stored tree...
         assert "PumpRenamed" in loaded.expression
         assert loaded.targets and loaded.targets[0].name == "PumpRenamed"
+        # ...while text that still means the same element is kept (#632).
+        assert loaded_id.expression == 'block(4).state == "Failed"'
+        assert loaded_id.targets[0].name == "PumpRenamed"
     finally:
         row["blockName"] = old
 

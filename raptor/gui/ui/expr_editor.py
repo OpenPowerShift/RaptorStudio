@@ -115,6 +115,10 @@ def _mix_hex(base: str, other: str, weight_other: float) -> str:
     ).name()
 
 
+#: How far a state chip's fill moves from the canvas colour to the surface.
+_STATE_TINT = 0.65
+
+
 def accessible_state_highlight(base_hex: str, surface_hex: str, *,
                                minimum: float = 7.0) -> tuple[str, QColor]:
     """Background + text ink for a state token at WCAG AAA where possible.
@@ -765,8 +769,11 @@ class ExpressionEdit(QPlainTextEdit):
             token = token[1:-1]
         colours = active_colour()
         hexcol = colour_fn(family, token) or colours.get("muted", "#888")
+        surface = colours.get("surface", "#FFFFFF")
+        # A soft tint of the state colour: a solid red or amber block reads
+        # as an error marker, not as "the Failed state".
         background, fg = accessible_state_highlight(
-            hexcol, colours.get("surface", "#FFFFFF"))
+            _mix_hex(hexcol, surface, _STATE_TINT), surface)
         fmt.setBackground(QColor(background))
         fmt.setForeground(QColor(fg))
         fmt.setFontWeight(QFont.Weight.DemiBold)

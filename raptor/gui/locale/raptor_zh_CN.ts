@@ -127,6 +127,10 @@
       <translation>单步</translation>
     </message>
     <message>
+      <source>Breakpoints</source>
+      <translation>断点</translation>
+    </message>
+    <message>
       <source>Step Settings</source>
       <translation>单步设置</translation>
     </message>
@@ -3005,6 +3009,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>包括 t = 0 时的启动转换；使用“忽略前 N 次”跳过它们。</translation>
     </message>
     <message>
+      <source>False — {where}</source>
+      <translation>假 — {where}</translation>
+    </message>
+    <message>
       <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
       <translation>所选块没有修复分布，因此隐藏了修复状态；当块停止工作时，“故障”仍会捕获“完成”。</translation>
     </message>
@@ -3041,8 +3049,24 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>请先选择一个元素。</translation>
     </message>
     <message>
-      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
-      <translation>“故障、修复中”和“等待修复”的快捷方式。“完成”是单独的状态。</translation>
+      <source>Shortcut for Failed, in repair and Repair hold, and for Done when the block had no repair or spare left. Done at the normal end of the run does not count.</source>
+      <translation>“故障、修复中”和“等待修复”的快捷方式；当块没有修复或备件可用时，也包括“完成”。运行正常结束时的“完成”不计入。</translation>
+    </message>
+    <message>
+      <source>True — {where}. The transition happened at this entry.</source>
+      <translation>真 — {where}。该转换发生在此条目。</translation>
+    </message>
+    <message>
+      <source>True — {where}. With this trigger, Continue stops at the next entry while it stays true.</source>
+      <translation>真 — {where}。使用此触发方式时，只要条件仍为真，“继续”会在下一个条目停止。</translation>
+    </message>
+    <message>
+      <source>True — {where}. Already true here; Continue stops the next time it becomes true.</source>
+      <translation>真 — {where}。此处已为真；“继续”会在下次变为真时停止。</translation>
+    </message>
+    <message>
+      <source>False — {where}. No matching transition at this entry.</source>
+      <translation>假 — {where}。此条目没有匹配的转换。</translation>
     </message>
     <message>
       <source>Select one or more states; {verb} on every entry while the condition stays true.</source>
@@ -3059,6 +3083,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
       <translation>切换到简单模式将用简单字段生成的表达式替换当前表达式。继续吗？</translation>
+    </message>
+    <message>
+      <source>False — {where}. The debugger records changes only for elements a breakpoint or watch uses, so it cannot tell whether {names} changed at this entry.</source>
+      <translation>假 — {where}。调试器只记录断点或监视所用元素的变化，因此无法判断 {names} 是否在此条目发生了变化。</translation>
     </message>
     <message>
       <source>logs</source>
@@ -3249,6 +3277,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>调试规则 JSON (*.json)</translation>
     </message>
     <message>
+      <source>Any of {names} changes</source>
+      <translation>{names} 中任一项变化</translation>
+    </message>
+    <message>
       <source>Breakpoints are locked while a run is in progress</source>
       <translation>运行进行中时断点已锁定</translation>
     </message>
@@ -3295,6 +3327,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
       <translation>此文件不是 Raptor Studio 调试规则导出文件（缺少断点列表）。未做任何更改。</translation>
+    </message>
+    <message>
+      <source>{name} changes</source>
+      <translation>{name} 变化</translation>
     </message>
     <message>
       <source>This condition has no canvas elements to show</source>
@@ -6113,6 +6149,18 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>模型另存为</translation>
     </message>
     <message>
+      <source>{n} breakpoint(s)</source>
+      <translation>{n} 个断点</translation>
+    </message>
+    <message>
+      <source>{n} breakpoint group(s)</source>
+      <translation>{n} 个断点组</translation>
+    </message>
+    <message>
+      <source>{n} watch expression(s)</source>
+      <translation>{n} 个监视表达式</translation>
+    </message>
+    <message>
       <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
       <translation>RAPTOR 模型 (*.rbds *.rbdz *.rbd);;RAPTOR Studio 模型 (*.rbds);;RAPTOR Studio 模型和结果 (*.rbdz);;经典 RAPTOR (*.rbd)</translation>
     </message>
@@ -6157,10 +6205,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>.rbd 格式不支持货币</translation>
     </message>
     <message>
-      <source>Breakpoints not supported in the .rbd format</source>
-      <translation>断点不受 .rbd 格式支持</translation>
-    </message>
-    <message>
       <source>Print title block not supported in the .rbd format</source>
       <translation>.rbd 格式不支持打印标题栏</translation>
     </message>
@@ -6203,6 +6247,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>.rbd 格式不支持零件库</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>断点不受 .rbd 格式支持</translation>
     </message>
     <message>
       <source>Formulas not supported in the .rbd format</source>
@@ -6307,6 +6355,10 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>Save .rbd without it</source>
       <translation>保存 .rbd 但不保留零件库</translation>
+    </message>
+    <message>
+      <source>The debugger settings ({items}) cannot be stored in the .rbd format and will be DROPPED; reopening this .rbd file will show none of them. Save as .rbds to keep them.</source>
+      <translation>调试器设置（{items}）无法保存在 .rbd 格式中，将被丢弃；重新打开此 .rbd 文件时它们都不会出现。请另存为 .rbds 以保留它们。</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -7989,6 +8041,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Run {number} of {total}</source>
       <translation>第 {number} 次运行，共 {total} 次</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>已添加 {count} 条日志点消息 — &lt;a href="logpoints"&gt;仅显示日志点&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>

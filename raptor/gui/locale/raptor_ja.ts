@@ -127,6 +127,10 @@
       <translation>ステップ</translation>
     </message>
     <message>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
       <source>Step Settings</source>
       <translation>ステップ設定</translation>
     </message>
@@ -3005,6 +3009,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
     </message>
     <message>
+      <source>False — {where}</source>
+      <translation>偽 — {where}</translation>
+    </message>
+    <message>
       <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
       <translation>選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。</translation>
     </message>
@@ -3041,8 +3049,24 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>先に要素を選択してください。</translation>
     </message>
     <message>
-      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
-      <translation>「故障・修理中」と「修理待ち」のショートカットです。「完了」は別の状態です。</translation>
+      <source>Shortcut for Failed, in repair and Repair hold, and for Done when the block had no repair or spare left. Done at the normal end of the run does not count.</source>
+      <translation>「故障・修理中」と「修理待ち」、および修理や予備品が残っていないときの「完了」のショートカットです。実行の通常終了時の「完了」は含みません。</translation>
+    </message>
+    <message>
+      <source>True — {where}. The transition happened at this entry.</source>
+      <translation>真 — {where}。この遷移はこのエントリで起きました。</translation>
+    </message>
+    <message>
+      <source>True — {where}. With this trigger, Continue stops at the next entry while it stays true.</source>
+      <translation>真 — {where}。このトリガーでは、真である間は「続行」が次のエントリで停止します。</translation>
+    </message>
+    <message>
+      <source>True — {where}. Already true here; Continue stops the next time it becomes true.</source>
+      <translation>真 — {where}。ここではすでに真です。「続行」は次に真になったときに停止します。</translation>
+    </message>
+    <message>
+      <source>False — {where}. No matching transition at this entry.</source>
+      <translation>偽 — {where}。このエントリに一致する遷移はありません。</translation>
     </message>
     <message>
       <source>Select one or more states; {verb} on every entry while the condition stays true.</source>
@@ -3059,6 +3083,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
       <translation>シンプルに切り替えると、現在の式がシンプル項目から生成された式に置き換わります。続行しますか？</translation>
+    </message>
+    <message>
+      <source>False — {where}. The debugger records changes only for elements a breakpoint or watch uses, so it cannot tell whether {names} changed at this entry.</source>
+      <translation>偽 — {where}。デバッガーはブレークポイントやウォッチが使う要素の変化だけを記録するため、{names} がこのエントリで変わったかどうか判断できません。</translation>
     </message>
     <message>
       <source>logs</source>
@@ -3249,6 +3277,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>デバッグ規則 JSON (*.json)</translation>
     </message>
     <message>
+      <source>Any of {names} changes</source>
+      <translation>{names} のいずれかが変化</translation>
+    </message>
+    <message>
       <source>Breakpoints are locked while a run is in progress</source>
       <translation>実行中はブレークポイントはロックされています</translation>
     </message>
@@ -3295,6 +3327,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
       <translation>このファイルは Raptor Studio のデバッグ規則エクスポートではありません（ブレークポイント一覧がありません）。何も変更されていません。</translation>
+    </message>
+    <message>
+      <source>{name} changes</source>
+      <translation>{name} が変化</translation>
     </message>
     <message>
       <source>This condition has no canvas elements to show</source>
@@ -6113,6 +6149,18 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>モデルを名前を付けて保存</translation>
     </message>
     <message>
+      <source>{n} breakpoint(s)</source>
+      <translation>ブレークポイント {n} 件</translation>
+    </message>
+    <message>
+      <source>{n} breakpoint group(s)</source>
+      <translation>ブレークポイントグループ {n} 件</translation>
+    </message>
+    <message>
+      <source>{n} watch expression(s)</source>
+      <translation>ウォッチ式 {n} 件</translation>
+    </message>
+    <message>
       <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
       <translation>すべての RAPTOR モデル (*.rbds *.rbdz *.rbd);;RAPTOR Studio モデル (*.rbds);;RAPTOR Studio モデルと結果 (*.rbdz);;クラシック RAPTOR (*.rbd)</translation>
     </message>
@@ -6157,10 +6205,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>.rbd 形式では通貨はサポートされません</translation>
     </message>
     <message>
-      <source>Breakpoints not supported in the .rbd format</source>
-      <translation>ブレークポイントは .rbd 形式ではサポートされません</translation>
-    </message>
-    <message>
       <source>Print title block not supported in the .rbd format</source>
       <translation>.rbd 形式では印刷タイトルブロックはサポートされません</translation>
     </message>
@@ -6203,6 +6247,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>.rbd 形式は部品ライブラリに対応していません</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>ブレークポイントは .rbd 形式ではサポートされません</translation>
     </message>
     <message>
       <source>Formulas not supported in the .rbd format</source>
@@ -6307,6 +6355,10 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>Save .rbd without it</source>
       <translation>ライブラリなしで .rbd を保存</translation>
+    </message>
+    <message>
+      <source>The debugger settings ({items}) cannot be stored in the .rbd format and will be DROPPED; reopening this .rbd file will show none of them. Save as .rbds to keep them.</source>
+      <translation>デバッガー設定（{items}）は .rbd 形式に保存できず、破棄されます。この .rbd ファイルを開き直しても表示されません。保持するには .rbds として保存してください。</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -7989,6 +8041,10 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Run {number} of {total}</source>
       <translation>実行 {number} / {total}</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>ログポイントのメッセージを {count} 件追加 — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>

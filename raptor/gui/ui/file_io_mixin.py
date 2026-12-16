@@ -62,6 +62,21 @@ def _suffix_for_filter(name_filter: str, default: str) -> str:
     return default
 
 
+
+def _debug_items_lost_in_rbd(debug) -> list[str]:
+    """Describe the debugger items a .rbd save drops, one phrase each."""
+    if not isinstance(debug, dict):
+        return []
+    out = []
+    for key, text in (
+            ("breakpoints", i18n.tr("{n} breakpoint(s)")),
+            ("groups", i18n.tr("{n} breakpoint group(s)")),
+            ("watch", i18n.tr("{n} watch expression(s)"))):
+        n = len(debug.get(key) or [])
+        if n:
+            out.append(text.format(n=n))
+    return out
+
 class FileIoMixin(_Base):
     """File commands: new, open, save, save as, close, quit and the busy cursor."""
 
@@ -944,14 +959,15 @@ class FileIoMixin(_Base):
                 "be stored in the .rbd format and will be DROPPED; money "
                 "shows as $ when the file is reopened. The costs themselves "
                 "are unaffected. Save as .rbds to keep it.")
-        n_debug = len((getattr(self._rbd, "debug", None) or {}).get(
-            "breakpoints") or [])
-        if n_debug:
+        lost_debug = _debug_items_lost_in_rbd(
+            getattr(self._rbd, "debug", None))
+        if lost_debug:
             msgbox.warning(
-                self, "Breakpoints not supported in the .rbd format",
-                f"{n_debug} debugger breakpoint(s) cannot be stored in the "
-                ".rbd format and will be DROPPED; reopening this .rbd file "
-                "will show no breakpoints. Save as .rbds to keep them.")
+                self, i18n.tr("Breakpoints not supported in the .rbd format"),
+                i18n.tr("The debugger settings ({items}) cannot be stored in the "
+                   ".rbd format and will be DROPPED; reopening this .rbd "
+                   "file will show none of them. Save as .rbds to keep them."
+                   ).format(items=", ".join(lost_debug)))
         if getattr(self._rbd, "project_meta", None):
             msgbox.warning(
                 self, "Print title block not supported in the .rbd format",

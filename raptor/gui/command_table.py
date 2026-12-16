@@ -1859,6 +1859,10 @@ LAYOUT: tuple[Page, ...] = (
                       Btn("sim.stop_run"), Btn("sim.terminate"),
                       Btn("view.focus_event")),
              priority=4),
+       # Where a debug session starts: a large button of its own, not a
+       # small one among the step values (beginners looked for it here).
+       Group("Breakpoints", (Btn("view.breakpoints_toggle", True),),
+             priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).
        Group("Step Settings", (Custom("_build_step_settings"),), priority=3),

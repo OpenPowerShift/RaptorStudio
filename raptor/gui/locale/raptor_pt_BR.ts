@@ -127,6 +127,10 @@
       <translation>Passo</translation>
     </message>
     <message>
+      <source>Breakpoints</source>
+      <translation>Pontos de interrupção</translation>
+    </message>
+    <message>
       <source>Step Settings</source>
       <translation>Configurações de passo</translation>
     </message>
@@ -3005,6 +3009,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Inclui as transições de inicialização em t = 0; use Ignorar primeiras para pulá-las.</translation>
     </message>
     <message>
+      <source>False — {where}</source>
+      <translation>Falso — {where}</translation>
+    </message>
+    <message>
       <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
       <translation>Os estados de reparo ficam ocultos porque um bloco selecionado não tem distribuição de reparo; Falhou ainda captura Concluído quando o bloco para de funcionar. </translation>
     </message>
@@ -3041,8 +3049,24 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Escolha um elemento primeiro.</translation>
     </message>
     <message>
-      <source>Shortcut for Failed, in repair and Repair hold. Done is a separate state.</source>
-      <translation>Atalho para Falhou, em reparo e Retenção de reparo. Concluído é um estado separado.</translation>
+      <source>Shortcut for Failed, in repair and Repair hold, and for Done when the block had no repair or spare left. Done at the normal end of the run does not count.</source>
+      <translation>Atalho para Falhou, em reparo e Retenção de reparo, e para Concluído quando o bloco ficou sem reparo ou peça sobressalente. Concluído no fim normal da execução não conta.</translation>
+    </message>
+    <message>
+      <source>True — {where}. The transition happened at this entry.</source>
+      <translation>Verdadeiro — {where}. A transição ocorreu nesta entrada.</translation>
+    </message>
+    <message>
+      <source>True — {where}. With this trigger, Continue stops at the next entry while it stays true.</source>
+      <translation>Verdadeiro — {where}. Com este gatilho, Continuar para na próxima entrada enquanto continuar verdadeiro.</translation>
+    </message>
+    <message>
+      <source>True — {where}. Already true here; Continue stops the next time it becomes true.</source>
+      <translation>Verdadeiro — {where}. Já é verdadeiro aqui; Continuar para na próxima vez que se tornar verdadeiro.</translation>
+    </message>
+    <message>
+      <source>False — {where}. No matching transition at this entry.</source>
+      <translation>Falso — {where}. Nenhuma transição correspondente nesta entrada.</translation>
     </message>
     <message>
       <source>Select one or more states; {verb} on every entry while the condition stays true.</source>
@@ -3059,6 +3083,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
       <translation>Mudar para Simples substituirá a expressão atual pela gerada a partir dos campos Simples. Continuar?</translation>
+    </message>
+    <message>
+      <source>False — {where}. The debugger records changes only for elements a breakpoint or watch uses, so it cannot tell whether {names} changed at this entry.</source>
+      <translation>Falso — {where}. O depurador registra mudanças apenas dos elementos usados por um ponto de interrupção ou observação, então não sabe se {names} mudou nesta entrada.</translation>
     </message>
     <message>
       <source>logs</source>
@@ -3249,6 +3277,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Regras de depuração JSON (*.json)</translation>
     </message>
     <message>
+      <source>Any of {names} changes</source>
+      <translation>Qualquer de {names} muda</translation>
+    </message>
+    <message>
       <source>Breakpoints are locked while a run is in progress</source>
       <translation>Os pontos de interrupção ficam bloqueados enquanto uma execução está em andamento</translation>
     </message>
@@ -3295,6 +3327,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
       <translation>Este arquivo não é uma exportação de regras de depuração do Raptor Studio (falta a lista de breakpoints). Nada foi alterado.</translation>
+    </message>
+    <message>
+      <source>{name} changes</source>
+      <translation>{name} muda</translation>
     </message>
     <message>
       <source>This condition has no canvas elements to show</source>
@@ -6113,6 +6149,18 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Salvar modelo como</translation>
     </message>
     <message>
+      <source>{n} breakpoint(s)</source>
+      <translation>{n} ponto(s) de interrupção</translation>
+    </message>
+    <message>
+      <source>{n} breakpoint group(s)</source>
+      <translation>{n} grupo(s) de pontos de interrupção</translation>
+    </message>
+    <message>
+      <source>{n} watch expression(s)</source>
+      <translation>{n} expressão(ões) observada(s)</translation>
+    </message>
+    <message>
       <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
       <translation>Todos os modelos RAPTOR (*.rbds *.rbdz *.rbd);;Modelos do RAPTOR Studio (*.rbds);;Modelos e resultados do RAPTOR Studio (*.rbdz);;RAPTOR clássico (*.rbd)</translation>
     </message>
@@ -6157,10 +6205,6 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Moeda não suportada no formato .rbd</translation>
     </message>
     <message>
-      <source>Breakpoints not supported in the .rbd format</source>
-      <translation>Pontos de interrupção não suportados no formato .rbd</translation>
-    </message>
-    <message>
       <source>Print title block not supported in the .rbd format</source>
       <translation>Bloco de título de impressão não suportado no formato .rbd</translation>
     </message>
@@ -6203,6 +6247,10 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>Biblioteca de peças não suportada no formato .rbd</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>Pontos de interrupção não suportados no formato .rbd</translation>
     </message>
     <message>
       <source>Formulas not supported in the .rbd format</source>
@@ -6307,6 +6355,10 @@ Os valores dos elementos permanecem como estão, mas os elementos vinculados dei
     <message>
       <source>Save .rbd without it</source>
       <translation>Salvar .rbd sem ela</translation>
+    </message>
+    <message>
+      <source>The debugger settings ({items}) cannot be stored in the .rbd format and will be DROPPED; reopening this .rbd file will show none of them. Save as .rbds to keep them.</source>
+      <translation>As configurações do depurador ({items}) não podem ser armazenadas no formato .rbd e serão DESCARTADAS; ao reabrir este arquivo .rbd nenhuma delas aparecerá. Salve como .rbds para mantê-las.</translation>
     </message>
     <message>
       <source>Restored {which}</source>
@@ -7989,6 +8041,10 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
     <message>
       <source>Run {number} of {total}</source>
       <translation>Execução {number} de {total}</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>{count} mensagem(ns) de ponto de registo adicionada(s) — &lt;a href="logpoints"&gt;mostrar só pontos de registo&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>

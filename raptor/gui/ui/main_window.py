@@ -1940,9 +1940,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     def _on_result_element_clicked(self, kind: str, name: str):
         v = self._diagram_dock.view
         if kind == "logpoint":
-            spec = next(
-                (s for s in getattr(self, "_breakpoints_specs", [])
-                 if s.default_name() == name or s.name.strip() == name), None)
+            from raptor.core.debug.breakpoints import logpoint_spec_for
+            spec = logpoint_spec_for(
+                getattr(self, "_breakpoints_specs", []), name)
             if spec is not None:
                 show = getattr(self, "_show_breakpoints_dock", None)
                 if callable(show):

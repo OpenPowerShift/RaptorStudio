@@ -2487,7 +2487,7 @@ The editor has two condition modes, chosen at the top:
 |Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
 |Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.
 |Check timing |list |*After every scheduler entry* (default) or *End of each time instant*: finish all entries at the same simulation time first; transitions are the net change across that instant.
-|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The paused position is a preview, not an evaluation point: a condition already true pauses only on the next rising edge. A transition condition such as `entered(...)` or `changed(...)` says it is not a transition at the paused position rather than reporting a bare False.
+|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The note follows the rule's trigger: a condition already true pauses on the next rising edge, or at the next entry with *Every entry while it stays true*. A transition condition such as `entered(...)` or `changed(...)` is evaluated against the states before the paused entry, so the transition that paused the run reads True. For an element no breakpoint or watch uses, the debugger has no record of the previous state and says it cannot tell.
 |OK / Cancel |buttons |*OK* validates, saves the definition in the model and marks it dirty. *Cancel* changes nothing. *Help* and *F1* open Expression help.
 |===
 

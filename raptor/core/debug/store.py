@@ -219,7 +219,8 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
             compiled, issue = load_stored_expression(
                 item.get("ast"), item.get("refs"), index,
                 capacity_analysis=capacity_analysis, require_bool=False,
-                strict_identity=strict_identity)
+                strict_identity=strict_identity,
+                source_hint=expression_text)
             if compiled is not None:
                 expression_text = compiled.source
         else:

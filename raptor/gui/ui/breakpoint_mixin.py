@@ -37,6 +37,19 @@ else:
     _Base = object
 
 
+def _changes_name(refs) -> str:
+    """The plain name *Pause when this changes…* gives its rule."""
+    labels = [r.short_label() for r in refs]
+    if not labels:
+        return ""
+    if len(labels) == 1:
+        return tr("{name} changes").format(name=labels[0])
+    shown = ", ".join(labels[:3])
+    if len(labels) > 3:
+        shown += f" +{len(labels) - 3}"
+    return tr("Any of {names} changes").format(names=shown)
+
+
 def _merge_by_id(current: list, src: list, dst: list,
                  key: Callable[[Any], str]) -> tuple[list, set[str]]:
     """Apply the src -> dst change of an id-keyed list to ``current``.
@@ -514,7 +527,8 @@ class BreakpointMixin(_Base):
             return False
         old_issue = spec.issue
         compiled, issue = load_stored_expression(
-            ast, refs, idx, capacity_analysis=idx.capacity_analysis)
+            ast, refs, idx, capacity_analysis=idx.capacity_analysis,
+            source_hint=spec.expression)
         if compiled is None:
             if spec.compiled is not None:
                 spec.stored_ast, spec.stored_refs = ast, refs
@@ -527,6 +541,9 @@ class BreakpointMixin(_Base):
         changed = (spec.expression != new_expr or old_issue != ""
                    or tuple(spec.targets) != tuple(compiled.targets()))
         spec.expression = new_expr
+        if spec.name and spec.name == _changes_name(spec.targets):
+            # The automatic "X changes" name follows a rename too.
+            spec.name = _changes_name(compiled.targets())
         spec.targets = compiled.targets()
         spec.issue = ""
         if spec.action == "log":
@@ -880,17 +897,35 @@ class BreakpointMixin(_Base):
         return selected
 
     def _breakpoint_plan(self) -> BreakpointPlan:
-        if not getattr(self, "_breakpoints_active", True):
-            return BreakpointPlan(allowed_ids=frozenset())
         idx = self._debug_index()
+        if not getattr(self, "_breakpoints_active", True):
+            return BreakpointPlan(allowed_ids=frozenset()).with_extra_refs(
+                self._watch_refs(idx))
         scope = getattr(self, "_breakpoints_scope", DebugScope())
         cur = self._current_hierarchy_id()
         allowed = frozenset(
             spec.id for spec in getattr(self, "_breakpoints_specs", [])
             if idx.refs_in_scope(spec.element_refs(), scope, cur))
-        return BreakpointPlan.from_specs(
+        plan = BreakpointPlan.from_specs(
             getattr(self, "_breakpoints_specs", []), allowed_ids=allowed,
             groups=getattr(self, "_breakpoint_groups", []))
+        watch_refs = self._watch_refs(idx)
+        return plan.with_extra_refs(watch_refs) if watch_refs else plan
+
+    def _watch_refs(self, idx) -> list:
+        """Elements the Watch list reads, recorded at every entry."""
+        if idx is None or getattr(idx, "rbd", None) is None:
+            return []
+        from raptor.core.debug.expr import compile_value_expression
+        refs: list[ElementRef] = []
+        for expr in getattr(self, "_watch_expressions", []) or []:
+            try:
+                compiled = compile_value_expression(
+                    expr, idx, capacity_analysis=idx.capacity_analysis)
+            except ExpressionError:
+                continue
+            refs.extend(compiled.targets())
+        return refs
 
     def _reset_breakpoint_edge(self, bid: str) -> None:
         """Clear only edge/seeding state; counters persist."""
@@ -1069,7 +1104,14 @@ class BreakpointMixin(_Base):
                 or getattr(self, "_run_in_progress", False) \
                 or getattr(self, "_step_finalize_state", None) is not None:
             return None
-        return DebugContext(session)
+        from raptor.core.debug.breakpoints import entry_previous
+        previous = entry_previous(session)
+        if previous is None:
+            return DebugContext(session)
+        # The states from before the paused entry, as the rules saw them:
+        # changed()/entered()/left() read the transition that paused here.
+        return DebugContext(session, previous=previous,
+                            untracked_unchanged=True)
 
     def _paused_text(self) -> str:
         session = getattr(self, "_step_session", None)
@@ -1807,6 +1849,7 @@ class BreakpointMixin(_Base):
                 format_error(expr, exc), 8000)
             return
         spec = BreakpointSpec(
+            name=_changes_name(compiled.targets()),
             expression=compiled.source, compiled=compiled,
             source_mode="advanced", targets=compiled.targets())
         before = self._breakpoint_snapshot()

@@ -364,12 +364,67 @@ def compile_spec_log_parts(spec: BreakpointSpec, index: Any, *,
     spec.log_stored = serialise_log_parts(parts)
 
 
+def logpoint_label(spec: Any) -> str:
+    """What a logpoint row shows as its Element: the rule's name, else the
+    element it watches (not the raw condition text)."""
+    if spec.name.strip():
+        return spec.name.strip()
+    refs = list(spec.element_refs()) if hasattr(spec, "element_refs") \
+        else list(spec.targets)
+    if refs:
+        label = refs[0].short_label()
+        return f"{label} +{len(refs) - 1}" if len(refs) > 1 else label
+    return spec.default_name()
+
+
+def logpoint_spec_for(specs: Any, label: str) -> Any:
+    """The logpoint a Live Log row came from, by the label it shows."""
+    label = label.strip()
+    for spec in specs:
+        if getattr(spec, "action", "") == "log" and label in (
+                logpoint_label(spec), spec.default_name()):
+            return spec
+    for spec in specs:
+        if label in (spec.name.strip(), spec.default_name()):
+            return spec
+    return None
+
+
+def entry_key(session: Any) -> tuple:
+    """Identify the paused position: run, entry and time."""
+    entry = getattr(session, "entry_count", None)
+    if entry is None:
+        entry = getattr(session, "steps_taken", 0)
+    return (int(getattr(session, "run_index", 0)), int(entry or 0),
+            float(getattr(session, "time", 0.0)))
+
+
+def remember_entry(session: Any, previous: dict | None) -> None:
+    """Keep the states from before this entry on the session, so a pause
+    here can evaluate changed()/entered()/left() as the rules saw them."""
+    try:
+        session._debug_last_entry = (entry_key(session), dict(previous or {}))
+    except (AttributeError, TypeError):  # a session that takes no attributes
+        pass
+
+
+def entry_previous(session: Any) -> dict | None:
+    """The states before the paused entry, or None if not recorded here."""
+    saved = getattr(session, "_debug_last_entry", None)
+    if not saved or saved[0] != entry_key(session):
+        return None
+    return saved[1]
+
+
 @dataclass(frozen=True)
 class BreakpointPlan:
     specs: tuple[BreakpointSpec, ...] = ()
     #: IDs allowed to pause/log (dock-wide scope filter); None = all.
     allowed_ids: frozenset[str] | None = None
     groups: tuple[GroupSpec, ...] = ()
+    #: Elements to record each entry although no rule uses them (the Watch
+    #: list), so a pause can say whether they changed at that entry.
+    extra_refs: tuple[ElementRef, ...] = ()
 
     @classmethod
     def from_specs(cls, specs: Any, *,
@@ -396,7 +451,12 @@ class BreakpointPlan:
         return cls(tuple(active), allowed_ids, tuple(group_specs))
 
     def scoped(self, allowed_ids: frozenset[str] | None) -> BreakpointPlan:
-        return BreakpointPlan(self.specs, allowed_ids, self.groups)
+        return BreakpointPlan(self.specs, allowed_ids, self.groups,
+                              self.extra_refs)
+
+    def with_extra_refs(self, refs: Any) -> BreakpointPlan:
+        return BreakpointPlan(self.specs, self.allowed_ids, self.groups,
+                              tuple(refs))
 
     @cached_property
     def grouped_ids(self) -> frozenset[str]:
@@ -440,24 +500,38 @@ class BreakpointPlan:
                    for g in self.groups)
 
     def _eval_group(self, group: GroupSpec, ctx: Any,
-                    errors: list[str] | None = None):
+                    errors: list[str] | None = None,
+                    true_out: list[str] | None = None):
+        """Combine the members; *true_out* collects the true members'
+        names, so a hit can say which member of an Any group fired."""
         from raptor.core.debug.expr import evaluate_expression
         vals = []
         for member in group.members:
             if member.compiled is None:
                 continue
             try:
-                vals.append(bool(evaluate_expression(member.compiled, ctx)))
+                value = bool(evaluate_expression(member.compiled, ctx))
             except Exception as exc:  # noqa: BLE001 - reported, not fatal
                 if errors is not None:
                     errors.append(f"{member.default_name()}: "
                                   f"{_error_text(exc)}")
-                vals.append(False)
+                value = False
+            vals.append(value)
+            if value and true_out is not None:
+                true_out.append(member.default_name())
         if not vals:
             return None
         return all(vals) if group.match == "all" else any(vals)
 
-    def _group_hit(self, group: GroupSpec, rt: BreakpointRuntime) -> BreakpointHit:
+    def _group_hit(self, group: GroupSpec, rt: BreakpointRuntime,
+                   true_names: list[str] | None = None) -> BreakpointHit:
+        if group.match != "all" and true_names:
+            # An Any group: say which member(s) fired, not the first three.
+            shown = ", ".join(true_names[:3])
+            if len(true_names) > 3:
+                shown += f" +{len(true_names) - 3}"
+            return BreakpointHit(group.id, group.title, rt.matched,
+                                 rt.paused, shown)
         names = ", ".join(m.default_name() for m in group.members[:3])
         summary = (("all" if group.match == "all" else "any") +
                    f" of {len(group.members)}: {names}")
@@ -469,6 +543,8 @@ class BreakpointPlan:
         for spec in self.specs:
             for ref in spec.element_refs():
                 seen.setdefault(ref.key, ref)
+        for ref in self.extra_refs:
+            seen.setdefault(ref.key, ref)
         return tuple(seen.values())
 
     # -- seeding / run boundaries --------------------------------------
@@ -667,7 +743,8 @@ class BreakpointPlan:
             if not any(ref.kind is ElementKind.EVENT
                        for m in group.members for ref in m.element_refs()):
                 continue
-            now = self._eval_group(group, ctx)
+            true_names: list[str] = []
+            now = self._eval_group(group, ctx, true_out=true_names)
             before = self._eval_group(group, before_ctx)
             if now is None:
                 continue
@@ -683,7 +760,7 @@ class BreakpointPlan:
             if not _should_emit_policy(rt, group.ignore_first, group.every_n):
                 continue
             rt.paused += 1
-            hits.append(self._group_hit(group, rt))
+            hits.append(self._group_hit(group, rt, true_names))
         return hits
 
     # -- regular evaluation --------------------------------------------
@@ -696,6 +773,8 @@ class BreakpointPlan:
         hits: list[BreakpointHit] = []
         ctx: DebugContext | None = None
         run = getattr(session, "run_index", 0) + 1
+        if timing == "entry":
+            remember_entry(session, previous)
         for spec in self.standalone_specs:
             if spec.compiled is not None and spec.timing != timing:
                 continue
@@ -776,7 +855,8 @@ class BreakpointPlan:
             eval_ctx = DebugContext(session, previous=prev_map,
                                     current=current)
             group_errors: list[str] = []
-            now = self._eval_group(group, eval_ctx, group_errors)
+            true_names: list[str] = []
+            now = self._eval_group(group, eval_ctx, group_errors, true_names)
             if group_errors:
                 _note_error(rt, group.title, "; ".join(group_errors),
                             errors_out)
@@ -800,7 +880,7 @@ class BreakpointPlan:
             if not _should_emit_policy(rt, group.ignore_first, group.every_n):
                 continue
             rt.paused += 1
-            hits.append(self._group_hit(group, rt))
+            hits.append(self._group_hit(group, rt, true_names))
         return hits
 
     def _matched(self, spec: BreakpointSpec, rt: BreakpointRuntime,
@@ -932,7 +1012,7 @@ def _emit_log(session: Any, spec: BreakpointSpec, ctx: DebugContext,
     except Exception:
         text = spec.message or spec.default_name()
     rt.logged += 1
-    name = spec.default_name()
+    name = logpoint_label(spec)
     line = ""
     logs = getattr(session, "logs", None)
     if logs is not None:

@@ -74,12 +74,14 @@ class _ExpressionDelegate(QStyledItemDelegate):
         else:
             # A selected row uses the plain highlight colour: syntax
             # colours (blue keywords especially) vanish on the highlight.
+            family = "font-family:monospace" if expr else ""
             markup = (
-                f'<span style="color:{colour_name};font-family:monospace">'
+                f'<span style="color:{colour_name};{family}">'
                 f'{escape(text).replace(chr(10), "<br>")}</span>')
         doc = QTextDocument()
         doc.setDocumentMargin(0)
-        doc.setDefaultFont(monospace_font())
+        # A group row has no expression: it wraps in the normal font.
+        doc.setDefaultFont(monospace_font() if expr else option.font)
         doc.setHtml(markup)
         doc.setTextWidth(max(10, width))
         return doc
@@ -967,6 +969,7 @@ class BreakpointsPanel(QWidget):
                     0, Qt.CheckState.Checked if enabled
                     else Qt.CheckState.Unchecked)
                 gitem.setToolTip(1, text)
+                gitem.setData(1, EXPR_ROLE, (text, ""))
                 gitem.setData(
                     0, Qt.ItemDataRole.AccessibleTextRole,
                     f"Group {title}. {'enabled' if enabled else 'disabled'}; "
