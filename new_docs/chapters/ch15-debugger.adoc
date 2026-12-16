@@ -91,7 +91,7 @@ time** are in the **More Steps** menu):
   fires, then stop with the diagram, Live Log and status bar at the event.
   Select **Pause** to pause early. This is the debugger's usual Continue: it
   is how you ask "take me to the next interesting event" without guessing a
-  time. **Continue all runs** in **More Steps** does the same across every
+  time. **Continue Runs**, beside it, does the same across every
   remaining trial, so a failure in a later run does not need a click per
   run.
 * **Multi** — advance a whole batch of events at once. How many is set
@@ -133,16 +133,21 @@ when the interesting era is a date rather than a failure.
 The dialog's *Simple* presets cover "this element enters a state",
 "the system colour becomes", "time reaches" and similar questions.
 Switch to *Advanced* to write a condition yourself, for example
-`system.color == "Red"` or
-`block("Main_Oven").state == "Failed" and block("Standby_Oven").state == "Failed"`.
+`system.color == Red` or
+`block("Main_Oven").state == Failed and block("Standby_Oven").state == Failed`.
+State names need no quotes. A long condition reads more easily after
+*Format*, above the editor: it puts each condition on its own line.
 Select *Help* (or press kbd:[F1]) in the dialog for the full list of
 names, and *Builder* to pick a field instead of typing it.
 
 Under *When matched*, *Write a log message* makes a *logpoint*: it
-writes a line to the Live Log and does not pause. Put an expression in
-braces to log its value, for example
-`Main_Oven failed at {time}, run {run}, standby is {block("Standby_Oven").state}`.
-Set the Live Log's *Show* filter to *Logpoints* to see only those lines.
+writes a line to the Live Log and does not pause. *Write a message and
+pause* does both. Put an expression in braces to log its value, for
+example
+`Main_Oven failed at {time}, run {run}, standby is {block("Standby_Oven").state}`;
+*Insert value* lists the common ones. Set the Live Log's *Show* filter to
+*Logpoints* to see only those lines. The lines are kept with the results,
+in the Results Event Log.
 
 The dock's *Watch* tab shows the value of any expression at each pause.
 The other options (*Trigger*, *Runs*, *Hit policy*, *Check timing*,
@@ -190,7 +195,8 @@ first). Starting a run, or any step command, leaves the view automatically.
 To end a stepped run, press **Finish**. The session completes the run — remaining
 events, closing bookkeeping — and then every later run the model is set
 to make, and presents the full reports, exactly like a batch run:
-summary, event log, the works. A stepped session covers all the model's runs: **Jump** lets the current run go by without stopping and pauses at
+summary, event log, the works. From Finish on, breakpoints and logpoints
+are off, and the Breakpoints dock says so. A stepped session covers all the model's runs: **Skip to Next Run** (in **More Steps**) lets the current run go by without stopping and pauses at
 the next run's first change, with the dice carried on from where the run before left them.
 The Live Log follows the run being stepped; its run selector
 (*Run 2 of 3*) brings back the runs already finished, so you can reread
@@ -279,8 +285,8 @@ are exactly what got summarised away.
 * Fail and Repair force transitions in Failure Effects View —
   cause-and-effect experiments with the dice removed.
 * Finish turns the stepped session into ordinary reports; sessions are
-  single-use, and the replay matches the batch run for run. Jump moves
-  on to the next run.
+  single-use, and the replay matches the batch run for run. Skip to
+  Next Run moves on to the next run.
 
 That is the whole toolbox: dice, diagrams, redundancy, standby,
 maintenance, hierarchy, dependency, events, phasing, capacity, money,

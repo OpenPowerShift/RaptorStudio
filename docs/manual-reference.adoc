@@ -240,7 +240,7 @@ current value).
 |Control |What it does |Shortcut / value
 |Pause |Pause or resume the run (F9; Esc also pauses, Esc again stops) |F9
 |Stop |Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event |
-|Jump |While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one |
+|Skip to Next Run |While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one |
 |===
 
 [[ui-simulate-animation]]
@@ -264,11 +264,12 @@ current value).
 |Step |Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change |F6
 |Continue |Continue at full speed until an enabled breakpoint fires (or the run ends) |
 |Next Time |Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click |Shift+F6
-|Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time |F8
+|Continue Runs |Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run |
+|Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again |F8
 |More Steps |Other ways to advance: to the next change, several events at once, or run to a target time |
 |Restart |Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5) |Ctrl+Shift+F5
-|Stop |Stop the current run. During Debug ▸ Continue, pause the stepped session after the current event |
-|Terminate |Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5) |Shift+F5
+|Pause |Pause a running Continue after the current event; Continue resumes from there (Esc) |
+|Terminate |Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done |Shift+F5
 |Focus Event |Follow each step: open the level of the element that changed, centre it on the canvas and keep the Live Log on the newest row. Off: the view and the log stay where you put them |
 |===
 

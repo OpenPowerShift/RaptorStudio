@@ -870,12 +870,28 @@
       <translation>前进到下一个不同的仿真时刻 (Shift+F6) — 单击一次即处理当前时刻的所有事件</translation>
     </message>
     <message>
+      <source>Continue Runs</source>
+      <translation>继续运行</translation>
+    </message>
+    <message>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
+      <translation>在本次运行及之后所有运行中继续，直到启用的断点触发（或最后一次运行结束）。“继续”在本次运行结束时停止</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>暂停</translation>
+    </message>
+    <message>
+      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
+      <translation>在当前事件之后暂停正在进行的“继续”；“继续”从该处恢复（Esc）</translation>
+    </message>
+    <message>
       <source>Finish</source>
       <translation>完成</translation>
     </message>
     <message>
-      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</source>
-      <translation>以全速完成单步运行及批次中所有剩余运行，然后像正常运行后一样显示结果 (F8)。“下一时刻”只会前进到下一个事件时刻</translation>
+      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
+      <translation>以全速完成单步运行及批次中所有剩余运行，然后像普通运行后一样显示结果（F8）。从此刻起断点和日志点关闭：不会再停止运行</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -890,8 +906,8 @@
       <translation>终止</translation>
     </message>
     <message>
-      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5)</source>
-      <translation>提前终止：在当前仿真时刻结束单步运行 — 保留部分结果 (Shift+F5)</translation>
+      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
+      <translation>提前终止：在当前仿真时间结束单步运行——保留部分结果（Shift+F5）。在“继续”期间先暂停；在“完成”期间保留已完成的运行</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -990,10 +1006,6 @@
       <translation>将选中的层级保存为独立模型（其输入始终可用），并打开它以单独运行。显示跨越层级边界的内容以及每种跨越的处理方式。</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>暂停</translation>
-    </message>
-    <message>
       <source>Pause or resume the run (F9; Esc also pauses, Esc again stops)</source>
       <translation>暂停或继续运行 (F9；Esc 也可暂停，再次按 Esc 停止)</translation>
     </message>
@@ -1006,8 +1018,8 @@
       <translation>停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话</translation>
     </message>
     <message>
-      <source>Jump</source>
-      <translation>跳转</translation>
+      <source>Skip to Next Run</source>
+      <translation>跳到下一次运行</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -2517,12 +2529,20 @@
       <translation>写入日志消息</translation>
     </message>
     <message>
+      <source>Write a message and pause</source>
+      <translation>写入消息并暂停</translation>
+    </message>
+    <message>
       <source>Stop the simulation when the condition is met</source>
       <translation>满足条件时暂停仿真</translation>
     </message>
     <message>
       <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
       <translation>不暂停：向实时日志写入一行并继续（日志点）</translation>
+    </message>
+    <message>
+      <source>Write a line to the Live Log, then stop the simulation</source>
+      <translation>向实时日志写入一行，然后停止仿真</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2535,6 +2555,14 @@
     <message>
       <source>Log message</source>
       <translation>日志消息</translation>
+    </message>
+    <message>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
+      <translation>{ } 中的文本在写入消息时计算：可以是表达式能给出的任何值，例如 {time}、{run}、{block("Pump_A").state}、{system.color} 或 {capacity.lost}。按 Tab 填入灰色示例</translation>
+    </message>
+    <message>
+      <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
+      <translation>向消息插入一个值：时间、运行、元素状态、系统颜色、阶段、容量……</translation>
     </message>
     <message>
       <source>Log message validation</source>
@@ -2793,6 +2821,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>匹配时:</translation>
     </message>
     <message>
+      <source>Insert value</source>
+      <translation>插入值</translation>
+    </message>
+    <message>
       <source>Trigger:</source>
       <translation>触发方式:</translation>
     </message>
@@ -2885,8 +2917,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>容量值</translation>
     </message>
     <message>
-      <source>Entered at t={time} in run {run}</source>
-      <translation>在第 {run} 次运行的 t={time} 进入</translation>
+      <source>Matched at t={time} in run {run}</source>
+      <translation>在运行 {run} 的 t={time} 时匹配</translation>
     </message>
     <message>
       <source>References:</source>
@@ -2925,10 +2957,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>记录</translation>
     </message>
     <message>
-      <source>Pauses</source>
-      <translation>暂停</translation>
-    </message>
-    <message>
       <source>Block</source>
       <translation>块</translation>
     </message>
@@ -2951,6 +2979,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Choose a reference:</source>
       <translation>选择引用：</translation>
+    </message>
+    <message>
+      <source>Event count</source>
+      <translation>事件计数</translation>
     </message>
     <message>
       <source>Element condition</source>
@@ -3021,6 +3053,14 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>所选块不使用预防性维护，因此隐藏了维护状态。</translation>
     </message>
     <message>
+      <source>Logs and pauses</source>
+      <translation>记录并暂停</translation>
+    </message>
+    <message>
+      <source>Pauses</source>
+      <translation>暂停</translation>
+    </message>
+    <message>
       <source>{verb} on every entry while this stays true.</source>
       <translation>在保持为真期间，每个条目都会{verb}。</translation>
     </message>
@@ -3033,8 +3073,28 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>预设验证错误</translation>
     </message>
     <message>
+      <source>Phase name</source>
+      <translation>阶段名称</translation>
+    </message>
+    <message>
+      <source>Capacity: flow lost</source>
+      <translation>容量：损失流量</translation>
+    </message>
+    <message>
+      <source>Capacity: flow</source>
+      <translation>容量：流量</translation>
+    </message>
+    <message>
+      <source>Capacity: capacity</source>
+      <translation>容量：容量</translation>
+    </message>
+    <message>
       <source>This model has no phases</source>
       <translation>此模型没有阶段</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>应用</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -3097,6 +3157,14 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>暂停</translation>
     </message>
     <message>
+      <source>Breakpoint</source>
+      <translation>断点</translation>
+    </message>
+    <message>
+      <source>Logpoint</source>
+      <translation>日志点</translation>
+    </message>
+    <message>
       <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
       <translation>简单模式无法表示此手写表达式，因此保持在高级模式。它仍然有效：点击确定即可保存。清空它即可开始一个简单条件。</translation>
     </message>
@@ -3115,6 +3183,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>{verb} on every {step} matches starting at match {first} after skipping {n}.</source>
       <translation>跳过 {n} 次匹配后，从第 {first} 次匹配起每 {step} 次匹配{verb}。</translation>
+    </message>
+    <message>
+      <source>{name} state</source>
+      <translation>{name} 状态</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -3289,10 +3361,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>无法编辑断点</translation>
     </message>
     <message>
-      <source>Delete breakpoint</source>
-      <translation>删除断点</translation>
-    </message>
-    <message>
       <source>Delete all breakpoints</source>
       <translation>删除所有断点</translation>
     </message>
@@ -3373,8 +3441,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>已更新断点：{name}</translation>
     </message>
     <message>
-      <source>Breakpoint deleted: {name}</source>
-      <translation>已删除断点：{name}</translation>
+      <source>Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back</source>
+      <translation>已删除断点：{name}——撤销（Ctrl+Z）可恢复</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3391,10 +3459,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Breakpoint rules need attention before the {action}</source>
       <translation>{action}之前断点规则需要处理</translation>
-    </message>
-    <message>
-      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
-      <translation>删除断点“{name}”？可用“撤销”恢复。</translation>
     </message>
     <message>
       <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
@@ -3513,10 +3577,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>“继续”、“单步”、“下次时间”、“多步”和“运行到时刻”会在任何启用的断点处停止。要监视另一个条件，请添加另一个断点。</translation>
     </message>
     <message>
-      <source>Breakpoint</source>
-      <translation>断点</translation>
-    </message>
-    <message>
       <source>Paused/Matched</source>
       <translation>已暂停/匹配</translation>
     </message>
@@ -3545,8 +3605,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>监视表达式</translation>
     </message>
     <message>
-      <source>e.g. time &gt;= 100 or block("&lt;name&gt;").state</source>
-      <translation>例如 time &gt;= 100 或 block("&lt;name&gt;").state</translation>
+      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
+      <translation>例如 time 或 block("&lt;name&gt;").state——按 Ctrl+Space 获取建议</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3559,6 +3619,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Watch</source>
       <translation>监视</translation>
+    </message>
+    <message>
+      <source>e.g. capacity.lost or block("&lt;name&gt;").state</source>
+      <translation>例如 capacity.lost 或 block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New…</source>
@@ -3601,8 +3665,16 @@ A logpoint shows Logged/Matched.</source>
 日志点显示 已记录/匹配。</translation>
     </message>
     <message>
+      <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
+      <translation>在完整编辑器中编写监视表达式：多行、格式化、自动换行和表达式帮助</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>在上方输入表达式，然后选择“添加”（例如 time 或 block("Pump_A").state）。</translation>
+    </message>
+    <message>
+      <source>Add to Watch</source>
+      <translation>添加到监视</translation>
     </message>
     <message>
       <source>Unavailable while a run is in progress</source>
@@ -3623,10 +3695,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>That expression is already in the watch list.</source>
       <translation>该表达式已在监视列表中。</translation>
-    </message>
-    <message>
-      <source>Logpoint</source>
-      <translation>日志点</translation>
     </message>
     <message>
       <source>while true</source>
@@ -5301,10 +5369,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>只有勾选的字段才会更改，并应用于每个选定元素（编辑字段会勾选该字段）。可在本次会话中撤销。</translation>
     </message>
     <message>
-      <source>Apply</source>
-      <translation>应用</translation>
-    </message>
-    <message>
       <source>Export Library</source>
       <translation>导出库</translation>
     </message>
@@ -5951,6 +6015,74 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</source>
       <translation>表达式编辑器。按 ? 显示可用字段，Ctrl+Space 显示建议，F1 打开表达式帮助。</translation>
+    </message>
+    <message>
+      <source>Expression status</source>
+      <translation>表达式状态</translation>
+    </message>
+    <message>
+      <source>↓ then type to filter</source>
+      <translation>按 ↓ 后输入以筛选</translation>
+    </message>
+    <message>
+      <source>Filter completions</source>
+      <translation>筛选补全项</translation>
+    </message>
+    <message>
+      <source>Type to filter</source>
+      <translation>输入以筛选</translation>
+    </message>
+    <message>
+      <source>Wrap</source>
+      <translation>自动换行</translation>
+    </message>
+    <message>
+      <source>Wrap long lines at the editor's edge</source>
+      <translation>在编辑器边缘自动换行长行</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>格式</translation>
+    </message>
+    <message>
+      <source>Lay the expression out to read: one condition per line, nested groups indented (Ctrl+Shift+F)</source>
+      <translation>整理表达式以便阅读：每行一个条件，嵌套组缩进（Ctrl+Shift+F）</translation>
+    </message>
+    <message>
+      <source>Valid</source>
+      <translation>有效</translation>
+    </message>
+    <message>
+      <source>… and {count} more (underlined)</source>
+      <translation>……另有 {count} 处（已加下划线）</translation>
+    </message>
+    <message>
+      <source>Not valid yet</source>
+      <translation>尚未有效</translation>
+    </message>
+    <message>
+      <source>Format needs the expression to parse first — {error}</source>
+      <translation>格式化需要表达式先能解析——{error}</translation>
+    </message>
+    <message>
+      <source>No match — Backspace to widen</source>
+      <translation>无匹配项——按 Backspace 放宽</translation>
+    </message>
+    <message>
+      <source>{count} problems — hover the underlines</source>
+      <translation>{count} 个问题——将鼠标悬停在下划线上查看</translation>
+    </message>
+    <message>
+      <source>link {n} of {count} from {a} to {b}</source>
+      <translation>从 {a} 到 {b} 的第 {n} 条链接（共 {count} 条）</translation>
+    </message>
+    <message>
+      <source>has outgoing links</source>
+      <translation>有出向链接</translation>
+    </message>
+    <message>
+      <source>linked from the first element</source>
+      <translation>由第一个元素链接到</translation>
     </message>
     <message>
       <source>Find a function, field, state or example…</source>
@@ -9529,14 +9661,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>继续直至断点、调度条目/时间限制、运行结束或暂停</translation>
     </message>
     <message>
-      <source>Continue all runs</source>
-      <translation>继续所有运行</translation>
-    </message>
-    <message>
-      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
-      <translation>跨所有剩余试验继续，直到断点或最后一次运行结束</translation>
-    </message>
-    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>其他前进方式：到下次变化、一次前进多个事件，或运行到目标时间</translation>
     </message>
@@ -10251,6 +10375,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>在已完成的运行中，完全正常 / 降级 / 完全停机的时间平均百分比</translation>
     </message>
     <message>
+      <source>Continuing — select Pause to pause</source>
+      <translation>正在继续——选择“暂停”可暂停</translation>
+    </message>
+    <message>
       <source>run {run} of {runs}</source>
       <translation>第 {run} 次运行，共 {runs} 次</translation>
     </message>
@@ -10299,32 +10427,48 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>已在 t = {time:.3f} 暂停（{run}）</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
-      <translation>调试运行 — 第 {run} 次运行，共 {runs} 次（选择“暂停”即可暂停）</translation>
+      <source>Next Time</source>
+      <translation>下一时刻</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
     </message>
     <message>
-      <source>Breakpoint: {name}</source>
-      <translation>断点：{name}</translation>
+      <source>Jumped to the next run</source>
+      <translation>已跳到下一次运行</translation>
     </message>
     <message>
-      <source>Debug run paused — select Continue to resume</source>
-      <translation>调试运行已暂停 — 选择“继续”以恢复</translation>
+      <source>Paused at breakpoint {name}</source>
+      <translation>已在断点 {name} 处暂停</translation>
+    </message>
+    <message>
+      <source>Run to time</source>
+      <translation>运行到时间</translation>
+    </message>
+    <message>
+      <source>Multi</source>
+      <translation>多步</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of the run</source>
+      <translation>断点已关闭——已运行到本次运行结束</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of the run</source>
+      <translation>已在本次运行结束时停止</translation>
+    </message>
+    <message>
+      <source>Paused — select Continue to resume</source>
+      <translation>已暂停——选择“继续”以恢复</translation>
     </message>
     <message>
       <source>{count} logpoint message(s) in the Live Log</source>
       <translation>实时日志中有 {count} 条日志点消息</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
-      <translation>调试运行 — 第 {run} 次运行，共 {runs} 次（选择“继续”以恢复）</translation>
-    </message>
-    <message>
-      <source>Next Time — t = {time:.3f}</source>
-      <translation>下次时间 — t = {time:.3f}</translation>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>运行 {run} 已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -10337,22 +10481,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>运行到时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
-    </message>
-    <message>
-      <source>Run to time — t = {time:.3f}</source>
-      <translation>运行到时刻 — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Multi — t = {time:.3f}</source>
-      <translation>多步 — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Breakpoints off — ran to the end of run {run} of {runs}</source>
-      <translation>断点已关闭 — 已运行到第 {run} 次运行（共 {runs} 次）结束</translation>
-    </message>
-    <message>
-      <source>Stopped at the end of run {run} of {runs}</source>
-      <translation>已在第 {run} 次运行（共 {runs} 次）结束时停止</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
@@ -10375,12 +10503,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>已暂停 — t = {time:.3f}。选择“继续”以恢复。</translation>
     </message>
     <message>
-      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
-      <translation>继续在 {count} 个调度{unit}后停止，t = {time:.3f}</translation>
+      <source>Continue stopped after {count} scheduler {unit}</source>
+      <translation>“继续”在 {count} 个调度{unit}后停止</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit</source>
+      <translation>“继续”在时间限制处停止</translation>
     </message>
     <message>
       <source>Stopped at entry limit — t = {time:.3f}</source>
       <translation>在条目限制处停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit ({target:g} requested)</source>
+      <translation>“继续”在时间限制处停止（请求值 {target:g}）</translation>
     </message>
     <message>
       <source>Stopped at time limit ({target:g} requested) — t = {time:.3f}</source>
@@ -10399,12 +10535,24 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>已请求停止 — 当前事件结束后将结束“完成”…</translation>
     </message>
     <message>
+      <source>Finishing · breakpoints off</source>
+      <translation>正在完成 · 断点已关闭</translation>
+    </message>
+    <message>
       <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
       <translation>在任何运行完成之前“完成”已停止 — 无结果；单步会话已结束</translation>
     </message>
     <message>
+      <source>Finishing: the remaining runs go to the end at full speed. Breakpoints and logpoints are off until the next debug run.</source>
+      <translation>正在完成：剩余运行将以全速运行到结束。断点和日志点在下一次调试运行之前保持关闭。</translation>
+    </message>
+    <message>
       <source>Results Failed</source>
       <translation>结果失败</translation>
+    </message>
+    <message>
+      <source>Terminating after the current event…</source>
+      <translation>将在当前事件之后终止……</translation>
     </message>
     <message>
       <source>Terminate Failed</source>
@@ -10457,10 +10605,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Open the folder when done</source>
       <translation>完成后打开文件夹</translation>
-    </message>
-    <message>
-      <source>Format</source>
-      <translation>格式</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>

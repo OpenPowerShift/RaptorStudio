@@ -870,12 +870,28 @@
       <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
     </message>
     <message>
+      <source>Continue Runs</source>
+      <translation>実行を続行</translation>
+    </message>
+    <message>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
+      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで続行します。「続行」はこの実行の終わりで停止します</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
+      <translation>実行中の「続行」を現在のイベントの後で一時停止します。「続行」でそこから再開します（Esc）</translation>
+    </message>
+    <message>
       <source>Finish</source>
       <translation>完了</translation>
     </message>
     <message>
-      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</source>
-      <translation>ステップ実行中の実行とバッチ内の残りの実行をフルスピードで完了し、通常の実行後と同じように結果を表示します (F8)。「次の時刻」は次のイベント時刻に進むだけです</translation>
+      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
+      <translation>ステップ実行とバッチの残りのすべての実行を全速で完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -890,8 +906,8 @@
       <translation>終了</translation>
     </message>
     <message>
-      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5)</source>
-      <translation>早期終了：現在のシミュレーション時刻でステップ実行を終了します。部分的な結果は保持されます (Shift+F5)</translation>
+      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
+      <translation>早期終了: 現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「完了」中は既に終わった実行を保持します</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -990,10 +1006,6 @@
       <translation>選択した階層をスタンドアロンモデルとして保存し（入力は常に利用可能）、単独で実行できるように開きます。階層の境界を越えるものと、各越え方の扱いを表示します。</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>一時停止</translation>
-    </message>
-    <message>
       <source>Pause or resume the run (F9; Esc also pauses, Esc again stops)</source>
       <translation>実行を一時停止または再開します (F9。Esc でも一時停止し、もう一度 Esc で停止)</translation>
     </message>
@@ -1006,8 +1018,8 @@
       <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
-      <source>Jump</source>
-      <translation>ジャンプ</translation>
+      <source>Skip to Next Run</source>
+      <translation>次の実行へスキップ</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -2517,12 +2529,20 @@
       <translation>ログメッセージを書き込む</translation>
     </message>
     <message>
+      <source>Write a message and pause</source>
+      <translation>メッセージを書いて一時停止</translation>
+    </message>
+    <message>
       <source>Stop the simulation when the condition is met</source>
       <translation>条件が満たされたらシミュレーションを停止します</translation>
     </message>
     <message>
       <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
       <translation>停止せずにライブログへ 1 行書き込んで続行します（ログポイント）</translation>
+    </message>
+    <message>
+      <source>Write a line to the Live Log, then stop the simulation</source>
+      <translation>ライブログに 1 行書き込んでから、シミュレーションを停止します</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2535,6 +2555,14 @@
     <message>
       <source>Log message</source>
       <translation>ログメッセージ</translation>
+    </message>
+    <message>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
+      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例: {time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。Tab で灰色の例を入力します</translation>
+    </message>
+    <message>
+      <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
+      <translation>メッセージに値を挿入します: 時刻、実行、要素の状態、システムの色、フェーズ、容量 …</translation>
     </message>
     <message>
       <source>Log message validation</source>
@@ -2793,6 +2821,10 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>一致時:</translation>
     </message>
     <message>
+      <source>Insert value</source>
+      <translation>値を挿入</translation>
+    </message>
+    <message>
       <source>Trigger:</source>
       <translation>トリガー:</translation>
     </message>
@@ -2885,8 +2917,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>容量値</translation>
     </message>
     <message>
-      <source>Entered at t={time} in run {run}</source>
-      <translation>実行 {run} の t={time} で入力</translation>
+      <source>Matched at t={time} in run {run}</source>
+      <translation>実行 {run} の t={time} で一致</translation>
     </message>
     <message>
       <source>References:</source>
@@ -2925,10 +2957,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>記録</translation>
     </message>
     <message>
-      <source>Pauses</source>
-      <translation>一時停止</translation>
-    </message>
-    <message>
       <source>Block</source>
       <translation>ブロック</translation>
     </message>
@@ -2951,6 +2979,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Choose a reference:</source>
       <translation>参照を選択:</translation>
+    </message>
+    <message>
+      <source>Event count</source>
+      <translation>イベント数</translation>
     </message>
     <message>
       <source>Element condition</source>
@@ -3021,6 +3053,14 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>選択したブロックが予防保全を使用しないため、保全状態は非表示です。</translation>
     </message>
     <message>
+      <source>Logs and pauses</source>
+      <translation>ログを書いて一時停止</translation>
+    </message>
+    <message>
+      <source>Pauses</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
       <source>{verb} on every entry while this stays true.</source>
       <translation>真の間はすべてのエントリで{verb}します。</translation>
     </message>
@@ -3033,8 +3073,28 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>プリセットの検証エラー</translation>
     </message>
     <message>
+      <source>Phase name</source>
+      <translation>フェーズ名</translation>
+    </message>
+    <message>
+      <source>Capacity: flow lost</source>
+      <translation>容量: 損失流量</translation>
+    </message>
+    <message>
+      <source>Capacity: flow</source>
+      <translation>容量: 流量</translation>
+    </message>
+    <message>
+      <source>Capacity: capacity</source>
+      <translation>容量: 容量</translation>
+    </message>
+    <message>
       <source>This model has no phases</source>
       <translation>このモデルにはフェーズがありません</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -3097,6 +3157,14 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>一時停止</translation>
     </message>
     <message>
+      <source>Breakpoint</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Logpoint</source>
+      <translation>ログポイント</translation>
+    </message>
+    <message>
       <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
       <translation>シンプルモードではこの手書きの式を表せないため、詳細モードのままにします。式は有効です。OK で保存されます。シンプルな条件を始めるには消去してください。</translation>
     </message>
@@ -3115,6 +3183,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>{verb} on every {step} matches starting at match {first} after skipping {n}.</source>
       <translation>{n} 回の一致をスキップし、一致 {first} から {step} 回ごとに{verb}します。</translation>
+    </message>
+    <message>
+      <source>{name} state</source>
+      <translation>{name} の状態</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -3289,10 +3361,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>ブレークポイントを編集できません</translation>
     </message>
     <message>
-      <source>Delete breakpoint</source>
-      <translation>ブレークポイントを削除</translation>
-    </message>
-    <message>
       <source>Delete all breakpoints</source>
       <translation>すべてのブレークポイントを削除</translation>
     </message>
@@ -3373,8 +3441,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>ブレークポイントを更新しました：{name}</translation>
     </message>
     <message>
-      <source>Breakpoint deleted: {name}</source>
-      <translation>ブレークポイントを削除しました：{name}</translation>
+      <source>Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back</source>
+      <translation>ブレークポイントを削除しました: {name} — 元に戻す（Ctrl+Z）で復元できます</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3391,10 +3459,6 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Breakpoint rules need attention before the {action}</source>
       <translation>{action}の前にブレークポイント規則の確認が必要です</translation>
-    </message>
-    <message>
-      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
-      <translation>ブレークポイント“{name}”を削除しますか？「元に戻す」で元に戻せます。</translation>
     </message>
     <message>
       <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
@@ -3513,10 +3577,6 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>続行、ステップ、次の時刻、複数ステップ、指定時刻まで実行は、有効なブレークポイントで停止します。別の条件には別のブレークポイントを追加してください。</translation>
     </message>
     <message>
-      <source>Breakpoint</source>
-      <translation>ブレークポイント</translation>
-    </message>
-    <message>
       <source>Paused/Matched</source>
       <translation>停止/一致</translation>
     </message>
@@ -3545,8 +3605,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>監視式</translation>
     </message>
     <message>
-      <source>e.g. time &gt;= 100 or block("&lt;name&gt;").state</source>
-      <translation>例: time &gt;= 100 または block("&lt;name&gt;").state</translation>
+      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
+      <translation>例: time または block("&lt;name&gt;").state — Ctrl+Space で候補</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3559,6 +3619,10 @@ End of each time instant: wait until everything that happens at the same simulat
     <message>
       <source>Watch</source>
       <translation>ウォッチ</translation>
+    </message>
+    <message>
+      <source>e.g. capacity.lost or block("&lt;name&gt;").state</source>
+      <translation>例: capacity.lost または block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New…</source>
@@ -3601,8 +3665,16 @@ A logpoint shows Logged/Matched.</source>
 ログポイントは 記録/一致 を表示します。</translation>
     </message>
     <message>
+      <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
+      <translation>ウォッチ式をフルエディターで書きます: 複数行、整形、折り返し、式のヘルプ</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>上に式を入力して追加を選択してください（例: time または block("Pump_A").state）。</translation>
+    </message>
+    <message>
+      <source>Add to Watch</source>
+      <translation>ウォッチに追加</translation>
     </message>
     <message>
       <source>Unavailable while a run is in progress</source>
@@ -3623,10 +3695,6 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>That expression is already in the watch list.</source>
       <translation>その式はすでにウォッチリストにあります。</translation>
-    </message>
-    <message>
-      <source>Logpoint</source>
-      <translation>ログポイント</translation>
     </message>
     <message>
       <source>while true</source>
@@ -5301,10 +5369,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>チェックを付けたフィールドのみが、選択したすべての要素で変更されます（フィールドを編集するとチェックが付きます）。このセッション内で元に戻せます。</translation>
     </message>
     <message>
-      <source>Apply</source>
-      <translation>適用</translation>
-    </message>
-    <message>
       <source>Export Library</source>
       <translation>ライブラリをエクスポート</translation>
     </message>
@@ -5951,6 +6015,74 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</source>
       <translation>式エディター。? で利用可能なフィールド、Ctrl+Space で候補、F1 で式ヘルプを表示します。</translation>
+    </message>
+    <message>
+      <source>Expression status</source>
+      <translation>式の状態</translation>
+    </message>
+    <message>
+      <source>↓ then type to filter</source>
+      <translation>↓ を押してから入力して絞り込み</translation>
+    </message>
+    <message>
+      <source>Filter completions</source>
+      <translation>候補を絞り込む</translation>
+    </message>
+    <message>
+      <source>Type to filter</source>
+      <translation>入力して絞り込み</translation>
+    </message>
+    <message>
+      <source>Wrap</source>
+      <translation>折り返し</translation>
+    </message>
+    <message>
+      <source>Wrap long lines at the editor's edge</source>
+      <translation>長い行をエディターの端で折り返します</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>形式</translation>
+    </message>
+    <message>
+      <source>Lay the expression out to read: one condition per line, nested groups indented (Ctrl+Shift+F)</source>
+      <translation>式を読みやすく整えます: 1 行に 1 条件、入れ子のグループはインデント（Ctrl+Shift+F）</translation>
+    </message>
+    <message>
+      <source>Valid</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>… and {count} more (underlined)</source>
+      <translation>… ほか {count} 件（下線あり）</translation>
+    </message>
+    <message>
+      <source>Not valid yet</source>
+      <translation>まだ有効ではありません</translation>
+    </message>
+    <message>
+      <source>Format needs the expression to parse first — {error}</source>
+      <translation>整形するには、まず式が解析できる必要があります — {error}</translation>
+    </message>
+    <message>
+      <source>No match — Backspace to widen</source>
+      <translation>一致なし — Backspace で条件を広げます</translation>
+    </message>
+    <message>
+      <source>{count} problems — hover the underlines</source>
+      <translation>{count} 件の問題 — 下線にポインターを合わせてください</translation>
+    </message>
+    <message>
+      <source>link {n} of {count} from {a} to {b}</source>
+      <translation>{a} から {b} へのリンク {n}/{count}</translation>
+    </message>
+    <message>
+      <source>has outgoing links</source>
+      <translation>出力リンクあり</translation>
+    </message>
+    <message>
+      <source>linked from the first element</source>
+      <translation>最初の要素からリンク</translation>
     </message>
     <message>
       <source>Find a function, field, state or example…</source>
@@ -9531,14 +9663,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または一時停止まで続行</translation>
     </message>
     <message>
-      <source>Continue all runs</source>
-      <translation>すべての実行を続行</translation>
-    </message>
-    <message>
-      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
-      <translation>残りのすべての試行を、ブレークポイントまたは最後の実行の終わりまで続行します</translation>
-    </message>
-    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>その他の進め方：次の変化まで、複数イベントをまとめて、または目標時刻まで実行</translation>
     </message>
@@ -10253,6 +10377,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>完了した実行全体での、完全稼働／劣化／完全ダウンの時間の平均割合</translation>
     </message>
     <message>
+      <source>Continuing — select Pause to pause</source>
+      <translation>続行中 — 一時停止するには「一時停止」を選択</translation>
+    </message>
+    <message>
       <source>run {run} of {runs}</source>
       <translation>実行 {run}/{runs}</translation>
     </message>
@@ -10301,32 +10429,48 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>t = {time:.3f} で一時停止（{run}）</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
-      <translation>デバッグ実行 — {runs} 回中の {run} 回目（一時停止するには「一時停止」を選択）</translation>
+      <source>Next Time</source>
+      <translation>次の時刻</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
     </message>
     <message>
-      <source>Breakpoint: {name}</source>
-      <translation>ブレークポイント：{name}</translation>
+      <source>Jumped to the next run</source>
+      <translation>次の実行へジャンプしました</translation>
     </message>
     <message>
-      <source>Debug run paused — select Continue to resume</source>
-      <translation>デバッグ実行を一時停止しました — 「続行」で再開します</translation>
+      <source>Paused at breakpoint {name}</source>
+      <translation>ブレークポイント {name} で一時停止</translation>
+    </message>
+    <message>
+      <source>Run to time</source>
+      <translation>時刻まで実行</translation>
+    </message>
+    <message>
+      <source>Multi</source>
+      <translation>複数</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of the run</source>
+      <translation>ブレークポイントはオフ — 実行の終わりまで実行しました</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of the run</source>
+      <translation>実行の終わりで停止しました</translation>
+    </message>
+    <message>
+      <source>Paused — select Continue to resume</source>
+      <translation>一時停止中 — 再開するには「続行」を選択</translation>
     </message>
     <message>
       <source>{count} logpoint message(s) in the Live Log</source>
       <translation>ライブログにログポイントのメッセージが {count} 件あります</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
-      <translation>デバッグ実行 — 実行 {run}/{runs}（「続行」で再開）</translation>
-    </message>
-    <message>
-      <source>Next Time — t = {time:.3f}</source>
-      <translation>次の時刻 — t = {time:.3f}</translation>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「完了」で残りを止めずに実行）</translation>
     </message>
     <message>
       <source>entry</source>
@@ -10339,22 +10483,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>指定時刻まで実行は実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
-    </message>
-    <message>
-      <source>Run to time — t = {time:.3f}</source>
-      <translation>指定時刻まで実行 — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Multi — t = {time:.3f}</source>
-      <translation>複数ステップ — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Breakpoints off — ran to the end of run {run} of {runs}</source>
-      <translation>ブレークポイント無効 — 実行 {run}/{runs} の終わりまで進みました</translation>
-    </message>
-    <message>
-      <source>Stopped at the end of run {run} of {runs}</source>
-      <translation>実行 {run}/{runs} の終わりで停止しました</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
@@ -10377,12 +10505,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>一時停止 — t = {time:.3f}。「続行」で再開します。</translation>
     </message>
     <message>
-      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
-      <translation>{count} 個のスケジューラ{unit}後に続行を停止 — t = {time:.3f}</translation>
+      <source>Continue stopped after {count} scheduler {unit}</source>
+      <translation>「続行」はスケジューラ {count} {unit}後に停止しました</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit</source>
+      <translation>「続行」は時間制限で停止しました</translation>
     </message>
     <message>
       <source>Stopped at entry limit — t = {time:.3f}</source>
       <translation>エントリ制限で停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit ({target:g} requested)</source>
+      <translation>「続行」は時間制限で停止しました（要求値 {target:g}）</translation>
     </message>
     <message>
       <source>Stopped at time limit ({target:g} requested) — t = {time:.3f}</source>
@@ -10401,12 +10537,24 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>停止が要求されました — 現在のイベントの後に完了処理を終了します…</translation>
     </message>
     <message>
+      <source>Finishing · breakpoints off</source>
+      <translation>完了中 · ブレークポイントはオフ</translation>
+    </message>
+    <message>
       <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
       <translation>1 回の実行も完了しないうちに完了処理が停止しました — 結果はありません。ステップセッションは終了しました</translation>
     </message>
     <message>
+      <source>Finishing: the remaining runs go to the end at full speed. Breakpoints and logpoints are off until the next debug run.</source>
+      <translation>完了中: 残りの実行は全速で終わりまで進みます。ブレークポイントとログポイントは次のデバッグ実行までオフです。</translation>
+    </message>
+    <message>
       <source>Results Failed</source>
       <translation>結果の取得に失敗</translation>
+    </message>
+    <message>
+      <source>Terminating after the current event…</source>
+      <translation>現在のイベントの後で終了します…</translation>
     </message>
     <message>
       <source>Terminate Failed</source>
@@ -10459,10 +10607,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Open the folder when done</source>
       <translation>完了時にフォルダを開く</translation>
-    </message>
-    <message>
-      <source>Format</source>
-      <translation>形式</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>

@@ -870,12 +870,28 @@
       <translation>Avançar até o próximo instante DISTINTO da simulação (Shift+F6) — percorre todos os eventos do instante atual em um clique</translation>
     </message>
     <message>
+      <source>Continue Runs</source>
+      <translation>Continuar execuções</translation>
+    </message>
+    <message>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
+      <translation>Continuar nesta execução e em todas as seguintes até um ponto de interrupção ativo disparar (ou a última execução terminar). Continuar para no fim desta execução</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>Pausar</translation>
+    </message>
+    <message>
+      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
+      <translation>Pausar um Continuar em andamento após o evento atual; Continuar retoma a partir daí (Esc)</translation>
+    </message>
+    <message>
       <source>Finish</source>
       <translation>Concluir</translation>
     </message>
     <message>
-      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</source>
-      <translation>Conclui a execução passo a passo e todas as execuções restantes do lote em velocidade máxima, depois mostra os resultados como após uma execução normal (F8). Próximo instante apenas avança até o próximo instante de evento</translation>
+      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
+      <translation>Concluir a execução passo a passo e todas as execuções restantes do lote em velocidade máxima e mostrar os resultados como após uma execução normal (F8). Pontos de interrupção e de log ficam desligados a partir daqui: nada mais para as execuções</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -890,8 +906,8 @@
       <translation>Encerrar</translation>
     </message>
     <message>
-      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5)</source>
-      <translation>Encerrar antecipadamente: finalizar a execução passo a passo no instante ATUAL da simulação — os resultados parciais são mantidos (Shift+F5)</translation>
+      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
+      <translation>Encerrar antecipadamente: finaliza a execução passo a passo no tempo de simulação ATUAL — os resultados parciais são mantidos (Shift+F5). Durante Continuar, pausa primeiro; durante Concluir, mantém as execuções já feitas</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -990,10 +1006,6 @@
       <translation>Salvar a hierarquia selecionada como um modelo autônomo (sua entrada sempre disponível) e abri-la para executar por conta própria. Mostra o que cruza a fronteira da hierarquia e como cada travessia é tratada.</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>Pausar</translation>
-    </message>
-    <message>
       <source>Pause or resume the run (F9; Esc also pauses, Esc again stops)</source>
       <translation>Pausar ou retomar a execução (F9; Esc também pausa, Esc novamente para)</translation>
     </message>
@@ -1006,8 +1018,8 @@
       <translation>Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual</translation>
     </message>
     <message>
-      <source>Jump</source>
-      <translation>Saltar</translation>
+      <source>Skip to Next Run</source>
+      <translation>Pular para a próxima execução</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -2517,12 +2529,20 @@
       <translation>Gravar uma mensagem de log</translation>
     </message>
     <message>
+      <source>Write a message and pause</source>
+      <translation>Escrever uma mensagem e pausar</translation>
+    </message>
+    <message>
       <source>Stop the simulation when the condition is met</source>
       <translation>Parar a simulação quando a condição for atendida</translation>
     </message>
     <message>
       <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
       <translation>Não parar: escrever uma linha no Registro ao vivo e continuar (um ponto de registo)</translation>
+    </message>
+    <message>
+      <source>Write a line to the Live Log, then stop the simulation</source>
+      <translation>Escrever uma linha no Log ao vivo e depois parar a simulação</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2535,6 +2555,14 @@
     <message>
       <source>Log message</source>
       <translation>Mensagem de log</translation>
+    </message>
+    <message>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
+      <translation>O texto entre { } é calculado quando a mensagem é escrita: qualquer valor que uma expressão possa dar, p. ex. {time}, {run}, {block("Pump_A").state}, {system.color} ou {capacity.lost}. Tab preenche o exemplo em cinza</translation>
+    </message>
+    <message>
+      <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
+      <translation>Inserir um valor na mensagem: tempo, execução, estado de um elemento, cor do sistema, fase, capacidade …</translation>
     </message>
     <message>
       <source>Log message validation</source>
@@ -2793,6 +2821,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Ao corresponder:</translation>
     </message>
     <message>
+      <source>Insert value</source>
+      <translation>Inserir valor</translation>
+    </message>
+    <message>
       <source>Trigger:</source>
       <translation>Gatilho:</translation>
     </message>
@@ -2885,8 +2917,8 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Valor de capacidade</translation>
     </message>
     <message>
-      <source>Entered at t={time} in run {run}</source>
-      <translation>Entrou em t={time} na execução {run}</translation>
+      <source>Matched at t={time} in run {run}</source>
+      <translation>Correspondeu em t={time} na execução {run}</translation>
     </message>
     <message>
       <source>References:</source>
@@ -2925,10 +2957,6 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Registra</translation>
     </message>
     <message>
-      <source>Pauses</source>
-      <translation>Pausa</translation>
-    </message>
-    <message>
       <source>Block</source>
       <translation>Bloco</translation>
     </message>
@@ -2951,6 +2979,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>Choose a reference:</source>
       <translation>Escolha uma referência:</translation>
+    </message>
+    <message>
+      <source>Event count</source>
+      <translation>Contagem de eventos</translation>
     </message>
     <message>
       <source>Element condition</source>
@@ -3021,6 +3053,14 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Os estados de manutenção ficam ocultos porque um bloco selecionado não usa manutenção preventiva. </translation>
     </message>
     <message>
+      <source>Logs and pauses</source>
+      <translation>Registra e pausa</translation>
+    </message>
+    <message>
+      <source>Pauses</source>
+      <translation>Pausa</translation>
+    </message>
+    <message>
       <source>{verb} on every entry while this stays true.</source>
       <translation>{verb} a cada entrada enquanto isso permanecer verdadeiro.</translation>
     </message>
@@ -3033,8 +3073,28 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Erro de validação da predefinição</translation>
     </message>
     <message>
+      <source>Phase name</source>
+      <translation>Nome da fase</translation>
+    </message>
+    <message>
+      <source>Capacity: flow lost</source>
+      <translation>Capacidade: fluxo perdido</translation>
+    </message>
+    <message>
+      <source>Capacity: flow</source>
+      <translation>Capacidade: fluxo</translation>
+    </message>
+    <message>
+      <source>Capacity: capacity</source>
+      <translation>Capacidade: capacidade</translation>
+    </message>
+    <message>
       <source>This model has no phases</source>
       <translation>Este modelo não tem fases</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Aplicar</translation>
     </message>
     <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
@@ -3097,6 +3157,14 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>pausa</translation>
     </message>
     <message>
+      <source>Breakpoint</source>
+      <translation>Ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>Logpoint</source>
+      <translation>Ponto de registo</translation>
+    </message>
+    <message>
       <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
       <translation>O modo Simples não pode representar esta expressão escrita à mão, então ela permanece em Avançado. Ela continua válida: OK a salva. Apague-a para começar uma condição simples.</translation>
     </message>
@@ -3115,6 +3183,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>{verb} on every {step} matches starting at match {first} after skipping {n}.</source>
       <translation>{verb} a cada {step} correspondências começando na correspondência {first} após ignorar {n}.</translation>
+    </message>
+    <message>
+      <source>{name} state</source>
+      <translation>Estado de {name}</translation>
     </message>
     <message>
       <source>all selected elements are in a state</source>
@@ -3289,10 +3361,6 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Não é possível editar o ponto de interrupção</translation>
     </message>
     <message>
-      <source>Delete breakpoint</source>
-      <translation>Excluir ponto de interrupção</translation>
-    </message>
-    <message>
       <source>Delete all breakpoints</source>
       <translation>Excluir todos os pontos de interrupção</translation>
     </message>
@@ -3373,8 +3441,8 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Ponto de interrupção atualizado: {name}</translation>
     </message>
     <message>
-      <source>Breakpoint deleted: {name}</source>
-      <translation>Ponto de interrupção excluído: {name}</translation>
+      <source>Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back</source>
+      <translation>Ponto de interrupção excluído: {name} — Desfazer (Ctrl+Z) o traz de volta</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3391,10 +3459,6 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>Breakpoint rules need attention before the {action}</source>
       <translation>Regras de ponto de interrupção precisam de atenção antes de {action}</translation>
-    </message>
-    <message>
-      <source>Delete the breakpoint “{name}”? You can undo this with Undo.</source>
-      <translation>Excluir o ponto de interrupção “{name}”? Você pode desfazer com Desfazer.</translation>
     </message>
     <message>
       <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
@@ -3513,10 +3577,6 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Continuar, Avançar, Próximo instante, Múltiplos e Executar até o instante param em qualquer ponto de interrupção ativo. Adicione outro ponto de interrupção para outra condição.</translation>
     </message>
     <message>
-      <source>Breakpoint</source>
-      <translation>Ponto de interrupção</translation>
-    </message>
-    <message>
       <source>Paused/Matched</source>
       <translation>Pausado/Correspondências</translation>
     </message>
@@ -3545,8 +3605,8 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Expressões de observação</translation>
     </message>
     <message>
-      <source>e.g. time &gt;= 100 or block("&lt;name&gt;").state</source>
-      <translation>ex.: time &gt;= 100 ou block("&lt;nome&gt;").state</translation>
+      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
+      <translation>p. ex. time ou block("&lt;name&gt;").state — Ctrl+Espaço para sugestões</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3559,6 +3619,10 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
     <message>
       <source>Watch</source>
       <translation>Observar</translation>
+    </message>
+    <message>
+      <source>e.g. capacity.lost or block("&lt;name&gt;").state</source>
+      <translation>p. ex. capacity.lost ou block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New…</source>
@@ -3601,8 +3665,16 @@ Pausas: quantas delas pararam a execução (a política de acertos pode pular al
 Um ponto de registo mostra Registrados/Correspondências.</translation>
     </message>
     <message>
+      <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
+      <translation>Escrever a expressão de observação no editor completo: várias linhas, Formatar, Quebrar linhas e a ajuda de expressões</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>Digite uma expressão acima e selecione Adicionar (por exemplo time ou block("Pump_A").state).</translation>
+    </message>
+    <message>
+      <source>Add to Watch</source>
+      <translation>Adicionar à Observação</translation>
     </message>
     <message>
       <source>Unavailable while a run is in progress</source>
@@ -3623,10 +3695,6 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>That expression is already in the watch list.</source>
       <translation>Essa expressão já está na lista de observação.</translation>
-    </message>
-    <message>
-      <source>Logpoint</source>
-      <translation>Ponto de registo</translation>
     </message>
     <message>
       <source>while true</source>
@@ -5301,10 +5369,6 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Somente os campos MARCADOS mudam, em cada elemento selecionado (editar um campo o marca). Pode ser desfeito nesta sessão.</translation>
     </message>
     <message>
-      <source>Apply</source>
-      <translation>Aplicar</translation>
-    </message>
-    <message>
       <source>Export Library</source>
       <translation>Exportar biblioteca</translation>
     </message>
@@ -5951,6 +6015,74 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
     <message>
       <source>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</source>
       <translation>Editor de expressões. Pressione ? para campos disponíveis, Ctrl+Space para sugestões, F1 para ajuda de expressões.</translation>
+    </message>
+    <message>
+      <source>Expression status</source>
+      <translation>Estado da expressão</translation>
+    </message>
+    <message>
+      <source>↓ then type to filter</source>
+      <translation>↓ e digite para filtrar</translation>
+    </message>
+    <message>
+      <source>Filter completions</source>
+      <translation>Filtrar sugestões</translation>
+    </message>
+    <message>
+      <source>Type to filter</source>
+      <translation>Digite para filtrar</translation>
+    </message>
+    <message>
+      <source>Wrap</source>
+      <translation>Quebrar linhas</translation>
+    </message>
+    <message>
+      <source>Wrap long lines at the editor's edge</source>
+      <translation>Quebrar linhas longas na borda do editor</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>Formato</translation>
+    </message>
+    <message>
+      <source>Lay the expression out to read: one condition per line, nested groups indented (Ctrl+Shift+F)</source>
+      <translation>Organizar a expressão para leitura: uma condição por linha, grupos aninhados recuados (Ctrl+Shift+F)</translation>
+    </message>
+    <message>
+      <source>Valid</source>
+      <translation>Válida</translation>
+    </message>
+    <message>
+      <source>… and {count} more (underlined)</source>
+      <translation>… e mais {count} (sublinhados)</translation>
+    </message>
+    <message>
+      <source>Not valid yet</source>
+      <translation>Ainda não válida</translation>
+    </message>
+    <message>
+      <source>Format needs the expression to parse first — {error}</source>
+      <translation>Formatar precisa que a expressão seja analisável primeiro — {error}</translation>
+    </message>
+    <message>
+      <source>No match — Backspace to widen</source>
+      <translation>Nenhuma correspondência — Backspace para ampliar</translation>
+    </message>
+    <message>
+      <source>{count} problems — hover the underlines</source>
+      <translation>{count} problemas — passe o mouse sobre os sublinhados</translation>
+    </message>
+    <message>
+      <source>link {n} of {count} from {a} to {b}</source>
+      <translation>ligação {n} de {count} de {a} para {b}</translation>
+    </message>
+    <message>
+      <source>has outgoing links</source>
+      <translation>tem ligações de saída</translation>
+    </message>
+    <message>
+      <source>linked from the first element</source>
+      <translation>ligado a partir do primeiro elemento</translation>
     </message>
     <message>
       <source>Find a function, field, state or example…</source>
@@ -9531,14 +9663,6 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo do agendador, o fim da execução ou Pausar</translation>
     </message>
     <message>
-      <source>Continue all runs</source>
-      <translation>Continuar todas as execuções</translation>
-    </message>
-    <message>
-      <source>Continue across every remaining trial until a breakpoint or the end of the last run</source>
-      <translation>Continuar em todos os ensaios restantes até um ponto de interrupção ou o fim da última execução</translation>
-    </message>
-    <message>
       <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
       <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, ou executar até um instante alvo</translation>
     </message>
@@ -10253,6 +10377,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Percentual médio do tempo plenamente funcional / degradado / totalmente inativo, entre as execuções concluídas</translation>
     </message>
     <message>
+      <source>Continuing — select Pause to pause</source>
+      <translation>Continuando — selecione Pausar para pausar</translation>
+    </message>
+    <message>
       <source>run {run} of {runs}</source>
       <translation>execução {run} de {runs}</translation>
     </message>
@@ -10301,32 +10429,48 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Pausado em t = {time:.3f} ({run})</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
-      <translation>Execução de depuração — execução {run} de {runs} (selecione Pausar para pausar)</translation>
+      <source>Next Time</source>
+      <translation>Próximo instante</translation>
     </message>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} alvo(s) de ponto de interrupção estão fora do escopo da execução e não dispararão</translation>
     </message>
     <message>
-      <source>Breakpoint: {name}</source>
-      <translation>Ponto de interrupção: {name}</translation>
+      <source>Jumped to the next run</source>
+      <translation>Pulou para a próxima execução</translation>
     </message>
     <message>
-      <source>Debug run paused — select Continue to resume</source>
-      <translation>Execução de depuração pausada — selecione Continuar para retomar</translation>
+      <source>Paused at breakpoint {name}</source>
+      <translation>Pausado no ponto de interrupção {name}</translation>
+    </message>
+    <message>
+      <source>Run to time</source>
+      <translation>Executar até o tempo</translation>
+    </message>
+    <message>
+      <source>Multi</source>
+      <translation>Múltiplos</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of the run</source>
+      <translation>Pontos de interrupção desligados — executou até o fim da execução</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of the run</source>
+      <translation>Parado no fim da execução</translation>
+    </message>
+    <message>
+      <source>Paused — select Continue to resume</source>
+      <translation>Pausado — selecione Continuar para retomar</translation>
     </message>
     <message>
       <source>{count} logpoint message(s) in the Live Log</source>
       <translation>{count} mensagem(ns) de ponto de registo no Registro ao vivo</translation>
     </message>
     <message>
-      <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
-      <translation>Execução de depuração — execução {run} de {runs} (selecione Continuar para retomar)</translation>
-    </message>
-    <message>
-      <source>Next Time — t = {time:.3f}</source>
-      <translation>Próximo instante — t = {time:.3f}</translation>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>Execução {run} concluída — agora passo a passo na próxima execução (Concluir executa o resto sem parar)</translation>
     </message>
     <message>
       <source>entry</source>
@@ -10339,22 +10483,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>Executar até o tempo ultrapassa o fim da execução ({end:g} {unit}); a execução terminará antes.</translation>
-    </message>
-    <message>
-      <source>Run to time — t = {time:.3f}</source>
-      <translation>Executar até o instante — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Multi — t = {time:.3f}</source>
-      <translation>Múltiplos — t = {time:.3f}</translation>
-    </message>
-    <message>
-      <source>Breakpoints off — ran to the end of run {run} of {runs}</source>
-      <translation>Pontos de interrupção desativados — executado até o fim da execução {run} de {runs}</translation>
-    </message>
-    <message>
-      <source>Stopped at the end of run {run} of {runs}</source>
-      <translation>Parado no fim da execução {run} de {runs}</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
@@ -10377,12 +10505,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Pausado — t = {time:.3f}. Selecione Continuar para retomar.</translation>
     </message>
     <message>
-      <source>Continue stopped after {count} scheduler {unit} at t = {time:.3f}</source>
-      <translation>Continuar parou após {count} {unit} do agendador em t = {time:.3f}</translation>
+      <source>Continue stopped after {count} scheduler {unit}</source>
+      <translation>Continuar parou após {count} {unit} do agendador</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit</source>
+      <translation>Continuar parou no limite de tempo</translation>
     </message>
     <message>
       <source>Stopped at entry limit — t = {time:.3f}</source>
       <translation>Parado no limite de entradas — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit ({target:g} requested)</source>
+      <translation>Continuar parou no limite de tempo ({target:g} solicitado)</translation>
     </message>
     <message>
       <source>Stopped at time limit ({target:g} requested) — t = {time:.3f}</source>
@@ -10401,12 +10537,24 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Parada solicitada — encerrando Concluir após o evento atual…</translation>
     </message>
     <message>
+      <source>Finishing · breakpoints off</source>
+      <translation>Concluindo · pontos de interrupção desligados</translation>
+    </message>
+    <message>
       <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
       <translation>Concluir parou antes de qualquer execução terminar — sem resultados; a sessão passo a passo foi encerrada</translation>
     </message>
     <message>
+      <source>Finishing: the remaining runs go to the end at full speed. Breakpoints and logpoints are off until the next debug run.</source>
+      <translation>Concluindo: as execuções restantes vão até o fim em velocidade máxima. Pontos de interrupção e de log ficam desligados até a próxima execução de depuração.</translation>
+    </message>
+    <message>
       <source>Results Failed</source>
       <translation>Falha nos resultados</translation>
+    </message>
+    <message>
+      <source>Terminating after the current event…</source>
+      <translation>Encerrando após o evento atual…</translation>
     </message>
     <message>
       <source>Terminate Failed</source>
@@ -10459,10 +10607,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Open the folder when done</source>
       <translation>Abrir a pasta ao terminar</translation>
-    </message>
-    <message>
-      <source>Format</source>
-      <translation>Formato</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>
