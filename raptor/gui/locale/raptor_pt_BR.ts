@@ -2485,6 +2485,14 @@
       <translation>Avançado</translation>
     </message>
     <message>
+      <source>Build the condition from lists: pick an element and a state</source>
+      <translation>Monte a condição a partir de listas: escolha um elemento e um estado</translation>
+    </message>
+    <message>
+      <source>Type the condition as an expression, for example system.color == "Red"</source>
+      <translation>Digite a condição como uma expressão, por exemplo system.color == "Red"</translation>
+    </message>
+    <message>
       <source>Evaluate now</source>
       <translation>Avaliar agora</translation>
     </message>
@@ -2503,6 +2511,14 @@
     <message>
       <source>Write a log message</source>
       <translation>Gravar uma mensagem de log</translation>
+    </message>
+    <message>
+      <source>Stop the simulation when the condition is met</source>
+      <translation>Parar a simulação quando a condição for atendida</translation>
+    </message>
+    <message>
+      <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
+      <translation>Não parar: escrever uma linha no Registro ao vivo e continuar (um ponto de registo)</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2533,6 +2549,12 @@
       <translation>Gatilho do ponto de interrupção</translation>
     </message>
     <message>
+      <source>When it becomes true: act once each time the condition changes from false to true.
+Every entry while it stays true: act again at every step for as long as it is true.</source>
+      <translation>Quando se torna verdadeira: age uma vez cada vez que a condição passa de falsa para verdadeira.
+A cada entrada enquanto continuar verdadeira: age de novo em cada passo enquanto for verdadeira.</translation>
+    </message>
+    <message>
       <source>All runs</source>
       <translation>Todas as execuções</translation>
     </message>
@@ -2557,6 +2579,10 @@
       <translation>Escopo de execução do ponto de interrupção</translation>
     </message>
     <message>
+      <source>Which simulation runs (trials) this condition is checked in</source>
+      <translation>Em quais execuções (ensaios) da simulação esta condição é verificada</translation>
+    </message>
+    <message>
       <source>Run scope from</source>
       <translation>Escopo de execução de</translation>
     </message>
@@ -2577,6 +2603,10 @@
       <translation>Então agir a cada</translation>
     </message>
     <message>
+      <source>After the ignored matches, act only on every Nth match</source>
+      <translation>Depois das correspondências ignoradas, agir apenas a cada N-ésima correspondência</translation>
+    </message>
+    <message>
       <source>Every Nth match</source>
       <translation>A cada N-ésima correspondência</translation>
     </message>
@@ -2595,6 +2625,12 @@
     <message>
       <source>Breakpoint check timing</source>
       <translation>Verificação do ponto de interrupção</translation>
+    </message>
+    <message>
+      <source>After every scheduler entry: check after each batch of events.
+End of each time instant: wait until everything that happens at the same simulated time has finished.</source>
+      <translation>Após cada entrada do agendador: verificar após cada lote de eventos.
+Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tempo simulado tenha terminado.</translation>
     </message>
     <message>
       <source>Condition preset</source>
@@ -2989,6 +3025,10 @@
       <translation>Erro de validação da predefinição</translation>
     </message>
     <message>
+      <source>This model has no phases</source>
+      <translation>Este modelo não tem fases</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>Um ponto de interrupção com vários elementos usa “qualquer elemento selecionado entra em um estado”</translation>
     </message>
@@ -3009,6 +3049,10 @@
       <translation>Selecione um ou mais estados; {verb} a cada entrada enquanto a condição permanecer verdadeira.</translation>
     </message>
     <message>
+      <source>This model runs {n} trial(s)</source>
+      <translation>Este modelo executa {n} ensaio(s)</translation>
+    </message>
+    <message>
       <source>Switch to Simple</source>
       <translation>Mudar para Simples</translation>
     </message>
@@ -3023,6 +3067,10 @@
     <message>
       <source>pauses</source>
       <translation>pausa</translation>
+    </message>
+    <message>
+      <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
+      <translation>O modo Simples não pode representar esta expressão escrita à mão, então ela permanece em Avançado. Ela continua válida: OK a salva. Apague-a para começar uma condição simples.</translation>
     </message>
     <message>
       <source>{verb} on entry {target}, then every entry while this stays true.</source>
@@ -3277,12 +3325,20 @@
       <translation>O escopo de parada salvo não existe mais; usando todos os níveis</translation>
     </message>
     <message>
+      <source>The breakpoint change applies when the run pauses</source>
+      <translation>A alteração do ponto de interrupção é aplicada quando a execução pausar</translation>
+    </message>
+    <message>
       <source>Breakpoint added: {name}</source>
       <translation>Ponto de interrupção adicionado: {name}</translation>
     </message>
     <message>
       <source>Breakpoint updated: {name}</source>
       <translation>Ponto de interrupção atualizado: {name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint deleted: {name}</source>
+      <translation>Ponto de interrupção excluído: {name}</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3501,6 +3557,14 @@
       <translation>Remover todos os pontos de interrupção (pergunta antes; desfazível)</translation>
     </message>
     <message>
+      <source>Matched: how often the condition was met in this stepped session.
+Paused: how many of those stopped the run (Hit policy can skip some).
+A logpoint shows Logged/Matched.</source>
+      <translation>Correspondências: quantas vezes a condição foi atendida nesta sessão passo a passo.
+Pausas: quantas delas pararam a execução (a política de acertos pode pular algumas).
+Um ponto de registo mostra Registrados/Correspondências.</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>Digite uma expressão acima e selecione Adicionar (por exemplo time ou block("Pump_A").state).</translation>
     </message>
@@ -3587,6 +3651,10 @@
     <message>
       <source>{name}. {state}; {paused} paused, {matched} matched</source>
       <translation>{name}. {state}; {paused} pausado(s), {matched} correspondido(s)</translation>
+    </message>
+    <message>
+      <source>This condition could not be evaluated, so it cannot stop the run:</source>
+      <translation>Esta condição não pôde ser avaliada, portanto não pode parar a execução:</translation>
     </message>
     <message>
       <source>Outside scope</source>
@@ -10133,8 +10201,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>execução {run} de {runs}</translation>
     </message>
     <message>
-      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
-      <translation>Simulação pausada no ponto de interrupção — {detail} — {run}, t = {time:.3f}. Continuar retoma; Avançar processa uma entrada do agendador.</translation>
+      <source>Paused at breakpoint {detail} — {run}, t = {time:.3f}</source>
+      <translation>Pausado no ponto de interrupção {detail} — {run}, t = {time:.3f}</translation>
     </message>
     <message>
       <source>Logpoint message row — open Breakpoints to see its condition</source>
@@ -10173,8 +10241,8 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha ao saltar</translation>
     </message>
     <message>
-      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
-      <translation>Simulação pausada em t = {time:.3f} ({run}). Continuar retoma; Avançar processa uma entrada do agendador.</translation>
+      <source>Paused at t = {time:.3f} ({run})</source>
+      <translation>Pausado em t = {time:.3f} ({run})</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
@@ -10185,8 +10253,16 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>{count} alvo(s) de ponto de interrupção estão fora do escopo da execução e não dispararão</translation>
     </message>
     <message>
+      <source>Breakpoint: {name}</source>
+      <translation>Ponto de interrupção: {name}</translation>
+    </message>
+    <message>
       <source>Debug run paused — select Continue to resume</source>
       <translation>Execução de depuração pausada — selecione Continuar para retomar</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) in the Live Log</source>
+      <translation>{count} mensagem(ns) de ponto de registo no Registro ao vivo</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
@@ -10223,6 +10299,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Stopped at the end of run {run} of {runs}</source>
       <translation>Parado no fim da execução {run} de {runs}</translation>
+    </message>
+    <message>
+      <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
+      <translation>Nenhum ponto de interrupção disparou — executou até o fim da execução {run}, a última</translation>
     </message>
     <message>
       <source>Breakpoints off — ran to the end of run {run}</source>

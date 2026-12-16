@@ -2661,6 +2661,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._dirty = True
         self._update_title()
         self._schedule_stack_check()
+        if getattr(self, "_breakpoint_chip_items", None):
+            # Chips are scene items placed beside their element: follow it.
+            self._refresh_breakpoint_chips()
 
     def _schedule_stack_check(self) -> None:
         """Elements dropped on top of each other must show up as a Model

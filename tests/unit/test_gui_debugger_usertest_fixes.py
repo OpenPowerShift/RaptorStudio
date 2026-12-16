@@ -324,7 +324,7 @@ def test_outside_scope_keeps_muted_foreground_and_row_height(win, qapp):
     fg = row.foreground(1)
     assert fg.style() != Qt.BrushStyle.NoBrush
     assert "outside" in row.toolTip(1).lower()
-    assert row.sizeHint(1).height() >= 36
+    assert panel.tree.visualItemRect(row).height() >= 36
 
 
 def test_dock_columns_and_stop_note_fit(win, qapp):

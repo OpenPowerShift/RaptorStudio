@@ -215,7 +215,9 @@ class FileIoMixin(_Base):
             # means its edits go. Clean, the window's own close (which
             # unregisters it and tidies up) does not ask a second time.
             was_dirty = self._dirty
+            was_debug_dirty = getattr(self, "_debug_dirty", False)
             self._dirty = False
+            self._debug_dirty = False
             if self.close():
                 self._clear_archive_results_temp()
                 if target.isMinimized():
@@ -229,6 +231,7 @@ class FileIoMixin(_Base):
             # Something refused the close (a save still finishing): keep
             # this window as it was.
             self._dirty = was_dirty
+            self._debug_dirty = was_debug_dirty
             return
         self._invalidate_step_session()
         self._reset_breakpoints()

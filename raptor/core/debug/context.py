@@ -173,7 +173,15 @@ class DebugContext:
 
     @property
     def capacity_lost(self) -> float:
-        return self.capacity_capacity - self.capacity_flow
+        """Flow generated minus flow delivered, as the engine's report
+        defines lost flow (`ave_lost_flow`); not the spare headroom."""
+        cs, model = self._capacity_state()
+        if cs is None or getattr(cs, "live_ids", None) is None:
+            # No flow analysis has run yet this trial (kickoff): nothing
+            # has been delivered or lost.
+            return 0.0
+        generated = float(getattr(model, "flow_generated", 0) or 0)
+        return max(0.0, generated - self.capacity_flow)
 
     # -- element values ------------------------------------------------
     def element_state(self, ref: ElementRef) -> StateValue | None:
@@ -427,5 +435,10 @@ def render_log_template(parts: list[tuple[str, Any]], ctx: DebugContext) -> str:
         if kind == "text":
             out.append(str(payload))
         else:
-            out.append(display_value(evaluate_value(payload, ctx)))
+            # One failing placeholder must not hide the others.
+            try:
+                out.append(display_value(evaluate_value(payload, ctx)))
+            except Exception as exc:  # noqa: BLE001 - shown inline
+                text = str(getattr(exc, "message", "") or exc)
+                out.append(f"⚠ {text}")
     return "".join(out)

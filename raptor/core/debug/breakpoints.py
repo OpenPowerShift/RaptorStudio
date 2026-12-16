@@ -179,6 +179,8 @@ class BreakpointRuntime:
     seeded: bool = False
     initial_checked: bool = False
     instant_prev: dict | None = None
+    #: Last evaluation error ("" when the condition evaluates cleanly).
+    error: str = ""
 
 
 @dataclass(frozen=True)
@@ -297,6 +299,39 @@ def serialise_log_parts(parts: Any) -> list[dict]:
     return out
 
 
+def refreshed_log_message(message: str, parts: Any, index: Any, *,
+                          capacity_analysis: bool | None = None) -> str:
+    """Rewrite placeholders whose element names went stale (a rename).
+
+    ``parts`` are the placeholders resolved by element id against the
+    current model. A placeholder whose own text still compiles to the same
+    elements keeps the user's spelling; any other takes the resolved
+    expression's text. Returns ``message`` unchanged when nothing is stale.
+    """
+    try:
+        spans = parse_log_template_spans(message or "")
+    except ValueError:
+        return message
+    exprs = [payload for kind, payload in parts or () if kind == "expr"]
+    spans_expr = [sp for sp in spans if sp[0] == "expr"]
+    if len(exprs) != len(spans_expr):
+        return message
+    out = message
+    # Replace from the end so earlier spans keep their offsets.
+    for (_kind, text, start, end), compiled in reversed(
+            list(zip(spans_expr, exprs, strict=True))):
+        try:
+            again = compile_value_expression(
+                text, index, capacity_analysis=capacity_analysis)
+            if tuple(r.key for r in again.targets()) == tuple(
+                    r.key for r in compiled.targets()):
+                continue
+        except ExpressionError:
+            pass
+        out = out[:start] + compiled.source + out[end:]
+    return out
+
+
 def compile_spec_log_parts(spec: BreakpointSpec, index: Any, *,
                            capacity_analysis: bool | None = None) -> None:
     """Validate and compile {...} placeholders in a logpoint message."""
@@ -404,7 +439,8 @@ class BreakpointPlan:
         return any(g.enabled and g.members and g.timing == "instant"
                    for g in self.groups)
 
-    def _eval_group(self, group: GroupSpec, ctx: Any):
+    def _eval_group(self, group: GroupSpec, ctx: Any,
+                    errors: list[str] | None = None):
         from raptor.core.debug.expr import evaluate_expression
         vals = []
         for member in group.members:
@@ -412,7 +448,10 @@ class BreakpointPlan:
                 continue
             try:
                 vals.append(bool(evaluate_expression(member.compiled, ctx)))
-            except Exception:
+            except Exception as exc:  # noqa: BLE001 - reported, not fatal
+                if errors is not None:
+                    errors.append(f"{member.default_name()}: "
+                                  f"{_error_text(exc)}")
                 vals.append(False)
         if not vals:
             return None
@@ -652,7 +691,8 @@ class BreakpointPlan:
             self, session: Any, previous: dict, current: dict,
             runtime: dict[str, BreakpointRuntime], *,
             timing: str = "entry",
-            log_out: list[LogRecord] | None = None) -> list[BreakpointHit]:
+            log_out: list[LogRecord] | None = None,
+            errors_out: list[str] | None = None) -> list[BreakpointHit]:
         hits: list[BreakpointHit] = []
         ctx: DebugContext | None = None
         run = getattr(session, "run_index", 0) + 1
@@ -677,11 +717,15 @@ class BreakpointPlan:
                 from raptor.core.debug.expr import evaluate_expression
                 try:
                     now = bool(evaluate_expression(spec.compiled, eval_ctx))
-                except Exception:
+                except Exception as exc:  # noqa: BLE001 - reported once
+                    _note_error(rt, spec.default_name(), _error_text(exc),
+                                errors_out)
                     if timing == "instant":
                         rt.instant_prev = dict(current or {})
                     continue
-                edge = now and (spec.fire_on == "level" or not rt.last_true)
+                rt.error = ""
+                edge = now and (spec.fire_on == "level" or not rt.last_true
+                                or spec.compiled.transition_now(eval_ctx))
                 rt.last_true = now
                 if timing == "instant":
                     rt.instant_prev = dict(current or {})
@@ -731,13 +775,23 @@ class BreakpointPlan:
                 prev_map = rt.instant_prev
             eval_ctx = DebugContext(session, previous=prev_map,
                                     current=current)
-            now = self._eval_group(group, eval_ctx)
+            group_errors: list[str] = []
+            now = self._eval_group(group, eval_ctx, group_errors)
+            if group_errors:
+                _note_error(rt, group.title, "; ".join(group_errors),
+                            errors_out)
+            else:
+                rt.error = ""
             if timing == "instant":
                 rt.instant_prev = dict(current or {})
             if now is None:
                 continue
             edge = bool(now) and (group.fire_on == "level"
-                                  or not rt.last_true)
+                                  or not rt.last_true
+                                  or any(m.compiled is not None
+                                         and m.compiled.transition_now(
+                                             eval_ctx)
+                                         for m in group.members))
             rt.last_true = bool(now)
             if not edge or not self.group_allowed(group) \
                     or not group.in_run(run):
@@ -819,6 +873,18 @@ class BreakpointPlan:
                 cls._state_matches(spec, value, session, ref)
                 for ref, value in values)
         return False
+
+
+def _error_text(exc: Exception) -> str:
+    return str(getattr(exc, "message", "") or exc) or type(exc).__name__
+
+
+def _note_error(rt: BreakpointRuntime, name: str, message: str,
+                errors_out: list[str] | None) -> None:
+    """Record an evaluation error; report it once until it changes."""
+    if rt.error != message and errors_out is not None:
+        errors_out.append(f"{name}: {message}")
+    rt.error = message
 
 
 def _should_emit_policy(rt: BreakpointRuntime, ignore_first: int,

@@ -52,3 +52,25 @@ def test_cli_break_heuristic_handles_punctuated_names_and_expressions():
         renamed, break_on="Pump(A)", granularity="change", events=200))
     assert recs_paren
     assert any(c["name"] == "Pump(A)" for c in recs_paren[-1]["changes"])
+
+
+def test_cli_expression_that_fires_at_kickoff_stops_at_time_zero():
+    """An event that fails during kickoff stops at t = 0, not at run end."""
+    from raptor.core.fileio.model_file import load_model_file
+    path = "new_docs/models/FinaleShow1.rbds"
+    # Run 5 of this model fails Shell_1 at kickoff (seeded streams).
+    recs = list(stepping.trace(
+        load_model_file(path), run=5, events=3,
+        break_on='event("Shell_1").state == "Failed"'))
+    assert len(recs) == 1
+    assert recs[0]["time"] == 0.0
+    assert not recs[0].get("done")
+    assert any("Shell_1" in line and "Failed" in line
+               for line in recs[0]["log"])
+
+
+def test_event_state_error_uses_an_article():
+    from raptor.core.debug.refs import ElementKind, canonical_state
+    with pytest.raises(ValueError, match="is not an event state"):
+        canonical_state(ElementKind.EVENT, "Broken")
+    assert canonical_state(ElementKind.EVENT, "failed") == "Failure"

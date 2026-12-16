@@ -20,7 +20,9 @@ from raptor.core.debug.expr import (
     load_stored_expression, render_ast, serialise_expression,
 )
 from raptor.core.debug.model_index import DebugScope, ModelIndex
-from raptor.core.debug.refs import ElementKind, ElementRef, StateValue, snapshot_states
+from raptor.core.debug.refs import (
+    ElementKind, ElementRef, StateValue, snapshot_states, state_of,
+)
 from raptor.core.engine.step_session import StepSession
 from raptor.core.fileio.rbd import load_rbd
 from raptor.core.model import BlockStatus, EventStatus, NodeStatus
@@ -317,7 +319,20 @@ def test_changed_entered_left_and_failed_use_net_entry_transitions(two_block):
     assert res.reason in ("entry_limit", "end")
     _ = logs_out
     rt = rt2[log_spec.id]
-    assert rt.matched == 11 and rt.logged == 5  # skip 1st, then every 2nd
+    # Every net change of block 4 is a match, back-to-back ones included
+    # (a transition is a pulse, not a level that stays true).
+    block_ref = next(r for r in idx.elements
+                     if r.kind is ElementKind.BLOCK and r.id == 4)
+    s3 = StepSession(rbd, num_runs=1)
+    changes, before = 0, str(state_of(s3, block_ref))
+    for _ in range(60):
+        if not s3.step():
+            break
+        now = str(state_of(s3, block_ref))
+        changes += now != before
+        before = now
+    assert rt.matched == changes == 13
+    assert rt.logged == 6  # skip the 1st, then every 2nd of the other 12
     assert any("\tLogpoint\t" in line for line in s2.logs)
 
 

@@ -225,7 +225,7 @@ class StepMixin(_Base):
         return self._step_session
 
     def _show_breakpoint_stop(self, hits, session) -> None:
-        """Show the hit in the dock; the status bar keeps its normal text."""
+        """Show the hit in the dock and name it in the status bar."""
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.show_stop(self._breakpoint_message(hits, session),
@@ -233,6 +233,19 @@ class StepMixin(_Base):
         self._sync_breakpoints_panel()
         if panel is not None:
             panel.reveal_paused()
+        self._name_breakpoint_in_status(hits)
+
+    def _name_breakpoint_in_status(self, hits) -> None:
+        """Prefix the step's status text with the breakpoint that fired,
+        so the reason for the stop is visible without the dock."""
+        statusbar = getattr(self, "_statusbar", None)
+        if statusbar is None or not hits:
+            return
+        names = ", ".join(str(hit.name) for hit in hits)
+        current = statusbar.currentMessage()
+        statusbar.showMessage(
+            tr("Breakpoint: {name}").format(name=names)
+            + (f" · {current}" if current else ""))
 
     def _group_for_hit(self, hit):
         return next(
@@ -251,29 +264,32 @@ class StepMixin(_Base):
         return hit.summary
 
     def _hit_label_with_name(self, hit) -> str:
-        detail = self._hit_detail(hit)
+        """The rule's name only: the dock row already shows its condition.
+
+        An unnamed rule's name is its condition (or, for a structured
+        rule, what matched), so the note stays short either way."""
         spec = next((s for s in getattr(self, "_breakpoints_specs", [])
                      if s.id == hit.id), None)
-        if spec is not None and spec.name.strip():
-            detail = f"{name_label(spec)}: {detail}"
-        return detail
+        if spec is not None:
+            if spec.name.strip():
+                return name_label(spec)
+            return self._hit_detail(hit)
+        group = self._group_for_hit(hit)
+        if group is not None:
+            return str(group.get("name") or "").strip() or tr("Group")
+        return hit.summary
 
     def _breakpoint_message(self, hits, session) -> str:
-        """Say what the debugger is doing now and what actually matched."""
+        """Why the run paused, in one line: which rule, which run, when."""
         run_text = tr("run {run} of {runs}").format(
             run=getattr(session, "run_index", 0) + 1,
             runs=getattr(session, "num_runs", 1))
         if not hits:
-            return tr(
-                "Simulation paused at t = {time:.3f} ({run}). Continue "
-                "resumes; Step advances one scheduler entry."
-            ).format(time=session.time, run=run_text)
+            return tr("Paused at t = {time:.3f} ({run})").format(
+                time=session.time, run=run_text)
         detail = ", ".join(self._hit_label_with_name(hit) for hit in hits)
-        return tr(
-            "Simulation paused at breakpoint — {detail} — {run}, "
-            "t = {time:.3f}. Continue resumes; Step advances one "
-            "scheduler entry.").format(
-                detail=detail, run=run_text, time=session.time)
+        return tr("Paused at breakpoint {detail} — {run}, t = {time:.3f}"
+                  ).format(detail=detail, run=run_text, time=session.time)
 
     def _show_inspector_dock(self, *, expand_minimized: bool = False):
         """Bring the Inspector dock to front -- same show()+raise_()
@@ -1026,6 +1042,7 @@ class StepMixin(_Base):
         self._step_continue_thread = None
         self._step_continue_state = None
         self._step_continue_presenting = True
+        logged = 0
         try:
             if self._rbd is not state.get("rbd"):
                 self._end_step_session()
@@ -1058,6 +1075,7 @@ class StepMixin(_Base):
                 self._statusbar.showMessage("Continue failed — no result", 6000)
                 return
             self._breakpoint_runtime = dict(result.runtime or {})
+            logged = len(getattr(result, "logs", None) or ())
             panel = getattr(self, "_breakpoints_panel", None)
             self._step_continue_at_run_end = False
             if result.reason == "end":
@@ -1113,7 +1131,13 @@ class StepMixin(_Base):
                     self._refresh_commands()
                     return
                 if panel is not None:
-                    panel.clear_stop()
+                    # Say why Continue ended, as the breakpoints-off path
+                    # does: no breakpoint fired before the last run ended.
+                    panel.show_stop(
+                        tr("No breakpoint fired — ran to the end of run "
+                           "{run}, the last run").format(
+                               run=session.run_index + 1),
+                        sticky=True)
                 self._end_of_stepped_run(session, pump=False)
                 return
             self._refresh_live_step_view(session, pump=False)
@@ -1127,6 +1151,7 @@ class StepMixin(_Base):
                         self._breakpoint_message(result.hits, session),
                         matched_ids={hit.id for hit in result.hits})
                     panel.reveal_paused()
+                self._name_breakpoint_in_status(result.hits)
             elif result.reason == "cancelled":
                 self._show_breakpoints_dock(focus=False)
                 if panel is not None:
@@ -1174,8 +1199,19 @@ class StepMixin(_Base):
                     panel.clear_stop()
         finally:
             self._step_continue_presenting = False
+            if logged:
+                # Logpoints write to the Live Log only: say they did.
+                current = self._statusbar.currentMessage()
+                note = tr("{count} logpoint message(s) in the Live Log"
+                          ).format(count=logged)
+                self._statusbar.showMessage(
+                    f"{current} · {note}" if current else note)
             if self._step_finalize_state is None:
                 self._run_in_progress = False
+                flush = getattr(self, "_flush_pending_breakpoint_changes",
+                                None)
+                if callable(flush):
+                    flush()
                 self._sync_run_settings_lock(announce=False)
                 update = getattr(self, "_update_readiness", None)
                 if update is not None:

@@ -427,6 +427,9 @@ class StepTerminateMixin(_Base):
             self._step_finalize_state = None
             self._step_finalize_thread = None
             self._run_in_progress = False
+            flush = getattr(self, "_flush_pending_breakpoint_changes", None)
+            if callable(flush):
+                flush()
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None and not getattr(panel, "_stop_sticky", False):
                 panel.clear_stop()

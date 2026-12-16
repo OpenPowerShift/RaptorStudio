@@ -2485,6 +2485,14 @@
       <translation>高级</translation>
     </message>
     <message>
+      <source>Build the condition from lists: pick an element and a state</source>
+      <translation>从列表构建条件：选择一个元素和一个状态</translation>
+    </message>
+    <message>
+      <source>Type the condition as an expression, for example system.color == "Red"</source>
+      <translation>以表达式输入条件，例如 system.color == "Red"</translation>
+    </message>
+    <message>
       <source>Evaluate now</source>
       <translation>立即求值</translation>
     </message>
@@ -2503,6 +2511,14 @@
     <message>
       <source>Write a log message</source>
       <translation>写入日志消息</translation>
+    </message>
+    <message>
+      <source>Stop the simulation when the condition is met</source>
+      <translation>满足条件时暂停仿真</translation>
+    </message>
+    <message>
+      <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
+      <translation>不暂停：向实时日志写入一行并继续（日志点）</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2533,6 +2549,12 @@
       <translation>断点触发方式</translation>
     </message>
     <message>
+      <source>When it becomes true: act once each time the condition changes from false to true.
+Every entry while it stays true: act again at every step for as long as it is true.</source>
+      <translation>变为真时：条件每次由假变为真时触发一次。
+保持为真时的每个条目：只要条件为真，每一步都再次触发。</translation>
+    </message>
+    <message>
       <source>All runs</source>
       <translation>所有运行</translation>
     </message>
@@ -2557,6 +2579,10 @@
       <translation>断点运行范围</translation>
     </message>
     <message>
+      <source>Which simulation runs (trials) this condition is checked in</source>
+      <translation>在哪些仿真运行（试验）中检查此条件</translation>
+    </message>
+    <message>
       <source>Run scope from</source>
       <translation>运行范围起始</translation>
     </message>
@@ -2577,6 +2603,10 @@
       <translation>然后每</translation>
     </message>
     <message>
+      <source>After the ignored matches, act only on every Nth match</source>
+      <translation>跳过忽略的匹配后，仅在每第 N 次匹配时触发</translation>
+    </message>
+    <message>
       <source>Every Nth match</source>
       <translation>每第 N 次匹配</translation>
     </message>
@@ -2595,6 +2625,12 @@
     <message>
       <source>Breakpoint check timing</source>
       <translation>断点检查时机</translation>
+    </message>
+    <message>
+      <source>After every scheduler entry: check after each batch of events.
+End of each time instant: wait until everything that happens at the same simulated time has finished.</source>
+      <translation>每个调度条目之后：在每批事件之后检查。
+每个时间点结束时：等到同一仿真时间发生的所有事件都完成。</translation>
     </message>
     <message>
       <source>Condition preset</source>
@@ -2989,6 +3025,10 @@
       <translation>预设验证错误</translation>
     </message>
     <message>
+      <source>This model has no phases</source>
+      <translation>此模型没有阶段</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>多元素断点使用“任一选定元素进入某状态”</translation>
     </message>
@@ -3009,6 +3049,10 @@
       <translation>选择一个或多个状态；条件保持为真期间，每个条目都会{verb}。</translation>
     </message>
     <message>
+      <source>This model runs {n} trial(s)</source>
+      <translation>此模型运行 {n} 次试验</translation>
+    </message>
+    <message>
       <source>Switch to Simple</source>
       <translation>切换到简单模式</translation>
     </message>
@@ -3023,6 +3067,10 @@
     <message>
       <source>pauses</source>
       <translation>暂停</translation>
+    </message>
+    <message>
+      <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
+      <translation>简单模式无法表示此手写表达式，因此保持在高级模式。它仍然有效：点击确定即可保存。清空它即可开始一个简单条件。</translation>
     </message>
     <message>
       <source>{verb} on entry {target}, then every entry while this stays true.</source>
@@ -3277,12 +3325,20 @@
       <translation>保存的停止范围已不存在；将使用所有层级</translation>
     </message>
     <message>
+      <source>The breakpoint change applies when the run pauses</source>
+      <translation>断点更改将在运行暂停时生效</translation>
+    </message>
+    <message>
       <source>Breakpoint added: {name}</source>
       <translation>已添加断点：{name}</translation>
     </message>
     <message>
       <source>Breakpoint updated: {name}</source>
       <translation>已更新断点：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint deleted: {name}</source>
+      <translation>已删除断点：{name}</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3501,6 +3557,14 @@
       <translation>移除所有断点（先确认；可撤销）</translation>
     </message>
     <message>
+      <source>Matched: how often the condition was met in this stepped session.
+Paused: how many of those stopped the run (Hit policy can skip some).
+A logpoint shows Logged/Matched.</source>
+      <translation>匹配：此单步会话中条件满足的次数。
+暂停：其中暂停运行的次数（命中策略可能跳过部分）。
+日志点显示 已记录/匹配。</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>在上方输入表达式，然后选择“添加”（例如 time 或 block("Pump_A").state）。</translation>
     </message>
@@ -3587,6 +3651,10 @@
     <message>
       <source>{name}. {state}; {paused} paused, {matched} matched</source>
       <translation>{name}。{state}；暂停 {paused} 次，匹配 {matched} 次</translation>
+    </message>
+    <message>
+      <source>This condition could not be evaluated, so it cannot stop the run:</source>
+      <translation>无法计算此条件，因此它不能暂停运行：</translation>
     </message>
     <message>
       <source>Outside scope</source>
@@ -10131,8 +10199,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>第 {run} 次运行，共 {runs} 次</translation>
     </message>
     <message>
-      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
-      <translation>仿真在断点处暂停 — {detail} — {run}，t = {time:.3f}。“继续”会恢复；“单步”推进一个调度条目。</translation>
+      <source>Paused at breakpoint {detail} — {run}, t = {time:.3f}</source>
+      <translation>已在断点 {detail} 处暂停 — {run}，t = {time:.3f}</translation>
     </message>
     <message>
       <source>Logpoint message row — open Breakpoints to see its condition</source>
@@ -10171,8 +10239,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>跳转失败</translation>
     </message>
     <message>
-      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
-      <translation>仿真在 t = {time:.3f}（{run}）暂停。“继续”会恢复；“单步”推进一个调度条目。</translation>
+      <source>Paused at t = {time:.3f} ({run})</source>
+      <translation>已在 t = {time:.3f} 暂停（{run}）</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
@@ -10183,8 +10251,16 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
     </message>
     <message>
+      <source>Breakpoint: {name}</source>
+      <translation>断点：{name}</translation>
+    </message>
+    <message>
       <source>Debug run paused — select Continue to resume</source>
       <translation>调试运行已暂停 — 选择“继续”以恢复</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) in the Live Log</source>
+      <translation>实时日志中有 {count} 条日志点消息</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
@@ -10221,6 +10297,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Stopped at the end of run {run} of {runs}</source>
       <translation>已在第 {run} 次运行（共 {runs} 次）结束时停止</translation>
+    </message>
+    <message>
+      <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
+      <translation>没有断点触发 — 已运行到最后一次运行（第 {run} 次）的末尾</translation>
     </message>
     <message>
       <source>Breakpoints off — ran to the end of run {run}</source>

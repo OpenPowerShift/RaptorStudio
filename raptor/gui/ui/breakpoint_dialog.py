@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QListWidget, QMenu, QPushButton, QRadioButton, QScrollArea,
-    QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
+    QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from raptor.core.debug.breakpoints import (
@@ -92,6 +92,21 @@ class _RefPickDialog(QDialog):
         return self.combo.currentData()
 
 
+def _fit_stack(stack: QStackedWidget) -> None:
+    """Size a stacked widget to its current page, not its largest one: a
+    short Simple preset otherwise leaves a gap the height of the tallest."""
+    current = stack.currentWidget()
+    for i in range(stack.count()):
+        page = stack.widget(i)
+        if page is None:
+            continue
+        policy = (QSizePolicy.Policy.Preferred if page is current
+                  else QSizePolicy.Policy.Ignored)
+        page.setSizePolicy(policy, policy)
+        page.adjustSize()
+    stack.adjustSize()
+
+
 class BreakpointDialog(QDialog):
     """Create or edit one breakpoint (Simple or Advanced)."""
 
@@ -155,6 +170,11 @@ class BreakpointDialog(QDialog):
         mode_row.addWidget(QLabel("Condition:", self))
         self.simple_radio = QRadioButton("Simple")
         self.advanced_radio = QRadioButton("Advanced")
+        self.simple_radio.setToolTip(
+            "Build the condition from lists: pick an element and a state")
+        self.advanced_radio.setToolTip(
+            "Type the condition as an expression, for example "
+            "system.color == \"Red\"")
         self._mode_group = QButtonGroup(self)
         self._mode_group.addButton(self.simple_radio)
         self._mode_group.addButton(self.advanced_radio)
@@ -168,6 +188,11 @@ class BreakpointDialog(QDialog):
         self._build_simple_page(initial, spec)
         self._build_advanced_page()
         outer.addWidget(self.stack, 1)
+        # Simple is far shorter than the Advanced editor: size to the page,
+        # and in Simple put the spare height below the policy rows instead
+        # of as a gap inside the condition (Advanced's editor takes it).
+        self._outer_layout = outer
+        self.stack.currentChanged.connect(lambda _i: self._fit_condition())
 
         # Shared action / firing policy controls.
         self._build_policy_controls(outer, spec)
@@ -176,6 +201,8 @@ class BreakpointDialog(QDialog):
         self.error.setWordWrap(True)
         self.error.setStyleSheet(f"color: {active_colour()['stop']};")
         outer.addWidget(self.error)
+        outer.addStretch(0)
+        self._fit_condition()
 
         ev = QHBoxLayout()
         self.evaluate_button = QPushButton("Evaluate now")
@@ -257,8 +284,13 @@ class BreakpointDialog(QDialog):
         self.expr_edit.set_state_policy(self._state_policy)
         self.builder_pane.set_context(index, self._capacity)
         self._populate_preset_targets()
-        self.run_from_spin.setMaximum(1_000_000)
-        self.run_to_spin.setMaximum(1_000_000)
+        # Runs past the configured trials never happen: cap the fields at
+        # the trial count (a saved rule beyond it keeps its value, and the
+        # validation gate reports it).
+        for spin in (self.run_from_spin, self.run_to_spin):
+            spin.setMaximum(max(self._num_runs, spin.value()))
+            spin.setToolTip(tr("This model runs {n} trial(s)").format(
+                n=self._num_runs))
         self._sync_time_unit()
         self._sync_message_placeholder()
         self._sync_evaluate_button()
@@ -483,6 +515,11 @@ class BreakpointDialog(QDialog):
         grid.addWidget(QLabel("When matched:", self), row, 0)
         self.pause_radio = QRadioButton("Pause the run")
         self.log_radio = QRadioButton("Write a log message")
+        self.pause_radio.setToolTip(
+            "Stop the simulation when the condition is met")
+        self.log_radio.setToolTip(
+            "Do not stop: write a line to the Live Log and carry on "
+            "(a logpoint)")
         self._action_group = QButtonGroup(self)
         self._action_group.addButton(self.pause_radio)
         self._action_group.addButton(self.log_radio)
@@ -530,6 +567,10 @@ class BreakpointDialog(QDialog):
                                 "rising_edge")
         self.fire_combo.addItem("Every entry while it stays true", "level")
         self.fire_combo.setAccessibleName("Breakpoint trigger")
+        self.fire_combo.setToolTip(
+            "When it becomes true: act once each time the condition "
+            "changes from false to true.\nEvery entry while it stays true: "
+            "act again at every step for as long as it is true.")
         grid.addWidget(self.fire_combo, row, 1, 1, 4)
         row += 1
         grid.addWidget(QLabel("Runs:", self), row, 0)
@@ -540,6 +581,8 @@ class BreakpointDialog(QDialog):
         self.runs_combo.addItem("Up to run…", "upto")
         self.runs_combo.addItem("Runs … to …", "range")
         self.runs_combo.setAccessibleName("Breakpoint run scope")
+        self.runs_combo.setToolTip(
+            "Which simulation runs (trials) this condition is checked in")
         self.run_from_spin = QSpinBox()
         self.run_from_spin.setRange(1, 1_000_000)
         self.run_from_spin.setAccessibleName("Run scope from")
@@ -575,6 +618,8 @@ class BreakpointDialog(QDialog):
         grid.addWidget(pw1, row, 1, 1, 4)
         row += 1
         self.every_box = QCheckBox("Then act on every")
+        self.every_box.setToolTip(
+            "After the ignored matches, act only on every Nth match")
         self.every_spin = QSpinBox()
         self.every_spin.setRange(1, 1_000_000)
         self.every_spin.setValue(1)
@@ -595,6 +640,10 @@ class BreakpointDialog(QDialog):
         self.timing_combo.addItem("After every scheduler entry", "entry")
         self.timing_combo.addItem("End of each time instant", "instant")
         self.timing_combo.setAccessibleName("Breakpoint check timing")
+        self.timing_combo.setToolTip(
+            "After every scheduler entry: check after each batch of "
+            "events.\nEnd of each time instant: wait until everything "
+            "that happens at the same simulated time has finished.")
         grid.addWidget(self.timing_combo, row, 1, 1, 4)
         row += 1
         self.policy_note = QLabel("", self)
@@ -959,6 +1008,9 @@ class BreakpointDialog(QDialog):
         capl.addRow("Capacity:", capw)
         self.preset_stack.addWidget(cap_page)
         form.addRow("", self.preset_stack)
+        self.preset_stack.currentChanged.connect(
+            lambda _i: _fit_stack(self.preset_stack))
+        _fit_stack(self.preset_stack)
         self.preset_note = QLabel("", self)
         self.preset_note.setObjectName("SectionNote")
         self.preset_note.setWordWrap(True)
@@ -966,7 +1018,7 @@ class BreakpointDialog(QDialog):
         lay.addLayout(form)
         self.stack.addWidget(self.simple_page)
 
-    def _populate_preset_targets(self) -> None:
+    def _populate_preset_targets(self) -> None:  # noqa: C901
         idx = self._index
         if idx is None:
             return
@@ -994,6 +1046,15 @@ class BreakpointDialog(QDialog):
             if not self._capacity:
                 item.setToolTip(
                     "Capacity Analysis is off — enable it in Project Settings")
+        # A model with no phases has nothing for "Phase becomes" to watch.
+        i = self.preset_combo.findData("phase")
+        item = (model.item(i) if isinstance(model, QStandardItemModel)
+                and i >= 0 else None)
+        if item is not None:
+            has_phases = bool(getattr(idx, "phases", None))
+            item.setEnabled(has_phases)
+            item.setToolTip("" if has_phases else
+                            tr("This model has no phases"))
         self.run_spin.setMaximum(max(1, self._num_runs))
 
     def _sync_time_unit(self) -> None:
@@ -1124,7 +1185,10 @@ class BreakpointDialog(QDialog):
             return
         expr, build_err = self._build_simple_expression()
         if build_err:
-            self.preset_note.setText(tr(build_err))
+            # "Choose an element first." already sits under States.
+            self.preset_note.setText(
+                "" if build_err == "choose at least one element"
+                else tr(build_err))
             if hasattr(self, "ok_button") and self.ok_button is not None:
                 self.ok_button.setEnabled(False)
             return
@@ -1764,10 +1828,11 @@ class BreakpointDialog(QDialog):
                         self.advanced_radio.blockSignals(False)
                         self.simple_radio.blockSignals(False)
                         self.stack.setCurrentWidget(self.advanced_page)
-                        self._show_error(
+                        self._show_note(tr(
                             "Simple mode cannot represent this hand-written "
-                            "expression. Edit it in Advanced, or clear it to "
-                            "start a simple condition.")
+                            "expression, so it stays in Advanced. It is "
+                            "still valid: OK saves it. Clear it to start a "
+                            "simple condition."))
                         return
                     from raptor.gui.ui.dialogs import question_box
                     if not question_box(
@@ -2459,11 +2524,35 @@ class BreakpointDialog(QDialog):
             return "", "Enter a valid condition"
         return self._build_simple_expression()
 
+    def _fit_condition(self) -> None:
+        _fit_stack(self.stack)
+        outer = getattr(self, "_outer_layout", None)
+        if outer is None or outer.count() == 0:
+            return
+        advanced = self.stack.currentWidget() is getattr(
+            self, "advanced_page", None)
+        outer.setStretchFactor(self.stack, 1 if advanced else 0)
+        last = outer.count() - 1
+        if outer.itemAt(last).spacerItem() is not None:
+            outer.setStretch(last, 0 if advanced else 1)
+
     def _clear_error(self) -> None:
+        self._set_error_style(note=False)
         self.error.setText("")
 
     def _show_error(self, text: str) -> None:
+        self._set_error_style(note=False)
         self.error.setText(text)
+
+    def _show_note(self, text: str) -> None:
+        """Information in the error slot, in the normal text colour: the
+        condition is valid and OK still saves it."""
+        self._set_error_style(note=True)
+        self.error.setText(text)
+
+    def _set_error_style(self, *, note: bool) -> None:
+        self.error.setStyleSheet(
+            "" if note else f"color: {active_colour()['stop']};")
 
     def _message_validation_error(self) -> str:
         if not hasattr(self, "message_edit") \
@@ -2588,7 +2677,7 @@ class BreakpointDialog(QDialog):
                 **self._policy_values())
             error = validate_spec(spec)
             if error:
-                self.error.setText(tr(error))
+                self._show_error(tr(error))
                 return
             self._result = spec
             self.accept()

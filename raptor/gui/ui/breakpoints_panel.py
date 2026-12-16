@@ -40,19 +40,12 @@ class _ExpressionDelegate(QStyledItemDelegate):
     delegate paints the rich monospace form only on screen.
     """
 
-    def paint(self, painter, option, index) -> None:  # noqa: N802
+    @staticmethod
+    def _document(option, index, width: int) -> QTextDocument | None:
         payload = index.data(EXPR_ROLE)
         if not isinstance(payload, tuple) or len(payload) != 2:
-            super().paint(painter, option, index)
-            return
+            return None
         display_text, expr_text = payload
-        opt = QStyleOptionViewItem(option)
-        self.initStyleOption(opt, index)
-        opt.text = ""
-        widget = opt.widget
-        style = widget.style() if widget is not None else QApplication.style()
-        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt,
-                          painter, widget)
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         brush = index.data(Qt.ItemDataRole.ForegroundRole)
         if selected:
@@ -65,9 +58,13 @@ class _ExpressionDelegate(QStyledItemDelegate):
         colour_name = text_colour.name()
         text = str(display_text)
         expr = str(expr_text or "")
-        if expr and expr in text:
+        if expr and expr in text and not selected:
             at = text.find(expr)
             before, after = text[:at], text[at + len(expr):]
+            stripped = before.rstrip()
+            if stripped.endswith("—"):
+                # "Name — expression": the name gets its own line.
+                before = stripped[:-1].rstrip() + "\n"
             markup = (
                 f'<span style="color:{colour_name}">'
                 f'{escape(before).replace(chr(10), "<br>")}</span>'
@@ -75,21 +72,49 @@ class _ExpressionDelegate(QStyledItemDelegate):
                 f'<span style="color:{colour_name}">'
                 f'{escape(after).replace(chr(10), "<br>")}</span>')
         else:
+            # A selected row uses the plain highlight colour: syntax
+            # colours (blue keywords especially) vanish on the highlight.
             markup = (
                 f'<span style="color:{colour_name};font-family:monospace">'
                 f'{escape(text).replace(chr(10), "<br>")}</span>')
-        content = option.rect.adjusted(4, 2, -4, -2)
-        width = max(10, content.width())
         doc = QTextDocument()
         doc.setDocumentMargin(0)
         doc.setDefaultFont(monospace_font())
         doc.setHtml(markup)
-        doc.setTextWidth(width)
+        doc.setTextWidth(max(10, width))
+        return doc
+
+    def paint(self, painter, option, index) -> None:  # noqa: N802
+        content = option.rect.adjusted(4, 2, -4, -2)
+        doc = self._document(option, index, content.width())
+        if doc is None:
+            super().paint(painter, option, index)
+            return
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""
+        widget = opt.widget
+        style = widget.style() if widget is not None else QApplication.style()
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt,
+                          painter, widget)
         painter.save()
         painter.setClipRect(option.rect)
         painter.translate(content.left(), content.top())
         doc.drawContents(painter)
         painter.restore()
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802
+        base = super().sizeHint(option, index)
+        view = option.widget
+        width = option.rect.width()
+        if width <= 0 and isinstance(view, QTreeWidget):
+            width = view.columnWidth(index.column())
+        doc = self._document(option, index, max(10, width - 8))
+        if doc is None:
+            return base
+        return QSize(base.width(),
+                     max(base.height(), px(36),
+                         int(doc.size().height()) + 6))
 
 
 class _BreakpointTree(QTreeWidget):
@@ -172,7 +197,7 @@ class BreakpointsPanel(QWidget):
                  "Pause Continue after the current scheduler entry"),
                 ("step", "Step", "Step",
                  "Advance one scheduler entry"),
-                ("next_time", "Next", "Next Time",
+                ("next_time", "Next Time", "Next Time",
                  "Advance until simulation time moves forward")):
             btn = QToolButton()
             btn.setText(symbol)
@@ -281,6 +306,11 @@ class BreakpointsPanel(QWidget):
         self.tree = _BreakpointTree()
         self.tree.setTextElideMode(Qt.TextElideMode.ElideNone)
         self.tree.setHeaderLabels(["Enabled", "Breakpoint", "Paused/Matched"])
+        header_item = self.tree.headerItem()
+        header_item.setToolTip(
+            2, tr("Matched: how often the condition was met in this stepped "
+                  "session.\nPaused: how many of those stopped the run (Hit "
+                  "policy can skip some).\nA logpoint shows Logged/Matched."))
         self.tree.setRootIsDecorated(False)
         self.tree.setAlternatingRowColors(True)
         self.tree.setWordWrap(True)
@@ -290,6 +320,9 @@ class BreakpointsPanel(QWidget):
             QAbstractItemView.SelectionMode.SingleSelection)
         self.tree.setAccessibleName("Breakpoints")
         self.tree.setItemDelegateForColumn(1, _ExpressionDelegate(self.tree))
+        # Wrapped rows change height with the column width.
+        self.tree.header().sectionResized.connect(
+            lambda *_args: self.tree.doItemsLayout())
         self.tree.itemChanged.connect(self._on_item_changed)
         self.tree.itemDoubleClicked.connect(self._on_double_clicked)
         self.tree.itemSelectionChanged.connect(self._sync_buttons)
@@ -356,6 +389,8 @@ class BreakpointsPanel(QWidget):
         wh = self.watch_tree.header()
         wh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         wh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.watch_tree.header().sectionResized.connect(
+            lambda *_args: self.watch_tree.doItemsLayout())
         self.watch_tree.setItemDelegateForColumn(
             0, _ExpressionDelegate(self.watch_tree))
         self.watch_tree.itemSelectionChanged.connect(self._sync_watch_buttons)
@@ -910,9 +945,6 @@ class BreakpointsPanel(QWidget):
                 header.setMinimumHeight(
                     max(header.minimumHeight(),
                         metrics.height() + px(12)))
-            width = max(
-                px(100), self.tree.viewport().width()
-                - self.tree.columnWidth(0) - self.tree.columnWidth(2) - 8)
             self.tree.clear()
             chosen = None
             for group in self._groups:
@@ -990,6 +1022,16 @@ class BreakpointsPanel(QWidget):
                         1, f"{text}\n{group_title + ': ' if group_title else ''}{error}")
                     item.setForeground(
                         1, QColor(active_colour()["stop"]))
+                elif getattr(rt, "error", ""):
+                    # It compiled, but evaluating it failed at this step
+                    # (division by zero, say): it cannot fire until fixed.
+                    display_text = f"{text}\n⚠ {rt.error}"
+                    item.setText(1, display_text)
+                    item.setToolTip(1, tr(
+                        "This condition could not be evaluated, so it "
+                        "cannot stop the run:") + f"\n{rt.error}")
+                    item.setForeground(
+                        1, QColor(active_colour()["stop"]))
                 elif not allowed_here and scope is not None \
                         and scope.mode not in ("", "all"):
                     display_text = f"{text}\n{tr('Outside scope')}"
@@ -1002,12 +1044,8 @@ class BreakpointsPanel(QWidget):
                 else:
                     item.setText(1, display_text)
                 item.setData(1, EXPR_ROLE, (display_text, expression_text))
-                needed = QFontMetrics(monospace_font()).boundingRect(
-                    0, 0, width, 10_000,
-                    Qt.TextFlag.TextWordWrap, display_text).height() + px(8)
-                hint = QSize(0, max(px(36), needed))
-                item.setSizeHint(0, hint)
-                item.setSizeHint(1, hint)
+                # Row height comes from the delegate, which measures the
+                # rich text it actually paints at the current column width.
                 self.tree.addTopLevelItem(item)
                 if spec.id == selected:
                     chosen = item

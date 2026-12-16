@@ -2485,6 +2485,14 @@
       <translation>詳細</translation>
     </message>
     <message>
+      <source>Build the condition from lists: pick an element and a state</source>
+      <translation>リストから条件を作成します。要素と状態を選んでください</translation>
+    </message>
+    <message>
+      <source>Type the condition as an expression, for example system.color == "Red"</source>
+      <translation>条件を式として入力します。例: system.color == "Red"</translation>
+    </message>
+    <message>
       <source>Evaluate now</source>
       <translation>今すぐ評価</translation>
     </message>
@@ -2503,6 +2511,14 @@
     <message>
       <source>Write a log message</source>
       <translation>ログメッセージを書き込む</translation>
+    </message>
+    <message>
+      <source>Stop the simulation when the condition is met</source>
+      <translation>条件が満たされたらシミュレーションを停止します</translation>
+    </message>
+    <message>
+      <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
+      <translation>停止せずにライブログへ 1 行書き込んで続行します（ログポイント）</translation>
     </message>
     <message>
       <source>Message:</source>
@@ -2533,6 +2549,12 @@
       <translation>ブレークポイントトリガー</translation>
     </message>
     <message>
+      <source>When it becomes true: act once each time the condition changes from false to true.
+Every entry while it stays true: act again at every step for as long as it is true.</source>
+      <translation>真になったとき: 条件が偽から真に変わるたびに 1 回動作します。
+真の間は毎エントリ: 真である間、ステップごとに再度動作します。</translation>
+    </message>
+    <message>
       <source>All runs</source>
       <translation>すべての実行</translation>
     </message>
@@ -2557,6 +2579,10 @@
       <translation>ブレークポイント実行範囲</translation>
     </message>
     <message>
+      <source>Which simulation runs (trials) this condition is checked in</source>
+      <translation>この条件を確認するシミュレーション実行（試行）</translation>
+    </message>
+    <message>
       <source>Run scope from</source>
       <translation>実行範囲の開始</translation>
     </message>
@@ -2577,6 +2603,10 @@
       <translation>その後は次の間隔で実行</translation>
     </message>
     <message>
+      <source>After the ignored matches, act only on every Nth match</source>
+      <translation>無視した一致の後は、N 回ごとの一致でのみ動作します</translation>
+    </message>
+    <message>
       <source>Every Nth match</source>
       <translation>N 回目の一致ごと</translation>
     </message>
@@ -2595,6 +2625,12 @@
     <message>
       <source>Breakpoint check timing</source>
       <translation>ブレークポイントのチェックタイミング</translation>
+    </message>
+    <message>
+      <source>After every scheduler entry: check after each batch of events.
+End of each time instant: wait until everything that happens at the same simulated time has finished.</source>
+      <translation>スケジューラの各エントリ後: イベントのまとまりごとに確認します。
+各時刻の終わり: 同じシミュレーション時刻に起こることがすべて終わるまで待ちます。</translation>
     </message>
     <message>
       <source>Condition preset</source>
@@ -2989,6 +3025,10 @@
       <translation>プリセットの検証エラー</translation>
     </message>
     <message>
+      <source>This model has no phases</source>
+      <translation>このモデルにはフェーズがありません</translation>
+    </message>
+    <message>
       <source>A multi-element breakpoint uses “any selected element enters a state”</source>
       <translation>複数要素のブレークポイントでは「選択した要素のいずれかが状態に入る」を使用します</translation>
     </message>
@@ -3009,6 +3049,10 @@
       <translation>状態を1つ以上選択してください。条件が真の間はすべてのエントリで{verb}します。</translation>
     </message>
     <message>
+      <source>This model runs {n} trial(s)</source>
+      <translation>このモデルは {n} 回試行します</translation>
+    </message>
+    <message>
       <source>Switch to Simple</source>
       <translation>シンプルに切り替え</translation>
     </message>
@@ -3023,6 +3067,10 @@
     <message>
       <source>pauses</source>
       <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
+      <translation>シンプルモードではこの手書きの式を表せないため、詳細モードのままにします。式は有効です。OK で保存されます。シンプルな条件を始めるには消去してください。</translation>
     </message>
     <message>
       <source>{verb} on entry {target}, then every entry while this stays true.</source>
@@ -3277,12 +3325,20 @@
       <translation>保存された停止範囲は存在しません。すべてのレベルを使用します</translation>
     </message>
     <message>
+      <source>The breakpoint change applies when the run pauses</source>
+      <translation>ブレークポイントの変更は実行が一時停止したときに適用されます</translation>
+    </message>
+    <message>
       <source>Breakpoint added: {name}</source>
       <translation>ブレークポイントを追加しました：{name}</translation>
     </message>
     <message>
       <source>Breakpoint updated: {name}</source>
       <translation>ブレークポイントを更新しました：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint deleted: {name}</source>
+      <translation>ブレークポイントを削除しました：{name}</translation>
     </message>
     <message>
       <source>Deleted all breakpoints ({count})</source>
@@ -3501,6 +3557,14 @@
       <translation>すべてのブレークポイントを削除（確認あり・元に戻せます）</translation>
     </message>
     <message>
+      <source>Matched: how often the condition was met in this stepped session.
+Paused: how many of those stopped the run (Hit policy can skip some).
+A logpoint shows Logged/Matched.</source>
+      <translation>一致: このステップ実行セッションで条件が満たされた回数。
+一時停止: そのうち実行を停止した回数（ヒットポリシーで一部を飛ばせます）。
+ログポイントは 記録/一致 を表示します。</translation>
+    </message>
+    <message>
       <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
       <translation>上に式を入力して追加を選択してください（例: time または block("Pump_A").state）。</translation>
     </message>
@@ -3587,6 +3651,10 @@
     <message>
       <source>{name}. {state}; {paused} paused, {matched} matched</source>
       <translation>{name}。{state}。一時停止 {paused} 回、一致 {matched} 回</translation>
+    </message>
+    <message>
+      <source>This condition could not be evaluated, so it cannot stop the run:</source>
+      <translation>この条件は評価できないため、実行を停止できません:</translation>
     </message>
     <message>
       <source>Outside scope</source>
@@ -10133,8 +10201,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>実行 {run}/{runs}</translation>
     </message>
     <message>
-      <source>Simulation paused at breakpoint — {detail} — {run}, t = {time:.3f}. Continue resumes; Step advances one scheduler entry.</source>
-      <translation>シミュレーションはブレークポイントで一時停止しました — {detail} — {run}、t = {time:.3f}。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。</translation>
+      <source>Paused at breakpoint {detail} — {run}, t = {time:.3f}</source>
+      <translation>ブレークポイント {detail} で一時停止 — {run}、t = {time:.3f}</translation>
     </message>
     <message>
       <source>Logpoint message row — open Breakpoints to see its condition</source>
@@ -10173,8 +10241,8 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>ジャンプ失敗</translation>
     </message>
     <message>
-      <source>Simulation paused at t = {time:.3f} ({run}). Continue resumes; Step advances one scheduler entry.</source>
-      <translation>シミュレーションは t = {time:.3f}（{run}）で一時停止しました。「続行」で再開し、「ステップ」でスケジューラエントリを1つ進めます。</translation>
+      <source>Paused at t = {time:.3f} ({run})</source>
+      <translation>t = {time:.3f} で一時停止（{run}）</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Pause to pause)</source>
@@ -10185,8 +10253,16 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
     </message>
     <message>
+      <source>Breakpoint: {name}</source>
+      <translation>ブレークポイント：{name}</translation>
+    </message>
+    <message>
       <source>Debug run paused — select Continue to resume</source>
       <translation>デバッグ実行を一時停止しました — 「続行」で再開します</translation>
+    </message>
+    <message>
+      <source>{count} logpoint message(s) in the Live Log</source>
+      <translation>ライブログにログポイントのメッセージが {count} 件あります</translation>
     </message>
     <message>
       <source>Debug run — run {run} of {runs} (select Continue to resume)</source>
@@ -10223,6 +10299,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Stopped at the end of run {run} of {runs}</source>
       <translation>実行 {run}/{runs} の終わりで停止しました</translation>
+    </message>
+    <message>
+      <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
+      <translation>ブレークポイントは発生しませんでした — 最後の実行 {run} の終わりまで実行しました</translation>
     </message>
     <message>
       <source>Breakpoints off — ran to the end of run {run}</source>

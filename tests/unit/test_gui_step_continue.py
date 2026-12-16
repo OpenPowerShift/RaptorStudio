@@ -116,7 +116,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     assert win._step_continue_action.isEnabled()
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert win._step_session is not None, "Continue discarded the session"
     assert win._step_session.time > 0
@@ -127,7 +127,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     first = win._step_session.time
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert win._step_session.time > first
 

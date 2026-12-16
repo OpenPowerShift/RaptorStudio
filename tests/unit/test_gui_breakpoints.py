@@ -79,7 +79,7 @@ def test_breakpoint_is_saved_in_the_model_and_fires_on_continue(win, qapp):
     assert win._rbd.debug["breakpoints"][0]["name"] == "second block fails"
     win._on_step_continue()
     _wait(win, qapp)
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert win._step_session is not None
     item = win._breakpoints_panel.tree.topLevelItem(0)
@@ -232,10 +232,10 @@ def test_step_stops_at_a_dock_breakpoint(win, qapp):
     win._step_sink = []
     for _ in range(500):
         win._on_step()
-        if "Simulation paused at breakpoint" in (
+        if "Paused at breakpoint" in (
                 win._breakpoints_panel.stop_note.text()):
             break
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert "BREAKPOINT" not in win._statusbar.currentMessage()
     assert win._step_session is not None
@@ -693,7 +693,7 @@ def test_the_dock_marks_which_breakpoint_paused(win, qapp):
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert item is not None
     assert item.font(1).bold()
-    assert "Simulation paused at breakpoint" in \
+    assert "Paused at breakpoint" in \
         win._breakpoints_panel.stop_note.text()
     # The status bar keeps the normal event narration, not the condition.
     assert "BREAKPOINT" not in win._statusbar.currentMessage()
@@ -749,7 +749,7 @@ def test_an_event_that_resolves_at_kickoff_stops_the_first_continue(win, qapp):
     win._refresh_commands()
     win._on_step_continue()
     _wait(win, qapp)
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert event.name in win._breakpoints_panel.stop_note.text()
     assert win._step_session is not None
@@ -766,7 +766,7 @@ def test_an_event_kickoff_failure_stops_the_first_step(win, qapp):
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
     win._on_step()
-    assert "Simulation paused at breakpoint" in (
+    assert "Paused at breakpoint" in (
         win._breakpoints_panel.stop_note.text())
     assert event.name in win._breakpoints_panel.stop_note.text()
     assert win._step_session.time == pytest.approx(0.0)

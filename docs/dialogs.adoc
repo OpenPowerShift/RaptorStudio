@@ -2446,7 +2446,9 @@ The editor has two condition modes, chosen at the top:
   becomes*, *Time reaches*, *Run starts*, *Resource condition*, *Spare pool
   condition*, *Phase becomes*, *Hierarchy failed blocks reaches*, *Hierarchy
   active state becomes* and *Capacity lost above* (only when Capacity
-  Analysis is on). State choices follow the canvas legend; impossible states
+  Analysis is on; lost flow is the flow generated minus the flow delivered).
+  *Phase becomes* is offered only on a phased model, and the run fields stop
+  at the model's trial count. State choices follow the canvas legend; impossible states
   for a block are hidden. *Any selected element changes* includes startup
   transitions at t = 0, so use *Ignore first* to skip them. A preset that
   cannot fire is refused with a reason: *Run starts* must be later than the

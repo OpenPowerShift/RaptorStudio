@@ -129,9 +129,14 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
         recorder = _Recorder(session, run)
         initial = expr_plan.evaluate_kickoff(session, expr_runtime)
         if initial:
-            session.finish_run()
-            yield recorder.record(0, True)
+            # The condition already fired during kickoff (an event resolved
+            # at t = 0): stop there, as the GUI does, rather than running
+            # the replication to its end.
+            record = recorder.record(1, False)
+            record["breakpoint"] = initial[0].name
+            yield record
             return
+        errors: list[str] = []
         refs = expr_plan.targets()
         n = 0
 
@@ -142,10 +147,11 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
                 return False, []
             cur = snapshot_states(session, refs)
             found = expr_plan.evaluate(session, prev, cur, expr_runtime,
-                                       timing="entry")
+                                       timing="entry", errors_out=errors)
             if expr_plan.has_instant and at_instant_end(session):
                 found += expr_plan.evaluate(session, prev, cur, expr_runtime,
-                                            timing="instant")
+                                            timing="instant",
+                                            errors_out=errors)
             return True, found
 
         while events is None or n < events:
@@ -172,9 +178,20 @@ def trace(rbd: RbdFile, *, until: float | None = None, events: int | None = None
             n += 1
             if not more:
                 session.finish_run()
-                yield recorder.record(n, True)
+                record = recorder.record(n, True)
+                if errors:
+                    record["errors"] = list(errors)
+                    errors.clear()
+                yield record
                 return
             record = recorder.record(n, False)
+            if errors:
+                # The condition could not be evaluated (division by zero,
+                # say): say so rather than silently never stopping.
+                record["errors"] = list(errors)
+                errors.clear()
+            if hits:
+                record["breakpoint"] = hits[0].name
             yield record
             if hits:
                 return

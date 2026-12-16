@@ -8,8 +8,7 @@ in Failure Effects View.*
 === You will learn
 
 * How to run a simulation one scheduler entry at a time and what each
-  entry does
-  does to the picture.
+  entry does to the picture.
 * How breakpoints and Run To tame a long mission.
 * How to sabotage a healthy model mid-flight — and watch the cascade.
 
@@ -101,43 +100,54 @@ time** are in the **More Steps** menu):
 * **Run to time** — advance until the clock reaches a target time, set
   in *Run to* in the same group. "Run to 720 hours" is the whole mission
   in one press.
-* **Breakpoints…** — open the Breakpoints dock, create one or more named
-  conditions, and choose when each fires: an element enters a state, any
-  selected element changes, or any/all selected elements are in a state.
-  The classic "this block fails" breakpoint is an *enters Failed
-  (any failure)* condition. With a logistic delay the failure is logged earlier as
-  *Repair hold*, and *Repairing* is when repair starts. Breakpoints are
-  saved in the model; *Breakpoints active* turns the set off without losing
-  the definitions. The dock also has small Continue/Pause/Step/Next Time
-  buttons, a *Scope* stop filter (all levels, current hierarchy, subtree or
-  depth), and a *Watch* tab where double-click or F2 edits a watch expression
-  in place. **Jump** is in **More Steps** as well as the Simulate tab.
-* **Expressions and logpoints** — switch the editor to *Advanced* to write
-  readable conditions such as `entered(block("Pump_A"), "Repairing")`,
-  `system.color == "Red"`, `hier("Line_A").out.status == "Bad"`,
-  `resource("Crew").waiting > 0`, `spare_pool("Pumps").stock == 0` or
-  `capacity.lost > 0`. Press *?* for options at the caret, *Ctrl+Space* for
-  suggestions, click a highlighted reference/property/state to change it, or
-  open *Builder* to pick fields. *Help* or F1 opens the searchable Expression
-  help. *When matched* can write a logpoint message (using `{time}`, `{run}`
-  or `{expression}` placeholders) instead of pausing; logpoint rows appear in
-  the Live Log and Results Event Log, where the *Show*/*Type* filter can hide
-  or show them. *Check timing* can wait for the end of each simulation time
-  instant, *Runs* limits a condition to particular trials, and *Hit policy*
-  supports ignore-first-N and every-N. Right-click elements for *Breakpoints
-  ▸* actions, including *Pause when this changes…*; referenced canvas elements
-  get small breakpoint chips (toggle *Show canvas chips* in the dock menu), and
-  *Show* / *References* links jump to the element on the canvas.
+
+A *breakpoint* is a condition you set in advance: "pause when this
+happens". **Continue** then runs at full speed and stops the moment the
+condition becomes true. Set one on the oven that matters:
+
+. Right-click `Main_Oven` and choose **Breakpoints ▸ Breakpoint…**. The
+  dialog opens with the oven chosen and *Failed (any failure)* ticked.
+. Select **OK**. The breakpoint appears in the **Breakpoints** dock, and
+  a small chip marks the oven on the canvas.
+. Select **Continue**. The run stops at the oven's next failure. The dock
+  names the breakpoint and the time, and the status bar starts with
+  *Breakpoint:*.
+
+*Failed (any failure)* catches every failure. With a logistic delay the
+failure is logged first as *Repair hold*, and *Repairing* is when the
+repair starts; tick those states instead if that is the moment you want.
+Breakpoints are saved with the model. Clear *Breakpoints active* in the
+dock to turn them all off without deleting them.
 
 The same breakpoints stop **Step**, **Next Time**, **Multi** and **Run to
-time**, so a single step can stop as soon as the condition fires. Simple
-presets refuse targets that can never fire (past times, run numbers outside
-the configured trials, or a state already true at the paused position). A
-time limit stops at the first scheduler entry at or past its target, so the
-actual stop time can be later than the number entered. A
+time**, so a single step can stop as soon as the condition fires. A
+time limit stops at the first scheduler entry at or past its target, so
+the actual stop time can be later than the number entered. A
 comfortable rhythm: create the breakpoint, select **Continue** to reach
 the failure, then single-step through the drama. Use **Run to time**
 when the interesting era is a date rather than a failure.
+
+.Going further: conditions, logpoints and watches
+****
+The dialog's *Simple* presets cover "this element enters a state",
+"the system colour becomes", "time reaches" and similar questions.
+Switch to *Advanced* to write a condition yourself, for example
+`system.color == "Red"` or
+`block("Main_Oven").state == "Failed" and block("Standby_Oven").state == "Failed"`.
+Select *Help* (or press kbd:[F1]) in the dialog for the full list of
+names, and *Builder* to pick a field instead of typing it.
+
+Under *When matched*, *Write a log message* makes a *logpoint*: it
+writes a line to the Live Log and does not pause. Put an expression in
+braces to log its value, for example
+`Main_Oven failed at {time}, run {run}, standby is {block("Standby_Oven").state}`.
+Set the Live Log's *Show* filter to *Logpoints* to see only those lines.
+
+The dock's *Watch* tab shows the value of any expression at each pause.
+The other options (*Trigger*, *Runs*, *Hit policy*, *Check timing*,
+groups and *Scope*) are described in the
+xref:reference:dialogs.adoc#dialog-breakpoint[Dialog reference].
+****
 
 === Sabotage: Failure Effects View
 
@@ -224,9 +234,7 @@ with one on `Main_Oven`?
    run 1 exactly: Main_Oven fails at t = 180.974304 again. (Change
    the model's seed and the story changes; change nothing and it
    never does.)
-. The breakpoint fires when the chosen block *enters Repairing* (repair
-starts; with a logistic delay the failure itself is logged earlier as
-*Repair hold*).
+. The breakpoint fires when the chosen block fails.
    Main_Oven fails often (it is the active oven, wearing out on every
    loaf); Standby_Oven only "fails" in the debugger's sense if it
    breaks while it is the one carrying the load — a rare event,

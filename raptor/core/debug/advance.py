@@ -64,13 +64,14 @@ def _visible_event_count(logs: Any) -> int:
 
 def _result(reason: str, session: Any, runtime: dict, entries: int,
             log_from: int, off: bool, *, hits=None, logs=None,
-            last_change=None) -> AdvanceResult:
+            last_change=None, errors=None) -> AdvanceResult:
     return AdvanceResult(
         reason, hits=list(hits or ()), runtime=runtime,
         time=float(getattr(session, "time", 0.0)),
         run=int(getattr(session, "run_index", 0)) + 1,
         entries=entries, log_from=log_from, breakpoints_off=off,
-        logs=list(logs or ()), last_change=last_change)
+        logs=list(logs or ()), last_change=last_change,
+        errors=list(errors or ()))
 
 
 def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
@@ -92,6 +93,7 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
     start_wall = time.monotonic()
     log_from = len(session.logs)
     logs: list[LogRecord] = []
+    errors: list[str] = []
     last_change: Any = None
     breakpoints_off = plan is None or not plan.specs
     # A call left at a run end starts the next run when start_next_run is
@@ -108,20 +110,21 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
         initial = plan.evaluate_kickoff(session, runtime, log_out=logs)
         if initial:
             return _result("breakpoint", session, runtime, 0, log_from,
-                           breakpoints_off, hits=initial, logs=logs)
+                           breakpoints_off, hits=initial, logs=logs, errors=errors)
     if policy.max_time is not None and session.time >= policy.max_time:
         return _result("time_limit", session, runtime, 0, log_from,
-                       breakpoints_off, logs=logs)
+                       breakpoints_off, logs=logs, errors=errors)
     crossed = 0
     while True:
         if policy.stop_event is not None and policy.stop_event.is_set():
             return _result("cancelled", session, runtime, entries, log_from,
-                           breakpoints_off, logs=logs, last_change=last_change)
+                           breakpoints_off, logs=logs, last_change=last_change,
+                           errors=errors)
         if policy.wall_clock_seconds is not None \
                 and time.monotonic() - start_wall >= policy.wall_clock_seconds:
             return _result("wall_clock_limit", session, runtime, entries,
                            log_from, breakpoints_off, logs=logs,
-                           last_change=last_change)
+                           last_change=last_change, errors=errors)
         previous = snapshot_states(session, refs)
         advanced = session.step()
         if on_step is not None:
@@ -146,12 +149,13 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
                         return _result("breakpoint", session, runtime,
                                        entries, log_from, breakpoints_off,
                                        hits=kick, logs=logs,
-                                       last_change=last_change)
+                                       last_change=last_change, errors=errors)
                 continue
             session._advance_at_run_end = bool(
                 getattr(session, "has_next_run", False))
             return _result("end", session, runtime, entries, log_from,
-                           breakpoints_off, logs=logs, last_change=last_change)
+                           breakpoints_off, logs=logs, last_change=last_change,
+                           errors=errors)
         session._advance_at_run_end = False
         entries += 1
         current = snapshot_states(session, refs)
@@ -160,32 +164,34 @@ def advance(session: Any, policy: AdvancePolicy,  # noqa: C901, PLR0912, PLR0915
         hits: list[BreakpointHit] = []
         if plan is not None:
             hits = plan.evaluate(session, previous, current, runtime,
-                                 timing="entry", log_out=logs)
+                                 timing="entry", log_out=logs,
+                                 errors_out=errors)
             if plan.has_instant and at_instant_end(session):
                 hits += plan.evaluate(session, previous, current, runtime,
-                                      timing="instant", log_out=logs)
+                                      timing="instant", log_out=logs,
+                                      errors_out=errors)
             if hits:
                 return _result("breakpoint", session, runtime, entries,
                                log_from, breakpoints_off, hits=hits, logs=logs,
-                               last_change=last_change)
+                               last_change=last_change, errors=errors)
         if policy.max_entries is not None \
                 and entries >= policy.max_entries:
             return _result("entry_limit", session, runtime, entries, log_from,
                            breakpoints_off, logs=logs,
-                           last_change=last_change)
+                           last_change=last_change, errors=errors)
         if policy.max_time is not None \
                 and session.time >= policy.max_time:
             return _result("time_limit", session, runtime, entries, log_from,
                            breakpoints_off, logs=logs,
-                           last_change=last_change)
+                           last_change=last_change, errors=errors)
         if policy.stop_on_visible_change and any(
                 "\tLogpoint\t" not in str(line)
                 for line in session.logs[log_from:]):
             return _result("visible_change", session, runtime, entries,
                            log_from, breakpoints_off, logs=logs,
-                           last_change=last_change)
+                           last_change=last_change, errors=errors)
         if policy.stop_on_time_change and entries > 0 and \
                 float(getattr(session, "time", 0.0)) > start_time:
             return _result("time_change", session, runtime, entries,
                            log_from, breakpoints_off, logs=logs,
-                           last_change=last_change)
+                           last_change=last_change, errors=errors)

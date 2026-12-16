@@ -122,6 +122,8 @@ STATE_ALIASES: dict[ElementKind, dict[str, str]] = {
     },
     ElementKind.EVENT: {
         "armed": "Armed", "success": "Success", "failure": "Failure",
+        # The event log writes a failed event as "Failed".
+        "failed": "Failure",
     },
     ElementKind.HIER: {
         "good": "AllUp", "allup": "AllUp", "all up": "AllUp",
@@ -170,7 +172,9 @@ def canonical_state(kind: ElementKind, text: str) -> str:
     if canonical is None:
         pairs = state_labels(kind)
         choices = ", ".join(sorted({label for label, _token in pairs}))
-        raise ValueError(f"{token!r} is not a {kind.value} state ({choices})")
+        article = "an" if kind.value[:1] in "aeiou" else "a"
+        raise ValueError(
+            f"{token!r} is not {article} {kind.value} state ({choices})")
     return canonical
 
 

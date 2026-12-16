@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -36,12 +37,55 @@ else:
     _Base = object
 
 
+def _merge_by_id(current: list, src: list, dst: list,
+                 key: Callable[[Any], str]) -> tuple[list, set[str]]:
+    """Apply the src -> dst change of an id-keyed list to ``current``.
+
+    Items the command did not touch keep their current value, so a later
+    change that never went on the undo stack (a checkbox toggle, say)
+    survives undoing an earlier command. Returns the new list and the ids
+    that were added, removed or changed.
+    """
+    src_by = {key(x): x for x in src}
+    dst_by = {key(x): x for x in dst}
+    touched: set[str] = set()
+    out: list = []
+    for item in current:
+        k = key(item)
+        if k in src_by and k not in dst_by:
+            touched.add(k)
+            continue
+        if k in src_by and k in dst_by and src_by[k] != dst_by[k]:
+            out.append(copy.deepcopy(dst_by[k]))
+            touched.add(k)
+            continue
+        out.append(item)
+    present = {key(x) for x in out}
+    dst_order = [key(x) for x in dst]
+    for pos, k in enumerate(dst_order):
+        if k in src_by or k in present:
+            continue
+        at = 0
+        for prev in reversed(dst_order[:pos]):
+            j = next((i for i, x in enumerate(out) if key(x) == prev), None)
+            if j is not None:
+                at = j + 1
+                break
+        out.insert(at, copy.deepcopy(dst_by[k]))
+        present.add(k)
+        touched.add(k)
+    if set(src_by) == set(dst_by) and [key(x) for x in src] != dst_order:
+        rank = {k: i for i, k in enumerate(dst_order)}
+        out.sort(key=lambda x: rank.get(key(x), len(rank)))
+    return out, touched
+
+
 class BreakpointCommand(QUndoCommand):
     """One undoable step for a breakpoint/watch/group document change.
 
-    The debug document is small, so redo/undo apply complete snapshots:
-    that makes add, edit, duplicate, delete, Delete All and import behave
-    identically and keeps counters/specs/scope/inactive rules consistent.
+    Redo/undo apply the difference between the two snapshots to the live
+    document, not the whole snapshot: unrelated later changes (toggles,
+    watch edits, the active switch) and the live hit counters are kept.
     """
 
     def __init__(self, window: Any, before: dict[str, Any],
@@ -51,14 +95,11 @@ class BreakpointCommand(QUndoCommand):
         self._before = before
         self._after = after
 
-    def _apply(self, snapshot: dict[str, Any]) -> None:
-        self._window._restore_breakpoint_snapshot(snapshot)
-
     def redo(self) -> None:
-        self._apply(self._after)
+        self._window._apply_breakpoint_change(self._before, self._after)
 
     def undo(self) -> None:
-        self._apply(self._before)
+        self._window._apply_breakpoint_change(self._after, self._before)
 
 
 class BreakpointMixin(_Base):
@@ -504,6 +545,15 @@ class BreakpointMixin(_Base):
                 elif parts is not None:
                     spec._log_parts = list(parts)
                     spec.log_stored = raw
+                    from raptor.core.debug.breakpoints import (
+                        refreshed_log_message,
+                    )
+                    message = refreshed_log_message(
+                        spec.message, parts, idx,
+                        capacity_analysis=idx.capacity_analysis)
+                    if message != spec.message:
+                        spec.message = message
+                        changed = True
             else:
                 try:
                     compile_spec_log_parts(
@@ -567,8 +617,11 @@ class BreakpointMixin(_Base):
             refresh(only={"can_continue_step", "can_continue_limits"})
 
     def _refresh_breakpoint_targets(self) -> None:
+        watch_changed = self._refresh_watch_names()
         if not getattr(self, "_breakpoints_specs", None):
             self._debug_index_cache = None
+            if watch_changed:
+                self._persist_breakpoints(dirty=False)
             return
         idx = self._debug_index(refresh=True)
         current = {(r.kind, r.id): r for r in self._all_element_refs()}
@@ -585,10 +638,57 @@ class BreakpointMixin(_Base):
         if validated != current_scope:
             self._breakpoints_scope = validated
             changed = True
-        _ = changed
+        if changed or watch_changed:
+            # Keep the saved debug record in step with renamed elements.
+            self._persist_breakpoints(dirty=False, sync=False)
         self._sync_breakpoints_panel()
         self._refresh_commands(
             only={"can_continue_step", "can_continue_limits"})
+
+    def _refresh_watch_names(self) -> bool:
+        """Follow element renames in Watch expressions.
+
+        The cached index still describes the model before this change, so
+        each watch is resolved there (by element id) and re-rendered against
+        the new model. Returns True when a watch text changed."""
+        watch = list(getattr(self, "_watch_expressions", []) or [])
+        old_idx = getattr(self, "_debug_index_cache", None)
+        rbd = getattr(self, "_rbd", None)
+        if not watch or old_idx is None or rbd is None \
+                or old_idx.rbd is not rbd:
+            return False
+        from raptor.core.debug.expr import (
+            compile_value_expression, load_stored_expression,
+        )
+        new_idx = ModelIndex.from_rbd(rbd)
+        out: list[str] = []
+        changed = False
+        for text in watch:
+            try:
+                compile_value_expression(
+                    text, new_idx, capacity_analysis=new_idx.capacity_analysis)
+                out.append(text)
+                continue
+            except ExpressionError:
+                pass
+            try:
+                before = compile_value_expression(
+                    text, old_idx, capacity_analysis=old_idx.capacity_analysis)
+                ast, refs = serialise_expression(before)
+                moved, issue = load_stored_expression(
+                    ast, refs, new_idx,
+                    capacity_analysis=new_idx.capacity_analysis,
+                    require_bool=False)
+            except (ExpressionError, ValueError):
+                moved, issue = None, "unresolved"
+            if moved is not None and not issue and moved.source != text:
+                out.append(moved.source)
+                changed = True
+            else:
+                out.append(text)
+        if changed:
+            self._watch_expressions = out
+        return changed
 
     def _persist_breakpoints(self, *, dirty: bool = True,
                              sync: bool = True) -> None:
@@ -628,6 +728,64 @@ class BreakpointMixin(_Base):
             before.get(key) == after.get(key)
             for key in ("specs", "active", "scope", "watch", "groups"))
 
+    def _apply_breakpoint_change(self, src: dict[str, Any],
+                                 dst: dict[str, Any]) -> None:
+        """Undo/redo entry point for a BreakpointCommand."""
+        if getattr(self, "_breakpoint_commands_inert", False):
+            # The edit-during-run guard is unwinding model edits: keep the
+            # debug document as it is (breakpoints are not run inputs).
+            return
+        if getattr(self, "_step_continue_state", None) is not None \
+                or getattr(self, "_step_finalize_state", None) is not None:
+            # A background Continue/Finish owns the plan: apply afterwards.
+            pending: list[tuple[dict[str, Any], dict[str, Any]]] | None = \
+                getattr(self, "_pending_breakpoint_changes", None)
+            if pending is None:
+                pending = []
+                self._pending_breakpoint_changes = pending
+            pending.append((src, dst))
+            statusbar = getattr(self, "_statusbar", None)
+            if statusbar is not None:
+                statusbar.showMessage(tr(
+                    "The breakpoint change applies when the run pauses"),
+                    5000)
+            return
+        self._apply_breakpoint_diff(src, dst)
+
+    def _flush_pending_breakpoint_changes(self) -> None:
+        pending = getattr(self, "_pending_breakpoint_changes", None)
+        if not pending or self._breakpoints_locked():
+            return
+        self._pending_breakpoint_changes = []
+        for src, dst in pending:
+            self._apply_breakpoint_diff(src, dst)
+
+    def _apply_breakpoint_diff(self, src: dict[str, Any],
+                               dst: dict[str, Any]) -> None:
+        if src.get("active") != dst.get("active"):
+            self._breakpoints_active = bool(dst.get("active", True))
+        if src.get("scope") != dst.get("scope"):
+            self._breakpoints_scope = copy.deepcopy(
+                dst.get("scope", DebugScope()))
+        if src.get("watch") != dst.get("watch"):
+            self._watch_expressions = copy.deepcopy(dst.get("watch", []))
+        specs, touched = _merge_by_id(
+            list(getattr(self, "_breakpoints_specs", [])),
+            src.get("specs", []), dst.get("specs", []),
+            lambda spec: spec.id)
+        groups, gtouched = _merge_by_id(
+            list(getattr(self, "_breakpoint_groups", [])),
+            src.get("groups", []), dst.get("groups", []),
+            lambda g: str(g.get("id") or ""))
+        self._breakpoints_specs = specs
+        self._breakpoint_groups = groups
+        runtime = getattr(self, "_breakpoint_runtime", None)
+        if runtime is not None:
+            # Changed rules re-seed; untouched ones keep their counters.
+            for key in touched | gtouched:
+                runtime.pop(key, None)
+        self._after_breakpoint_restore()
+
     def _restore_breakpoint_snapshot(self, snapshot: dict[str, Any]) -> None:
         self._breakpoints_specs = copy.deepcopy(snapshot.get("specs", []))
         self._breakpoints_active = bool(snapshot.get("active", True))
@@ -636,6 +794,9 @@ class BreakpointMixin(_Base):
         self._watch_expressions = copy.deepcopy(snapshot.get("watch", []))
         self._breakpoint_groups = copy.deepcopy(snapshot.get("groups", []))
         self._breakpoint_runtime = copy.deepcopy(snapshot.get("runtime", {}))
+        self._after_breakpoint_restore()
+
+    def _after_breakpoint_restore(self) -> None:
         if getattr(self, "_step_session", None) is None:
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:
@@ -654,7 +815,7 @@ class BreakpointMixin(_Base):
         if stack is not None:
             stack.push(BreakpointCommand(self, before, after, text))
         else:
-            self._restore_breakpoint_snapshot(after)
+            self._apply_breakpoint_diff(before, after)
         return True
 
     def _reset_breakpoints(self) -> None:
@@ -666,6 +827,7 @@ class BreakpointMixin(_Base):
         self._watch_expressions = []
         self._breakpoint_groups = []
         self._breakpoint_runtime = {}
+        self._pending_breakpoint_changes = []
         self._debug_dirty = False
         if hasattr(self, "_breakpoints_panel"):
             self._breakpoints_panel.clear_stop()
@@ -1058,6 +1220,9 @@ class BreakpointMixin(_Base):
         self._breakpoint_runtime.pop(bid, None)
         after = self._breakpoint_snapshot()
         self._commit_breakpoint_change(before, after, "Delete breakpoint")
+        self._statusbar.showMessage(
+            tr("Breakpoint deleted: {name}").format(name=name_label(spec)),
+            5000)
 
     def _on_breakpoints_delete_all(self) -> None:
         """Remove every breakpoint/groups as one undoable command."""
@@ -1787,6 +1952,8 @@ class BreakpointMixin(_Base):
             self._breakpoint_groups = list(doc.groups)
             self._breakpoint_runtime = {}
         else:
+            # Adding to the set keeps the existing rules' counters and
+            # edge state; only the new rules start fresh.
             new_specs = []
             for spec in doc.specs:
                 if spec.id in existing_ids:
@@ -1818,7 +1985,6 @@ class BreakpointMixin(_Base):
                 for spec in new_specs:
                     if spec.group_id in remapped:
                         spec.group_id = remapped[spec.group_id]
-        self._breakpoint_runtime.clear()
         if getattr(self, "_step_session", None) is None:
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:

@@ -82,9 +82,13 @@ def build_help_html() -> str:
  td {{ padding: 2px 8px 2px 0; vertical-align: top; }}
 </style>
 <h1>Expression help</h1>
-<p>Conditions are Python-like comparisons joined with <code>and</code>,
-<code>or</code> and <code>not</code>. A breakpoint fires on the rising edge
-(False to True) unless <b>Every entry while true</b> is selected.</p>
+<p>A condition is a test that is either true or false. Compare a value
+with <code>==</code> (equals), <code>!=</code> (differs), <code>&lt;</code>
+or <code>&gt;</code>, and join tests with <code>and</code>, <code>or</code>
+and <code>not</code>. Put element names in quotes:
+<code>block("Pump_A")</code>. A breakpoint acts once each time its condition
+changes from false to true, unless the trigger is <b>Every entry while it
+stays true</b>.</p>
 <p>Press <b>?</b> in the editor for options at the caret, <b>Ctrl+Space</b> for
 suggestions, and click a highlighted reference, property or state to change
 it. <b>F1</b> opens this help.</p>
@@ -107,8 +111,9 @@ it. <b>F1</b> opens this help.</p>
 <span style="color:#1371BB;font-weight:600;">link</span><span style="color:#1D4ED8;font-weight:600;">(</span><span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;A&quot;</span><span style="color:#B45309;font-weight:600;">)</span>, <span style="color:#1371BB;font-weight:600;">block</span><span style="color:#B45309;font-weight:600;">(</span><span style="color:#166534;">&quot;B&quot;</span><span style="color:#B45309;font-weight:600;">)</span>, <span style="color:#7454A6;">0</span><span style="color:#1D4ED8;font-weight:600;">)</span><span style="color:#7454A6;">.status</span> == <span style="color:#0F5E3A;font-weight:600;">Down</span></pre>
 
 <h2 id="lifecycle">When conditions are checked</h2>
-<p>Breakpoints are evaluated after every scheduler entry, including silent
-calendar wakes. <code>changed(ref)</code>, <code>entered(ref, state)</code>
+<p>Breakpoints are checked after every scheduler entry (one batch of
+events), including entries where nothing visible changes, such as the
+internal timer that samples plots. <code>changed(ref)</code>, <code>entered(ref, state)</code>
 and <code>left(ref, state)</code> compare the state immediately before and
 after the entry (net change). An element that changes A to B and back to A
 inside the same entry is not seen as changed.</p>

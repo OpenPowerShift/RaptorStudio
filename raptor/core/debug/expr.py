@@ -124,7 +124,7 @@ CONTEXT_FIELDS: dict[str, dict[str, FieldInfo]] = {
     "capacity": {
         "flow": FieldInfo("flow", "Number", "Start-node flow."),
         "capacity": FieldInfo("capacity", "Number", "Start-node capacity."),
-        "lost": FieldInfo("lost", "Number", "Capacity minus flow."),
+        "lost": FieldInfo("lost", "Number", "Flow lost: the flow generated minus the flow delivered (0 when everything gets through)."),
     },
 }
 
@@ -342,7 +342,10 @@ def tokenize(source: str) -> list[Token]:  # noqa: C901, PLR0912, PLR0915
             tokens.append(Token("OP", c, i, i + 1, c))
             i += 1
             continue
-        raise ExpressionError(f"unexpected character {c!r}", i, i + 1)
+        hint = {"&": "; write 'and' instead of &&",
+                "|": "; write 'or' instead of ||",
+                "!": "; write 'not' instead of !"}.get(c, "")
+        raise ExpressionError(f"unexpected character {c!r}{hint}", i, i + 1)
     if len(tokens) > MAX_TOKENS:
         raise ExpressionError(
             f"expression has too many tokens (limit {MAX_TOKENS})",
@@ -377,6 +380,14 @@ class _Parser:
         if tok is None:
             got = self.peek()
             want = value if value is not None else kind
+            if value is None:
+                # Token kinds are internal; name what the user must write.
+                want = {"IDENT": "a name", "NUMBER": "a number",
+                        "STRING": "a quoted text"}.get(kind, kind)
+                raise ExpressionError(
+                    f"expected {want}, found "
+                    + ("end of expression" if got.kind == "EOF"
+                       else repr(got.text)), got.start, got.end)
             where = "end of expression" if got.kind == "EOF" else repr(got.text)
             raise ExpressionError(f"expected {want!r}, found {where}",
                                   got.start, got.end)
@@ -623,6 +634,14 @@ class _Compiler:
     def err(self, message: str, node: Node) -> ExpressionError:
         return ExpressionError(message, node.pos, node.end)
 
+    def _element_name_hint(self, name: str) -> str:
+        """'; did you mean block("Pump_A")?' when a bare name is an element."""
+        for ref in getattr(self.index, "elements", ()) or ():
+            if getattr(ref, "name", None) == name \
+                    and ref.kind.value in ("block", "node", "event", "hier"):
+                return f'; element names go in quotes: {ref.kind.value}("{name}")'
+        return ""
+
     def _bind_ref(self, call: Call, ref: ElementRef) -> ValueType:
         key = f"r{len(self.refs) + 1}"
         call.ref_key = key
@@ -659,6 +678,8 @@ class _Compiler:
                 hint = ""
                 if node.name in ("block", "node", "event", "hier", "link"):
                     hint = f'; call it as {node.name}("Name")'
+                else:
+                    hint = self._element_name_hint(node.name)
                 raise self.err(f"unknown name {node.name!r}{hint}", node)
             return node.value_type
         if isinstance(node, ListExpr):
@@ -917,6 +938,8 @@ class _Compiler:
         if base.base == "context":
             ctx = base.context
             fields = CONTEXT_FIELDS.get(ctx, {})
+            if attr == "colour" and "color" in fields:
+                attr = "color"      # British spelling, as in the GUI
             if attr not in fields:
                 valid = ", ".join(sorted(fields))
                 raise self.err(
@@ -1081,6 +1104,52 @@ class CompiledExpression:
     def element_refs(self) -> tuple[ElementRef, ...]:
         """All element refs, including link endpoints and nested node refs."""
         return self.targets()
+
+    def transition_calls(self) -> tuple[Call, ...]:  # noqa: C901
+        """changed/entered/left calls: true only at the entry they happen."""
+        cached = self.__dict__.get("_transition_calls")
+        if cached is None:
+            found: list[Call] = []
+
+            def walk(node: Any) -> None:
+                if isinstance(node, Call):
+                    if node.name in TRANSITION_FUNCS:
+                        found.append(node)
+                    for arg in node.args:
+                        walk(arg)
+                elif isinstance(node, Unary):
+                    walk(node.operand)
+                elif isinstance(node, Binary):
+                    walk(node.left)
+                    walk(node.right)
+                elif isinstance(node, ListExpr):
+                    for item in node.items:
+                        walk(item)
+                elif isinstance(node, Attr):
+                    walk(node.obj)
+
+            walk(self.ast)
+            cached = tuple(found)
+            self.__dict__["_transition_calls"] = cached
+        return cached
+
+    def transition_now(self, ctx: Any) -> bool:
+        """True when one of its transition calls fired at this entry.
+
+        A transition is a pulse: two in consecutive entries are two events,
+        so a rising-edge breakpoint must not merge them into one long
+        "still true" stretch."""
+        for call in self.transition_calls():
+            try:
+                if bool(_eval(call, ctx)):
+                    return True
+            except Exception:  # noqa: BLE001 - evaluation reports elsewhere
+                continue
+        return False
+
+
+TRANSITION_FUNCS = frozenset(
+    {"changed", "entered", "left", "changed_any", "entered_any"})
 
 
 def compile_expression(source: str, index: ModelIndex, *,

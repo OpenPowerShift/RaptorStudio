@@ -552,9 +552,15 @@ the top mirror the Debug ribbon's commands and enabled state. While a debug run
 is advancing only *Pause* is enabled. Hover text names each command; *Step*
 advances one scheduler entry and *Next Time* advances to the next distinct
 simulation time.
-|Stop note |Sticky report at the top: why the advance stopped (breakpoint,
-limit, run end, Pause or invalid rules), what matched, the run and the time;
-for a time limit it shows the requested target and the actual stop time.
+|Stop note |Sticky one-line report at the top: why the advance stopped
+(breakpoint, limit, run end, Pause or invalid rules), the run and the time. A
+breakpoint stop names the rule (or group) only, for example *Paused at
+breakpoint Both pumps down — run 1 of 3, t = 8151.852*; the matched row below
+shows its condition;
+for a time limit it shows the requested target and the actual stop time. When
+Continue reaches the end of the last run without a breakpoint firing, it says
+so. At a breakpoint stop the status bar also starts with *Breakpoint:* and the
+rule's name, and after a Continue that wrote logpoint lines it says how many.
 Matched rows are tinted amber with a pause marker.
 |Breakpoints active |Turns every breakpoint, logpoint and group off or on
 without losing individual check marks. Saved with the model. With it off,
@@ -567,8 +573,12 @@ simulation still processes every event. Conditions that reference only global
 fields (time, run, system, resources, spare pools, phases, capacity) are never
 filtered. Saved with the debug section.
 |Breakpoints tab |Two-line rows show enabled check box, name, condition summary
-and *Paused / Matched* (logpoints show *Logged / Matched*). Invalid rules are
-marked with a warning and reason; rows outside the stop scope stay muted and
+and *Paused / Matched* (logpoints show *Logged / Matched*): *Matched* counts
+how often the condition was met in this stepped session, *Paused* how many of
+those stopped the run (the hit policy can skip some). Invalid rules are
+marked with a warning and reason; a rule whose condition fails while the
+simulation runs (division by zero, say) shows the error under its name and
+cannot fire until it is fixed; rows outside the stop scope stay muted and
 say *Outside scope* even while another row is paused. Group members carry a ↳
 marker, and their stop report names the group. Run scopes, every-N, level
 mode, end-of-instant timing and logpoints are noted on the row. Double-click
@@ -617,7 +627,10 @@ kickoff is checked by the first Step or Continue. Invalid active rules are
 reported before a Simulate or debug run starts and can be disabled in one
 click. Editing a definition, row, group, watch expression, scope or
 *Breakpoints active* marks the model dirty and is saved in the model's `debug`
-section.
+section. Undo and Redo of a breakpoint change apply only that change: later
+check-box toggles, watch edits and the hit counters are kept. Renaming an
+element updates the conditions, logpoint messages and watch expressions that
+refer to it.
 
 [[panel-failure-effects]]
 == Failure Effects
