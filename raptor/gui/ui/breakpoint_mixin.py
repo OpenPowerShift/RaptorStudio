@@ -1182,9 +1182,9 @@ class BreakpointMixin(_Base):
         import re
         highest = 0
         for spec in getattr(self, "_breakpoints_specs", []):
-            m = re.fullmatch(r"(?:Breakpoint|Logpoint|{0}|{1}) (\d+)".format(
-                re.escape(tr("Breakpoint")), re.escape(tr("Logpoint"))),
-                spec.name.strip())
+            words = "|".join(re.escape(w) for w in (
+                "Breakpoint", "Logpoint", tr("Breakpoint"), tr("Logpoint")))
+            m = re.fullmatch(rf"(?:{words}) (\d+)", spec.name.strip())
             if m:
                 highest = max(highest, int(m.group(1)))
         return highest + 1

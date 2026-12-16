@@ -1798,7 +1798,7 @@ class EditableToken:
     slot_end: int = -1
 
 
-def editable_tokens(compiled: CompiledExpression) -> list[EditableToken]:  # noqa: C901, PLR0912
+def editable_tokens(compiled: CompiledExpression) -> list[EditableToken]:  # noqa: C901, PLR0912, PLR0915
     """Spans a token-aware editor can turn into clickable pickers."""
     tokens: list[EditableToken] = []
     source = compiled.source
