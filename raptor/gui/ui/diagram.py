@@ -1662,7 +1662,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             if isinstance(it, (_BlockItem, _NodeItem, _EventItem,
                                _HierItem)):
                 return it
-        best, best_d = None, 15 * 15
+        best, best_d = None, float(15 * 15)
         for it in (*self._block_items.values(), *self._node_items.values(),
                    *self._event_items.values(),
                    *getattr(self, "_hier_items", {}).values()):

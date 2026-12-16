@@ -161,7 +161,8 @@ class BreakpointDialog(QDialog):
         root.addWidget(self._scroll_area, 1)
         top = QFormLayout()
         self.name_edit = QLineEdit(spec.name if spec is not None else "")
-        self.name_edit.setPlaceholderText("Optional; defaults to the condition")
+        self.name_edit.setPlaceholderText(
+            "Optional; empty shows the condition")
         #: The number of a new rule's default name ("Breakpoint 3"), or
         #: None once the rule exists or the user typed a name of their own.
         self._auto_name_number: int | None = None
@@ -556,7 +557,8 @@ class BreakpointDialog(QDialog):
             "Text in { } is worked out when the message is written: any "
             "value an expression can give, e.g. {time}, {run}, "
             '{block("Pump_A").state}, {system.color} or {capacity.lost}. '
-            "Tab fills in the grey example")
+            "Left empty, the grey example is used; Tab puts it in the box "
+            "to edit")
         # Tab in an empty message takes the grey example as the text, so
         # it can be edited rather than retyped.
         self.message_edit.installEventFilter(self)
@@ -851,7 +853,7 @@ class BreakpointDialog(QDialog):
             "action": ("log" if self.log_radio.isChecked() else
                        "log_pause" if self.log_pause_radio.isChecked()
                        else "pause"),
-            "message": self.message_edit.text(),
+            "message": self._message_text(),
             "fire_on": str(self.fire_combo.currentData() or "rising_edge"),
             "run_from": run_from,
             "run_to": run_to,
@@ -2744,13 +2746,21 @@ class BreakpointDialog(QDialog):
         self.error.setStyleSheet(
             "" if note else f"color: {active_colour()['stop']};")
 
+    def _message_text(self) -> str:
+        """The message, or the grey example when the field is empty: the
+        example is a working message, so an empty field is not an error."""
+        text = self.message_edit.text()
+        if text.strip() or not self._writes_message():
+            return text
+        return self.message_edit.placeholderText()
+
     def _message_validation_error(self) -> str:
         if not hasattr(self, "message_edit") \
                 or not self._writes_message() or self._index is None:
             return ""
-        text = self.message_edit.text().strip()
+        text = self._message_text().strip()
         if not text:
-            return "enter a log message"
+            return "Enter a log message"
         try:
             spec = BreakpointSpec(action="log", message=text)
             compile_spec_log_parts(

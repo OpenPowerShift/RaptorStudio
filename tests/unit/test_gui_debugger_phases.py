@@ -845,7 +845,7 @@ def test_second_continue_resumes_next_run_without_reseeding_edges(win, qapp):
     win._on_step_continue()
     _wait(win, qapp, 30.0)
     assert sess.run_index == 1
-    assert "breakpoint" in win.step_status_text().lower()
+    assert "paused — run 2 starts" in win.step_status_text().lower()
     assert win._breakpoint_runtime[spec.id].paused == 1
     assert win._breakpoint_runtime[spec.id].matched == 1
 

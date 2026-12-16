@@ -1888,7 +1888,7 @@ LAYOUT: tuple[Page, ...] = (
              priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).
-       Group("Step Settings", (Custom("_build_step_settings"),), priority=3),
+       Group("Step Settings", (Custom("_build_step_settings"),), priority=4),
        Group("Failure Effects", (Btn("analyse.fev_view", True),
                                  Btn("analyse.fev_fail"),
                                  Btn("analyse.fev_repair"),

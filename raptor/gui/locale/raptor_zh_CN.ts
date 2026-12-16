@@ -2481,8 +2481,8 @@
       <translation>无法比较：各模型的容量分析设置不同。</translation>
     </message>
     <message>
-      <source>Optional; defaults to the condition</source>
-      <translation>可选；默认使用条件</translation>
+      <source>Optional; empty shows the condition</source>
+      <translation>可选；留空则显示条件</translation>
     </message>
     <message>
       <source>Name:</source>
@@ -2557,8 +2557,8 @@
       <translation>日志消息</translation>
     </message>
     <message>
-      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
-      <translation>{ } 中的文本在写入消息时计算：可以是表达式能给出的任何值，例如 {time}、{run}、{block("Pump_A").state}、{system.color} 或 {capacity.lost}。按 Tab 填入灰色示例</translation>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Left empty, the grey example is used; Tab puts it in the box to edit</source>
+      <translation>{ } 中的文本在写入消息时计算：可以是表达式能给出的任何值，例如 {time}、{run}、{block("Pump_A").state}、{system.color} 或 {capacity.lost}。留空则使用灰色示例；按 Tab 将其填入框中以便编辑</translation>
     </message>
     <message>
       <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
@@ -3605,8 +3605,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>监视表达式</translation>
     </message>
     <message>
-      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
-      <translation>例如 time 或 block("&lt;name&gt;").state——按 Ctrl+Space 获取建议</translation>
+      <source>e.g. time or block("&lt;name&gt;").state</source>
+      <translation>例如 time 或 block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3663,6 +3663,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>匹配：此单步会话中条件满足的次数。
 暂停：其中暂停运行的次数（命中策略可能跳过部分）。
 日志点显示 已记录/匹配。</translation>
+    </message>
+    <message>
+      <source>A value to show at each pause: Ctrl+Space for suggestions, Enter adds it</source>
+      <translation>每次暂停时显示的值：按 Ctrl+Space 获取建议，按 Enter 添加</translation>
     </message>
     <message>
       <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
@@ -6005,8 +6009,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>F1 表达式帮助  ·  Esc 关闭</translation>
     </message>
     <message>
-      <source>e.g. entered(block("Pump_A"), "Repairing") — press ? for options, Ctrl+Space for suggestions</source>
-      <translation>例如 entered(block("Pump_A"), "Repairing") — 按 ? 查看选项，Ctrl+Space 查看建议</translation>
+      <source>e.g. entered(block("Pump_A"), Repairing) — press ? for options, Ctrl+Space for suggestions</source>
+      <translation>例如 entered(block("Pump_A"), Repairing)——按 ? 查看选项，按 Ctrl+Space 获取建议</translation>
     </message>
     <message>
       <source>Breakpoint expression</source>
@@ -6021,8 +6025,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>表达式状态</translation>
     </message>
     <message>
-      <source>↓ then type to filter</source>
-      <translation>按 ↓ 后输入以筛选</translation>
+      <source>Press ↓, then type to filter</source>
+      <translation>按 ↓，然后输入以筛选</translation>
     </message>
     <message>
       <source>Filter completions</source>
@@ -6057,8 +6061,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>……另有 {count} 处（已加下划线）</translation>
     </message>
     <message>
-      <source>Not valid yet</source>
-      <translation>尚未有效</translation>
+      <source>1 problem — hover the underline</source>
+      <translation>1 个问题——将鼠标悬停在下划线上查看</translation>
     </message>
     <message>
       <source>Format needs the expression to parse first — {error}</source>
@@ -8175,8 +8179,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>第 {number} 次运行，共 {total} 次</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
-      <translation>已添加 {count} 条日志点消息 — &lt;a href="logpoints"&gt;仅显示日志点&lt;/a&gt;</translation>
+      <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>已添加 1 条日志点消息——&lt;a href="logpoints"&gt;仅显示日志点&lt;/a&gt;</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>已添加 {count} 条日志点消息——&lt;a href="logpoints"&gt;仅显示日志点&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>
@@ -9661,8 +9669,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>继续直至断点、调度条目/时间限制、运行结束或暂停</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
-      <translation>其他前进方式：到下次变化、一次前进多个事件，或运行到目标时间</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
+      <translation>其他推进方式：到下一次变化、一次多个事件、到目标时间、到下一次运行（跳到下一次运行）或带限制继续</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10423,6 +10431,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>跳转失败</translation>
     </message>
     <message>
+      <source>Paused — {names}</source>
+      <translation>已暂停——{names}</translation>
+    </message>
+    <message>
       <source>Paused at t = {time:.3f} ({run})</source>
       <translation>已在 t = {time:.3f} 暂停（{run}）</translation>
     </message>
@@ -10433,14 +10445,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 个断点目标不在运行范围内，将不会触发</translation>
-    </message>
-    <message>
-      <source>Jumped to the next run</source>
-      <translation>已跳到下一次运行</translation>
-    </message>
-    <message>
-      <source>Paused at breakpoint {name}</source>
-      <translation>已在断点 {name} 处暂停</translation>
     </message>
     <message>
       <source>Run to time</source>
@@ -10463,10 +10467,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>已暂停——选择“继续”以恢复</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) in the Live Log</source>
-      <translation>实时日志中有 {count} 条日志点消息</translation>
-    </message>
-    <message>
       <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
       <translation>运行 {run} 已完成——现在单步执行下一次运行（“完成”会不停顿地运行其余部分）</translation>
     </message>
@@ -10479,8 +10479,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>条目</translation>
     </message>
     <message>
+      <source>1 logpoint message in the Live Log</source>
+      <translation>实时日志中有 1 条日志点消息</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages in the Live Log</source>
+      <translation>实时日志中有 {count} 条日志点消息</translation>
+    </message>
+    <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>运行到时间晚于运行结束时间（{end:g} {unit}）；运行会先结束。</translation>
+    </message>
+    <message>
+      <source>Skipped to run {run}</source>
+      <translation>已跳到运行 {run}</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>

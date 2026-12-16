@@ -1011,7 +1011,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Skip to Next Run",
-   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
+   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Skip to Next Run goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
   "_library_toggle_action": {
    "checkable": true,
@@ -1781,7 +1781,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "More Steps",
-   "tooltip": "Other ways to advance: to the next change, several events at once, or run to a target time"
+   "tooltip": "Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits"
   },
   "_step_multi_action": {
    "checkable": false,

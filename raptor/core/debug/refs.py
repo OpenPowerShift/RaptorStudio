@@ -410,9 +410,17 @@ def state_of(session: Any, ref: ElementRef) -> str | None:
 
 def state_matches(kind: ElementKind, value: StateValue | str | None,
                   wanted: str) -> bool:
-    """True when ``value`` counts as the canonical state ``wanted``."""
+    """True when ``value`` counts as the canonical state ``wanted``.
+
+    *wanted* may be a list joined with "|" (``Repairing|RepHold``): true
+    for any of them. So entered() / left() on a list mean entering or
+    leaving the set, and a move inside it (RepHold to Repairing) is
+    neither."""
     if value is None:
         return False
+    if "|" in wanted:
+        return any(state_matches(kind, value, one)
+                   for one in wanted.split("|") if one)
     token = str(value)
     failed = getattr(value, "failed", False)
     if wanted == "Failed" and kind is ElementKind.BLOCK:

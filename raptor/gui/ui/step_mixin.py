@@ -247,12 +247,26 @@ class StepMixin(_Base):
         so the reason for the stop is visible without the dock."""
         if getattr(self, "_statusbar", None) is None or not hits:
             return
-        names = ", ".join(self._hit_label_with_name(hit) for hit in hits)
-        current = getattr(self, "_step_status_text", "")
+        # "Breakpoint 1: Main_Oven entered Failed" -- the rule and what
+        # matched, not the step's last change (which may be another
+        # element). "; " between rules: a name may contain a comma.
+        names = "; ".join(self._hit_status_label(hit) for hit in hits)
         self._step_status(
             getattr(self, "_step_session", None),
-            tr("Paused at breakpoint {name}").format(name=names)
-            + (f" · {current}" if current else ""))
+            tr("Paused — {names}").format(names=names))
+
+    def _hit_status_label(self, hit) -> str:
+        name = self._hit_label_with_name(hit)
+        spec = next((s for s in getattr(self, "_breakpoints_specs", [])
+                     if s.id == hit.id), None)
+        if spec is None or not spec.name.strip():
+            return name
+        detail = self._hit_detail(hit)
+        # What matched, when it is short; a long condition is in the
+        # highlighted row of the Breakpoints dock.
+        if detail and detail != name and len(detail) <= 60:
+            return f"{name}: {detail}"
+        return name
 
     def _step_status(self, session, text: str) -> None:
         """The stepped session's status line.
@@ -278,7 +292,8 @@ class StepMixin(_Base):
         if current:
             return current
         clock = getattr(self, "_run_clock", None)
-        return clock.text() if clock is not None and clock.isVisible() \
+        # Shown, not on screen: a window not yet shown still has a line.
+        return clock.text() if clock is not None and not clock.isHidden() \
             else ""
 
     def _group_for_hit(self, hit):
@@ -1253,8 +1268,10 @@ class StepMixin(_Base):
             if logged:
                 # Logpoints write to the Live Log only: say they did.
                 current = getattr(self, "_step_status_text", "")
-                note = tr("{count} logpoint message(s) in the Live Log"
-                          ).format(count=logged)
+                note = (tr("1 logpoint message in the Live Log")
+                        if logged == 1 else
+                        tr("{count} logpoint messages in the Live Log")
+                        ).format(count=logged)
                 self._step_status(
                     getattr(self, "_step_session", None),
                     f"{current} · {note}" if current else note)
@@ -1446,7 +1463,8 @@ class StepMixin(_Base):
                 self._refresh_commands()
                 return
             self._step_status(
-                session, tr("Jumped to the next run")
+                session, tr("Skipped to run {run}").format(
+                    run=int(getattr(session, "run_index", 0)) + 1)
                 + (f" · {description}" if description else ""))
             self._sync_breakpoints_panel()
             self._refresh_commands()

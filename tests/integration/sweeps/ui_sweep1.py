@@ -322,8 +322,8 @@ def t_breakpoint():
     hit = False
     for i in range(500):
         w._on_step()
-        if "Paused at breakpoint" in (
-                w._breakpoints_panel.stop_note.text()):
+        # The dock highlights the rule; the status line names it.
+        if "Paused — " in w.step_status_text():
             hit = True
             break
     print(f"    breakpoint '{spec.default_name()}' after {i+1} steps, hit={hit}")

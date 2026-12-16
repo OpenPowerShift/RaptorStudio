@@ -406,7 +406,8 @@ class RibbonBuilders(_Base):
             self)
         self._step_menu_action.setToolTip(
             "Other ways to advance: to the next change, several events at "
-            "once, or run to a target time")
+            "once, to a target time, to the next run (Skip to Next Run), or "
+            "Continue with limits")
         self._step_menu_action.setMenu(self._step_menu)
         self._step_menu_btn = group.add_action(self._step_menu_action)
         self._step_menu_btn.setAccessibleName(

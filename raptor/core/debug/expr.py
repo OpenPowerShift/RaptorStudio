@@ -43,6 +43,18 @@ class ExpressionError(ValueError):
         super().__init__(self.message)
 
 
+def quote_string(text: str) -> str:
+    """A double-quoted string literal the tokenizer reads back as *text*.
+
+    Only the escapes the tokenizer decodes (backslash, quote, newline,
+    tab, return); every other character is written as itself. json.dumps
+    wrote non-ASCII names as \\uXXXX, which the tokenizer does not decode,
+    so Format turned block("ポンプA") into a name that does not exist."""
+    out = str(text).replace("\\", "\\\\").replace('"', '\\"')
+    out = out.replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r")
+    return f'"{out}"'
+
+
 def line_col(source: str, pos: int) -> tuple[int, int]:
     """1-based (line, column) for a character offset."""
     pos = max(0, min(len(source), int(pos)))
@@ -361,7 +373,9 @@ def tokenize(source: str) -> list[Token]:  # noqa: C901, PLR0912, PLR0915
             continue
         hint = {"&": "; write 'and' instead of &&",
                 "|": "; write 'or' instead of ||",
-                "!": "; write 'not' instead of !"}.get(c, "")
+                "!": "; write 'not' instead of !",
+                "%": "; write a percentage with no space, e.g. 50%"
+                }.get(c, "")
         raise ExpressionError(f"unexpected character {c!r}{hint}", i, i + 1)
     if len(tokens) > MAX_TOKENS:
         raise ExpressionError(
@@ -1568,19 +1582,20 @@ def state_literal(token: str) -> str:
     """A state as generated expressions write it: bare (``Repairing``),
     which the language accepts wherever a state is expected, and quoted
     only when it is not a plain word or would read as another name."""
-    import json
     text = str(token)
     reserved = ({n.casefold() for n in CONTEXTS}
                 | {n.casefold() for n in FUNCTIONS}
                 | _KEYWORDS | {"true", "false"})
     if text.isidentifier() and text.casefold() not in reserved:
         return text
-    return json.dumps(text)
+    return quote_string(text)
 
 
 def _format_literal(node: Literal) -> str:
     if node.lit_type == "percent":
-        return f"{float(node.value):g}%"
+        v = float(node.value)
+        return (repr(int(v)) if v.is_integer() and abs(v) < 1e15
+                else repr(v)) + "%"
     if node.lit_type == "str" and (node.state_kind is not None
                                    or node.state_family):
         return state_literal(str(node.value))
@@ -1592,23 +1607,20 @@ def _format_literal(node: Literal) -> str:
             return repr(int(v)) if v.is_integer() and abs(v) < 1e15 \
                 else repr(v)
         return str(int(node.value))
-    import json
-    return json.dumps(str(node.value))
+    return quote_string(str(node.value))
 
 
 def _format_ref_arg(ref: ElementRef, index: ModelIndex | None) -> str:
-    import json
     if index is not None and ref.kind in ELEMENT_KINDS \
             and ref.kind is not ElementKind.LINK:
         if ref.label() in index.duplicate_labels:
             return str(int(ref.id))
     text = ref.label() if ref.kind is not ElementKind.LINK else ref.name
-    return json.dumps(text)
+    return quote_string(text)
 
 
 def _render_ref_expr(ref: ElementRef, index: ModelIndex | None) -> str:
     """Readable constructor expression for one resolved reference."""
-    import json
     kind = ref.kind
     if kind is ElementKind.LINK:
         if index is not None and ref.from_ref is not None \
@@ -1619,7 +1631,7 @@ def _render_ref_expr(ref: ElementRef, index: ModelIndex | None) -> str:
                     f"{_render_ref_expr(ref.to_ref, index)}, {ordinal})")
         return f"link({ref.label()})"
     if kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL):
-        return f"{kind.value}({json.dumps(ref.name)})"
+        return f"{kind.value}({quote_string(ref.name)})"
     if kind is ElementKind.PHASE:
         return f"phase.index == {int(ref.id)}"
     if kind is ElementKind.NODE and index is not None and \
@@ -1670,11 +1682,19 @@ def _format_node(node: Node, level: int, parent_prec: int, width: int,
                 operands.append(n)
 
         flatten(node)
-        grouped = prec < parent_prec
+        # An and-chain inside an or-chain gets brackets too (it needs none
+        # to mean the same, but laid out at one indent "A / or B / and C"
+        # reads as (A or B) and C).
+        grouped = prec < parent_prec or (
+            parent_prec in (_PREC["and"], _PREC["or"])
+            and prec != parent_prec)
         body_level = level + 1 if grouped else level
         lines = []
         for i, operand in enumerate(operands):
             text = _format_node(operand, body_level, prec, width, i > 0)
+            if isinstance(operand, Binary) and operand.op in ("and", "or") \
+                    and operand.op != node.op and not text.startswith("("):
+                text = f"({text})"
             lines.append(text if i == 0 else f"{node.op} {text}")
         body = ("\n" + _INDENT * body_level).join(lines)
         return f"(\n{inner}{body}\n{pad})" if grouped else body
@@ -1827,14 +1847,14 @@ def _eval(node: Node, ctx: Any) -> Any:  # noqa: C901, PLR0912, PLR0915
         if node.name == "changed":
             ref = _eval(node.args[0], ctx)
             return bool(ctx.changed(ref))
+        # A state list is one token "A|B" (state_matches reads it as any
+        # of them): entering or leaving the set, not moving inside it.
         if node.name == "left":
             ref = _eval(node.args[0], ctx)
-            return any(bool(ctx.left(ref, node.state_kind, t))
-                       for t in state_tokens(node.state_token))
+            return bool(ctx.left(ref, node.state_kind, node.state_token))
         if node.name == "entered":
             ref = _eval(node.args[0], ctx)
-            return any(bool(ctx.entered(ref, node.state_kind, t))
-                       for t in state_tokens(node.state_token))
+            return bool(ctx.entered(ref, node.state_kind, node.state_token))
         if node.name == "changed_any":
             items = _eval(node.args[0], ctx)
             return any(bool(ctx.changed(r)) for r in items)
@@ -1843,8 +1863,8 @@ def _eval(node: Node, ctx: Any) -> Any:  # noqa: C901, PLR0912, PLR0915
             kind = node.state_kind
             tokens = state_tokens(node.state_token)
             if node.name == "entered_any":
-                return any(bool(ctx.entered(r, kind, t))
-                           for r in items for t in tokens)
+                return any(bool(ctx.entered(r, kind, node.state_token))
+                           for r in items)
             assert kind is not None
 
             def in_any(r) -> bool:

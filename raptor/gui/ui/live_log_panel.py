@@ -379,9 +379,12 @@ class LiveLogPanel(QWidget):
             self.logpoint_offer.setVisible(False)
             return
         self.logpoint_offer.setText(
-            i18n.tr("{count} logpoint message(s) added — "
-               "<a href=\"logpoints\">show only logpoints</a>").format(
-                   count=count))
+            (i18n.tr("1 logpoint message added — "
+                     "<a href=\"logpoints\">show only logpoints</a>")
+             if count == 1 else
+             i18n.tr("{count} logpoint messages added — "
+                     "<a href=\"logpoints\">show only logpoints</a>")
+             ).format(count=count))
         self.logpoint_offer.setVisible(True)
 
     def show_only_logpoints(self) -> None:

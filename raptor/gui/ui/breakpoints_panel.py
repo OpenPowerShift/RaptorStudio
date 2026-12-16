@@ -34,6 +34,17 @@ OUT_OF_SCOPE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 EXPR_ROLE = int(Qt.ItemDataRole.UserRole) + 3
 
 
+def _soft_breaks(markup: str) -> str:
+    """Allow a line break after . ( , in the text (not the tags): a long
+    `block("Pump_A").state` wrapped mid-word ("st" / "ate") in a narrow
+    dock, as it has no spaces."""
+    import re
+
+    def text_part(m) -> str:
+        return re.sub(r"([.(,])(?=\S)", "\\1\u200b", m.group(0))
+    return re.sub(r"(?<=>)[^<]+|^[^<]+", text_part, markup)
+
+
 class _ExpressionDelegate(QStyledItemDelegate):
     """Render a breakpoint/watch row with its expression highlighted.
 
@@ -79,6 +90,7 @@ class _ExpressionDelegate(QStyledItemDelegate):
             markup = (
                 f'<span style="color:{colour_name};{family}">'
                 f'{escape(text).replace(chr(10), "<br>")}</span>')
+        markup = _soft_breaks(markup)
         doc = QTextDocument()
         doc.setDocumentMargin(0)
         # A group row has no expression: it wraps in the normal font.
@@ -413,11 +425,15 @@ class BreakpointsPanel(QWidget):
         entry.setContentsMargins(0, 0, 0, 0)
         self.watch_edit = ExpressionLine()
         self.watch_edit.set_value_mode(True)
-        self.watch_edit.setPlaceholderText(
-            'e.g. time or block("<name>").state — Ctrl+Space for '
-            'suggestions')
+        self.watch_edit.setPlaceholderText('e.g. time or block("<name>").state')
+        self.watch_edit.setToolTip(tr(
+            "A value to show at each pause: Ctrl+Space for suggestions, "
+            "Enter adds it"))
         self.watch_edit.setAccessibleName("New watch expression")
         self.watch_edit.submitted.connect(self._add_watch)
+        # Why the entry is not valid, under the list (the ✗ alone did not
+        # say).
+        self.watch_edit.validation_changed.connect(self._on_watch_entry_check)
         if self._index is not None:
             self.watch_edit.set_context(self._index)
         entry.addWidget(self.watch_edit, 1)
@@ -541,6 +557,15 @@ class BreakpointsPanel(QWidget):
         self._render_watch()
         self.watch_changed.emit(list(self._watch))
 
+    def _on_watch_entry_check(self, ok: bool, message: str) -> None:
+        if ok or not self.watch_edit.text().strip():
+            self.watch_note.setText(tr(
+                "Values update when the simulation pauses. Invalid "
+                "expressions show their reason."))
+            return
+        self.watch_note.setText(message)
+        self.watch_note.setVisible(True)
+
     def _open_watch_editor(self) -> None:
         """The full expression editor for the watch entry; OK copies the
         expression back (on one line) and adds it."""
@@ -569,11 +594,17 @@ class BreakpointsPanel(QWidget):
             | QDialogButtonBox.StandardButton.Cancel, dlg)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(
             tr("Add to Watch"))
+        from raptor.gui.ui.expression_help import show_expression_help
+        help_button = buttons.addButton(
+            tr("Expression help"), QDialogButtonBox.ButtonRole.HelpRole)
+        help_button.clicked.connect(lambda: show_expression_help(dlg))
+        editor.help_requested.connect(lambda: show_expression_help(dlg))
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         lay.addWidget(buttons)
         editor.set_expression(self.watch_edit.text())
-        dlg.resize(560, 300)
+        editor.setMinimumHeight(110)
+        dlg.resize(560, 260)
         self._watch_editor: QDialog | None = dlg
         if dlg.exec() == QDialog.DialogCode.Accepted and editor.expression():
             self.watch_edit.setText(editor.expression())
@@ -890,7 +921,13 @@ class BreakpointsPanel(QWidget):
                 error = validate_spec(spec) if spec is not None else None
                 out_of_scope = bool(
                     item.data(0, OUT_OF_SCOPE_ROLE))
+                tint = QColor(colour)
+                tint.setAlpha(46)
                 for column in range(3):
+                    # A tint on the whole row: the amber text alone did not
+                    # show on a row that is all syntax-coloured condition.
+                    item.setData(column, Qt.ItemDataRole.BackgroundRole,
+                                 QBrush(tint) if paused else None)
                     if paused:
                         item.setForeground(column, QBrush(colour))
                         font = item.font(column)

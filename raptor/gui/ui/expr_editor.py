@@ -22,6 +22,7 @@ from raptor.core.debug.expr import (
     CONTEXT_FIELDS, CONTEXTS, FUNCTIONS, REF_FIELDS, EditableToken,
     ExpressionError, compile_expression, compile_value_expression,
     editable_tokens, expression_errors, format_error, format_source,
+    quote_string,
 )
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
@@ -205,18 +206,22 @@ class _Highlighter(QSyntaxHighlighter):
 
 
 def _suggestion_markup(sug: Suggestion, text_colour: str, muted: str,
-                       detail: str | None = None) -> str:
+                       detail: str | None = None, *,
+                       plain: bool = False) -> str:
+    """*plain*: no syntax colours (the selected row: blue keywords on the
+    blue selection could not be seen)."""
     detail = sug.detail if detail is None else detail
+    paint = escape if plain else highlight_html
     markup = (
         f'<span style="font-family:monospace">'
-        f'{highlight_html(sug.label)}</span>')
+        f'{paint(sug.label)}</span>')
     if detail:
         signature, sep, rest = detail.partition(" — ")
         if sep:
             markup += (
                 '&nbsp;&nbsp;&nbsp;&nbsp;'
                 f'<span style="font-family:monospace">'
-                f'{highlight_html(signature)}</span>'
+                f'{paint(signature)}</span>'
                 f'<span style="color:{muted}">{escape(sep + rest)}</span>')
         else:
             markup += (
@@ -236,7 +241,7 @@ class _SuggestionDelegate(QStyledItemDelegate):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._fit_cache: dict[tuple[int, int], tuple[str, int]] = {}
+        self._fit_cache: dict[tuple[str, str, int], tuple[str, int]] = {}
 
     @staticmethod
     def _doc(markup: str, width: int) -> QTextDocument:
@@ -259,7 +264,9 @@ class _SuggestionDelegate(QStyledItemDelegate):
 
     def _fitted(self, sug: Suggestion, width: int) -> tuple[str, int]:
         """(detail cut to fit two lines, line count) for *width*."""
-        key = (id(sug), width)
+        # By content: id() of a freed Suggestion is reused by the next
+        # list, which painted another row's description.
+        key = (sug.label, sug.detail, width)
         hit = self._fit_cache.get(key)
         if hit is not None:
             return hit
@@ -315,7 +322,7 @@ class _SuggestionDelegate(QStyledItemDelegate):
         width = max(10, option.rect.right() - left - 4)
         detail, _lines = self._fitted(sug, self._text_width(option, index))
         doc = self._doc(_suggestion_markup(sug, text_colour.name(), muted,
-                                           detail), width)
+                                           detail, plain=selected), width)
         painter.save()
         painter.setClipRect(QRect(left, option.rect.top(),
                                   option.rect.right() - left,
@@ -362,7 +369,7 @@ class _SuggestionPopup(QFrame):
         self.filter_edit.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.filter_edit.setReadOnly(True)
         self.filter_edit.setFont(monospace_font())
-        self.filter_edit.setPlaceholderText(tr("↓ then type to filter"))
+        self.filter_edit.setPlaceholderText(tr("Press ↓, then type to filter"))
         self.filter_edit.setAccessibleName(tr("Filter completions"))
         self.filter_edit.installEventFilter(self)
         lay.addWidget(self.filter_edit)
@@ -388,7 +395,7 @@ class _SuggestionPopup(QFrame):
         self._all = list(items)
         self.filtering = False
         self.filter_edit.clear()
-        self.filter_edit.setPlaceholderText(tr("↓ then type to filter"))
+        self.filter_edit.setPlaceholderText(tr("Press ↓, then type to filter"))
         self._fill(self._all)
         self.setVisible(bool(self._all))
 
@@ -408,6 +415,20 @@ class _SuggestionPopup(QFrame):
             self.list.addItem(it)
         if self._items:
             self.list.setCurrentRow(0)
+        if self.isVisible():
+            self.fit_height()
+
+    def fit_height(self) -> None:
+        """As tall as its rows (up to 10 of them), not a fixed box."""
+        self.list.doItemsLayout()
+        rows = sum(self.list.sizeHintForRow(i)
+                   for i in range(min(10, self.list.count())))
+        lay = self.layout()
+        spacing = lay.spacing() if lay is not None else 2
+        fixed = (self.filter_edit.sizeHint().height()
+                 + self.footer.sizeHint().height()
+                 + 2 * spacing + 4 + 2 * self.list.frameWidth())
+        self.resize(self.width(), min(300, max(90, rows + fixed + 4)))
 
     def start_filtering(self) -> None:
         self.filtering = True
@@ -511,7 +532,7 @@ class ExpressionEdit(QPlainTextEdit):
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         self.setTabChangesFocus(True)
         self.setPlaceholderText(
-            'e.g. entered(block("Pump_A"), "Repairing") — press ? for '
+            'e.g. entered(block("Pump_A"), Repairing) — press ? for '
             'options, Ctrl+Space for suggestions')
         self.setAccessibleName("Breakpoint expression")
         self.setAccessibleDescription(
@@ -566,7 +587,24 @@ class ExpressionEdit(QPlainTextEdit):
         self._index = index
         self._capacity = (index.capacity_analysis if capacity_analysis is None
                           and index is not None else bool(capacity_analysis))
+        self._sync_example()
         self.validate(emit=False)
+
+    def _sync_example(self) -> None:
+        """The grey example names a block of the open model, not a
+        Pump_A it may not have (only while the default example shows)."""
+        if self._value_mode or self._index is None:
+            return
+        text = self.placeholderText()
+        if not text.startswith("e.g. entered(block("):
+            return
+        blocks = self._index.kind_refs(ElementKind.BLOCK)
+        if not blocks:
+            return
+        from raptor.gui.ui.expr_builder import ref_call
+        self.setPlaceholderText(
+            f"e.g. entered({ref_call(blocks[0], self._index)}, Failed) — "
+            "press ? for options, Ctrl+Space for suggestions")
 
     def set_value_mode(self, on: bool) -> None:
         """Accept any value (a Watch: time, a state, a count), not only a
@@ -811,7 +849,8 @@ class ExpressionEdit(QPlainTextEdit):
             label.setText(
                 tr("Valid") if ok else
                 tr("{count} problems — hover the underlines").format(
-                    count=count) if count > 1 else tr("Not valid yet"))
+                    count=count) if count > 1 else
+                tr("1 problem — hover the underline"))
         self._position_validation_badge()
 
     def paint_line_numbers(self, event) -> None:
@@ -1182,15 +1221,16 @@ class ExpressionEdit(QPlainTextEdit):
             return fam, fam, start, partial or ""
         m = re.search(
             r"(?:entered|left)\(\s*(block|node|event|hier|link)"
-            r"\([^)]*\)\s*,\s*([A-Za-z_]\w*)?$", prefix)
+            r"\([^)]*\)\s*,\s*(?:\[(?:[^\[\]]*,\s*)?)?([A-Za-z_]\w*)?$", prefix)
         if m:
+            # Also inside a state list: entered(block("A"), [Repairing, Re
             word = kind_of(m.group(1), "")
             partial = m.group(2)
             start = m.start(2) if partial is not None else len(prefix)
             return word, word, start, partial or ""
         m = re.search(
             r"(?:entered_any|any_in|all_in)\(\s*\[([^\]]*)\]\s*,"
-            r"\s*([A-Za-z_]\w*)?$", prefix)
+            r"\s*(?:\[(?:[^\[\]]*,\s*)?)?([A-Za-z_]\w*)?$", prefix)
         if m:
             inner, partial = m.group(1), m.group(2)
             for kind in ("block", "node", "event", "hier", "link"):
@@ -1347,7 +1387,6 @@ class ExpressionEdit(QPlainTextEdit):
             kind = ElementKind(argm.group(1))
             partial = (argm.group(2) or "").casefold()
             out_arg: list[Suggestion] = []
-            import json as _json
             tail = text[pos:]
             closing = "" if tail.lstrip().startswith(")") else ")"
             # Inside link(): only the elements a link actually joins.
@@ -1370,11 +1409,11 @@ class ExpressionEdit(QPlainTextEdit):
                     detail = f"{kind.value} · id {int(ref.id)}"
                 elif kind in (ElementKind.RESOURCE,
                               ElementKind.SPARE_POOL):
-                    insert = f"{_json.dumps(ref.name)}{closing}"
+                    insert = f"{quote_string(ref.name)}{closing}"
                     display = label
                     detail = kind.value
                 else:
-                    insert = f"{_json.dumps(label)}{closing}"
+                    insert = f"{quote_string(label)}{closing}"
                     display = label
                     detail = kind.value
                 out_arg.append(Suggestion(
@@ -1557,6 +1596,11 @@ class ExpressionEdit(QPlainTextEdit):
             partial = (m.group(partial_group) or "")
             if partial in ("block", "node", "event", "hier"):
                 return None     # block( comes next: the argument assist
+            # The start of a kind name (link(bl): if no element name
+            # starts so, it is block() being typed -- the usual list.
+            kind_start = bool(partial) and any(
+                k.startswith(partial) for k in ("block", "node", "event",
+                                                "hier"))
             before = prefix[:m.start(partial_group)] if m.group(
                 partial_group) else prefix
             keys = self._link_endpoint_keys(before)
@@ -1578,6 +1622,8 @@ class ExpressionEdit(QPlainTextEdit):
                     replace_start=(m.start(partial_group)
                                    if m.group(partial_group) else pos),
                     replace_end=pos))
+            if not out and kind_start:
+                return None
             return out
         return None
 
@@ -1598,16 +1644,7 @@ class ExpressionEdit(QPlainTextEdit):
         rect.setWidth(max(300, min(520, self.width() - 8)))
         pos = self.viewport().mapToGlobal(rect.bottomLeft())
         self._popup.setGeometry(QRect(pos, QSize(rect.width(), 260)))
-        self._popup.list.doItemsLayout()
-        rows = sum(self._popup.list.sizeHintForRow(i)
-                   for i in range(min(10, self._popup.list.count())))
-        lay = self._popup.layout()
-        spacing = lay.spacing() if lay is not None else 2
-        fixed = (self._popup.filter_edit.sizeHint().height()
-                 + self._popup.footer.sizeHint().height()
-                 + 2 * spacing + 4 + 2 * self._popup.list.frameWidth())
-        self._popup.setGeometry(QRect(pos, QSize(
-            rect.width(), min(300, max(90, rows + fixed + 4)))))
+        self._popup.fit_height()
         self._popup.show()
         if not self.hasFocus():
             self.setFocus(Qt.FocusReason.OtherFocusReason)
@@ -1626,8 +1663,11 @@ class ExpressionEdit(QPlainTextEdit):
         self.setTextCursor(cur)
         self.close_popup()
         self.setFocus()
-        # If we inserted a function call open paren, show its completion.
-        if sug.insert.endswith("("):
+        # If we inserted a function call open paren, show its completion;
+        # after a link() source, the places it links to come next.
+        if sug.insert.endswith("(") or (
+                sug.insert.endswith(", ")
+                and "link(" in self.toPlainText()[:cur.position()]):
             self.show_completion()
 
     def _auto_complete(self) -> None:
@@ -1676,7 +1716,12 @@ class ExpressionEdit(QPlainTextEdit):
                 # it instead of going into the expression.
                 if event.key() == Qt.Key.Key_Backspace \
                         and not self._popup.filter_text():
+                    # Leaves the filter only; the next Backspace edits.
                     self._popup.filtering = False
+                    self._popup.filter_edit.setPlaceholderText(
+                        tr("Press ↓, then type to filter"))
+                    event.accept()
+                    return
                 else:
                     self._popup.keyPressEvent(event)
                     if not self._popup.list.count():
@@ -1810,16 +1855,22 @@ class ExpressionLine(ExpressionEdit):
             return
         super().keyPressEvent(event)
 
+    def format_expression(self) -> bool:
+        """One line has no room for a layout: Format is the full editor's
+        (Edit…)."""
+        return False
+
     def insertFromMimeData(self, source) -> None:  # noqa: N802
-        # Pasted line breaks become spaces: the entry is one line.
+        # Pasted line breaks become spaces: the entry is one line. Only
+        # breaks -- spaces inside a quoted name are part of the name.
         text = source.text() if source is not None else ""
-        self.textCursor().insertText(" ".join(text.split()))
+        self.textCursor().insertText(_one_line(text))
 
     def text(self) -> str:
         return self.toPlainText()
 
     def setText(self, text: str) -> None:  # noqa: N802
-        self.setPlainText(" ".join(str(text or "").split()))
+        self.setPlainText(_one_line(str(text or "")))
         cur = self.textCursor()
         cur.movePosition(QTextCursor.MoveOperation.End)
         self.setTextCursor(cur)
@@ -1831,3 +1882,9 @@ class ExpressionLine(ExpressionEdit):
         cur = self.textCursor()
         cur.select(QTextCursor.SelectionType.Document)
         self.setTextCursor(cur)
+
+
+def _one_line(text: str) -> str:
+    """*text* with its line breaks (and the indent after them) as one
+    space, everything else untouched."""
+    return re.sub(r"[ \t]*[\r\n]+[ \t]*", " ", text).strip()

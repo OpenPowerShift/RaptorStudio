@@ -276,3 +276,120 @@ def test_clicking_outside_the_panel_clears_its_selection(win, qapp):
     other.show()
     panel._on_app_focus_changed(panel.tree, other)
     assert not panel.tree.selectedItems()
+
+
+# ---- review fixes ----------------------------------------------------------
+
+def test_format_keeps_non_ascii_names_and_percent_digits(water):
+    assert format_source('block("ポンプA").state == Running') == \
+        'block("ポンプA").state == Running'
+    c = compile_expression("capacity.lost > 12.3456789%", water)
+    from raptor.core.debug.expr import render_ast
+    assert render_ast(c.ast, water) == "capacity.lost > 12.3456789%"
+    # Mixed and / or: the inner chain gets brackets when laid out.
+    out = format_source(
+        'block("Pump_A").state == Running or block("Pump_B").state == '
+        'Running and block("Pump_C").state == Failed')
+    assert "or (\n" in out
+
+
+def test_a_state_list_is_entered_as_a_set():
+    from raptor.core.debug.refs import state_matches
+    kind = ElementKind.BLOCK
+    assert state_matches(kind, "RepHold", "Repairing|RepHold")
+    assert not state_matches(kind, "Running", "Repairing|RepHold")
+    # RepHold -> Repairing moves inside the set: neither entered nor left.
+    entered = (not state_matches(kind, "RepHold", "Repairing|RepHold")
+               and state_matches(kind, "Repairing", "Repairing|RepHold"))
+    assert not entered
+
+
+def test_watch_entry_keeps_spaces_and_has_no_format(qapp, water):
+    line = ExpressionLine()
+    line.set_value_mode(True)
+    line.set_context(water)
+    line.setText('x == "a  b"\n  and y')
+    assert line.text() == 'x == "a  b" and y'
+    line.setText('block("Pump_A").state == Running or '
+                 'block("Pump_B").state == Running or '
+                 'block("Pump_C").state == Running')
+    QTest.keyClick(line, Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier
+                   | Qt.KeyboardModifier.ShiftModifier)
+    assert "\n" not in line.toPlainText()
+
+
+def test_backspace_on_an_empty_filter_leaves_the_text_alone(qapp, water):
+    ed = ExpressionEdit()
+    ed.set_context(water)
+    ed.show()
+    ed.setFocus()
+    QTest.keyClicks(ed, "block(")
+    ed._show_suggestions(all_options=False)
+    QTest.keyClick(ed, Qt.Key.Key_Down)
+    QTest.keyClicks(ed, "p")
+    QTest.keyClick(ed, Qt.Key.Key_Backspace)
+    QTest.keyClick(ed, Qt.Key.Key_Backspace)
+    assert ed.toPlainText() == "block("
+    assert not ed._popup.filtering
+    ed.close()
+
+
+def test_completion_rows_keep_their_own_descriptions(qapp):
+    from raptor.gui.ui.expr_editor import Suggestion, _SuggestionPopup
+    popup = _SuggestionPopup()
+    popup.resize(400, 200)
+    delegate = popup.list.itemDelegate()
+    for n in range(5):
+        popup.set_suggestions([Suggestion(label=f"S{i}", insert=f"S{i}",
+                                          detail=f"D{n}-{i}")
+                               for i in range(4)])
+        for i in range(4):
+            sug = popup.list.item(i).data(Qt.ItemDataRole.UserRole)
+            assert delegate._fitted(sug, 300)[0] == f"D{n}-{i}"
+
+
+def test_state_completion_inside_a_list_and_link_kinds(qapp, water):
+    ed = ExpressionEdit()
+    ed.set_context(water)
+    assert _suggest(ed, 'entered(block("Pump_A"), [Repairing, Re')[:2] == [
+        "Repairing", "RepHold"]
+    assert _suggest(ed, "link(bl") == ["block()"]
+
+
+def test_terminate_after_continue_runs_keeps_the_earlier_runs(qapp):
+    import time
+
+    from raptor.core.debug.breakpoints import compile_spec_expression
+    w = MainWindow()
+    w.resize(1400, 900)
+    w.show()
+    w._load_into_app(load_model_file(WATER2), WATER2)
+    qapp.processEvents()
+    w._set_exp_field("trials", 4)
+    idx = w._debug_index()
+    spec = BreakpointSpec(expression="run == 3 and time > 100", name="R3")
+    compile_spec_expression(spec, idx,
+                            capacity_analysis=idx.capacity_analysis)
+    w._breakpoints_specs = [spec]
+    w._breakpoints_active = True
+    w._persist_breakpoints(dirty=False)
+    w._sync_breakpoints_panel()
+    w._refresh_commands()
+    w._step_continue_all_action.trigger()
+    end = time.monotonic() + 60
+    while w._step_continue_state is not None and time.monotonic() < end:
+        qapp.processEvents()
+        time.sleep(0.005)
+    assert w._step_session.run_index == 2
+    w._terminate_action.trigger()
+    end = time.monotonic() + 60
+    while (w._step_session is not None
+           or w._step_finalize_state is not None) and time.monotonic() < end:
+        qapp.processEvents()
+        time.sleep(0.01)
+    sel = w._results._run_selector
+    assert [sel.itemText(i) for i in range(sel.count())] == [
+        "Run 1", "Run 2", "Run 3"]
+    w._dirty = False
+    w._debug_dirty = False
+    w.close()

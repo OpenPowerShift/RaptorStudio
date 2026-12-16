@@ -787,7 +787,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             run = "sync"
         dock = getattr(self, "_diagram_dock", None)
         view = dock.view if dock is not None else None
-        selected = view.selected_elements() if view else ([], [], [], [])
+        selected: tuple[list[int], ...] = (
+            view.selected_elements() if view else ([], [], [], []))
         editor = text_editing.active_editor()
         # A selection cannot change validity, so selection-driven refreshes
         # reuse the last applied answer instead of re-walking the model.

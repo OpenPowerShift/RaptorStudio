@@ -205,7 +205,10 @@ def test_dialog_evaluate_message_policy_and_accept_branches(win, monkeypatch, qa
     # Log message validation branches.
     d.log_radio.setChecked(True)
     d.message_edit.setText("")
-    assert d._message_validation_error() == "enter a log message"
+    # An empty message uses the grey example, which is a valid message.
+    assert d._message_text() == d.message_edit.placeholderText()
+    d.message_edit.setPlaceholderText("")
+    assert d._message_validation_error() == "Enter a log message"
     d.message_edit.setText("bad {time")
     assert "unclosed" in d._message_validation_error()
     d.message_edit.setText("ok {time}")

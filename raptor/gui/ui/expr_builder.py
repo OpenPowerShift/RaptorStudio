@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QStackedWidget, QWidget,
 )
 
-from raptor.core.debug.expr import CONTEXT_FIELDS, REF_FIELDS
+from raptor.core.debug.expr import CONTEXT_FIELDS, REF_FIELDS, quote_string
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
     ACTIVE_STATES, MISSION_STATES, SYSTEM_COLOURS, ElementKind,
@@ -59,9 +59,8 @@ def ref_call(ref, index: ModelIndex) -> str:
             ordinal = info.call_ordinal if info is not None else 0
             return (f"link({ref_call(from_ref, index)}, "
                     f"{ref_call(to_ref, index)}, {ordinal})")
-    import json
     if kind in (ElementKind.RESOURCE, ElementKind.SPARE_POOL):
-        return f'{kind.value}({json.dumps(ref.name)})'
+        return f'{kind.value}({quote_string(ref.name)})'
     if kind is ElementKind.PHASE:
         return f"phase.index == {ref.id}"
     if kind is ElementKind.NODE and index.node_types.get(int(ref.id)) in (4, 5):
@@ -75,7 +74,7 @@ def ref_call(ref, index: ModelIndex) -> str:
     label = ref.label()
     if label in index.duplicate_labels:
         return f"{kind.value}({ref.id})"
-    return f'{kind.value}({json.dumps(label)})'
+    return f'{kind.value}({quote_string(label)})'
 
 
 class ExpressionBuilderPane(QWidget):
@@ -375,7 +374,6 @@ class ExpressionBuilderPane(QWidget):
         return f"{base}.{path}" if path else base
 
     def _value_literal(self) -> str:
-        import json
         typ = getattr(self, "_type", "text")
         if typ in ("number", "integer", "integers"):
             raw = self.number_edit.text().strip()
@@ -385,7 +383,7 @@ class ExpressionBuilderPane(QWidget):
             except ValueError:
                 return "0"
         if typ == "text":
-            return json.dumps(self.text_value.text())
+            return quote_string(self.text_value.text())
         token = self.combo_value.currentData()
         if token is None:
             token = self.combo_value.currentText()

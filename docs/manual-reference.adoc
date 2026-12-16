@@ -266,7 +266,7 @@ current value).
 |Next Time |Advance to the next DISTINCT simulation time (Shift+F6) — steps through every event at the current time in one click |Shift+F6
 |Continue Runs |Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run |
 |Finish |Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again |F8
-|More Steps |Other ways to advance: to the next change, several events at once, or run to a target time |
+|More Steps |Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits |
 |Restart |Restart: discard this stepped run and begin a fresh one — all state reset to kickoff values (Ctrl+Shift+F5) |Ctrl+Shift+F5
 |Pause |Pause a running Continue after the current event; Continue resumes from there (Esc) |
 |Terminate |Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done |Shift+F5

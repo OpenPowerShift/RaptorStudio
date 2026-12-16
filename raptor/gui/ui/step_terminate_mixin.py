@@ -252,7 +252,12 @@ class StepTerminateMixin(_Base):
             return
         session = self._step_session
         self._reset_live_log()
+        # As Finish does: say which settings the partial results come from.
+        manifest = self._build_run_manifest(
+            self._last_run_model if getattr(self, "_step_isolation", None)
+            else None, getattr(self, "_step_isolation", None))
         state = self._begin_step_finalize("terminate", session)
+        state["manifest"] = manifest
         t = state["t"]
         self._statusbar.showMessage(
             f"Finalizing early terminate at t = {t:.3f} — results appear "
@@ -261,22 +266,31 @@ class StepTerminateMixin(_Base):
         def job():
             logs, report = session.early_terminate()
             report_data = list(state["sink"] or [])
+            # The runs finished before this one (Continue Runs, Skip to
+            # Next Run) keep their event logs and reports: only the
+            # current run's were shown, labelled run 1.
+            earlier = list(getattr(session, "completed", []) or [])
+            all_logs = [run_logs for run_logs, _r in earlier] + [logs]
+            reports = [r for _l, r in earlier if r is not None]
+            if report is not None:
+                reports.append(report)
             eor_lines: list[str] = []
             final_lines: list[str] = []
-            if report is not None:
+            if reports:
                 model = session.model
                 date = time.ctime()
                 file_name = session.rbd_file.file_name
                 eor_lines = [
                     f"End_Of_Run Report for {file_name}  {date}",
                     "(Early Terminate)", ""]
-                eor_lines.extend(build_end_of_run_report(
-                    report, model.blocks_by_id))
+                for one in reports:
+                    eor_lines.extend(build_end_of_run_report(
+                        one, model.blocks_by_id))
                 final_lines = build_final_results_report(
-                    [report], model.blocks_by_id, file_name,
+                    reports, model.blocks_by_id, file_name,
                     model.run_length, date,
                     termination_type=model.termination_type)
-            return ([logs], eor_lines, final_lines, report_data,
+            return (all_logs, eor_lines, final_lines, report_data,
                     list(state["ao_sink"] or []), session.cap_lines)
 
         self._launch_step_finalize(state, job)
@@ -321,6 +335,7 @@ class StepTerminateMixin(_Base):
                 i18n.tr("Finishing: the remaining runs go to the end at full "
                         "speed. Breakpoints and logpoints are off until the "
                         "next debug run."), sticky=True)
+            self._finish_note_up = True
         self._run_progress.setValue(100 * first_run // max(session.num_runs, 1))
         self._run_progress.setVisible(True)
         self._run_progress_label.setText(f"{self._run_progress.value()}%")
@@ -431,10 +446,14 @@ class StepTerminateMixin(_Base):
                                           final_lines, report_data,
                                           ao_lines, cap_lines)
                 return
+            manifest = state.get("manifest")
+            if manifest:
+                manifest["trials"] = len(event_logs)
             self._present_run_results(event_logs, eor_lines, final_lines,
                                       report_data,
                                       ao_lines=ao_lines,
-                                      cap_lines=cap_lines)
+                                      cap_lines=cap_lines,
+                                      manifest=manifest)
             self._statusbar.showMessage(
                 f"Early Terminate at t = {state['t']:.3f} — partial results "
                 "kept")
@@ -456,8 +475,13 @@ class StepTerminateMixin(_Base):
             if callable(flush):
                 flush()
             panel = getattr(self, "_breakpoints_panel", None)
-            if panel is not None and not getattr(panel, "_stop_sticky", False):
+            if panel is not None and (
+                    not getattr(panel, "_stop_sticky", False)
+                    or getattr(self, "_finish_note_up", False)):
+                # "Finishing: …" describes the work just done: it goes
+                # with it, not onto the results screen.
                 panel.clear_stop()
+            self._finish_note_up = False
             if finish:
                 # The progress line belongs to the finishing work, not to
                 # the idle results screen (#230).

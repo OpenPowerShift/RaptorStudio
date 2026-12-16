@@ -557,8 +557,11 @@ explains: a limit (with the requested target and the actual stop time), the
 run end, Pause, invalid rules, or Finish (breakpoints and logpoints are off
 until the next debug run). At a breakpoint the note stays empty: the rule
 that fired is selected, scrolled into view and tinted amber with a pause
-marker, and the status bar names it, for example *Paused at breakpoint Both
-pumps down*, after the run clock (run, time). An *Any* group adds the member
+marker, and the status bar names it after the run clock (run, time), with
+what matched when it is short, for example *Paused — Breakpoint 1:
+block("Pump_A").state == Failed*; several rules are separated by *;*. While
+the debugger has something to say, that text takes the room of the results
+readouts. An *Any* group adds the member
 that fired, for example *A generator down (Gen 2 down)*. After a Continue
 that wrote logpoint lines the status bar says how many (the Live Log then
 offers *show only logpoints*).

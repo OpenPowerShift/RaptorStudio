@@ -2481,8 +2481,8 @@
       <translation>Não comparável: a análise de capacidade difere entre os modelos.</translation>
     </message>
     <message>
-      <source>Optional; defaults to the condition</source>
-      <translation>Opcional; o padrão é a condição</translation>
+      <source>Optional; empty shows the condition</source>
+      <translation>Opcional; vazio mostra a condição</translation>
     </message>
     <message>
       <source>Name:</source>
@@ -2557,8 +2557,8 @@
       <translation>Mensagem de log</translation>
     </message>
     <message>
-      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
-      <translation>O texto entre { } é calculado quando a mensagem é escrita: qualquer valor que uma expressão possa dar, p. ex. {time}, {run}, {block("Pump_A").state}, {system.color} ou {capacity.lost}. Tab preenche o exemplo em cinza</translation>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Left empty, the grey example is used; Tab puts it in the box to edit</source>
+      <translation>O texto entre { } é calculado quando a mensagem é escrita: qualquer valor que uma expressão possa dar, p. ex. {time}, {run}, {block("Pump_A").state}, {system.color} ou {capacity.lost}. Se ficar vazio, o exemplo em cinza é usado; Tab o coloca na caixa para editar</translation>
     </message>
     <message>
       <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
@@ -3605,8 +3605,8 @@ Fim de cada instante de tempo: esperar até que tudo o que acontece no mesmo tem
       <translation>Expressões de observação</translation>
     </message>
     <message>
-      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
-      <translation>p. ex. time ou block("&lt;name&gt;").state — Ctrl+Espaço para sugestões</translation>
+      <source>e.g. time or block("&lt;name&gt;").state</source>
+      <translation>p. ex. time ou block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3663,6 +3663,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>Correspondências: quantas vezes a condição foi atendida nesta sessão passo a passo.
 Pausas: quantas delas pararam a execução (a política de acertos pode pular algumas).
 Um ponto de registo mostra Registrados/Correspondências.</translation>
+    </message>
+    <message>
+      <source>A value to show at each pause: Ctrl+Space for suggestions, Enter adds it</source>
+      <translation>Um valor a mostrar em cada pausa: Ctrl+Espaço para sugestões, Enter o adiciona</translation>
     </message>
     <message>
       <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
@@ -6005,8 +6009,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>F1 Ajuda de expressões  ·  Esc fecha</translation>
     </message>
     <message>
-      <source>e.g. entered(block("Pump_A"), "Repairing") — press ? for options, Ctrl+Space for suggestions</source>
-      <translation>ex.: entered(block("Pump_A"), "Repairing") — pressione ? para opções, Ctrl+Space para sugestões</translation>
+      <source>e.g. entered(block("Pump_A"), Repairing) — press ? for options, Ctrl+Space for suggestions</source>
+      <translation>p. ex. entered(block("Pump_A"), Repairing) — pressione ? para opções, Ctrl+Espaço para sugestões</translation>
     </message>
     <message>
       <source>Breakpoint expression</source>
@@ -6021,8 +6025,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>Estado da expressão</translation>
     </message>
     <message>
-      <source>↓ then type to filter</source>
-      <translation>↓ e digite para filtrar</translation>
+      <source>Press ↓, then type to filter</source>
+      <translation>Pressione ↓ e digite para filtrar</translation>
     </message>
     <message>
       <source>Filter completions</source>
@@ -6057,8 +6061,8 @@ Manter a edição significa descartá-los; eles não corresponderiam mais ao mod
       <translation>… e mais {count} (sublinhados)</translation>
     </message>
     <message>
-      <source>Not valid yet</source>
-      <translation>Ainda não válida</translation>
+      <source>1 problem — hover the underline</source>
+      <translation>1 problema — passe o mouse sobre o sublinhado</translation>
     </message>
     <message>
       <source>Format needs the expression to parse first — {error}</source>
@@ -8175,8 +8179,12 @@ Assintótica: a vida média se move do valor inicial em direção ao Limite, mai
       <translation>Execução {number} de {total}</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
-      <translation>{count} mensagem(ns) de ponto de registo adicionada(s) — &lt;a href="logpoints"&gt;mostrar só pontos de registo&lt;/a&gt;</translation>
+      <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>1 mensagem de ponto de log adicionada — &lt;a href="logpoints"&gt;mostrar só pontos de log&lt;/a&gt;</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>{count} mensagens de ponto de log adicionadas — &lt;a href="logpoints"&gt;mostrar só pontos de log&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>
@@ -9663,8 +9671,8 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Continuar até um ponto de interrupção, um limite de entradas/tempo do agendador, o fim da execução ou Pausar</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
-      <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, ou executar até um instante alvo</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
+      <translation>Outras formas de avançar: até a próxima mudança, vários eventos de uma vez, até um tempo-alvo, até a próxima execução (Pular para a próxima execução) ou Continuar com limites</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10425,6 +10433,10 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Falha ao saltar</translation>
     </message>
     <message>
+      <source>Paused — {names}</source>
+      <translation>Pausado — {names}</translation>
+    </message>
+    <message>
       <source>Paused at t = {time:.3f} ({run})</source>
       <translation>Pausado em t = {time:.3f} ({run})</translation>
     </message>
@@ -10435,14 +10447,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} alvo(s) de ponto de interrupção estão fora do escopo da execução e não dispararão</translation>
-    </message>
-    <message>
-      <source>Jumped to the next run</source>
-      <translation>Pulou para a próxima execução</translation>
-    </message>
-    <message>
-      <source>Paused at breakpoint {name}</source>
-      <translation>Pausado no ponto de interrupção {name}</translation>
     </message>
     <message>
       <source>Run to time</source>
@@ -10465,10 +10469,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>Pausado — selecione Continuar para retomar</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) in the Live Log</source>
-      <translation>{count} mensagem(ns) de ponto de registo no Registro ao vivo</translation>
-    </message>
-    <message>
       <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
       <translation>Execução {run} concluída — agora passo a passo na próxima execução (Concluir executa o resto sem parar)</translation>
     </message>
@@ -10481,8 +10481,20 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
       <translation>entradas</translation>
     </message>
     <message>
+      <source>1 logpoint message in the Live Log</source>
+      <translation>1 mensagem de ponto de log no Log ao vivo</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages in the Live Log</source>
+      <translation>{count} mensagens de ponto de log no Log ao vivo</translation>
+    </message>
+    <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>Executar até o tempo ultrapassa o fim da execução ({end:g} {unit}); a execução terminará antes.</translation>
+    </message>
+    <message>
+      <source>Skipped to run {run}</source>
+      <translation>Pulou para a execução {run}</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>

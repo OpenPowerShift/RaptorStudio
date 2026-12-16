@@ -323,7 +323,7 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "this run is on several cores, which run trials in batches, so one "
         "trial can't be skipped — use Stop, or set Cores to 1"
         if s.run == "background" and s.bg_parallel else
-        "Jump goes to the next run of a stepped session (the model has no "
+        "Skip to Next Run goes to the next run of a stepped session (the model has no "
         "later run, or nothing is being stepped) or skips a run of a "
         "background batch"),
     "has_selection": lambda s: (

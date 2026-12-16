@@ -2481,8 +2481,8 @@
       <translation>比較できません：モデル間で容量分析の設定が異なります。</translation>
     </message>
     <message>
-      <source>Optional; defaults to the condition</source>
-      <translation>任意。既定では条件を使用</translation>
+      <source>Optional; empty shows the condition</source>
+      <translation>省略可。空の場合は条件を表示</translation>
     </message>
     <message>
       <source>Name:</source>
@@ -2557,8 +2557,8 @@
       <translation>ログメッセージ</translation>
     </message>
     <message>
-      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Tab fills in the grey example</source>
-      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例: {time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。Tab で灰色の例を入力します</translation>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Left empty, the grey example is used; Tab puts it in the box to edit</source>
+      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例: {time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。空のままなら灰色の例が使われます。Tab で例をボックスに入れて編集できます</translation>
     </message>
     <message>
       <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
@@ -3605,8 +3605,8 @@ End of each time instant: wait until everything that happens at the same simulat
       <translation>監視式</translation>
     </message>
     <message>
-      <source>e.g. time or block("&lt;name&gt;").state — Ctrl+Space for suggestions</source>
-      <translation>例: time または block("&lt;name&gt;").state — Ctrl+Space で候補</translation>
+      <source>e.g. time or block("&lt;name&gt;").state</source>
+      <translation>例: time または block("&lt;name&gt;").state</translation>
     </message>
     <message>
       <source>New watch expression</source>
@@ -3663,6 +3663,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>一致: このステップ実行セッションで条件が満たされた回数。
 一時停止: そのうち実行を停止した回数（ヒットポリシーで一部を飛ばせます）。
 ログポイントは 記録/一致 を表示します。</translation>
+    </message>
+    <message>
+      <source>A value to show at each pause: Ctrl+Space for suggestions, Enter adds it</source>
+      <translation>一時停止ごとに表示する値: Ctrl+Space で候補、Enter で追加</translation>
     </message>
     <message>
       <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
@@ -6005,8 +6009,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>F1 式ヘルプ  ·  Esc 閉じる</translation>
     </message>
     <message>
-      <source>e.g. entered(block("Pump_A"), "Repairing") — press ? for options, Ctrl+Space for suggestions</source>
-      <translation>例: entered(block("Pump_A"), "Repairing") — ? で候補、Ctrl+Space で補完</translation>
+      <source>e.g. entered(block("Pump_A"), Repairing) — press ? for options, Ctrl+Space for suggestions</source>
+      <translation>例: entered(block("Pump_A"), Repairing) — ? でオプション、Ctrl+Space で候補</translation>
     </message>
     <message>
       <source>Breakpoint expression</source>
@@ -6021,7 +6025,7 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>式の状態</translation>
     </message>
     <message>
-      <source>↓ then type to filter</source>
+      <source>Press ↓, then type to filter</source>
       <translation>↓ を押してから入力して絞り込み</translation>
     </message>
     <message>
@@ -6057,8 +6061,8 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>… ほか {count} 件（下線あり）</translation>
     </message>
     <message>
-      <source>Not valid yet</source>
-      <translation>まだ有効ではありません</translation>
+      <source>1 problem — hover the underline</source>
+      <translation>1 件の問題 — 下線にポインターを合わせてください</translation>
     </message>
     <message>
       <source>Format needs the expression to parse first — {error}</source>
@@ -8175,8 +8179,12 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>実行 {number} / {total}</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
-      <translation>ログポイントのメッセージを {count} 件追加 — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
+      <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>ログポイントのメッセージを 1 件追加しました — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>ログポイントのメッセージを {count} 件追加しました — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>
@@ -9663,8 +9671,8 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または一時停止まで続行</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
-      <translation>その他の進め方：次の変化まで、複数イベントをまとめて、または目標時刻まで実行</translation>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
+      <translation>その他の進め方: 次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
@@ -10425,6 +10433,10 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>ジャンプ失敗</translation>
     </message>
     <message>
+      <source>Paused — {names}</source>
+      <translation>一時停止 — {names}</translation>
+    </message>
+    <message>
       <source>Paused at t = {time:.3f} ({run})</source>
       <translation>t = {time:.3f} で一時停止（{run}）</translation>
     </message>
@@ -10435,14 +10447,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
       <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
-    </message>
-    <message>
-      <source>Jumped to the next run</source>
-      <translation>次の実行へジャンプしました</translation>
-    </message>
-    <message>
-      <source>Paused at breakpoint {name}</source>
-      <translation>ブレークポイント {name} で一時停止</translation>
     </message>
     <message>
       <source>Run to time</source>
@@ -10465,10 +10469,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>一時停止中 — 再開するには「続行」を選択</translation>
     </message>
     <message>
-      <source>{count} logpoint message(s) in the Live Log</source>
-      <translation>ライブログにログポイントのメッセージが {count} 件あります</translation>
-    </message>
-    <message>
       <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
       <translation>実行 {run} が終了 — 次の実行をステップ実行中（「完了」で残りを止めずに実行）</translation>
     </message>
@@ -10481,8 +10481,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>エントリ</translation>
     </message>
     <message>
+      <source>1 logpoint message in the Live Log</source>
+      <translation>ライブログにログポイントのメッセージが 1 件</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages in the Live Log</source>
+      <translation>ライブログにログポイントのメッセージが {count} 件</translation>
+    </message>
+    <message>
       <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
       <translation>指定時刻まで実行は実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
+    </message>
+    <message>
+      <source>Skipped to run {run}</source>
+      <translation>実行 {run} へスキップしました</translation>
     </message>
     <message>
       <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
