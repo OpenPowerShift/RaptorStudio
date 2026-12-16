@@ -503,7 +503,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._live_log_session_shown = False
         if changed and getattr(self, "_commands", None) is not None:
             self._refresh_commands(
-                only={"stepping", "jump_available", "live_session"})
+                only={"stepping", "jump_available", "live_session",
+                      "can_terminate", "continuing"})
 
     def _show_key_tips(self) -> None:
         """Alt: put a letter over the File button and every ribbon tab, and
@@ -837,6 +838,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                         or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
             stepping=getattr(self, "_step_session", None) is not None,
+            finishing=(getattr(self, "_step_finalize_state", None) or {}
+                       ).get("kind") == "finish",
             has_results=bool(getattr(self, "_results", None)
                              and self._results.has_results()),
             file_format=(Path(self._current_file).suffix.lower()
@@ -3351,6 +3354,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._sync_run_settings_lock()
         self._live_log_session_shown = False
         self._reset_right_docks()
+        # The stepped run's clock goes with it (a Finish shows its own).
+        self._step_status_text = ""
+        self._clear_run_eta()
         return True
 
     def _invalidate_step_session(self):

@@ -1010,7 +1010,7 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Jump",
+   "text": "Skip to Next Run",
    "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
   "_library_toggle_action": {
@@ -1745,11 +1745,11 @@
    "checkable": false,
    "checked": false,
    "context": 1,
-   "has_icon": false,
+   "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Continue all runs",
-   "tooltip": "Continue across every remaining trial until a breakpoint or the end of the last run.\n\nUnavailable: open or create a model first."
+   "text": "Continue Runs",
+   "tooltip": "Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run.\n\nUnavailable: open or create a model first."
   },
   "_step_continue_limits_action": {
    "checkable": false,
@@ -1771,7 +1771,7 @@
     "F8"
    ],
    "text": "Finish",
-   "tooltip": "Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
+   "tooltip": "Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_step_menu_action": {
    "checkable": false,
@@ -1804,6 +1804,16 @@
    ],
    "text": "Next Time",
    "tooltip": "Advance to the next DISTINCT simulation time (Shift+F6) \u2014 steps through every event at the current time in one click.\n\nUnavailable: open or create a model first."
+  },
+  "_step_pause_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Pause",
+   "tooltip": "Pause a running Continue after the current event; Continue resumes from there (Esc)\n\nUnavailable: Pause stops a Continue; nothing is continuing."
   },
   "_stop_run_action": {
    "checkable": false,
@@ -1875,7 +1885,7 @@
     "Shift+F5"
    ],
    "text": "Terminate",
-   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
+   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_theme_action": {
    "checkable": true,
@@ -2185,6 +2195,7 @@
    "_step_menu_action": true,
    "_step_multi_action": false,
    "_step_next_time_action": false,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": false,
    "_syscfg_action": false,
@@ -2377,6 +2388,7 @@
    "_step_menu_action": true,
    "_step_multi_action": true,
    "_step_next_time_action": true,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": true,
    "_syscfg_action": true,
@@ -2569,6 +2581,7 @@
    "_step_menu_action": true,
    "_step_multi_action": false,
    "_step_next_time_action": false,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": false,
    "_syscfg_action": false,
@@ -3093,7 +3106,7 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Jump"
+       "text": "Skip to Next Run"
       }
      ],
      "title": "Control"
@@ -3139,6 +3152,11 @@
       {
        "kind": "action",
        "large": true,
+       "text": "Continue Runs"
+      },
+      {
+       "kind": "action",
+       "large": true,
        "text": "Finish"
       },
       {
@@ -3154,7 +3172,7 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Stop"
+       "text": "Pause"
       },
       {
        "kind": "action",

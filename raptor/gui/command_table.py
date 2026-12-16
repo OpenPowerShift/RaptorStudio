@@ -915,14 +915,34 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Shift+F6",
         enabled_when="can_simulate"),
     CommandSpec(
+        id="sim.step_continue_all",
+        attr="_step_continue_all_action",
+        text="Continue Runs",
+        icon="continue_runs_icon:go",
+        tooltip=(
+            "Continue across this run and every later run until an enabled "
+            "breakpoint fires (or the last run ends). Continue stops at the "
+            "end of this run"),
+        handler="_on_step_continue_all",
+        enabled_when="can_continue_step"),
+    CommandSpec(
+        id="sim.step_pause",
+        attr="_step_pause_action",
+        text="Pause",
+        icon="step_pause_icon:text",
+        tooltip=("Pause a running Continue after the current event; "
+                 "Continue resumes from there (Esc)"),
+        handler="_stop_bg_run",
+        enabled_when="continuing"),
+    CommandSpec(
         id="sim.step_finish",
         attr="_step_finish_action",
         text="Finish",
         icon="finish_flag_icon:go",
         tooltip=("Finish the stepped run and every remaining run of the "
                  "batch at full speed, then show the results as after a "
-                 "normal run (F8). Next Time only moves on to the next "
-                 "event time"),
+                 "normal run (F8). Breakpoints and logpoints are off from "
+                 "here on: nothing stops the runs again"),
         handler="_on_step_finish",
         shortcut="F8",
         enabled_when="stepping"),
@@ -943,10 +963,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="terminate_icon:stop",
         tooltip=(
             "Early Terminate: finalize the stepped run at the "
-            "CURRENT sim time — partial results are kept (Shift+F5)"),
+            "CURRENT sim time — partial results are kept (Shift+F5). "
+            "During Continue it pauses first; during Finish it keeps the "
+            "runs already done"),
         handler="_on_step_terminate",
         shortcut="Shift+F5",
-        enabled_when="stepping"),
+        enabled_when="can_terminate"),
     CommandSpec(
         id="sim.restart_step",
         attr="_restart_step_action",
@@ -1109,7 +1131,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(
         id="sim.jump",
         attr="_jump_action",
-        text="Jump",
+        text="Skip to Next Run",
         icon="_skip_end:text",
         tooltip=("While stepping: let this run finish and stop at the next run's first change. "
                  "In a background batch: abandon the current run and start the next one"),
@@ -1854,9 +1876,10 @@ LAYOUT: tuple[Page, ...] = (
     _p("Debug", "_debug_page_index",
        Group("Step", (Btn("sim.step", True), Btn("sim.step_continue", True),
                       Btn("sim.step_next_time", True),
+                      Btn("sim.step_continue_all", True),
                       Btn("sim.step_finish", True),
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
-                      Btn("sim.stop_run"), Btn("sim.terminate"),
+                      Btn("sim.step_pause"), Btn("sim.terminate"),
                       Btn("view.focus_event")),
              priority=4),
        # Where a debug session starts: a large button of its own, not a

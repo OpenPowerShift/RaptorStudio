@@ -1249,13 +1249,8 @@ class BreakpointMixin(_Base):
         spec = next((s for s in self._breakpoints_specs if s.id == bid), None)
         if spec is None:
             return
-        from raptor.gui.ui.dialogs import question_box
-        if not question_box(
-                self, "Delete breakpoint",
-                tr("Delete the breakpoint “{name}”? You can undo this "
-                   "with Undo.").format(name=name_label(spec)),
-                yes_text="Delete", no_text="Cancel"):
-            return
+        # No question: one rule comes back with Undo (the status bar says
+        # so). Delete All, which loses every rule at once, still asks.
         before = self._breakpoint_snapshot()
         self._breakpoints_specs = [
             s for s in self._breakpoints_specs if s.id != bid]
@@ -1263,8 +1258,8 @@ class BreakpointMixin(_Base):
         after = self._breakpoint_snapshot()
         self._commit_breakpoint_change(before, after, "Delete breakpoint")
         self._statusbar.showMessage(
-            tr("Breakpoint deleted: {name}").format(name=name_label(spec)),
-            5000)
+            tr("Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back"
+               ).format(name=name_label(spec)), 6000)
 
     def _on_breakpoints_delete_all(self) -> None:
         """Remove every breakpoint/groups as one undoable command."""

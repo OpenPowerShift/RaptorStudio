@@ -256,6 +256,13 @@ class ListExpr(Node):
 
 
 _COMP_OPS = ("==", "!=", "<", "<=", ">", ">=")
+#: Joins the states of a state list in a stored ``state_token``.
+STATE_SEPARATOR = "|"
+
+
+def state_tokens(token: str) -> list[str]:
+    """The states one stored ``state_token`` stands for."""
+    return [t for t in str(token or "").split(STATE_SEPARATOR) if t]
 _TWO_CHAR = ("==", "!=", "<=", ">=")
 _SINGLE = set("+-*/(),.[]<>")
 _KEYWORDS = {"and", "or", "not"}
@@ -806,8 +813,7 @@ class _Compiler:
             if t.base != "ref" or t.kind not in STATE_KINDS:
                 raise self.err(f"{name}() expects an element reference",
                                args[0])
-            args[1] = self._bare_state_literal(args[1])
-            token = self._check_state_literal(args[1], t.kind)
+            token = self._check_state_arg(args, 1, t.kind)
             node.state_kind = t.kind
             node.state_token = token
             node.value_type = ValueType("bool")
@@ -824,8 +830,7 @@ class _Compiler:
                         args[0])
                 raise self.err(
                     f"{name}() expects a list of element references", args[0])
-            args[1] = self._bare_state_literal(args[1])
-            token = self._check_state_literal(args[1], t.kind)
+            token = self._check_state_arg(args, 1, t.kind)
             node.state_kind = t.kind
             node.state_token = token
             node.value_type = ValueType("bool")
@@ -833,6 +838,26 @@ class _Compiler:
         if name in CONTEXTS:
             raise self.err(f"{name} is a value, not a function", node)
         raise self.err(f"unknown function {name!r}", node)
+
+    def _check_state_arg(self, args: list[Node], i: int,
+                         kind: ElementKind) -> str:
+        """A state argument: one state, or a list of them --
+        ``entered(block("Pump_A"), [Repairing, RepHold])`` is true when
+        it entered either. Several states are stored joined by "|"."""
+        node = args[i]
+        if isinstance(node, ListExpr):
+            if not node.items:
+                raise self.err("a state list needs at least one state", node)
+            tokens: list[str] = []
+            for j, item in enumerate(node.items):
+                item = node.items[j] = self._bare_state_literal(item)
+                token = self._check_state_literal(item, kind)
+                if token not in tokens:
+                    tokens.append(token)
+            node.value_type = ValueType("list")
+            return STATE_SEPARATOR.join(tokens)
+        args[i] = self._bare_state_literal(node)
+        return self._check_state_literal(args[i], kind)
 
     @staticmethod
     def _bare_state_literal(node: Node) -> Node:
@@ -1458,7 +1483,24 @@ def _compile_hint(text: str, raw_ast: Any, live: dict, keys: list[str],
     return compiled
 
 
+def state_literal(token: str) -> str:
+    """A state as generated expressions write it: bare (``Repairing``),
+    which the language accepts wherever a state is expected, and quoted
+    only when it is not a plain word or would read as another name."""
+    import json
+    text = str(token)
+    reserved = ({n.casefold() for n in CONTEXTS}
+                | {n.casefold() for n in FUNCTIONS}
+                | _KEYWORDS | {"true", "false"})
+    if text.isidentifier() and text.casefold() not in reserved:
+        return text
+    return json.dumps(text)
+
+
 def _format_literal(node: Literal) -> str:
+    if node.lit_type == "str" and (node.state_kind is not None
+                                   or node.state_family):
+        return state_literal(str(node.value))
     if node.lit_type == "bool":
         return "True" if node.value else "False"
     if node.lit_type in ("int", "float"):
@@ -1633,25 +1675,30 @@ def _eval(node: Node, ctx: Any) -> Any:  # noqa: C901, PLR0912, PLR0915
             return bool(ctx.changed(ref))
         if node.name == "left":
             ref = _eval(node.args[0], ctx)
-            return bool(ctx.left(ref, node.state_kind, node.state_token))
+            return any(bool(ctx.left(ref, node.state_kind, t))
+                       for t in state_tokens(node.state_token))
         if node.name == "entered":
             ref = _eval(node.args[0], ctx)
-            return bool(ctx.entered(ref, node.state_kind, node.state_token))
+            return any(bool(ctx.entered(ref, node.state_kind, t))
+                       for t in state_tokens(node.state_token))
         if node.name == "changed_any":
             items = _eval(node.args[0], ctx)
             return any(bool(ctx.changed(r)) for r in items)
         if node.name in ("entered_any", "any_in", "all_in"):
             items = _eval(node.args[0], ctx)
             kind = node.state_kind
-            token = node.state_token
+            tokens = state_tokens(node.state_token)
             if node.name == "entered_any":
-                return any(bool(ctx.entered(r, kind, token)) for r in items)
+                return any(bool(ctx.entered(r, kind, t))
+                           for r in items for t in tokens)
             assert kind is not None
+
+            def in_any(r) -> bool:
+                state = ctx.element_state(r)
+                return any(state_matches(kind, state, t) for t in tokens)
             if node.name == "any_in":
-                return any(state_matches(kind, ctx.element_state(r), token)
-                           for r in items)
-            return all(state_matches(kind, ctx.element_state(r), token)
-                       for r in items)
+                return any(in_any(r) for r in items)
+            return all(in_any(r) for r in items)
         raise ExpressionError(f"unknown function {node.name!r}",
                               node.pos, node.end)
     if isinstance(node, Unary):

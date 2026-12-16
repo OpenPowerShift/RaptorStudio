@@ -9,7 +9,7 @@ import time
 
 
 from raptor.gui.ui import msgbox
-from PySide6.QtCore import (Qt)
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
 )
@@ -114,6 +114,12 @@ class StepMixin(_Base):
         _debug_page_index: int
         _breakpoints_active: bool
         _breakpoint_runtime: dict
+        _step_status_text: str
+        def _on_step_terminate(self) -> None: ...
+        def _show_run_clock(self, mode: str, current: int, total: int, *,
+                            done: int | None = ..., complete: bool = ...,
+                            t: float | None = ..., eta: str | None = ...,
+                            eta_short: str | None = ...) -> None: ...
         def _debug_index(self, refresh: bool = ...) -> Any: ...
         def _units_info(self) -> tuple[str, Any, float]: ...
         def _breakpoint_plan(self) -> BreakpointPlan: ...
@@ -141,7 +147,7 @@ class StepMixin(_Base):
         _live_sim_action: PySide6.QtGui.QAction
         def _leave_fev(self) -> None: ...
         def _on_fev_log_close(self) -> None: ...
-        def _begin_step_finish(self) -> None: ...
+        def _begin_step_finish(self, *, announce: bool = ...) -> None: ...
         def _prepare_run_model(self, copy: bool = ...) -> Any: ...
         def _present_run_results(self, event_logs: Any, eor_lines: Any, final_lines: Any, report_data: Any, ao_lines: list[str] | None = ..., cap_lines: list[str] | None = ..., manifest: Any = ...) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
@@ -228,8 +234,9 @@ class StepMixin(_Base):
         """Show the hit in the dock and name it in the status bar."""
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
-            panel.show_stop(self._breakpoint_message(hits, session),
-                            matched_ids={hit.id for hit in hits})
+            # No sentence: the rule that fired is highlighted in the table,
+            # and the status bar names it.
+            panel.show_stop("", matched_ids={hit.id for hit in hits})
         self._sync_breakpoints_panel()
         if panel is not None:
             panel.reveal_paused()
@@ -238,14 +245,41 @@ class StepMixin(_Base):
     def _name_breakpoint_in_status(self, hits) -> None:
         """Prefix the step's status text with the breakpoint that fired,
         so the reason for the stop is visible without the dock."""
-        statusbar = getattr(self, "_statusbar", None)
-        if statusbar is None or not hits:
+        if getattr(self, "_statusbar", None) is None or not hits:
             return
-        names = ", ".join(str(hit.name) for hit in hits)
-        current = statusbar.currentMessage()
-        statusbar.showMessage(
-            tr("Breakpoint: {name}").format(name=names)
+        names = ", ".join(self._hit_label_with_name(hit) for hit in hits)
+        current = getattr(self, "_step_status_text", "")
+        self._step_status(
+            getattr(self, "_step_session", None),
+            tr("Paused at breakpoint {name}").format(name=names)
             + (f" · {current}" if current else ""))
+
+    def _step_status(self, session, text: str) -> None:
+        """The stepped session's status line.
+
+        The run clock (run N of M, simulated time) stays up, as in an
+        ordinary run, and *text* -- what the debugger did -- is its mode
+        field. A debug message used to replace the whole line, hiding
+        where the run stood."""
+        self._step_status_text = text
+        show = getattr(self, "_show_run_clock", None)
+        if session is None or show is None \
+                or getattr(self, "_run_clock", None) is None:
+            self._statusbar.showMessage(text)
+            return
+        show(text, int(getattr(session, "run_index", 0)) + 1,
+             max(1, int(getattr(session, "num_runs", 1) or 1)),
+             t=float(getattr(session, "time", 0.0)), eta="", eta_short="")
+
+    def step_status_text(self) -> str:
+        """The status line as the user reads it (tests, accessibility):
+        a transient message when one shows, else the run clock."""
+        current = self._statusbar.currentMessage()
+        if current:
+            return current
+        clock = getattr(self, "_run_clock", None)
+        return clock.text() if clock is not None and clock.isVisible() \
+            else ""
 
     def _group_for_hit(self, hit):
         return next(
@@ -486,10 +520,10 @@ class StepMixin(_Base):
             [lg for lg, _ in getattr(session, "completed", [])],
             session.logs, getattr(session, "num_runs", 1), session.time)
         logs = session.logs
-        self._statusbar.showMessage(
-            f"Stepping{self._step_scope_suffix()} — t = {session.time:.3f} "
-            f"({len(logs)} event-log lines)"
-            f"{self._phase_status_suffix(session)}")
+        self._step_status(
+            session,
+            f"Stepping{self._step_scope_suffix()} · {len(logs)} event-log "
+            f"lines{self._phase_status_suffix(session)}")
         # Live progress in the Live Log dock/tab title -- the tabified
         # label doubles as the tab text. The Live Log dock uses the plain
         # Qt titlebar, which re-reads windowTitle() on show, so there is
@@ -555,7 +589,7 @@ class StepMixin(_Base):
         if described is not None:
             focus_index, parts = described
             kind, name, status = parts[1], parts[2], parts[3]
-            message = f"{kind} {name} → {status}  (t = {parts[0]})"
+            message = f"{kind} {name} → {status}"
             # Best effort at centring the canvas: a hierarchy target (or a
             # trigger) simply has no item on the level shown -- do not
             # navigate to find it.
@@ -565,8 +599,7 @@ class StepMixin(_Base):
             for b in session.blocks:
                 if prev_statuses.get(b.id) != b.op_status:
                     message = (f"{b.name} → "
-                               f"{getattr(b.op_status, 'value', b.op_status)}"
-                               f"  (t = {session.time:.3f})")
+                               f"{getattr(b.op_status, 'value', b.op_status)}")
                     target_item = v._block_items.get(b.id)
                     focus_index = None
                     break
@@ -582,9 +615,8 @@ class StepMixin(_Base):
                 v.centerOn(target_item)
             if focus_index is not None:
                 self._live_log_panel.focus_event(focus_index)
-        shown = (message or f"Step — t = {session.time:.3f}") \
-            + self._phase_status_suffix(session)
-        self._statusbar.showMessage(shown)
+        shown = (message or tr("Step")) + self._phase_status_suffix(session)
+        self._step_status(session, shown)
         return message
 
     def _phase_status_suffix(self, session) -> str:
@@ -806,15 +838,12 @@ class StepMixin(_Base):
                 session, prev_statuses, prev_lines)
             if outcome == "budget" and len(session.logs) == prev_lines:
                 if until_time_changes:
-                    message = tr("Next Time — t = {time:.3f}").format(
-                        time=session.time)
+                    message = tr("Next Time")
                 elif target_time is not None:
-                    message = tr("Run to time — t = {time:.3f}").format(
-                        time=session.time)
+                    message = tr("Run to time")
                 else:
-                    message = tr("Multi — t = {time:.3f}").format(
-                        time=session.time)
-                self._statusbar.showMessage(message)
+                    message = tr("Multi")
+                self._step_status(session, message)
         if fired:
             # After the description: said before it, the narration of the
             # last change overwrote it and the stop looked unexplained.
@@ -887,9 +916,7 @@ class StepMixin(_Base):
         if hasattr(self, "_breakpoints_panel"):
             self._breakpoints_panel.clear_stop()
         self._sync_breakpoints_panel()
-        self._statusbar.showMessage(
-            tr("Debug run — run {run} of {runs} (select Pause to pause)"
-               ).format(run=session.run_index + 1, runs=session.num_runs))
+        self._step_status(session, tr("Continuing — select Pause to pause"))
         outside = []
         check_scope = getattr(self, "_breakpoints_outside_scope", None)
         if check_scope is not None:
@@ -1043,8 +1070,32 @@ class StepMixin(_Base):
             self._step_continue_timer.stop()
             return
         if not state["done"]:
+            # Where the run stands, as a background run shows it: the run
+            # and time move on while Continue runs (Continue Runs crosses
+            # runs, which the start message alone never showed).
+            session = state.get("session")
+            key = (getattr(session, "run_index", 0), state.get("t"))
+            if session is not None and key != state.get("clock_key"):
+                state["clock_key"] = key
+                show = getattr(self, "_show_run_clock", None)
+                if show is not None and not state["stop_ev"].is_set():
+                    show(getattr(self, "_step_status_text", ""),
+                         int(key[0]) + 1,
+                         max(1, int(getattr(session, "num_runs", 1) or 1)),
+                         t=float(state.get("t") or 0.0), eta="",
+                         eta_short="")
+                total = max(1, int(getattr(session, "num_runs", 1) or 1))
+                if state.get("cross_runs") and total > 1:
+                    pct = 100 * int(key[0]) // total
+                    self._run_progress.setValue(pct)
+                    self._run_progress.setVisible(True)
+                    self._run_progress_label.setText(f"{pct}%")
+                    self._run_progress_label.setVisible(True)
             return
         self._step_continue_timer.stop()
+        if state.get("cross_runs"):
+            self._run_progress.setVisible(False)
+            self._run_progress_label.setVisible(False)
         self._step_continue_thread = None
         self._step_continue_state = None
         self._step_continue_presenting = True
@@ -1097,11 +1148,8 @@ class StepMixin(_Base):
                             sticky=True)
                     if session.has_next_run:
                         self._step_continue_at_run_end = True
-                    self._statusbar.showMessage(
-                        tr("Breakpoints off — ran to the end of run {run} "
-                           "of {runs}").format(
-                               run=session.run_index + 1,
-                               runs=session.num_runs), 6000)
+                    self._step_status(session, tr(
+                        "Breakpoints off — ran to the end of the run"))
                     self._refresh_commands()
                     if not session.has_next_run:
                         self._end_of_stepped_run(session, pump=False)
@@ -1115,10 +1163,8 @@ class StepMixin(_Base):
                                    run=session.run_index + 1,
                                    next=session.run_index + 2))
                     self._step_continue_at_run_end = True
-                    self._statusbar.showMessage(
-                        tr("Stopped at the end of run {run} of {runs}").format(
-                            run=session.run_index + 1, runs=session.num_runs),
-                        6000)
+                    self._step_status(
+                        session, tr("Stopped at the end of the run"))
                     self._refresh_commands()
                     return
                 if session.has_next_run:
@@ -1130,10 +1176,8 @@ class StepMixin(_Base):
                                    run=session.run_index + 1,
                                    next=session.run_index + 2))
                     self._step_continue_at_run_end = True
-                    self._statusbar.showMessage(
-                        tr("Stopped at the end of run {run} of {runs}").format(
-                            run=session.run_index + 1, runs=session.num_runs),
-                        6000)
+                    self._step_status(
+                        session, tr("Stopped at the end of the run"))
                     self._refresh_commands()
                     return
                 if panel is not None:
@@ -1154,8 +1198,7 @@ class StepMixin(_Base):
                 self._show_breakpoints_dock(focus=False)
                 if panel is not None:
                     panel.show_stop(
-                        self._breakpoint_message(result.hits, session),
-                        matched_ids={hit.id for hit in result.hits})
+                        "", matched_ids={hit.id for hit in result.hits})
                     panel.reveal_paused()
                 self._name_breakpoint_in_status(result.hits)
             elif result.reason == "cancelled":
@@ -1164,8 +1207,8 @@ class StepMixin(_Base):
                     panel.show_stop(
                         tr("Paused — t = {time:.3f}. Select Continue to "
                            "resume.").format(time=session.time))
-                self._statusbar.showMessage(
-                    tr("Debug run paused — select Continue to resume"), 6000)
+                self._step_status(
+                    session, tr("Paused — select Continue to resume"))
             elif result.reason == "entry_limit":
                 self._show_breakpoints_dock(focus=False)
                 if panel is not None:
@@ -1173,11 +1216,9 @@ class StepMixin(_Base):
                         tr("Stopped at entry limit — t = {time:.3f}").format(
                             time=session.time))
                 unit = tr("entry") if result.entries == 1 else tr("entries")
-                self._statusbar.showMessage(
-                    tr("Continue stopped after {count} scheduler {unit} "
-                       "at t = {time:.3f}").format(
-                           count=result.entries, unit=unit,
-                           time=session.time))
+                self._step_status(session, tr(
+                    "Continue stopped after {count} scheduler {unit}"
+                ).format(count=result.entries, unit=unit))
             elif result.reason == "time_limit":
                 self._show_breakpoints_dock(focus=False)
                 requested = state.get("max_time")
@@ -1193,24 +1234,29 @@ class StepMixin(_Base):
                             tr("Stopped at time limit — t = {time:.3f}").format(
                                 time=session.time))
                 if requested is not None:
-                    self._statusbar.showMessage(
-                        f"Continue stopped at time limit "
-                        f"({float(requested):g} requested) at t = "
-                        f"{session.time:.3f}")
+                    self._step_status(session, tr(
+                        "Continue stopped at the time limit ({target:g} "
+                        "requested)").format(target=float(requested)))
                 else:
-                    self._statusbar.showMessage(
-                        f"Continue stopped at time limit t = {session.time:.3f}")
+                    self._step_status(
+                        session, tr("Continue stopped at the time limit"))
             else:
                 if panel is not None:
                     panel.clear_stop()
         finally:
             self._step_continue_presenting = False
+            if state.get("then_terminate") and not state.get("discard") \
+                    and self._step_session is not None:
+                # Terminate was pressed while Continue ran: the run has
+                # paused, so terminate it now (after this presentation).
+                QTimer.singleShot(0, self._on_step_terminate)
             if logged:
                 # Logpoints write to the Live Log only: say they did.
-                current = self._statusbar.currentMessage()
+                current = getattr(self, "_step_status_text", "")
                 note = tr("{count} logpoint message(s) in the Live Log"
                           ).format(count=logged)
-                self._statusbar.showMessage(
+                self._step_status(
+                    getattr(self, "_step_session", None),
                     f"{current} · {note}" if current else note)
                 live = getattr(self, "_live_log_panel", None)
                 if live is not None and hasattr(live, "offer_logpoint_filter"):
@@ -1311,10 +1357,6 @@ class StepMixin(_Base):
         if initial:
             self._refresh_live_step_view(session, pump=pump)
             self._show_breakpoint_stop(initial, session)
-            self._statusbar.showMessage(
-                tr("Debug run — run {run} of {runs} (select Continue to "
-                   "resume)").format(run=session.run_index + 1,
-                                     runs=session.num_runs), 6000)
             self._refresh_commands()
             return
         # Snapshot AFTER the jump: it replaces the driver's log list, so
@@ -1341,11 +1383,10 @@ class StepMixin(_Base):
             self._refresh_commands()
             return
         description = self._describe_and_focus_step(session, prev, prev_lines)
-        self._statusbar.showMessage(
-            f"Run {session.run_index} finished — now stepping run "
-            f"{session.run_index + 1} of {session.num_runs} "
-            f"(Finish runs the rest without stopping)"
-            + (f" — {description}" if description else ""), 8000)
+        self._step_status(session, tr(
+            "Run {run} finished — now stepping the next run (Finish runs "
+            "the rest without stopping)").format(run=session.run_index)
+            + (f" · {description}" if description else ""))
         self._refresh_commands()
 
     def _on_step_jump(self):
@@ -1377,11 +1418,6 @@ class StepMixin(_Base):
                 if initial:
                     self._refresh_live_step_view(session)
                     self._show_breakpoint_stop(initial, session)
-                    self._statusbar.showMessage(
-                        tr("Debug run — run {run} of {runs} (select Continue "
-                           "to resume)").format(
-                               run=session.run_index + 1,
-                               runs=session.num_runs), 6000)
                     self._refresh_commands()
                     return
                 prev = {b.id: b.op_status for b in session.blocks}
@@ -1407,16 +1443,11 @@ class StepMixin(_Base):
                 session, prev, prev_lines)
             if landing_hits:
                 self._show_breakpoint_stop(landing_hits, session)
-                self._statusbar.showMessage(
-                    f"Jump — run {session.run_index + 1} of {session.num_runs}, "
-                    f"t = {session.time:.3f}"
-                    + (f" — {description}" if description else ""))
                 self._refresh_commands()
                 return
-            self._statusbar.showMessage(
-                f"Jump — run {session.run_index + 1} of {session.num_runs}, "
-                f"t = {session.time:.3f}"
-                + (f" — {description}" if description else ""))
+            self._step_status(
+                session, tr("Jumped to the next run")
+                + (f" · {description}" if description else ""))
             self._sync_breakpoints_panel()
             self._refresh_commands()
         except Exception:

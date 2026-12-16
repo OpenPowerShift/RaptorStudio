@@ -5,6 +5,7 @@ from __future__ import annotations
 
 
 from raptor.gui.ui import msgbox
+from raptor.gui import i18n
 from raptor.gui.plural import plural
 import threading
 import time
@@ -230,9 +231,24 @@ class StepTerminateMixin(_Base):
         finished result on its own thread. See
         `_step_finalize_poll_tick`. No hierarchy level is entered or left.
         """
-        if self._step_session is None or self._step_finalize_state is not None \
-                or self._step_continue_state is not None \
-                or self._step_continue_presenting:
+        finalize = self._step_finalize_state
+        if finalize is not None:
+            # Terminate during Finish: end the Finish after the event in
+            # hand; the runs already done are presented.
+            if finalize.get("kind") == "finish":
+                self._stop_step_finalize()
+            return
+        continuing = self._step_continue_state
+        if continuing is not None:
+            # Terminate during Continue: pause it, then terminate where it
+            # paused (the worker owns the session until then).
+            if not continuing.get("discard"):
+                continuing["then_terminate"] = True
+                continuing["stop_ev"].set()
+                self._statusbar.showMessage(
+                    i18n.tr("Terminating after the current event…"), 6000)
+            return
+        if self._step_session is None or self._step_continue_presenting:
             return
         session = self._step_session
         self._reset_live_log()
@@ -271,9 +287,9 @@ class StepTerminateMixin(_Base):
         `_begin_step_finish` directly once the last run has ended."""
         if self._step_continue_presenting:
             return
-        self._begin_step_finish()
+        self._begin_step_finish(announce=True)
 
-    def _begin_step_finish(self):
+    def _begin_step_finish(self, *, announce: bool = False):
         """Complete the stepped run (remaining events + closing passes) and
         every later run, then present results exactly like a normal batch.
 
@@ -297,6 +313,14 @@ class StepTerminateMixin(_Base):
                       "progress": (first_run, session.num_runs),
                       "first_run": first_run, "stopped": False})
         self._start_run_eta()
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None and announce:
+            # Finish is not another Continue: say so where the rules are,
+            # or a user waits for a breakpoint that can no longer fire.
+            panel.show_stop(
+                i18n.tr("Finishing: the remaining runs go to the end at full "
+                        "speed. Breakpoints and logpoints are off until the "
+                        "next debug run."), sticky=True)
         self._run_progress.setValue(100 * first_run // max(session.num_runs, 1))
         self._run_progress.setVisible(True)
         self._run_progress_label.setText(f"{self._run_progress.value()}%")
@@ -345,7 +369,8 @@ class StepTerminateMixin(_Base):
         if state.get("stop_ev") is not None and state["stop_ev"].is_set():
             return          # "Stop requested" stays up until it lands
         self._show_run_clock(
-            "Finishing", min(done + 1, total), total,
+            i18n.tr("Finishing · breakpoints off"), min(done + 1, total),
+            total,
             t=float(state.get("t") or 0.0),
             eta=self._run_eta_text(done - first, total - first),
             eta_short=self._run_eta_short(done - first, total - first))

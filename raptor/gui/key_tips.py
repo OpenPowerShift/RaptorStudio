@@ -63,7 +63,8 @@ KEY_TIPS: dict[str, dict[str, str]] = {
     "Debug": {
         "sim.step": "S", "sim.step_continue": "C",
         "sim.step_next_time": "N", "sim.step_finish": "F",
-        "sim.restart_step": "R", "sim.stop_run": "O",
+        "sim.restart_step": "R", "sim.step_pause": "Z",
+        "sim.step_continue_all": "W",
         "sim.terminate": "T",
         "view.focus_event": "E", "view.breakpoints_toggle": "K",
         "analyse.fev_view": "V",

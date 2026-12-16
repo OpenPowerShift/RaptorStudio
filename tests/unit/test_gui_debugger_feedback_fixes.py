@@ -409,7 +409,7 @@ def test_panel_highlight_headers_selection_delete_all_and_undo(
     qapp.processEvents()
     assert [s.id for s in win._breakpoints_specs] == [two.id]
     assert "Delete breakpoint" in win._undo_stack.undoText()
-    assert "cannot be undone" not in messages[-1].lower()
+    assert not messages, "deleting one undoable rule does not ask"
     win._undo_stack.undo()
     qapp.processEvents()
     assert {s.id for s in win._breakpoints_specs} == {one.id, two.id}

@@ -22,6 +22,7 @@ from raptor.core.debug.breakpoints import (
 )
 from raptor.core.debug.expr import (
     ExpressionError, compile_expression, evaluate_expression, format_error,
+    state_literal,
 )
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
@@ -1749,7 +1750,6 @@ class BreakpointDialog(QDialog):
                                   old_states, delta: int) -> None:
         """After a property swap, choose a compatible default literal when
         the old state literal no longer type-checks (colour -> mission etc)."""
-        import json
         last = suffix.rsplit(".", 1)[-1]
         root = token.attr_root
         if last == "mission":
@@ -1775,7 +1775,7 @@ class BreakpointDialog(QDialog):
             cur = self.expr_edit.textCursor()
             cur.setPosition(start)
             cur.setPosition(end, cur.MoveMode.KeepAnchor)
-            cur.insertText(json.dumps(replacement))
+            cur.insertText(state_literal(replacement))
             self.expr_edit.setTextCursor(cur)
             self.expr_edit.validate()
             if self.expr_edit.compiled is not None:
@@ -2231,32 +2231,29 @@ class BreakpointDialog(QDialog):
                              if s not in ("Repairing", "RepHold")]
             else:
                 canon = []
+            # One state is written bare (Repairing); several as one list
+            # ([Repairing, RepHold]) rather than a chain of ors.
+            states_arg = (state_literal(canon[0]) if len(canon) == 1 else
+                          "[" + ", ".join(state_literal(s)
+                                          for s in canon) + "]")
             if mode is BreakpointMode.ENTERS:
-                return " or ".join(f"entered({calls[0]}, {json.dumps(s)})"
-                                   for s in canon), ""
+                return f"entered({calls[0]}, {states_arg})", ""
             if mode is BreakpointMode.ANY_CHANGES:
                 if len(calls) == 1:
                     return f"changed({calls[0]})", ""
                 return f"changed_any([{', '.join(calls)}])", ""
             if mode is BreakpointMode.ANY_ENTERS:
-                return " or ".join(
-                    f"entered_any([{', '.join(calls)}], {json.dumps(s)})"
-                    for s in canon), ""
+                return (f"entered_any([{', '.join(calls)}], {states_arg})",
+                        "")
             if mode is BreakpointMode.ANY_STATE:
-                return " or ".join(
-                    f"any_in([{', '.join(calls)}], {json.dumps(s)})"
-                    for s in canon), ""
+                return f"any_in([{', '.join(calls)}], {states_arg})", ""
             # ALL_STATE: every target is in any of the selected states.
-            per_ref = []
-            for call in calls:
-                per_ref.append("(" + " or ".join(
-                    f"{call}.state == {json.dumps(s)}" for s in canon) + ")")
-            return " and ".join(per_ref), ""
+            return f"all_in([{', '.join(calls)}], {states_arg})", ""
         if self._index is None:
             return self._simple_error("Simple presets need a model")
         if preset == "system_colour":
             token = str(self.system_colour_combo.currentData() or "Red")
-            return f"system.color == {json.dumps(token)}", ""
+            return f"system.color == {state_literal(token)}", ""
         if preset == "time":
             from raptor.core.units_conv import display_to_native
             value = float(self.time_spin.value())
@@ -2306,7 +2303,7 @@ class BreakpointDialog(QDialog):
                 return self._simple_error("choose a hierarchy")
             token = self.hier_active_state_combo.currentData() or "Active"
             return (f"{ref_call(ref, self._index)}.active == "
-                    f"{json.dumps(token)}", "")
+                    f"{state_literal(token)}", "")
         if preset == "capacity_lost":
             if not self._capacity:
                 return self._simple_error(
@@ -2400,21 +2397,30 @@ class BreakpointDialog(QDialog):
                     self.mode_combo.findData(BreakpointMode.ANY_CHANGES))
                 self._last_simple_expression = text
                 return True
-        m = re.fullmatch(r"entered\((.+), \"([^\"]+)\"\)", text)
+        # entered(ref, State), entered(ref, "State") or
+        # entered(ref, [State, ...]): one state or a list of them.
+        m = re.fullmatch(
+            r'entered\((.+), (\[[^\]]*\]|"[^"]+"|[A-Za-z_]\w*)\)', text)
         if m:
             ref = self._parse_call_ref(m.group(1))
             if ref is not None:
+                raw = m.group(2)
+                names = ([p.strip().strip('"') for p in raw[1:-1].split(",")]
+                         if raw.startswith("[") else [raw.strip('"')])
+                try:
+                    canon = tuple(canonical_state(ref.kind, n)
+                                  for n in names if n)
+                except ValueError:
+                    return False
+                if not canon:
+                    return False
                 self.preset_combo.setCurrentIndex(
                     self.preset_combo.findData("element"))
                 self._set_simple_element_refs([ref])
                 self.mode_combo.setCurrentIndex(
                     self.mode_combo.findData(BreakpointMode.ENTERS))
-                try:
-                    canon = canonical_state(ref.kind, m.group(2))
-                except ValueError:
-                    return False
                 self._refresh_states()
-                self.select_states((canon,))
+                self.select_states(canon)
                 self._last_simple_expression = text
                 return True
         return False

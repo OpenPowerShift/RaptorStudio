@@ -389,7 +389,8 @@ class ExpressionBuilderPane(QWidget):
         token = self.combo_value.currentData()
         if token is None:
             token = self.combo_value.currentText()
-        return json.dumps(str(token))
+        from raptor.core.debug.expr import state_literal
+        return state_literal(str(token))
 
     def _emit_field(self) -> None:
         expr = self._field_expr()

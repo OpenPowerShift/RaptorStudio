@@ -202,7 +202,7 @@ def test_tab_accepts_popup_and_reversed_literal_becomes_valid(win, qapp):
     d._exec_menu = pick_mission
     d._edit_token(prop)
     d._exec_menu = orig
-    assert ed.toPlainText() == '"Mission" == system.mission'
+    assert ed.toPlainText() == 'Mission == system.mission'
     assert ed.compiled is not None
     d.close()
 

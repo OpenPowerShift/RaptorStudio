@@ -237,8 +237,8 @@ def test_any_group_stop_note_names_the_member(qapp):
         w._persist_breakpoints(dirty=False)
         w._on_step_continue()
         _settle(w)
-        note = w._breakpoints_panel.stop_note.text()
-        assert "A generator down (Gen " in note
+        assert w._breakpoints_panel.stop_note.text() == ""
+        assert "A generator down (Gen " in w.step_status_text()
     finally:
         _close(w)
 

@@ -362,7 +362,7 @@ def test_builder_every_subject_values_and_signals(qapp, idx, phased_idx):
     p._type = "state"
     p.combo_value.clear()
     p.combo_value.addItem("Running")
-    assert p._value_literal() == '"Running"'
+    assert p._value_literal() == 'Running'
     # Empty/unknown state and no-target conditions.
     p.combo_value.clear()
     p._value_literal()

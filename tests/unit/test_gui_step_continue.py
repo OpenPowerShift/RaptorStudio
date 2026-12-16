@@ -116,8 +116,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     assert win._step_continue_action.isEnabled()
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused at breakpoint" in win.step_status_text()
     assert win._step_session is not None, "Continue discarded the session"
     assert win._step_session.time > 0
     assert win._step_continue_action.isEnabled(), \
@@ -127,8 +126,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     first = win._step_session.time
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused at breakpoint" in win.step_status_text()
     assert win._step_session.time > first
 
 
@@ -176,7 +174,7 @@ def test_stop_pauses_continue_and_keeps_the_session(win, qapp, monkeypatch):
     assert win._step_continue_state is not None
     win._stop_run_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Debug run paused" in win._statusbar.currentMessage()
+    assert "Paused — select Continue" in win.step_status_text()
     assert win._step_session is not None
     assert win._step_continue_action.isEnabled()
 
@@ -232,13 +230,13 @@ def test_a_silent_wake_still_evaluates_breakpoints():
     assert hits and hits[0].paused == 1
 
 
-def test_running_status_only_says_this_is_a_debug_run(win, qapp, monkeypatch):
+def test_running_status_keeps_the_run_clock_and_says_continuing(win, qapp, monkeypatch):
     _hold_until_stopped(monkeypatch)
     _arm_breakpoint(win)
     win._on_step_continue()
     qapp.processEvents()
-    message = win._statusbar.currentMessage()
-    assert message.startswith("Debug run")
+    message = win.step_status_text()
+    assert "Continuing" in message and "Run 1 of" in message
     assert "Continuing to" not in message
     assert "unnamed" not in message
     win._stop_run_action.trigger()

@@ -84,10 +84,10 @@ def test_simple_presets_build_compiled_expressions(win):
     dlg._accept()
     spec = dlg.result_spec()
     assert spec is not None and spec.compiled is not None
-    assert spec.expression == 'entered(block(4), "Failed")'
+    assert spec.expression == 'entered(block(4), Failed)'
     assert dlg.error.text() == ""
     for preset, expected in (
-            ("system_colour", 'system.color == "Red"'),
+            ("system_colour", 'system.color == Red'),
             ("time", "time >= 100"),
             ("run", "run == 2"),
             ("capacity_lost", "")):
@@ -104,7 +104,7 @@ def test_simple_presets_build_compiled_expressions(win):
     win._persist_breakpoints(dirty=False)
     win._load_breakpoints_from_model()
     assert win._breakpoints_specs[0].compiled is not None
-    assert win._breakpoints_specs[0].expression == 'entered(block(4), "Failed")'
+    assert win._breakpoints_specs[0].expression == 'entered(block(4), Failed)'
 
 
 def test_advanced_editor_completion_options_builder_and_help(win):
@@ -556,7 +556,7 @@ def test_partial_property_completion_and_property_swap_fixes_literal(win, qapp):
     dlg._exec_menu = lambda menu: next(
         a for a in menu.actions() if a.data() == ".mission")
     dlg._edit_token(tok)
-    assert dlg.expr_edit.toPlainText() == 'system.mission == "Mission"'
+    assert dlg.expr_edit.toPlainText() == 'system.mission == Mission'
     assert dlg.expr_edit.compiled is not None
 
 
@@ -845,7 +845,7 @@ def test_second_continue_resumes_next_run_without_reseeding_edges(win, qapp):
     win._on_step_continue()
     _wait(win, qapp, 30.0)
     assert sess.run_index == 1
-    assert "breakpoint" in win._breakpoints_panel.stop_note.text().lower()
+    assert "breakpoint" in win.step_status_text().lower()
     assert win._breakpoint_runtime[spec.id].paused == 1
     assert win._breakpoint_runtime[spec.id].matched == 1
 

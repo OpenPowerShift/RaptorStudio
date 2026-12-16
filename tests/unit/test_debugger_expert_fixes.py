@@ -246,7 +246,7 @@ def test_breakpoint_stop_is_named_in_the_status_bar(qapp):
         w._persist_breakpoints(dirty=False)
         w._on_step_continue()
         _settle(w)
-        assert w._statusbar.currentMessage().startswith("Breakpoint: Yellow")
+        assert "Paused at breakpoint Yellow" in w.step_status_text()
     finally:
         _close(w)
 

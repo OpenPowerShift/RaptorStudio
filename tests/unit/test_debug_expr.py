@@ -215,7 +215,7 @@ def test_errors_report_positions_and_type_rules(two_block):
 def test_state_aliases_failed_composite_and_value_expressions(two_block):
     _rbd, idx = two_block
     c = compile_expression('block(4).state == "failed"', idx)
-    assert render_ast(c.ast, idx) == 'block(4).state == "Failed"'
+    assert render_ast(c.ast, idx) == 'block(4).state == Failed'
     v = compile_value_expression('block(4).state', idx)
     ctx = SimpleNamespace(
         time=1.0, run=1, runs=1, event_count=0,

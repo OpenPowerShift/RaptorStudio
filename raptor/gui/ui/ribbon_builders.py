@@ -391,16 +391,6 @@ class RibbonBuilders(_Base):
         self._step_continue_limits_action.setEnabled(False)
         self._commands.track(self._step_continue_limits_action,
                              "can_continue_limits")
-        self._step_continue_all_action = QAction(
-            "Continue all runs", self)
-        self._step_continue_all_action.setToolTip(
-            "Continue across every remaining trial until a breakpoint or "
-            "the end of the last run")
-        self._step_continue_all_action.triggered.connect(
-            self._on_step_continue_all)
-        self._step_continue_all_action.setEnabled(False)
-        self._commands.track(self._step_continue_all_action,
-                             "can_continue_step")
         self._step_menu = QMenu(self)
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
@@ -410,7 +400,6 @@ class RibbonBuilders(_Base):
             # Also reachable from the Debug tab, not only Simulate.
             self._step_menu.addAction(jump)
         self._step_menu.addSeparator()
-        self._step_menu.addAction(self._step_continue_all_action)
         self._step_menu.addAction(self._step_continue_limits_action)
         self._step_menu_action = QAction(
             icons.step_multi_icon(active_colour()["accent"]), "More Steps",
