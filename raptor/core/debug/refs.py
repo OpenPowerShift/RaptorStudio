@@ -248,13 +248,79 @@ _DISPLAY_LABELS: dict[ElementKind, dict[str, str]] = {
 }
 
 
+#: What each state means, for completions and pickers (the canvas hover
+#: help's wording): the label says which state, this says what it is.
+STATE_HELP: dict[str, dict[str, str]] = {
+    "block": {
+        "Running": "Up: working normally",
+        "Standby": "Up: held in reserve until needed",
+        "Idle": "Down: stopped by an upstream dependency, not failed",
+        "Repairing": "Down: failed, repair under way",
+        "RepHold": "Down: failed, waiting for a repair crew or spares",
+        "PM": "Down: preventive maintenance under way",
+        "PMhold": "Down: waiting to start preventive maintenance",
+        "Done": "Down for the rest of the run: no repair, or life used up",
+        "Failed": "Any failure: Repairing, RepHold, or Done after failing",
+    },
+    "node": {
+        "AllUp": "Up: every inbound link working",
+        "Degraded": "Up: some inbound links down, but k are still up",
+        "NodeStandby": "Up: enough standby links to switch over",
+        "NodeIdle": "Down: stopped by an upstream dependency",
+        "NodePM": "Down: below k because of preventive maintenance",
+        "Down": "Down: below k because of failed or cut links",
+    },
+    "event": {
+        "Armed": "Waiting: phased, not yet fired",
+        "Success": "Fired and succeeded (draw within its probability)",
+        "Failure": "Fired and failed (draw outside its probability)",
+    },
+    "link": {
+        "LinkUp": "Working",
+        "LinkDown": "Failed or cut",
+        "LinkIdle": "Stopped by an upstream dependency",
+        "LinkStandby": "Held in reserve",
+        "LinkPM": "An end is in preventive maintenance",
+        "LinkDone": "An end is down for the rest of the run",
+    },
+    "colour": {
+        "Green": "System up, no loss of redundancy",
+        "Yellow": "System up, but something inside has failed",
+        "Red": "System down",
+        "Done": "The run has ended",
+    },
+    "active": {
+        "Active": "Takes part normally in this phase",
+        "Cut": "Cut by this phase: its path is broken",
+        "Linked": "Linked by this phase: its path is as good as a wire",
+    },
+    "mission": {
+        "Mission": "A mission phase: downtime counts against the mission",
+        "NonMission": "Not a mission phase",
+    },
+}
+STATE_HELP["hier"] = STATE_HELP["node"]
+
+
+def state_help(family: str, token: str) -> str:
+    """One line on what a state means ("" when unknown)."""
+    return STATE_HELP.get(str(family), {}).get(str(token), "")
+
+
+#: Enum values no element ever takes.
+_NEVER_SET = frozenset({"Workspace"})
+
+
 def state_labels(kind: ElementKind) -> list[tuple[str, str]]:
     """(display label, canonical token) pairs for the editor."""
     if kind not in STATE_ENUMS:
         return []
     labels = _DISPLAY_LABELS.get(kind, {})
+    # Workspace is in Raptor 7's block state list but nothing ever sets
+    # it (there or here): offering it would invite a rule that can never
+    # fire. A saved rule that names it still loads (canonical_state).
     pairs = [(labels.get(str(v.value), str(v.value)), str(v.value))
-             for v in STATE_ENUMS[kind]]
+             for v in STATE_ENUMS[kind] if str(v.value) not in _NEVER_SET]
     if kind is ElementKind.BLOCK:
         pairs.append(("Failed (any failure)", "Failed"))
     return pairs

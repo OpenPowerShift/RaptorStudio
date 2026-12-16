@@ -2559,7 +2559,8 @@
        "action": {
         "enum": [
          "pause",
-         "log"
+         "log",
+         "log_pause"
         ]
        },
        "message": {

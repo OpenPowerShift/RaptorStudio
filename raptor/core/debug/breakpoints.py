@@ -332,10 +332,25 @@ def refreshed_log_message(message: str, parts: Any, index: Any, *,
     return out
 
 
+#: What a matched rule does: pause, write a log message (a logpoint), or
+#: write the message and then pause.
+ACTIONS = ("pause", "log", "log_pause")
+
+
+def logs(spec: Any) -> bool:
+    """The rule writes a log message when it matches."""
+    return getattr(spec, "action", "pause") in ("log", "log_pause")
+
+
+def pauses(spec: Any) -> bool:
+    """The rule pauses the run when it matches."""
+    return getattr(spec, "action", "pause") in ("pause", "log_pause")
+
+
 def compile_spec_log_parts(spec: BreakpointSpec, index: Any, *,
                            capacity_analysis: bool | None = None) -> None:
     """Validate and compile {...} placeholders in a logpoint message."""
-    if spec.action != "log":
+    if not logs(spec):
         spec._log_parts = []
         spec.log_stored = None
         return
@@ -381,7 +396,7 @@ def logpoint_spec_for(specs: Any, label: str) -> Any:
     """The logpoint a Live Log row came from, by the label it shows."""
     label = label.strip()
     for spec in specs:
-        if getattr(spec, "action", "") == "log" and label in (
+        if logs(spec) and label in (
                 logpoint_label(spec), spec.default_name()):
             return spec
     for spec in specs:
@@ -685,11 +700,9 @@ class BreakpointPlan:
                 rt.matched += 1
                 if not _should_emit(rt, spec):
                     continue
-                if spec.action == "log":
-                    record = _emit_log(session, spec, ctx, rt, run, log_out)
-                    if record is not None:
-                        pass
-                else:
+                if logs(spec):
+                    _emit_log(session, spec, ctx, rt, run, log_out)
+                if pauses(spec):
                     rt.paused += 1
                     hits.append(_build_expression_hit(
                         spec, rt, session, previous, current))
@@ -723,8 +736,9 @@ class BreakpointPlan:
             rt.matched += 1
             if not _should_emit(rt, spec):
                 continue
-            if spec.action == "log":
+            if logs(spec):
                 _emit_log(session, spec, ctx, rt, run, log_out)
+            if not pauses(spec):
                 continue
             rt.paused += 1
             hits.append(BreakpointHit(
@@ -815,8 +829,9 @@ class BreakpointPlan:
                 rt.matched += 1
                 if not _should_emit(rt, spec):
                     continue
-                if spec.action == "log":
+                if logs(spec):
                     _emit_log(session, spec, eval_ctx, rt, run, log_out)
+                if not pauses(spec):
                     continue
                 rt.paused += 1
                 hits.append(_build_expression_hit(
@@ -831,11 +846,12 @@ class BreakpointPlan:
             rt.matched += 1
             if not _should_emit(rt, spec):
                 continue
-            if spec.action == "log":
+            if logs(spec):
                 if ctx is None:
                     ctx = DebugContext(session, previous=previous,
                                        current=current)
                 _emit_log(session, spec, ctx, rt, run, log_out)
+            if not pauses(spec):
                 continue
             rt.paused += 1
             hits.append(BreakpointHit(
@@ -1051,9 +1067,9 @@ def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901, PLR0912
     if spec.computed:
         if spec.compiled is None:
             return "condition is not compiled"
-        if spec.action not in ("pause", "log"):
+        if spec.action not in ACTIONS:
             return "unknown breakpoint action"
-        if spec.action == "log":
+        if logs(spec):
             if not str(spec.message or "").strip():
                 return "enter a log message"
             try:
@@ -1103,9 +1119,9 @@ def validate_spec(spec: BreakpointSpec) -> str | None:  # noqa: C901, PLR0912
         return "unknown firing mode"
     if spec.timing not in ("entry", "instant"):
         return "unknown check timing"
-    if spec.action not in ("pause", "log"):
+    if spec.action not in ACTIONS:
         return "unknown breakpoint action"
-    if spec.action == "log" and not str(spec.message or "").strip():
+    if logs(spec) and not str(spec.message or "").strip():
         return "enter a log message"
     if spec.run_from is not None and int(spec.run_from) < 1:
         return "run scope must start at run 1 or later"

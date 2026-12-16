@@ -10,7 +10,8 @@ from PySide6.QtGui import (
     QTextDocument,
 )
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QCheckBox, QComboBox, QHBoxLayout,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog,
+    QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
     QSpinBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTabWidget,
     QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -176,6 +177,12 @@ class BreakpointsPanel(QWidget):
         self._watch: list[str] = []
         self._watch_values: list[tuple[str, str, bool]] = []
         self._groups: list[dict] = []
+        app = QApplication.instance()
+        if app is not None:
+            # A selected row stays highlighted only while you work in the
+            # dock: clicking the canvas (or anywhere else in the window)
+            # clears it, as an editor's selection does.
+            app.focusChanged.connect(self._on_app_focus_changed)  # type: ignore[attr-defined]
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
@@ -572,6 +579,22 @@ class BreakpointsPanel(QWidget):
         else:
             self.edit_requested.emit(bid)
 
+    def _on_app_focus_changed(self, _old, new) -> None:
+        try:
+            if new is None or self.isAncestorOf(new):
+                return
+            # A dialog or menu opened from the dock (Edit, the row menu)
+            # is not "elsewhere": the rule it acts on stays selected.
+            if isinstance(new.window(), (QDialog, QMenu)) \
+                    or new.window().windowType() == Qt.WindowType.Popup:
+                return
+            if self.tree.selectedItems():
+                self.tree.clearSelection()
+                self.tree.setCurrentItem(None)
+                self._sync_buttons()
+        except RuntimeError:          # the dock is being destroyed
+            pass
+
     def _selected_item(self):
         selected = self.tree.selectedItems()
         current = self.tree.currentItem()
@@ -842,8 +865,11 @@ class BreakpointsPanel(QWidget):
         name = name_label(spec)
         summary = summary_label(spec)
         extras: list[str] = []
-        if getattr(spec, "action", "pause") == "log":
+        action = getattr(spec, "action", "pause")
+        if action == "log":
             extras.append(tr("Logpoint"))
+        elif action == "log_pause":
+            extras.append(tr("Logs and pauses"))
         if spec.ignore_first:
             extras.append(tr("skip first {count}").format(
                 count=spec.ignore_first))
@@ -987,6 +1013,8 @@ class BreakpointsPanel(QWidget):
                 group_title = group_titles.get(str(spec.group_id or ""))
                 if group_title:
                     text = f"↳ {text}"
+                # Logpoints count messages; a rule that pauses (with or
+                # without a message) counts pauses.
                 is_log = getattr(spec, "action", "pause") == "log"
                 count_text = (f"{rt.logged} / {rt.matched}" if is_log
                               else f"{rt.paused} / {rt.matched}")

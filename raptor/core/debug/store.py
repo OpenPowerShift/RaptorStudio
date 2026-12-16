@@ -133,7 +133,7 @@ def to_dict(specs: Any, *, active: bool = True,  # noqa: C901, PLR0912
         }
         if clean.group_id:
             item["group"] = clean.group_id
-        if clean.action == "log":
+        if clean.action in ("log", "log_pause"):
             if clean.log_stored is not None:
                 item["log_parts"] = clean.log_stored
             elif getattr(clean, "_log_parts", None):
@@ -199,7 +199,7 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
     run_to = _to_int_or_none(item.get("run_to"))
     every_n = max(1, _to_int_or_none(item.get("every_n", 1)) or 1)
     action = str(item.get("action") or "pause")
-    if action not in ("pause", "log"):
+    if action not in ("pause", "log", "log_pause"):
         action = "pause"
     fire_on = str(item.get("fire_on") or "rising_edge")
     if fire_on not in ("rising_edge", "level"):
@@ -254,7 +254,8 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
         spec.stored_ast = item.get("ast")
         spec.stored_refs = item.get("refs")
     raw_log_parts = item.get("log_parts")
-    if action == "log" and raw_log_parts is not None:
+    logs_message = action in ("log", "log_pause")
+    if logs_message and raw_log_parts is not None:
         spec.log_stored = raw_log_parts
         if index is not None and compiled is not None:
             parts, log_issue = load_log_parts(
@@ -265,7 +266,7 @@ def _load_one(  # noqa: C901, PLR0912, PLR0915
                 spec._log_parts = []
             else:
                 spec._log_parts = list(parts or ())
-    elif compiled is not None and action == "log" and index is not None:
+    elif compiled is not None and logs_message and index is not None:
         try:
             compile_spec_log_parts(spec, index,
                                    capacity_analysis=capacity_analysis)

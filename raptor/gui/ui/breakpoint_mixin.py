@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QDockWidget, QMenu
 from raptor.core.debug import store
 from raptor.core.debug.breakpoints import (
     BreakpointPlan, BreakpointRuntime, BreakpointSpec, cleaned_spec,
-    compile_spec_log_parts, runtime_for, validate_spec,
+    compile_spec_log_parts, logs, runtime_for, validate_spec,
 )
 from raptor.core.debug.context import DebugContext
 from raptor.core.debug.expr import (
@@ -310,7 +310,7 @@ class BreakpointMixin(_Base):
                     for g in getattr(self, "_breakpoint_groups", [])):
                 continue
             error = validate_spec(spec)
-            if error is None and spec.action == "log" \
+            if error is None and logs(spec) \
                     and spec.compiled is not None \
                     and not getattr(spec, "_log_parts", None):
                 try:
@@ -505,7 +505,7 @@ class BreakpointMixin(_Base):
                 spec.expression = healed.source
                 spec.targets = healed.targets()
                 spec.issue = ""
-                if spec.action == "log":
+                if logs(spec):
                     raw = spec.log_stored
                     if raw is not None:
                         from raptor.core.debug.store import load_log_parts
@@ -546,7 +546,7 @@ class BreakpointMixin(_Base):
             spec.name = _changes_name(compiled.targets())
         spec.targets = compiled.targets()
         spec.issue = ""
-        if spec.action == "log":
+        if logs(spec):
             raw = spec.log_stored
             if raw is None and getattr(spec, "_log_parts", None):
                 from raptor.core.debug.breakpoints import serialise_log_parts
@@ -1154,6 +1154,7 @@ class BreakpointMixin(_Base):
             self, targets=targets, all_refs=self._all_element_refs(),
             state_policy=self._block_state_policy())
         self._configure_dialog(dlg)
+        dlg.set_default_name(self._next_breakpoint_number())
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:
             return
         spec = dlg.result_spec()
@@ -1173,6 +1174,20 @@ class BreakpointMixin(_Base):
             tr("Breakpoint added: {name}").format(name=name_label(spec)),
             6000)
         self._refresh_commands()
+
+    def _next_breakpoint_number(self) -> int:
+        """1 + the highest N among rules named "Breakpoint N" or
+        "Logpoint N" (so a deleted rule's number is not reused while a
+        later one exists)."""
+        import re
+        highest = 0
+        for spec in getattr(self, "_breakpoints_specs", []):
+            m = re.fullmatch(r"(?:Breakpoint|Logpoint|{0}|{1}) (\d+)".format(
+                re.escape(tr("Breakpoint")), re.escape(tr("Logpoint"))),
+                spec.name.strip())
+            if m:
+                highest = max(highest, int(m.group(1)))
+        return highest + 1
 
     def _on_breakpoint_add(self) -> None:
         self._open_breakpoint_dialog(self._selected_element_refs())
@@ -1411,6 +1426,7 @@ class BreakpointMixin(_Base):
                                all_refs=self._all_element_refs(),
                                state_policy=self._block_state_policy())
         self._configure_dialog(dlg)
+        dlg.set_default_name(self._next_breakpoint_number())
         dlg.advanced_radio.setChecked(True)
         dlg.expr_edit.setPlainText(expr)
         if exec_dialog(dlg) != dlg.DialogCode.Accepted:

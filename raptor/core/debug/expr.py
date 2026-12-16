@@ -256,6 +256,9 @@ class ListExpr(Node):
 
 
 _COMP_OPS = ("==", "!=", "<", "<=", ">", ">=")
+#: Functions whose state argument may be a list of states.
+STATE_LIST_FUNCS = frozenset(
+    {"entered", "left", "entered_any", "any_in", "all_in"})
 #: Joins the states of a state list in a stored ``state_token``.
 STATE_SEPARATOR = "|"
 
@@ -1788,6 +1791,11 @@ class EditableToken:
     attr_root: str = ""    # element ref kind or context name
     attr_path: str = ""    # e.g. "out.status"
     state_family: str = ""  # element kind value / active / colour / mission
+    #: For a state in a slot that takes a list (entered(ref, [A, B]) and
+    #: the like): the whole argument's span, so a picker can choose
+    #: several states and replace it. -1 when one state only.
+    slot_start: int = -1
+    slot_end: int = -1
 
 
 def editable_tokens(compiled: CompiledExpression) -> list[EditableToken]:  # noqa: C901, PLR0912
@@ -1807,8 +1815,17 @@ def editable_tokens(compiled: CompiledExpression) -> list[EditableToken]:  # noq
                 return at.obj, parts
         return node, list(reversed(parts))
 
+    #: id(state Literal) -> the span of the list-taking argument it is in.
+    slots: dict[int, tuple[int, int]] = {}
+
     def walk(node: Node, parent: Node | None = None) -> None:  # noqa: C901, PLR0912
         if isinstance(node, Call):
+            if node.name in STATE_LIST_FUNCS and len(node.args) > 1:
+                arg = node.args[1]
+                span = (arg.pos, arg.end)
+                for item in (arg.items if isinstance(arg, ListExpr)
+                             else [arg]):
+                    slots[id(item)] = span
             for arg in node.args:
                 walk(arg, node)
             if node.ref is not None:
@@ -1850,9 +1867,11 @@ def editable_tokens(compiled: CompiledExpression) -> list[EditableToken]:  # noq
                 node.state_kind is not None or node.state_family):
             family = (node.state_kind.value if node.state_kind is not None
                       else node.state_family)
+            slot = slots.get(id(node), (-1, -1))
             tokens.append(EditableToken(
                 kind="state", start=node.pos, end=node.end,
-                text=source[node.pos:node.end], state_family=family))
+                text=source[node.pos:node.end], state_family=family,
+                slot_start=slot[0], slot_end=slot[1]))
             return
         if isinstance(node, Binary):
             if node.left is not None:

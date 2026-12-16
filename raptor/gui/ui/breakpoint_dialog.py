@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QListWidget, QMenu, QPushButton, QRadioButton, QScrollArea,
     QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
+    QWidgetAction,
 )
 
 from raptor.core.debug.breakpoints import (
@@ -27,7 +28,7 @@ from raptor.core.debug.expr import (
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
     ACTIVE_STATES, SYSTEM_COLOURS, ElementKind, ElementRef, canonical_state,
-    state_labels,
+    state_help, state_labels,
 )
 from raptor.gui.i18n import tr
 from raptor.gui.resources.design_tokens import active_colour, px
@@ -161,6 +162,9 @@ class BreakpointDialog(QDialog):
         top = QFormLayout()
         self.name_edit = QLineEdit(spec.name if spec is not None else "")
         self.name_edit.setPlaceholderText("Optional; defaults to the condition")
+        #: The number of a new rule's default name ("Breakpoint 3"), or
+        #: None once the rule exists or the user typed a name of their own.
+        self._auto_name_number: int | None = None
         top.addRow("Name:", self.name_edit)
         self.enabled_box = QCheckBox("Enabled")
         self.enabled_box.setChecked(spec.enabled if spec is not None else True)
@@ -294,6 +298,10 @@ class BreakpointDialog(QDialog):
                 n=self._num_runs))
         self._sync_time_unit()
         self._sync_message_placeholder()
+        if not getattr(self, "_placeholder_follows_element", False):
+            self._placeholder_follows_element = True
+            self.element_combo.currentIndexChanged.connect(
+                self._sync_message_placeholder)
         self._sync_evaluate_button()
         self._refresh_specified_mode()
         self._refresh_preset_note()
@@ -516,18 +524,23 @@ class BreakpointDialog(QDialog):
         grid.addWidget(QLabel("When matched:", self), row, 0)
         self.pause_radio = QRadioButton("Pause the run")
         self.log_radio = QRadioButton("Write a log message")
+        self.log_pause_radio = QRadioButton("Write a message and pause")
         self.pause_radio.setToolTip(
             "Stop the simulation when the condition is met")
         self.log_radio.setToolTip(
             "Do not stop: write a line to the Live Log and carry on "
             "(a logpoint)")
+        self.log_pause_radio.setToolTip(
+            "Write a line to the Live Log, then stop the simulation")
         self._action_group = QButtonGroup(self)
         self._action_group.addButton(self.pause_radio)
         self._action_group.addButton(self.log_radio)
+        self._action_group.addButton(self.log_pause_radio)
         action_row = QHBoxLayout()
         action_row.setContentsMargins(0, 0, 0, 0)
         action_row.addWidget(self.pause_radio)
         action_row.addWidget(self.log_radio)
+        action_row.addWidget(self.log_pause_radio)
         action_row.addStretch(1)
         aw = QWidget()
         aw.setLayout(action_row)
@@ -539,15 +552,26 @@ class BreakpointDialog(QDialog):
         self.message_edit.setPlaceholderText(
             'Pump_A entered {block("Pump_A").state} at t={time}')
         self.message_edit.setAccessibleName("Log message")
+        self.message_edit.setToolTip(
+            "Text in { } is worked out when the message is written: any "
+            "value an expression can give, e.g. {time}, {run}, "
+            '{block("Pump_A").state}, {system.color} or {capacity.lost}. '
+            "Tab fills in the grey example")
+        # Tab in an empty message takes the grey example as the text, so
+        # it can be edited rather than retyped.
+        self.message_edit.installEventFilter(self)
         msg_row = QHBoxLayout()
         msg_row.setContentsMargins(0, 0, 0, 0)
         msg_row.addWidget(self.message_edit, 1)
-        for token in ("time", "run", "event_count"):
-            btn = QPushButton("{" + token + "}")
-            btn.setToolTip(f"Insert {{{token}}} into the message")
-            btn.clicked.connect(
-                lambda _c=False, t=token: self.message_edit.insert("{" + t + "}"))
-            msg_row.addWidget(btn)
+        self.message_insert_button = QPushButton(tr("Insert value"))
+        self.message_insert_button.setToolTip(
+            "Insert a value into the message: time, run, an element's "
+            "state, the system colour, the phase, capacity …")
+        self.message_insert_menu = QMenu(self.message_insert_button)
+        self.message_insert_menu.aboutToShow.connect(
+            self._fill_message_insert_menu)
+        self.message_insert_button.setMenu(self.message_insert_menu)
+        msg_row.addWidget(self.message_insert_button)
         mw = QWidget()
         mw.setLayout(msg_row)
         grid.addWidget(self.message_label, row, 0)
@@ -657,6 +681,8 @@ class BreakpointDialog(QDialog):
         if spec is not None:
             if spec.action == "log":
                 self.log_radio.setChecked(True)
+            elif spec.action == "log_pause":
+                self.log_pause_radio.setChecked(True)
             else:
                 self.pause_radio.setChecked(True)
             self.message_edit.setText(spec.message or "")
@@ -699,7 +725,8 @@ class BreakpointDialog(QDialog):
             self.run_to_spin.setValue(2)
         self._runs_sync()
         self._action_sync()
-        for sig in (self.log_radio.toggled, self.fire_combo.currentIndexChanged,
+        for sig in (self.log_radio.toggled, self.log_pause_radio.toggled,
+                    self.fire_combo.currentIndexChanged,
                     self.runs_combo.currentIndexChanged,
                     self.ignore_spin.valueChanged,
                     self.every_box.toggled, self.every_spin.valueChanged,
@@ -707,6 +734,7 @@ class BreakpointDialog(QDialog):
             sig.connect(self._sync_policy_note)
         self.runs_combo.currentIndexChanged.connect(self._runs_sync)
         self.log_radio.toggled.connect(self._action_sync)
+        self.log_pause_radio.toggled.connect(self._action_sync)
         self.message_edit.textChanged.connect(self._validate_message_field)
         self.fire_combo.currentIndexChanged.connect(self._update_state_hint)
         self.every_box.toggled.connect(
@@ -718,8 +746,84 @@ class BreakpointDialog(QDialog):
         self.run_to_spin.setVisible(mode in ("range", "upto"))
         self.run_to_label.setVisible(mode == "range")
 
+    def set_default_name(self, number: int) -> None:
+        """A new rule's name: "Breakpoint N" (or "Logpoint N"), selected
+        so typing replaces it."""
+        self._auto_name_number = int(number)
+        self.name_edit.setText(self._auto_name())
+        self.name_edit.selectAll()
+
+    def _auto_name(self) -> str:
+        word = "Logpoint" if self.log_radio.isChecked() else "Breakpoint"
+        return f"{tr(word)} {self._auto_name_number}"
+
+    def _writes_message(self) -> bool:
+        return self.log_radio.isChecked() or self.log_pause_radio.isChecked()
+
+    def _message_values(self) -> list[tuple[str, str]]:
+        """(menu text, {placeholder}) pairs for the message's Insert menu:
+        the run's position, the rule's elements, the system, and capacity
+        when Capacity Analysis is on."""
+        out = [(tr("Time"), "{time}"), (tr("Run"), "{run}"),
+               (tr("Event count"), "{event_count}")]
+        idx = self._index
+        refs: list[ElementRef] = []
+        compiled = self.expr_edit.compiled if hasattr(self, "expr_edit") \
+            else None
+        if compiled is not None:
+            refs = [r for r in compiled.targets()
+                    if r.kind in (ElementKind.BLOCK, ElementKind.NODE,
+                                  ElementKind.EVENT, ElementKind.HIER,
+                                  ElementKind.LINK)]
+        if not refs and hasattr(self, "element_combo"):
+            refs = self._targets()
+        if idx is not None:
+            for ref in refs[:6]:
+                out.append((tr("{name} state").format(name=ref.label()),
+                            "{" + ref_call(ref, idx) + ".state}"))
+        out.append((tr("System colour"), "{system.color}"))
+        if idx is not None and getattr(idx, "phases", None):
+            out.append((tr("Phase name"), "{phase.name}"))
+        if self._capacity:
+            out += [(tr("Capacity: flow lost"), "{capacity.lost}"),
+                    (tr("Capacity: flow"), "{capacity.flow}"),
+                    (tr("Capacity: capacity"), "{capacity.capacity}")]
+        return out
+
+    def _fill_message_insert_menu(self) -> None:
+        menu = self.message_insert_menu
+        menu.clear()
+        for text, placeholder in self._message_values():
+            act = menu.addAction(f"{text}    {placeholder}")
+            act.triggered.connect(
+                lambda _c=False, p=placeholder: self._insert_message_value(p))
+
+    def _insert_message_value(self, placeholder: str) -> None:
+        self.message_edit.insert(placeholder)
+        self.message_edit.setFocus()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        from PySide6.QtCore import QEvent
+        if obj is getattr(self, "message_edit", None) \
+                and event.type() == QEvent.Type.KeyPress \
+                and event.key() == Qt.Key.Key_Tab \
+                and not event.modifiers() \
+                and not self.message_edit.text() \
+                and self.message_edit.placeholderText():
+            # The grey example becomes the message, ready to edit.
+            self.message_edit.setText(self.message_edit.placeholderText())
+            self.message_edit.end(False)
+            return True
+        return super().eventFilter(obj, event)
+
     def _action_sync(self) -> None:
-        is_log = self.log_radio.isChecked()
+        is_log = self._writes_message()
+        if self._auto_name_number is not None and \
+                self.name_edit.text().strip() in (
+                    f"{tr('Breakpoint')} {self._auto_name_number}",
+                    f"{tr('Logpoint')} {self._auto_name_number}"):
+            # Still the default name: it follows what the rule does.
+            self.name_edit.setText(self._auto_name())
         self.message_label.setVisible(is_log)
         self.message_row.setVisible(is_log)
         if hasattr(self, "message_error"):
@@ -744,7 +848,9 @@ class BreakpointDialog(QDialog):
             run_from = int(self.run_from_spin.value())
             run_to = int(self.run_to_spin.value())
         return {
-            "action": "log" if self.log_radio.isChecked() else "pause",
+            "action": ("log" if self.log_radio.isChecked() else
+                       "log_pause" if self.log_pause_radio.isChecked()
+                       else "pause"),
             "message": self.message_edit.text(),
             "fire_on": str(self.fire_combo.currentData() or "rising_edge"),
             "run_from": run_from,
@@ -1067,16 +1173,22 @@ class BreakpointDialog(QDialog):
     def _sync_message_placeholder(self) -> None:
         if not hasattr(self, "message_edit") or self._index is None:
             return
-        import json as _json
-        blocks = self._index.kind_refs(ElementKind.BLOCK)
-        if blocks:
-            label = blocks[0].label()
+        # The example names the rule's own element when it has one (it is
+        # what Tab turns into the message), else the model's first block.
+        refs = [r for r in self._targets()
+                if r.kind in (ElementKind.BLOCK, ElementKind.NODE,
+                              ElementKind.EVENT, ElementKind.HIER)] \
+            if hasattr(self, "element_combo") else []
+        if not refs:
+            refs = list(self._index.kind_refs(ElementKind.BLOCK))[:1]
+        if refs:
+            ref = refs[0]
             self.message_edit.setPlaceholderText(
-                f'{label} entered {{block({_json.dumps(label)}).state}} '
-                f'at t={{time}}')
+                f'{ref.label()} is {{{ref_call(ref, self._index)}.state}} '
+                f'at t={{time}} in run {{run}}')
         else:
             self.message_edit.setPlaceholderText(
-                'Entered at t={time} in run {run}')
+                'Matched at t={time} in run {run}')
 
     def _preset_validation(  # noqa: C901, PLR0912, PLR0915
             self, compiled=None, *, include_true=True
@@ -1522,8 +1634,8 @@ class BreakpointDialog(QDialog):
     def _on_ref_chip_clicked(self, ref: ElementRef) -> None:
         ok = self._show_on_canvas(ref)
         if ok:
-            self.refs_message.setText(
-                f"Shown on canvas: {ref.label()} — close this dialog to see it.")
+            # The canvas selects and centres it; nothing to say.
+            self.refs_message.setText("")
         else:
             self.refs_message.setText(
                 f"Could not show {ref.label()} on the canvas.")
@@ -1626,13 +1738,40 @@ class BreakpointDialog(QDialog):
             menu = QMenu(self)
             family = token.state_family
             current_raw = token.text.strip().strip('"\'')
+            # A slot that takes a list (entered(ref, [A, B]) ...) gets
+            # check boxes: tick several states, then Apply. Elsewhere
+            # (x.state == A) one state replaces the other.
+            multi = token.slot_start >= 0
+            current_set: set[str] = set()
+            if multi:
+                slot_text = self.expr_edit.toPlainText()[
+                    token.slot_start:token.slot_end]
+                current_set = {part.strip().strip('"\'') for part in
+                               slot_text.strip("[] ").split(",")
+                               if part.strip()}
+            checks: dict[str, QCheckBox] = {}
 
             def add_state_action(icon_family: str, canonical: str,
                                  text: str) -> None:
+                help_text = state_help(family, canonical)
+                if multi:
+                    box = QCheckBox(text)
+                    box.setIcon(state_swatch_icon(icon_family, canonical))
+                    box.setChecked(any(
+                        self._state_current(raw, family, canonical)
+                        for raw in current_set))
+                    box.setToolTip(help_text)
+                    box.setContentsMargins(8, 2, 8, 2)
+                    holder = QWidgetAction(menu)
+                    holder.setDefaultWidget(box)
+                    menu.addAction(holder)
+                    checks[canonical] = box
+                    return
                 act = menu.addAction(
                     state_swatch_icon(icon_family, canonical), text)
                 act.setData(canonical)
                 act.setCheckable(True)
+                act.setToolTip(help_text)
                 act.setChecked(self._state_current(current_raw, family,
                                                    canonical))
 
@@ -1660,6 +1799,23 @@ class BreakpointDialog(QDialog):
                     text = label if label == canonical \
                         else f"{label} ({canonical})"
                     add_state_action(family, canonical, text)
+            menu.setToolTipsVisible(True)
+            if multi:
+                menu.addSeparator()
+                apply = menu.addAction(tr("Apply"))
+                apply.setData("__apply__")
+                chosen = self._exec_menu(menu)
+                if chosen is None or chosen.data() != "__apply__":
+                    return
+                picked = [c for c, box in checks.items() if box.isChecked()]
+                if not picked:
+                    return
+                replacement = (state_literal(picked[0]) if len(picked) == 1
+                               else "[" + ", ".join(state_literal(c)
+                                                    for c in picked) + "]")
+                self._replace_span(token.slot_start, token.slot_end,
+                                   replacement)
+                return
             chosen = self._exec_menu(menu)
             if chosen is not None:
                 raw_text = str(token.text).strip()
@@ -2133,6 +2289,10 @@ class BreakpointDialog(QDialog):
         self._clear_state_checks()
         for index, (label, token) in enumerate(pairs):
             box = QCheckBox(label)
+            kind_value = next(iter(self._targets()), None)
+            family = kind_value.kind.value if kind_value is not None \
+                else "block"
+            box.setToolTip(state_help(family, token))
             if token == "Failed":
                 box.setToolTip(tr(
                     "Shortcut for Failed, in repair and Repair hold, and "
@@ -2583,7 +2743,7 @@ class BreakpointDialog(QDialog):
 
     def _message_validation_error(self) -> str:
         if not hasattr(self, "message_edit") \
-                or not self.log_radio.isChecked() or self._index is None:
+                or not self._writes_message() or self._index is None:
             return ""
         text = self.message_edit.text().strip()
         if not text:
@@ -2607,7 +2767,7 @@ class BreakpointDialog(QDialog):
             return
         if err:
             self.ok_button.setEnabled(False)
-        elif self.log_radio.isChecked():
+        elif self._writes_message():
             if self.advanced_radio.isChecked():
                 self.ok_button.setEnabled(
                     self.expr_edit.compiled is not None
@@ -2647,7 +2807,9 @@ class BreakpointDialog(QDialog):
             return
         if not hasattr(self, "pause_radio"):
             return
-        verb = tr("Logs") if self.log_radio.isChecked() else tr("Pauses")
+        verb = (tr("Logs") if self.log_radio.isChecked() else
+                tr("Logs and pauses") if self.log_pause_radio.isChecked()
+                else tr("Pauses"))
         n = max(0, int(self.ignore_spin.value()))
         every = max(1, int(self.every_spin.value())) \
             if self.every_box.isChecked() else 1
@@ -2683,7 +2845,7 @@ class BreakpointDialog(QDialog):
     # -- accept --------------------------------------------------------
     def _accept(self) -> None:  # noqa: C901, PLR0912, PLR0915
         self._clear_error()
-        if self.log_radio.isChecked() and self._index is not None:
+        if self._writes_message() and self._index is not None:
             msg_err = self._message_validation_error()
             self._validate_message_field()
             if msg_err:
@@ -2788,7 +2950,7 @@ class BreakpointDialog(QDialog):
                 **self._policy_values())
         if self._spec is not None:
             spec.group_id = self._spec.group_id
-        if spec.action == "log" and self._index is not None \
+        if spec.action in ("log", "log_pause") and self._index is not None \
                 and spec.compiled is not None:
             try:
                 compile_spec_log_parts(

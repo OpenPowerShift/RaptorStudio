@@ -377,6 +377,9 @@ class _FakeDialog:
     def result_spec(self):
         return self._result
 
+    def set_default_name(self, number):
+        self.default_number = number
+
 
 def test_add_and_edit_through_the_dialog(win, monkeypatch):
     from PySide6.QtWidgets import QDialog

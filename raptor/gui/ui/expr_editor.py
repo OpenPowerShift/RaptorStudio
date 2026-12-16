@@ -24,7 +24,7 @@ from raptor.core.debug.expr import (
 from raptor.core.debug.model_index import ModelIndex
 from raptor.core.debug.refs import (
     ACTIVE_STATES, MISSION_STATES, SYSTEM_COLOURS, ElementKind,
-    state_labels,
+    state_help, state_labels,
 )
 from raptor.gui.resources.design_tokens import (
     APPENDIX_D_STATE_COLOURS, active_colour, px,
@@ -1014,7 +1014,8 @@ class ExpressionEdit(QPlainTextEdit):
                     }[family]
                     for token in values:
                         out.append(Suggestion(
-                            label=token, insert=token + suffix, detail=family,
+                            label=token, insert=token + suffix,
+                            detail=state_help(family, token) or family,
                             replace_start=content_start, replace_end=pos,
                             swatch_family=family, swatch_token=token))
                     return out
@@ -1025,7 +1026,8 @@ class ExpressionEdit(QPlainTextEdit):
                     display = label if (label == token or "(" in label) \
                         else f"{label} ({token})"
                     out.append(Suggestion(
-                        label=display, insert=token + suffix, detail=token,
+                        label=display, insert=token + suffix,
+                        detail=state_help(kind_name, token) or token,
                         replace_start=content_start, replace_end=pos,
                         swatch_family=family, swatch_token=token))
                 return out
@@ -1061,7 +1063,7 @@ class ExpressionEdit(QPlainTextEdit):
                           "colour": SYSTEM_COLOURS,
                           "mission": MISSION_STATES}[family]
                 for token in values:
-                    show(token, token, family)
+                    show(token, token, state_help(family, token) or family)
                 return out_state
             kind = ElementKind(kind_name)
             for label, token in state_labels(kind):
@@ -1069,7 +1071,7 @@ class ExpressionEdit(QPlainTextEdit):
                     continue
                 display = label if (label == token or "(" in label) \
                     else f"{label} ({token})"
-                show(token, display, token)
+                show(token, display, state_help(kind_name, token) or token)
             return out_state
         # Constructor argument assist: block( / node( / event( / hier( /
         # resource( / spare_pool( at the cursor.

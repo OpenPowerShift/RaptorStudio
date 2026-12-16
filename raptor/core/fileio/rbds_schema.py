@@ -282,7 +282,7 @@ def build_schema() -> dict[str, Any]:
                             "ignore_first": {"type": "integer",
                                              "minimum": 0},
                             "source_mode": {"enum": ["simple", "advanced"]},
-                            "action": {"enum": ["pause", "log"]},
+                            "action": {"enum": ["pause", "log", "log_pause"]},
                             "message": {"type": "string"},
                             "fire_on": {"enum": ["rising_edge", "level"]},
                             "timing": {"enum": ["entry", "instant"]},
