@@ -1186,3 +1186,11 @@ summary:focus-visible {
     display: none;
   }
 }
+
+/* Text for one audience only. The public site shows `web-only` blocks and
+   hides `app-only` ones; the in-app Help build (build_app_site.py) appends
+   the reverse rules to its copy of this file. Use them in AsciiDoc as
+   [.web-only] / [.app-only] on a paragraph, or [.app-only]#text# inline. */
+.app-only {
+  display: none;
+}
