@@ -342,6 +342,19 @@ class _SuggestionDelegate(QStyledItemDelegate):
                      max(24, line * lines + 8))
 
 
+class _FilterLine(QLineEdit):
+    """The popup's filter line: read-only (typing reaches it through the
+    editor), a click gives the list the keyboard. A subclass, not an event
+    filter on the popup: a filter's Python callback can run while the
+    popup is half destroyed (a segfault in CI at garbage collection)."""
+
+    clicked = Signal()
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        self.clicked.emit()
+        event.accept()
+
+
 class _SuggestionPopup(QFrame):
     """Popup list of completions, anchored under the caret.
 
@@ -365,13 +378,13 @@ class _SuggestionPopup(QFrame):
         lay.setSpacing(2)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.filter_edit = QLineEdit(self)
+        self.filter_edit = _FilterLine(self)
+        self.filter_edit.clicked.connect(self.start_filtering)
         self.filter_edit.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.filter_edit.setReadOnly(True)
         self.filter_edit.setFont(monospace_font())
         self.filter_edit.setPlaceholderText(tr("Press ↓, then type to filter"))
         self.filter_edit.setAccessibleName(tr("Filter completions"))
-        self.filter_edit.installEventFilter(self)
         lay.addWidget(self.filter_edit)
         self.list = QListWidget(self)
         self.list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -457,13 +470,6 @@ class _SuggestionPopup(QFrame):
                   if (r := rank(sug)) is not None]
         ranked.sort(key=lambda t: (t[0], t[1]))
         self._fill([sug for _r, _i, sug in ranked])
-
-    def eventFilter(self, obj, event) -> bool:  # noqa: N802
-        if obj is self.filter_edit and \
-                event.type() == QEvent.Type.MouseButtonPress:
-            self.start_filtering()
-            return True
-        return super().eventFilter(obj, event)
 
     def _pick(self, _item=None) -> None:
         it = self.list.currentItem()

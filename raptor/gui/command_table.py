@@ -1881,7 +1881,9 @@ LAYOUT: tuple[Page, ...] = (
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
                       Btn("sim.step_pause"), Btn("sim.terminate"),
                       Btn("view.focus_event")),
-             priority=4),
+             # Below Step Settings: its large buttons turn small before
+             # the values beside them fold into a popup.
+             priority=3),
        # Where a debug session starts: a large button of its own, not a
        # small one among the step values (beginners looked for it here).
        Group("Breakpoints", (Btn("view.breakpoints_toggle", True),),
