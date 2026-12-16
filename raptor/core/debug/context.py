@@ -176,6 +176,13 @@ class DebugContext:
             if cs is not None else 0.0
 
     @property
+    def capacity_generated(self) -> float:
+        """The flow the model generates: what a percentage (capacity.lost
+        > 50%) is a share of."""
+        _cs, model = self._capacity_state()
+        return float(getattr(model, "flow_generated", 0) or 0)
+
+    @property
     def capacity_lost(self) -> float:
         """Flow generated minus flow delivered, as the engine's report
         defines lost flow (`ave_lost_flow`); not the spare headroom."""

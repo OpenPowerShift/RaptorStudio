@@ -180,8 +180,13 @@ def test_editor_hover_rainbow_badge_line_column_and_typing_with_popup(
     ed.setPlainText('entered(block(4), Down)')
     ed.validate()
     assert "True when the element entered" in _hover_char(ed, 2)
-    assert "state value" in _hover_char(
-        ed, ed.toPlainText().index("Down") + 1).lower()
+    # Down is not a block state: hovering the underline says why.
+    assert "is not a block state" in _hover_char(
+        ed, ed.toPlainText().index("Down") + 1)
+    ed.setPlainText('entered(block(4), Repairing)')
+    ed.validate()
+    assert "repair under way" in _hover_char(
+        ed, ed.toPlainText().index("Repairing") + 1)
     ed.setPlainText('block(4).state == Done')
     ed.validate()
     property_at = (ed.toPlainText().index(".state") + 2)

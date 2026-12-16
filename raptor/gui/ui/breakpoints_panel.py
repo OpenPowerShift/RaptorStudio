@@ -12,7 +12,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog,
     QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
+    QHeaderView, QLabel, QMenu, QPushButton, QSizePolicy,
     QSpinBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTabWidget,
     QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -377,7 +377,7 @@ class BreakpointsPanel(QWidget):
         self._sync_scope_widgets()
         self._sync_buttons()
 
-    def _build_watch_page(self) -> None:
+    def _build_watch_page(self) -> None:  # noqa: PLR0915
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setContentsMargins(SPACING["sm"], SPACING["xs"],
@@ -406,12 +406,28 @@ class BreakpointsPanel(QWidget):
         self.watch_tree.itemChanged.connect(self._on_watch_item_changed)
         self._rendering_watch = False
         lay.addWidget(self.watch_tree, 1)
-        self.watch_edit = QLineEdit()
+        # The breakpoint editor in one line: suggestions as you type,
+        # syntax colours, every error underlined. Edit… opens it full size.
+        from raptor.gui.ui.expr_editor import ExpressionLine
+        entry = QHBoxLayout()
+        entry.setContentsMargins(0, 0, 0, 0)
+        self.watch_edit = ExpressionLine()
+        self.watch_edit.set_value_mode(True)
         self.watch_edit.setPlaceholderText(
-            'e.g. time >= 100 or block("<name>").state')
+            'e.g. time or block("<name>").state — Ctrl+Space for '
+            'suggestions')
         self.watch_edit.setAccessibleName("New watch expression")
-        self.watch_edit.returnPressed.connect(self._add_watch)
-        lay.addWidget(self.watch_edit)
+        self.watch_edit.submitted.connect(self._add_watch)
+        if self._index is not None:
+            self.watch_edit.set_context(self._index)
+        entry.addWidget(self.watch_edit, 1)
+        self.watch_editor_button = QPushButton(tr("Edit…"))
+        self.watch_editor_button.setToolTip(tr(
+            "Write the watch expression in the full editor: several "
+            "lines, Format, Wrap and the expression help"))
+        self.watch_editor_button.clicked.connect(self._open_watch_editor)
+        entry.addWidget(self.watch_editor_button)
+        lay.addLayout(entry)
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         self.watch_add_button = QPushButton("Add")
@@ -490,6 +506,8 @@ class BreakpointsPanel(QWidget):
         selected = self.watch_tree.currentItem() is not None
         self.watch_add_button.setEnabled(not ro)
         self.watch_edit.setEnabled(not ro)
+        if hasattr(self, "watch_editor_button"):
+            self.watch_editor_button.setEnabled(not ro)
         self.watch_remove_button.setEnabled(selected and not ro)
         self.watch_make_button.setEnabled(selected and not ro)
 
@@ -522,6 +540,45 @@ class BreakpointsPanel(QWidget):
         self.watch_edit.clear()
         self._render_watch()
         self.watch_changed.emit(list(self._watch))
+
+    def _open_watch_editor(self) -> None:
+        """The full expression editor for the watch entry; OK copies the
+        expression back (on one line) and adds it."""
+        from PySide6.QtWidgets import QDialogButtonBox
+
+        from raptor.gui.ui.expr_editor import ExpressionEdit
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Watch expression"))
+        lay = QVBoxLayout(dlg)
+        editor = ExpressionEdit(dlg)
+        editor.set_value_mode(True)
+        editor.setAccessibleName(tr("Watch expression"))
+        editor.setPlaceholderText(
+            'e.g. capacity.lost or block("<name>").state')
+        editor.set_context(self._index)
+        lay.addWidget(editor.tool_row())
+        lay.addWidget(editor, 1)
+        message = QLabel("", dlg)
+        message.setObjectName("SectionNote")
+        message.setWordWrap(True)
+        editor.validation_changed.connect(
+            lambda _ok, msg: message.setText(msg))
+        lay.addWidget(message)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel, dlg)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(
+            tr("Add to Watch"))
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        lay.addWidget(buttons)
+        editor.set_expression(self.watch_edit.text())
+        dlg.resize(560, 300)
+        self._watch_editor: QDialog | None = dlg
+        if dlg.exec() == QDialog.DialogCode.Accepted and editor.expression():
+            self.watch_edit.setText(editor.expression())
+            self._add_watch()
+        self._watch_editor = None
 
     def _remove_watch(self) -> None:
         item = self.watch_tree.currentItem()
@@ -590,7 +647,7 @@ class BreakpointsPanel(QWidget):
                 return
             if self.tree.selectedItems():
                 self.tree.clearSelection()
-                self.tree.setCurrentItem(None)
+                self.tree.setCurrentItem(None)  # type: ignore[call-overload]
                 self._sync_buttons()
         except RuntimeError:          # the dock is being destroyed
             pass
@@ -686,6 +743,8 @@ class BreakpointsPanel(QWidget):
     def set_scope_options(self, index: ModelIndex | None,
                           current_hierarchy: ElementRef | None) -> None:
         self._index = index
+        if hasattr(self, "watch_edit"):
+            self.watch_edit.set_context(index)
         self.scope_target_combo.blockSignals(True)
         self.scope_target_combo.clear()
         max_depth = 1

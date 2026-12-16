@@ -333,6 +333,13 @@ def tokenize(source: str) -> list[Token]:  # noqa: C901, PLR0912, PLR0915
                 value = float(text) if is_float else int(text)
             except ValueError as exc:
                 raise ExpressionError(f"invalid number {text!r}", start, i) from exc
+            if i < n and source[i] == "%":
+                # 50% -- a share of the flow generated, beside a capacity
+                # value (checked by the compiler).
+                i += 1
+                tokens.append(Token("PERCENT", source[start:i], start, i,
+                                    float(value)))
+                continue
             tokens.append(Token("FLOAT" if is_float else "INT", text, start, i,
                                 value))
             continue
@@ -522,6 +529,10 @@ class _Parser:
             self.advance()
             return Literal(pos=tok.start, end=tok.end, value=tok.value,
                            lit_type="float")
+        if tok.kind == "PERCENT":
+            self.advance()
+            return Literal(pos=tok.start, end=tok.end, value=tok.value,
+                           lit_type="percent")
         if tok.kind == "STRING":
             self.advance()
             return Literal(pos=tok.start, end=tok.end, value=tok.value,
@@ -674,7 +685,7 @@ class _Compiler:
         if isinstance(node, Literal):
             if node.lit_type == "bool":
                 node.value_type = ValueType("bool")
-            elif node.lit_type in ("int", "float"):
+            elif node.lit_type in ("int", "float", "percent"):
                 node.value_type = ValueType("number")
             else:
                 node.value_type = ValueType("string")
@@ -1031,6 +1042,16 @@ class _Compiler:
                                node)
             node.value_type = ValueType("bool")
             return node.value_type
+        percent = [side for side in (node.left, node.right)
+                   if isinstance(side, Literal) and side.lit_type == "percent"]
+        if percent:
+            other = node.right if percent[0] is node.left else node.left
+            if op not in _COMP_OPS or len(percent) > 1 \
+                    or not _is_capacity_value(other):
+                raise self.err(
+                    "a percentage compares with a capacity value: "
+                    "capacity.lost > 50% is true when more than half the "
+                    "flow generated is lost", percent[0])
         if op in ("+", "-", "*", "/"):
             if lt.base != "number" or rt.base != "number":
                 raise self.err(f"'{op}' needs numbers on both sides", node)
@@ -1224,6 +1245,63 @@ def compile_expression(source: str, index: ModelIndex, *,
                               root_type=root)
 
 
+def expression_errors(source: str, index: ModelIndex, *,  # noqa: C901
+                      capacity_analysis: bool | None = None,
+                      limit: int = 20,
+                      value: bool = False) -> list[ExpressionError]:
+    """Every error the editor can mark, not only the first.
+
+    A syntax error stops the parse, so it is reported alone. When the
+    text parses, each condition joined by and / or / not is checked on
+    its own, so two misspelt names in two conditions are both reported.
+    Empty when the expression compiles."""
+    text = str(source or "").strip()
+    whole = compile_value_expression if value else compile_expression
+    try:
+        whole(text, index, capacity_analysis=capacity_analysis)
+        return []
+    except ExpressionError as first:
+        first_error = first
+    except RecursionError:
+        return [ExpressionError("expression is nested too deeply", 0,
+                                len(text))]
+    try:
+        ast = _Parser(tokenize(text)).parse()
+    except (ExpressionError, RecursionError):
+        return [first_error]
+    leaves: list[Node] = []
+
+    def split(node: Node) -> None:
+        if isinstance(node, Binary) and node.op in ("and", "or") \
+                and node.left is not None and node.right is not None:
+            split(node.left)
+            split(node.right)
+        elif isinstance(node, Unary) and node.op == "not" \
+                and node.operand is not None:
+            split(node.operand)
+        else:
+            leaves.append(node)
+
+    split(ast)
+    found: list[ExpressionError] = []
+    for leaf in leaves:
+        try:
+            _Compiler(index, capacity_analysis).compile(leaf)
+        except ExpressionError as exc:
+            if not any(e.pos == exc.pos and e.end == exc.end for e in found):
+                found.append(exc)
+        except RecursionError:
+            continue
+        if len(found) >= limit:
+            break
+    if not found:
+        return [first_error]
+    if not any(e.pos == first_error.pos for e in found):
+        found.insert(0, first_error)
+    found.sort(key=lambda e: e.pos)
+    return found
+
+
 # ---- AST serialisation / rendering ---------------------------------------
 
 def ast_to_dict(node: Node) -> dict:  # noqa: C901, PLR0912
@@ -1294,7 +1372,7 @@ def ast_from_dict(  # noqa: C901, PLR0912, PLR0915
             if not (number == number and abs(number) != float("inf")):
                 raise ValueError("invalid integer literal in stored tree")
             value = int(number)
-        elif lit_kind == "float":
+        elif lit_kind in ("float", "percent"):
             if isinstance(value, bool) or value is None:
                 raise ValueError("invalid number literal in stored tree")
             number = float(value)
@@ -1501,6 +1579,8 @@ def state_literal(token: str) -> str:
 
 
 def _format_literal(node: Literal) -> str:
+    if node.lit_type == "percent":
+        return f"{float(node.value):g}%"
     if node.lit_type == "str" and (node.state_kind is not None
                                    or node.state_family):
         return state_literal(str(node.value))
@@ -1552,6 +1632,66 @@ def _render_ref_expr(ref: ElementRef, index: ModelIndex | None) -> str:
                 else ".out"
             return _render_ref_expr(h_ref, index) + suffix
     return f"{kind.value}({_format_ref_arg(ref, index)})"
+
+
+_INDENT = "    "
+
+
+def format_source(source: str, width: int = 60) -> str:
+    """Lay an expression out to read (the editor's Format).
+
+    A chain of ``and`` / ``or`` puts one condition on each line, with the
+    operator first; a nested group goes in brackets, a level further in;
+    a call or list too long for *width* puts one argument on each line.
+    Anything that fits stays on one line. Only parses (no model needed),
+    so it also tidies an expression that names a missing element; a
+    syntax error raises ExpressionError."""
+    ast = _Parser(tokenize(str(source or ""))).parse()
+    return _format_node(ast, 0, 0, width, False)
+
+
+def _format_node(node: Node, level: int, parent_prec: int, width: int,
+                 right: bool) -> str:
+    flat = render_ast(node, None, parent_prec, right)
+    if len(_INDENT) * level + len(flat) <= width:
+        return flat
+    pad = _INDENT * level
+    inner = _INDENT * (level + 1)
+    if isinstance(node, Binary) and node.op in ("and", "or"):
+        prec = _PREC[node.op]
+        operands: list[Node] = []
+
+        def flatten(n: Node) -> None:
+            if isinstance(n, Binary) and n.op == node.op \
+                    and n.left is not None and n.right is not None:
+                flatten(n.left)
+                flatten(n.right)
+            else:
+                operands.append(n)
+
+        flatten(node)
+        grouped = prec < parent_prec
+        body_level = level + 1 if grouped else level
+        lines = []
+        for i, operand in enumerate(operands):
+            text = _format_node(operand, body_level, prec, width, i > 0)
+            lines.append(text if i == 0 else f"{node.op} {text}")
+        body = ("\n" + _INDENT * body_level).join(lines)
+        return f"(\n{inner}{body}\n{pad})" if grouped else body
+    if isinstance(node, Unary) and node.op == "not" \
+            and node.operand is not None:
+        return "not " + _format_node(node.operand, level, _PREC["not"],
+                                     width, False)
+    if isinstance(node, (Call, ListExpr)):
+        items = node.args if isinstance(node, Call) else node.items
+        if not items:
+            return flat
+        opening, closing = ((f"{node.name}(", ")") if isinstance(node, Call)
+                            else ("[", "]"))
+        args = [_format_node(a, level + 1, 0, width, False) for a in items]
+        return (opening + "\n" + ",\n".join(inner + a for a in args)
+                + "\n" + pad + closing)
+    return flat
 
 
 _PREC = {"or": 1, "and": 2, "not": 3, "==": 4, "!=": 4, "<": 4, "<=": 4,
@@ -1618,8 +1758,19 @@ def _as_bool(value: Any) -> bool:
     return bool(value)
 
 
+def _is_capacity_value(node: Node | None) -> bool:
+    """capacity.flow / .capacity / .lost (a percentage's partner)."""
+    return isinstance(node, Attr) and isinstance(node.obj, Name) \
+        and node.obj.name == "capacity"
+
+
 def _eval(node: Node, ctx: Any) -> Any:  # noqa: C901, PLR0912, PLR0915
     if isinstance(node, Literal):
+        if node.lit_type == "percent":
+            # A share of the flow the model generates (the base that
+            # capacity.lost is measured against).
+            return float(node.value) / 100.0 * float(
+                getattr(ctx, "capacity_generated", 0.0) or 0.0)
         return node.value
     if isinstance(node, Name):
         if node.name == "time":

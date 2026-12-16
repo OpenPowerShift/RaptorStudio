@@ -1373,6 +1373,9 @@ class BreakpointDialog(QDialog):
         lay.addLayout(bar)
         self.expr_edit = ExpressionEdit()
         self.expr_edit.setMinimumHeight(px(150))
+        # ✓ / ✗, Wrap and Format in a row just above the text (the mark
+        # used to sit over the end of line 1).
+        lay.addWidget(self.expr_edit.tool_row())
         lay.addWidget(self.expr_edit, 1)
         self.expr_position = QLabel("", self)
         self.expr_position.setObjectName("SectionNote")
