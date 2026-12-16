@@ -40,6 +40,37 @@ def qapp():
     return QApplication.instance() or QApplication([])
 
 
+@pytest.fixture(autouse=True)
+def _close_new_windows():
+    """Delete, with Qt, the parentless editors and popups a test built.
+
+    The suite's hygiene reaps main windows and docks only; an editor left
+    to the garbage collector (with its tool-tip popup, a child window) was
+    torn down in the collector's order, which segfaulted CI. Only widgets
+    without a parent are deleted -- a popup goes with its editor, and
+    deleting it as well freed it twice."""
+    from PySide6.QtCore import QEvent
+    from shiboken6 import isValid
+    app = QApplication.instance() or QApplication([])
+    before = set(map(id, app.topLevelWidgets()))
+    yield
+    for widget in list(app.topLevelWidgets()):
+        if id(widget) in before or not isValid(widget) \
+                or widget.parent() is not None:
+            continue
+        # Only what these tests build on their own: Qt's shared windows
+        # (the tool tip) and main windows are not ours to delete.
+        from raptor.gui.ui.expr_editor import _SuggestionPopup
+        if not isinstance(widget, (ExpressionEdit, _SuggestionPopup)):
+            continue
+        if isinstance(widget, ExpressionEdit):
+            widget._auto_timer.stop()
+            widget.close_popup()
+        widget.close()
+        widget.deleteLater()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 # ---- language -------------------------------------------------------------
 
 def test_format_breaks_long_chains_and_indents_groups():

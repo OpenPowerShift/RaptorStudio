@@ -34,6 +34,13 @@ OUT_OF_SCOPE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 EXPR_ROLE = int(Qt.ItemDataRole.UserRole) + 3
 
 
+def _disconnect_quietly(signal, slot) -> None:
+    try:
+        signal.disconnect(slot)
+    except (RuntimeError, TypeError):
+        pass
+
+
 def _soft_breaks(markup: str) -> str:
     """Allow a line break after . ( , in the text (not the tags): a long
     `block("Pump_A").state` wrapped mid-word ("st" / "ate") in a narrow
@@ -195,6 +202,11 @@ class BreakpointsPanel(QWidget):
             # dock: clicking the canvas (or anywhere else in the window)
             # clears it, as an editor's selection does.
             app.focusChanged.connect(self._on_app_focus_changed)  # type: ignore[attr-defined]
+            # An application-wide signal: let go of it with the dock, or
+            # a later focus change calls into a destroyed panel.
+            self.destroyed.connect(
+                lambda *_a, _app=app, _slot=self._on_app_focus_changed:
+                _disconnect_quietly(_app.focusChanged, _slot))
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
