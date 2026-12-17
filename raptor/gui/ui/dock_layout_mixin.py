@@ -596,6 +596,12 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                 return
             if was_floating:
                 dock.setFloating(False)
+            else:
+                # A minimised panel moved as-is collapsed its new side to
+                # a title-bar strip and hid that side's other tabs.
+                self._unminimize_before_float(
+                    dock, (getattr(self, "_dock_chrome_entries", None)
+                           or {}).get(dock))
             self._place_side_dock(dock, area)
             try:
                 dock.show()
@@ -611,20 +617,28 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
         edge = self._current_dock_edge(dock)
+        floating = dock.isFloating()
+        targets: tuple[tuple[str, str], ...]
         if self._dock_home(dock) == "bottom":
-            # A bottom panel docks only at the bottom: from a floating
-            # window it can go back; docked, there is nowhere else to go.
-            targets = ((("Dock at Bottom", "bottom"),)
-                       if dock.isFloating() else ())
+            # A bottom panel docks only at the bottom.
+            targets = ((("Dock at Bottom", "bottom"),) if floating else ())
         else:
             targets = (("Move to Left Dock", "left"),
                        ("Move to Right Dock", "right"))
         for label, target in targets:
             action = menu.addAction(label)
-            action.setEnabled(edge != target or dock.isFloating())
+            action.setEnabled(edge != target or floating)
             action.triggered.connect(
                 lambda _checked=False, d=dock, e=target:
                 self._move_dock_to_edge(d, e))
+        if not floating and dock.features() \
+                & QDockWidget.DockWidgetFeature.DockWidgetFloatable:
+            action = menu.addAction("Float Window")
+            action.triggered.connect(
+                lambda _checked=False, d=dock: self._toggle_dock_floating(d))
+        menu.addSeparator()
+        action = menu.addAction("Reset Layout")
+        action.triggered.connect(lambda _checked=False: self.reset_layout())
         return menu
 
     def _show_dock_context_menu(self, dock: QDockWidget, global_pos) -> bool:

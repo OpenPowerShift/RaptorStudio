@@ -5569,16 +5569,20 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Maximizar os resultados</translation>
     </message>
     <message>
-      <source>Float</source>
-      <translation>Flutuar</translation>
-    </message>
-    <message>
       <source>Results</source>
       <translation>Resultados</translation>
     </message>
     <message>
       <source>Redock</source>
       <translation>Reencaixar</translation>
+    </message>
+    <message>
+      <source>Reset Layout</source>
+      <translation>Redefinir layout</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>Janela flutuante</translation>
     </message>
     <message>
       <source>Layout reset</source>
@@ -12355,7 +12359,7 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>As porcentagens de dependência devem somar 100 (soma atual: %1)</translation>
     </message>
     <message>
-      <source>Minimize %1</source>
+      <source>Minimise %1</source>
       <translation>Minimizar %1</translation>
     </message>
     <message>

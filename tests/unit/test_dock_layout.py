@@ -1263,7 +1263,7 @@ def test_a_collapsed_side_group_hides_its_tab_bar(qapp):
             qapp.processEvents()
 
     assert bar().geometry().height() > 0
-    toggle("Minimize")
+    toggle("Minimise")
     assert bar().geometry().height() == 0
     toggle("Restore")
     assert bar().geometry().height() > 0
@@ -1569,13 +1569,15 @@ def test_the_title_bar_menu_offers_only_allowed_edges(qapp):
     w = _shown(qapp)
     texts = [a.text() for a in
              w._dock_context_menu(w._explorer_dock).actions()]
-    assert texts == ["Move to Left Dock", "Move to Right Dock"]
-    assert w._dock_context_menu(w._results_dock).isEmpty()
+    assert texts[:2] == ["Move to Left Dock", "Move to Right Dock"]
+    assert "Move to Bottom Dock" not in texts
+    assert "Move to Left Dock" not in [
+        a.text() for a in w._dock_context_menu(w._results_dock).actions()]
     w._results_dock.setFloating(True)
     _pump(qapp)
     assert [a.text() for a in
-            w._dock_context_menu(w._results_dock).actions()] \
-        == ["Dock at Bottom"]
+            w._dock_context_menu(w._results_dock).actions()
+            if a.text()][0] == "Dock at Bottom"
     w._dirty = False
     w.close()
 
@@ -1610,5 +1612,67 @@ def test_an_old_layout_with_a_side_panel_at_the_bottom_is_corrected(qapp):
     _pump(qapp)
     assert w.dockWidgetArea(dock) in (Qt.DockWidgetArea.LeftDockWidgetArea,
                                       Qt.DockWidgetArea.RightDockWidgetArea)
+    w._dirty = False
+    w.close()
+
+
+def test_dropping_data_tables_at_the_bottom_keeps_one_tabbed_strip(qapp):
+    from PySide6.QtCore import QPoint
+    w = _shown(qapp)
+    tables, results = w._data_tables_dock, w._results_dock
+    tables.setFloating(True)
+    _pump(qapp)
+    frame = w.frameGeometry()
+    w._finish_dock_titlebar_drag(
+        tables, QPoint(frame.center().x(), frame.bottom() - 10))
+    _pump(qapp)
+    assert not tables.isFloating()
+    assert tables in w.tabifiedDockWidgets(results)
+    w._dirty = False
+    w.close()
+
+
+def test_a_narrow_window_leaves_a_closed_panel_alone(qapp):
+    """A hidden Breakpoints dock shares the left slot. The narrow-window
+    collapse pinned its height (the window's minimum then grew taller
+    than the screen) and widening again showed it as the front tab."""
+    w = _shown(qapp)
+    bp = w._breakpoints_dock
+    assert bp.isHidden()
+    w.resize(900, 700)
+    _pump(qapp, 8)
+    assert w.minimumHeight() <= 700
+    assert w.minimumSizeHint().height() <= 700
+    w.resize(1500, 900)
+    _pump(qapp, 8)
+    assert bp.isHidden()
+    assert w.height() <= 950
+    w._dirty = False
+    w.close()
+
+
+def test_moving_a_minimised_panel_restores_it_on_its_new_side(qapp):
+    w = _shown(qapp)
+    dock = w._inspector_dock
+    w._dock_chrome["Inspector"]["set_minimized"](True)
+    _pump(qapp)
+    w._move_dock_to_edge(dock, "left")
+    _pump(qapp, 6)
+    assert w.dockWidgetArea(dock) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert w._dock_chrome["Inspector"]["get"]()["minimized"] is False
+    assert dock.widget().isVisible()
+    assert dock.width() > 100
+    w._dirty = False
+    w.close()
+
+
+def test_every_panel_title_bar_menu_has_actions(qapp):
+    w = _shown(qapp)
+    for dock in (w._explorer_dock, w._inspector_dock, w._results_dock,
+                 w._data_tables_dock, w._run_dock):
+        texts = [a.text() for a in w._dock_context_menu(dock).actions()]
+        assert "Reset Layout" in texts
+    assert "Float Window" in [
+        a.text() for a in w._dock_context_menu(w._results_dock).actions()]
     w._dirty = False
     w.close()

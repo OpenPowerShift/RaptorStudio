@@ -206,12 +206,10 @@ class DockFloatMixin(_Base):
             pass
 
     def _show_dock_back_button(self, dock, entry, show: bool) -> None:
-        """A detached panel gets "back to the dock" instead of collapse.
-
-        Floating hides the collapse/expand arrow (meaningless on a free
-        window -- reported), and leaves the user with no obvious way home
-        except the window menu. This is that way: one click re-docks it
-        where it belonged and restores the docked size.
+        """A detached panel gets a "Redock" button: one click re-docks it
+        where it belonged and restores the docked size (the window menu was
+        otherwise the only obvious way home). The minimise arrow stays, so
+        a floating panel can still be collapsed to its title bar.
         """
         btn = entry.get("dock_btn")
         if btn is None and show:
@@ -448,8 +446,18 @@ class DockFloatMixin(_Base):
         dock.setFloating(False)
         self.addDockWidget(area, dock)
         if area == Qt.DockWidgetArea.BottomDockWidgetArea:
-            if dock is not getattr(self, "_data_tables_dock", None):
-                self.tabifyDockWidget(self._data_tables_dock, dock)
+            # Join the bottom strip's tabs. Dropping Data Tables itself
+            # used to add it as a second column beside Results and Run.
+            mate = next(
+                (d for d in (getattr(self, "_data_tables_dock", None),
+                             getattr(self, "_results_dock", None),
+                             getattr(self, "_run_dock", None))
+                 if d is not None and d is not dock and not d.isFloating()
+                 and not d.isHidden()
+                 and self.dockWidgetArea(d) == area), None)
+            if mate is not None:
+                self.tabifyDockWidget(mate, dock)
+                dock.raise_()
             self._bottom_active_dock = dock
         edge = self._edge_for_area(area) or entry.get("edge")
         entry["edge"] = edge
@@ -596,9 +604,11 @@ class DockFloatMixin(_Base):
         overrides its layout's) and restored when the panel docks again;
         content that does not fit is clipped, as in any small window."""
         from raptor.gui.resources.design_tokens import px
-        saved = getattr(self, "_float_saved_minimums", None)
+        saved: dict[str, Any] | None = getattr(
+            self, "_float_saved_minimums", None)
         if saved is None:
-            saved = self._float_saved_minimums = {}
+            saved = {}
+            self._float_saved_minimums: dict[str, Any] = saved
         content = dock.widget()
         if content is not None and dock_id(dock) not in saved:
             saved[dock_id(dock)] = content.minimumSize()

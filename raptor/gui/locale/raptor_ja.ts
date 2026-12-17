@@ -5569,16 +5569,20 @@ A logpoint shows Logged/Matched.</source>
       <translation>結果を最大化</translation>
     </message>
     <message>
-      <source>Float</source>
-      <translation>フロート</translation>
-    </message>
-    <message>
       <source>Results</source>
       <translation>結果</translation>
     </message>
     <message>
       <source>Redock</source>
       <translation>再ドック</translation>
+    </message>
+    <message>
+      <source>Reset Layout</source>
+      <translation>レイアウトをリセット</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>ウィンドウをフロート</translation>
     </message>
     <message>
       <source>Layout reset</source>
@@ -12355,7 +12359,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依存の割合の合計は 100 にする必要があります（現在 %1）</translation>
     </message>
     <message>
-      <source>Minimize %1</source>
+      <source>Minimise %1</source>
       <translation>%1 を最小化</translation>
     </message>
     <message>
