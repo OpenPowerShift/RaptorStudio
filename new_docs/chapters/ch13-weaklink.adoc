@@ -128,7 +128,7 @@ against each other, not against an absolute target, so read it as
 === Fix the weak link, meet the next one
 
 The fuel pump is guilty. Upgrade it: change `Fuel_Pump`'s failure
-mean from 500 to 1500 hours (F Param 1 in the Data Tables), run 200
+mean from 500 to 1500 hours (Failure Param 1 in the Data Tables), run 200
 trials again, and compare:
 
 [cols="4,2,2",options="header"]
@@ -195,7 +195,7 @@ improvement go?
 
 Without running anything: the engine core now causes about half of
 stoppages. Predict the MTBDE if Engine_Core's Weibull mean doubles
-(shape stays 2, mean 1000 → 2000; F Param 2 in the Data Tables).
+(shape stays 2, mean 1000 → 2000; Failure Param 2 in the Data Tables).
 Then run 200 trials and check yourself. Did the *next* weak link
 already appear?
 

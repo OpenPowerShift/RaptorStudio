@@ -95,10 +95,10 @@ release. The published edition has no suffix.
   button. "Press" means use a key.
 * Times, costs and counts use the model's own display unit and currency.
   A percentage is written with a space: 95 %.
-* Formulas are set in linear notation so they remain searchable and
-  readable by a screen reader, for example
-  `[.formula]#A_o = (Green + Yellow) / (Green + Yellow + Red)#`.
-  The same equations are typeset with MathJax in the HTML edition.
+* Formulas are typeset from AsciiMath. In this PDF they are rendered as
+  vector graphics by the same local MathJax engine the HTML edition uses;
+  if the optional converter is unavailable the build falls back to
+  searchable linear notation.
 * Chapter and section numbers are PDF navigation aids. The application's
   own labels never include them.
 

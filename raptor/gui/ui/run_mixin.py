@@ -81,6 +81,7 @@ class RunMixin(_Base):
         def _resolve_run_seed(self) -> int: ...
         def _checked_overlay_state(self) -> dict[str, bool]: ...
         def _clear_run_eta(self) -> None: ...
+        def _commit_pending_run_edits(self) -> None: ...
         def _current_experiment(self) -> dict: ...
         _current_file: str | None
         _diag_name: str
@@ -331,6 +332,9 @@ class RunMixin(_Base):
         background on the cores in the Cores box (Pause, Stop and Jump all
         work). There is no separate "Run in Background" switch any more:
         whether a run is in the background follows from how it runs."""
+        gate = getattr(self, "_simulate_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         self._run_full_speed = not self._live_sim_action.isChecked()
         try:
             self._run_simulation()
@@ -577,10 +581,7 @@ class RunMixin(_Base):
             return
         # A spin box commits on editingFinished, which F5 does not cause.
         # Clear focus so the number on screen is the number the run uses.
-        focused = QApplication.focusWidget()
-        if focused is not None:
-            focused.clearFocus()
-            QApplication.processEvents()
+        self._commit_pending_run_edits()
         # Failure Effects View holds live engine objects of its own. A
         # new run supersedes it; leave it explicitly instead of making
         # Run unavailable because a toggle on another tab is on.
