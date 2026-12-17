@@ -616,6 +616,34 @@ class _LinkItem(QGraphicsPathItem):
     _SIDE_STICKY = 1.08
 
     @staticmethod
+    def _forward_side(item, toward: QPointF, *, entering: bool) -> str | None:
+        """The page-flow side for a link that runs FORWARD under an
+        explicit left-to-right (or right-to-left) flow, else None.
+
+        `_side` alone picks the edge facing the other end, so in a wide
+        fan (a hexacopter's six arms between a split and a k-of-n node)
+        the steep links to the outer branches met those blocks on their
+        top or bottom edge and cut across the neighbouring branches. A
+        link whose far end is clearly downstream leaves by the downstream
+        side and enters by the upstream one, as the inner branches do.
+        Backwards links (snaking bands, hand-overs) and near-vertical ones
+        keep the geometric side."""
+        direction = flow_direction()
+        if direction not in ("LR", "RL"):
+            return None
+        c = _LinkItem._true_centre(item)
+        dx, dy = toward.x() - c.x(), toward.y() - c.y()
+        if abs(dx) < _LinkItem._MONOTONE_MIN_SLOPE * abs(dy) or dx == 0:
+            return None
+        sign = 1 if direction == "LR" else -1
+        downstream = dx * sign > 0
+        if entering and not downstream:
+            return "left" if sign > 0 else "right"
+        if not entering and downstream:
+            return "right" if sign > 0 else "left"
+        return None
+
+    @staticmethod
     def _sticky_side(item, toward: QPointF, previous: str | None) -> str:
         """`_side`, but keeping `previous` while `toward` is within a small
         band of the boundary between two sides."""
@@ -875,7 +903,8 @@ class _LinkItem(QGraphicsPathItem):
             # from the bottom, which reads as a backwards arrow.
             return "top" if direction == "TB" else "bottom"
         if direction in ("LR", "RL"):
-            return cls._side(item, toward)
+            return (cls._forward_side(item, toward, entering=True)
+                    or cls._side(item, toward))
         side = cls._side(item, toward)
         if cls._flow_horizontal(item):
             if cls._flow_sign(item) > 0:
@@ -941,7 +970,8 @@ class _LinkItem(QGraphicsPathItem):
         """
         direction = flow_direction()
         if toward is not None and direction in ("LR", "RL"):
-            return _LinkItem._side(item, toward)
+            return (_LinkItem._forward_side(item, toward, entering=False)
+                    or _LinkItem._side(item, toward))
         gen = _LINK_GEN[0]
         cached = getattr(item, "_route_exit_side", None)
         if cached is not None and getattr(item, "_route_exit_side_gen", None) == gen:
