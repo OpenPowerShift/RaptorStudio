@@ -602,3 +602,56 @@ Phase 3 only).
     under the editor with no label, so it reads as a duplicate.
   - Code: the Data Tables stats line ignores computed columns (thousands
     separators).
+- 2026-12-16: **ch-capacity rewritten** (`ch11-capacity.adoc`, title
+  "Megawatts, Not Just Up or Down"; the water story is gone). Hillside's
+  lender asks for the energy; the cable contractor offers a $400,000 ring
+  between the feeders, citing the 9-of-12 availability (0.992 → 0.995).
+  New models WindFarm5 (WindFarm4 + 43,200 kW flow, Farm_Export k 1,
+  turbine links 3,600) and WindFarm6 (the ring, nodes only, so the runs
+  pair exactly). Energy-based availability 0.970 (SE 0.0002) against the
+  card's 0.995; lost energy ≈ 3,970 MWh, $238k a year; turbines 80 % of
+  it, feeders 5 % (but 35 % of the k = 9 outage hours). The ring saves
+  $2,100 a year (25.2 MW cables) or $10,500 (43.2 MW): do not buy it.
+  Going further: capacity target 97 % (Overview story), the Sankey view,
+  `raptor explain --target 'system.capacity>=0.97'`, MCP
+  `configure_system`. Downstream: ch-cost's three ch-capacity citations
+  and its exercise (now on `Water2.rbds` directly), ch-capstone-flight's
+  "manifold" made true; Water1/Water2 kept as fixtures (README); the
+  `water-loaded.png` shot is retired. The planned WindFarm5 (staggered PM
+  plan) of the ch-pm note above is now this capacity model. Follow-ups:
+  - Code: the Charts tab's *Capacity across all runs* caption and mean
+    line are wrong for WindFarm5 (it said "delivered 75.18 %, 0 of 50 runs
+    met the target" against the true ≈ 96.9 %). The capacity-plot data is
+    right (its time average equals the engine's mean flow); the suspect is
+    `capacity_band`'s `_delivered` / band means over the GUI's decimated
+    runs (≈ 240 points with highs and lows).
+  - Code: the *Lost capacity* waterfall and Sankey captions ("Delivered
+    97.7 % … met the capacity target") use only the event-logged runs and
+    the whole run, not the statistics window; beside the all-runs figure
+    this is misleading. After a batch the Sankey covers every run's
+    drivers; pressing the drivers button replays only the logged run(s).
+  - Code: the Inspector flow tooltip says MaxFlow "all of the flow
+    generated at Start", but nominal −1/−2 are relative to the link's own
+    max ("MaxFlow/12" is 300 when Max Flow is 3,600).
+  - Docs: the old chapter said a fresh link "shares everything evenly";
+    the default is Max Flow FullFlow, Nominal MaxFlow/N.
+  - Code: the Overview has no capacity card; the capacity-weighted
+    availability is only in Final Results → Capacity and the story.
+  - `raptor/gui/examples.py` still offers Water1 ("Town water") on the
+    start page with the blurb "Capacity: flow through the network".
+- 2026-12-18: **ch-capacity revised after three reviews.** Green/Yellow/Red
+  is now cited from ch-voting (new idea 2 is lost flow and capacity-weighted
+  availability); a "Run it and read the answer" section and "Answer the
+  lender". The risk lesson is the transformer: 295 of the 324 ten-year
+  windows below 97 % contain a Substation_TX outage (those 300 average
+  0.9608, the other 700 0.9739); 10th percentile 0.960. Each trial is a
+  window of years 10 to 20; the first ten years give 0.9747 (779 of 1000
+  ≥ 0.97). Limits now cover production-based availability (IEC
+  61400-26-2), two-week cable repairs (feeders lose ≈ 5.7×; ring $13k or
+  $68k a year), partial cable faults, transformer outage scope, grid
+  exclusions and curtailment. The capacity-target steps use *Lost capacity
+  by cause* (`CAPACITY_TARGET_CHARTS`). ch-cost now introduces Water2
+  itself and its exercise uses the Manifold's Capacity tab. Follow-up:
+  - Docs: `windfarm5-sankey.png` still shows the chart's own caption with
+    the whole-run total (2.77 %); the chapter text no longer quotes it.
+    Crop it or fix the chart (see the Sankey/statistics-window bug above).

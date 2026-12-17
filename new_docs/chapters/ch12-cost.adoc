@@ -16,18 +16,19 @@ lost flow, reading the COST report.*
 === You need
 
 * <<ch-first-model>> through <<ch-capacity>> finished.
-* The files `models/Water2.rbds` (the water utility, now with a bill).
+* The file `models/Water2.rbds`: a town water utility (new in this
+  chapter) with three pumps into a manifold.
 +
 opsmodel:Water2[]
 
 === The story
 
-The pumps held, the pipes held — and then the invoice from reality
-arrived. Every pump repair sends a crew (money per hour) and a
-callout fee. Every hour the town is completely dry, the utility
-trucks in emergency water. And every megalitre that never made it
-through the pipes — the yellow-time shortfall of <<ch-capacity>> — has a
-price too.
+A town's water comes from three pumps into a manifold, with capacity
+analysis on, as in <<ch-capacity>>. Now the invoice arrives. Every
+pump repair sends a crew (money per hour) and a callout fee. Every hour
+the town is completely dry, the utility trucks in emergency water. And
+every megalitre that never made it through the pipes — the lost flow
+that <<ch-capacity>> measures — has a price too.
 
 Simulation already knew about all of it. Cost analysis just adds up
 the arithmetic.
@@ -46,8 +47,8 @@ Money is configured in three places:
   fields covering purchase, running, repair, PM, and spares.)
 * **System red cost: 5 000 per hour** — the emergency-trucking bill
   while the whole town is dry.
-* **Cost of lost flow: 40 per megalitre** — <<ch-capacity>>'s shortfall,
-  now with a price.
+* **Cost of lost flow: 40 per megalitre** — the lost flow of
+  <<ch-capacity>>, now with a price.
 
 [NOTE]
 ====
@@ -76,7 +77,7 @@ Averaged over the year of 200 trials:
 [cols="4,2",options="header"]
 |===
 |Where the money goes |Per year
-|Lost water (40 × shortfall) |about 2 500 000
+|Lost water (40 × lost flow) |about 2 500 000
 |Pump repairs (callout + crew) |about 215 000
 |Pumps themselves (bought once) |120 000
 |*Grand total* |*about 2 900 000*
@@ -85,12 +86,12 @@ Averaged over the year of 200 trials:
 Read that table twice. The three pumps — bought, crewed, called out —
 cost about 335 000 a year. The *water the town never received* costs
 2 500 000. The failure bill is not the repair bill; it is the
-shortfall bill, and it is seven times larger.
+lost-flow bill, and it is seven times larger.
 
 [TIP]
 ====
 SystemDownCost is zero here because the town is almost never fully
-dry (<<ch-capacity>>: red about 0.007% of the year). If your cost report
+dry (red about 0.007% of the year). If your cost report
 shows a fat SystemDownCost row, your problem is stoppages; if it
 shows a fat SystemLostFlowCost row, your problem is *size* — and no
 repair crew on earth can fix size.
@@ -130,25 +131,25 @@ one year. What happens to its share of Grand_Total on a ten-year study?
    times roughly sixteen failures per pump per year.
 . Only SystemLostFlowCost doubles (and Grand_Total follows). Repair,
    Purchase, and SystemDownCost stay put: the physics did not change,
-   only the price tag attached to the shortfall.
+   only the price tag attached to the lost flow.
 . Purchase is charged once at the start of each run, so it stays
-   120 000 while ten years of repair and shortfall bills stack up
+   120 000 while ten years of repair and lost-flow bills stack up
    around it. Its *share* of Grand_Total shrinks — one reason long
    studies make durable equipment look good.
 ====
 
 === Exercise
 
-<<ch-capacity>>'s exercise upsized Pump_C's pipe to nominal 60 / max 100.
-Do it again on `Water2.rbds` (edit that link's `nomFlow`/`MaxFlow` in
-the file), run 100 trials, and compare grand totals. Estimate the
-yearly saving, then answer: if the bigger pipe costs 250 000 to
-install, how soon does it pay for itself?
+Upsize Pump_C's pipe in `Water2.rbds`: click the node *Manifold*, and
+on its *Capacity* tab set the row *Pump_C* to *Nominal Flow* 60 and
+*Max Flow* 100. Run 100 trials and compare grand totals. Estimate the
+yearly saving, then answer: if the bigger pipe costs 250 000 to install,
+how soon does it pay for itself?
 
 .Answer
 [%collapsible]
 ====
-The upsize cuts the shortfall from about 63 000 to about
+The upsize cuts the lost flow from about 63 000 to about
 50 000 megalitres a year, so the lost-water bill drops from about
 2.5 M to about 2.0 M — a saving near 500 000 per year. A 250 000
 pipe pays for itself in about six months. (Your trial-to-trial
