@@ -71,6 +71,7 @@ SETTERS: dict[str, tuple[int, ...]] = {
     "setAccessibleDescription": (0,),
     "setTabText": (1,),
     "setHorizontalHeaderLabels": (0,),
+    "setHeaderLabels": (0,),
     "setNameFilter": (0,),
     "setNameFilters": (0,),
     "setLabelText": (0,),
@@ -115,6 +116,7 @@ MESSAGE_BOXES = {"warning": (1, 2), "critical": (1, 2),
 #: (positions, because `add_table` takes a title then the headers).
 SEQUENCE_HELPERS: dict[str, tuple[int, ...]] = {
     "setHorizontalHeaderLabels": (0,),
+    "setHeaderLabels": (0,),
     "_make_table": (0,),
     "add_table": (0, 1),
 }
@@ -562,7 +564,7 @@ def _header_constants(tree: ast.AST) -> list[list[str]]:
     return out
 
 
-def catalogue(locale: str = "pt_BR",  # noqa: C901
+def catalogue(locale: str = "pt_BR",  # noqa: C901, PLR0912
               path: Path | None = None) -> ET.ElementTree:
     from raptor.gui.command_table import COMMANDS, LAYOUT
     entries: dict[str, list[str]] = {"Page": [], "Group": [], "Command": []}
@@ -602,6 +604,13 @@ def catalogue(locale: str = "pt_BR",  # noqa: C901
             translation = ET.SubElement(message, "translation")
             text = old.get((context_name, source), "") or glossary.get(
                 source, "")
+            # An old self-translation (English copied into the catalogue when
+            # a string was first extracted) must yield to a real glossary
+            # translation once the translator has supplied one.
+            if text == source:
+                fresh = glossary.get(source, "")
+                if fresh and fresh != source:
+                    text = fresh
             if text:
                 translation.text = text
             else:

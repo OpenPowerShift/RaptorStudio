@@ -397,7 +397,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Duplicate the selected elements in place (Ctrl+D)",
         handler="_edit_duplicate",
         shortcut="Ctrl+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.duplicate_parallel",
         attr="_duplicate_parallel_action",
@@ -407,7 +407,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
                 "neighbours (Ctrl+Alt+D)",
         handler="_edit_duplicate_parallel",
         shortcut="Ctrl+Alt+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.array",
         attr="_array_action",
@@ -415,7 +415,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="array_icon:text",
         tooltip="Duplicate the selection in a row or column",
         handler="_edit_array",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.paste_data",
         attr="_paste_data_action",
@@ -888,8 +888,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Step",
         icon="step_icon:accent",
         tooltip=(
-            "Advance the simulation ONE event (F6) — watch states change event-"
-            "by-event"),
+            "Advance one scheduler entry (F6) — one batch of simultaneous "
+            "events; watch states change"),
         handler="_on_step",
         shortcut="F6",
         enabled_when="can_simulate"),
@@ -899,8 +899,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Continue",
         icon="continue_icon:go",
         tooltip=(
-            "Continue at full speed until the block chosen in Pause when "
-            "fails enters Repairing (or the run ends)"),
+            "Continue at full speed until an enabled breakpoint fires (or "
+            "the run ends)"),
         handler="_on_step_continue",
         enabled_when="can_continue_step"),
     CommandSpec(
@@ -915,14 +915,34 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Shift+F6",
         enabled_when="can_simulate"),
     CommandSpec(
+        id="sim.step_continue_all",
+        attr="_step_continue_all_action",
+        text="Continue Runs",
+        icon="continue_runs_icon:go",
+        tooltip=(
+            "Continue across this run and every later run until an enabled "
+            "breakpoint fires (or the last run ends). Continue stops at the "
+            "end of this run"),
+        handler="_on_step_continue_all",
+        enabled_when="can_continue_step"),
+    CommandSpec(
+        id="sim.step_pause",
+        attr="_step_pause_action",
+        text="Pause",
+        icon="step_pause_icon:text",
+        tooltip=("Pause a running Continue after the current event; "
+                 "Continue resumes from there (Esc)"),
+        handler="_stop_bg_run",
+        enabled_when="continuing"),
+    CommandSpec(
         id="sim.step_finish",
         attr="_step_finish_action",
         text="Finish",
         icon="finish_flag_icon:go",
         tooltip=("Finish the stepped run and every remaining run of the "
                  "batch at full speed, then show the results as after a "
-                 "normal run (F8). Next Time only moves on to the next "
-                 "event time"),
+                 "normal run (F8). Breakpoints and logpoints are off from "
+                 "here on: nothing stops the runs again"),
         handler="_on_step_finish",
         shortcut="F8",
         enabled_when="stepping"),
@@ -943,10 +963,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="terminate_icon:stop",
         tooltip=(
             "Early Terminate: finalize the stepped run at the "
-            "CURRENT sim time — partial results are kept (Shift+F5)"),
+            "CURRENT sim time — partial results are kept (Shift+F5). "
+            "During Continue it pauses first; during Finish it keeps the "
+            "runs already done"),
         handler="_on_step_terminate",
         shortcut="Shift+F5",
-        enabled_when="stepping"),
+        enabled_when="can_terminate"),
     CommandSpec(
         id="sim.restart_step",
         attr="_restart_step_action",
@@ -1109,7 +1131,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(
         id="sim.jump",
         attr="_jump_action",
-        text="Jump",
+        text="Skip to Next Run",
         icon="_skip_end:text",
         tooltip=("While stepping: let this run finish and stop at the next run's first change. "
                  "In a background batch: abandon the current run and start the next one"),
@@ -1179,20 +1201,21 @@ COMMANDS: tuple[CommandSpec, ...] = (
         text="Fail",
         icon="fail_icon:stop",
         tooltip=(
-            "Fail a block (or an event) NOW. Select one first, or click Fail then "
-            "click it. Opens Failure Effects View if it is not open."),
+            "Fail a block (or an event) NOW. Select one first, or click Fail "
+            "then click it. Available in Failure Effects View."),
         handler="_on_fev_fail",
-        enabled_when="can_fev"),
+        enabled_when="fev_active"),
     CommandSpec(
         id="analyse.fev_repair",
         attr="_fev_repair_action",
         text="Repair",
         icon="wrench_icon:go",
         tooltip=(
-            "Put a failed block (or event) back to Running NOW. Select one first, or "
-            "click Repair then click it."),
+            "Put a failed block (or event) back to Running NOW. Select one "
+            "first, or click Repair then click it. Available in Failure "
+            "Effects View."),
         handler="_on_fev_repair",
-        enabled_when="can_fev"),
+        enabled_when="fev_active"),
     CommandSpec(
         id="analyse.fev_phase_prev",
         attr="_fev_phase_prev_action",
@@ -1582,6 +1605,15 @@ COMMANDS: tuple[CommandSpec, ...] = (
             " the next run"),
         checkable=True),
     CommandSpec(
+        id="view.breakpoints_toggle",
+        attr="_breakpoints_action",
+        text="Breakpoints…",
+        icon="breakpoint_icon:text",
+        tooltip=("Open the Breakpoints dock: multiple conditions, enabled/"
+                 "disabled state and the set saved with this model"),
+        checkable=True,
+        enabled_when="model_open"),
+    CommandSpec(
         id="view.live_log_toggle",
         attr="_live_log_toggle_action",
         text="Live Log",
@@ -1811,17 +1843,6 @@ LAYOUT: tuple[Page, ...] = (
                            Btn("home.health", True)), priority=2),
        Group("Library", (Btn("data.export_library"),
                          Btn("data.import_library")), priority=1)),
-    _p("Simulate", "_simulate_page_index",
-       # Run and Animate side by side: Animate is the run mode (one core,
-       # watched); off, Run uses the cores shown right beside it.
-       Group("Run", (Btn("sim.run", True), Btn("sim.live_sim", True),
-                     Custom("_build_trials_box"), Custom("_build_cores_box"),
-                     Btn("sim.run_settings"), Btn("sim.precision"))),
-       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run"),
-                         Btn("sim.jump")), priority=4),
-       # Analyses are run settings and live in the Run panel's Analysis
-       # box. No second set of toggles on the ribbon.
-       Group("Animation", (Custom("_build_speed_controls"),), priority=1)),
     # Many runs at once, each answering a question about the model: what a
     # change would do, which inputs matter, what to hold and how often to
     # maintain, and how it compares with other models. All run on copies.
@@ -1837,6 +1858,17 @@ LAYOUT: tuple[Page, ...] = (
                           Btn("analyse.optimise_pm", True),
                           Btn("analyse.optimise_crews", True)), priority=2),
        Group("Compare", (Btn("sim.compare", True),), priority=1)),
+    _p("Simulate", "_simulate_page_index",
+       # Run and Animate side by side: Animate is the run mode (one core,
+       # watched); off, Run uses the cores shown right beside it.
+       Group("Run", (Btn("sim.run", True), Btn("sim.live_sim", True),
+                     Custom("_build_trials_box"), Custom("_build_cores_box"),
+                     Btn("sim.run_settings"), Btn("sim.precision"))),
+       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run"),
+                         Btn("sim.jump")), priority=4),
+       # Analyses are run settings and live in the Run panel's Analysis
+       # box. No second set of toggles on the ribbon.
+       Group("Animation", (Custom("_build_speed_controls"),), priority=1)),
     # Stepping and what-if failures are one activity -- pause, fail a block,
     # step on, repair it -- so they share a tab instead of making the user
     # cross between two. (Raptor 7 keeps its Failure Effects view a
@@ -1844,14 +1876,21 @@ LAYOUT: tuple[Page, ...] = (
     _p("Debug", "_debug_page_index",
        Group("Step", (Btn("sim.step", True), Btn("sim.step_continue", True),
                       Btn("sim.step_next_time", True),
+                      Btn("sim.step_continue_all", True),
                       Btn("sim.step_finish", True),
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
-                      Btn("sim.stop_run"), Btn("sim.terminate"),
+                      Btn("sim.step_pause"), Btn("sim.terminate"),
                       Btn("view.focus_event")),
+             # Below Step Settings: its large buttons turn small before
+             # the values beside them fold into a popup.
+             priority=3),
+       # Where a debug session starts: a large button of its own, not a
+       # small one among the step values (beginners looked for it here).
+       Group("Breakpoints", (Btn("view.breakpoints_toggle", True),),
              priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).
-       Group("Step Settings", (Custom("_build_step_settings"),), priority=3),
+       Group("Step Settings", (Custom("_build_step_settings"),), priority=4),
        Group("Failure Effects", (Btn("analyse.fev_view", True),
                                  Btn("analyse.fev_fail"),
                                  Btn("analyse.fev_repair"),

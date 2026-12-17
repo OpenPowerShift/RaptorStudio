@@ -574,7 +574,7 @@ def test_step_statusbar_shows_phase_name_and_mission_flag(qapp):
     QApplication.instance().processEvents()
     w._on_step()
     QApplication.instance().processEvents()
-    msg = w._statusbar.currentMessage()
+    msg = w.step_status_text()
     assert "Phase 1/3" in msg
     assert "(Mission)" in msg or "(NonMission)" in msg
 
@@ -584,7 +584,7 @@ def test_step_statusbar_omits_phase_suffix_for_non_phased_model(stepping_window)
     grow a stray "Phase 1/..." suffix for a model that never uses
     phasing at all."""
     w = stepping_window
-    msg = w._statusbar.currentMessage()
+    msg = w.step_status_text()
     assert "Phase" not in msg
 
 

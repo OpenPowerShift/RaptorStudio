@@ -27,6 +27,22 @@ from raptor.gui.ui.diagram_common import (
 if TYPE_CHECKING:
     from raptor.gui.ui.diagram import DiagramView
 
+
+def _add_breakpoints_submenu(view, menu, kind: str, element_id: int) -> None:
+    """Attach the Breakpoints ▸ submenu, falling back to a plain action."""
+    submenu = menu.addMenu("Breakpoints")
+    builder = getattr(view, "breakpoint_submenu_builder", None)
+    if builder is not None:
+        try:
+            builder(submenu, kind, int(element_id))
+            return
+        except Exception:
+            pass
+    act = submenu.addAction("Breakpoint…")
+    act.triggered.connect(
+        lambda _c=False: view.breakpoint_requested.emit(kind, int(element_id)))
+
+
 class ContextMenuMixin:
     """Builds and shows the right-click menus for the canvas."""
 
@@ -117,6 +133,7 @@ class ContextMenuMixin:
                     "Convert comment to annotation")
                 comment_act0.setEnabled(self.has_convertible_comment(
                     kind0, oid0))
+            _add_breakpoints_submenu(self, menu, "", 0)
             remove_links_act0 = menu.addAction("Remove Links")
             tags_act0 = menu.addAction("Tags…")
             tags_act0.setToolTip(
@@ -162,6 +179,8 @@ class ContextMenuMixin:
                 from raptor.gui.ui.diagram_out_of_service import add_submenu
                 add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
                 tags_h = hid_menu.addAction("Tags…")
+                _add_breakpoints_submenu(self, hid_menu, "hier",
+                                         int(it2._hier_id))
                 hid_menu.addSeparator()
                 dissolve_h = hid_menu.addAction(
                     "Dissolve hierarchy (keep contents)")
@@ -335,11 +354,14 @@ class ContextMenuMixin:
         paste_act.setEnabled(self.can_paste())
         dup_menu = menu.addMenu("Duplicate")
         dup_act = dup_menu.addAction("Duplicate")
-        dup_act.setEnabled(n_sel > 0 or n_annos > 0)
+        # Duplicate/Array only act on model elements; a selection of just
+        # annotations would otherwise leave an enabled item that does nothing.
+        can_dup = self.selected_element_count() > 0
+        dup_act.setEnabled(can_dup)
         par_act = dup_menu.addAction("Duplicate in Parallel…")
-        par_act.setEnabled(kind == "Block" and n_sel == 1)
+        par_act.setEnabled(kind == "Block" and can_dup and n_sel == 1)
         arr_act = dup_menu.addAction("Array…")
-        arr_act.setEnabled(n_sel > 0 or n_annos > 0)
+        arr_act.setEnabled(can_dup)
         # Paste Special: the dialog, and the three quick ones that need
         # no questions (tags, comment, failure and repair data).
         special_menu = menu.addMenu("Paste Special")
@@ -410,6 +432,16 @@ class ContextMenuMixin:
             tags_action = menu.addAction("Tags…")
             tags_action.setToolTip(
                 "Tag this element")
+        else:
+            menu.addSeparator()
+        bp_kind = {"Block": "block", "Node": "node",
+                   "Event": "event", "Link": "link"}.get(kind, "")
+        bp_id = int(
+            getattr(clicked, "_block_id", 0)
+            or getattr(clicked, "_node_id", 0)
+            or getattr(clicked, "_event_id", 0)
+            or getattr(clicked, "_link_num", 0) or 0)
+        _add_breakpoints_submenu(self, menu, bp_kind, bp_id)
         if _properties_offered(kind, n_sel):
             menu.addSeparator()
             props_action = menu.addAction("Properties")

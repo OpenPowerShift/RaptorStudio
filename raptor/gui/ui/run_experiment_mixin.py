@@ -461,6 +461,9 @@ class RunExperimentMixin:
         from raptor.api import run_needs
         if self._rbd is None:
             return
+        gate = getattr(self, "_simulate_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         current = self._current_experiment()
         wanted = run_needs.turn_on(current, keys)
         changed = {k: wanted[k] for k in ("analyses", "recording", "importance")

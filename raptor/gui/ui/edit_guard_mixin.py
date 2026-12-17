@@ -305,11 +305,17 @@ class EditGuardMixin(_Base):
                 return
             target = int(target)
             reverted = False
-            while stack.index() > target and stack.canUndo():
-                stack.undo()
-                reverted = True
-            while stack.index() < target and stack.canRedo():
-                stack.redo()
+            # Breakpoint commands share the undo stack but are not run
+            # inputs: unwinding past them must not delete them.
+            self._breakpoint_commands_inert = True
+            try:
+                while stack.index() > target and stack.canUndo():
+                    stack.undo()
+                    reverted = True
+                while stack.index() < target and stack.canRedo():
+                    stack.redo()
+            finally:
+                self._breakpoint_commands_inert = False
             if reverted:
                 # A blocked edit must not come back with Ctrl+Y.
                 discard = getattr(stack, "discard_redo", None)

@@ -229,6 +229,9 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     fev_target_clicked = Signal(int, str)
     #: A right-click while Failure Effects View is open (Raptor 7's menu 4); carries the global pointer position.
     fev_menu_requested = Signal(object)
+    #: (kind, id) from the canvas Breakpoint menu; kind "" means use the
+    #: current selection (the multi-selection "Breakpoint on selected…").
+    breakpoint_requested = Signal(str, int)
     #: Emitted after a theme switch with the count of annotations that
     #: look hard to see against the new canvas. MainWindow owns the
     #: actual "fix them?" prompt (QMessageBox), same view-emits/
@@ -1659,7 +1662,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             if isinstance(it, (_BlockItem, _NodeItem, _EventItem,
                                _HierItem)):
                 return it
-        best, best_d = None, 15 * 15
+        best, best_d = None, float(15 * 15)
         for it in (*self._block_items.values(), *self._node_items.values(),
                    *self._event_items.values(),
                    *getattr(self, "_hier_items", {}).values()):
@@ -2300,6 +2303,46 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     @snap_enabled.setter
     def snap_enabled(self, value: bool) -> None:
         self._snap_enabled = value
+
+    def selected_refs(self):
+        """Selected elements and links as structural debugger references.
+
+        Links are included via their file id (``_LinkItem._link_num``); the
+        ModelIndex resolves them to engine ids and carries link identity
+        (endpoints, fingerprint, ordinal, group size). Hierarchies count as
+        structural refs too."""
+        rbd = getattr(self, "_rbd_ref", None)
+        if rbd is None:
+            return []
+        try:
+            from raptor.core.debug.model_index import ModelIndex
+            idx = ModelIndex.from_rbd(rbd)
+        except Exception:
+            return []
+        blocks, nodes, events, hiers = self.selected_elements()
+        out = []
+        for kind, ids in (("block", blocks), ("node", nodes),
+                          ("event", events), ("hier", hiers)):
+            for oid in ids:
+                ref = idx.by_key.get((kind, int(oid)))
+                if ref is not None:
+                    out.append(ref)
+        try:
+            from raptor.gui.ui.diagram_link_items import _LinkItem
+            items = self._scene.selectedItems()
+        except Exception:
+            items = []
+        for item in items:
+            if not isinstance(item, _LinkItem):
+                continue
+            fid = int(getattr(item, "_link_num", 0) or 0)
+            if not fid:
+                continue
+            for info in idx.links.values():
+                if info.file_id == fid and info.ref not in out:
+                    out.append(info.ref)
+                    break
+        return out
 
     def selected_elements(self) -> tuple[list[int], list[int], list[int],
                                          list[int]]:

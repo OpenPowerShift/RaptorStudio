@@ -24,6 +24,9 @@ OFF_RIBBON = {
     # Menu items, placed by _build_speed_controls / _build_step_menu.
     "sim.speed_slower", "sim.speed_reset_1", "sim.speed_faster",
     "sim.speed_reset_max", "sim.run_to",
+    # Placed by _build_step_settings in the Debug Step Settings group, so
+    # the View ▸ Panels grid keeps its nine controls at 1280 px.
+    "view.breakpoints_toggle",
     # On the quick-access bar beside the tabs (always visible), with
     # Ctrl+Z / Ctrl+Y; the Home tab that also held them was merged away.
     "home.undo", "home.redo",
@@ -153,7 +156,7 @@ def test_every_predicate_used_is_defined_and_explained():
 def test_the_layout_has_the_expected_tabs():
     # File is not a tab: the File button opens the full-page File view.
     assert [p.title for p in LAYOUT] == [
-        "Model", "Arrange", "Data", "Simulate", "Analyse", "Debug",
+        "Model", "Arrange", "Data", "Analyse", "Simulate", "Debug",
         "Results", "View", "Help"]
 
 

@@ -306,6 +306,16 @@
    "text": "Block Defaults\u2026",
    "tooltip": "Set the failure and repair distributions and sparing a NEW block starts with.\n\nUnavailable: open or create a model first."
   },
+  "_breakpoints_action": {
+   "checkable": true,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Breakpoints\u2026",
+   "tooltip": "Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model.\n\nUnavailable: open or create a model first."
+  },
   "_capacity_overlay_action": {
    "checkable": true,
    "checked": false,
@@ -675,7 +685,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Fail",
-   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.\n\nUnavailable: open or create a model first."
+   "tooltip": "Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_goto_phase_action": {
    "checkable": false,
@@ -765,7 +775,7 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Repair",
-   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.\n\nUnavailable: open or create a model first."
+   "tooltip": "Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.\n\nUnavailable: open Failure Effects View first."
   },
   "_fev_status_action": {
    "checkable": false,
@@ -1000,8 +1010,8 @@
    "has_icon": true,
    "has_menu": false,
    "shortcuts": [],
-   "text": "Jump",
-   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Jump goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
+   "text": "Skip to Next Run",
+   "tooltip": "While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one.\n\nUnavailable: Skip to Next Run goes to the next run of a stepped session (the model has no later run, or nothing is being stepped) or skips a run of a background batch."
   },
   "_library_toggle_action": {
    "checkable": true,
@@ -1707,7 +1717,7 @@
     "F6"
    ],
    "text": "Step",
-   "tooltip": "Advance the simulation ONE event (F6) \u2014 watch states change event-by-event.\n\nUnavailable: open or create a model first."
+   "tooltip": "Advance one scheduler entry (F6) \u2014 one batch of simultaneous events; watch states change.\n\nUnavailable: open or create a model first."
   },
   "_step_change_action": {
    "checkable": false,
@@ -1729,7 +1739,27 @@
    "has_menu": false,
    "shortcuts": [],
    "text": "Continue",
-   "tooltip": "Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)\n\nUnavailable: open or create a model first."
+   "tooltip": "Continue at full speed until an enabled breakpoint fires (or the run ends)\n\nUnavailable: open or create a model first."
+  },
+  "_step_continue_all_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue Runs",
+   "tooltip": "Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run.\n\nUnavailable: open or create a model first."
+  },
+  "_step_continue_limits_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": false,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Continue with limits\u2026",
+   "tooltip": "Continue until a breakpoint, a scheduler-entry/time limit, the run end or Pause.\n\nUnavailable: open or create a model first."
   },
   "_step_finish_action": {
    "checkable": false,
@@ -1741,7 +1771,7 @@
     "F8"
    ],
    "text": "Finish",
-   "tooltip": "Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
+   "tooltip": "Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_step_menu_action": {
    "checkable": false,
@@ -1751,7 +1781,7 @@
    "has_menu": true,
    "shortcuts": [],
    "text": "More Steps",
-   "tooltip": "Other ways to advance: to the next change, several events at once, or run to a target time"
+   "tooltip": "Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits"
   },
   "_step_multi_action": {
    "checkable": false,
@@ -1774,6 +1804,16 @@
    ],
    "text": "Next Time",
    "tooltip": "Advance to the next DISTINCT simulation time (Shift+F6) \u2014 steps through every event at the current time in one click.\n\nUnavailable: open or create a model first."
+  },
+  "_step_pause_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "Pause",
+   "tooltip": "Pause a running Continue after the current event; Continue resumes from there (Esc)\n\nUnavailable: Pause stops a Continue; nothing is continuing."
   },
   "_stop_run_action": {
    "checkable": false,
@@ -1845,7 +1885,7 @@
     "Shift+F5"
    ],
    "text": "Terminate",
-   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5)\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
+   "tooltip": "Early Terminate: finalize the stepped run at the CURRENT sim time \u2014 partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done.\n\nUnavailable: nothing is being stepped \u2014 press Step (Debug tab) first."
   },
   "_theme_action": {
    "checkable": true,
@@ -2012,6 +2052,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": false,
@@ -2148,10 +2189,13 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
+   "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
    "_step_next_time_action": false,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": false,
    "_syscfg_action": false,
@@ -2201,6 +2245,7 @@
    "_array_action": false,
    "_auto_layout_action": true,
    "_block_defaults_action": true,
+   "_breakpoints_action": true,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": true,
@@ -2235,7 +2280,7 @@
    "_extract_hierarchy_action": false,
    "_fev_erase_all_action": false,
    "_fev_erase_phase_action": false,
-   "_fev_fail_action": true,
+   "_fev_fail_action": false,
    "_fev_goto_phase_action": false,
    "_fev_inspector_toggle_action": false,
    "_fev_log_action": false,
@@ -2244,7 +2289,7 @@
    "_fev_log_write_action": false,
    "_fev_phase_next_action": false,
    "_fev_phase_prev_action": false,
-   "_fev_repair_action": true,
+   "_fev_repair_action": false,
    "_fev_status_action": false,
    "_fev_view_action": true,
    "_find_replace_action": true,
@@ -2337,10 +2382,13 @@
    "_step_action": true,
    "_step_change_action": true,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
+   "_step_continue_limits_action": true,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": true,
    "_step_next_time_action": true,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": true,
    "_syscfg_action": true,
@@ -2390,6 +2438,7 @@
    "_array_action": false,
    "_auto_layout_action": false,
    "_block_defaults_action": false,
+   "_breakpoints_action": false,
    "_capacity_overlay_action": false,
    "_clear_results_action": false,
    "_close_file_action": false,
@@ -2526,10 +2575,13 @@
    "_step_action": false,
    "_step_change_action": false,
    "_step_continue_action": false,
+   "_step_continue_all_action": false,
+   "_step_continue_limits_action": false,
    "_step_finish_action": false,
    "_step_menu_action": true,
    "_step_multi_action": false,
    "_step_next_time_action": false,
+   "_step_pause_action": false,
    "_stop_run_action": false,
    "_sweep_action": false,
    "_syscfg_action": false,
@@ -2926,90 +2978,6 @@
       {
        "kind": "action",
        "large": true,
-       "text": "Run"
-      },
-      {
-       "kind": "action",
-       "large": true,
-       "text": "Animate"
-      },
-      {
-       "children": [
-        "QLabel",
-        "QSpinBox"
-       ],
-       "class": "QWidget",
-       "kind": "widget",
-       "large": false
-      },
-      {
-       "children": [
-        "QLabel",
-        "QSpinBox"
-       ],
-       "class": "QWidget",
-       "kind": "widget",
-       "large": false
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Run Settings\u2026"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Trials to Precision\u2026"
-      }
-     ],
-     "title": "Run"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Pause"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Stop"
-      },
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Jump"
-      }
-     ],
-     "title": "Control"
-    },
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": false,
-       "text": "Speed"
-      },
-      {
-       "children": [],
-       "class": "QLabel",
-       "kind": "widget",
-       "large": false
-      }
-     ],
-     "title": "Animation"
-    }
-   ],
-   "title": "Simulate"
-  },
-  {
-   "groups": [
-    {
-     "items": [
-      {
-       "kind": "action",
-       "large": true,
        "text": "Analytical\u2026"
       }
      ],
@@ -3085,6 +3053,90 @@
       {
        "kind": "action",
        "large": true,
+       "text": "Run"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Animate"
+      },
+      {
+       "children": [
+        "QLabel",
+        "QSpinBox"
+       ],
+       "class": "QWidget",
+       "kind": "widget",
+       "large": false
+      },
+      {
+       "children": [
+        "QLabel",
+        "QSpinBox"
+       ],
+       "class": "QWidget",
+       "kind": "widget",
+       "large": false
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Run Settings\u2026"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Trials to Precision\u2026"
+      }
+     ],
+     "title": "Run"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Pause"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Stop"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Skip to Next Run"
+      }
+     ],
+     "title": "Control"
+    },
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Speed"
+      },
+      {
+       "children": [],
+       "class": "QLabel",
+       "kind": "widget",
+       "large": false
+      }
+     ],
+     "title": "Animation"
+    }
+   ],
+   "title": "Simulate"
+  },
+  {
+   "groups": [
+    {
+     "items": [
+      {
+       "kind": "action",
+       "large": true,
        "text": "Step"
       },
       {
@@ -3096,6 +3148,11 @@
        "kind": "action",
        "large": true,
        "text": "Next Time"
+      },
+      {
+       "kind": "action",
+       "large": true,
+       "text": "Continue Runs"
       },
       {
        "kind": "action",
@@ -3115,7 +3172,7 @@
       {
        "kind": "action",
        "large": false,
-       "text": "Stop"
+       "text": "Pause"
       },
       {
        "kind": "action",
@@ -3133,6 +3190,16 @@
     {
      "items": [
       {
+       "kind": "action",
+       "large": true,
+       "text": "Breakpoints\u2026"
+      }
+     ],
+     "title": "Breakpoints"
+    },
+    {
+     "items": [
+      {
        "children": [
         "QLabel",
         "QSpinBox"
@@ -3145,21 +3212,6 @@
        "children": [
         "QLabel",
         "TidySpinBox"
-       ],
-       "class": "QWidget",
-       "kind": "widget",
-       "large": false
-      },
-      {
-       "children": [
-        "QComboBox",
-        "QFrame",
-        "QLabel",
-        "QLineEdit",
-        "QListView",
-        "QScrollBar",
-        "QScrollBar",
-        "QToolButton"
        ],
        "class": "QWidget",
        "kind": "widget",

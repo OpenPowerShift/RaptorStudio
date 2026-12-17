@@ -64,7 +64,7 @@ SOFT_LIMIT_BYTES = DEFAULT_MAX_BYTES
 #: which has always ignored these.
 _HASH_IGNORED = frozenset({
     VERSIONS_KEY, "results", "save_results", "meta", "view",
-    "view_transform"})
+    "view_transform", "debug"})
 
 #: One re-entrant lock per file, so two threads editing the same
 #: document cannot both read the old versions and overwrite each other.

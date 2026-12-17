@@ -240,6 +240,12 @@ class RunClock(QWidget):
         self._apply_captions()
         return room >= fixed
 
+    def mode_cut(self) -> bool:
+        """True when the run-mode cell is narrower than its words."""
+        return bool(self._mode.full_text()) and (
+            not self._mode.isVisibleTo(self)
+            or self._mode.width() < self._mode_want)
+
     def minimum_width(self) -> int:
         """The width of what never gives way: the numbers and the
         estimate, with no captions and no run mode."""

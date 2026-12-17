@@ -660,9 +660,58 @@ class InputMixin(_Base):
         if text and sink is not None:
             sink(text)
 
+    def _breakpoint_drag_refs(self) -> list[dict]:
+        selected_fn = getattr(self, "selected_elements", None)
+        if selected_fn is None:
+            return []
+        blocks, nodes, events, hiers = selected_fn()
+        payload = [{"kind": "block", "id": int(i)} for i in blocks]
+        payload += [{"kind": "node", "id": int(i)} for i in nodes]
+        payload += [{"kind": "event", "id": int(i)} for i in events]
+        payload += [{"kind": "hier", "id": int(i)} for i in hiers]
+        try:
+            from raptor.gui.ui.diagram_link_items import _LinkItem
+            for it in self._scene.selectedItems():
+                if isinstance(it, _LinkItem):
+                    payload.append({"kind": "link",
+                                    "id": int(getattr(it, "_link_num", 0))})
+        except Exception:
+            pass
+        return payload
+
     def mouseMoveEvent(self, event):
         if self.hover_inspector is not None:
             self._inspect_under_cursor(event)
+        # Ctrl+Shift (Cmd+Shift on macOS) drag starts a breakpoint drag to
+        # the Breakpoints dock; ordinary drags move elements as before.
+        mods = event.modifiers()
+        explicit = bool(mods & Qt.KeyboardModifier.ShiftModifier) and bool(
+            mods & (Qt.KeyboardModifier.ControlModifier
+                    | Qt.KeyboardModifier.MetaModifier))
+        if (explicit and self.tool_mode == "select"
+                and event.buttons() & Qt.MouseButton.LeftButton
+                and not getattr(self, "_breakpoint_dragging", False)):
+            refs = self._breakpoint_drag_refs()
+            origin = getattr(self, "_press_viewport_pos", None)
+            moved = ((event.position() - origin).manhattanLength()
+                     if origin is not None else 999.0)
+            from PySide6.QtWidgets import QApplication
+            if refs and moved >= QApplication.startDragDistance():
+                import json
+                from PySide6.QtCore import QMimeData
+                from PySide6.QtGui import QDrag
+                mime = QMimeData()
+                mime.setData("application/x-raptor-refs",
+                             json.dumps(refs).encode("utf-8"))
+                drag = QDrag(self)
+                drag.setMimeData(mime)
+                self._breakpoint_dragging = True
+                try:
+                    drag.exec(Qt.DropAction.CopyAction)
+                finally:
+                    self._breakpoint_dragging = False
+                event.accept()
+                return
         if (getattr(self, "_locked_press", False)
                 and event.buttons() & Qt.MouseButton.LeftButton):
             if not getattr(self, "_locked_hinted", False):

@@ -232,7 +232,7 @@ def analyse_rbd_set(
     solves = [(mode, phase) for mode in wanted for phase in phases]
     results = []
     for index, (mode, phase) in enumerate(solves):
-        chosen = dict(options, phase=phase)
+        chosen: dict[str, Any] = dict(options, phase=phase)
         if mode == "availability":
             for key in _RELIABILITY_ONLY:
                 chosen.pop(key, None)

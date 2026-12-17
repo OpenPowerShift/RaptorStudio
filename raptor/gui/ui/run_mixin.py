@@ -332,6 +332,9 @@ class RunMixin(_Base):
         background on the cores in the Cores box (Pause, Stop and Jump all
         work). There is no separate "Run in Background" switch any more:
         whether a run is in the background follows from how it runs."""
+        gate = getattr(self, "_simulate_validation_gate", None)
+        if callable(gate) and not gate():
+            return
         self._run_full_speed = not self._live_sim_action.isChecked()
         try:
             self._run_simulation()
