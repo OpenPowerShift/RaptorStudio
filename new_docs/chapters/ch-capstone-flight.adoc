@@ -73,7 +73,7 @@ the 150-unit plan, for every hour the shortfall lasts.
 
 Build it. Some starting questions, not a checklist to tick in order:
 
-* Which of <<ch-voting>>'s vote and <<ch-capacity>>'s manifold does
+* Which of <<ch-voting>>'s vote and <<ch-capacity>>'s flow limits does
   "two engines, a combined thrust requirement, emergency headroom"
   actually describe? They are not the same mechanism, and they do not
   produce the same story when one engine dies.

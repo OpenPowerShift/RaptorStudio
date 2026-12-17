@@ -165,6 +165,27 @@ REGISTRY = [
     ("WindFarm4.rbds", "Availability", 0.9923, 0.002, 200, "ch-big-models: Converter_07 missed, farm card; 1000 runs 1 core 0.99229 (quoted 0.9923, one SEM above 0.9921: noise); gate 200 runs 0.99270", {"block": {"Converter_07": {"FParam1": 8800}}}),
     ("WindFarm4.rbds", "Hierarchy_AoStdDev", 0.026, 0.003, 200, "ch-big-models: one turbine-year's spread, a run of years 10 to 11 (run 96,360 h, Statistics from 87,600 h); 1000 runs 1 core mean AoStdDev 0.0263 (T01-T12 0.023 to 0.030; quoted about 0.026, about +-230 h), median turbine-year 0.986, mean 0.9758; 12-turbine year sd 0.0085, 1 in 10 below 0.966 (per-run script, not gated); ten-year 12-turbine mean sd 0.0021, 1 in 10 below 0.974 (70,000 h: sd 0.0024, 1 in 10 below 0.9714)", {"length": 96360, "stats_start": 87600}),
     ("WindFarm4.rbds", "Hierarchy_Availability", 0.9783, 0.001, 200, "ch-big-models Q5: pitch systems 6,600 h (Find and Replace on the 12 Pitch rows); 200 runs 1 core 0.97825 against 0.97623 (quoted about 0.9783, 18 h; hand 16 h)", {"block": {"Pitch_01": {"FParam1": 6600}, "Pitch_02": {"FParam1": 6600}, "Pitch_03": {"FParam1": 6600}, "Pitch_04": {"FParam1": 6600}, "Pitch_05": {"FParam1": 6600}, "Pitch_06": {"FParam1": 6600}, "Pitch_07": {"FParam1": 6600}, "Pitch_08": {"FParam1": 6600}, "Pitch_09": {"FParam1": 6600}, "Pitch_10": {"FParam1": 6600}, "Pitch_11": {"FParam1": 6600}, "Pitch_12": {"FParam1": 6600}}}),
+    # ch-capacity: WindFarm5 = WindFarm4 with flow 43,200 kW (12 x 3,600),
+    # Farm_9_of_12 renamed Farm_Export, k 1, each turbine link max 3,600.
+    # WindFarm6 = WindFarm5 with the ring (nodes Cable_A/B, 21,600/25,200;
+    # no new blocks, so the runs pair with WindFarm5 exactly). 1 core.
+    # Lost MWh a year = lost kW x 8,760 x 0.35 / 1,000; $60/MWh. The report
+    # has no CWA or Lost_Flow row: both are gated as Mean_Flow (x 43,200).
+    ("WindFarm5.rbds", "Mean_Flow", 41904, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): energy-based availability; 1000 runs 1 core 0.970014, SE 0.00023 (quoted about 0.970, 97.0 %; hand 0.970); 676 of 1000 runs >= 0.97, 10th percentile 0.960, 295 of the 324 runs below 0.97 have a Substation_TX outage, the 300 runs with one average 0.9608 and the other 700 0.9739 (per-run script, not gated); gate 200 runs 0.96919", None),
+    ("WindFarm5.rbds", "Availability", 0.995, 0.002, 200, "ch-capacity: the card with k = 1; 1000 runs 1 core 0.994975, SEM 0.00023 (quoted about 0.995, 99.5 %); gate 200 runs 0.99413", None),
+    ("WindFarm5.rbds", "Mean_Flow", 41900, 60, 200, "ch-capacity: 1000 runs 1 core 41904.6 kW, SEM 10.0 (quoted about 41,900, SEM about 10; lost flow = 43,200 − mean flow = 1295.4, quoted about 1,300 kW = 3,970 MWh, $238,000 a year, 263 whole-farm hours); gate 200 runs 41869.1", None),
+    ("WindFarm5.rbds", "Green_Percent", 74.5, 0.5, 200, "ch-capacity: 1000 runs 1 core 74.46, SEM 0.06 (quoted about 74 %); gate 200 runs 74.41", None),
+    ("WindFarm5.rbds", "Yellow_Percent", 25.0, 0.5, 200, "ch-capacity: 1000 runs 1 core 25.04, SEM 0.06 (quoted about 25 %); gate 200 runs 25.01", None),
+    ("WindFarm5.rbds", "Red_Percent", 0.50, 0.15, 200, "ch-capacity: 1000 runs 1 core 0.502, SEM 0.023 (quoted about 0.5 %, 44 h a year); gate 200 runs 0.587", None),
+    ("WindFarm5.rbds", "Mean_Flow", 41809, 22, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row) Q5 and Limits: k = 9 (a Red farm delivers nothing); 200 runs 1 core 0.967771 against 0.969193 (quoted 0.9678 against 0.9692); 1000 runs 0.968578 against 0.970014, paired -0.001436 SE 0.000022; lost flow +62.0 kW SE 1.0 (quoted about 62 kW, $11,000 a year)", {'node': {'Farm_Export': {'k': 9}}}),
+    ("WindFarm5.rbds", "Availability", 0.991, 0.002, 200, "ch-capacity Q5: k = 9, the card; 200 runs 1 core 0.99128 (quoted about 0.991); 1000 runs 0.992094, the WindFarm4 value", {'node': {'Farm_Export': {'k': 9}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41916, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): the ring, cables 25.2 MW; 1000 runs 1 core 0.970272 (quoted 0.9703); paired with WindFarm5: lost flow -11.17 kW, SE 0.18 (34 MWh, $2,100 a year); availability identical; gate 200 runs 0.969447", None),
+    ("WindFarm6.rbds", "Mean_Flow", 41961, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): the ring, cables 43.2 MW (Cable_A/B in-link MaxFlow 43200); 1000 runs 1 core 0.971335 (quoted 0.9713); paired with WindFarm5: lost flow -57.09 kW, SE 0.89 (175 MWh, $10,500 a year; hand 59 kW); gate 200 runs 0.970495", {'link': {'Feeder_A': {'MaxFlow': 43200}, 'Feeder_B': {'MaxFlow': 43200}}}),
+    ("WindFarm6.rbds", "Availability", 0.995, 0.002, 200, "ch-capacity: the contractor's measure, the ring with k = 9 (the tie gives every turbine a path, so a feeder fault is no longer Red); 1000 runs 1 core 0.994801 against WindFarm4's 0.992094 (quoted 0.992 to 0.995); CWA 0.970157; gate 200 runs 0.99394", {"node": {"Farm_Export": {"k": 9}}}),
+    ("WindFarm5.rbds", "Mean_Flow", 42111, 30, 200, "ch-capacity: the first ten years (run 87,600 h, Statistics from 0); 1000 runs 1 core CWA 0.974718, SE 0.00021 (quoted about 0.975), 779 of 1000 runs >= 0.97 (quoted 78 %, per-run script); gate 200 runs mean flow 42110.8 = CWA 0.97479", {"length": 87600, "stats_start": 0}),
+    ("WindFarm5.rbds", "Mean_Flow", 41590, 30, 200, "ch-capacity Limits: two-week cable repairs (Feeder_A/B repair 336 h, sd 168); 200 runs 1 core 41590.1 against 41869.1: the feeders lose 59 + 279 = 338 kW, about 5.7 times (quoted about six times)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41662, 30, 200, "ch-capacity Limits: the ring at 25.2 MW with two-week cable repairs; 200 runs 1 core 41662.0, +71.8 kW on WindFarm5 with the same repairs = 220 MWh, $13,200 a year (quoted about $13,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41962, 30, 200, "ch-capacity Limits: the ring at 43.2 MW with two-week cable repairs; 200 runs 1 core 41962.2, +372.1 kW = 1,141 MWh, $68,500 a year (quoted about $70,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}, "link": {"Feeder_A": {"MaxFlow": 43200}, "Feeder_B": {"MaxFlow": 43200}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
     ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
@@ -244,9 +265,9 @@ REGISTRY = [
     # Reliability is per-run 0/1: at 200 trials the mean moves in 0.005
     # steps, and the 0.01 tolerance covers the prose's "about 0.94".
     # Ships at 200 runs (the previous 20-run default read ~0.90).
-    ("Water1.rbds", "Reliability", 0.94, 0.01, None, "ch11/README: reliability @8760h (ships at 200 runs)"),
-    ("Water1.rbds", "Availability", 0.9999, 0.0005, None, "ch11/README: availability @8760h (ships at 200 runs)"),
-    ("Water1.rbds", "Units_Produced", 1_514_000, 2_000, None, "ch11/README: units produced @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Reliability", 0.94, 0.01, None, "README (fixture): reliability @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Availability", 0.9999, 0.0005, None, "README (fixture): availability @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Units_Produced", 1_514_000, 2_000, None, "README (fixture): units produced @8760h (ships at 200 runs)"),
     ("Water2.rbds", "Grand_Total", 2_900_000, 100_000, None, "README: grand total cost @8760h (ships at 200 runs)"),
     ("DC1.rbds", "Availability", 0.99948, 0.002, 10, "README: 99.948% down/yr (200 runs)"),
     ("DC2.rbds", "Availability", 0.99984, 0.002, 10, "README: 99.984% down/yr (200 runs)"),
@@ -338,7 +359,47 @@ def _apply_element_overrides(f, overrides):
         links[0].update({key: str(value) for key, value in columns.items()})
 
 
+#: Summaries already simulated in this process, by `_key`: many rows read
+#: different metrics from the same run (WindFarm5 alone has six), and one
+#: 20-year, 200-trial farm run costs about two minutes.
+_SUMMARIES: dict = {}
+
+
+def _key(path, runs_override=None, overrides=None):
+    import json
+    return (os.path.abspath(path), runs_override,
+            json.dumps(overrides, sort_keys=True) if overrides else None)
+
+
 def run_summary(path, runs_override=None, overrides=None):
+    """`_run_summary`, simulated once per model, trial count and overrides
+    in a process (a copy, so a caller cannot change the cached one)."""
+    key = _key(path, runs_override, overrides)
+    if key not in _SUMMARIES:
+        _SUMMARIES[key] = _run_summary(path, runs_override, overrides)
+    return dict(_SUMMARIES[key])
+
+
+def groups():
+    """The REGISTRY rows that share one simulation, in registry order:
+    `[(id, [entry, ...]), ...]`. The docs gate runs one test per group, so
+    a shard simulates each model setting once."""
+    out: dict = {}
+    for entry in REGISTRY:
+        fname, _metric, _exp, _tol, runs, _note, *rest = entry
+        key = _key(os.path.join(MODELS, fname), runs, rest[0] if rest else None)
+        out.setdefault(key, []).append(entry)
+    ids: dict = {}
+    result = []
+    for rows in out.values():
+        name = rows[0][0]
+        ids[name] = ids.get(name, 0) + 1
+        label = name if ids[name] == 1 else f"{name}#{ids[name]}"
+        result.append((label + ":" + ",".join(e[1] for e in rows), rows))
+    return result
+
+
+def _run_summary(path, runs_override=None, overrides=None):
     """Load and run a model (native .rbds or legacy .rbd), return
     {metric_name: mean_float} parsed from the Final_Results_Report's
     ***SUMMARY*** table plus the report's scalar rows (`Grand_Total`,
