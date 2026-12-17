@@ -9,8 +9,8 @@ panel shows what a run produced.
 
 Panels can be docked, floated, tabbed together or hidden. RAPTOR Studio
 remembers their positions between sessions. *View ▸ Panels* shows or hides each
-one. *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts them back where
-they start.
+one. *Arrange ▸ Layout ▸ Reset Layout* puts them back where they start (also
+in *Run a Command…*, *Ctrl+Shift+P*).
 
 [[panel-index]]
 == Panel index
@@ -757,8 +757,9 @@ here.* A search that matches nothing says so.
 * Drag a panel by its title bar to dock it on another edge, float it, or drop
 it on another panel to tab them together.
 * Double-click a floating panel's title bar to dock it again.
-* *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts every panel back
-where it starts, docked and open, and forgets the saved layout.
+* *Arrange ▸ Layout ▸ Reset Layout* puts every panel back where it starts,
+docked and open, and forgets the saved layout (also in *Run a Command…*,
+*Ctrl+Shift+P*).
 * A closed side panel collapses to a rotated label; click the label to open it
 again.
 * RAPTOR Studio saves the layout when the window closes and restores it next

@@ -1824,7 +1824,11 @@ LAYOUT: tuple[Page, ...] = (
     _p("Arrange", "_arrange_page_index",
        Group("Layout", (Btn("model.auto_layout", True),
                         Custom("_build_layout_settings"),
-                        Btn("view.snap"), Btn("arrange.lock_positions"))),
+                        Btn("view.snap"), Btn("arrange.lock_positions"),
+                        # Reset Layout lives with the layout tools; keeping
+                        # it off View leaves that tab at full size on the
+                        # 1280 px ribbon without dropping another control.
+                        Btn("view.reset_layout"))),
        Group("Order", (Btn("arrange.order_front"),
                        Btn("arrange.order_forward"),
                        Btn("arrange.order_backward"),
@@ -1937,10 +1941,7 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
-                        # Tags and Reset Layout have no button here: ten
-                        # panel controls add a column and shrink View ▸
-                        # Appearance at 1280 px. Data ▸ Tags opens Tags;
-                        # both commands stay for command search.
+                        # Tags has no button here: Data ▸ Tags opens Tags.
                         Btn("view.data_tables")),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with
