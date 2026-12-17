@@ -29,7 +29,7 @@ from raptor.gui.ui.breakpoint_labels import (
     name_label, state_label, summary_label,
 )
 from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
-from raptor.gui.ui.breakpoints_panel import BreakpointsPanel
+from raptor.gui.ui.breakpoints_panel import BreakpointsPanel, WATCH_NOT_AVAILABLE
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QMainWindow as _Base
@@ -1400,7 +1400,7 @@ class BreakpointMixin(_Base):
         )
         for expr in watch:
             if idx is None or idx.rbd is None:
-                out.append((expr, "—", True))
+                out.append((expr, WATCH_NOT_AVAILABLE, True))
                 continue
             try:
                 compiled = compile_value_expression(
@@ -1409,7 +1409,7 @@ class BreakpointMixin(_Base):
                 out.append((expr, f"⚠ {exc.message}", False))
                 continue
             if ctx is None:
-                out.append((expr, "—", True))
+                out.append((expr, WATCH_NOT_AVAILABLE, True))
                 continue
             try:
                 out.append((expr, display_value(evaluate_value(compiled, ctx)),

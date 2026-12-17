@@ -3717,6 +3717,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>运行进行中时无法添加断点。</translation>
     </message>
     <message>
+      <source>N/A</source>
+      <translation>不适用</translation>
+    </message>
+    <message>
+      <source>No value yet: watch values are worked out when the run pauses</source>
+      <translation>暂无数值：运行暂停时才计算监视值</translation>
+    </message>
+    <message>
       <source>Open a hierarchy on the canvas to use Current hierarchy</source>
       <translation>在画布上打开一个层次体系以使用“当前层次体系”</translation>
     </message>
