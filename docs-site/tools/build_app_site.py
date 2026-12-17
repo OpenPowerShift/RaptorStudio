@@ -6,7 +6,9 @@ the same pages, but with two differences:
 
 * it loads them from ``file://``, so every link must stay inside the tree;
 * an ``opsmodel:Name[]`` link must open the model in RAPTOR Studio instead of
-  downloading the attachment.
+  downloading the attachment, and say Open, not Download;
+* text written for one audience (``[.web-only]`` / ``[.app-only]``) swaps:
+  the public site hides ``app-only``, the app hides ``web-only``.
 
 This script copies ``build/site`` to ``new_docs/site`` (for a local run) and
 packs the same tree as ``new_docs/help-site.zip`` (what the wheel and the
@@ -26,9 +28,25 @@ SITE = ROOT / "docs-site" / "build" / "site"
 OUT = ROOT / "new_docs" / "site"
 ARCHIVE = ROOT / "new_docs" / "help-site.zip"
 
+#: A model attachment link. Pages at the component root (the Example
+#: models page) link ``media/_attachments/...`` with no ``../`` prefix.
 MODEL_LINK = re.compile(
-    r'href="(?:\.\./)+media/_attachments/models/([^"#?]+)"'
+    r'href="(?:\.\./)*media/_attachments/models/([^"#?]+)"'
+    r'(?P<attrs>[^>]*)>Download (?P<label>[^<]+)</a>'
 )
+
+#: Appended to the bundle's copy of raptor.css: show the app's text instead
+#: of the public site's.
+APP_ONLY_CSS = """
+
+/* In-app Help (build_app_site.py): the reverse of the public site. */
+.web-only {
+  display: none !important;
+}
+.app-only {
+  display: revert !important;
+}
+"""
 
 #: Asciidoctor's highlight.js adapter emits ``language-text`` /
 #: ``data-lang="text"`` for an untyped source block.  The Highlight.js
@@ -47,12 +65,23 @@ def rewrite_models(root: Path) -> int:
     for page in root.rglob("*.html"):
         text = page.read_text(encoding="utf-8", errors="replace")
         new, count = MODEL_LINK.subn(
-            lambda m: f'href="opsmodel://models/{m.group(1)}"', text
+            lambda m: (f'href="opsmodel://models/{m.group(1)}"'
+                       f'{m.group("attrs")}>Open {m.group("label")}</a>'),
+            text,
         )
         if count:
             page.write_text(new, encoding="utf-8")
             changed += count
     return changed
+
+
+def show_app_text(root: Path) -> None:
+    """Swap the ``web-only`` / ``app-only`` text in the bundle's CSS."""
+    css = root / "_" / "css" / "raptor.css"
+    if not css.is_file():
+        raise SystemExit(f"{css} is missing; the supplemental UI did not build")
+    with css.open("a", encoding="utf-8") as handle:
+        handle.write(APP_ONLY_CSS)
 
 
 def rewrite_text_source_blocks(root: Path) -> int:
@@ -93,6 +122,7 @@ def main() -> int:
     ):
         if source.is_file():
             shutil.copy2(source, OUT / name)
+    show_app_text(OUT)
     rewrites = rewrite_models(OUT)
     if rewrites == 0:
         raise SystemExit(
