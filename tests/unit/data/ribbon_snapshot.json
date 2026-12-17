@@ -2834,6 +2834,11 @@
        "kind": "action",
        "large": false,
        "text": "Lock Positions"
+      },
+      {
+       "kind": "action",
+       "large": false,
+       "text": "Reset Layout"
       }
      ],
      "title": "Layout"
