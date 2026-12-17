@@ -8,6 +8,7 @@
 :experimental:
 :kbd-role: kbd
 :xrefstyle: full
+:figure-caption: Figure
 :stem: asciimath
 
 A hands-on introduction to reliability simulation with RAPTOR Studio,

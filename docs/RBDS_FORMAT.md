@@ -575,6 +575,8 @@ the model: `{"ignored": [{"rule": "M-DEP-001", "target": "block:3",
 (`block:3`, `pool:Motors`), or `""` for every finding of the rule. Written
 only when something is ignored.
 
+**`debug`.** `.rbds`-only debugger state, version 2: `{"version": 2, "active": true, "scope": {"mode": "all"}, "breakpoints": [...], "watch": [...], "groups": [...]}`. A breakpoint carries readable `expression` plus the authoritative `ast` and structural `refs` (links include endpoints, fingerprint, ordinal and group size), its `source_mode`, `action` (`pause` or `log`), `message` for logpoints, `log_parts` (the message text and authoritative AST/refs for each `{expression}` placeholder), `fire_on` (`rising_edge`/`level`), `timing` (`entry`/`instant`), `run_from`/`run_to`, `every_n`, `ignore_first` and optional `group`. `scope.mode` is `all`, `current`, `subtree` (with `hier`) or `depth` (with `depth`). `watch` holds expressions evaluated when paused; `groups` holds AND/OR member groups with their own policy fields. Disabled definitions, inactive rules and invalid rules (with reasons reported by the dock) are retained. Legacy `.rbd` save still drops this section with a warning; AWB drops it with a report line.
+
 **`view`.** `.rbds`-only view options, written once for the whole file
 (never per level) so reopening restores the look exactly: `link_routing`
 (`straight`, `angled` or `orthogonal`) and `block_labels` (what a block
@@ -832,7 +834,7 @@ boxes in the Run panel, the Inspector and the pool dialogs, the Data Tables
 money columns ("Initial cost (€)"), the Results Cost page, the canvas Cost
 and Spares overlays, the optimisers, Recommend and Compare. Values are
 `"$"`, `"€"`, `"AUD"` and so on, at most 8 characters, set in
-**Preferences ▸ This model**.
+**Model ▸ Project Settings**.
 
 ```json
 "currency": "€"

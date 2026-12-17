@@ -178,6 +178,21 @@ class RunExperimentMixin:
         except (TypeError, ValueError):
             return float(run_experiment.RUN_DEFAULTS["recording"][key])
 
+    def _commit_pending_run_edits(self) -> None:
+        """Commit a Run panel spin-box edit before a run/step reads it.
+
+        The panel's numeric fields commit on `editingFinished`; a keyboard
+        shortcut or ribbon action (F5, F6, Continue) does not move focus,
+        so a value typed but not yet confirmed stayed only in the widget.
+        Clear focus and pump the event loop, as the normal Run path does,
+        so the model and the session see the number on screen.
+        """
+        from PySide6.QtWidgets import QApplication
+        focused = QApplication.focusWidget()
+        if focused is not None:
+            focused.clearFocus()
+            QApplication.processEvents()
+
     def _set_exp_field(self, key: str, value) -> None:
         """One experiment field (trials, termination, ...): see
         `_set_exp_fields`."""
@@ -445,6 +460,9 @@ class RunExperimentMixin:
         on, as one undo step, and run again."""
         from raptor.api import run_needs
         if self._rbd is None:
+            return
+        gate = getattr(self, "_simulate_validation_gate", None)
+        if callable(gate) and not gate():
             return
         current = self._current_experiment()
         wanted = run_needs.turn_on(current, keys)

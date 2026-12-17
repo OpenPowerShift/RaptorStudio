@@ -137,8 +137,9 @@ def test_zoom_percent_clamped(qapp, view):
     assert view.zoom_percent() >= 0
     assert view.set_zoom_percent(150.0)
     assert abs(view.zoom_percent() - 150) < 1
-    # below ZOOM_MIN(2%) clamps instead of failing
-    assert not view.set_zoom_percent(0.001) or True
+    # values outside the supported range clamp instead of failing
+    view.set_zoom_percent(0.001)
+    assert view.zoom_percent() == 1
     view.reset_zoom()
 
 

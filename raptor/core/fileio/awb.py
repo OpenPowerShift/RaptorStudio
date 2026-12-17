@@ -673,7 +673,7 @@ def _sidecar_payload(rbd: RbdFile) -> dict[str, Any]:  # noqa: C901, PLR0912, PL
             link_extras.append({"id": link.get("ID"), **extra})
     if link_extras:
         data["links"] = link_extras
-    for key in ("project_meta", "display_unit", "advisor", "view",
+    for key in ("project_meta", "display_unit", "advisor", "debug", "view",
                 "link_grips", "flow_directions"):
         value = getattr(rbd, key, None)
         if value:
@@ -730,7 +730,7 @@ def apply_sidecar(doc: dict[str, Any], data: dict[str, Any],  # noqa: C901, PLR0
             f"{len(data['annotations'])} non-text annotation(s) restored "
             "from the AWB sidecar")
     for key in ("rates", "formulas", "triggers", "out_of_service",
-                "project_meta", "display_unit", "advisor", "view",
+                "project_meta", "display_unit", "advisor", "debug", "view",
                 "link_grips", "flow_directions"):
         if data.get(key):
             doc[key] = data[key]

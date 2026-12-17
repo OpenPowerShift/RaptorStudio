@@ -55,6 +55,8 @@ class FevMixin:
         def _invalidate_step_session(self) -> Any: ...
         def _model_for_engine(self, copy: bool = ...) -> Any: ...
         def _note_whole_model_tool(self, tool: str) -> None: ...
+        def _selected_element_refs(self) -> list: ...
+        def _open_breakpoint_dialog(self, targets: list) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -135,6 +137,9 @@ class FevMixin:
             self._diagram_dock.show()
         self._diagram_dock.view.set_fev_view_open(True)
         self._refresh_commands()
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         fev_inspector = getattr(self, "_fev_inspector", None)
         if fev_inspector is not None:
             fev_inspector.set_summary_provider(self._fev_text)
@@ -184,6 +189,9 @@ class FevMixin:
             inspector_dock.raise_()
         self._set_fev_check(False)
         self._refresh_commands()
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         self._statusbar.showMessage("Left Failure Effects View", 4000)
 
     # ---- drawing -------------------------------------------------------------
@@ -197,6 +205,9 @@ class FevMixin:
             phase=s.phase_number if s.phased else None,
             progress=progress)
         self._update_system_swatch(s.system_color, force=True)
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         show_criticality = self._fev_show_criticality()
         flow = s.capacity()
         fev_inspector = getattr(self, "_fev_inspector", None)
@@ -368,7 +379,40 @@ class FevMixin:
             act = menu.addAction(label)
             act.setEnabled(enabled)
             act.triggered.connect(lambda _c=False, f=fn: f())
+        # Same Breakpoints submenu as the normal canvas (creation-only in FEV:
+        # FEV is a what-if view and never evaluates breakpoints).
+        selected = []
+        getter = getattr(self, "_selected_element_refs", None)
+        if callable(getter):
+            try:
+                selected = getter()
+            except Exception:
+                selected = []
+        bp_menu = menu.addMenu("Breakpoints")
+        bp_menu.menuAction().setEnabled(bool(selected))
+        if selected:
+            builder = getattr(self, "_build_breakpoint_submenu", None)
+            if callable(builder):
+                if len(selected) == 1:
+                    ref = selected[0]
+                    eid = int(ref.id)
+                    if ref.kind.value == "link":
+                        idx = self._debug_index() if hasattr(self, "_debug_index") else None
+                        info = idx.links.get(eid) if idx is not None else None
+                        if info is not None:
+                            eid = int(info.file_id)
+                    builder(bp_menu, ref.kind.value, eid)
+                else:
+                    builder(bp_menu, "", 0)
+            else:
+                act = bp_menu.addAction("Breakpoint…")
+                act.triggered.connect(self._on_fev_breakpoint)
         return menu
+
+    def _on_fev_breakpoint(self) -> None:
+        targets = self._selected_element_refs()
+        if targets:
+            self._open_breakpoint_dialog(targets)
 
     def _exec_fev_menu(self, menu, global_pos) -> None:
         """A seam: `QMenu.exec` cannot be stubbed, so tests replace this."""

@@ -48,6 +48,20 @@ def page_files() -> list[Path]:
     return sorted((CONTENT / "modules").glob("*/pages/*.adoc"))
 
 
+def page_header(path: Path) -> str:
+    """Return the document-attribute block directly under the title."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines):
+        if re.match(r"^=\s+", line):
+            header: list[str] = []
+            for header_line in lines[index + 1:]:
+                if not header_line.strip() or not header_line.startswith(":"):
+                    break
+                header.append(header_line)
+            return "\n".join(header)
+    return ""
+
+
 def page_anchors(path: Path) -> set[str]:
     anchors: set[str] = set()
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -175,6 +189,9 @@ def main() -> int:
         text = path.read_text(encoding="utf-8")
         if OPSMODEL_RE.search(text):
             fail(errors, f"{rid}: an opsmodel: macro survived the mapping")
+        if (re.search(r"stem:\[|^\[stem\]\s*$", text, re.M)
+                and ":page-mathjax: true" not in page_header(path)):
+            fail(errors, f"{rid}: STEM page lacks ':page-mathjax: true'")
         if OLD_HTML_RE.search(text):
             fail(errors, f"{rid}: an old standalone HTML link survived")
         for target in XREF_RE.findall(text):

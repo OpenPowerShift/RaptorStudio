@@ -28,6 +28,26 @@ REPO = ROOT.parent
 SITE = ROOT / "build" / "site"
 SITE_PATH = "/RaptorStudio/"
 MANIFEST = ROOT / "build" / "content-manifest.json"
+STEM_SOURCE_RE = re.compile(r"stem:\[|^\[stem\]\s*$", re.M)
+MATHJAX_DELIMITER_RE = re.compile(r"\\\$")
+
+
+def stem_page_errors(rel: str, html: str, *, expect_stem: bool = False) -> list[str]:
+    """Check that STEM content is MathJax-ready, not raw AsciiDoc markup."""
+    errors: list[str] = []
+    if STEM_SOURCE_RE.search(html):
+        errors.append(f"{rel}: unprocessed STEM markup survived in the HTML")
+    has_rendered_stem = (
+        'class="stemblock"' in html
+        or bool(MATHJAX_DELIMITER_RE.search(html))
+    )
+    if expect_stem or has_rendered_stem:
+        if not ("js/mathjax-config.js" in html
+                and "js/mathjax/startup.js" in html):
+            errors.append(f"{rel}: STEM page does not load the local MathJax assets")
+        if not has_rendered_stem:
+            errors.append(f"{rel}: STEM page has no MathJax-ready delimiters")
+    return errors
 
 
 class PageParser(HTMLParser):
@@ -99,8 +119,10 @@ def main() -> int:
 
     for page in pages:
         parser = PageParser()
-        parser.feed(page.read_text(encoding="utf-8", errors="replace"))
+        html = page.read_text(encoding="utf-8", errors="replace")
+        parser.feed(html)
         rel = page.relative_to(SITE)
+        errors.extend(stem_page_errors(str(rel), html))
 
         duplicates = [item for item, count in Counter(parser.ids).items() if count > 1]
         if duplicates:
@@ -174,7 +196,11 @@ def main() -> int:
             source_images = len(re.findall(r"(?m)^image::", text))
             source_collapsibles = len(re.findall(r"\[%collapsible\]", text))
             parser = PageParser()
-            parser.feed(built.read_text(encoding="utf-8", errors="replace"))
+            built_text = built.read_text(encoding="utf-8", errors="replace")
+            parser.feed(built_text)
+            if STEM_SOURCE_RE.search(text):
+                errors.extend(stem_page_errors(src_name, built_text,
+                                               expect_stem=True))
             if parser.tables < source_tables:
                 errors.append(f"{src_name}: {source_tables} source table(s), {parser.tables} rendered")
             if parser.pres + parser.mermaid < source_blocks:

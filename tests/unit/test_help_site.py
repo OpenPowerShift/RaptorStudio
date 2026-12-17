@@ -48,10 +48,54 @@ def test_help_targets_resolve_inside_the_antora_site():
 
 def test_model_links_open_in_the_app_not_as_attachments():
     site = _built_site()
-    page = site / "raptor-studio" / "user-guide-start" / "ch01-first-model.html"
-    text = page.read_text(encoding="utf-8")
-    assert 'href="opsmodel://models/' in text
-    assert "media/_attachments/models/" not in text
+    for page in (site / "raptor-studio" / "user-guide-start" / "ch01-first-model.html",
+                 # A component-root page: its links have no ``../`` prefix.
+                 site / "raptor-studio" / "models.html"):
+        text = page.read_text(encoding="utf-8")
+        assert 'href="opsmodel://models/' in text, page
+        assert "media/_attachments/models/" not in text, page
+        assert ">Open " in text and ">Download " not in text, page
+
+
+def test_model_links_are_relabelled_at_any_depth(tmp_path):
+    """The public site downloads a model; the app opens it and says so."""
+    module = _build_app_site_module()
+    (tmp_path / "guide").mkdir()
+    root_page = tmp_path / "models.html"
+    root_page.write_text(
+        '<a href="media/_attachments/models/Bakery1.rbds" '
+        'class="xref attachment">Download Bakery1.rbds</a>', encoding="utf-8")
+    deep_page = tmp_path / "guide" / "ch01.html"
+    deep_page.write_text(
+        '<a href="../media/_attachments/models/Lantern1.rbds" '
+        'class="xref attachment">Download Lantern1.rbds</a>\n'
+        '<a href="../media/_attachments/rbds.schema.json" '
+        'class="xref attachment">Download the schema</a>', encoding="utf-8")
+    assert module.rewrite_models(tmp_path) == 2
+    assert root_page.read_text(encoding="utf-8") == (
+        '<a href="opsmodel://models/Bakery1.rbds" class="xref attachment">'
+        'Open Bakery1.rbds</a>')
+    deep = deep_page.read_text(encoding="utf-8")
+    assert '<a href="opsmodel://models/Lantern1.rbds" class="xref attachment">' \
+        'Open Lantern1.rbds</a>' in deep
+    # Only models open in the app; other attachments still download.
+    assert "Download the schema" in deep
+
+
+def test_app_bundle_swaps_the_audience_text(tmp_path):
+    """`[.web-only]` text shows on the public site, `[.app-only]` in Help."""
+    site_css = (REPO / "docs-site" / "supplemental-ui" / "css" / "raptor.css"
+                ).read_text(encoding="utf-8")
+    assert ".app-only {\n  display: none;" in site_css
+    module = _build_app_site_module()
+    css = tmp_path / "_" / "css" / "raptor.css"
+    css.parent.mkdir(parents=True)
+    css.write_text(site_css, encoding="utf-8")
+    module.show_app_text(tmp_path)
+    text = css.read_text(encoding="utf-8")
+    assert text.startswith(site_css)
+    assert ".web-only {\n  display: none !important;" in text
+    assert ".app-only {\n  display: revert !important;" in text
 
 
 def test_text_source_blocks_use_the_highlighter_none_grammar(tmp_path):

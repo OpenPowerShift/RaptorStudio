@@ -7,7 +7,7 @@ from raptor.gui.ui.dock_chrome import dock_id
 
 
 from typing import Any, TYPE_CHECKING
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtWidgets import (
     QDockWidget,
 )
@@ -350,8 +350,8 @@ class DockFloatMixin(_Base):
         except RuntimeError:
             return False
 
-    def _begin_dock_titlebar_drag(self, dock: QDockWidget,
-                                  press_global) -> None:
+    def _begin_dock_titlebar_drag(self, dock: QDockWidget, press_global,
+                                  grab_offset=None) -> None:
         """A custom title bar must float the dock itself: replacing Qt's
         title bar also removes its built-in drag gesture."""
         entry = ((getattr(self, "_dock_chrome_entries", None) or {})
@@ -367,10 +367,21 @@ class DockFloatMixin(_Base):
                 dock.show()
                 dock.raise_()
         if dock.isFloating():
-            # Put the new window under the pointer instead of leaving it
-            # at Qt's default position, which can be far from the drag.
-            dock.move(max(0, press_global.x() - 40),
-                      max(0, press_global.y() - 12))
+            # Put the new window under the pointer at the exact offset
+            # where the title bar was grabbed, instead of leaving it at
+            # Qt's default position or snapping the grab point to a fixed
+            # (40, 12) constant (which made the window jump).
+            if grab_offset is None:
+                grab_offset = QPoint(40, 12)
+            try:
+                target = press_global - grab_offset
+                origin = dock.mapToGlobal(QPoint(0, 0))
+                delta = target - origin
+                if delta.x() or delta.y():
+                    dock.move(dock.pos() + delta)
+            except RuntimeError:
+                dock.move(max(0, press_global.x() - 40),
+                          max(0, press_global.y() - 12))
 
     def _finish_dock_titlebar_drag(self, dock: QDockWidget,
                                    global_pos) -> None:
@@ -381,9 +392,22 @@ class DockFloatMixin(_Base):
         with the Redock button."""
         if not dock.isFloating():
             return
-        if not self.frameGeometry().contains(global_pos):
-            return
-        local = self.mapFromGlobal(global_pos)
+        frame = self.frameGeometry()
+        if frame.contains(global_pos):
+            local = self.mapFromGlobal(global_pos)
+        else:
+            # Dropping a hair outside the edge still means that edge (the
+            # floating window under the pointer can overhang the frame on
+            # a maximised or multi-monitor setup). Only a release well
+            # away from the main window leaves the panel floating.
+            slack = 64
+            if not frame.adjusted(-slack, -slack, slack, slack).contains(
+                    global_pos):
+                return
+            clamped = QPoint(
+                min(max(global_pos.x(), frame.left()), frame.right() - 1),
+                min(max(global_pos.y(), frame.top()), frame.bottom() - 1))
+            local = self.mapFromGlobal(clamped)
         if local.y() < self.height() // 2:
             # A release in the top half, and especially the top band,
             # must never join the bottom strip even on a short, wide

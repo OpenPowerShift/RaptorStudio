@@ -2,7 +2,9 @@
 from __future__ import annotations
 from raptor.api.insight.axes import pct
 
-from raptor.gui.ui.diagram_item_core import _phased_hatch, _snap_of, _snapped_x, _snapped_y
+from raptor.gui.ui.diagram_item_core import (
+    _draw_linked_frame, _phased_hatch, _snap_of, _snapped_x, _snapped_y,
+)
 from collections.abc import Callable, Mapping
 from typing import Any
 from PySide6.QtCore import (
@@ -42,7 +44,8 @@ class _EventItem(QGraphicsPolygonItem):
         self._r = r       # vertical half-height, for link ports/normals
         self._half_w: float = r  # horizontal half-width; `_refit` widens it
         self._phased = False
-        self._link_cut: str | None = None  # None | "linked" | "cut" -- Raptor 7 overlay
+        self._link_cut: str | None = None  # None | "linked" | "cut" -- live/FEV marker
+        self._live_tooltip = ""
 
         self.setPen(QPen(QColor(COLOUR["relationship"]), 2))
         self.setBrush(QBrush(QColor(COLOUR["surface"])))
@@ -139,15 +142,29 @@ class _EventItem(QGraphicsPolygonItem):
         # colour so Weak Link/Cost/Spares can repaint the same colour.
         self._live_colour: str | None = None
 
+    def _refresh_indicator_tip(self) -> None:
+        parts = [self._live_tooltip] if self._live_tooltip else []
+        if self._link_cut == "linked":
+            parts.append(
+                "Linked — this event follows its master's state in "
+                "Failure Effects View (outer frame).")
+        elif self._link_cut == "cut":
+            parts.append(
+                "Cut — this event's paths are cut in Failure Effects "
+                "View (X marks on its links).")
+        self.setToolTip("\n\n".join(p for p in parts if p))
+
     def set_live_fill(self, colour_hex: str, tooltip: str | None = None):
         """Solid state colour during the live simulation view (Appendix
         D "Event Colors": Success/Armed/Failed). See `_BlockItem.set_
         live_fill`'s own docstring; `DiagramView.retheme` restores the
         themed fill/pen afterwards, this class included."""
         colour = QColor(colour_hex)
+        if tooltip:
+            self._live_tooltip = tooltip
         if getattr(self, "_live_colour", None) == colour.name():
             if tooltip:
-                self.setToolTip(tooltip)
+                self._refresh_indicator_tip()
             return
         self._live_colour = colour.name()
         self.setBrush(QBrush(colour))
@@ -156,8 +173,7 @@ class _EventItem(QGraphicsPolygonItem):
             readable_text_colour(colour.name()))
         self._prob_label.setDefaultTextColor(
             readable_text_colour(colour.name()))
-        if tooltip:
-            self.setToolTip(tooltip)
+        self._refresh_indicator_tip()
 
     def set_phased(self, phased: bool):
         """See `_BlockItem.set_phased` -- Raptor 7's hatched marker,
@@ -167,36 +183,29 @@ class _EventItem(QGraphicsPolygonItem):
             self.update()
 
     def set_link_cut(self, state: str | None):
-        """See `_BlockItem.set_link_cut` -- Raptor 7: "a linked
-        event will be displayed with a white diamond overlaying the
-        event...a cut event will be displayed with a black diamond"."""
+        """Mark an event Linked or Cut in the live/FEV view: Linked is an
+        outer frame around the event; Cut is an X on its links, never a
+        diamond over the event text."""
         if self._link_cut != state:
+            self.prepareGeometryChange()
             self._link_cut = state
-            if state == "linked":
-                self.setToolTip(
-                    "Linked — this event follows its master's state in "
-                    "Failure Effects View (white diamond).")
-            elif state == "cut":
-                self.setToolTip(
-                    "Cut — this event's paths are cut in Failure Effects "
-                    "View (black diamond).")
-            elif self.toolTip().startswith(("Linked", "Cut")):
-                self.setToolTip("")
+            self._refresh_indicator_tip()
             self.update()
+
+    def boundingRect(self) -> QRectF:
+        rect = super().boundingRect()
+        if self._link_cut == "linked":
+            rect = rect.united(self.polygon().boundingRect()
+                               .adjusted(-7, -7, 7, 7))
+        return rect
 
     def paint(self, painter: QPainter, option, widget=None):
         super().paint(painter, option, widget)
         if self._phased:
             _phased_hatch(painter, "polygon", self.polygon())
-        if self._link_cut:
-            painter.save()
-            fill = Qt.GlobalColor.white if self._link_cut == "linked" else Qt.GlobalColor.black
-            painter.setPen(QPen(Qt.GlobalColor.gray, 1))
-            painter.setBrush(QBrush(fill))
-            painter.drawPolygon(QPolygonF([
-                QPointF(0, -6), QPointF(6, 0),
-                QPointF(0, 6), QPointF(-6, 0)]))
-            painter.restore()
+        if self._link_cut == "linked":
+            _draw_linked_frame(painter, "rect",
+                               self.polygon().boundingRect())
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
@@ -228,6 +237,8 @@ class _HierItem(QGraphicsEllipseItem):
         self._hier_id = hier_id
         self._on_moved = on_moved
         self._phased = False
+        self._link_cut: str | None = None
+        self._live_tooltip = ""
         #: series colour while compared with other hierarchies, else None
         self._compare_ring: str | None = None
         self.setPen(QPen(QColor(COLOUR["relationship"]), 2))
@@ -295,7 +306,15 @@ class _HierItem(QGraphicsEllipseItem):
         """
         body = self._live_help if body is None else body
         dsi = (self._dsi_text(self._dsi_info) if self._dsi_info else "")
-        text = f"{body}\n\n{dsi}" if body and dsi else (body or dsi)
+        marker = ""
+        if self._link_cut == "linked":
+            marker = ("Linked — this hierarchy's output is linked in "
+                      "Failure Effects View (outer frame).")
+        elif self._link_cut == "cut":
+            marker = ("Cut — this hierarchy's output is cut in Failure "
+                      "Effects View (X marks on its links).")
+        parts = [p for p in (body, dsi, marker) if p]
+        text = "\n\n".join(parts)
         self.setToolTip(text)
         self._label.setToolTip(text)
 
@@ -553,6 +572,13 @@ class _HierItem(QGraphicsEllipseItem):
             self._phased = bool(phased)
             self.update()
 
+    def set_link_cut(self, state: str | None) -> None:
+        if self._link_cut != state:
+            self.prepareGeometryChange()
+            self._link_cut = state
+            self._sync_tooltips()
+            self.update()
+
     _RING = 6.0
 
     def set_compare_ring(self, colour: str | None) -> None:
@@ -566,15 +592,19 @@ class _HierItem(QGraphicsEllipseItem):
 
     def boundingRect(self) -> QRectF:
         rect = super().boundingRect()
+        m = 0.0
         if getattr(self, "_compare_ring", None):
             m = self._RING + 2
-            return rect.adjusted(-m, -m, m, m)
-        return rect
+        if self._link_cut == "linked":
+            m = max(m, 7.0)
+        return rect.adjusted(-m, -m, m, m) if m else rect
 
     def paint(self, painter: QPainter, option, widget=None):
         super().paint(painter, option, widget)
         if self._phased:
             _phased_hatch(painter, "ellipse", self.rect())
+        if self._link_cut == "linked":
+            _draw_linked_frame(painter, "ellipse", self.rect())
         ring = getattr(self, "_compare_ring", None)
         if ring:
             painter.save()

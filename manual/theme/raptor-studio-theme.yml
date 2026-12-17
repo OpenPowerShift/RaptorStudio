@@ -55,16 +55,16 @@ font:
 page:
   size: A4
   layout: portrait
-  margin: [24mm, 26mm, 24mm, 26mm]
+  margin: [24mm, 25mm, 24mm, 25mm]
   background_color: FFFFFF
   initial_zoom: FitH
   numbering_start_at: after-toc
 
 base:
   font_family: IBM Plex Sans
-  font_size: 10.5
+  font_size: 10.8
   font_color: '132238'
-  line_height: 1.45
+  line_height: 1.48
   text_align: left
   hyphens: false
   border_color: D7E0E8
@@ -114,12 +114,12 @@ title_page:
   background_color: 0B2340
   background_image: cover-background.png
   logo:
-    image: image:cover-emblem.png[width=150]
-    top: 8%
+    image: image:cover-emblem.png[width=215]
+    top: 7%
     align: left
     margin_left: 72
   title:
-    top: 49%
+    top: 51%
     font_family: Space Grotesk
     font_size: 34
     font_color: FFFFFF
@@ -133,24 +133,25 @@ title_page:
     line_height: 1.25
     margin_left: 72
     margin_right: 120
-    margin_top: 12
+    margin_top: 14
   authors:
     font_family: IBM Plex Sans
     font_size: 12.5
     font_color: FFFFFF
     margin_left: 72
-    margin_top: 24
+    margin_top: 26
   revision:
     font_family: IBM Plex Mono
     font_size: 9.5
     font_color: CBD5E1
     margin_left: 72
-    margin_top: 7
+    margin_top: 8
+    delimiter: ' · '
 
 header:
   height: 0.62in
   font_family: IBM Plex Sans
-  font_size: 7.8
+  font_size: 8.2
   font_color: 5D7080
   border_color: D7E0E8
   border_width: 0.3
@@ -168,20 +169,20 @@ header:
 footer:
   height: 0.55in
   font_family: IBM Plex Sans
-  font_size: 7.8
+  font_size: 8.2
   font_color: 5D7080
   border_color: D7E0E8
   border_width: 0.3
   recto:
     left:
-      content: 'OpenPowerShift'
+      content: 'OpenPowerShift · Version {manual-version} · {manual-date}'
     right:
       content: '{page-number}'
   verso:
     left:
       content: '{page-number}'
     right:
-      content: 'OpenPowerShift'
+      content: 'Version {manual-version} · {manual-date} · OpenPowerShift'
 
 link:
   font_color: 1371BB
@@ -189,7 +190,7 @@ link:
 
 codespan:
   font_family: IBM Plex Mono
-  font_size: 9.2
+  font_size: 9.5
   font_color: 0B2340
   background_color: F1F5F9
   border_color: D7E0E8
@@ -199,7 +200,7 @@ codespan:
 
 code:
   font_family: IBM Plex Mono
-  font_size: 8.8
+  font_size: 9.0
   font_color: '132238'
   background_color: F8FAFC
   border_color: D7E0E8
@@ -279,15 +280,15 @@ table:
   border_color: D7E0E8
   border_width: 0.5
   grid_width: 0.25
-  cell_padding: 4
-  font_size: 9.1
+  cell_padding: 5
+  font_size: 9.4
   cell_line_height: 1.32
   head:
     background_color: EDF2F7
     border_bottom_width: 0.8
     border_bottom_color: 0B2340
     font_family: Space Grotesk
-    font_size: 8.8
+    font_size: 9.0
     line_height: 1.2
     font_color: 0B2340
     font_style: bold
@@ -295,11 +296,11 @@ table:
     stripe_background_color: F8FAFC
   foot:
     background_color: F0F6FC
-    font_size: 8.6
+    font_size: 8.8
     font_color: '132238'
 
 caption:
-  font_size: 8.6
+  font_size: 9.0
   font_color: 5D7080
   font_style: italic
   margin_inside: 4

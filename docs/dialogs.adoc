@@ -24,6 +24,7 @@ The sections are grouped by the part of the window they belong to:
 * *Analysis dialogs* — What If, Sensitivity, the three optimisers,
   Recommend, Trials to Precision, Analytical Analysis, Sweep, Compare and
   All items.
+* *Debugger dialogs* — New/Edit breakpoint and Continue with limits.
 * *Selection and utility dialogs* — Paste Special, Select Elements,
   duplicate and array, command search, find and replace, issues, chart
   details and keyboard shortcuts.
@@ -48,8 +49,9 @@ for the session.
 
 *Model ▸ Model ▸ Project Settings* opens the settings that belong to the
 whole model. The Model Explorer's *Project Settings* entry opens the same
-dialog. The stop condition, run length, statistics start, and trials are shown
-read-only, because the Run panel is their only editor.
+dialog. It owns the model's native time units, display unit and currency as
+well as its system streams. The stop condition, run length, statistics start,
+and trials are shown read-only, because the Run panel is their only editor.
 
 ==== Run settings
 
@@ -71,6 +73,8 @@ read-only, because the Run panel is their only editor.
 |Control |Kind |What it does
 
 |*Time units* |choice |The time-unit label for this model: seconds, minutes, hours, kilo-hrs, mega-hrs, giga-hrs, tera-hrs, days, months, years, cycles, units, miles, kilometers, parts per million (PPM), or parts per billion (PPB). You can type your own. It relabels values and never converts a stored number.
+|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number. Saved in the model file.
+|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost. Saved in the model file.
 |*System comment* |text |A free-text note stored in the model's `COMMENTS` section with `Type` set to `System`.
 |*Ignore start failures* |tick box |Stores the model's `IgnoreStartFail` flag. Off by default.
 |*Ignore negative-value warning* |tick box |Stores the model's `ShowNegErrMsg` flag. Off by default.
@@ -294,16 +298,17 @@ blank rename text leaves every name unchanged.
 
 
 *View ▸ Appearance ▸ Preferences…* (*Ctrl+,*) changes settings that apply to
-RAPTOR Studio, plus a few that belong to the open model. The dialog is one
-scrolling page: the list on the left jumps to a section, and the filter hides
-settings that do not match.
+RAPTOR Studio. Settings stored in a model file (display unit and currency)
+belong in *Model ▸ Project Settings*, not here. The dialog is one scrolling
+page: the list on the left jumps to a section, and the filter hides settings
+that do not match.
 
 [cols="2,1,5",options="header"]
 |===
 |Control |Kind |What it does
 
 |*Filter settings…* |text |Hides every setting whose label and explanation do not match, and hides a section that has no match left. It never reveals the *Developer* section.
-|Preference sections |list |*Appearance*, *Working*, *This model*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
+|Preference sections |list |*Appearance*, *Working*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
 |*Show developer options* |tick box |Beside *Help* at the bottom. Shows the *Developer* section. Off by default; the choice is remembered, and the section also shows while one of its options is on.
 |===
 
@@ -317,7 +322,7 @@ settings that do not match.
 |*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
 |*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
 |*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
-|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.
+|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
 |===
@@ -338,17 +343,6 @@ settings that do not match.
 |*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
 |*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
 |*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
-|===
-
-==== This model
-
-[cols="2,1,5",options="header"]
-|===
-|Control |Kind |What it does
-
-|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number.
-|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost.
-|Model note |read-only |`These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.`
 |===
 
 ==== Advanced
@@ -390,7 +384,7 @@ the simulation.
 |===
 
 Rows with a *Reset* button restore that setting's default without closing the
-dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; *Currency*; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, *Animate by default*, and *Display unit* have no *Reset*.
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
 
 *OK* saves every change. *Cancel* discards them. *Help* opens this section.
 Most settings apply at once, but *Interface scale* and *Language* need a
@@ -398,22 +392,20 @@ restart; the status bar says so after you press *OK*. The *History steps*
 value applies when the current model is closed or the next is loaded.
 
 Application settings are not model edits, so *Ctrl+Z* does not undo them.
-*Display unit* and *Currency* write their value into the open model file and
-mark the model as changed. They are not undo steps either; use *Ctrl+Z* only
-for model edits made elsewhere.
+Display unit and currency are model settings in *Project Settings*; changing
+them marks the model as changed and is part of the Project Settings undo step.
 
-With no model open, *Display unit* and *Currency* are disabled, and so is
-*Currency*'s *Reset* button. A filter that matches nothing hides every
-section. A switched-off confirmation makes *Show all confirmations again*
-available; when all are on, the button is disabled and its explanation says
-so.
+With no model open, *Display unit* and *Currency* are unavailable in
+*Project Settings*. A filter that matches nothing hides every section. A
+switched-off confirmation makes *Show all confirmations again* available;
+when all are on, the button is disabled and its explanation says so.
 
 [NOTE]
 ====
-Each setting has one home. The open model's own display unit and currency are
-under *This model*. Defaults for a new model are under *Advanced*. Everything
-outside *This model* is remembered between sessions in the application
-settings.
+Each setting has one home. Model-scoped display unit and currency are in
+*Project Settings*. Defaults for a new model, including its native time unit,
+are under *Advanced*. Everything in Preferences is remembered between
+sessions in the application settings.
 ====
 
 *See also:* <<dialog-project-settings>>, xref:reference:panels.adoc#panel-data-tables[Data Tables].
@@ -1644,7 +1636,7 @@ an exact zoom for the canvas. The dialog is modal.
 |===
 |Control |Kind |What it does
 
-|*Zoom:* |number |2.0 % to 400000.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
+|*Zoom:* |number |1.0 % to 500.0 %, to one decimal place. It starts at the canvas's current zoom. `100` shows model units at their native scale.
 |*OK* |button |Keeps the zoom shown in the box and closes the dialog.
 |*Cancel* |button |Restores the zoom the canvas had before the dialog opened and closes it.
 |*Help* |button |Opens this section.
@@ -2422,6 +2414,144 @@ edits the chart or the model. Closing it changes nothing.
 
 *See also:* xref:reference:manual.adoc#results[Results dock],
 xref:reference:panels.adoc#panel-results[Results].
+
+== Debugger dialogs
+
+These dialogs define what the stepping debugger stops on and how far
+Continue may run before a breakpoint fires.
+
+[[dialog-breakpoint]]
+=== New breakpoint and Edit breakpoint
+
+*New breakpoint* creates one named condition for the stepping debugger;
+*Edit breakpoint* changes the selected definition. Open either from *Debug
+▸ Breakpoints…*, the dock's *New…* or *Edit…* button, the dock's element
+*Show* action, or right-click an element on the canvas and choose
+*Breakpoints ▸ Breakpoint…*. Breakpoints are saved with the model in its
+`debug` section.
+
+The editor has two condition modes, chosen at the top:
+
+* *Simple* builds a condition from pickers. The *Preset* list offers
+  *Element condition* (block, node, event, hierarchy or link), *System colour
+  becomes*, *Time reaches*, *Run starts*, *Resource condition*, *Spare pool
+  condition*, *Phase becomes*, *Hierarchy failed blocks reaches*, *Hierarchy
+  active state becomes* and *Capacity lost above* (only when Capacity
+  Analysis is on; lost flow is the flow generated minus the flow delivered).
+  *Phase becomes* is offered only on a phased model, and the run fields stop
+  at the model's trial count. State choices follow the canvas legend; impossible states
+  for a block are hidden. *Any selected element changes* includes startup
+  transitions at t = 0, so use *Ignore first* to skip them. A preset that
+  cannot fire is refused with a reason: *Run starts* must be later than the
+  current run and no later than the configured run count (the last run has no
+  next start); *Time reaches* must be later than the current time and, on a
+  time-terminated model, no later than the run length (on FailSim/CycleSim a
+  future time inside the safety horizon is allowed with a warning that the
+  run may end first, and one beyond the horizon is refused); a target already
+  true at the paused position is refused because the rising-edge seed rule
+  cannot fire it until it becomes false and true again.
+* *Advanced* is a token-aware expression editor. Readable expressions such as
+  `entered(block("Pump_A"), "Repairing")`, `system.color == "Red"`,
+  `hier("Line_A").out.status == "Bad"`, `resource("Crew").waiting > 0`,
+  `spare_pool("Pumps").stock == 0` and `capacity.lost > 0` are accepted. See
+  <<dialog-expression-help>> for the language.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Name |text |The row label and the name in the pause report. A new rule is named *Breakpoint N* (*Logpoint N* for a logpoint), one more than the highest number in use; type over it to change it. Empty uses the condition text or the element/mode/state wording when available.
+|Enabled |tick box |Whether Continue, Step, Next Time, Multi and Run to time may stop on this definition. A disabled definition stays in the model and the dock.
+|Condition |radio buttons |Switches between *Simple* and *Advanced*. Advanced text that the simple builder cannot represent keeps Advanced selected with an explanation instead of rewriting the text. Switching a representable expression to Simple asks for confirmation because the generated Simple expression replaces the text. Clicking *OK* with an invalid expression is refused and shows the line and column, and moves the caret to the error.
+|Preset |list |Simple mode only. Chooses the condition type; its pickers change with the preset. Impossible targets are refused with a reason in the note below the pickers.
+|Element / Selected |list |Simple element condition: the watched element (type to search; links show *A → B (#1)*) and an optional multi-target selection. *Use several…* adds targets and selects the multi-element modes.
+|States |check boxes |Type-aware states in the canvas vocabulary; point at one to read what it means. *Failed (any failure)* covers Failed, in repair, Repair hold, and Done after an unfixable failure; the ordinary run-end Done does not match.
+|When |list |Simple element condition shape: one element enters a state; any selected element changes; any selected element enters a state; any selected element is in a state; or all selected elements are in a state.
+|Insert reference… |button |Advanced mode: inserts a block, node, event, hierarchy, link, resource, spare pool or phase reference at the caret.
+|Builder |button |Advanced mode: opens the embedded Builder pane. Choose a field, target, property, comparison and value, then *Insert field* or *Insert condition*; *Join* chooses AND or OR when appending a condition to existing text. *Run* and *Runs* start at 1 rather than an impossible 0, and the note under the controls says why insertion is unavailable (for example no selectable resource pool or Capacity Analysis off).
+|? Options |button |Advanced mode: shows valid choices at the caret (the same as pressing *?* in the editor). `Ctrl+Space` opens suggestions while typing.
+|Help |button |Opens Expression help (also F1). It works without the bundled documentation tree.
+|Expression area |editor |Advanced mode: syntax highlighting uses accessible tints of the canvas state colours for state values (at least 7:1 text contrast in every theme). Click a highlighted reference, property or state to change it with a picker, including a check mark on the current choice and only states the selected block can reach; text can still be typed and edited normally. State choices are type-aware. Every error is underlined, not only the first, and the line under the editor lists them with line and column; point at an underline to read its error. The row above the text shows a mark (valid or not), *Wrap* (on by default) and *Format* (Ctrl+Shift+F), which puts one *and* / *or* condition on each line, indents nested groups and breaks long calls and lists; *Edit ▸ Undo* takes it back. States need no quotes, and a list `[Repairing, RepHold]` matches any of them; clicking a state in a list offers check boxes. With Capacity Analysis on, `capacity.lost > 50%` compares with half the flow the model generates. Using a numeric internal id such as `block(12)` shows a warning that readable names are preferred. `?` shows options at the caret, Ctrl+Space opens suggestions, Tab accepts while the suggestion popup is open, and Esc closes the popup first. Press kbd:[↓] in the list, then type, to filter it by name or description. Inside `link(`, the list offers only elements that have links, then the places the first element links to, then that pair's link numbers.
+|References |links |Shows the elements referenced by the expression. Clicking one shows and selects it on the canvas.
+|When matched |radio buttons |*Pause the run* creates a breakpoint; *Write a log message* creates a logpoint that writes to the Live Log and Results without pausing; *Write a message and pause* does both. Messages use `{expression}` placeholders: any value an expression can give, for example `Pump_A entered {block("Pump_A").state} at t={time}`, `{system.color}`, `{phase.name}` or, with Capacity Analysis, `{capacity.lost}`. *Insert value* lists the common ones, including each element the rule reads. The grey example follows the rule's element; Tab in an empty message takes it as the text so you can edit it. The message is validated as you type: an error appears beside the field and *OK* stays disabled until it is fixed.
+|Trigger |list |*When it becomes true (rising edge)* pauses once when the condition turns true; *Every entry while it stays true* pauses on every matching entry (subject to the hit policy).
+|Runs |list and numbers |All runs, only one run, or a run range. Run scopes must be within the model's configured runs.
+|Hit policy |numbers and tick box |Ignore the first N matches, and optionally act only on every Nth match after that. The sentence below previews the combined effect.
+|Check timing |list |*After every scheduler entry* (default) or *End of each time instant*: finish all entries at the same simulation time first; transitions are the net change across that instant.
+|Evaluate now |button |Enabled while a stepped simulation is paused. Evaluates the condition at the paused position and shows True/False with time, run and entry. The note follows the rule's trigger: a condition already true pauses on the next rising edge, or at the next entry with *Every entry while it stays true*. A transition condition such as `entered(...)` or `changed(...)` is evaluated against the states before the paused entry, so the transition that paused the run reads True. For an element no breakpoint or watch uses, the debugger has no record of the previous state and says it cannot tell.
+|OK / Cancel |buttons |*OK* validates, saves the definition in the model and marks it dirty. *Cancel* changes nothing. *Help* and *F1* open Expression help.
+|===
+
+Advanced expressions support transitions (`changed`, `entered`, `left`,
+`changed_any`, `entered_any`, `any_in`, `all_in`), context fields (`time`,
+`run`, `runs`, `event_count`, `system`, `phase`, `capacity`), element and
+pool references, state aliases and safe arithmetic/boolean operators.
+References resolve by stable identity; a missing element or changed parallel
+link group is reported invalid and never silently retargeted. Deleting or
+renaming elements refreshes readable names, and invalid rules are shown in
+the dock.
+
+*See also:* xref:reference:panels.adoc#panel-breakpoints[Breakpoints panel],
+<<dialog-expression-help>>, xref:reference:manual.adoc#stepping[Debug tab: stepping].
+
+[[dialog-expression-help]]
+=== Expression help
+
+*Expression help* is the searchable reference for building Advanced
+conditions and log messages. Open it from the editor's *Help* button (or the
+standard dialog *Help* button) or press *F1* inside the editor; it does not
+depend on the bundled documentation tree being built. It explains rising-edge firing, per-entry and
+per-instant timing, state aliases and colours, every function and context
+field, operator and literal rules, capacity requirements, duplicate-name id
+fallbacks, and worked examples. The Search box finds text and scrolls to the
+first match.
+
+[[dialog-breakpoint-group]]
+=== New group and Edit group
+
+*New group…* in the Breakpoints dock more menu creates an AND/OR group over
+existing breakpoint conditions; double-click a group row (or select it and
+press Enter) to edit it. The group has a name, an enabled box, a *Match*
+choice (*All conditions are true (AND)* or *Any condition is true (OR)*), a
+member checklist, and the group's trigger, check timing, hit policy and run
+scope (a reversed run range is refused; *to* labels the range's end; errors clear as soon as a field changes). Editing a group's name or enabled state keeps its counters; changing policy or membership resets only the edge state. Grouped breakpoints become condition-only: the group owns triggering, hit policy, run scope and check timing, and members do not pause on their own. Removing a group returns its
+members to standalone breakpoints. A group with no enabled member conditions
+does not run.
+
+[[dialog-continue-limits]]
+=== Continue with limits
+
+*Continue with limits* runs a stepped session at full speed with an optional
+bound, so you can stop after a number of scheduler entries or at a simulation
+time even when no breakpoint fires. Open it from *Debug ▸ More Steps ▸
+Continue with limits…*. It is available whenever a valid model can be
+simulated, including when the model has no breakpoints.
+
+[cols="2,1,5",options="header"]
+|===
+|Control |Kind |What it does
+
+|Stop after scheduler entries |tick box and number |Stop once this many scheduler entries have been processed, counted from the current position. Off means no entry bound.
+|Stop at time |tick box and number |Stop at the first scheduler entry at or past this displayed simulation time. The label names the model's display unit. Off means no time bound. Time limits apply per run and reset at a run boundary; the actual stop time can be later than the target when the next entry jumps ahead, and the stop report shows both the requested target and the actual time.
+|Run boundary |radio buttons |*Stop at the end of the current run*, or *Continue into the next run, then stop at its end*. The second choice crosses one run boundary and is disabled on the last configured run.
+|===
+
+*OK* starts Continue and closes the dialog. Continue stops at the first
+enabled breakpoint, at whichever limit is reached first, at the chosen run
+boundary, or when you select *Pause*. With no breakpoints and no limit it
+runs to the run end. *Cancel* starts nothing. *Help* opens this section.
+
+[[dialog-import-breakpoints]]
+=== Import breakpoints
+
+*Import breakpoints…* in the Breakpoints dock more menu reads a JSON file
+exported by *Export breakpoints…*. A summary shows the number of
+breakpoints/logpoints, watch expressions and groups and how many are
+invalid. *Replace current* swaps the debug set; *Add to current* merges
+definitions (new ids for collisions; watch expressions and groups added
+without duplicates). A malformed file changes nothing. Valid files with
+missing references or bad expressions import those rows as invalid, with
+their reasons; nothing is silently retargeted. Import marks the model dirty.
 
 == Selection and utility dialogs
 

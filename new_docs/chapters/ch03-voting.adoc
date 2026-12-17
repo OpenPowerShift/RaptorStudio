@@ -106,6 +106,8 @@ them work. You know two cases from <<ch-redundancy>>:
 Any value between is possible. The hexacopter is *5 of 6*. Three hospital
 generators of which two carry the load are 2 of 3.
 
+[[fig-kofn-hexa]]
+.A 5-of-6 voting system
 image::kofn-hexa.svg[Power, Flight_Controller and Navigation in series, then six arms between the split node Arm_Split and the 5-of-6 node Enough_Arms, then End. The chance of failure in one flight is under each part.]
 
 When the battery fails, all six motors stop. So, as in <<ch-dependency>>,
@@ -141,6 +143,8 @@ opsmodel:Hexa1[]
 . Select *File → Save As* and save a copy under a new name.
 . Select the node *Enough_Arms*.
 
+[[fig-hexa1-loaded]]
+.Hexa1: a six-arm voting configuration
 image::hexa1-loaded.png[Hexa1 loaded: three blocks in series, then six arms between Arm_Split and Enough_Arms. The Inspector shows Enough_Arms, Required good (k) 5, Total paths (n) 6]
 
 On the *General* tab of the *Inspector*, *Required good (k)* is 5 and
@@ -153,6 +157,8 @@ Press kbd:[F5]. The *Reliability* card shows a value between *0.9997* and
 *1.0000* (exact 0.99987). The exact value is about *0.13* losses per
 1,000 flights.
 
+[[fig-hexa1-results]]
+.Hexa1 results after 10,000 flights
 image::hexa1-results.png[After 10,000 flights of Hexa1: the Reliability card shows 0.9998 and the System Failures card 0.0002]
 
 The *System Failures* card gives the crashes per flight. The quadcopter
@@ -194,11 +200,11 @@ of which stem:[k] must work:
 
 [stem]
 ++++
-R = sum_(i=k)^n binom(n, i) p^i q^(n-i)
+R = sum_(i=k)^n ((n),(i)) p^i q^(n-i)
 ++++
 
-stem:[binom(n, i)] is the number of ways to choose stem:[i] working parts
-from stem:[n]. stem:[binom(6, 6) = 1] and stem:[binom(6, 5) = 6]. Check the
+stem:[((n),(i))] is the number of ways to choose stem:[i] working parts
+from stem:[n]. stem:[((6),(6)) = 1] and stem:[((6),(5)) = 6]. Check the
 formula on the two cases that you know: with stem:[k = n] it gives
 stem:[p^n] (series), and with stem:[k = 1] it gives stem:[1 - q^n]
 (parallel).
@@ -247,6 +253,8 @@ You saw *Degraded* in <<ch-dependency>>. Now it has a name. A system is
 *margin* is the number of further failures that it can survive. For a
 k-of-n group, the margin is the number of parts that work, minus _k_.
 
+[[fig-hexa-margin]]
+.Voting margin with zero, one and two failed arms
 image::hexa-margin.svg[Three hexacopters seen from above. Six arms working: Green, margin 1. One arm failed: Yellow, degraded, margin 0. Two arms failed: Red, down.]
 
 A hexacopter with six good arms has a margin of 1. After a motor-out it
@@ -259,6 +267,8 @@ Use Failure Effects View to see this in the model:
 . Select *Failure Effects*.
 . Click *Arm_3*. It turns red.
 
+[[fig-hexa1-fev]]
+.Failure Effects View on Hexa1
 image::hexa1-fev.png[Failure Effects View on Hexa1: Arm_3 failed, the node Enough_Arms Degraded, and the system Yellow]
 
 The *Failure Effects* panel says *Yellow · 1 failed block*, and

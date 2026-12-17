@@ -128,6 +128,10 @@ ALLOWED_EXTERNAL: dict[tuple[str, str], str] = {
         "bash, to source the generated completion script and ask it for "
         "completions. Skips when bash is absent."
     ),
+    ("tests/unit/test_pdf_manual.py", "pdftotext"): (
+        "Poppler's pdftotext extracts the text of the stub-converted PDF "
+        "to verify the version and date page. Skips when pdftotext is absent."
+    ),
 }
 
 # Sentinel returned when a program is (or is derived from) the running

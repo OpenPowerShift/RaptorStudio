@@ -1308,6 +1308,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._run_selector.currentIndexChanged.connect(self._show_selected_run)
         top.addWidget(self._run_selector, 0)
         top.addSpacing(SPACING["lg"])
+        top.addWidget(QLabel("Type:"))
+        self._log_type_combo = QComboBox()
+        self._log_type_combo.addItem("All types", "all")
+        self._log_type_combo.addItem("Logpoints", "logpoints")
+        self._log_type_combo.addItem("Events (no logpoints)", "events")
+        self._log_type_combo.setAccessibleName("Event log type filter")
+        self._log_type_combo.currentIndexChanged.connect(self._apply_log_filter)
+        top.addWidget(self._log_type_combo)
+        top.addSpacing(SPACING["sm"])
         top.addWidget(QLabel("Filter:"))
         self._filter_edit = QLineEdit()
         self._filter_edit.setPlaceholderText("e.g. Failed, a block name…")
@@ -3095,6 +3104,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._run_log_filter()
 
     def _run_log_filter(self):
+        combo = getattr(self, "_log_type_combo", None)
+        if combo is not None:
+            self._log_model.set_type_filter(str(combo.currentData() or "all"))
         self._log_model.set_filter(self._filter_edit.text())
         self._update_log_empty_state()
 
@@ -3134,7 +3146,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def _on_log_row_clicked(self, index):
         kind, name = self._log_model.data(
             index.siblingAtColumn(0), Qt.ItemDataRole.UserRole) or (None, None)
-        if kind not in ("block", "node") or not name:
+        if kind not in ("block", "node", "logpoint") or not name:
             return
         self.element_clicked.emit(kind, name)
 
