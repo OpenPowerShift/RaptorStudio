@@ -762,21 +762,34 @@ here.* A search that matches nothing says so.
 [[panel-layout]]
 == Panel layout
 
-* Drag a panel by its title bar, or right-click the title bar and choose
-*Move to Left Dock* or *Move to Right Dock*, to move it between the side docks.
+* Side panels (Model Explorer, Part Library, Inspector, Breakpoints, Live
+Log, Advisor, Tags and the Failure Effects inspector) dock on the left or the
+right. Drag a panel by its title bar, or right-click the title bar and choose
+*Move to Left Dock* or *Move to Right Dock*, to move it between the sides.
 Each side is one full-height tabbed slot: moving a panel there joins that
-side's tabs and brings the panel to the front. Right-click also offers
-*Move to Bottom Dock*.
-* Drag a panel's title bar off the window to float it; drop it on an edge to
-dock it again. Double-click a floating panel's title bar to dock it.
+side's tabs and brings the panel to the front.
+* Bottom panels (Results, Data Tables and Run) dock only along the bottom.
+* Each title bar has a minimise arrow (◂ or ▸ on a side panel, ▾ on a bottom one), which
+collapses the panel to its title bar; click it again to restore the panel.
+* Drag any panel's title bar off the window, click its float button, or
+right-click the title bar and choose *Float Window*, to put it in its own
+window. To dock it again, click *Redock* in its title bar or double-click the
+title bar; right-clicking a floating bottom panel also offers *Dock at
+Bottom*. Where the desktop lets RAPTOR Studio see the drop (Windows, macOS,
+Linux on X11), dropping the window on the main window also docks it: a side
+panel goes to the nearer side, a bottom panel to the bottom. On a Linux
+Wayland desktop the window manager moves the window, so use *Redock* instead.
+* A floating window can be made as small or as large as you like; the
+minimum sizes a panel keeps while docked return when it docks again.
+* Right-click any title bar for *Reset Layout*.
 * Drag the splitter at the edge of the canvas to widen or narrow a side dock.
 Side docks compress freely to a small floor, and the chosen width is remembered
 per side.
 * *Arrange ▸ Layout ▸ Reset Layout* puts every panel back where it starts,
 docked and open, and forgets the saved layout (also in *Run a Command…*,
 *Ctrl+Shift+P*).
-* A closed side panel collapses to a rotated label; click the label to open it
-again.
+* A side panel closed with its title-bar ✕ collapses to a rotated label;
+click the label, or the panel's ribbon button, to open it again.
 * RAPTOR Studio saves the layout when the window closes and restores it next
 time.
 

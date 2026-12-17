@@ -42,6 +42,7 @@ class DockLayoutPersistenceMixin(_Base):
         _live_log_dock: PySide6.QtWidgets.QDockWidget
         _persist_layout: bool
         def _normalize_side_slots(self) -> None: ...
+        def _apply_dock_home_rules(self) -> None: ...
         def _remember_visible_side_widths(self) -> None: ...
         def _reset_right_docks(self) -> Any: ...
         def _side_width_memory(self) -> dict[str, int | None]: ...
@@ -159,6 +160,9 @@ class DockLayoutPersistenceMixin(_Base):
                 return False
         except (KeyError, TypeError, ValueError, RuntimeError):
             return False
+        # A layout saved before the edge rules may have a side panel at
+        # the bottom (or the reverse): put each back on its own kind of edge.
+        self._apply_dock_home_rules()
         # Restore may carry an older split side layout; fold it back into
         # one tab group per side and refresh the chrome edge/stub state.
         self._normalize_side_slots()

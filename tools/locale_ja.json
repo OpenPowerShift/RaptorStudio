@@ -1726,7 +1726,7 @@
   "Min lost flow": "最小損失フロー",
   "Min stock": "最小在庫数",
   "Min used": "最小使用数",
-  "Minimize %1": "%1 を最小化",
+  "Minimise %1": "%1 を最小化",
   "Minimum": "最小",
   "Minutes between recovery copies. Only active while auto-save is on.": "リカバリコピーの間隔（分）。自動保存がオンの間のみ有効です。",
   "Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.": "選択した項目を、範囲の中央を軸に左右反転します（2 つ以上を選択）。図形のサイズは変わらず、位置だけが反転します。",

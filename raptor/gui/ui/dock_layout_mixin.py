@@ -431,8 +431,73 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
     def _add_dock_widget_raw(self, area, dock: QDockWidget, *args) -> None:
         super().addDockWidget(area, dock, *args)
 
+    #: The panels that live along the bottom. Every other panel lives on
+    #: the sides. A panel moves freely between left and right, and floats
+    #: anywhere, but docks only on its own kind of edge: a side panel never
+    #: joins the bottom strip and a bottom panel never becomes a side tab.
+    _BOTTOM_HOME_DOCKS = ("_results_dock", "_data_tables_dock", "_run_dock")
+
+    def _dock_home(self, dock) -> str:
+        """``"bottom"`` for Results, Data Tables and Run; else ``"side"``."""
+        for attr in self._BOTTOM_HOME_DOCKS:
+            if getattr(self, attr, None) is dock:
+                return "bottom"
+        return "side"
+
+    def _dock_allowed_areas(self, dock):
+        if self._dock_home(dock) == "bottom":
+            return Qt.DockWidgetArea.BottomDockWidgetArea
+        return (Qt.DockWidgetArea.LeftDockWidgetArea
+                | Qt.DockWidgetArea.RightDockWidgetArea)
+
+    def _dock_area_for(self, dock, area, *, x_fraction: float = 1.0):
+        """`area` if `dock` may dock there, else the nearest edge it may
+        use: a bottom panel always goes to the bottom; a side panel asked
+        for the bottom (or top) takes the side nearer `x_fraction` (0 =
+        the window's left edge, 1 = its right edge)."""
+        if self._dock_home(dock) == "bottom":
+            return Qt.DockWidgetArea.BottomDockWidgetArea
+        if area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                    Qt.DockWidgetArea.RightDockWidgetArea):
+            return area
+        return (Qt.DockWidgetArea.LeftDockWidgetArea if x_fraction < 0.5
+                else Qt.DockWidgetArea.RightDockWidgetArea)
+
+    def _apply_dock_home_rules(self) -> None:
+        """Give every dock its allowed edges, and move one that a saved
+        layout (from before these rules) left on an edge it may not use.
+        A moved dock keeps its hidden/shown state."""
+        for dock in self.findChildren(QDockWidget):
+            try:
+                if dock.parent() is not self:
+                    continue
+                dock.setAllowedAreas(self._dock_allowed_areas(dock))
+                if dock.isFloating():
+                    continue
+                area = self.dockWidgetArea(dock)
+                if area == Qt.DockWidgetArea.NoDockWidgetArea \
+                        or area & self._dock_allowed_areas(dock):
+                    continue
+                hidden = dock.isHidden()
+                target = self._dock_area_for(dock, area)
+                if target == Qt.DockWidgetArea.BottomDockWidgetArea:
+                    self._add_dock_widget_raw(target, dock)
+                    tables = getattr(self, "_data_tables_dock", None)
+                    if tables is not None and dock is not tables:
+                        self.tabifyDockWidget(tables, dock)
+                else:
+                    self._place_side_dock(dock, target, raise_dock=False)
+                if hidden:
+                    dock.hide()
+            except RuntimeError:
+                continue
+
     def addDockWidget(self, area, dock, *args) -> None:
         """Add a dock, keeping each side a single full-height tab slot."""
+        if getattr(self, "_setup_docks_complete", False):
+            # Docks made later (Advisor, Tags) follow the edge rules too.
+            dock.setAllowedAreas(self._dock_allowed_areas(dock))
+            area = self._dock_area_for(dock, area)
         if area not in (Qt.DockWidgetArea.LeftDockWidgetArea,
                         Qt.DockWidgetArea.RightDockWidgetArea):
             self._add_dock_widget_raw(area, dock, *args)
@@ -531,13 +596,19 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                 return
             if was_floating:
                 dock.setFloating(False)
+            else:
+                # A minimised panel moved as-is collapsed its new side to
+                # a title-bar strip and hid that side's other tabs.
+                self._unminimize_before_float(
+                    dock, (getattr(self, "_dock_chrome_entries", None)
+                           or {}).get(dock))
             self._place_side_dock(dock, area)
             try:
                 dock.show()
                 dock.raise_()
             except RuntimeError:
                 pass
-        elif edge == "bottom":
+        elif edge == "bottom" and self._dock_home(dock) == "bottom":
             self._dock_to_area(
                 dock, Qt.DockWidgetArea.BottomDockWidgetArea)
 
@@ -546,14 +617,28 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         from PySide6.QtWidgets import QMenu
         menu = QMenu(self)
         edge = self._current_dock_edge(dock)
-        for label, target in (("Move to Left Dock", "left"),
-                              ("Move to Right Dock", "right"),
-                              ("Move to Bottom Dock", "bottom")):
+        floating = dock.isFloating()
+        targets: tuple[tuple[str, str], ...]
+        if self._dock_home(dock) == "bottom":
+            # A bottom panel docks only at the bottom.
+            targets = ((("Dock at Bottom", "bottom"),) if floating else ())
+        else:
+            targets = (("Move to Left Dock", "left"),
+                       ("Move to Right Dock", "right"))
+        for label, target in targets:
             action = menu.addAction(label)
-            action.setEnabled(edge != target or dock.isFloating())
+            action.setEnabled(edge != target or floating)
             action.triggered.connect(
                 lambda _checked=False, d=dock, e=target:
                 self._move_dock_to_edge(d, e))
+        if not floating and dock.features() \
+                & QDockWidget.DockWidgetFeature.DockWidgetFloatable:
+            action = menu.addAction("Float Window")
+            action.triggered.connect(
+                lambda _checked=False, d=dock: self._toggle_dock_floating(d))
+        menu.addSeparator()
+        action = menu.addAction("Reset Layout")
+        action.triggered.connect(lambda _checked=False: self.reset_layout())
         return menu
 
     def _show_dock_context_menu(self, dock: QDockWidget, global_pos) -> bool:
@@ -561,6 +646,8 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         if dock is None:
             return False
         menu = self._dock_context_menu(dock)
+        if menu.isEmpty():
+            return False
         menu.exec(global_pos)
         return True
 

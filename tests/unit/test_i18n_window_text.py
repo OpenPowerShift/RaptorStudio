@@ -34,7 +34,7 @@ ENGLISH_UI = (
     "System red cost:", "Flow generated:", "Cost of lost flow:",
     "Capacity plot", "Interim cost", "Availability plot",
     "Results to calculate", "Size on disk",
-    "Colour by", "Green ≥", "Red <", "Minimize ", "Close Run",
+    "Colour by", "Green ≥", "Red <", "Minimise ", "Close Run",
     "Float ", "cores", "Whole model",
 )
 
@@ -122,7 +122,7 @@ def test_status_and_template_sentences_translate(pt_window):
     assert pt_window._statusbar.currentMessage() == (
         "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 vínculos")
     assert i18n.translate_source("8/8 cores") == "8/8 núcleos"
-    assert i18n.translate_source("Minimize Advisor") == "Minimizar Advisor"
+    assert i18n.translate_source("Minimise Advisor") == "Minimizar Advisor"
 
 
 def test_a_note_assembled_from_two_sentences_translates_whole(pt_window):

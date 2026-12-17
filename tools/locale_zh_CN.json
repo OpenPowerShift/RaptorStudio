@@ -1739,7 +1739,7 @@
   "Min lost flow": "最小损失流量",
   "Min stock": "最小库存",
   "Min used": "最小使用",
-  "Minimize %1": "最小化 %1",
+  "Minimise %1": "最小化 %1",
   "Minimum": "最小值",
   "Minutes between recovery copies. Only active while auto-save is on.": "恢复副本之间的间隔分钟数。仅在自动保存开启时生效。",
   "Mirror the selected items left-to-right about the middle of their span (select 2+). Shapes keep their size; only positions reflect.": "以所选范围的中线为轴左右镜像选中的项目（选择 2 个以上）。形状大小不变，仅位置镜像。",

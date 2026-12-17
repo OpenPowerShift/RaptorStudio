@@ -51,7 +51,7 @@ def dock_id(dock: QDockWidget) -> str:
     the chrome, the compact-layout policy and the tooltips on it made them
     depend on the language.  The id is the title as the code wrote it,
     remembered on first use (the title bar is built before any translation
-    pass), and it is also the source text of "Minimize %1" and the like.
+    pass), and it is also the source text of "Minimise %1" and the like.
     """
     ident = dock.property("raptor_dock_id")
     if not ident:
@@ -144,8 +144,8 @@ class DockSlotChrome:
         min_btn = QToolButton()
         min_btn.setAutoRaise(True)
         min_btn.setText(self.glyph_collapse)
-        min_btn.setToolTip(f"Minimize {dock_id(dock)}")
-        min_btn.setAccessibleName(f"Minimize {dock_id(dock)}")
+        min_btn.setToolTip(f"Minimise {dock_id(dock)}")
+        min_btn.setAccessibleName(f"Minimise {dock_id(dock)}")
         tb.addWidget(min_btn)
 
         features = dock.features()
@@ -155,7 +155,7 @@ class DockSlotChrome:
             float_btn.setAutoRaise(True)
             float_btn.setIcon(icons.float_window_icon(active_colour()["text"]))
             float_btn.setProperty("titleIcon", "float_window_icon")
-            float_btn.setToolTip("Float")
+            float_btn.setToolTip(f"Float {dock_id(dock)} in its own window")
             float_btn.setAccessibleName(
                 f"Float {dock_id(dock)} in its own window")
             float_btn.clicked.connect(
@@ -383,6 +383,8 @@ class DockSlotChrome:
         self.set_minimized(not target["minimized"], target=target)
 
     def set_minimized(self, minimized: bool, *, target=None) -> None:
+        target_dock = (target["dock"] if isinstance(target, dict)
+                       else target)
         for e in self._entries_in_target_slot(target):
             dock = e["dock"]
             edge_now = self.win._current_dock_edge(dock, e.get("edge"))
@@ -390,6 +392,15 @@ class DockSlotChrome:
             e["minimized"] = minimized
             e["content"].setVisible(not minimized)
             self._label_min_button(e, minimized)
+            if dock is not target_dock and _alive(dock) and dock.isHidden():
+                # A panel the user closed shares the slot but is not in
+                # it: pinning its geometry made a hidden 970 px Breakpoints
+                # the window's minimum height, and restoring it showed it
+                # as the front tab. Only release stale locks.
+                if not minimized:
+                    self.win._apply_docked_dock_constraints(
+                        dock, e, edge_now)
+                continue
             if edge_now in _SIDE:
                 self._hide_side_extras(e, minimized)
                 if minimized:
@@ -448,7 +459,7 @@ class DockSlotChrome:
         collapse = _GLYPH_COLLAPSE.get(edge, self.glyph_collapse)
         expand = _GLYPH_EXPAND.get(edge, self.glyph_expand)
         text = (f"Restore {dock_id(dock)}" if minimized
-                else f"Minimize {dock_id(dock)}")
+                else f"Minimise {dock_id(dock)}")
         e["min_btn"].setText(expand if minimized else collapse)
         e["min_btn"].setToolTip(text)
         e["min_btn"].setAccessibleName(text)
@@ -483,10 +494,17 @@ class DockSlotChrome:
         # (and a scrollbar) on the right. Hide those docks while the slot is
         # collapsed, then restore them when it expands.
         self._hide_area_siblings(dock, True)
-        # Qt logs "Negative sizes" when setFixedWidth pairs the new width with a -1
-        # height (dock not yet laid out), so clamp to the current height.
-        dock.setFixedHeight(max(dock.height(), 1))
+        # Only the width is pinned. The side column sets the height; a
+        # fixed height (the column's height at the moment of collapse) became
+        # a floor for the whole window, so a window narrowed below the
+        # compact width grew taller than the screen.
+        self._free_side_height(dock)
         dock.setFixedWidth(e["titlebar"].sizeHint().width())
+
+    @staticmethod
+    def _free_side_height(dock: QDockWidget) -> None:
+        dock.setMinimumHeight(0)
+        dock.setMaximumHeight(_NO_MAX)
 
     def _hide_area_siblings(self, dock: QDockWidget, hide: bool) -> None:
         """Hide/restore the tabs behind this dock while it is collapsed.
@@ -681,9 +699,13 @@ class DockSlotChrome:
         e["minimized"] = False
         dock.setTitleBarWidget(e["titlebar"])
         e["content"].setVisible(True)
-        # Release the stub's fixed-width lock, but keep the floating window's own
-        # 160x90 floor so reopening it cannot collapse below a usable panel.
-        dock.setMinimumSize(160, 90)
+        # Release the stub's fixed-width lock; a floating window keeps only
+        # the small floor every floating panel has.
+        release = getattr(self.win, "_release_float_minimums", None)
+        if release is not None:
+            release(dock)
+        else:
+            dock.setMinimumSize(160, 90)
         dock.setMaximumSize(_NO_MAX, _NO_MAX)
         if closed:
             dock.close()
@@ -716,7 +738,7 @@ class DockSlotChrome:
         e["minimized"] = False
         e["content"].setVisible(False)
         dock.setTitleBarWidget(stub)
-        dock.setFixedHeight(max(dock.height(), 1))
+        self._free_side_height(dock)
         dock.setFixedWidth(stub.width() or 24)
 
     def _reopen_docked(self, e: dict[str, Any]) -> None:

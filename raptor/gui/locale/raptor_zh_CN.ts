@@ -5569,16 +5569,20 @@ A logpoint shows Logged/Matched.</source>
       <translation>最大化结果</translation>
     </message>
     <message>
-      <source>Float</source>
-      <translation>浮动</translation>
-    </message>
-    <message>
       <source>Results</source>
       <translation>结果</translation>
     </message>
     <message>
       <source>Redock</source>
       <translation>重新停靠</translation>
+    </message>
+    <message>
+      <source>Reset Layout</source>
+      <translation>重置布局</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>浮动窗口</translation>
     </message>
     <message>
       <source>Layout reset</source>
@@ -12353,7 +12357,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依赖百分比之和必须为 100（当前为 %1）</translation>
     </message>
     <message>
-      <source>Minimize %1</source>
+      <source>Minimise %1</source>
       <translation>最小化 %1</translation>
     </message>
     <message>

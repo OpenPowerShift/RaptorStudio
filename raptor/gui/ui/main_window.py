@@ -1593,6 +1593,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Startup is an unrun model: Inspector front, Live Log parked
         # until a step session exists.
         self._reset_right_docks()
+        # Side panels dock left or right, bottom panels at the bottom.
+        self._apply_dock_home_rules()
         self._setup_docks_complete = True
 
     def _setup_tab_dock_toggle(self, action, dock) -> None:
