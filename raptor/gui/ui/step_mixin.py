@@ -180,6 +180,13 @@ class StepMixin(_Base):
         """Lazily build the interactive single-run session. Full kickoff
         (resets + synchronous initialization) happens HERE, synchronously,
         without advancing the clock."""
+        # A Run-panel field commits on editingFinished; F6/Continue may be
+        # triggered by a shortcut or ribbon action without moving focus.
+        # Commit the edit before creating the session so its trial count is
+        # the number on screen.
+        commit_pending = getattr(self, "_commit_pending_run_edits", None)
+        if callable(commit_pending):
+            commit_pending()
         if getattr(self, "_fev", None) is not None:
             # Stepping is a simulation, so it supersedes Failure Effects
             # View exactly as Run does. Leaving both modes open let a step
