@@ -79,6 +79,15 @@ class LinkInsertMixin(_Base):
         _scene: PySide6.QtWidgets.QGraphicsScene
         nodes: dict[int, raptor.core.model.RBDNode]
         tool_mode: str
+        _block_items: dict
+        _event_items: dict
+        def _drop_target_hier(self, moves: Any) -> int | None: ...
+        def insert_element_on_link(self, kind: str, link_num: int, *,
+                                   existing: int | None = ...,
+                                   before: Any = ...) -> int | None: ...
+        def insert_element_in_parallel(self, kind: str, target: Any, *,
+                                       existing: int | None = ...,
+                                       before: Any = ...) -> int | None: ...
 
     # ------------------------------------------------------ insert on link
     #
@@ -116,13 +125,16 @@ class LinkInsertMixin(_Base):
         spacing = max(0.25, min(spacing, 3.0))
         return MIN_ELEMENT_GAP * spacing * self._INSERT_GAP_SCALE
 
-    def _element_body_at(self, scene_pos: QPointF):
+    def _element_body_at(self, scene_pos: QPointF, exclude: Any = None):
         """The topmost block/node/event/hierarchy whose body contains the
-        point, without `_element_at`'s generous 15px near-miss fallback."""
+        point, without `_element_at`'s generous 15px near-miss fallback.
+        `exclude` (an element being dragged) is looked through."""
         for it in self._scene.items(scene_pos):
             node: Any = it
             while node is not None and node.parentItem() is not None:
                 node = node.parentItem()
+            if node is exclude and exclude is not None:
+                continue
             if isinstance(node, (_BlockItem, _NodeItem, _EventItem,
                                  _HierItem)):
                 return node
@@ -196,18 +208,24 @@ class LinkInsertMixin(_Base):
         return math.hypot(point.x() - scene_pos.x(),
                           point.y() - scene_pos.y())
 
-    def _resolve_link_insert_target(self, scene_pos: QPointF
+    def _resolve_link_insert_target(self, scene_pos: QPointF,
+                                    info: tuple[str, str, str] | None = None,
+                                    exclude: Any = None
                                     ) -> tuple[Any | None, str, str]:
         """(target, "none"|"allowed"|"blocked", reason).
 
         The target is a link (insert in series) or, when the pointer is on
         a block, event or hierarchy, that element (add in parallel).
         Nodes are not targets: a click on one places as before.
+
+        `info` is the element kind to insert (default: the armed Add
+        tool's); `exclude` is an element being dragged, never a target.
         """
-        info = self._insert_tool_info()
+        if info is None:
+            info = self._insert_tool_info()
         if info is None or self._rbd_ref is None:
             return (None, "none", "")
-        element = self._element_body_at(scene_pos)
+        element = self._element_body_at(scene_pos, exclude)
         if element is not None:
             if isinstance(element, _NodeItem):
                 return (None, "none", "")
@@ -257,15 +275,20 @@ class LinkInsertMixin(_Base):
     def _link_endpoint_label(self, link) -> str:
         return f"{self._endpoint_text(link._from)} → {self._endpoint_text(link._to)}"
 
-    def _insert_message(self, target, state: str, reason: str) -> str:
-        """The status-bar text for an Add-tool hover or refused click."""
-        info = self._insert_tool_info()
+    def _insert_message(self, target, state: str, reason: str,
+                        info: tuple[str, str, str] | None = None,
+                        action: str = "click to place") -> str:
+        """The status-bar text for an Add-tool hover or refused click (or
+        for an unconnected element dragged over a target: `info` is its
+        kind and `action` says to release it)."""
+        if info is None:
+            info = self._insert_tool_info()
         noun = info[2] if info is not None else "Element"
         if isinstance(target, _LinkItem):
             if state == "blocked":
                 return f"Cannot insert {noun}: {reason}"
             return (f"Insert {noun} on {self._link_endpoint_label(target)}"
-                    f" — click to place")
+                    f" — {action}")
         name = self._endpoint_text(target)
         if state == "blocked":
             return f"Cannot add {noun} in parallel with {name}: {reason}"
@@ -285,7 +308,7 @@ class LinkInsertMixin(_Base):
         else:
             what = (f"from {self._endpoint_text(split)}, with a new join "
                     f"node")
-        return f"Add {noun} in parallel with {name} {what} — click to place"
+        return f"Add {noun} in parallel with {name} {what} — {action}"
 
     def _parallel_preview(self, target) -> tuple[Any, Any, list]:
         """What adding in parallel with `target` will reuse: (split node
@@ -312,7 +335,9 @@ class LinkInsertMixin(_Base):
                         and key in members]
         return (split, join, siblings)
 
-    def _set_insert_hover(self, target, state: str, reason: str = "") -> None:
+    def _set_insert_hover(self, target, state: str, reason: str = "",
+                          info: tuple[str, str, str] | None = None,
+                          action: str = "click to place") -> None:
         if target is self._insert_hover_link \
                 and state == self._insert_hover_state:
             return          # nothing changed: no repaint, no re-walk
@@ -331,7 +356,7 @@ class LinkInsertMixin(_Base):
                     if other is not None:
                         self._show_element_insert_halo(
                             other, state, strong=False)
-        message = self._insert_message(target, state, reason)
+        message = self._insert_message(target, state, reason, info, action)
         if message != self._insert_hover_status:
             self._insert_hover_status = message
             _view_status(self, message)
@@ -400,3 +425,118 @@ class LinkInsertMixin(_Base):
             self._clear_link_insert_hover()
             return
         self._set_insert_hover(link, state, reason)
+
+    # ------------------------------------------- drag an unconnected element
+    #
+    # With the Select tool, an element with no links can be dragged onto a
+    # link (spliced in series) or onto a block or event (put in parallel):
+    # the same targets, halo and status text as the Add tools, but the
+    # dragged element is reused instead of a new one being created (#642).
+    _DRAG_CONNECT_KINDS: dict[str, tuple[str, str, str]] = {
+        "block": ("block", "Block", "Block"),
+        "event": ("event", "Event", "Event"),
+        "hier": ("hier", "Hier", "Hierarchy"),
+    }
+    _DRAG_CONNECT_ACTION = "release to place"
+
+    def _drag_connect_subject(self, drag_start: list | None = None
+                              ) -> tuple[str, int, Any] | None:
+        """(kind, id, item) of the element the current Select-tool drag
+        could connect: exactly one block, event or hierarchy, with no link
+        in or out. None for anything else (connected elements, multiple
+        selections, nodes, annotations, other tools)."""
+        if self.tool_mode != "select" or self._rbd_ref is None:
+            return None
+        if getattr(self, "positions_locked", False):
+            return None
+        if drag_start is None:
+            drag_start = getattr(self, "_drag_start", None) or []
+        if len(drag_start) != 1:
+            return None
+        kind, oid, _start = drag_start[0]
+        if kind not in self._DRAG_CONNECT_KINDS:
+            return None
+        table = {"block": self._block_items, "event": self._event_items,
+                 "hier": getattr(self, "_hier_items", {})}[kind]
+        item = table.get(oid)
+        if item is None or not isValid(item) or not item.isSelected():
+            return None
+        into, out_of = self._item_links(item)
+        if into or out_of:
+            return None
+        return (kind, oid, item)
+
+    def _drag_connect_target(self, scene_pos: QPointF,
+                             drag_start: list | None = None
+                             ) -> tuple[Any | None, str, str]:
+        """What dropping the dragged unconnected element at `scene_pos`
+        would do: (target, "none"|"allowed"|"blocked", reason). A
+        hierarchy under the pointer is not a target here: dropping on one
+        moves the element into it, as before."""
+        subject = self._drag_connect_subject(drag_start)
+        if subject is None:
+            return (None, "none", "")
+        kind, oid, item = subject
+        if kind != "hier":
+            # The release moves a block or event that ends inside an oval
+            # into that hierarchy; that wins, so promise nothing else.
+            now = item.scenePos()
+            if self._drop_target_hier(
+                    [(kind, oid, None, (now.x(), now.y()))]) is not None:
+                return (None, "none", "")
+        target, state, reason = self._resolve_link_insert_target(
+            scene_pos, self._DRAG_CONNECT_KINDS[kind], exclude=item)
+        if isinstance(target, _HierItem) and kind != "hier":
+            return (None, "none", "")
+        return (target, state, reason)
+
+    def _update_drag_connect_hover(self, scene_pos: QPointF) -> None:
+        """The Add tool's hover halo and status text, during a drag."""
+        subject = self._drag_connect_subject()
+        if subject is None or not getattr(self, "_drag_armed", False):
+            self._clear_link_insert_hover()
+            return
+        target, state, reason = self._drag_connect_target(scene_pos)
+        if target is None:
+            self._clear_link_insert_hover()
+            return
+        self._set_insert_hover(target, state, reason,
+                               self._DRAG_CONNECT_KINDS[subject[0]],
+                               self._DRAG_CONNECT_ACTION)
+
+    def _drop_connect(self, scene_pos: QPointF, push_move: Any,
+                      drag_start: list) -> bool:
+        """Finish a drag of an unconnected element at `scene_pos`.
+
+        On an allowed link or element the element is wired in (series or
+        parallel) in one undo step that also holds the drag's own move,
+        pushed by `push_move()`; True means it was done. On a refused
+        target the reason goes to the status bar and False is returned,
+        so the caller records the plain move, as it does on empty canvas.
+        `drag_start` is the gesture's (kind, id, start) list.
+        """
+        subject = self._drag_connect_subject(drag_start)
+        if subject is None:
+            self._clear_link_insert_hover()
+            return False
+        kind, oid, _item = subject
+        target, state, reason = self._drag_connect_target(scene_pos,
+                                                          drag_start)
+        self._clear_link_insert_hover()
+        if target is None:
+            return False
+        info = self._DRAG_CONNECT_KINDS[kind]
+        if state == "blocked":
+            _view_status(self, self._insert_message(
+                target, state, reason, info, self._DRAG_CONNECT_ACTION))
+            return False
+        if isinstance(target, _LinkItem):
+            link_num = target._link_num
+            if link_num is None:
+                return False
+            done = self.insert_element_on_link(
+                kind, link_num, existing=oid, before=push_move)
+        else:
+            done = self.insert_element_in_parallel(
+                kind, target, existing=oid, before=push_move)
+        return done is not None
