@@ -762,13 +762,19 @@ here.* A search that matches nothing says so.
 [[panel-layout]]
 == Panel layout
 
-* Drag a panel by its title bar, or right-click the title bar and choose
-*Move to Left Dock* or *Move to Right Dock*, to move it between the side docks.
+* Side panels (Model Explorer, Part Library, Inspector, Breakpoints, Live
+Log, Advisor, Tags and the Failure Effects inspector) dock on the left or the
+right. Drag a panel by its title bar, or right-click the title bar and choose
+*Move to Left Dock* or *Move to Right Dock*, to move it between the sides.
 Each side is one full-height tabbed slot: moving a panel there joins that
-side's tabs and brings the panel to the front. Right-click also offers
-*Move to Bottom Dock*.
-* Drag a panel's title bar off the window to float it; drop it on an edge to
-dock it again. Double-click a floating panel's title bar to dock it.
+side's tabs and brings the panel to the front.
+* Bottom panels (Results, Data Tables and Run) dock only along the bottom.
+* Drag any panel's title bar off the window to float it in its own window.
+Drop it back on the window to dock it: a side panel goes to the nearer side,
+a bottom panel to the bottom. Double-click a floating panel's title bar, or
+right-click it and choose *Dock at Bottom* (bottom panels), to dock it again.
+* A floating window can be made as small or as large as you like; the
+minimum sizes a panel keeps while docked return when it docks again.
 * Drag the splitter at the edge of the canvas to widen or narrow a side dock.
 Side docks compress freely to a small floor, and the chosen width is remembered
 per side.

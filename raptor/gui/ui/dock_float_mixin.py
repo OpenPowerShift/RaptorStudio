@@ -33,6 +33,7 @@ class DockFloatMixin(_Base):
         _bottom_active_dock: Any  # really PySide6.QtWidgets.QDockWidget | None
         def _clamp_dock_height(self, target: int) -> int: ...
         def _make_dock_horizontally_free(self, dock: Any) -> None: ...
+        def _dock_area_for(self, dock: Any, area: Any, *, x_fraction: float = ...) -> Any: ...
         def _merge_side_tabs(self, area: Any, *, focus_dock: Any = ...) -> None: ...
         def _place_side_dock(self, dock: Any, area: Any, *, raise_dock: bool = ...) -> None: ...
         def _remember_side_width(self, dock: Any, edge: str | None = ...) -> None: ...
@@ -424,6 +425,10 @@ class DockFloatMixin(_Base):
                     self.height() - local.y(),
             }
             area = min(distances, key=lambda a: distances[a])
+        # Each panel docks only on its own kind of edge (bottom panels at
+        # the bottom, side panels left or right).
+        area = self._dock_area_for(
+            dock, area, x_fraction=local.x() / max(1, self.width()))
         self._dock_to_area(dock, area)
 
     def _dock_to_area(self, dock: QDockWidget, area) -> None:
@@ -431,6 +436,7 @@ class DockFloatMixin(_Base):
         remembered size and keeping each side one tabbed slot."""
         entry = ((getattr(self, "_dock_chrome_entries", None) or {})
                  .get(dock)) or {}
+        area = self._dock_area_for(dock, area)
         if area in (Qt.DockWidgetArea.LeftDockWidgetArea,
                     Qt.DockWidgetArea.RightDockWidgetArea):
             self._place_side_dock(dock, area, raise_dock=True)
@@ -576,6 +582,41 @@ class DockFloatMixin(_Base):
         dock.show()
         dock.raise_()
 
+    #: A floating panel can shrink to this (scaled px): its title bar and
+    #: a sliver of content. The user decides how big their own window is.
+    FLOAT_MIN_SIZE = (80, 40)
+
+    def _release_float_minimums(self, dock) -> None:
+        """Let a floating panel shrink as far as the user wants.
+
+        Docked, a panel's content keeps a usable minimum (the Data Tables'
+        toolbar, the Run panel's form). Detached, that minimum stopped the
+        window shrinking -- Data Tables could not go below 668 x 184 px.
+        The content's minimum is set aside here (an explicit minimum
+        overrides its layout's) and restored when the panel docks again;
+        content that does not fit is clipped, as in any small window."""
+        from raptor.gui.resources.design_tokens import px
+        saved = getattr(self, "_float_saved_minimums", None)
+        if saved is None:
+            saved = self._float_saved_minimums = {}
+        content = dock.widget()
+        if content is not None and dock_id(dock) not in saved:
+            saved[dock_id(dock)] = content.minimumSize()
+            content.setMinimumSize(1, 1)
+        w, h = self.FLOAT_MIN_SIZE
+        dock.setMinimumSize(int(px(w)), int(px(h)))
+
+    def _restore_docked_minimums(self, dock) -> None:
+        """Give a re-docked panel's content back the minimum it had."""
+        saved = getattr(self, "_float_saved_minimums", None) or {}
+        size = saved.pop(dock_id(dock), None)
+        content = dock.widget()
+        if size is not None and content is not None:
+            try:
+                content.setMinimumSize(size)
+            except RuntimeError:
+                pass
+
     def _on_dock_top_level_changed(self, dock, floating: bool) -> None:
         """A floating dock is the user's own window: no caps.
 
@@ -615,7 +656,7 @@ class DockFloatMixin(_Base):
                         pass
             self._unminimize_before_float(dock, entry)
             self._remember_docked_extent(dock, entry)
-            dock.setMinimumSize(160, 90)
+            self._release_float_minimums(dock)
             dock.setMaximumSize(16777215, 16777215)
             # A floating window keeps its minimize/restore control, so
             # the panel can still be expanded/collapsed anywhere. The
@@ -630,6 +671,7 @@ class DockFloatMixin(_Base):
                     float_btn.setVisible(False)
                 self._show_dock_back_button(dock, entry, True)
             return
+        self._restore_docked_minimums(dock)
         if entry is not None:
             for key in ("min_btn", "float_btn"):
                 widget = entry.get(key)

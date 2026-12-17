@@ -290,44 +290,6 @@ def test_a_restored_layout_cannot_show_the_live_log_without_a_session(qapp):
         x.close()
 
 
-def test_a_side_dock_moved_to_the_bottom_sizes_by_height(qapp):
-    """Moving Explorer/Inspector between areas used to keep the old
-    construction-time edge: the dock then got a 340 px HEIGHT minimum
-    and its width was never released."""
-    w = _shown(qapp)
-    dock = w._inspector_dock
-    entry = w._dock_chrome_entries[dock]
-    min_width = entry["normal_min_width"]
-    assert entry["edge"] == "right"
-    assert dock.minimumWidth() == min_width
-
-    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
-    _pump(qapp)
-    assert entry["edge"] == "bottom"
-    assert dock.minimumWidth() < min_width
-    assert dock.maximumWidth() > 1000
-    assert 0 < dock.minimumHeight() < min_width
-
-    # Minimise/restore on the new edge must not resurrect the width
-    # minimum either.
-    w._dock_chrome["Inspector"]["set_minimized"](True)
-    _pump(qapp)
-    w._dock_chrome["Inspector"]["set_minimized"](False)
-    _pump(qapp)
-    assert dock.minimumWidth() < min_width
-    assert dock.maximumWidth() > 1000
-    assert 0 < dock.minimumHeight() < min_width
-
-    # And back: the side minimum returns, the height lock is released.
-    w.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-    _pump(qapp)
-    assert entry["edge"] == "right"
-    assert dock.minimumWidth() == min_width
-    assert dock.maximumWidth() > 1000
-    w._dirty = False
-    w.close()
-
-
 def test_float_and_redock_keep_a_widened_side_dock(qapp):
     """Redock used to target `normal_min` (the 340 px floor), not the
     width the user had chosen, and side entries were missing from the
@@ -561,32 +523,6 @@ def test_a_floating_live_log_from_a_restored_layout_is_docked_before_hiding(qapp
         x.close()
 
 
-def test_bottom_cap_follows_the_dock_area_not_the_dock_identity(qapp):
-    w = _shown(qapp)
-    results, inspector = w._results_dock, w._inspector_dock
-    w.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, results)
-    _pump(qapp)
-    w._update_dock_max_heights()
-    _pump(qapp)
-    assert results.maximumHeight() > 1000
-
-    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, inspector)
-    _pump(qapp)
-    w._update_dock_max_heights()
-    _pump(qapp)
-    assert inspector.maximumHeight() <= w._max_bottom_dock_height()
-    assert w._bottom_active_dock is not results
-
-    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea,
-                    w._explorer_dock)
-    _pump(qapp)
-    w._update_dock_max_heights()
-    _pump(qapp)
-    assert w._explorer_dock.maximumHeight() <= w._max_bottom_dock_height()
-    w._dirty = False
-    w.close()
-
-
 def test_side_dock_minimize_and_restore_keeps_the_user_width(qapp):
     from PySide6.QtWidgets import QToolButton
 
@@ -632,22 +568,6 @@ def test_floating_a_minimized_dock_restores_its_content(qapp):
     _pump(qapp)
     assert dock.widget().isHidden() is False
     assert chrome["get"]()["minimized"] is False
-    w._dirty = False
-    w.close()
-
-
-def test_close_after_a_side_dock_moves_to_the_bottom_hides_it(qapp):
-    from PySide6.QtWidgets import QToolButton
-
-    w = _shown(qapp)
-    dock = w._inspector_dock
-    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
-    _pump(qapp)
-    buttons = dock.titleBarWidget().findChildren(QToolButton)
-    buttons[-1].click()         # close
-    _pump(qapp)
-    assert dock.isHidden()
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is False
     w._dirty = False
     w.close()
 
@@ -777,8 +697,11 @@ def test_floating_a_compact_minimized_dock_clears_compact_ownership(qapp):
     _pump(qapp, 8)
     assert dock.isFloating()
     assert dock.widget().isHidden() is False
-    assert dock.minimumWidth() >= 160
-    assert dock.minimumHeight() >= 90
+    # Floating, the panel is the user's own window: only a small floor.
+    from raptor.gui.resources.design_tokens import px
+    fw, fh = w.FLOAT_MIN_SIZE
+    assert dock.minimumWidth() == int(px(fw))
+    assert dock.minimumHeight() == int(px(fh))
     w._dirty = False
     w.close()
 
@@ -822,36 +745,6 @@ def test_compact_layout_does_not_minimize_a_floating_side_dock(qapp):
     assert w._dock_chrome["Inspector"]["get"]()["minimized"] is False
     assert dock.widget().isHidden() is False
     assert "Inspector" not in w._compact_minimized
-    w._dirty = False
-    w.close()
-
-
-def test_ribbon_action_restores_a_side_dock_moved_to_the_bottom(qapp):
-    from PySide6.QtWidgets import QToolButton
-
-    w = _shown(qapp)
-    dock, action = w._inspector_dock, w._inspector_toggle_action
-    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
-    _pump(qapp)
-    dock.titleBarWidget().findChildren(QToolButton)[-1].click()  # real close
-    _pump(qapp)
-    assert dock.isHidden()
-    assert action.isEnabled()
-    action.setChecked(True)
-    _pump(qapp)
-    assert dock.isVisible()
-    assert dock.widget().isHidden() is False
-
-    # Direct chrome close on a bottom dock must also be a real close,
-    # not a rotated side stub that the ribbon cannot restore.
-    w._dock_chrome["Inspector"]["set_closed"](True)
-    _pump(qapp)
-    assert dock.isHidden()
-    assert w._dock_chrome["Inspector"]["get"]()["closed"] is False
-    assert action.isEnabled()
-    action.setChecked(True)
-    _pump(qapp)
-    assert dock.isVisible() and dock.widget().isHidden() is False
     w._dirty = False
     w.close()
 
@@ -1091,8 +984,11 @@ def test_set_closed_on_a_floating_side_dock_never_uses_the_stub(qapp):
     action.setChecked(True)
     _pump(qapp)
     assert dock.isVisible() and dock.widget().isHidden() is False
-    assert dock.minimumWidth() >= 160
-    assert dock.minimumHeight() >= 90
+    # Floating, the panel is the user's own window: only a small floor.
+    from raptor.gui.resources.design_tokens import px
+    fw, fh = w.FLOAT_MIN_SIZE
+    assert dock.minimumWidth() == int(px(fw))
+    assert dock.minimumHeight() == int(px(fh))
     w._dirty = False
     w.close()
 
@@ -1612,5 +1508,107 @@ def test_dock_titlebar_context_menu_moves_panel_between_sides(qapp):
     assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.LeftDockWidgetArea
     assert inspector in w.tabifiedDockWidgets(explorer)
     assert _active_tab(w, "Inspector") == "Inspector"
+    w._dirty = False
+    w.close()
+
+
+# --- Edge rules: side panels left/right, bottom panels at the bottom ----
+
+
+def test_a_side_panel_sent_to_the_bottom_docks_on_a_side(qapp):
+    w = _shown(qapp)
+    dock = w._inspector_dock
+    right = Qt.DockWidgetArea.RightDockWidgetArea
+    left = Qt.DockWidgetArea.LeftDockWidgetArea
+    assert dock.allowedAreas() == (left | right)
+    w.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+    _pump(qapp)
+    assert w.dockWidgetArea(dock) in (left, right)
+    w._dirty = False
+    w.close()
+
+
+def test_a_bottom_panel_stays_at_the_bottom(qapp):
+    w = _shown(qapp)
+    bottom = Qt.DockWidgetArea.BottomDockWidgetArea
+    for dock in (w._results_dock, w._data_tables_dock, w._run_dock):
+        assert dock.allowedAreas() == bottom
+        w.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        _pump(qapp)
+        assert w.dockWidgetArea(dock) == bottom
+    w._dirty = False
+    w.close()
+
+
+def test_dropping_a_floating_panel_respects_its_edges(qapp):
+    from PySide6.QtCore import QPoint
+    w = _shown(qapp)
+    left = Qt.DockWidgetArea.LeftDockWidgetArea
+    bottom = Qt.DockWidgetArea.BottomDockWidgetArea
+    frame = w.frameGeometry()
+    near_bottom_left = QPoint(frame.left() + 40, frame.bottom() - 10)
+    inspector = w._inspector_dock
+    inspector.setFloating(True)
+    _pump(qapp)
+    w._finish_dock_titlebar_drag(inspector, near_bottom_left)
+    _pump(qapp)
+    assert not inspector.isFloating()
+    assert w.dockWidgetArea(inspector) == left
+    results = w._results_dock
+    results.setFloating(True)
+    _pump(qapp)
+    w._finish_dock_titlebar_drag(results, near_bottom_left)
+    _pump(qapp)
+    assert not results.isFloating()
+    assert w.dockWidgetArea(results) == bottom
+    w._dirty = False
+    w.close()
+
+
+def test_the_title_bar_menu_offers_only_allowed_edges(qapp):
+    w = _shown(qapp)
+    texts = [a.text() for a in
+             w._dock_context_menu(w._explorer_dock).actions()]
+    assert texts == ["Move to Left Dock", "Move to Right Dock"]
+    assert w._dock_context_menu(w._results_dock).isEmpty()
+    w._results_dock.setFloating(True)
+    _pump(qapp)
+    assert [a.text() for a in
+            w._dock_context_menu(w._results_dock).actions()] \
+        == ["Dock at Bottom"]
+    w._dirty = False
+    w.close()
+
+
+def test_a_floating_panel_shrinks_freely_and_redocks_with_its_minimum(qapp):
+    from raptor.gui.resources.design_tokens import px
+    w = _shown(qapp)
+    dock = w._data_tables_dock
+    content = dock.widget()
+    docked_min = content.minimumSize()
+    dock.setFloating(True)
+    _pump(qapp)
+    dock.resize(10, 10)
+    _pump(qapp)
+    fw, fh = w.FLOAT_MIN_SIZE
+    assert dock.width() <= int(px(fw)) + 1
+    assert dock.height() <= int(px(fh)) + 1
+    dock.setFloating(False)
+    _pump(qapp)
+    assert content.minimumSize() == docked_min
+    w._dirty = False
+    w.close()
+
+
+def test_an_old_layout_with_a_side_panel_at_the_bottom_is_corrected(qapp):
+    w = _shown(qapp)
+    dock = w._explorer_dock
+    # What restoreState() of a layout saved before the edge rules does.
+    w._add_dock_widget_raw(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+    _pump(qapp)
+    w._apply_dock_home_rules()
+    _pump(qapp)
+    assert w.dockWidgetArea(dock) in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                                      Qt.DockWidgetArea.RightDockWidgetArea)
     w._dirty = False
     w.close()

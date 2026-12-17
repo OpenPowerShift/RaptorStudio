@@ -681,9 +681,13 @@ class DockSlotChrome:
         e["minimized"] = False
         dock.setTitleBarWidget(e["titlebar"])
         e["content"].setVisible(True)
-        # Release the stub's fixed-width lock, but keep the floating window's own
-        # 160x90 floor so reopening it cannot collapse below a usable panel.
-        dock.setMinimumSize(160, 90)
+        # Release the stub's fixed-width lock; a floating window keeps only
+        # the small floor every floating panel has.
+        release = getattr(self.win, "_release_float_minimums", None)
+        if release is not None:
+            release(dock)
+        else:
+            dock.setMinimumSize(160, 90)
         dock.setMaximumSize(_NO_MAX, _NO_MAX)
         if closed:
             dock.close()
