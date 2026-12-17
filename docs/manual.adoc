@@ -1686,7 +1686,7 @@ The **Debug** tab's **Step** group contains the buttons you use repeatedly in a
 loop: **Step** (F6), **Continue**, **Next Time** (Shift+F6), **Continue
 Runs**, **Finish** (F8), **Restart** (Ctrl+Shift+F5), **Pause**,
 **Terminate** (Shift+F5) and **Focus Event**, plus the **More Steps** menu
-for the less common ways to advance (**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count and run-to time —
+for the less common ways to advance (**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. *Continue* is the exception: while it runs, the ribbon and the normal run display (run clock, progress and estimate) stay as they are, and the Debug tab comes forward when it stops. A breakpoint warning found before it starts (a rule that cannot fire, or a target outside the run scope) is noted in the Breakpoints panel without opening it. The *parameters* those need — multi-step count and run-to time —
 are in the Debug tab's **Step Settings** group: **Multi-step events** and
 **Run to** (in the model's display unit, for example *Run to (hours)*). The
 large **Breakpoints…** button in the Debug tab's own **Breakpoints** group
@@ -1756,7 +1756,11 @@ finds its element on the diagram.
 While **Animate** is on, the status bar shows a live
 **system-status square** (green = fully working, yellow = degraded,
 red = fully down) and cumulative readouts — availability (Ao), MTBDE, MDT, tracked
-average **R** (mission success), and the green/yellow/red time split.
+average **R** (mission success), and the green/yellow/red time split. For a
+phased model the active phase appears in its own chip directly beside the
+system-status square as *Phase n/N · name*, followed by *MISSION* or
+*Nonmission*; it stays visible while stepping, during Continue and in
+Failure Effects View, and clears when the run or view ends.
 
 During any run the left of the status bar is the **run clock**: *Run 3
 of 10*, then *t =* the simulated time (while Animate is on), then how the
@@ -1791,7 +1795,11 @@ all-operating (phase 1, for a phased model), with nothing simulated and
 no dice thrown. Click a block to fail it, click it again to put it
 back; an element a dependency has forced to fail, idle or into
 maintenance is drawn hatched, and clicking a hatched block cycles
-through the other outcomes its dependency allows. **Fail** and
+through the other outcomes its dependency allows. In the live and
+Failure Effects views, Linked elements get a teal outer frame and Cut
+elements get a red X on their links at the boundary; a phased block's
+under- or over-stress adds a chevron outside its lower or upper edge, so
+markers never cover block text. **Fail** and
 **Repair** do the same for the selected block or event (or arm the next
 click). On a phased model **Prev Phase** and **Next Phase** move through
 the phases (applying each phase's Cut, Linked and stress changes),

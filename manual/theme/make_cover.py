@@ -24,6 +24,10 @@ LOGO = REPO / "raptor" / "gui" / "resources" / "raptor_logo.png"
 
 # A4 at 300 dpi.
 W, H = 2480, 3508
+#: Draw at 3x and downsample with LANCZOS: Pillow's lines and ellipses are
+#: raster only, so supersampling is what makes the waves, grid and contour
+#: rings smooth at print resolution.
+SUPERSAMPLE = 3
 NAVY = "#0B2340"
 DEEP = "#07182B"
 INK = "#132238"
@@ -42,60 +46,74 @@ def _hex(value: str, alpha: int = 255) -> tuple[int, int, int, int]:
 
 def _wave(draw: ImageDraw.ImageDraw, y0: float, amplitude: float,
           phase: float, colour: tuple[int, int, int, int],
-          thickness: int, steps: int = 900) -> None:
+          thickness: int, steps: int = 900, scale: int = 1) -> None:
     points = []
     for i in range(steps + 1):
-        x = W * i / steps
-        y = y0 + amplitude * math.sin(2 * math.pi * (i / steps) + phase)
+        x = W * scale * i / steps
+        y = (y0 + amplitude * math.sin(2 * math.pi * (i / steps) + phase)) * scale
         points.append((x, y))
-    draw.line(points, fill=colour, width=thickness, joint="curve")
+    width = max(1, thickness * scale)
+    draw.line(points, fill=colour, width=width, joint="curve")
+    # Round the two ends so the thick wave stroke has no square butt caps.
+    r = width / 2.0
+    for x, y in (points[0], points[-1]):
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=colour)
 
 
-def background() -> Image.Image:
-    image = Image.new("RGBA", (W, H), _hex(NAVY))
+def background(scale: int = SUPERSAMPLE) -> Image.Image:
+    sw, sh = W * scale, H * scale
+    image = Image.new("RGBA", (sw, sh), _hex(NAVY))
     draw = ImageDraw.Draw(image, "RGBA")
 
     # A soft navy-to-deep-navy vertical wash.
     top = _hex(NAVY)[:3]
     bottom = _hex(DEEP)[:3]
-    for y in range(H):
-        t = y / H
+    for y in range(sh):
+        t = y / sh
         colour = tuple(round(a + (b - a) * t) for a, b in zip(top, bottom))
-        draw.line([(0, y), (W, y)], fill=colour)
+        draw.line([(0, y), (sw, y)], fill=colour)
 
     # A faint engineering grid: 12.5 mm squares, with a brighter major line
     # every 50 mm.  It reads as graph paper, not decoration, and stays out of
     # the way of the title text.
     minor = 148  # ~12.5 mm at 300 dpi
     major = minor * 4
-    for x in range(0, W, minor):
-        a = 10 if x % major else 18
-        draw.line([(x, 0), (x, H)], fill=_hex("#8FB6DE", a), width=2)
-    for y in range(0, H, minor):
-        a = 10 if y % major else 18
-        draw.line([(0, y), (W, y)], fill=_hex("#8FB6DE", a), width=2)
+    for x in range(0, sw, minor * scale):
+        a = 10 if x % (major * scale) else 18
+        draw.line([(x, 0), (x, sh)], fill=_hex("#8FB6DE", a),
+                  width=max(1, 2 * scale))
+    for y in range(0, sh, minor * scale):
+        a = 10 if y % (major * scale) else 18
+        draw.line([(0, y), (sw, y)], fill=_hex("#8FB6DE", a),
+                  width=max(1, 2 * scale))
 
     # Large, very quiet contour rings in the upper right: a hint of the
     # reliability curves inside, without competing with the title.
     for radius in range(300, 1500, 90):
-        draw.ellipse([W - 240 - radius, -420 - radius,
-                      W - 240 + radius, -420 + radius],
-                     outline=_hex("#6EA8D8", 13), width=3)
+        r = radius * scale
+        cx, cy = (W - 240) * scale, -420 * scale
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r],
+                     outline=_hex("#6EA8D8", 13), width=max(1, 3 * scale))
 
     # OpenPowerShift's three-wave mark, enlarged to a footer band.  The
     # waves are the one strong graphic; they sit under the revision line.
-    _wave(draw, H - 430, 54, math.pi * 0.10, _hex(STEEL, 210), 34)
-    _wave(draw, H - 340, 54, math.pi * 0.10, _hex(TANGERINE), 38)
-    _wave(draw, H - 250, 54, math.pi * 0.10, _hex(PALE, 210), 34)
+    _wave(draw, H - 430, 54, math.pi * 0.10, _hex(STEEL, 210), 34,
+          scale=scale)
+    _wave(draw, H - 340, 54, math.pi * 0.10, _hex(TANGERINE), 38,
+          scale=scale)
+    _wave(draw, H - 250, 54, math.pi * 0.10, _hex(PALE, 210), 34,
+          scale=scale)
 
     # A thin tangerine rule at the very top, like a print registration mark.
-    draw.rectangle([0, 0, W, 18], fill=_hex(TANGERINE))
-    draw.rectangle([0, 18, W, 24], fill=_hex(AMBER))
+    draw.rectangle([0, 0, sw, 18 * scale], fill=_hex(TANGERINE))
+    draw.rectangle([0, 18 * scale, sw, 24 * scale], fill=_hex(AMBER))
 
+    if scale != 1:
+        image = image.resize((W, H), Image.Resampling.LANCZOS)
     return image
 
 
-def emblem() -> Image.Image:
+def emblem(scale: int = SUPERSAMPLE) -> Image.Image:
     """The RAPTOR sunrise arch, cut out of the square lockup.
 
     The source lockup is the arch plus the wordmark below it.  The cover
@@ -110,27 +128,35 @@ def emblem() -> Image.Image:
     box = (90, 55, 1164, 640)
     arch = source.crop(box)
     # Scale the arch to the medallion width, then put it at the top.
-    target_w = 1200
+    target_w = 1200 * scale
     target_h = round(arch.height * target_w / arch.width)
-    arch = arch.resize((target_w, target_h), Image.LANCZOS)
+    arch = arch.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
-    inner = Image.new("RGBA", (1200, 1200), _hex("#05051B"))
+    inner_size = 1200 * scale
+    inner = Image.new("RGBA", (inner_size, inner_size), _hex("#05051B"))
     inner.alpha_composite(arch, (0, 0))
-    mask = Image.new("L", (1200, 1200), 0)
+    mask = Image.new("L", (inner_size, inner_size), 0)
     md = ImageDraw.Draw(mask)
-    md.ellipse([8, 8, 1192, 1192], fill=255)
+    inset = 8 * scale
+    md.ellipse([inset, inset, inner_size - inset, inner_size - inset],
+               fill=255)
 
-    out = Image.new("RGBA", (1280, 1280), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (1280, 1280), (0, 0, 0, 0))
+    out_size = 1280 * scale
+    out = Image.new("RGBA", (out_size, out_size), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (out_size, out_size), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([20, 20, 1260, 1260], fill=_hex(TANGERINE, 65))
-    glow = glow.filter(ImageFilter.GaussianBlur(20))
+    gd.ellipse([20 * scale, 20 * scale, out_size - 20 * scale,
+                out_size - 20 * scale], fill=_hex(TANGERINE, 65))
+    glow = glow.filter(ImageFilter.GaussianBlur(20 * scale))
     out.alpha_composite(glow)
-    marked = Image.new("RGBA", (1200, 1200), (0, 0, 0, 0))
+    marked = Image.new("RGBA", (inner_size, inner_size), (0, 0, 0, 0))
     marked.paste(inner, (0, 0), mask)
-    out.alpha_composite(marked, (40, 40))
+    out.alpha_composite(marked, (40 * scale, 40 * scale))
     od = ImageDraw.Draw(out)
-    od.ellipse([38, 38, 1242, 1242], outline=_hex(TANGERINE, 220), width=4)
+    od.ellipse([38 * scale, 38 * scale, 1242 * scale, 1242 * scale],
+               outline=_hex(TANGERINE, 220), width=max(1, 4 * scale))
+    if scale != 1:
+        out = out.resize((1280, 1280), Image.Resampling.LANCZOS)
     return out
 
 

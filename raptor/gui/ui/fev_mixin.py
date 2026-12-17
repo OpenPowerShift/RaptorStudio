@@ -52,8 +52,10 @@ class FevMixin:
         _fev_log_close_action: PySide6.QtGui.QAction
         _fev_log_write_action: PySide6.QtGui.QAction
         _fev_status_write_btn: PySide6.QtWidgets.QPushButton
+        def _hide_phase_labels(self) -> None: ...
         def _invalidate_step_session(self) -> Any: ...
         def _model_for_engine(self, copy: bool = ...) -> Any: ...
+        def _update_phase_labels(self, system_state: Any) -> None: ...
         def _note_whole_model_tool(self, tool: str) -> None: ...
         def _selected_element_refs(self) -> list: ...
         def _open_breakpoint_dialog(self, targets: list) -> None: ...
@@ -145,6 +147,9 @@ class FevMixin:
             fev_inspector.set_summary_provider(self._fev_text)
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
+            ensure = getattr(self, "_ensure_dock_in_side_slot", None)
+            if ensure is not None:
+                ensure(fev_inspector_dock)
             fev_inspector_dock.show()
             fev_inspector_dock.raise_()
         # Applying a new colour to every visible item is a bulk paint,
@@ -165,6 +170,25 @@ class FevMixin:
             # wait, not after it has vanished.
             QApplication.processEvents()
 
+    def _update_fev_phase_labels(self, session) -> None:
+        """Show the active phase chip beside the system swatch in FEV."""
+        from types import SimpleNamespace
+        from raptor.core.engine.system_status import MissionStatus
+        if not getattr(session, "phased", False):
+            self._hide_phase_labels()
+            return
+        phases = getattr(session.model, "phases", []) or []
+        idx = int(getattr(session, "phase_number", 1) or 1)
+        mission = (bool(phases[idx - 1].mission)
+                   if 1 <= idx <= len(phases) else False)
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        ph = SimpleNamespace(
+            current_phase=idx,
+            term_counter=int(getattr(ss, "term_counter", 0) or 0),
+            mission_status=(MissionStatus.MISSION if mission
+                            else MissionStatus.NON_MISSION))
+        self._update_phase_labels(ph)
+
     def _leave_fev(self) -> None:
         if self._fev is None:
             return
@@ -176,6 +200,7 @@ class FevMixin:
         view.set_fev_view_open(False)
         view.clear_live_states()
         self._update_system_swatch(None)
+        self._hide_phase_labels()
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
             fev_inspector_dock.hide()
@@ -202,6 +227,7 @@ class FevMixin:
             phase=s.phase_number if s.phased else None,
             progress=progress)
         self._update_system_swatch(s.system_color, force=True)
+        self._update_fev_phase_labels(s)
         refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
         if callable(refresh_chips):
             refresh_chips()

@@ -1553,7 +1553,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_prefs_action",
         text="Preferences…",
         icon="preferences_icon:text",
-        tooltip="Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options",
+        tooltip="Preferences: defaults for new models, working habits, advanced and developer options",
         handler="_show_preferences"),
     CommandSpec(
         id="view.explorer_toggle",

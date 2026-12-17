@@ -38,6 +38,8 @@ Open `models/Bakery1.rbds` and switch the ribbon to the **Debug**
 tab. Ignore **Run** on the Simulate tab — that is the old batch world.
 Press **Step** (F6) instead:
 
+[[fig-step-ribbon]]
+.The Debug ribbon in a stepped session
 image::step-ribbon.png[The Debug ribbon mid-session: Main_Oven down, standby carrying]
 
 The first press does something subtle and important: it *starts* the
@@ -45,6 +47,8 @@ run — every block initialised, the standby oven parked in its blue
 Standby slot — but the clock still reads 0.000000. Nothing has
 *happened* yet. Three event-log lines, no time elapsed.
 
+[[fig-step-start]]
+.Step run started at t = 0
 image::step-start.png[After the first Step press: kickoff at t = 0, both ovens green, nothing has happened yet]
 
 Press **Step** again. And again. Each press advances exactly *one
@@ -64,6 +68,8 @@ built for: `Main_Oven Failed` at t = 180.974304. The oven's box turns
 red, the swap node goes Bad, the **end** dot goes red, the system
 line logs `State_change Red`:
 
+[[fig-step-fail]]
+.Main_Oven fails in the debugger
 image::step-fail.png[Main_Oven Failed at t = 180.974304: red block, blue standby ready, end node down]
 
 Half an hour of model time later, the
@@ -169,6 +175,8 @@ induced, and which nodes are down or degraded.
 The **Failure Effects** panel opens beside the Inspector while the view
 is on. It shows the same state as a table and updates on every click:
 
+[[fig-fev-panel]]
+.Failure Effects View on Bakery1
 image::fev-panel.png[Failure Effects View on Bakery1 with Power failed: the system is red, and the Failure Effects panel lists Power as Repairing under Failures]
 
 * The badge at the top gives the system colour: green, yellow (degraded

@@ -27,6 +27,8 @@ asciidoc:
     page-pagination: ''
     source-highlighter: highlight.js
     toclevels: 3
+    figure-caption: Figure
+    xrefstyle: full
     stem: asciimath
   extensions:
     - ./lib/opsmodel-extension.js

@@ -1326,8 +1326,8 @@
       <translation>首选项…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>首选项：新模型默认值、工作习惯、此模型的显示单位、高级和开发者选项</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>首选项：新模型默认值、工作习惯、高级和开发者选项</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -4589,24 +4589,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>文本标注 — 双击可编辑，拖动角部可调整大小</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>已链接 — 在故障影响视图中，此事件会跟随其主事件的状态（白色菱形）。</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>已切断 — 在故障影响视图中，此事件的路径被切断（黑色菱形）。</translation>
+      <source>units: %1</source>
+      <translation>单位：%1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>新建层级…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>已链接 — 在故障影响视图中，此块会跟随其主块的状态（白色方块）。</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>已切断 — 在故障影响视图中，此块的路径被切断（黑色方块）。</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -5061,30 +5049,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>工作方式</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>选择要转换到的单位，或输入任意单位名称以仅重新标注而不转换</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>显示单位：</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>选取符号或代码，或输入你自己的</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>货币：</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>这些设置保存在模型文件 (.rbds) 中，而不是应用程序设置中——它们随模型一起移动，并且按模型独立保存。</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>此模型</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>新建模型最初使用的时间单位</translation>
     </message>
@@ -5093,8 +5057,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>新模型的时间单位：</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“此模型 ▸ 显示单位”或模型自身的项目设置。</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>新模型初始使用的原生时间单位。更改此项绝不会改变现有模型——对于现有模型，请使用“项目设置 ▸ 显示单位”。</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -5219,6 +5183,30 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Time units:</source>
       <translation>时间单位：</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>显示单位</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>选择要转换到的单位，或输入任意单位名称以仅重新标注而不转换</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>显示单位：</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>货币</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>选取符号或代码，或输入你自己的</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>货币：</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -5489,10 +5477,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>首选项已保存</translation>
     </message>
     <message>
-      <source>units: %1</source>
-      <translation>单位：%1</translation>
-    </message>
-    <message>
       <source>Differences</source>
       <translation>差异</translation>
     </message>
@@ -5527,6 +5511,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Other</source>
       <translation>其他</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>此模型</translation>
     </message>
     <message>
       <source>Compare again (after more edits)</source>
@@ -10357,26 +10345,66 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>键盘快捷键</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>已连接</translation>
+    </message>
+    <message>
+      <source>Good (hierarchy)</source>
+      <translation>良好（层级）</translation>
+    </message>
+    <message>
+      <source>Down (hierarchy)</source>
+      <translation>故障（层级）</translation>
+    </message>
+    <message>
+      <source>PM (hierarchy)</source>
+      <translation>PM（层级）</translation>
+    </message>
+    <message>
+      <source>Induced by dependency</source>
+      <translation>由依赖诱发</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>事件已就绪</translation>
     </message>
     <message>
+      <source>Under-stress</source>
+      <translation>应力偏低</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>应力偏高</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>待机应力偏低</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>待机应力偏高</translation>
+    </message>
+    <message>
+      <source>System status</source>
+      <translation>系统状态</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>当前系统状态（实时）：
-绿色 = 完全正常 · 黄色 = 降级 · 红色 = 完全停机</translation>
+绿色 = 完全正常 · 黄色 = 降级 · 红色 = 完全停机 · 已完成 = 寿命耗尽</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>本次运行完成的阶段周期数（CycleSim 终止条件）</translation>
-    </message>
-    <message>
-      <source>Current phase name</source>
-      <translation>当前阶段名称</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>当前阶段及阶段计数（实时）</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>当前阶段是否为任务阶段（时间计入任务统计）或非任务阶段</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>本次运行完成的阶段周期数（CycleSim 终止条件）</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>
@@ -10401,10 +10429,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Step Failed</source>
       <translation>单步失败</translation>
-    </message>
-    <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>调试运行 — 跳过的条件请参阅“断点”</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -11753,10 +11777,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Probability</source>
       <translation>概率</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>已连接</translation>
     </message>
     <message>
       <source>Active stress</source>

@@ -127,9 +127,26 @@ def test_entries_cover_block_and_unique_state_colours(win):
     assert by_key["Degraded"] == APPENDIX_D_STATE_COLOURS["degraded"]
     assert by_key["Armed"] == LiveOverlayMixin._EVENT_STATE_COLOURS["Armed"]
     # One entry per colour: shared states (down node, failed block) stay one
-    # swatch instead of repeating.
-    assert len({QColor(c).name() for _k, _l, c in entries}) == len(entries)
+    # swatch instead of repeating. The Phased marker is the one striped
+    # hatch entry rather than a plain fill colour.
+    plain = [(k, c) for k, _l, c in entries if k != "Phased"]
+    assert len({QColor(c).name() for _k, c in plain}) == len(plain)
+    assert "Phased" in [k for k, _l, _c in entries]
     assert all(label for _k, label, _c in entries)
+    # Stress shades are all present from the live colour tables.
+    by_label = {lbl: k for k, lbl, _c in entries}
+    assert "Under-stress" in by_label and "Over-stress" in by_label
+    assert "Standby under-stress" in by_label
+    assert "Standby over-stress" in by_label
+    # Every distinct live colour in every table is represented, not just a
+    # hand-maintained subset.
+    plain_colours = {QColor(c).name() for _k, c in plain}
+    for live_table in (table,
+                       LiveOverlayMixin._NODE_STATE_COLOURS,
+                       LiveOverlayMixin._EVENT_STATE_COLOURS,
+                       LiveOverlayMixin._STRESS_COLOURS,
+                       LiveOverlayMixin._STANDBY_STRESS_COLOURS):
+        assert {QColor(c).name() for c in live_table.values()} <= plain_colours
     # a state added to the table without a place in ORDER still gets an entry
     assert set(ORDER) <= set(table)
     view = win._diagram_dock.view
@@ -253,7 +270,9 @@ def test_a_wide_canvas_leaves_the_minimap_on_the_bottom_edge(qapp):
     from raptor.gui.ui.state_legend import StateLegend
 
     dock = DiagramDock()
-    dock.resize(1600, 700)
+    # Wide enough for the expanded stress/phase legend beside the
+    # minimap even with the larger platform font metrics.
+    dock.resize(1800, 700)
     dock.show()
     view = dock.view
     view.load_rbd(load_rbds(MODEL))
@@ -337,3 +356,64 @@ def test_transparent_to_mouse_and_not_in_the_scene(win):
     assert len(view._scene.items()) == before
     assert legend not in [i for i in view._scene.items()
                           if hasattr(i, "widget") and i.widget() is legend]
+
+
+def test_legend_paints_stress_entries_and_the_striped_phased_swatch(qapp):
+    from raptor.gui.ui.state_legend import StateLegend, legend_entries
+    from raptor.gui.ui.diagram import DiagramView
+    v = DiagramView()
+    legend = StateLegend(v)
+    legend.entries = legend_entries(v)
+    legend.resize(1200, 48)
+    pixmap = legend.grab()
+    assert not pixmap.isNull()
+    labels = [label for _k, label, _c in legend.entries]
+    assert "Under-stress" in labels and "Over-stress" in labels
+    assert "Phased" in labels
+    # The Failure Effects View dependency cross-hatch is keyed only while
+    # that view is open.
+    v._fev_view_open = True
+    legend.entries = legend_entries(v)
+    assert "Induced by dependency" in [label for _k, label, _c in legend.entries]
+    assert not legend.grab().isNull()
+    v._fev_view_open = False
+    assert "Induced by dependency" not in [
+        label for _k, label, _c in legend_entries(v)]
+
+
+def test_the_legend_stays_in_the_viewport_with_every_entry(qapp, win):
+    """All live colours plus the hatches fit on the narrowest canvas the
+    app allows: wrapping grows upwards, never past the viewport."""
+    view = win._diagram_dock.view
+    view.update_live_states(view.blocks)
+    view.set_fev_view_open(True)
+    qapp.processEvents()
+    for size in ((1600, 1000), (1000, 700), (700, 500)):
+        win.resize(*size)
+        qapp.processEvents()
+        vp = view.viewport().geometry()
+        legend = view._state_legend.geometry()
+        assert vp.contains(legend), (size, vp, legend)
+
+
+def test_a_hierarchical_level_legend_explains_both_shared_meanings(qapp):
+    """Hierarchy ovals reuse block colours but mean Good/Down/PM; the
+    legend must not label an oval green only as Running."""
+    from raptor.core.fileio.rbd import load_rbd
+    from raptor.gui.ui.diagram import DiagramDock
+    repo = Path(__file__).resolve().parent.parent.parent
+    d = DiagramDock()
+    d.resize(1000, 700)
+    d.show()
+    v = d.view
+    v.load_rbd(load_rbd(str(repo / "tests" / "golden" /
+                            "HierarchyExample" / "input.rbd")))
+    v.update_live_states(v.blocks)
+    qapp.processEvents()
+    labels = [label for _k, label, _c in v._state_legend.entries]
+    assert "Running / Good (hierarchy)" in labels
+    assert "Failed, in repair / Down (hierarchy)" in labels
+    assert "Maintenance / PM (hierarchy)" in labels
+    # Unique hierarchy/event colours stay listed too.
+    assert "Degraded" in labels and "Event armed" in labels
+    d.close()

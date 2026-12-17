@@ -241,3 +241,38 @@ def test_running_status_keeps_the_run_clock_and_says_continuing(win, qapp, monke
     assert "unnamed" not in message
     win._stop_run_action.trigger()
     _wait_for_continue(win, qapp)
+
+
+def _ribbon_tab(w) -> str:
+    bar = w._ribbon.tab_bar
+    return bar.tabText(bar.currentIndex())
+
+
+def test_continue_keeps_the_tab_and_dock_until_it_stops(win, qapp,
+                                                        monkeypatch):
+    """#599: while Continue runs, the normal run display stays -- no jump
+    to the Debug tab and no Breakpoints dock for a preflight warning. When
+    it stops, the paused run's controls (Debug) come forward."""
+    _hold_until_stopped(monkeypatch)
+    _arm_breakpoint(win)
+    win._breakpoints_dock.hide()
+    win._ribbon.select_page("Model")
+    monkeypatch.setattr(win, "_breakpoint_preflight",
+                        lambda: "A rule will never fire")
+    win._on_step_continue()
+    qapp.processEvents()
+    assert win._step_continue_state is not None
+    assert _ribbon_tab(win) == "Model"
+    assert win._breakpoints_dock.isHidden()
+    win._stop_run_action.trigger()
+    _wait_for_continue(win, qapp)
+    assert _ribbon_tab(win) == "Debug"
+    assert win._step_session is not None
+
+
+def test_a_single_step_still_opens_the_debug_tab(win, qapp):
+    """A Step pauses at once, so its controls come forward straight away."""
+    win._ribbon.select_page("Model")
+    win._step_action.trigger()
+    qapp.processEvents()
+    assert _ribbon_tab(win) == "Debug"

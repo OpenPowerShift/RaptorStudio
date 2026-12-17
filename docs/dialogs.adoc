@@ -49,8 +49,9 @@ for the session.
 
 *Model ▸ Model ▸ Project Settings* opens the settings that belong to the
 whole model. The Model Explorer's *Project Settings* entry opens the same
-dialog. The stop condition, run length, statistics start, and trials are shown
-read-only, because the Run panel is their only editor.
+dialog. It owns the model's native time units, display unit and currency as
+well as its system streams. The stop condition, run length, statistics start,
+and trials are shown read-only, because the Run panel is their only editor.
 
 ==== Run settings
 
@@ -72,6 +73,8 @@ read-only, because the Run panel is their only editor.
 |Control |Kind |What it does
 
 |*Time units* |choice |The time-unit label for this model: seconds, minutes, hours, kilo-hrs, mega-hrs, giga-hrs, tera-hrs, days, months, years, cycles, units, miles, kilometers, parts per million (PPM), or parts per billion (PPB). You can type your own. It relabels values and never converts a stored number.
+|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number. Saved in the model file.
+|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost. Saved in the model file.
 |*System comment* |text |A free-text note stored in the model's `COMMENTS` section with `Type` set to `System`.
 |*Ignore start failures* |tick box |Stores the model's `IgnoreStartFail` flag. Off by default.
 |*Ignore negative-value warning* |tick box |Stores the model's `ShowNegErrMsg` flag. Off by default.
@@ -295,16 +298,17 @@ blank rename text leaves every name unchanged.
 
 
 *View ▸ Appearance ▸ Preferences…* (*Ctrl+,*) changes settings that apply to
-RAPTOR Studio, plus a few that belong to the open model. The dialog is one
-scrolling page: the list on the left jumps to a section, and the filter hides
-settings that do not match.
+RAPTOR Studio. Settings stored in a model file (display unit and currency)
+belong in *Model ▸ Project Settings*, not here. The dialog is one scrolling
+page: the list on the left jumps to a section, and the filter hides settings
+that do not match.
 
 [cols="2,1,5",options="header"]
 |===
 |Control |Kind |What it does
 
 |*Filter settings…* |text |Hides every setting whose label and explanation do not match, and hides a section that has no match left. It never reveals the *Developer* section.
-|Preference sections |list |*Appearance*, *Working*, *This model*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
+|Preference sections |list |*Appearance*, *Working*, *Advanced* and, when shown, *Developer*. Selecting an entry scrolls to that section.
 |*Show developer options* |tick box |Beside *Help* at the bottom. Shows the *Developer* section. Off by default; the choice is remembered, and the section also shows while one of its options is on.
 |===
 
@@ -318,7 +322,7 @@ settings that do not match.
 |*Interface scale* |choice |100 %, 125 %, 150 %, 175 % or 200 %, or a custom whole percentage set from the command line. 100 % is the design size. Takes effect after a restart.
 |*Contrast* |tick box |*High-contrast colours*, off by default. Stronger borders and text, and visible focus rings. Applied when you press *OK*.
 |*Motion* |tick box |*Reduce motion*, off by default. Charts never animate; the static summary is shown instead.
-|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. When the legend would reach the minimap, the minimap moves up to stay clear of it.
+|*Canvas legend* |tick box |*Show the state colour legend*, on by default. While a debug session, an animated run, or Failure Effects View colours the elements, the legend runs along the bottom edge of the canvas, starting at the left. It keys every live colour, including the under- and over-stress shades, a striped swatch for phased elements and, in Failure Effects View, a cross-hatched swatch for dependency-induced states. When the legend would reach the minimap, the minimap moves up to stay clear of it.
 |*Language* |choice |*System language* or a shipped translation. Takes effect when you restart RAPTOR Studio.
 |*Chart palette* |choice |*Muted (recommended)*, the default, *Raptor classic*, *Colour-blind (Okabe–Ito)* or *High contrast*. It changes cause fills on every chart, report and saved image. A note under the list describes the choice.
 |===
@@ -339,17 +343,6 @@ settings that do not match.
 |*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
 |*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
 |*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
-|===
-
-==== This model
-
-[cols="2,1,5",options="header"]
-|===
-|Control |Kind |What it does
-
-|*Display unit* |choice |The unit used to view and enter time values: `(native units)` or minutes, hours, days, weeks, months or years. A listed unit converts; any other text relabels without converting. It never changes a stored number.
-|*Currency* |choice |The symbol or code printed in front of money: `$` (the default), `€`, `£`, `¥`, `A$`, `AUD`, `USD`, `EUR` or `GBP`, or your own text up to 8 characters. It labels numbers and never converts a cost.
-|Model note |read-only |`These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.`
 |===
 
 ==== Advanced
@@ -391,7 +384,7 @@ the simulation.
 |===
 
 Rows with a *Reset* button restore that setting's default without closing the
-dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; *Currency*; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, *Animate by default*, and *Display unit* have no *Reset*.
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
 
 *OK* saves every change. *Cancel* discards them. *Help* opens this section.
 Most settings apply at once, but *Interface scale* and *Language* need a
@@ -399,22 +392,20 @@ restart; the status bar says so after you press *OK*. The *History steps*
 value applies when the current model is closed or the next is loaded.
 
 Application settings are not model edits, so *Ctrl+Z* does not undo them.
-*Display unit* and *Currency* write their value into the open model file and
-mark the model as changed. They are not undo steps either; use *Ctrl+Z* only
-for model edits made elsewhere.
+Display unit and currency are model settings in *Project Settings*; changing
+them marks the model as changed and is part of the Project Settings undo step.
 
-With no model open, *Display unit* and *Currency* are disabled, and so is
-*Currency*'s *Reset* button. A filter that matches nothing hides every
-section. A switched-off confirmation makes *Show all confirmations again*
-available; when all are on, the button is disabled and its explanation says
-so.
+With no model open, *Display unit* and *Currency* are unavailable in
+*Project Settings*. A filter that matches nothing hides every section. A
+switched-off confirmation makes *Show all confirmations again* available;
+when all are on, the button is disabled and its explanation says so.
 
 [NOTE]
 ====
-Each setting has one home. The open model's own display unit and currency are
-under *This model*. Defaults for a new model are under *Advanced*. Everything
-outside *This model* is remembered between sessions in the application
-settings.
+Each setting has one home. Model-scoped display unit and currency are in
+*Project Settings*. Defaults for a new model, including its native time unit,
+are under *Advanced*. Everything in Preferences is remembered between
+sessions in the application settings.
 ====
 
 *See also:* <<dialog-project-settings>>, xref:reference:panels.adoc#panel-data-tables[Data Tables].

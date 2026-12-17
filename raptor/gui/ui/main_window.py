@@ -67,7 +67,7 @@ from raptor.gui.ui.data_tables import DataTablesDock
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import (
     ThemeManager, active_colour,
-    global_stylesheet, px,
+    global_stylesheet,
 )
 from raptor.gui.ui.help_mixin import HelpMixin
 from raptor.gui.ui.export_mixin import ExportMixin
@@ -371,7 +371,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self.setWindowIcon(app_icon())
         self.resize(self._initial_window_size())
         self._persist_layout = False
-        self.setDockNestingEnabled(True)
+        self.setDockNestingEnabled(False)
         self.setStyleSheet(global_stylesheet())
         # Safety net for entry points that build a MainWindow without
         # app.main() (test harnesses, embedding): same rationale as
@@ -1327,7 +1327,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # sentinel. That produced the console noise
         # `QWidget::setMinimumSize: (/QDockWidget) Negative sizes
         # (260,-1) are not possible`. Pair it with a 0 height instead.
-        dock_left.setMinimumSize(260, 0)
+        floor = self._side_dock_min_width()
+        dock_left.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_left)
         self._explorer_dock = dock_left
 
@@ -1339,7 +1340,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dock_library.setObjectName("LibraryDock")
         self._set_dock_icon(dock_library, "library_dock_icon")
         dock_library.setWidget(self._library_dock_widget)
-        dock_library.setMinimumSize(260, 0)
+        dock_library.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_library)
         self.tabifyDockWidget(dock_left, dock_library)
         dock_left.raise_()
@@ -1354,7 +1355,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Wider than the default so all Inspector details show by
         # default -- 300px was not enough for the 7-tab strip without
         # its scroll arrows.
-        dock_right.setMinimumSize(340, 1)
+        dock_right.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock_right)
         self._inspector_dock = dock_right
         self._size_inspector_dock()
@@ -1373,7 +1374,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         fev_dock = QDockWidget("Failure Effects", self)
         self._set_dock_icon(fev_dock, "fev_panel_icon", "accent")
         fev_dock.setWidget(self._fev_inspector)
-        fev_dock.setMinimumSize(340, 1)
+        fev_dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, fev_dock)
         self.tabifyDockWidget(self._inspector_dock, fev_dock)
         fev_dock.hide()
@@ -1592,6 +1593,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Startup is an unrun model: Inspector front, Live Log parked
         # until a step session exists.
         self._reset_right_docks()
+        self._setup_docks_complete = True
 
     def _setup_tab_dock_toggle(self, action, dock) -> None:
         """A View ▸ Panels toggle for a dock tabbed beside another.
@@ -1610,6 +1612,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
         def toggle(checked: bool) -> None:
             if checked:
+                self._ensure_dock_in_side_slot(dock)
                 dock.show()
                 dock.raise_()
             else:
@@ -2538,14 +2541,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results.targets_changed.connect(self._on_targets_changed)
 
     def _size_inspector_dock(self) -> None:
-        """The Inspector's narrowest width, in pixels at the current UI scale.
+        """Keep the Inspector on the shared free-resize side floor.
 
-        The forms wrap to whatever room there is, but at 150% the text is
-        half as large again while a fixed 340 px was not.
+        The old panel-specific 340/300/260 px hard minimums blocked
+        compressing a side slot and followed docks across moves/restores.
+        Keep only the small scaled slot floor; theme changes must not
+        reapply a wider floor or break a collapsed/floating state.
         """
         dock = getattr(self, "_inspector_dock", None)
-        if dock is not None:
-            dock.setMinimumSize(px(340), 1)
+        if dock is None:
+            return
+        try:
+            if dock.isFloating():
+                return
+        except RuntimeError:
+            return
+        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
+        if entry is not None and (entry.get("closed") or entry.get("minimized")):
+            return
+        dock.setMinimumSize(self._side_dock_min_width(), 1)
 
     def _sync_theme_action(self, dark: bool) -> None:
         """View ▸ Dark Theme is a checkable toggle named for the state it
@@ -3354,6 +3368,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # remembered -- see `_sync_run_settings_lock`.
         self._sync_run_settings_lock()
         self._live_log_session_shown = False
+        if getattr(self, "_step_finalize_state", None) is None:
+            self._hide_phase_labels()
         self._reset_right_docks()
         # The stepped run's clock goes with it (a Finish shows its own).
         self._step_status_text = ""
@@ -4068,7 +4084,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tags_panel.locate_requested.connect(self._on_tags_panel_locate)
         dock = QDockWidget("Tags", self)
         dock.setWidget(self._tags_panel)
-        dock.setMinimumSize(300, 1)
+        dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self._tags_placed = False
         dock.hide()
@@ -4078,14 +4094,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._sync_tags_panel_selection)
 
     def _on_tags_dock_shown(self) -> None:
-        """Before the dock shows: tab it beside the Inspector (once), and
+        """Before the dock shows: join its current side's tab slot, and
         give it the model and the selection."""
         dock = self._tags_dock
-        inspector = self._inspector_dock
-        if (not self._tags_placed and inspector.isVisible()
-                and not dock.isFloating()
-                and dock not in self.tabifiedDockWidgets(inspector)):
-            self.tabifyDockWidget(inspector, dock)
+        self._ensure_dock_in_side_slot(dock)
         self._tags_placed = True
         self._sync_tags_panel()
 

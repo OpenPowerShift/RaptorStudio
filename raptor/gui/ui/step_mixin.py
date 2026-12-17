@@ -133,6 +133,7 @@ class StepMixin(_Base):
         def _current_experiment(self) -> dict: ...
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         def _disable_run_panel_for_run(self) -> None: ...
+        def _ensure_dock_in_side_slot(self, dock: Any) -> None: ...
         _dock_chrome: dict
         _dock_stubs: dict
         _edit_run_abandoned: bool
@@ -175,8 +176,11 @@ class StepMixin(_Base):
         def _sync_dock_tab_bars(self) -> Any: ...
         def _sync_run_settings_lock(self, *, announce: bool = ...) -> None: ...
         def _update_system_swatch(self, colour: Any, force: bool = ...) -> None: ...
+        def _hide_phase_labels(self) -> None: ...
+        def _update_phase_labels(self, system_state: Any) -> None: ...
+        def _update_phase_labels_from_snapshot(self, snapshot: Any) -> None: ...
 
-    def _ensure_step_session(self):
+    def _ensure_step_session(self, *, show_debug: bool = True):
         """Lazily build the interactive single-run session. Full kickoff
         (resets + synchronous initialization) happens HERE, synchronously,
         without advancing the clock."""
@@ -230,12 +234,19 @@ class StepMixin(_Base):
             # A stepped run can be started from any tab (F6), and what it
             # needs next -- Finish, Restart, Terminate, the other steps --
             # is on Debug. Starting one used to leave the ribbon where it
-            # was, with nothing on screen to end the session by.
-            try:
-                self._ribbon.select_page_index(self._debug_page_index)
-            except (AttributeError, KeyError):
-                pass
+            # was, with nothing on screen to end the session by. Continue
+            # passes show_debug=False: while it runs the normal run display
+            # stays, and Debug comes forward when it stops (#599).
+            if show_debug:
+                self._show_debug_page()
         return self._step_session
+
+    def _show_debug_page(self) -> None:
+        """Bring the Debug ribbon tab forward (a stepped run is paused)."""
+        try:
+            self._ribbon.select_page_index(self._debug_page_index)
+        except (AttributeError, KeyError):
+            pass
 
     def _show_breakpoint_stop(self, hits, session) -> None:
         """Show the hit in the dock and name it in the status bar."""
@@ -387,11 +398,8 @@ class StepMixin(_Base):
         re-tabifying or raising on every event would pull the tab back
         from the Inspector and rebuild tab bars needlessly."""
         if show:
-            already = self._live_log_dock in \
-                self.tabifiedDockWidgets(self._inspector_dock)
-            if tabify and not already:
-                self.tabifyDockWidget(self._live_log_dock,
-                                      self._inspector_dock)
+            if tabify:
+                self._ensure_dock_in_side_slot(self._live_log_dock)
                 self._sync_dock_tab_bars()
             if not self._live_log_dock.isVisible():
                 self._live_log_dock.show()
@@ -519,11 +527,12 @@ class StepMixin(_Base):
             session.blocks, model=session.model,
             phase=getattr(getattr(session.cascade, "system_state", None),
                           "current_phase", None))
-        # Status-bar system square tracks stepping too, including with
-        # Animate off (force shows it without the live-run gate).
-        self._update_system_swatch(
-            getattr(getattr(session.cascade, "system_state", None),
-                    "color", None), force=True)
+        # Status-bar system square and active-phase chip track stepping
+        # too, including with Animate off (force shows the square without
+        # the live-run gate).
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        self._update_system_swatch(getattr(ss, "color", None), force=True)
+        self._update_phase_labels(ss)
         # The Live Log belongs to the stepped session, not to the Animate
         # canvas overlay: show it even when Animate is off, so Step always
         # has an event list to read. Tabify/raise only on the session's
@@ -889,6 +898,37 @@ class StepMixin(_Base):
         n = self._step_count_spin.value()
         self._advance_until(max_steps=n)
 
+    @staticmethod
+    def _note_live_status(state: dict, system_state,
+                          t: float | None = None) -> None:
+        """Record, as plain data, what the status bar's phase chip and
+        system square should show. Called on Continue's worker thread, so
+        it only writes the dict; `_show_live_status` paints it."""
+        if t is not None:
+            state["t"] = t
+        if system_state is None:
+            return
+        from raptor.core.engine.system_status import MissionStatus
+        state["phase"] = (
+            int(getattr(system_state, "current_phase", 1) or 1),
+            getattr(system_state, "mission_status", None)
+            is MissionStatus.MISSION,
+            int(getattr(system_state, "term_counter", 0) or 0))
+        colour = getattr(system_state, "color", None)
+        if colour is not None:
+            state["system_color"] = colour
+
+    def _show_live_status(self, state: dict) -> None:
+        """Paint the latest phase/system snapshot (GUI thread)."""
+        snapshot = state.get("phase")
+        if snapshot != state.get("shown_phase"):
+            state["shown_phase"] = snapshot
+            self._update_phase_labels_from_snapshot(snapshot)
+        colour = state.get("system_color")
+        if colour is not None and colour != state.get("shown_color"):
+            state["shown_color"] = colour
+            self._update_system_swatch(colour, force=True)
+
     def _on_step_continue(self, *, max_entries: int | None = None,
                           max_time: float | None = None,
                           cross_runs: bool = False,
@@ -908,7 +948,7 @@ class StepMixin(_Base):
         if callable(gate) and not gate():
             return
         plan = self._breakpoint_plan()
-        session = self._ensure_step_session()
+        session = self._ensure_step_session(show_debug=False)
         if session is None:               # isolation refused; user told why
             return
         resumed_run = False
@@ -932,6 +972,10 @@ class StepMixin(_Base):
             "max_entries": max_entries,
             "max_time": max_time,
         }
+        # The phase chip and system square follow Continue too: the worker
+        # writes plain snapshots, the poll paints them on the GUI thread.
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        self._note_live_status(state, ss)
         self._step_continue_state = state
         self._run_in_progress = True
         self._disable_run_panel_for_run()
@@ -947,22 +991,17 @@ class StepMixin(_Base):
             message = tr("{count} breakpoint target(s) are outside the run "
                          "scope and will not fire").format(
                              count=len(outside))
+            # Noted in the Breakpoints panel for when it is opened or the
+            # run stops; it neither opens the dock nor replaces the normal
+            # run display (#599).
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:
-                self._show_breakpoints_dock(focus=False)
                 panel.show_stop(message)
-            self._statusbar.showMessage(
-                tr("Debug run — see Breakpoints for skipped conditions"),
-                8000)
         warning = getattr(self, "_breakpoint_preflight", lambda: "")()
         if warning:
             panel = getattr(self, "_breakpoints_panel", None)
             if panel is not None:
-                self._show_breakpoints_dock(focus=False)
                 panel.show_stop(warning)
-            self._statusbar.showMessage(
-                tr("Debug run — see Breakpoints for skipped conditions"),
-                8000)
 
         def worker():
             _suppress_cyclic_gc()
@@ -977,7 +1016,9 @@ class StepMixin(_Base):
                         max_entries=remaining, max_time=max_time)
                     result = advance(
                         session, policy,
-                        on_step=lambda s: state.__setitem__("t", s.time))
+                        on_step=lambda s: self._note_live_status(
+                            state, getattr(getattr(s, "cascade", None),
+                                           "system_state", None), s.time))
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
                             or not session.has_next_run:
@@ -1099,6 +1140,7 @@ class StepMixin(_Base):
             key = (getattr(session, "run_index", 0), state.get("t"))
             if session is not None and key != state.get("clock_key"):
                 state["clock_key"] = key
+                self._show_live_status(state)
                 show = getattr(self, "_show_run_clock", None)
                 if show is not None and not state["stop_ev"].is_set():
                     show(getattr(self, "_step_status_text", ""),
@@ -1154,6 +1196,9 @@ class StepMixin(_Base):
                 self._statusbar.showMessage("Continue failed — no result", 6000)
                 return
             self._breakpoint_runtime = dict(result.runtime or {})
+            # Continue has stopped, so the run is paused: its controls are
+            # on Debug (it was left alone while the run went on).
+            self._show_debug_page()
             logged = len(getattr(result, "logs", None) or ())
             panel = getattr(self, "_breakpoints_panel", None)
             self._step_continue_at_run_end = False

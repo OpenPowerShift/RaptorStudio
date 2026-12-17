@@ -1326,8 +1326,8 @@
       <translation>環境設定…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>環境設定：新しいモデルの既定値、作業習慣、このモデルの表示単位、詳細および開発者オプション</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -4589,24 +4589,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>テキスト注釈 — ダブルクリックで編集、コーナーをドラッグしてサイズ変更します</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>リンク済み — このイベントは故障影響ビューでマスターの状態に従います（白いひし形）。</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>カット済み — このイベントのパスは故障影響ビューでカットされます（黒いひし形）。</translation>
+      <source>units: %1</source>
+      <translation>単位：%1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>新しい階層…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>リンク済み — このブロックは故障影響ビューでマスターの状態に従います（白い四角）。</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>カット済み — このブロックのパスは故障影響ビューでカットされます（黒い四角）。</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -5061,30 +5049,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>動作</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>表示単位：</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>通貨：</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>これらの設定はアプリケーション設定ではなく、モデルファイル（.rbds）に保存されます — 設定はモデルとともに移動し、モデルごとに保持されます。</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>このモデル</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>新しく作成したモデルが最初に使用する時間単位</translation>
     </message>
@@ -5093,8 +5057,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>新しいモデルの時間単位：</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、「このモデル」▸ 表示単位、またはモデル自体のプロジェクト設定を使用してください。</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、プロジェクト設定 ▸ 表示単位を使用してください。</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -5219,6 +5183,30 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Time units:</source>
       <translation>時間単位：</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>表示単位</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>表示単位：</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>通貨</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>通貨：</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -5489,10 +5477,6 @@ A logpoint shows Logged/Matched.</source>
       <translation>環境設定を保存しました</translation>
     </message>
     <message>
-      <source>units: %1</source>
-      <translation>単位：%1</translation>
-    </message>
-    <message>
       <source>Differences</source>
       <translation>差分</translation>
     </message>
@@ -5527,6 +5511,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Other</source>
       <translation>その他</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>このモデル</translation>
     </message>
     <message>
       <source>Compare again (after more edits)</source>
@@ -10359,26 +10347,66 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>キーボードショートカット</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>リンク済み</translation>
+    </message>
+    <message>
+      <source>Good (hierarchy)</source>
+      <translation>正常（階層）</translation>
+    </message>
+    <message>
+      <source>Down (hierarchy)</source>
+      <translation>ダウン（階層）</translation>
+    </message>
+    <message>
+      <source>PM (hierarchy)</source>
+      <translation>PM（階層）</translation>
+    </message>
+    <message>
+      <source>Induced by dependency</source>
+      <translation>依存関係による誘発</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>イベント準備完了</translation>
     </message>
     <message>
+      <source>Under-stress</source>
+      <translation>低ストレス</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>高ストレス</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>待機時低ストレス</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>待機時高ストレス</translation>
+    </message>
+    <message>
+      <source>System status</source>
+      <translation>システム状態</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>現在のシステム状態（ライブ）：
-緑 = 完全稼働 · 黄 = 劣化 · 赤 = 完全ダウン</translation>
+緑 = 完全稼働 · 黄 = 劣化 · 赤 = 完全ダウン · 完了 = 寿命切れ</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
-    </message>
-    <message>
-      <source>Current phase name</source>
-      <translation>現在のフェーズ名</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>現在のフェーズとフェーズ数（ライブ）</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>現在のフェーズがミッションか（時間がミッション統計に算入される）、非ミッションか</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>
@@ -10403,10 +10431,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Step Failed</source>
       <translation>ステップ失敗</translation>
-    </message>
-    <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>デバッグ実行 — スキップされた条件は「ブレークポイント」を参照してください</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -11755,10 +11779,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Probability</source>
       <translation>確率</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>リンク済み</translation>
     </message>
     <message>
       <source>Active stress</source>

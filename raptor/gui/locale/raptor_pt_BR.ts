@@ -1326,8 +1326,8 @@
       <translation>Preferências…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>Preferências: padrões para novos modelos, hábitos de trabalho, unidade de exibição deste modelo, opções avançadas e de desenvolvedor</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>Preferências: padrões para novos modelos, hábitos de trabalho, opções avançadas e de desenvolvedor</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -4589,24 +4589,12 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Anotação de texto — clique duas vezes para editar, arraste o canto para redimensionar</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>Vinculado — este evento segue o estado do seu mestre na Visualização de efeitos de falha (losango branco).</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>Cortado — os caminhos deste evento são cortados na Visualização de efeitos de falha (losango preto).</translation>
+      <source>units: %1</source>
+      <translation>unidades: %1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>Nova hierarquia…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>Vinculado — este bloco segue o estado do seu mestre na Visualização de efeitos de falha (quadrado branco).</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>Cortado — os caminhos deste bloco são cortados na Visualização de efeitos de falha (quadrado preto).</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -5061,30 +5049,6 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Funcionamento</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>Escolha uma unidade para converter, ou digite qualquer nome de unidade para renomear sem converter</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>Unidade de exibição:</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>Escolha um símbolo ou código, ou digite o seu</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>Moeda:</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>Estas configurações são salvas no ARQUIVO DO MODELO (.rbds), não nas configurações do aplicativo — elas viajam com o modelo e são por modelo.</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>Este modelo</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>Unidade de tempo com que um modelo recém-criado começa</translation>
     </message>
@@ -5093,8 +5057,8 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Unidades de tempo para novos modelos:</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use Este modelo ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>A unidade de tempo nativa com que um modelo NOVO começa. Alterar isto nunca modifica um modelo existente — use as Configurações do projeto ▸ unidade de exibição, ou as Configurações do projeto do próprio modelo.</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -5219,6 +5183,30 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>Time units:</source>
       <translation>Unidades de tempo:</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>Unidade de exibição</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>Escolha uma unidade para converter, ou digite qualquer nome de unidade para renomear sem converter</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>Unidade de exibição:</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>Moeda</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>Escolha um símbolo ou código, ou digite o seu</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>Moeda:</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -5489,10 +5477,6 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Preferências salvas</translation>
     </message>
     <message>
-      <source>units: %1</source>
-      <translation>unidades: %1</translation>
-    </message>
-    <message>
       <source>Differences</source>
       <translation>Diferenças</translation>
     </message>
@@ -5527,6 +5511,10 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>Other</source>
       <translation>Outra</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>Este modelo</translation>
     </message>
     <message>
       <source>Compare again (after more edits)</source>
@@ -10359,26 +10347,66 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
       <translation>Atalhos de teclado</translation>
     </message>
     <message>
+      <source>Linked</source>
+      <translation>Vinculado</translation>
+    </message>
+    <message>
+      <source>Good (hierarchy)</source>
+      <translation>Bom (hierarquia)</translation>
+    </message>
+    <message>
+      <source>Down (hierarchy)</source>
+      <translation>Inoperante (hierarquia)</translation>
+    </message>
+    <message>
+      <source>PM (hierarchy)</source>
+      <translation>PM (hierarquia)</translation>
+    </message>
+    <message>
+      <source>Induced by dependency</source>
+      <translation>Induzido por dependência</translation>
+    </message>
+    <message>
       <source>Event armed</source>
       <translation>Evento armado</translation>
     </message>
     <message>
+      <source>Under-stress</source>
+      <translation>Estresse abaixo</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>Estresse acima</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>Espera, estresse abaixo</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>Espera, estresse acima</translation>
+    </message>
+    <message>
+      <source>System status</source>
+      <translation>Status do sistema</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>Status atual do sistema (ao vivo):
-Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente inativo</translation>
+Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente inativo · Concluído = vida esgotada</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>Ciclos de fase concluídos nesta execução (condição de término CycleSim)</translation>
-    </message>
-    <message>
-      <source>Current phase name</source>
-      <translation>Nome da fase atual</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>Fase atual e contagem de fases (ao vivo)</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>Se a fase atual é uma missão (o tempo conta para as estatísticas de missão) ou não é missão</translation>
+    </message>
+    <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>Ciclos de fase concluídos nesta execução (condição de término CycleSim)</translation>
     </message>
     <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>
@@ -10403,10 +10431,6 @@ Verde = funcionando plenamente · Amarelo = degradado · Vermelho = totalmente i
     <message>
       <source>Step Failed</source>
       <translation>Falha no passo</translation>
-    </message>
-    <message>
-      <source>Debug run — see Breakpoints for skipped conditions</source>
-      <translation>Execução de depuração — consulte Pontos de interrupção para condições ignoradas</translation>
     </message>
     <message>
       <source>Continue Failed</source>
@@ -11755,10 +11779,6 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
     <message>
       <source>Probability</source>
       <translation>Probabilidade</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>Vinculado</translation>
     </message>
     <message>
       <source>Active stress</source>
