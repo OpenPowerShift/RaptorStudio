@@ -1460,12 +1460,13 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             _grip_seq[link_id] = order + 1
             self._grip_orders[int(entry.get("id", 0))] = order
             link = cast(Any, found)
+            if entry.get("handover"):
+                continue      # legacy auto-generated hand-over grip
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))),
                 entry_id=int(entry.get("id", 0)),
-                active=bool(entry.get("active", True)), order=order,
-                handover=bool(entry.get("handover")))
+                active=bool(entry.get("active", True)), order=order)
             grip.setParentItem(link)
             link.add_grip(grip)
             self._route_grips.setdefault(link_id, []).append(grip)

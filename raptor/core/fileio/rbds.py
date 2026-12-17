@@ -1321,7 +1321,8 @@ def parse_rbds(text: str, default_name: str = "model.rbds") -> RbdFile:
                   or default_name,
                   timestamp=base.timestamp, counts=dict(base.counts),
                   sections=merged, annotations=_read_annotations(doc),
-                  link_grips=[dict(g) for g in (doc.get("link_grips") or [])],
+                  link_grips=[dict(g) for g in (doc.get("link_grips") or [])
+                              if not g.get("handover")],
                   flow_directions={str(k): str(v) for k, v in
                                    (doc.get("flow_directions") or {}).items()},
                   view={str(k): str(v) for k, v in
