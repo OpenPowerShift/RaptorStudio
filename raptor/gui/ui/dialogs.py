@@ -677,13 +677,13 @@ def show_preferences(win):
 
     * **Appearance**  -- theme, scale, language, chart palette
     * **Working**     -- how the app treats files and runs, now
-    * **This model**  -- settings stored in the open model's file
     * **Advanced**    -- defaults for NEW models, and how distribution
       numbers are typed
     * **Developer**   -- hidden until "Show developer options" is ticked
 
-    Each setting has one home: a model's own value under This model, the
-    default a new model starts with under Advanced (user testing G16).
+    Each setting has one home: model-wide display unit and currency live in
+    Model > Project Settings; the default a new model starts with lives under
+    Advanced (user testing G16).
 
     The per-run sampling intervals are GONE from here on purpose: they
     describe what a run records, so they live with the run experiment
@@ -949,74 +949,16 @@ def show_preferences(win):
         reset=lambda w: w.setChecked(False), builtins=("Off",))
     tabs.addTab(work_page, "Working")
 
-    # ---- This model -------------------------------------------------
-    model_page = QWidget()
-    model_form = QFormLayout(model_page)
-    model_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-    from raptor.core.units_conv import DISPLAY_UNIT_CHOICES
-    from raptor.core.units_conv import parse_display_unit
-    display_unit_combo = QComboBox()
-    display_unit_combo.setEditable(True)
-    for choice in DISPLAY_UNIT_CHOICES:
-        display_unit_combo.addItem(choice.title() if choice else "(native units)", choice)
-    current_du = getattr(win._rbd, "display_unit", None) if win._rbd else None
-    found = display_unit_combo.findData(current_du)
-    if found >= 0:
-        display_unit_combo.setCurrentIndex(found)
-    else:
-        display_unit_combo.setCurrentText(str(current_du))      # the user's own unit name
-    has_model = win._rbd is not None
-    display_unit_combo.setEnabled(has_model)
-    display_unit_combo.setToolTip(
-        "Pick a unit to convert to, or type any unit name to relabel without converting")
-    _pref_row(
-        model_form, "Display unit:", display_unit_combo,
-        "View and enter time values in a different unit than this model's "
-        "own native one — years instead of hours, say. Pick a listed unit "
-        "(minutes to years) to convert, or type any other name (miles, "
-        "flight hours...) to relabel the unit without converting. It never "
-        "changes a stored number or the model's native unit, only how "
-        "fields show and accept values."
-        + ("" if has_model else
-           "  (No model is open, so this is unavailable.)"),
-        "model")
-    from raptor.core.fileio.rbds import CURRENCY_MAX, DEFAULT_CURRENCY
-    currency_combo = QComboBox()
-    currency_combo.setEditable(True)
-    currency_combo.addItems(["$", "€", "£", "¥", "A$", "AUD", "USD", "EUR", "GBP"])
-    currency_edit = currency_combo.lineEdit()
-    if currency_edit is not None:
-        currency_edit.setMaxLength(CURRENCY_MAX)
-    currency_combo.setCurrentText(
-        str(getattr(win._rbd, "currency", DEFAULT_CURRENCY) or DEFAULT_CURRENCY)
-        if has_model else DEFAULT_CURRENCY)
-    currency_combo.setEnabled(has_model)
-    currency_combo.setToolTip("Pick a symbol or code, or type your own")
-    _pref_row(
-        model_form, "Currency:", currency_combo,
-        "Shown in front of money in the cost charts, the Story and the "
-        "report: $, €, AUD or any symbol or code up to "
-        f"{CURRENCY_MAX} characters. It only labels the numbers; it never "
-        "converts a cost or changes the simulation."
-        + ("" if has_model else
-           "  (No model is open, so this is unavailable.)"),
-        "model", reset=lambda w: w.setCurrentText(DEFAULT_CURRENCY),
-        builtins=(DEFAULT_CURRENCY,))
-    model_note = QLabel(
-        "These settings are saved in the MODEL FILE (.rbds), not in "
-        "application settings — they travel with the model and are per-model.")
-    model_note.setObjectName("SectionNote")
-    model_note.setWordWrap(True)
-    model_form.addRow("", model_note)
-    tabs.addTab(model_page, "This model")
+    # Model-scoped settings (display unit and currency) live in
+    # Model ▸ Project Settings, not in application Preferences.
 
     # ---- Advanced ---------------------------------------------------
     adv_page = QWidget()
     adv_form = QFormLayout(adv_page)
     adv_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     # Defaults for NEW models live here, and only here; the open model's
-    # own values are under This model (user testing G16: one home per
-    # setting).
+    # own values are in Model ▸ Project Settings (user testing G16: one home
+    # per setting).
     units = QComboBox()
     units.setEditable(True)
     for u in ("hours", "days", "weeks", "cycles"):
@@ -1028,7 +970,7 @@ def show_preferences(win):
     _pref_row(
         adv_form, "Time units for new models:", units,
         "The native time unit a NEW model starts with. Changing this "
-        "never alters an existing model — use This model ▸ display unit, "
+        "never alters an existing model — use Project Settings ▸ display unit, "
         "or the model's own Project Settings, for those.",
         "new model",
         reset=lambda w: w.setCurrentText("hours"), builtins=("hours",))
@@ -1216,30 +1158,6 @@ def show_preferences(win):
     _store_developer_rows(dev_widgets)
     _settings.set_value(SHOW_DEVELOPER_KEY, show_dev.isChecked())
     win._apply_autosave_timer()
-    if win._rbd is not None:
-        from raptor.core.fileio.rbds import clean_currency
-        new_currency = clean_currency(currency_combo.currentText())
-        if new_currency != getattr(win._rbd, "currency", DEFAULT_CURRENCY):
-            win._rbd.currency = new_currency
-            win._mark_dirty()
-            win._apply_currency(changed=True)
-        new_du = parse_display_unit(display_unit_combo.currentText())
-        if new_du != getattr(win._rbd, "display_unit", None):
-            win._inspector.set_display_unit(new_du)
-            win._data_tables.set_display_unit(new_du)
-            # The Run panel and readiness line are time surfaces too;
-            # they used to stay on the native unit until a reload.
-            win._sync_run_panel_units()
-            win._update_readiness()
-            shown = new_du or win._current_units()
-            if hasattr(win, "_units_chip"):
-                shown = (_i18n.translate_unit(shown)
-                         if shown else "")
-                win._units_chip.setText(
-                    f" {_i18n.tr('units: %1').replace('%1', shown)} "
-                    if shown else "")
-            win._mark_dirty()
-            win._refresh_inspector()
     _settings.set_value("appearance/language", str(language.currentData()))
     scale_changed = int(scale.currentData()) != old_scale
     language_changed = str(language.currentData()) != current_language
@@ -1356,6 +1274,41 @@ def show_system_config(win):
         "or type your own (hours, years, cycles…). It relabels values; "
         "it does not convert stored numbers.")
     form.addRow("Time units:", units_edit)
+    from raptor.core.units_conv import (
+        DISPLAY_UNIT_CHOICES, parse_display_unit,
+    )
+    from raptor.core.fileio.rbds import (
+        CURRENCY_MAX, DEFAULT_CURRENCY, clean_currency,
+    )
+    display_unit_combo = QComboBox()
+    display_unit_combo.setEditable(True)
+    display_unit_combo.setProperty("raptor_i18n_data_items", True)
+    for choice in DISPLAY_UNIT_CHOICES:
+        display_unit_combo.addItem(
+            choice.title() if choice else "(native units)", choice)
+    old_display_unit = getattr(win._rbd, "display_unit", None)
+    found = display_unit_combo.findData(old_display_unit)
+    if found >= 0:
+        display_unit_combo.setCurrentIndex(found)
+    else:
+        display_unit_combo.setCurrentText(str(old_display_unit or ""))
+    display_unit_combo.setAccessibleName("Display unit")
+    display_unit_combo.setToolTip(
+        "Pick a unit to convert to, or type any unit name to relabel without converting")
+    form.addRow("Display unit:", display_unit_combo)
+    currency_combo = QComboBox()
+    currency_combo.setEditable(True)
+    currency_combo.addItems(
+        ["$", "€", "£", "¥", "A$", "AUD", "USD", "EUR", "GBP"])
+    currency_edit = currency_combo.lineEdit()
+    if currency_edit is not None:
+        currency_edit.setMaxLength(CURRENCY_MAX)
+    old_currency = str(getattr(win._rbd, "currency", DEFAULT_CURRENCY)
+                       or DEFAULT_CURRENCY)
+    currency_combo.setCurrentText(old_currency)
+    currency_combo.setAccessibleName("Currency")
+    currency_combo.setToolTip("Pick a symbol or code, or type your own")
+    form.addRow("Currency:", currency_combo)
     comment_edit = QLineEdit()
     comment_section = win._rbd.sections.get("COMMENTS")
     sys_comment = ""
@@ -1478,7 +1431,16 @@ def show_system_config(win):
         edits.append(("SysStreamsArray",
                       " ".join(str(n) for n in new_streams)))
     view = win._diagram_dock.view
+    new_currency = clean_currency(currency_combo.currentText())
+    new_display_unit = parse_display_unit(display_unit_combo.currentText())
+    display_changed = (new_currency != old_currency
+                       or new_display_unit != old_display_unit)
     also: list[Any] = []    # RowCellCmd or TableRowCmd
+    if display_changed:
+        from raptor.gui.ui.diagram_commands import ModelDisplayCmd
+        also.append(ModelDisplayCmd(
+            view, win, (old_currency, old_display_unit),
+            (new_currency, new_display_unit)))
     new_comment = comment_edit.text().strip()
     if new_comment != sys_comment and comment_section is not None:
         at = next((i for i, r in enumerate(comment_section.rows)

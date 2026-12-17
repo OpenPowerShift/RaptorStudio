@@ -309,10 +309,10 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "Stream %1": (),
     "%1 block - %2": (),
     "Dependency percentages must sum to 100 (got %1)": (),
-    # The title bar's buttons name their dock ("Minimize Inspector"); the
+    # The title bar's buttons name their dock ("Minimise Inspector"); the
     # dock is the translated piece, so a window title that the code reads
     # back already translated is never mistaken for English.
-    "Minimize %1": (201,),
+    "Minimise %1": (201,),
     "Restore %1": (201,),
     "Close %1": (201,),
     "Redock %1": (201,),

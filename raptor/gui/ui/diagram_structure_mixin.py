@@ -7,7 +7,7 @@ from __future__ import annotations
 import copy
 import itertools
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 import math
 import os
@@ -26,7 +26,6 @@ from raptor.core.fileio.rbd import RbdFile
 from raptor.core.fileio.rbdlib import dist_param_count as _dist_param_count
 from raptor.core.fileio import view_transform
 from raptor.core.edit import row_ops
-from raptor.core.fileio.band_handover import handover_points
 from raptor.gui.ui.diagram_items import routing_batch
 from raptor.core.edit.hierarchy_plan import (apply_collapse_plan,
                                        collapse_new_violations,
@@ -948,13 +947,15 @@ class StructureMixin(_Base):
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))), entry_id=aid,
-                active=bool(entry.get("active", True)), order=order,
-                handover=bool(entry.get("handover")))
+                active=bool(entry.get("active", True)), order=order)
             grip.setParentItem(link)
             link.add_grip(grip)
             grips = self._route_grips.setdefault(link_id, [])
             if grip not in grips:
                 grips.append(grip)
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
         else:
             rbd.link_grips = [a for a in getattr(rbd, "link_grips", [])
                               if int(a.get("id", 0)) != aid]
@@ -970,35 +971,9 @@ class StructureMixin(_Base):
                     self._scene.removeItem(grip)
             if not grips:
                 self._route_grips.pop(link_id, None)
-
-    def _push_handover_grips(self, stack, direction: str) -> None:
-        """Pin each wrapped-band hand-over to the sides that face the gap.
-
-        Two routing points per hand-over, just outside the exit and entry
-        sides, give one straight run between the bands. The rule is shared
-        with the MCP `auto_layout` tool (`raptor.core.fileio.band_handover`).
-        The points are stored in the file like any routing point, so the
-        route survives a save and reopen; the next Auto Layout removes
-        them with the rest."""
-        for link in list(self._links):
-            source, target = link._from, link._to
-            if source is target or (link._link_num or 0) <= 0:
-                continue
-            points = handover_points(link._box(source), link._box(target),
-                                     direction)
-            if points is None:
-                continue
-            for x, y in points:
-                entry = {
-                    "kind": "route_grip",
-                    "id": self._next_anno_id(),
-                    "parent": self._current_parent,
-                    "link": link._link_num,
-                    "x": x, "y": y, "active": True,
-                    # These pin the ports, unlike a user's dog-leg.
-                    "handover": True,
-                }
-                stack.push(RouteGripCmd(self, entry, add=True))
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
 
     def _layout_graph(self) -> tuple[dict[tuple[str, int], QGraphicsItem],
                                      list[tuple[tuple[str, int],
@@ -1536,18 +1511,48 @@ class StructureMixin(_Base):
                  "hier": getattr(self, "_hier_items", {})}.get(kind, {})
         return table.get(oid)
 
-    def insert_element_on_link(self, kind: str, link_num: int) -> int | None:
+    def _place_existing(self, kind: str, oid: int):
+        """A `make` for the insert steps that reuses element `oid` (already
+        on this level) instead of creating one: it is moved, as one undoable
+        step, to where a new element would have been created."""
+        def make(at: QPointF) -> int:
+            item = self._item_for_insert_kind(kind, oid)
+            if item is None:
+                raise RuntimeError("the dropped element is gone")
+            old = item.scenePos()
+            if kind == "block":
+                new = (at.x() - BLOCK_W / 2.0, at.y() - BLOCK_H / 2.0)
+            else:
+                new = (at.x(), at.y())
+            if abs(new[0] - old.x()) > 0.5 or abs(new[1] - old.y()) > 0.5:
+                self._stack.push(MoveCmd(
+                    self, [(kind, oid, (old.x(), old.y()), new)]))
+            return oid
+        return make
+
+    def insert_element_on_link(self, kind: str, link_num: int, *,
+                               existing: int | None = None,
+                               before: Callable[[], None] | None = None
+                               ) -> int | None:
         """Insert a new block/node/event/hierarchy in series on one link.
 
         One undo step: create the element, move it and the downstream
         subgraph, replace the link with two fresh rows, and split the link's
         routing points. Returns the new element id, or None if refused.
+
+        `existing` splices in that element of this level (an unconnected
+        one, dragged onto the link) instead of creating one; `before`
+        pushes the gesture's own commands (the drag's move) first, inside
+        the same undo step.
         """
         info = {"block": ("block", "Block", "Block"),
                 "node": ("node", "Node", "Node"),
                 "event": ("event", "Event", "Event"),
                 "hier": ("hier", "Hier", "Hierarchy")}.get(kind)
         if info is None or self._rbd_ref is None:
+            return None
+        if existing is not None and \
+                self._item_for_insert_kind(kind, existing) is None:
             return None
         link = next((item for item in self._links
                      if item._link_num == link_num), None)
@@ -1569,16 +1574,22 @@ class StructureMixin(_Base):
         self._clear_link_insert_hover()
 
         oid = 0
+        make = (self._place_existing(kind, existing)
+                if existing is not None else None)
         self._stack.beginMacro(f"Insert {info[2]} on link")
         try:
-            oid = self._insert_on_link_steps(kind, link, info, axis)
+            if before is not None:
+                before()
+            oid = self._insert_on_link_steps(kind, link, info, axis,
+                                             make=make)
         finally:
             self._stack.endMacro()
         item = self._item_for_insert_kind(kind, oid)
         if item is not None:
             self._scene.clearSelection()
             item.setSelected(True)
-        self.element_created.emit(kind, oid)
+        if existing is None:
+            self.element_created.emit(kind, oid)
         _view_status(self, f"{info[2]} inserted on {endpoint_label}")
         return oid
 
@@ -1693,7 +1704,10 @@ class StructureMixin(_Base):
         return (reach(split, join, forward) & reach(join, split, backward)
                 ) | {split, join}
 
-    def insert_element_in_parallel(self, kind: str, target) -> int | None:
+    def insert_element_in_parallel(self, kind: str, target, *,
+                                   existing: int | None = None,
+                                   before: Callable[[], None] | None = None
+                                   ) -> int | None:
         """Add a new block/event/hierarchy in parallel with `target`.
 
         The new element gets its own path between a split node before the
@@ -1705,6 +1719,9 @@ class StructureMixin(_Base):
         spacing as insert-on-link. The group between the two nodes is then
         laid out again, and whatever is downstream of the join node moves
         along if the group grew. One undo step.
+
+        `existing` and `before` are as for `insert_element_on_link`: an
+        unconnected element dropped on `target` is put in parallel itself.
         """
         info = {"block": ("block", "Block", "Block"),
                 "node": ("node", "Node", "Node"),
@@ -1713,6 +1730,10 @@ class StructureMixin(_Base):
         target_key = self._item_key(target)
         if info is None or self._rbd_ref is None or target_key is None \
                 or isinstance(target, _NodeItem):
+            return None
+        if existing is not None and (
+                self._item_for_insert_kind(kind, existing) is None
+                or (kind, existing) == target_key):
             return None
         target_name = self._endpoint_text(target)
         refusal = self._parallel_refusal(target, info)
@@ -1723,16 +1744,22 @@ class StructureMixin(_Base):
         self._clear_link_insert_hover()
         oid = 0
         added_nodes = 0
+        make = (self._place_existing(kind, existing)
+                if existing is not None else None)
         self._stack.beginMacro(f"Add {info[2]} in parallel")
         try:
-            oid, added_nodes, _join = self._parallel_steps(kind, target_key, info)
+            if before is not None:
+                before()
+            oid, added_nodes, _join = self._parallel_steps(
+                kind, target_key, info, make=make)
         finally:
             self._stack.endMacro()
         item = self._item_for_insert_kind(kind, oid)
         if item is not None:
             self._scene.clearSelection()
             item.setSelected(True)
-        self.element_created.emit(kind, oid)
+        if existing is None:
+            self.element_created.emit(kind, oid)
         extra = ""
         if added_nodes == 1:
             extra = "; 1 node added"

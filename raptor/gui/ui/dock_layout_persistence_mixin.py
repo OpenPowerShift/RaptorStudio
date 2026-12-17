@@ -41,7 +41,12 @@ class DockLayoutPersistenceMixin(_Base):
         _inspector_dock: PySide6.QtWidgets.QDockWidget
         _live_log_dock: PySide6.QtWidgets.QDockWidget
         _persist_layout: bool
+        def _normalize_side_slots(self) -> None: ...
+        def _apply_dock_home_rules(self) -> None: ...
+        def _remember_visible_side_widths(self) -> None: ...
         def _reset_right_docks(self) -> Any: ...
+        def _side_width_memory(self) -> dict[str, int | None]: ...
+        def _sync_all_dock_edges(self) -> None: ...
         _restoring_dock_chrome: bool
         _results_dock: PySide6.QtWidgets.QDockWidget
         _run_dock: raptor.gui.ui.run_panel.RunPanelDock
@@ -107,6 +112,7 @@ class DockLayoutPersistenceMixin(_Base):
         """The dock layout as plain data: Qt's `saveState()` plus each slot's chrome (closed / minimized) and the
         user's normal extent, which `saveState()` only records as the collapsed strip while a dock is minimised."""
         import base64
+        self._remember_visible_side_widths()
         chrome = {}
         for title, c in (self._dock_chrome or {}).items():
             state = dict(c["get"]())
@@ -117,14 +123,26 @@ class DockLayoutPersistenceMixin(_Base):
                 value = entry.get(key)
                 if isinstance(value, int) and value > 0:
                     state[key] = value
+            edge_widths = entry.get("edge_widths")
+            if isinstance(edge_widths, dict):
+                clean = {edge: int(width) for edge, width in edge_widths.items()
+                         if edge in ("left", "right")
+                         and isinstance(width, int) and width > 0}
+                if clean:
+                    state["edge_widths"] = clean
             if state.get("minimized") and dock is not None and dock.isFloating():
                 # A collapsed floating dock saves as a 36px empty window.
                 # Persist it expanded; the next start is then usable.
                 state["minimized"] = False
             chrome[title] = state
+        side_widths = {edge: width for edge, width in
+                       self._side_width_memory().items()
+                       if edge in ("left", "right")
+                       and isinstance(width, int) and width > 0}
         return {"v": self._LAYOUT_VERSION,
                 "state": base64.b64encode(self.saveState().data()).decode("ascii"),
-                "chrome": chrome}
+                "chrome": chrome,
+                "side_widths": side_widths}
 
     def _apply_layout_blob(self, blob) -> bool:
         """Restore a saved layout. False, with the default layout untouched, for anything that is not a blob this
@@ -142,9 +160,24 @@ class DockLayoutPersistenceMixin(_Base):
                 return False
         except (KeyError, TypeError, ValueError, RuntimeError):
             return False
+        # A layout saved before the edge rules may have a side panel at
+        # the bottom (or the reverse): put each back on its own kind of edge.
+        self._apply_dock_home_rules()
+        # Restore may carry an older split side layout; fold it back into
+        # one tab group per side and refresh the chrome edge/stub state.
+        self._normalize_side_slots()
         # Park the right docks before applying saved chrome. Doing it
         # afterwards forced a saved-closed Inspector back open.
         self._reset_right_docks()
+        self._normalize_side_slots()
+        self._sync_all_dock_edges()
+        side_widths = blob.get("side_widths")
+        if isinstance(side_widths, dict):
+            memory = self._side_width_memory()
+            for edge in ("left", "right"):
+                value = side_widths.get(edge)
+                if isinstance(value, int) and value > 0:
+                    memory[edge] = value
         self._restoring_dock_chrome = True
         try:
             for title, c in (self._dock_chrome or {}).items():
@@ -157,6 +190,14 @@ class DockLayoutPersistenceMixin(_Base):
                     value = want.get(key)
                     if isinstance(value, int) and value > 0:
                         entry[key] = value
+                edge_widths = want.get("edge_widths")
+                if isinstance(edge_widths, dict):
+                    entry["edge_widths"] = {
+                        edge: int(width)
+                        for edge, width in edge_widths.items()
+                        if edge in ("left", "right")
+                        and isinstance(width, int) and width > 0
+                    }
                 if want.get("closed") is True and c["set_closed"] is not None:
                     c["set_closed"](True)
                 elif want.get("minimized") is True:
@@ -170,6 +211,8 @@ class DockLayoutPersistenceMixin(_Base):
                         c["set_minimized"](True)
         finally:
             self._restoring_dock_chrome = False
+        self._sync_all_dock_edges()
+        self._remember_visible_side_widths()
         # The user's saved widths/heights are deliberate; a later model
         # load must not replace them with the designed defaults.
         self._canvas_room_defaults_done = True
@@ -190,6 +233,11 @@ class DockLayoutPersistenceMixin(_Base):
         """View > Reset Layout: every dock back in its first-run place, open and full size; the saved layout is
         forgotten so the next start is the default too."""
         self._reset_dock_chrome()
+        memory = self._side_width_memory()
+        memory["left"] = None
+        memory["right"] = None
+        for entry in (getattr(self, "_dock_chrome_entries", None) or {}).values():
+            entry.pop("edge_widths", None)
         # the Tags panel joins the Inspector's tabs again on its next show
         self._tags_placed = False
         # Reset Layout takes over from the narrow-window compact policy:
@@ -240,6 +288,8 @@ class DockLayoutPersistenceMixin(_Base):
         for d in (explorer, inspector, *bottom):
             d.show()
         self._live_log_dock.hide()
+        self._normalize_side_slots()
+        self._sync_all_dock_edges()
         self._sync_dock_tab_bars()
         for fn in (self._dock_state_sync or {}).values():
             fn(True)
@@ -262,6 +312,8 @@ class DockLayoutPersistenceMixin(_Base):
             self._results_dock.show()
             self._results_dock.raise_()
             self._give_canvas_room(force=True)
+            self._sync_all_dock_edges()
+            self._remember_visible_side_widths()
             self._sync_dock_tab_bars()
             # Reset must also restore the fixed chrome, not just the docks.
             QTimer.singleShot(0, self._ensure_status_bar_visible)

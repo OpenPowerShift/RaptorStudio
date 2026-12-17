@@ -59,8 +59,7 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         _diagram_dock: raptor.gui.ui.diagram.DiagramDock
         _dock_chrome: dict
         _dock_chrome_entries: Any
-        @staticmethod
-        def _dock_min_dimension(entry: dict, edge: str) -> int: ...
+        def _dock_min_dimension(self, entry: dict, edge: str) -> int: ...
         _dock_rebase_pending: bool
         _dock_resize_generation: int
         _dock_splitter_moved: bool
@@ -69,6 +68,7 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         _dock_startup_window_size: Any  # None until set; really tuple[int, int] | None
         _dock_state_sync: dict
         _dock_stubs: dict
+        _setup_docks_complete: bool
         _dock_titlebar_rethemers: list | None
         _dock_user_sized: bool
         def _float_results_properly(self, dock: Any, floating: bool) -> Any: ...
@@ -103,6 +103,553 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                  .get(dock))
         return bool(entry and entry.get("closed")) \
             and self._can_stub_dock(dock)
+
+    #: Side docks share one full-height tabbed slot per edge.  Their hard
+    #: per-panel design widths (260/300/340 px) are defaults, not minimums:
+    #: this small scaled floor keeps every side panel freely compressible.
+    SIDE_DOCK_FLOOR = 120
+    SIDE_DEFAULT_WIDTHS = {"left": 320, "right": 400}
+
+    def _side_dock_min_width(self) -> int:
+        from raptor.gui.resources.design_tokens import px
+        return max(48, int(px(self.SIDE_DOCK_FLOOR)))
+
+    def _side_width_memory(self) -> dict[str, int | None]:
+        memory = getattr(self, "_side_widths", None)
+        if not isinstance(memory, dict):
+            memory = {"left": None, "right": None}
+            self._side_widths = memory
+        memory.setdefault("left", None)
+        memory.setdefault("right", None)
+        return memory
+
+    def _side_area_for(self, edge: str):
+        if edge == "left":
+            return Qt.DockWidgetArea.LeftDockWidgetArea
+        if edge == "right":
+            return Qt.DockWidgetArea.RightDockWidgetArea
+        return None
+
+    def _side_slot_width(self, edge: str) -> int:
+        """Actual width of a side slot, read from the central widget edge.
+
+        A tab behind the front tab keeps a stale QDockWidget geometry, so
+        reading an arbitrary member of the tab group can return an old
+        width.  The central widget boundary always reflects the live
+        splitter position.
+        """
+        try:
+            central = self.centralWidget()
+            if central is not None:
+                geo = central.geometry()
+                if edge == "left":
+                    width = geo.left()
+                elif edge == "right":
+                    width = self.width() - geo.right() - 1
+                else:
+                    width = 0
+                if width > 0:
+                    return int(width)
+        except (RuntimeError, AttributeError):
+            pass
+        return 0
+
+    def _child_docks(self, area=None) -> list[QDockWidget]:
+        """Every non-floating child dock, optionally limited to one area."""
+        try:
+            docks = self.findChildren(QDockWidget)
+        except RuntimeError:
+            return []
+        out: list[QDockWidget] = []
+        for dock in docks:
+            if dock.parent() is not self:
+                continue
+            try:
+                if dock.isFloating():
+                    continue
+                if area is not None and self.dockWidgetArea(dock) != area:
+                    continue
+            except RuntimeError:
+                continue
+            out.append(dock)
+        return out
+
+    def _make_dock_horizontally_free(self, dock: QDockWidget) -> None:
+        """Stop a dock's content/title layout from enforcing a wide floor.
+
+        The side slots are one flexible splitter column.  A QDockWidget
+        otherwise inherits its panel's minimum-size hint (and its custom
+        title bar's text/buttons), which made 260/300/340 px hard floors
+        that survived moves and tab changes.  Keep the explicit small
+        dock floor instead; the panels' own layouts still scroll/clip
+        gracefully at narrow widths.
+        """
+        from PySide6.QtWidgets import QLayout, QSizePolicy
+        try:
+            lay = dock.layout()
+            if lay is not None:
+                lay.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+            content = dock.widget()
+            if content is not None:
+                content.setMinimumWidth(0)
+                policy = content.sizePolicy()
+                if policy.horizontalPolicy() != QSizePolicy.Policy.Ignored:
+                    content.setSizePolicy(QSizePolicy.Policy.Ignored,
+                                          policy.verticalPolicy())
+            policy = dock.sizePolicy()
+            if policy.horizontalPolicy() != QSizePolicy.Policy.Ignored:
+                dock.setSizePolicy(QSizePolicy.Policy.Ignored,
+                                   policy.verticalPolicy())
+        except RuntimeError:
+            pass
+
+    def _configure_side_dock_slots(self) -> None:
+        """Make every initial side dock freely resizable to the floor."""
+        floor = self._side_dock_min_width()
+        entries = getattr(self, "_dock_chrome_entries", None) or {}
+        for area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                     Qt.DockWidgetArea.RightDockWidgetArea):
+            for dock in self._child_docks(area):
+                self._make_dock_horizontally_free(dock)
+                try:
+                    dock.setMinimumHeight(0)
+                    dock.setMaximumHeight(16777215)
+                except RuntimeError:
+                    continue
+                self._set_dock_min_width(dock, floor)
+                entry = entries.get(dock)
+                if entry is not None:
+                    entry["normal_min_width"] = floor
+
+    def _remember_side_width(self, dock: QDockWidget,
+                             edge: str | None = None) -> None:
+        """Remember a side slot width on its edge (for later moves)."""
+        if dock is None:
+            return
+        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
+        if edge not in ("left", "right"):
+            try:
+                if dock.isFloating():
+                    return
+                edge = self._current_dock_edge(dock, (entry or {}).get("edge"))
+            except RuntimeError:
+                return
+        if edge not in ("left", "right"):
+            return
+        width = 0
+        if entry is not None:
+            width = int((entry.get("edge_widths") or {}).get(edge) or 0)
+            if not width and not (entry.get("minimized") or entry.get("closed")):
+                width = int(entry.get("docked_width") or 0)
+        if not width:
+            slot_width = self._side_slot_width(edge)
+            width = slot_width or 0
+            if not width:
+                try:
+                    if not dock.isFloating() and dock.width() > self._side_dock_min_width():
+                        width = dock.width()
+                except RuntimeError:
+                    return
+        if width > 0:
+            self._side_width_memory()[edge] = int(width)
+            if entry is not None:
+                entry.setdefault("edge_widths", {})[edge] = int(width)
+
+    def _remember_visible_side_widths(self) -> None:
+        """Capture the current normal width of each visible side slot."""
+        entries = getattr(self, "_dock_chrome_entries", None) or {}
+        memory = self._side_width_memory()
+        for edge, area in (("left", Qt.DockWidgetArea.LeftDockWidgetArea),
+                           ("right", Qt.DockWidgetArea.RightDockWidgetArea)):
+            normal: list[QDockWidget] = []
+            for dock in self._child_docks(area):
+                try:
+                    if not dock.isVisible():
+                        continue
+                except RuntimeError:
+                    continue
+                entry = entries.get(dock)
+                if entry is not None and (entry.get("closed")
+                                          or entry.get("minimized")):
+                    continue
+                normal.append(dock)
+            if not normal:
+                continue
+            width = self._side_slot_width(edge) or normal[0].width()
+            if width <= 0:
+                continue
+            memory[edge] = int(width)
+            for dock in normal:
+                entry = entries.get(dock)
+                if entry is not None:
+                    entry.setdefault("edge_widths", {})[edge] = int(width)
+
+    def _merge_side_tabs(self, area, *, focus_dock: QDockWidget | None = None) -> None:
+        """Put every visible dock in a side area into its one tab group."""
+        try:
+            docks = [d for d in self._child_docks(area) if not d.isFloating()]
+        except RuntimeError:
+            return
+        active = [d for d in docks
+                  if d is focus_dock or d.isVisible()]
+        if len(active) <= 1:
+            return
+        visible = [d for d in active if d.isVisible()]
+        if focus_dock is not None and focus_dock in active \
+                and focus_dock.isVisible():
+            anchor = focus_dock
+        elif visible:
+            anchor = visible[0]
+        else:
+            anchor = active[0]
+        previous_merge = getattr(self, "_in_side_merge", False)
+        self._in_side_merge = True
+        try:
+            for dock in active:
+                if dock is anchor:
+                    continue
+                try:
+                    if dock in self.tabifiedDockWidgets(anchor):
+                        continue
+                    self.tabifyDockWidget(anchor, dock)
+                except RuntimeError:
+                    continue
+        finally:
+            self._in_side_merge = previous_merge
+        if focus_dock is not None and focus_dock in active:
+            try:
+                if focus_dock.isVisible():
+                    focus_dock.raise_()
+            except RuntimeError:
+                pass
+
+    def _normalize_side_slots(self) -> None:
+        """Collapse any legacy/native side splits into one tabbed slot."""
+        for area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                     Qt.DockWidgetArea.RightDockWidgetArea):
+            self._merge_side_tabs(area)
+
+    def _ensure_dock_in_side_slot(self, dock: QDockWidget | None) -> None:
+        """When *dock* is on a side, fold it into that side's tab group."""
+        if dock is None:
+            return
+        try:
+            if dock.isFloating():
+                return
+            area = self.dockWidgetArea(dock)
+        except RuntimeError:
+            return
+        if area not in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                        Qt.DockWidgetArea.RightDockWidgetArea):
+            return
+        self._merge_side_tabs(area, focus_dock=dock)
+
+    def _sync_dock_edge_state(self, dock: QDockWidget, area=None) -> None:
+        """Update edge-dependent chrome, constraints and stub orientation."""
+        if dock is None:
+            return
+        try:
+            if dock.isFloating():
+                return
+            if area is None:
+                area = self.dockWidgetArea(dock)
+        except RuntimeError:
+            return
+        edge = self._edge_for_area(area)
+        if edge is None:
+            return
+        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
+        floor = self._side_dock_min_width()
+        if edge in ("left", "right"):
+            self._make_dock_horizontally_free(dock)
+        if entry is None:
+            # FEV / Live Log use Qt's own title bar and have no chrome entry.
+            try:
+                dock.setMaximumSize(16777215, 16777215)
+                if edge in ("left", "right"):
+                    dock.setMinimumHeight(0)
+                    self._set_dock_min_width(dock, floor)
+                else:
+                    dock.setMinimumWidth(0)
+            except RuntimeError:
+                pass
+            return
+        old_edge = entry.get("edge")
+        entry["edge"] = edge
+        slot = entry.get("slot")
+        if slot is not None:
+            slot.sync_edge(dock, edge)
+        if edge in ("left", "right"):
+            if entry.get("closed") or entry.get("minimized"):
+                if slot is not None and old_edge != edge:
+                    slot.reapply_collapsed(entry)
+                return
+            self._apply_docked_dock_constraints(dock, entry, edge)
+            return
+        if entry.get("closed") and slot is not None:
+            restore = (getattr(self, "_dock_stubs", None) or {}).get(dock)
+            if restore is not None and old_edge != edge:
+                restore(False)
+            return
+        if entry.get("minimized") and slot is not None:
+            if old_edge != edge:
+                slot.reapply_collapsed(entry)
+            return
+        self._apply_docked_dock_constraints(dock, entry, edge)
+
+    def _sync_all_dock_edges(self) -> None:
+        for dock in self._child_docks():
+            try:
+                self._sync_dock_edge_state(dock)
+            except RuntimeError:
+                continue
+
+    def _restore_side_width_later(self, dock: QDockWidget, width: int) -> None:
+        width = max(int(width), self._side_dock_min_width())
+        generation = getattr(self, "_dock_resize_generation", 0)
+
+        def apply(attempt: int = 0) -> None:
+            if generation != getattr(self, "_dock_resize_generation", 0):
+                return
+            try:
+                if dock.isFloating():
+                    return
+                if self._current_dock_edge(dock) not in ("left", "right"):
+                    return
+                requested = width + 1 if attempt == 0 else width
+                self._resize_docks([dock], [requested],
+                                   Qt.Orientation.Horizontal)
+                if dock.isVisible():
+                    dock.show()
+                    dock.raise_()
+            except (RuntimeError, TypeError):
+                return
+            if attempt < 1:
+                QTimer.singleShot(0, lambda: apply(attempt + 1))
+        QTimer.singleShot(0, apply)
+
+    def _add_dock_widget_raw(self, area, dock: QDockWidget, *args) -> None:
+        super().addDockWidget(area, dock, *args)
+
+    #: The panels that live along the bottom. Every other panel lives on
+    #: the sides. A panel moves freely between left and right, and floats
+    #: anywhere, but docks only on its own kind of edge: a side panel never
+    #: joins the bottom strip and a bottom panel never becomes a side tab.
+    _BOTTOM_HOME_DOCKS = ("_results_dock", "_data_tables_dock", "_run_dock")
+
+    def _dock_home(self, dock) -> str:
+        """``"bottom"`` for Results, Data Tables and Run; else ``"side"``."""
+        for attr in self._BOTTOM_HOME_DOCKS:
+            if getattr(self, attr, None) is dock:
+                return "bottom"
+        return "side"
+
+    def _dock_allowed_areas(self, dock):
+        if self._dock_home(dock) == "bottom":
+            return Qt.DockWidgetArea.BottomDockWidgetArea
+        return (Qt.DockWidgetArea.LeftDockWidgetArea
+                | Qt.DockWidgetArea.RightDockWidgetArea)
+
+    def _dock_area_for(self, dock, area, *, x_fraction: float = 1.0):
+        """`area` if `dock` may dock there, else the nearest edge it may
+        use: a bottom panel always goes to the bottom; a side panel asked
+        for the bottom (or top) takes the side nearer `x_fraction` (0 =
+        the window's left edge, 1 = its right edge)."""
+        if self._dock_home(dock) == "bottom":
+            return Qt.DockWidgetArea.BottomDockWidgetArea
+        if area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                    Qt.DockWidgetArea.RightDockWidgetArea):
+            return area
+        return (Qt.DockWidgetArea.LeftDockWidgetArea if x_fraction < 0.5
+                else Qt.DockWidgetArea.RightDockWidgetArea)
+
+    def _apply_dock_home_rules(self) -> None:
+        """Give every dock its allowed edges, and move one that a saved
+        layout (from before these rules) left on an edge it may not use.
+        A moved dock keeps its hidden/shown state."""
+        for dock in self.findChildren(QDockWidget):
+            try:
+                if dock.parent() is not self:
+                    continue
+                dock.setAllowedAreas(self._dock_allowed_areas(dock))
+                if dock.isFloating():
+                    continue
+                area = self.dockWidgetArea(dock)
+                if area == Qt.DockWidgetArea.NoDockWidgetArea \
+                        or area & self._dock_allowed_areas(dock):
+                    continue
+                hidden = dock.isHidden()
+                target = self._dock_area_for(dock, area)
+                if target == Qt.DockWidgetArea.BottomDockWidgetArea:
+                    self._add_dock_widget_raw(target, dock)
+                    tables = getattr(self, "_data_tables_dock", None)
+                    if tables is not None and dock is not tables:
+                        self.tabifyDockWidget(tables, dock)
+                else:
+                    self._place_side_dock(dock, target, raise_dock=False)
+                if hidden:
+                    dock.hide()
+            except RuntimeError:
+                continue
+
+    def addDockWidget(self, area, dock, *args) -> None:
+        """Add a dock, keeping each side a single full-height tab slot."""
+        if getattr(self, "_setup_docks_complete", False):
+            # Docks made later (Advisor, Tags) follow the edge rules too.
+            dock.setAllowedAreas(self._dock_allowed_areas(dock))
+            area = self._dock_area_for(dock, area)
+        if area not in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                        Qt.DockWidgetArea.RightDockWidgetArea):
+            self._add_dock_widget_raw(area, dock, *args)
+            return
+        if not getattr(self, "_setup_docks_complete", False):
+            self._add_dock_widget_raw(area, dock, *args)
+            return
+        self._place_side_dock(dock, area, raise_dock=not dock.isHidden())
+
+    def _place_side_dock(self, dock: QDockWidget, area, *,
+                         raise_dock: bool = True) -> None:
+        """Move/place *dock* in a side slot, tabified with its tab-mates."""
+        if area not in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                        Qt.DockWidgetArea.RightDockWidgetArea):
+            return
+        edge = self._edge_for_area(area)
+        if edge not in ("left", "right"):
+            return
+        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
+        memory = self._side_width_memory()
+        floor = self._side_dock_min_width()
+        self._remember_visible_side_widths()
+        try:
+            was_floating = dock.isFloating()
+            old_area = None if was_floating else self.dockWidgetArea(dock)
+        except RuntimeError:
+            return
+        old_edge = self._edge_for_area(old_area) if old_area is not None else None
+        if old_edge in ("left", "right") and old_edge != edge \
+                and not was_floating:
+            width = self._side_slot_width(old_edge) or dock.width()
+            if width > 0:
+                if entry is not None:
+                    entry.setdefault("edge_widths", {})[old_edge] = int(width)
+                memory[old_edge] = int(width)
+        target_docks = [d for d in self._child_docks(area)
+                        if d is not dock]
+        target_visible = []
+        for d in target_docks:
+            try:
+                if not d.isVisible():
+                    continue
+            except RuntimeError:
+                continue
+            d_entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(d)
+            if d_entry is not None and (d_entry.get("closed")
+                                        or d_entry.get("minimized")):
+                continue
+            target_visible.append(d)
+        target_occupied = bool(target_visible)
+        if was_floating:
+            try:
+                dock.setFloating(False)
+            except RuntimeError:
+                return
+        try:
+            if was_floating or old_area != area:
+                self._add_dock_widget_raw(area, dock)
+        except RuntimeError:
+            return
+        self._merge_side_tabs(area,
+                              focus_dock=dock if raise_dock else None)
+        self._sync_dock_edge_state(dock, area)
+        if old_edge != edge or was_floating:
+            if target_occupied:
+                # Joining an existing side slot keeps that slot's width;
+                # no resize (which could disturb the user's splitter).
+                desired = self._side_slot_width(edge) or None
+            else:
+                remembered = memory.get(edge)
+                per_dock = ((entry or {}).get("edge_widths") or {}).get(edge)
+                docked = (entry or {}).get("docked_width")
+                desired = (remembered or per_dock or docked
+                           or self.SIDE_DEFAULT_WIDTHS.get(edge, 320))
+                desired = max(int(desired), floor)
+                self._restore_side_width_later(dock, desired)
+            if entry is not None and desired is not None:
+                entry["docked_width"] = int(desired)
+                entry.setdefault("edge_widths", {})[edge] = int(desired)
+        if raise_dock:
+            try:
+                dock.raise_()
+            except RuntimeError:
+                pass
+
+    def _move_dock_to_edge(self, dock: QDockWidget, edge: str) -> None:
+        """Move a panel to a named edge (context/titlebar route)."""
+        if edge in ("left", "right"):
+            area = self._side_area_for(edge)
+            if area is None:
+                return
+            was_floating = False
+            try:
+                was_floating = dock.isFloating()
+            except RuntimeError:
+                return
+            if was_floating:
+                dock.setFloating(False)
+            else:
+                # A minimised panel moved as-is collapsed its new side to
+                # a title-bar strip and hid that side's other tabs.
+                self._unminimize_before_float(
+                    dock, (getattr(self, "_dock_chrome_entries", None)
+                           or {}).get(dock))
+            self._place_side_dock(dock, area)
+            try:
+                dock.show()
+                dock.raise_()
+            except RuntimeError:
+                pass
+        elif edge == "bottom" and self._dock_home(dock) == "bottom":
+            self._dock_to_area(
+                dock, Qt.DockWidgetArea.BottomDockWidgetArea)
+
+    def _dock_context_menu(self, dock: QDockWidget):
+        """Build the title-bar context menu with explicit edge moves."""
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        edge = self._current_dock_edge(dock)
+        floating = dock.isFloating()
+        targets: tuple[tuple[str, str], ...]
+        if self._dock_home(dock) == "bottom":
+            # A bottom panel docks only at the bottom.
+            targets = ((("Dock at Bottom", "bottom"),) if floating else ())
+        else:
+            targets = (("Move to Left Dock", "left"),
+                       ("Move to Right Dock", "right"))
+        for label, target in targets:
+            action = menu.addAction(label)
+            action.setEnabled(edge != target or floating)
+            action.triggered.connect(
+                lambda _checked=False, d=dock, e=target:
+                self._move_dock_to_edge(d, e))
+        if not floating and dock.features() \
+                & QDockWidget.DockWidgetFeature.DockWidgetFloatable:
+            action = menu.addAction("Float Window")
+            action.triggered.connect(
+                lambda _checked=False, d=dock: self._toggle_dock_floating(d))
+        menu.addSeparator()
+        action = menu.addAction("Reset Layout")
+        action.triggered.connect(lambda _checked=False: self.reset_layout())
+        return menu
+
+    def _show_dock_context_menu(self, dock: QDockWidget, global_pos) -> bool:
+        """Right-click on a dock title bar: explicit left/right/bottom moves."""
+        if dock is None:
+            return False
+        menu = self._dock_context_menu(dock)
+        if menu.isEmpty():
+            return False
+        menu.exec(global_pos)
+        return True
 
     def _setup_dock_toggle(self, action, dock, *, manage_enabled: bool = True,
                            on_show=None, on_hide=None):
@@ -181,6 +728,7 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                     chrome["set_minimized"](False)
                 if on_show is not None:
                     on_show()
+                self._ensure_dock_in_side_slot(dock)
                 dock.setVisible(True)
                 dock.raise_()
                 sync(True)
@@ -473,10 +1021,23 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
         super().showEvent(event)
         if not self._dock_startup_snapshot_done:
             self._dock_startup_snapshot_done = True
-            QTimer.singleShot(0, self._snapshot_startup_dock_sizes)
-            # The first layout pass places the dock tab bars; any it did
-            # not place are tabify leftovers.
-            QTimer.singleShot(0, self._hide_orphan_dock_tab_bars)
+
+            def _first_show_layout():
+                # Apply the horizontal-free policy after Qt's first layout
+                # pass: doing it before the window is shown changes the
+                # initial dock size hints and steals height from the bottom
+                # strip.  Construction already gave side docks the small floor.
+                if not getattr(self, "_side_docks_configured", False):
+                    self._side_docks_configured = True
+                    self._configure_side_dock_slots()
+                # Snapshot after the policy's layout pass so it is not
+                # mistaken for a user resizing a side dock.
+                QTimer.singleShot(0, self._snapshot_startup_dock_sizes)
+                # The first layout pass places the dock tab bars; any it did
+                # not place are tabify leftovers.
+                QTimer.singleShot(0, self._hide_orphan_dock_tab_bars)
+
+            QTimer.singleShot(0, _first_show_layout)
         # The startup clamp is queued when a model loads, which can be
         # BEFORE the window is shown. Qt's first post-show layout pass
         # then gives the tabified Results dock its sizeHint (a tall
@@ -550,24 +1111,31 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
             chrome = self._dock_chrome or {}
             if compact and not forced:
                 self._compact_minimized = set()
-                for title in ("Model Explorer", "Inspector"):
-                    c = chrome.get(title)
-                    if c is None:
-                        continue
+                entries = getattr(self, "_dock_chrome_entries", None) or {}
+                candidates = []
+                for title, c in chrome.items():
                     state = c["get"]()
                     dock = c.get("dock")
                     # A closed stub must stay closed (and keep its saved
                     # width), a dock the user already minimized is their
-                    # choice, and a floating window is not part of the
-                    # narrow main-window side layout.
+                    # choice, and a floating/bottom/hidden dock is not part
+                    # of the narrow main-window side layout.
                     if state["closed"] or state["minimized"]:
                         continue
                     if dock is not None:
                         try:
-                            if dock.isFloating():
+                            if (dock.isFloating() or dock.isHidden()):
+                                continue
+                            edge = self._current_dock_edge(
+                                dock, (entries.get(dock) or {}).get("edge"))
+                            if edge not in ("left", "right"):
                                 continue
                         except RuntimeError:
                             continue
+                    candidates.append((title, c))
+                for title, c in candidates:
+                    if c["get"]()["minimized"]:
+                        continue
                     c["set_minimized"](True)
                     self._compact_minimized.add(title)
                 self._compact_forced = True
@@ -813,7 +1381,39 @@ class DockLayoutMixin(DockFloatMixin, DockLayoutPersistenceMixin, _Base):
                 continue
             bar.setElideMode(_Qt.TextElideMode.ElideNone)
             bar.setExpanding(False)
+        self._hide_duplicate_dock_tab_bars(bars)
         self._hide_orphan_dock_tab_bars(bars)
+
+    def _hide_duplicate_dock_tab_bars(self, bars=None) -> None:
+        """Hide older QTabBars whose tab set is a subset of a merged group.
+
+        Repeated tabifyDockWidget calls after moving docks between sides
+        leave overlapping QTabBars at the same geometry; the bar that
+        matches the largest (current) tab group wins.
+        """
+        from PySide6.QtWidgets import QTabBar
+        try:
+            bars = [b for b in (bars if bars is not None
+                                else self.findChildren(QTabBar))
+                    if b.parent() is self and b.isVisible()]
+        except RuntimeError:
+            return
+        entries = []
+        for bar in bars:
+            titles = {bar.tabText(i) for i in range(bar.count())}
+            if titles:
+                entries.append((bar, titles))
+        for index, (bar, titles) in enumerate(entries):
+            for other_index, (_other, other_titles) in enumerate(entries):
+                if index == other_index:
+                    continue
+                if titles < other_titles or (
+                        titles == other_titles and other_index < index):
+                    try:
+                        bar.hide()
+                    except RuntimeError:
+                        pass
+                    break
 
     def _hide_orphan_dock_tab_bars(self, bars=None) -> None:
         """Hide dock tab bars QMainWindow left behind.

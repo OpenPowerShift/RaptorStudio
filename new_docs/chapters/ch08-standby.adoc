@@ -94,6 +94,8 @@ that stop when their line stops; the sets do not need them.
 . Select *File → Save As* and save a copy as `MyHospital1.rbds`. You
   change the copy.
 
+[[fig-hospital1-loaded]]
+.Hospital1: mains and two generators with automatic transfer
 image::hospital1-loaded.png["Hospital1: Mains, Gen_A and Gen_B in parallel into the node Source_Select, then the ATS block, then End"]
 
 The node *Source_Select* is the standby logic: it decides which source
@@ -103,6 +105,8 @@ can itself fail.
 . Select the node *Source_Select*.
 . In the *Inspector*, select the *Standby* tab.
 
+[[fig-hospital1-standby]]
+.Standby logic settings for Source_Select
 image::hospital1-standby.png["The Inspector for Source_Select, Standby tab: Engage standby logic for this node, Return alternates to standby once the primary is repaired and Try automatic switchover before manual are ticked; k* is 1; the switchover table gives Mains priority 10, Gen_A 20 and Gen_B 30, Auto Prob 1, 0.97 and 0.97, Auto Time 0, 0.002778 and 0.002778, Manual Time 0, 1 and 1"]
 
 * *Engage standby logic for this node*: the inputs are cold standby.
@@ -184,6 +188,8 @@ differ; these are from a one-core run:
 In the same *Final Results* text, find *State_Data* under
 *BLOCK_ANALYSIS*.
 
+[[fig-hospital1-states]]
+.Generator running and standby shares
 image::hospital1-states.png["The Final Results text at the block State_Data table: Gen_A Running 0.06 %, Standby 99.93 %; Gen_B Running 0.03 %, Standby 99.97 %; Mains Running 99.91 %; ATS Running 99.99 %"]
 
 Gen_A runs about 6 hours a year and Gen_B about 2. In 20 years a set
@@ -297,6 +303,8 @@ decision stays until the unit is switched in. With *Try automatic
 switchover before manual*, a set whose start will fail is skipped, and
 the other set takes the load.
 
+[[fig-hidden-start]]
+.Which generator carried each outage
 image::hidden-start.svg["Which generator carried each mains outage in one 20-year run of Hospital1. Gen_A carries every outage until year 4.3; then Gen_B carries every outage until year 8.6, while Gen_A's next start would fail; at year 8.6 Gen_B's start fails too and the bus is dark for 1 hour, after which Gen_A carries again. The bus is dark for over 10 seconds three times: 1 hour at years 8.6 and 14.1, and 9 minutes at year 17.8"]
 
 In this run, Gen_A's next start was set to fail at year 4.3. Gen_B

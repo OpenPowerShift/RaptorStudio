@@ -124,13 +124,25 @@ jobs:
       - name: Take the manual builder from ${{ github.ref_name }}
         if: github.event_name == 'workflow_dispatch'
         shell: bash
-        run: git checkout ${{ github.sha }} -- tools/build_manual_pdf.py manual
+        run: |
+          git checkout ${{ github.sha }} -- tools/build_manual_pdf.py manual \
+            docs-site/tools/render_formulas.js docs-site/package.json \
+            docs-site/package-lock.json
       - name: Install Ruby and Asciidoctor PDF
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ruby-full
           sudo gem install asciidoctor-pdf -v 2.3.28 --no-document \
             --bindir /usr/local/bin
+      - name: Install Node.js and MathJax for PDF formulas
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Install docs-site Node dependencies
+        working-directory: docs-site
+        run: npm ci --no-audit --no-fund
       - name: Read version
         id: ver
         shell: bash

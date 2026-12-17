@@ -16,12 +16,12 @@
       <translation>データ</translation>
     </message>
     <message>
-      <source>Simulate</source>
-      <translation>シミュレーション</translation>
-    </message>
-    <message>
       <source>Analyse</source>
       <translation>分析</translation>
+    </message>
+    <message>
+      <source>Simulate</source>
+      <translation>シミュレーション</translation>
     </message>
     <message>
       <source>Debug</source>
@@ -91,18 +91,6 @@
       <translation>ライブラリ</translation>
     </message>
     <message>
-      <source>Run</source>
-      <translation>実行</translation>
-    </message>
-    <message>
-      <source>Control</source>
-      <translation>制御</translation>
-    </message>
-    <message>
-      <source>Animation</source>
-      <translation>アニメーション</translation>
-    </message>
-    <message>
       <source>Exact</source>
       <translation>厳密</translation>
     </message>
@@ -123,8 +111,24 @@
       <translation>比較</translation>
     </message>
     <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Control</source>
+      <translation>制御</translation>
+    </message>
+    <message>
+      <source>Animation</source>
+      <translation>アニメーション</translation>
+    </message>
+    <message>
       <source>Step</source>
       <translation>ステップ</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
     </message>
     <message>
       <source>Step Settings</source>
@@ -846,16 +850,16 @@
       <translation>ステップ</translation>
     </message>
     <message>
-      <source>Advance the simulation ONE event (F6) — watch states change event-by-event</source>
-      <translation>シミュレーションを 1 イベント進めます (F6)。状態がイベントごとに変化する様子を確認できます</translation>
+      <source>Advance one scheduler entry (F6) — one batch of simultaneous events; watch states change</source>
+      <translation>スケジューラエントリを1つ進めます（F6）— 同時イベントのバッチです。状態の変化を確認できます</translation>
     </message>
     <message>
       <source>Continue</source>
       <translation>続行</translation>
     </message>
     <message>
-      <source>Continue at full speed until the block chosen in Pause when fails enters Repairing (or the run ends)</source>
-      <translation>「故障時に一時停止」で選択したブロックが Repairing に入るまで（または実行が終了するまで）フルスピードで続行します</translation>
+      <source>Continue at full speed until an enabled breakpoint fires (or the run ends)</source>
+      <translation>有効なブレークポイントが発生するまで（または実行終了まで）フルスピードで続行します</translation>
     </message>
     <message>
       <source>Next Time</source>
@@ -866,12 +870,28 @@
       <translation>次の異なるシミュレーション時刻まで進めます (Shift+F6)。現在の時刻のすべてのイベントを 1 回のクリックで処理します</translation>
     </message>
     <message>
+      <source>Continue Runs</source>
+      <translation>実行を続行</translation>
+    </message>
+    <message>
+      <source>Continue across this run and every later run until an enabled breakpoint fires (or the last run ends). Continue stops at the end of this run</source>
+      <translation>この実行とそれ以降のすべての実行で、有効なブレークポイントが発生する（または最後の実行が終わる）まで続行します。「続行」はこの実行の終わりで停止します</translation>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Pause a running Continue after the current event; Continue resumes from there (Esc)</source>
+      <translation>実行中の「続行」を現在のイベントの後で一時停止します。「続行」でそこから再開します（Esc）</translation>
+    </message>
+    <message>
       <source>Finish</source>
       <translation>完了</translation>
     </message>
     <message>
-      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Next Time only moves on to the next event time</source>
-      <translation>ステップ実行中の実行とバッチ内の残りの実行をフルスピードで完了し、通常の実行後と同じように結果を表示します (F8)。「次の時刻」は次のイベント時刻に進むだけです</translation>
+      <source>Finish the stepped run and every remaining run of the batch at full speed, then show the results as after a normal run (F8). Breakpoints and logpoints are off from here on: nothing stops the runs again</source>
+      <translation>ステップ実行とバッチの残りのすべての実行を全速で完了し、通常の実行後と同様に結果を表示します（F8）。ここからはブレークポイントとログポイントはオフです。実行が再び止まることはありません</translation>
     </message>
     <message>
       <source>Run to time…</source>
@@ -886,8 +906,8 @@
       <translation>終了</translation>
     </message>
     <message>
-      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5)</source>
-      <translation>早期終了：現在のシミュレーション時刻でステップ実行を終了します。部分的な結果は保持されます (Shift+F5)</translation>
+      <source>Early Terminate: finalize the stepped run at the CURRENT sim time — partial results are kept (Shift+F5). During Continue it pauses first; during Finish it keeps the runs already done</source>
+      <translation>早期終了: 現在のシミュレーション時刻でステップ実行を確定します — 途中の結果は保持されます（Shift+F5）。「続行」中は先に一時停止し、「完了」中は既に終わった実行を保持します</translation>
     </message>
     <message>
       <source>Restart</source>
@@ -986,10 +1006,6 @@
       <translation>選択した階層をスタンドアロンモデルとして保存し（入力は常に利用可能）、単独で実行できるように開きます。階層の境界を越えるものと、各越え方の扱いを表示します。</translation>
     </message>
     <message>
-      <source>Pause</source>
-      <translation>一時停止</translation>
-    </message>
-    <message>
       <source>Pause or resume the run (F9; Esc also pauses, Esc again stops)</source>
       <translation>実行を一時停止または再開します (F9。Esc でも一時停止し、もう一度 Esc で停止)</translation>
     </message>
@@ -1002,8 +1018,8 @@
       <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
-      <source>Jump</source>
-      <translation>ジャンプ</translation>
+      <source>Skip to Next Run</source>
+      <translation>次の実行へスキップ</translation>
     </message>
     <message>
       <source>While stepping: let this run finish and stop at the next run's first change. In a background batch: abandon the current run and start the next one</source>
@@ -1062,16 +1078,16 @@
       <translation>故障させる</translation>
     </message>
     <message>
-      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Opens Failure Effects View if it is not open.</source>
-      <translation>ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障させる」をクリックしてから対象をクリックします。故障影響ビューが開いていない場合は開きます。</translation>
+      <source>Fail a block (or an event) NOW. Select one first, or click Fail then click it. Available in Failure Effects View.</source>
+      <translation>ブロック（またはイベント）を今すぐ故障させます。先に選択するか、「故障」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
     <message>
       <source>Repair</source>
       <translation>修復</translation>
     </message>
     <message>
-      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it.</source>
-      <translation>故障したブロック（またはイベント）を今すぐ Running に戻します。先に選択するか、「修復」をクリックしてから対象をクリックします。</translation>
+      <source>Put a failed block (or event) back to Running NOW. Select one first, or click Repair then click it. Available in Failure Effects View.</source>
+      <translation>故障したブロック（またはイベント）を今すぐ実行中に戻します。先に選択するか、「修理」をクリックしてから対象をクリックします。故障影響ビューで使用できます。</translation>
     </message>
     <message>
       <source>Prev Phase</source>
@@ -1310,8 +1326,8 @@
       <translation>環境設定…</translation>
     </message>
     <message>
-      <source>Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options</source>
-      <translation>環境設定：新しいモデルの既定値、作業習慣、このモデルの表示単位、詳細および開発者オプション</translation>
+      <source>Preferences: defaults for new models, working habits, advanced and developer options</source>
+      <translation>環境設定：新しいモデルの既定値、作業習慣、詳細および開発者オプション</translation>
     </message>
     <message>
       <source>Explorer</source>
@@ -1344,6 +1360,14 @@
     <message>
       <source>Show the Run panel — trials, termination, analyses and recording for the next run</source>
       <translation>実行パネルを表示します。次の実行の試行、終了条件、分析、記録を設定します</translation>
+    </message>
+    <message>
+      <source>Breakpoints…</source>
+      <translation>ブレークポイント…</translation>
+    </message>
+    <message>
+      <source>Open the Breakpoints dock: multiple conditions, enabled/disabled state and the set saved with this model</source>
+      <translation>ブレークポイントドックを開きます。複数条件、有効/無効状態、このモデルと共に保存されるセットを管理します</translation>
     </message>
     <message>
       <source>Live Log</source>
@@ -1519,6 +1543,54 @@
     <message>
       <source>no findings</source>
       <translation>指摘なし</translation>
+    </message>
+    <message>
+      <source>Continue with limits</source>
+      <translation>制限付きで続行</translation>
+    </message>
+    <message>
+      <source>Stop after scheduler entries</source>
+      <translation>指定したスケジューラエントリ数で停止</translation>
+    </message>
+    <message>
+      <source>One scheduler entry is one event processed by the simulation</source>
+      <translation>スケジューラエントリ1つはシミュレーションが処理するイベント1つです</translation>
+    </message>
+    <message>
+      <source>Stop at time</source>
+      <translation>指定時刻で停止</translation>
+    </message>
+    <message>
+      <source>The advance stops at the first breakpoint or limit, or at the chosen run boundary. A time limit stops at the first scheduler entry at or past the target, so the actual stop time can be later than the target. Time limits apply per run and reset at a run boundary.</source>
+      <translation>進行は最初のブレークポイントまたは制限、または選択した実行境界で停止します。時間制限はターゲット以上になる最初のスケジューラエントリで停止するため、実際の停止時刻はターゲットより遅くなることがあります。時間制限は実行ごとに適用され、実行境界でリセットされます。</translation>
+    </message>
+    <message>
+      <source>Run boundary:</source>
+      <translation>実行境界:</translation>
+    </message>
+    <message>
+      <source>Stop at the end of the current run</source>
+      <translation>現在の実行の終了時に停止</translation>
+    </message>
+    <message>
+      <source>Continue into the next run, then stop at its end</source>
+      <translation>次の実行へ続行し、その終了時に停止</translation>
+    </message>
+    <message>
+      <source>A time limit applies to this run only</source>
+      <translation>時間制限はこの実行のみに適用されます</translation>
+    </message>
+    <message>
+      <source>This is the last configured run; there is no next run</source>
+      <translation>これが設定された最後の実行です。次の実行はありません</translation>
+    </message>
+    <message>
+      <source>Crosses one run boundary: time limits restart in the next run and the advance stops at its end unless a breakpoint or limit stops earlier</source>
+      <translation>実行境界を 1 つ越えます: 時間制限は次の実行でリセットされ、ブレークポイントまたは制限で先に停止しない限りその実行の終わりで停止します</translation>
+    </message>
+    <message>
+      <source>⚠ Stop time is after the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>⚠ 停止時刻が実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
     </message>
     <message>
       <source>Why?</source>
@@ -2201,6 +2273,18 @@
       <translation>一覧にないファイルを開きます (Ctrl+O)</translation>
     </message>
     <message>
+      <source>Name</source>
+      <translation>名前</translation>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation>フォルダ</translation>
+    </message>
+    <message>
+      <source>Modified</source>
+      <translation>更新日時</translation>
+    </message>
+    <message>
       <source>Recent files</source>
       <translation>最近のファイル</translation>
     </message>
@@ -2397,6 +2481,1294 @@
       <translation>比較できません：モデル間で容量分析の設定が異なります。</translation>
     </message>
     <message>
+      <source>Optional; empty shows the condition</source>
+      <translation>省略可。空の場合は条件を表示</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前：</translation>
+    </message>
+    <message>
+      <source>Enabled</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>Simple</source>
+      <translation>シンプル</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>詳細</translation>
+    </message>
+    <message>
+      <source>Build the condition from lists: pick an element and a state</source>
+      <translation>リストから条件を作成します。要素と状態を選んでください</translation>
+    </message>
+    <message>
+      <source>Type the condition as an expression, for example system.color == "Red"</source>
+      <translation>条件を式として入力します。例: system.color == "Red"</translation>
+    </message>
+    <message>
+      <source>Evaluate now</source>
+      <translation>今すぐ評価</translation>
+    </message>
+    <message>
+      <source>Preview this condition at the current paused position</source>
+      <translation>現在の一時停止位置でこの条件をプレビュー</translation>
+    </message>
+    <message>
+      <source>Open Expression help (F1 does the same)</source>
+      <translation>式ヘルプを開く（F1 でも同じ）</translation>
+    </message>
+    <message>
+      <source>Pause the run</source>
+      <translation>実行を一時停止</translation>
+    </message>
+    <message>
+      <source>Write a log message</source>
+      <translation>ログメッセージを書き込む</translation>
+    </message>
+    <message>
+      <source>Write a message and pause</source>
+      <translation>メッセージを書いて一時停止</translation>
+    </message>
+    <message>
+      <source>Stop the simulation when the condition is met</source>
+      <translation>条件が満たされたらシミュレーションを停止します</translation>
+    </message>
+    <message>
+      <source>Do not stop: write a line to the Live Log and carry on (a logpoint)</source>
+      <translation>停止せずにライブログへ 1 行書き込んで続行します（ログポイント）</translation>
+    </message>
+    <message>
+      <source>Write a line to the Live Log, then stop the simulation</source>
+      <translation>ライブログに 1 行書き込んでから、シミュレーションを停止します</translation>
+    </message>
+    <message>
+      <source>Message:</source>
+      <translation>メッセージ:</translation>
+    </message>
+    <message>
+      <source>Pump_A entered {block("Pump_A").state} at t={time}</source>
+      <translation>Pump_A が t={time} に {block("Pump_A").state} に入りました</translation>
+    </message>
+    <message>
+      <source>Log message</source>
+      <translation>ログメッセージ</translation>
+    </message>
+    <message>
+      <source>Text in { } is worked out when the message is written: any value an expression can give, e.g. {time}, {run}, {block("Pump_A").state}, {system.color} or {capacity.lost}. Left empty, the grey example is used; Tab puts it in the box to edit</source>
+      <translation>{ } 内のテキストはメッセージを書き込む時点で計算されます。式で得られる任意の値を使えます。例: {time}、{run}、{block("Pump_A").state}、{system.color}、{capacity.lost}。空のままなら灰色の例が使われます。Tab で例をボックスに入れて編集できます</translation>
+    </message>
+    <message>
+      <source>Insert a value into the message: time, run, an element's state, the system colour, the phase, capacity …</source>
+      <translation>メッセージに値を挿入します: 時刻、実行、要素の状態、システムの色、フェーズ、容量 …</translation>
+    </message>
+    <message>
+      <source>Log message validation</source>
+      <translation>ログメッセージの検証</translation>
+    </message>
+    <message>
+      <source>When it becomes true (rising edge)</source>
+      <translation>真になったとき（立ち上がりエッジ）</translation>
+    </message>
+    <message>
+      <source>Every entry while it stays true</source>
+      <translation>真の間の各エントリ</translation>
+    </message>
+    <message>
+      <source>Breakpoint trigger</source>
+      <translation>ブレークポイントトリガー</translation>
+    </message>
+    <message>
+      <source>When it becomes true: act once each time the condition changes from false to true.
+Every entry while it stays true: act again at every step for as long as it is true.</source>
+      <translation>真になったとき: 条件が偽から真に変わるたびに 1 回動作します。
+真の間は毎エントリ: 真である間、ステップごとに再度動作します。</translation>
+    </message>
+    <message>
+      <source>All runs</source>
+      <translation>すべての実行</translation>
+    </message>
+    <message>
+      <source>Only run…</source>
+      <translation>実行のみ…</translation>
+    </message>
+    <message>
+      <source>From run…</source>
+      <translation>実行…から</translation>
+    </message>
+    <message>
+      <source>Up to run…</source>
+      <translation>実行…まで</translation>
+    </message>
+    <message>
+      <source>Runs … to …</source>
+      <translation>実行 … ～ …</translation>
+    </message>
+    <message>
+      <source>Breakpoint run scope</source>
+      <translation>ブレークポイント実行範囲</translation>
+    </message>
+    <message>
+      <source>Which simulation runs (trials) this condition is checked in</source>
+      <translation>この条件を確認するシミュレーション実行（試行）</translation>
+    </message>
+    <message>
+      <source>Run scope from</source>
+      <translation>実行範囲の開始</translation>
+    </message>
+    <message>
+      <source>Run scope to</source>
+      <translation>実行範囲の終了</translation>
+    </message>
+    <message>
+      <source>Skip the first N matches; later matches are still eligible</source>
+      <translation>最初の N 回の一致をスキップ。その後の一致は対象のままです</translation>
+    </message>
+    <message>
+      <source>Ignore first matches</source>
+      <translation>最初の一致を無視</translation>
+    </message>
+    <message>
+      <source>Then act on every</source>
+      <translation>その後は次の間隔で実行</translation>
+    </message>
+    <message>
+      <source>After the ignored matches, act only on every Nth match</source>
+      <translation>無視した一致の後は、N 回ごとの一致でのみ動作します</translation>
+    </message>
+    <message>
+      <source>Every Nth match</source>
+      <translation>N 回目の一致ごと</translation>
+    </message>
+    <message>
+      <source>match after that (1 = every match)</source>
+      <translation>回目の一致（1 = 毎回の一致）</translation>
+    </message>
+    <message>
+      <source>After every scheduler entry</source>
+      <translation>スケジューラの各エントリ後</translation>
+    </message>
+    <message>
+      <source>End of each time instant</source>
+      <translation>各時刻点の終わり</translation>
+    </message>
+    <message>
+      <source>Breakpoint check timing</source>
+      <translation>ブレークポイントのチェックタイミング</translation>
+    </message>
+    <message>
+      <source>After every scheduler entry: check after each batch of events.
+End of each time instant: wait until everything that happens at the same simulated time has finished.</source>
+      <translation>スケジューラの各エントリ後: イベントのまとまりごとに確認します。
+各時刻の終わり: 同じシミュレーション時刻に起こることがすべて終わるまで待ちます。</translation>
+    </message>
+    <message>
+      <source>Condition preset</source>
+      <translation>条件プリセット</translation>
+    </message>
+    <message>
+      <source>Preset:</source>
+      <translation>プリセット:</translation>
+    </message>
+    <message>
+      <source>Choose an element…</source>
+      <translation>要素を選択…</translation>
+    </message>
+    <message>
+      <source>Use several…</source>
+      <translation>複数を使用…</translation>
+    </message>
+    <message>
+      <source>Element:</source>
+      <translation>要素:</translation>
+    </message>
+    <message>
+      <source>Selected:</source>
+      <translation>選択:</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>条件:</translation>
+    </message>
+    <message>
+      <source>States:</source>
+      <translation>状態：</translation>
+    </message>
+    <message>
+      <source>System colour</source>
+      <translation>システム色</translation>
+    </message>
+    <message>
+      <source>System is:</source>
+      <translation>システム状態:</translation>
+    </message>
+    <message>
+      <source>Time target</source>
+      <translation>時間ターゲット</translation>
+    </message>
+    <message>
+      <source>Time reaches:</source>
+      <translation>時間到達:</translation>
+    </message>
+    <message>
+      <source>Run number</source>
+      <translation>実行番号</translation>
+    </message>
+    <message>
+      <source>Run starts:</source>
+      <translation>実行開始:</translation>
+    </message>
+    <message>
+      <source>Resource pool</source>
+      <translation>リソースプール</translation>
+    </message>
+    <message>
+      <source>Resource:</source>
+      <translation>リソース:</translation>
+    </message>
+    <message>
+      <source>Spare pool</source>
+      <translation>予備品プール</translation>
+    </message>
+    <message>
+      <source>Stock</source>
+      <translation>在庫</translation>
+    </message>
+    <message>
+      <source>On order</source>
+      <translation>発注中</translation>
+    </message>
+    <message>
+      <source>Spare pool:</source>
+      <translation>予備プール:</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>フェーズ</translation>
+    </message>
+    <message>
+      <source>Current phase is:</source>
+      <translation>現在のフェーズ:</translation>
+    </message>
+    <message>
+      <source>Hierarchy</source>
+      <translation>階層</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed count:</source>
+      <translation>階層故障数:</translation>
+    </message>
+    <message>
+      <source>Hierarchy active state:</source>
+      <translation>階層のアクティブ状態:</translation>
+    </message>
+    <message>
+      <source>Capacity:</source>
+      <translation>容量:</translation>
+    </message>
+    <message>
+      <source>Insert reference…</source>
+      <translation>参照を挿入…</translation>
+    </message>
+    <message>
+      <source>Pick a block, node, event, hierarchy, link, resource, spare pool or phase</source>
+      <translation>ブロック、ノード、イベント、階層、リンク、リソース、スペアプール、またはフェーズを選択</translation>
+    </message>
+    <message>
+      <source>Builder</source>
+      <translation>ビルダー</translation>
+    </message>
+    <message>
+      <source>? Options</source>
+      <translation>? オプション</translation>
+    </message>
+    <message>
+      <source>Show choices at the caret (also press ? in the editor)</source>
+      <translation>カーソル位置の候補を表示（エディターで ? を押すのと同じ）</translation>
+    </message>
+    <message>
+      <source>Expression help</source>
+      <translation>式のヘルプ</translation>
+    </message>
+    <message>
+      <source>Cursor line and column</source>
+      <translation>カーソルの行と列</translation>
+    </message>
+    <message>
+      <source>Expression validation</source>
+      <translation>式の検証</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Edit breakpoint</source>
+      <translation>ブレークポイントを編集</translation>
+    </message>
+    <message>
+      <source>New breakpoint</source>
+      <translation>新規ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Condition:</source>
+      <translation>条件:</translation>
+    </message>
+    <message>
+      <source>When matched:</source>
+      <translation>一致時:</translation>
+    </message>
+    <message>
+      <source>Insert value</source>
+      <translation>値を挿入</translation>
+    </message>
+    <message>
+      <source>Trigger:</source>
+      <translation>トリガー:</translation>
+    </message>
+    <message>
+      <source>Runs:</source>
+      <translation>実行:</translation>
+    </message>
+    <message>
+      <source>Hit policy:</source>
+      <translation>ヒットポリシー:</translation>
+    </message>
+    <message>
+      <source>Check timing:</source>
+      <translation>チェックタイミング:</translation>
+    </message>
+    <message>
+      <source>Breakpoint element</source>
+      <translation>ブレークポイント要素</translation>
+    </message>
+    <message>
+      <source>Element to watch</source>
+      <translation>監視する要素</translation>
+    </message>
+    <message>
+      <source>Breakpoint condition mode</source>
+      <translation>ブレークポイント条件モード</translation>
+    </message>
+    <message>
+      <source>Condition to watch</source>
+      <translation>監視する条件</translation>
+    </message>
+    <message>
+      <source>Select one or more states to watch</source>
+      <translation>監視する状態を1つ以上選択してください</translation>
+    </message>
+    <message>
+      <source>time units</source>
+      <translation>時間単位</translation>
+    </message>
+    <message>
+      <source>Resource field</source>
+      <translation>リソースフィールド</translation>
+    </message>
+    <message>
+      <source>Resource comparison</source>
+      <translation>リソース比較</translation>
+    </message>
+    <message>
+      <source>Resource value</source>
+      <translation>リソース値</translation>
+    </message>
+    <message>
+      <source>Spare pool field</source>
+      <translation>予備品プールフィールド</translation>
+    </message>
+    <message>
+      <source>Spare pool comparison</source>
+      <translation>予備品プール比較</translation>
+    </message>
+    <message>
+      <source>Spare pool value</source>
+      <translation>予備品プール値</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed comparison</source>
+      <translation>階層故障数の比較</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed count</source>
+      <translation>階層故障数</translation>
+    </message>
+    <message>
+      <source>Hierarchy active state</source>
+      <translation>階層のアクティブ状態</translation>
+    </message>
+    <message>
+      <source>is</source>
+      <translation>である</translation>
+    </message>
+    <message>
+      <source>Capacity metric</source>
+      <translation>容量指標</translation>
+    </message>
+    <message>
+      <source>Capacity comparison</source>
+      <translation>容量比較</translation>
+    </message>
+    <message>
+      <source>Capacity value</source>
+      <translation>容量値</translation>
+    </message>
+    <message>
+      <source>Matched at t={time} in run {run}</source>
+      <translation>実行 {run} の t={time} で一致</translation>
+    </message>
+    <message>
+      <source>References:</source>
+      <translation>参照:</translation>
+    </message>
+    <message>
+      <source>Expression validation error</source>
+      <translation>式の検証エラー</translation>
+    </message>
+    <message>
+      <source>Selected targets</source>
+      <translation>選択したターゲット</translation>
+    </message>
+    <message>
+      <source>Elements in this group breakpoint</source>
+      <translation>このグループブレークポイントの要素</translation>
+    </message>
+    <message>
+      <source>Targets come from the canvas selection; cancel and select again to change them</source>
+      <translation>ターゲットはキャンバスの選択から取得されます。変更するにはキャンセルして再選択してください</translation>
+    </message>
+    <message>
+      <source>Element to add</source>
+      <translation>追加する要素</translation>
+    </message>
+    <message>
+      <source>Start or pause a stepped run to evaluate this condition</source>
+      <translation>この条件を評価するにはステップ実行を開始または一時停止してください</translation>
+    </message>
+    <message>
+      <source>Select one or more states; fires when the condition becomes true, not while it stays true.</source>
+      <translation>1つ以上の状態を選択してください。条件が真になったときに発生し、真のままの間は繰り返しません。</translation>
+    </message>
+    <message>
+      <source>Logs</source>
+      <translation>記録</translation>
+    </message>
+    <message>
+      <source>Block</source>
+      <translation>ブロック</translation>
+    </message>
+    <message>
+      <source>Node</source>
+      <translation>ノード</translation>
+    </message>
+    <message>
+      <source>Event</source>
+      <translation>イベント</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>リンク</translation>
+    </message>
+    <message>
+      <source>Resource</source>
+      <translation>リソース</translation>
+    </message>
+    <message>
+      <source>Choose a reference:</source>
+      <translation>参照を選択:</translation>
+    </message>
+    <message>
+      <source>Event count</source>
+      <translation>イベント数</translation>
+    </message>
+    <message>
+      <source>Element condition</source>
+      <translation>要素条件</translation>
+    </message>
+    <message>
+      <source>System colour becomes</source>
+      <translation>システム色が次の値になる</translation>
+    </message>
+    <message>
+      <source>Time reaches</source>
+      <translation>時間が次の値に達する</translation>
+    </message>
+    <message>
+      <source>Run starts</source>
+      <translation>実行が開始する</translation>
+    </message>
+    <message>
+      <source>Resource condition</source>
+      <translation>リソース条件</translation>
+    </message>
+    <message>
+      <source>Spare pool condition</source>
+      <translation>スペアプール条件</translation>
+    </message>
+    <message>
+      <source>Phase becomes</source>
+      <translation>フェーズが次の値になる</translation>
+    </message>
+    <message>
+      <source>Hierarchy failed blocks reaches</source>
+      <translation>階層の故障ブロック数が次の値に達する</translation>
+    </message>
+    <message>
+      <source>Hierarchy active state becomes</source>
+      <translation>階層のアクティブ状態が次の値になる</translation>
+    </message>
+    <message>
+      <source>Capacity lost above</source>
+      <translation>容量損失が次の値を超える</translation>
+    </message>
+    <message>
+      <source>Capacity Analysis is off — enable it in Project Settings</source>
+      <translation>容量分析がオフです — プロジェクト設定で有効にしてください</translation>
+    </message>
+    <message>
+      <source>Choose a block, node, event, hierarchy, link, resource, spare pool or phase to insert at the caret:</source>
+      <translation>カーソル位置に挿入するブロック、ノード、イベント、階層、リンク、リソース、スペアプール、またはフェーズを選択:</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds have no common state; use “any selected element changes”.</source>
+      <translation>要素の種類が混在しているため共通の状態はありません。「選択した要素のいずれかが変化」を使用してください。</translation>
+    </message>
+    <message>
+      <source>Includes the startup transitions at t = 0; use Ignore first to skip them.</source>
+      <translation>t = 0 の起動時の遷移も含みます。スキップするには「最初の N 回を無視」を使用してください。</translation>
+    </message>
+    <message>
+      <source>False — {where}</source>
+      <translation>偽 — {where}</translation>
+    </message>
+    <message>
+      <source>Repair states are hidden because a selected block has no repair distribution; Failed still catches Done when the block stops working. </source>
+      <translation>選択したブロックに修理分布がないため修理状態は非表示です。「故障」はブロックが動作を停止したときの「完了」を引き続き捕捉します。</translation>
+    </message>
+    <message>
+      <source>Maintenance states are hidden because a selected block does not use PM. </source>
+      <translation>選択したブロックが予防保全を使用しないため、保全状態は非表示です。</translation>
+    </message>
+    <message>
+      <source>Logs and pauses</source>
+      <translation>ログを書いて一時停止</translation>
+    </message>
+    <message>
+      <source>Pauses</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>{verb} on every entry while this stays true.</source>
+      <translation>真の間はすべてのエントリで{verb}します。</translation>
+    </message>
+    <message>
+      <source>{verb} on every match.</source>
+      <translation>一致するたびに{verb}します。</translation>
+    </message>
+    <message>
+      <source>Preset validation error</source>
+      <translation>プリセットの検証エラー</translation>
+    </message>
+    <message>
+      <source>Phase name</source>
+      <translation>フェーズ名</translation>
+    </message>
+    <message>
+      <source>Capacity: flow lost</source>
+      <translation>容量: 損失流量</translation>
+    </message>
+    <message>
+      <source>Capacity: flow</source>
+      <translation>容量: 流量</translation>
+    </message>
+    <message>
+      <source>Capacity: capacity</source>
+      <translation>容量: 容量</translation>
+    </message>
+    <message>
+      <source>This model has no phases</source>
+      <translation>このモデルにはフェーズがありません</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用</translation>
+    </message>
+    <message>
+      <source>A multi-element breakpoint uses “any selected element enters a state”</source>
+      <translation>複数要素のブレークポイントでは「選択した要素のいずれかが状態に入る」を使用します</translation>
+    </message>
+    <message>
+      <source>Mixed element kinds can only use “any selected element changes”</source>
+      <translation>要素の種類が混在する場合は「選択した要素のいずれかが変化」のみ使用できます</translation>
+    </message>
+    <message>
+      <source>Choose an element first.</source>
+      <translation>先に要素を選択してください。</translation>
+    </message>
+    <message>
+      <source>Shortcut for Failed, in repair and Repair hold, and for Done when the block had no repair or spare left. Done at the normal end of the run does not count.</source>
+      <translation>「故障・修理中」と「修理待ち」、および修理や予備品が残っていないときの「完了」のショートカットです。実行の通常終了時の「完了」は含みません。</translation>
+    </message>
+    <message>
+      <source>True — {where}. The transition happened at this entry.</source>
+      <translation>真 — {where}。この遷移はこのエントリで起きました。</translation>
+    </message>
+    <message>
+      <source>True — {where}. With this trigger, Continue stops at the next entry while it stays true.</source>
+      <translation>真 — {where}。このトリガーでは、真である間は「続行」が次のエントリで停止します。</translation>
+    </message>
+    <message>
+      <source>True — {where}. Already true here; Continue stops the next time it becomes true.</source>
+      <translation>真 — {where}。ここではすでに真です。「続行」は次に真になったときに停止します。</translation>
+    </message>
+    <message>
+      <source>False — {where}. No matching transition at this entry.</source>
+      <translation>偽 — {where}。このエントリに一致する遷移はありません。</translation>
+    </message>
+    <message>
+      <source>Select one or more states; {verb} on every entry while the condition stays true.</source>
+      <translation>状態を1つ以上選択してください。条件が真の間はすべてのエントリで{verb}します。</translation>
+    </message>
+    <message>
+      <source>This model runs {n} trial(s)</source>
+      <translation>このモデルは {n} 回試行します</translation>
+    </message>
+    <message>
+      <source>Switch to Simple</source>
+      <translation>シンプルに切り替え</translation>
+    </message>
+    <message>
+      <source>Switching to Simple will replace the current expression with the one generated from the Simple fields. Continue?</source>
+      <translation>シンプルに切り替えると、現在の式がシンプル項目から生成された式に置き換わります。続行しますか？</translation>
+    </message>
+    <message>
+      <source>False — {where}. The debugger records changes only for elements a breakpoint or watch uses, so it cannot tell whether {names} changed at this entry.</source>
+      <translation>偽 — {where}。デバッガーはブレークポイントやウォッチが使う要素の変化だけを記録するため、{names} がこのエントリで変わったかどうか判断できません。</translation>
+    </message>
+    <message>
+      <source>logs</source>
+      <translation>記録</translation>
+    </message>
+    <message>
+      <source>pauses</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Breakpoint</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Logpoint</source>
+      <translation>ログポイント</translation>
+    </message>
+    <message>
+      <source>Simple mode cannot represent this hand-written expression, so it stays in Advanced. It is still valid: OK saves it. Clear it to start a simple condition.</source>
+      <translation>シンプルモードではこの手書きの式を表せないため、詳細モードのままにします。式は有効です。OK で保存されます。シンプルな条件を始めるには消去してください。</translation>
+    </message>
+    <message>
+      <source>{verb} on entry {target}, then every entry while this stays true.</source>
+      <translation>エントリ {target} で{verb}し、その後は真の間すべてのエントリで{verb}します。</translation>
+    </message>
+    <message>
+      <source>{verb} on match {target}, then every match.</source>
+      <translation>一致 {target} で{verb}し、その後は一致するたびに{verb}します。</translation>
+    </message>
+    <message>
+      <source>{verb} on every {step} entries starting at entry {first} after skipping {n} while this stays true.</source>
+      <translation>{n} 個のエントリをスキップし、エントリ {first} から {step} エントリごとに{verb}します（真の間）。</translation>
+    </message>
+    <message>
+      <source>{verb} on every {step} matches starting at match {first} after skipping {n}.</source>
+      <translation>{n} 回の一致をスキップし、一致 {first} から {step} 回ごとに{verb}します。</translation>
+    </message>
+    <message>
+      <source>{name} state</source>
+      <translation>{name} の状態</translation>
+    </message>
+    <message>
+      <source>all selected elements are in a state</source>
+      <translation>選択したすべての要素が状態にある</translation>
+    </message>
+    <message>
+      <source>one element enters a state</source>
+      <translation>1つの要素が状態に入る</translation>
+    </message>
+    <message>
+      <source>any selected element changes</source>
+      <translation>選択した要素のいずれかが変化</translation>
+    </message>
+    <message>
+      <source>any selected element enters a state</source>
+      <translation>選択した要素のいずれかが状態に入る</translation>
+    </message>
+    <message>
+      <source>any selected element is in a state</source>
+      <translation>選択した要素のいずれかが状態にある</translation>
+    </message>
+    <message>
+      <source>No element</source>
+      <translation>要素なし</translation>
+    </message>
+    <message>
+      <source>No condition</source>
+      <translation>条件なし</translation>
+    </message>
+    <message>
+      <source>{names} changes state</source>
+      <translation>{names} が変化</translation>
+    </message>
+    <message>
+      <source>{name} is {state}</source>
+      <translation>{name} は {state} にあります</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>稼働中</translation>
+    </message>
+    <message>
+      <source>Standby</source>
+      <translation>待機</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>アイドル</translation>
+    </message>
+    <message>
+      <source>Failed, in repair</source>
+      <translation>故障、修復中</translation>
+    </message>
+    <message>
+      <source>Failed (any failure)</source>
+      <translation>故障（あらゆる故障）</translation>
+    </message>
+    <message>
+      <source>Repair hold</source>
+      <translation>修復待ち</translation>
+    </message>
+    <message>
+      <source>Maintenance</source>
+      <translation>予防保全</translation>
+    </message>
+    <message>
+      <source>Maintenance hold</source>
+      <translation>PM 待ち</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>完了</translation>
+    </message>
+    <message>
+      <source>any of {states}</source>
+      <translation>{states} のいずれか</translation>
+    </message>
+    <message>
+      <source>{names} enters {state}</source>
+      <translation>{names} が {state} に入る</translation>
+    </message>
+    <message>
+      <source>Any of {names} enters {state}</source>
+      <translation>{names} のいずれかが {state} に入る</translation>
+    </message>
+    <message>
+      <source>Any of {names} is in {state}</source>
+      <translation>{names} のいずれかが {state} にあります</translation>
+    </message>
+    <message>
+      <source>All of {names} are in {state}</source>
+      <translation>{names} のすべてが {state} にあります</translation>
+    </message>
+    <message>
+      <source>Any of {names} changes state</source>
+      <translation>{names} のいずれかが変化</translation>
+    </message>
+    <message>
+      <source>{name} changed from {before} to {after}</source>
+      <translation>{name} が {before} から {after} に変化しました</translation>
+    </message>
+    <message>
+      <source>Good</source>
+      <translation>正常</translation>
+    </message>
+    <message>
+      <source>Bad</source>
+      <translation>不良</translation>
+    </message>
+    <message>
+      <source>Degraded</source>
+      <translation>劣化</translation>
+    </message>
+    <message>
+      <source>Armed</source>
+      <translation>待機</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>成功</translation>
+    </message>
+    <message>
+      <source>Failure</source>
+      <translation>故障</translation>
+    </message>
+    <message>
+      <source>Link up</source>
+      <translation>リンク正常</translation>
+    </message>
+    <message>
+      <source>Link down</source>
+      <translation>リンク異常</translation>
+    </message>
+    <message>
+      <source>Breakpoints</source>
+      <translation>ブレークポイント</translation>
+    </message>
+    <message>
+      <source>Breakpoint rules need attention</source>
+      <translation>ブレークポイント規則の確認が必要です</translation>
+    </message>
+    <message>
+      <source>Breakpoint…</source>
+      <translation>ブレークポイント…</translation>
+    </message>
+    <message>
+      <source>Pause when this changes…</source>
+      <translation>これが変わったら一時停止…</translation>
+    </message>
+    <message>
+      <source>Remove all on this element…</source>
+      <translation>この要素のすべてを削除…</translation>
+    </message>
+    <message>
+      <source>Import breakpoints</source>
+      <translation>ブレークポイントをインポート</translation>
+    </message>
+    <message>
+      <source>Debug rules JSON (*.json)</source>
+      <translation>デバッグ規則 JSON (*.json)</translation>
+    </message>
+    <message>
+      <source>Any of {names} changes</source>
+      <translation>{names} のいずれかが変化</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress</source>
+      <translation>実行中はブレークポイントはロックされています</translation>
+    </message>
+    <message>
+      <source>Breakpoint cannot be edited</source>
+      <translation>ブレークポイントを編集できません</translation>
+    </message>
+    <message>
+      <source>Delete all breakpoints</source>
+      <translation>すべてのブレークポイントを削除</translation>
+    </message>
+    <message>
+      <source>Create at least one breakpoint before grouping them</source>
+      <translation>グループ化する前にブレークポイントを少なくとも 1 つ作成してください</translation>
+    </message>
+    <message>
+      <source>Remove group</source>
+      <translation>グループを削除</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>編集…</translation>
+    </message>
+    <message>
+      <source>Remove…</source>
+      <translation>削除…</translation>
+    </message>
+    <message>
+      <source>Remove breakpoints</source>
+      <translation>ブレークポイントを削除</translation>
+    </message>
+    <message>
+      <source>Export breakpoints</source>
+      <translation>ブレークポイントをエクスポート</translation>
+    </message>
+    <message>
+      <source>Import failed</source>
+      <translation>インポートに失敗しました</translation>
+    </message>
+    <message>
+      <source>This file is not a Raptor Studio debug-rules export (missing the breakpoints list). Nothing was changed.</source>
+      <translation>このファイルは Raptor Studio のデバッグ規則エクスポートではありません（ブレークポイント一覧がありません）。何も変更されていません。</translation>
+    </message>
+    <message>
+      <source>{name} changes</source>
+      <translation>{name} が変化</translation>
+    </message>
+    <message>
+      <source>This condition has no canvas elements to show</source>
+      <translation>この条件にはキャンバスに表示できる要素がありません</translation>
+    </message>
+    <message>
+      <source>t = {time:.3f}, run {run} of {runs}, entry {entry}</source>
+      <translation>t = {time:.3f}、実行 {run}/{runs}、エントリ {entry}</translation>
+    </message>
+    <message>
+      <source>The chosen hierarchy no longer exists; stop scope is all levels</source>
+      <translation>選択した階層は存在しません。停止範囲はすべてのレベルです</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint(s) are invalid and will be skipped</source>
+      <translation>{count} 個のブレークポイントは無効なためスキップされます</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint state(s) cannot occur: {detail}</source>
+      <translation>{count} 個のブレークポイント状態は発生しません：{detail}</translation>
+    </message>
+    <message>
+      <source>missing or replaced element: {names}</source>
+      <translation>欠落または置き換えられた要素：{names}</translation>
+    </message>
+    <message>
+      <source>The saved stop scope no longer exists; using all levels</source>
+      <translation>保存された停止範囲は存在しません。すべてのレベルを使用します</translation>
+    </message>
+    <message>
+      <source>The breakpoint change applies when the run pauses</source>
+      <translation>ブレークポイントの変更は実行が一時停止したときに適用されます</translation>
+    </message>
+    <message>
+      <source>Breakpoint added: {name}</source>
+      <translation>ブレークポイントを追加しました：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint updated: {name}</source>
+      <translation>ブレークポイントを更新しました：{name}</translation>
+    </message>
+    <message>
+      <source>Breakpoint deleted: {name} — Undo (Ctrl+Z) brings it back</source>
+      <translation>ブレークポイントを削除しました: {name} — 元に戻す（Ctrl+Z）で復元できます</translation>
+    </message>
+    <message>
+      <source>Deleted all breakpoints ({count})</source>
+      <translation>すべてのブレークポイントを削除しました（{count}）</translation>
+    </message>
+    <message>
+      <source>Exported {count} breakpoint(s) to {path}</source>
+      <translation>{count} 件のブレークポイントを {path} にエクスポートしました</translation>
+    </message>
+    <message>
+      <source>Imported {count} breakpoint(s){invalid}</source>
+      <translation>{count} 件のブレークポイントをインポートしました{invalid}</translation>
+    </message>
+    <message>
+      <source>Breakpoint rules need attention before the {action}</source>
+      <translation>{action}の前にブレークポイント規則の確認が必要です</translation>
+    </message>
+    <message>
+      <source>Delete all {count} breakpoint(s)? You can undo this with Undo.</source>
+      <translation>すべての {count} 件のブレークポイントを削除しますか？「元に戻す」で元に戻せます。</translation>
+    </message>
+    <message>
+      <source>Remove the group “{name}”? Its member breakpoints become standalone again.</source>
+      <translation>グループ“{name}”を削除しますか？メンバーのブレークポイントは単独に戻ります。</translation>
+    </message>
+    <message>
+      <source>Remove {count} breakpoint(s) that reference {name}? You can undo this with Undo.</source>
+      <translation>{name} を参照する {count} 件のブレークポイントを削除しますか？「元に戻す」で元に戻せます。</translation>
+    </message>
+    <message>
+      <source>Shown on canvas: {name}</source>
+      <translation>キャンバスに表示: {name}</translation>
+    </message>
+    <message>
+      <source>{name} is not a canvas element</source>
+      <translation>{name} はキャンバス要素ではありません</translation>
+    </message>
+    <message>
+      <source>Could not show {name} on the canvas</source>
+      <translation>{name} をキャンバスに表示できませんでした</translation>
+    </message>
+    <message>
+      <source> ({count} invalid)</source>
+      <translation> ({count} invalid)</translation>
+    </message>
+    <message>
+      <source>More breakpoint actions</source>
+      <translation>その他のブレークポイント操作</translation>
+    </message>
+    <message>
+      <source>New group…</source>
+      <translation>新しいグループ…</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>複製</translation>
+    </message>
+    <message>
+      <source>Export breakpoints…</source>
+      <translation>ブレークポイントをエクスポート…</translation>
+    </message>
+    <message>
+      <source>Import breakpoints…</source>
+      <translation>ブレークポイントをインポート…</translation>
+    </message>
+    <message>
+      <source>Show canvas chips</source>
+      <translation>キャンバスチップを表示</translation>
+    </message>
+    <message>
+      <source>Breakpoints active</source>
+      <translation>ブレークポイント有効</translation>
+    </message>
+    <message>
+      <source>Turn every breakpoint on or off without losing individual choices. Disabled breakpoints stay saved in the model.</source>
+      <translation>個別の選択を失わずにすべてのブレークポイントをオン/オフします。無効なブレークポイントもモデルに保存されます。</translation>
+    </message>
+    <message>
+      <source>Scope:</source>
+      <translation>スコープ:</translation>
+    </message>
+    <message>
+      <source>Only breakpoints whose elements are inside this scope can pause. The simulation still processes every event. Conditions with only global fields (time, run, system, resources, spare pools, phases, capacity) are not filtered.</source>
+      <translation>この範囲内の要素を持つブレークポイントのみ一時停止できます。シミュレーションはすべてのイベントを処理します。グローバルフィールド（時間、実行、システム、リソース、予備品プール、フェーズ、容量）のみの条件は絞り込まれません。</translation>
+    </message>
+    <message>
+      <source>Breakpoint stop scope</source>
+      <translation>ブレークポイント停止範囲</translation>
+    </message>
+    <message>
+      <source>All levels</source>
+      <translation>すべての階層</translation>
+    </message>
+    <message>
+      <source>Current hierarchy</source>
+      <translation>現在の階層</translation>
+    </message>
+    <message>
+      <source>Subtree…</source>
+      <translation>サブツリー…</translation>
+    </message>
+    <message>
+      <source>Depth ≤</source>
+      <translation>深さ ≤</translation>
+    </message>
+    <message>
+      <source>In:</source>
+      <translation>対象:</translation>
+    </message>
+    <message>
+      <source>Scope hierarchy</source>
+      <translation>範囲の階層</translation>
+    </message>
+    <message>
+      <source>Hierarchy whose subtree is in scope</source>
+      <translation>サブツリーが範囲内の階層</translation>
+    </message>
+    <message>
+      <source>Levels:</source>
+      <translation>レベル:</translation>
+    </message>
+    <message>
+      <source>Scope depth</source>
+      <translation>範囲の深さ</translation>
+    </message>
+    <message>
+      <source>Home canvas = level 1; elements inside a hierarchy add one level</source>
+      <translation>ホームキャンバス = レベル 1、階層内の要素で 1 レベル追加</translation>
+    </message>
+    <message>
+      <source>Continue, Step, Next Time, Multi and Run to time stop at any enabled breakpoint. Add another breakpoint for another condition.</source>
+      <translation>続行、ステップ、次の時刻、複数ステップ、指定時刻まで実行は、有効なブレークポイントで停止します。別の条件には別のブレークポイントを追加してください。</translation>
+    </message>
+    <message>
+      <source>Paused/Matched</source>
+      <translation>停止/一致</translation>
+    </message>
+    <message>
+      <source>No breakpoints. Select elements on the canvas and choose Breakpoint… from the right-click menu, or create one here.</source>
+      <translation>ブレークポイントがありません。キャンバスで要素を選択し、右クリックメニューから「ブレークポイント…」を選ぶか、ここで作成してください。</translation>
+    </message>
+    <message>
+      <source>Drop to create a breakpoint from the selected elements (Ctrl+Shift drag)</source>
+      <translation>ドロップして選択要素からブレークポイントを作成（Ctrl+Shift ドラッグ）</translation>
+    </message>
+    <message>
+      <source>Values update when the simulation pauses. Invalid expressions show their reason.</source>
+      <translation>値はシミュレーションが一時停止したときに更新されます。無効な式は理由を表示します。</translation>
+    </message>
+    <message>
+      <source>Watch expression</source>
+      <translation>ウォッチ式</translation>
+    </message>
+    <message>
+      <source>Value</source>
+      <translation>値</translation>
+    </message>
+    <message>
+      <source>Watch expressions</source>
+      <translation>監視式</translation>
+    </message>
+    <message>
+      <source>e.g. time or block("&lt;name&gt;").state</source>
+      <translation>例: time または block("&lt;name&gt;").state</translation>
+    </message>
+    <message>
+      <source>New watch expression</source>
+      <translation>新しい監視式</translation>
+    </message>
+    <message>
+      <source>Make breakpoint…</source>
+      <translation>ブレークポイントを作成…</translation>
+    </message>
+    <message>
+      <source>Watch</source>
+      <translation>ウォッチ</translation>
+    </message>
+    <message>
+      <source>e.g. capacity.lost or block("&lt;name&gt;").state</source>
+      <translation>例: capacity.lost または block("&lt;name&gt;").state</translation>
+    </message>
+    <message>
+      <source>New…</source>
+      <translation>新規…</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Delete All</source>
+      <translation>すべて削除</translation>
+    </message>
+    <message>
+      <source>Show the selected breakpoint's element on the canvas</source>
+      <translation>選択したブレークポイントの要素をキャンバスに表示</translation>
+    </message>
+    <message>
+      <source>Create a breakpoint from the current canvas selection</source>
+      <translation>現在のキャンバス選択からブレークポイントを作成</translation>
+    </message>
+    <message>
+      <source>Change the selected breakpoint</source>
+      <translation>選択したブレークポイントを変更</translation>
+    </message>
+    <message>
+      <source>Remove the selected breakpoint (asks first; undoable)</source>
+      <translation>選択したブレークポイントを削除（確認あり・元に戻せます）</translation>
+    </message>
+    <message>
+      <source>Remove all breakpoints (asks first; undoable)</source>
+      <translation>すべてのブレークポイントを削除（確認あり・元に戻せます）</translation>
+    </message>
+    <message>
+      <source>Matched: how often the condition was met in this stepped session.
+Paused: how many of those stopped the run (Hit policy can skip some).
+A logpoint shows Logged/Matched.</source>
+      <translation>一致: このステップ実行セッションで条件が満たされた回数。
+一時停止: そのうち実行を停止した回数（ヒットポリシーで一部を飛ばせます）。
+ログポイントは 記録/一致 を表示します。</translation>
+    </message>
+    <message>
+      <source>A value to show at each pause: Ctrl+Space for suggestions, Enter adds it</source>
+      <translation>一時停止ごとに表示する値: Ctrl+Space で候補、Enter で追加</translation>
+    </message>
+    <message>
+      <source>Write the watch expression in the full editor: several lines, Format, Wrap and the expression help</source>
+      <translation>ウォッチ式をフルエディターで書きます: 複数行、整形、折り返し、式のヘルプ</translation>
+    </message>
+    <message>
+      <source>Enter an expression above, then select Add (for example time or block("Pump_A").state).</source>
+      <translation>上に式を入力して追加を選択してください（例: time または block("Pump_A").state）。</translation>
+    </message>
+    <message>
+      <source>Add to Watch</source>
+      <translation>ウォッチに追加</translation>
+    </message>
+    <message>
+      <source>Unavailable while a run is in progress</source>
+      <translation>実行中は使用できません</translation>
+    </message>
+    <message>
+      <source>Turn this breakpoint on or off</source>
+      <translation>このブレークポイントを有効/無効にします</translation>
+    </message>
+    <message>
+      <source>Paused: how often this breakpoint stopped an advance. Logged: how often a logpoint wrote a message. Matched: how often its condition became true, including ignored matches.</source>
+      <translation>停止: このブレークポイントが進行を停止した回数。記録: ログポイントがメッセージを書き込んだ回数。一致: 無視された一致を含め条件が真になった回数。</translation>
+    </message>
+    <message>
+      <source>A watch expression cannot be empty.</source>
+      <translation>ウォッチ式は空にできません。</translation>
+    </message>
+    <message>
+      <source>That expression is already in the watch list.</source>
+      <translation>その式はすでにウォッチリストにあります。</translation>
+    </message>
+    <message>
+      <source>while true</source>
+      <translation>真の間</translation>
+    </message>
+    <message>
+      <source>end of instant</source>
+      <translation>時刻の終わり</translation>
+    </message>
+    <message>
+      <source>Breakpoints are locked while a run is in progress.</source>
+      <translation>実行中はブレークポイントはロックされています。</translation>
+    </message>
+    <message>
+      <source>Breakpoints cannot be added while a run is in progress.</source>
+      <translation>実行中はブレークポイントを追加できません。</translation>
+    </message>
+    <message>
+      <source>Open a hierarchy on the canvas to use Current hierarchy</source>
+      <translation>現在の階層を使うにはキャンバスで階層を開いてください</translation>
+    </message>
+    <message>
+      <source>Group</source>
+      <translation>グループ</translation>
+    </message>
+    <message>
+      <source>enabled</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>disabled</source>
+      <translation>無効</translation>
+    </message>
+    <message>
+      <source>skip first {count}</source>
+      <translation>最初の {count} 回を無視</translation>
+    </message>
+    <message>
+      <source>every {count}</source>
+      <translation>{count} 回ごと</translation>
+    </message>
+    <message>
+      <source>run {run} only</source>
+      <translation>実行 {run} のみ</translation>
+    </message>
+    <message>
+      <source>runs {a}–{b}</source>
+      <translation>実行 {a}–{b}</translation>
+    </message>
+    <message>
+      <source>logpoint</source>
+      <translation>ログポイント</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {logged} logged, {matched} matched</source>
+      <translation>{name}。{state}；記録 {logged} 回、一致 {matched} 回</translation>
+    </message>
+    <message>
+      <source>{name}. {state}; {paused} paused, {matched} matched</source>
+      <translation>{name}。{state}。一時停止 {paused} 回、一致 {matched} 回</translation>
+    </message>
+    <message>
+      <source>This condition could not be evaluated, so it cannot stop the run:</source>
+      <translation>この条件は評価できないため、実行を停止できません:</translation>
+    </message>
+    <message>
+      <source>Outside scope</source>
+      <translation>スコープ外</translation>
+    </message>
+    <message>
       <source>Charts in this group</source>
       <translation>このグループのグラフ</translation>
     </message>
@@ -2435,14 +3807,6 @@
     <message>
       <source>Save CSV…</source>
       <translation>CSV を保存…</translation>
-    </message>
-    <message>
-      <source>Name</source>
-      <translation>名前</translation>
-    </message>
-    <message>
-      <source>Value</source>
-      <translation>値</translation>
     </message>
     <message>
       <source>Share</source>
@@ -2687,10 +4051,6 @@
     <message>
       <source>Every recorded row, in Raptor's rpt_*_plot file layout</source>
       <translation>記録されたすべての行を、Raptor の rpt_*_plot ファイルレイアウトで保存します。</translation>
-    </message>
-    <message>
-      <source>All levels</source>
-      <translation>すべての階層</translation>
     </message>
     <message>
       <source>This chart fills in as the batch finishes.</source>
@@ -3009,10 +4369,6 @@
       <translation>プール名</translation>
     </message>
     <message>
-      <source>Resource</source>
-      <translation>リソース</translation>
-    </message>
-    <message>
       <source>New Spares</source>
       <translation>新規予備品</translation>
     </message>
@@ -3233,24 +4589,12 @@
       <translation>テキスト注釈 — ダブルクリックで編集、コーナーをドラッグしてサイズ変更します</translation>
     </message>
     <message>
-      <source>Linked — this event follows its master's state in Failure Effects View (white diamond).</source>
-      <translation>リンク済み — このイベントは故障影響ビューでマスターの状態に従います（白いひし形）。</translation>
-    </message>
-    <message>
-      <source>Cut — this event's paths are cut in Failure Effects View (black diamond).</source>
-      <translation>カット済み — このイベントのパスは故障影響ビューでカットされます（黒いひし形）。</translation>
+      <source>units: %1</source>
+      <translation>単位：%1</translation>
     </message>
     <message>
       <source>New hierarchy…</source>
       <translation>新しい階層…</translation>
-    </message>
-    <message>
-      <source>Linked — this block follows its master's state in Failure Effects View (white square).</source>
-      <translation>リンク済み — このブロックは故障影響ビューでマスターの状態に従います（白い四角）。</translation>
-    </message>
-    <message>
-      <source>Cut — this block's paths are cut in Failure Effects View (black square).</source>
-      <translation>カット済み — このブロックのパスは故障影響ビューでカットされます（黒い四角）。</translation>
     </message>
     <message>
       <source>Drag to route this link</source>
@@ -3259,10 +4603,6 @@
     <message>
       <source>Cut</source>
       <translation>切り取り</translation>
-    </message>
-    <message>
-      <source>Duplicate</source>
-      <translation>複製</translation>
     </message>
     <message>
       <source>Duplicate in Parallel…</source>
@@ -3709,30 +5049,6 @@
       <translation>動作</translation>
     </message>
     <message>
-      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
-      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
-    </message>
-    <message>
-      <source>Display unit:</source>
-      <translation>表示単位：</translation>
-    </message>
-    <message>
-      <source>Pick a symbol or code, or type your own</source>
-      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
-    </message>
-    <message>
-      <source>Currency:</source>
-      <translation>通貨：</translation>
-    </message>
-    <message>
-      <source>These settings are saved in the MODEL FILE (.rbds), not in application settings — they travel with the model and are per-model.</source>
-      <translation>これらの設定はアプリケーション設定ではなく、モデルファイル（.rbds）に保存されます — 設定はモデルとともに移動し、モデルごとに保持されます。</translation>
-    </message>
-    <message>
-      <source>This model</source>
-      <translation>このモデル</translation>
-    </message>
-    <message>
       <source>Time unit a newly created model starts in</source>
       <translation>新しく作成したモデルが最初に使用する時間単位</translation>
     </message>
@@ -3741,8 +5057,8 @@
       <translation>新しいモデルの時間単位：</translation>
     </message>
     <message>
-      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use This model ▸ display unit, or the model's own Project Settings, for those.</source>
-      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、「このモデル」▸ 表示単位、またはモデル自体のプロジェクト設定を使用してください。</translation>
+      <source>The native time unit a NEW model starts with. Changing this never alters an existing model — use Project Settings ▸ display unit, or the model's own Project Settings, for those.</source>
+      <translation>新しいモデルが最初に使用する元の時間単位です。これを変更しても既存のモデルは変わりません — 既存のモデルには、プロジェクト設定 ▸ 表示単位を使用してください。</translation>
     </message>
     <message>
       <source>Which starting point a new model's experiment is seeded from</source>
@@ -3813,10 +5129,6 @@
       <translation>弱点がオンのとき、ブロック、ノード、イベント、階層の下に表示される小数点以下の桁数です。既定は 3 桁です。</translation>
     </message>
     <message>
-      <source>Advanced</source>
-      <translation>詳細</translation>
-    </message>
-    <message>
       <source>Developer options: extras that are off by default. They change which files are written or what a report contains, never the simulation itself.</source>
       <translation>開発者オプション：既定ではオフの追加機能です。書き出されるファイルやレポートの内容は変わりますが、シミュレーション自体は変わりません。</translation>
     </message>
@@ -3871,6 +5183,30 @@
     <message>
       <source>Time units:</source>
       <translation>時間単位：</translation>
+    </message>
+    <message>
+      <source>Display unit</source>
+      <translation>表示単位</translation>
+    </message>
+    <message>
+      <source>Pick a unit to convert to, or type any unit name to relabel without converting</source>
+      <translation>変換先の単位を選択するか、任意の単位名を入力して変換せずにラベルを変更します</translation>
+    </message>
+    <message>
+      <source>Display unit:</source>
+      <translation>表示単位：</translation>
+    </message>
+    <message>
+      <source>Currency</source>
+      <translation>通貨</translation>
+    </message>
+    <message>
+      <source>Pick a symbol or code, or type your own</source>
+      <translation>記号またはコードを選択するか、独自のものを入力します</translation>
+    </message>
+    <message>
+      <source>Currency:</source>
+      <translation>通貨：</translation>
     </message>
     <message>
       <source>System comment</source>
@@ -4025,10 +5361,6 @@
       <translation>チェックを付けたフィールドのみが、選択したすべての要素で変更されます（フィールドを編集するとチェックが付きます）。このセッション内で元に戻せます。</translation>
     </message>
     <message>
-      <source>Apply</source>
-      <translation>適用</translation>
-    </message>
-    <message>
       <source>Export Library</source>
       <translation>ライブラリをエクスポート</translation>
     </message>
@@ -4145,10 +5477,6 @@
       <translation>環境設定を保存しました</translation>
     </message>
     <message>
-      <source>units: %1</source>
-      <translation>単位：%1</translation>
-    </message>
-    <message>
       <source>Differences</source>
       <translation>差分</translation>
     </message>
@@ -4175,6 +5503,18 @@
     <message>
       <source>Also show layout and computed values (positions, link counts)</source>
       <translation>レイアウトと計算値（位置、リンク数）も表示する</translation>
+    </message>
+    <message>
+      <source>Field</source>
+      <translation>フィールド</translation>
+    </message>
+    <message>
+      <source>Other</source>
+      <translation>その他</translation>
+    </message>
+    <message>
+      <source>This model</source>
+      <translation>このモデル</translation>
     </message>
     <message>
       <source>Compare again (after more edits)</source>
@@ -4229,16 +5569,20 @@
       <translation>結果を最大化</translation>
     </message>
     <message>
-      <source>Float</source>
-      <translation>フロート</translation>
-    </message>
-    <message>
       <source>Results</source>
       <translation>結果</translation>
     </message>
     <message>
       <source>Redock</source>
       <translation>再ドック</translation>
+    </message>
+    <message>
+      <source>Reset Layout</source>
+      <translation>レイアウトをリセット</translation>
+    </message>
+    <message>
+      <source>Float Window</source>
+      <translation>ウィンドウをフロート</translation>
     </message>
     <message>
       <source>Layout reset</source>
@@ -4493,6 +5837,270 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>ワークブックのエクスポートに失敗しました</translation>
     </message>
     <message>
+      <source>AND</source>
+      <translation>かつ</translation>
+    </message>
+    <message>
+      <source>OR</source>
+      <translation>または</translation>
+    </message>
+    <message>
+      <source>Open Expression help (F1)</source>
+      <translation>式ヘルプを開く（F1）</translation>
+    </message>
+    <message>
+      <source>Builder subject</source>
+      <translation>ビルダー対象</translation>
+    </message>
+    <message>
+      <source>Builder target</source>
+      <translation>ビルダーターゲット</translation>
+    </message>
+    <message>
+      <source>Builder property</source>
+      <translation>ビルダープロパティ</translation>
+    </message>
+    <message>
+      <source>Builder comparison</source>
+      <translation>ビルダー比較</translation>
+    </message>
+    <message>
+      <source>Builder state or option value</source>
+      <translation>ビルダー状態またはオプション値</translation>
+    </message>
+    <message>
+      <source>Builder numeric value</source>
+      <translation>ビルダー数値</translation>
+    </message>
+    <message>
+      <source>Builder text value</source>
+      <translation>ビルダーテキスト値</translation>
+    </message>
+    <message>
+      <source>Join with existing expression</source>
+      <translation>既存の式と結合</translation>
+    </message>
+    <message>
+      <source>Insert field</source>
+      <translation>フィールドを挿入</translation>
+    </message>
+    <message>
+      <source>Insert condition</source>
+      <translation>条件を挿入</translation>
+    </message>
+    <message>
+      <source>Open a model to use the Builder.</source>
+      <translation>ビルダーを使うにはモデルを開いてください。</translation>
+    </message>
+    <message>
+      <source>Field:</source>
+      <translation>フィールド:</translation>
+    </message>
+    <message>
+      <source>Compare:</source>
+      <translation>比較:</translation>
+    </message>
+    <message>
+      <source>Join:</source>
+      <translation>結合:</translation>
+    </message>
+    <message>
+      <source>time</source>
+      <translation>時間</translation>
+    </message>
+    <message>
+      <source>Capacity Analysis is off — enable it in Project Settings to build capacity conditions.</source>
+      <translation>容量解析がオフです — 容量条件を作成するにはプロジェクト設定で有効にしてください。</translation>
+    </message>
+    <message>
+      <source>No values are available for this field.</source>
+      <translation>このフィールドに利用できる値がありません。</translation>
+    </message>
+    <message>
+      <source>Choose a field and target to build a condition.</source>
+      <translation>条件を作成するにはフィールドと対象を選択してください。</translation>
+    </message>
+    <message>
+      <source>State</source>
+      <translation>状態</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>状態</translation>
+    </message>
+    <message>
+      <source>Active phase</source>
+      <translation>アクティブフェーズ</translation>
+    </message>
+    <message>
+      <source>Path</source>
+      <translation>パス</translation>
+    </message>
+    <message>
+      <source>Flow</source>
+      <translation>フロー</translation>
+    </message>
+    <message>
+      <source>Failed count</source>
+      <translation>故障数</translation>
+    </message>
+    <message>
+      <source>Available</source>
+      <translation>利用可能</translation>
+    </message>
+    <message>
+      <source>In use</source>
+      <translation>使用中</translation>
+    </message>
+    <message>
+      <source>Waiting</source>
+      <translation>待機中</translation>
+    </message>
+    <message>
+      <source>Emergency orders</source>
+      <translation>緊急発注</translation>
+    </message>
+    <message>
+      <source>This model has no selectable {kind}.</source>
+      <translation>このモデルには選択可能な{kind}がありません。</translation>
+    </message>
+    <message>
+      <source>block</source>
+      <translation>ブロック</translation>
+    </message>
+    <message>
+      <source>node</source>
+      <translation>ノード</translation>
+    </message>
+    <message>
+      <source>event</source>
+      <translation>イベント</translation>
+    </message>
+    <message>
+      <source>hierarchy</source>
+      <translation>階層</translation>
+    </message>
+    <message>
+      <source>link</source>
+      <translation>リンク</translation>
+    </message>
+    <message>
+      <source>resource pool</source>
+      <translation>リソースプール</translation>
+    </message>
+    <message>
+      <source>spare pool</source>
+      <translation>スペアプール</translation>
+    </message>
+    <message>
+      <source>phase</source>
+      <translation>フェーズ</translation>
+    </message>
+    <message>
+      <source>F1 Expression help  ·  Esc closes</source>
+      <translation>F1 式ヘルプ  ·  Esc 閉じる</translation>
+    </message>
+    <message>
+      <source>e.g. entered(block("Pump_A"), Repairing) — press ? for options, Ctrl+Space for suggestions</source>
+      <translation>例: entered(block("Pump_A"), Repairing) — ? でオプション、Ctrl+Space で候補</translation>
+    </message>
+    <message>
+      <source>Breakpoint expression</source>
+      <translation>ブレークポイント式</translation>
+    </message>
+    <message>
+      <source>Expression editor. Press ? for available fields, Ctrl+Space for suggestions, F1 for expression help.</source>
+      <translation>式エディター。? で利用可能なフィールド、Ctrl+Space で候補、F1 で式ヘルプを表示します。</translation>
+    </message>
+    <message>
+      <source>Expression status</source>
+      <translation>式の状態</translation>
+    </message>
+    <message>
+      <source>Press ↓, then type to filter</source>
+      <translation>↓ を押してから入力して絞り込み</translation>
+    </message>
+    <message>
+      <source>Filter completions</source>
+      <translation>候補を絞り込む</translation>
+    </message>
+    <message>
+      <source>Type to filter</source>
+      <translation>入力して絞り込み</translation>
+    </message>
+    <message>
+      <source>Wrap</source>
+      <translation>折り返し</translation>
+    </message>
+    <message>
+      <source>Wrap long lines at the editor's edge</source>
+      <translation>長い行をエディターの端で折り返します</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>形式</translation>
+    </message>
+    <message>
+      <source>Lay the expression out to read: one condition per line, nested groups indented (Ctrl+Shift+F)</source>
+      <translation>式を読みやすく整えます: 1 行に 1 条件、入れ子のグループはインデント（Ctrl+Shift+F）</translation>
+    </message>
+    <message>
+      <source>Valid</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>… and {count} more (underlined)</source>
+      <translation>… ほか {count} 件（下線あり）</translation>
+    </message>
+    <message>
+      <source>1 problem — hover the underline</source>
+      <translation>1 件の問題 — 下線にポインターを合わせてください</translation>
+    </message>
+    <message>
+      <source>Format needs the expression to parse first — {error}</source>
+      <translation>整形するには、まず式が解析できる必要があります — {error}</translation>
+    </message>
+    <message>
+      <source>No match — Backspace to widen</source>
+      <translation>一致なし — Backspace で条件を広げます</translation>
+    </message>
+    <message>
+      <source>{count} problems — hover the underlines</source>
+      <translation>{count} 件の問題 — 下線にポインターを合わせてください</translation>
+    </message>
+    <message>
+      <source>link {n} of {count} from {a} to {b}</source>
+      <translation>{a} から {b} へのリンク {n}/{count}</translation>
+    </message>
+    <message>
+      <source>has outgoing links</source>
+      <translation>出力リンクあり</translation>
+    </message>
+    <message>
+      <source>linked from the first element</source>
+      <translation>最初の要素からリンク</translation>
+    </message>
+    <message>
+      <source>Find a function, field, state or example…</source>
+      <translation>関数、フィールド、状態、例を検索…</translation>
+    </message>
+    <message>
+      <source>Search expression help</source>
+      <translation>式ヘルプを検索</translation>
+    </message>
+    <message>
+      <source>Expression help content</source>
+      <translation>式ヘルプの内容</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>検索:</translation>
+    </message>
+    <message>
+      <source>No matches for “{text}”.</source>
+      <translation>“{text}”に一致する項目はありません。</translation>
+    </message>
+    <message>
       <source>Link not opened</source>
       <translation>リンクを開けませんでした</translation>
     </message>
@@ -4585,10 +6193,6 @@ Keeping the edit means discarding them; they would no longer match the model.</s
       <translation>カテゴリ</translation>
     </message>
     <message>
-      <source>State</source>
-      <translation>状態</translation>
-    </message>
-    <message>
       <source>Detail</source>
       <translation>詳細</translation>
     </message>
@@ -4671,6 +6275,18 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Save Model As</source>
       <translation>モデルを名前を付けて保存</translation>
+    </message>
+    <message>
+      <source>{n} breakpoint(s)</source>
+      <translation>ブレークポイント {n} 件</translation>
+    </message>
+    <message>
+      <source>{n} breakpoint group(s)</source>
+      <translation>ブレークポイントグループ {n} 件</translation>
+    </message>
+    <message>
+      <source>{n} watch expression(s)</source>
+      <translation>ウォッチ式 {n} 件</translation>
     </message>
     <message>
       <source>All RAPTOR models (*.rbds *.rbdz *.rbd);;RAPTOR Studio Models (*.rbds);;RAPTOR Studio Models and Results (*.rbdz);;Classic RAPTOR (*.rbd)</source>
@@ -4759,6 +6375,10 @@ Keeping the edit means discarding them; they would no longer match the model.</s
     <message>
       <source>Part Library not supported in the .rbd format</source>
       <translation>.rbd 形式は部品ライブラリに対応していません</translation>
+    </message>
+    <message>
+      <source>Breakpoints not supported in the .rbd format</source>
+      <translation>ブレークポイントは .rbd 形式ではサポートされません</translation>
     </message>
     <message>
       <source>Formulas not supported in the .rbd format</source>
@@ -4865,6 +6485,10 @@ Element values stay as they are, but linked elements stop following their part t
       <translation>ライブラリなしで .rbd を保存</translation>
     </message>
     <message>
+      <source>The debugger settings ({items}) cannot be stored in the .rbd format and will be DROPPED; reopening this .rbd file will show none of them. Save as .rbds to keep them.</source>
+      <translation>デバッガー設定（{items}）は .rbd 形式に保存できず、破棄されます。この .rbd ファイルを開き直しても表示されません。保持するには .rbds として保存してください。</translation>
+    </message>
+    <message>
       <source>Restored {which}</source>
       <translation>{which} を復元しました</translation>
     </message>
@@ -4963,6 +6587,98 @@ Element values stay as they are, but linked elements stop following their part t
     <message>
       <source>Zoom set to %1%</source>
       <translation>ズームを %1% に設定しました</translation>
+    </message>
+    <message>
+      <source>Group name</source>
+      <translation>グループ名</translation>
+    </message>
+    <message>
+      <source>Optional; e.g. Power fault while pumping</source>
+      <translation>任意。例: ポンプ送水中の電源故障</translation>
+    </message>
+    <message>
+      <source>Group match</source>
+      <translation>グループ一致</translation>
+    </message>
+    <message>
+      <source>All conditions are true (AND)</source>
+      <translation>すべての条件が真（AND）</translation>
+    </message>
+    <message>
+      <source>Any condition is true (OR)</source>
+      <translation>いずれかの条件が真（OR）</translation>
+    </message>
+    <message>
+      <source>Match:</source>
+      <translation>一致:</translation>
+    </message>
+    <message>
+      <source>Group trigger</source>
+      <translation>グループトリガー</translation>
+    </message>
+    <message>
+      <source>Group check timing</source>
+      <translation>グループのチェックタイミング</translation>
+    </message>
+    <message>
+      <source>Group ignore first matches</source>
+      <translation>グループの最初の一致を無視</translation>
+    </message>
+    <message>
+      <source>Ignore first:</source>
+      <translation>最初の N 回を無視:</translation>
+    </message>
+    <message>
+      <source>Group every Nth match</source>
+      <translation>グループの N 回目の一致ごと</translation>
+    </message>
+    <message>
+      <source>Act on every Nth match:</source>
+      <translation>N 回目の一致ごとに実行:</translation>
+    </message>
+    <message>
+      <source>Group run scope</source>
+      <translation>グループ実行範囲</translation>
+    </message>
+    <message>
+      <source>Group run scope from</source>
+      <translation>グループ実行範囲の開始</translation>
+    </message>
+    <message>
+      <source>Group run scope to</source>
+      <translation>グループ実行範囲の終了</translation>
+    </message>
+    <message>
+      <source>Grouped breakpoints become condition-only: the group owns when it pauses. Members do not pause on their own.</source>
+      <translation>グループ化されたブレークポイントは条件のみになります。グループが停止タイミングを所有し、メンバーは単独では停止しません。</translation>
+    </message>
+    <message>
+      <source>Members (tick the breakpoints to include):</source>
+      <translation>メンバー（含めるブレークポイントにチェック）:</translation>
+    </message>
+    <message>
+      <source>Group members</source>
+      <translation>グループメンバー</translation>
+    </message>
+    <message>
+      <source>Tick each breakpoint that belongs to this group</source>
+      <translation>このグループに含めるブレークポイントにチェックしてください</translation>
+    </message>
+    <message>
+      <source>Edit group</source>
+      <translation>グループを編集</translation>
+    </message>
+    <message>
+      <source>New group</source>
+      <translation>新しいグループ</translation>
+    </message>
+    <message>
+      <source>Choose at least one member breakpoint.</source>
+      <translation>メンバーブレークポイントを少なくとも 1 つ選択してください。</translation>
+    </message>
+    <message>
+      <source>Run scope start cannot be after its end.</source>
+      <translation>実行範囲の開始は終了より後にできません。</translation>
     </message>
     <message>
       <source>Opened the PDF manual</source>
@@ -5321,32 +7037,16 @@ Save them?</source>
       <translation>{name_file} からバージョン {name} を削除しますか？そのモデルと共に保持されている結果は削除され、ファイルは約 {size} 小さくなります。</translation>
     </message>
     <message>
-      <source>block</source>
-      <translation>ブロック</translation>
-    </message>
-    <message>
       <source>blocks</source>
       <translation>ブロック</translation>
-    </message>
-    <message>
-      <source>node</source>
-      <translation>ノード</translation>
     </message>
     <message>
       <source>nodes</source>
       <translation>ノード</translation>
     </message>
     <message>
-      <source>event</source>
-      <translation>イベント</translation>
-    </message>
-    <message>
       <source>events</source>
       <translation>イベント</translation>
-    </message>
-    <message>
-      <source>hierarchy</source>
-      <translation>階層</translation>
     </message>
     <message>
       <source>hierarchies</source>
@@ -5459,10 +7159,6 @@ Save them?</source>
     <message>
       <source>Version deleted.</source>
       <translation>バージョンを削除しました。</translation>
-    </message>
-    <message>
-      <source>Field</source>
-      <translation>フィールド</translation>
     </message>
     <message>
       <source>This version</source>
@@ -6075,10 +7771,6 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>反対変数サンプル（負のストリーム番号として保存）</translation>
     </message>
     <message>
-      <source>Name:</source>
-      <translation>名前：</translation>
-    </message>
-    <message>
       <source>Free-text comment stored with the model (Part #, data source, etc.). Markdown is supported and is rendered when the comment is shown as a canvas annotation. Committed when you pause or leave the box.</source>
       <translation>モデルとともに保存される自由記述のコメント（部品番号、データソースなど）。Markdown に対応しており、コメントをキャンバスの注釈として表示するときにレンダリングされます。一時停止するかボックスから離れると確定します。</translation>
     </message>
@@ -6431,8 +8123,40 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
       <translation>ライブログの位置</translation>
     </message>
     <message>
+      <source>All rows</source>
+      <translation>すべての行</translation>
+    </message>
+    <message>
+      <source>Logpoints</source>
+      <translation>ログポイント</translation>
+    </message>
+    <message>
+      <source>Events (no logpoints)</source>
+      <translation>イベント（ログポイントなし）</translation>
+    </message>
+    <message>
+      <source>Live log row filter</source>
+      <translation>ライブログ行フィルター</translation>
+    </message>
+    <message>
+      <source>Filter the Live Log to logpoint messages or ordinary events</source>
+      <translation>ライブログをログポイントメッセージまたは通常イベントに絞り込みます</translation>
+    </message>
+    <message>
+      <source>Search rows (element, state or message)</source>
+      <translation>行を検索（要素、状態、メッセージ）</translation>
+    </message>
+    <message>
+      <source>Search live log rows</source>
+      <translation>ライブログ行を検索</translation>
+    </message>
+    <message>
       <source>Live event log</source>
       <translation>ライブイベントログ</translation>
+    </message>
+    <message>
+      <source>Show:</source>
+      <translation>表示:</translation>
     </message>
     <message>
       <source> (finished)</source>
@@ -6445,6 +8169,14 @@ Asymptotic: the mean life moves from its starting value towards Limit, faster fo
     <message>
       <source>Run {number} of {total}</source>
       <translation>実行 {number} / {total}</translation>
+    </message>
+    <message>
+      <source>1 logpoint message added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>ログポイントのメッセージを 1 件追加しました — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages added — &lt;a href="logpoints"&gt;show only logpoints&lt;/a&gt;</source>
+      <translation>ログポイントのメッセージを {count} 件追加しました — &lt;a href="logpoints"&gt;ログポイントのみ表示&lt;/a&gt;</translation>
     </message>
     <message>
       <source>Fine Move Up</source>
@@ -6691,12 +8423,20 @@ Continue?</source>
       <translation>画面の結果をクリアしますか？ {name} には保存済みの結果があります。次回保存時にファイルから削除されます。</translation>
     </message>
     <message>
+      <source>Logpoint row — open Breakpoints to see its condition</source>
+      <translation>ログポイント行 — 条件を確認するには「ブレークポイント」を開いてください</translation>
+    </message>
+    <message>
       <source>Escape — paused (Esc again to stop, or Pause/Resume to continue)</source>
       <translation>Escape — 一時停止しました（再度 Esc で停止、または一時停止／再開で続行）</translation>
     </message>
     <message>
       <source>Not available for the results on screen.</source>
       <translation>画面の結果では利用できません。</translation>
+    </message>
+    <message>
+      <source>Logpoint: {name} — {condition}</source>
+      <translation>ログポイント: {name} — {condition}</translation>
     </message>
     <message>
       <source>{stem} (copy of {version}, not saved)</source>
@@ -6835,10 +8575,6 @@ Continue?</source>
       <translation>タグを置換</translation>
     </message>
     <message>
-      <source>Phase</source>
-      <translation>フェーズ</translation>
-    </message>
-    <message>
       <source>Mission</source>
       <translation>ミッション</translation>
     </message>
@@ -6901,14 +8637,6 @@ Continue?</source>
     <message>
       <source>Invalid phase value</source>
       <translation>フェーズ値が無効です</translation>
-    </message>
-    <message>
-      <source>Add</source>
-      <translation>追加</translation>
-    </message>
-    <message>
-      <source>Delete</source>
-      <translation>削除</translation>
     </message>
     <message>
       <source>(no entries — press Add)</source>
@@ -7271,6 +8999,18 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
 緑 = 完全に稼働 · 黄 = 劣化しているが部分的に稼働 · 赤 = 完全にダウン。</translation>
     </message>
     <message>
+      <source>MTBDE</source>
+      <translation>MTBDE</translation>
+    </message>
+    <message>
+      <source>MDT</source>
+      <translation>MDT</translation>
+    </message>
+    <message>
+      <source>System Failures</source>
+      <translation>システム故障</translation>
+    </message>
+    <message>
       <source>Show only results for elements inside the chosen hierarchy</source>
       <translation>選択した階層内の要素の結果のみを表示</translation>
     </message>
@@ -7289,6 +9029,14 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Weak Link</source>
       <translation>弱点</translation>
+    </message>
+    <message>
+      <source>All types</source>
+      <translation>すべての種類</translation>
+    </message>
+    <message>
+      <source>Event log type filter</source>
+      <translation>イベントログの種類フィルター</translation>
     </message>
     <message>
       <source>e.g. Failed, a block name…</source>
@@ -7337,10 +9085,6 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
     <message>
       <source>Fully working</source>
       <translation>完全稼働</translation>
-    </message>
-    <message>
-      <source>Degraded</source>
-      <translation>劣化</translation>
     </message>
     <message>
       <source>Fully down</source>
@@ -7675,10 +9419,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
       <translation>キャンバスに選択がありません — 1 つ以上のブロックを選択するか、「選択した要素のみ」を解除してください。</translation>
     </message>
     <message>
-      <source>Block</source>
-      <translation>ブロック</translation>
-    </message>
-    <message>
       <source>Birnbaum</source>
       <translation>Birnbaum</translation>
     </message>
@@ -7717,14 +9457,6 @@ Full-flow boundary nodes show N/A usage/capability.</source>
     <message>
       <source>Total</source>
       <translation>合計</translation>
-    </message>
-    <message>
-      <source>Success</source>
-      <translation>成功</translation>
-    </message>
-    <message>
-      <source>Failure</source>
-      <translation>故障</translation>
     </message>
     <message>
       <source>Hierarchies</source>
@@ -7923,16 +9655,24 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>次の変化まで進みます (F10)。状態が変化した時点が解析されるまで実行を続けてから一時停止します（ステップ自体はカレンダーエントリを 1 つ進めます）。</translation>
     </message>
     <message>
-      <source>Other ways to advance: to the next change, several events at once, or run to a target time</source>
-      <translation>その他の進め方：次の変化まで、複数イベントをまとめて、または目標時刻まで実行</translation>
+      <source>Continue with limits…</source>
+      <translation>制限付きで続行…</translation>
+    </message>
+    <message>
+      <source>Continue until a breakpoint, a scheduler-entry/time limit, the run end or Pause</source>
+      <translation>ブレークポイント、スケジューラエントリ/時間制限、実行終了、または一時停止まで続行</translation>
+    </message>
+    <message>
+      <source>Other ways to advance: to the next change, several events at once, to a target time, to the next run (Skip to Next Run), or Continue with limits</source>
+      <translation>その他の進め方: 次の変化まで、複数のイベントを一度に、目標時刻まで、次の実行へ（次の実行へスキップ）、または制限付きで続行</translation>
     </message>
     <message>
       <source>More steps — other ways to advance</source>
       <translation>その他のステップ — 別の進め方</translation>
     </message>
     <message>
-      <source>Multi-step events: how many events More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself always advances one event</source>
-      <translation>複数ステップのイベント数：その他のステップ ▸ 複数で一度に進めるイベント数です（ブレークポイントで早期に停止します）。ステップ自体は常に 1 イベントだけ進めます</translation>
+      <source>Multi-step events: how many scheduler entries More Steps ▸ Multi advances in one go (it stops early at the breakpoint). Step itself advances one scheduler entry</source>
+      <translation>複数ステップのイベント数：その他のステップ ▸ 複数ステップで一度に進めるスケジューラエントリ数（ブレークポイントで早期停止します）。ステップ自体はスケジューラエントリを1つ進めます</translation>
     </message>
     <message>
       <source>Events per multi-step</source>
@@ -7949,18 +9689,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Run to (time)</source>
       <translation>時刻まで実行</translation>
-    </message>
-    <message>
-      <source>No breakpoint</source>
-      <translation>ブレークポイントなし</translation>
-    </message>
-    <message>
-      <source>Breakpoint: Continue, Step, Next Time and More Steps stop as soon as the chosen block fails (enters Repairing). No breakpoint: they never stop early</source>
-      <translation>ブレークポイント：続行、ステップ、次の時刻、その他のステップは、選択したブロックが故障すると（修復中に入ると）直ちに停止します。ブレークポイントなし：これらが早期に停止することはありません</translation>
-    </message>
-    <message>
-      <source>Pause when fails</source>
-      <translation>故障時に一時停止</translation>
     </message>
     <message>
       <source>How fast an animated run is drawn. Applies only while Animate is on</source>
@@ -8173,10 +9901,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Ready</source>
       <translation>準備完了</translation>
-    </message>
-    <message>
-      <source>time units</source>
-      <translation>時間単位</translation>
     </message>
     <message>
       <source>phase cycles</source>
@@ -8395,10 +10119,6 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>「すべての実行」がオフのとき、完全なイベントログをこの実行数分だけ保存します（0 = なし）。すべての実行は引き続きダウンタイム分析に使用されますが、後の実行のログテキストは保持されません。</translation>
     </message>
     <message>
-      <source>All runs</source>
-      <translation>すべての実行</translation>
-    </message>
-    <message>
       <source>Keep every run's event log (the default). The log is written to disk as the batch runs, so this grows the file, not memory; the storage estimate below shows the size.</source>
       <translation>すべての実行のイベントログを保持します（既定）。ログはバッチの実行中にディスクに書き込まれるため、増えるのはメモリではなくファイルです。下の保存サイズの見積もりにサイズが表示されます。</translation>
     </message>
@@ -8615,6 +10335,10 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>すべてチェックを外す</translation>
     </message>
     <message>
+      <source>Kind</source>
+      <translation>種類</translation>
+    </message>
+    <message>
       <source>No elements match these filters.</source>
       <translation>これらのフィルタに一致する要素はありません。</translation>
     </message>
@@ -8627,62 +10351,86 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
       <translation>キーボードショートカット</translation>
     </message>
     <message>
-      <source>Running</source>
-      <translation>稼働中</translation>
+      <source>Linked</source>
+      <translation>リンク済み</translation>
     </message>
     <message>
-      <source>Standby</source>
-      <translation>待機</translation>
+      <source>Good (hierarchy)</source>
+      <translation>正常（階層）</translation>
     </message>
     <message>
-      <source>Idle</source>
-      <translation>アイドル</translation>
+      <source>Down (hierarchy)</source>
+      <translation>ダウン（階層）</translation>
     </message>
     <message>
-      <source>Failed, in repair</source>
-      <translation>故障、修復中</translation>
+      <source>PM (hierarchy)</source>
+      <translation>PM（階層）</translation>
     </message>
     <message>
-      <source>Repair hold</source>
-      <translation>修復待ち</translation>
-    </message>
-    <message>
-      <source>Maintenance</source>
-      <translation>予防保全</translation>
-    </message>
-    <message>
-      <source>Maintenance hold</source>
-      <translation>PM 待ち</translation>
-    </message>
-    <message>
-      <source>Done</source>
-      <translation>完了</translation>
+      <source>Induced by dependency</source>
+      <translation>依存関係による誘発</translation>
     </message>
     <message>
       <source>Event armed</source>
       <translation>イベント準備完了</translation>
     </message>
     <message>
+      <source>Under-stress</source>
+      <translation>低ストレス</translation>
+    </message>
+    <message>
+      <source>Over-stress</source>
+      <translation>高ストレス</translation>
+    </message>
+    <message>
+      <source>Standby under-stress</source>
+      <translation>待機時低ストレス</translation>
+    </message>
+    <message>
+      <source>Standby over-stress</source>
+      <translation>待機時高ストレス</translation>
+    </message>
+    <message>
+      <source>System status</source>
+      <translation>システム状態</translation>
+    </message>
+    <message>
       <source>Current system status (live):
-Green = fully working · Yellow = degraded · Red = fully down</source>
+Green = fully working · Yellow = degraded · Red = fully down · Done = life exhausted</source>
       <translation>現在のシステム状態（ライブ）：
-緑 = 完全稼働 · 黄 = 劣化 · 赤 = 完全ダウン</translation>
+緑 = 完全稼働 · 黄 = 劣化 · 赤 = 完全ダウン · 完了 = 寿命切れ</translation>
     </message>
     <message>
-      <source>Completed phase cycles this run (CycleSim termination condition)</source>
-      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
-    </message>
-    <message>
-      <source>Current phase name</source>
-      <translation>現在のフェーズ名</translation>
+      <source>Current phase and phase count (live)</source>
+      <translation>現在のフェーズとフェーズ数（ライブ）</translation>
     </message>
     <message>
       <source>Whether the current phase is a mission (time counts toward mission statistics) or non-mission</source>
       <translation>現在のフェーズがミッションか（時間がミッション統計に算入される）、非ミッションか</translation>
     </message>
     <message>
+      <source>Completed phase cycles this run (CycleSim termination condition)</source>
+      <translation>この実行で完了したフェーズサイクル（CycleSim の終了条件）</translation>
+    </message>
+    <message>
       <source>Average percent of time fully working / degraded / fully down, across completed runs</source>
       <translation>完了した実行全体での、完全稼働／劣化／完全ダウンの時間の平均割合</translation>
+    </message>
+    <message>
+      <source>Continuing — select Pause to pause</source>
+      <translation>続行中 — 一時停止するには「一時停止」を選択</translation>
+    </message>
+    <message>
+      <source>run {run} of {runs}</source>
+      <translation>実行 {run}/{runs}</translation>
+    </message>
+    <message>
+      <source>Paused at breakpoint {detail} — {run}, t = {time:.3f}</source>
+      <translation>ブレークポイント {detail} で一時停止 — {run}、t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Logpoint message row — open Breakpoints to see its condition</source>
+      <translation>ログポイントメッセージ行 — 条件を表示するにはブレークポイントを開いてください</translation>
     </message>
     <message>
       <source>Step Failed</source>
@@ -8701,8 +10449,124 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>続行に失敗しました — 上記のメッセージを確認してください</translation>
     </message>
     <message>
+      <source>Continue failed — no result</source>
+      <translation>続行に失敗しました — 結果がありません</translation>
+    </message>
+    <message>
+      <source>Run to time must be later than the current time</source>
+      <translation>指定時刻まで実行は現在時刻より後である必要があります</translation>
+    </message>
+    <message>
       <source>Jump Failed</source>
       <translation>ジャンプ失敗</translation>
+    </message>
+    <message>
+      <source>Paused — {names}</source>
+      <translation>一時停止 — {names}</translation>
+    </message>
+    <message>
+      <source>Paused at t = {time:.3f} ({run})</source>
+      <translation>t = {time:.3f} で一時停止（{run}）</translation>
+    </message>
+    <message>
+      <source>Next Time</source>
+      <translation>次の時刻</translation>
+    </message>
+    <message>
+      <source>{count} breakpoint target(s) are outside the run scope and will not fire</source>
+      <translation>{count} 個のブレークポイントターゲットは実行スコープ外のため発生しません</translation>
+    </message>
+    <message>
+      <source>Run to time</source>
+      <translation>時刻まで実行</translation>
+    </message>
+    <message>
+      <source>Multi</source>
+      <translation>複数</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of the run</source>
+      <translation>ブレークポイントはオフ — 実行の終わりまで実行しました</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of the run</source>
+      <translation>実行の終わりで停止しました</translation>
+    </message>
+    <message>
+      <source>Paused — select Continue to resume</source>
+      <translation>一時停止中 — 再開するには「続行」を選択</translation>
+    </message>
+    <message>
+      <source>Run {run} finished — now stepping the next run (Finish runs the rest without stopping)</source>
+      <translation>実行 {run} が終了 — 次の実行をステップ実行中（「完了」で残りを止めずに実行）</translation>
+    </message>
+    <message>
+      <source>entry</source>
+      <translation>エントリ</translation>
+    </message>
+    <message>
+      <source>entries</source>
+      <translation>エントリ</translation>
+    </message>
+    <message>
+      <source>1 logpoint message in the Live Log</source>
+      <translation>ライブログにログポイントのメッセージが 1 件</translation>
+    </message>
+    <message>
+      <source>{count} logpoint messages in the Live Log</source>
+      <translation>ライブログにログポイントのメッセージが {count} 件</translation>
+    </message>
+    <message>
+      <source>Run to time is past the run end ({end:g} {unit}); the run will end first.</source>
+      <translation>指定時刻まで実行は実行終了時刻（{end:g} {unit}）を超えています。先に実行が終了します。</translation>
+    </message>
+    <message>
+      <source>Skipped to run {run}</source>
+      <translation>実行 {run} へスキップしました</translation>
+    </message>
+    <message>
+      <source>No breakpoint fired — ran to the end of run {run}, the last run</source>
+      <translation>ブレークポイントは発生しませんでした — 最後の実行 {run} の終わりまで実行しました</translation>
+    </message>
+    <message>
+      <source>Breakpoints off — ran to the end of run {run}</source>
+      <translation>ブレークポイント無効 — 実行 {run} の終わりまで進みました</translation>
+    </message>
+    <message>
+      <source>Stopped at the end of run {run} — Continue starts run {next}</source>
+      <translation>実行 {run} の終わりで停止しました — 続行すると実行 {next} を開始します</translation>
+    </message>
+    <message>
+      <source>Reached the end of run {run} — Continue starts run {next}</source>
+      <translation>実行 {run} の終わりに到達 — 続行すると実行 {next} を開始します</translation>
+    </message>
+    <message>
+      <source>Paused — t = {time:.3f}. Select Continue to resume.</source>
+      <translation>一時停止 — t = {time:.3f}。「続行」で再開します。</translation>
+    </message>
+    <message>
+      <source>Continue stopped after {count} scheduler {unit}</source>
+      <translation>「続行」はスケジューラ {count} {unit}後に停止しました</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit</source>
+      <translation>「続行」は時間制限で停止しました</translation>
+    </message>
+    <message>
+      <source>Stopped at entry limit — t = {time:.3f}</source>
+      <translation>エントリ制限で停止 — t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Continue stopped at the time limit ({target:g} requested)</source>
+      <translation>「続行」は時間制限で停止しました（要求値 {target:g}）</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit ({target:g} requested) — t = {time:.3f}</source>
+      <translation>時間制限で停止（要求 {target:g}）— t = {time:.3f}</translation>
+    </message>
+    <message>
+      <source>Stopped at time limit — t = {time:.3f}</source>
+      <translation>時間制限で停止 — t = {time:.3f}</translation>
     </message>
     <message>
       <source>Stepped run restarted — t = 0</source>
@@ -8713,12 +10577,24 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>停止が要求されました — 現在のイベントの後に完了処理を終了します…</translation>
     </message>
     <message>
+      <source>Finishing · breakpoints off</source>
+      <translation>完了中 · ブレークポイントはオフ</translation>
+    </message>
+    <message>
       <source>Finish stopped before any run completed — no results; the stepped session has ended</source>
       <translation>1 回の実行も完了しないうちに完了処理が停止しました — 結果はありません。ステップセッションは終了しました</translation>
     </message>
     <message>
+      <source>Finishing: the remaining runs go to the end at full speed. Breakpoints and logpoints are off until the next debug run.</source>
+      <translation>完了中: 残りの実行は全速で終わりまで進みます。ブレークポイントとログポイントは次のデバッグ実行までオフです。</translation>
+    </message>
+    <message>
       <source>Results Failed</source>
       <translation>結果の取得に失敗</translation>
+    </message>
+    <message>
+      <source>Terminating after the current event…</source>
+      <translation>現在のイベントの後で終了します…</translation>
     </message>
     <message>
       <source>Terminate Failed</source>
@@ -8757,16 +10633,20 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>表をエクスポート</translation>
     </message>
     <message>
+      <source>Table</source>
+      <translation>テーブル</translation>
+    </message>
+    <message>
+      <source>Rows</source>
+      <translation>行</translation>
+    </message>
+    <message>
       <source>Tables to export</source>
       <translation>エクスポートする表</translation>
     </message>
     <message>
       <source>Open the folder when done</source>
       <translation>完了時にフォルダを開く</translation>
-    </message>
-    <message>
-      <source>Format</source>
-      <translation>形式</translation>
     </message>
     <message>
       <source>Folder to write the tables to</source>
@@ -8837,18 +10717,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>タグ %1 が付いた要素を表示</translation>
     </message>
     <message>
-      <source>Hierarchy</source>
-      <translation>階層</translation>
-    </message>
-    <message>
-      <source>Node</source>
-      <translation>ノード</translation>
-    </message>
-    <message>
-      <source>Event</source>
-      <translation>イベント</translation>
-    </message>
-    <message>
       <source>Search tags</source>
       <translation>タグを検索</translation>
     </message>
@@ -8907,10 +10775,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
     <message>
       <source>Filter the tag's elements</source>
       <translation>このタグの要素をフィルタ</translation>
-    </message>
-    <message>
-      <source>Kind</source>
-      <translation>種類</translation>
     </message>
     <message>
       <source>Elements with this tag</source>
@@ -9473,10 +11337,6 @@ Green = fully working · Yellow = degraded · Red = fully down</source>
       <translation>必要な正常パス数 (k)</translation>
     </message>
     <message>
-      <source>Spare pool</source>
-      <translation>予備品プール</translation>
-    </message>
-    <message>
       <source>Success probability</source>
       <translation>成功確率</translation>
     </message>
@@ -9877,10 +11737,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>出力リンクの優先度</translation>
     </message>
     <message>
-      <source>Status</source>
-      <translation>状態</translation>
-    </message>
-    <message>
       <source>Not applicable to this node type</source>
       <translation>このノードタイプには適用されません</translation>
     </message>
@@ -9927,10 +11783,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>Probability</source>
       <translation>確率</translation>
-    </message>
-    <message>
-      <source>Linked</source>
-      <translation>リンク済み</translation>
     </message>
     <message>
       <source>Active stress</source>
@@ -10197,14 +12049,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>すべての最近使ったファイル</translation>
     </message>
     <message>
-      <source>Folder</source>
-      <translation>フォルダ</translation>
-    </message>
-    <message>
-      <source>Modified</source>
-      <translation>更新日時</translation>
-    </message>
-    <message>
       <source>✓ Model OK · %1 warning</source>
       <translation>✓ モデル正常 · %1 件の警告</translation>
     </message>
@@ -10327,10 +12171,6 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
     <message>
       <source>full failures per run</source>
       <translation>1 回の実行あたりのシステム故障数</translation>
-    </message>
-    <message>
-      <source>System Failures</source>
-      <translation>システム故障</translation>
     </message>
     <message>
       <source>&gt; rough estimate: not every run gave a value</source>
@@ -10519,7 +12359,7 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>依存の割合の合計は 100 にする必要があります（現在 %1）</translation>
     </message>
     <message>
-      <source>Minimize %1</source>
+      <source>Minimise %1</source>
       <translation>%1 を最小化</translation>
     </message>
     <message>
@@ -11611,10 +13451,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>実行終了時にまだダウン</translation>
     </message>
     <message>
-      <source>Other</source>
-      <translation>その他</translation>
-    </message>
-    <message>
       <source>and</source>
       <translation>および</translation>
     </message>
@@ -11647,10 +13483,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>システム</translation>
     </message>
     <message>
-      <source>time</source>
-      <translation>時間</translation>
-    </message>
-    <message>
       <source>simulated time</source>
       <translation>シミュレーション時間</translation>
     </message>
@@ -11681,10 +13513,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>element</source>
       <translation>要素</translation>
-    </message>
-    <message>
-      <source>phase</source>
-      <translation>フェーズ</translation>
     </message>
     <message>
       <source>step</source>
@@ -13583,10 +15411,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>拡張結果</translation>
     </message>
     <message>
-      <source>Flow</source>
-      <translation>フロー</translation>
-    </message>
-    <message>
       <source>Grand total</source>
       <translation>総計</translation>
     </message>
@@ -13751,10 +15575,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フロー損失</translation>
     </message>
     <message>
-      <source>Good</source>
-      <translation>正常</translation>
-    </message>
-    <message>
       <source>Green %</source>
       <translation>緑 %</translation>
     </message>
@@ -13765,14 +15585,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>Item</source>
       <translation>項目</translation>
-    </message>
-    <message>
-      <source>MDT</source>
-      <translation>MDT</translation>
-    </message>
-    <message>
-      <source>MTBDE</source>
-      <translation>MTBDE</translation>
     </message>
     <message>
       <source>Max available</source>

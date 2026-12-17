@@ -95,6 +95,8 @@ file.
   *Pool* is *Gearboxes*. The 11 other gearboxes are the same.
 . Select *Data → Spare Pools…*. The *Spare Pools* window opens.
 
+[[fig-windfarm2-pool]]
+.Spare pool settings for Gearboxes
 image::windfarm2-pool.png["The Spare Pools window with the pool Gearboxes selected: Initial stock 0, Routine ordering unticked, Emergency ordering ticked with Emergency shipping time 2688 hours, Stock-level ordering unticked, Spare purchase cost $500000. The line at the top reads: Gearboxes starts with 0 spares on hand. An emergency spare can be rushed in within 2688 hours if the pool runs dry"]
 
 The file models the *Wait* option: *Initial stock* 0, and *Emergency
@@ -125,6 +127,8 @@ Now read the turbines:
 . Scroll to the *Availability_Data* table whose first column is
   *Hierarchy*. It has one row for each turbine, T01 to T12.
 
+[[fig-windfarm2-turbines]]
+.Per-turbine Availability_Data in the report
 image::windfarm2-turbines.png["The Report Text tab, Final Results: the Availability_Data table with one row for each turbine T01 to T12 and the columns AoMin, AoMean, AoMax, AoStdDev and AoSEM. Each AoMean is about 0.949"]
 
 Each turbine's *AoMean* is about 0.949, and the 12 values agree to about
@@ -229,6 +233,8 @@ below the stock and *Order quantity* 1, each spare that leaves the shelf
 is replaced by one order. The farm owns two spare gearboxes: on the shelf
 or on the way.
 
+[[fig-pool-timeline]]
+.Timeline of a two-gearbox spare pool
 image::pool-timeline.svg["A timeline over 44 weeks for a pool of two spare gearboxes with 16-week orders, as RAPTOR Studio places them. T05 takes a spare at week 4 (order A) and T11 the last spare at week 10 (order B). T03 fails at week 15, finds the shelf empty and waits 5 weeks until order A arrives at week 20; only then is order C placed. B refills the shelf at week 26 and C at week 36"]
 
 A turbine waits only when more failures come within 16 weeks than there

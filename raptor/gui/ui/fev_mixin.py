@@ -52,9 +52,13 @@ class FevMixin:
         _fev_log_close_action: PySide6.QtGui.QAction
         _fev_log_write_action: PySide6.QtGui.QAction
         _fev_status_write_btn: PySide6.QtWidgets.QPushButton
+        def _hide_phase_labels(self) -> None: ...
         def _invalidate_step_session(self) -> Any: ...
         def _model_for_engine(self, copy: bool = ...) -> Any: ...
+        def _update_phase_labels(self, system_state: Any) -> None: ...
         def _note_whole_model_tool(self, tool: str) -> None: ...
+        def _selected_element_refs(self) -> list: ...
+        def _open_breakpoint_dialog(self, targets: list) -> None: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
@@ -135,11 +139,17 @@ class FevMixin:
             self._diagram_dock.show()
         self._diagram_dock.view.set_fev_view_open(True)
         self._refresh_commands()
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         fev_inspector = getattr(self, "_fev_inspector", None)
         if fev_inspector is not None:
             fev_inspector.set_summary_provider(self._fev_text)
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
+            ensure = getattr(self, "_ensure_dock_in_side_slot", None)
+            if ensure is not None:
+                ensure(fev_inspector_dock)
             fev_inspector_dock.show()
             fev_inspector_dock.raise_()
         # Applying a new colour to every visible item is a bulk paint,
@@ -160,6 +170,25 @@ class FevMixin:
             # wait, not after it has vanished.
             QApplication.processEvents()
 
+    def _update_fev_phase_labels(self, session) -> None:
+        """Show the active phase chip beside the system swatch in FEV."""
+        from types import SimpleNamespace
+        from raptor.core.engine.system_status import MissionStatus
+        if not getattr(session, "phased", False):
+            self._hide_phase_labels()
+            return
+        phases = getattr(session.model, "phases", []) or []
+        idx = int(getattr(session, "phase_number", 1) or 1)
+        mission = (bool(phases[idx - 1].mission)
+                   if 1 <= idx <= len(phases) else False)
+        ss = getattr(getattr(session, "cascade", None), "system_state", None)
+        ph = SimpleNamespace(
+            current_phase=idx,
+            term_counter=int(getattr(ss, "term_counter", 0) or 0),
+            mission_status=(MissionStatus.MISSION if mission
+                            else MissionStatus.NON_MISSION))
+        self._update_phase_labels(ph)
+
     def _leave_fev(self) -> None:
         if self._fev is None:
             return
@@ -171,6 +200,7 @@ class FevMixin:
         view.set_fev_view_open(False)
         view.clear_live_states()
         self._update_system_swatch(None)
+        self._hide_phase_labels()
         fev_inspector_dock = getattr(self, "_fev_inspector_dock", None)
         if fev_inspector_dock is not None:
             fev_inspector_dock.hide()
@@ -181,6 +211,9 @@ class FevMixin:
             inspector_dock.raise_()
         self._set_fev_check(False)
         self._refresh_commands()
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         self._statusbar.showMessage("Left Failure Effects View", 4000)
 
     # ---- drawing -------------------------------------------------------------
@@ -194,6 +227,10 @@ class FevMixin:
             phase=s.phase_number if s.phased else None,
             progress=progress)
         self._update_system_swatch(s.system_color, force=True)
+        self._update_fev_phase_labels(s)
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
         show_criticality = self._fev_show_criticality()
         flow = s.capacity()
         fev_inspector = getattr(self, "_fev_inspector", None)
@@ -365,7 +402,40 @@ class FevMixin:
             act = menu.addAction(label)
             act.setEnabled(enabled)
             act.triggered.connect(lambda _c=False, f=fn: f())
+        # Same Breakpoints submenu as the normal canvas (creation-only in FEV:
+        # FEV is a what-if view and never evaluates breakpoints).
+        selected = []
+        getter = getattr(self, "_selected_element_refs", None)
+        if callable(getter):
+            try:
+                selected = getter()
+            except Exception:
+                selected = []
+        bp_menu = menu.addMenu("Breakpoints")
+        bp_menu.menuAction().setEnabled(bool(selected))
+        if selected:
+            builder = getattr(self, "_build_breakpoint_submenu", None)
+            if callable(builder):
+                if len(selected) == 1:
+                    ref = selected[0]
+                    eid = int(ref.id)
+                    if ref.kind.value == "link":
+                        idx = self._debug_index() if hasattr(self, "_debug_index") else None
+                        info = idx.links.get(eid) if idx is not None else None
+                        if info is not None:
+                            eid = int(info.file_id)
+                    builder(bp_menu, ref.kind.value, eid)
+                else:
+                    builder(bp_menu, "", 0)
+            else:
+                act = bp_menu.addAction("Breakpoint…")
+                act.triggered.connect(self._on_fev_breakpoint)
         return menu
+
+    def _on_fev_breakpoint(self) -> None:
+        targets = self._selected_element_refs()
+        if targets:
+            self._open_breakpoint_dialog(targets)
 
     def _exec_fev_menu(self, menu, global_pos) -> None:
         """A seam: `QMenu.exec` cannot be stubbed, so tests replace this."""

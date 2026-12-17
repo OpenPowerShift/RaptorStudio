@@ -125,6 +125,9 @@ class InputMixin(_Base):
         def _show_following_annotations(self) -> Any: ...
         def show_quick_add(self, at_scene: Any = ...) -> Any: ...
         def _update_link_insert_hover(self, event: Any) -> Any: ...
+        def _update_drag_connect_hover(self, scene_pos: Any) -> None: ...
+        def _drop_connect(self, scene_pos: Any, push_move: Any,
+                          drag_start: Any) -> bool: ...
         def zoom_by(self, factor: Any) -> Any: ...
 
     def wheelEvent(self, event):
@@ -660,9 +663,58 @@ class InputMixin(_Base):
         if text and sink is not None:
             sink(text)
 
+    def _breakpoint_drag_refs(self) -> list[dict]:
+        selected_fn = getattr(self, "selected_elements", None)
+        if selected_fn is None:
+            return []
+        blocks, nodes, events, hiers = selected_fn()
+        payload = [{"kind": "block", "id": int(i)} for i in blocks]
+        payload += [{"kind": "node", "id": int(i)} for i in nodes]
+        payload += [{"kind": "event", "id": int(i)} for i in events]
+        payload += [{"kind": "hier", "id": int(i)} for i in hiers]
+        try:
+            from raptor.gui.ui.diagram_link_items import _LinkItem
+            for it in self._scene.selectedItems():
+                if isinstance(it, _LinkItem):
+                    payload.append({"kind": "link",
+                                    "id": int(getattr(it, "_link_num", 0))})
+        except Exception:
+            pass
+        return payload
+
     def mouseMoveEvent(self, event):
         if self.hover_inspector is not None:
             self._inspect_under_cursor(event)
+        # Ctrl+Shift (Cmd+Shift on macOS) drag starts a breakpoint drag to
+        # the Breakpoints dock; ordinary drags move elements as before.
+        mods = event.modifiers()
+        explicit = bool(mods & Qt.KeyboardModifier.ShiftModifier) and bool(
+            mods & (Qt.KeyboardModifier.ControlModifier
+                    | Qt.KeyboardModifier.MetaModifier))
+        if (explicit and self.tool_mode == "select"
+                and event.buttons() & Qt.MouseButton.LeftButton
+                and not getattr(self, "_breakpoint_dragging", False)):
+            refs = self._breakpoint_drag_refs()
+            origin = getattr(self, "_press_viewport_pos", None)
+            moved = ((event.position() - origin).manhattanLength()
+                     if origin is not None else 999.0)
+            from PySide6.QtWidgets import QApplication
+            if refs and moved >= QApplication.startDragDistance():
+                import json
+                from PySide6.QtCore import QMimeData
+                from PySide6.QtGui import QDrag
+                mime = QMimeData()
+                mime.setData("application/x-raptor-refs",
+                             json.dumps(refs).encode("utf-8"))
+                drag = QDrag(self)
+                drag.setMimeData(mime)
+                self._breakpoint_dragging = True
+                try:
+                    drag.exec(Qt.DropAction.CopyAction)
+                finally:
+                    self._breakpoint_dragging = False
+                event.accept()
+                return
         if (getattr(self, "_locked_press", False)
                 and event.buttons() & Qt.MouseButton.LeftButton):
             if not getattr(self, "_locked_hinted", False):
@@ -768,6 +820,12 @@ class InputMixin(_Base):
             super().mouseMoveEvent(event)
         if self._drag_primary is not None and self._drag_armed:
             self._move_group_with_primary()
+        if (self.tool_mode == "select" and self._drag_armed
+                and event.buttons() & Qt.MouseButton.LeftButton):
+            # An unconnected element dragged over a link or a block shows
+            # the Add tool's insert halo (#642).
+            self._update_drag_connect_hover(
+                self.mapToScene(event.position().toPoint()))
         # Direction-aware rubber band. Qt's built-in
         # `RubberBandDrag` crossed-selects in BOTH directions: dragging
         # a box around five blocks picked up anything it grazed, so it
@@ -899,6 +957,8 @@ class InputMixin(_Base):
                         or abs(now[1] - start[1]) > move_eps):
                     moves.append((kind, oid, start, now))
             self._press_positions = {}
+            # The drag-connect halo (#642) ends with the gesture.
+            self._clear_link_insert_hover()
             drag_start, self._drag_start = self._drag_start, []
             self._drag_primary = None
             self._drag_primary_start = None
@@ -939,7 +999,14 @@ class InputMixin(_Base):
                             label="Move")
                     finally:
                         self._stack.endMacro()
-                else:
+                elif not self._drop_connect(
+                        self.mapToScene(event.position().toPoint()),
+                        lambda: self._push_move_commands(
+                            moves, anno_edits, grip_moves, label="Move"),
+                        drag_start):
+                    # An unconnected element dropped on a link or a block
+                    # is wired in (with this move, one undo step) by
+                    # `_drop_connect`; anything else is a plain move.
                     self._push_move_commands(
                         moves, anno_edits, grip_moves, label="Move")
                 grip_moves = []

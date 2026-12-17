@@ -503,7 +503,9 @@ def collect_pages() -> list[Page]:
                 line[1:] if re.match(r"^={3,}[ \t]+\S", line) else line
                 for line in body.splitlines(keepends=True)
             )
-            text = f"[[{anchor}]]\n= {title}\n\n{body}"
+            # Keep any chapter document attributes directly under the title;
+            # a blank line would turn them into paragraph text.
+            text = f"[[{anchor}]]\n= {title}\n{body}"
             pages.append(Page(module, f"{stem}.adoc", title, src, text,
                               anchors={anchor: None}, kind="chapter"))
 
@@ -517,11 +519,6 @@ def collect_pages() -> list[Page]:
             text = text.replace(
                 "include::manual-reference.adoc[]",
                 "include::partial$manual-reference.adoc[]",
-            )
-        if src_rel == "docs/formulas.adoc":
-            text = text.replace(
-                ":stem: asciimath",
-                ":stem: asciimath\n:page-mathjax: true",
             )
         anchors: dict[str, str | None] = {}
         for line in text.splitlines():
@@ -546,7 +543,44 @@ def collect_pages() -> list[Page]:
                 lines.insert(i + 1, ":page-mermaid: true\n")
                 break
         page.text = "".join(lines)
+    ensure_mathjax(pages)
     return pages
+
+
+def page_uses_stem(text: str) -> bool:
+    """True when the AsciiDoc page contains inline or block STEM markup."""
+    return bool(re.search(r"stem:\[|^\[stem\]\s*$", text, re.MULTILINE))
+
+
+def _has_header_attribute(text: str, attribute: str) -> bool:
+    """True when *attribute* appears in the page header, not the body."""
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if re.match(r"^=\s+", line):
+            for header_line in lines[index + 1:]:
+                stripped = header_line.strip()
+                if not stripped:
+                    return False
+                if stripped.startswith(attribute):
+                    return True
+            return False
+    return False
+
+
+def ensure_mathjax(pages: list[Page]) -> None:
+    """Load the vendored MathJax on every page that contains STEM markup."""
+    for page in pages:
+        if (not page_uses_stem(page.text)
+                or _has_header_attribute(page.text, ":page-mathjax:")):
+            continue
+        lines = page.text.splitlines(keepends=True)
+        for i, line in enumerate(lines):
+            if re.match(r"^=\s+", line):
+                lines.insert(i + 1, ":page-mathjax: true\n")
+                break
+        else:
+            lines.insert(0, ":page-mathjax: true\n")
+        page.text = "".join(lines)
 
 
 def build_anchor_map(pages: list[Page]) -> dict[str, tuple[Page, str | None, str]]:
@@ -755,15 +789,23 @@ def write_models_page(pages: list[Page]) -> None:
     lines = [
         "= Example models",
         "",
+        "[.web-only]",
         "Every tutorial model is a `.rbds` file. Download one and open it in",
         "RAPTOR Studio with **File → Open**; the User Guide chapter that",
         "uses it explains what it shows. The larger start-page examples",
         "HospitalPower and AirlinerMission do not have a chapter; open them",
         "from the application's File page.",
         "",
+        "[.app-only]",
+        "Every tutorial model is a `.rbds` file. Select one to open it in",
+        "RAPTOR Studio; the User Guide chapter that uses it explains what it",
+        "shows. The larger start-page examples HospitalPower and",
+        "AirlinerMission do not have a chapter; open them from the",
+        "application's File page.",
+        "",
         "[cols=\"2,2,4\",options=\"header\",role=\"models-table\"]",
         "|===",
-        "| Model | Download | Learn more",
+        "| Model | File | Learn more",
         "",
     ]
     for path in models:

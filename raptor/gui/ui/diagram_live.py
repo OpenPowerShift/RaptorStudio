@@ -77,12 +77,14 @@ class LiveOverlayMixin:
     #: Running below 1 is DarkGreen, at 1 LimeGreen, above 1
     #: MediumSpringGreen -- so under-stress is the DARK green and over-stress the BRIGHT one
     #: (captured from Raptor 7 on Phasing3 2026-10-11: Thermal at stress 1.5 bright, at 0.5 dark;
-    #: these two used to be the other way round). A Standby block follows its standby stress the
-    #: same way: 0 Blue, below 1 SkyBlue, above 1 Turquoise.
+    #: these two used to be the other way round). Use the shared Appendix D
+    #: state tokens so the canvas, FEV and charts agree on the stress greens.
+    #: A Standby block follows its standby stress the same way: 0 Blue,
+    #: below 1 SkyBlue, above 1 Turquoise.
     _STRESS_COLOURS = {
         "nominal": APPENDIX_D_STATE_COLOURS["running"],
-        "under": "#1F7A1F",
-        "over": "#3CF08C",
+        "under": APPENDIX_D_STATE_COLOURS["understressed"],
+        "over": APPENDIX_D_STATE_COLOURS["overstressed"],
     }
     _STANDBY_STRESS_COLOURS = {
         "none": APPENDIX_D_STATE_COLOURS["warm_standby"],
@@ -268,6 +270,7 @@ class LiveOverlayMixin:
             # (nominal/under/over) -- "stress values only affect those
             # components that are running". Non-phased blocks (and
             # phased-but-not-Running ones) keep the plain state colour.
+            stress_marker = None
             if key == "Running" and getattr(block, "uses_phasing", False):
                 runtime = getattr(block, "run_state", None)
                 stress = runtime.phase_stress if runtime is not None else 1.0
@@ -277,9 +280,11 @@ class LiveOverlayMixin:
                 if stress < 1.0:
                     colour = self._STRESS_COLOURS["under"]
                     help_txt = f"Running — under-stress (stress={stress:.3g})"
+                    stress_marker = "under"
                 elif stress > 1.0:
                     colour = self._STRESS_COLOURS["over"]
                     help_txt = f"Running — over-stress (stress={stress:.3g})"
+                    stress_marker = "over"
                 else:
                     colour = self._STRESS_COLOURS["nominal"]
                     help_txt = f"Running — nominal (stress={stress:.3g})"
@@ -288,12 +293,15 @@ class LiveOverlayMixin:
                 if sb > 1.0:
                     colour = self._STANDBY_STRESS_COLOURS["over"]
                     help_txt = f"Standby — UP: reserved (standby stress {sb:.3g}, over 1)"
+                    stress_marker = "over"
                 elif 0.0 < sb < 1.0:
                     colour = self._STANDBY_STRESS_COLOURS["under"]
                     help_txt = f"Standby — UP: reserved (standby stress {sb:.3g}, under 1)"
+                    stress_marker = "under"
             item.set_live_fill(
                 colour,
                 f"{name} — {help_txt}")
+            item.set_stress_marker(stress_marker)
             active = getattr(block, "active_status", None)
             active_key = req(active).value if hasattr(active, "value") else active
             item.set_link_cut(
@@ -338,9 +346,10 @@ class LiveOverlayMixin:
                     "nodes": 0,
                     "down": getattr(hier, "num_currently_failed", 0),
                     "degraded": getattr(hier, "dsi_yellows", 0)}
-            if active_key in ("Linked", "Cut"):
-                info = dict(info, state=active_key)
             hitem.set_dsi(info, COLOUR)
+            hitem.set_link_cut(
+                "linked" if active_key == "Linked" else
+                "cut" if active_key == "Cut" else None)
             tick()
 
         for event_item in self._event_items.values():
@@ -465,6 +474,9 @@ class LiveOverlayMixin:
                 else:
                     nitem.set_live_capacity_text(None)
 
+        # Link paint reads its endpoints' Linked/Cut markers (the Cut X).
+        for link_item in self._links:
+            link_item.update()
         if progress is not None:
             progress("Colouring the diagram", total, total)
 
@@ -660,9 +672,14 @@ class LiveOverlayMixin:
             self._loading = False
         for item in self._block_items.values():
             item.set_link_cut(None)
+            item.set_stress_marker(None)
             item.set_fev_hatch(False)
         for event_item in self._event_items.values():
             event_item.set_link_cut(None)
+        for hier_item in self._hier_items.values():
+            hier_item.set_link_cut(None)
+        for link_item in self._links:
+            link_item.update()
 
     def clear_result_overlays(self: DiagramView) -> None:  # type: ignore[misc]
         """Remove EVERY result overlay, atomically.

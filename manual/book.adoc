@@ -7,9 +7,26 @@
 :subject: RAPTOR Studio reliability block diagram simulation: user guide, reference, keyboard shortcuts and formulas
 :keywords: reliability, availability, RBD, Monte Carlo, RAPTOR Studio, OpenPowerShift, RAM analysis
 :description: The complete RAPTOR Studio manual: a hands-on tutorial, the field-by-field reference, keyboard shortcuts and every reported formula.
+
+// Build metadata.  tools/build_manual_pdf.py passes these on the command
+// line; the defaults keep a direct `asciidoctor-pdf manual/book.adoc` build
+// honest about being a development build.  Defined before the document
+// header references them so the cover revision byline resolves either way.
+ifndef::manual-version[:manual-version: 0.0.0-unstable]
+ifndef::manual-status[:manual-status: Unstable preview]
+ifndef::manual-date[:manual-date: {docdate}]
+ifndef::manual-channel[:manual-channel: unstable]
+ifndef::manual-source-url[:manual-source-url: https://github.com/OpenPowerShift/RaptorStudio]
+ifndef::manual-site-url[:manual-site-url: https://openpowershift.github.io/RaptorStudio/]
+ifndef::manual-unstable-url[:manual-unstable-url: https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf]
+ifndef::manual-latest-url[:manual-latest-url: https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf]
+ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/RaptorStudio/issues]
+
 :revnumber: {manual-version}
 :revdate: {manual-date}
 :revremark: {manual-status}
+:version-label: Version
+:figure-caption: Figure
 :toc: macro
 :toclevels: 1
 :sectnumlevels: 2
@@ -22,19 +39,6 @@
 :pdf-theme: {docdir}/theme/raptor-studio-theme.yml
 :pdf-themesdir: {docdir}/theme
 :pdf-fontsdir: {docdir}/theme/fonts
-
-// Build metadata.  tools/build_manual_pdf.py passes these on the command
-// line; the defaults keep a direct `asciidoctor-pdf manual/book.adoc` build
-// honest about being a development build.
-ifndef::manual-version[:manual-version: 0.0.0-unstable]
-ifndef::manual-status[:manual-status: Unstable preview]
-ifndef::manual-date[:manual-date: {docdate}]
-ifndef::manual-channel[:manual-channel: unstable]
-ifndef::manual-source-url[:manual-source-url: https://github.com/OpenPowerShift/RaptorStudio]
-ifndef::manual-site-url[:manual-site-url: https://openpowershift.github.io/RaptorStudio/]
-ifndef::manual-unstable-url[:manual-unstable-url: https://openpowershift.github.io/RaptorStudio/manual/raptor-studio-manual-unstable.pdf]
-ifndef::manual-latest-url[:manual-latest-url: https://github.com/OpenPowerShift/RaptorStudio/releases/latest/download/raptor-studio-manual.pdf]
-ifndef::manual-issues-url[:manual-issues-url: https://github.com/OpenPowerShift/RaptorStudio/issues]
 
 // The title page, TOC and front matter are drawn by Asciidoctor PDF.  The
 // cover art is text-free so the title, subtitle and edition remain real,

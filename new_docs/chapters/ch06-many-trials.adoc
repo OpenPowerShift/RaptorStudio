@@ -85,6 +85,8 @@ See it yourself:
 . Read the *Reliability* card.
 . Press kbd:[F5] four more times, and write down each value.
 
+[[fig-gauge4-run-options]]
+.Gauge4 run options
 image::gauge4-run-options.png["The Run panel for Gauge4: Trials 1000, Stop at Time after 2160 hours, and More options open with Model scope, Cores 8 of 8, Seed set to New each run, and Streams set to As in the model"]
 
 Your five values are different each time, and different from the book's.
@@ -135,6 +137,8 @@ measure:
 . In the *Results* panel, select the *Final Results* tab.
 . Find the *Reliability* row. Read the *Mean* and *SEM* columns.
 
+[[fig-gauge4-final-results]]
+.Gauge4 Final Results with uncertainty
 image::gauge4-final-results.png["Final Results for Gauge4 after 1,000 trials on one core: the Reliability row shows Mean 0.849 and SEM 0.0113"]
 
 The *Mean* is 0.849, the card. The *SEM* (standard error of the mean) is
@@ -145,6 +149,8 @@ trials make it two times smaller: your second guess. The figure shows two
 runs of Gauge4, each of 16,000 trials, one on one core and one on
 several, as the trials add up:
 
+[[fig-gauge4-converge]]
+.Reliability convergence over 1,000 trials
 image::gauge4-converge.svg["The running reliability of Gauge4 against the number of trials on a log scale, from 10 to 16,000. Two lines, one core and several cores, jump about early, then settle inside a funnel-shaped band around the exact 0.856. At 1,000 trials the one-core line is just below the 0.85 standard; by 16,000 both lines are near 0.86, inside a narrow band above 0.85"]
 
 [cols="1,1,1,2",options="header"]
@@ -371,6 +377,8 @@ no. When the exact solver can do the model, use it.
 . Keep *Confidence* at 95 %.
 . Click *Run*.
 
+[[fig-gauge4-precision]]
+.Trials to Precision for Gauge4
 image::gauge4-precision.png["The Trials to Precision window for Gauge4: Watch Reliability, Within 4 %, Confidence 95 %, At most 20,000. The table lists the batches; the last line reaches the target at 16,025 trials, with 1 − reliability 0.1396 ± 0.0054"]
 
 The window runs a copy of the model in growing batches until the
@@ -390,6 +398,8 @@ Gauge4 on one core: 0.6 ms × 16,000 ≈ 10 s.
 *More options*. The *Simulate* tab shows the same count, for example "8
 of 8".
 
+[[fig-simulate-cores]]
+.Simulate tab showing cores and precision controls
 image::simulate-cores.png["The Simulate tab with Gauge4 open: Run, Animate, Trials 1,000, the Cores box reading 8 of 8 and Trials to Precision; the Run panel below shows More options: Whole model · 8 cores"]
 
 During a run on several cores, you can lower *Cores* to free the
