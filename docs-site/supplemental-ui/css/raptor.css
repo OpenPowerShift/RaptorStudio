@@ -783,6 +783,17 @@ footer.footer a:hover {
   color: var(--text);
 }
 
+.doc .stemblock .content {
+  margin: 0.9em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.doc .stemblock mjx-container {
+  display: block;
+  text-align: center;
+}
+
 /* Highlight.js is the GitHub light theme in the UI bundle.  These tokens
    keep the same structure with the application's dark syntax colours. */
 .hljs-comment,

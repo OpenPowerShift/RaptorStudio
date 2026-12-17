@@ -40,6 +40,8 @@ Requirements:
 * [Pandoc](https://pandoc.org/) (for the Markdown guides)
 * Ruby 3.2 or newer and `asciidoctor-pdf` 2.3.x (the PDF manual; `gem install
   asciidoctor-pdf -v 2.3.28 --no-document`)
+* `mathjax-full` (already in `package.json`, installed by `npm ci`) for
+  typeset PDF formulas; the PDF build falls back to linear text without it
 
 ```bash
 cd docs-site
@@ -107,8 +109,10 @@ brand surface.
   the in-app `opsmodel::` macro; the content builder normally rewrites those
   macros to downloadable `media` attachments, and the extension is the
   fallback. `lib/mermaid-extension.js` turns the engine-design `[mermaid]`
-  blocks into client-side Mermaid diagrams. MathJax is loaded only on the
-  formulas page.
+  blocks into client-side Mermaid diagrams. MathJax (vendored locally under
+  `docs/js/mathjax`) is loaded on every page with inline or block `stem`
+  markup; `:stem: asciimath` is a global attribute in the playbook. The
+  same `mathjax-full` package renders formulas to SVG for the PDF manual.
 * **GitHub Pages.** `.github/workflows/docs.yml` builds on pull requests and
   deploys `docs-site/build/site` from `main` with the official Pages
   actions. The supplemental UI supplies `.nojekyll` so the `_` UI directory
