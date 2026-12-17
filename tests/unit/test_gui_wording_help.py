@@ -223,16 +223,6 @@ def test_escape_with_no_run_reports_no_stop(qapp):
 
 # ---- G21 / G28: Debug and Arrange ribbon help -----------------------------
 
-def test_breakpoint_combo_shows_its_whole_default_text(win):
-    combo = win._breakpoint_combo
-    combo.show()
-    win._ribbon.show()
-    qapp_ = QApplication.instance()
-    qapp_.processEvents()
-    text_w = combo.fontMetrics().horizontalAdvance("No breakpoint")
-    assert combo.minimumWidth() >= text_w + 40
-
-
 def test_ribbon_field_labels_explain_their_control(win):
     """Hovering the label "Max band" or "Spacing" says what it is."""
     found = {}
@@ -241,7 +231,7 @@ def test_ribbon_field_labels_explain_their_control(win):
     assert found["Max band"].startswith("Max band:")
     assert "multiplier" in found["Spacing"]
     assert found["Multi-step events"].startswith("Multi-step events:")
-    assert found["Pause when fails"].startswith("Breakpoint:")
+    assert "Breakpoints" in win._breakpoints_action.text()
     assert win._layout_spacing_spin.suffix() == " ×"
     assert win._block_phase_combo.itemText(0) == "Model (no phase)"
     assert "Follow each step" in win._focus_event_action.toolTip()

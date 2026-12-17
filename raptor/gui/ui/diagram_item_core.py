@@ -203,13 +203,12 @@ _NUDGE_DIRS = {
 }
 
 
-#: Wheel-zoom bounds -- deliberately very wide (arbitrarily deep zoom in
-#: both directions), just enough to prevent floating-point/Qt breakdown
-#: at the extremes.
-ZOOM_MIN = 0.02
+#: Canvas zoom bounds: 1% to 500%, the supported range for every zoom
+#: path (wheel, buttons, dialog, Fit and zoom-to-selection).
+ZOOM_MIN = 0.01
 
 
-ZOOM_MAX = 4000.0
+ZOOM_MAX = 5.0
 
 
 #: Semantic zoom (level-of-detail): below this VIEW scale (screen pixels

@@ -59,11 +59,25 @@ class ZoomMixin(_Base):
         """Tell the window the canvas percentage changed (zoom chips)."""
         self.zoom_changed.emit(self.zoom_percent())
 
+    def _clamp_zoom_scale(self) -> None:
+        """Keep the view scale within the supported 1%..500% range.
+
+        Fit paths (`fitInView`) can ask for a smaller or larger scale than
+        the palette allows; clamp around the current anchor after fitting.
+        """
+        current = self.transform().m11()
+        if current <= 0:
+            return
+        target = max(ZOOM_MIN, min(ZOOM_MAX, current))
+        if abs(target - current) > 1e-12:
+            self.scale(target / current, target / current)
+
     def zoom_by(self, factor: float):
-        """Multiplicative zoom, clamped only at the extreme ends."""
+        """Multiplicative zoom, clamped to the supported range."""
         current = self.transform().m11()
         target = max(ZOOM_MIN, min(ZOOM_MAX, current * factor))
         self.scale(target / current, target / current)
+        self._clamp_zoom_scale()
         self._user_zoomed = True
         self._apply_lod()
         self._notify_zoom()
@@ -75,6 +89,7 @@ class ZoomMixin(_Base):
         # beyond the model for panning).
         if not self._user_zoomed and getattr(self, "_content_rect", None):
             self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
+            self._clamp_zoom_scale()
             self._notify_zoom()
         self._apply_lod()
         legend = getattr(self, "_state_legend", None)
@@ -92,6 +107,7 @@ class ZoomMixin(_Base):
         if abs(target - current) < 1e-9:
             return False
         self.scale(target / current, target / current)
+        self._clamp_zoom_scale()
         self._user_zoomed = True
         self._apply_lod()
         self._notify_zoom()
@@ -101,6 +117,7 @@ class ZoomMixin(_Base):
         self._user_zoomed = False
         if getattr(self, "_content_rect", None):
             self.fitInView(self._content_rect, Qt.AspectRatioMode.KeepAspectRatio)
+            self._clamp_zoom_scale()
         self._apply_lod()
         self._notify_zoom()
 
@@ -236,6 +253,7 @@ class ZoomMixin(_Base):
             return False
         self._user_zoomed = True
         self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
+        self._clamp_zoom_scale()
         self._apply_lod()
         self._notify_zoom()
         return True

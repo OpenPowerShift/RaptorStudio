@@ -255,20 +255,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 18. ch-preventive: CarCare1 at 20 trials, Overview tab.
-load("CarCare1")
-trials(20)
-run()
-shot("carcare-results")
-
-# 19-21. ch-hierarchy: the van's home level, then inside each oval.
-load("Van1")
-shot("van-loaded")
-descend("Engine_sub")
-shot("van-engine-inside")
-descend("Tires_sub")
-shot("van-tires-inside")
-
 # 22. ch-capacity: three pumps into the manifold.
 load("Water1")
 shot("water-loaded")
@@ -813,6 +799,152 @@ _raw.setTextCursor(_cur)
 _raw.ensureCursorVisible()
 _settle(0.5)
 shot("hospital1-states")
+w._give_canvas_room(force=True)
+
+# 55-57. ch-pm: Turbine2 (Turbine1 with ch-crews' delays). The reader's
+# steps, made through the same view setters the Inspector uses: the
+# Gearbox's PM tab after the half-yearly service is set (every 4,380 h,
+# Fixed 12 h, no spare); the Triggers window with Annual_service, which
+# sends the Control_System for its yearly 6 h service; then the Gearbox's
+# Failure tab, Advanced group, with PM refresh off and restoration Type II,
+# factor 0.5. Each is cropped to the Inspector (or the window). No run.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("Turbine2")
+v = w._diagram_dock.view
+_by_name = {v.blocks[bid].name: bid for bid in v.blocks}
+_gb = _by_name["Gearbox"]
+v.set_block_pm_enabled(_gb, True)
+v.set_block_pm_freq(_gb, 4380.0)
+v.set_block_pm_dist(_gb, 19)
+v.set_block_pm_params(_gb, [12.0, 0.0, 0.0])
+v.set_block_pm_option(_gb, "spare_needed", False)
+v.scene().clearSelection()
+v._block_items[_gb].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+w._inspector.show_block(_gb, v.blocks)
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "PM" in _tabs.tabText(i)))
+_settle(0.5)
+
+
+def _inspector_crop(name, group_titles=None):
+    """The Inspector, or its header plus the named groups of the shown tab."""
+    _full = w.grab()
+    _left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+    _width = w._inspector.width()
+    if not group_titles:
+        _top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+        _full.copy(_left, _top, _width, w._inspector.height()).save(
+            os.path.join(IMG, name + ".png"), "PNG")
+    else:
+        _page = w._inspector._tabs.currentWidget()
+        _found = {g.title(): g for g in _page.findChildren(QGroupBox)}
+        _first, _last = _found[group_titles[0]], _found[group_titles[-1]]
+        _top = _first.mapTo(w, QPoint(0, 0)).y() - 4
+        _bottom = _last.mapTo(w, QPoint(0, _last.height())).y() + 8
+        _head = w._inspector._header.mapTo(w, QPoint(0, 0)).y()
+        _hh = w._inspector._header.height()
+        _img = QImage(_width, _hh + _bottom - _top, QImage.Format.Format_ARGB32)
+        _p = QPainter(_img)
+        _p.drawPixmap(0, 0, _full, _left, _head, _width, _hh)
+        _p.drawPixmap(0, _hh, _full, _left, _top, _width, _bottom - _top)
+        _p.end()
+        _img.save(os.path.join(IMG, name + ".png"), "PNG")
+    print("shot", name)
+
+
+_inspector_crop("turbine2-gearbox-pm")
+_ctrl = _by_name["Control_System"]
+from raptor.core.fileio.rbdlib import make_trigger_row  # noqa: E402
+w._rbd.sections["TRIGGERS"].rows.append(
+    make_trigger_row(name="Annual_service", dist=19, params=(8760.0, 0.0, 0.0)))
+v.set_block_pm_enabled(_ctrl, True)
+v.set_block_pm_trigger(_ctrl, True, "Annual_service")
+v.set_block_pm_params(_ctrl, [6.0, 0.0, 0.0])
+v.set_block_pm_option(_ctrl, "spare_needed", False)
+_trig = _EntityDialog(w, "TRIGGERS")
+_trig.resize(900, _trig.wanted_height())
+_trig.show()
+_settle(0.8)
+_trig.grab().save(os.path.join(IMG, "turbine2-triggers.png"), "PNG")
+print("shot turbine2-triggers")
+_trig.close()
+v.set_block_pm_option(_gb, "refresh", False)
+v.set_block_restoration_type(_gb, 2)
+v.set_block_restoration_factor(_gb, 0.5)
+w._inspector.show_block(_gb, v.blocks)
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Failure" in _tabs.tabText(i)))
+_settle(0.5)
+_sb = w._inspector._scroll_failure.verticalScrollBar()
+_sb.setValue(_sb.maximum())
+_settle(0.5)
+_inspector_crop("turbine2-restoration", ["Advanced"])
+v.scene().clearSelection()
+w._give_canvas_room(force=True)
+
+# 58-60. ch-big-models: WindFarm4, the finished model (the contractor's
+# data pack applied to all 12 turbines). The Data Tables' Blocks tab with
+# Whole model and Edit all levels ticked and the Name filter Converter*
+# (12 of 88 rows, Failure Param 1 17600); Gearbox_01's Failure tab with
+# the scale linked to @Gearbox_scale, cropped to the Inspector; the Rates
+# window with Gearbox_scale selected (Used by: 12 links). No run.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm4")
+_dt = w._data_tables
+w._data_tables_dock.show()
+w._data_tables_dock.raise_()
+w.resizeDocks([w._data_tables_dock], [560], _Qt.Orientation.Vertical)
+_dt._tabs.setCurrentWidget(_dt._blocks_table)
+_dt._whole_box.setChecked(True)
+_dt._edit_all_box.setChecked(True)
+_settle(0.5)
+_bar = _dt._filter_bars[_dt._blocks_table]
+_bar.set_shown(True)
+_bar._editors[0].setText("Converter*")
+_bar.apply()
+_settle(0.6)
+_dt.grab().save(os.path.join(IMG, "windfarm4-data-tables.png"), "PNG")
+print("shot windfarm4-data-tables")
+_bar.clear()
+_bar.set_shown(False)
+_dt._edit_all_box.setChecked(False)
+_dt._whole_box.setChecked(False)
+w._results_dock.raise_()
+w._give_canvas_room(force=True)
+_settle(0.3)
+descend("T01")
+v = w._diagram_dock.view
+_gb = next(bid for bid in v.blocks if v.blocks[bid].name == "Gearbox_01")
+v.scene().clearSelection()
+v._block_items[_gb].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Failure" in _tabs.tabText(i)))
+_settle(0.5)
+_inspector_crop("windfarm4-gearbox", ["Failure Distribution"])
+v.scene().clearSelection()
+v.go_home()
+app.processEvents()
+from raptor.gui.ui.rates_dialog import RatesDialog  # noqa: E402
+_rates = RatesDialog(w, w._rbd, w._mark_dirty, view=v)
+_rates.resize(640, 400)
+_rates.show()
+_rates.listw.setCurrentRow(next(i for i in range(_rates.listw.count())
+                                if _rates.listw.item(i).text()
+                                == "Gearbox_scale"))
+_settle(0.8)
+_rates.grab().save(os.path.join(IMG, "windfarm4-rates.png"), "PNG")
+print("shot windfarm4-rates")
+_rates.close()
 w._give_canvas_room(force=True)
 
 if CHECK:

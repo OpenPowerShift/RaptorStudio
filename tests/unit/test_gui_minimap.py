@@ -546,3 +546,40 @@ def test_the_dock_module_imports_without_diagram_preloaded():
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_adding_a_far_element_expands_scene_and_canvas_can_reach_it(dock):
+    """Elements added beyond the initial world used to stay outside
+    sceneRect until reopen, so the main canvas/minimap could not reach
+    the lower-right corner."""
+    v = dock.view
+    before = v._scene.sceneRect()
+    nid = v.add_node("FarNode", 400.0, -200.0)
+    item = v._node_items[nid]
+    inner = item.sceneBoundingRect()
+    assert not before.contains(inner), "fixture must be outside the old world"
+    assert v._scene.sceneRect().contains(inner)
+    assert v._content_rect.contains(inner)
+
+    v.centerOn(inner.center())
+    QApplication.instance().processEvents()
+    centre = v.mapToScene(v.viewport().rect().center())
+    assert abs(centre.x() - inner.center().x()) < 5.0
+    assert abs(centre.y() - inner.center().y()) < 5.0
+
+    mm = dock._minimap
+    mm._on_model_settled()
+    assert mm._content_rect().contains(inner)
+    mm._refresh()
+    assert mm.isVisible()
+
+
+def test_undoing_a_far_add_refreshes_extents(dock):
+    v = dock.view
+    before = v._scene.sceneRect()
+    nid = v.add_node("FarUndo", 500.0, -250.0)
+    assert v._scene.sceneRect() != before
+    v._stack.undo()
+    QApplication.instance().processEvents()
+    assert nid not in v._node_items
+    assert v._scene.sceneRect().contains(v._content_rect)
