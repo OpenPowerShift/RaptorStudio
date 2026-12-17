@@ -608,3 +608,46 @@ def test_k_of_n_template_draws_block1_at_the_top():
     y = {r["blockName"]: float(r["yPos"]) for r in rbd.section("BLOCK_DATA").rows
          if str(r.get("ID")) != "0"}
     assert y["Block1"] > y["Block2"] > y["Block3"] > y["Block4"]
+
+
+@pytest.mark.parametrize("routing", ["straight", "orthogonal"])
+def test_a_wide_fan_meets_every_branch_on_its_flow_sides(routing):
+    """Hexa1's six arms sit between a split node and a 5-of-6 node. After
+    Auto Layout (an explicit left-to-right flow) the steep links to the
+    outer arms used to meet those blocks on their top/bottom edges and cut
+    across the neighbouring arms (with orthogonal routing, a second outer
+    bus made the fan look like two groups); every arm link now enters on
+    the left and leaves on the right, like the inner ones."""
+    from pathlib import Path
+
+    from PySide6.QtWidgets import QApplication
+    from raptor.core.fileio.model_file import load_model_file
+    from raptor.gui.ui.diagram import DiagramView
+    from raptor.gui.ui.diagram_common import BLOCK_W
+    from raptor.gui.ui.diagram_items import set_flow_direction
+    from raptor.gui.ui.diagram_link_items import (
+        link_routing, set_link_routing,
+    )
+    QApplication.instance() or QApplication([])
+    before = link_routing()
+    set_link_routing(routing)
+    path = Path(__file__).resolve().parents[2] / "new_docs/models/Hexa1.rbds"
+    view = DiagramView()
+    view.load_rbd(load_model_file(str(path)))
+    try:
+        view.auto_layout(direction="LR")
+        blocks = {id(it) for it in view._block_items.values()}
+        checked = 0
+        for link in view._links:
+            if id(link._to) in blocks and id(link._from) not in blocks:
+                end = link._to.mapFromScene(link._p3)
+                assert abs(end.x()) < 1.0, end            # left edge
+                checked += 1
+            if id(link._from) in blocks and id(link._to) not in blocks:
+                start = link._from.mapFromScene(link._p0)
+                assert abs(start.x() - BLOCK_W) < 1.0, start  # right edge
+                checked += 1
+        assert checked >= 12
+    finally:
+        set_flow_direction("auto")
+        set_link_routing(before)
