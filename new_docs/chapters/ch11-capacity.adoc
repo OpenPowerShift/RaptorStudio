@@ -37,6 +37,8 @@ Now we ask: *how much gets through?*
 Open the model. Three pumps fan out from **start**, meet at the
 **Manifold**, and flow on to **end**:
 
+[[fig-water-loaded]]
+.Water1: three pipes into a manifold
 image::water-loaded.png[Water1: three pipes into the manifold]
 
 Each pipe (the link from its pump into the Manifold) carries two

@@ -34,6 +34,9 @@ def _target_labels(spec) -> list[str]:
 
 def summary_label(spec) -> str:
     """The condition in the dock's words, without rewriting model names."""
+    if getattr(spec, "compiled", None) is not None or \
+            getattr(spec, "expression", "").strip():
+        return str(spec.expression).strip() or tr("No condition")
     if not spec.targets:
         return tr("No element")
     labels = _target_labels(spec)
@@ -81,6 +84,9 @@ def match_label(match, *, changed: bool, spec=None) -> str:
 
 def hit_label(hit, spec=None) -> str:
     """What actually matched, rather than the condition's first target."""
+    if spec is not None and (getattr(spec, "compiled", None) is not None
+                             or getattr(spec, "expression", "").strip()):
+        return hit.summary or summary_label(spec)
     if not hit.matches:
         return hit.summary
     changed = spec is not None and spec.mode in (

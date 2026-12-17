@@ -235,12 +235,38 @@ def build_schema() -> dict[str, Any]:
                                 "reason": {"type": "string"}}}}}},
             "debug": {
                 "type": "object",
-                "description": "Stepping-debugger breakpoints and their "
-                               "global active switch.",
+                "description": "Debugger breakpoints, logpoints, watch "
+                               "expressions, groups, stop scope and the "
+                               "global active switch (version 2).",
                 "additionalProperties": False,
                 "properties": {
                     "version": {"type": "integer", "minimum": 1},
                     "active": {"type": "boolean"},
+                    "scope": {
+                        "type": "object", "additionalProperties": False,
+                        "properties": {
+                            "mode": {"enum": ["all", "current",
+                                              "subtree", "depth"]},
+                            "depth": {"type": "integer", "minimum": 1},
+                            "hier": {"type": "object",
+                                     "additionalProperties": True}}},
+                    "watch": {"type": "array", "items": {
+                        "type": "string"}},
+                    "groups": {"type": "array", "items": {
+                        "type": "object", "additionalProperties": True,
+                        "required": ["id"],
+                        "properties": {
+                            "id": {"type": "string", "minLength": 1},
+                            "name": {"type": "string"},
+                            "enabled": {"type": "boolean"},
+                            "match": {"enum": ["all", "any"]},
+                            "fire_on": {"enum": ["rising_edge", "level"]},
+                            "timing": {"enum": ["entry", "instant"]},
+                            "ignore_first": {"type": "integer",
+                                             "minimum": 0},
+                            "every_n": {"type": "integer", "minimum": 1},
+                            "run_from": {"type": ["integer", "null"]},
+                            "run_to": {"type": ["integer", "null"]}}}},
                     "breakpoints": {"type": "array", "items": {
                         "type": "object", "additionalProperties": False,
                         "properties": {
@@ -255,17 +281,45 @@ def build_schema() -> dict[str, Any]:
                                 "type": "string"}},
                             "ignore_first": {"type": "integer",
                                              "minimum": 0},
+                            "source_mode": {"enum": ["simple", "advanced"]},
+                            "action": {"enum": ["pause", "log", "log_pause"]},
+                            "message": {"type": "string"},
+                            "fire_on": {"enum": ["rising_edge", "level"]},
+                            "timing": {"enum": ["entry", "instant"]},
+                            "every_n": {"type": "integer", "minimum": 1},
+                            "run_from": {"type": ["integer", "null"]},
+                            "run_to": {"type": ["integer", "null"]},
+                            "group": {"type": "string"},
+                            "expression": {"type": "string"},
+                            "log_parts": {"type": "array", "items": {
+                                "type": "object",
+                                "additionalProperties": True}},
+                            "ast": {"type": "object",
+                                    "additionalProperties": True},
+                            "simple_state": {"type": "object",
+                                             "additionalProperties": True},
+                            "refs": {"type": "array", "items": {
+                                "type": "object",
+                                "additionalProperties": True}},
                             "targets": {"type": "array", "items": {
                                 "type": "object",
                                 "additionalProperties": False,
                                 "properties": {
                                     "kind": {"enum": ["block", "node",
                                                       "event", "hier",
-                                                      "link"]},
+                                                      "link", "resource",
+                                                      "spare_pool", "phase"]},
                                     "id": {"type": "integer",
                                            "minimum": 0},
                                     "path": {"type": "string"},
-                                    "name": {"type": "string"}}}}}}}}},
+                                    "name": {"type": "string"},
+                                    "from": {"type": "object",
+                                             "additionalProperties": True},
+                                    "to": {"type": "object",
+                                           "additionalProperties": True},
+                                    "ordinal": {"type": "integer"},
+                                    "fingerprint": {"type": "string"},
+                                    "group_size": {"type": "integer"}}}}}}}}},
             "targets": {
                 "type": "object",
                 "description": "Result targets the owner set in the Charts "

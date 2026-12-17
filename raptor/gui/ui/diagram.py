@@ -867,6 +867,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._dirty_moves_unknown = False
         if only or unknown:
             self.sync_model_positions(only=only or None)
+        self._refresh_scene_extents()
         if self._moved_pending:
             self._moved_pending = False
             self.layout_changed.emit()
@@ -1459,12 +1460,13 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             _grip_seq[link_id] = order + 1
             self._grip_orders[int(entry.get("id", 0))] = order
             link = cast(Any, found)
+            if entry.get("handover"):
+                continue      # legacy auto-generated hand-over grip
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))),
                 entry_id=int(entry.get("id", 0)),
-                active=bool(entry.get("active", True)), order=order,
-                handover=bool(entry.get("handover")))
+                active=bool(entry.get("active", True)), order=order)
             grip.setParentItem(link)
             link.add_grip(grip)
             self._route_grips.setdefault(link_id, []).append(grip)
@@ -1662,7 +1664,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             if isinstance(it, (_BlockItem, _NodeItem, _EventItem,
                                _HierItem)):
                 return it
-        best, best_d = None, 15 * 15
+        best, best_d = None, float(15 * 15)
         for it in (*self._block_items.values(), *self._node_items.values(),
                    *self._event_items.values(),
                    *getattr(self, "_hier_items", {}).values()):
@@ -2090,8 +2092,70 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
             return
         self._user_zoomed = False
         self.fitInView(content.adjusted(-30, -30, 30, 30), Qt.AspectRatioMode.KeepAspectRatio)
+        self._clamp_zoom_scale()
         self._apply_lod()
         self._notify_zoom()
+
+    def _refresh_scene_extents(self) -> None:
+        """Grow/shrink the cached content and infinite-canvas world to the
+        live scene items without rebuilding the scene or changing zoom.
+
+        Adding or moving an element beyond the initial world left the
+        QGraphicsView scene rectangle stale until a reload, so scrollbars
+        and the minimap could not reach the new outer bounds. The grid is
+        regenerated for the new world so panning still has a grid.
+        """
+        # Changing sceneRect/centering re-positions the grabber item while
+        # QGraphicsView is still delivering a drag release; let the release
+        # finish first, then recompute on the next event-loop turn.
+        try:
+            if self._scene.mouseGrabberItem() is not None:
+                if not getattr(self, "_scene_extents_pending", False):
+                    self._scene_extents_pending = True
+
+                    def flush() -> None:
+                        self._scene_extents_pending = False
+                        try:
+                            self._refresh_scene_extents()
+                        except RuntimeError:
+                            pass
+
+                    QTimer.singleShot(0, flush)
+                return
+        except RuntimeError:
+            return
+        content = QRectF()
+        for it in self._scene.items():
+            if isinstance(it, _GridBackground):
+                continue
+            try:
+                content = content.united(it.sceneBoundingRect())
+            except RuntimeError:
+                continue
+        if content.isEmpty():
+            return
+        padded = content.adjusted(-30, -30, 30, 30)
+        old_content = getattr(self, "_content_rect", None)
+        old_world = self._scene.sceneRect()
+        span = min(6000.0, max(padded.width(), padded.height()) * 2.0)
+        world = padded.adjusted(-span, -span, span, span)
+        if old_content is not None and old_content == padded \
+                and old_world == world:
+            return
+        # Keep the viewport looking at the same scene point while the world
+        # grows around it.
+        centre = self.mapToScene(self.viewport().rect().center())
+        self._content_rect = QRectF(padded)
+        self._scene.setSceneRect(world)
+        if not self._loading:
+            self.centerOn(centre)
+        # Rebuild the background grid so it covers the enlarged world.
+        for it in list(self._scene.items()):
+            if isinstance(it, _GridBackground):
+                self._scene.removeItem(it)
+        x_grid = float(getattr(self, "_x_grid_current", 0.0) or 84.0)
+        y_grid = float(getattr(self, "_y_grid_current", 0.0) or 84.0)
+        self._scene.addItem(_GridBackground(world, x_grid, y_grid))
 
     def _apply_scene_layout(self, *, keep_view: bool = False):
         # Measure elements only: strip old grids first, or the world-
@@ -2184,6 +2248,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         else:
             self._user_zoomed = False
             self.fitInView(padded, Qt.AspectRatioMode.KeepAspectRatio)
+            self._clamp_zoom_scale()
         # Fresh items were just built; forget the cached LOD state so
         # `_apply_lod` re-applies it to the new labels.
         self._lod_labels_visible = None
@@ -2303,6 +2368,46 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
     @snap_enabled.setter
     def snap_enabled(self, value: bool) -> None:
         self._snap_enabled = value
+
+    def selected_refs(self):
+        """Selected elements and links as structural debugger references.
+
+        Links are included via their file id (``_LinkItem._link_num``); the
+        ModelIndex resolves them to engine ids and carries link identity
+        (endpoints, fingerprint, ordinal, group size). Hierarchies count as
+        structural refs too."""
+        rbd = getattr(self, "_rbd_ref", None)
+        if rbd is None:
+            return []
+        try:
+            from raptor.core.debug.model_index import ModelIndex
+            idx = ModelIndex.from_rbd(rbd)
+        except Exception:
+            return []
+        blocks, nodes, events, hiers = self.selected_elements()
+        out = []
+        for kind, ids in (("block", blocks), ("node", nodes),
+                          ("event", events), ("hier", hiers)):
+            for oid in ids:
+                ref = idx.by_key.get((kind, int(oid)))
+                if ref is not None:
+                    out.append(ref)
+        try:
+            from raptor.gui.ui.diagram_link_items import _LinkItem
+            items = self._scene.selectedItems()
+        except Exception:
+            items = []
+        for item in items:
+            if not isinstance(item, _LinkItem):
+                continue
+            fid = int(getattr(item, "_link_num", 0) or 0)
+            if not fid:
+                continue
+            for info in idx.links.values():
+                if info.file_id == fid and info.ref not in out:
+                    out.append(info.ref)
+                    break
+        return out
 
     def selected_elements(self) -> tuple[list[int], list[int], list[int],
                                          list[int]]:

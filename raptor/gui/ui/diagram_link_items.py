@@ -4,7 +4,7 @@ from __future__ import annotations
 import contextlib
 
 from raptor.gui.ui.diagram_item_core import (
-    _BlockItem, _NodeItem, _snap_of, _snapped_x, _snapped_y,
+    _BlockItem, _NodeItem, _draw_cut_x, _snap_of, _snapped_x, _snapped_y,
 )
 from raptor.gui.ui.diagram_element_items import _EventItem, _HierItem
 from collections.abc import Mapping
@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QGraphicsEllipseItem, QGraphicsPathItem,
 )
 from PySide6.QtGui import QPainterPath
-from raptor.core.fileio.band_handover import side_beside
+from raptor.core.fileio.band_handover import handover_polyline, side_beside
 from raptor.core.routing import (
     ROUTING_MODES, ObstacleIndex, Router, angled, fan_hint,
 )
@@ -407,12 +407,24 @@ class _LinkItem(QGraphicsPathItem):
         active_items = [g for g in self._grips
                         if isValid(g) and getattr(g, "_active", True)]
         active = [g.pos() for g in active_items]
+        # A band hand-over between wrapped bands is drawn geometrically:
+        # its side stubs depend on the band gap, not on anything stored
+        # in the file. User routing points always take precedence.
+        handover: list[QPointF] | None = None
+        if not active and from_item is not to_item:
+            route_pts = handover_polyline(
+                self._box(from_item), self._box(to_item), flow_direction())
+            if route_pts is not None:
+                handover = [QPointF(x, y) for x, y in route_pts]
+                p0, p3 = handover[0], handover[-1]
+                exit_side = _LinkItem._side_beside(from_item, p0) or exit_side
+                entry = _LinkItem._side_beside(to_item, p3) or entry
         # A routing point moves the elbow, not the connection: the ports
         # keep the sides the link would use without it. Choosing a side
         # from the grip's position made dragging one across a block swap
         # the port to the opposite edge, which read as "the link moved to
         # a different block".
-        pinned = bool(active)
+        pinned = bool(active) or handover is not None
         if active:
             # Each end leaves/enters by the side that faces its routing
             # point (with stickiness so dragging across a boundary does not
@@ -467,22 +479,10 @@ class _LinkItem(QGraphicsPathItem):
         self.prepareGeometryChange()
         self._p0, self._p3 = p0, p3
         path = QPainterPath(p0)
-        if grips and active_items and all(
-                getattr(g, "_handover", False) for g in active_items):
-            # Band hand-over: stubs at each end, but the run between the
-            # two points is orthogonal too. Joining them straight drew a
-            # diagonal across the whole band when their x differed.
-            points = [p0, grips[0]]
-            for point in grips[1:]:
-                prev = points[-1]
-                if abs(point.x() - prev.x()) > 0.5 and \
-                        abs(point.y() - prev.y()) > 0.5:
-                    points.append(QPointF(prev.x(), point.y()))
-                points.append(point)
-            points.append(p3)
-            for point in points[1:]:
+        if handover is not None:
+            for point in handover[1:]:
                 path.lineTo(point)
-            tip_from = points[-2] if len(points) >= 2 else p0
+            tip_from = handover[-2] if len(handover) >= 2 else p0
         elif grips:
             # Route orthogonally through the routing points: a dog-leg is
             # a right-angled detour, not a straight diagonal through the
@@ -1090,6 +1090,14 @@ class _LinkItem(QGraphicsPathItem):
         painter.setBrush(QBrush(pen.color()))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.drawPolygon(self._head)
+        # A Cut element shows its cut on the connections at its boundary,
+        # never as a badge over the element/block text.
+        path = self.path()
+        if path.length() > 0:
+            if getattr(self._from, "_link_cut", None) == "cut":
+                _draw_cut_x(painter, path.pointAtPercent(0.06))
+            if getattr(self._to, "_link_cut", None) == "cut":
+                _draw_cut_x(painter, path.pointAtPercent(0.94))
 
 
 class _RouteGripItem(QGraphicsEllipseItem):
@@ -1110,8 +1118,7 @@ class _RouteGripItem(QGraphicsEllipseItem):
     HIT_RADIUS = 9.0
 
     def __init__(self, link: _LinkItem, point: QPointF, *, entry_id: int,
-                 active: bool = True, order: int = 0,
-                 handover: bool = False):
+                 active: bool = True, order: int = 0):
         r = self.RADIUS
         super().__init__(-r, -r, 2 * r, 2 * r)
         self._link = link
@@ -1119,9 +1126,6 @@ class _RouteGripItem(QGraphicsEllipseItem):
         #: Where this point sits in the link's zig-zag. Undo restores the
         #: points in reverse, so insertion order alone reversed the route.
         self._order = int(order)
-        #: An Auto Layout band hand-over: its points say which sides the
-        #: link must leave and enter by, so the run between bands is short.
-        self._handover = bool(handover)
         #: A freshly inserted point sits on the unchanged link until the
         #: user actually drags it. Saved points start active so reopening
         #: a drawing keeps the dog-leg.

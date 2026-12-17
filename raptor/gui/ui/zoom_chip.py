@@ -12,10 +12,8 @@ floor) the bar has no room beside the live readouts and a full status
 message, so the same chip floats at the canvas's top-right instead. The
 zoom stays visible without taking the results readouts off the bar.
 
-The width is reserved for four digits ("9%" to "9999%"), so the numbers
-do not shuffle the menu arrow or the widgets beside it. A five-digit zoom
-(only reachable through the Zoom Percent dialog) grows the chip rather
-than being cut.
+The width is reserved for the supported range ("1%" to "500%"), so the
+numbers do not shuffle the menu arrow or the widgets beside it.
 """
 from __future__ import annotations
 
@@ -50,7 +48,7 @@ class ZoomChip(QToolButton):
 
     #: The widest ordinary reading. Reserving it keeps the readouts to
     #: the left from moving as the zoom crosses 99 -> 100 or 999 -> 1000.
-    _SAMPLE = "9999%"
+    _SAMPLE = "500%"
 
     def __init__(self, parent=None, *, canvas: bool = False):
         super().__init__(parent)
@@ -145,9 +143,8 @@ class ZoomChip(QToolButton):
 
     def _fit_width(self) -> None:
         # `sizeHint` includes the icon and menu indicator; the reserve
-        # covers a four-digit value in the current font. A longer value
-        # (10000% and up) is allowed to grow the chip instead of being
-        # clipped.
+        # covers the supported range in the current font. A larger value
+        # is still allowed to grow the chip rather than being clipped.
         width = max(self._reserved, self.sizeHint().width())
         if width != self.width():
             self.setFixedWidth(width)

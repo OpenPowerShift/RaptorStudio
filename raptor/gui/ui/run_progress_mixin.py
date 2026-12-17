@@ -189,9 +189,15 @@ class RunProgressMixin(_Base):
                 # 6 px: the bar's spacing between items
                 used += child.sizeHint().width() + 6
         room = bar.contentsRect().width() - clock.x() - used - 2
-        if readouts_allowed and readouts is not None and clock.fit(
-                room - readouts.sizeHint().width() - 6):
-            return True
+        if readouts_allowed and readouts is not None:
+            beside = room - readouts.sizeHint().width() - 6
+            # While debugging, the readouts stay only if the clock keeps
+            # its whole run mode beside them: that cell says why the run
+            # stopped ("Paused at breakpoint …"), which matters more
+            # than the last results' figures (the Results panel has them).
+            debugging = getattr(self, "_step_session", None) is not None
+            if clock.fit(beside) and not (debugging and clock.mode_cut()):
+                return True
         clock.fit(room)
         return False
 

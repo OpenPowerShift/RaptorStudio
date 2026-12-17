@@ -385,35 +385,29 @@ class RibbonBuilders(_Base):
             "Continue with limits…", self)
         self._step_continue_limits_action.setToolTip(
             "Continue until a breakpoint, a scheduler-entry/time limit, the "
-            "run end or Stop")
+            "run end or Pause")
         self._step_continue_limits_action.triggered.connect(
             self._on_step_continue_limits)
         self._step_continue_limits_action.setEnabled(False)
         self._commands.track(self._step_continue_limits_action,
                              "can_continue_limits")
-        self._step_continue_all_action = QAction(
-            "Continue all runs", self)
-        self._step_continue_all_action.setToolTip(
-            "Continue across every remaining trial until a breakpoint or "
-            "the end of the last run")
-        self._step_continue_all_action.triggered.connect(
-            self._on_step_continue_all)
-        self._step_continue_all_action.setEnabled(False)
-        self._commands.track(self._step_continue_all_action,
-                             "can_continue_step")
         self._step_menu = QMenu(self)
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
         self._step_menu.addAction(self._run_to_action)
+        jump = getattr(self, "_jump_action", None)
+        if jump is not None:
+            # Also reachable from the Debug tab, not only Simulate.
+            self._step_menu.addAction(jump)
         self._step_menu.addSeparator()
-        self._step_menu.addAction(self._step_continue_all_action)
         self._step_menu.addAction(self._step_continue_limits_action)
         self._step_menu_action = QAction(
             icons.step_multi_icon(active_colour()["accent"]), "More Steps",
             self)
         self._step_menu_action.setToolTip(
             "Other ways to advance: to the next change, several events at "
-            "once, or run to a target time")
+            "once, to a target time, to the next run (Skip to Next Run), or "
+            "Continue with limits")
         self._step_menu_action.setMenu(self._step_menu)
         self._step_menu_btn = group.add_action(self._step_menu_action)
         self._step_menu_btn.setAccessibleName(
@@ -457,8 +451,6 @@ class RibbonBuilders(_Base):
         assert label is not None
         self._run_to_label = label
         group.add_widget(box)
-
-        group.add_action(self._breakpoints_action)
 
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)

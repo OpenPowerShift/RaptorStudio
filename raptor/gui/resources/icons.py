@@ -838,6 +838,35 @@ def continue_icon(colour: str) -> QIcon:
     return _icon("continue", colour, draw)
 
 
+def step_pause_icon(colour: str) -> QIcon:
+    """Pause a debug Continue: the pause bars in a rounded frame (the
+    Simulate tab's plain bars pause a background batch)."""
+    def draw(p: QPainter, c: QColor):
+        p.setPen(QPen(c, 3))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(6, 6, 36, 36, 8, 8)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        p.drawRect(16, 14, 6, 20)
+        p.drawRect(26, 14, 6, 20)
+    return _icon("step_pause", colour, draw)
+
+
+def continue_runs_icon(colour: str) -> QIcon:
+    """Continue Runs: fast-forward (two play triangles) against a pause
+    bar -- Continue across run boundaries until a breakpoint stops it."""
+    def draw(p: QPainter, c: QColor):
+        p.setBrush(c)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.drawPolygon(QPolygonF([QPointF(4, 10), QPointF(19, 24),
+                                 QPointF(4, 38)]))
+        p.drawPolygon(QPolygonF([QPointF(19, 10), QPointF(34, 24),
+                                 QPointF(19, 38)]))
+        p.drawRect(37, 10, 4, 28)
+        p.drawRect(43, 10, 4, 28)
+    return _icon("continue_runs", colour, draw)
+
+
 def next_time_icon(colour: str) -> QIcon:
     """Step-to-next-time (Shift+F6): chevron pointing at a time tick --
     the same chevron-plus-bar family as `_skip_end`, but the bar is a

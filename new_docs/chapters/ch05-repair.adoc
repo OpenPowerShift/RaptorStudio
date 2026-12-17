@@ -121,6 +121,8 @@ The turbine is seven parts in series. If any part fails, the turbine stops.
 Open the *Data Tables* panel to see a failure law and a repair law for each
 block:
 
+[[fig-turbine-data-tables]]
+.Turbine1 failure and repair laws in Data Tables
 image::turbine-data-tables.png[Turbine1 in the Data Tables: a failure law and a repair law for each block]
 
 [cols="3,3,3,6",options="header"]
@@ -159,6 +161,8 @@ is one possible first year of the turbine. RAPTOR Studio calls a trial a
 Press kbd:[F5], or select *Simulate → Run*. Read these cards on the
 *Overview* tab:
 
+[[fig-turbine-results]]
+.Turbine1 results at a glance
 image::turbine-results.png[Turbine1 results: availability about 0.995 and about 4.9 stops a year]
 
 [cols="3,2,5",options="header"]
@@ -226,6 +230,8 @@ Open `models/WindFarm1.rbds` and save a copy.
 
 opsmodel:WindFarm1[]
 
+[[fig-windfarm-diagram]]
+.WindFarm1: twelve turbines in two feeders
 image::windfarm-diagram.png[The farm: grid connection, transformer, two feeders of six turbines each, and the 9-of-12 node before End]
 
 Read the diagram from Start to End:
@@ -284,6 +290,8 @@ Press kbd:[F5] and read the Overview:
 |Reliability |about 0.08 |About one year in 12 has no farm outage.
 |===
 
+[[fig-windfarm-results]]
+.WindFarm1 results at a glance
 image::windfarm-results.png[WindFarm1 results on the Overview tab]
 
 The *>* sign on the MDT and MTBDE cards means "a rough estimate". About 8 %

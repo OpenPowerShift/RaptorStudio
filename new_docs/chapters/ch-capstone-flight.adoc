@@ -143,6 +143,8 @@ actually described.
 
 opsmodel:Flight1[]
 
+[[fig-flight1-loaded]]
+.Flight1: dispatch, engines, hydraulic and avionics system
 image::flight1-loaded.png[Flight1 loaded: dispatch event, twin engines into a thrust manifold, hydraulic pump, generator cold-standby pair, avionics]
 
 Thirteen elements: one dispatch event, two engines feeding a
@@ -152,6 +154,8 @@ four fixed-length phases.
 
 Run 2000 trials:
 
+[[fig-flight1-results]]
+.Flight1 results at a glance
 image::flight1-results.png[Flight1 Overview tab: 96.1% availability, 82.2% reliability, 2.9% degraded, 3.9% down]
 
 [cols="3,2",options="header"]

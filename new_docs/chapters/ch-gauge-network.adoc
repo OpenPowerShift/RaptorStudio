@@ -188,8 +188,8 @@ gauge has *Battery_2*, *Power_2* and *Comms_2*, and the third has
 *Battery_3* and so on. The original keeps the plain names.
 
 The copies are independent. If you change Battery_2, the other batteries
-do not change, and neither does the assembly. A later chapter shows how to
-change many parts at once.
+do not change, and neither does the assembly. <<ch-big-models>> shows how
+to change many parts at once.
 
 === Join the gauges: 2 of 3
 
@@ -218,10 +218,14 @@ The finished model is `models/GaugeNet1.rbds`.
 
 opsmodel:GaugeNet1[]
 
+[[fig-gaugenet1-home]]
+.GaugeNet1 home level
 image::gaugenet1-home.png[GaugeNet1 at the home level: Start, Gauge_Split, three ovals Upper, Middle and Lower, the 2/3 node Flood_Warning, and End]
 
 Three ovals, one node and the rule fit on one screen. Double-click Upper:
 
+[[fig-gaugenet1-upper]]
+.Inside the Upper hierarchy
 image::gaugenet1-upper.png[Inside Upper: the In marker, the Power oval, Level_Logger, the Comms oval and the Out marker. The Part Library tab beside the Model Explorer lists the River_Gauge assembly]
 
 === Run the network and read the answer
@@ -230,6 +234,8 @@ image::gaugenet1-upper.png[Inside Upper: the In marker, the Power oval, Level_Lo
   *Trials* is **1000**.
 . Press kbd:[F5].
 
+[[fig-gaugenet1-results]]
+.GaugeNet1 results at a glance
 image::gaugenet1-results.png[After 1,000 trials of GaugeNet1: Availability 0.970, Reliability 0.919. The first line says the system was fully working 57.1 % of the time, degraded 39.9 % and down 3.0 %]
 
 The *Reliability* card shows about *0.92* (exact 0.914). That is the

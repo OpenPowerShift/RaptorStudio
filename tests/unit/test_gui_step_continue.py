@@ -116,8 +116,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     assert win._step_continue_action.isEnabled()
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused — " in win.step_status_text()
     assert win._step_session is not None, "Continue discarded the session"
     assert win._step_session.time > 0
     assert win._step_continue_action.isEnabled(), \
@@ -127,8 +126,7 @@ def test_continue_runs_to_the_breakpoint_and_leaves_the_session_open(win, qapp):
     first = win._step_session.time
     win._step_continue_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused — " in win.step_status_text()
     assert win._step_session.time > first
 
 
@@ -176,7 +174,7 @@ def test_stop_pauses_continue_and_keeps_the_session(win, qapp, monkeypatch):
     assert win._step_continue_state is not None
     win._stop_run_action.trigger()
     _wait_for_continue(win, qapp)
-    assert "Debug run paused" in win._statusbar.currentMessage()
+    assert "Paused — select Continue" in win.step_status_text()
     assert win._step_session is not None
     assert win._step_continue_action.isEnabled()
 
@@ -232,58 +230,49 @@ def test_a_silent_wake_still_evaluates_breakpoints():
     assert hits and hits[0].paused == 1
 
 
-def test_running_continue_uses_the_normal_run_display(win, qapp, monkeypatch):
-    """While Continue advances, the status bar keeps the normal run clock
-    and progress; it does not switch to a debug-specific status line."""
+def test_running_status_keeps_the_run_clock_and_says_continuing(win, qapp, monkeypatch):
     _hold_until_stopped(monkeypatch)
     _arm_breakpoint(win)
+    win._on_step_continue()
+    qapp.processEvents()
+    message = win.step_status_text()
+    assert "Continuing" in message and "Run 1 of" in message
+    assert "Continuing to" not in message
+    assert "unnamed" not in message
+    win._stop_run_action.trigger()
+    _wait_for_continue(win, qapp)
+
+
+def _ribbon_tab(w) -> str:
+    bar = w._ribbon.tab_bar
+    return bar.tabText(bar.currentIndex())
+
+
+def test_continue_keeps_the_tab_and_dock_until_it_stops(win, qapp,
+                                                        monkeypatch):
+    """#599: while Continue runs, the normal run display stays -- no jump
+    to the Debug tab and no Breakpoints dock for a preflight warning. When
+    it stops, the paused run's controls (Debug) come forward."""
+    _hold_until_stopped(monkeypatch)
+    _arm_breakpoint(win)
+    win._breakpoints_dock.hide()
     win._ribbon.select_page("Model")
-    debug_page = win._debug_page_index
+    monkeypatch.setattr(win, "_breakpoint_preflight",
+                        lambda: "A rule will never fire")
     win._on_step_continue()
     qapp.processEvents()
     assert win._step_continue_state is not None
-    assert win._ribbon.tab_bar.currentIndex() != debug_page
+    assert _ribbon_tab(win) == "Model"
     assert win._breakpoints_dock.isHidden()
-    assert win._breakpoints_panel.stop_note.text() == ""
-    assert "Debug run" not in win._statusbar.currentMessage()
-    assert "Running (1 core)" in win._run_clock.text()
-    assert "Run 1 of 1" in win._run_clock.text()
-    assert "t = " in win._run_clock.text()
-    assert not win._run_clock.isHidden()
-    assert not win._run_progress.isHidden()
-    assert win._run_progress.value() == 0
     win._stop_run_action.trigger()
     _wait_for_continue(win, qapp)
+    assert _ribbon_tab(win) == "Debug"
+    assert win._step_session is not None
 
 
-def test_continue_switches_to_breakpoint_display_only_when_it_fires(
-        win, qapp):
-    _arm_breakpoint(win)
+def test_a_single_step_still_opens_the_debug_tab(win, qapp):
+    """A Step pauses at once, so its controls come forward straight away."""
     win._ribbon.select_page("Model")
-    debug_page = win._debug_page_index
-    win._on_step_continue()
-    _wait_for_continue(win, qapp)
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
-    assert not win._breakpoints_dock.isHidden()
-    assert win._ribbon.tab_bar.currentIndex() == debug_page
-    assert win._run_progress.isHidden()
-    assert win._run_clock.isHidden()
-    item = win._breakpoints_panel.tree.topLevelItem(0)
-    assert item is not None and item.font(1).bold()
-
-
-def test_stop_pause_also_brings_up_the_breakpoint_presentation(
-        win, qapp, monkeypatch):
-    _hold_until_stopped(monkeypatch)
-    _arm_breakpoint(win)
-    win._ribbon.select_page("Model")
-    win._on_step_continue()
+    win._step_action.trigger()
     qapp.processEvents()
-    assert win._breakpoints_dock.isHidden()
-    win._stop_run_action.trigger()
-    _wait_for_continue(win, qapp)
-    assert "Debug run paused" in win._statusbar.currentMessage()
-    assert not win._breakpoints_dock.isHidden()
-    assert win._ribbon.tab_bar.currentIndex() == win._debug_page_index
-    assert win._run_progress.isHidden()
+    assert _ribbon_tab(win) == "Debug"

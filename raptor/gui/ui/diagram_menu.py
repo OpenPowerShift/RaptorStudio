@@ -27,6 +27,22 @@ from raptor.gui.ui.diagram_common import (
 if TYPE_CHECKING:
     from raptor.gui.ui.diagram import DiagramView
 
+
+def _add_breakpoints_submenu(view, menu, kind: str, element_id: int) -> None:
+    """Attach the Breakpoints ▸ submenu, falling back to a plain action."""
+    submenu = menu.addMenu("Breakpoints")
+    builder = getattr(view, "breakpoint_submenu_builder", None)
+    if builder is not None:
+        try:
+            builder(submenu, kind, int(element_id))
+            return
+        except Exception:
+            pass
+    act = submenu.addAction("Breakpoint…")
+    act.triggered.connect(
+        lambda _c=False: view.breakpoint_requested.emit(kind, int(element_id)))
+
+
 class ContextMenuMixin:
     """Builds and shows the right-click menus for the canvas."""
 
@@ -117,7 +133,7 @@ class ContextMenuMixin:
                     "Convert comment to annotation")
                 comment_act0.setEnabled(self.has_convertible_comment(
                     kind0, oid0))
-            bp_multi_act = menu.addAction("Breakpoint on selected…")
+            _add_breakpoints_submenu(self, menu, "", 0)
             remove_links_act0 = menu.addAction("Remove Links")
             tags_act0 = menu.addAction("Tags…")
             tags_act0.setToolTip(
@@ -128,9 +144,7 @@ class ContextMenuMixin:
             del_act = menu.addAction(
                 f"Delete {self._n_deletable_selected()} selected")
             chosen0 = self._exec_menu(menu, event)
-            if chosen0 is bp_multi_act:
-                self.breakpoint_requested.emit("", 0)
-            elif comment_target0 is not None and comment_act0 is not None \
+            if comment_target0 is not None and comment_act0 is not None \
                     and chosen0 is comment_act0:
                 kind0, oid0 = comment_target0
                 self.comment_to_annotation(kind0, oid0)
@@ -165,7 +179,8 @@ class ContextMenuMixin:
                 from raptor.gui.ui.diagram_out_of_service import add_submenu
                 add_submenu(self, hid_menu, [("hier", int(it2._hier_id))])
                 tags_h = hid_menu.addAction("Tags…")
-                bp_h = hid_menu.addAction("Breakpoint…")
+                _add_breakpoints_submenu(self, hid_menu, "hier",
+                                         int(it2._hier_id))
                 hid_menu.addSeparator()
                 dissolve_h = hid_menu.addAction(
                     "Dissolve hierarchy (keep contents)")
@@ -178,8 +193,6 @@ class ContextMenuMixin:
                     self.copy_selection()
                     _view_status(self, "Hierarchy copied — Paste here "
                                  "on the canvas to duplicate")
-                elif chosen_h is bp_h:
-                    self.breakpoint_requested.emit("hier", int(it2._hier_id))
                 elif chosen_h is cut_h:
                     self._scene.clearSelection()
                     it2.setSelected(True)
@@ -341,11 +354,14 @@ class ContextMenuMixin:
         paste_act.setEnabled(self.can_paste())
         dup_menu = menu.addMenu("Duplicate")
         dup_act = dup_menu.addAction("Duplicate")
-        dup_act.setEnabled(n_sel > 0 or n_annos > 0)
+        # Duplicate/Array only act on model elements; a selection of just
+        # annotations would otherwise leave an enabled item that does nothing.
+        can_dup = self.selected_element_count() > 0
+        dup_act.setEnabled(can_dup)
         par_act = dup_menu.addAction("Duplicate in Parallel…")
-        par_act.setEnabled(kind == "Block" and n_sel == 1)
+        par_act.setEnabled(kind == "Block" and can_dup and n_sel == 1)
         arr_act = dup_menu.addAction("Array…")
-        arr_act.setEnabled(n_sel > 0 or n_annos > 0)
+        arr_act.setEnabled(can_dup)
         # Paste Special: the dialog, and the three quick ones that need
         # no questions (tags, comment, failure and repair data).
         special_menu = menu.addMenu("Paste Special")
@@ -411,15 +427,21 @@ class ContextMenuMixin:
         # make MainWindow actually show/raise the dock itself.
         props_action = None
         tags_action = None
-        bp_action = None
         if kind != "Link":
             menu.addSeparator()
             tags_action = menu.addAction("Tags…")
             tags_action.setToolTip(
                 "Tag this element")
-            bp_action = menu.addAction("Breakpoint…")
-            bp_action.setToolTip(
-                "Create a debugger breakpoint for this element")
+        else:
+            menu.addSeparator()
+        bp_kind = {"Block": "block", "Node": "node",
+                   "Event": "event", "Link": "link"}.get(kind, "")
+        bp_id = int(
+            getattr(clicked, "_block_id", 0)
+            or getattr(clicked, "_node_id", 0)
+            or getattr(clicked, "_event_id", 0)
+            or getattr(clicked, "_link_num", 0) or 0)
+        _add_breakpoints_submenu(self, menu, bp_kind, bp_id)
         if _properties_offered(kind, n_sel):
             menu.addSeparator()
             props_action = menu.addAction("Properties")
@@ -436,14 +458,6 @@ class ContextMenuMixin:
             # offered, so an unguarded `chosen is action` chain would run
             # one of them (`None is None`) just because the user clicked
             # away.
-            return
-        if bp_action is not None and chosen is bp_action:
-            bp_kind = {"Block": "block", "Node": "node",
-                       "Event": "event"}.get(kind, "")
-            self.breakpoint_requested.emit(bp_kind, int(
-                getattr(clicked, "_block_id", 0)
-                or getattr(clicked, "_node_id", 0)
-                or getattr(clicked, "_event_id", 0) or 0))
             return
         if routing_act is not None and chosen is routing_act:
             if self.insert_routing_node(

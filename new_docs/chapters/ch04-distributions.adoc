@@ -95,6 +95,8 @@ Many products have all three in turn: early failures, a long flat middle
 and then wear-out. Engineers call this the *bathtub curve* (not drawn
 here).
 
+[[fig-hazard-shapes]]
+.Hazard functions for constant, increasing and decreasing failure rates
 image::hazard-shapes.svg[Left: the hazard in failures per million hours against age in years, for three parts with a mean life of 40,000 hours. One falls from a high start, one is flat at 25 per million hours, one rises from zero to 150 per million hours by year 6. Right: the share still working. At first the rising-hazard part is best; after about 5.5 years it is worst]
 
 All three parts in the figure have the same mean life, 40,000 h. Read the
@@ -245,6 +247,8 @@ shorter mean.
 
 opsmodel:Gauge4[]
 
+[[fig-gauge4-battery]]
+.Weibull failure parameters for Battery
 image::gauge4-battery.png[Gauge4 with Battery selected. On the Failure tab of the Inspector: Type Weibull, Failure Shape 4, Failure Scale (hours) 44000, Failure Location (hours) 0, Mean (hours) 39,880, Std Dev (hours) 11,190, and the button Estimate from experience]
 
 *Failure Location (hours)* stays 0. A location above 0 means that no part
@@ -404,7 +408,7 @@ about $2.8 for each gauge-day saved, it costs less than the best
 converter fix in <<ch-dependency>> and much less than the satellite
 modem. The 5-year rule is cheaper per gauge-day saved, but saves only
 about 135 a year, and in year 5 one battery in five already fails in a
-round. <<ch-pm>> finds the best age with the tool.
+round. <<ch-pm>> shows how to find the best age.
 
 The exponential model could not give this answer. With it, a new battery
 is no better than an old one, so the replacements cost money and save
@@ -543,6 +547,8 @@ to *Weibull: lives that wear out*.
   age (hours)*. That is 3 years.
 . In the row with 50, type **39420**. That is 4.5 years.
 
+[[fig-gauge4-experience]]
+.Estimating a failure law from experience
 image::gauge4-experience.png[The Estimate failure law from experience window for Battery: Weibull, answers 10 % by 26,280 hours and 50 % by 39,420 hours, the fitted curve through the two dots, and the summary shape 4.646, scale 4.266e+04, mean 3.9e+04 hours. Wears out: planned maintenance can help]
 
 The chart shows the fitted chance of having failed by each age, with the

@@ -81,6 +81,8 @@ system does. Nothing is simulated.
 . Select *Failure Effects*.
 . Click *DC_DC_Converter*. It turns red: it has failed.
 
+[[fig-gauge3wrong-fev]]
+.Failure Effects View on Gauge3Wrong
 image::gauge3wrong-fev.png[Failure Effects View on Gauge3Wrong: DC_DC_Converter failed, Either_Radio degraded, the system Yellow]
 
 The *Failure Effects* panel says *Yellow · 1 failed block*, and the node
@@ -123,6 +125,8 @@ You can model both:
 To model a common cause, use a cause block or a dependency. You meet
 dependencies later in this chapter.
 
+[[fig-shared-converter]]
+.Shared converter: wrong and honest models compared
 image::shared-converter.svg[Two drawings of Gauge3. Top, wrong: the converter only in the cellular branch, R about 0.854. Bottom, honest: the converter in series before the split, R about 0.820]
 
 === Fix the drawing
@@ -192,6 +196,8 @@ opsmodel:Gauge3Dep[]
 . Select Sat_Modem.
 . In the *Inspector*, select the *Deps* tab.
 
+[[fig-gauge3dep-deps]]
+.A dependency shown on the canvas and in the Deps tab
 image::gauge3dep-deps.png[Gauge3Dep: Sat_Modem selected, its Deps tab shows Dependent on DC_DC_Converter, Idle 100 %, and a dashed line joins Sat_Modem to DC_DC_Converter]
 
 In the *Dependency* group, *Dependent on:* is selected, with
@@ -398,6 +404,8 @@ question 4 on purpose:
   edit*.
 . If the Advisor is not open, select *Advisor* on the *View* tab.
 
+[[fig-gauge3-advisor-warning]]
+.Advisor finding for a circular dependency
 image::gauge3-advisor-warning.png[The Advisor warns: Backup depends on the unit it backs up, with the fix Remove the dependency]
 
 The Advisor warns: *Backup depends on the unit it backs up*, "so the pair

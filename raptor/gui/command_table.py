@@ -397,7 +397,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         tooltip="Duplicate the selected elements in place (Ctrl+D)",
         handler="_edit_duplicate",
         shortcut="Ctrl+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.duplicate_parallel",
         attr="_duplicate_parallel_action",
@@ -407,7 +407,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
                 "neighbours (Ctrl+Alt+D)",
         handler="_edit_duplicate_parallel",
         shortcut="Ctrl+Alt+D",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.array",
         attr="_array_action",
@@ -415,7 +415,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="array_icon:text",
         tooltip="Duplicate the selection in a row or column",
         handler="_edit_array",
-        enabled_when="can_copy"),
+        enabled_when="can_duplicate"),
     CommandSpec(
         id="home.paste_data",
         attr="_paste_data_action",
@@ -915,14 +915,34 @@ COMMANDS: tuple[CommandSpec, ...] = (
         shortcut="Shift+F6",
         enabled_when="can_simulate"),
     CommandSpec(
+        id="sim.step_continue_all",
+        attr="_step_continue_all_action",
+        text="Continue Runs",
+        icon="continue_runs_icon:go",
+        tooltip=(
+            "Continue across this run and every later run until an enabled "
+            "breakpoint fires (or the last run ends). Continue stops at the "
+            "end of this run"),
+        handler="_on_step_continue_all",
+        enabled_when="can_continue_step"),
+    CommandSpec(
+        id="sim.step_pause",
+        attr="_step_pause_action",
+        text="Pause",
+        icon="step_pause_icon:text",
+        tooltip=("Pause a running Continue after the current event; "
+                 "Continue resumes from there (Esc)"),
+        handler="_stop_bg_run",
+        enabled_when="continuing"),
+    CommandSpec(
         id="sim.step_finish",
         attr="_step_finish_action",
         text="Finish",
         icon="finish_flag_icon:go",
         tooltip=("Finish the stepped run and every remaining run of the "
                  "batch at full speed, then show the results as after a "
-                 "normal run (F8). Next Time only moves on to the next "
-                 "event time"),
+                 "normal run (F8). Breakpoints and logpoints are off from "
+                 "here on: nothing stops the runs again"),
         handler="_on_step_finish",
         shortcut="F8",
         enabled_when="stepping"),
@@ -943,10 +963,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
         icon="terminate_icon:stop",
         tooltip=(
             "Early Terminate: finalize the stepped run at the "
-            "CURRENT sim time — partial results are kept (Shift+F5)"),
+            "CURRENT sim time — partial results are kept (Shift+F5). "
+            "During Continue it pauses first; during Finish it keeps the "
+            "runs already done"),
         handler="_on_step_terminate",
         shortcut="Shift+F5",
-        enabled_when="stepping"),
+        enabled_when="can_terminate"),
     CommandSpec(
         id="sim.restart_step",
         attr="_restart_step_action",
@@ -1109,7 +1131,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(
         id="sim.jump",
         attr="_jump_action",
-        text="Jump",
+        text="Skip to Next Run",
         icon="_skip_end:text",
         tooltip=("While stepping: let this run finish and stop at the next run's first change. "
                  "In a background batch: abandon the current run and start the next one"),
@@ -1531,7 +1553,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         attr="_prefs_action",
         text="Preferences…",
         icon="preferences_icon:text",
-        tooltip="Preferences: defaults for new models, working habits, this model's display unit, advanced and developer options",
+        tooltip="Preferences: defaults for new models, working habits, advanced and developer options",
         handler="_show_preferences"),
     CommandSpec(
         id="view.explorer_toggle",
@@ -1802,7 +1824,11 @@ LAYOUT: tuple[Page, ...] = (
     _p("Arrange", "_arrange_page_index",
        Group("Layout", (Btn("model.auto_layout", True),
                         Custom("_build_layout_settings"),
-                        Btn("view.snap"), Btn("arrange.lock_positions"))),
+                        Btn("view.snap"), Btn("arrange.lock_positions"),
+                        # Reset Layout lives with the layout tools; keeping
+                        # it off View leaves that tab at full size on the
+                        # 1280 px ribbon without dropping another control.
+                        Btn("view.reset_layout"))),
        Group("Order", (Btn("arrange.order_front"),
                        Btn("arrange.order_forward"),
                        Btn("arrange.order_backward"),
@@ -1854,14 +1880,21 @@ LAYOUT: tuple[Page, ...] = (
     _p("Debug", "_debug_page_index",
        Group("Step", (Btn("sim.step", True), Btn("sim.step_continue", True),
                       Btn("sim.step_next_time", True),
+                      Btn("sim.step_continue_all", True),
                       Btn("sim.step_finish", True),
                       Custom("_build_step_menu"), Btn("sim.restart_step"),
-                      Btn("sim.stop_run"), Btn("sim.terminate"),
+                      Btn("sim.step_pause"), Btn("sim.terminate"),
                       Btn("view.focus_event")),
+             # Below Step Settings: its large buttons turn small before
+             # the values beside them fold into a popup.
+             priority=3),
+       # Where a debug session starts: a large button of its own, not a
+       # small one among the step values (beginners looked for it here).
+       Group("Breakpoints", (Btn("view.breakpoints_toggle", True),),
              priority=4),
        # The values More Steps uses, beside it (they were a column of the
        # Run panel, among the settings of an ordinary run).
-       Group("Step Settings", (Custom("_build_step_settings"),), priority=3),
+       Group("Step Settings", (Custom("_build_step_settings"),), priority=4),
        Group("Failure Effects", (Btn("analyse.fev_view", True),
                                  Btn("analyse.fev_fail"),
                                  Btn("analyse.fev_repair"),
@@ -1908,10 +1941,7 @@ LAYOUT: tuple[Page, ...] = (
                         Btn("view.results_toggle"), Btn("view.run_toggle"),
                         Btn("view.live_log_toggle"),
                         Btn("view.advisor_toggle"),
-                        # Tags and Reset Layout have no button here: ten
-                        # panel controls add a column and shrink View ▸
-                        # Appearance at 1280 px. Data ▸ Tags opens Tags;
-                        # both commands stay for command search.
+                        # Tags has no button here: Data ▸ Tags opens Tags.
                         Btn("view.data_tables")),
              priority=3),
        # Focus, Tag Colours and Preferences share one column: with

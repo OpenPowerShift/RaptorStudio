@@ -84,6 +84,8 @@ sending readings?* For all five parts the answer is yes.
 When every part must work, the system is a *series* system. We draw it as a
 chain of blocks:
 
+[[fig-series-gauge]]
+.Five blocks in series
 image::series-gauge.svg[Five blocks in series from Start to End, with the 90-day reliability of each part]
 
 The rules of the drawing are:
@@ -189,6 +191,8 @@ opsmodel:Gauge1[]
 . Select *File → Save As* and save a copy under a new name. You will change
   the copy in the exercises, and the original stays as it is.
 
+[[fig-gauge-loaded]]
+.Gauge1 loaded on the canvas
 image::gauge-loaded.png[Gauge1 loaded: five blocks in a row between Start and End]
 
 Select a block. The *Inspector* on the right shows its data. On the
@@ -255,6 +259,8 @@ trials. In each trial:
 The reliability is the fraction of trials in which the gauge worked to the
 end.
 
+[[fig-gauge-results]]
+.Gauge1 results at a glance
 image::gauge-results.png[After the run: the Results panel shows the key numbers]
 
 The *Results* panel opens on the *Overview* tab. Find the *Reliability*

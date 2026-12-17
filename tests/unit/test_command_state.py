@@ -72,10 +72,10 @@ class TestPredicates:
         assert "open or create" in unmet_reason(
             "can_simulate", AppState(run="sync"))
 
-    def test_commands_disabled_by_continue_say_to_select_stop(self):
+    def test_commands_disabled_by_continue_say_to_select_pause(self):
         for name in ("stepping", "background_run", "jump_available",
                      "can_continue_step"):
-            assert "select Stop" in unmet_reason(name, CONTINUING), name
+            assert "select Pause" in unmet_reason(name, CONTINUING), name
 
 
 # -- the live window ---------------------------------------------------
@@ -178,15 +178,29 @@ def test_fail_and_repair_need_failure_effects_view(win):
     assert not win._fev_repair_action.isEnabled()
 
 
-def test_commands_disabled_during_continue_say_to_select_stop(win):
+def test_commands_disabled_during_continue_say_to_select_pause(win):
     win._commands.refresh(CONTINUING)
     try:
-        for attr in ("_step_finish_action", "_terminate_action",
+        for attr in ("_step_finish_action",
                      "_restart_step_action", "_pause_action",
                      "_jump_action", "_step_continue_action"):
-            assert "select Stop" in getattr(win, attr).toolTip(), attr
+            assert "select Pause" in getattr(win, attr).toolTip(), attr
     finally:
         win._refresh_commands()
+
+
+def test_terminate_and_the_debug_pause_work_during_continue(win):
+    """Terminate is always there while a debug run is open: during
+    Continue it pauses first; the Debug tab's Pause pauses Continue."""
+    win._commands.refresh(CONTINUING)
+    try:
+        assert win._terminate_action.isEnabled()
+        assert win._step_pause_action.isEnabled()
+    finally:
+        win._refresh_commands()
+    assert not win._step_pause_action.isEnabled()
+    assert PREDICATES["can_terminate"](AppState(
+        model_open=True, finishing=True, run="background"))
 
 
 def test_a_disabled_stop_and_pause_say_why(win):

@@ -39,6 +39,8 @@ from raptor.gui.ui.run_progress_mixin import RunProgressMixin
 from raptor.gui.ui.file_io_mixin import FileIoMixin
 from raptor.gui.ui.step_mixin import StepMixin
 from raptor.gui.ui.breakpoint_mixin import BreakpointMixin
+from raptor.gui.ui.breakpoint_labels import name_label
+from raptor.gui.i18n import tr
 from raptor.gui.ui.dock_layout_mixin import DockLayoutMixin
 from raptor.gui.ui.validation_mixin import ValidationMixin
 from raptor.gui.ui import settings
@@ -65,7 +67,7 @@ from raptor.gui.ui.data_tables import DataTablesDock
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import (
     ThemeManager, active_colour,
-    global_stylesheet, px,
+    global_stylesheet,
 )
 from raptor.gui.ui.help_mixin import HelpMixin
 from raptor.gui.ui.export_mixin import ExportMixin
@@ -369,7 +371,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self.setWindowIcon(app_icon())
         self.resize(self._initial_window_size())
         self._persist_layout = False
-        self.setDockNestingEnabled(True)
+        self.setDockNestingEnabled(False)
         self.setStyleSheet(global_stylesheet())
         # Safety net for entry points that build a MainWindow without
         # app.main() (test harnesses, embedding): same rationale as
@@ -501,7 +503,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._live_log_session_shown = False
         if changed and getattr(self, "_commands", None) is not None:
             self._refresh_commands(
-                only={"stepping", "jump_available", "live_session"})
+                only={"stepping", "jump_available", "live_session",
+                      "can_terminate", "continuing"})
 
     def _show_key_tips(self) -> None:
         """Alt: put a letter over the File button and every ribbon tab, and
@@ -784,7 +787,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             run = "sync"
         dock = getattr(self, "_diagram_dock", None)
         view = dock.view if dock is not None else None
-        selected = view.selected_elements() if view else ([], [], [], [])
+        selected: tuple[list[int], ...] = (
+            view.selected_elements() if view else ([], [], [], []))
         editor = text_editing.active_editor()
         # A selection cannot change validity, so selection-driven refreshes
         # reuse the last applied answer instead of re-walking the model.
@@ -835,6 +839,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                         or getattr(self, "_step_continue_presenting", False)),
             bg_parallel=(getattr(self, "_bg_state", None) or {}).get("workers", 1) > 1,
             stepping=getattr(self, "_step_session", None) is not None,
+            finishing=(getattr(self, "_step_finalize_state", None) or {}
+                       ).get("kind") == "finish",
             has_results=bool(getattr(self, "_results", None)
                              and self._results.has_results()),
             file_format=(Path(self._current_file).suffix.lower()
@@ -946,6 +952,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         panel = getattr(self, "_breakpoints_panel", None)
         if panel is not None:
             panel.set_read_only(state.run != "idle")
+            panel.set_transport_state(
+                can_continue=(self._step_continue_action.isEnabled()
+                              if hasattr(self, "_step_continue_action")
+                              else None),
+                pause_enabled=(getattr(self, "_step_continue_state", None)
+                               is not None))
         backstage = getattr(self, "_backstage", None)
         if backstage is not None:
             backstage.sync_state()
@@ -1074,6 +1086,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._diagram_dock.view.fev_menu_requested.connect(self._on_fev_menu)
         self._diagram_dock.view.breakpoint_requested.connect(
             self._on_canvas_breakpoint_requested)
+        self._diagram_dock.view.breakpoint_submenu_builder = (  # type: ignore[attr-defined]
+            self._build_breakpoint_submenu)
         self._diagram_dock.view.element_created.connect(
             lambda kind, _oid: self._refresh_goto_combo()
             if kind == "hier" else None)
@@ -1095,8 +1109,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             lambda: self._refresh_commands(
                 self._command_state(reuse_validity=True),
                 only={"has_selection", "has_structural_selection",
-                      "can_copy", "can_paste", "has_deletable",
-                      "can_collapse",
+                      "can_copy", "can_duplicate", "can_paste",
+                      "has_deletable", "can_collapse",
                       "has_movable_selection", "can_align", "can_mass_edit",
                       "can_zoom_hierarchy", "can_extract_hierarchy"}))
         # Paste follows the clipboard, which changes outside any selection
@@ -1266,7 +1280,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _on_clipboard_changed(self) -> None:
         self._refresh_commands(self._command_state(reuse_validity=True),
-                               only={"can_copy", "can_paste", "has_deletable"})
+                               only={"can_copy", "can_duplicate", "can_paste",
+                                     "has_deletable"})
 
     def _setup_docks(self):
         self._build_explorer_dock()
@@ -1312,7 +1327,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # sentinel. That produced the console noise
         # `QWidget::setMinimumSize: (/QDockWidget) Negative sizes
         # (260,-1) are not possible`. Pair it with a 0 height instead.
-        dock_left.setMinimumSize(260, 0)
+        floor = self._side_dock_min_width()
+        dock_left.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_left)
         self._explorer_dock = dock_left
 
@@ -1324,7 +1340,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dock_library.setObjectName("LibraryDock")
         self._set_dock_icon(dock_library, "library_dock_icon")
         dock_library.setWidget(self._library_dock_widget)
-        dock_library.setMinimumSize(260, 0)
+        dock_library.setMinimumSize(floor, 0)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock_library)
         self.tabifyDockWidget(dock_left, dock_library)
         dock_left.raise_()
@@ -1339,7 +1355,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Wider than the default so all Inspector details show by
         # default -- 300px was not enough for the 7-tab strip without
         # its scroll arrows.
-        dock_right.setMinimumSize(340, 1)
+        dock_right.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock_right)
         self._inspector_dock = dock_right
         self._size_inspector_dock()
@@ -1358,7 +1374,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         fev_dock = QDockWidget("Failure Effects", self)
         self._set_dock_icon(fev_dock, "fev_panel_icon", "accent")
         fev_dock.setWidget(self._fev_inspector)
-        fev_dock.setMinimumSize(340, 1)
+        fev_dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, fev_dock)
         self.tabifyDockWidget(self._inspector_dock, fev_dock)
         fev_dock.hide()
@@ -1577,6 +1593,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # Startup is an unrun model: Inspector front, Live Log parked
         # until a step session exists.
         self._reset_right_docks()
+        self._setup_docks_complete = True
 
     def _setup_tab_dock_toggle(self, action, dock) -> None:
         """A View ▸ Panels toggle for a dock tabbed beside another.
@@ -1595,6 +1612,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
         def toggle(checked: bool) -> None:
             if checked:
+                self._ensure_dock_in_side_slot(dock)
                 dock.show()
                 dock.raise_()
             else:
@@ -1686,6 +1704,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._statusbar.showMessage(
                 f"Viewing hierarchy level: {name.name} (double-click an "
                 f"Out marker or use Up/Home to return)", 6000)
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            refresh_chips()
+        sync_panel = getattr(self, "_sync_breakpoints_panel", None)
+        if callable(sync_panel):
+            sync_panel()
 
     def _sync_hier_up_action(self) -> None:
         """The ribbon's Up button is hierarchy navigation only."""
@@ -1922,6 +1946,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
 
     def _on_result_element_clicked(self, kind: str, name: str):
         v = self._diagram_dock.view
+        if kind == "logpoint":
+            from raptor.core.debug.breakpoints import logpoint_spec_for
+            spec = logpoint_spec_for(
+                getattr(self, "_breakpoints_specs", []), name)
+            if spec is not None:
+                show = getattr(self, "_show_breakpoints_dock", None)
+                if callable(show):
+                    show(focus=False)
+                panel = getattr(self, "_breakpoints_panel", None)
+                if panel is not None:
+                    panel.select_breakpoint(spec.id)
+                self._statusbar.showMessage(
+                    tr("Logpoint: {name} — {condition}").format(
+                        name=name, condition=name_label(spec)), 5000)
+            else:
+                self._statusbar.showMessage(
+                    tr("Logpoint row — open Breakpoints to see its "
+                       "condition"), 4000)
+            return
         if kind == "hierarchy":
             if name in {"(no hierarchy)", "Not in a hierarchy", "other"}:
                 return
@@ -2498,14 +2541,25 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._results.targets_changed.connect(self._on_targets_changed)
 
     def _size_inspector_dock(self) -> None:
-        """The Inspector's narrowest width, in pixels at the current UI scale.
+        """Keep the Inspector on the shared free-resize side floor.
 
-        The forms wrap to whatever room there is, but at 150% the text is
-        half as large again while a fixed 340 px was not.
+        The old panel-specific 340/300/260 px hard minimums blocked
+        compressing a side slot and followed docks across moves/restores.
+        Keep only the small scaled slot floor; theme changes must not
+        reapply a wider floor or break a collapsed/floating state.
         """
         dock = getattr(self, "_inspector_dock", None)
-        if dock is not None:
-            dock.setMinimumSize(px(340), 1)
+        if dock is None:
+            return
+        try:
+            if dock.isFloating():
+                return
+        except RuntimeError:
+            return
+        entry = (getattr(self, "_dock_chrome_entries", None) or {}).get(dock)
+        if entry is not None and (entry.get("closed") or entry.get("minimized")):
+            return
+        dock.setMinimumSize(self._side_dock_min_width(), 1)
 
     def _sync_theme_action(self, dark: bool) -> None:
         """View ▸ Dark Theme is a checkable toggle named for the state it
@@ -2532,6 +2586,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._apply_action_icons()
         self._apply_dock_icons()
         self._live_log_panel.refresh_colours()
+        panel = getattr(self, "_breakpoints_panel", None)
+        if panel is not None:
+            panel._pause_icon_cache = None
+            self._sync_breakpoints_panel()
         # Status-bar pieces whose colours are chosen in Python rather than
         # inherited from the global stylesheet: the traffic-light dots, the
         # validation tick/cross and the results-in-file glyph.
@@ -2621,6 +2679,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._dirty = True
         self._update_title()
         self._schedule_stack_check()
+        if getattr(self, "_breakpoint_chip_items", None):
+            # Chips are scene items placed beside their element: follow it.
+            self._refresh_breakpoint_chips()
 
     def _schedule_stack_check(self) -> None:
         """Elements dropped on top of each other must show up as a Model
@@ -3307,7 +3368,12 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         # remembered -- see `_sync_run_settings_lock`.
         self._sync_run_settings_lock()
         self._live_log_session_shown = False
+        if getattr(self, "_step_finalize_state", None) is None:
+            self._hide_phase_labels()
         self._reset_right_docks()
+        # The stepped run's clock goes with it (a Finish shows its own).
+        self._step_status_text = ""
+        self._clear_run_eta()
         return True
 
     def _invalidate_step_session(self):
@@ -3494,7 +3560,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dlg.setWindowTitle("Zoom Percent")
         form = QFormLayout(dlg)
         spin = QDoubleSpinBox()
-        spin.setRange(2.0, 400000.0)   # ZOOM_MIN..ZOOM_MAX as percent
+        spin.setRange(1.0, 500.0)   # ZOOM_MIN..ZOOM_MAX as percent
         spin.setDecimals(1)
         spin.setSuffix("%")
         spin.setValue(v.zoom_percent())
@@ -4018,7 +4084,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._tags_panel.locate_requested.connect(self._on_tags_panel_locate)
         dock = QDockWidget("Tags", self)
         dock.setWidget(self._tags_panel)
-        dock.setMinimumSize(300, 1)
+        dock.setMinimumSize(self._side_dock_min_width(), 1)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self._tags_placed = False
         dock.hide()
@@ -4028,14 +4094,10 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._sync_tags_panel_selection)
 
     def _on_tags_dock_shown(self) -> None:
-        """Before the dock shows: tab it beside the Inspector (once), and
+        """Before the dock shows: join its current side's tab slot, and
         give it the model and the selection."""
         dock = self._tags_dock
-        inspector = self._inspector_dock
-        if (not self._tags_placed and inspector.isVisible()
-                and not dock.isFloating()
-                and dock not in self.tabifiedDockWidgets(inspector)):
-            self.tabifyDockWidget(inspector, dock)
+        self._ensure_dock_in_side_slot(dock)
         self._tags_placed = True
         self._sync_tags_panel()
 
@@ -4609,6 +4671,13 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
             self._refresh_commands(only={"run_settings_available"})
         except AttributeError:
             pass
+        # Breakpoint chips belong to the Debug page only.
+        refresh_chips = getattr(self, "_refresh_breakpoint_chips", None)
+        if callable(refresh_chips):
+            try:
+                refresh_chips()
+            except RuntimeError:
+                pass
 
     def _sync_simulate_enabled_state(self):
         """Bring the command state in line with the model's validity.

@@ -79,8 +79,7 @@ def test_breakpoint_is_saved_in_the_model_and_fires_on_continue(win, qapp):
     assert win._rbd.debug["breakpoints"][0]["name"] == "second block fails"
     win._on_step_continue()
     _wait(win, qapp)
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused — " in win.step_status_text()
     assert win._step_session is not None
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert item is not None and item.text(2) != "0 / 0"
@@ -232,11 +231,9 @@ def test_step_stops_at_a_dock_breakpoint(win, qapp):
     win._step_sink = []
     for _ in range(500):
         win._on_step()
-        if "Simulation paused at breakpoint" in (
-                win._breakpoints_panel.stop_note.text()):
+        if "Paused — " in win.step_status_text():
             break
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
+    assert "Paused — " in win.step_status_text()
     assert "BREAKPOINT" not in win._statusbar.currentMessage()
     assert win._step_session is not None
     item = win._breakpoints_panel.tree.topLevelItem(0)
@@ -266,15 +263,28 @@ def test_an_unnamed_breakpoint_keeps_deriving_its_name(win):
     assert win._breakpoints_specs[0].default_name().endswith("enters Done")
 
 
-def test_delete_asks_before_removing(win, monkeypatch):
+def test_delete_one_does_not_ask_and_undo_brings_it_back(win, monkeypatch):
+    """Deleting one rule is undoable, so it does not ask; Delete All
+    (every rule at once) still does."""
     ref = _ref(win, ElementKind.BLOCK, 4)
     from raptor.gui.ui import dialogs
     spec = BreakpointSpec(
         mode=BreakpointMode.ENTERS, targets=(ref,), state="Repairing")
-    win._breakpoints_specs = [spec]
-    monkeypatch.setattr(dialogs, "question_box", lambda *a, **k: False)
+    other = BreakpointSpec(
+        mode=BreakpointMode.ENTERS, targets=(ref,), state="Done")
+    win._breakpoints_specs = [spec, other]
+    asked = []
+    monkeypatch.setattr(dialogs, "question_box",
+                        lambda *a, **k: asked.append(a) or False)
     win._on_breakpoint_delete(spec.id)
-    assert win._breakpoints_specs == [spec]
+    assert not asked
+    assert [s.id for s in win._breakpoints_specs] == [other.id]
+    assert "Undo" in win._statusbar.currentMessage()
+    win._undo_stack.undo()
+    assert [s.id for s in win._breakpoints_specs] == [spec.id, other.id]
+    win._on_breakpoints_delete_all()
+    assert asked, "Delete All must ask"
+    assert len(win._breakpoints_specs) == 2
 
 
 def test_switching_everything_off_persists_with_no_definitions(win):
@@ -302,7 +312,7 @@ def test_continue_limits_names_the_display_unit(win):
     assert "scheduler entries" in dlg.entries_box.text()
 
 
-def test_a_disabled_definition_does_not_enable_continue(win):
+def test_disabled_definitions_keep_continue_enabled_but_invalid_do_not(win):
     ref = _ref(win, ElementKind.BLOCK, 4)
     win._breakpoints_specs = [BreakpointSpec(
         enabled=False, mode=BreakpointMode.ENTERS, targets=(ref,),
@@ -310,7 +320,34 @@ def test_a_disabled_definition_does_not_enable_continue(win):
     win._breakpoints_active = True
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
+    assert win._step_continue_action.isEnabled()
+    # All-invalid definitions do not count as usable.
+    win._breakpoints_specs = [BreakpointSpec(
+        enabled=True, mode=BreakpointMode.ENTERS, targets=(ref,),
+        state="Repairing", issue="missing element: Gone")]
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
     assert not win._step_continue_action.isEnabled()
+
+
+def test_all_disabled_rows_continue_runs_to_run_end(win, qapp):
+    ref = _ref(win, ElementKind.BLOCK, 4)
+    win._breakpoints_specs = [BreakpointSpec(
+        enabled=False, mode=BreakpointMode.ENTERS, targets=(ref,),
+        state="Repairing")]
+    win._breakpoints_active = True
+    win._persist_breakpoints(dirty=False)
+    win._refresh_commands()
+    win._set_exp_field("trials", 2)
+    finished = []
+    win._begin_step_finish = lambda: finished.append(1)
+    win._on_step_continue()
+    # Wait for the run-end banner (Continue stops at the end of run 1).
+    _wait(win, qapp, 30.0)
+    assert win._step_session is not None
+    assert win._step_session.run_index == 0
+    assert "end of run 1" in win._breakpoints_panel.stop_note.text()
+    assert finished == []
 
 
 def test_state_labels_use_the_canvas_vocabulary_for_every_kind():
@@ -339,6 +376,9 @@ class _FakeDialog:
 
     def result_spec(self):
         return self._result
+
+    def set_default_name(self, number):
+        self.default_number = number
 
 
 def test_add_and_edit_through_the_dialog(win, monkeypatch):
@@ -624,7 +664,7 @@ def test_continue_all_runs_action_exists(win):
     win._breakpoints_active = True
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
-    assert win._step_continue_all_action.text() == "Continue all runs"
+    assert win._step_continue_all_action.text() == "Continue Runs"
     assert win._step_continue_all_action.isEnabled()
 
 
@@ -666,8 +706,7 @@ def test_the_dock_marks_which_breakpoint_paused(win, qapp):
     item = win._breakpoints_panel.tree.topLevelItem(0)
     assert item is not None
     assert item.font(1).bold()
-    assert "Simulation paused at breakpoint" in \
-        win._breakpoints_panel.stop_note.text()
+    assert "Paused — " in win.step_status_text()
     # The status bar keeps the normal event narration, not the condition.
     assert "BREAKPOINT" not in win._statusbar.currentMessage()
     assert "Simulation paused" not in win._statusbar.currentMessage()
@@ -722,9 +761,8 @@ def test_an_event_that_resolves_at_kickoff_stops_the_first_continue(win, qapp):
     win._refresh_commands()
     win._on_step_continue()
     _wait(win, qapp)
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
-    assert event.name in win._breakpoints_panel.stop_note.text()
+    assert "Paused — " in win.step_status_text()
+    assert event.name in win.step_status_text()
     assert win._step_session is not None
     assert win._step_session.time == pytest.approx(0.0)
     assert win._breakpoint_runtime[spec.id].paused == 1
@@ -739,9 +777,8 @@ def test_an_event_kickoff_failure_stops_the_first_step(win, qapp):
     win._persist_breakpoints(dirty=False)
     win._refresh_commands()
     win._on_step()
-    assert "Simulation paused at breakpoint" in (
-        win._breakpoints_panel.stop_note.text())
-    assert event.name in win._breakpoints_panel.stop_note.text()
+    assert "Paused — " in win.step_status_text()
+    assert event.name in win.step_status_text()
     assert win._step_session.time == pytest.approx(0.0)
     assert win._step_session.steps_taken == 0
 

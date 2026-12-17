@@ -7,7 +7,7 @@ from raptor.gui.ui.dock_chrome import dock_id
 
 
 from typing import Any, TYPE_CHECKING
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtWidgets import (
     QDockWidget,
 )
@@ -32,6 +32,13 @@ class DockFloatMixin(_Base):
         # a None check at every use, so it stays Any with its real type noted.
         _bottom_active_dock: Any  # really PySide6.QtWidgets.QDockWidget | None
         def _clamp_dock_height(self, target: int) -> int: ...
+        def _make_dock_horizontally_free(self, dock: Any) -> None: ...
+        def _merge_side_tabs(self, area: Any, *, focus_dock: Any = ...) -> None: ...
+        def _place_side_dock(self, dock: Any, area: Any, *, raise_dock: bool = ...) -> None: ...
+        def _remember_side_width(self, dock: Any, edge: str | None = ...) -> None: ...
+        def _side_dock_min_width(self) -> int: ...
+        def _side_width_memory(self) -> dict[str, int | None]: ...
+        def _sync_dock_edge_state(self, dock: Any, area: Any = ...) -> None: ...
         _compact_minimized: set[str]
         _data_tables_dock: PySide6.QtWidgets.QDockWidget
         _dock_chrome: dict
@@ -249,15 +256,15 @@ class DockFloatMixin(_Base):
             return fallback
         return self._edge_for_area(area) or fallback
 
-    @staticmethod
-    def _dock_min_dimension(entry: dict, edge: str) -> int:
+    def _dock_min_dimension(self, entry: dict, edge: str) -> int:
         """The dock's own minimum along `edge`'s dimension.
 
-        Store width and height minima separately: a side panel sent to
-        the bottom must not inherit its 340 px width as a 340 px height
-        floor."""
+        Side docks share one freely compressible floor regardless of
+        their old panel-specific width; store height minima separately
+        so a side panel sent to the bottom never inherits its width as a
+        height floor."""
         if edge in ("left", "right"):
-            return max(1, int(entry.get("normal_min_width") or 0))
+            return self._side_dock_min_width()
         return max(1, int(entry.get("normal_min_height") or 0))
 
     def _apply_docked_dock_constraints(self, dock, entry, edge) -> None:
@@ -268,6 +275,7 @@ class DockFloatMixin(_Base):
         try:
             dock.setMaximumSize(16777215, 16777215)
             if edge in ("left", "right"):
+                self._make_dock_horizontally_free(dock)
                 dock.setMinimumHeight(0)
                 dock.setMaximumHeight(16777215)
                 self._set_dock_min_width(
@@ -296,6 +304,8 @@ class DockFloatMixin(_Base):
         edge = self._current_dock_edge(dock, entry.get("edge"))
         if edge in ("left", "right"):
             entry["docked_width"] = width
+            entry.setdefault("edge_widths", {})[edge] = width
+            self._remember_side_width(dock, edge)
         else:
             entry["docked_height"] = height
 
@@ -340,8 +350,8 @@ class DockFloatMixin(_Base):
         except RuntimeError:
             return False
 
-    def _begin_dock_titlebar_drag(self, dock: QDockWidget,
-                                  press_global) -> None:
+    def _begin_dock_titlebar_drag(self, dock: QDockWidget, press_global,
+                                  grab_offset=None) -> None:
         """A custom title bar must float the dock itself: replacing Qt's
         title bar also removes its built-in drag gesture."""
         entry = ((getattr(self, "_dock_chrome_entries", None) or {})
@@ -357,10 +367,21 @@ class DockFloatMixin(_Base):
                 dock.show()
                 dock.raise_()
         if dock.isFloating():
-            # Put the new window under the pointer instead of leaving it
-            # at Qt's default position, which can be far from the drag.
-            dock.move(max(0, press_global.x() - 40),
-                      max(0, press_global.y() - 12))
+            # Put the new window under the pointer at the exact offset
+            # where the title bar was grabbed, instead of leaving it at
+            # Qt's default position or snapping the grab point to a fixed
+            # (40, 12) constant (which made the window jump).
+            if grab_offset is None:
+                grab_offset = QPoint(40, 12)
+            try:
+                target = press_global - grab_offset
+                origin = dock.mapToGlobal(QPoint(0, 0))
+                delta = target - origin
+                if delta.x() or delta.y():
+                    dock.move(dock.pos() + delta)
+            except RuntimeError:
+                dock.move(max(0, press_global.x() - 40),
+                          max(0, press_global.y() - 12))
 
     def _finish_dock_titlebar_drag(self, dock: QDockWidget,
                                    global_pos) -> None:
@@ -371,9 +392,22 @@ class DockFloatMixin(_Base):
         with the Redock button."""
         if not dock.isFloating():
             return
-        if not self.frameGeometry().contains(global_pos):
-            return
-        local = self.mapFromGlobal(global_pos)
+        frame = self.frameGeometry()
+        if frame.contains(global_pos):
+            local = self.mapFromGlobal(global_pos)
+        else:
+            # Dropping a hair outside the edge still means that edge (the
+            # floating window under the pointer can overhang the frame on
+            # a maximised or multi-monitor setup). Only a release well
+            # away from the main window leaves the panel floating.
+            slack = 64
+            if not frame.adjusted(-slack, -slack, slack, slack).contains(
+                    global_pos):
+                return
+            clamped = QPoint(
+                min(max(global_pos.x(), frame.left()), frame.right() - 1),
+                min(max(global_pos.y(), frame.top()), frame.bottom() - 1))
+            local = self.mapFromGlobal(clamped)
         if local.y() < self.height() // 2:
             # A release in the top half, and especially the top band,
             # must never join the bottom strip even on a short, wide
@@ -394,24 +428,29 @@ class DockFloatMixin(_Base):
 
     def _dock_to_area(self, dock: QDockWidget, area) -> None:
         """Dock a dragged floating panel into `area`, restoring its own
-        remembered size."""
+        remembered size and keeping each side one tabbed slot."""
         entry = ((getattr(self, "_dock_chrome_entries", None) or {})
                  .get(dock)) or {}
+        if area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                    Qt.DockWidgetArea.RightDockWidgetArea):
+            self._place_side_dock(dock, area, raise_dock=True)
+            if dock is getattr(self, "_results_dock", None):
+                dock.setWindowTitle("Results")
+            dock.show()
+            dock.raise_()
+            return
         dock.setFloating(False)
         self.addDockWidget(area, dock)
         if area == Qt.DockWidgetArea.BottomDockWidgetArea:
             if dock is not getattr(self, "_data_tables_dock", None):
                 self.tabifyDockWidget(self._data_tables_dock, dock)
             self._bottom_active_dock = dock
-        elif area == Qt.DockWidgetArea.RightDockWidgetArea and dock in (
-                getattr(self, "_live_log_dock", None),
-                getattr(self, "_fev_inspector_dock", None)):
-            self.tabifyDockWidget(self._inspector_dock, dock)
         edge = self._edge_for_area(area) or entry.get("edge")
         entry["edge"] = edge
-        if not dock.isFloating():
+        if not dock.isFloating() and entry:
             self._apply_docked_dock_constraints(dock, entry, edge)
-        self._restore_dock_extent(dock, entry, edge)
+        if entry:
+            self._restore_dock_extent(dock, entry, edge)
         if dock is getattr(self, "_results_dock", None):
             dock.setWindowTitle("Results")
         dock.show()
@@ -436,24 +475,18 @@ class DockFloatMixin(_Base):
             dock.raise_()
 
     def _on_dock_location_changed(self, dock, area) -> None:
-        """Update the entry's edge after a dock moves between areas and
-        re-apply the minimum for the new dimension."""
-        entry = ((getattr(self, "_dock_chrome_entries", None) or {})
-                 .get(dock))
-        if entry is not None:
-            edge = self._edge_for_area(area) or entry.get("edge")
-            entry["edge"] = edge
-            if not dock.isFloating():
-                self._apply_docked_dock_constraints(dock, entry, edge)
-            stub = entry.get("stub")
-            if stub is not None and edge not in ("left", "right") \
-                    and entry.get("closed"):
-                # A side-stub closed dock moved to the bottom cannot use
-                # the rotated title bar there: restore its normal chrome
-                # first, then it closes for real.
-                restore = (self._dock_stubs or {}).get(dock)
-                if restore is not None:
-                    restore(False)
+        """Update chrome/constraints after a move and keep side slots single."""
+        self._sync_dock_edge_state(dock, area)
+        if (area in (Qt.DockWidgetArea.LeftDockWidgetArea,
+                     Qt.DockWidgetArea.RightDockWidgetArea)
+                and not getattr(self, "_in_side_merge", False)):
+            def merge(d=dock, a=area):
+                try:
+                    self._merge_side_tabs(a, focus_dock=d)
+                    self._sync_dock_edge_state(d, a)
+                except RuntimeError:
+                    pass
+            QTimer.singleShot(0, merge)
         QTimer.singleShot(0, self._sync_dock_tab_bars)
         QTimer.singleShot(0, self._update_dock_max_heights)
 
@@ -468,8 +501,10 @@ class DockFloatMixin(_Base):
         outside the dock's own height.
         """
         if edge in ("left", "right"):
-            width = entry.get("docked_width") \
-                or entry.get("normal_min_width") or 320
+            per_edge = (entry.get("edge_widths") or {}).get(edge)
+            width = (entry.get("docked_width") or per_edge
+                     or self._side_width_memory().get(edge)
+                     or entry.get("normal_min_width") or 320)
             width = max(int(width), self._dock_min_dimension(entry, edge))
             generation = self._dock_resize_generation
 

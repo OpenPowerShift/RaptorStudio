@@ -7,6 +7,9 @@ installers, wheel and release workflow actually carry the file.
 """
 from __future__ import annotations
 
+import re
+import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -130,3 +133,177 @@ def test_every_source_glyph_has_a_committed_font() -> None:
                 missing.add(char)
     assert not missing, "font fallback missing: " + ", ".join(
         f"U+{ord(char):04X} {char!r}" for char in sorted(missing))
+
+
+# -- cover, version byline, figure captions and theme audit ----------------
+
+
+def test_cover_art_is_supersampled_and_emblem_is_large():
+    from PIL import Image
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "make_cover", MANUAL / "theme" / "make_cover.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.SUPERSAMPLE >= 3
+    bg = Image.open(MANUAL / "theme" / "cover-background.png")
+    assert bg.size == (mod.W, mod.H)
+    colours = bg.convert("RGB").getcolors(10_000_000)
+    assert colours and len(colours) > 1000, "cover waves/grid lack anti-aliasing"
+    emblem = Image.open(MANUAL / "theme" / "cover-emblem.png").convert("RGBA")
+    pixels = (emblem.get_flattened_data()
+              if hasattr(emblem, "get_flattened_data") else emblem.getdata())
+    alphas = {px[3] for px in pixels}
+    assert any(0 < a < 255 for a in alphas), "emblem edge is not anti-aliased"
+    theme = THEME.read_text(encoding="utf-8")
+    match = re.search(r"image: image:cover-emblem\.png\[width=(\d+)\]", theme)
+    assert match and 200 <= int(match.group(1)) <= 230
+
+
+def test_version_byline_is_explicit_on_cover_and_footer():
+    book = (MANUAL / "book.adoc").read_text(encoding="utf-8")
+    theme = THEME.read_text(encoding="utf-8")
+    # Header metadata resolves after the defaults and feeds the PDF cover
+    # revision line (Asciidoctor PDF builds: Version <revnumber> ...).
+    for line in (":revnumber: {manual-version}",
+                 ":revdate: {manual-date}",
+                 ":revremark: {manual-status}",
+                 ":version-label: Version"):
+        assert line in book
+    defaults_at = book.index("ifndef::manual-version[:manual-version:")
+    assert defaults_at < book.index(":revnumber: {manual-version}")
+    footer = theme[theme.index("\nfooter:"):]
+    assert "Version {manual-version}" in footer
+    assert "{manual-date}" in footer
+
+
+def test_every_tutorial_image_has_a_caption_and_alt_text():
+    chapters = sorted((REPO / "new_docs" / "chapters").glob("*.adoc"))
+    seen = 0
+    for path in chapters:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for index, line in enumerate(lines):
+            if not line.startswith("image::"):
+                continue
+            seen += 1
+            match = re.match(r"image::([^\[]+)\[([^\]]*)\]", line)
+            assert match, f"{path.name}:{index + 1}: malformed image"
+            assert match.group(2).strip(), f"{path.name}:{index + 1}: no alt text"
+            prev = lines[index - 1].strip() if index else ""
+            assert prev.startswith(".") and len(prev) > 1, (
+                f"{path.name}:{index + 1}: image has no .Caption block title")
+    # Every figure is checked above; a fixed count broke whenever a
+    # chapter gained or lost one.
+    assert seen > 0
+    for book in (MANUAL / "book.adoc", REPO / "new_docs" / "book.adoc"):
+        assert ":figure-caption: Figure" in book.read_text(encoding="utf-8")
+    playbook = (REPO / "docs-site" / "antora-playbook.yml").read_text(
+        encoding="utf-8")
+    assert "figure-caption: Figure" in playbook
+
+
+def test_theme_print_sizes_and_contrast_meet_audit_floor():
+    theme = THEME.read_text(encoding="utf-8")
+
+    def _size(block: str, key: str = "font_size") -> float:
+        m = re.search(rf"(?m)^\s*{key}:\s*([0-9.]+)\s*$", block)
+        assert m, key
+        return float(m.group(1))
+
+    base = theme[theme.index("\nbase:"):theme.index("\nrole:")]
+    table = theme[theme.index("\ntable:"):theme.index("\ncaption:")]
+    caption = theme[theme.index("\ncaption:"):theme.index("\nlist:")]
+    header = theme[theme.index("\nheader:"):theme.index("\nfooter:")]
+    footer = theme[theme.index("\nfooter:"):theme.index("\nlink:")]
+    assert _size(base) >= 10.5
+    assert _size(table) >= 9.0
+    assert _size(caption) >= 8.6
+    assert _size(header) >= 7.8 and _size(footer) >= 7.8
+    assert re.search(r"cell_padding:\s*[5-9]", table)
+
+    def lum(hexes: str) -> float:
+        v = hexes.lstrip("#")
+        rgb = [int(v[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+               for c in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    muted = re.search(r"font_color:\s*['\"]?([0-9A-Fa-f]{6})'?\"?",
+                      caption).group(1)
+    for bg in ("FFFFFF", "F8FAFC"):
+        a, b = sorted((lum(muted), lum(bg)), reverse=True)
+        assert (a + 0.05) / (b + 0.05) >= 4.5, (muted, bg)
+
+
+_FAKE_CONVERTER = r"""#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+args = sys.argv[1:]
+out = None
+attrs = {}
+i = 0
+while i < len(args):
+    if args[i] == "-o":
+        out = Path(args[i + 1]); i += 2
+    elif args[i] == "-a" and "=" in args[i + 1]:
+        k, _, v = args[i + 1].partition("="); attrs[k] = v; i += 2
+    else:
+        i += 1
+assert out is not None
+lines = [
+    "OpenPowerShift",
+    "RAPTOR Studio Manual",
+    "Version " + attrs.get("manual-version", ""),
+    attrs.get("manual-date", ""),
+]
+
+content = ["BT /F1 12 Tf 72 760 Td"]
+for n, line in enumerate(lines):
+    if n:
+        content.append("0 -20 Td")
+    content.append("(" + line + ") Tj")
+content.append("ET")
+stream = "\n".join(content).encode("latin-1")
+objects = [
+    b"<< /Type /Catalog /Pages 2 0 R >>",
+    b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+    b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+]
+pdf = bytearray(b"%PDF-1.4\n")
+offsets = [0]
+for idx, obj in enumerate(objects, 1):
+    offsets.append(len(pdf))
+    pdf += str(idx).encode() + b" 0 obj\n" + obj + b"\nendobj\n"
+xref = len(pdf)
+pdf += b"xref\n0 " + str(len(objects) + 1).encode() + b"\n"
+pdf += b"0000000000 65535 f \n"
+for off in offsets[1:]:
+    pdf += f"{off:010d} 00000 n \n".encode()
+pdf += b"trailer\n<< /Size " + str(len(objects) + 1).encode()
+pdf += b" /Root 1 0 R >>\nstartxref\n" + str(xref).encode() + b"\n%%EOF\n"
+pdf += b"%" + b"x" * 60000 + b"\n"
+out.write_bytes(pdf)
+"""
+
+def test_build_passes_version_and_date_to_the_pdf_and_text_has_them(tmp_path):
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext is not installed")
+    converter = tmp_path / "asciidoctor-pdf-stub"
+    converter.write_text(_FAKE_CONVERTER, encoding="utf-8")
+    converter.chmod(converter.stat().st_mode | stat.S_IXUSR)
+    output = tmp_path / "manual.pdf"
+    result = subprocess.run(
+        [sys.executable, "tools/build_manual_pdf.py",
+         "--status", "published", "--version", "9.8.7",
+         "--date", "15 December 2026", "--output", str(output),
+         "--asciidoctor-pdf", str(converter)],
+        cwd=REPO, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr + result.stdout
+    text = subprocess.run(["pdftotext", str(output), "-"],
+                          capture_output=True, text=True).stdout
+    assert "Version 9.8.7" in text
+    assert "15 December 2026" in text
