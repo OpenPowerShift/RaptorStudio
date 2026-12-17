@@ -170,6 +170,12 @@ TIP: There is a shortcut. When *Add Block* is on, click a *block*, not a
 link. RAPTOR Studio adds the new block in parallel with it, and adds a
 split node and a join node if they are not there.
 
+TIP: A block that is already on the canvas but has no links, such as
+Sat_Modem before you connect it, can be dragged onto Cell_Modem instead.
+When Cell_Modem lights up, release the mouse. RAPTOR Studio puts Sat_Modem
+in parallel with it in the same way. Dragged onto a link, a block with no
+links goes in series on that link.
+
 === Run the model and read the reliability
 
 . In the *Run* panel, check that *Run length* is **2160** hours and

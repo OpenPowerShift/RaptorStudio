@@ -128,7 +128,7 @@ The canvas stays blank until you open or create a model. A model with no
 elements shows an empty level, not an error.
 
 The full canvas behaviour — inserting on a link, adding in parallel,
-copy and paste, routing points and Auto Layout — is in
+dragging an unconnected element onto a link or a block, copy and paste, routing points and Auto Layout — is in
 xref:reference:manual.adoc#canvas-editing[Building on the canvas] and
 xref:reference:manual.adoc#overlapping-elements[Elements on top of each other].
 
