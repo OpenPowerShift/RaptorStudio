@@ -3544,7 +3544,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         dlg.setWindowTitle("Zoom Percent")
         form = QFormLayout(dlg)
         spin = QDoubleSpinBox()
-        spin.setRange(2.0, 400000.0)   # ZOOM_MIN..ZOOM_MAX as percent
+        spin.setRange(1.0, 500.0)   # ZOOM_MIN..ZOOM_MAX as percent
         spin.setDecimals(1)
         spin.setSuffix("%")
         spin.setValue(v.zoom_percent())
