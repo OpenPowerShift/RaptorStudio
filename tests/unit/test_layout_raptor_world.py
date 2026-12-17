@@ -118,3 +118,46 @@ def test_a_hierarchy_level_stays_inside_the_canvas(tmp_path):
     for xs, ys in levels.values():
         assert all(FIRST_X <= x <= X_MAX for x in xs)
         assert all(Y_MIN <= y <= Y_MAX for y in ys)
+
+
+def test_large_wrapped_layout_keeps_bands_clear_and_separated():
+    """An 80-block flow wrapped into 8-column bands: every position is
+    distinct and inside the canvas, adjacent bands do not overlap, and the
+    band-to-band links are recognised as hand-overs from geometry alone."""
+    from raptor.core.fileio.band_handover import handover_sides
+    ks, edges, entries = _series(80)
+    report: dict = {}
+    pos = layout_container_positions(
+        ks, edges, entries, report=report, direction="LR", max_columns=8)
+    assert _inside(pos) and "outside_world" not in report
+    assert len(set(pos.values())) == len(pos)
+    block_ys = sorted({pos[("block", i)][1] for i in range(80)}, reverse=True)
+    assert len(block_ys) == 10
+    from raptor.core.fileio.legacy_layout import ROW_PITCH
+    assert all(block_ys[i] - block_ys[i + 1] >= ROW_PITCH - 1e-9
+               for i in range(len(block_ys) - 1))
+    # Eight blocks per band, with no overlap between adjacent bands' rows.
+    counts = [sum(1 for i in range(80) if pos[("block", i)][1] == y)
+              for y in block_ys]
+    assert counts == [8] * 10
+    handovers = [i for i in range(79)
+                 if handover_sides(pos[("block", i)],
+                                   pos[("block", i + 1)], "LR") is not None]
+    assert handovers == [7, 15, 23, 31, 39, 47, 55, 63, 71]
+
+
+def test_explicit_max_columns_many_narrow_bands_reports_outside_world():
+    """85 one-column bands still lay out uniquely; past the 150x100
+    canvas the report says outside_world (the GUI canvas is unbounded)."""
+    ks, edges, entries = _series(85)
+    report: dict = {}
+    pos = layout_container_positions(
+        ks, edges, entries, report=report, direction="LR", max_columns=1)
+    assert len(set(pos.values())) == len(pos)
+    assert report.get("outside_world") == 1
+    # A smaller count stays inside the canvas with the same parameters.
+    report2: dict = {}
+    ks2, edges2, entries2 = _series(40)
+    pos2 = layout_container_positions(
+        ks2, edges2, entries2, report=report2, direction="LR", max_columns=1)
+    assert _inside(pos2) and "outside_world" not in report2

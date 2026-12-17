@@ -129,6 +129,7 @@ class ResultsFileMixin(_Base):
         the document, so it must survive anything that recomputes `_dirty`
         (an undo back to the clean state, a content stamp)."""
         return bool(getattr(self, "_dirty", False)
+                    or getattr(self, "_debug_dirty", False)
                     or self._results_removal_pending())
 
     def _screen_results_size(self, suffix: str | None = None

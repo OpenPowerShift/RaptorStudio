@@ -1,4 +1,4 @@
-"""Band hand-over routing points: one rule, same result from MCP and GUI."""
+"""Band hand-over routing: one geometric rule, same result from MCP and GUI."""
 from __future__ import annotations
 
 import tempfile
@@ -7,7 +7,7 @@ from itertools import pairwise
 import pytest
 
 from raptor.core.fileio.band_handover import (
-    handover_points, handover_sides, side_beside)
+    handover_points, handover_polyline, handover_sides, side_beside)
 
 
 def _spec(n=14):
@@ -48,56 +48,71 @@ def test_points_sit_outside_the_exit_and_entry_sides():
     first, second = handover_points(src, dst, "LR")
     assert first[1] > 0.0 + 23.0 and second[1] < 120.0 - 23.0
     assert first[0] == 500.0 and second[0] == 0.0
+    route = handover_polyline(src, dst, "LR")
+    assert route is not None and len(route) == 5
+    assert (route[0][0], route[0][1]) == (500.0, 23.0)
+    assert (route[-1][0], route[-1][1]) == (0.0, 97.0)
     assert handover_points((0.0, 0.0, 54.0, 23.0), (200.0, 0.0, 54.0, 23.0),
                            "LR") is None
     assert handover_sides((0.0, 0.0), (200.0, 0.0), "auto") is None
     assert side_beside((0.0, 0.0, 54.0, 23.0), (0.0, 40.0)) == "bottom"
 
 
-def test_mcp_wrapped_layout_saves_handover_points(model_id):
+def test_mcp_wrapped_layout_stores_no_handover_points(model_id):
     from raptor.mcp.tools_model import auto_layout
     out = _call(auto_layout(model_id, max_columns=5))
-    grips = _rbd(model_id).link_grips
-    assert out["handover_points"] == len(grips) > 0
-    assert len(grips) % 2 == 0
-    ids = [g["id"] for g in grips]
-    assert len(set(ids)) == len(ids)
-    assert all(g["kind"] == "route_grip" and g["active"] for g in grips)
+    assert out["routing_points_removed"] == 0
+    assert "handover_points" not in out
+    assert _rbd(model_id).link_grips == []
+    assert _rbd(model_id).flow_directions.get("0") == "LR"
 
 
-def test_mcp_layout_replaces_points_and_snake_adds_none(model_id):
+def test_mcp_layout_clears_user_points_and_never_creates_handover_points(
+        model_id):
     from raptor.mcp.tools_model import auto_layout
     _call(auto_layout(model_id, max_columns=5))
     rbd = _rbd(model_id)
     rbd.link_grips.append({"kind": "route_grip", "id": 999, "parent": 0,
                            "link": 1, "x": 1.0, "y": 1.0, "active": True})
-    _call(auto_layout(model_id))                    # snake: no hand-overs
+    out = _call(auto_layout(model_id, max_columns=5))
+    assert out["routing_points_removed"] == 1
+    assert _rbd(model_id).link_grips == []
+    out = _call(auto_layout(model_id))             # snake: no hand-overs
+    assert out["routing_points_removed"] == 0
     assert _rbd(model_id).link_grips == []
 
 
-def test_mcp_and_gui_pin_the_same_links(model_id):
+def test_mcp_and_gui_use_the_same_geometric_handover_rule(model_id):
     pytest.importorskip("PySide6")
     from PySide6.QtWidgets import QApplication
     from raptor.api.build import build_from_spec
+    from raptor.core.fileio.band_handover import handover_sides
     from raptor.gui.ui.diagram import DiagramView
     from raptor.mcp.tools_model import auto_layout
     _call(auto_layout(model_id, max_columns=5))
-    mcp_links = sorted({g["link"] for g in _rbd(model_id).link_grips})
+    rbd = _rbd(model_id)
+    assert rbd.link_grips == []
     QApplication.instance() or QApplication([])
     view = DiagramView()
     view.load_rbd(build_from_spec(_spec(), auto_layout=False))
     view.auto_layout(direction="LR", max_columns=5)
-    gui_links = sorted({g["link"] for g in view._rbd_ref.link_grips})
-    assert mcp_links == gui_links
+    assert view._rbd_ref.link_grips == []
+    from raptor.gui.ui.diagram_item_core import _BlockItem
+    mig = [l for l in view._links
+           if isinstance(l._from, _BlockItem)
+           and isinstance(l._to, _BlockItem)
+           and handover_sides((l._from.scenePos().x(), l._from.scenePos().y()),
+                              (l._to.scenePos().x(), l._to.scenePos().y()),
+                              "LR") is not None]
+    assert mig, "wrapped GUI layout draws a hand-over geometrically"
 
 
-def test_svg_draws_pinned_links_through_their_points(model_id):
+def test_svg_draws_geometric_band_handovers_without_stored_points(model_id):
     from raptor.mcp.tools_model import auto_layout
     from raptor.render.svg import render_svg
     _call(auto_layout(model_id, max_columns=5))
     rbd = _rbd(model_id)
-    pinned = {g["link"] for g in rbd.link_grips}
+    assert rbd.link_grips == []
     svg, _meta = render_svg(rbd, routing="straight")
-    assert svg.count("<polyline") == len(pinned) > 0
-    first = rbd.link_grips[0]
-    assert f"{first['x']:.1f},{first['y']:.1f}" in svg
+    assert svg.count("<polyline") >= 1
+    assert "points=" in svg

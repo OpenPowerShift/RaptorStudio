@@ -93,7 +93,7 @@ feature-to-chapter mapping is in `devdocs/user-guide-capability-matrix.md`.
 | 11 | One Crane, Twelve Turbines ★ (`ch-crews`) | Waiting for the crane and the weather | resources, logistics delays, queues | `optimise resources` |
 | 12 | The Generators in the Basement (`ch-standby`) ✎ | The hospital's standby generators (T2 starts) | cold standby, switching, priority | standby stress |
 | 13 | Change the Oil Before the Gearbox Goes (`ch-pm`) ✎ | Gearbox bearings wear out; controls do not | PM, triggers, restoration | `optimise pm`, growth/decay |
-| 14 | Working with Big Models (`ch-big-models`) ★ | Tag and edit 84 turbine parts at once; import a parts list | tags, bulk edit, Find and Replace, Data Tables multi-row edit, Rates (one value for many parts) | spreadsheet import, Extract Hierarchy, assembly sync |
+| 14 | Working with Big Models (`ch-big-models`) ✎ | The contractor's data pack on 84 turbine parts: change 60 fields and miss none | Data Tables multi-row edit (Whole model, Edit all levels, filters as checks), Rates (make one, link 12 fields; one value for many parts); in passing: Find and Replace, tags, Mass Edit, Paste Special | spreadsheet import, Data Table Template, Extract Hierarchy, `raptor set --set-file`, `--set rate:`, MCP |
 | 15 | Megawatts, Not Just Up or Down (`ch-capacity`) ✎ | A feeder fault loses 6 turbines' output | flow, lost energy | Sankey, capacity target |
 | 16 | What an Outage Costs (`ch-cost`) ✎ | Lost revenue per MWh against O&M spending | cost fields, life-cycle cost | cost treemap |
 | C1 | Capstone: The O&M Contract (`ch-capstone-windfarm`) ✎ | Own a crane or call one out? How many spare gearboxes? Energy availability ≥ 97 %. | — | report |
@@ -480,3 +480,125 @@ Phase 3 only).
     start-page example.
   - ch-events should model the ATS's failure to transfer on demand, which
     is common to all sets (Auto Prob is drawn per link).
+
+- 2026-12-15: ch-pm (`ch09-preventive.adoc`) drafted as "Change the Oil
+  Before the Gearbox Goes" around Turbine2 (Turbine1 with ch-crews'
+  delays, framework contract; 20 years, 1,000 trials). New ideas: PM and
+  its triggers (frequency in running hours, triggers on the calendar), and
+  restoration (refresh like new, as bad as old, Type II factor). Numbers
+  (1 core, hours down a turbine-year): none 206; gearbox service like new
+  185; plus the yearly controls service on a trigger 190 (controls faults
+  unchanged); as bad as old 228; Type II 0.5 / 0.2 / 0.15 / 0.1: 188 /
+  200 / 207 / 220. Decision: buy the gearbox service (maker's records:
+  about half as many changes = factor 0.15, no gain in hours, ≈ $22k a
+  turbine-year in money, ≈ $270k a farm), not the controls service.
+  Promises kept: ch-standby's monthly test run (two triggers Test_A /
+  Test_B, 730 h, offset 365 h, PM 0.5 h: 2.4 min, SE 0.1, against 6.2;
+  1,000 runs 2.54 against 2.34 with the same tests and Auto Prob 1, so
+  the hidden-start term falls to ≈ 0.2 min, not "about half a minute":
+  ch08's sentence now says "about 0.2 minutes, as for independent
+  starts"; tests of 0.001 h give 2.61, within the noise); ch-distributions'
+  battery age (question 4: the age-replacement formula, 4.2 / 3.5 / 2.9
+  years at $5 / $10 / $20 a silent day); ch-transients' partial repair
+  (question 5, uptower repair 230 h); ch05's MTBM and MMT (read on the
+  Overview). CarCare0/1 stay as fixtures and start-page examples;
+  `carcare-results.png` deleted. `check_numbers.py` gained a "trigger"
+  override, the LOGISTICS means and "AveUsed:<block>". Follow-ups:
+  - Code: `optimise pm` (CLI, MCP, GUI *Optimise maintenance*) studies
+    blocks whose PM is off with the PM tab's default (Fixed 1 h, refresh
+    like new), so it recommends a 1-hour PM that renews a Generator or a
+    Main_Bearing. Skip blocks without a PM, or warn.
+  - Code: `optimise pm`'s formula screen assumes a like-new PM and ignores
+    the block's restoration; its "no PM" row keeps the block's Type II
+    repairs (for Turbine2's gearbox it is the uptower case, ≈ 230 h, not
+    the 206 h of exchanges as new). The chapter says both.
+  - Code: `optimise pm`'s caption names only `useful[0]` (Generator) when
+    three blocks are worthwhile.
+  - Code (RAPTOR Studio design, not Raptor 7: Raptor 7 has no restoration
+    factor): one restoration setting acts on repairs and on PM with
+    refresh off. "Repair new, PM partial" (a part exchanged on failure but
+    partly restored by PM) cannot be modelled; separate CM and PM factors
+    would fix it. With Type II, a gearbox exchanged on failure is left
+    85–90 % as old, so ch-pm's weak-service rows overstate failures
+    (0.15: 1.2 against ≈ 1.0 with exchanges as new; 0.1: 1.9 against
+    1.4). The chapter's Limits box says so.
+  - Code: `save_rbds` drops a non-canonical `_RestoreFactor` ("0.5" or the
+    float 0.5; "0.500000" survives), and likewise `_DutyCycle` and
+    `_StartAge`: `_split_row` / `_rebuilt_exactly` do not round-trip the
+    value, so the type is kept and a saved model becomes "as bad as old"
+    on repairs. The GUI writes %.6f and is safe; `raptor set` is safe.
+  - A triggered PM stops a set that is running during an outage
+    (Raptor 7 behaviour: triggers send running, idle or standby blocks).
+  - Code: `dialog_help.py` opens the Triggers window's Help at the top of
+    ch-pm; the trigger section is `_add_the_controls_service_with_a_trigger`.
+  - `raptor/gui/examples.py` still offers CarCare0/1 ("Moped") as the PM
+    start-page examples.
+  - WindFarm5 (the farm with a staggered PM plan, crew load) is not built.
+  - ch-exact line 320 and ch04 line 407 now say that ch-cost compares the
+    options and ch-pm shows how to find the best age (fixed after review).
+- 2026-12-15: **ch-big-models rewritten** (`ch10-hierarchy.adoc`, title
+  "Working with Big Models"; the van story is gone). Hillside's lender
+  asks for a new forecast with the contractor's data pack: crane 72 h
+  (the existing rate), converters 17,600 h (multi-row edit in the Data
+  Tables across all 12 hierarchies, checked with filter counts), gearbox
+  scale 85,000 h through a new rate *Gearbox_scale* (12 links; the
+  lender's 70,000 h case is one edit). Turbines 0.9732 → 0.9762 (27 h,
+  ≈ $24k a year for the farm; hand 25 h; exact T01 0.9772); 70,000 h
+  0.9747; a missed converter shows only in T07's own row (−18 h) and the
+  exact solver for T07, not in the turbine mean or the farm card. New
+  model WindFarm4 (`gen_tutorial_models.py`); registry rows in
+  `check_numbers.py` (new metric `Hierarchy_Availability:<name>`, one
+  hierarchy's AoMean). Van shots (`van-*.png`) removed; Van1 stays as a
+  test and example fixture, VanFlat for ch-weaklink, ch-advisor,
+  ch-what-if and ch-capstone-line. ch09 teaser and nav title updated;
+  ch-crews l.130, ch04's "rates moved" note, ch11 and ch13 prerequisites
+  still hold. Follow-ups:
+  - Code: typing a number in the Data Tables over a rate-linked field
+    changes the value but keeps the formula link; Rates still counts it
+    and the next Apply overwrites the typed number (the Inspector drops
+    the link in the same case). Undo of a Rates change re-propagates and
+    does not restore the typed value. The chapter's Limits box warns.
+  - Code: Paste Special (and `raptor edit paste-data`) onto a block with a
+    rate-linked field keeps the stale link: pasting Pitch_02's lognormal
+    delay (18 / 24) onto Gearbox_02 gave 18 / 72, and a later rate change
+    wrote into the lognormal sd. Paste Special also does not copy the
+    source's rate links (the target gets the number).
+  - Code: the Data Tables stats line ignores computed columns (Failure
+    Mean etc.): "17,600" with a thousands separator fails `float()`.
+    Clicking inside a param editor does not set the table's current cell,
+    so the stats line stays empty unless the cell margin is clicked.
+  - Code: the row filter keeps the edited current row visible until the
+    filter text changes.
+  - Gaps: the Data Tables have no logistics-delay or resource columns; no
+    GUI path links one rate to many fields at once (one field at a time
+    with 📎 or "@Name"); Mass Edit, Paste Special and part types act on
+    the canvas level only (a cross-level Select elements selection only
+    feeds Data ▸ Tags); `raptor set` cannot create a rate ("Rate 'X' not
+    found"); `raptor analytic` has no `--set`.
+  - Capability matrix rows that name ch-big-models for Add Hierarchy,
+    Auto Layout, Array…, part-library import/export and tag application
+    are now only in passing or not covered; reassign or drop them.
+    `ch-drivers` in the Tags row is not an anchor.
+- 2026-12-16: **ch-big-models revised after three reviews.** Added the
+  lender's 97 % threshold (ten-year mean clears it; one turbine-year
+  AoStdDev 0.026; a bad 12-turbine year 0.966; ten-year 1 in 10 0.974,
+  0.971 with 70,000 h), the gearbox replacement money (0.3 changes a year,
+  ≈ $150k), the scale's estimation band (≈ 20 changes, ±9 %, 90 % range
+  73k–97k), exact-vs-simulated (9 h: 7 h spare wait, 2 h queue), and an
+  input check with *File → Differences…* (48 elements, Rates 2; a missed
+  converter 47). WindFarm4 now keeps WindFarm3's event log for run 1, so
+  the diff shows only the data pack. Q5 now uses the multi-row edit, not
+  Find and Replace. The 70,000 h figure is called "the generic figure of
+  ch-repair": ch-distributions has no gearbox survey. Follow-ups:
+  - Code: Find and Replace in the Data Tables searches only rows whose
+    cell widgets are built; unfiltered it found 4 of 13 "4400" cells, and
+    Replace all silently misses rows. (The earlier note that it found 13
+    came from a run in which every row was built.)
+  - Code (confirmed by review): typing over a rate-linked field in the
+    Data Tables keeps the link; Undo does not restore the typed value.
+  - Code (confirmed): Paste Special keeps a target's stale link and a
+    later Apply writes into the wrong parameter.
+  - Code: the Rates window shows a Markdown preview of the description
+    under the editor with no label, so it reads as a duplicate.
+  - Code: the Data Tables stats line ignores computed columns (thousands
+    separators).

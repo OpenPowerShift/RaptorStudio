@@ -5724,13 +5724,13 @@ nudged to the nearest clear spot; one a user dragged away keeps its
 offset. Nothing else ever re-lays out a model: saving and exporting
 keep the positions as they are.
 
-With `max_columns` set, each link that runs back from one band to the
-next is pinned as a straight line by two routing points (saved in the
-model, `handover_points` in the result); the next auto layout of that
-level replaces them, and any other routing points in the laid-out scope
-are cleared (`handover_points_removed`). The GUI does the same.
+Band hand-overs from one wrapped band to the next are drawn
+geometrically from the element positions (no routing points are stored
+for them). Any user routing points in the laid-out scope are cleared,
+because a dog-leg belongs to the positions it was drawn against;
+`routing_points_removed` reports how many. The GUI does the same.
 Returns {moved, model_id, scope, elements_moved, annotations_moved,
-handover_points, handover_points_removed, refine_cut_short}.
+routing_points_removed, refine_cut_short}.
 
 **Parameters**
 
@@ -5761,11 +5761,10 @@ Parameter notes:
 | --- | --- | --- |
 | `annotations_moved` | integer | yes |
 | `elements_moved` | integer | yes |
-| `handover_points` | integer | yes |
-| `handover_points_removed` | integer | yes |
 | `model_id` | string | yes |
 | `moved` | boolean | yes |
 | `refine_cut_short` | integer | yes |
+| `routing_points_removed` | integer | yes |
 | `scope` | string | yes |
 
 **Example**
