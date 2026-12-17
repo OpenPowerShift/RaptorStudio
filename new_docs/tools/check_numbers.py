@@ -359,7 +359,47 @@ def _apply_element_overrides(f, overrides):
         links[0].update({key: str(value) for key, value in columns.items()})
 
 
+#: Summaries already simulated in this process, by `_key`: many rows read
+#: different metrics from the same run (WindFarm5 alone has six), and one
+#: 20-year, 200-trial farm run costs about two minutes.
+_SUMMARIES: dict = {}
+
+
+def _key(path, runs_override=None, overrides=None):
+    import json
+    return (os.path.abspath(path), runs_override,
+            json.dumps(overrides, sort_keys=True) if overrides else None)
+
+
 def run_summary(path, runs_override=None, overrides=None):
+    """`_run_summary`, simulated once per model, trial count and overrides
+    in a process (a copy, so a caller cannot change the cached one)."""
+    key = _key(path, runs_override, overrides)
+    if key not in _SUMMARIES:
+        _SUMMARIES[key] = _run_summary(path, runs_override, overrides)
+    return dict(_SUMMARIES[key])
+
+
+def groups():
+    """The REGISTRY rows that share one simulation, in registry order:
+    `[(id, [entry, ...]), ...]`. The docs gate runs one test per group, so
+    a shard simulates each model setting once."""
+    out: dict = {}
+    for entry in REGISTRY:
+        fname, _metric, _exp, _tol, runs, _note, *rest = entry
+        key = _key(os.path.join(MODELS, fname), runs, rest[0] if rest else None)
+        out.setdefault(key, []).append(entry)
+    ids: dict = {}
+    result = []
+    for rows in out.values():
+        name = rows[0][0]
+        ids[name] = ids.get(name, 0) + 1
+        label = name if ids[name] == 1 else f"{name}#{ids[name]}"
+        result.append((label + ":" + ",".join(e[1] for e in rows), rows))
+    return result
+
+
+def _run_summary(path, runs_override=None, overrides=None):
     """Load and run a model (native .rbds or legacy .rbd), return
     {metric_name: mean_float} parsed from the Final_Results_Report's
     ***SUMMARY*** table plus the report's scalar rows (`Grand_Total`,
