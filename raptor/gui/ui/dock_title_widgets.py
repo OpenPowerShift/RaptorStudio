@@ -7,7 +7,7 @@ decides when to use them (`dock_chrome.DockSlotChrome`).
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QDockWidget, QWidget
 
@@ -34,13 +34,15 @@ class _DockTitleBar(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._dock = dock
         self._window = window
-        self._press_global = None
+        self._press_global: QPoint | None = None
+        self._press_offset: QPoint | None = None
         self._dragging = False
-        self._drag_offset = None
+        self._drag_offset: QPoint | None = None
         self._awaiting_system_move = False
 
     def _clear_drag(self) -> None:
         self._press_global = None
+        self._press_offset = None
         self._dragging = False
         self._drag_offset = None
         self._awaiting_system_move = False
@@ -55,7 +57,18 @@ class _DockTitleBar(QWidget):
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
-            self._press_global = event.globalPosition().toPoint()
+            press_global: QPoint = event.globalPosition().toPoint()
+            self._press_global = press_global
+            # Preserve where inside the dock the title bar was grabbed:
+            # the old code floated the window with the pointer fixed at
+            # (40, 12), so pressing elsewhere made the panel jump sideways
+            # as soon as the drag threshold was crossed.
+            try:
+                self._press_offset = (
+                    press_global
+                    - self._dock.mapToGlobal(QPoint(0, 0)))
+            except RuntimeError:
+                self._press_offset = None
             self._dragging = False
             self._drag_offset = None
             event.accept()
@@ -79,8 +92,13 @@ class _DockTitleBar(QWidget):
                     < QApplication.startDragDistance():
                 return
             self._dragging = True
-            self._window._begin_dock_titlebar_drag(
-                self._dock, self._press_global)
+            try:
+                self._window._begin_dock_titlebar_drag(
+                    self._dock, self._press_global, self._press_offset)
+            except TypeError:
+                # Older/test windows expose the original two-argument seam.
+                self._window._begin_dock_titlebar_drag(
+                    self._dock, self._press_global)
             # Wayland does not let a client position a top-level window
             # with move(); ask the compositor for a system move instead,
             # so the dock can cross screens and be placed freely. A dock
