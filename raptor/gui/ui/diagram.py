@@ -867,6 +867,7 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._dirty_moves_unknown = False
         if only or unknown:
             self.sync_model_positions(only=only or None)
+        self._refresh_scene_extents()
         if self._moved_pending:
             self._moved_pending = False
             self.layout_changed.emit()
@@ -2093,6 +2094,67 @@ class DiagramView(NudgeMixin, AutoLayoutMixin, NavigationMixin,
         self._clamp_zoom_scale()
         self._apply_lod()
         self._notify_zoom()
+
+    def _refresh_scene_extents(self) -> None:
+        """Grow/shrink the cached content and infinite-canvas world to the
+        live scene items without rebuilding the scene or changing zoom.
+
+        Adding or moving an element beyond the initial world left the
+        QGraphicsView scene rectangle stale until a reload, so scrollbars
+        and the minimap could not reach the new outer bounds. The grid is
+        regenerated for the new world so panning still has a grid.
+        """
+        # Changing sceneRect/centering re-positions the grabber item while
+        # QGraphicsView is still delivering a drag release; let the release
+        # finish first, then recompute on the next event-loop turn.
+        try:
+            if self._scene.mouseGrabberItem() is not None:
+                if not getattr(self, "_scene_extents_pending", False):
+                    self._scene_extents_pending = True
+
+                    def flush() -> None:
+                        self._scene_extents_pending = False
+                        try:
+                            self._refresh_scene_extents()
+                        except RuntimeError:
+                            pass
+
+                    QTimer.singleShot(0, flush)
+                return
+        except RuntimeError:
+            return
+        content = QRectF()
+        for it in self._scene.items():
+            if isinstance(it, _GridBackground):
+                continue
+            try:
+                content = content.united(it.sceneBoundingRect())
+            except RuntimeError:
+                continue
+        if content.isEmpty():
+            return
+        padded = content.adjusted(-30, -30, 30, 30)
+        old_content = getattr(self, "_content_rect", None)
+        old_world = self._scene.sceneRect()
+        span = min(6000.0, max(padded.width(), padded.height()) * 2.0)
+        world = padded.adjusted(-span, -span, span, span)
+        if old_content is not None and old_content == padded \
+                and old_world == world:
+            return
+        # Keep the viewport looking at the same scene point while the world
+        # grows around it.
+        centre = self.mapToScene(self.viewport().rect().center())
+        self._content_rect = QRectF(padded)
+        self._scene.setSceneRect(world)
+        if not self._loading:
+            self.centerOn(centre)
+        # Rebuild the background grid so it covers the enlarged world.
+        for it in list(self._scene.items()):
+            if isinstance(it, _GridBackground):
+                self._scene.removeItem(it)
+        x_grid = float(getattr(self, "_x_grid_current", 0.0) or 84.0)
+        y_grid = float(getattr(self, "_y_grid_current", 0.0) or 84.0)
+        self._scene.addItem(_GridBackground(world, x_grid, y_grid))
 
     def _apply_scene_layout(self, *, keep_view: bool = False):
         # Measure elements only: strip old grids first, or the world-
