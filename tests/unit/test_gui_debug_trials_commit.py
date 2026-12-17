@@ -47,20 +47,22 @@ def test_continue_commits_a_trials_edit_without_focus_loss(win, monkeypatch):
     from raptor.gui.ui import step_mixin
 
     w, app = win
-    # Make the breakpoint target a real block id and stub the worker so
-    # Continue returns immediately without running a long simulation.
-    bid = next(iter(w._diagram_dock.view.blocks))
-    w._breakpoint_combo.setCurrentIndex(w._breakpoint_combo.findData(bid))
+    # Stub the worker so Continue returns at once instead of running a
+    # long simulation; only the session it creates matters here.
+    from raptor.core.debug.advance import AdvanceResult
+
     spin = w._run_panel._trials
     spin.setFocus()
     app.processEvents()
     spin.setValue(9)
     assert w._current_experiment()["trials"] == 2000
 
-    def fake_advance(session, **kwargs):
-        return "stopped", {}, len(session.logs)
+    def fake_advance(session, policy, on_step=None):
+        return AdvanceResult(
+            "cancelled", runtime=policy.runtime, time=session.time,
+            run=session.run_index + 1, entries=0)
 
-    monkeypatch.setattr(step_mixin, "_advance_session", fake_advance)
+    monkeypatch.setattr(step_mixin, "advance", fake_advance)
     w._on_step_continue()
     deadline = time.monotonic() + 10.0
     while w._step_continue_state is not None and time.monotonic() < deadline:
