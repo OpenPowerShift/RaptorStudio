@@ -116,6 +116,8 @@ job while this turbine is recommissioned.
 . In the *Inspector*, select the *Spares* tab.
 . Scroll down to the *Logistical Constraints* and *Resources* groups.
 
+[[fig-windfarm3-gearbox]]
+.Gearbox logistics settings in the Inspector
 image::windfarm3-gearbox.png["The Inspector for Gearbox_01. Logistical Constraints: Pre-repair delay (LDT) Exponential, Pre-LDT Mean (hours) 48, Pre-LDT Location (hours) @Crane_mobilisation, Mean (hours) 384; Post-repair delay (LDT) Fixed, Post-LDT Constant (hours) 24. Resources: Pool Crane, Needed for repair 1"]
 
 The pre-repair delay is an *Exponential* law with a *Location*. In
@@ -168,6 +170,8 @@ Now look at the queue. In the *Results* panel, select its own *Final
 Results* tab (not the one in *Report Text*), then select the *Resources*
 tab.
 
+[[fig-windfarm3-resources]]
+.Crew and crane delays in the Resources report
 image::windfarm3-resources.png["The Final Results Resources tab after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
 
 *Avg available* is the average number free over the 10 years of
@@ -190,6 +194,8 @@ are from a one-core run:
 173258.01  Block  Generator_08  Repairing     1Crane
 ----
 
+[[fig-crane-queue]]
+.Crane queue over 32 days
 image::crane-queue.svg["A timeline of the two generator changes over 32 days. T05 fails on day 0 and T08 on day 2.5. T05's pre-repair delay ends on day 16.5 and it has the crane for 6.0 days. T08's delay ends on day 17.3; it waits 5.2 days in the queue until the crane leaves T05, then has the crane for 6.1 days. Each ends with a 1-day recommissioning after the crane has gone"]
 
 Two generators fail 2.5 days apart. T05's delay ends first, and it takes

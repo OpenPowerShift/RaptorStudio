@@ -288,7 +288,7 @@ def _more_ignorable_blockers(rbd: Any, name: str, options: dict[str, Any],
             if "Preparing model" in stage and done > 0:
                 raise _GatePassed()
         try:
-            probe = dict(chosen, ignore=list(ignore))
+            probe: dict[str, Any] = dict(chosen, ignore=list(ignore))
             analyse_rbd_set(rbd, name, [probe.pop("mode", "reliability")],
                             progress=check, **probe)
             break

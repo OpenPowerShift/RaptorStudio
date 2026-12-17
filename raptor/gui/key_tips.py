@@ -42,7 +42,7 @@ KEY_TIPS: dict[str, dict[str, str]] = {
         "arrange.lock_positions": "P",
         "arrange.order_forward": "O", "arrange.order_backward": "K",
         "arrange.order_back": "B", "arrange.flip_h": "H",
-        "arrange.flip_v": "V",
+        "arrange.flip_v": "V", "view.reset_layout": "R",
     },
     "Data": {
         "data.phases": "P", "data.block_defaults": "D", "data.mass_edit": "M",
@@ -63,9 +63,11 @@ KEY_TIPS: dict[str, dict[str, str]] = {
     "Debug": {
         "sim.step": "S", "sim.step_continue": "C",
         "sim.step_next_time": "N", "sim.step_finish": "F",
-        "sim.restart_step": "R", "sim.stop_run": "O",
+        "sim.restart_step": "R", "sim.step_pause": "Z",
+        "sim.step_continue_all": "W",
         "sim.terminate": "T",
-        "view.focus_event": "E", "analyse.fev_view": "V",
+        "view.focus_event": "E", "view.breakpoints_toggle": "K",
+        "analyse.fev_view": "V",
         "analyse.fev_fail": "A", "analyse.fev_repair": "P",
         "analyse.fev_status": "U", "analyse.fev_erase_phase": "H",
         "analyse.fev_erase_all": "L", "analyse.fev_phase_prev": "B",

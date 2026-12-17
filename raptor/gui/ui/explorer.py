@@ -95,7 +95,6 @@ class ExplorerDock(QWidget):
         self._group_combo.setToolTip(
             "Show only the elements carrying a tag. Type to search.")
         self._group_combo.setAccessibleName("Filter by tag")
-        self._group_combo.setMinimumWidth(90)
         self._group_combo.setMaximumWidth(200)
         self._group_combo.setMaxVisibleItems(20)
         self._group_combo.setEditable(True)
@@ -115,6 +114,7 @@ class ExplorerDock(QWidget):
         line = self._group_combo.lineEdit()
         if line is not None:
             line.editingFinished.connect(self._restore_combo_text)
+        self._sync_group_combo_width()
         bar.addWidget(self._group_combo)
         # "Tag within a hierarchy": only the tagged elements inside the
         # hierarchy shown on the canvas, at any depth.
@@ -272,6 +272,25 @@ class ExplorerDock(QWidget):
 
     #: Item data of the selector's last entry, which opens the editor.
     _MANAGE = "\x00manage"
+
+    def _sync_group_combo_width(self) -> None:
+        """Keep the editable tag selector wide enough for its fixed label.
+
+        The selector shares one row with three icon buttons and the
+        "Here only" toggle, so a hard 90 px minimum left too little room
+        for the embedded line edit and clipped the leading "A" of "All
+        elements" (and longer translations). Size from the font metrics
+        plus the combo frame/drop-down/editor allowance.
+        """
+        combo = getattr(self, "_group_combo", None)
+        if combo is None:
+            return
+        from raptor.gui import i18n
+        fm = combo.fontMetrics()
+        text_w = fm.horizontalAdvance(i18n.tr("All elements"))
+        # Frame border + QComboBox padding (6 each side), 18px drop-down
+        # plus a little slack for the embedded editor/caret.
+        combo.setMinimumWidth(max(90, text_w + 56))
 
     def _restore_combo_text(self) -> None:
         """Typed text that is not a tag: show the chosen entry again."""
@@ -457,6 +476,7 @@ class ExplorerDock(QWidget):
         self._group_index = wanted
         combo.setEnabled(rbd is not None)
         combo.blockSignals(False)
+        self._sync_group_combo_width()
         self._update_within_button()
 
     def filter_items(self, text: str) -> None:

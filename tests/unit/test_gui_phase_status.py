@@ -82,7 +82,7 @@ def test_step_updates_the_phase_chip_including_mission_flag(win, qapp):
     assert win._mission_label.text() in ("MISSION", "Nonmission")
     # A status message (event narration) must not hide the phase chip:
     # it lives outside the hideable summary readouts.
-    assert win._statusbar.currentMessage()
+    assert win.step_status_text()
     win._hide_summary_while_stepping(True)
     assert not win._phase_label.isHidden()
     assert not win._system_swatch.isHidden()
@@ -107,14 +107,11 @@ def test_step_updates_the_phase_chip_including_mission_flag(win, qapp):
 
 def test_continue_updates_the_phase_chip_while_running(win, qapp, monkeypatch):
     import raptor.gui.ui.step_mixin as step_mod
+    from raptor.core.debug.advance import AdvanceResult
 
-    win._breakpoint_combo.setCurrentIndex(
-        win._breakpoint_combo.findData(
-            next(int(r["ID"]) for r in win._rbd.sections["BLOCK_DATA"].rows
-                 if int(float(r.get("ID", 0))) > 0)))
-    seen = {}
-
-    def held(session, *, on_step=None, should_stop=None, **_kwargs):
+    def held(session, policy, on_step=None):
+        # Move the run into phase 2 (a mission phase), report it, then
+        # wait for Pause like a long run would.
         ss = session.cascade.system_state
         ss.current_phase = 2
         ss.mission_status = MissionStatus.MISSION
@@ -122,21 +119,24 @@ def test_continue_updates_the_phase_chip_while_running(win, qapp, monkeypatch):
             on_step(session)
         deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
-            if should_stop is not None and should_stop():
+            if policy.stop_event is not None and policy.stop_event.is_set():
                 break
             time.sleep(0.005)
-        return ("stopped", {b.id: b.op_status for b in session.blocks},
-                len(session.logs))
+        return AdvanceResult(
+            "cancelled", runtime=policy.runtime, time=session.time,
+            run=session.run_index + 1, entries=0)
 
-    monkeypatch.setattr(step_mod, "_advance_session", held)
+    monkeypatch.setattr(step_mod, "advance", held)
     win._on_step_continue()
-    qapp.processEvents()
-    win._step_continue_poll_tick()
-    qapp.processEvents()
+    deadline = time.monotonic() + 5.0
+    while win._phase_label.text() != "Phase 2/3 · D076-150_Orbit" \
+            and time.monotonic() < deadline:
+        qapp.processEvents()
+        win._step_continue_poll_tick()
+        time.sleep(0.01)
     assert not win._phase_label.isHidden()
     assert win._phase_label.text() == "Phase 2/3 · D076-150_Orbit"
     assert win._mission_label.text() == "MISSION"
-    seen["tab"] = win._ribbon.tab_bar.currentIndex()
     win._discard_step_continue()
     _wait_for_continue(win, qapp)
     assert win._phase_label.isHidden()

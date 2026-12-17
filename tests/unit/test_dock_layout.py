@@ -349,7 +349,7 @@ def test_float_and_redock_keep_a_widened_side_dock(qapp):
     w._redock(dock)
     _pump(qapp)
     assert not dock.isFloating()
-    assert dock.minimumWidth() == 340
+    assert dock.minimumWidth() == w._side_dock_min_width()
     assert dock.width() >= before - 20, (dock.width(), before)
     w._dirty = False
     w.close()
@@ -1371,5 +1371,246 @@ def test_a_collapsed_side_group_hides_its_tab_bar(qapp):
     assert bar().geometry().height() == 0
     toggle("Restore")
     assert bar().geometry().height() > 0
+    w._dirty = False
+    w.close()
+
+
+# ---------------------------------------------------------------------
+# One full-height tabbed slot per side, free side resize
+# ---------------------------------------------------------------------
+
+def _visible_bar_for(w, title):
+    from PySide6.QtWidgets import QTabBar
+    bars = [b for b in w.findChildren(QTabBar)
+            if b.parent() is w and b.isVisible()
+            and title in [b.tabText(i) for i in range(b.count())]]
+    return bars[0] if bars else None
+
+
+def _active_tab(w, side_title):
+    bar = _visible_bar_for(w, side_title)
+    assert bar is not None
+    return bar.tabText(bar.currentIndex())
+
+
+def test_side_slots_stay_one_tab_group_when_panels_move_between_sides(qapp):
+    w = _shown(qapp)
+    assert not w.isDockNestingEnabled()
+    inspector, explorer = w._inspector_dock, w._explorer_dock
+    library, advisor = w._library_dock, w._advisor_dock
+
+    w._dock_to_area(inspector, Qt.DockWidgetArea.LeftDockWidgetArea)
+    _pump(qapp, 8)
+    assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.LeftDockWidgetArea
+    left_tabs = set(w.tabifiedDockWidgets(explorer))
+    assert {inspector, library} <= left_tabs
+    assert _active_tab(w, "Inspector") == "Inspector"
+    entry = w._dock_chrome_entries[inspector]
+    assert entry["edge"] == "left"
+    assert entry["stub"]._angle == -90.0
+    assert entry["min_btn"].text() == "◂"
+
+    w._show_advisor()
+    _pump(qapp, 8)
+    w._dock_to_area(inspector, Qt.DockWidgetArea.RightDockWidgetArea)
+    _pump(qapp, 8)
+    assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert inspector in w.tabifiedDockWidgets(advisor)
+    assert _active_tab(w, "Inspector") == "Inspector"
+    entry = w._dock_chrome_entries[inspector]
+    assert entry["edge"] == "right"
+    assert entry["stub"]._angle == 90.0
+    assert entry["min_btn"].text() == "▸"
+
+    # Dragging Explorer from left to right joins that side's one slot too.
+    w._dock_to_area(explorer, Qt.DockWidgetArea.RightDockWidgetArea)
+    _pump(qapp, 8)
+    assert w.dockWidgetArea(explorer) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert explorer in w.tabifiedDockWidgets(advisor)
+    assert explorer in w.tabifiedDockWidgets(inspector)
+    assert _active_tab(w, "Model Explorer") == "Model Explorer"
+    assert w._dock_chrome_entries[explorer]["edge"] == "right"
+    w._dirty = False
+    w.close()
+
+
+def test_moving_between_sides_remembers_per_edge_widths(qapp):
+    w = _shown(qapp)
+    inspector, explorer = w._inspector_dock, w._explorer_dock
+    w.resizeDocks([inspector], [460], Qt.Orientation.Horizontal)
+    w.resizeDocks([explorer], [280], Qt.Orientation.Horizontal)
+    _pump(qapp, 8)
+    left_width = w._side_slot_width("left")
+    right_width = w._side_slot_width("right")
+    assert left_width > 250 and right_width > 420
+
+    w._dock_to_area(inspector, Qt.DockWidgetArea.LeftDockWidgetArea)
+    _pump(qapp, 10)
+    assert abs(w._side_slot_width("left") - left_width) <= 16
+    assert w._side_width_memory()["right"] >= right_width - 16
+    entry = w._dock_chrome_entries[inspector]
+    assert entry["edge_widths"]["right"] >= right_width - 16
+    assert entry["edge_widths"]["left"] > 200
+
+    w._dock_to_area(inspector, Qt.DockWidgetArea.RightDockWidgetArea)
+    _pump(qapp, 10)
+    assert abs(w._side_slot_width("right") - right_width) <= 20
+    assert w._side_width_memory()["right"] >= right_width - 16
+    w._dirty = False
+    w.close()
+
+
+def test_side_slot_compresses_expands_and_survives_tab_switching(qapp):
+    from pathlib import Path
+
+    from raptor.core.fileio.rbd import load_rbd
+
+    gold = Path(__file__).resolve().parents[1] / "golden" / "Phasing3" / "input.rbd"
+    w = _shown(qapp)
+    w._load_into_app(load_rbd(str(gold)), None)
+    _pump(qapp, 8)
+    w._show_advisor()
+    _pump(qapp, 8)
+    inspector, advisor = w._inspector_dock, w._advisor_dock
+    floor = w._side_dock_min_width()
+    assert floor < 200
+    assert inspector.minimumWidth() == floor
+    assert advisor.minimumWidth() == floor
+
+    bar = _visible_bar_for(w, "Inspector")
+    assert bar is not None and bar.count() >= 2
+    for index in range(bar.count()):
+        bar.setCurrentIndex(index)
+        _pump(qapp, 4)
+        assert inspector.minimumWidth() == floor
+        assert advisor.minimumWidth() == floor
+        assert w._side_slot_width("right") > 300
+
+    w.resizeDocks([inspector], [150], Qt.Orientation.Horizontal)
+    _pump(qapp, 8)
+    small = w._side_slot_width("right")
+    assert 110 <= small <= 190, small
+    assert w.centralWidget().width() > 300
+
+    w.resizeDocks([inspector], [520], Qt.Orientation.Horizontal)
+    _pump(qapp, 8)
+    large = w._side_slot_width("right")
+    assert large >= 500, large
+    assert w.centralWidget().width() > 200
+
+    explorer = w._explorer_dock
+    w.resizeDocks([explorer], [150], Qt.Orientation.Horizontal)
+    _pump(qapp, 8)
+    assert w._side_slot_width("left") <= 190
+    w.resizeDocks([explorer], [320], Qt.Orientation.Horizontal)
+    _pump(qapp, 8)
+    assert w._side_slot_width("left") >= 300
+    w._dirty = False
+    w.close()
+
+
+def test_moved_side_dock_layout_round_trips_and_reset_restores_sides(qapp):
+    w = _shown(qapp)
+    inspector = w._inspector_dock
+    library = w._library_dock
+    w._dock_to_area(inspector, Qt.DockWidgetArea.LeftDockWidgetArea)
+    _pump(qapp, 8)
+    w._dock_to_area(library, Qt.DockWidgetArea.RightDockWidgetArea)
+    _pump(qapp, 8)
+    assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert w.dockWidgetArea(library) == Qt.DockWidgetArea.RightDockWidgetArea
+    blob = json.loads(json.dumps(w._layout_blob()))
+
+    w2 = _shown(qapp)
+    assert w2._apply_layout_blob(blob) is True
+    _pump(qapp, 12)
+    i2, e2, l2 = w2._inspector_dock, w2._explorer_dock, w2._library_dock
+    assert w2.dockWidgetArea(i2) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert w2.dockWidgetArea(l2) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert i2 in w2.tabifiedDockWidgets(e2)
+    assert w2._dock_chrome_entries[i2]["edge"] == "left"
+    assert w2._dock_chrome_entries[i2]["stub"]._angle == -90.0
+    assert w2._dock_chrome_entries[l2]["edge"] == "right"
+
+    w2.reset_layout()
+    _pump(qapp, 12)
+    assert w2.dockWidgetArea(i2) == Qt.DockWidgetArea.RightDockWidgetArea
+    assert w2.dockWidgetArea(l2) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert l2 in w2.tabifiedDockWidgets(e2)
+    assert w2._dock_chrome_entries[i2]["edge"] == "right"
+    assert w2._dock_chrome_entries[i2]["stub"]._angle == 90.0
+    assert w2._dock_chrome_entries[e2]["edge"] == "left"
+    for x in (w, w2):
+        x._dirty = False
+        x.close()
+
+
+def test_narrow_window_compact_policy_collapses_moved_side_slots(qapp):
+    w = _shown(qapp)
+    inspector, explorer = w._inspector_dock, w._explorer_dock
+    w._dock_to_area(inspector, Qt.DockWidgetArea.LeftDockWidgetArea)
+    _pump(qapp, 8)
+    w.resize(900, 900)
+    _pump(qapp, 10)
+    assert w._compact_forced
+    assert w._dock_chrome_entries[inspector]["minimized"] is True
+    assert w._dock_chrome_entries[explorer]["minimized"] is True
+    assert inspector.widget().isHidden()
+    assert explorer.widget().isHidden()
+    assert "Inspector" in w._compact_minimized
+    w.resize(1500, 900)
+    _pump(qapp, 10)
+    assert not w._compact_forced
+    assert w._dock_chrome_entries[inspector]["minimized"] is False
+    assert w._dock_chrome_entries[explorer]["minimized"] is False
+    assert not inspector.widget().isHidden()
+    assert not explorer.widget().isHidden()
+    w._dirty = False
+    w.close()
+
+
+def test_titlebar_drag_between_sides_tabifies_and_raises(qapp):
+    from PySide6.QtCore import QEvent, QPoint, QPointF
+    from PySide6.QtGui import QMouseEvent
+
+    w = _shown(qapp)
+    inspector, explorer = w._inspector_dock, w._explorer_dock
+    titlebar = inspector.titleBarWidget()
+    start = titlebar.mapToGlobal(titlebar.rect().center())
+    target = w.mapToGlobal(QPoint(30, w.height() // 4))
+    local = QPointF(titlebar.rect().center())
+    for event_type, global_pos, button, buttons in (
+            (QEvent.Type.MouseButtonPress, start,
+             Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton),
+            (QEvent.Type.MouseMove, target,
+             Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton),
+            (QEvent.Type.MouseButtonRelease, target,
+             Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton)):
+        event = QMouseEvent(event_type, local, QPointF(global_pos), button,
+                            buttons, Qt.KeyboardModifier.NoModifier)
+        titlebar.event(event)
+        _pump(qapp, 3)
+    assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert inspector in w.tabifiedDockWidgets(explorer)
+    assert _active_tab(w, "Inspector") == "Inspector"
+    assert w._dock_chrome_entries[inspector]["edge"] == "left"
+    assert w._dock_chrome_entries[inspector]["stub"]._angle == -90.0
+    w._dirty = False
+    w.close()
+
+
+def test_dock_titlebar_context_menu_moves_panel_between_sides(qapp):
+    w = _shown(qapp)
+    inspector, explorer = w._inspector_dock, w._explorer_dock
+    menu = w._dock_context_menu(inspector)
+    actions = {a.text(): a for a in menu.actions()}
+    assert "Move to Left Dock" in actions
+    assert "Move to Right Dock" in actions
+    actions["Move to Left Dock"].trigger()
+    menu.deleteLater()
+    _pump(qapp, 8)
+    assert w.dockWidgetArea(inspector) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert inspector in w.tabifiedDockWidgets(explorer)
+    assert _active_tab(w, "Inspector") == "Inspector"
     w._dirty = False
     w.close()

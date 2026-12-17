@@ -91,6 +91,8 @@ parts are in *parallel*. The extra part is a *redundant* part. The system
 does not need it while the other part works. It keeps the system up when
 the other part fails.
 
+[[fig-parallel-gauge]]
+.Parallel Cell_Modem and Sat_Modem branches
 image::parallel-gauge.svg[Four blocks in series, then Cell_Modem and Sat_Modem in parallel between the split node Radio_Split and the join node Either_Radio, need 1 of 2, then End]
 
 The circle after Level_Logger is the split node, *Radio_Split*. The circle
@@ -122,6 +124,8 @@ opsmodel:Gauge2[]
 . Select *File → Save As* and save a copy under a new name, for the
   exercises.
 
+[[fig-gauge2-loaded]]
+.Gauge2 loaded on the canvas
 image::gauge2-loaded.png[Gauge2 loaded: four blocks in series, then Cell_Modem and Sat_Modem in parallel between two nodes]
 
 Select the node *Either_Radio*. The *Inspector* shows it on its *General*
@@ -172,6 +176,8 @@ split node and a join node if they are not there.
   *Trials* is **1000**.
 . Press kbd:[F5], or select *Simulate → Run*.
 
+[[fig-gauge2-results]]
+.Gauge2 results at a glance
 image::gauge2-results.png[After the run: the Results panel shows the key numbers for Gauge2]
 
 On the *Overview* tab of the *Results* panel, the *Reliability* card shows

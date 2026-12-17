@@ -9,8 +9,8 @@ panel shows what a run produced.
 
 Panels can be docked, floated, tabbed together or hidden. RAPTOR Studio
 remembers their positions between sessions. *View ▸ Panels* shows or hides each
-one. *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts them back where
-they start.
+one. *Arrange ▸ Layout ▸ Reset Layout* puts them back where they start (also
+in *Run a Command…*, *Ctrl+Shift+P*).
 
 [[panel-index]]
 == Panel index
@@ -118,8 +118,11 @@ elements that do not matter for it.
 
 While a debug session, an animated run, or Failure Effects View colours the
 elements, the state colour legend runs along the bottom edge of the canvas,
-starting at the left. When the legend would reach the minimap, the minimap
-moves up to stay clear of it.
+starting at the left. It keys every live state colour, including the
+under-stress and over-stress shades of Running and Standby, and shows a
+diagonal-hatch swatch for phased elements. In Failure Effects View it also
+adds a cross-hatch swatch for a state induced by a dependency. When the
+legend would reach the minimap, the minimap moves up to stay clear of it.
 
 The canvas stays blank until you open or create a model. A model with no
 elements shows an empty level, not an error.
@@ -522,8 +525,10 @@ session is active.
 any run that has already finished, so you can read run 1 while run 2 is
 stepped.
 |Position line |The current simulated time and the state of the step.
-|Event tree |Time, Type, Element, State and Detail for each event.
-|A row |Click to find the element on the diagram.
+|Show |Filter the log to *All rows*, *Logpoints* (messages written by debugger logpoints) or *Events (no logpoints)*.
+|Find |Search box below the Show filter. Filters rows by any text in the row (element, state or message) and combines with the Show choice; clearing it restores the chosen Show filter.
+|Event tree |Time, Type, Element, State and Detail for each event. Logpoint rows carry Type *Logpoint*, the rule's name (or, unnamed, the element it reads) as Element, and the rendered message in the State column, where a narrow dock still shows it. After a Continue that wrote logpoint lines, a *show only logpoints* link above the tree switches *Show* to *Logpoints*. A bare `{time}` placeholder carries the model's time unit, for example *301.02 hours*.
+|A row |Click to find the element on the diagram. Clicking a logpoint row selects its breakpoint in the Breakpoints dock instead of reporting a missing canvas element.
 |===
 
 The newest step's rows are tinted and bold, and the newest row is kept in
@@ -533,6 +538,115 @@ dropping older rows; the full log is in the Results Event Log when the run ends.
 With no stepped run, the panel is empty. It does not show a finished run
 unless you choose that run in the selector.
 
+[[panel-breakpoints]]
+== Breakpoints
+
+The Breakpoints dock is a tab beside the Model Explorer, on the left, so the
+Live Log can stay open on the right while a condition is being edited. It
+lists breakpoints, logpoints, groups and watch expressions, and keeps them in
+the model, including disabled definitions.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Transport buttons |Small *Continue*, *Pause*, *Step* and *Next Time* buttons at
+the top mirror the Debug ribbon's commands and enabled state. While a debug run
+is advancing only *Pause* is enabled. Hover text names each command; *Step*
+advances one scheduler entry and *Next Time* advances to the next distinct
+simulation time.
+|Stop note |Sticky one-line report at the top for a stop that no row
+explains: a limit (with the requested target and the actual stop time), the
+run end, Pause, invalid rules, or Finish (breakpoints and logpoints are off
+until the next debug run). At a breakpoint the note stays empty: the rule
+that fired is selected, scrolled into view and tinted amber with a pause
+marker, and the status bar names it after the run clock (run, time), with
+what matched when it is short, for example *Paused — Breakpoint 1:
+block("Pump_A").state == Failed*; several rules are separated by *;*. While
+the debugger has something to say, that text takes the room of the results
+readouts. An *Any* group adds the member
+that fired, for example *A generator down (Gen 2 down)*. After a Continue
+that wrote logpoint lines the status bar says how many (the Live Log then
+offers *show only logpoints*).
+|Breakpoints active |Turns every breakpoint, logpoint and group off or on
+without losing individual check marks. Saved with the model. With it off,
+Continue runs to the end of the current run.
+|Scope |*All levels* (default), *Current hierarchy* (the hierarchy open on the
+canvas; disabled at Home), *Subtree…* with a hierarchy picker, or *Depth ≤ N*
+(Home elements are level 1, one more level per nested hierarchy). The filter
+mutes breakpoints whose element references are outside the scope; the
+simulation still processes every event. Conditions that reference only global
+fields (time, run, system, resources, spare pools, phases, capacity) are never
+filtered. Saved with the debug section.
+|Breakpoints tab |Two-line rows show enabled check box, name, condition summary
+and *Paused / Matched* (logpoints show *Logged / Matched*): *Matched* counts
+how often the condition was met in this stepped session, *Paused* how many of
+those stopped the run (the hit policy can skip some). Invalid rules are
+marked with a warning and reason; a rule whose condition fails while the
+simulation runs (division by zero, say) shows the error under its name and
+cannot fire until it is fixed; rows outside the stop scope stay muted and
+say *Outside scope* even while another row is paused. Group members carry a ↳
+marker, and their stop report names the group. Run scopes, every-N, level
+mode, end-of-instant timing and logpoints are noted on the row. Double-click
+or Enter edits; Delete removes the rule at once (Undo, Ctrl+Z, brings it
+back), while *Delete All* asks first. Clicking outside the dock clears the
+row selection.
+|New… / Edit… / Delete / Show |Creates, edits, deletes or reveals definitions.
+*Show* navigates the canvas to the selected definition's elements (when a
+condition references several elements it lists them to choose from). The same
+navigation is available from the *References* links in the expression editor,
+the canvas chips and the right-click Breakpoints submenu.
+|Watch tab |Watch expressions with their value at the paused position. The
+entry line is the breakpoint editor in one line: suggestions as you type
+(Ctrl+Space), syntax colours and every error underlined; *Edit…* opens it
+full size with *Format* and *Wrap*. Add an
+expression and press Enter (an empty Add explains what to enter; a duplicate
+says it is already listed); double-click or press F2 to edit an expression in
+place; *Remove* deletes it; *Make breakpoint…* opens the editor prefilled.
+Invalid expressions show their reason. Values update when the simulation
+pauses and after every step or advance. A transition such as
+`changed(block("Pump_A"))` reads True at the entry where it happened: the
+debugger records the elements watch expressions use at every entry; watch expressions are saved in the
+debug section.
+|More menu |*New group…*, *Duplicate*, *Export breakpoints…*, *Import
+breakpoints…* and *Show canvas chips*. Groups combine member conditions with
+AND or OR, own triggering/hit policy/timing, and members become condition-only.
+|===
+
+Open the panel from *Debug ▸ Breakpoints…*, the dock's *Show* action or by
+right-clicking an element on the canvas and choosing *Breakpoints ▸
+Breakpoint…*. The canvas submenu also lists existing breakpoints on that
+element (toggle *Enabled*, *Edit…*, *Remove…*) and *Pause when this changes…*,
+which adds a rule named after the element (*Pump_B changes*, following
+renames) that
+uses a `changed(...)`/`changed_any(...)` condition. Canvas chips (a
+breakpoint glyph plus a reference count) appear at the element's top-right
+corner, at link midpoints, and on hierarchy ovals; disabled or out-of-scope
+chips are dimmed, logpoint-only chips use a log glyph, and clicking a chip
+opens the dock on its first referencing rule. *Show canvas chips* toggles them
+all; the same chips appear in Failure Effects View, where breakpoints are
+created but never evaluated.
+
+Drag selected canvas elements onto the dock with **Ctrl+Shift** (Cmd+Shift on
+macOS) to open the New breakpoint dialog prefilled with them; ordinary drags
+still move elements. *Export breakpoints…* writes JSON with version, active
+switch, scope, breakpoints (including disabled and invalid definitions), watch
+expressions and groups. *Import breakpoints…* previews the counts and offers
+*Replace current* or *Add to current*; malformed files change nothing, while
+missing references import as invalid rows with reasons.
+
+The panel shows an empty state when the model has no definitions. During a
+run or Continue it is read-only and says that breakpoints are locked; the lock
+lifts when the run ends or pauses. An event that resolves at t = 0 during
+kickoff is checked by the first Step or Continue. Invalid active rules are
+reported before a Simulate or debug run starts and can be disabled in one
+click. Editing a definition, row, group, watch expression, scope or
+*Breakpoints active* marks the model dirty and is saved in the model's `debug`
+section. Undo and Redo of a breakpoint change apply only that change: later
+check-box toggles, watch edits and the hit counters are kept. Renaming an
+element updates the conditions, logpoint messages and watch expressions that
+refer to it.
+
 [[panel-failure-effects]]
 == Failure Effects
 
@@ -540,7 +654,10 @@ Failure Effects View is a mode, not a run: the model is shown all-operating,
 with no samples drawn. Click a block to fail it, click it again to put it back.
 An element a dependency has forced to fail, idle or into maintenance is drawn
 hatched; clicking a hatched block cycles through the outcomes its dependency
-allows.
+allows. A Linked element gets a teal outer frame around it; a Cut element shows
+a red X on its links at the boundary rather than a badge over its text. On a
+phased block, under- and over-stress add a small chevron outside the lower or
+upper edge.
 
 The Failure Effects panel, a tab beside the Inspector, shows the same
 state as a table that updates on every click.
@@ -645,11 +762,19 @@ here.* A search that matches nothing says so.
 [[panel-layout]]
 == Panel layout
 
-* Drag a panel by its title bar to dock it on another edge, float it, or drop
-it on another panel to tab them together.
-* Double-click a floating panel's title bar to dock it again.
-* *Run a Command…* (*Ctrl+Shift+P*) → *Reset Layout* puts every panel back
-where it starts, docked and open, and forgets the saved layout.
+* Drag a panel by its title bar, or right-click the title bar and choose
+*Move to Left Dock* or *Move to Right Dock*, to move it between the side docks.
+Each side is one full-height tabbed slot: moving a panel there joins that
+side's tabs and brings the panel to the front. Right-click also offers
+*Move to Bottom Dock*.
+* Drag a panel's title bar off the window to float it; drop it on an edge to
+dock it again. Double-click a floating panel's title bar to dock it.
+* Drag the splitter at the edge of the canvas to widen or narrow a side dock.
+Side docks compress freely to a small floor, and the chosen width is remembered
+per side.
+* *Arrange ▸ Layout ▸ Reset Layout* puts every panel back where it starts,
+docked and open, and forgets the saved layout (also in *Run a Command…*,
+*Ctrl+Shift+P*).
 * A closed side panel collapses to a rotated label; click the label to open it
 again.
 * RAPTOR Studio saves the layout when the window closes and restores it next

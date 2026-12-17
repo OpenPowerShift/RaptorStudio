@@ -550,7 +550,11 @@ elided and its tooltip has the full text), a 2.5-model-unit column and
 row pitch, drawn at 72 px per unit. The *Spacing* factor can open that
 pitch but cannot shrink it below the label envelope; a note that does not
 fit opens the affected row by whole grid steps. Moving one element never
-rescales the diagram.
+rescales the diagram. When a flow wraps to another band, the link across
+the band gap is drawn from the facing sides of the two elements as part
+of the layout; it is not saved as a routing point, and Auto Layout clears
+any routing points the user added because they belong to the old
+positions.
 
 Opening a model saved before the fixed grid converts it, keeping its
 arrangement: every element goes on the nearest grid point, and routing
@@ -1209,9 +1213,12 @@ section.
 The stepping debugger's settings are on the **Debug** tab, in the
 **Step Settings** group (see <<stepping>>).
 
-A stepped session spans the run count the model is configured for. **Jump** lets the current run finish and stops at the next
-run's first change; **Finish** completes every run that is left and shows
-the results of all of them.
+A stepped session spans the run count the model is configured for. **Skip
+to Next Run** (in **More Steps**) lets the current run finish and stops at
+the next run's first change; **Finish** completes every run that is left
+and shows the results of all of them. From Finish on, breakpoints and
+logpoints are off: the runs go to the end without stopping, and the
+Breakpoints dock and status bar say so.
 
 [[cores]]
 == Cores, Animate and repeatable results
@@ -1278,7 +1285,7 @@ and the MCP server does the same except for a large model. So a desktop
 result on *Automatic* matches `raptor run -j 2`, not a plain `raptor run`.
 
 **Stop and Pause** work on a multi-core run between slices: Stop keeps the
-trials already finished, Pause starts no new slice until you resume. **Jump**
+trials already finished, Pause starts no new slice until you resume. **Skip to Next Run**
 (skip one trial) is unavailable on a multi-core run, because trials are run
 in slices; its tooltip says so.
 
@@ -1676,30 +1683,64 @@ xref:reference:ui-reference.adoc[Every ribbon control] page under *Debug*.
 This section explains the stepping loop.
 
 The **Debug** tab's **Step** group contains the buttons you use repeatedly in a
-loop: **Step** (F6), **Continue**, **Next Time** (Shift+F6), **Finish** (F8),
-**Restart** (Ctrl+Shift+F5), **Stop**, **Terminate** (Shift+F5) and **Focus
-Event**, plus the **More Steps** menu for the less common ways to advance
-(**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count, run-to time,
-breakpoint block — are beside them in the Debug tab's **Step Settings**
-group: **Multi-step events**, **Run to** (in the model's display unit,
-for example *Run to (hours)*) and **Pause when fails**, the breakpoint
-block. The More Steps items name the values they will use, for example
-*Multi (10 events)…* and *Run to 100 hours…*.
+loop: **Step** (F6), **Continue**, **Next Time** (Shift+F6), **Continue
+Runs**, **Finish** (F8), **Restart** (Ctrl+Shift+F5), **Pause**,
+**Terminate** (Shift+F5) and **Focus Event**, plus the **More Steps** menu
+for the less common ways to advance (**Step to next change** is F10). Starting a stepped run from any tab opens the Debug tab. The *parameters* those need — multi-step count and run-to time —
+are in the Debug tab's **Step Settings** group: **Multi-step events** and
+**Run to** (in the model's display unit, for example *Run to (hours)*). The
+large **Breakpoints…** button in the Debug tab's own **Breakpoints** group
+opens the Breakpoints dock. The dock also has small Continue, Pause, Step and Next Time
+transport buttons, a dock-wide stop *Scope*, and a *Watch* tab for expressions
+evaluated at the paused position. The breakpoint editor offers *Simple*
+presets and an *Advanced* token-aware expression editor with completion,
+`?` options, an embedded Builder and Expression help (F1). Above the text,
+a mark shows whether the expression is valid, *Wrap* (on by default) folds
+long lines, and *Format* (Ctrl+Shift+F) lays the expression out with one
+condition per line and nested groups indented. Every error is underlined,
+not only the first; point at an underline to read it. In the completion
+list, press kbd:[↓] and type to filter it. Conditions can use readable forms
+such as `entered(block("Pump_A"), [Repairing, RepHold])` (a list of states
+matches any of them), `system.color == Red`,
+`hier("Line_A").out.status == Bad`, `resource("Crew").waiting > 0` and
+`capacity.lost > 0`. State names need no quotes. With Capacity Analysis
+on, a percentage compares with the flow the model generates:
+`capacity.lost > 50%` is true when more than half of it is lost. Inside
+`link(`, completion offers only elements that have links, then the places
+the first element links to, then that pair's link numbers. New rules are
+named *Breakpoint 1*, *Breakpoint 2* and so on (*Logpoint N* for a
+logpoint); type over the name to change it. Logpoints write
+messages to the Live Log and Results without pausing; *Write a message and
+pause* does both. The Live Log and Results
+Event Log have a type filter for them (the Live Log also has a Find search box),
+and the lines are saved with the results in the event log. Right-click an element for
+*Breakpoints ▸* actions, including *Pause when this changes…*. The More Steps items name the values they will use, for
+example *Multi (10 events)…* and *Run to 100 hours…*.
 
 Select **Step** to start an interactive single run: the first selection
-starts the run at t = 0; each later selection advances one event; the
-diagram re-colours live, and the status bar describes each step. **Next Time**
+starts the run at t = 0; each later selection advances one scheduler entry
+(usually a batch of simultaneous events); the diagram re-colours live, and
+the status bar describes the last change. **Next Time**
 advances every event at the current sim time in one click. **Continue**
-starts or resumes the stepped run and advances at full speed until the
-block chosen in **Pause when fails** enters Repairing, or the run ends;
-select **Stop** to pause it. **Continue** is unavailable while **Pause when
-fails** is *No breakpoint*. **More
-Steps** holds **Step to next change**, **Multi** (advance N events) and
-**Run to time**. The breakpoint
-stops stepping when the chosen block enters Repairing. **Restart**
-discards the stepped run and begins a fresh one; **Terminate**
-finalizes at the current sim time and keeps partial results; **Finish**
-completes the run and produces full reports.
+starts or resumes the stepped run and advances at full speed until an enabled
+breakpoint fires, the run ends, a limit in **Continue with limits…** is
+reached, or **Pause** is selected. **More Steps** holds **Step to next
+change**, **Multi** (advance N events), **Run to time**, **Skip to Next
+Run** and **Continue with limits…**. Continue stops at the end of the
+current trial; pressing Continue again starts the next trial without reseeding
+the rising-edge conditions, so a condition on `run == 2` can fire there.
+**Continue Runs** crosses every remaining trial until a breakpoint fires or
+the last run ends. While it runs, the status bar keeps the run clock (run,
+time and progress) and adds what the debugger is doing. A time limit stops at the first scheduler entry at or past
+the target, so the report can show a later actual time than the target. Simple
+presets refuse targets that cannot fire, and invalid active rules are reported
+before a Simulate or debug run starts. Step, Next Time, Multi and Run to
+time stop at the same breakpoints as Continue. **Restart** discards the stepped run and begins a
+fresh one;
+**Terminate** finalizes at the current sim time and keeps partial results;
+it is available while paused, during Continue (it pauses first) and during
+Finish (it keeps the runs already done). **Finish** completes the run and
+produces full reports.
 
 While you step, the **Live Log** tab lists the
 events of the run on screen. It follows every step: the rows the latest
@@ -1754,7 +1795,11 @@ all-operating (phase 1, for a phased model), with nothing simulated and
 no dice thrown. Click a block to fail it, click it again to put it
 back; an element a dependency has forced to fail, idle or into
 maintenance is drawn hatched, and clicking a hatched block cycles
-through the other outcomes its dependency allows. **Fail** and
+through the other outcomes its dependency allows. In the live and
+Failure Effects views, Linked elements get a teal outer frame and Cut
+elements get a red X on their links at the boundary; a phased block's
+under- or over-stress adds a chevron outside its lower or upper edge, so
+markers never cover block text. **Fail** and
 **Repair** do the same for the selected block or event (or arm the next
 click). On a phased model **Prev Phase** and **Next Phase** move through
 the phases (applying each phase's Cut, Linked and stress changes),

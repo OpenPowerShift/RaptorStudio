@@ -21,11 +21,14 @@ DOC = Path("docs/KEYBOARD_SHORTCUTS.md")
 HANDLED_IN_KEY_EVENTS = {
     "Ctrl+C", "Ctrl+X", "Ctrl+V", "Esc", "Backspace", "F1", "F2", "Ctrl+F",
     "Arrow keys", "Shift+Arrow keys", "Alt+Arrow keys",
+    # Advanced expression editor: ? opens the options menu, Ctrl+Space opens
+    # the completion popup, handled in ExpressionEdit.keyPressEvent.
+    "?", "Ctrl+Space",
 }
 #: Doc cells that are not a key chord at all.
 # "Alt, then" is the key-tip table: tab letters, not bindings; Alt+drag is
 # a mouse gesture, handled in the canvas mouse events.
-NOT_KEYS = {"Shortcut", "Alt, then", "Alt+drag",
+NOT_KEYS = {"Shortcut", "Alt, then", "Alt+drag", "Ctrl+Shift+drag",
             "F", "M", "A", "D", "S", "B", "R", "V", "H"}
 
 

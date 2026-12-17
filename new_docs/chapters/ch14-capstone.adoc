@@ -50,6 +50,8 @@ Open `models/DC1.rbds`. <<ch-hierarchy>>'s hierarchy idea, at building
 scale — the home level is just three ovals in series (power, cooling,
 IT), because the hall works only if *all three* work:
 
+[[fig-dc-loaded]]
+.DC1 home level
 image::dc-loaded.png[DC1 home level: Power_sub, Cooling_sub, IT_sub in series]
 
 Step inside each oval (double-click, as in <<ch-hierarchy>>):
@@ -69,6 +71,8 @@ Step inside each oval (double-click, as in <<ch-hierarchy>>):
 * **IT_sub** — dual `PDU`s (either carries), then three `Server_Row`s
   voting 2-of-3 (N+1 rows).
 
+[[fig-dc-power-inside]]
+.Inside Power_sub
 image::dc-power-inside.png[Inside Power_sub: utility, standby generator, ATS, UPS, switchgear]
 
 Twelve blocks, three hierarchies, one cold standby pair, two votes,

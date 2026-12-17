@@ -90,8 +90,20 @@ def _comment_box(dlg) -> QLineEdit:
                 if e.accessibleName() == "System comment")
 
 
+def _display_unit_box(dlg) -> QComboBox:
+    return next(c for c in dlg.findChildren(QComboBox)
+                if c.accessibleName() == "Display unit")
+
+
+def _currency_box(dlg) -> QComboBox:
+    return next(c for c in dlg.findChildren(QComboBox)
+                if c.accessibleName() == "Currency")
+
+
 def _edit(dlg) -> None:
     _units_box(dlg).setCurrentText("days")
+    _display_unit_box(dlg).setCurrentText("years")
+    _currency_box(dlg).setCurrentText("€")
     _comment_box(dlg).setText("edited in the dialog")
     spin = next(s for s in dlg.findChildren(QSpinBox)
                 if s.accessibleName() == "System stream A")
@@ -140,10 +152,14 @@ def test_help_opens_the_project_settings_section(win, monkeypatch):
 def test_cancel_discards_every_change(win, monkeypatch):
     before = dict(_row(win))
     comment = _system_comment(win)
+    before_du = getattr(win._rbd, "display_unit", None)
+    before_currency = win._rbd.currency
     index = win._undo_stack.index()
     _run_dialog(monkeypatch, win, _edit, QDialog.DialogCode.Rejected)
     assert dict(_row(win)) == before
     assert _system_comment(win) == comment
+    assert getattr(win._rbd, "display_unit", None) == before_du
+    assert win._rbd.currency == before_currency
     assert win._undo_stack.index() == index
     assert win._dirty is False
 
@@ -160,9 +176,13 @@ def test_ok_unchanged_adds_no_undo_step(win, monkeypatch):
 def test_ok_applies_as_one_undo_step_and_marks_dirty(win, monkeypatch):
     before = dict(_row(win))
     comment = _system_comment(win)
+    before_du = getattr(win._rbd, "display_unit", None)
+    before_currency = win._rbd.currency
     index = win._undo_stack.index()
     _run_dialog(monkeypatch, win, _edit)
     assert _row(win)["units"] == "days"
+    assert getattr(win._rbd, "display_unit", None) == "years"
+    assert win._rbd.currency == "€"
     assert _system_comment(win) == "edited in the dialog"
     assert _row(win)["SysStreamsArray"] != before["SysStreamsArray"]
     assert win._undo_stack.index() == index + 1
@@ -172,11 +192,40 @@ def test_ok_applies_as_one_undo_step_and_marks_dirty(win, monkeypatch):
     QApplication.processEvents()
     assert _row(win)["units"] == before["units"]
     assert _row(win)["SysStreamsArray"] == before["SysStreamsArray"]
+    assert getattr(win._rbd, "display_unit", None) == before_du
+    assert win._rbd.currency == before_currency
     assert _system_comment(win) == comment
     win._undo_stack.redo()
     QApplication.processEvents()
     assert _row(win)["units"] == "days"
+    assert getattr(win._rbd, "display_unit", None) == "years"
+    assert win._rbd.currency == "€"
     assert _system_comment(win) == "edited in the dialog"
+
+
+def test_display_and_currency_only_edit_is_one_undo_step(win, monkeypatch):
+    before_du = getattr(win._rbd, "display_unit", None)
+    before_currency = win._rbd.currency
+    index = win._undo_stack.index()
+
+    def edit(dlg):
+        _display_unit_box(dlg).setCurrentText("years")
+        _currency_box(dlg).setCurrentText("€")
+
+    _run_dialog(monkeypatch, win, edit)
+    assert win._rbd.display_unit == "years"
+    assert win._rbd.currency == "€"
+    assert win._undo_stack.index() == index + 1
+    assert win._undo_stack.undoText() == "System settings"
+    assert win._dirty is True
+    win._undo_stack.undo()
+    QApplication.processEvents()
+    assert getattr(win._rbd, "display_unit", None) == before_du
+    assert win._rbd.currency == before_currency
+    win._undo_stack.redo()
+    QApplication.processEvents()
+    assert win._rbd.display_unit == "years"
+    assert win._rbd.currency == "€"
 
 
 def test_ok_changes_are_saved_in_the_file(win, monkeypatch, tmp_path):
@@ -186,6 +235,8 @@ def test_ok_changes_are_saved_in_the_file(win, monkeypatch, tmp_path):
     again = load_model_file(path)
     row = again.sections["SYSTEM_DATA"].rows[0]
     assert row["units"] == "days"
+    assert getattr(again, "display_unit", None) == "years"
+    assert again.currency == "€"
     assert any(r.get("Type") == "System"
                and r.get("Comment") == "edited in the dialog"
                for r in again.sections["COMMENTS"].rows)
@@ -293,11 +344,13 @@ def test_every_preference_has_one_home(win, monkeypatch):
     every = [label for labels in sections.values() for label in labels]
     assert [k for k, n in Counter(every).items() if n > 1] == []
     assert "New models" not in sections
-    # New-model defaults under Advanced; the open model's own values
-    # under This model.
+    # New-model defaults under Advanced; model-scoped display/currency
+    # settings live in Project Settings, not Preferences.
     assert {"Time units for new models:", "Starting experiment:"} <= set(
         sections["Advanced"])
-    assert set(sections["This model"]) == {"Display unit:", "Currency:"}
+    assert "This model" not in sections
+    assert all("Display unit:" not in v and "Currency:" not in v
+               for v in sections.values())
 
 
 def test_developer_options_are_hidden_by_default(win, monkeypatch):

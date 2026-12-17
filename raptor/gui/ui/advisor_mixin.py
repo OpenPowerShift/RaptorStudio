@@ -91,11 +91,10 @@ class AdvisorMixin:
             chrome = (self._dock_chrome or {}).get("Advisor")
             if chrome is not None:
                 chrome["set_minimized"](False)
-        if not getattr(self, "_advisor_placed", False):
-            self._advisor_placed = True
-            inspector = getattr(self, "_inspector_dock", None)
-            if inspector is not None and inspector.isVisible():
-                self.tabifyDockWidget(inspector, dock)  # type: ignore[attr-defined]
+        ensure = getattr(self, "_ensure_dock_in_side_slot", None)
+        if ensure is not None and not dock.isFloating():
+            ensure(dock)
+        self._advisor_placed = True
         self._refresh_advisor()
         dock.show()
         dock.raise_()

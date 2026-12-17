@@ -70,7 +70,7 @@ class StatusSummaryMixin(_Base):
         self._live_status.setSizePolicy(QSizePolicy.Policy.Preferred,
                                         QSizePolicy.Policy.Preferred)
         _live = QHBoxLayout(self._live_status)
-        _live.setContentsMargins(0, 0, 0, 0)
+        _live.setContentsMargins(4, 0, 4, 0)
         _live.setSpacing(0)
         self._statusbar.addPermanentWidget(self._live_status)
         # System-status square: one small colour swatch replacing the
@@ -78,10 +78,13 @@ class StatusSummaryMixin(_Base):
         # is on, the current system state is visible at a glance in the
         # status bar. Updated from the engine's live SystemColor (see
         # _update_system_swatch).
-        self._system_swatch = QLabel("      ")
+        self._system_swatch = QLabel()
+        self._system_swatch.setFixedSize(10, 10)
+        self._system_swatch.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._system_swatch.setAccessibleName("System status")
         self._system_swatch.setToolTip(
             "Current system status (live):\nGreen = fully working · "
-            "Yellow = degraded · Red = fully down")
+            "Yellow = degraded · Red = fully down · Done = life exhausted")
         # Selector-scoped rule: an unscoped `background: ...` declaration
         # applies to the widget and its logical descendants in Qt's
         # stylesheet engine, and the tooltip window painted for this
@@ -90,11 +93,8 @@ class StatusSummaryMixin(_Base):
         # instead of the themed tooltip every other status-bar widget
         # shows). Scoping it to `QLabel` keeps the rule off the tip
         # window.
-        self._system_swatch.setStyleSheet(
-            "QLabel { background: "
-            f"{APPENDIX_D_STATE_COLOURS['running']}; "
-            "border: 1px solid #0b1220; "
-            "border-radius: 3px; min-width: 14px; }")
+        self._system_colour = None
+        self._paint_system_swatch(APPENDIX_D_STATE_COLOURS["running"])
         self._system_swatch.hide()
         _live.addWidget(self._system_swatch)
         # The active phase channel is next to the swatch (Raptor 7's
@@ -276,11 +276,25 @@ class StatusSummaryMixin(_Base):
             self._phase_label.hide()
             self._mission_label.hide()
 
+    def _paint_system_swatch(self, fill: str) -> None:
+        """Colour the small rounded status chip with a harmonious border.
+
+        The border is a slightly darker shade of the state fill rather than
+        a hard-coded near-black outline, and the rule stays scoped to
+        `QLabel` so it cannot tint the tooltip window.
+        """
+        from PySide6.QtGui import QColor
+        edge = QColor(fill).darker(135).name()
+        self._system_swatch.setStyleSheet(
+            f"QLabel {{ background-color: {fill}; "
+            f"border: 1px solid {edge}; border-radius: 2px; }}")
+
     def _update_system_swatch(self, colour, force: bool = False) -> None:
-        """Repaint the status-bar system-status square from a live
+        """Repaint the status-bar system-status chip from a live
         `SystemColor`. Hidden when Show Simulation is off, unless `force`
         (Failure Effects View always shows it)."""
         if colour is None or not (force or self._live_sim_action.isChecked()):
+            self._system_colour = None
             self._system_swatch.hide()
             return
         from raptor.core.engine.system_status import SystemColor
@@ -289,9 +303,20 @@ class StatusSummaryMixin(_Base):
                 SystemColor.YELLOW: APPENDIX_D_STATE_COLOURS["maintenance"],
                 SystemColor.RED: APPENDIX_D_STATE_COLOURS["repairing"],
                 SystemColor.DONE: c["muted"]}.get(colour, c["muted"])
-        self._system_swatch.setStyleSheet(
-            f"QLabel {{ background: {fill}; border: 1px solid #0b1220; "
-            f"border-radius: 3px; min-width: 14px; }}")
+        words = {
+            SystemColor.GREEN: ("Green", "fully working"),
+            SystemColor.YELLOW: ("Yellow", "degraded but working"),
+            SystemColor.RED: ("Red", "fully down"),
+            SystemColor.DONE: ("Done", "life exhausted"),
+        }
+        word, meaning = words.get(colour, ("Unknown", "state unavailable"))
+        self._system_colour = colour
+        self._paint_system_swatch(fill)
+        self._system_swatch.setAccessibleName(f"System status: {word}")
+        self._system_swatch.setToolTip(
+            f"Current system status (live): {word} — {meaning}\n"
+            "Green = fully working · Yellow = degraded · Red = fully down · "
+            "Done = life exhausted")
         self._system_swatch.show()
 
     def _reset_status_summary(self):
@@ -410,6 +435,17 @@ class StatusSummaryMixin(_Base):
         The plain readout text follows `QStatusBar QLabel`; only the dot
         shades are chosen per theme, so the last summary is replayed when
         the theme changes."""
+        colour = getattr(self, "_system_colour", None)
+        swatch = getattr(self, "_system_swatch", None)
+        if colour is not None and swatch is not None \
+                and not swatch.isHidden():
+            from raptor.core.engine.system_status import SystemColor
+            c = active_colour()
+            fill = {SystemColor.GREEN: APPENDIX_D_STATE_COLOURS["running"],
+                    SystemColor.YELLOW: APPENDIX_D_STATE_COLOURS["maintenance"],
+                    SystemColor.RED: APPENDIX_D_STATE_COLOURS["repairing"],
+                    SystemColor.DONE: c["muted"]}.get(colour, c["muted"])
+            self._paint_system_swatch(fill)
         last = getattr(self, "_summary_last", None)
         if last is None or getattr(self, "_summary_hidden_for_step", False):
             return

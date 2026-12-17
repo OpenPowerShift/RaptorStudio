@@ -34,6 +34,8 @@ ship. Fourteen stations, bolted together in one straight chain.
 <<ch-first-model>>'s oldest rule, scaled up fourteen times: one broken
 link and the whole line stops.
 
+[[fig-prodline-loaded]]
+.ProdLine1: a fourteen-station production line
 image::prodline-loaded.png[ProdLine1 loaded: fourteen stations in a straight series chain]
 
 The plant manager has a budget question, not an engineering one: the
@@ -115,6 +117,8 @@ Run **200 trials** of the 8 760-hour year on each file:
 |System failures per run |about 50 |about 59
 |===
 
+[[fig-prodline1-results]]
+.ProdLine1 results at a glance
 image::prodline1-results.png[ProdLine1 Overview tab: 96.5% availability, MDT 5.3 hours]
 
 Read that middle row carefully before the cost table: failures per
@@ -210,9 +214,10 @@ before trusting Case_Packer's 600-hour interval.
    that one number moves, not on whether the sparing policy itself is
    still sound.
 . Run the interval at a couple of neighboring values (300 h, 900 h,
-   say) and compare Grand_Total, the same before/after comparison
-   <<ch-pm>> ran on CarCare0/CarCare1 — a single untested number is a
-   guess wearing a schedule's clothing.
+   say) and compare Grand_Total, as <<ch-pm>>'s question 2 and the
+   optimiser did for the wind turbine's gearbox service (or let *Analyse → Maintenance…* try
+   the intervals for you) — a single untested number is a guess wearing a
+   schedule's clothing.
 ====
 
 === Exercise

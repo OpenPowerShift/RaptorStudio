@@ -40,6 +40,8 @@ Bernoulli coin flip, decided once, at the very start of the mission,
 and never touched again. RAPTOR Studio draws it as a **hexagon**, not
 a rectangle, so you can tell the two apart on sight.
 
+[[fig-finale-loaded]]
+.FinaleShow1: events feeding a 3-of-5 vote
 image::finale-loaded.png[FinaleShow1: five Shell events feeding a need-3-of-5 vote node]
 
 Notice this model has **zero blocks** — the status bar says so. Five

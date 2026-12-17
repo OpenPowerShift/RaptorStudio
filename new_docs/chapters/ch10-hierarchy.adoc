@@ -1,310 +1,516 @@
 [[ch-big-models]]
-== Hierarchies: The Delivery Van, Tidied Up
+== Working with Big Models
 
-*Time: about 25 minutes.*
-*New ideas: hierarchies (boxes inside boxes), the In/Out doors,
-why structure is not behaviour.*
+*Time: about 60 minutes, with three runs.*
+*New ideas: editing many rows at once in the Data Tables, and a rate:
+one named value that many fields use.*
 
 === You will learn
 
-* What a *hierarchy* is and when a diagram needs one.
-* How flow crosses a hierarchy's boundary.
-* The one rule every modeler must memorize: collapsing changes
-  the picture, never the numbers.
-* The design limit: hierarchies nest *at most eight levels deep*.
+* Change one field on many parts, on every hierarchy level, with one
+  edit in the *Data Tables*.
+* Check a bulk edit by its inputs: filter counts and a model diff.
+* Make a *rate*, link fields to it, and then change all of them with one
+  edit.
+* Tell which result shows a missed part, and which result hides it.
 
 === You need
 
-* <<ch-first-model>> through <<ch-pm>> finished.
-* The files `models/Van1.rbds` and `models/VanFlat.rbds`.
+* <<ch-crews>> finished. This chapter uses WindFarm3, its rate
+  *Crane_mobilisation*, the turbine table (*Availability_Data* by
+  *Hierarchy*) and the exact solver for one turbine.
+* <<ch-hierarchy>> (hierarchies and the Model Explorer) and
+  <<ch-distributions>> (the Weibull scale).
+* The SE from <<ch-trials>> and the exact solver from <<ch-exact>>.
+* The model `models/WindFarm3.rbds`. The model `models/WindFarm4.rbds` is
+  the finished result of this chapter. Use it to check your work.
 +
-opsmodel:VanFlat[]
+opsmodel:WindFarm3[]
 
 === The story
 
-A delivery van has an engine problem and a tire problem. Its diagram
-so far would be six blocks on one flat sheet: Fuel_Pump and
-Engine_Core in a row, then four tires voting "at least 3 of 4".
-<<ch-voting>> taught you the vote; this chapter is about *paperwork*.
+The Hillside model is now big: 12 turbine hierarchies of 7 parts each,
+84 turbine parts. The owner wants to refinance the farm. The loan's base
+case assumes a turbine availability of at least 97 %. The lender's
+engineer asks for a new forecast that includes the maintenance
+contractor's data pack:
 
-Real systems do not live on one sheet. A van engineer draws the
-engine on one page, the chassis on another, and the whole van on a
-cover page. RAPTOR Studio has exactly this idea: the *hierarchy*, a
-box that hides a whole sub-diagram inside itself.
+. *The crane contract.* The owner signed the framework contract of
+  <<ch-crews>>: the crane is rigged in **72 hours**. This applies to the
+  36 parts that need the crane.
+. *The converter retrofit.* The farm's fault log shows that about half
+  of the converter faults were power-module faults. Last summer new
+  modules went into all 12 converters. They remove that failure mode, so
+  the contractor puts the converter at **17,600 hours**, twice 8,800.
+. *The gearbox records.* The model uses scale 70,000 hours (mean 7.1
+  years), the generic figure of <<ch-repair>>. The contractor's records
+  for this gearbox type, 50 turbines with about 20 changes, give Weibull
+  shape 2.5 and scale **85,000 hours** (mean 8.6 years). The lender
+  wants both cases.
 
-=== Two views of the same van
+The crane contract is one edit: its 36 fields link to a rate. The other
+two changes are 24 fields in 12 hierarchies. One block at a time in the
+Inspector, that is 24 edits, and 24 chances to miss one. As in
+<<ch-sparing>>, a turbine-hour lost is about $76.
 
-Open `models/Van1.rbds`. The home level is almost empty — two big
-ovals and some nodes:
+=== Predict first
 
-image::van-loaded.png[Van1 home level: two subsystem ovals]
+Write down three guesses.
 
-Each oval is a door into a hidden drawing. Double-click **Engine_sub**
-(or use the Model Explorer tree) to descend:
+. In <<ch-crews>> the crane contract saved each turbine about 83 hours a
+  year. How many more hours do the converter and gearbox data save:
+  about 5, 25 or 80?
+. You forget one converter. Which result shows it: the farm's
+  *Availability* card, the average of the 12 turbines, or that
+  turbine's own row?
+. How much lower is the forecast with 70,000 hours?
 
-image::van-engine-inside.png[Inside Engine_sub: pump feeds core]
+=== Open the model and apply the crane contract
 
-Inside lives a plain series chain you could have drawn in <<ch-first-model>>.
-Climb back out (double-click the Out marker or the Up button) and
-descend into **Tires_sub** instead:
+. Select *File → Open* and open `models/WindFarm3.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm4.rbds`. You
+  change the copy.
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*. *Used by* says *36 links*.
+. Double-click the 336 in *Expression*, so that the number is selected.
+. Type **72**.
+. Click *Apply*.
+. Click *Close*.
 
-image::van-tires-inside.png[Inside Tires_sub: four tires feed a vote]
+=== New idea: edit many rows at once
 
-The four tires fan out from the In marker and rejoin at a vote node —
-<<ch-voting>>'s k-of-n, wearing overalls.
+The *Data Tables* show one row for each block. Usually the *Blocks* tab
+shows only the level that is open on the canvas. Two check boxes change
+this:
 
-[TIP]
-====
-Every hierarchy has two special markers. *In* is the door where flow
-enters; *Out* is where it leaves. Anything between them is invisible
-from outside — the parent diagram only sees one oval.
-====
+* *Whole model* shows the blocks of every level, with a *Level* column.
+* *Edit all levels* lets you edit the rows of every level.
 
-[IMPORTANT]
-.Plan for at most eight levels
-====
-Hierarchies can sit inside hierarchies, but only *eight deep*: a
-hierarchy inside seven others is the deepest allowed. Plan the
-breakdown with that in mind, for example system, subsystem, assembly,
-module, part, rather than one level per drawing page.
+A filter row shows only the rows that match. When you select several
+rows and edit one cell, that cell changes in all of them, as one undo
+step.
 
-At the eighth level, *Add Hierarchy* and *Collapse Selection* are
-greyed out and their tooltip says why; a paste or import that would go
-deeper is refused, and an AI assistant using the MCP server is told how
-many levels remain each time it adds one. A file nested deeper is
-reported when it is opened.
-====
+==== Change the 12 converters
 
-The oval itself has two readings. Its *body* colour is the hierarchy's
-own status: green when nothing is lost, yellow when it still works but
-something inside has failed, red when the subsystem is down, plus blue
-for standby, brown for idle and orange for preventive maintenance. The
-*two downward triangles in the middle* are Raptor's Descendant Status
-Indicator (DSI): the worst status of the hierarchies inside this one.
-Green body with a yellow or red DSI means this subsystem still works but
-something deeper is degraded or down; a red body means the subsystem
-itself is down. The name sits inside the oval at rest; while a run is
-animated, stepped or shown with its triangles, it moves under the oval, as
-in Raptor, so the triangles keep the middle of the body to themselves.
+. Select *View → Data Tables* (in the *Panels* group, or press
+  kbd:[Ctrl+Shift+D]).
+. Select the *Blocks* tab.
+. Tick *Whole model*. The table shows 88 blocks.
+. Tick *Edit all levels*.
+. Right-click the *Name* column heading.
+. Select *Filter rows*. A row of filter boxes opens under the headings.
+. In the filter box of the *Name* column, type `Converter*` (with the
+  asterisk). The note at the bottom right says *Showing 12 of 88*.
+. Click the *Name* cell of the first row.
+. Hold kbd:[Shift] and click the *Name* cell of the last row. A yellow
+  note says *12 rows selected. Editing a cell will change all 12.*
+. Double-click the 8800 in the *Failure Param 1* cell of one selected
+  row, so that the number is selected.
+. Type **17600**.
+. Press kbd:[Enter].
+. If the *Edit several rows* window opens, click *Change 12 rows*.
++
+[[fig-windfarm4-data-tables]]
+.The 12 converters after the edit
+image::windfarm4-data-tables.png["The Data Tables, Blocks tab, with Whole model and Edit all levels ticked. The Name filter is Converter*, and the note says Showing 12 of 88. Each row, Converter_01 to Converter_12, shows Exponential and Failure Param 1 17600"]
 
-While you animate or step a run, both are live. After an ordinary run
-(with Weak Link analysis on), the triangles show the share of time, over
-every run, that the inside was working, partly failed, on standby or
-down. Point at the oval and it says which.
+==== Check the edit
 
-=== The experiment that proves the point
+Ask the table for the rows that are wrong:
 
-Here is the claim worth testing: **the hierarchy changed nothing
-physical**. `VanFlat.rbds` is the same six blocks with no ovals at all.
+. In the filter box of the *Failure Param 1* column, type `!=17600`.
+  The note says *Showing 0 of 88*: no converter kept its old value.
+. Click *Clear* on the note. All 88 rows come back.
 
-Run both files at **200 trials**:
+The first count, *12 of 88*, says that the name filter found all 12
+converters. Compare it with the asset list: a filter finds names, not
+parts.
 
-[cols="4,2,2",options="header"]
+=== New idea: a rate
+
+A *rate* is a named value in the model's Rates library. A rate here is
+not a failure rate. It can hold any number: a delay, a life or a cost. A
+field that *links* to a rate shows `@` and the rate's name, for example
+`@Crane_mobilisation`, and takes the rate's value. When you change the
+rate and click *Apply*, every linked field changes. *Used by* counts the
+links.
+
+The Data Tables change many numbers once. A rate keeps many numbers the
+same when they change again: the lender wants two gearbox cases, and the
+records change every year.
+
+==== Make the rate
+
+. Select *Data → Rates…*.
+. Click *Add*. A rate named *NewRate* appears.
+. Set *Name* to **Gearbox_scale**.
+. Set *Expression* to **85000**. *Value* shows 85000.
+. Set *Description* to **Gearbox life, Weibull scale in hours (shape
+  2.5). Contractor's fleet records; generic figure 70000**.
+. Click *Apply*. *Used by* says *Nothing links to this rate.*
+. Click *Close*.
+
+==== Link the 12 gearboxes
+
+. In the *Model Explorer*, click *Expand all* (the first button above
+  the tree).
+. Under *T01*, click *Gearbox_01*. The canvas opens T01, and the
+  Inspector shows Gearbox_01.
+. In the *Inspector*, select the *Failure* tab.
+. Set *Failure Scale (hours)* to **@Gearbox_scale**. (The clip button
+  beside the field does the same: select the rate, then click *Use this
+  rate*.)
++
+*Mean (hours)* changes from 62,110 to 75,420.
++
+[[fig-windfarm4-gearbox]]
+.Gearbox_01 linked to the rate
+image::windfarm4-gearbox.png["The Inspector for Gearbox_01, Failure tab. Type Weibull; Failure Shape 2.5; Failure Scale (hours) @Gearbox_scale with a clip button beside it; Failure Location (hours) 0; Mean (hours) 75,420"]
+. Do steps 2 to 4 for Gearbox_02 to Gearbox_12, under T02 to T12.
+. Select *Data → Rates…*.
+. Select *Gearbox_scale*. *Used by* says *12 links* and names the first
+  five.
++
+[[fig-windfarm4-rates]]
+.The new rate and its 12 links
+image::windfarm4-rates.png["The Rates window. The list holds Crane_mobilisation and Gearbox_scale. For Gearbox_scale: Expression 85000, the description, Value 85000, and Used by: 12 links: Gearbox_01 (FParam2) to Gearbox_05 (FParam2) and 7 more"]
+. Click *Close*.
+
+The 12 links took 12 edits. You pay this cost once. After that, each
+gearbox case is one edit.
+
+==== Check every input
+
+Compare your copy with the model you started from:
+
+. Select *File → Differences…*. The *Differences* window opens.
+. Select *Another model:*.
+. Click *Choose…* and open `models/WindFarm3.rbds`.
+. Read the summary: *48 elements changed; connections: same wiring*.
+  *Elements (48)* is 4 parts in each of the 12 turbines: the bearing and
+  the generator (crane delay), the converter (failure) and the gearbox
+  (failure, link and crane delay). *Rates (2)* is Crane_mobilisation and
+  Gearbox_scale.
+. Click *Close*.
+
+`raptor diff` (Going further) gives one row for each change: 72 element
+rows, 6 for each turbine, and the two rates.
+
+=== Run it and read the answer
+
+The run is that of <<ch-crews>>: 20 years with *Statistics from* 10
+years, 1,000 trials, *Weak Link* analysis on. Hillside is in its
+eleventh year (<<ch-sparing>>), so years 10 to 20 of the run are the
+next ten years: the loan's term.
+
+Press kbd:[F5]. The run takes about 2 minutes on 8 cores.
+
+Read the *Availability_Data* table by *Hierarchy* as in <<ch-crews>>.
+Each turbine's *AoMean* is about *0.976*. The average of the 12 is about
+0.9762 (SE about 0.0001), against 0.9732 with the crane contract only.
+The data pack saves each turbine about 27 hours a year. For the farm,
+that is about 320 turbine-hours, 400 MWh and **$24,000 a year**.
+
+The farm's *Availability* card shows about *0.992* (SEM about 0.0002),
+the same as before. The 9-of-12 farm cannot see hours that one turbine
+loses at a time, as in <<ch-sparing>>. Answer to guess 1: about 25.
+
+=== Why the number is what it is
+
+Each change removes failures, and each failure costs its hours
+(<<ch-repair>>). For one turbine, with the long-run number of failures a
+year (<<ch-transients>>):
+
+[cols="4,2,2,3,2",options="header"]
 |===
-|Measure |Van1 (hierarchical) |VanFlat (flat)
-|Availability |about 0.987 |about 0.987
-|MTBDE |about 421 h |about 421 h
-|MDT |about 4.6 h |about 4.6 h
+|Change |Failures a year before |Failures a year after |Hours each failure
+costs |Hours saved a year
+|Converter, mean 8,800 h → 17,600 h |0.995 |0.498 |18 crew response + 12
+repair = 30 |15
+|Gearbox, scale 70,000 h → 85,000 h |0.141 |0.116
+|72 crane + 48 lift window + 240 repair + 24 recommissioning = 384 |10
+|*Total* | | | |*25*
 |===
 
-Identical — digit for digit. The engine does not know an oval from a
-straight line. A hierarchy is pure *organisation*: it exists so a
-human can draw, read, and reuse big diagrams without a wall-sized
-sheet.
+****
+Failures a year = 8,760 h ÷ mean life.
 
-So when does a real study need them?
+The Inspector shows the Weibull mean: 75,420 h with scale 85,000
+(Gearbox_01, step 4). For shape 2.5 the mean is always 0.887 × scale.
+****
 
-* The diagram has more than a screenful of blocks.
-* Whole subsystems repeat (four wheels, each its own brake-and-tire
-  group — draw once, place four ovals).
-* Different teams own different parts and want their own page.
+The simulation gives 2 hours more, because fewer gearbox failures empty
+the spare shelf less often.
 
+==== Check it with the exact solver
+
+. Select *Analyse → Analytical…*.
+. Set *Mode* to *Availability — steady state*.
+. In *Ignore*, tick *Spares*.
+. In *Ignore*, tick *Resources*.
+. Set *Hierarchy* to *T01*.
+. Click *Compute*.
+
+The *Availability* card shows *0.9772*, against 0.9655 in <<ch-crews>>.
+The crane contract adds about 0.0091 (80 hours), and the data pack about
+0.0027 (24 hours), as the hand check says.
+
+The exact 0.9772 is about 9 hours a year above the simulated 0.9762.
+About 7 hours are the wait for a gearbox spare (a run with unlimited
+spares gives 0.9770), and about 2 hours are the queue for the crane and
+the crews. Both are the same for every turbine. So the exact solver
+compares turbines fairly, but it is not the forecast.
+
+Set *Hierarchy* to *T07* and click *Compute* again: 0.9772 again. The
+exact solver has no noise, so a turbine with a different answer has a
+different edit.
+
+=== Change one thing: miss one part
+
+This tests your second guess.
+
+. In the *Model Explorer*, under *T07*, click *Converter_07*.
+. In the *Inspector*, on the *Failure* tab, double-click the number in
+  *Failure Mean (hours)*, so that it is selected.
+. Type **8800**.
+. Press kbd:[Enter].
+. Press kbd:[F5].
+
+Read the turbine table:
+
+[cols="3,2,2",options="header"]
+|===
+|Result |All 12 converters changed |Converter_07 missed
+|T07's *AoMean* |0.9764 |*0.9743*
+|The other 11 turbines |0.9759 to 0.9766 |0.9759 to 0.9769
+|Average of the 12 turbines |0.9762 |0.9761
+|Farm *Availability* card |0.9921 |0.9923
+|===
+
+T07 loses about 18 hours a year (SE of the difference about 2.5 hours).
+The average moves by one-twelfth of that. The farm card goes *up*, by
+about one SEM: noise. Your second guess: only the turbine's
+own row, or the exact solver with *Hierarchy* T07 (0.9756, 14.5 hours
+below T01), shows the mistake.
+
+Outputs are a weak check: a smaller change would hide in the noise. A
+missed gearbox link costs about 9 hours, and the 12 turbines already
+spread over 6 hours. Check the inputs. *File → Differences…* now says
+*47 elements changed*, and `raptor diff` shows 11 Converter rows, not 12.
+
+Put the converter back:
+
+. In the *Inspector*, double-click the number in *Failure Mean (hours)*
+  of Converter_07.
+. Type **17600**.
+. Press kbd:[Enter].
+
+=== Answer the lender
+
+The lender also wants the 70,000-hour figure. This is now one edit:
+
+. Select *Data → Rates…*.
+. Select *Gearbox_scale*.
+. Double-click the 85000 in *Expression*.
+. Type **70000**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+
+The turbines' average is about *0.9747*. Then put the rate back:
+
+. Select *Data → Rates…*.
+. Select *Gearbox_scale*.
+. Double-click the 70000 in *Expression*.
+. Type **85000**.
+. Click *Apply*.
+. Click *Close*.
+. Select *File → Save*.
+
+From 1,000-trial runs:
+
+[cols="4,2,2,2",options="header"]
+|===
+|Forecast |Turbine availability |Hours down a turbine-year |Lost energy
+for the farm, $ a year
+|Crane contract only (<<ch-crews>>) |0.9732 |235 |214,000
+|Data pack, gearbox 70,000 h |0.9747 |222 |202,000
+|Data pack, gearbox 85,000 h (records) |0.9762 |208 |190,000
+|===
+
+****
+Lost energy = hours down × 12 turbines × $76.
+
+Gearbox changes saved = 12 turbines × 0.025 a year = 0.3 a year; at
+$500,000 each, about $150,000 a year.
+****
+
+The two gearbox figures differ by 13 hours a turbine-year, about $12,000
+a year of lost energy. The gearboxes themselves cost more: 0.3 fewer
+changes a year is about $150,000 a year. The availability forecast
+hardly depends on the choice; the major-component reserve does. Answer
+to guess 3: 0.0015.
+
+The SE of each difference is about 1 hour, so sampling error does not
+change the order. The scale itself is less sure. About 20 changes fix it
+to about ±1/(2.5 × √20) ≈ ±9 %: a 90 % range of about 73,000 to 97,000
+hours, with 70,000 near its low end. That doubt is larger than the gap.
+The records come from fleets without the half-yearly service of
+<<ch-pm>>; the base case leaves that service out until it has a track
+record, as an upside.
+
+==== Does it clear 97 %?
+
+The ten-year mean clears 97 % in both cases. A single year varies more.
+A run of 11 years with *Statistics from* 10 gives one turbine's year an
+*AoStdDev* of about 0.026, about ±230 hours. Downtime is skewed: most
+turbine-years lose little and a few lose a gearbox, so the median year
+(0.986) is above the mean. For the 12 turbines, a bad year (1 in 10) is
+about 0.966, below 97 %. Over the ten-year term the spread shrinks to
+about ±0.002: even with 70,000 hours, 9 terms in 10 end above 0.971.
+The gearbox-scale doubt does not shrink: it is the same for all 12
+turbines and all ten years.
+
+Send the lender: about 97.6 % over the term, 97.5 % with 70,000 hours,
+and single years down to about 96.6 %. Keep the rate for next year's
+records.
+
+.Limits of this model and of the tools
 [NOTE]
 ====
-Collapsing and uncollapsing are safe *because* they preserve results.
-That is also why they are dangerous nowhere else: if someone tells you
-a subsystem was "simplified during collapse", ask for both runs'
-numbers. They must match.
+* *Correlated data.* One scale serves all 12 gearboxes, so its doubt
+  does not average out. The model has no common cause, such as a serial
+  defect or a bad batch.
+* *The retrofit is not proven.* Until a year or two of field data
+  confirms the converter figure, the lender may count only part of the
+  gain. With half of it, each turbine loses about 7 hours more a year.
+* *Time, not energy.* Lifts wait for light wind; $76 is a flat average.
+* *Start ages.* Every turbine starts new (<<ch-transients>>).
+* *Configuration control.* Keep the baseline. Save each case as its own
+  file with a change note, and run *Differences…* before you send a
+  forecast. A rate's description is not a change log.
+* *Stale links.* Do not paste onto or type over a linked field. It keeps
+  its link, and a later *Apply* can write the rate into a different
+  parameter (an exponential's location, a lognormal's sd). *Undo* does
+  not recover it. To unlink a field, type a number in the Inspector.
+* *No delay or resource columns* in the Data Tables. Use a rate, the
+  Inspector or `raptor set`.
 ====
 
-.Limits of this model
-[NOTE]
-====
-Van1 and VanFlat matched digit for digit because nothing in this van
-needs anything more than a *block* to die for the system to notice —
-and block deaths do cross a hierarchy boundary cleanly. A *node* going
-Bad (a lost vote, a stalled switchover) is a different story: that
-status change does not propagate out through a hierarchy's Out marker
-the way a block failure does. Keep any vote or switch logic you care
-about, and the parts that react to it, on the same hierarchy level —
-splitting them across a boundary is a real engine limit, not just a
-drawing choice.
-====
+=== Other tools for big models
 
-=== Checking one part on its own
-
-[NOTE]
-====
-This section is about running one hierarchy on its own. Its results are
-labelled as an isolated run everywhere they appear, and are never
-presented as whole-model results. To see a hierarchy's figures inside the
-whole model, run the whole model and read the weak-link results.
-====
-
-The quickest route is the Run panel. Under **More options**, set **Model
-scope** to the hierarchy (then the canvas follows you into it). A warning appears with the same
-boundary treatments as Extract Hierarchy, and Run produces the ordinary
-tables, graphs and importance measures scoped to that hierarchy. Nothing
-is written to disk and the source model is not changed; the Results dock
-carries a persistent "isolated hierarchy" banner. **Extract Hierarchy…**
-is still the route when you want to keep the part as a separate model.
-
-When you are building a big model one part at a time, you often want to
-know how *just the tires* behave before the rest of the van exists. Pick
-the hierarchy (the Model Explorer or the canvas), choose **Extract
-Hierarchy…** on the Model ribbon, and RAPTOR Studio builds a small
-standalone model: the hierarchy's contents become the whole diagram, its
-In door becomes the Start and its Out door the End. You can run it, save
-it. From the command line the same
-thing is:
-
-[source,console]
-----
-raptor extract Van1.rbds --hierarchy Tires_sub -o tires.rbd
-raptor run Van1.rbds --hierarchy Tires_sub
-----
-
-**What the input means.** The extract assumes the hierarchy's input is
-*always available*. Anything upstream of the door is outside and ignored,
-and every result says so.
-
-**What is lost at the boundary.** Some things inside a hierarchy are tied
-to things outside it. RAPTOR Studio scans for three kinds, tells you which
-it found, and lets you pick what to do about each:
-
-[cols="1,2,3",options="header"]
+[cols="2,3,4",options="header"]
 |===
-|Kind |What it is |Choices (the first is the default)
-
-|Outside dependencies
-|A block inside follows a block, node, event or hierarchy outside, or
-follows the whole system.
-|`up`: the outside master is assumed always up (optimistic: no induced
-idling or failure from outside). `system`: "the system" becomes "this
-hierarchy" (right when the hierarchy is what brings the system down,
-optimistic otherwise). `refuse`: stop and list them.
-
-|Shared pools and resources
-|A spare pool or resource used by blocks inside **and** outside.
-|`full`: the extract gets the whole pool (optimistic: no competition).
-`share`: stock and units are cut to the share of users inside, rounded
-down, at least 1 (an approximation of a fair split, not real contention).
-`set`: you give the numbers. `refuse`.
-
-|Random-number streams
-|Blocks inside draw from a stream that blocks outside also use. This is
-the normal case: most blocks use the shared system stream.
-|`keep`: the stream numbers stay. The isolated run is a valid independent
-estimate, but it cannot repeat the draws the hierarchy saw inside the
-whole model. `separate`: each such block gets its own unused stream.
+|Tool |Where |Use it for
+|Find and Replace |kbd:[Ctrl+H] in the Data Tables |Replace a value in
+the rows that the filter shows. Filter the rows first, and check the
+count with the filter note. Tick *Whole cell*, so that 4400 does not
+also match 44000.
+|Tags |*Data → Tags…* |Label parts on many levels. Open WindFarm4 to see
+two tags, *crane* and *crews*; your copy has none.
+|Mass Edit |*Data → Mass Edit…* |Change many blocks selected on one
+canvas level.
+|Paste Special |kbd:[Ctrl+Shift+V] |Copy chosen data from one block to
+the selected blocks on one level. The source's rate link is not copied;
+a target's own link stays, so see Limits.
 |===
 
-[IMPORTANT]
-====
-No choice can make an isolated run reproduce the numbers the hierarchy
-produced inside the whole model. Shared streams are consumed in
-model-wide event order, and that order is gone once the rest is removed;
-the results differ by statistical noise, never by a bias you cannot
-explain. An "always down" choice is deliberately not offered: a block
-that is permanently idle or failed is never what someone checking a part
-of a model wants.
-====
+=== Check your understanding
 
-Costs, weak-link and capacity results describe the extract only. A model
-that ends after N system failures (or N phase cycles) now counts the
-hierarchy's failures, not the system's. If the hierarchy is itself
-phased, its own Cut or Linked phases are ignored in the isolated run, and
-you are warned.
-
-=== Check yourself
-
-[cols="1,4"]
-|===
-|1 |A hierarchy's Out marker fails like a block. What happens to the
-parent diagram?
-|2 |In VanFlat the tires' vote sits directly in the main flow. Where
-did it go in Van1?
-|3 |You move a repairable block from inside a hierarchy to the top
-level without touching its dice. Which numbers change?
-|===
+. After your converter edit, the *Name* filter `Converter*` says
+  *Showing 11 of 88*. What does this tell you, and what do you do next?
+. You link only 11 gearboxes to *Gearbox_scale*: Gearbox_09 keeps
+  70,000 hours. By hand, about how many hours a year does T09 lose
+  against the other turbines? Which checks find the mistake?
+. The lender asks for a case with a 26-week gearbox lead time. Do you
+  make a rate, or edit rows in the Data Tables?
+. Next year the records give a scale of 95,000 hours. By hand, how many
+  more hours a turbine-year does this save?
+. *In the tool:* the pitch maker offers new pitch batteries, with a mean
+  time to failure of 6,600 hours instead of 4,400. Predict the hours a
+  turbine-year that this saves. Then, in your copy:
+.. In the *Data Tables*, *Blocks* tab, keep *Whole model* and *Edit all
+   levels* ticked.
+.. In the *Failure Param 1* filter box, type `=4400`. Read the note.
+.. Click *Clear* on the note.
+.. In the *Name* filter box, type `Pitch*`. The note says *Showing 12 of
+   88*.
+.. Click the *Name* cell of the first row.
+.. Hold kbd:[Shift] and click the *Name* cell of the last row.
+.. Double-click the 4400 in the *Failure Param 1* cell of one selected
+   row.
+.. Type **6600**.
+.. Press kbd:[Enter].
+.. In the *Failure Param 1* filter box, type `!=6600`. The note says
+   *Showing 0 of 88*.
+.. In the *Run* panel, set *Trials* to **200**.
+.. Press kbd:[F5] and read the turbines' average.
+.. Click the canvas, then press kbd:[Ctrl+Z] once. All 12 pitch systems
+   show 4400 again.
+.. Set *Trials* back to **1000**.
+.. Select *File → Save*.
 
 .Answers
 [%collapsible]
 ====
-. Nothing directly — but if flow can no longer pass through the
-   hierarchy (its interior cannot reach the Out marker), the parent
-   loses that path exactly as if an ordinary block had died. The oval
-   is only a window; failures inside are what matter.
-. Nowhere visible from the home level — it lives inside Tires_sub,
-   behind the In/Out doors. The parent shows one oval where the flat
-   model shows four blocks and a node.
-. None. Same dice in the same streams give the same event log;
-   availability, MTBDE, MDT all stay put. Only the picture changes —
-   which is exactly the chapter's point.
+. One converter has a different name, or a turbine has none. Type
+  `Conv` in the *Name* filter and read the *Level* column to find the
+  turbine that is missing. Edit its row, then check the counts again.
+. About 10 hours a year: 0.141 − 0.116 = 0.025 failures a year, at 384
+  hours each. T09's row alone may not show it: the turbines spread over
+  6 hours. The inputs do. *Used by* says *11 links*, not 12, and
+  *Differences…* shows Gearbox_09 with no link row. The exact solver
+  with *Hierarchy* T09 also gives a lower answer than T01.
+. Neither. The lead time is one field of the spare pool *Gearboxes*
+  (*Data → Spare Pools…*), as in <<ch-sparing>>. A rate pays when many
+  fields share a value.
+. About 5 hours. The mean is 95,000 × 0.887 = 84,300 hours, so 0.104
+  failures a year instead of 0.116: 0.012 × 384 hours = 4.7 hours. It is
+  one edit of the rate.
+. About 16 hours by hand: the pitch faults fall from 1.99 to 1.33 a year,
+  and each costs 18 hours of crew response and 6 hours of repair. The
+  filter `=4400` shows *13 of 88*: Grid_Connection also has 4400, so an
+  edit by value alone would change the grid too. With 200 trials the
+  average goes from about 0.9762 to about 0.9783, about 18 hours (SE
+  about 2 hours). The multi-row edit is one undo step.
 ====
 
-=== Exercise
+=== Going further: a parts list in a spreadsheet
 
-Give the van a spare wheel. Inside `Tires_sub`, add a fifth block
-`Tire_Spare` (Exponential, mean 800 h, Fixed 2 h repair) feeding the
-same vote node, and raise the vote to n = 5 while keeping k = 3.
-Before running: does availability rise or fall? Then run 100 trials
-and compare against the table above.
+For a long parts list, save a sheet with *File → Import → Data Table
+Template…*, fill it in a spreadsheet program, and read it back with
+*Data → Import Table…*. RAPTOR Studio checks every row first, imports
+nothing if one row has an error, and makes the import one undo step.
 
-[NOTE]
-====
-Adding an element *into* a hierarchy is the one placement task with a
-trick to it, so here is the whole sequence. The hierarchy's id is the
-number after the colon in its name in the *Model Explorer* tree
-(`RBDHier(20)`), or read the `Hierarchies` table that
-`describe_model(detail='full')` prints.
+From the command line:
 
-. Get inside. Double-click the `Tires_sub` oval, or select the `Tires_sub`
-  node in the *Model Explorer* and expand it.
-. Place the block. *Model → Add Block*, click inside the oval, then
-  right-click the canvas to leave the tool. Rename it `Tire_Spare` and set
-  Exponential mean 800, Fixed repair 2 in the *Inspector* or *Data Tables*.
-. Wire it in. *Model → Connect*, then click `Tire_Spare` and then the
-  `Tires_vote` node. A block may take only one link in and one link out;
-  `Tires_vote` is the node that is allowed many of each.
-. Raise the vote. `Tires_vote` now has five incoming links, so its `n`
-  reads 5 on its own. Set `k` to 3 — the vote needs three working tires,
-  not five.
-. Check. Press *F7*. A new block that never fails because nothing
-  reaches it, or a node whose `n` disagrees with its real links, is
-  reported here rather than at simulation time.
+[source,bash]
+----
+raptor import-table MyWindFarm4.rbds contractor-parts.xlsx
+raptor set MyWindFarm4.rbds --set-file gearbox-links.txt --in-place
+raptor run MyWindFarm4.rbds -n 1000 -j 8 --set rate:Gearbox_scale=70000
+raptor analytic MyWindFarm4.rbds --mode availability --ignore spares,resources --hierarchy T07
+raptor diff models/WindFarm3.rbds MyWindFarm4.rbds
+----
 
-The same three things are what an assistant needs, and they are the
-fiddly part: `add_block(parent=20, ...)` puts the block inside the oval,
-`connect` attaches it to the vote, and `k` is then set explicitly because
-`k` is never inferred.
-====
-
-.Answer
-[%collapsible]
-====
-Availability rises. With five tires and "need 3", the van
-tolerates two flat tires instead of one; expected availability climbs
-from about 0.987 toward roughly 0.99+ at 100 trials. The spare wheel
-is cheap insurance because the vote still forgives two losses.
-====
+`import-table` shows what it would change; add `--in-place` to write it.
+Each line of `gearbox-links.txt` links one field to a rate, for example
+`block:Gearbox_01.fail_params[1]=@Gearbox_scale`. The MCP tools
+`manage_rates`, `update_elements`, `replace_in_table` and
+`import_table_data` do the same for an assistant (<<ch-mcp>>).
 
 === What you learned
 
-* A hierarchy is a named box hiding a sub-diagram behind In/Out doors.
-* Descending and ascending are navigation, never simulation changes.
-* Structure and behaviour are independent: flattening must reproduce
-  every number exactly.
+* The Data Tables, with *Whole model* and *Edit all levels*, change one
+  field on many rows of every level with one edit.
+* Check a bulk edit by its inputs: filter counts and a model diff.
+* A rate is one named value that many fields link to. Make it before
+  the value changes again; *Used by* counts the links.
+* A missed part shows in its own turbine's row and in the exact solver
+  for that turbine. The farm's availability and the turbines' average
+  hide it.
+* A ten-year mean can clear a threshold that single years miss, and
+  doubt in shared data does not average out.
 
-Next chapter: make the pipes matter — capacity, flow limits, and what
-happens when a surviving part simply cannot carry the load alone.
+Next chapter: when a part fails, how much output the system loses, not
+only whether it is up (<<ch-capacity>>).
