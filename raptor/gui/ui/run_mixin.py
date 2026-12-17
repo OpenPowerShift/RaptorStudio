@@ -81,6 +81,7 @@ class RunMixin(_Base):
         def _resolve_run_seed(self) -> int: ...
         def _checked_overlay_state(self) -> dict[str, bool]: ...
         def _clear_run_eta(self) -> None: ...
+        def _commit_pending_run_edits(self) -> None: ...
         def _current_experiment(self) -> dict: ...
         _current_file: str | None
         _diag_name: str
@@ -580,10 +581,7 @@ class RunMixin(_Base):
             return
         # A spin box commits on editingFinished, which F5 does not cause.
         # Clear focus so the number on screen is the number the run uses.
-        focused = QApplication.focusWidget()
-        if focused is not None:
-            focused.clearFocus()
-            QApplication.processEvents()
+        self._commit_pending_run_edits()
         # Failure Effects View holds live engine objects of its own. A
         # new run supersedes it; leave it explicitly instead of making
         # Run unavailable because a toggle on another tab is on.
