@@ -955,6 +955,9 @@ class StructureMixin(_Base):
             grips = self._route_grips.setdefault(link_id, [])
             if grip not in grips:
                 grips.append(grip)
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
         else:
             rbd.link_grips = [a for a in getattr(rbd, "link_grips", [])
                               if int(a.get("id", 0)) != aid]
@@ -970,6 +973,9 @@ class StructureMixin(_Base):
                     self._scene.removeItem(grip)
             if not grips:
                 self._route_grips.pop(link_id, None)
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
 
     def _push_handover_grips(self, stack, direction: str) -> None:
         """Pin each wrapped-band hand-over to the sides that face the gap.
