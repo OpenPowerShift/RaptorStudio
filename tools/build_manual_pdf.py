@@ -9,8 +9,10 @@ script does the small amount of preparation a single-document PDF needs:
 * it copies the source pages into ``manual/generated/src`` and rewrites
   Antora ``xref:`` targets to anchors in the one PDF document;
 * it turns ``opsmodel::Name[]`` into a link to the companion model;
-* it converts inline AsciiMath (``stem:[...]``) to searchable Unicode
-  linear notation (the HTML edition keeps MathJax);
+* it renders AsciiMath (inline ``stem:[...]`` and ``[stem]`` display
+  blocks) to vector SVG with the vendored MathJax node package.  The
+  linear Unicode conversion is kept only as a fallback when the optional
+  converter is unavailable or fails (the HTML edition keeps MathJax);
 * it converts the Markdown keyboard-shortcut page to AsciiDoc;
 * it includes the reference pages that exist in the checkout, so the PDF
   builds before and after the in-flight reference-documentation PRs land.
@@ -32,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import os
 import re
 import shutil
@@ -51,6 +54,10 @@ BOOK = MANUAL / "book.adoc"
 TUTORIAL_BOOK = REPO / "new_docs" / "book.adoc"
 CHAPTERS = REPO / "new_docs" / "chapters"
 DOCS = REPO / "docs"
+DOCS_SITE = REPO / "docs-site"
+FORMULA_SCRIPT = DOCS_SITE / "tools" / "render_formulas.js"
+FORMULA_MAX_WIDTH_PT = 430.0
+FORMULA_INLINE_MAX_WIDTH_PT = 210.0
 
 #: Page-name -> anchor used by the single-document PDF.  Chapters carry an
 #: explicit [[anchor]]; the reference pages get a wrapper anchor in the
@@ -93,8 +100,9 @@ GREEK = {
 SYMBOLS = {
     "+-": "±", "xx": "×", "~~": "≈", "!=": "≠", "<=": "≤",
     ">=": "≥", "->": "→", "=>": "⇒", "//": "/", "dot": "·",
-    "integral": "∫", "sum": "∑", "prod": "∏", "oo": "∞",
-    "inf": "∞", "dif": "d", "prop": "∝", "in": "∈", "notin": "∉",
+    "integral": "∫", "int": "∫", "sum": "∑", "prod": "∏",
+    "oo": "∞", "infty": "∞", "inf": "∞", "dif": "d", "prop": "∝",
+    "in": "∈", "notin": "∉",
     "sub": "⊂", "sup": "⊃", "AA": "∀", "EE": "∃",
 }
 
@@ -279,17 +287,116 @@ def _escape_inline(text: str) -> str:
     return text
 
 
-def _replace_stem(text: str) -> str:
-    """Turn every balanced ``stem:[...]`` into a styled inline formula."""
-    out: list[str] = []
+class FormulaRenderer:
+    """Batch-render AsciiMath to SVG with the vendored MathJax Node package.
+
+    The linear Unicode fallback is used only when Node.js / mathjax-full
+    is unavailable or a single formula fails to convert; a normal build
+    has no raw ``stem:`` markers or linear placeholders in the generated
+    AsciiDoc.
+    """
+
+    def __init__(self, out_dir: Path, *, node: str | None = None,
+                 script: Path | None = None) -> None:
+        self.out_dir = Path(out_dir)
+        self.node = node or _find_node()
+        self.script = Path(script) if script is not None else FORMULA_SCRIPT
+        default_script = script is None
+        modules = DOCS_SITE / "node_modules" / "mathjax-full"
+        self.enabled = bool(
+            self.node and self.script.is_file()
+            and (not default_script or modules.is_dir()))
+        self.error: str = ""
+        self._next_id = 0
+        self._cache: dict[tuple[str, bool, float], str] = {}
+
+    def render(self, requests: list[dict]) -> list[str | None]:
+        """Render requests in one Node invocation; return SVG filenames/None."""
+        results: list[str | None] = [None] * len(requests)
+        pending: list[int] = []
+        payload: list[dict] = []
+        for index, req in enumerate(requests):
+            key = (str(req["expr"]), bool(req.get("display")),
+                   float(req.get("max_width") or 0))
+            cached = self._cache.get(key)
+            if cached is not None:
+                results[index] = cached
+            else:
+                pending.append(index)
+                payload.append({"expr": key[0], "display": key[1],
+                                "max_width": key[2]})
+        if not payload or not self.enabled:
+            return results
+        try:
+            proc = subprocess.run(
+                [self.node, str(self.script)],
+                input=json.dumps({"formulas": payload}), text=True,
+                capture_output=True, cwd=REPO, check=False)
+        except OSError as exc:
+            self.error = str(exc)
+            return results
+        if proc.returncode != 0:
+            self.error = (proc.stderr or proc.stdout or "").strip()
+            return results
+        try:
+            parsed = json.loads(proc.stdout)
+            rendered = parsed.get("results") or []
+        except (json.JSONDecodeError, AttributeError) as exc:
+            self.error = f"invalid formula renderer output: {exc}"
+            return results
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        for index, item in zip(pending, rendered):
+            if not item.get("ok") or not item.get("svg"):
+                continue
+            self._next_id += 1
+            filename = f"formula-{self._next_id:04d}.svg"
+            (self.out_dir / filename).write_text(item["svg"], encoding="utf-8")
+            key = (str(requests[index]["expr"]),
+                   bool(requests[index].get("display")),
+                   float(requests[index].get("max_width") or 0))
+            self._cache[key] = filename
+            results[index] = filename
+        return results
+
+
+def _find_node() -> str | None:
+    explicit = os.environ.get("RAPTOR_NODE")
+    if explicit:
+        return explicit if Path(explicit).is_file() else None
+    return shutil.which("node")
+
+
+def _escape_attr(text: str, *, inline: bool = True) -> str:
+    """Escape alt text so AsciiDoc keeps the AsciiMath expression literal.
+
+    AsciiMath includes ``((...))`` (indexterm syntax), ``"`` labels and
+    ``[...]`` brackets.  Inline image attributes run AsciiDoc inline
+    substitutions, so wrap them in a pass-through; block image alt text
+    does not expand macros, so neutralise the markup sequences directly.
+    """
+    escaped = (text.replace("&", "&amp;").replace('"', "&quot;")
+               .replace("\n", " ").replace("\r", " "))
+    if inline:
+        return f"pass:[{escaped.replace(']', '\\]')}]"
+    escaped = escaped.replace("((", "( (").replace("))", ") )")
+    return escaped.replace("<<", "&lt;&lt;").replace(">>", "&gt;&gt;")
+
+
+#: A [stem] display block: [stem], ++++, expression lines, ++++.
+_STEM_BLOCK_RE = re.compile(
+    r"(?m)^\[stem\][ \t]*\r?\n\+\+\+\+[ \t]*\r?\n"
+    r"(.*?)\r?\n\+\+\+\+[ \t]*$", re.S)
+
+
+def _append_inline_stem(parts: list[tuple], text: str) -> None:
     pos = 0
     needle = "stem:["
     while True:
         start = text.find(needle, pos)
         if start < 0:
-            out.append(text[pos:])
-            break
-        out.append(text[pos:start])
+            parts.append(("text", text[pos:]))
+            return
+        parts.append(("text", text[pos:start]))
         depth = 1
         i = start + len(needle)
         in_quote = False
@@ -303,9 +410,65 @@ def _replace_stem(text: str) -> str:
                 elif char == "]":
                     depth -= 1
             i += 1
-        formula = text[start + len(needle):i - 1] if depth == 0 else text[start + len(needle):]
-        out.append(f"[.formula]#{_escape_inline(_asciimath(formula))}#")
+        formula = (text[start + len(needle):i - 1]
+                   if depth == 0 else text[start + len(needle):])
+        parts.append(("formula", formula, False))
         pos = i
+
+
+def _split_stem(text: str) -> list[tuple]:
+    """Return text/formula parts, with display blocks before inline."""
+    parts: list[tuple] = []
+    pos = 0
+    for match in _STEM_BLOCK_RE.finditer(text):
+        _append_inline_stem(parts, text[pos:match.start()])
+        parts.append(("formula", match.group(1).strip(), True))
+        pos = match.end()
+    _append_inline_stem(parts, text[pos:])
+    return parts
+
+
+def _replace_stem(text: str, *, renderer: FormulaRenderer | None = None,
+                  warnings: list[str] | None = None) -> str:
+    """Render every AsciiMath formula to an SVG image or linear fallback."""
+    parts = _split_stem(text)
+    tokens: list[object] = []
+    requests: list[dict] = []
+    for part in parts:
+        if part[0] == "text":
+            if part[1]:
+                tokens.append(part[1])
+        else:
+            tokens.append(len(requests))
+            requests.append({
+                "expr": part[1], "display": bool(part[2]),
+                "max_width": (FORMULA_MAX_WIDTH_PT if part[2]
+                              else FORMULA_INLINE_MAX_WIDTH_PT),
+            })
+    names = (renderer.render(requests) if renderer is not None
+             else [None] * len(requests))
+    out: list[str] = []
+    for token in tokens:
+        if isinstance(token, str):
+            out.append(token)
+            continue
+        req = requests[token]
+        name = names[token] if token < len(names) else None
+        if name:
+            if req["display"]:
+                alt = _escape_attr(req["expr"], inline=False)
+                out.append(f'image::{name}[alt="{alt}",role=formula]')
+            else:
+                alt = _escape_attr(req["expr"])
+                out.append(f'image:{name}[alt="{alt}",role=formula]')
+        else:
+            if (renderer is not None and renderer.enabled
+                    and warnings is not None):
+                warnings.append(
+                    "formula rendered as linear fallback: "
+                    f"{req['expr'][:60]}")
+            linear = _escape_inline(_asciimath(req["expr"]))
+            out.append(f"[.formula]#{linear}#")
     return "".join(out)
 
 
@@ -422,7 +585,7 @@ def _convert_answers(text: str) -> str:
 
 
 def _normalise(text: str, *, source: str, warnings: list[str],
-               shift: int = 0) -> str:
+               shift: int = 0, formulas: FormulaRenderer | None = None) -> str:
     text = _strip_document_header(text)
     # Glyphs the body font does not carry, and a collapsible marker that has
     # no meaning in a printed PDF.
@@ -434,15 +597,6 @@ def _normalise(text: str, *, source: str, warnings: list[str],
     # The current reference manual includes the generated ribbon reference at
     # the end.  The PDF includes that page as its own chapter (before or
     # after the reference PR splits it out), so drop the embedded include.
-    if source == "formulas.adoc":
-        # The PDF renders the equations as linear Unicode; the HTML edition
-        # keeps MathJax.  Do not claim the PDF typesets AsciiMath.
-        text = re.sub(
-            r"Formulas are typeset\s+from AsciiMath,\s+so they display "
-            r"without a network connection\.",
-            "Formulas are set in linear notation in this PDF so they display "
-            "without a network connection; the HTML edition typesets them "
-            "with MathJax.", text)
     if source == "manual.adoc":
         text = text.replace("include::manual-reference.adoc[]\n", "")
         text = text.replace("include::manual-reference.adoc[]", "")
@@ -452,7 +606,7 @@ def _normalise(text: str, *, source: str, warnings: list[str],
         text = text.replace("[[ui-reference]]", "[[ui-reference-note]]")
     text = _rewrite_xrefs(text, warnings)
     text = _rewrite_opsmodel(text)
-    text = _replace_stem(text)
+    text = _replace_stem(text, renderer=formulas, warnings=warnings)
     if source.startswith("appendix-"):
         # Use Asciidoctor's appendix style (Appendix A, B, ...), and do not
         # print "Chapter 34. Appendix: Glossary".
@@ -599,6 +753,11 @@ def _write_generated(warnings: list[str]) -> None:
     SRC.mkdir(parents=True)
     GENERATED.mkdir(parents=True, exist_ok=True)
     _stage_images()
+    formula_renderer = FormulaRenderer(GENERATED / "images")
+    if not formula_renderer.enabled:
+        warnings.append(
+            "MathJax formula renderer unavailable (Node.js 20+ and "
+            "`npm ci` in docs-site are needed); formulas use linear fallback")
 
     order = _book_chapter_order()
     appendices = [name for name in order if name.startswith("appendix-")]
@@ -611,7 +770,8 @@ def _write_generated(warnings: list[str]) -> None:
     for name in tutorial:
         text = (CHAPTERS / name).read_text(encoding="utf-8")
         rel = _copy_source(f"new_docs/chapters/{name}",
-                           _normalise(text, source=name, warnings=warnings))
+                           _normalise(text, source=name, warnings=warnings,
+                                      formulas=formula_renderer))
         tutorial_lines.append(f"include::{rel}[]")
     (GENERATED / "tutorial-includes.adoc").write_text(
         "\n".join(tutorial_lines) + "\n", encoding="utf-8")
@@ -629,7 +789,8 @@ def _write_generated(warnings: list[str]) -> None:
         if not path.is_file():
             return
         text = path.read_text(encoding="utf-8")
-        text = _normalise(text, source=filename, warnings=warnings, shift=1)
+        text = _normalise(text, source=filename, warnings=warnings, shift=1,
+                          formulas=formula_renderer)
         rel = _copy_source(f"docs/{filename}", text)
         reference.append(f"[[{anchor}]]")
         reference.append(f"== {title}")
@@ -647,7 +808,7 @@ def _write_generated(warnings: list[str]) -> None:
         _copy_source(
             "docs/manual-reference.adoc",
             _normalise(text, source="manual-reference.adoc",
-                       warnings=warnings, shift=1))
+                       warnings=warnings, shift=1, formulas=formula_renderer))
     if (DOCS / "ui-reference.adoc").is_file():
         add_page("ui-reference.adoc", "reference-ui", "Every ribbon control")
     elif (DOCS / "manual-reference.adoc").is_file():
@@ -687,7 +848,8 @@ def _write_generated(warnings: list[str]) -> None:
     formulas = DOCS / "formulas.adoc"
     if formulas.is_file():
         text = _normalise(formulas.read_text(encoding="utf-8"),
-                          source="formulas.adoc", warnings=warnings, shift=1)
+                          source="formulas.adoc", warnings=warnings, shift=1,
+                          formulas=formula_renderer)
         rel = _copy_source("docs/formulas.adoc", text)
         formula_lines += [
             "[[formulas-chapter]]",
@@ -708,7 +870,8 @@ def _write_generated(warnings: list[str]) -> None:
     for name in appendices:
         text = (CHAPTERS / name).read_text(encoding="utf-8")
         rel = _copy_source(f"new_docs/chapters/{name}",
-                           _normalise(text, source=name, warnings=warnings))
+                           _normalise(text, source=name, warnings=warnings,
+                                      formulas=formula_renderer))
         appendix_lines.append(f"include::{rel}[]")
     (GENERATED / "appendix-includes.adoc").write_text(
         "\n".join(appendix_lines) + "\n", encoding="utf-8")

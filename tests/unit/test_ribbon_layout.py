@@ -265,6 +265,12 @@ class TestShownWindowHeights:
                                  and g._label.text() in ("Clipboard",
                                                          "Annotate",
                                                          "Hierarchy")
+                                 and g.level() in (g.REDUCED, g.ICONS))
+                        # Debug: the large Continue Runs button costs the
+                        # lowest-priority group, the Failure Effects phase
+                        # arrows, their labels at 1280 px (icons stay).
+                        and not (width == 1280 and name == "Debug"
+                                 and g._label.text() == "Phase"
                                  and g.level() in (g.REDUCED, g.ICONS))]
             clipped += [(name, b.text()) for b in
                         page.findChildren(RibbonButton)

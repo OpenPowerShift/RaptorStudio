@@ -22,7 +22,7 @@ os.environ.setdefault("RAPTOR_CHARTS_SYNC", "1")
 # active window (key tips, shortcuts) failed. Set QT_QPA_PLATFORM to watch.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QEvent, QSettings
+from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QDockWidget, QMainWindow
 
 from raptor.gui.resources.design_tokens import ThemeManager
@@ -212,6 +212,23 @@ def _dispose_new_views(before):
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
+def _release_held_modifiers():
+    """Forget modifier keys a test left "held".
+
+    `QTest.keyClick(w, key, ShiftModifier)` releases the key with Shift
+    still in its modifiers, and Qt keeps that as the application's state:
+    every later test in the worker then sees Shift held, so a
+    `selectRow()` acts like a Shift-click and selects nothing. A key
+    release with no modifiers resets it."""
+    if QApplication.keyboardModifiers() == Qt.KeyboardModifier.NoModifier:
+        return
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QWidget
+    probe = QWidget()
+    QTest.keyRelease(probe, Qt.Key.Key_Shift)
+    probe.deleteLater()
+
+
 def _reap():
     """Delete stale top-level windows and force their pending deletion.
 
@@ -382,6 +399,7 @@ def _test_hygiene(request):
     faulthandler.cancel_dump_traceback_later()
     timeout_fd.close()
     if is_gui:
+        _release_held_modifiers()
         ThemeManager.instance()._callbacks.clear()
         _clear_orphan_undo_stacks()
         _dispose_new_views(views_before)

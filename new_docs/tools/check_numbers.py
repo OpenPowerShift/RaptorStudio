@@ -48,12 +48,21 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # "node" take an element's file columns (RParam1, SBStress, Cold, PR,
 # Autos, k*, ...) as the Inspector does; "link" the columns (AProb,
 # AutoTime, ManTime, ...) of the one link that leaves the named block, as
-# the Standby tab's switchover table does (ch-standby).
+# the Standby tab's switchover table does (ch-standby). "trigger" adds
+# or changes a trigger by name (Dist, Param1, InitUsed, Repeats), as the
+# Triggers window's Add and Apply do (ch-pm).
+#
+# Besides the SUMMARY metrics, the ***LOGISTICS*** means (MTBM, MMT, ...)
+# can be checked, and "AveUsed:<block>" is that block's Spares_Utilization
+# AveUsed: with infinite spares and no PM spare, its failures in one run
+# (ch-pm).
 #
 # Besides the SUMMARY metrics, the metric "Hierarchy_Availability" is the
 # mean of the hierarchies' AoMean column in the Hierarchy Availability
 # table (Weak Link analysis on): in the wind farm, the average turbine
-# availability (ch-sparing).
+# availability (ch-sparing). "Hierarchy_Availability:<name>" is one
+# hierarchy's own AoMean, for example one turbine (ch-big-models);
+# "Hierarchy_AoStdDev" is the mean of the hierarchies' AoStdDev.
 #
 # The run-count override matters: several tutorial files ship with a
 # small trial count (a teaching default) while README.md's quoted number
@@ -142,6 +151,20 @@ REGISTRY = [
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9734, 0.001, 200, "ch-crews: framework contract, Crane_mobilisation 72 h; 200 runs 1 core 0.97336 (quoted about 0.9734, 83 h; hand 82 h); 1000 runs 0.97319 (table 0.9732)", {"rate": {"Crane_mobilisation": 72}}),
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9749, 0.001, 200, "ch-crews: crane on site, Crane_mobilisation 24 h; 200 runs 1 core 0.97490 (quoted about 0.9749); 1000 runs 0.97483 (table 0.9748)", {"rate": {"Crane_mobilisation": 24}}),
     ("WindFarm3.rbds", "Hierarchy_Availability", 0.9637, 0.001, 200, "ch-crews Q5: one crew (Crews NumIn 1); 200 runs 1 core 0.96370 against 0.96390 (quoted about 0.9637)", {"resource": {"Crews": {"NumIn": 1}}}),
+    # ch-big-models: WindFarm4 = WindFarm3 with the contractor's data pack
+    # (Crane_mobilisation 72 h, the 12 converters 17,600 h, the 12 gearboxes
+    # linked to the rate Gearbox_scale = 85,000 h). Same run as WindFarm3.
+    # Exact (raptor analytic --hierarchy T01, ignore spares, resources):
+    # 0.9772 (crane only 0.9745; data pack with 70,000 h 0.9762).
+    ("WindFarm4.rbds", "Hierarchy_Availability", 0.9762, 0.001, 200, "ch-big-models: the data pack on all 12 turbines; mean of T01-T12 AoMean; 1000 runs 1 core 0.97624, SE about 0.0001 (quoted about 0.9762, 27 h a turbine-year above ch-crews' 0.9732; hand 25 h; unlimited spares 0.97704, 4 h more saved); gate 200 runs 0.97623", None),
+    ("WindFarm4.rbds", "Availability", 0.992, 0.002, 200, "ch-big-models: farm card with the data pack; 1000 runs 1 core 0.99209, SEM 0.00023 (quoted about 0.992, 0.9921); gate 200 runs 0.99128", None),
+    ("WindFarm4.rbds", "Hierarchy_Availability", 0.9747, 0.001, 200, "ch-big-models: the lender's case, Gearbox_scale 70,000; 1000 runs 1 core 0.97472, the same digits as WindFarm3 with the crane rate and the converters typed in (quoted about 0.9747, 13 h below the records); gate 200 runs 0.97465", {"rate": {"Gearbox_scale": 70000}}),
+    ("WindFarm4.rbds", "Hierarchy_Availability:T07", 0.9764, 0.001, 200, "ch-big-models: T07 with all 12 converters changed; 1000 runs 1 core 0.97638 (the other 11: 0.9759 to 0.9766); gate 200 runs 0.97605", None),
+    ("WindFarm4.rbds", "Hierarchy_Availability:T07", 0.9743, 0.001, 200, "ch-big-models: Converter_07 missed (8,800 h); 1000 runs 1 core 0.97430, 18 h below 0.97638 (SE of the difference about 2.5 h; exact T07 0.9756, 14.5 h); the other 11: 0.9759 to 0.9769; gate 200 runs 0.97453", {"block": {"Converter_07": {"FParam1": 8800}}}),
+    ("WindFarm4.rbds", "Hierarchy_Availability", 0.9761, 0.001, 200, "ch-big-models: Converter_07 missed, mean of the 12 turbines; 1000 runs 1 core 0.97607 (quoted 0.9761, 1.5 h below 0.97624); gate 200 runs 0.97616", {"block": {"Converter_07": {"FParam1": 8800}}}),
+    ("WindFarm4.rbds", "Availability", 0.9923, 0.002, 200, "ch-big-models: Converter_07 missed, farm card; 1000 runs 1 core 0.99229 (quoted 0.9923, one SEM above 0.9921: noise); gate 200 runs 0.99270", {"block": {"Converter_07": {"FParam1": 8800}}}),
+    ("WindFarm4.rbds", "Hierarchy_AoStdDev", 0.026, 0.003, 200, "ch-big-models: one turbine-year's spread, a run of years 10 to 11 (run 96,360 h, Statistics from 87,600 h); 1000 runs 1 core mean AoStdDev 0.0263 (T01-T12 0.023 to 0.030; quoted about 0.026, about +-230 h), median turbine-year 0.986, mean 0.9758; 12-turbine year sd 0.0085, 1 in 10 below 0.966 (per-run script, not gated); ten-year 12-turbine mean sd 0.0021, 1 in 10 below 0.974 (70,000 h: sd 0.0024, 1 in 10 below 0.9714)", {"length": 96360, "stats_start": 87600}),
+    ("WindFarm4.rbds", "Hierarchy_Availability", 0.9783, 0.001, 200, "ch-big-models Q5: pitch systems 6,600 h (Find and Replace on the 12 Pitch rows); 200 runs 1 core 0.97825 against 0.97623 (quoted about 0.9783, 18 h; hand 16 h)", {"block": {"Pitch_01": {"FParam1": 6600}, "Pitch_02": {"FParam1": 6600}, "Pitch_03": {"FParam1": 6600}, "Pitch_04": {"FParam1": 6600}, "Pitch_05": {"FParam1": 6600}, "Pitch_06": {"FParam1": 6600}, "Pitch_07": {"FParam1": 6600}, "Pitch_08": {"FParam1": 6600}, "Pitch_09": {"FParam1": 6600}, "Pitch_10": {"FParam1": 6600}, "Pitch_11": {"FParam1": 6600}, "Pitch_12": {"FParam1": 6600}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
     ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
@@ -160,6 +183,50 @@ REGISTRY = [
     ("Hospital1.rbds", "Availability", 0.9999944, 0.000002, 200, "ch-standby GF: bypass ATS, standby stress 1, 2.9 min +- 0.15; about 8.5 failures a set a year", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"SBStress": 1}, "Gen_B": {"SBStress": 1}}}),
     ("Hospital1.rbds", "Availability", 0.9999952, 0.000002, 200, "ch-standby GF control: bypass ATS, Auto Prob 1, standby stress 0.05, 2.5 min +- 0.15 (against 2.3 +- 0.12 without stress; hand +0.01)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"SBStress": 0.05}, "Gen_B": {"SBStress": 0.05}}, "link": {"Gen_A": {"AProb": 1}, "Gen_B": {"AProb": 1}}}),
     ("Hospital1.rbds", "Reliability", 0.9979, 0.0005, 20000, "ch-standby: a 72 h storm outage, no repairs, perfect switch: 20,000 runs 0.99785 +- 0.00033 (Erlang hand 0.99753; hot pair and exact Standby in service 0.99517)", {"length": 72, "block": {"Mains": {"FDist": 19, "FParam1": 0.001, "RDist": 18}, "Gen_A": {"RDist": 18}, "Gen_B": {"RDist": 18}, "ATS": {"FParam1": 999999999, "RDist": 18}}, "link": {"Gen_A": {"AProb": 1, "AutoTime": 0}, "Gen_B": {"AProb": 1, "AutoTime": 0}}}),
+    # ch-pm: Turbine2 (Turbine1 with ch-crews' delays, framework crane
+    # contract), 20 years, 1,000 runs on one core. Hours down a year =
+    # (1 - A) x 8,760. The reader's PM steps as block columns: the
+    # gearbox's half-yearly service (PM every 4,380 h, Fixed 12 h, no
+    # spare), the controls' yearly service on the trigger Annual_service
+    # (Fixed 8,760 h; Fixed 6 h), PM refresh and restoration. AveUsed is a
+    # block's failures in one 20-year run (infinite spares, no PM spare).
+    ("Turbine2.rbds", "Availability", 0.9765, 0.0002, None, "ch-pm: no PM, 1 core 0.97647, SEM 0.00011 = 206 h a year (SE 1)"),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 2.43, 0.05, None, "ch-pm: no PM, about 2.4 gearbox failures a turbine in 20 years (0.12 a year)"),
+    ("Turbine2.rbds", "AveUsed:Control_System", 29.0, 0.3, None, "ch-pm: no PM, about 29 control faults in 20 years (1.45 a year)"),
+    ("Turbine2.rbds", "MTBDE", 1738, 10, None, "ch-pm: no PM, MTBDE about 1,740 h"),
+    ("Turbine2.rbds", "MTBM", 1704, 10, None, "ch-pm: no PM, MTBM about 1,700 h"),
+    ("Turbine2.rbds", "MMT", 16.7, 0.2, None, "ch-pm: no PM, MMT about 17 h"),
+    ("Turbine2.rbds", "Availability", 0.9789, 0.0002, None, "ch-pm: gearbox service like new (PM refresh ticked), 0.97885, SEM 0.00010 = 185 h a year (SE 0.9)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 0.04, 0.02, None, "ch-pm: gearbox service like new, about 0.04 gearbox failures in 20 years (hand: 40 services x 0.001)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "MTBDE", 1271, 10, None, "ch-pm: gearbox service like new, MTBDE about 1,270 h (falls: more, planned stops)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "MTBM", 1248, 10, None, "ch-pm: gearbox service like new, MTBM about 1,250 h, MTBMs about 4,400 h", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "MMT", 11.4, 0.2, None, "ch-pm: gearbox service like new, MMT about 11 h (MMTs 12)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "Availability", 0.9783, 0.0002, None, "ch-pm: gearbox service and the yearly controls service on Annual_service, 0.97830, SEM 0.00010 = 190 h (+4.8 h, SE 1.2; hand 19 x 6 h / 20 years = 5.7)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}, "Control_System": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Annual_service", "Dist": 19, "Param1#3": 6, "PMSpare": 0}}, "trigger": {"Annual_service": {"Dist": 19, "Param1": 8760, "Param2": 0, "Param3": 0}}}),
+    ("Turbine2.rbds", "AveUsed:Control_System", 29.0, 0.3, None, "ch-pm: with the yearly controls service, still about 29 control faults in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0}, "Control_System": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Annual_service", "Dist": 19, "Param1#3": 6, "PMSpare": 0}}, "trigger": {"Annual_service": {"Dist": 19, "Param1": 8760, "Param2": 0, "Param3": 0}}}),
+    ("Turbine2.rbds", "Availability", 0.9740, 0.0002, None, "ch-pm: gearbox service as bad as old (PM refresh unticked, restoration Off), 0.97401 = 228 h a year (SE 1)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0}}}),
+    ("Turbine2.rbds", "Availability", 0.9786, 0.0002, None, "ch-pm: gearbox service, restoration Type II 0.5, 0.97859 = 188 h; 0.17 gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 0.17, 0.03, None, "ch-pm: Type II 0.5, gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    ("Turbine2.rbds", "Availability", 0.9772, 0.0002, None, "ch-pm: Type II 0.2, 0.97721 = 200 h; 0.81 gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.2}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 0.81, 0.05, None, "ch-pm: Type II 0.2, gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.2}}}),
+    ("Turbine2.rbds", "Availability", 0.9764, 0.0002, None, "ch-pm: Type II 0.15, 0.97640 = 207 h (no PM 206: break-even in hours); 1.21 gearbox failures in 20 years, half of 2.43", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.15}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 1.21, 0.05, None, "ch-pm: Type II 0.15, gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.15}}}),
+    ("Turbine2.rbds", "Availability", 0.9749, 0.0002, None, "ch-pm: Type II 0.1, 0.97491 = 220 h; 1.92 gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.1}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 1.92, 0.05, None, "ch-pm: Type II 0.1, gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.1}}}),
+    ("Turbine2.rbds", "Availability", 0.9737, 0.0002, None, "ch-pm Q5: uptower repair, no PM, restoration Type II 0.5 on repairs only, 0.97372 = 230 h; 3.7 gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 0, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 3.71, 0.06, None, "ch-pm Q5: uptower repair, gearbox failures in 20 years", {"block": {"Gearbox": {"usesPM": 0, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 2.39, 0.05, None, "ch-pm: gearbox service as bad as old, 2.4 gearbox failures in 20 years (as with no PM)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 4380, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0}}}),
+    ("Turbine2.rbds", "Availability", 0.9802, 0.0002, None, "ch-pm Q2: gearbox service like new once a year (8,760 h), 0.98016 = 174 h against 185 (hand gain 10.6 h)", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 8760, "Dist": 19, "Param1#3": 12, "PMSpare": 0}}}),
+    ("Turbine2.rbds", "Availability", 0.9793, 0.0002, None, "ch-pm GF: Type II 0.5 every 7,544 h (the optimiser's 0.5 x formula optimum), fresh 1,000 runs 0.97930 = 181 h against 188 at 4,380 h", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 7544.3326, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    ("Turbine2.rbds", "AveUsed:Gearbox", 0.38, 0.04, None, "ch-pm GF: Type II 0.5 every 7,544 h, 0.38 gearbox failures in 20 years (0.17 at 4,380 h): about $1,500 a turbine a year worse in money", {"block": {"Gearbox": {"usesPM": 1, "PMFreq": 7544.3326, "Dist": 19, "Param1#3": 12, "PMSpare": 0, "PMRefresh": 0, "_RestoreType": 2, "_RestoreFactor": 0.5}}}),
+    # ch-pm: the hospital's monthly test run on two calendar triggers,
+    # Test_A (every 730 h) and Test_B (the same, offset 365 h), each sending
+    # one set for a 0.5 h PM (Needs a spare left ticked: infinite spares).
+    ("Hospital1.rbds", "Availability", 0.9999955, 0.000002, 200, "ch-pm: bypass ATS and monthly tests, 200 runs, 2.36 min +- 0.12 (6.2 without tests)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_A", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}, "Gen_B": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_B", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}}, "trigger": {"Test_A": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0}, "Test_B": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0, "InitUsed": 365}}}),
+    ("Hospital1.rbds", "Availability", 0.9999952, 0.0000005, 1000, "ch-pm: bypass ATS and monthly tests, 1,000 runs, 2.54 min +- 0.06", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_A", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}, "Gen_B": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_B", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}}, "trigger": {"Test_A": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0}, "Test_B": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0, "InitUsed": 365}}}),
+    ("Hospital1.rbds", "Availability", 0.9999955, 0.0000005, 1000, "ch-pm: bypass ATS, monthly tests and starts that never fail (Auto Prob 1), 1,000 runs, 0.999995542 = 2.34 min: the failed starts cost about 0.2 min (2.54 - 2.34), as the hand value for independent starts", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_A", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}, "Gen_B": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_B", "Dist": 19, "Param1#3": 0.5, "PMSpare": 0}}, "trigger": {"Test_A": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0}, "Test_B": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0, "InitUsed": 365}}, "link": {"Gen_A": {"AProb": 1}, "Gen_B": {"AProb": 1}}}),
+    ("Hospital1.rbds", "Availability", 0.9999950, 0.0000005, 1000, "ch-pm Limits: monthly tests that take no time (PM 0.001 h), 1,000 runs, 0.999995041 = 2.61 min against 2.54 (SE of the difference about 0.09)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}, "Gen_A": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_A", "Dist": 19, "Param1#3": 0.001, "PMSpare": 0}, "Gen_B": {"usesPM": 1, "pmTriggered": 1, "pmTrig": "Test_B", "Dist": 19, "Param1#3": 0.001, "PMSpare": 0}}, "trigger": {"Test_A": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0}, "Test_B": {"Dist": 19, "Param1": 730, "Param2": 0, "Param3": 0, "InitUsed": 365}}}),
+    ("Hospital1.rbds", "Availability", 0.9999955, 0.0000005, 1000, "ch-pm: bypass ATS, starts never fail (Auto Prob 1), no tests, 1,000 runs, 2.39 min +- 0.06: the failed starts with monthly tests cost about 0.15 min (hand, independent starts: 0.2)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}, "link": {"Gen_A": {"AProb": 1}, "Gen_B": {"AProb": 1}}}),
+    ("Hospital1.rbds", "Availability", 0.9999886, 0.0000005, 1000, "ch-pm: bypass ATS, no tests, 1,000 runs, 6.01 min +- 0.12 (200 runs 6.2)", {"block": {"ATS": {"RParam1": 0.5, "RParam2": 0.25}}}),
     ("Espresso1.rbds", "Reliability", 0.36, 0.02, 2000, "README: reliability @500h"),
     ("EspressoDep1.rbds", "Reliability", 0.21, 0.02, 2000, "README: reliability @500h"),
     ("Drone1.rbds", "Reliability", 0.59, 0.02, 2000, "README: reliability @48h (a test fixture since ch-voting moved to Hexa1)"),
@@ -209,6 +276,7 @@ def _apply_overrides(f, overrides):  # noqa: C901
         if name not in resources:
             raise KeyError(f"no resource pool named {name}")
         resources[name].update({key: str(value) for key, value in columns.items()})
+    _apply_trigger_overrides(f, overrides.get("trigger", {}))
     if overrides.get("rate"):
         from raptor.api.rates import propagate_rates
         rates = {r["name"]: r for r in (f.rates or [])}
@@ -225,6 +293,25 @@ def _apply_overrides(f, overrides):  # noqa: C901
             block["_StartAge"] = f"{float(ages.pop(block['blockName'])):.6f}"
     if ages:
         raise KeyError(f"no block named {', '.join(sorted(ages))}")
+
+
+def _apply_trigger_overrides(f, triggers):
+    """"trigger" adds a trigger (or changes one) by name, with its file
+    columns (Dist, Param1, InitUsed, Repeats), as the Triggers window's Add
+    and Apply do (ch-pm)."""
+    if not triggers:
+        return
+    from raptor.core.fileio.rbd import RbdSection
+    from raptor.core.fileio.rbdlib import make_trigger_row
+    section = f.sections.setdefault(
+        "TRIGGERS", RbdSection(name="TRIGGERS", columns=[], rows=[]))
+    rows = {row.get("TriggerName"): row for row in section.rows}
+    for name, columns in triggers.items():
+        if name not in rows:
+            rows[name] = make_trigger_row(name=name)
+            section.rows.append(rows[name])
+        rows[name].update({key: str(value) for key, value in columns.items()})
+    section.columns = list(dict.fromkeys(key for row in section.rows for key in row))
 
 
 def _apply_element_overrides(f, overrides):
@@ -299,9 +386,12 @@ def run_summary(path, runs_override=None, overrides=None):
             summary[name] = float(parts[mean_col].lstrip(">"))
         except (IndexError, ValueError):
             continue
+    _logistics(final, summary)
+    _spares_used(final, summary)
     hier = _hierarchy_availability(final)
     if hier is not None:
         summary["Hierarchy_Availability"] = hier
+    summary.update(_hierarchy_rows(final))
     # Scalar report rows: "Grand_Total  2861934.21" and friends sit after
     # the tables, not in ***SUMMARY***. Two-token rows only, so table
     # headers and section titles are ignored.
@@ -314,6 +404,65 @@ def run_summary(path, runs_override=None, overrides=None):
         except ValueError:
             continue
     return summary
+
+
+def _logistics(final, summary):
+    """The ***LOGISTICS*** table's means (MTBM, MTBMs, MMT, ...), which the
+    Overview shows beside the summary (ch-pm)."""
+    try:
+        start = final.index("***LOGISTICS***")
+    except ValueError:
+        return
+    for ln in final[start + 3:]:
+        parts = ln.split()
+        if not parts:
+            break
+        try:
+            summary.setdefault(parts[0], float(parts[2].lstrip(">")))
+        except (IndexError, ValueError):
+            continue
+
+
+def _spares_used(final, summary):
+    """Spares_Utilization's AveUsed as "AveUsed:<block>": with infinite
+    spares and no PM spare, a block's failures in one run (ch-standby,
+    ch-pm)."""
+    try:
+        start = final.index("Spares_Utilization")
+    except ValueError:
+        return
+    for ln in final[start + 3:]:
+        parts = ln.split()
+        if len(parts) < 4:
+            break
+        try:
+            summary[f"AveUsed:{parts[0]}"] = float(parts[3])
+        except ValueError:
+            continue
+
+
+def _hierarchy_rows(final):
+    """Each hierarchy's AoMean as "Hierarchy_Availability:<name>": one
+    turbine's own row (ch-big-models)."""
+    try:
+        start = final.index("HIERARCHY_ANALYSIS")
+    except ValueError:
+        return {}
+    lines = final[start:]
+    head = next(i for i, ln in enumerate(lines) if ln.startswith("Availability_Data"))
+    rows = {}
+    spread = []
+    for ln in lines[head + 2:]:
+        parts = ln.split()
+        if not parts:
+            break
+        rows[f"Hierarchy_Availability:{parts[0]}"] = float(parts[2])
+        spread.append(float(parts[4]))
+    if spread:
+        # the mean of the hierarchies' AoStdDev: how much one turbine's
+        # availability varies from trial to trial (ch-big-models)
+        rows["Hierarchy_AoStdDev"] = sum(spread) / len(spread)
+    return rows
 
 
 def _hierarchy_availability(final):

@@ -381,16 +381,33 @@ class RibbonBuilders(_Base):
         # one-at-a-time click. The spec sanctions exactly this: "Less
         # common commands live in galleries" (the internal UI strategy
         # notes).
+        self._step_continue_limits_action = QAction(
+            "Continue with limits…", self)
+        self._step_continue_limits_action.setToolTip(
+            "Continue until a breakpoint, a scheduler-entry/time limit, the "
+            "run end or Pause")
+        self._step_continue_limits_action.triggered.connect(
+            self._on_step_continue_limits)
+        self._step_continue_limits_action.setEnabled(False)
+        self._commands.track(self._step_continue_limits_action,
+                             "can_continue_limits")
         self._step_menu = QMenu(self)
         self._step_menu.addAction(self._step_change_action)
         self._step_menu.addAction(self._step_multi_action)
         self._step_menu.addAction(self._run_to_action)
+        jump = getattr(self, "_jump_action", None)
+        if jump is not None:
+            # Also reachable from the Debug tab, not only Simulate.
+            self._step_menu.addAction(jump)
+        self._step_menu.addSeparator()
+        self._step_menu.addAction(self._step_continue_limits_action)
         self._step_menu_action = QAction(
             icons.step_multi_icon(active_colour()["accent"]), "More Steps",
             self)
         self._step_menu_action.setToolTip(
             "Other ways to advance: to the next change, several events at "
-            "once, or run to a target time")
+            "once, to a target time, to the next run (Skip to Next Run), or "
+            "Continue with limits")
         self._step_menu_action.setMenu(self._step_menu)
         self._step_menu_btn = group.add_action(self._step_menu_action)
         self._step_menu_btn.setAccessibleName(
@@ -411,9 +428,9 @@ class RibbonBuilders(_Base):
         self._step_count_spin.setValue(10)
         self._step_count_spin.setFixedWidth(width)
         self._step_count_spin.setToolTip(
-            "Multi-step events: how many events More Steps ▸ Multi "
-            "advances in one go (it stops early at the breakpoint). Step "
-            "itself always advances one event")
+            "Multi-step events: how many scheduler entries More Steps ▸ "
+            "Multi advances in one go (it stops early at the breakpoint). "
+            "Step itself advances one scheduler entry")
         self._step_count_spin.setAccessibleName("Events per multi-step")
         group.add_widget(_labeled_box("Multi-step events",
                                       self._step_count_spin, 116))
@@ -435,41 +452,10 @@ class RibbonBuilders(_Base):
         self._run_to_label = label
         group.add_widget(box)
 
-        from raptor.gui.ui.element_picker import searchable
-        self._breakpoint_combo = searchable(QComboBox())
-        bp_edit = self._breakpoint_combo.lineEdit()
-        if bp_edit is not None:
-            bp_edit.setPlaceholderText("Find a block…")
-        # Model names, not chrome: never run them through the catalogue.
-        self._breakpoint_combo.setProperty("raptor_i18n_data_items", True)
-        self._breakpoint_combo.addItem("No breakpoint", None)
-        # Wide enough for "No breakpoint" beside the clear button: at the
-        # spin boxes' width the line edit scrolled to its end and showed
-        # "reakpoint".
-        self._breakpoint_combo.setMinimumWidth(_scaled(150))
-        self._breakpoint_combo.setMaximumWidth(220)
-        self._breakpoint_combo.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self._breakpoint_combo.setMinimumContentsLength(10)
-        self._breakpoint_combo.setToolTip(
-            "Breakpoint: Continue, Step, Next Time and More Steps stop as "
-            "soon as the chosen block fails (enters Repairing). No "
-            "breakpoint: they never stop early")
-        self._breakpoint_combo.setAccessibleName("Pause when fails")
-        group.add_widget(_labeled_box("Pause when fails",
-                                      self._breakpoint_combo, 116))
-        self._breakpoint_combo.currentIndexChanged.connect(
-            self._on_breakpoint_changed)
-
         # Each More Steps item names the value it uses, and follows it.
         self._step_count_spin.valueChanged.connect(self._sync_step_menu_text)
         self._run_to_time_spin.valueChanged.connect(self._sync_step_menu_text)
         self._sync_step_menu_text()
-
-    def _on_breakpoint_changed(self, *_args) -> None:
-        """Choosing or clearing Pause when fails changes whether
-        Continue has a target."""
-        self._refresh_commands(only={"can_continue_step"})
 
     def _sync_step_menu_text(self, *_args) -> None:
         """'Multi (10 events)…', 'Run to 100 hours…': the menu items say

@@ -220,6 +220,10 @@ class RbdFile:
     #: findings the user has dismissed, with why (see
     #: `raptor.api.advisor.ignore`). Legacy .rbd has no representation.
     advisor: dict = field(default_factory=dict)
+    #: .rbds-only debugger state: breakpoint definitions and the global
+    #: breakpoints-active switch. `{"version": 1, "active": bool,
+    #: "breakpoints": [...]}`. Saved with the model; legacy formats drop it.
+    debug: dict = field(default_factory=dict)
     #: .rbds-only what-if switch: `{"block:3": "cut" | "linked", "hier:7": ...}`
     #: -- elements taken out of service without changing their data (see
     #: `raptor.core.fileio.out_of_service`). Legacy .rbd has no representation.

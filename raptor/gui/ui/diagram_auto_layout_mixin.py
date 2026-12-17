@@ -70,7 +70,6 @@ class AutoLayoutMixin(_Base):
         _model_dy_min: float
         _node_items: dict[int, raptor.gui.ui.diagram_item_core._NodeItem]
         _pos_overrides: dict[tuple[str, int], tuple[float, float]]
-        def _push_handover_grips(self, stack: Any, direction: str) -> None: ...
         _rbd_ref: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _rebuild_scene(self) -> Any: ...
         def _remember_flow_direction(self) -> None: ...
@@ -159,10 +158,11 @@ class AutoLayoutMixin(_Base):
         # scrambles the diagram").
         self.sync_model_positions()
         before = self._layout_state()
-        # A manual dog-leg is tied to the old positions. Keeping it would
+        # A user dog-leg is tied to the old positions. Keeping it would
         # leave several points sitting on top of each other after the
-        # rebuild, so Auto Layout removes this level's points and draws
-        # clean routes. They are restored by Undo with the positions.
+        # rebuild, so Auto Layout removes this level's user routing points
+        # and draws clean routes. They are restored by Undo with the
+        # positions; band hand-overs are geometric and never stored here.
         removed_grips: list[tuple[int, dict]] = []
         _per_link: dict[int, int] = {}
         for entry in getattr(self._rbd_ref, "link_grips", []):
@@ -291,10 +291,6 @@ class AutoLayoutMixin(_Base):
                                             index=order))
                 stack.push(LayoutCmd(self, "Auto Layout", before,
                                      self._layout_state()))
-                # Push pinned hand-over points for explicit AND automatic
-                # band wrapping; `handover_points` returns None when the
-                # pair is not across a band gap.
-                self._push_handover_grips(stack, direction)
             finally:
                 stack.endMacro()
         else:

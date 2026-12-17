@@ -32,6 +32,7 @@ flowchart TD
     orchestrator --> load
     runner --> driver
     runner --> load
+    step_session --> block_env
     step_session --> driver
     step_session --> orchestrator
 ....
