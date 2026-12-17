@@ -347,6 +347,8 @@ class DockSlotChrome:
             if bar.parent() is self.win and any(
                     bar.tabText(i) in titles for i in range(bar.count())):
                 bar.setMaximumHeight(0 if collapsed else _NO_MAX)
+                bar.setMinimumHeight(
+                    0 if collapsed else bar.sizeHint().height())
                 bar.updateGeometry()
 
     def _label_min_button(self, e: dict[str, Any], minimized: bool) -> None:

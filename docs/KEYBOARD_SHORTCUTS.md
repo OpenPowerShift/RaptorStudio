@@ -139,6 +139,9 @@ sessions.
 | Shortcut | Action |
 |---|---|
 | F5 | Run batch |
+| ? | In the Breakpoint editor's Advanced expression field: show valid options at the caret |
+| Ctrl+Space | In the Advanced expression field: open expression suggestions |
+| Ctrl+Shift+drag | Drag selected canvas elements onto the Breakpoints dock to create a breakpoint prefilled with them |
 | F6 | Step one event |
 | Shift+F6 | Next Time — step through every event at the current sim time in one click, stop when time advances |
 | F10 | Step to next change — run on until something changes state, then pause |

@@ -107,11 +107,16 @@ def test_the_model_tab_letters_the_element_tools(win):
 def test_the_second_letter_runs_the_command(win):
     action = win._commands.action("sim.live_sim")
     before = action.isChecked()
-    win._show_key_tips()
-    _press(win, "S")
-    assert _press(win, KEY_TIPS["Simulate"]["sim.live_sim"])
-    assert action.isChecked() != before
-    assert not win._key_tips_active and not win._key_tip_badges
+    try:
+        win._show_key_tips()
+        _press(win, "S")
+        assert _press(win, KEY_TIPS["Simulate"]["sim.live_sim"])
+        assert action.isChecked() != before
+        assert not win._key_tips_active and not win._key_tip_badges
+    finally:
+        # Animate is a persisted preference; leave the session as it was
+        # so later GUI tests that build the reference see the default.
+        action.setChecked(before)
 
 
 @pytest.mark.gui

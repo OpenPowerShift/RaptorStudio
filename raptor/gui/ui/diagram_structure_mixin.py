@@ -26,7 +26,6 @@ from raptor.core.fileio.rbd import RbdFile
 from raptor.core.fileio.rbdlib import dist_param_count as _dist_param_count
 from raptor.core.fileio import view_transform
 from raptor.core.edit import row_ops
-from raptor.core.fileio.band_handover import handover_points
 from raptor.gui.ui.diagram_items import routing_batch
 from raptor.core.edit.hierarchy_plan import (apply_collapse_plan,
                                        collapse_new_violations,
@@ -948,13 +947,15 @@ class StructureMixin(_Base):
             grip = _RouteGripItem(
                 link, QPointF(float(entry.get("x", 0.0)),
                               float(entry.get("y", 0.0))), entry_id=aid,
-                active=bool(entry.get("active", True)), order=order,
-                handover=bool(entry.get("handover")))
+                active=bool(entry.get("active", True)), order=order)
             grip.setParentItem(link)
             link.add_grip(grip)
             grips = self._route_grips.setdefault(link_id, [])
             if grip not in grips:
                 grips.append(grip)
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
         else:
             rbd.link_grips = [a for a in getattr(rbd, "link_grips", [])
                               if int(a.get("id", 0)) != aid]
@@ -970,35 +971,9 @@ class StructureMixin(_Base):
                     self._scene.removeItem(grip)
             if not grips:
                 self._route_grips.pop(link_id, None)
-
-    def _push_handover_grips(self, stack, direction: str) -> None:
-        """Pin each wrapped-band hand-over to the sides that face the gap.
-
-        Two routing points per hand-over, just outside the exit and entry
-        sides, give one straight run between the bands. The rule is shared
-        with the MCP `auto_layout` tool (`raptor.core.fileio.band_handover`).
-        The points are stored in the file like any routing point, so the
-        route survives a save and reopen; the next Auto Layout removes
-        them with the rest."""
-        for link in list(self._links):
-            source, target = link._from, link._to
-            if source is target or (link._link_num or 0) <= 0:
-                continue
-            points = handover_points(link._box(source), link._box(target),
-                                     direction)
-            if points is None:
-                continue
-            for x, y in points:
-                entry = {
-                    "kind": "route_grip",
-                    "id": self._next_anno_id(),
-                    "parent": self._current_parent,
-                    "link": link._link_num,
-                    "x": x, "y": y, "active": True,
-                    # These pin the ports, unlike a user's dog-leg.
-                    "handover": True,
-                }
-                stack.push(RouteGripCmd(self, entry, add=True))
+            refresh_extents = getattr(self, "_refresh_scene_extents", None)
+            if callable(refresh_extents):
+                refresh_extents()
 
     def _layout_graph(self) -> tuple[dict[tuple[str, int], QGraphicsItem],
                                      list[tuple[tuple[str, int],

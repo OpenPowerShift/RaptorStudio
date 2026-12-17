@@ -378,6 +378,9 @@ class MoveCmd(_ViewCmd):
         follow = getattr(v, "follow_anchors", None)
         if follow is not None:
             follow({(kind, oid) for kind, oid, _ in poses})
+        refresh_extents = getattr(v, "_refresh_scene_extents", None)
+        if callable(refresh_extents):
+            refresh_extents()
 
     def _place_grips(self, which: int) -> None:
         """Put the routing points at their old (1) or new (2) positions.
@@ -566,6 +569,9 @@ class AddCmd(_ViewCmd):
             for oid in self.ids:
                 self._v._editor.write_element(self._v._rbd_ref, self.kind,
                                               oid)
+        refresh_extents = getattr(self._v, "_refresh_scene_extents", None)
+        if callable(refresh_extents):
+            refresh_extents()
         self._done()
 
     def undo(self):
@@ -588,6 +594,9 @@ class AddCmd(_ViewCmd):
             remover = getattr(self._v, f"_remove_{self.kind}")
             for oid in ids:
                 remover(oid)
+        refresh_extents = getattr(self._v, "_refresh_scene_extents", None)
+        if callable(refresh_extents):
+            refresh_extents()
         self._done()
 
 def _surviving_names(view, section_name: str, name_col: str,

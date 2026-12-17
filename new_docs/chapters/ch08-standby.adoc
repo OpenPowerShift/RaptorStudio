@@ -312,7 +312,8 @@ Gen_A without trying it, so the fault is never seen. The *Auto Prob* of
 0.97 was meant as a chance for each demand. In this model it becomes a
 fault that stays until both starts fail. So the model is pessimistic:
 about 3.5 of the 6 minutes with the bypass ATS. In <<ch-pm>> you add the
-monthly test run, and this term falls to about half a minute.
+monthly test run, and this term falls to about 0.2 minutes, as for
+independent starts.
 
 === Answer the board
 

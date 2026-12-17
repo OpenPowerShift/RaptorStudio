@@ -49,11 +49,18 @@ def searchable(combo: QComboBox, placeholder: str = "Type to search") -> QComboB
             button.setAccessibleName(i18n.tr("Clear the text"))
 
         def settle() -> None:
-            index = combo.findText(combo.currentText(), Qt.MatchFlag.MatchFixedString)
+            # Do not move the index when the current entry already has
+            # this text: duplicate element names would otherwise snap a
+            # preselected second element to the first one.
+            current = combo.currentIndex()
+            if current >= 0 and combo.itemText(current) == combo.currentText():
+                return
+            index = combo.findText(combo.currentText(),
+                                   Qt.MatchFlag.MatchFixedString)
             if index >= 0:
                 combo.setCurrentIndex(index)
-            elif combo.currentIndex() >= 0:
-                combo.setEditText(combo.itemText(combo.currentIndex()))
+            elif current >= 0:
+                combo.setEditText(combo.itemText(current))
             else:
                 combo.setEditText("")
         edit.editingFinished.connect(settle)
@@ -62,9 +69,13 @@ def searchable(combo: QComboBox, placeholder: str = "Type to search") -> QComboB
             # An editable combo's setCurrentText() changes only the text, so
             # currentData() stayed on the old entry: callers that choose by
             # name (the UI sweeps, restored state) silently chose nothing.
-            # Text that is exactly an entry selects it.
+            # Text that is exactly an entry selects it -- unless the current
+            # entry already has that text (duplicate names).
+            current = combo.currentIndex()
+            if current >= 0 and combo.itemText(current) == text:
+                return
             index = combo.findText(text, Qt.MatchFlag.MatchExactly)
-            if index >= 0 and index != combo.currentIndex():
+            if index >= 0 and index != current:
                 combo.setCurrentIndex(index)
         combo.editTextChanged.connect(exact)
     return combo

@@ -317,7 +317,8 @@ its year-4 visit:
 
 The battery is now at the top, with a criticality of 0.40. A longer-life battery is a question about years 4 and
 later: is it cheaper than replacing the battery at 4 years
-(<<ch-distributions>>)? <<ch-pm>> answers that. For the first visit, which
+(<<ch-distributions>>)? <<ch-cost>> gives you the tools to compare them;
+<<ch-pm>> finds the best age to replace it. For the first visit, which
 the reviewer asked about, it buys nothing.
 
 === When the solver says no

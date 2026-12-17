@@ -349,21 +349,19 @@ def _path_points(link):
             for i in range(path.elementCount())]
 
 
-def test_lr_band_handover_is_pinned_bottom_to_top_by_saved_points():
-    """A wrapped LR band returns to the next band as one straight run,
+def test_lr_band_handover_is_drawn_bottom_to_top_geometrically():
+    """A wrapped LR band returns to the next band as one orthogonal run,
     leaving the bottom of the last block and entering the top of the first.
-    Two routing points, stored in the file, pin it."""
+    The route is computed from the element positions; no routing points are
+    stored in the file."""
     from raptor.gui.ui.diagram_common import BLOCK_H, BLOCK_W
     view = _chain_view("LRBand", 8, "LR", 4)
     try:
         handovers = _handover_links(view, "LR")
         assert len(handovers) == 1, "one hand-over between two bands"
         link = handovers[0]
-        entries = [g for g in view._rbd_ref.link_grips
-                   if g["link"] == link._link_num]
-        assert len(entries) == 2 and all(g["active"] for g in entries)
-        assert len(view._rbd_ref.link_grips) == 2, "only the hand-over"
-        assert len({g["id"] for g in entries}) == 2
+        assert view._rbd_ref.link_grips == []
+        assert view._route_grips == {}
         start = link._from.mapFromScene(link._p0)
         end = link._to.mapFromScene(link._p3)
         assert abs(start.y() - BLOCK_H) < 1.0
@@ -393,6 +391,7 @@ def test_vertical_band_handover_is_pinned_beside_the_bands():
     try:
         handovers = _handover_links(view, "TB")
         assert handovers, "wrapped bands should draw a hand-over"
+        assert view._rbd_ref.link_grips == []
         for link in handovers:
             start = link._from.mapFromScene(link._p0)
             end = link._to.mapFromScene(link._p3)
@@ -407,7 +406,7 @@ def test_vertical_band_handover_is_pinned_beside_the_bands():
         _reset_flow()
 
 
-def test_hand_over_points_are_saved_and_survive_a_reopen(tmp_path):
+def test_hand_over_routing_survives_a_reopen_without_saved_points(tmp_path):
     from raptor.core.fileio.model_file import load_model_file
     from raptor.core.fileio.rbds import save_rbds
     from raptor.gui.ui.diagram import DiagramView
@@ -419,6 +418,7 @@ def test_hand_over_points_are_saved_and_survive_a_reopen(tmp_path):
         save_rbds(view._rbd_ref, str(path))
         reopened = DiagramView()
         reopened.load_rbd(load_model_file(str(path)))
+        assert reopened._rbd_ref.link_grips == []
         again = next(lk for lk in reopened._links
                      if lk._link_num == link._link_num)
         for (x0, y0), (x1, y1) in zip(before, _path_points(again)):
@@ -428,25 +428,65 @@ def test_hand_over_points_are_saved_and_survive_a_reopen(tmp_path):
         _reset_flow()
 
 
-def test_next_auto_layout_removes_the_hand_over_points_and_undo_restores():
+def test_auto_layout_never_creates_routing_points_for_hand_overs():
     view = _chain_view("Redo", 8, "LR", 4)
     try:
-        assert len(view._rbd_ref.link_grips) == 2
-        view.auto_layout(direction="LR", max_columns=None)
-        # Auto wrapping now pins its hand-overs too; the old points were
-        # removed and fresh ones added in the same macro step.
-        assert view._rbd_ref.link_grips
-        view._stack.undo()
-        assert len(view._rbd_ref.link_grips) == 2
+        assert view._rbd_ref.link_grips == []
+        view.auto_layout(direction="LR", max_columns=4)
+        assert view._rbd_ref.link_grips == []
+        assert view._route_grips == {}
+        assert len(_handover_links(view, "LR")) == 1
+        assert 4 <= len(_path_points(_handover_links(view, "LR")[0])) <= 6
     finally:
         _reset_flow()
 
 
-def test_automatic_snake_wrap_pins_its_hand_over():
-    """Automatic wrapping also gets the short, side-pinned hand-over."""
+def test_automatic_snake_wrap_uses_no_saved_routing_points():
+    """Automatic wrapping's short band transitions stay geometric too."""
     view = _chain_view("Snake", 60, "LR", None)
     try:
-        assert view._rbd_ref.link_grips
+        assert view._rbd_ref.link_grips == []
+        assert view._route_grips == {}
+        # The wrapped transitions are vertical straight runs down the
+        # band edge, not diagonal lines across the page.
+        vertical = [l for l in _block_links(view)
+                    if abs(l._from.scenePos().x() - l._to.scenePos().x()) < 1.0]
+        assert vertical
+        for link in vertical:
+            pts = _path_points(link)
+            assert len(pts) == 2
+            assert abs(pts[0][0] - pts[-1][0]) < 0.5
+    finally:
+        _reset_flow()
+
+
+def test_deleted_routing_point_is_not_recreated_by_auto_layout():
+    """A routing point the user deleted must not come back after Auto
+    Layout, while Undo/Redo still restore/delete the user's own point."""
+    from PySide6.QtCore import QPointF
+    view = _chain_view("Deleted", 8, "LR", 4)
+    try:
+        link = _handover_links(view, "LR")[0]
+        grip = view.insert_routing_node(
+            link._link_num, *view._vt.to_model(*(link.line().center().x(),
+                                                link.line().center().y())))
+        assert grip is not None
+        grip.setPos(grip.pos() + QPointF(20.0, 10.0))
+        assert len(view._rbd_ref.link_grips) == 1
+        view.delete_route_grip(grip)
+        assert view._rbd_ref.link_grips == []
+        view._stack.undo()
+        assert len(view._rbd_ref.link_grips) == 1
+        view._stack.redo()
+        assert view._rbd_ref.link_grips == []
+        view.auto_layout(direction="LR", max_columns=4)
+        assert view._rbd_ref.link_grips == []
+        assert view._route_grips == {}
+        assert all(not l.grip_items() for l in view._links)
+        # The geometric hand-over is still drawn (without removable dots).
+        hs = _handover_links(view, "LR")
+        assert len(hs) == 1
+        assert 4 <= len(_path_points(hs[0])) <= 6
     finally:
         _reset_flow()
 
@@ -459,6 +499,37 @@ def test_handover_sides_follow_the_flow_direction():
     assert handover_sides((0.0, 500.0), (150.0, 0.0),
                           "TB") == ("right", "left")
     assert handover_sides(*behind, "auto") is None
+
+
+def test_legacy_saved_hand_over_grips_are_discarded(tmp_path):
+    """Older files saved the auto-generated hand-over points as routing
+    grips. Loading drops them and the band hand-over is still drawn."""
+    from raptor.core.fileio.model_file import load_model_file
+    from raptor.core.fileio.rbds import save_rbds
+    from raptor.gui.ui.diagram import DiagramView
+    view = _chain_view("LegacyGrips", 8, "LR", 4)
+    try:
+        link = _handover_links(view, "LR")[0]
+        view._rbd_ref.link_grips.extend([
+            {"kind": "route_grip", "id": 900, "parent": 0,
+             "link": link._link_num, "x": link._p0.x(),
+             "y": link._p0.y() + 14.0, "active": True, "handover": True},
+            {"kind": "route_grip", "id": 901, "parent": 0,
+             "link": link._link_num, "x": link._p3.x(),
+             "y": link._p3.y() - 14.0, "active": True, "handover": True},
+        ])
+        path = tmp_path / "legacy.rbds"
+        save_rbds(view._rbd_ref, str(path))
+        loaded = load_model_file(str(path))
+        assert loaded.link_grips == []
+        reopened = DiagramView()
+        reopened.load_rbd(loaded)
+        assert reopened._route_grips == {}
+        again = next(lk for lk in reopened._links
+                     if lk._link_num == link._link_num)
+        assert len(_path_points(again)) == len(_path_points(link))
+    finally:
+        _reset_flow()
 
 
 def test_flow_pitch_is_a_whole_number_of_grid_steps():

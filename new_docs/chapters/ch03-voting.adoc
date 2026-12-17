@@ -194,11 +194,11 @@ of which stem:[k] must work:
 
 [stem]
 ++++
-R = sum_(i=k)^n binom(n, i) p^i q^(n-i)
+R = sum_(i=k)^n ((n),(i)) p^i q^(n-i)
 ++++
 
-stem:[binom(n, i)] is the number of ways to choose stem:[i] working parts
-from stem:[n]. stem:[binom(6, 6) = 1] and stem:[binom(6, 5) = 6]. Check the
+stem:[((n),(i))] is the number of ways to choose stem:[i] working parts
+from stem:[n]. stem:[((6),(6)) = 1] and stem:[((6),(5)) = 6]. Check the
 formula on the two cases that you know: with stem:[k = n] it gives
 stem:[p^n] (series), and with stem:[k = 1] it gives stem:[1 - q^n]
 (parallel).

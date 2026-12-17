@@ -86,8 +86,12 @@ class AppState:
     fev_phased: bool = False
     #: A stepped session is open and a later run is left to jump to.
     step_next_run: bool = False
-    #: A block is chosen in Debug > Pause when fails: Continue has a target.
+    #: At least one enabled, valid, in-model breakpoint: Continue has a target.
     breakpoint_selected: bool = False
+    #: Definitions exist and the global switch is on (whether or not the
+    #: current plan has an enabled, valid target).
+    breakpoints_defined: bool = False
+    breakpoints_active: bool = True
     #: Continue is running a stepped session at full speed until the
     #: breakpoint fires or the run ends.
     continuing: bool = False
@@ -96,6 +100,9 @@ class AppState:
     bg_parallel: bool = False
     #: A stepped session is open (Terminate / Finish / Restart act on it).
     stepping: bool = False
+    #: Finish is running the stepped session's remaining runs (the session
+    #: itself has ended; Terminate stops the Finish).
+    finishing: bool = False
     #: The Results dock currently holds a result set (Clear Results acts
     #: only on those).
     has_results: bool = False
@@ -138,6 +145,9 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # Continue needs a target: without a breakpoint it would be a second
     # Finish. It runs only while idle, like Step.
     "can_continue_step": lambda s: _can_simulate(s) and s.breakpoint_selected,
+    # Limits make Continue useful without a breakpoint: it then advances to
+    # the first limit or the run end.
+    "can_continue_limits": _can_simulate,
     # Start a NEW batch while a stepped session is open. Step/Next Time
     # stay available to advance that session; Run/Sweep/Compare would
     # silently discard it.
@@ -158,6 +168,13 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
     # Terminate / Finish / Restart: they end or restart a stepped session,
     # so they need one (they were enabled with none, and did nothing).
     "stepping": lambda s: s.model_open and s.stepping and s.run == "idle",
+    # Terminate: whenever a debug run is open -- paused, Continuing (it
+    # pauses first) or Finishing (it stops the Finish, keeping the runs
+    # already done).
+    "can_terminate": lambda s: s.model_open and (
+        (s.stepping and (s.run == "idle" or s.continuing)) or s.finishing),
+    # Pause (Debug tab): only a Continue can be paused.
+    "continuing": lambda s: s.model_open and s.continuing,
     # The Live Log holds a stepped session's event list; without one the
     # action is unavailable with a reason rather than a dead checkbox.
     "live_session": lambda s: s.model_open and s.stepping,
@@ -171,6 +188,10 @@ PREDICATES: dict[str, Callable[[AppState], bool]] = {
         s.model_open and s.selected_structural >= 1),
     "can_copy": lambda s: (s.text_can_copy if s.text_editing else
                            s.model_open and s.selected_copyable >= 1),
+    # Duplicate/Array act on model elements only (not annotations), and
+    # do nothing while a text editor owns the keyboard.
+    "can_duplicate": lambda s: (
+        s.model_open and not s.text_editing and s.selected_elements >= 1),
     "can_paste": lambda s: (s.clipboard_has_text if s.text_editing else
                             s.model_open and s.clipboard_pastable),
     "has_deletable": lambda s: s.model_open and s.selected_copyable >= 1,
@@ -261,10 +282,17 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "the .rbd format cannot hold versions — Save As .rbds or .rbdz"),
     "can_simulate": _why_cannot_simulate,
     "can_continue_step": lambda s: (
-        "Continue is already running — select Stop to pause it"
+        "Continue is already running — select Pause to pause it"
         if s.continuing else
         _why_cannot_simulate(s) if not _can_simulate(s) else
-        "choose a block in Pause when fails first"),
+        "add a breakpoint in Debug ▸ Breakpoints… first"
+        if not s.breakpoints_defined else
+        "breakpoints are switched off — tick Breakpoints active"
+        if not s.breakpoints_active else
+        "enable a breakpoint, or fix its missing element"),
+    "can_continue_limits": lambda s: (
+        "Continue is already running — select Pause to pause it"
+        if s.continuing else _why_cannot_simulate(s)),
     "can_start_batch": lambda s: (
         _why_cannot_simulate(s) if not _can_simulate(s) else
         "a stepped session is open — Finish, Terminate or Restart it first"),
@@ -278,22 +306,24 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
         "open or create a model first" if not s.model_open else
         "a run is in progress — stop it first"),
     "stepping": lambda s: (
-        "Continue is running — select Stop to pause it"
+        "Continue is running — select Pause to pause it"
         if s.continuing else
         "nothing is being stepped — press Step (Debug tab) first"),
     "live_session": "start a stepped simulation (Debug ▸ Step) to use the Live Log",
+    "can_terminate": "nothing is being stepped — press Step (Debug tab) first",
+    "continuing": "Pause stops a Continue; nothing is continuing",
     "background_run": lambda s: (
-        "Continue is running — select Stop to pause it"
+        "Continue is running — select Pause to pause it"
         if s.continuing else
         "no run is in progress — press Run (with Animate off "
         "it runs in the background, where it can be paused)"),
     "jump_available": lambda s: (
-        "Continue is running — select Stop to pause it"
+        "Continue is running — select Pause to pause it"
         if s.continuing else
         "this run is on several cores, which run trials in batches, so one "
         "trial can't be skipped — use Stop, or set Cores to 1"
         if s.run == "background" and s.bg_parallel else
-        "Jump goes to the next run of a stepped session (the model has no "
+        "Skip to Next Run goes to the next run of a stepped session (the model has no "
         "later run, or nothing is being stepped) or skips a run of a "
         "background batch"),
     "has_selection": lambda s: (
@@ -305,6 +335,9 @@ UNMET: dict[str, str | Callable[[AppState], str]] = {
     "can_copy": lambda s: (
         "open or create a model first" if not s.model_open else
         "select something to copy first"),
+    "can_duplicate": lambda s: (
+        "open or create a model first" if not s.model_open else
+        "select one or more elements to duplicate first"),
     "has_deletable": lambda s: (
         "open or create a model first" if not s.model_open else
         "select something to delete first"),

@@ -35,6 +35,7 @@ from raptor.core.fileio import view_transform
 from raptor.core.note_text import LINE_HEIGHT, wrap_runs
 from raptor.core.routing import ROUTING_MODES, Router, angled, fan_hint, path_d
 from raptor.core.fileio.typed import block_from_row, event_from_row, hier_from_row, link_from_row, node_from_row
+from raptor.core.fileio.band_handover import handover_polyline
 
 #: Hierarchy oval and event hexagon sizes, as the GUI draws them
 #: (`diagram_items._HierItem.W/H`, `_EventItem`'s `NODE_R + 2`).
@@ -311,7 +312,8 @@ def _out_of_service_svg(rbd: Any, shapes: list[_Shape]) -> list[str]:
 def _links_svg(links: list[_Link], shapes: list[_Shape],
                routing: str, c: dict[str, str],
                widths: dict[int, float] | None = None,
-               cut: set[tuple[str, int]] | None = None) -> tuple[list[str], int]:
+               cut: set[tuple[str, int]] | None = None,
+               direction: str = "auto") -> tuple[list[str], int]:
     """The SVG for every link, and how many were drawn routed (not as a
     straight line). `widths` (capacity node id -> stroke width) draws each
     link into such a node at that width, and every other link thin."""
@@ -337,11 +339,23 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
         if cut and ((src.kind, src.id) in cut or (dst.kind, dst.id) in cut):
             stroke += ' stroke-dasharray="6 4"'       # an end is out of service (cut)
         if pts:
-            # Pinned by routing points (a band hand-over): straight segments
-            # from the sides facing the first and last point.
+            # User routing points: straight segments from the sides facing
+            # the first and last point.
             a = src.port(*pts[0])
             b = dst.port(*pts[-1])
             path = " ".join(f"{x:.1f},{y:.1f}" for x, y in [a, *pts, b])
+            out.append(f'<polyline points="{path}" fill="none" stroke="{c["link"]}" '
+                       f'{stroke}/>')
+            routed += 1
+            continue
+        handover = handover_polyline(
+            (src.cx, src.cy, *src.half), (dst.cx, dst.cy, *dst.half),
+            direction)
+        if handover is not None:
+            # Band hand-over: geometric side stubs and an orthogonal run,
+            # matching the canvas (`_LinkItem._update_route`). Nothing is
+            # stored in the model for it.
+            path = " ".join(f"{x:.1f},{y:.1f}" for x, y in handover)
             out.append(f'<polyline points="{path}" fill="none" stroke="{c["link"]}" '
                        f'{stroke}/>')
             routed += 1
@@ -359,6 +373,16 @@ def _links_svg(links: list[_Link], shapes: list[_Shape],
         out.append(f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{c["link"]}" '
                    f'{stroke}/>')
     return out, routed
+
+
+def _svg_defs(c: dict[str, str], widths: dict[int, float] | None) -> str:
+    """Arrow marker definitions; the fixed-size one is flow-only."""
+    fixed = (f'<marker id="arrow-fixed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" '
+             f'markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'
+             f'<path d="M0,0 L10,5 L0,10 z" fill="{c["link"]}"/></marker>') if widths else ""
+    return (f'<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" '
+            f'markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
+            f'fill="{c["link"]}"/></marker>{fixed}</defs>')
 
 
 def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
@@ -409,16 +433,9 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
         h += 16.0 * len(legend) + 10.0
 
     widths = _flow_widths(flow) if layer is not None and flow and not advisor else None
-    # the fixed-size arrow is only for links drawn by flow, so a plain
-    # diagram carries just the one marker
-    fixed = (f'<marker id="arrow-fixed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" '
-             f'markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'
-             f'<path d="M0,0 L10,5 L0,10 z" fill="{c["link"]}"/></marker>') if widths else ""
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" '
            f'width="{w:.0f}" height="{h:.0f}" font-family="sans-serif">',
-           f'<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" '
-           f'markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
-           f'fill="{c["link"]}"/></marker>{fixed}</defs>',
+           _svg_defs(c, widths),
            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c["bg"]}"/>']
     # Annotations paint in the canvas's z bands (raptor.core.annotations):
     # links and hierarchy ovals sit at z -1, blocks/nodes/events at 0, so a
@@ -428,8 +445,10 @@ def render_svg(rbd: Any, *, level: int = 0, highlight: list[Any] | None = None,
     ordered = sorted(annos, key=_anno_z)
     out.extend(_annos_svg([a for a in ordered if _anno_z(a) < -1], c, "behind-links"))
     out.append('<g class="links">')
+    flow_dir = (getattr(rbd, "flow_directions", None) or {}).get(str(level), "auto")
     link_svg, routed = _links_svg(links, shapes, routing, c, widths,
-                                  {key for key, v in _oos_states(rbd).items() if v == "cut"})
+                                  {key for key, v in _oos_states(rbd).items() if v == "cut"},
+                                  direction=str(flow_dir))
     out.extend(link_svg)
     out.append("</g>")
     out.extend(_annos_svg([a for a in ordered if -1 <= _anno_z(a) < 0], c, "behind-elements"))

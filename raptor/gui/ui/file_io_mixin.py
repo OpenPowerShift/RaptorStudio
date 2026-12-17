@@ -40,6 +40,9 @@ if TYPE_CHECKING:
     import raptor.gui.ui.inspector
     import raptor.gui.ui.results
     import raptor.gui.ui.run_panel
+    def _reset_breakpoints(self) -> None: ...
+    def _load_breakpoints_from_model(self) -> None: ...
+    def _persist_breakpoints(self, *, dirty: bool = ...) -> None: ...
 else:
     _Base = object
 
@@ -58,6 +61,21 @@ def _suffix_for_filter(name_filter: str, default: str) -> str:
             return suffix
     return default
 
+
+
+def _debug_items_lost_in_rbd(debug) -> list[str]:
+    """Describe the debugger items a .rbd save drops, one phrase each."""
+    if not isinstance(debug, dict):
+        return []
+    out = []
+    for key, text in (
+            ("breakpoints", i18n.tr("{n} breakpoint(s)")),
+            ("groups", i18n.tr("{n} breakpoint group(s)")),
+            ("watch", i18n.tr("{n} watch expression(s)"))):
+        n = len(debug.get(key) or [])
+        if n:
+            out.append(text.format(n=n))
+    return out
 
 class FileIoMixin(_Base):
     """File commands: new, open, save, save as, close, quit and the busy cursor."""
@@ -95,13 +113,15 @@ class FileIoMixin(_Base):
         def _hide_phase_labels(self) -> None: ...
         _inspector: raptor.gui.ui.inspector.InspectorDock
         def _invalidate_step_session(self) -> Any: ...
+        def _reset_breakpoints(self) -> None: ...
+        def _load_breakpoints_from_model(self) -> None: ...
+        def _persist_breakpoints(self, *, dirty: bool = ...) -> None: ...
         _loading_model: bool
         _archive_baseline_file: str | None
         def _migrate_report_stream_settings(self) -> None: ...
         def _open_path(self, path: str) -> Any: ...
         def _spawn_window(self) -> Any: ...
         _opened_legacy_format: bool
-        def _populate_breakpoints(self) -> Any: ...
         def _push_hierarchy_options(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
@@ -210,7 +230,9 @@ class FileIoMixin(_Base):
             # means its edits go. Clean, the window's own close (which
             # unregisters it and tidies up) does not ask a second time.
             was_dirty = self._dirty
+            was_debug_dirty = getattr(self, "_debug_dirty", False)
             self._dirty = False
+            self._debug_dirty = False
             if self.close():
                 self._clear_archive_results_temp()
                 if target.isMinimized():
@@ -224,8 +246,10 @@ class FileIoMixin(_Base):
             # Something refused the close (a save still finishing): keep
             # this window as it was.
             self._dirty = was_dirty
+            self._debug_dirty = was_debug_dirty
             return
         self._invalidate_step_session()
+        self._reset_breakpoints()
         # Closing the model is not an edit: always return the right-hand
         # docks to their unrun state.
         self._clear_archive_results_temp()
@@ -583,7 +607,7 @@ class FileIoMixin(_Base):
         # answer, not the "still loading" placeholder.
         self._validate_model(quiet=True)
         self._sync_simulate_enabled_state()
-        self._populate_breakpoints()
+        self._load_breakpoints_from_model()
         self._refresh_goto_combo()
         self._find_combo_refresh()
         # Seed the run experiment and every mirror from the freshly
@@ -740,6 +764,7 @@ class FileIoMixin(_Base):
         # serializing, so deleted/edited annotations don't survive in
         # the saved file.
         self._diagram_dock.view.write_back_annotations()
+        self._persist_breakpoints(dirty=False)
         if str(path).lower().endswith(".rbdz"):
             # The archive carries the model AND whatever result set is on
             # screen. The model entry keeps the .rbds name so a reopened
@@ -934,6 +959,15 @@ class FileIoMixin(_Base):
                 "be stored in the .rbd format and will be DROPPED; money "
                 "shows as $ when the file is reopened. The costs themselves "
                 "are unaffected. Save as .rbds to keep it.")
+        lost_debug = _debug_items_lost_in_rbd(
+            getattr(self._rbd, "debug", None))
+        if lost_debug:
+            msgbox.warning(
+                self, i18n.tr("Breakpoints not supported in the .rbd format"),
+                i18n.tr("The debugger settings ({items}) cannot be stored in the "
+                   ".rbd format and will be DROPPED; reopening this .rbd "
+                   "file will show none of them. Save as .rbds to keep them."
+                   ).format(items=", ".join(lost_debug)))
         if getattr(self._rbd, "project_meta", None):
             msgbox.warning(
                 self, "Print title block not supported in the .rbd format",
@@ -1446,8 +1480,8 @@ class FileIoMixin(_Base):
         if self._undo_stack.index() == stamp[0]:
             self._undo_stack.setClean()
         self._dirty = self._content_stamp() != stamp
-        if self._dirty:
-            self._update_title()
+        self._debug_dirty = False
+        self._update_title()
 
     # -- which version the model on screen is based on ------------------
     _version_basis: str | None = None
@@ -1797,7 +1831,9 @@ class FileIoMixin(_Base):
         name = re.sub(r'[\\/:*?"<>|]+', "_", meta.get("name") or "") \
             or getattr(self, "_untitled_name", None) or "Untitled"
         recent = [p for p in settings.get_list("files/recent") if p]
-        folder = (os.path.dirname(recent[0]) if recent
+        # A recent entry can be relative (an example opened by a relative
+        # path). Save As must still propose an absolute folder.
+        folder = (os.path.dirname(os.path.abspath(recent[0])) if recent
                   else os.path.join(os.path.expanduser("~"), "Documents"))
         if not os.path.isdir(folder):
             folder = os.path.expanduser("~")

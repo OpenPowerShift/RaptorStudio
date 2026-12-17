@@ -101,7 +101,7 @@ def test_animate_off_colours_and_focuses_the_described_event(window, qapp):
         selected_row = panel.tree.indexOfTopLevelItem(selected) + panel._cut
         assert selected_row == index
         description = f"{parts[1]} {parts[2]} → {parts[3]}"
-        assert description in window._statusbar.currentMessage()
+        assert description in window.step_status_text()
         if index != len(session.logs) - 1:
             saw_non_last_row = True
         if parts[1] == "Block":
@@ -153,7 +153,7 @@ def test_hier_log_row_selects_the_hierarchy_row(window, qapp):
     assert selected is not None
     assert (selected.text(1), selected.text(2), selected.text(3)) == (
         "Hier", name, "Down")
-    assert f"Hier {name} → Down" in window._statusbar.currentMessage()
+    assert f"Hier {name} → Down" in window.step_status_text()
 
 
 def test_jump_selects_the_exact_row_and_reports_it(window, qapp):
@@ -170,7 +170,7 @@ def test_jump_selects_the_exact_row_and_reports_it(window, qapp):
             selected.text(3)) == tuple(parts[:4])
     assert panel.tree.indexOfTopLevelItem(selected) + panel._cut == index
     assert f"{parts[1]} {parts[2]} → {parts[3]}" \
-        in window._statusbar.currentMessage()
+        in window.step_status_text()
 
 
 def test_multi_paints_once_and_focuses_the_final_event(
@@ -199,7 +199,7 @@ def test_multi_paints_once_and_focuses_the_final_event(
             selected.text(3)) == tuple(parts[:4])
     assert panel.tree.indexOfTopLevelItem(selected) + panel._cut == index
     assert f"{parts[1]} {parts[2]} → {parts[3]}" \
-        in window._statusbar.currentMessage()
+        in window.step_status_text()
 
 
 def test_run_to_paints_once_and_focuses_the_final_event(
@@ -229,7 +229,7 @@ def test_run_to_paints_once_and_focuses_the_final_event(
             selected.text(3)) == tuple(parts[:4])
     assert panel.tree.indexOfTopLevelItem(selected) + panel._cut == index
     assert f"{parts[1]} {parts[2]} → {parts[3]}" \
-        in window._statusbar.currentMessage()
+        in window.step_status_text()
 
 
 def test_a_failed_step_clears_live_colours_and_the_live_log(
