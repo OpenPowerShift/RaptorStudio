@@ -283,8 +283,10 @@ def add_parser(sub: Any) -> None:
                     help="step run N (default 1); runs 1 to N-1 are jumped over, as the window's Jump does")
     st.add_argument("--until", type=float, metavar="T", help="stop at the first stop at or past time T")
     st.add_argument("--events", type=int, metavar="N", help="stop after N stops")
-    st.add_argument("--break", dest="break_on", metavar="SEL",
-                    help="stop when this block (name or number) changes status")
+    st.add_argument("--break", dest="break_on", metavar="SEL_OR_EXPR",
+                    help="stop when this block (name or number) changes status, "
+                         "or evaluate a debugger condition expression after each "
+                         "entry, e.g. 'entered(block(\"Pump_A\"), \"Repairing\")'")
     st.add_argument("--fine", action="store_true",
                     help="advance one calendar entry per stop instead of one state change")
     st.add_argument("-f", "--format", choices=("ndjson", "text"), default="ndjson")
@@ -854,12 +856,16 @@ def step_command(args: Any) -> int:
         try:
             for record in stepping.trace(rbd, until=args.until, events=args.events, break_on=args.break_on,
                                       granularity="entry" if args.fine else "change", run=args.run):
+                for err in record.get("errors", ()):
+                    print(f"raptor: warning: --break could not be evaluated: {err}",
+                          file=sys.stderr, flush=True)
                 if args.format == "ndjson":
                     print(json.dumps(record, separators=(",", ":")), flush=True)
                     continue
                 print(f"[{record['step']}] "
                       + (f"run {record['run']} " if args.run > 1 else "") + f"t={record['time']:.6g} system {record['system']} ({record['color']}), "
-                      f"{record['failed']} failed" + ("  -- run complete" if record.get("done") else ""))
+                      f"{record['failed']} failed" + ("  -- run complete" if record.get("done") else "")
+                      + (f"  -- breakpoint: {record['breakpoint']}" if record.get("breakpoint") else ""))
                 for c in record["changes"]:
                     print(f"    {c['name']} (#{c['id']}): {c['from']} -> {c['to']}")
                 for ln in record["log"]:

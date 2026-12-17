@@ -29,6 +29,7 @@ asciidoc:
     toclevels: 3
     figure-caption: Figure
     xrefstyle: full
+    stem: asciimath
   extensions:
     - ./lib/opsmodel-extension.js
     - ./lib/mermaid-extension.js

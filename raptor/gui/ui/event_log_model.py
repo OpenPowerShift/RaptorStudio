@@ -52,6 +52,7 @@ class EventLogModel(QAbstractTableModel):
         #: Indices into `_rows` that pass the filter; None = all of them.
         self._visible: list[int] | None = None
         self._needle = ""
+        self._type_mode = "all"
 
     # -- loading ------------------------------------------------------
 
@@ -80,10 +81,32 @@ class EventLogModel(QAbstractTableModel):
         self._visible = self._compute_visible(needle)
         self.endResetModel()
 
+    def set_type_filter(self, mode: str) -> None:
+        """Filter by row type: all, logpoints or events (no logpoints)."""
+        mode = mode if mode in ("all", "logpoints", "events") else "all"
+        if mode == self._type_mode:
+            return
+        self.beginResetModel()
+        self._type_mode = mode
+        self._visible = self._compute_visible(self._needle)
+        self.endResetModel()
+
     def _compute_visible(self, needle: str) -> list[int] | None:
-        if not needle:
+        if not needle and self._type_mode == "all":
             return None
-        return [i for i, s in enumerate(self._search) if needle in s]
+        out: list[int] = []
+        for i, s in enumerate(self._search):
+            if needle and needle not in s:
+                continue
+            if self._type_mode != "all":
+                row = self._rows[i]
+                is_log = len(row) > 1 and row[1].strip().lower() == "logpoint"
+                if self._type_mode == "logpoints" and not is_log:
+                    continue
+                if self._type_mode == "events" and is_log:
+                    continue
+            out.append(i)
+        return out
 
     # -- reading ------------------------------------------------------
 

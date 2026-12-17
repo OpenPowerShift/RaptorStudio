@@ -304,10 +304,13 @@ def distro_sigma(code: int, params: list[float]) -> float | None:
         weibull_shape, scale = p[0], p[1]
         if weibull_shape < 0.05:            # `SetStats`'s sentinel shapes
             return None
-        if weibull_shape == 1.0 or weibull_shape > 10_000_000.0:
+        if weibull_shape == 1.0:
             return abs(scale)
-        g1 = gamma_function(1.0 + 1.0 / k)
-        g2 = gamma_function(1.0 + 2.0 / k)
+        if weibull_shape > 10_000_000.0:
+            # Degenerate limit: the distribution is a point at `scale`.
+            return 0.0
+        g1 = gamma_function(1.0 + 1.0 / weibull_shape)
+        g2 = gamma_function(1.0 + 2.0 / weibull_shape)
         return abs(scale) * math.sqrt(max(0.0, g2 - g1 * g1))
     if d in (int(Distribution.LOGNORMAL), int(Distribution.NORMAL)):
         return abs(p[1])

@@ -17,8 +17,11 @@ document rather than Antora's page-per-file tree:
 * Antora `xref:module:page.adoc#anchor[text]` targets become internal
   PDF anchors;
 * `opsmodel::Name[]` becomes a link to the companion `.rbds` file;
-* `stem:[...]` becomes searchable, font-safe linear notation (the HTML
-  edition keeps MathJax);
+* `stem:[...]` and `[stem]` formulas render to vector SVG through the
+  vendored `mathjax-full` Node package (`docs-site/tools/render_formulas.js`,
+  installed by `npm ci` in `docs-site`). The linear Unicode conversion is
+  used only as a fallback when Node/mathjax-full is unavailable or a
+  conversion fails (the HTML edition uses MathJax in the browser);
 * Markdown is converted to AsciiDoc for the shortcuts page;
 * SVGs are copied with their diagram labels pointed at the embedded
   IBM Plex Sans, so no diagram falls back to a non-embedded Helvetica.
@@ -30,11 +33,14 @@ PRs land, and picks them up with no edit here.
 
 ## Build
 
-Requirements: Python 3.11+, Ruby 3.2+, and the `asciidoctor-pdf` gem
-(2.3.x). Fonts and cover art are committed; the build needs no network.
+Requirements: Python 3.11+, Ruby 3.2+, the `asciidoctor-pdf` gem (2.3.x),
+and Node.js 20+ with `npm ci` run once in `docs-site` (installs
+`mathjax-full` for formula rendering). Fonts and cover art are committed;
+after the dependencies are installed the build needs no network.
 
 ```bash
 gem install asciidoctor-pdf -v 2.3.28 --no-document
+(cd docs-site && npm ci)
 python tools/build_manual_pdf.py                 # 0.12.0-unstable
 python tools/build_manual_pdf.py --status published --version 0.12.0
 python tools/build_manual_pdf.py --check         # inputs only

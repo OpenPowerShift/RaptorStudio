@@ -537,7 +537,7 @@ From the same diagram:
 
 |System density |stem:[f_sys(t) = -d P_sys/dt]
 |System hazard |stem:[lambda_sys(t) = f_sys(t) / P_sys(t)]
-|MTTF |stem:["MTTF" = integral_0^inf P_sys(t) dt]
+|MTTF |stem:["MTTF" = int_0^oo P_sys(t) dt]
 |BX life |stem:[P_sys(B_X) = 1 - X/100]
 |Conditional reliability |stem:[R_sys(t + tau) / R_sys(t)]
 |Birnbaum importance |stem:[I_B(i) = P_sys (x_i = 1) - P_sys (x_i = 0)]
@@ -585,7 +585,7 @@ stem:[A], the system is up when at least stem:[m] blocks are up:
 
 [stem]
 ++++
-A_s = sum_(r=m)^n binom(n,r) A^r (1-A)^(n-r)
+A_s = sum_(r=m)^n ((n),(r)) A^r (1-A)^(n-r)
 ++++
 
 These are steady-state availability forms. The corresponding reliability
@@ -672,7 +672,7 @@ zeros.
 counted once per element, so the shares need **not** add up to the whole.
 
 |Lost energy of an element
-|stem:[E_e = integral "lost"_e(t) dif t]
+|stem:[E_e = int "lost"_e(t) d t]
 |Flow × time over the statistics window; the element's share of the
 energy or product not supplied.
 

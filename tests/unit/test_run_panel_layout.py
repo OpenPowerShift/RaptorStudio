@@ -61,11 +61,11 @@ def test_step_settings_are_on_the_debug_tab_in_sight(win, width):
     QApplication.processEvents()
     QApplication.processEvents()
     page = win._ribbon._pages[win._ribbon.tab_bar.currentIndex()]
-    for w in (win._step_count_spin, win._run_to_time_spin,
-              win._breakpoint_combo):
+    for w in (win._step_count_spin, win._run_to_time_spin):
         assert not win._run_panel.isAncestorOf(w)
         assert page.isAncestorOf(w)
         assert w.isVisible()
+    assert win._breakpoints_action.isEnabled()
 
 
 def test_the_more_steps_items_follow_their_values(win):

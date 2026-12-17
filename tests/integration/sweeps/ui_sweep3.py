@@ -80,7 +80,8 @@ def t3_focus_and_wording():
     s.step()
     w._refresh_live_step_view(s)
     w._describe_and_focus_step(s, prev, prev_lines)
-    msg = w._statusbar.currentMessage()
+    # The step's text is in the run clock's mode field, beside run and t.
+    msg = w.step_status_text()
     assert "→" in msg or "Step" in msg, msg
     app.processEvents()
 run_check("3.step.focus_wording", t3_focus_and_wording)

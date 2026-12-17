@@ -214,9 +214,10 @@ before trusting Case_Packer's 600-hour interval.
    that one number moves, not on whether the sparing policy itself is
    still sound.
 . Run the interval at a couple of neighboring values (300 h, 900 h,
-   say) and compare Grand_Total, the same before/after comparison
-   <<ch-pm>> ran on CarCare0/CarCare1 — a single untested number is a
-   guess wearing a schedule's clothing.
+   say) and compare Grand_Total, as <<ch-pm>>'s question 2 and the
+   optimiser did for the wind turbine's gearbox service (or let *Analyse → Maintenance…* try
+   the intervals for you) — a single untested number is a guess wearing a
+   schedule's clothing.
 ====
 
 === Exercise

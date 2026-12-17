@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-step \- step through a run, printing what each step changed
 .SH SYNOPSIS
-\fBraptor step\fR [\-h] [\-\-run N] [\-\-until T] [\-\-events N] [\-\-break SEL] [\-\-fine] [\-f {ndjson,text}] MODEL
+\fBraptor step\fR [\-h] [\-\-run N] [\-\-until T] [\-\-events N] [\-\-break SEL_OR_EXPR] [\-\-fine] [\-f {ndjson,text}] MODEL
 .SH DESCRIPTION
 Run one replication (\-\-run, default the first) one state change at a time (the window's Step button) and print, for every stop, the time, the system state, the event\-log lines written and the blocks whose status changed. Stops after \-\-events stops, at the first stop at or past \-\-until, when the \-\-break block changes status, or at the end of the run (the last record has done=true).
 .SH OPTIONS
@@ -17,8 +17,8 @@ stop at the first stop at or past time T
 \fB\-\-events\fR \fIN\fR
 stop after N stops
 .TP
-\fB\-\-break\fR \fISEL\fR
-stop when this block (name or number) changes status
+\fB\-\-break\fR \fISEL_OR_EXPR\fR
+stop when this block (name or number) changes status, or evaluate a debugger condition expression after each entry, e.g. 'entered(block("Pump_A"), "Repairing")'
 .TP
 \fB\-\-fine\fR
 advance one calendar entry per stop instead of one state change

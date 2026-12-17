@@ -408,7 +408,7 @@ about $2.8 for each gauge-day saved, it costs less than the best
 converter fix in <<ch-dependency>> and much less than the satellite
 modem. The 5-year rule is cheaper per gauge-day saved, but saves only
 about 135 a year, and in year 5 one battery in five already fails in a
-round. <<ch-pm>> finds the best age with the tool.
+round. <<ch-pm>> shows how to find the best age.
 
 The exponential model could not give this answer. With it, a new battery
 is no better than an old one, so the replacements cost money and save
