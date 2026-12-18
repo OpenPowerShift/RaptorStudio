@@ -329,6 +329,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         cards.setVerticalSpacing(SPACING["sm"])
         specs = [
             ("Availability", "fraction of time working (full precision)"),
+            # capacity analysis only (#646): a farm can be available 0.995
+            # of the time yet deliver 0.970 of its energy
+            ("Delivered fraction", "share of the generated flow delivered"),
             # plain words: a model with no phases has no "missions", and
             # "downings" was jargon; MTBDE is each run's own figure averaged
             # (the summary line below gives the pooled rate)
@@ -342,7 +345,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             ("System_Failures", "full failures per run"),
         ]
         self._cards: dict[str, _MetricCard] = {}
-        for i, (acronym, caption) in enumerate(specs):
+        for acronym, caption in specs:
             card = _MetricCard(acronym, caption)
             # Width only. A height minimum here is what actually floored the
             # results dock: seven cards at three per row is three rows of
@@ -356,7 +359,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             card.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
             card.clicked.connect(self._explain_measure)
             self._cards[acronym] = card
-            cards.addWidget(card, i // 3, i % 3)
+        self._card_grid = cards
+        self._place_cards(capacity=False)
         lay.addLayout(cards)
         # Not every re-run is an experiment: this forgets the run before, so
         # the cards show this run alone and the next run is compared with it.
@@ -1864,7 +1868,6 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         del first
         from raptor.api.insight.attribution import attribute_batch
         from raptor.api.progress import Cancelled
-        experiment = (self._manifest or {}).get("experiment") or {}
         big = total_lines(raw_logs) > self.DRIVERS_EAGER_LINES
 
         progress = None
@@ -1896,7 +1899,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if big:
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            start = float(experiment.get("start_stats") or 0.0)
+            from raptor.core.run_manifest import stats_start
+            start = stats_start(self._manifest)
             rbd = getattr(self, "_rbd", None)
             attribution = attribute_batch(
                 # Pass the unfiltered logs: capacity tracks are paired by
@@ -2600,6 +2604,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 )
                 model_hier = bool(model_hierarchies(rbd))
                 model_phases = bool(phases_of(rbd))
+            from raptor.core.run_manifest import stats_start as run_stats_start
             page.set_inputs(
                 per_run=per_run, attribution=attribution,
                 importance=importance,
@@ -2614,7 +2619,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 currency=getattr(rbd, "currency", None),
                 tags_changed=tags_changed,
                 run_options=run_options,
-                partial=(partial.done, partial.total) if partial is not None else None)
+                partial=(partial.done, partial.total) if partial is not None else None,
+                stats_start=run_stats_start(manifest))
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
             import logging
@@ -2710,6 +2716,20 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             import logging
             logging.getLogger(__name__).exception("could not build the Story")
             page.set_story(None)
+
+    def _place_cards(self, *, capacity: bool) -> None:
+        """Lay the cards out three to a row, the Delivered fraction card
+        next to Availability only when the run made capacity analysis."""
+        grid = getattr(self, "_card_grid", None)
+        if grid is None:
+            return
+        shown = [key for key in self._cards
+                 if capacity or key != "Delivered fraction"]
+        for card in self._cards.values():
+            grid.removeWidget(card)
+        self._cards["Delivered fraction"].setVisible(capacity)
+        for i, key in enumerate(shown):
+            grid.addWidget(self._cards[key], i // 3, i % 3)
 
     def _populate_overview(self):
         self._runs_table.clear()
@@ -2828,6 +2848,20 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._cards["System_Failures"].set_value(
             _fmt_count(fails_m),
             _min_max_text(f"{fails_lo:,.0f}", f"{fails_hi:,.0f}"))
+        from raptor.api.results import capacity_values
+
+        def delivered(d) -> float | None:
+            if getattr(d, "capacity", None) is None:
+                return None
+            return (capacity_values(d) or {}).get(
+                "capacity_weighted_availability")
+        cwa_m, cwa_lo, cwa_hi = stat(delivered)
+        self._place_cards(capacity=cwa_m is not None)
+        if cwa_m is not None:
+            self._cards["Delivered fraction"].set_value(
+                probability_text(cwa_m),
+                _min_max_text(probability_text(cwa_lo),
+                              probability_text(cwa_hi)))
 
         from raptor.gui.ui.result_change import figure
         avail_key = "Dependability" if use_dependability else "Availability"

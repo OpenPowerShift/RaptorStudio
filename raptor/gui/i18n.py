@@ -345,9 +345,13 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
     "write %1/%2 for an even share, or a number": (),
     "%1 takes %2 or %3/%4; %5 belongs to the other column": (),
     "enter a flow (0 or more), %1, or %2/%3": (),
-    "%1: all of the flow generated at Start (Project Settings). %2/%3: an "
-    "even share across this node's %4 incoming paths. Or a whole number: a "
-    "fixed flow.": (),
+    # the Inspector's Nominal Flow and Max Flow tooltips (#646)
+    "MaxFlow: this link's Max Flow. MaxFlow/%1: this link's Max Flow "
+    "divided by the node's %2 incoming paths (rounded up). Or a whole "
+    "number: a fixed flow, at most the Max Flow.": (),
+    "FullFlow: all of the flow generated at Start (Project Settings). "
+    "FullFlow/%1: an even share of it across this node's %2 incoming paths. "
+    "Or a whole number: a fixed flow.": (),
 }
 
 TEMPLATES.update(chart_strings.TEMPLATES)

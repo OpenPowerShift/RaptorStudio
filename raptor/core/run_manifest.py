@@ -140,6 +140,17 @@ def build_manifest(rbd: RbdFile, experiment: dict, *, profile: str = "",
         profile=profile, seed=seed)
 
 
+def stats_start(manifest: dict | None) -> float:
+    """The run's statistics start time, from its frozen manifest.
+
+    The manifest is flat (see `run_experiment.manifest`): `start_stats` is
+    a top-level key.  0 when the manifest is missing or has none."""
+    try:
+        return max(0.0, float((manifest or {}).get("start_stats") or 0.0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def manifest_digest(manifest: dict) -> str:
     """A short id for one run's manifest, for cross-referencing a saved
     result against the settings that produced it."""

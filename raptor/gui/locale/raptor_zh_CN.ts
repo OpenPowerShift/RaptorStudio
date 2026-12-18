@@ -12171,6 +12171,14 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>每次运行的系统故障数</translation>
     </message>
     <message>
+      <source>Delivered fraction</source>
+      <translation>交付比例</translation>
+    </message>
+    <message>
+      <source>share of the generated flow delivered</source>
+      <translation>已交付的生成流量份额</translation>
+    </message>
+    <message>
       <source>&gt; rough estimate: not every run gave a value</source>
       <translation>&gt; 粗略估计：并非每次运行都提供了值</translation>
     </message>
@@ -12457,8 +12465,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>输入流量（0 或更大）、%1 或 %2/%3</translation>
     </message>
     <message>
-      <source>%1: all of the flow generated at Start (Project Settings). %2/%3: an even share across this node's %4 incoming paths. Or a whole number: a fixed flow.</source>
-      <translation>%1：Start 处生成的全部流量（项目设置）。%2/%3：在此节点的 %4 条入站路径间均分。或输入整数：固定流量。</translation>
+      <source>MaxFlow: this link's Max Flow. MaxFlow/%1: this link's Max Flow divided by the node's %2 incoming paths (rounded up). Or a whole number: a fixed flow, at most the Max Flow.</source>
+      <translation>MaxFlow：此链路的最大流量。MaxFlow/%1：此链路的最大流量除以节点的 %2 条输入路径（向上取整）。或整数：固定流量，不超过最大流量。</translation>
+    </message>
+    <message>
+      <source>FullFlow: all of the flow generated at Start (Project Settings). FullFlow/%1: an even share of it across this node's %2 incoming paths. Or a whole number: a fixed flow.</source>
+      <translation>FullFlow：在起点生成的全部流量（项目设置）。FullFlow/%1：将其平均分配到此节点的 %2 条输入路径。或整数：固定流量。</translation>
     </message>
     <message>
       <source>Compare: %1 selected</source>
@@ -13369,8 +13381,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>相对于完全正常系统的交付流量</translation>
     </message>
     <message>
-      <source>flow at each moment: where the runs agree</source>
-      <translation>各时刻的流量：各次运行一致之处</translation>
+      <source>average flow in each interval: where the runs agree</source>
+      <translation>各区间的平均流量：各次运行一致之处</translation>
     </message>
     <message>
       <source>first step: the element; next: what kept it down</source>
@@ -14143,6 +14155,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>It met the capacity target.</source>
       <translation>它达到了容量目标。</translation>
+    </message>
+    <message>
+      <source>The delivered share counts from the statistics start, %1.</source>
+      <translation>交付份额从统计开始时刻 %1 起计算。</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>

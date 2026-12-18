@@ -1161,7 +1161,8 @@ class ChartsPage(QWidget):
                    currency: str | None = None,
                    tags_changed: bool = False,
                    run_options: dict[str, bool] | None = None,
-                   partial: tuple[int, int] | None = None) -> None:
+                   partial: tuple[int, int] | None = None,
+                   stats_start: float = 0.0) -> None:
         """Rebuild the list from whatever this result set has, money in
         `currency` (the model's; "$" when not given).
 
@@ -1192,7 +1193,8 @@ class ChartsPage(QWidget):
                         "generated": generated,
                         "model_hierarchies": model_hierarchies,
                         "model_phases": model_phases,
-                        "currency": currency, "tags_changed": tags_changed}
+                        "currency": currency, "tags_changed": tags_changed,
+                        "stats_start": stats_start}
         # New result data: every cached spec describes the old inputs.
         self._invalidate_chart_cache()
         self._run_options = dict(run_options or {})
@@ -2130,7 +2132,8 @@ class ChartsPage(QWidget):
             target=i.get("target"), y_floor=self._y_floor or None,
             capacity_target=self._capacity_target,
             generated=i.get("generated"),
-            ends=ends if any(e is not None for e in ends) else None)
+            ends=ends if any(e is not None for e in ends) else None,
+            stats_start=i.get("stats_start"))
 
     def _time_spec(self, key: str, *, quiet: bool = False,
                    run: int | None = None) -> charts.ChartSpec | None:
