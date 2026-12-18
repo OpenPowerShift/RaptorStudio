@@ -120,7 +120,12 @@ def build_cost_run_report(
 
     def _block_cost_row(block: RBDBlock) -> BlockCostRow:
         stats = stats_by_block[block.id]
-        sic = float(block.init_stock) * block.spare_cost if block.sparing_type == SparingType.CUSTOM else 0.0
+        # Raptor 7 `IF ((block.sparingType=Custom) AND (NOT ZeroInitCost))`:
+        # after *Statistics from*, the initial stock was bought before the
+        # window, like the purchase.
+        sic = (float(block.init_stock) * block.spare_cost
+               if block.sparing_type == SparingType.CUSTOM and not system_state.zero_init_cost
+               else 0.0)
         sparing = sic + stats.sp_cost + stats.es_cost
         operating = (
             stats.op_cost + stats.rep_cost + stats.idle_cost + stats.hold_cost
@@ -145,7 +150,9 @@ def build_cost_run_report(
 
     def _pool_row(name: str, cfg: SparePool, is_resource: bool) -> PoolCostRow:
         ps = run_pool_stats.get(name, PoolStats())
-        initial = float(cfg.initial_spares) * cfg.spare_cost
+        # Raptor 7 `IF ZeroInitCost icPool[i]:=0.0`: after *Statistics
+        # from*, a pool's (or resource's) initial stock is not charged.
+        initial = 0.0 if system_state.zero_init_cost else float(cfg.initial_spares) * cfg.spare_cost
         if is_resource:
             # -- the Resources table swaps the middle columns:
             # PerUseCost reads PoolEndESCost, PerTimeCost reads PoolEndAddCost.
@@ -219,6 +226,9 @@ def interim_cost_snapshot(
     stays at whatever the accumulator holds (0.0 mid-run)."""
     blocks: dict[int, BlockCostRow] = {}
     pools_add_delta: dict[str, float] = {}
+    # Raptor 7 `CalculateInterimCost`: after *Statistics from*
+    # (`ZeroInitCost`), no purchase and no initial stock are charged.
+    zero_init = system_state.zero_init_cost
     for bid, b in model.blocks_by_id.items():
         s = stats_by_block[bid]
         st = max(sim_time - b.state_start_time, 0.0)
@@ -257,14 +267,16 @@ def interim_cost_snapshot(
             sb += b.standby_cost * st
         elif b.op_status == BlockStatus.DONE:
             done = b.done_cost * st
-        sic = float(b.init_stock) * b.spare_cost if b.sparing_type == SparingType.CUSTOM else 0.0
+        sic = (float(b.init_stock) * b.spare_cost
+               if b.sparing_type == SparingType.CUSTOM and not zero_init else 0.0)
         sparing = sic + s.sp_cost + s.es_cost
         operating = op + rep + idle + hold + sb + done + pm + pmh
-        total = b.initial_cost + operating + sparing + s.disp_cost
+        purchase = 0.0 if zero_init else b.initial_cost
+        total = purchase + operating + sparing + s.disp_cost
         blocks[bid] = BlockCostRow(
             name=b.name,
             init_spare_cost=sic, new_spares_cost=s.sp_cost, emer_ship_cost=s.es_cost,
-            purchase=b.initial_cost, operating=operating, sparing=sparing,
+            purchase=purchase, operating=operating, sparing=sparing,
             disposal=s.disp_cost, total=total,
             op_cost=op, rep_cost=rep, idle_cost=idle, hold_cost=hold,
             pm_cost=pm, pm_hold_cost=pmh, sb_cost=sb, done_cost=done,
@@ -275,7 +287,7 @@ def interim_cost_snapshot(
     resources = {}
     for name, cfg in model.spare_pools.items():
         ps = run_pool_stats[name]
-        initial = float(cfg.initial_spares) * cfg.spare_cost
+        initial = 0.0 if zero_init else float(cfg.initial_spares) * cfg.spare_cost
         spare_pools[name] = PoolCostRow(
             name=name, initial=initial, new_spares=ps.add_cost,
             emer_ship=ps.es_cost, total=initial + ps.add_cost + ps.es_cost,
@@ -283,7 +295,7 @@ def interim_cost_snapshot(
     for name, cfg in model.resource_pools.items():
         ps = run_pool_stats[name]
         add = ps.add_cost + pools_add_delta.get(name, 0.0)
-        initial = float(cfg.initial_spares) * cfg.spare_cost
+        initial = 0.0 if zero_init else float(cfg.initial_spares) * cfg.spare_cost
         resources[name] = PoolCostRow(
             name=name, initial=initial, new_spares=add,
             emer_ship=ps.es_cost, total=initial + add + ps.es_cost,

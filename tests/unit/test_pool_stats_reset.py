@@ -148,3 +148,37 @@ def test_timesim_pool_reset_leaves_availability_unchanged(monkeypatch):
     with_reset = outcome()
     monkeypatch.setattr(ResourceQueue, "reset_statistics", lambda self, now=0.0: None)
     assert outcome() == with_reset
+
+
+def _initial_cost_cells(lines: list[str]) -> dict[str, str]:
+    """The Initial (or InitSpares) column of the Final Results cost tables
+    Sparing, SparePools and Resources, by row name."""
+    out: dict[str, str] = {}
+    in_table = False
+    for line in lines:
+        parts = line.split()
+        if parts[:2] in (["Block", "InitSpares"], ["SparePools", "Initial"],
+                         ["Resources", "Initial"]):
+            in_table = True
+        elif in_table and not parts:
+            in_table = False
+        elif in_table:
+            out[parts[0]] = parts[1]
+    return out
+
+
+def test_statistics_from_charges_no_initial_stock_like_raptor_7():
+    """After *Statistics from*, Raptor 7 (`ZeroInitCost`) charges no
+    purchase and no initial stock: the Custom block's InitSpares, each spare
+    pool's and each resource's Initial are 0.00. Before the fix the port
+    charged them in every run (Astronauts: 18,750,000; Thermal's Custom
+    stock: 5,185 a spare)."""
+    final = (GOLDEN / "CycleSimStartStatsCapacityProbe" / "legacy" / "output_option_experiment"
+             / "rpt_final_results_7_everything.txt").read_text().splitlines()
+    _, _, ours = run_simulation_with_reports(
+        load_rbd(str(GOLDEN / "CycleSimStartStatsCapacityProbe" / "input.rbd")),
+        date="X", collect_logs=False)
+    real, mine = _initial_cost_cells(final), _initial_cost_cells(ours)
+    assert {"Thermal", "Cells", "Electronics", "Astronauts"} <= set(real)
+    assert set(real.values()) == {"0.00"}
+    assert mine == real
