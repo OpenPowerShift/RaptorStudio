@@ -213,3 +213,31 @@ def test_a_large_model_batch_retains_less_than_the_list_of_runs():
         assert after / runs < 100_000, after
     finally:
         after_sink.close()
+
+
+def test_the_averaged_cost_report_fills_the_hierarchy_rows():
+    """The Final Results Cost page reads `BatchTotals.average_cost_report`.
+    Its hierarchy rows used to carry only the `own` tuple, so every
+    hierarchy showed 0 in Purchase, Operating, ... Total while the report
+    text gave each turbine its cost. They now agree with the report."""
+    from raptor.core.engine.reports import _avg_cost_report
+    from raptor.core.fileio.rbds import load_rbds
+    # WindFarm5 (12 turbine hierarchies) with cost analysis on
+    rbd = load_rbds(str(REPO / "new_docs" / "models" / "WindFarm5.rbds"))
+    system = rbd.sections["SYSTEM_DATA"].rows[0]
+    system["costAnalysis"] = "1"
+    system["StartStats"] = "0.000000"
+    system["TermCondition"] = "17520.000000"
+    rbd.experiment["analyses"] = [*rbd.experiment["analyses"], "cost"]
+    batch = RunBatch()
+    run_simulation_with_reports(rbd, num_runs=3, report_sink=batch,
+                                collect_logs=False, date="TEST")
+    rows = [batch[i].cost for i in range(len(batch))]
+    ours = batch.totals.average_cost_report().hiers
+    want = _avg_cost_report(rows).hiers
+    assert len(ours) == 12
+    assert sum(h.total for h in ours.values()) > 0
+    for hid, row in want.items():
+        assert ours[hid].total == pytest.approx(row.total)
+        assert ours[hid].operating == pytest.approx(row.operating)
+    batch.close()
