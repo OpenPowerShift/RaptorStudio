@@ -108,6 +108,12 @@ A link to another Help page stays in the Help window. A link to a model opens
 that model in RAPTOR Studio. A link to an external site opens in your default
 browser.
 
+Click a screenshot or diagram (or select it and press *Enter*) to see it
+at full size. The mouse wheel zooms in and out around the pointer, a drag
+moves the image, a double-click goes back to full size, and *Esc* or a
+click outside the image closes it. This works on the documentation
+website too.
+
 [[help-topics]]
 == What each documentation set covers
 

@@ -109,7 +109,12 @@ brand surface.
   the in-app `opsmodel::` macro; the content builder normally rewrites those
   macros to downloadable `media` attachments, and the extension is the
   fallback. `lib/mermaid-extension.js` turns the engine-design `[mermaid]`
-  blocks into client-side Mermaid diagrams. MathJax (vendored locally under
+  blocks into client-side Mermaid diagrams. `lib/lightbox-extension.js`
+  gives every block image that is not a link the `lightbox` role, and
+  `supplemental-ui/js/lightbox.js` opens a marked image in an overlay at
+  its native resolution (wheel to zoom, drag to move, Esc to close). Add
+  `[.no-lightbox]` to opt an image out; `npm run check` tests the
+  extension (`tools/test_lightbox_extension.js`) and the built pages. MathJax (vendored locally under
   `docs/js/mathjax`) is loaded on every page with inline or block `stem`
   markup; `:stem: asciimath` is a global attribute in the playbook. The
   same `mathjax-full` package renders formulas to SVG for the PDF manual.
