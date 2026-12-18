@@ -38,6 +38,17 @@ reviewer has to remember to invoke. Plain `pytest -q` runs the link, tool and
 model checks; the quoted-number check is marked `long` (`pytest -q -m long`,
 CI's long-checks job).
 
+The whole quoted-number registry takes well over half an hour on one core.
+While you write a chapter, check only its rows, and run simulations side
+by side (each still uses one core, so the numbers do not change):
+
+    .venv/bin/python new_docs/tools/check_numbers.py --chapter ch-capacity -j 3
+    .venv/bin/python new_docs/tools/check_numbers.py --model WindFarm5 -j 3
+    .venv/bin/python new_docs/tools/check_numbers.py --list
+
+A row belongs to every chapter id (`ch-...`) its note names; a row that
+names none is `README`. CI runs the full registry.
+
 
 ## Complete PDF manual
 

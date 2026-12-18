@@ -165,3 +165,21 @@ def test_manual_reference_matches_live_gui():
     assert generated == checked_in, (
         "docs/manual-reference.adoc is stale -- re-run "
         "`.venv/bin/python new_docs/tools/gen_help_reference.py` and commit it")
+
+def test_check_numbers_selects_by_chapter_and_model():
+    """`--chapter`/`--model` keep only the wanted rows, and a simulation
+    is kept only if one of its rows is wanted."""
+    every = [e for _label, rows in check_numbers.groups() for e in rows]
+    assert len(every) == len(check_numbers.REGISTRY)
+    for chapter in ("ch-capacity", "README"):
+        chosen = check_numbers.select([chapter])
+        rows = [e for _label, group in chosen for e in group]
+        assert rows and all(chapter in check_numbers.chapters_of(e) for e in rows)
+        assert len(rows) == sum(chapter in check_numbers.chapters_of(e)
+                                for e in check_numbers.REGISTRY)
+    wind = check_numbers.select(models=["WindFarm5"])
+    assert wind and all(e[0] == "WindFarm5.rbds"
+                        for _label, group in wind for e in group)
+    assert check_numbers.select(["ch-no-such-chapter"]) == []
+    assert check_numbers.chapters_of(("m", "x", 0, 0, None, "ch-pm: Turbine2")) == {"ch-pm"}
+    assert check_numbers.chapters_of(("m", "x", 0, 0, None, "README: year")) == {"README"}
