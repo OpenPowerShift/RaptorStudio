@@ -28,6 +28,10 @@ from raptor.gui.ui.breakpoint_labels import name_label, summary_label
 from raptor.gui.ui.element_picker import searchable
 from raptor.gui.ui.expr_style import monospace_font, rich_expression_html
 
+#: What `_watch_values` returns for a watch with no paused position to be
+#: evaluated at; the panel shows it as "N/A" with a tooltip.
+WATCH_NOT_AVAILABLE = "N/A"
+
 
 GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 OUT_OF_SCOPE_ROLE = int(Qt.ItemDataRole.UserRole) + 2
@@ -112,9 +116,12 @@ class _ExpressionDelegate(QStyledItemDelegate):
         style = widget.style() if widget is not None else QApplication.style()
         style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt,
                           painter, widget)
+        # Centred in the row, as the other columns' text is: rows are at
+        # least 36 px, so a one-line expression sat above its value.
+        spare = content.height() - doc.size().height()
         painter.save()
         painter.setClipRect(option.rect)
-        painter.translate(content.left(), content.top())
+        painter.translate(content.left(), content.top() + max(0.0, spare / 2))
         doc.drawContents(painter)
         painter.restore()
 
@@ -403,6 +410,8 @@ class BreakpointsPanel(QWidget):
         lay.addWidget(self.watch_note)
         self.watch_tree = QTreeWidget()
         self.watch_tree.setHeaderLabels(["Watch expression", "Value"])
+        self.watch_tree.headerItem().setTextAlignment(
+            1, Qt.AlignmentFlag.AlignCenter)
         self.watch_tree.setRootIsDecorated(False)
         self.watch_tree.setWordWrap(True)
         self.watch_tree.setAlternatingRowColors(True)
@@ -468,11 +477,26 @@ class BreakpointsPanel(QWidget):
         try:
             self.watch_tree.clear()
             for expr in self._watch:
-                text, ok = values.get(expr, ("—", True))
+                text, ok = values.get(expr, (WATCH_NOT_AVAILABLE, True))
+                if text == WATCH_NOT_AVAILABLE:
+                    # No paused position to evaluate at. It used to show
+                    # "—", which read as underscores.
+                    text = tr("N/A")
+                    tip = tr("No value yet: watch values are worked out "
+                             "when the run pauses")
+                else:
+                    tip = text
                 item = QTreeWidgetItem([expr, text])
                 item.setData(0, Qt.ItemDataRole.UserRole, expr)
                 item.setToolTip(0, expr)
-                item.setToolTip(1, text)
+                item.setToolTip(1, tip)
+                # A value is centred under its heading; a reason (an
+                # invalid expression) is a sentence, so it reads from the
+                # left.
+                item.setTextAlignment(
+                    1, (Qt.AlignmentFlag.AlignCenter if ok
+                        else Qt.AlignmentFlag.AlignLeft
+                        | Qt.AlignmentFlag.AlignVCenter))
                 item.setData(0, EXPR_ROLE, (expr, expr))
                 item.setFont(0, monospace_font())
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)

@@ -3717,6 +3717,14 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Não é possível adicionar pontos de interrupção enquanto uma execução está em andamento.</translation>
     </message>
     <message>
+      <source>N/A</source>
+      <translation>N/D</translation>
+    </message>
+    <message>
+      <source>No value yet: watch values are worked out when the run pauses</source>
+      <translation>Ainda sem valor: os valores de observação são calculados quando a execução pausa</translation>
+    </message>
+    <message>
       <source>Open a hierarchy on the canvas to use Current hierarchy</source>
       <translation>Abra uma hierarquia na tela para usar a Hierarquia atual</translation>
     </message>

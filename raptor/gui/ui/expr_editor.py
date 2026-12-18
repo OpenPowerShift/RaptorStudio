@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QColor, QFont, QFontDatabase, QFontMetrics, QKeyEvent, QPainter,
+    QColor, QFont, QIcon, QFontDatabase, QFontMetrics, QKeyEvent, QPainter,
     QPalette, QSyntaxHighlighter, QTextCharFormat, QTextCursor,
     QTextDocument,
 )
@@ -253,14 +253,53 @@ class _SuggestionDelegate(QStyledItemDelegate):
         return doc
 
     @staticmethod
-    def _text_width(option, index) -> int:
+    def _row_doc(sug: Suggestion, text_colour: str, muted: str,
+                 detail: str, width: int, *,
+                 plain: bool = False) -> QTextDocument:
+        """The row's text, with a description that wraps continuing under
+        the description rather than under the name (a hanging indent),
+        unless the name takes most of the row."""
+        doc = _SuggestionDelegate._doc(
+            _suggestion_markup(sug, text_colour, muted, detail, plain=plain),
+            width)
+        if not detail:
+            return doc
+        hang = QFontMetrics(monospace_font()).horizontalAdvance(
+            sug.label + "    ")
+        if hang * 2 > width:
+            return doc
+        from PySide6.QtGui import QTextBlockFormat
+        cursor = QTextCursor(doc)
+        cursor.select(QTextCursor.SelectionType.Document)
+        fmt = QTextBlockFormat()
+        fmt.setLeftMargin(hang)
+        fmt.setTextIndent(-hang)
+        cursor.mergeBlockFormat(fmt)
+        return doc
+
+    #: The swatch's painted size (its pixmap is 14 px square).
+    _ICON = 14
+    #: Left padding, the gap after the swatch, the text's own inset and
+    #: the right padding: `paint` lays the row out with these, and
+    #: `sizeHint` measures with the same numbers, so the row is exactly as
+    #: tall as the text `paint` draws (a narrower paint width wrapped the
+    #: Failed row onto a line the row had no room for).
+    _PAD_LEFT, _GAP, _INSET, _PAD_RIGHT = 4, 4, 2, 4
+
+    @classmethod
+    def _text_left(cls, index) -> int:
+        """Offset of the text from the row's left edge."""
+        icon = index.data(Qt.ItemDataRole.DecorationRole)
+        return (cls._PAD_LEFT + (cls._ICON + cls._GAP if icon is not None
+                                 else 0) + cls._INSET)
+
+    @classmethod
+    def _text_width(cls, option, index) -> int:
         widget = option.widget
         width = option.rect.width()
         if widget is not None and hasattr(widget, "viewport"):
             width = widget.viewport().width()
-        icon = index.data(Qt.ItemDataRole.DecorationRole)
-        room = 4 + (20 if icon is not None else 0) + 8
-        return max(60, int(width) - room)
+        return max(60, int(width) - cls._text_left(index) - cls._PAD_RIGHT)
 
     def _fitted(self, sug: Suggestion, width: int) -> tuple[str, int]:
         """(detail cut to fit two lines, line count) for *width*."""
@@ -270,24 +309,30 @@ class _SuggestionDelegate(QStyledItemDelegate):
         hit = self._fit_cache.get(key)
         if hit is not None:
             return hit
-        line = QFontMetrics(monospace_font()).lineSpacing()
-        limit = line * _ROW_LINES + 1
-
-        def height(detail: str) -> float:
-            return self._doc(_suggestion_markup(sug, "#000", "#666", detail),
-                             width).size().height()
+        def count(detail: str) -> int:
+            # Laid-out lines, not the document height: with a hanging
+            # indent Qt reports one line too few in `size()`, so a third
+            # line was clipped instead of ending in an ellipsis.
+            doc = self._row_doc(sug, "#000", "#666", detail, width)
+            doc.size()               # lays the document out
+            total = 0
+            block = doc.begin()
+            while block.isValid():
+                total += block.layout().lineCount()
+                block = block.next()
+            return total
 
         detail = sug.detail
-        if detail and height(detail) > limit:
+        if detail and count(detail) > _ROW_LINES:
             lo, hi = 0, len(detail)
             while lo < hi:
                 mid = (lo + hi + 1) // 2
-                if height(detail[:mid].rstrip() + "…") <= limit:
+                if count(detail[:mid].rstrip() + "…") <= _ROW_LINES:
                     lo = mid
                 else:
                     hi = mid - 1
             detail = detail[:lo].rstrip() + "…"
-        lines = max(1, min(_ROW_LINES, round(height(detail) / line)))
+        lines = max(1, min(_ROW_LINES, count(detail)))
         self._fit_cache[key] = (detail, lines)
         if len(self._fit_cache) > 2000:
             self._fit_cache.clear()
@@ -300,7 +345,13 @@ class _SuggestionDelegate(QStyledItemDelegate):
             return
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
+        icon = QIcon(opt.icon)
+        # The style draws only the row background: left with the icon, it
+        # drew the swatch a second time, centred, overlapping ours on a
+        # two-line row.
         opt.text = ""
+        opt.icon = QIcon()
+        opt.features &= ~QStyleOptionViewItem.ViewItemFeature.HasDecoration
         widget = opt.widget
         style = widget.style() if widget is not None else QApplication.style()
         style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt,
@@ -312,22 +363,20 @@ class _SuggestionDelegate(QStyledItemDelegate):
         muted = option.palette.color(
             QPalette.ColorRole.HighlightedText if selected
             else QPalette.ColorRole.PlaceholderText).name()
-        left = option.rect.left() + 4
-        icon = opt.icon
         if not icon.isNull():
-            size = opt.decorationSize
             icon.paint(painter, QRect(
-                left, option.rect.top() + 4, size.width(), size.height()))
-            left += size.width() + 4
-        width = max(10, option.rect.right() - left - 4)
-        detail, _lines = self._fitted(sug, self._text_width(option, index))
-        doc = self._doc(_suggestion_markup(sug, text_colour.name(), muted,
-                                           detail, plain=selected), width)
+                option.rect.left() + self._PAD_LEFT, option.rect.top() + 5,
+                self._ICON, self._ICON))
+        left = option.rect.left() + self._text_left(index)
+        width = self._text_width(option, index)
+        detail, _lines = self._fitted(sug, width)
+        doc = self._row_doc(sug, text_colour.name(), muted, detail, width,
+                            plain=selected)
         painter.save()
         painter.setClipRect(QRect(left, option.rect.top(),
-                                  option.rect.right() - left,
+                                  option.rect.right() - left + 1,
                                   option.rect.height()))
-        painter.translate(left + 2, option.rect.top() + 4)
+        painter.translate(left, option.rect.top() + 4)
         doc.drawContents(painter)
         painter.restore()
 
