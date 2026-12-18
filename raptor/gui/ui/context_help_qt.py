@@ -73,7 +73,11 @@ def ensure_context_help_shortcut(widget: QWidget | None) -> QShortcut | None:
         surface = widget.window()
         if not isinstance(surface, QMainWindow):
             return None
-    existing = surface.findChild(QShortcut, _SHORTCUT_NAME)
+    # Direct children only: a recursive search finds the shortcut of a
+    # hidden child dialog (a dialog parented to the main window) and the
+    # main window then never gets its own, so F1 on the canvas did nothing.
+    existing = surface.findChild(
+        QShortcut, _SHORTCUT_NAME, Qt.FindChildOption.FindDirectChildrenOnly)
     if existing is not None:
         return existing
     shortcut = QShortcut(QKeySequence("F1"), surface)

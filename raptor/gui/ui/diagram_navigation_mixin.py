@@ -4,6 +4,7 @@ Expects on `self`: the scene, `_rbd`, the undo stack and the item tables."""
 from __future__ import annotations
 
 
+import contextlib
 from typing import Any
 
 from PySide6.QtCore import (
@@ -111,6 +112,15 @@ class NavigationMixin(_Base):
         self._set_level(0)
 
     def _set_level(self, parent_id: int):
+        # A running Continue worker competes with the rebuild for the
+        # interpreter: each Qt call hands it over and waits to get it back,
+        # so a level took seconds. Park the worker for the whole change
+        # (the host installs `busy_hold`; absent outside a main window).
+        hold = getattr(self, "busy_hold", None)
+        with (hold() if hold is not None else contextlib.nullcontext()):
+            self._set_level_now(parent_id)
+
+    def _set_level_now(self, parent_id: int):
         if getattr(self, "_history_jump", False):
             self._history_jump_level = parent_id
             return

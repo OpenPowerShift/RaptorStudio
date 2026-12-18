@@ -4,6 +4,7 @@ Expects on `self`: `_step_session`, `_rbd`, `_diagram_dock`, `_statusbar` and th
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+import contextlib
 import threading
 import time
 
@@ -20,9 +21,12 @@ from raptor.core.debug.advance import AdvancePolicy, AdvanceResult, advance
 from raptor.core.debug.context import at_instant_end
 from raptor.core.debug.refs import snapshot_states
 from raptor.core.debug.breakpoints import BreakpointPlan
+from raptor.core.debug.step_gate import (
+    StepGate, begin_fast_handoff, end_fast_handoff)
 from raptor.gui.i18n import tr
 from raptor.gui.ui.breakpoint_labels import hit_label, name_label
-from raptor.gui.ui.window_support import _resume_cyclic_gc, _suppress_cyclic_gc
+from raptor.gui.ui.window_support import (
+    _live_state_signature, _resume_cyclic_gc, _suppress_cyclic_gc)
 
 
 
@@ -961,7 +965,9 @@ class StepMixin(_Base):
         if resumed_run:
             plan.begin_run(session, runtime)
         stop_ev = threading.Event()
+        gate = StepGate()
         state = {
+            "gate": gate,
             "done": False, "error": None, "result": None,
             "t": session.time, "session": session, "stop_ev": stop_ev,
             "discard": False, "discard_message": None,
@@ -1003,6 +1009,14 @@ class StepMixin(_Base):
             if panel is not None:
                 panel.show_stop(warning)
 
+        def on_step(s):
+            # Park here while the GUI repaints or changes level (see
+            # `StepGate`): between steps the session is consistent.
+            gate.checkpoint()
+            self._note_live_status(
+                state, getattr(getattr(s, "cascade", None),
+                               "system_state", None), s.time)
+
         def worker():
             _suppress_cyclic_gc()
             try:
@@ -1014,11 +1028,7 @@ class StepMixin(_Base):
                     policy = AdvancePolicy(
                         plan=plan, runtime=runtime, stop_event=stop_ev,
                         max_entries=remaining, max_time=max_time)
-                    result = advance(
-                        session, policy,
-                        on_step=lambda s: self._note_live_status(
-                            state, getattr(getattr(s, "cascade", None),
-                                           "system_state", None), s.time))
+                    result = advance(session, policy, on_step=on_step)
                     total_entries += result.entries
                     if result.reason != "end" or not cross_runs \
                             or not session.has_next_run:
@@ -1056,14 +1066,18 @@ class StepMixin(_Base):
                     + "\n" + traceback.format_exc(limit=8))
             finally:
                 _resume_cyclic_gc()
+                gate.finish()
+                end_fast_handoff()
                 state["done"] = True
 
         thread = threading.Thread(target=worker, daemon=True,
                                   name="raptor-step-continue")
         self._step_continue_thread = thread
+        begin_fast_handoff()
         try:
             thread.start()
         except Exception as e:
+            end_fast_handoff()
             self._step_continue_thread = None
             self._step_continue_state = None
             self._run_in_progress = False
@@ -1125,6 +1139,43 @@ class StepMixin(_Base):
         self._on_step_continue(max_entries=entries, max_time=target,
                                cross_runs=cross, cross_one=cross)
 
+    def _hold_step_worker(self):
+        """Pause a running Continue at its next step for a block of GUI
+        work (a level change, a repaint); a no-op otherwise."""
+        state = self._step_continue_state
+        gate = state.get("gate") if state is not None else None
+        if gate is None or state.get("done"):
+            return contextlib.nullcontext()
+        return gate.hold()
+
+    #: How often Continue repaints the canvas's live colours (seconds).
+    _CONTINUE_PAINT_INTERVAL = 0.25
+
+    def _paint_continue_live_states(self, state: dict) -> None:
+        """Repaint the canvas from the running session, with the worker
+        parked so the picture is one consistent moment. Throttled, and
+        skipped when nothing painted has changed."""
+        now = time.monotonic()
+        if now - state.get("painted_at", 0.0) < self._CONTINUE_PAINT_INTERVAL:
+            return
+        state["painted_at"] = now
+        session = state.get("session")
+        if session is None:
+            return
+        with self._hold_step_worker():
+            if state.get("done"):
+                return
+            ss = getattr(getattr(session, "cascade", None),
+                         "system_state", None)
+            sig = _live_state_signature(session.blocks, None,
+                                        session.model, ss)
+            if sig == state.get("painted_sig"):
+                return
+            state["painted_sig"] = sig
+            self._diagram_dock.view.update_live_states(
+                session.blocks, model=session.model,
+                phase=getattr(ss, "current_phase", None))
+
     def _step_continue_poll_tick(self):
         """Present a Continue result on the GUI thread, or refresh its clock
         while the worker is still running."""
@@ -1138,6 +1189,8 @@ class StepMixin(_Base):
             # runs, which the start message alone never showed).
             session = state.get("session")
             key = (getattr(session, "run_index", 0), state.get("t"))
+            if session is not None:
+                self._paint_continue_live_states(state)
             if session is not None and key != state.get("clock_key"):
                 state["clock_key"] = key
                 self._show_live_status(state)

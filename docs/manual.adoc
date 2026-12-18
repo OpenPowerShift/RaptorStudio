@@ -1753,7 +1753,10 @@ current trial; pressing Continue again starts the next trial without reseeding
 the rising-edge conditions, so a condition on `run == 2` can fire there.
 **Continue Runs** crosses every remaining trial until a breakpoint fires or
 the last run ends. While it runs, the status bar keeps the run clock (run,
-time and progress) and adds what the debugger is doing. A time limit stops at the first scheduler entry at or past
+time and progress) and adds what the debugger is doing, and the canvas
+repaints the element colours a few times a second. Going Home, up or into
+a hierarchy pauses the simulation for the moment the new level takes to
+draw, so it is as quick as when the run is paused. A time limit stops at the first scheduler entry at or past
 the target, so the report can show a later actual time than the target. Simple
 presets refuse targets that cannot fire, and invalid active rules are reported
 before a Simulate or debug run starts. Step, Next Time, Multi and Run to

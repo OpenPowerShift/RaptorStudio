@@ -1044,6 +1044,8 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         self._diagram_dock = DiagramDock()
         self._diagram_dock.view.status_message_sink = \
             lambda msg, mw=self: mw.statusBar().showMessage(msg, 6000)
+        # A level change parks a running Continue worker (see StepGate).
+        self._diagram_dock.view.busy_hold = self._hold_step_worker
         self._diagram_dock.view.set_undo_stack(self._undo_stack)
         self._refresh_dev_hooks()
         self._diagram_dock.view.block_selected.connect(self._on_canvas_block_selected)
