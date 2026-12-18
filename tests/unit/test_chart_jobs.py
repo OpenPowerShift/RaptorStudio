@@ -99,3 +99,30 @@ def test_a_stale_build_is_discarded(page, qapp):
     _wait(page, qapp)
     # The first request was superseded; the page shows the second chart.
     assert page.chart.spec() is not None
+
+
+def test_chart_jobs_build_with_cyclic_gc_off(qapp):
+    """#652: a collection on a pool thread can free PySide objects the GUI
+    thread owns (it segfaulted building the cost charts of a big batch).
+    The job builds with cyclic GC off and turns it back on afterwards,
+    also when the builder raises."""
+    import gc
+
+    from raptor.gui.ui.chart_jobs import ChartJobs
+    seen: list[bool] = []
+
+    def build():
+        seen.append(gc.isenabled())
+        return None
+
+    def broken():
+        seen.append(gc.isenabled())
+        raise RuntimeError("boom")
+
+    jobs = ChartJobs()
+    assert gc.isenabled()
+    for builder in (build, broken):
+        jobs.request("k", 1, builder)
+        assert jobs.wait()
+    assert seen == [False, False]
+    assert gc.isenabled()
