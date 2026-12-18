@@ -596,7 +596,8 @@ row selection.
 condition references several elements it lists them to choose from). The same
 navigation is available from the *References* links in the expression editor,
 the canvas chips and the right-click Breakpoints submenu.
-|Watch tab |Watch expressions with their value at the paused position. The
+|Watch tab |Watch expressions with their value at the paused position
+(*N/A* until the run first pauses). The
 entry line is the breakpoint editor in one line: suggestions as you type
 (Ctrl+Space), syntax colours and every error underlined; *Edit…* opens it
 full size with *Format* and *Wrap*. Add an

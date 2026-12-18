@@ -3717,6 +3717,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>実行中はブレークポイントを追加できません。</translation>
     </message>
     <message>
+      <source>N/A</source>
+      <translation>該当なし</translation>
+    </message>
+    <message>
+      <source>No value yet: watch values are worked out when the run pauses</source>
+      <translation>まだ値がありません：ウォッチの値は実行が一時停止したときに計算されます</translation>
+    </message>
+    <message>
       <source>Open a hierarchy on the canvas to use Current hierarchy</source>
       <translation>現在の階層を使うにはキャンバスで階層を開いてください</translation>
     </message>

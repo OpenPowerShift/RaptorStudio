@@ -313,7 +313,7 @@ def test_watch_add_evaluates_persists_and_removes(win, qapp):
     panel._add_watch()
     qapp.processEvents()
     assert win._watch_expressions == ["block(4).state"]
-    assert panel._watch_values and panel._watch_values[0][1] != "—"
+    assert panel._watch_values and panel._watch_values[0][1] != "N/A"
     assert panel.watch_tree.topLevelItemCount() == 1
     win._load_breakpoints_from_model()
     assert win._watch_expressions == ["block(4).state"]
