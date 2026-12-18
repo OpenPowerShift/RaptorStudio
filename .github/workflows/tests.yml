@@ -229,7 +229,11 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
-        run: pytest -q -x -p no:cacheprovider -m long --durations=10
+        # -n auto: the runner's cores run the cases side by side. Each
+        # simulation still runs on one core, so no number changes; the
+        # docs number gate alone is about 109 simulations, some 2 minutes
+        # each, and a serial shard came within reach of the 30-minute limit.
+        run: pytest -q -x -n auto -p no:cacheprovider -m long --durations=10
 
   ui-sweeps:
     needs: changed
