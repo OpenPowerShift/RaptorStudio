@@ -33,7 +33,10 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 
 # (model file, metric name in the SUMMARY/scalar report, expected value in
 #  the metric's own units (a fraction for Reliability/Availability, a count
-#  for Units_Produced, dollars for Grand_Total), absolute tolerance,
+#  for Units_Produced, dollars for Grand_Total and the "Cost:<name>" rows
+#  of the ***COST*** tables: Cost:<pool or resource>, Cost:<block> and
+#  Cost:<part>_*, the sum over the blocks named <part>_NN; see
+#  _cost_rows), absolute tolerance,
 #  run-count override or None to use the file's own shipped NumRuns,
 #  source note)
 #
@@ -192,6 +195,23 @@ REGISTRY = [
     ("WindFarm5.rbds", "Mean_Flow", 41590, 30, 200, "ch-capacity Limits: two-week cable repairs (Feeder_A/B repair 336 h, sd 168); 200 runs 1 core 41590.1 against 41869.1: the feeders lose 59 + 279 = 338 kW, about 5.7 times (quoted about six times)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
     ("WindFarm6.rbds", "Mean_Flow", 41662, 30, 200, "ch-capacity Limits: the ring at 25.2 MW with two-week cable repairs; 200 runs 1 core 41662.0, +71.8 kW on WindFarm5 with the same repairs = 220 MWh, $13,200 a year (quoted about $13,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
     ("WindFarm6.rbds", "Mean_Flow", 41962, 30, 200, "ch-capacity Limits: the ring at 43.2 MW with two-week cable repairs; 200 runs 1 core 41962.2, +372.1 kW = 1,141 MWh, $68,500 a year (quoted about $70,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}, "link": {"Feeder_A": {"MaxFlow": 43200}, "Feeder_B": {"MaxFlow": 43200}}}),
+    # ch-cost: WindFarm7 = WindFarm5 with the owner's illustrative price
+    # list (parts per repair, Crane $80,000 a use + $300 an hour, Crews $150
+    # an hour, Cost of lost flow $0.021, every other cost field 0). Same
+    # random numbers as WindFarm5 (Mean_Flow identical). 1 core; amounts are
+    # for the statistics window, 10 years.
+    ("WindFarm7.rbds", "Grand_Total", 20_250_000, 150_000, 200, "ch-cost: grand total, years 10-20; 1000 runs 1 core 20,248,788, SEM 64,493 (quoted about $20,250,000, $2,025,000 a year, SE $6,000; the Summary's Total cost row, SEM quoted about $64,000); the window skips years 0-10, so it is each policy's long-run cost; gate 200 runs 20,326,795", None),
+    ("WindFarm7.rbds", "SystemLostFlowCost", 2_383_000, 100_000, 200, "ch-cost: Lost flow cost = 1295.4 kW x 87,600 h x 0.021; 1000 runs 1 core 2,383,023, SE 18,335 (quoted about $2,380,000, $238,000 a year, SE $2,000, 12 % of the total); gate 200 runs 2,448,283", None),
+    ("WindFarm7.rbds", "Cost:Gearboxes", 6_988_000, 60_000, 200, "ch-cost: the Gearboxes pool, 13.98 new gearboxes in 10 years; 1000 runs 1 core 6,988,000, SE 34,562 (quoted about $6,990,000, $699,000 a year, SE $3,000, 1.40 a year; hand 1.39 x $500,000 = $697,000); gate 200 runs 7,012,500", None),
+    ("WindFarm7.rbds", "Cost:Crane", 4_658_000, 40_000, 200, "ch-cost: the Crane resource, 34.2 jobs (use $2,738,240 + time $1,920,052); 1000 runs 1 core 4,658,292, SE 17,540 (quoted about $4,660,000, $466,000 a year, SE $2,000, 3.4 jobs a year); gate 200 runs 4,645,410", None),
+    ("WindFarm7.rbds", "Cost:Crews", 513_000, 10_000, 200, "ch-cost: the Crews resource; 1000 runs 1 core 512,841, SE 917 (quoted $51,000 a year, SE $100); gate 200 runs 510,081", None),
+    ("WindFarm7.rbds", "Blocks", 5_707_000, 60_000, 200, "ch-cost: parts for repairs (Cost_Summary Blocks); 1000 runs 1 core 5,706,632, SE 19,679 (quoted $5.71M, $571,000 a year, SE $2,000); gate 200 runs 5,710,520", None),
+    ("WindFarm7.rbds", "Cost:Generator_*", 1_890_000, 50_000, 200, "ch-cost Going further: the 12 generators together; 1000 runs 1 core 1,890,600, SE 14,145 (quoted about $1.9 million); gate 200 runs 1,880,250", None),
+    ("WindFarm7.rbds", "Cost:Substation_TX", 214_000, 50_000, 200, "ch-cost Q4: the transformer's repairs in 10 years; 1000 runs 1 core 214,200, SE 11,319 (quoted about $214,000, $21,000 a year); gate 200 runs 252,000", None),
+    ("WindFarm7.rbds", "Grand_Total", 21_070_000, 150_000, 200, "ch-cost: refurbished gearbox (Gearbox_scale 55,000, Spare purchase cost $300,000); 1000 runs 1 core 21,070,347, SEM 59,828 (quoted $2,107,000 a year, SEM about $60,000); difference from the base +821,559; the runs are not paired (lives change, streams fall out of step; correlation about 0), SE by the ch-trials rule sqrt(64,493^2 + 59,828^2) = 87,970, per-run paired SE 88,239 agrees (quoted +$82,000 a year, SE $9,000, about 9 SE; hand +$87,000); gearboxes -619,300 SE 41,242 (-$62,000, SE $4,000), crane +1,086,879 SE 25,703 (+$109,000, SE $3,000), lost +355,896 SE 26,876 (+$36,000, SE $3,000), parts -2,734 SE 28,542; 21.2 gearboxes, 41.4 crane jobs; gate 200 runs 21,043,812 (+717,017, SE 192,098)", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Cost:Gearboxes", 6_369_000, 60_000, 200, "ch-cost: refurbished gearbox pool; 1000 runs 1 core 6,368,700 (quoted $637,000 a year, 2.12 a year); gate 200 runs 6,418,500", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Cost:Crane", 5_745_000, 50_000, 200, "ch-cost: refurbished gearbox, crane; 1000 runs 1 core 5,745,171 (quoted $575,000 a year); gate 200 runs 5,759,350", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Grand_Total", 19_420_000, 150_000, 200, "ch-cost Q5: refurbished at scale 65,000 h, $300,000; 200 runs 1 core 19,423,034 against 20,326,795 (quoted about $19,420,000 and $20,330,000, SEMs 124,116 and 142,708 quoted $124,000 and $143,000; SE of the difference sqrt(143,000^2 + 124,000^2) = 189,000 quoted, about $19,000 a year; about $90,000 a year less; hand -$72,000 a year, break-even scale 60,000 h); 1000 runs 1 core 19,402,473, SEM 56,647, difference -846,315, SE by the rule sqrt(64,493^2 + 56,647^2) = 85,840 (quoted about $85,000 a year less, SE about $9,000); gearboxes -1,593,700, crane +586,688, lost +171,974", {"rate": {"Gearbox_scale": 65000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
     ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
@@ -455,6 +475,7 @@ def _run_summary(path, runs_override=None, overrides=None):
             continue
     _logistics(final, summary)
     _spares_used(final, summary)
+    _cost_rows(final, summary)
     hier = _hierarchy_availability(final)
     if hier is not None:
         summary["Hierarchy_Availability"] = hier
@@ -506,6 +527,41 @@ def _spares_used(final, summary):
             summary[f"AveUsed:{parts[0]}"] = float(parts[3])
         except ValueError:
             continue
+
+
+def _cost_rows(final, summary):
+    """The ***COST*** tables' Total column by row name (ch-cost):
+    "Cost:<pool or resource>" from SparePools and Resources, "Cost:<block>"
+    from Life_cycle_cost, and "Cost:<part>_*", the sum over the blocks whose
+    names start with "<part>_" (for example Cost:Generator_* for the 12
+    generators)."""
+    try:
+        start = final.index("***COST***")
+    except ValueError:
+        return
+    table = None
+    for ln in final[start:]:
+        parts = ln.split()
+        if not parts:
+            continue
+        if parts[0].startswith("***") and parts[0] != "***COST***":
+            break
+        if parts[0] in ("SparePools", "Resources", "Block", "Hierarchy"):
+            # the header of a table; only these three have a Total per row
+            table = {("SparePools", "Initial"): "pool",
+                     ("Resources", "Initial"): "pool",
+                     ("Block", "Purchase"): "block"}.get(tuple(parts[:2]))
+            continue
+        if table is None or parts[0].endswith("_Totals"):
+            continue
+        try:
+            total = float(parts[-1])
+        except ValueError:
+            continue
+        summary[f"Cost:{parts[0]}"] = total
+        if table == "block" and "_" in parts[0]:
+            key = f"Cost:{parts[0].rsplit('_', 1)[0]}_*"
+            summary[key] = summary.get(key, 0.0) + total
 
 
 def _hierarchy_rows(final):

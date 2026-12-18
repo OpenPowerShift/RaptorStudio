@@ -142,11 +142,12 @@ carry a System red cost of $8 000 per down-hour
 
 The review spent about $17 000 a year more on parts and maintenance.
 That $17 000 bought back about $2.07 million a year in avoided
-downtime. <<ch-cost>>'s lesson from the little bakery repeats here at
-industrial scale: the line item you can see on an invoice (spares,
-service contracts) is never the number that decides whether a fix was
-worth it — the downtime bill is, and on a fourteen-station chain, it
-dwarfs everything else once even a couple of stations are left
+downtime. <<ch-cost>>'s lesson applies here from the other side: put a
+price on every line, not only the invoices. At Hillside a turbine-hour of
+lost energy was worth $76, so the parts and the crane caused most of the
+cost. On this line a down-hour costs $8 000, so the downtime cost decides
+whether a fix was worth it, and on a fourteen-station chain it is much
+larger than everything else once even a couple of stations are left
 unmanaged.
 
 [TIP]
