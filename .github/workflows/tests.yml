@@ -229,6 +229,10 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           RAPTOR_TEST_SHARD: ${{ matrix.shard }}/4
+          # A `long` case is one simulation of minutes; side by side on a
+          # shared runner a 20-year wind-farm case passed the default 300 s
+          # watchdog (tests/conftest.py) and its worker was killed.
+          RAPTOR_TEST_TIMEOUT: "900"
         # -n auto: the runner's cores run the cases side by side. Each
         # simulation still runs on one core, so no number changes; the
         # docs number gate alone is about 109 simulations, some 2 minutes
