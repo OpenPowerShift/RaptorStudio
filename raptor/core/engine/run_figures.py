@@ -490,7 +490,7 @@ class BatchTotals:
                           for name in own_fields),
             )
         scalars = self._cost_scalars
-        return CostRunReport(
+        report = CostRunReport(
             blocks=rows(self.cost_blocks, BlockCostRow,
                         ("name", "in_hier", "sparing_col")),
             spare_pools=rows(self.cost_pools, PoolCostRow,
@@ -505,6 +505,13 @@ class BatchTotals:
             grand_total=self.grand_total.mean,
             red_cost_configured=self.red_cost_configured,
         )
+        # The hierarchy rows above carry only each hierarchy's own mean
+        # costs; fill the printed columns (own costs plus the nested
+        # hierarchies') as `_avg_cost_report` does, so a reader of this
+        # report (the Final Results Cost page) does not see 0 everywhere.
+        from raptor.core.engine.reports import _fr_hier_costs
+        report.hiers = _fr_hier_costs([report])
+        return report
 
 
 class RunBatch(Sequence[RunReportData]):

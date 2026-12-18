@@ -16,6 +16,12 @@ CarWash1 (Availability and Dependability read together), Laundromat1
 moved to Turbine1).
 
 Usage (from repo root): .venv/bin/python new_docs/tools/check_numbers.py
+
+Only one chapter, or a model, and simulations side by side:
+
+    .venv/bin/python new_docs/tools/check_numbers.py --chapter ch-capacity
+    .venv/bin/python new_docs/tools/check_numbers.py --model WindFarm5 -j 4
+    .venv/bin/python new_docs/tools/check_numbers.py --list
 """
 import os
 import sys
@@ -621,17 +627,123 @@ def check_one(entry):
     return None
 
 
-def main():
-    failures = [msg for msg in (check_one(entry) for entry in REGISTRY) if msg]
+CHAPTER_ID = r"\bch-[a-z][\w-]*[a-z0-9]"
+
+
+def chapters_of(entry) -> set:
+    """The chapter anchors (`ch-capacity`, ...) a row's note names; a row
+    that names none is the README's (``{"README"}``)."""
+    import re
+    found = set(re.findall(CHAPTER_ID, entry[5]))
+    return found or {"README"}
+
+
+def select(chapters=None, models=None):
+    """`groups()`, each cut to the rows of the given chapters (anchor ids,
+    or "README") and model files; groups left empty are dropped, so a
+    simulation runs only if one of its rows is wanted."""
+    want_ch = set(chapters or ())
+    want_m = {m if m.endswith((".rbds", ".rbd")) else m + ".rbds"
+              for m in (models or ())}
+    out = []
+    for label, rows in groups():
+        kept = [e for e in rows
+                if (not want_ch or chapters_of(e) & want_ch)
+                and (not want_m or e[0] in want_m)]
+        if kept:
+            out.append((label, kept))
+    return out
+
+
+def check_group(rows):
+    """Check rows that share one simulation: `(failures, seconds)`."""
+    import time
+    start = time.monotonic()
+    failures = [msg for msg in map(check_one, rows) if msg]
+    return failures, time.monotonic() - start
+
+
+def _parse(argv):
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Re-run the book's tutorial models and fail if a quoted "
+                    "number has drifted.")
+    parser.add_argument(
+        "--chapter", action="append", metavar="ID",
+        help="only the rows a chapter quotes, by anchor id (ch-capacity) or "
+             "README; repeat for several")
+    parser.add_argument(
+        "--model", action="append", metavar="FILE",
+        help="only the rows of a model file (WindFarm5 or WindFarm5.rbds); "
+             "repeat for several")
+    parser.add_argument(
+        "-j", "--jobs", type=int, default=1,
+        help="simulations run side by side, one process each (default 1). "
+             "Each simulation still uses one core, so the numbers do not "
+             "change")
+    parser.add_argument(
+        "--list", action="store_true",
+        help="list the chapters and how many rows and simulations each has")
+    return parser.parse_args(argv)
+
+
+def _list() -> int:
+    rows: dict = {}
+    sims: dict = {}
+    for _label, group in groups():
+        seen = set()
+        for entry in group:
+            for ch in chapters_of(entry):
+                rows[ch] = rows.get(ch, 0) + 1
+                seen.add(ch)
+        for ch in seen:
+            sims[ch] = sims.get(ch, 0) + 1
+    for ch in sorted(rows):
+        print(f"{ch:24} {rows[ch]:4} rows {sims[ch]:4} simulations")
+    return 0
+
+
+def main(argv=None):
+    args = _parse(sys.argv[1:] if argv is None else argv)
+    if args.list:
+        return _list()
+    chosen = select(args.chapter, args.model)
+    if not chosen:
+        print("check_numbers.py: no registry rows match "
+              f"{args.chapter or ''} {args.model or ''}".rstrip())
+        return 2
+    total = sum(len(rows) for _label, rows in chosen)
+    failures: list = []
+    if args.jobs > 1 and len(chosen) > 1:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        # spawn, not fork: a forked child would share the parent's engine
+        # and Qt state
+        context = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(min(args.jobs, len(chosen)),
+                                 mp_context=context) as pool:
+            jobs = {pool.submit(check_group, rows): label
+                    for label, rows in chosen}
+            for job in as_completed(jobs):
+                found, seconds = job.result()
+                failures += found
+                print(f"  {'FAIL' if found else 'ok  '} {seconds:6.1f} s  "
+                      f"{jobs[job]}", flush=True)
+    else:
+        for label, rows in chosen:
+            found, seconds = check_group(rows)
+            failures += found
+            print(f"  {'FAIL' if found else 'ok  '} {seconds:6.1f} s  {label}",
+                  flush=True)
 
     if failures:
-        print(f"check_numbers.py: {len(failures)} of {len(REGISTRY)} drifted:\n")
+        print(f"check_numbers.py: {len(failures)} of {total} drifted:\n")
         for line in failures:
             print(" -", line)
         return 1
 
-    print(f"check_numbers.py: OK -- {len(REGISTRY)} model(s) matched their "
-          f"quoted numbers within tolerance.")
+    print(f"check_numbers.py: OK -- {total} quoted number(s) from "
+          f"{len(chosen)} simulation(s) matched within tolerance.")
     return 0
 
 

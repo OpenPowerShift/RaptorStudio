@@ -303,8 +303,10 @@ demand failures → phasing → automation → model management.
 - Models come only from `new_docs/tools/gen_models.py` and
   `gen_advanced_models.py`. Add one generator function per model step
   (for example `Gauge1` … `Gauge7`, `WindFarm1` … `WindFarm9`).
-- Every quoted number is registered in `check_numbers.py`. Update the
-  README verified-numbers table.
+- Every quoted number is registered in `check_numbers.py`, its note
+  naming the chapter id (`ch-cost: ...`). Update the README
+  verified-numbers table. Check a chapter's own rows with
+  `check_numbers.py --chapter <id> -j 3`; CI runs the full registry.
 - Rename chapter files only when the topic changes. Update
   `book.adoc`, `CHAPTER_MODULES` in `docs-site/tools/build_content.py`,
   `help_viewer.py` F1 anchors and MCP `read_doc` indexes together.
