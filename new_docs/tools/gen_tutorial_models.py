@@ -585,6 +585,86 @@ def windfarm4() -> dict:
     return spec
 
 
+# ------------------------------------------------------- WindFarm5, WindFarm6
+# ch-capacity: energy, not only up or down. WindFarm5 is WindFarm4 after
+# the reader's edits: capacity analysis on, with flow in kW.
+#
+# * Flow generated 43,200 kW at Start: the farm's full output (12 x 3.6 MW)
+#   offered every hour, as if the wind always blew at rated speed. The
+#   wind is put back with the capacity factor, 0.35 (ch-transients):
+#   lost MWh = lost kW x hours x 0.35 / 1,000, at $60 a MWh.
+# * The 12 links into the farm node carry at most 3,600 kW each (Max Flow;
+#   the node's *Unrestricted flow* is off). Nominal Flow stays at its
+#   default (MaxFlow/12): with 12 equal links it does not change the flow.
+# * The farm node is now Farm_Export, k = 1: the farm exports while any
+#   turbine can. With k = 9 a red farm delivers nothing, so the energy
+#   would count half a farm as lost in every feeder fault.
+# * Run as WindFarm4 (20 years, Statistics from 10, 1,000 trials, Weak
+#   Link on, event log for run 1).
+#
+# Hand check, energy-based availability = turbines x feeder x grid x
+# transformer = 0.9762 x (1 - 48/35,048) x (1 - 4/4,404) x
+# (1 - 1,000/261,000) = 0.970.
+#
+# WindFarm6 is the cable contractor's ring proposal: a tie cable joins the
+# far ends of the two strings, so the turbines of a failed feeder export
+# through the other feeder. Nodes Cable_A and Cable_B sit after the
+# feeders; each takes the feeder's link with Nominal Flow 21,600 kW (its
+# six turbines) and Max Flow 25,200 kW (the cable's rating, about 440 A at
+# 33 kV: room for one more turbine). Each cable node feeds its own string
+# first (its first link) and, through the tie, the other string second.
+# The tie and its switches never fail and switch at once (no block), so
+# every other block keeps its random numbers and the comparison with
+# WindFarm5 is paired.
+FARM_FLOW = 43200         # kW, 12 turbines x 3,600 kW
+TURBINE_FLOW = 3600       # kW
+FEEDER_NOMINAL = 21600    # kW, six turbines
+FEEDER_RATING = 25200     # kW, the cable's rating
+
+
+def windfarm5() -> dict:
+    spec = windfarm4()
+    spec["name"] = "WindFarm5"
+    spec["system"]["flow_generated"] = FARM_FLOW
+    spec["experiment"]["analyses"] = ["weak", "capacity"]
+    for node in spec["nodes"]:
+        if node["name"] == "Farm_9_of_12":
+            node.update(name="Farm_Export", k=1, full_flow=0)
+    for link in spec["links"]:
+        for end in ("from", "to"):
+            if link[end] == "Farm_9_of_12":
+                link[end] = "Farm_Export"
+        if link["to"] == "Farm_Export":
+            link["max_flow"] = TURBINE_FLOW
+    return spec
+
+
+def windfarm6() -> dict:
+    spec = windfarm5()
+    spec["name"] = "WindFarm6"
+    spec["nodes"] += [
+        {"id": 7, "name": "Cable_A", "type": "regular", "full_flow": 0},
+        {"id": 8, "name": "Cable_B", "type": "regular", "full_flow": 0},
+    ]
+    links = []
+    for link in spec["links"]:
+        side = {("Feeder_A", "Turbines_A"): ("A", "B"),
+                ("Feeder_B", "Turbines_B"): ("B", "A")}.get(
+                    (link["from"], link["to"]))
+        if side is None:
+            links.append(link)
+            continue
+        own, other = side
+        links += [
+            {"from": f"Feeder_{own}", "to": f"Cable_{own}",
+             "nom_flow": FEEDER_NOMINAL, "max_flow": FEEDER_RATING},
+            {"from": f"Cable_{own}", "to": f"Turbines_{own}"},
+            {"from": f"Cable_{own}", "to": f"Turbines_{other}"},
+        ]
+    spec["links"] = links
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -798,6 +878,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "Turbine1": turbine1, "WindFarm1": windfarm1,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
+          "WindFarm5": windfarm5, "WindFarm6": windfarm6,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:

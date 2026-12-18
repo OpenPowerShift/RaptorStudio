@@ -255,10 +255,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 22. ch-capacity: three pumps into the manifold.
-load("Water1")
-shot("water-loaded")
-
 # 23-24. ch-capstone (data centre): home level, then inside Power_sub.
 load("DC1")
 shot("dc-loaded")
@@ -946,6 +942,92 @@ _rates.grab().save(os.path.join(IMG, "windfarm4-rates.png"), "PNG")
 print("shot windfarm4-rates")
 _rates.close()
 w._give_canvas_room(force=True)
+
+# 61-64. ch-capacity: WindFarm5 (WindFarm4 with capacity analysis on, flow
+# in kW, the farm node Farm_Export with k = 1). Farm_Export's Capacity tab
+# (Unrestricted flow off; the 12 incoming links with Max Flow 3600),
+# cropped to the Inspector; the 1,000-trial run (one core, about 11 min)
+# and the Final Results Capacity tab; the Charts tab's Lost capacity by
+# hierarchy and cause, as the run leaves it (every trial's drivers, worked
+# out during the batch; asking for the drivers again would replay the one
+# event log the model keeps, trial 1). WindFarm6 (the ring) as a diagram,
+# by `raptor render`.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm5")
+v = w._diagram_dock.view
+_fe = next(nid for nid in v.nodes if v.nodes[nid].node_name == "Farm_Export")
+v.scene().clearSelection()
+v._node_items[_fe].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Capacity" in _tabs.tabText(i)))
+# Tall and wide enough for the 12-row table without a scroll bar; the
+# window and the Results dock give the room back afterwards.
+_insp_width = w._inspector_dock.width()
+w._results_dock.hide()
+w.resize(1600, 1400)
+w.resizeDocks([w._inspector_dock], [520], _Qt.Orientation.Horizontal)
+_settle(0.8)
+# The Inspector from its header down to the "Flow generated" note.
+from PySide6.QtWidgets import QLabel  # noqa: E402
+_note = next(lbl for lbl in w._inspector._tabs.currentWidget().findChildren(QLabel)
+             if lbl.text().startswith("Flow generated"))
+_full = w.grab()
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+_bottom = _note.mapTo(w, QPoint(0, _note.height())).y() + 10
+_full.copy(_left, _top, w._inspector.width(), _bottom - _top).save(
+    os.path.join(IMG, "windfarm5-farm-capacity.png"), "PNG")
+print("shot windfarm5-farm-capacity")
+w.resize(1600, 1000)
+w.resizeDocks([w._inspector_dock], [_insp_width], _Qt.Orientation.Horizontal)
+w._results_dock.show()
+v.scene().clearSelection()
+w._give_canvas_room(force=True)
+trials(1000)
+run(timeout=1800)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Final Results"))
+w._results_dock.raise_()
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Capacity"))
+w.resizeDocks([w._results_dock], [420], _Qt.Orientation.Vertical)
+_settle(0.5)
+shot("windfarm5-capacity")
+from PySide6.QtWidgets import QTreeWidget  # noqa: E402
+from raptor.gui.ui.charts_page import ChartsPage  # noqa: E402
+_cp = w._results.findChildren(ChartsPage)[0]
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+_nav = _cp.findChildren(QTreeWidget)[0]
+
+
+def _chart_item(title):
+    stack = [_nav.topLevelItem(j) for j in range(_nav.topLevelItemCount())]
+    while stack:
+        item = stack.pop()
+        if item.text(0) == title:
+            return item
+        stack += [item.child(j) for j in range(item.childCount())]
+    raise KeyError(title)
+
+
+_nav.setCurrentItem(_chart_item("Lost capacity by hierarchy and cause"))
+_settle(4)
+shot("windfarm5-sankey")
+w._give_canvas_room(force=True)
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "WindFarm6.rbds"),
+                "-o", os.path.join(IMG, "windfarm6-diagram.png")], check=True)
+print("shot windfarm6-diagram")
 
 if CHECK:
     stale = []
