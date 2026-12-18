@@ -534,7 +534,7 @@ The new links get *Connect*'s defaults, as the note in the previous section desc
 
 === Drag an unconnected element onto a link or a block
 
-A block, event or hierarchy that is on the canvas but has no links (placed
+A block, node, event or hierarchy that is on the canvas but has no links (placed
 with a plain click, pasted, or left over after its links were deleted) can
 be wired in by dragging it with the *Select* tool. While you drag, the same
 halo as for the Add tools shows what a drop will do:
@@ -544,13 +544,15 @@ halo as for the Add tools shows what a drop will do:
   along if it needs room.
 * **Drop it on a block or an event** to put it in parallel with that
   element, exactly as in *Add an element in parallel*: split and join nodes
-  are reused or added, and the group is laid out again.
+  are reused or added, and the group is laid out again. A node is a
+  junction, not a branch, so a node goes only on a link: dropped on an
+  element it only moves.
 * **Drop it anywhere else** and it only moves. On a red halo it also only
   moves, and the status bar says why the target was refused.
 
 The dragged element itself is wired in, with its name and data. The move
 and the new links are one undo step. Only a single element with no link in
-or out is wired in this way: a connected element, a node, or a selection of
+or out is wired in this way: a connected element or a selection of
 several elements moves as before, and a block or event dropped on a
 hierarchy still moves into it.
 
