@@ -16,6 +16,12 @@ CarWash1 (Availability and Dependability read together), Laundromat1
 moved to Turbine1).
 
 Usage (from repo root): .venv/bin/python new_docs/tools/check_numbers.py
+
+Only one chapter, or a model, and simulations side by side:
+
+    .venv/bin/python new_docs/tools/check_numbers.py --chapter ch-capacity
+    .venv/bin/python new_docs/tools/check_numbers.py --model WindFarm5 -j 4
+    .venv/bin/python new_docs/tools/check_numbers.py --list
 """
 import os
 import sys
@@ -27,7 +33,10 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 
 # (model file, metric name in the SUMMARY/scalar report, expected value in
 #  the metric's own units (a fraction for Reliability/Availability, a count
-#  for Units_Produced, dollars for Grand_Total), absolute tolerance,
+#  for Units_Produced, dollars for Grand_Total and the "Cost:<name>" rows
+#  of the ***COST*** tables: Cost:<pool or resource>, Cost:<block> and
+#  Cost:<part>_*, the sum over the blocks named <part>_NN; see
+#  _cost_rows), absolute tolerance,
 #  run-count override or None to use the file's own shipped NumRuns,
 #  source note)
 #
@@ -165,6 +174,44 @@ REGISTRY = [
     ("WindFarm4.rbds", "Availability", 0.9923, 0.002, 200, "ch-big-models: Converter_07 missed, farm card; 1000 runs 1 core 0.99229 (quoted 0.9923, one SEM above 0.9921: noise); gate 200 runs 0.99270", {"block": {"Converter_07": {"FParam1": 8800}}}),
     ("WindFarm4.rbds", "Hierarchy_AoStdDev", 0.026, 0.003, 200, "ch-big-models: one turbine-year's spread, a run of years 10 to 11 (run 96,360 h, Statistics from 87,600 h); 1000 runs 1 core mean AoStdDev 0.0263 (T01-T12 0.023 to 0.030; quoted about 0.026, about +-230 h), median turbine-year 0.986, mean 0.9758; 12-turbine year sd 0.0085, 1 in 10 below 0.966 (per-run script, not gated); ten-year 12-turbine mean sd 0.0021, 1 in 10 below 0.974 (70,000 h: sd 0.0024, 1 in 10 below 0.9714)", {"length": 96360, "stats_start": 87600}),
     ("WindFarm4.rbds", "Hierarchy_Availability", 0.9783, 0.001, 200, "ch-big-models Q5: pitch systems 6,600 h (Find and Replace on the 12 Pitch rows); 200 runs 1 core 0.97825 against 0.97623 (quoted about 0.9783, 18 h; hand 16 h)", {"block": {"Pitch_01": {"FParam1": 6600}, "Pitch_02": {"FParam1": 6600}, "Pitch_03": {"FParam1": 6600}, "Pitch_04": {"FParam1": 6600}, "Pitch_05": {"FParam1": 6600}, "Pitch_06": {"FParam1": 6600}, "Pitch_07": {"FParam1": 6600}, "Pitch_08": {"FParam1": 6600}, "Pitch_09": {"FParam1": 6600}, "Pitch_10": {"FParam1": 6600}, "Pitch_11": {"FParam1": 6600}, "Pitch_12": {"FParam1": 6600}}}),
+    # ch-capacity: WindFarm5 = WindFarm4 with flow 43,200 kW (12 x 3,600),
+    # Farm_9_of_12 renamed Farm_Export, k 1, each turbine link max 3,600.
+    # WindFarm6 = WindFarm5 with the ring (nodes Cable_A/B, 21,600/25,200;
+    # no new blocks, so the runs pair with WindFarm5 exactly). 1 core.
+    # Lost MWh a year = lost kW x 8,760 x 0.35 / 1,000; $60/MWh. The report
+    # has no CWA or Lost_Flow row: both are gated as Mean_Flow (x 43,200).
+    ("WindFarm5.rbds", "Mean_Flow", 41904, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): energy-based availability; 1000 runs 1 core 0.970014, SE 0.00023 (quoted about 0.970, 97.0 %; hand 0.970); 676 of 1000 runs >= 0.97, 10th percentile 0.960, 295 of the 324 runs below 0.97 have a Substation_TX outage, the 300 runs with one average 0.9608 and the other 700 0.9739 (per-run script, not gated); gate 200 runs 0.96919", None),
+    ("WindFarm5.rbds", "Availability", 0.995, 0.002, 200, "ch-capacity: the card with k = 1; 1000 runs 1 core 0.994975, SEM 0.00023 (quoted about 0.995, 99.5 %); gate 200 runs 0.99413", None),
+    ("WindFarm5.rbds", "Mean_Flow", 41900, 60, 200, "ch-capacity: 1000 runs 1 core 41904.6 kW, SEM 10.0 (quoted about 41,900, SEM about 10; lost flow = 43,200 − mean flow = 1295.4, quoted about 1,300 kW = 3,970 MWh, $238,000 a year, 263 whole-farm hours); gate 200 runs 41869.1", None),
+    ("WindFarm5.rbds", "Green_Percent", 74.5, 0.5, 200, "ch-capacity: 1000 runs 1 core 74.46, SEM 0.06 (quoted about 74 %); gate 200 runs 74.41", None),
+    ("WindFarm5.rbds", "Yellow_Percent", 25.0, 0.5, 200, "ch-capacity: 1000 runs 1 core 25.04, SEM 0.06 (quoted about 25 %); gate 200 runs 25.01", None),
+    ("WindFarm5.rbds", "Red_Percent", 0.50, 0.15, 200, "ch-capacity: 1000 runs 1 core 0.502, SEM 0.023 (quoted about 0.5 %, 44 h a year); gate 200 runs 0.587", None),
+    ("WindFarm5.rbds", "Mean_Flow", 41809, 22, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row) Q5 and Limits: k = 9 (a Red farm delivers nothing); 200 runs 1 core 0.967771 against 0.969193 (quoted 0.9678 against 0.9692); 1000 runs 0.968578 against 0.970014, paired -0.001436 SE 0.000022; lost flow +62.0 kW SE 1.0 (quoted about 62 kW, $11,000 a year)", {'node': {'Farm_Export': {'k': 9}}}),
+    ("WindFarm5.rbds", "Availability", 0.991, 0.002, 200, "ch-capacity Q5: k = 9, the card; 200 runs 1 core 0.99128 (quoted about 0.991); 1000 runs 0.992094, the WindFarm4 value", {'node': {'Farm_Export': {'k': 9}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41916, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): the ring, cables 25.2 MW; 1000 runs 1 core 0.970272 (quoted 0.9703); paired with WindFarm5: lost flow -11.17 kW, SE 0.18 (34 MWh, $2,100 a year); availability identical; gate 200 runs 0.969447", None),
+    ("WindFarm6.rbds", "Mean_Flow", 41961, 86, 200, "ch-capacity (capacity-weighted availability = Mean_Flow / 43,200; the report has no CWA row): the ring, cables 43.2 MW (Cable_A/B in-link MaxFlow 43200); 1000 runs 1 core 0.971335 (quoted 0.9713); paired with WindFarm5: lost flow -57.09 kW, SE 0.89 (175 MWh, $10,500 a year; hand 59 kW); gate 200 runs 0.970495", {'link': {'Feeder_A': {'MaxFlow': 43200}, 'Feeder_B': {'MaxFlow': 43200}}}),
+    ("WindFarm6.rbds", "Availability", 0.995, 0.002, 200, "ch-capacity: the contractor's measure, the ring with k = 9 (the tie gives every turbine a path, so a feeder fault is no longer Red); 1000 runs 1 core 0.994801 against WindFarm4's 0.992094 (quoted 0.992 to 0.995); CWA 0.970157; gate 200 runs 0.99394", {"node": {"Farm_Export": {"k": 9}}}),
+    ("WindFarm5.rbds", "Mean_Flow", 42111, 30, 200, "ch-capacity: the first ten years (run 87,600 h, Statistics from 0); 1000 runs 1 core CWA 0.974718, SE 0.00021 (quoted about 0.975), 779 of 1000 runs >= 0.97 (quoted 78 %, per-run script); gate 200 runs mean flow 42110.8 = CWA 0.97479", {"length": 87600, "stats_start": 0}),
+    ("WindFarm5.rbds", "Mean_Flow", 41590, 30, 200, "ch-capacity Limits: two-week cable repairs (Feeder_A/B repair 336 h, sd 168); 200 runs 1 core 41590.1 against 41869.1: the feeders lose 59 + 279 = 338 kW, about 5.7 times (quoted about six times)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41662, 30, 200, "ch-capacity Limits: the ring at 25.2 MW with two-week cable repairs; 200 runs 1 core 41662.0, +71.8 kW on WindFarm5 with the same repairs = 220 MWh, $13,200 a year (quoted about $13,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}}),
+    ("WindFarm6.rbds", "Mean_Flow", 41962, 30, 200, "ch-capacity Limits: the ring at 43.2 MW with two-week cable repairs; 200 runs 1 core 41962.2, +372.1 kW = 1,141 MWh, $68,500 a year (quoted about $70,000)", {"block": {"Feeder_A": {"RParam1": 336, "RParam2": 168}, "Feeder_B": {"RParam1": 336, "RParam2": 168}}, "link": {"Feeder_A": {"MaxFlow": 43200}, "Feeder_B": {"MaxFlow": 43200}}}),
+    # ch-cost: WindFarm7 = WindFarm5 with the owner's illustrative price
+    # list (parts per repair, Crane $80,000 a use + $300 an hour, Crews $150
+    # an hour, Cost of lost flow $0.021, every other cost field 0). Same
+    # random numbers as WindFarm5 (Mean_Flow identical). 1 core; amounts are
+    # for the statistics window, 10 years.
+    ("WindFarm7.rbds", "Grand_Total", 20_250_000, 150_000, 200, "ch-cost: grand total, years 10-20; 1000 runs 1 core 20,248,788, SEM 64,493 (quoted about $20,250,000, $2,025,000 a year, SE $6,000; the Summary's Total cost row, SEM quoted about $64,000); the window skips years 0-10, so it is each policy's long-run cost; gate 200 runs 20,326,795", None),
+    ("WindFarm7.rbds", "SystemLostFlowCost", 2_383_000, 100_000, 200, "ch-cost: Lost flow cost = 1295.4 kW x 87,600 h x 0.021; 1000 runs 1 core 2,383,023, SE 18,335 (quoted about $2,380,000, $238,000 a year, SE $2,000, 12 % of the total); gate 200 runs 2,448,283", None),
+    ("WindFarm7.rbds", "Cost:Gearboxes", 6_988_000, 60_000, 200, "ch-cost: the Gearboxes pool, 13.98 new gearboxes in 10 years; 1000 runs 1 core 6,988,000, SE 34,562 (quoted about $6,990,000, $699,000 a year, SE $3,000, 1.40 a year; hand 1.39 x $500,000 = $697,000); gate 200 runs 7,012,500", None),
+    ("WindFarm7.rbds", "Cost:Crane", 4_658_000, 40_000, 200, "ch-cost: the Crane resource, 34.2 jobs (use $2,738,240 + time $1,920,052); 1000 runs 1 core 4,658,292, SE 17,540 (quoted about $4,660,000, $466,000 a year, SE $2,000, 3.4 jobs a year); gate 200 runs 4,645,410", None),
+    ("WindFarm7.rbds", "Cost:Crews", 513_000, 10_000, 200, "ch-cost: the Crews resource; 1000 runs 1 core 512,841, SE 917 (quoted $51,000 a year, SE $100); gate 200 runs 510,081", None),
+    ("WindFarm7.rbds", "Blocks", 5_707_000, 60_000, 200, "ch-cost: parts for repairs (Cost_Summary Blocks); 1000 runs 1 core 5,706,632, SE 19,679 (quoted $5.71M, $571,000 a year, SE $2,000); gate 200 runs 5,710,520", None),
+    ("WindFarm7.rbds", "Cost:Generator_*", 1_890_000, 50_000, 200, "ch-cost Going further: the 12 generators together; 1000 runs 1 core 1,890,600, SE 14,145 (quoted about $1.9 million); gate 200 runs 1,880,250", None),
+    ("WindFarm7.rbds", "Cost:Substation_TX", 214_000, 50_000, 200, "ch-cost Q4: the transformer's repairs in 10 years; 1000 runs 1 core 214,200, SE 11,319 (quoted about $214,000, $21,000 a year); gate 200 runs 252,000", None),
+    ("WindFarm7.rbds", "Grand_Total", 21_070_000, 150_000, 200, "ch-cost: refurbished gearbox (Gearbox_scale 55,000, Spare purchase cost $300,000); 1000 runs 1 core 21,070,347, SEM 59,828 (quoted $2,107,000 a year, SEM about $60,000); difference from the base +821,559; the runs are not paired (lives change, streams fall out of step; correlation about 0), SE by the ch-trials rule sqrt(64,493^2 + 59,828^2) = 87,970, per-run paired SE 88,239 agrees (quoted +$82,000 a year, SE $9,000, about 9 SE; hand +$87,000); gearboxes -619,300 SE 41,242 (-$62,000, SE $4,000), crane +1,086,879 SE 25,703 (+$109,000, SE $3,000), lost +355,896 SE 26,876 (+$36,000, SE $3,000), parts -2,734 SE 28,542; 21.2 gearboxes, 41.4 crane jobs; gate 200 runs 21,043,812 (+717,017, SE 192,098)", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Cost:Gearboxes", 6_369_000, 60_000, 200, "ch-cost: refurbished gearbox pool; 1000 runs 1 core 6,368,700 (quoted $637,000 a year, 2.12 a year); gate 200 runs 6,418,500", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Cost:Crane", 5_745_000, 50_000, 200, "ch-cost: refurbished gearbox, crane; 1000 runs 1 core 5,745,171 (quoted $575,000 a year); gate 200 runs 5,759,350", {"rate": {"Gearbox_scale": 55000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
+    ("WindFarm7.rbds", "Grand_Total", 19_420_000, 150_000, 200, "ch-cost Q5: refurbished at scale 65,000 h, $300,000; 200 runs 1 core 19,423,034 against 20,326,795 (quoted about $19,420,000 and $20,330,000, SEMs 124,116 and 142,708 quoted $124,000 and $143,000; SE of the difference sqrt(143,000^2 + 124,000^2) = 189,000 quoted, about $19,000 a year; about $90,000 a year less; hand -$72,000 a year, break-even scale 60,000 h); 1000 runs 1 core 19,402,473, SEM 56,647, difference -846,315, SE by the rule sqrt(64,493^2 + 56,647^2) = 85,840 (quoted about $85,000 a year less, SE about $9,000); gearboxes -1,593,700, crane +586,688, lost +171,974", {"rate": {"Gearbox_scale": 65000}, "pool": {"Gearboxes": {"SpCost": "300000.00"}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
     ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
@@ -244,9 +291,9 @@ REGISTRY = [
     # Reliability is per-run 0/1: at 200 trials the mean moves in 0.005
     # steps, and the 0.01 tolerance covers the prose's "about 0.94".
     # Ships at 200 runs (the previous 20-run default read ~0.90).
-    ("Water1.rbds", "Reliability", 0.94, 0.01, None, "ch11/README: reliability @8760h (ships at 200 runs)"),
-    ("Water1.rbds", "Availability", 0.9999, 0.0005, None, "ch11/README: availability @8760h (ships at 200 runs)"),
-    ("Water1.rbds", "Units_Produced", 1_514_000, 2_000, None, "ch11/README: units produced @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Reliability", 0.94, 0.01, None, "README (fixture): reliability @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Availability", 0.9999, 0.0005, None, "README (fixture): availability @8760h (ships at 200 runs)"),
+    ("Water1.rbds", "Units_Produced", 1_514_000, 2_000, None, "README (fixture): units produced @8760h (ships at 200 runs)"),
     ("Water2.rbds", "Grand_Total", 2_900_000, 100_000, None, "README: grand total cost @8760h (ships at 200 runs)"),
     ("DC1.rbds", "Availability", 0.99948, 0.002, 10, "README: 99.948% down/yr (200 runs)"),
     ("DC2.rbds", "Availability", 0.99984, 0.002, 10, "README: 99.984% down/yr (200 runs)"),
@@ -338,7 +385,47 @@ def _apply_element_overrides(f, overrides):
         links[0].update({key: str(value) for key, value in columns.items()})
 
 
+#: Summaries already simulated in this process, by `_key`: many rows read
+#: different metrics from the same run (WindFarm5 alone has six), and one
+#: 20-year, 200-trial farm run costs about two minutes.
+_SUMMARIES: dict = {}
+
+
+def _key(path, runs_override=None, overrides=None):
+    import json
+    return (os.path.abspath(path), runs_override,
+            json.dumps(overrides, sort_keys=True) if overrides else None)
+
+
 def run_summary(path, runs_override=None, overrides=None):
+    """`_run_summary`, simulated once per model, trial count and overrides
+    in a process (a copy, so a caller cannot change the cached one)."""
+    key = _key(path, runs_override, overrides)
+    if key not in _SUMMARIES:
+        _SUMMARIES[key] = _run_summary(path, runs_override, overrides)
+    return dict(_SUMMARIES[key])
+
+
+def groups():
+    """The REGISTRY rows that share one simulation, in registry order:
+    `[(id, [entry, ...]), ...]`. The docs gate runs one test per group, so
+    a shard simulates each model setting once."""
+    out: dict = {}
+    for entry in REGISTRY:
+        fname, _metric, _exp, _tol, runs, _note, *rest = entry
+        key = _key(os.path.join(MODELS, fname), runs, rest[0] if rest else None)
+        out.setdefault(key, []).append(entry)
+    ids: dict = {}
+    result = []
+    for rows in out.values():
+        name = rows[0][0]
+        ids[name] = ids.get(name, 0) + 1
+        label = name if ids[name] == 1 else f"{name}#{ids[name]}"
+        result.append((label + ":" + ",".join(e[1] for e in rows), rows))
+    return result
+
+
+def _run_summary(path, runs_override=None, overrides=None):
     """Load and run a model (native .rbds or legacy .rbd), return
     {metric_name: mean_float} parsed from the Final_Results_Report's
     ***SUMMARY*** table plus the report's scalar rows (`Grand_Total`,
@@ -388,6 +475,7 @@ def run_summary(path, runs_override=None, overrides=None):
             continue
     _logistics(final, summary)
     _spares_used(final, summary)
+    _cost_rows(final, summary)
     hier = _hierarchy_availability(final)
     if hier is not None:
         summary["Hierarchy_Availability"] = hier
@@ -439,6 +527,41 @@ def _spares_used(final, summary):
             summary[f"AveUsed:{parts[0]}"] = float(parts[3])
         except ValueError:
             continue
+
+
+def _cost_rows(final, summary):
+    """The ***COST*** tables' Total column by row name (ch-cost):
+    "Cost:<pool or resource>" from SparePools and Resources, "Cost:<block>"
+    from Life_cycle_cost, and "Cost:<part>_*", the sum over the blocks whose
+    names start with "<part>_" (for example Cost:Generator_* for the 12
+    generators)."""
+    try:
+        start = final.index("***COST***")
+    except ValueError:
+        return
+    table = None
+    for ln in final[start:]:
+        parts = ln.split()
+        if not parts:
+            continue
+        if parts[0].startswith("***") and parts[0] != "***COST***":
+            break
+        if parts[0] in ("SparePools", "Resources", "Block", "Hierarchy"):
+            # the header of a table; only these three have a Total per row
+            table = {("SparePools", "Initial"): "pool",
+                     ("Resources", "Initial"): "pool",
+                     ("Block", "Purchase"): "block"}.get(tuple(parts[:2]))
+            continue
+        if table is None or parts[0].endswith("_Totals"):
+            continue
+        try:
+            total = float(parts[-1])
+        except ValueError:
+            continue
+        summary[f"Cost:{parts[0]}"] = total
+        if table == "block" and "_" in parts[0]:
+            key = f"Cost:{parts[0].rsplit('_', 1)[0]}_*"
+            summary[key] = summary.get(key, 0.0) + total
 
 
 def _hierarchy_rows(final):
@@ -504,17 +627,123 @@ def check_one(entry):
     return None
 
 
-def main():
-    failures = [msg for msg in (check_one(entry) for entry in REGISTRY) if msg]
+CHAPTER_ID = r"\bch-[a-z][\w-]*[a-z0-9]"
+
+
+def chapters_of(entry) -> set:
+    """The chapter anchors (`ch-capacity`, ...) a row's note names; a row
+    that names none is the README's (``{"README"}``)."""
+    import re
+    found = set(re.findall(CHAPTER_ID, entry[5]))
+    return found or {"README"}
+
+
+def select(chapters=None, models=None):
+    """`groups()`, each cut to the rows of the given chapters (anchor ids,
+    or "README") and model files; groups left empty are dropped, so a
+    simulation runs only if one of its rows is wanted."""
+    want_ch = set(chapters or ())
+    want_m = {m if m.endswith((".rbds", ".rbd")) else m + ".rbds"
+              for m in (models or ())}
+    out = []
+    for label, rows in groups():
+        kept = [e for e in rows
+                if (not want_ch or chapters_of(e) & want_ch)
+                and (not want_m or e[0] in want_m)]
+        if kept:
+            out.append((label, kept))
+    return out
+
+
+def check_group(rows):
+    """Check rows that share one simulation: `(failures, seconds)`."""
+    import time
+    start = time.monotonic()
+    failures = [msg for msg in map(check_one, rows) if msg]
+    return failures, time.monotonic() - start
+
+
+def _parse(argv):
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Re-run the book's tutorial models and fail if a quoted "
+                    "number has drifted.")
+    parser.add_argument(
+        "--chapter", action="append", metavar="ID",
+        help="only the rows a chapter quotes, by anchor id (ch-capacity) or "
+             "README; repeat for several")
+    parser.add_argument(
+        "--model", action="append", metavar="FILE",
+        help="only the rows of a model file (WindFarm5 or WindFarm5.rbds); "
+             "repeat for several")
+    parser.add_argument(
+        "-j", "--jobs", type=int, default=1,
+        help="simulations run side by side, one process each (default 1). "
+             "Each simulation still uses one core, so the numbers do not "
+             "change")
+    parser.add_argument(
+        "--list", action="store_true",
+        help="list the chapters and how many rows and simulations each has")
+    return parser.parse_args(argv)
+
+
+def _list() -> int:
+    rows: dict = {}
+    sims: dict = {}
+    for _label, group in groups():
+        seen = set()
+        for entry in group:
+            for ch in chapters_of(entry):
+                rows[ch] = rows.get(ch, 0) + 1
+                seen.add(ch)
+        for ch in seen:
+            sims[ch] = sims.get(ch, 0) + 1
+    for ch in sorted(rows):
+        print(f"{ch:24} {rows[ch]:4} rows {sims[ch]:4} simulations")
+    return 0
+
+
+def main(argv=None):
+    args = _parse(sys.argv[1:] if argv is None else argv)
+    if args.list:
+        return _list()
+    chosen = select(args.chapter, args.model)
+    if not chosen:
+        print("check_numbers.py: no registry rows match "
+              f"{args.chapter or ''} {args.model or ''}".rstrip())
+        return 2
+    total = sum(len(rows) for _label, rows in chosen)
+    failures: list = []
+    if args.jobs > 1 and len(chosen) > 1:
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        # spawn, not fork: a forked child would share the parent's engine
+        # and Qt state
+        context = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(min(args.jobs, len(chosen)),
+                                 mp_context=context) as pool:
+            jobs = {pool.submit(check_group, rows): label
+                    for label, rows in chosen}
+            for job in as_completed(jobs):
+                found, seconds = job.result()
+                failures += found
+                print(f"  {'FAIL' if found else 'ok  '} {seconds:6.1f} s  "
+                      f"{jobs[job]}", flush=True)
+    else:
+        for label, rows in chosen:
+            found, seconds = check_group(rows)
+            failures += found
+            print(f"  {'FAIL' if found else 'ok  '} {seconds:6.1f} s  {label}",
+                  flush=True)
 
     if failures:
-        print(f"check_numbers.py: {len(failures)} of {len(REGISTRY)} drifted:\n")
+        print(f"check_numbers.py: {len(failures)} of {total} drifted:\n")
         for line in failures:
             print(" -", line)
         return 1
 
-    print(f"check_numbers.py: OK -- {len(REGISTRY)} model(s) matched their "
-          f"quoted numbers within tolerance.")
+    print(f"check_numbers.py: OK -- {total} quoted number(s) from "
+          f"{len(chosen)} simulation(s) matched within tolerance.")
     return 0
 
 

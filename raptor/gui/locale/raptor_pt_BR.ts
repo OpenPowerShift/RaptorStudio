@@ -12181,6 +12181,14 @@ Atraso pós-reparo = LDT depois de o reparo terminar (antes de o bloco voltar a 
       <translation>falhas do sistema por execução</translation>
     </message>
     <message>
+      <source>Delivered fraction</source>
+      <translation>Fração entregue</translation>
+    </message>
+    <message>
+      <source>share of the generated flow delivered</source>
+      <translation>parcela do fluxo gerado que foi entregue</translation>
+    </message>
+    <message>
       <source>&gt; rough estimate: not every run gave a value</source>
       <translation>&gt; estimativa aproximada: nem toda execução forneceu um valor</translation>
     </message>
@@ -12467,8 +12475,12 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>informe um fluxo (0 ou mais), %1 ou %2/%3</translation>
     </message>
     <message>
-      <source>%1: all of the flow generated at Start (Project Settings). %2/%3: an even share across this node's %4 incoming paths. Or a whole number: a fixed flow.</source>
-      <translation>%1: todo o fluxo gerado no Início (Configurações do projeto). %2/%3: uma divisão igual entre os %4 caminhos de entrada deste nó. Ou um número inteiro: um fluxo fixo.</translation>
+      <source>MaxFlow: this link's Max Flow. MaxFlow/%1: this link's Max Flow divided by the node's %2 incoming paths (rounded up). Or a whole number: a fixed flow, at most the Max Flow.</source>
+      <translation>MaxFlow: o fluxo máximo deste link. MaxFlow/%1: o fluxo máximo deste link dividido pelos %2 caminhos de entrada do nó (arredondado para cima). Ou um número inteiro: um fluxo fixo, no máximo o fluxo máximo.</translation>
+    </message>
+    <message>
+      <source>FullFlow: all of the flow generated at Start (Project Settings). FullFlow/%1: an even share of it across this node's %2 incoming paths. Or a whole number: a fixed flow.</source>
+      <translation>FullFlow: todo o fluxo gerado no Início (Configurações do Projeto). FullFlow/%1: uma parcela igual dele entre os %2 caminhos de entrada deste nó. Ou um número inteiro: um fluxo fixo.</translation>
     </message>
     <message>
       <source>Compare: %1 selected</source>
@@ -13379,8 +13391,8 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>fluxo entregue em comparação com um sistema em pleno funcionamento</translation>
     </message>
     <message>
-      <source>flow at each moment: where the runs agree</source>
-      <translation>fluxo a cada instante: onde as execuções concordam</translation>
+      <source>average flow in each interval: where the runs agree</source>
+      <translation>fluxo médio em cada intervalo: onde as execuções concordam</translation>
     </message>
     <message>
       <source>first step: the element; next: what kept it down</source>
@@ -14153,6 +14165,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>It met the capacity target.</source>
       <translation>Atingiu a meta de capacidade.</translation>
+    </message>
+    <message>
+      <source>The delivered share counts from the statistics start, %1.</source>
+      <translation>A parcela entregue é contada a partir do início das estatísticas, %1.</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>

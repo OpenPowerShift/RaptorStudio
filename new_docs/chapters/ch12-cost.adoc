@@ -1,168 +1,458 @@
 [[ch-cost]]
-== Cost: The Bill Arrives
+== What an Outage Costs
 
-*Time: about 30 minutes.*
-*New ideas: cost analysis, purchase vs. operating cost, the price of
-lost flow, reading the COST report.*
+*Time: about 50 minutes, with three runs.*
+*New ideas: cost fields (where each price goes in a model), and the
+life-cycle cost: all the money that an option costs over a stated
+period.*
 
 === You will learn
 
-* What the engine bills for: repairs, downtime, and (with <<ch-capacity>>)
-  every lost megalitre.
-* How the COST section is organised — Operating, Life_cycle_cost,
-  Cost_Summary, Grand_Total.
-* Why the biggest line item is usually one you never budgeted.
+* Find the five places where a model keeps its prices.
+* Turn an energy price into a *Cost of lost flow*, and know when a
+  *System red cost* counts the same hours twice.
+* Read the *Cost* tab of *Final Results* and the chart *Cost by
+  category*.
+* Compare two options on their life-cycle cost, with the SE of the
+  difference, and find the break-even by hand.
 
 === You need
 
-* <<ch-first-model>> through <<ch-capacity>> finished.
-* The files `models/Water2.rbds` (the water utility, now with a bill).
+* <<ch-capacity>> finished: its WindFarm5, and $60 a MWh at a capacity
+  factor of 0.35.
+* The pool *Gearboxes* (<<ch-sparing>>), the resources *Crane* and
+  *Crews* (<<ch-crews>>), the rate *Gearbox_scale* (<<ch-big-models>>)
+  and the SE of a difference (<<ch-trials>>).
+* The model `models/WindFarm7.rbds`: WindFarm5 with a price list and
+  *Cost* analysis on.
 +
-opsmodel:Water2[]
+opsmodel:WindFarm7[]
 
 === The story
 
-The pumps held, the pipes held — and then the invoice from reality
-arrived. Every pump repair sends a crew (money per hour) and a
-callout fee. Every hour the town is completely dry, the utility
-trucks in emergency water. And every megalitre that never made it
-through the pipes — the yellow-time shortfall of <<ch-capacity>> — has a
-price too.
+Hillside's owner runs several wind farms and buys exchange gearboxes for
+all of them on one contract. The finance director wants a standing
+policy; Hillside represents the fleet. The director asks:
 
-Simulation already knew about all of it. Cost analysis just adds up
-the arithmetic.
+[quote]
+____
+Where does our maintenance money go, and how much revenue do the outages
+lose against it? And a repair shop offers refurbished gearboxes at
+$300,000, against $500,000 new. Hillside buys about 1.4 gearboxes a
+year, so that saves $280,000 a year. Can I sign?
+____
 
-=== Three places money lives
+The shop's records of 30 rebuilt units give a shorter life than a new
+gearbox: Weibull shape 2.5, scale **55,000 h** (a mean of 5.6 years),
+against 85,000 h (8.6 years) new.
 
-Open `models/Water2.rbds` and open the **Run** panel. With **Cost** on
-(and **Capacity** on as well, for the lost-flow price), the Analysis
-section carries the two system costs:
+The prices in this chapter are illustrative: typical in size for a
+3.6 MW onshore turbine, but not quotes for any real product or site.
 
-Money is configured in three places:
+=== Predict first
 
-* **Per block** — each pump carries its own price tag: 40 000 to buy,
-  a 2 000 callout per repair, and 100 per repair-hour of crew time.
-  (These live on the block's row in the `.rbds` file — fourteen cost
-  fields covering purchase, running, repair, PM, and spares.)
-* **System red cost: 5 000 per hour** — the emergency-trucking bill
-  while the whole town is dry.
-* **Cost of lost flow: 40 per megalitre** — <<ch-capacity>>'s shortfall,
-  now with a price.
+. What share of the total cost is lost revenue: about 10 %, 30 % or
+  60 %?
+. Which line is the largest: the gearboxes, the crane or the lost
+  energy?
+. Does the refurbished gearbox save about $280,000 a year, less, or does
+  it cost more?
 
-[NOTE]
-====
-Cost analysis and capacity analysis are independent switches. With
-cost on but capacity off, you still get repair and downtime bills —
-there is simply no lost-flow line, because nothing is being lost.
-====
+=== New idea: where a model keeps its prices
 
-=== Run it
+Prices are in the model's currency (*Currency* in *Project Settings*, on
+the *Model* tab; it changes only the symbol). A "per time" price is for
+one hour, the model's time unit.
 
-Run **200 trials** of the 8760-hour mission. The end-of-run report
-grows a ***COST*** section. For one typical run:
-
-[cols="4,2",options="header"]
+[cols="3,3,4",options="header"]
 |===
-|Cost section row |This run
-|Operating → Repair totals |about 180 000
-|Life_cycle_cost → Purchase |120 000
-|Cost_Summary → SystemLostFlowCost |about 2 200 000
-|Cost_Summary → SystemDownCost |0.00
-|Grand_Total |about 2 400 000
-|===
+|Where |Field |In WindFarm7
 
-Averaged over the year of 200 trials:
-
-[cols="4,2",options="header"]
-|===
-|Where the money goes |Per year
-|Lost water (40 × shortfall) |about 2 500 000
-|Pump repairs (callout + crew) |about 215 000
-|Pumps themselves (bought once) |120 000
-|*Grand total* |*about 2 900 000*
+|A block's *Costs* tab in the *Inspector* (14 fields)
+|*Hands-on maintenance, fixed cost*
+|Parts for each repair
+|*Data → Spare Pools…* |*Spare purchase cost* |A new gearbox, $500,000,
+for each spare ordered
+|*Data → Resources…* |*Fixed cost per use*, *Cost per time unit*
+|Crane: $80,000 a job (the mobilisation of <<ch-crews>>) plus $300 an
+hour of repair. Crews: $150 an hour
+|*Run* panel, under *Cost* |*System red cost* |$0, for each Red hour
+|*Run* panel, under *Capacity* |*Cost of lost flow* |$0.021 for each kWh
+of lost flow
 |===
 
-Read that table twice. The three pumps — bought, crewed, called out —
-cost about 335 000 a year. The *water the town never received* costs
-2 500 000. The failure bill is not the repair bill; it is the
-shortfall bill, and it is seven times larger.
+The parts for each repair: pitch $4,000 (a motor or a battery pack),
+converter $15,000 (a power module), control $1,500, yaw $8,000,
+generator $150,000 (an exchange unit), main bearing $120,000,
+Substation_TX $600,000 (a repair in place or a loan unit), each feeder
+$40,000 (find the fault, dig, joint, test). The gearbox is $0: the pool
+pays for it. The grid is $0: the network operator pays for its faults.
 
-[TIP]
+*Cost of lost flow.* The model offers the full 43,200 kW every hour, so
+<<ch-capacity>> puts the wind back with the capacity factor:
+
+****
+Cost of lost flow = capacity factor × energy price = 0.35 × $60 a MWh ÷
+1,000 = $0.021 a kWh
+
+One turbine for one hour: 3,600 × $0.021 = $76.
+****
+
+*System red cost.* With k = 1, the farm is Red only when no turbine can
+export, and the lost flow already counts those hours as 43,200 kW lost.
+A red cost of $907 an hour (43,200 × $0.021) would count each Red hour
+twice. Use a red cost for a cost that the lost flow does not count, such
+as a contract penalty, or when the model has no capacity analysis.
+
+[WARNING]
 ====
-SystemDownCost is zero here because the town is almost never fully
-dry (<<ch-capacity>>: red about 0.007% of the year). If your cost report
-shows a fat SystemDownCost row, your problem is stoppages; if it
-shows a fat SystemLostFlowCost row, your problem is *size* — and no
-repair crew on earth can fix size.
+A new block has *1* in each of its 14 cost fields, as in Raptor 7, so
+with *Cost* on each block costs $1 an hour. Before you trust a cost run,
+look at the *Costs* tab of the *Data Tables* (*View → Data Tables*) with
+*Whole model* ticked.
 ====
+
+=== Look at the prices
+
+. Select *File → Open* and open `models/WindFarm7.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm7.rbds`.
+. Double-click the turbine *T01*.
+. Click *Generator_01*.
+. In the *Inspector*, select the *Costs* tab. *Hands-on maintenance,
+  fixed cost* is $150000; the other fields are $0.
++
+[[fig-windfarm7-generator-costs]]
+.The Costs tab of a generator
+image::windfarm7-generator-costs.png["The Inspector, Costs tab of Generator_01: Hands-on maintenance, fixed cost $150000.000; the other cost fields are $0.000"]
+. Select *Home*.
+. Select *Data → Spare Pools…*. The *Spare purchase cost* of *Gearboxes*
+  is $500000.
+. Click *Close*.
+. Select *Data → Resources…*.
++
+[[fig-windfarm7-resources]]
+.The crane's prices in the Resource Pools window
+image::windfarm7-resources.png["The Resource Pools window with Crane selected: Number in pool 1, Cost to acquire each $0, Fixed cost per use $80000, Cost per time unit $300"]
+. Click *Close*.
+. Select the *Run* tab at the bottom.
++
+[[fig-windfarm7-run-costs]]
+.The cost settings in the Run panel
+image::windfarm7-run-costs.png["The Run panel: Cost ticked with System red cost $0; Capacity ticked with Flow generated 43200 and Cost of lost flow $0.021; Interim cost ticked with Record every 87600, about 51 MB on disk"]
+
+*Interim cost*, recorded every 87600 hours, feeds the chart *Cost by
+category*. One record a year would use about 500 MB, not 50 MB.
+
+=== Run it and read the answer
+
+The run settings are the same as in <<ch-capacity>>: 20 years,
+*Statistics from* 10 years, 1,000 trials. Here *Statistics from* skips
+the first 10 years, when every gearbox is new, so the results show the
+long run. Each amount in the results is the mean over the trials of one
+run's total, so it is for 10 years.
+
+. Press kbd:[F5]. The run takes about 3 to 4 minutes on 8 cores.
+. In the *Results* panel, select *Final Results*, then its *Cost* tab.
+  The top line gives the *Grand total*, about $20,250,000, and the *Lost
+  flow cost*, about $2,380,000.
++
+[[fig-windfarm7-cost]]
+.The Cost tab of Final Results
+image::windfarm7-cost.png["The Final Results Cost tab: Grand total $20,248,787.78, System down cost $0.00, Lost flow cost $2,383,022.85, averaged over 1000 runs; below, the table Blocks (88), life-cycle costs, sorted by Total, with Substation_TX first at $214,200, then the generators"]
+. Scroll down to the *Pools* table: *Gearboxes [Spare]*, *Crane
+  [Resource]* and *Crews [Resource]*.
+. Select the *Summary* tab. The row *Total cost* gives the same total
+  and its *SEM* (the SE of <<ch-trials>>), about $64,000.
+. Select the *Charts* tab, then *Cost by category* in the *Cost* group.
++
+[[fig-windfarm7-cost-category]]
+.Where Hillside's money goes in the long run
+image::windfarm7-cost-category.png["The chart Cost by category: Spares $6.99M (34.5 %), Repair and repair hold $5.71M (28.2 %), Crews and equipment $5.17M (25.5 %), Lost flow (capacity) $2.38M (11.8 %)"]
+
+The book uses one core. On several cores your totals differ a little
+(<<ch-trials>>); compare the differences between options.
+
+Divide each amount by 10 for one year. With the SE from 1,000 trials:
+
+[cols="4,3,1,3",options="header"]
+|===
+|Line |A year (SE) |Share |In the results
+|Gearboxes (1.4 a year) |$699,000 ($3,000) |35 % |*Gearboxes*, *Spares*
+|Parts for repairs |$571,000 ($2,000) |28 % |*Blocks*
+|Crane (3.4 jobs a year) |$466,000 ($2,000) |23 % |*Crane*
+|Crews |$51,000 ($100) |3 % |*Crews*
+|*Lost energy* |*$238,000 ($2,000)* |*12 %* |*Lost flow cost*
+|*Total* |*$2,025,000 ($6,000)* |100 % |*Grand total*
+|===
+
+Answer to guess 1: about 12 %. Answer to guess 2: the gearboxes, then the
+parts and the crane. Replacing 1.4 of 12 gearboxes a year, 11.7 %, marks
+a troubled fleet.
+
+Why is the lost energy so small? A gearbox change stops a turbine for
+about 384 hours (waiting for the crane and a calm day to lift, 120 h;
+repair, 240 h; recommissioning, 24 h): 384 × $76 = about $29,000 of
+energy. The same change costs $500,000 for the gearbox and about
+$152,000 for the crane.
+
+The *Report Text* tab shows the same totals; its `\***COST***` section
+ends with *Grand_Total*.
+
+=== New idea: life-cycle cost
+
+The *life-cycle cost* of an option is all the money that it costs over a
+stated period. IEC 60300-3-3 groups it as *acquisition* (buy it),
+*ownership* (run it, repair it, keep spares, and the revenue that its
+downtime loses) and *disposal*. Compare options on it, over the same
+period, not on their price.
+
+****
+Grand total = for each block (purchase + operating + sparing +
+disposal) + spare pools + resources + red cost + lost flow cost
+
+Hillside, 10 years: $5.71M (parts) + $6.99M (gearboxes) + $5.17M (crane
+and crews) + $2.38M (lost energy) = $20.25M
+****
+
+The *Blocks* table gives four terms for each block: *Purchase*,
+*Operating*, *Sparing* and *Disposal*. The parts for each repair are in
+*Operating*. Its *Purchase* column is $0.00 everywhere, for two reasons.
+No block has an *Initial acquisition* price. And with *Statistics from*,
+the run charges no purchase and no initial stock: both policies pay the
+same for the turbines and the first two spares.
+
+CAUTION: *Statistics from* always leaves out the purchase. To compare
+designs with different purchase prices, set it to 0 or add the purchase
+by hand.
+
+=== Why the number is what it is
+
+****
+Gearboxes: mean life 85,000 h × Γ(1 + 1/2.5) = 85,000 × 0.887 = 75,400
+h. 12 × 8,760 ÷ 75,400 = 1.39 changes a year × $500,000 = $697,000.
+Simulated: $699,000.
+
+Lost energy: 1,295 kW (<<ch-capacity>>) × 87,600 h × $0.021 = $2,383,000
+in 10 years. Prices do not change the random numbers, so the flow is
+exactly that of WindFarm5.
+****
+
+=== Change one thing: the refurbished gearbox
+
+. Select *Data → Rates…*.
+. Select *Gearbox_scale*.
+. Double-click the 85000 in *Expression*, so that it is selected.
+. Type **55000**.
+. Click *Apply*.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Click *Close*.
+. Select *Data → Spare Pools…*.
+. Select *Gearboxes*.
+. Double-click the 500000 in *Spare purchase cost*, so that it is
+  selected.
+. Type **300000**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+. Read the *Cost* tab, and the *Total cost* row and its *SEM* on the
+  *Summary* tab.
+
+For one year, from 1,000 trials (gearboxes bought = the *Gearboxes* cost
+÷ the price ÷ 10):
+
+[cols="4,2,2,2",options="header"]
+|===
+|A year |New |Refurbished |Difference
+|Gearboxes bought |1.40 |2.12 |+0.72
+|Gearboxes |$699,000 |$637,000 |−$62,000
+|Crane |$466,000 |$575,000 |+$109,000
+|Lost energy |$238,000 |$274,000 |+$36,000
+|Parts and crews |$622,000 |$622,000 |0
+|*Total* |*$2,025,000* |*$2,107,000* |*+$82,000*
+|===
+
+Is the difference real? When the gearbox lives change, the random numbers
+fall out of step, so the two runs are independent. Use the rule of
+<<ch-trials>> with the two *SEM* values:
+
+****
+SE of the difference = √(SEM₁² + SEM₂²) = √(64,000² + 60,000²) ≈ $88,000
+for 10 years, about $9,000 a year. +$82,000 is about 9 SE: real.
+****
+
+The refurbished gearbox costs about $82,000 a year *more*. Answer to
+guess 3. Each unit is $200,000 cheaper, but the farm buys about 50 % more
+of them, and each extra change needs the crane and stops a turbine. The
+parts and the crews do not change (a gearbox change uses the crane, not
+the crews).
+
+****
+Each change also costs the crane, $80,000 + 240 h × $300 = $152,000,
+and the lost energy, about $29,000: together $181,000.
+
+New: 1.39 × ($500,000 + $181,000) = $949,000 a year. Refurbished: mean
+life 55,000 × 0.887 = 48,800 h, so 2.15 changes × ($300,000 + $181,000)
+= $1,036,000. Difference: +$87,000 (simulated +$82,000).
+
+Break-even: a scale above 85,000 × 481 ÷ 681 = *60,000 h*, 70 % of the
+life of a new one.
+****
+
+How sure is the shop's 55,000 h?
+
+****
+From 30 rebuilt units, the scale is known only to about ±13 % (90 %):
+about 48,000 to 62,000 h, more if some units are still running. The
+break-even, 60,000 h, is inside that range, so on these records the
+offer is probably, not certainly, a loss. The shape (2.5) matters
+little: the mean life changes by less than 2 % for shapes from 1.5 to 3.
+****
+
+Put the new gearbox back:
+
+. Select *Data → Rates…*.
+. Select *Gearbox_scale*.
+. Double-click the 55000 in *Expression*, so that it is selected.
+. Type **85000**.
+. Click *Apply*.
+. If the *Results on screen* window opens, select *Discard results &
+  edit*.
+. Click *Close*.
+. Select *Data → Spare Pools…*.
+. Select *Gearboxes*.
+. Double-click the 300000 in *Spare purchase cost*, so that it is
+  selected.
+. Type **500000**.
+. Click *Apply*.
+. Click *Close*.
+. Select *File → Save*.
+
+=== Answer the finance director
+
+* In the long run Hillside spends about **$1.8 million a year** on
+  corrective maintenance (parts, gearboxes, crane, crews) and loses
+  about **$238,000** of revenue to outages: 12 % of the total.
+* *Do not sign a standing contract on these records.* The refurbished
+  gearbox costs about **$82,000 a year more** (SE $9,000) for as long as
+  the policy runs.
+* It pays above a scale of about 60,000 h. Ask the shop for more field
+  records, and for a warranty that pays for the crane.
 
 .Limits of this model
 [NOTE]
 ====
-Every price in this model is a flat, unchanging number: a repair costs
-the same in year one and year ten, and a dollar today is worth exactly
-one dollar next year. Real budgeting cares about *when* money moves —
-a dollar spent buying reliability today is worth more than a dollar
-saved on downtime a decade out, once you discount for inflation and
-the time value of money. This engine happily totals costs across any
-mission length you set, but it will not discount them for you; a
-multi-year business case built on these numbers needs that layer added
-by hand afterward.
+* *The period changes the answer.* These runs give each policy's
+  long-run cost. On a farm with only a few years left, whose gearboxes
+  in service are new, a rebuilt unit needs to last only until the end,
+  so there the offer can come out cheaper. Before you sign for one farm
+  near its end of life, model the switch, not the steady state.
+* *Illustrative prices.* Real prices vary. Here each job pays its own
+  crane; a real crane can change two gearboxes on one visit, and a shop
+  often pays a core credit for the failed gearbox.
+* *No discounting.* A real business case uses the *present value* (IEC
+  60300-3-3): at 8 % a year, a dollar in 10 years is worth about $0.46
+  today. That makes the extra cost smaller, but does not change its sign
+  for the long-run comparison.
+* *Fixed costs are not in the model.* Salaries, insurance and the land
+  lease are paid whatever fails. No option here changes them.
+* *Contracts.* Insurance, warranties and the O&M contract can move these
+  costs. A breakdown policy pays a failure above its deductible; an
+  availability guarantee pays damages for lost energy; either may not
+  accept a refurbished unit. Ask before you compare.
+* *Constant wind and the capacity factor*, as in <<ch-capacity>>.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |Why does the Repair column differ from the callout fee times the
-number of failures?
-|2 |The utility doubles the price of water to 80 per megalitre. Which
-report rows change, and which stay put?
-|3 |Purchase cost appears once in Life_cycle_cost but the mission is
-one year. What happens to its share of Grand_Total on a ten-year study?
-|===
+. A colleague sets *System red cost* to $907 an hour. What happens to
+  the *Grand total*, and why is it wrong here?
+. A farm has a capacity factor of 0.40 and sells at $50 a MWh. What is
+  its *Cost of lost flow*?
+. With *Statistics from* 0, what would the *Initial* column of the
+  *Gearboxes* pool show?
+. In <<ch-repair>>, a transformer failure stopped the farm for about
+  1,000 hours. What does one failure cost here? Why does the *Blocks*
+  table give Substation_TX only about $214,000 in 10 years?
+. *In the tool:* the shop sends better records: scale 65,000 h. Predict
+  from the break-even, then:
+.. Open `MyWindFarm7.rbds`.
+.. In the *Run* panel, double-click the value in *Trials*, type **200**
+   and press kbd:[Enter].
+.. Press kbd:[F5]. Note the *Total cost* and its *SEM*.
+.. Make the change of "Change one thing" with **65000** and **300000**.
+   If the *Results on screen* window opens, select *Discard results &
+   edit*.
+.. Press kbd:[F5]. Note the *Total cost* and its *SEM*.
+.. Put the new gearbox back, as at the end of "Change one thing".
+.. Double-click the value in *Trials*, type **1000** and press
+   kbd:[Enter].
+.. Select *File → Save*.
 
 .Answers
 [%collapsible]
 ====
-. The Repair column bills the *whole visit*: the 2 000 callout plus
-   the crew's 100 per hour for a 24-hour fix — 4 400 per failure,
-   times roughly sixteen failures per pump per year.
-. Only SystemLostFlowCost doubles (and Grand_Total follows). Repair,
-   Purchase, and SystemDownCost stay put: the physics did not change,
-   only the price tag attached to the shortfall.
-. Purchase is charged once at the start of each run, so it stays
-   120 000 while ten years of repair and shortfall bills stack up
-   around it. Its *share* of Grand_Total shrinks — one reason long
-   studies make durable equipment look good.
-====
-
-=== Exercise
-
-<<ch-capacity>>'s exercise upsized Pump_C's pipe to nominal 60 / max 100.
-Do it again on `Water2.rbds` (edit that link's `nomFlow`/`MaxFlow` in
-the file), run 100 trials, and compare grand totals. Estimate the
-yearly saving, then answer: if the bigger pipe costs 250 000 to
-install, how soon does it pay for itself?
-
-.Answer
-[%collapsible]
-====
-The upsize cuts the shortfall from about 63 000 to about
-50 000 megalitres a year, so the lost-water bill drops from about
-2.5 M to about 2.0 M — a saving near 500 000 per year. A 250 000
-pipe pays for itself in about six months. (Your trial-to-trial
-numbers will wander; the saving is far larger than the noise.)
+. About 44 Red hours a year × $907 = about $40,000 a year, so the *Grand
+  total* (10 years) grows by about $400,000. The *Lost flow cost*
+  already counts those hours.
+. 0.40 × $50 ÷ 1,000 = $0.020 a kWh.
+. $1,000,000: the two spares at the start, 2 × $500,000.
+. $600,000 plus 1,000 h × 43,200 kW × $0.021 = $907,000 of energy: about
+  $1.5 million. But it fails about once in 30 years, so the average
+  10-year run has about a third of a failure. The average hides the bad
+  year (<<ch-repair>>).
+. 65,000 h is above the break-even, so it should save money; by hand
+  1.82 × $481,000 = $877,000 against $949,000, about $72,000 a year. With
+  200 trials: about $20,330,000 against $19,420,000, SEMs about $143,000
+  and $124,000. SE of the difference √(143,000² + 124,000²) ≈ $189,000,
+  about $19,000 a year, so the saving of about $90,000 a year is real.
+  With 1,000 trials: about $85,000 a year (SE about $9,000).
 ====
 
 === What you learned
 
-* Cost analysis sums three streams: per-block costs, red-hour costs,
-  and lost-flow costs.
-* The COST section reads top to bottom: per-block Operating, then
-  Life_cycle_cost, then Cost_Summary and Grand_Total.
-* The dominant cost is often the invisible one — flow that never
-  arrived.
+* A model keeps its prices in a block's *Costs* tab, a spare pool, a
+  resource pool, the *System red cost* and the *Cost of lost flow*.
+* *Cost of lost flow* = capacity factor × price a kWh. Do not also price
+  the Red hours. Set every cost field that you do not use to 0.
+* The *life-cycle cost* is all the money of an option over a stated
+  period. With *Statistics from* 10 years, Hillside's results give each
+  policy's long-run cost, without the purchase.
+* For two independent runs, SE of the difference = √(SEM₁² + SEM₂²).
+* At Hillside the parts, the gearboxes and the crane cause about 88 % of
+  the cost; the lost energy causes 12 %.
+* A cheaper part can cost more in the long run.
 
-Next: put series, sparing, PM, and cost together on one production
-line, then find the part that *deserves* your money — the weak link.
+=== Going further: the cost treemap
+
+. Select the *Charts* tab.
+. In the *Cost* group, select *Cost treemap*.
+. In the box beside *Follow canvas*, select *Top level*. Each turbine is
+  now one cell.
+
+[[fig-windfarm7-cost-treemap]]
+.The cost treemap at the top level
+image::windfarm7-cost-treemap.png["The Cost treemap at Top level: Gearboxes $6.99M, 55 %, takes more than half of the area; T01 to T12 about $440k each; Substation_TX $214k; Feeder_A and Feeder_B about $100k each"]
+
+The treemap shows only the blocks and the spare pools, not the crane,
+the crews or the lost energy. So the gearboxes are 55 % of the treemap
+but 35 % of the *Grand total*. Use *Cost by category* for the whole
+bill, and the treemap to find the elements that cost the most. *All
+levels* shows one cell for each block: the 12 generators together cost
+about $1.9 million.
+
+The *Hierarchies* table on the *Cost* tab gives each turbine's parts.
+
+Condition monitoring (oil-debris and vibration sensors) can find a
+failing gearbox early, when a repair up tower may still replace an
+exchange: in practice a bigger lever on the gearbox cost than any price.
+
+From the command line, the shorter life alone (the price stays the
+model's own):
+
+[source,bash]
+----
+raptor run MyWindFarm7.rbds -n 200 -j 8 --set rate:Gearbox_scale=55000 --metrics Grand_Total
+----
+
+`--set` cannot change a pool's *Spare purchase cost*.

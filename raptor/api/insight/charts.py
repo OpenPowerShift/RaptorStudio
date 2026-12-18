@@ -3805,7 +3805,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 by_hierarchy: bool = True,
                 show_delivered: bool = True,
                 capacity_target: float | None = None,
-                phase_scope: str | None = None) -> ChartSpec:
+                phase_scope: str | None = None,
+                stats_start: float | None = None) -> ChartSpec:
     """Build one chart by name, from whichever inputs it needs.
 
     `phase_scope="mission"` restricts the driver charts
@@ -3818,8 +3819,9 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
 
     The charts over time (`raptor.api.insight.timecharts.TIME_CHARTS`) take
     the parsed availability plot (`ao_runs`) or capacity plot (`cap_runs`),
-    the `run` number for the one-run charts, and `y_floor`, a manual lower
-    limit for the availability axis.
+    the `run` number for the one-run charts, `y_floor`, a manual lower
+    limit for the availability axis, and `stats_start`, the statistics
+    start time the capacity charts measure the delivered share from.
 
     Raises ValueError naming the charts when the name is unknown, and
     ValueError naming the missing input when one is required: an analysis
@@ -3928,7 +3930,8 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                               units=units, target=target, y_floor=y_floor,
                               capacity_target=capacity_target,
                               generated=generated.get("generated"),
-                              ends=ends if any(e is not None for e in ends) else None)
+                              ends=ends if any(e is not None for e in ends) else None,
+                              stats_start=stats_start)
         except ValueError as exc:
             # "under Run panel ▸ Recording" was told to a command-line user
             raise ValueError(str(exc).replace(

@@ -71,7 +71,13 @@ def _bindings(win):
 def _can_overlap(win, a, b) -> bool:
     """Could both bindings be live at once? A window or application binding
     is live everywhere in the window; a widget binding only while focus is
-    inside its widget."""
+    inside its widget. A binding owned by a dialog (its own top-level
+    window) is never live together with one of the main window's."""
+    top_a = a[1].window() if a[1] is not None else win
+    top_b = b[1].window() if b[1] is not None else win
+    app_ctx = Qt.ShortcutContext.ApplicationShortcut
+    if top_a is not top_b and app_ctx not in (a[2], b[2]):
+        return False
     widget_ctx = (Qt.ShortcutContext.WidgetShortcut,
                   Qt.ShortcutContext.WidgetWithChildrenShortcut)
     wa = a[2] in widget_ctx and a[1] is not None
@@ -191,3 +197,29 @@ def test_ctrl_d_fills_down_in_the_tables_and_duplicates_on_the_canvas(win, monke
     assert win._duplicate_action.isEnabled()
     QTest.keyClick(canvas, Qt.Key.Key_D, Qt.KeyboardModifier.ControlModifier)
     assert fills == [1] and dups == [1]
+
+
+def test_f1_on_the_canvas_opens_help_when_a_child_dialog_has_its_own(win):
+    """A hidden dialog parented to the window already owned an F1 shortcut;
+    the window's own lookup searched recursively, found it, and never made
+    one, so F1 on the canvas did nothing."""
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QDialog
+    from raptor.gui.ui.context_help_qt import ensure_context_help_shortcut
+    dialog = QDialog(win)
+    child = QWidget(dialog)
+    ensure_context_help_shortcut(child)
+    for shortcut in win.findChildren(
+            QShortcut, "ContextHelpF1", Qt.FindChildOption.FindDirectChildrenOnly):
+        shortcut.setParent(None)          # the window has none of its own
+        shortcut.deleteLater()
+    QApplication.processEvents()
+    view = win._diagram_dock.view
+    own = ensure_context_help_shortcut(view)
+    assert own is not None and own.parent() is win
+    opened = []
+    win._open_doc = lambda *a: opened.append(a)
+    view.setFocus()
+    QTest.keyClick(view, Qt.Key.Key_F1)
+    QApplication.processEvents()
+    assert opened, "F1 on the canvas opened nothing"

@@ -1,10 +1,10 @@
 """Documentation quality gates, run as part of the regular test suite.
 
 `check_links`, `check_numbers` and `check_models` check the book and rerun
-every tutorial model. Each registry entry and each model file is a
-separate parametrized case, keeping a single test at a couple of seconds
-rather than the ~1 minute / ~20 seconds the whole batch would take, which
-is well under the suite's 60-second per-test watchdog.
+every tutorial model. Each simulation the registry needs (the rows that
+share a model, trial count and overrides, `check_numbers.groups`) and
+each model file is a separate parametrized case, so no case simulates
+more than one setting and a shard never simulates the same one twice.
 
 **Rule B2, and what that means for this file.** Almost nothing here is a
 candidate for `Fixed` distributions, because almost nothing here is the
@@ -100,11 +100,13 @@ def test_check_tools():
     assert check_tools.main() == 0
 
 
+_NUMBER_GROUPS = check_numbers.groups()
+
+
 @pytest.mark.long
-@pytest.mark.parametrize(
-    "entry", check_numbers.REGISTRY,
-    ids=[f"{e[0]}:{e[1]}" for e in check_numbers.REGISTRY])
-def test_check_numbers(entry):
+@pytest.mark.parametrize("rows", [rows for _id, rows in _NUMBER_GROUPS],
+                         ids=[label for label, _rows in _NUMBER_GROUPS])
+def test_check_numbers(rows):
     """One tutorial model still produces the headline number its
     chapter/README.md quotes, within tolerance. All models use a fixed
     seed, so this is a near-exact check, not a statistical one -- see
@@ -113,9 +115,12 @@ def test_check_numbers(entry):
     The trial count is the row's (see `REGISTRY`'s "HOW MANY TRIALS"
     comment): enough that the mean's SEM is inside the tolerance, so a
     failure means the documented number moved, not that the draw was
-    unlucky."""
-    failure = check_numbers.check_one(entry)
-    assert failure is None, failure
+    unlucky.
+
+    The rows that read one simulation (same model, trial count and
+    overrides) are one case, so each is simulated once."""
+    failures = [msg for msg in map(check_numbers.check_one, rows) if msg]
+    assert not failures, "\n".join(failures)
 
 
 @pytest.mark.parametrize("name", check_models.all_model_names())
@@ -160,3 +165,21 @@ def test_manual_reference_matches_live_gui():
     assert generated == checked_in, (
         "docs/manual-reference.adoc is stale -- re-run "
         "`.venv/bin/python new_docs/tools/gen_help_reference.py` and commit it")
+
+def test_check_numbers_selects_by_chapter_and_model():
+    """`--chapter`/`--model` keep only the wanted rows, and a simulation
+    is kept only if one of its rows is wanted."""
+    every = [e for _label, rows in check_numbers.groups() for e in rows]
+    assert len(every) == len(check_numbers.REGISTRY)
+    for chapter in ("ch-capacity", "README"):
+        chosen = check_numbers.select([chapter])
+        rows = [e for _label, group in chosen for e in group]
+        assert rows and all(chapter in check_numbers.chapters_of(e) for e in rows)
+        assert len(rows) == sum(chapter in check_numbers.chapters_of(e)
+                                for e in check_numbers.REGISTRY)
+    wind = check_numbers.select(models=["WindFarm5"])
+    assert wind and all(e[0] == "WindFarm5.rbds"
+                        for _label, group in wind for e in group)
+    assert check_numbers.select(["ch-no-such-chapter"]) == []
+    assert check_numbers.chapters_of(("m", "x", 0, 0, None, "ch-pm: Turbine2")) == {"ch-pm"}
+    assert check_numbers.chapters_of(("m", "x", 0, 0, None, "README: year")) == {"README"}

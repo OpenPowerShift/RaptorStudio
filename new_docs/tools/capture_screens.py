@@ -255,10 +255,6 @@ trials(2000)
 run()
 shot("flight1-results")
 
-# 22. ch-capacity: three pumps into the manifold.
-load("Water1")
-shot("water-loaded")
-
 # 23-24. ch-capstone (data centre): home level, then inside Power_sub.
 load("DC1")
 shot("dc-loaded")
@@ -945,6 +941,170 @@ _settle(0.8)
 _rates.grab().save(os.path.join(IMG, "windfarm4-rates.png"), "PNG")
 print("shot windfarm4-rates")
 _rates.close()
+w._give_canvas_room(force=True)
+
+# 61-64. ch-capacity: WindFarm5 (WindFarm4 with capacity analysis on, flow
+# in kW, the farm node Farm_Export with k = 1). Farm_Export's Capacity tab
+# (Unrestricted flow off; the 12 incoming links with Max Flow 3600),
+# cropped to the Inspector; the 1,000-trial run (one core, about 11 min)
+# and the Final Results Capacity tab; the Charts tab's Lost capacity by
+# hierarchy and cause, as the run leaves it (every trial's drivers, worked
+# out during the batch; asking for the drivers again would replay the one
+# event log the model keeps, trial 1). WindFarm6 (the ring) as a diagram,
+# by `raptor render`.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm5")
+v = w._diagram_dock.view
+_fe = next(nid for nid in v.nodes if v.nodes[nid].node_name == "Farm_Export")
+v.scene().clearSelection()
+v._node_items[_fe].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Capacity" in _tabs.tabText(i)))
+# Tall and wide enough for the 12-row table without a scroll bar; the
+# window and the Results dock give the room back afterwards.
+_insp_width = w._inspector_dock.width()
+w._results_dock.hide()
+w.resize(1600, 1400)
+w.resizeDocks([w._inspector_dock], [520], _Qt.Orientation.Horizontal)
+_settle(0.8)
+# The Inspector from its header down to the "Flow generated" note.
+from PySide6.QtWidgets import QLabel  # noqa: E402
+_note = next(lbl for lbl in w._inspector._tabs.currentWidget().findChildren(QLabel)
+             if lbl.text().startswith("Flow generated"))
+_full = w.grab()
+_left = w._inspector.mapTo(w, QPoint(0, 0)).x()
+_top = w._inspector.mapTo(w, QPoint(0, 0)).y()
+_bottom = _note.mapTo(w, QPoint(0, _note.height())).y() + 10
+_full.copy(_left, _top, w._inspector.width(), _bottom - _top).save(
+    os.path.join(IMG, "windfarm5-farm-capacity.png"), "PNG")
+print("shot windfarm5-farm-capacity")
+w.resize(1600, 1000)
+w.resizeDocks([w._inspector_dock], [_insp_width], _Qt.Orientation.Horizontal)
+w._results_dock.show()
+v.scene().clearSelection()
+w._give_canvas_room(force=True)
+trials(1000)
+run(timeout=1800)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Final Results"))
+w._results_dock.raise_()
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Capacity"))
+w.resizeDocks([w._results_dock], [420], _Qt.Orientation.Vertical)
+_settle(0.5)
+shot("windfarm5-capacity")
+from PySide6.QtWidgets import QTreeWidget  # noqa: E402
+from raptor.gui.ui.charts_page import ChartsPage  # noqa: E402
+_cp = w._results.findChildren(ChartsPage)[0]
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+_nav = _cp.findChildren(QTreeWidget)[0]
+
+
+def _chart_item(title):
+    stack = [_nav.topLevelItem(j) for j in range(_nav.topLevelItemCount())]
+    while stack:
+        item = stack.pop()
+        if item.text(0) == title:
+            return item
+        stack += [item.child(j) for j in range(item.childCount())]
+    raise KeyError(title)
+
+
+_nav.setCurrentItem(_chart_item("Lost capacity by hierarchy and cause"))
+_settle(4)
+shot("windfarm5-sankey")
+w._give_canvas_room(force=True)
+subprocess.run([sys.executable, "-m", "raptor.cli", "render",
+                os.path.join(MODELS, "WindFarm6.rbds"),
+                "-o", os.path.join(IMG, "windfarm6-diagram.png")], check=True)
+print("shot windfarm6-diagram")
+
+# 65-70. ch-cost: WindFarm7 (WindFarm5 with the owner's price list, Cost
+# on, the interim cost report once a year). Generator_01's Costs tab,
+# cropped to the Inspector; the Resource Pools window (the crane's
+# prices); the Run panel's Results to calculate and Recording with the
+# cost values; the 1,000-trial run (one core, about 10 min), the Final
+# Results Cost tab, and the Charts tab's Cost by category and Cost
+# treemap.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm7")
+descend("T01")
+v = w._diagram_dock.view
+_gen = next(bid for bid in v.blocks if v.blocks[bid].name == "Generator_01")
+v.scene().clearSelection()
+v._block_items[_gen].setSelected(True)
+_settle(1.0)        # the Inspector follows the selection on a timer
+_tabs = w._inspector._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if "Costs" in _tabs.tabText(i)))
+_settle(0.5)
+_inspector_crop("windfarm7-generator-costs", ["Costs (edit all, then Apply)"])
+v.scene().clearSelection()
+v.go_home()
+app.processEvents()
+_res = _EntityDialog(w, "RESOURCE_DATA")
+_res.resize(900, _res.wanted_height())
+_res.show()
+_settle(0.8)
+_res.grab().save(os.path.join(IMG, "windfarm7-resources.png"), "PNG")
+print("shot windfarm7-resources")
+_res.close()
+w._show_run_panel()
+_settle(0.5)
+_panel = w._run_panel
+_full = w.grab()
+_boxes = {g.title(): g for g in _panel.findChildren(QGroupBox)}
+_first, _last = _boxes["Results to calculate"], _boxes["Recording"]
+_left = min(_first.mapTo(w, QPoint(0, 0)).x(), _last.mapTo(w, QPoint(0, 0)).x()) - 4
+_right = max(_first.mapTo(w, QPoint(_first.width(), 0)).x(),
+             _last.mapTo(w, QPoint(_last.width(), 0)).x()) + 4
+_top = min(_first.mapTo(w, QPoint(0, 0)).y(), _last.mapTo(w, QPoint(0, 0)).y()) - 4
+_bottom = max(_first.mapTo(w, QPoint(0, _first.height())).y(),
+              _last.mapTo(w, QPoint(0, _last.height())).y()) + 4
+_full.copy(_left, _top, _right - _left, _bottom - _top).save(
+    os.path.join(IMG, "windfarm7-run-costs.png"), "PNG")
+print("shot windfarm7-run-costs")
+w._results_dock.raise_()
+w._give_canvas_room(force=True)
+trials(1000)
+run(timeout=2400)
+_tabs = w._results._tabs
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Final Results"))
+w._results_dock.raise_()
+_det = w._results._details_tabs
+_det.setCurrentIndex(next(i for i in range(_det.count())
+                          if _det.tabText(i) == "Cost"))
+w.resizeDocks([w._results_dock], [560], _Qt.Orientation.Vertical)
+_settle(0.5)
+shot("windfarm7-cost")
+_tabs.setCurrentIndex(next(i for i in range(_tabs.count())
+                           if _tabs.tabText(i) == "Charts"))
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+w._results._charts_page.select("cost-categories")
+_settle(3)
+shot("windfarm7-cost-category")
+w._results._charts_page.select("cost-treemap")
+_settle(2)
+# One cell a turbine: the depth box's "Top level" rolls each hierarchy up.
+_cpage = w._results._charts_page
+_cpage.depth_box.setCurrentIndex(_cpage.depth_box.findData(1))
+_settle(3)
+shot("windfarm7-cost-treemap")
 w._give_canvas_room(force=True)
 
 if CHECK:

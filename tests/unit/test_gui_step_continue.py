@@ -276,3 +276,86 @@ def test_a_single_step_still_opens_the_debug_tab(win, qapp):
     win._step_action.trigger()
     qapp.processEvents()
     assert _ribbon_tab(win) == "Debug"
+
+
+def _step_until_stopped(monkeypatch):
+    """A worker that keeps calling ``on_step`` (as the engine does after
+    every step) until Stop, so the GUI's pause gate can be exercised."""
+    import raptor.gui.ui.step_mixin as step_mod
+    from raptor.core.debug.advance import AdvanceResult
+
+    def stepping(session, policy, on_step=None):
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline:
+            if policy.stop_event is not None and policy.stop_event.is_set():
+                break
+            if on_step is not None:
+                on_step(session)
+            time.sleep(0.001)
+        return AdvanceResult(
+            "cancelled", runtime=policy.runtime, time=session.time,
+            run=session.run_index + 1, entries=0)
+
+    monkeypatch.setattr(step_mod, "advance", stepping)
+
+
+def test_a_level_change_during_continue_parks_the_worker(win, qapp,
+                                                         monkeypatch):
+    """The Continue worker and a level rebuild competed for the
+    interpreter, so Home or Up took seconds on a large model. The rebuild
+    now runs with the worker parked between steps."""
+    _step_until_stopped(monkeypatch)
+    _arm_breakpoint(win)
+    win._on_step_continue()
+    qapp.processEvents()
+    state = win._step_continue_state
+    view = win._diagram_dock.view
+    seen = []
+    real = view._rebuild_scene
+    monkeypatch.setattr(view, "_rebuild_scene",
+                        lambda: (seen.append(state["gate"].parked), real())[1])
+    view.go_home()
+    assert seen == [True]
+    win._stop_run_action.trigger()
+    _wait_for_continue(win, qapp)
+
+
+def test_continue_repaints_the_live_colours_while_it_runs(win, qapp,
+                                                          monkeypatch):
+    """The canvas used to freeze at the colours from before Continue, so a
+    level change showed everything as it was, with no flicker of change."""
+    _step_until_stopped(monkeypatch)
+    _arm_breakpoint(win)
+    view = win._diagram_dock.view
+    painted = []
+    real = view.update_live_states
+
+    def spy(*args, **kwargs):
+        state = win._step_continue_state
+        if state is not None and not state["done"]:
+            painted.append(state["gate"].parked)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(view, "update_live_states", spy)
+    win._on_step_continue()
+    deadline = time.monotonic() + 5.0
+    while not painted and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    assert painted and all(painted), "no repaint with the worker parked"
+    win._stop_run_action.trigger()
+    _wait_for_continue(win, qapp)
+
+
+def test_continue_hands_the_interpreter_back_quickly_then_restores(
+        win, qapp, monkeypatch):
+    import sys
+    before = sys.getswitchinterval()
+    _step_until_stopped(monkeypatch)
+    _arm_breakpoint(win)
+    win._on_step_continue()
+    qapp.processEvents()
+    assert sys.getswitchinterval() <= 0.0005 + 1e-9
+    win._stop_run_action.trigger()
+    _wait_for_continue(win, qapp)
+    assert sys.getswitchinterval() == before

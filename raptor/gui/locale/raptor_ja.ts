@@ -12181,6 +12181,14 @@ Post-repair delay = LDT after the repair finishes (before the block goes back up
       <translation>1 回の実行あたりのシステム故障数</translation>
     </message>
     <message>
+      <source>Delivered fraction</source>
+      <translation>供給割合</translation>
+    </message>
+    <message>
+      <source>share of the generated flow delivered</source>
+      <translation>生成フローのうち供給された割合</translation>
+    </message>
+    <message>
       <source>&gt; rough estimate: not every run gave a value</source>
       <translation>&gt; 概算：すべての実行で値が得られたわけではありません</translation>
     </message>
@@ -12467,8 +12475,12 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>フロー（0 以上）、%1、または %2/%3 を入力</translation>
     </message>
     <message>
-      <source>%1: all of the flow generated at Start (Project Settings). %2/%3: an even share across this node's %4 incoming paths. Or a whole number: a fixed flow.</source>
-      <translation>%1：開始時（プロジェクト設定）に生成されたフロー全体。%2/%3：このノードの %4 本の入力パスへの均等配分。または整数：固定フロー。</translation>
+      <source>MaxFlow: this link's Max Flow. MaxFlow/%1: this link's Max Flow divided by the node's %2 incoming paths (rounded up). Or a whole number: a fixed flow, at most the Max Flow.</source>
+      <translation>MaxFlow：このリンクの最大フロー。MaxFlow/%1：このリンクの最大フローをノードの %2 本の入力パスで割った値（切り上げ）。または整数：固定フロー（最大フロー以下）。</translation>
+    </message>
+    <message>
+      <source>FullFlow: all of the flow generated at Start (Project Settings). FullFlow/%1: an even share of it across this node's %2 incoming paths. Or a whole number: a fixed flow.</source>
+      <translation>FullFlow：開始時（プロジェクト設定）に生成されたフロー全体。FullFlow/%1：それをこのノードの %2 本の入力パスに均等配分した値。または整数：固定フロー。</translation>
     </message>
     <message>
       <source>Compare: %1 selected</source>
@@ -13379,8 +13391,8 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>完全に動作するシステムに対する供給フロー</translation>
     </message>
     <message>
-      <source>flow at each moment: where the runs agree</source>
-      <translation>各時点のフロー：実行間で一致する範囲</translation>
+      <source>average flow in each interval: where the runs agree</source>
+      <translation>各区間の平均フロー：実行間で一致する範囲</translation>
     </message>
     <message>
       <source>first step: the element; next: what kept it down</source>
@@ -14153,6 +14165,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>It met the capacity target.</source>
       <translation>目標容量を満たしました。</translation>
+    </message>
+    <message>
+      <source>The delivered share counts from the statistics start, %1.</source>
+      <translation>供給割合は統計開始時刻 %1 から数えます。</translation>
     </message>
     <message>
       <source>It missed the capacity target %1.</source>

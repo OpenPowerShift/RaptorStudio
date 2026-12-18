@@ -642,6 +642,9 @@ class InputMixin(_Base):
     #: Where the view sends a transient message (the window's status bar). Set by
     #: MainWindow; the mixins read it with `getattr(..., None)` so a bare view works.
     status_message_sink: Callable[[str], None] | None = None
+    #: Host hook: a context manager that parks a running Continue worker
+    #: while the canvas rebuilds a level (see `_set_level`).
+    busy_hold: Callable[[], Any] | None = None
 
     def _inspect_under_cursor(self, event) -> None:
         item = self.itemAt(event.position().toPoint())

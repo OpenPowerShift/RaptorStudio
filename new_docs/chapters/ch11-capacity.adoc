@@ -1,205 +1,500 @@
 [[ch-capacity]]
-== Capacity: The Thirsty Town
+== Megawatts, Not Just Up or Down
 
-*Time: about 30 minutes.*
-*New ideas: flow and demand, nominal vs. maximum pipe size,
-lost flow, why availability can look perfect while the system
-is quietly failing.*
+*Time: about 50 minutes, with four runs.*
+*New ideas: flow through the network (how much gets through, not only
+whether a path exists), and lost flow: the capacity-weighted
+availability.*
 
 === You will learn
 
-* How capacity analysis differs from the up/down world of earlier
-  chapters.
-* What *nominal* and *maximum* flow mean on a link, and how the
-  engine fills them.
-* The number availability cannot see: *lost flow*.
+* Give the model a flow: a *Flow generated* at Start, and a *Max Flow* on
+  the links into a node.
+* Read the capacity measures: mean flow, lost flow and capacity-weighted
+  availability.
+* Explain why a farm can be up 99.5 % of the time and still lose 3 % of
+  its energy.
+* Price an upgrade by the energy that it saves, not by the outages that it
+  removes.
 
 === You need
 
-* <<ch-first-model>> through <<ch-big-models>> finished.
-* The file `models/Water1.rbds`.
+* <<ch-big-models>> finished. This chapter starts from WindFarm4, the
+  model with the contractor's data pack.
+* <<ch-voting>>: k on a node, and the Green, Yellow and Red states. The SE
+  from <<ch-trials>>.
+* The model `models/WindFarm4.rbds`.
 +
-opsmodel:Water1[]
+opsmodel:WindFarm4[]
+* The model `models/WindFarm5.rbds`, the result of the first half of this
+  chapter. Use it to check your work.
++
+opsmodel:WindFarm5[]
+* The model `models/WindFarm6.rbds`: WindFarm5 with the ring connection
+  of this chapter.
++
+opsmodel:WindFarm6[]
 
 === The story
 
-A small town drinks 180 megalitres of water per hour, pumped through
-three pipes from the wells to the manifold. Heat wave: the demand is
-*more than any two pipes can carry*. The pipes themselves almost
-never break — but pipes have sizes, and sizes are numbers, and
-numbers can be compared with thirst.
+The lender's engineer reads the forecast of <<ch-big-models>>: each
+turbine available about 97.6 % of the time. Her reply:
 
-This is a new kind of question. Until now a part was alive or dead.
-Now we ask: *how much gets through?*
+[quote]
+____
+The loan is sized on energy, not on turbine time. A feeder, the
+transformer and the grid connection also stop your export. Give us the
+energy: how much does Hillside lose in a year, and where? Our threshold
+is 97 % of the farm's energy.
+____
 
-=== Two numbers per pipe
+At the same time, the cable contractor offers a *ring connection*. A new
+tie cable joins the far ends of the two feeders, Feeder_A and Feeder_B.
+When one feeder fails, its six turbines export through the other feeder.
+The price is **$400,000**. The contractor's report uses the farm
+availability of <<ch-repair>> (9 of 12 turbines). With the ring, this
+availability rises from 0.992 to 0.995. The report says that the ring
+removes a third of the farm's outage hours.
 
-Open the model. Three pumps fan out from **start**, meet at the
-**Manifold**, and flow on to **end**:
+Each feeder takes the output of six turbines, 21.6 MW. As in
+<<ch-sparing>>, a turbine-hour lost is 1.26 MWh, about $76, at $60 a MWh.
 
-[[fig-water-loaded]]
-.Water1: three pipes into a manifold
-image::water-loaded.png[Water1: three pipes into the manifold]
+=== Predict first
 
-Each pipe (the link from its pump into the Manifold) carries two
-numbers:
+Write down three guesses.
 
-* **Nominal flow** — what the pipe is *meant* to carry in normal
-  service. The town's pipes are rated 30, 30, and 50.
-* **Max flow** — the hard ceiling in an emergency. Here 50, 60,
-  and 80. All three ceilings together: 190 — barely more than the
-  town's 180.
+. The capacity-weighted availability of the farm (the share of its
+  energy that gets to the grid): above the turbines' 0.976, about the
+  same, or below it?
+. What share of the lost energy comes from the two feeders: about 5 %,
+  about 30 % or about 50 %?
+. With the ring, Feeder_A fails. How much power still gets to the grid:
+  43.2 MW, 25.2 MW or 21.6 MW?
 
-The engine fills every pipe to its *nominal* first. If demand is
-still unmet, the leftover is *spilled* into the pipes' headroom, best
-pipe first, until the ceilings are reached or the thirst is quenched.
-Whatever thirst remains is **lost flow** — and lost flow is money
-(<<ch-cost>> will bill for it).
+=== New idea: flow through the network
 
-[NOTE]
-====
-Capacity lives on *links*, not on blocks. A pump that is down simply
-makes its pipe unusable; the pipe's size is a property of the
-connection. In the `.rbds` file you can see the three numbers on each
-link's row (`CapPri`, `nomFlow`, `MaxFlow`); a fresh link drawn in
-the GUI starts as "share everything evenly".
-====
+Until now RAPTOR Studio asked one question: is there a path from Start to
+End? *Capacity analysis* asks a second one: how much gets through?
 
-=== Open the model
+* The *Flow generated* goes into the model at Start. Here it is
+  43,200 kW, the full output of the 12 turbines.
+* A node with *Unrestricted flow* off limits each link into it. *Max
+  Flow* is the most that a link can carry. *Nominal Flow* is the normal
+  load of the link. RAPTOR Studio fills each link to its Nominal Flow
+  first. If flow remains, it fills the links up to their Max Flow.
+* Flow follows only the paths that work. A failed turbine carries
+  nothing, so its 3,600 kW is lost. A failed feeder cuts six turbines, so
+  21,600 kW is lost.
+* The flow that cannot get through is the *lost flow*. The GUI calls it
+  *Flow loss* in the results and *Lost capacity* in the charts.
 
-Load `models/Water1.rbds`. In the **Run** panel, tick **Capacity** under
-Analysis and look at the two settings that make it work:
+The unit of flow is your choice. Here it is kW, and time is in hours, so
+flow × time is energy in kWh.
 
-* **Flow generated: 180** — the demand, offered at the start every hour
-  (in the same Analysis section).
-* **Capacity analysis: checked** — tells the engine to track flow,
-  not just up/down.
+The model offers the full 43,200 kW every hour, as if the wind always
+blew at the rated speed. On average the real farm makes about 35 % of
+that (<<ch-sparing>>). If outages were independent of the wind, the
+ratios would not change, so you could put the wind back at the end. They
+are not quite independent: see the Limits box.
 
-=== Run it
+****
+Lost energy (MWh a year) = lost flow (kW) × 8,760 h × 0.35 ÷ 1,000
 
-The shipped model runs **200 trials** of the 8760-hour mission (one
-year); the **Trials** box in the Run panel shows that count. The summary
-still opens with the old friends:
+One turbine for one hour: 3,600 kW × 0.35 ÷ 1,000 = 1.26 MWh, or $76 at
+$60 a MWh.
+****
 
-[cols="4,2",options="header"]
+=== Build the energy model
+
+. Select *File → Open* and open `models/WindFarm4.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm5.rbds`. You
+  change the copy.
+. Click the node *Farm_9_of_12*, at the right of the turbines.
+. In the *Inspector*, select the *General* tab.
+. Click in *Name* and press kbd:[Ctrl+A].
+. Type **Farm_Export** and press kbd:[Enter].
+. Double-click the 9 in *Required good (k)*, so that it is selected.
+. Type **1** and press kbd:[Enter]. The farm now exports while at least
+  one turbine can.
+. Select the *Capacity* tab.
+. In the *Flow In* group, untick *Unrestricted flow*. A table of the 12
+  links into the node opens.
+. Double-click *FullFlow* in the *Max Flow* cell of the row *T01*, so
+  that the text is selected.
+. Type **3600** and press kbd:[Enter].
+. Do the two steps above for the rows *T02* to *T12*. Scroll the table
+  to see T07 to T12. Do not change *Nominal Flow*: the 12 links are the
+  same, so it does not change the answer.
++
+[[fig-windfarm5-farm-capacity]]
+.The farm node, with each turbine's link limited to 3,600 kW
+image::windfarm5-farm-capacity.png["The Inspector for the node Farm_Export, Capacity tab. In Flow In, Unrestricted flow is unticked; the table shows Link From T01 to T10 with a scroll bar for T11 and T12, Type Hier, Nominal Flow MaxFlow/12 and Max Flow 3600. In Flow Out, Use any available path is ticked. The note says Flow generated = 43200"]
+. Select the *Run* tab at the bottom to show the *Run* panel.
+. In *Results to calculate*, tick *Capacity*. *Flow generated* appears
+  under it.
+. Double-click the 1 in *Flow generated*, so that it is selected.
+. Type **43200** and press kbd:[Enter].
+. Select *File → Save*.
+
+Why k = 1? A capacity run delivers no flow while the system is Red. With
+k = 9, a feeder fault makes the farm Red, so the six turbines that still
+export would count as lost. With k = 1, Red means that no turbine can
+export.
+
+=== New idea: lost flow and capacity-weighted availability
+
+As in <<ch-voting>>, the time is split into Green (every part works),
+Yellow (a part has failed, but the farm still exports) and Red (nothing
+gets to the grid). The time-based *Availability* is Green plus Yellow. A
+Yellow hour counts as a full hour up, whether 11 turbines export or 1.
+
+The *capacity-weighted availability* counts each kW instead. It is the
+mean flow divided by the flow generated: the share of the energy that
+gets to the grid.
+
+=== Run it and read the answer
+
+The run is that of <<ch-big-models>>: 20 years with *Statistics from* 10
+years, 1,000 trials. The *statistics window* is years 10 to 20: the
+results count only that time.
+
+. Press kbd:[F5]. The run takes about 2 minutes on 8 cores.
+. In the *Results* panel, select the *Overview* tab. The *Availability*
+  card shows about *0.995*. The sentence above the cards gives the time
+  in each state: fully working about 74 %, degraded about 25 %,
+  completely down about 0.5 %.
+. Select the *Final Results* tab, then its *Capacity* tab. The line at
+  the top gives *Flow generated* 43,200, *Mean flow* about 41,900
+  (*capacity-weighted availability* about 97.0 %) and the average *Flow
+  loss*, about 1,300.
++
+[[fig-windfarm5-capacity]]
+.The capacity results after 1,000 trials
+image::windfarm5-capacity.png["The Final Results Capacity tab after 1,000 trials: Flow generated 43,200; Units produced 3,670,842,722; Mean flow 41,904.60 (capacity-weighted availability 97.00 %); Flow loss (min, avg, max) 0.00, 1,295.40 and 43,200.00. The Capacity by node table below shows SystemCapacity, end and Farm_Export, each with Ave Flow 41,904.6. The status bar shows 74.5 % green, 25.0 % yellow and 0.5 % red"]
+. Select the *Summary* tab. *Mean flow* has an SEM of about 10 kW, so the
+  capacity-weighted availability has an SE of about 0.02 %.
+
+[cols="5,2,5",options="header"]
 |===
-|Measure |Result
-|Availability |about 0.9999
-|Reliability |about 0.94
-|Units produced |about 1 514 000
-|Mean flow |about 173 of 180
+|Measure |About |What it counts
+|Turbine availability (average of the 12, as in <<ch-big-models>>)
+|0.976 |The time that each turbine can run
+|Farm availability, k = 9 (WindFarm4) |0.992 |The time that 9 turbines can
+export
+|Farm availability, k = 1 (the card) |0.995 |The time that any turbine can
+export
+|Time in Green · Yellow · Red |74 % · 25 % · 0.5 % |Full output · some
+output · none
+|*Capacity-weighted availability* |*0.970* |The share of the energy that
+gets to the grid
+|Lost flow |1,300 kW |About 4,000 MWh, *$238,000 a year*
 |===
 
-[NOTE]
-====
-Reliability is a per-run yes/no, so its mean moves in steps of 1/N. A
-quick 20-trial test can therefore only read 0.85, 0.90, 0.95 and so on;
-the shipped 200-trial model is what the 0.94 above refers to.
-Availability and the capacity totals average continuous quantities and
-settle much faster.
-====
+The farm is up 99.5 % of the time, and it delivers 97.0 % of its energy.
+Answer to guess 1: below the turbines. The Advisor at the right says the
+same. Its finding *Availability overstates the service delivered* names
+Substation_TX: the largest single part. The 12 turbines together lose
+more.
 
-Availability looks *perfect* — and that is exactly the trap. The
-system is "up" whenever any path from start to end exists; with three
-pumps, that is nearly always. Meanwhile the town lost about 63 000
-megalitres over the year — roughly one day in twenty, drained away
-into *yellow* time that availability cannot see.
+The lender's threshold is 97 %, and the mean is on the line. In 676 of
+the 1,000 trials, the farm delivers 97 % or more. So about one ten-year
+window in three falls below the threshold. Nearly all of those windows
+(295 of 324) contain a transformer failure: a 1,000-hour outage of the
+whole farm costs about 1.1 % of the decade's energy. In the 10 % worst
+windows the farm delivers 96.0 % or less.
 
-The new **Capacity** section of the end-of-run report tells the real
-story. The system's maximum deliverable flow is 190 when all pumps
-run. Watch what one failure costs, straight from the run-1 log:
+Each trial gives one ten-year window, years 10 to 20 of the farm's life,
+after the first wave of gearbox failures (<<ch-transients>>). The first
+ten years are better (about 0.975; 78 % of trials reach 97 %). A loan
+from first power, typically 15 years or more, sees both.
 
-[cols="3,2,2",options="header"]
+=== Why the number is what it is
+
+The energy gets through only if the turbine, its feeder, the transformer
+and the grid connection all work:
+
+****
+Capacity-weighted availability ≈ turbines × feeder × transformer × grid
+
+= 0.9762 × (1 − 48 ÷ 35,048) × (1 − 1,000 ÷ 261,000) × (1 − 4 ÷ 4,404)
+
+= 0.9762 × 0.9986 × 0.9962 × 0.9991 = 0.970
+
+For each part, unavailability = mean repair ÷ (mean life + mean repair),
+as in <<ch-repair>>.
+****
+
+The simulation gives 0.970 (SE 0.02 %). The product treats the parts as
+independent, and the simulation agrees with it.
+
+Now split the year's loss. Give each part its hours, in "whole farm"
+hours: a feeder fault stops half the farm, so its 24 hours count as 12.
+
+[cols="3,3,2,3,2",options="header"]
 |===
-|Event |Flow now |Lost per hour
-|All pumps up |180 |0
-|Pump_A down |140 |40
-|Pump_B down |130 |50
-|Pump_C down |110 |70
+|Part |Farm down (k = 9), hours a year |Share |Energy lost, whole-farm
+hours a year |Share
+|Turbines, one at a time |about 3 |5 % |208 |about 80 %
+|Substation_TX |34 |49 % |34 |13 %
+|Feeder_A and Feeder_B |24 |35 % |12 |5 %
+|Grid_Connection |8 |12 % |8 |3 %
+|*Total* |*69* (simulated) | |*262* (simulated 263) |
 |===
 
-The *biggest* pipe causes the *biggest* thirst when it dies. Sizing
-redundancy by "any two cover it" hides this: 140, 130, 110 all sound
-fine until you remember the town wants 180 every single hour.
+The up/down farm measure sees the transformer, the feeders and the grid.
+It almost misses the turbines, because four turbines are rarely down
+together. The lost flow counts every kW: the turbines lose about 80 % of
+it. The feeders cause a third of the farm's outage hours, but only about
+5 % of its lost energy. Answer to guess 2: about 5 %.
 
-[TIP]
-====
-The health bar now earns its keep: **yellow** means "delivering, but
-short". Over the year the model sits in yellow about 13% of the time
-and in red essentially never (about 0.007% — all three pumps down at
-once). If your study only counts red, it misses the entire drought.
-====
+=== Change one thing: the ring
+
+The contractor's model is `models/WindFarm6.rbds`.
+
+[[fig-windfarm6-diagram]]
+.The ring connection: each cable node feeds its own string and, through the tie, the other string
+image::windfarm6-diagram.png["WindFarm6: Start, Grid_Connection, Substation_TX and the node Busbar; Feeder_A and Feeder_B each feed a node, Cable_A and Cable_B. Each cable node links to its own turbine node, Turbines_A or Turbines_B, and with a crossing link to the other one. The 12 turbine hierarchies join at Farm_Export, 1/12, then End"]
+
+The new nodes *Cable_A* and *Cable_B* stand for the two feeder cables.
+Each feeds its own six turbines and, through the tie, the other six. The
+tie and its switches are links, so they never fail.
+
+. Select *File → Open* and open `models/WindFarm6.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm6.rbds`.
+. Click the node *Cable_B*.
+. In the *Inspector*, select the *Capacity* tab. The one link in, from
+  *Feeder_B*, has *Nominal Flow* 21600 and *Max Flow* 25200.
+
+21,600 kW is the cable's normal load, its six turbines. 25,200 kW is its
+rating, about 440 A at 33 kV: room for one more turbine. In *Flow Out*,
+*Use any available path* is ticked, so the node offers its links in the
+order that they were drawn, its own turbines before the tie. The total
+is what matters: the cable carries at most its Max Flow. (On a real farm,
+the operator curtails the backfed string to fit the cable rating.)
+
+When Feeder_A fails, Cable_B can take 25,200 kW: its own six turbines and
+one more turbine's worth from the other side. Answer to guess 3: 25.2 MW.
+Without the ring, 21.6 MW.
+
+. Press kbd:[F5].
+. Read the *Capacity* tab of *Final Results*.
+
+The cable contractor can also upsize the cables. To see what full-size
+cables give:
+
+. Click the node *Cable_A*.
+. In the *Inspector*, on the *Capacity* tab, double-click 25200 in *Max
+  Flow*, so that it is selected.
+. Type **43200** and press kbd:[Enter].
+. Do the three steps above for *Cable_B*.
+. Press kbd:[F5].
+. Read the *Capacity* tab of *Final Results*.
+
+Both runs use the same random numbers as WindFarm5 (the ring adds no
+blocks), so each difference is paired:
+
+[cols="4,2,2,2,2",options="header"]
+|===
+|Design |Farm availability, k = 9 (the contractor's figure)
+|Capacity-weighted availability |Energy saved, MWh a year |Saved, $ a year
+|Today (WindFarm5) |0.992 |0.9700 |— |—
+|Ring, cables 25.2 MW |0.995 |0.9703 |34 |2,100
+|Ring, cables 43.2 MW |0.995 |0.9713 |175 |10,500
+|===
+
+****
+Ring, 25.2 MW: lost flow falls by 11.2 kW (SE of the difference 0.2 kW).
+11.2 × 8,760 × 0.35 ÷ 1,000 = 34 MWh; × $60 = $2,100.
+
+Ring, 43.2 MW: lost flow falls by 57 kW (SE 0.9 kW): 175 MWh, $10,500.
+By hand, the feeders lose 43,200 × 2 × 0.5 × 48 ÷ 35,048 = 59 kW.
+****
+
+The ring with today's cables gives back about one-fifth of the energy
+that a feeder fault loses (11 of 59 kW). A full-size ring gives back
+almost all of it.
+
+Put the cables back to the contractor's offer:
+
+. Click the node *Cable_A*.
+. On the *Capacity* tab, double-click 43200 in *Max Flow*, so that it
+  is selected.
+. Type **25200** and press kbd:[Enter].
+. Do the three steps above for *Cable_B*.
+. Select *File → Save*.
+
+=== Answer the lender
+
+The contractor's figure is true: with the ring, the farm (k = 9) is
+available 0.995 instead of 0.992. Those 24 hours a year were outages, but
+half the farm still exported in them. The ring gives back only one-fifth
+of that energy.
+
+At $400,000, the ring with today's cables pays back in about 190 years.
+Even a full-size ring saves only $10,500 a year at 48-hour cable
+repairs, and it needs new feeder cables, which cost far more than the
+tie. *Do not buy the ring.*
+
+Tell the lender: about **97.0 %** of the energy (SE 0.02 %; in the 10 %
+worst windows 96.0 % or less), about $238,000 a year lost. About one
+ten-year window in three, years 10 to 20, is below 97 %. Of the average
+loss, about 80 % is in the turbines (the crane and the spares of
+<<ch-crews>> and <<ch-sparing>>). The transformer is 13 % of the average
+loss, but it is nearly all of the risk that a window misses 97 %. A loan
+unit or spare agreement (<<ch-repair>>) answers the lender; the ring does
+not.
 
 .Limits of this model
 [NOTE]
 ====
-Flow in this model is instantaneous and has no memory: the moment
-Pump_A dies, the town immediately gets less water, and the moment it
-is fixed, full flow is immediately restored. Real water systems have a
-reservoir that buffers a short outage, and pumps that take minutes to
-ramp back to full pressure rather than switching on like a light. A
-town with real storage would lose noticeably less than this model's
-63 000 megalitres; a model built to size that storage would need to
-add it explicitly — capacity analysis here answers "what got through
-the pipes this instant," not "what's in the tank."
+* *Constant wind.* The capacity-weighted availability weights each hour
+  by rated output. IEC 61400-26-2's production-based availability weights
+  it by what the wind could have produced at that time. Faults are more
+  common in strong, gusty wind, and crane and climbing work waits for
+  calm, so the waiting falls in windy weather. The real energy loss is
+  usually somewhat larger than this estimate, not smaller.
+* *Red delivers nothing.* Choose k so that Red means no output, as here.
+* *Cable repair time.* 48 h assumes a jointer and parts on call. If a
+  cable fault takes two weeks, the feeders lose about six times as much
+  energy. The ring with today's cables then saves about $13,000 a year,
+  still not enough, but a full-size ring would save about $70,000 a
+  year.
+* *An ideal ring.* The tie and its switches never fail, and the switching
+  takes no time. In a real fault, finding and isolating the faulted
+  section and closing the tie takes a few hours. A fault on part of a
+  cable loses the whole string in the model; in reality the healthy part
+  is re-energised in hours.
+* *The transformer.* Its 1 failure in 30 years covers tap-changer,
+  bushing and protection outages, not only major failures. Without a loan
+  unit, a replacement takes 1 to 2 years.
+* *What is counted.* Grid outages are often excluded from O&M
+  availability guarantees, but the lender counts them. Curtailment, grid
+  export limits, cable ratings that change with the ground temperature,
+  and electrical losses are not in the model.
+* *One window of one model.* Each trial gives years 10 to 20 of one
+  model. The doubt in the data, such as the gearbox scale of
+  <<ch-big-models>>, is larger than the spread of the trials.
 ====
 
-=== Check yourself
+=== Check your understanding
 
-[cols="1,4"]
-|===
-|1 |The year's availability is 0.9999. Why is this number nearly
-useless for the water company?
-|2 |Demand is 180 and the three ceilings sum to 190. Why does the
-model still lose water in a year when nothing fails twice?
-|3 |Nominal flow is 30 on Pump_A's pipe and its ceiling is 50. When
-does the extra 20 get used?
-|===
+. When you set k from 9 to 1, the *Availability* card went from about
+  0.992 to about 0.995. The capacity-weighted availability did not rise
+  by the same amount. Why not?
+. One feeder fault lasts 48 hours. By hand, how many MWh and dollars does
+  it cost without the ring, and with the ring and today's cables?
+. What do *Nominal Flow* 21600 and *Max Flow* 25200 on Cable_B mean in
+  normal service, and when Feeder_A has failed?
+. The lender asks why the farm lost about 263 whole-farm hours of energy
+  when it was Red for only about 44 hours. What do you tell her?
+. *In the tool:* predict what k = 9 does to the capacity-weighted
+  availability of MyWindFarm5. Then:
+.. Open `MyWindFarm5.rbds`.
+.. In the *Run* panel, double-click the value in *Trials*, type **200**
+   and press kbd:[Enter].
+.. Click the node *Farm_Export*.
+.. In the *Inspector*, on the *General* tab, double-click the 1 in
+   *Required good (k)*, so that it is selected.
+.. Type **9** and press kbd:[Enter].
+.. Press kbd:[F5].
+.. Read the *Capacity* tab of *Final Results*.
+.. Double-click the 9 in *Required good (k)*, type **1** and press
+   kbd:[Enter].
+.. Double-click the value in *Trials*, type **1000** and press
+   kbd:[Enter].
+.. Select *File → Save*.
 
 .Answers
 [%collapsible]
 ====
-. Because the town is almost never *down* — a path from wells to
-   manifold exists even with a pump out, so the red-light measure
-   stays at 0.9999 while the water company is quietly shorted by
-   about 4%. Availability counts stoppages; capacity analysis counts
-   thirst.
-. The 190 total is the sum of the *ceilings*, but demand is offered
-   continuously: whenever one pump is down (about 13% of the year
-   collectively), the survivors' ceilings of 130–140 sit far below
-   the 180 wanted. Each single outage spills 40–70 units per hour,
-   and those hours add up to the ~63 000 lost over the year.
-. During the spill phase. Every pipe is first filled to its nominal
-   (30); only after all nominals are satisfied does the leftover
-   demand flow into Pump_A's headroom up to its ceiling of 50.
+. The card counts time. With k = 1, a feeder fault is Yellow, not Red,
+  so the card rises by those hours. The lost flow counts each kW. A
+  feeder fault still stops six turbines. With k = 9, the model also
+  counted the other six turbines as lost. With k = 1, it does not.
+. Without the ring: 6 turbines × 1.26 MWh × 48 h = 363 MWh, about
+  $21,800. With the ring and today's cables, the healthy cable takes one
+  of the six: 5 × 1.26 × 48 = 302 MWh, about $18,100.
+. In normal service the cable carries its own six turbines, 21,600 kW.
+  When Feeder_A has failed, the tie sends the other string's power to
+  Cable_B. It can then carry up to its rating, 25,200 kW: one more
+  turbine's worth (3,600 kW).
+. Red is about 0.5 % of the time, 44 hours a year. Most of the energy is
+  lost in Yellow time: one turbine down out of 12 for a total of about
+  2,500 turbine-hours a year. The time-based measures count all of that
+  time as up.
+. With 200 trials, about 0.9678 against 0.9692: about 0.0014 lower, or
+  62 kW ($11,000 a year). In each feeder fault the farm is Red, so the
+  six turbines on the other feeder count as lost too. The card shows the
+  time-based figure: about 0.991 with 200 trials.
 ====
 
-=== Exercise
+=== Going further: a capacity target and the Sankey view
 
-The council upsizes Pump_C's pipe: nominal 60, max 100 (edit the
-`nomFlow`/`MaxFlow` columns of that link in `Water1.rbds`, or ask for
-the updated file). Before running: predict the new lost-per-hour when
-each single pump is down. Then run and check. Which pump's failure
-hurts most now — and is the answer still the biggest pipe?
+*A capacity target.* You can save the lender's threshold in the model.
 
-.Answer
-[%collapsible]
-====
-With Pump_C's pipe at nominal 60 / max 100, the ceilings
-are 50 + 60 + 100 = 210. One pump down: Pump_A out → 60 + 100 = 160
-(lose 20); Pump_B out → 50 + 100 = 150 (lose 30); Pump_C out →
-50 + 60 = 110 (lose 70). The biggest pipe still hurts most — upsizing
-a dominant pipe does nothing for the case when *it* fails.
-====
+. Open `MyWindFarm5.rbds` (k = 1, 1,000 trials).
+. Press kbd:[F5].
+. In the *Results* panel, select the *Charts* tab.
+. In the *Lost capacity* group, select *Lost capacity by cause*. The
+  button *Capacity target: none* appears above the chart, at the right.
+. Click the button.
+. Type **97** and click *OK*.
+. Select the *Overview* tab. The story under the cards now compares the
+  delivered energy with the target, and counts the trials that met it
+  (676 of 1,000).
+
+The target is saved in the `.rbds` file. It does not change the
+simulation.
+
+*The Sankey view.*
+
+. Select the *Charts* tab.
+. In the *Lost capacity* group, select *Lost capacity by hierarchy and
+  cause*.
+
+The chart follows the lost flow from the left: into each turbine (T01 to
+T12) and *Not in this selection*. Each turbine's lost flow then splits by
+cause: *Logistics delay* or *Hands-on repair*.
+
+[[fig-windfarm5-sankey]]
+.The lost flow of 1,000 trials, by turbine and cause
+image::windfarm5-sankey.png["The Charts tab, Lost capacity by hierarchy and cause. Lost capacity on the left flows to Not in this selection, 20.8 %, and to T01 to T12, each about 6.6 %, and then to Logistics delay, 48.3 %, and Hands-on repair, 30.8 %. The caption below says the lost flow is 113,477,278 flow × time a run, 3 % of the generated flow"]
+
+The caption counts the statistics window, as the other results do:
+113,477,278 kWh a run, which is 1,295 kW for 87,600 hours. *Not in this
+selection* is the feeders, the transformer and the grid. More than half
+of each turbine's lost flow is waiting (*Logistics delay*), not repair:
+the crane and the spares of <<ch-crews>> and <<ch-sparing>>.
+
+From the command line:
+
+[source,bash]
+----
+raptor run MyWindFarm5.rbds -n 1000 -j 8 --timeout 30m --metrics Availability,Capacity_Weighted_Availability,Lost_Flow
+raptor explain MyWindFarm5.rbds -n 200 --target 'system.capacity>=0.97' --story
+raptor explain MyWindFarm5.rbds -n 50 --chart capacity-sankey --chart-svg sankey.svg
+----
+
+The MCP tool `configure_system` sets `capacity`, `flow_generated` and
+`capacity_target`; `run_story` and `run_chart` (chart `capacity-sankey`)
+do the rest (<<ch-mcp>>).
 
 === What you learned
 
-* Capacity analysis tracks *how much* flows, not just whether the
-  path exists.
-* Links carry nominal (soft target) and max (hard ceiling) flow;
-  nominal fills first, leftovers spill to the ceiling.
-* Lost flow is the drought availability cannot see — a system can
-  score 0.9999 and still short the town by four percent.
+* Capacity analysis sends a *Flow generated* from Start through the paths
+  that work. A node with *Unrestricted flow* off limits each link into it
+  to its *Max Flow*. *Nominal Flow* is the normal load of the link.
+* *Capacity-weighted availability* (mean flow ÷ flow generated) counts
+  energy. *Availability* counts Green plus Yellow time. Hillside is up
+  99.5 % of the time and delivers 97.0 % of its energy.
+* Set k so that Red means no output: a Red system delivers no flow.
+* An up/down measure can overstate a part that stops half the system and
+  miss parts that stop a small share often. The feeders cause a third of
+  the farm's outage hours but 5 % of its lost energy.
+* The mean is not the risk. The transformer is 13 % of the average loss
+  but nearly all of the windows below 97 %.
+* Price an upgrade by its energy: the ring saves $2,100 to $10,500 a
+  year, not enough for $400,000.
 
-Next chapter: put a price tag on every failure, every repair, and
-every lost megalitre.
+Next chapter: put a price on every failure, repair and lost unit of flow
+(<<ch-cost>>).

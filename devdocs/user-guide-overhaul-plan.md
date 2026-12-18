@@ -303,8 +303,10 @@ demand failures → phasing → automation → model management.
 - Models come only from `new_docs/tools/gen_models.py` and
   `gen_advanced_models.py`. Add one generator function per model step
   (for example `Gauge1` … `Gauge7`, `WindFarm1` … `WindFarm9`).
-- Every quoted number is registered in `check_numbers.py`. Update the
-  README verified-numbers table.
+- Every quoted number is registered in `check_numbers.py`, its note
+  naming the chapter id (`ch-cost: ...`). Update the README
+  verified-numbers table. Check a chapter's own rows with
+  `check_numbers.py --chapter <id> -j 3`; CI runs the full registry.
 - Rename chapter files only when the topic changes. Update
   `book.adoc`, `CHAPTER_MODULES` in `docs-site/tools/build_content.py`,
   `help_viewer.py` F1 anchors and MCP `read_doc` indexes together.
@@ -602,3 +604,103 @@ Phase 3 only).
     under the editor with no label, so it reads as a duplicate.
   - Code: the Data Tables stats line ignores computed columns (thousands
     separators).
+- 2026-12-16: **ch-capacity rewritten** (`ch11-capacity.adoc`, title
+  "Megawatts, Not Just Up or Down"; the water story is gone). Hillside's
+  lender asks for the energy; the cable contractor offers a $400,000 ring
+  between the feeders, citing the 9-of-12 availability (0.992 → 0.995).
+  New models WindFarm5 (WindFarm4 + 43,200 kW flow, Farm_Export k 1,
+  turbine links 3,600) and WindFarm6 (the ring, nodes only, so the runs
+  pair exactly). Energy-based availability 0.970 (SE 0.0002) against the
+  card's 0.995; lost energy ≈ 3,970 MWh, $238k a year; turbines 80 % of
+  it, feeders 5 % (but 35 % of the k = 9 outage hours). The ring saves
+  $2,100 a year (25.2 MW cables) or $10,500 (43.2 MW): do not buy it.
+  Going further: capacity target 97 % (Overview story), the Sankey view,
+  `raptor explain --target 'system.capacity>=0.97'`, MCP
+  `configure_system`. Downstream: ch-cost's three ch-capacity citations
+  and its exercise (now on `Water2.rbds` directly), ch-capstone-flight's
+  "manifold" made true; Water1/Water2 kept as fixtures (README); the
+  `water-loaded.png` shot is retired. The planned WindFarm5 (staggered PM
+  plan) of the ch-pm note above is now this capacity model. Follow-ups:
+  - Code: the Charts tab's *Capacity across all runs* caption and mean
+    line are wrong for WindFarm5 (it said "delivered 75.18 %, 0 of 50 runs
+    met the target" against the true ≈ 96.9 %). The capacity-plot data is
+    right (its time average equals the engine's mean flow); the suspect is
+    `capacity_band`'s `_delivered` / band means over the GUI's decimated
+    runs (≈ 240 points with highs and lows).
+  - Code: the *Lost capacity* waterfall and Sankey captions ("Delivered
+    97.7 % … met the capacity target") use only the event-logged runs and
+    the whole run, not the statistics window; beside the all-runs figure
+    this is misleading. After a batch the Sankey covers every run's
+    drivers; pressing the drivers button replays only the logged run(s).
+  - Code: the Inspector flow tooltip says MaxFlow "all of the flow
+    generated at Start", but nominal −1/−2 are relative to the link's own
+    max ("MaxFlow/12" is 300 when Max Flow is 3,600).
+  - Docs: the old chapter said a fresh link "shares everything evenly";
+    the default is Max Flow FullFlow, Nominal MaxFlow/N.
+  - Code: the Overview has no capacity card; the capacity-weighted
+    availability is only in Final Results → Capacity and the story.
+  - `raptor/gui/examples.py` still offers Water1 ("Town water") on the
+    start page with the blurb "Capacity: flow through the network".
+- 2026-12-18: **ch-capacity revised after three reviews.** Green/Yellow/Red
+  is now cited from ch-voting (new idea 2 is lost flow and capacity-weighted
+  availability); a "Run it and read the answer" section and "Answer the
+  lender". The risk lesson is the transformer: 295 of the 324 ten-year
+  windows below 97 % contain a Substation_TX outage (those 300 average
+  0.9608, the other 700 0.9739); 10th percentile 0.960. Each trial is a
+  window of years 10 to 20; the first ten years give 0.9747 (779 of 1000
+  ≥ 0.97). Limits now cover production-based availability (IEC
+  61400-26-2), two-week cable repairs (feeders lose ≈ 5.7×; ring $13k or
+  $68k a year), partial cable faults, transformer outage scope, grid
+  exclusions and curtailment. The capacity-target steps use *Lost capacity
+  by cause* (`CAPACITY_TARGET_CHARTS`). ch-cost now introduces Water2
+  itself and its exercise uses the Manifold's Capacity tab. Follow-up:
+  - Docs: `windfarm5-sankey.png` still shows the chart's own caption with
+    the whole-run total (2.77 %); the chapter text no longer quotes it.
+    Crop it or fix the chart (see the Sankey/statistics-window bug above).
+- 2026-12-18: **ch-cost rewritten (draft, before reviews): "What an Outage
+  Costs".** Water2 is replaced by WindFarm7 (`gen_tutorial_models.py
+  WindFarm7`; Water1/Water2 stay as fixtures): WindFarm5 with Cost on, an
+  illustrative price list (parts per repair, Crane $80,000 a use + $300 an
+  hour, Crews $150 an hour), Cost of lost flow $0.021 a kWh (0.35 × $60 a
+  MWh), System red cost 0 (the lost flow already prices the Red hours) and
+  every other cost field 0. The owner wants a standing, fleet-wide policy:
+  where does the money go, and should it buy refurbished gearboxes ($300,000,
+  Weibull scale 55,000 h) instead of new ($500,000, 85,000 h). Answer
+  (1,000 trials, 1 core): $2.025M a year (SE $6k): gearboxes 35 %, parts
+  28 %, crane and crews 26 %, lost energy 12 % ($238k, ch-capacity's
+  figure). The refurbished gearbox costs +$82k a year in the long run (SE $9k by √(SEM₁² + SEM₂²): the runs are not paired; hand +$87k); for one farm near its end of life the answer can reverse (Limits);
+  break-even scale 60,000 h (65,000 h saves about $85k a year). New ideas:
+  cost fields (five places) and life-cycle cost (Statistics from leaves
+  sunk purchases out). Going further: the cost treemap at Top level and
+  the Hierarchies table. The decision leaves C1's crane, spare count and
+  97 % open. ch-capstone-line's "little bakery" sentence now cites the
+  Hillside lesson from the other side ($76 against $8,000 a down-hour).
+  Code fixed in this branch (with tests; now PR #650):
+  - `costs.py`: after *Statistics from*, the pools' and resources'
+    *Initial* and a Custom block's initial stock were still charged;
+    Raptor 7 zeroes them under ZeroInitCost (IRunsim.mod; golden
+    `CycleSimStartStatsCapacityProbe` final report shows 0.00). Also in
+    the interim cost snapshot.
+  - `run_figures.py`: Final Results ▸ Cost *Hierarchies* showed $0.00 for
+    every hierarchy (the averaged report had no hierarchy rows).
+  Follow-ups (not fixed):
+  - Code: *Cost treemap* and *Where the money goes* show only blocks and
+    spare pools; resources and the lost-flow/red costs are missing, so the
+    treemap's "Gearboxes … 53 % of the cost" is not a share of the grand
+    total (true 35 %). The chapter says so. (#651)
+  - Code: *Cost by category* needs the Interim cost record although its
+    data is in the end-of-run tables; with *Record every* equal to the run
+    length it says "Needs the interim cost report" with the option ticked. (#651)
+  - Code: an intermittent crash while the cost charts rebuild on a big
+    batch (#652).
+  - Code: the Cost page's *Pools* headers "New Spares / Per-Time (hours)"
+    and "Emer. Shipping / Per-Use (hours)" label money as hours; the
+    *Cost summary* table formats amounts inconsistently and the
+    Operating/Sparing tables show no currency.
+  - Code: `raptor run --set pool:` cannot set a spare cost, and `--set
+    system.` has no red-cost or lost-flow-cost field.
+  - Advisor: a new block holds 1 in all 14 cost fields (Raptor 7
+    behaviour); a note when Cost is on and the defaults remain would help.
+  - The 2026-12-18 note's #646 follow-ups (Sankey and waterfall captions
+    over the statistics window) were fixed by #648; `windfarm5-sankey.png`
+    is recaptured with the statistics-window caption.
