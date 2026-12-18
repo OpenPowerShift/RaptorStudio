@@ -42,7 +42,9 @@ from PySide6.QtWidgets import (
 
 from raptor.gui import i18n
 from raptor.api import run_needs
-from raptor.api.insight import charts, hierarchy as hier, ranking, timecharts
+from raptor.api.insight import (
+    charts, cost_series, hierarchy as hier, ranking, timecharts,
+)
 from raptor.api.insight.axes import pct
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
@@ -1940,9 +1942,15 @@ class ChartsPage(QWidget):
         no_cost_runs = ("" if self._cost_runs else
                         "Needs the interim cost report. "
                         + run_needs.gui_hint("cost_plot"))
+        # Cost by category needs only the cost analysis: without the
+        # interim record it reads the end-of-run totals (#651)
+        add("cost-categories", "Cost by category", "Cost",
+            lambda: charts.cost_categories(
+                self._cost_runs,
+                totals=cost_series.report_category_totals(report_data)),
+            "" if self._cost_runs else no_cost,
+            needs=() if self._cost_runs else cost_needs)
         for key, title, build in (
-                ("cost-categories", "Cost by category",
-                 lambda: charts.cost_categories(self._cost_runs)),
                 ("cost-cumulative", "Cumulative operating cost over time",
                  lambda: charts.cost_cumulative(self._cost_runs)),
                 ("cost-annual", "Operating cost per year",

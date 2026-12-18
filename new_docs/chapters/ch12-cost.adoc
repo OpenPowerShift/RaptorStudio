@@ -140,8 +140,10 @@ image::windfarm7-resources.png["The Resource Pools window with Crane selected: N
 .The cost settings in the Run panel
 image::windfarm7-run-costs.png["The Run panel: Cost ticked with System red cost $0; Capacity ticked with Flow generated 43200 and Cost of lost flow $0.021; Interim cost ticked with Record every 87600, about 51 MB on disk"]
 
-*Interim cost*, recorded every 87600 hours, feeds the chart *Cost by
-category*. One record a year would use about 500 MB, not 50 MB.
+*Interim cost*, recorded every 87600 hours, keeps the costs so far at
+each record time. The charts over time in the *Cost* group need it;
+*Cost by category* does not. One record a year would use about 500 MB,
+not 50 MB.
 
 === Run it and read the answer
 
@@ -432,14 +434,13 @@ Put the new gearbox back:
 
 [[fig-windfarm7-cost-treemap]]
 .The cost treemap at the top level
-image::windfarm7-cost-treemap.png["The Cost treemap at Top level: Gearboxes $6.99M, 55 %, takes more than half of the area; T01 to T12 about $440k each; Substation_TX $214k; Feeder_A and Feeder_B about $100k each"]
+image::windfarm7-cost-treemap.png["The Cost treemap at Top level: Gearboxes $6.99M (34.5 %), Crane $4.66M (23 %) and Lost flow cost $2.38M (11.8 %) take most of the area; Crews $513k; T01 to T12 about $440k (2.2 %) each; Substation_TX, Feeder_A and Feeder_B small"]
 
-The treemap shows only the blocks and the spare pools, not the crane,
-the crews or the lost energy. So the gearboxes are 55 % of the treemap
-but 35 % of the *Grand total*. Use *Cost by category* for the whole
-bill, and the treemap to find the elements that cost the most. *All
-levels* shows one cell for each block: the 12 generators together cost
-about $1.9 million.
+The cells add up to the *Grand total*: the crane, the crews and the
+lost energy have cells of their own beside the blocks and the spare
+pools. Use *Cost by category* to see the kinds of cost, and the treemap
+to find what costs the most. *All levels* shows one cell for each block:
+the 12 generators together cost about $1.9 million.
 
 The *Hierarchies* table on the *Cost* tab gives each turbine's parts.
 

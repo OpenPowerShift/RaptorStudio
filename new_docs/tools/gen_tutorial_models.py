@@ -720,10 +720,11 @@ def windfarm7() -> dict:
     spec["name"] = "WindFarm7"
     spec["system"].update(cost=1, red_cost=0, lost_cost=PRICE_LOST_KWH)
     spec["experiment"]["analyses"] = ["weak", "capacity", "cost"]
-    # The interim cost report, every 10 years: the chart Cost by category
-    # needs it (the end-of-run tables do not). Once a year would write about
-    # 500 MB for 1,000 trials; every 10 years about 50 MB. Every 20 years
-    # (the run length) records nothing, and the chart asks for the report.
+    # The interim cost report, every 10 years: the chapter shows the
+    # Recording setting (the charts over time need it; Cost by category,
+    # since #651, reads the end-of-run tables). Once a year would write
+    # about 500 MB for 1,000 trials; every 10 years about 50 MB. Every 20
+    # years (the run length) records nothing.
     spec["experiment"]["recording"].update(cost_plot=True,
                                            cost_interval=10 * YEAR)
     for block in spec["blocks"]:

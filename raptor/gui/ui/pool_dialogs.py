@@ -670,7 +670,10 @@ class _EntityDialog(QDialog):
                 if col in self.spec.get("time_fields", ()):
                     v = display_to_native(v, self.units,
                                           self.display_unit)
-                row[col] = f"{v:.6f}"
+                # the cell's own spelling, so the save keeps the friendly
+                # field (`spare_cost`), not a `legacy` copy (#651)
+                from raptor.core.fileio.rbds import number_cell
+                row[col] = number_cell(row.get(col), v)
             elif kind == "dist":
                 # DistroEditor owns both the code and the Param1-3
                 # values (validation included).

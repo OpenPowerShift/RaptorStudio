@@ -218,8 +218,9 @@ capacity", which is not the same question as "who is down":
 With cost analysis on, **Where the money goes** ranks the elements by mean
 cost per run, and the **Cost treemap** shows the same money as areas,
 coloured by its largest part (purchase, operating, spares or disposal).
-Spare pools are cells of their own, so the treemap is also the spares
-picture: a large amber cell is an element whose cost is mostly spares.
+Spare pools, resources (crews and equipment), the system down cost and the
+lost-flow cost are cells of their own, so the cells add up to the *Grand
+total*. A large amber cell is an element whose cost is mostly spares.
 
 The lost flow is split among the elements down at the time
 (`--capacity-rule proportional` by default), and the split adds up to the

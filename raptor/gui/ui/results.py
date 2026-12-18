@@ -1135,11 +1135,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             headers = [humanise(c) if c else "" for c in columns]
         ctx = f"{section_of(title)} {name}"
 
+        from raptor.api.money import model_currency, with_currency
+        currency = model_currency(getattr(self, "_rbd", None))
+
         def value(v: str, kind: str):
             num = to_number(v)
             if num is None:
                 return v
             shown = _pfmt(v, kind)
+            if kind == "cost":
+                # the same "$1,234.50" as the Cost page's own tables (#651)
+                shown = with_currency(shown, currency)
             # Keep the numeric value AND the censor flag: the grid shows
             # ">8,759.5", Copy/CSV write 8759.5 in a numeric column and a
             # parallel "censored" column.

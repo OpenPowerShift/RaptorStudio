@@ -57,9 +57,12 @@ def test_cumulative_and_annual_cost_charts_render():
     assert "median operating cost" in annual.caption
 
 
-def test_cost_charts_name_the_missing_cost_plot():
+def test_cost_charts_name_the_missing_interim_cost():
+    # Cost by category needs only the cost analysis (#651); the charts
+    # over time need the interim record, named by its Run panel label
     empty = charts.cost_categories([])
-    assert "Cost plot" in empty.caption
+    assert "cost analysis" in empty.caption
+    assert "Interim cost" in charts.cost_cumulative(None).caption
     assert charts.cost_cumulative(None).series == []
     assert charts.cost_annual(None).series == []
 

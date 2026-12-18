@@ -1842,10 +1842,11 @@ def _build_fr_cost_section(all_run_data: list[RunReportData], *,
     match `CalculateInterimCost`'s (one wider at every NAME, two spaces
     between InHier and Good) rather than the End_Of_Run section's."""
     if summary is not None:
+        # its hierarchy rows already hold the rolled-up Final Results
+        # columns (`average_cost_report` applies `_fr_hier_costs`)
         avg = summary.average_cost_report()
         if avg is None:
             return []
-        avg.hiers = _fr_hier_costs([avg])
         capacity_on = summary.has_capacity
     else:
         runs = [r.cost for r in all_run_data if r.cost is not None]
