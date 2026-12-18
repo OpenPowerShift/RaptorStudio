@@ -1122,6 +1122,9 @@ def run(
         "negative_draws": sum(run_metadata.get("negative_draws", [])),
         "streams": run_metadata.get("streams", "sequential"),
         "seed": int(seed or 0),
+        # the charts over time judge the capacity delivered over the same
+        # statistics window as Capacity_Weighted_Availability (#646)
+        "start_stats": _summary_start_stats(sim_rbd),
     }
     if collect_events:
         # The Event Log tab and the storage estimate say what was kept; a
@@ -1939,3 +1942,13 @@ def streams_note(summary: dict) -> str:
     return ("Random streams: sequential, as Raptor 7 draws them (repeat with "
             f"`raptor run -j 1{salt}`, MCP workers=1{mcp_salt}, or Cores "
             f"1{gui_salt} in the GUI).")
+
+
+def _summary_start_stats(rbd: Any) -> float:
+    """The model's statistics start time (0 when it has none)."""
+    from raptor.core import run_experiment as _rx
+    try:
+        return float(_rx.normalise(getattr(rbd, "experiment", None) or {})
+                     .get("start_stats") or 0.0)
+    except (TypeError, ValueError):
+        return 0.0

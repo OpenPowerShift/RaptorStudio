@@ -334,11 +334,36 @@ def capacity_envelope(
 # Capacity-over-time
 # ---------------------------------------------------------------------------
 
+def _flow_area(t: list[float], flow: list[float]) -> list[float]:
+    """The flow delivered from the first row to each row (flow x time).
+
+    The plot holds each flow until the next row, so this is exact; kept
+    beside a reduced run, it lets the charts give the delivered share of
+    every row, not of the few kept to draw it (#646)."""
+    area = [0.0] * len(t)
+    for i in range(1, len(t)):
+        area[i] = area[i - 1] + flow[i - 1] * (t[i] - t[i - 1])
+    return area
+
+
+def _below_top(t: list[float], flow: list[float]) -> list[float]:
+    """The time from the first row to each row with the flow below the run's
+    highest flow (a fully working system, when the run ever reached it)."""
+    top = max(flow, default=0.0)
+    below = [0.0] * len(t)
+    for i in range(1, len(t)):
+        short = flow[i - 1] < top - 1e-9
+        below[i] = below[i - 1] + ((t[i] - t[i - 1]) if short else 0.0)
+    return below
+
+
 def _sample_capacity_run(run: dict[str, Any], limit: int | None) -> dict[str, Any]:
     if not limit or len(run["t"]) <= limit:
         return run
     keep = _sample_indices(run["t"], run["flow"], run["capacity"], limit=limit)
-    return {key: [values[i] for i in keep] for key, values in run.items()}
+    full = {**run, "area": _flow_area(run["t"], run["flow"]),
+            "below": _below_top(run["t"], run["flow"])}
+    return {key: [values[i] for i in keep] for key, values in full.items()}
 
 
 def parse_capacity_lines(lines: Iterable[str], *,  # noqa: C901

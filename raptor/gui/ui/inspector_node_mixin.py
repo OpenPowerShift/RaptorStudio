@@ -183,11 +183,13 @@ class InspectorNodeMixin(_Base):
     @staticmethod
     def _flow_cell_text(raw: str, sentinel_label: str, n_in: int = 1) -> str:
         """nomFlow/MaxFlow store a number or one of two sentinels, which
-        Raptor 7's Node dialog shows as keywords:
-        -1 is "MaxFlow" (nominal) / "FullFlow" (max) -- all of the flow
-        generated at Start -- and -2 is "MaxFlow/N" / "FullFlow/N", an even
-        share across the node's N incoming paths. -2 showed as a bare "-2",
-        which meant nothing to anyone."""
+        Raptor 7's Node dialog shows as keywords. In the Max Flow column -1
+        is "FullFlow", all of the flow generated at Start, and -2 is
+        "FullFlow/N", an even share of it across the node's N incoming
+        paths. In the Nominal Flow column -1 is "MaxFlow", this link's own
+        Max Flow, and -2 is "MaxFlow/N", that Max Flow over N (rounded up),
+        as `engine.capacity.build_capacity_graph` reads them (#646). -2
+        showed as a bare "-2", which meant nothing to anyone."""
         try:
             v = int(float(raw))
         except (TypeError, ValueError):
@@ -235,12 +237,16 @@ class InspectorNodeMixin(_Base):
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 else:
                     n = len(rows)
-                    keyword = "MaxFlow" if c == 2 else "FullFlow"
                     flow_tip = (
-                        f"{keyword}: all of the flow generated at Start "
-                        f"(Project Settings). {keyword}/{n}: an even share "
-                        f"across this node's {n} incoming paths. Or a whole "
-                        f"number: a fixed flow.")
+                        "MaxFlow: this link's Max Flow. "
+                        f"MaxFlow/{n}: this link's Max Flow divided by the "
+                        f"node's {n} incoming paths (rounded up). Or a whole "
+                        "number: a fixed flow, at most the Max Flow."
+                        if c == 2 else
+                        "FullFlow: all of the flow generated at Start "
+                        f"(Project Settings). FullFlow/{n}: an even share "
+                        f"of it across this node's {n} incoming paths. Or a "
+                        "whole number: a fixed flow.")
                     item.setToolTip(
                         flow_tip if incoming else
                         "Capacity priority (CapPri): order this link is "

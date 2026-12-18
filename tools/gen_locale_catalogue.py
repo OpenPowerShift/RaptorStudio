@@ -388,6 +388,7 @@ SWEEP_EXTRA = (# the Results ribbon's Show / Colour by and threshold rows,
                "avg. maintenance duration",
                "full failures per run",
                "System Failures",
+               "Delivered fraction", "share of the generated flow delivered",
                "> rough estimate: not every run gave a value",
                "Note: Parameters marked with a greater than sign are likely "
                "to be poor estimators.",

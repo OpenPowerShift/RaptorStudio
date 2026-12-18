@@ -655,10 +655,10 @@ class RunMixin(_Base):
         if self._report_stream_actions["event_log"].isChecked():
             try:
                 from raptor.api.insight.attribution import batch_fold
-                experiment = run_metadata["manifest"].get("experiment") or {}
+                from raptor.core.run_manifest import stats_start
                 fold = batch_fold(
                     run_model,
-                    start_stats=float(experiment.get("start_stats") or 0.0),
+                    start_stats=stats_start(run_metadata["manifest"]),
                     capacity=cap_lines is not None)
                 # No abort: Stop ends the batch; the runs it kept are
                 # still folded, so their drivers are not lost.
@@ -759,8 +759,8 @@ class RunMixin(_Base):
             return None
         from raptor.api.insight.attribution import attribute_batch
         from raptor.api.progress import Cancelled
-        experiment = (run_metadata.get("manifest") or {}).get("experiment") or {}
-        start = float(experiment.get("start_stats") or 0.0)
+        from raptor.core.run_manifest import stats_start
+        start = stats_start(run_metadata.get("manifest"))
         last_pump = 0.0
 
         def show(p) -> None:

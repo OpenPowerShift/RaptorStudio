@@ -380,15 +380,53 @@ def availability_band(ao_runs: list[dict[str, Any]], *, units: str = "",
 
 # -- capacity --------------------------------------------------------------
 
-def _delivered(t: list[float], flow: list[float], full: float) -> tuple[float, float, float]:
-    """(flow-time, full-capacity time, time below full) for one run's change points."""
+def _delivered(t: list[float], flow: list[float], full: float, *,
+               area: list[float] | None = None,
+               below: list[float] | None = None,
+               start: float = 0.0) -> tuple[float, float, float]:
+    """(flow-time, full-capacity time, time below full) for one run's change
+    points, from the statistics start `start` to the run's last row.
+
+    `area` is the exact flow-time from the first row to each row, kept when
+    the run was reduced for drawing (`series._sample_capacity_run`): the
+    flow-time then comes from it, not from the few rows kept, which held a
+    bucket's lowest flow across the whole bucket (#646). `below`, kept the
+    same way, is the exact time below the run's highest flow. Inside one
+    kept gap the start is placed by straight-line interpolation."""
+    if not t:
+        return 0.0, 0.0, 0.0
+    lo, hi = max(float(start), t[0]), t[-1]
+    if hi <= lo:
+        return 0.0, 0.0, 0.0
     flow_time = short = 0.0
     for i in range(len(t) - 1):
-        span = t[i + 1] - t[i]
+        span = min(t[i + 1], hi) - max(t[i], lo)
+        if span <= 0:
+            continue
         flow_time += flow[i] * span
         if flow[i] < full - 1e-9:
             short += span
-    return flow_time, full * (t[-1] - t[0]), short
+    if area is not None and len(area) == len(t):
+        flow_time = area[-1] - _area_at(t, area, lo)
+    if below is not None and len(below) == len(t):
+        top = max(flow)
+        if top < full - 1e-9:
+            short = hi - lo                 # never at full: always short
+        elif abs(top - full) <= 1e-9 * max(1.0, full):
+            short = below[-1] - _area_at(t, below, lo)
+    return flow_time, full * (hi - lo), short
+
+
+def _area_at(t: list[float], area: list[float], x: float) -> float:
+    """The cumulative flow-time at time `x` (exact at a kept row)."""
+    from bisect import bisect_right
+    j = bisect_right(t, x) - 1
+    if j < 0:
+        return area[0]
+    if j >= len(t) - 1 or t[j + 1] <= t[j]:
+        return area[j]
+    share = (x - t[j]) / (t[j + 1] - t[j])
+    return area[j] + share * (area[j + 1] - area[j])
 
 
 #: Raptor's capacity plot value for "no limit" (999,999,999), with a margin
@@ -417,8 +455,58 @@ def _until(data: dict[str, Any], end: float | None) -> dict[str, Any]:
     row is the last change, not the end of the run."""
     if end is None or not data["t"] or end <= float(data["t"][-1]):
         return data
-    return {"t": [*data["t"], end], "flow": [*data["flow"], data["flow"][-1]],
+    held = {"t": [*data["t"], end], "flow": [*data["flow"], data["flow"][-1]],
             "capacity": [*data["capacity"], data["capacity"][-1]]}
+    span = end - float(data["t"][-1])
+    if data.get("area"):
+        tail = float(data["flow"][-1]) * span
+        held["area"] = [*data["area"], float(data["area"][-1]) + tail]
+    if data.get("below"):
+        short = float(data["flow"][-1]) < max(data["flow"]) - 1e-9
+        held["below"] = [*data["below"],
+                         float(data["below"][-1]) + (span if short else 0.0)]
+    return held
+
+
+def _interval_flow(run: dict[str, Any], grid: list[float]) -> list[float]:
+    """One run's average flow over each step of `grid` (the first point is
+    the flow at the start).
+
+    Taken from the exact flow-time (`area`), so a run reduced for drawing
+    gives the same band as the whole run (#646); after the last row the
+    last flow holds."""
+    t = [float(x) for x in run["t"]]
+    flow = [float(v) for v in run["flow"]]
+    area = run.get("area")
+    if not area or len(area) != len(t):
+        from raptor.api.series import _flow_area
+        area = _flow_area(t, flow)
+
+    def at(x: float) -> float:
+        if x <= t[0]:
+            return float(area[0]) - flow[0] * (t[0] - x)
+        if x >= t[-1]:
+            return float(area[-1]) + flow[-1] * (x - t[-1])
+        return _area_at(t, area, x)
+
+    out = [_sample(t, flow, grid[:1], step=True)[0]]
+    before = at(grid[0])
+    for i in range(1, len(grid)):
+        now = at(grid[i])
+        span = grid[i] - grid[i - 1]
+        out.append((now - before) / span if span > 0 else out[-1])
+        before = now
+    return out
+
+
+def _window_note(stats_start: float, first: float, units: str) -> str:
+    """The caption's sentence that the delivered share counts from the
+    statistics start, as Capacity_Weighted_Availability does (empty when
+    the window starts with the run)."""
+    if stats_start and stats_start > first:
+        return (" The delivered share counts from the statistics start, "
+                f"{_time(stats_start, units)}.")
+    return ""
 
 
 def _end(ends: list[float | None] | None, index: int) -> float | None:
@@ -482,7 +570,8 @@ def _capacity_mark(capacity_target: float | None, full: float) -> list[dict[str,
 def capacity_through_run(cap_runs: list[dict[str, Any]], run: int = 1, *,
                          units: str = "", generated: float | None = None,
                          ends: list[float | None] | None = None,
-                         capacity_target: float | None = None) -> ChartSpec:
+                         capacity_target: float | None = None,
+                         stats_start: float = 0.0) -> ChartSpec:
     """One run's flow against what a fully working system delivers.
 
     The filled area is the flow delivered; the shaded gap above it, up to
@@ -498,8 +587,10 @@ def capacity_through_run(cap_runs: list[dict[str, Any]], run: int = 1, *,
     if not t:
         raise ValueError("this run's capacity plot is empty")
     full, full_name = _full([data], generated)
-    flow_time, full_time, short = _delivered(t, flow, full)
-    duration = t[-1] - t[0]
+    flow_time, full_time, short = _delivered(
+        t, flow, full, area=data.get("area"), below=data.get("below"),
+        start=stats_start)
+    duration = full_time / full if full else 0.0
     # corners of the step: each value holds until the next change
     xs, fs, cs = [], [], []
     for i in range(len(t)):
@@ -512,7 +603,8 @@ def capacity_through_run(cap_runs: list[dict[str, Any]], run: int = 1, *,
     if full_time > 0 and duration > 0:
         caption = (f"Run {number} delivered {_pct(flow_time / full_time)} of its "
                    f"{full_name}; it ran below full {_pct(short / duration, 3)} of "
-                   f"the time, lowest flow {min(flow):,.4g} of {full:,.4g}.")
+                   f"the time, lowest flow {min(flow):,.4g} of {full:,.4g}."
+                   f"{_window_note(stats_start, t[0], units)}")
     else:
         caption = f"Run {number}: lowest flow {min(flow):,.4g}."
     if capacity_target is not None and full_time > 0:
@@ -561,20 +653,25 @@ def capacity_band(cap_runs: list[dict[str, Any]], *, units: str = "",
                   generated: float | None = None,
                   ends: list[float | None] | None = None,
                   points: int = BAND_POINTS,
-                  capacity_target: float | None = None) -> ChartSpec:
-    """Every run's flow at each time, as bands across the runs."""
+                  capacity_target: float | None = None,
+                  stats_start: float = 0.0) -> ChartSpec:
+    """Every run's flow at each time, as bands across the runs.
+
+    The delivered share in the caption is over the statistics window (from
+    `stats_start`), the same window as Capacity_Weighted_Availability."""
     usable = [_until(r, _end(ends, i)) for i, r in enumerate(cap_runs) if r.get("t")]
     if len(usable) < 2:
         raise ValueError("this chart needs the capacity plot of at least 2 runs")
     horizon = max(float(r["t"][-1]) for r in usable)
     count = max(2, points)
     grid = [horizon * i / (count - 1) for i in range(count)]
-    samples = [_sample([float(x) for x in r["t"]], [float(v) for v in r["flow"]],
-                       grid, step=True) for r in usable]
+    samples = [_interval_flow(r, grid) for r in usable]
     bands = _bands([list(col) for col in zip(*samples, strict=True)])
     full, full_name = _full(usable, generated)
     delivered = [_delivered([float(x) for x in r["t"]], [float(v) for v in r["flow"]],
-                            full) for r in usable]
+                            full, area=r.get("area"), below=r.get("below"),
+                            start=stats_start)
+                 for r in usable]
     flow_time = sum(d[0] for d in delivered)
     full_time = sum(d[1] for d in delivered)
     caption = f"{len(usable):,} runs"
@@ -582,6 +679,9 @@ def capacity_band(cap_runs: list[dict[str, Any]], *, units: str = "",
         caption += f" delivered {_pct(flow_time / full_time)} of their {full_name}"
     caption += (f"; the mean flow fell as low as {min(bands['mean']):,.4g} "
                 f"of {full:,.4g}.")
+    if full_time > 0:
+        caption += _window_note(stats_start,
+                                min(float(r["t"][0]) for r in usable), units)
     if capacity_target is not None:
         met = sum(1 for d in delivered
                   if d[1] > 0 and d[0] / d[1] >= capacity_target)
@@ -593,7 +693,7 @@ def capacity_band(cap_runs: list[dict[str, Any]], *, units: str = "",
                    "dash": True})
     pooled = [float(value) for column in samples for value in column]
     return _spec("Capacity across all runs",
-                 "flow at each moment: where the runs agree", units, layers,
+                 "average flow in each interval: where the runs agree", units, layers,
                  caption=caption, fmt="", y_label="flow",
                  y_range=[0.0, max(full, max(bands["max"])) or 1.0],
                  marks=_capacity_mark(capacity_target, full),
@@ -608,8 +708,12 @@ def time_chart(name: str, *, ao_runs: list[dict[str, Any]] | None = None,
                y_floor: float | None = None,
                generated: float | None = None,
                ends: list[float | None] | None = None,
-               capacity_target: float | None = None) -> ChartSpec:
-    """One of `TIME_CHARTS` by name (ValueError naming what is missing)."""
+               capacity_target: float | None = None,
+               stats_start: float | None = None) -> ChartSpec:
+    """One of `TIME_CHARTS` by name (ValueError naming what is missing).
+
+    `stats_start` is the run's statistics start time: the capacity charts
+    give the share delivered from it, as Capacity_Weighted_Availability does."""
     if name.startswith("availability") or name == "interval-availability":
         if not ao_runs:
             raise ValueError(message("availability_plot"))
@@ -624,9 +728,11 @@ def time_chart(name: str, *, ao_runs: list[dict[str, Any]] | None = None,
         raise ValueError(message("capacity_plot"))
     if name == "capacity-through-run":
         return capacity_through_run(cap_runs, run, units=units, generated=generated,
-                                    ends=ends, capacity_target=capacity_target)
+                                    ends=ends, capacity_target=capacity_target,
+                                    stats_start=float(stats_start or 0.0))
     return capacity_band(cap_runs, units=units, generated=generated, ends=ends,
-                         capacity_target=capacity_target)
+                         capacity_target=capacity_target,
+                         stats_start=float(stats_start or 0.0))
 
 
 def stored_inputs(run_dir: Any) -> dict[str, Any]:
@@ -641,13 +747,16 @@ def stored_inputs(run_dir: Any) -> dict[str, Any]:
     root = Path(run_dir)
     ao_path, cap_path = root / "availability_plot.txt", root / "capacity.txt"
     units = ""
+    start = 0.0
     summary = root / "summary.json"
     if summary.is_file():
         try:
-            units = str(json.loads(summary.read_text()).get("units") or "")
-        except (ValueError, OSError):
-            units = ""
+            data = json.loads(summary.read_text())
+            units = str(data.get("units") or "")
+            start = float(data.get("start_stats") or 0.0)
+        except (ValueError, OSError, TypeError):
+            units, start = "", 0.0
     return {"ao_runs": parse_ao_runs(ao_path.read_text()) if ao_path.is_file() else [],
             "cap_runs": (parse_capacity_runs(cap_path.read_text())
                          if cap_path.is_file() else []),
-            "units": units}
+            "units": units, "stats_start": start}

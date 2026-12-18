@@ -382,12 +382,11 @@ class BackgroundRunMixin(_Base):
                 if report_choices.get("event_log", True):
                     try:
                         from raptor.api.insight.attribution import batch_fold
-                        experiment = (run_metadata.get("manifest") or {}) \
-                            .get("experiment") or {}
+                        from raptor.core.run_manifest import stats_start
                         fold = batch_fold(
                             bg_model,
-                            start_stats=float(
-                                experiment.get("start_stats") or 0.0),
+                            start_stats=stats_start(
+                                run_metadata.get("manifest")),
                             capacity=streams.get("capacity") is not None)
                         # No abort: Stop ends the batch, and the runs it
                         # kept (an interrupted one's log included) are
@@ -439,9 +438,8 @@ class BackgroundRunMixin(_Base):
                     try:
                         from raptor.api.insight.attribution import attribute_batch
                         from raptor.api.progress import Cancelled
-                        experiment = (run_metadata.get("manifest") or {}) \
-                            .get("experiment") or {}
-                        start = float(experiment.get("start_stats") or 0.0)
+                        from raptor.core.run_manifest import stats_start
+                        start = stats_start(run_metadata.get("manifest"))
 
                         def drivers_progress(p) -> None:
                             state["stage"] = ("downtime drivers", p.done,

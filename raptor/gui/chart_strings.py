@@ -134,7 +134,7 @@ SOURCES: tuple[str, ...] = (
     "the share of each recording interval the system was up",
     "each run's availability so far: where the runs agree",
     "flow delivered against a fully working system",
-    "flow at each moment: where the runs agree",
+    "average flow in each interval: where the runs agree",
     "first step: the element; next: what kept it down",
     "lost flow → cause", "lost flow → hierarchy → cause",
     "generated flow → delivered and lost → cause",
@@ -369,6 +369,7 @@ CAPTIONS: dict[str, str] = {
     "Run %1: lowest flow %2.": "dd",
     "%1 delivered %2 of their %3; the mean flow fell as low as %4 of %5.": "cdwdd",
     "It met the capacity target.": "",
+    "The delivered share counts from the statistics start, %1.": "q",
     "It missed the capacity target %1.": "d",
     "%1 of the %2 runs delivered at or above the capacity target.": "dd",
     # lost capacity by cause, and the capacity target's verdict
