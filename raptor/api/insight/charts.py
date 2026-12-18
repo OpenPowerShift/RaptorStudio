@@ -1274,16 +1274,42 @@ def convergence(per_run: list[dict], field_name: str = "availability",
 
 
 _COST_PARTS = ("purchase", "operating", "sparing", "disposal")
+#: The parts of the Grand total that are not a block's own four terms: a
+#: spare pool, a resource (crane, crews), an event, and the system's red
+#: and lost-flow costs. With them the rows add up to the Grand total.
+_OTHER_PARTS = ("spare_pool", "resource", "event", "downtime", "lost_flow")
+#: The names of the two system-wide rows, as the Cost page's totals line
+#: says them.
+SYSTEM_DOWN_COST = "System down cost"
+LOST_FLOW_COST = "Lost flow cost"
+
+
+def _unique(name: str, taken: dict[str, Any], kind: str) -> str:
+    """`name`, or "name (kind)" when a block already uses it."""
+    return name if name not in taken else f"{name} ({kind})"
 
 
 def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
-    """Mean cost per run of each block and spare pool, split into
-    purchase, operating, sparing and disposal (a pool's cost is all
-    `spare_pool`), from the engine's per-run cost reports.  Runs without
-    cost analysis are skipped; [] when none has it."""
+    """Mean cost per run of every part of the Grand total, from the
+    engine's per-run cost reports: each block (split into purchase,
+    operating, sparing and disposal), each spare pool, resource and event,
+    and the system down and lost-flow costs. The rows add up to the Grand
+    total. Runs without cost analysis are skipped; [] when none has it."""
     totals: dict[str, dict[str, float]] = {}
     #: each name's total in each run, for the standard error of its mean
     each: dict[str, dict[int, float]] = {}
+    #: the name each (kind, key) row was given, so a pool that shares a
+    #: block's name keeps the same suffix in every run
+    named: dict[tuple[str, Any], str] = {}
+
+    def add(kind: str, key: Any, name: str, part: str, amount: float) -> None:
+        name = named.get((kind, key)) or named.setdefault(
+            (kind, key), _unique(name, totals, kind) if kind != "block" else name)
+        parts = totals.setdefault(name, {})
+        parts[part] = parts.get(part, 0.0) + amount
+        per = each.setdefault(name, {})
+        per[runs] = per.get(runs, 0.0) + amount
+
     runs = 0
     for report in report_data:
         cost = getattr(report, "cost", None)
@@ -1292,26 +1318,39 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
         runs += 1
         for block_id, row in (getattr(cost, "blocks", {}) or {}).items():
             name = str(getattr(row, "name", block_id))
-            parts = totals.setdefault(name, {})
             split = {k: float(getattr(row, k, 0.0) or 0.0) for k in _COST_PARTS}
             if not any(split.values()):          # only a total is known
                 split["other"] = float(getattr(row, "total", 0.0) or 0.0)
             for key, value in split.items():
-                parts[key] = parts.get(key, 0.0) + value
-            per = each.setdefault(name, {})
-            per[runs] = per.get(runs, 0.0) + sum(split.values())
-        for pool_id, row in (getattr(cost, "spare_pools", {}) or {}).items():
-            name = str(getattr(row, "name", pool_id))
-            parts = totals.setdefault(name, {})
-            amount = float(getattr(row, "total", 0.0) or 0.0)
-            parts["spare_pool"] = parts.get("spare_pool", 0.0) + amount
-            per = each.setdefault(name, {})
-            per[runs] = per.get(runs, 0.0) + amount
+                add("block", block_id, name, key, value)
+        for kind, part, rows in (
+                ("pool", "spare_pool", getattr(cost, "spare_pools", {})),
+                ("resource", "resource", getattr(cost, "resources", {})),
+                ("event", "event", getattr(cost, "events", {}))):
+            for key, row in (rows or {}).items():
+                add(kind, key, str(getattr(row, "name", key)), part,
+                    float(getattr(row, "total", 0.0) or 0.0))
+        add("system", "red", SYSTEM_DOWN_COST, "downtime",
+            float(getattr(cost, "system_down_cost", 0.0) or 0.0))
+        add("system", "lost", LOST_FLOW_COST, "lost_flow",
+            float(getattr(cost, "system_lost_flow_cost", 0.0) or 0.0))
+    # a part that is 0 in every run (no red cost, no events) is no row
+    totals = {name: parts for name, parts in totals.items()
+              if any(parts.values()) or name in _block_names(report_data)}
     return [{"name": name, **{k: v / runs for k, v in parts.items()},
              "total": sum(parts.values()) / runs,
              "total_sem": _sem([each.get(name, {}).get(i, 0.0)
                                 for i in range(1, runs + 1)])}
             for name, parts in totals.items()] if runs else []
+
+
+def _block_names(report_data: list[Any]) -> set[str]:
+    """Every block's name in the cost reports: a block row is kept even
+    at $0, as before; only the extra parts drop out when they are 0."""
+    return {str(getattr(row, "name", key))
+            for report in report_data
+            if (cost := getattr(report, "cost", None)) is not None
+            for key, row in (getattr(cost, "blocks", {}) or {}).items()}
 
 
 def _named_rows(table: Any, columns: dict[str, str]) -> dict[str, dict[str, float]]:
@@ -1321,6 +1360,20 @@ def _named_rows(table: Any, columns: dict[str, str]) -> dict[str, dict[str, floa
     found = {key: names.index(head) for key, head in columns.items() if head in names}
     return {str(row[0]): {key: _float(row[i]) for key, i in found.items()}
             for row in table.rows if str(row[0]).lower() != "total"}
+
+
+def _system_cost_rows(summary: Any) -> dict[str, dict[str, Any]]:
+    """The system's red and lost-flow cost rows, from the Cost summary's
+    own lines (none when they are 0 or there is no summary)."""
+    if summary is None:
+        return {}
+    lines = {str(row[0]).strip().lower(): _float(row[1])
+             for row in summary.rows if len(row) > 1}
+    return {name: {"name": name, part: lines[label]}
+            for label, name, part in (
+                ("system down cost", SYSTEM_DOWN_COST, "downtime"),
+                ("system lost flow cost", LOST_FLOW_COST, "lost_flow"))
+            if lines.get(label)}
 
 
 def element_costs_from_tables(tables: list[Any]) -> list[dict[str, Any]]:
@@ -1336,13 +1389,33 @@ def element_costs_from_tables(tables: list[Any]) -> list[dict[str, Any]]:
     pools = (by_key.get("results.cost_sparepools")
              or next((t for k, t in by_key.items()
                       if "sparepool" in k.replace("_", "")), None))
-    if pools is not None:
-        for name, parts in _named_rows(pools, {"spare_pool": "total"}).items():
-            out.setdefault(name, {"name": name}).update(parts)
+    def other(table: Any, part: str, kind: str) -> None:
+        if table is None:
+            return
+        for name, parts in _named_rows(table, {part: "total"}).items():
+            if parts.get(part):
+                name = _unique(name, out, kind)
+                out.setdefault(name, {"name": name}).update(parts)
+
+    other(pools, "spare_pool", "pool")
+    other(by_key.get("results.cost_resources"), "resource", "resource")
+    other(next((t for k, t in by_key.items()
+                if k.startswith("results.cost_") and "event" in k), None),
+          "event", "event")
+    out.update(_system_cost_rows(by_key.get("results.cost_cost_summary")))
     for item in out.values():
         item["total"] = sum(float(item.get(k) or 0.0)
-                            for k in (*_COST_PARTS, "spare_pool"))
+                            for k in (*_COST_PARTS, *_OTHER_PARTS))
     return list(out.values())
+
+
+def stored_category_totals(workspace: Any, run_id: str) -> dict[str, float] | None:
+    """A stored run's *Cost by category* totals from its end-of-run cost
+    tables (None without cost): the chart needs no interim record."""
+    from raptor.api.run_tables import bundle_from_run
+    from raptor.api.tables import result_tables
+    return cost_series.table_category_totals(
+        result_tables(bundle_from_run(workspace, run_id)))
 
 
 def stored_element_costs(workspace: Any, run_id: str) -> list[dict[str, Any]]:
@@ -1363,25 +1436,41 @@ COST_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7",
                 "#E69F00", "#56B4E9", "#F0E442", "#6B7785")
 
 
+#: What a chart over time says when there is no interim cost record. Two
+#: causes: the box is not ticked, or Record every is not shorter than the
+#: run, so no snapshot fell inside it.
+_NO_INTERIM = ("No interim cost was recorded. Tick Interim cost under Run "
+               "panel ▸ Recording, with Record every shorter than the run, "
+               "and run again.")
+
+
 def _cost_lines_ok(cost_runs: list[dict[str, Any]] | None) -> bool:
     return bool(cost_runs and any(run.get("t") for run in cost_runs))
 
 
-def cost_categories(cost_runs: list[dict[str, Any]] | None) -> ChartSpec:
+def cost_categories(cost_runs: list[dict[str, Any]] | None,
+                    totals: dict[str, float] | None = None,
+                    runs: int | None = None) -> ChartSpec:
     """Where a run's life-cycle cost goes, one bar per cost category.
 
     `cost_runs` is `cost_series.stored_runs` (or `load_runs`): the interim
     snapshots closed with each run's end-of-run totals, so the last
-    part-interval of cost is counted."""
-    if not _cost_lines_ok(cost_runs):
+    part-interval of cost is counted. Without them, `totals` gives the
+    same categories from the end-of-run cost tables
+    (`cost_series.report_category_totals` / `table_category_totals`), so
+    the chart needs only the cost analysis (#651)."""
+    if _cost_lines_ok(cost_runs):
+        totals = cost_series.category_totals(cost_runs or [])
+        runs = len(cost_runs or [])
+    elif totals is None:
         return ChartSpec(
             "pareto", "Cost by category",
             "purchase, running, repair, maintenance, spares, resources, downtime and lost flow",
             "category", "cost a run",
-            caption="No interim cost report was recorded. Tick Cost plot under "
-                    "Run panel ▸ Recording and run again.",
+            caption=_needs("cost"),
             provenance={"runs": 0, "format": "money"})
-    totals = cost_series.category_totals(cost_runs or [])
+    totals = {key: float(totals.get(key) or 0.0)
+              for key in cost_series.CATEGORIES}
     whole = sum(totals.values())
     rows = sorted(((key, totals[key]) for key in cost_series.CATEGORIES
                    if totals[key] > 0), key=lambda item: -item[1])
@@ -1404,7 +1493,7 @@ def cost_categories(cost_runs: list[dict[str, Any]] | None) -> ChartSpec:
         "life-cycle cost a run; capacity-related rows are separated from "
         "the rest", "category", "cost a run", series=series,
         caption=caption,
-        provenance={"runs": len(cost_runs or []), "format": "money",
+        provenance={"runs": runs or 0, "format": "money",
                     "capacity_related": capacity / whole if whole else 0.0})
 
 
@@ -1415,8 +1504,7 @@ def cost_cumulative(cost_runs: list[dict[str, Any]] | None) -> ChartSpec:
             "timeline", "Cumulative operating cost over time",
             "mean cumulative cost in each operating category",
             "simulated time", "cost", series=[],
-            caption="No interim cost report was recorded. Tick Cost plot under "
-                    "Run panel ▸ Recording and run again.",
+            caption=_NO_INTERIM,
             provenance={"runs": 0, "format": "money"})
     source = cost_runs or []
     grid, curves = cost_series.mean_curves(source)
@@ -1460,8 +1548,7 @@ def cost_annual(cost_runs: list[dict[str, Any]] | None,
         return ChartSpec(
             "fan", "Operating cost per year",
             "across the runs; one-off capital is separate", "year", "operating cost a year", series=[],
-            caption="No interim cost report was recorded. Tick Cost plot under "
-                    "Run panel ▸ Recording and run again.",
+            caption=_NO_INTERIM,
             provenance={"runs": 0, "format": "money"})
     rows = cost_series.annual_rows(cost_runs or [], year=year)
     if not rows:
@@ -2940,6 +3027,8 @@ def hierarchy_sunburst(attribution: dict[str, Any],
 COST_GROUPS = {
     "purchase": "Purchase", "operating": "Operating", "sparing": "Spares",
     "disposal": "Disposal", "spare_pool": "Spare pools",
+    "resource": "Resources", "event": "Events",
+    "downtime": "System down cost", "lost_flow": "Lost flow cost",
 }
 
 
@@ -3204,7 +3293,7 @@ def cost_treemap(costs: list[dict[str, Any]], *, width: float = 1000.0,
     items = []
     for row in costs:
         parts = {k: float(row.get(k) or 0.0)
-                 for k in (*_COST_PARTS, "spare_pool", "other")}
+                 for k in (*_COST_PARTS, *_OTHER_PARTS, "other")}
         group = max(parts, key=lambda k: parts[k]) if any(parts.values()) else None
         items.append({"name": row["name"], "value": float(row.get("total") or 0.0),
                       "cause": group})
@@ -3787,6 +3876,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                 report_data: list[Any] | None = None,
                 costs: list[dict[str, Any]] | None = None,
                 cost_runs: list[dict[str, Any]] | None = None,
+                cost_totals: dict[str, float] | None = None,
                 periods: dict[str, Any] | None = None,
                 field_name: str = "availability",
                 label: str = "Availability",
@@ -4030,7 +4120,10 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
                                            target, label=label),
         "importance-quadrant": lambda: importance_quadrant(need_importance()),
         "cost-pareto": lambda: cost_pareto(element_cost_rows()),
-        "cost-categories": lambda: cost_categories(cost_runs),
+        "cost-categories": lambda: cost_categories(
+            cost_runs,
+            totals=(cost_totals if cost_totals is not None
+                    else cost_series.report_category_totals(report_data or []))),
         "cost-cumulative": lambda: cost_cumulative(cost_runs),
         "cost-annual": lambda: cost_annual(cost_runs),
         "downtime-waterfall": lambda: downtime_waterfall(

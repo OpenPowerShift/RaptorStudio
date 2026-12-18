@@ -26,8 +26,16 @@ class _Job(QRunnable):
 
     def run(self) -> None:
         from raptor.api.insight.axes import currency
+        from raptor.gui.ui.window_support import (
+            _resume_cyclic_gc, _suppress_cyclic_gc,
+        )
         spec = None
         error = ""
+        # No cyclic GC while this pool thread builds (#652): a collection
+        # here can free PySide objects the GUI thread owns, and it
+        # segfaulted building the cost charts of a 1,000-trial batch. The
+        # run workers use the same guard; GC resumes when the last ends.
+        _suppress_cyclic_gc()
         try:
             with currency(self._currency):
                 spec = self._build()
@@ -36,6 +44,8 @@ class _Job(QRunnable):
             error = str(exc)
         except Exception as exc:      # noqa: BLE001 - shown on the page
             error = str(exc)
+        finally:
+            _resume_cyclic_gc()
         self._signal.emit(self._key, self._token, spec, error)
 
 

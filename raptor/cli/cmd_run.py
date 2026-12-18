@@ -475,7 +475,13 @@ def summary_text(doc: dict, metrics: list[str] | None) -> str:
 
 
 def _fmt(v: Any) -> str:
-    return "N/A" if v is None else f"{v:.6g}"
+    """Six significant figures; a large amount (a cost, a flow total) in
+    plain digits, not 2.03292e+07 (#651)."""
+    if v is None:
+        return "N/A"
+    if isinstance(v, (int, float)) and 1e6 <= abs(v) < 1e12:
+        return f"{v:.2f}"
+    return f"{v:.6g}"
 
 
 def summary_csv(doc: dict, metrics: list[str] | None) -> str:

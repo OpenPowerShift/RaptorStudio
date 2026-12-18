@@ -47,9 +47,18 @@ _AUX_KINDS: dict[str, tuple[str, dict[str, str]]] = {
     "pool": ("SPARE_POOL_DATA", {"stock": "Stock",
                                   "new_spares": "NewSp",
                                   "arrive_every": "ArriveEvery",
-                                  "level": "Level"}),
-    "resource": ("RESOURCE_DATA", {"units": "NumIn", "num_in": "NumIn"}),
+                                  "level": "Level",
+                                  "spare_cost": "SpCost",
+                                  "emer_ship_cost": "emerShipCost"}),
+    "resource": ("RESOURCE_DATA", {"units": "NumIn", "num_in": "NumIn",
+                                   "spare_cost": "SpareCost",
+                                   "fixed_per_use": "FixedPerUse",
+                                   "per_time_unit": "PerTimeUnit"}),
 }
+#: The pool and resource columns that are money: any number from 0, not a
+#: whole count (#651).
+_AUX_MONEY = {"SpCost", "emerShipCost", "SpareCost", "FixedPerUse",
+              "PerTimeUnit"}
 
 #: `system.<name>` -> `configure_system` keyword.
 SYSTEM_FIELDS = {
@@ -61,6 +70,8 @@ SYSTEM_FIELDS = {
     "cost": "cost", "capacity": "capacity",
     "flow": "flow_generated", "flow_generated": "flow_generated",
     "gy": "gy_threshold", "yr": "yr_threshold",
+    # cost: written as their SYSTEM_DATA columns (#651)
+    "red_cost": "systemRedCost", "lost_cost": "sysLostCost",
 }
 
 _DIST_FIELDS = {"fail_dist", "repair_dist", "fdist", "rdist"}
@@ -72,7 +83,8 @@ _SYSTEM_COLUMN_KEY = {
     "units": "units", "weakAnalysis": "weak_link", "costAnalysis": "cost",
     "capacityAnalysis": "capacity", "flowGenerated": "flow_generated",
     "GYthreshold": "gy_threshold", "YRthreshold": "yr_threshold",
-    "SysStreamsArray": "system_streams"}
+    "SysStreamsArray": "system_streams",
+    "systemRedCost": "systemRedCost", "sysLostCost": "sysLostCost"}
 
 
 def _system_column(field: str) -> str | None:
@@ -243,13 +255,17 @@ def apply_assignment(workspace: Workspace, model_id: str, text: str) -> dict:
 
 def _apply_aux(workspace: Workspace, model_id: str, p: ParsedPath,
                value: Any, path_text: str) -> dict:
-    """Change a spare pool's stock or a crew pool's units."""
+    """Change a spare pool's stock or a crew pool's units, or one of
+    their prices."""
     section, columns = _AUX_KINDS[p.kind]
     column = columns.get(p.field)
     if column is None:
         raise PathError(
             f"unknown {p.kind} field {p.field!r}; use one of "
             f"{', '.join(sorted(columns))}")
+    if column in _AUX_MONEY:
+        return _apply_aux_cell(workspace, model_id, p, section, column,
+                               _money(value, path_text), path_text)
     try:
         number = int(value)
         # 1.5 spares became 1 without a word
@@ -260,15 +276,36 @@ def _apply_aux(workspace: Workspace, model_id: str, p: ParsedPath,
     low = 1 if p.kind == "resource" else 0
     if number < low:
         raise PathError(f"{path_text}: must be at least {low}")
+    return _apply_aux_cell(workspace, model_id, p, section, column, number,
+                           path_text)
+
+
+def _money(value: Any, path_text: str) -> float:
+    try:
+        amount = float(value)
+    except (TypeError, ValueError):
+        raise PathError(f"{path_text}: {value!r} is not a number") from None
+    if isinstance(value, bool) or amount < 0:
+        raise PathError(f"{path_text}: must be a number from 0")
+    return amount
+
+
+def _apply_aux_cell(workspace: Workspace, model_id: str, p: ParsedPath,
+                    section: str, column: str, value: int | float,
+                    path_text: str) -> dict:
     rbd = workspace.get(model_id).rbd
     if section not in rbd.sections:
         raise PathError(f"this model has no {section.lower()} rows")
     rows = rbd.section(section).rows
     for row in rows:
         if str(row.get("PoolName", "")).strip() == p.selector.strip():
-            row[column] = str(number)
+            if isinstance(value, float):
+                from raptor.core.fileio.rbds import number_cell
+                row[column] = number_cell(row.get(column), value)
+            else:
+                row[column] = str(value)
             workspace.save(model_id)
-            return {"path": path_text, "value": number, "applied": [p.field]}
+            return {"path": path_text, "value": value, "applied": [p.field]}
     raise PathError(f"{p.kind} {p.selector!r} not found")
 
 
@@ -409,9 +446,10 @@ def get_value(workspace: Workspace, model_id: str,  # noqa: C901, PLR0912
         for row in rbd.section(section).rows:
             if str(row.get("PoolName", "")).strip() == p.selector.strip():
                 try:
-                    return int(float(row.get(column) or 0))
+                    amount = float(row.get(column) or 0)
                 except (TypeError, ValueError):
                     return row.get(column)
+                return amount if column in _AUX_MONEY else int(amount)
         raise PathError(f"{p.kind} {p.selector!r} not found")
     selector = (f"{_ELEMENT_KINDS[p.kind]}:{p.selector}"
                 if p.selector.isdigit() else p.selector)
@@ -465,7 +503,8 @@ def help_text() -> str:
         "",
         "  kind:selector.field=value",
         "",
-        "  kinds     " + ", ".join(sorted(_ELEMENT_KINDS)) + ", system, rate",
+        "  kinds     " + ", ".join(sorted([*_ELEMENT_KINDS, *_AUX_KINDS]))
+        + ", system, rate",
         "  selector  an element name (spaces and dots allowed) or a numeric id",
         "  field     the friendly .rbds name or the .rbd column name; the text "
         "after the last dot",

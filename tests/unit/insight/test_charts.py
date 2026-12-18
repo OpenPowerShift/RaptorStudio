@@ -898,3 +898,105 @@ def test_cause_shares_below_the_floor_are_dropped_before_main_cause():
     entries = [SimpleNamespace(element_causes={("block", 1): {
         "done": 1.0, "repair": 3.87375e-12}})]
     assert list(_own_causes(entries, ("block", 1))) == ["done"]
+
+
+def test_cost_rows_cover_the_whole_grand_total():
+    """#651: the treemap and pareto are shares of the Grand total, so the
+    resources, events and the system's red and lost-flow costs are rows
+    too; a part that is 0 in every run is no row; a pool or resource that
+    shares a block's name gets its kind in brackets."""
+    from types import SimpleNamespace as NS
+    from raptor.api.insight.charts import cost_pareto, element_costs
+
+    def report(crane, lost):
+        block = NS(name="Crane", purchase=0.0, operating=100.0, sparing=0.0,
+                   disposal=0.0)
+        cost = NS(blocks={1: block},
+                  spare_pools={"Gearboxes": NS(name="Gearboxes", total=500.0)},
+                  resources={"Crane": NS(name="Crane", total=crane)},
+                  events={}, system_down_cost=0.0,
+                  system_lost_flow_cost=lost)
+        cost.grand_total = 100.0 + 500.0 + crane + lost
+        return NS(cost=cost)
+
+    runs = [report(300.0, 100.0), report(100.0, 300.0)]
+    rows = {r["name"]: r for r in element_costs(runs)}
+    assert set(rows) == {"Crane", "Gearboxes", "Crane (resource)",
+                         "Lost flow cost"}
+    assert rows["Crane (resource)"]["total"] == pytest.approx(200.0)
+    assert rows["Lost flow cost"]["lost_flow"] == pytest.approx(200.0)
+    grand = sum(r.cost.grand_total for r in runs) / len(runs)
+    assert sum(r["total"] for r in rows.values()) == pytest.approx(grand)
+    spec = cost_pareto(list(rows.values()))
+    assert spec.provenance["grand_total"] == pytest.approx(grand)
+    assert spec.series[0]["share"] == pytest.approx(500.0 / 1000.0)
+
+
+def test_stored_cost_rows_cover_the_whole_grand_total():
+    from raptor.api.tables import Table
+    life = Table("results.cost_life_cycle_cost", "Life-cycle cost", "results",
+                 ["Block", "ID", "Purchase", "Operating", "Sparing", "Disposal", "Total"],
+                 [["Pump", 1, "0.00", "100.00", "0.00", "0.00", "100.00"]])
+    resources = Table("results.cost_resources", "Resources", "results",
+                      ["Resources", "Initial", "Per use cost", "Per time cost", "Total"],
+                      [["Crane", "0.00", "200.00", "50.00", "250.00"],
+                       ["Crews", "0.00", "0.00", "0.00", "0.00"],
+                       ["Total", "0.00", "200.00", "50.00", "250.00"]])
+    summary = Table("results.cost_cost_summary", "Cost summary", "results",
+                    ["Item", "Value"],
+                    [["Blocks", "100.00"], ["Resources", "250.00"],
+                     ["System down cost", "25.00"],
+                     ["System lost flow cost", "125.00"],
+                     ["Grand total", "500.00"]])
+    rows = {r["name"]: r for r in
+            charts.element_costs_from_tables([life, resources, summary])}
+    assert set(rows) == {"Pump", "Crane", "System down cost", "Lost flow cost"}
+    assert sum(r["total"] for r in rows.values()) == pytest.approx(500.0)
+
+
+def test_cost_by_category_needs_no_interim_record():
+    """#651: the categories are in the end-of-run cost reports, so the
+    chart draws from them when no interim cost was recorded, and agrees
+    with the stored tables."""
+    from types import SimpleNamespace as NS
+    from raptor.api.insight import cost_series
+    from raptor.api.tables import Table
+
+    block = NS(name="Gearbox", purchase=0.0, disposal=0.0, sparing=0.0,
+               op_cost=0.0, rep_cost=300.0, idle_cost=0.0, hold_cost=100.0,
+               pm_cost=0.0, pm_hold_cost=0.0, sb_cost=0.0, done_cost=0.0)
+    cost = NS(blocks={1: block}, events={},
+              spare_pools={"Gearboxes": NS(total=500.0)},
+              resources={"Crane": NS(total=200.0)},
+              system_down_cost=0.0, system_lost_flow_cost=100.0)
+    totals = cost_series.report_category_totals([NS(cost=cost)])
+    assert totals["repair"] == pytest.approx(400.0)
+    assert totals["spares"] == pytest.approx(500.0)
+    assert sum(totals.values()) == pytest.approx(1200.0)
+    spec = charts.cost_categories(None, totals=totals, runs=1)
+    assert spec.series[0]["name"] == "Spares"
+    assert "Capacity-related costs" in spec.caption
+    assert cost_series.report_category_totals([NS(cost=None)]) is None
+    assert "cost" in charts.cost_categories(None).caption.lower()
+
+    tables = [
+        Table("results.cost_operating", "Operating", "results",
+              ["Block", "ID", "Level", "Good", "Repair", "Idle",
+               "Repair hold", "PM", "PM hold", "Standby", "Done"],
+              [["Gearbox", 1, "1", "0", "300", "0", "100", "0", "0", "0", "0"]]),
+        Table("results.cost_sparepools", "Pools", "results",
+              ["Spare pool", "Initial", "New spares", "Emergency shipping", "Total"],
+              [["Gearboxes", "0", "500", "0", "500"],
+               ["Total", "0", "500", "0", "500"]]),
+        Table("results.cost_resources", "Resources", "results",
+              ["Resources", "Initial", "Per use cost", "Per time cost", "Total"],
+              [["Crane", "0", "150", "50", "200"]]),
+        Table("results.cost_cost_summary", "Summary", "results", ["Item", "Value"],
+              [["System lost flow cost", "100"], ["Grand total", "1200"]])]
+    assert cost_series.table_category_totals(tables) == pytest.approx(totals)
+
+
+def test_charts_over_time_name_both_interim_causes():
+    spec = charts.cost_cumulative(None)
+    assert "Interim cost" in spec.caption and "Record every" in spec.caption
+    assert "Cost plot" not in spec.caption

@@ -408,6 +408,15 @@ def _same(cell: str | None, key: str, value: Any) -> bool:
     return str(cell) == str(value)
 
 
+def number_cell(old: str | None, value: float) -> str:
+    """A new number for a column, spelled as the column's cell already is
+    (`old`): an edit then saves as the friendly field, as a load would,
+    not verbatim under `legacy` (#651). An unchanged value keeps its text."""
+    if old is not None and _is_number(old) and float(old) == float(value):
+        return str(old)
+    return _to_cell(old, "", float(value))
+
+
 def _to_cell(old: str | None, key: str, value: Any) -> str:
     """Format `value` for a column, in the style the column already uses
     (so a model edited through the friendly layer still writes the `.rbd`

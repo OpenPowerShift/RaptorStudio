@@ -329,6 +329,103 @@ def category_totals(runs: list[dict[str, list[float]]]) -> dict[str, float]:
     return {key: value / len(runs) for key, value in totals.items()}
 
 
+def report_category_totals(report_data: Any) -> dict[str, float] | None:
+    """The same mean totals as `category_totals`, from the engine's
+    end-of-run cost reports: no interim record needed (#651). None when
+    no run has cost analysis."""
+    totals = {key: 0.0 for key in CATEGORIES}
+    runs = 0
+    for report in report_data or []:
+        cost = getattr(report, "cost", None)
+        if cost is None:
+            continue
+        runs += 1
+
+        def value(row: Any, name: str) -> float:
+            return float(getattr(row, name, 0.0) or 0.0)
+
+        for row in (getattr(cost, "blocks", {}) or {}).values():
+            totals["capital"] += value(row, "purchase")
+            totals["operating"] += (value(row, "op_cost") + value(row, "idle_cost")
+                                    + value(row, "sb_cost") + value(row, "done_cost")
+                                    + value(row, "disposal"))
+            totals["repair"] += value(row, "rep_cost") + value(row, "hold_cost")
+            totals["pm"] += value(row, "pm_cost") + value(row, "pm_hold_cost")
+            totals["spares"] += value(row, "sparing")
+        for row in (getattr(cost, "events", {}) or {}).values():
+            totals["operating"] += value(row, "total")
+        for row in (getattr(cost, "spare_pools", {}) or {}).values():
+            totals["spares"] += value(row, "total")
+        for row in (getattr(cost, "resources", {}) or {}).values():
+            totals["resources"] += value(row, "total")
+        totals["downtime"] += value(cost, "system_down_cost")
+        totals["lost_flow"] += value(cost, "system_lost_flow_cost")
+    if not runs:
+        return None
+    return {key: amount / runs for key, amount in totals.items()}
+
+
+def _table_number(text: Any) -> float:
+    try:
+        return float(str(text).replace(",", ""))
+    except ValueError:
+        return 0.0
+
+
+def _body_rows(table: Any) -> list[Any]:
+    """A table's rows without its own "Total" row."""
+    return [row for row in table.rows if str(row[0]).strip().lower() != "total"]
+
+
+def _column_sums(table: Any, heads: tuple[str, ...]) -> dict[str, float]:
+    """{header: sum of that column} for the (lower-case) headers present."""
+    if table is None:
+        return {}
+    names = [str(h).strip().lower() for h in table.headers]
+    return {head: sum(_table_number(row[names.index(head)])
+                      for row in _body_rows(table))
+            for head in heads if head in names}
+
+
+def table_category_totals(tables: list[Any]) -> dict[str, float] | None:
+    """`report_category_totals` from a stored run's Final Results cost
+    tables (`raptor.api.tables.result_tables`), which hold the means."""
+    by_key = {t.key: t for t in tables}
+    if not any(key.startswith("results.cost_") for key in by_key):
+        return None
+    events = next((t for k, t in by_key.items()
+                   if k.startswith("results.cost_") and "event" in k), None)
+
+    def total(table: Any) -> float:
+        return _column_sums(table, ("total",)).get("total", 0.0)
+
+    run = _column_sums(by_key.get("results.cost_operating"),
+                       ("good", "repair", "idle", "repair hold", "pm",
+                        "pm hold", "standby", "done"))
+    life = _column_sums(by_key.get("results.cost_life_cycle_cost"),
+                        ("purchase", "sparing", "disposal"))
+    summary = by_key.get("results.cost_cost_summary")
+    lines = ({str(row[0]).strip().lower(): _table_number(row[1])
+              for row in summary.rows if len(row) > 1}
+             if summary is not None else {})
+
+    def get(head: str) -> float:
+        return run.get(head, 0.0)
+
+    return {
+        "capital": life.get("purchase", 0.0),
+        "operating": (get("good") + get("idle") + get("standby") + get("done")
+                      + life.get("disposal", 0.0) + total(events)),
+        "repair": get("repair") + get("repair hold"),
+        "pm": get("pm") + get("pm hold"),
+        "spares": (life.get("sparing", 0.0)
+                   + total(by_key.get("results.cost_sparepools"))),
+        "resources": total(by_key.get("results.cost_resources")),
+        "downtime": lines.get("system down cost", 0.0),
+        "lost_flow": lines.get("system lost flow cost", 0.0),
+    }
+
+
 def _quantile(ordered: list[float], share: float) -> float:
     if not ordered:
         return 0.0

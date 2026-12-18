@@ -132,12 +132,23 @@ def active() -> str:
     return _active
 
 
+#: The cost treemap's other groups (#651) borrow a downtime cause's colour
+#: that no cost group uses: crews and equipment teal, events green, the
+#: system down cost slate and the lost-flow cost red (money lost).
+_ALIASES = {"resource": "pm", "event": "pm_wait", "downtime": "done",
+            "lost_flow": "repair"}
+
+
 def colour(cause: str, *, dark: bool = False) -> str:
     entry = PALETTES.get(_active, PALETTES[DEFAULT])
     side = entry["dark" if dark else "light"]
+    cause = cause if cause in side else _ALIASES.get(cause, cause)
     return str(side.get(cause, side["other"]))
 
 
 def colours(name: str | None = None, *, dark: bool = False) -> dict[str, str]:
+    """Every cause's fill, the cost groups' borrowed ones included."""
     entry = PALETTES.get(name or _active, PALETTES[DEFAULT])
-    return dict(entry["dark" if dark else "light"])
+    side = dict(entry["dark" if dark else "light"])
+    return {**side, **{alias: side[cause] for alias, cause in _ALIASES.items()
+                       if alias not in side}}

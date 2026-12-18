@@ -87,6 +87,10 @@ _PATTERN_PATHS = {
     "sparing": "M0,4 l4,-4 M-1,1 l2,-2 M3,5 l2,-2",
     "disposal": "M0,0 l4,4 M4,0 l-4,4",
     "spare_pool": "M0,2 h4 M0,6 h4",
+    "resource": "M0,0 l4,4 M-1,3 l2,2 M3,-1 l2,2",
+    "event": "M0,0 v4 M4,4 v4",
+    "downtime": "M0,0 l4,4 M4,0 l-4,4 M0,2 h4 M2,0 v4",
+    "lost_flow": "",
 }
 
 

@@ -33,6 +33,10 @@ _PATTERNS = {
     "sparing": Qt.BrushStyle.BDiagPattern,
     "disposal": Qt.BrushStyle.CrossPattern,
     "spare_pool": Qt.BrushStyle.Dense5Pattern,
+    "resource": Qt.BrushStyle.FDiagPattern,
+    "event": Qt.BrushStyle.VerPattern,
+    "downtime": Qt.BrushStyle.DiagCrossPattern,
+    "lost_flow": Qt.BrushStyle.SolidPattern,
 }
 
 #: How strongly the pattern is drawn over a cause's colour (0-255).

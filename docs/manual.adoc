@@ -842,7 +842,9 @@ named under the chart. A share and its uncertainty range never pass
    right-click *Show the whole run* restores it.
 +
 The *Cost* group is life-cycle cost per run. *Where the money goes* ranks the
-individual elements; *Cost by category* splits capital, running, repair,
+individual elements, and the *Cost treemap* shows them as areas; both add up
+to the Grand total, so the resources (crews and equipment) and the system
+down and lost-flow costs are items of their own. *Cost by category* splits capital, running, repair,
 planned maintenance, spares, crews and equipment, system downtime and lost
 flow, with the two capacity-related rows kept apart from the rest.
 *Cumulative operating cost over time* draws the mean cumulative total in each operating category (capital is separate)
@@ -850,10 +852,11 @@ from the interim cost report, so repairs, spares, resources and PM can be
 read separately. *Operating cost per year* gives each whole year's
 operating cost across the runs: the dark band (a box for three years or
 fewer) is the middle half, the light band covers 9 runs in 10, and the line is the median. It leaves the one-off capital purchase out
-so the first year does not hide every other year. The last three need
-**Cost plot** ticked under Run panel ▸ Recording (`simulate
-(interim_cost=true)`, `raptor run -r interim-cost`; `raptor explain
---chart cost-annual` records it for you). The interim report samples on
+so the first year does not hide every other year. These two need
+**Interim cost** ticked under Run panel ▸ Recording, with **Record every**
+shorter than the run (`simulate(interim_cost=true)`, `raptor run -r
+interim-cost`; `raptor explain --chart cost-annual` records it for you);
+*Cost by category* needs only the cost analysis. The interim report samples on
 its interval and never exactly at the end of a run, so each run is closed
 with its End of Run cost totals: the last part-year is counted and the
 category totals equal the End of Run report's.

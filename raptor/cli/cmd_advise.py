@@ -582,13 +582,16 @@ def _chart_for(ws: Any, run_id: str, name: str | None,  # noqa: C901, PLR0912 - 
         if name in charts.COST_SERIES_CHARTS:
             from raptor.api.insight.cost_series import stored_runs
             cost_runs = stored_runs(ws, run_id)
+        # Cost by category also draws from the end-of-run tables (#651)
+        cost_totals = (charts.stored_category_totals(ws, run_id)
+                       if name == "cost-categories" else None)
         importance = (charts.stored_importance(ws, run_id)
                       if name == "importance-quadrant" else None)
         return charts.fold_small(
             charts.chart_named(name, currency=run_currency(ws, run_id),
                                per_run=per_run, attribution=attribution,
                                periods=periods, costs=costs,
-                               cost_runs=cost_runs, run=run,
+                               cost_runs=cost_runs, cost_totals=cost_totals, run=run,
                                importance=importance, y_floor=y_floor,
                                units=run_units(ws, run_id), surface="cli",
                                target=target, capacity_target=capacity_target,

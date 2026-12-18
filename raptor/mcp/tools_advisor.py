@@ -498,6 +498,9 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
     if chart in charts.COST_SERIES_CHARTS:
         from raptor.api.insight.cost_series import stored_runs
         cost_runs = stored_runs(ws, run_id)
+    # Cost by category also draws from the end-of-run tables (#651)
+    cost_totals = (charts.stored_category_totals(ws, run_id)
+                   if chart == "cost-categories" else None)
     importance = (charts.stored_importance(ws, run_id)
                   if chart == "importance-quadrant" else None)
     from raptor.api.insight.timecharts import TIME_CHARTS, stored_inputs
@@ -533,6 +536,7 @@ def run_chart(run_id: str, chart: str = "trial-outcome",  # noqa: C901, PLR0912,
         charts.chart_named(chart, currency=run_currency(ws, run_id),
                            per_run=per_run, attribution=attribution,
                            periods=periods, costs=costs, cost_runs=cost_runs,
+                           cost_totals=cost_totals,
                            run=run,
                            importance=importance, y_floor=y_floor,
                            units=units, surface="mcp", target=target,

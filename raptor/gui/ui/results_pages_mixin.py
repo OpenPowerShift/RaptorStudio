@@ -1236,12 +1236,13 @@ class ResultsPagesMixin(_Base):
                 (money(avg("emer_ship")), avg("emer_ship")),
                 (money(avg("total")), avg("total"))])
         if pool_rows:
-            time_unit = f" ({self._units})" if self._units else ""
+            # Money columns: no time unit (a resource's per-time column is
+            # its cost for all the time it was used, not a rate) (#651)
             add_table(
                 "Pools",
                 ["Name", "Initial",
-                 i18n.tr("New Spares / Per-Time") + time_unit,
-                 i18n.tr("Emer. Shipping / Per-Use") + time_unit, "Total"],
+                 i18n.tr("New Spares / Per-Time"),
+                 i18n.tr("Emer. Shipping / Per-Use"), "Total"],
                 pool_rows, sort_key="COST::POOLS",
                 default_sort=(4, Qt.SortOrder.DescendingOrder))
 

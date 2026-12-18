@@ -247,6 +247,11 @@ class TrialSpool:
         self.index: list[tuple[int, int]] = []
         self._end = 0
         self._closed = False
+        # A chart job may read while the window closes the spool: the
+        # closed check and the file access must not interleave, or the
+        # read hits a closed descriptor (EBADF, #652).
+        import threading
+        self._lock = threading.Lock()
         import weakref
 
         def _remove(fd: int, path: str) -> None:
@@ -264,23 +269,25 @@ class TrialSpool:
         import pickle
         import zlib
         blob = zlib.compress(pickle.dumps(extras, protocol=pickle.HIGHEST_PROTOCOL), 1)
-        if self._closed:
-            return
-        view = memoryview(blob)
-        offset = self._end
-        while view:
-            written = pwrite(self._fd, view, self._end)
-            self._end += written
-            view = view[written:]
-        self.index.append((offset, len(blob)))
+        with self._lock:
+            if self._closed:
+                return
+            view = memoryview(blob)
+            offset = self._end
+            while view:
+                written = pwrite(self._fd, view, self._end)
+                self._end += written
+                view = view[written:]
+            self.index.append((offset, len(blob)))
 
     def read(self, i: int) -> TrialExtras:
         import pickle
         import zlib
-        if self._closed:
-            return TrialExtras()
-        offset, size = self.index[i]
-        blob = pread(self._fd, size, offset) if size else b""
+        with self._lock:
+            if self._closed:
+                return TrialExtras()
+            offset, size = self.index[i]
+            blob = pread(self._fd, size, offset) if size else b""
         return pickle.loads(zlib.decompress(blob)) if blob else TrialExtras()  # noqa: S301
 
     def __len__(self) -> int:
@@ -296,10 +303,11 @@ class TrialSpool:
             yield self.read(i)
 
     def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        self._finalizer()
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._finalizer()
 
 
 class _Replay:
