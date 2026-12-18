@@ -655,3 +655,50 @@ Phase 3 only).
   - Docs: `windfarm5-sankey.png` still shows the chart's own caption with
     the whole-run total (2.77 %); the chapter text no longer quotes it.
     Crop it or fix the chart (see the Sankey/statistics-window bug above).
+- 2026-12-18: **ch-cost rewritten (draft, before reviews): "What an Outage
+  Costs".** Water2 is replaced by WindFarm7 (`gen_tutorial_models.py
+  WindFarm7`; Water1/Water2 stay as fixtures): WindFarm5 with Cost on, an
+  illustrative price list (parts per repair, Crane $80,000 a use + $300 an
+  hour, Crews $150 an hour), Cost of lost flow $0.021 a kWh (0.35 × $60 a
+  MWh), System red cost 0 (the lost flow already prices the Red hours) and
+  every other cost field 0. The owner wants a standing, fleet-wide policy:
+  where does the money go, and should it buy refurbished gearboxes ($300,000,
+  Weibull scale 55,000 h) instead of new ($500,000, 85,000 h). Answer
+  (1,000 trials, 1 core): $2.025M a year (SE $6k): gearboxes 35 %, parts
+  28 %, crane and crews 26 %, lost energy 12 % ($238k, ch-capacity's
+  figure). The refurbished gearbox costs +$82k a year in the long run (SE $9k by √(SEM₁² + SEM₂²): the runs are not paired; hand +$87k); for one farm near its end of life the answer can reverse (Limits);
+  break-even scale 60,000 h (65,000 h saves about $85k a year). New ideas:
+  cost fields (five places) and life-cycle cost (Statistics from leaves
+  sunk purchases out). Going further: the cost treemap at Top level and
+  the Hierarchies table. The decision leaves C1's crane, spare count and
+  97 % open. ch-capstone-line's "little bakery" sentence now cites the
+  Hillside lesson from the other side ($76 against $8,000 a down-hour).
+  Code fixed in this branch (with tests; now PR #650):
+  - `costs.py`: after *Statistics from*, the pools' and resources'
+    *Initial* and a Custom block's initial stock were still charged;
+    Raptor 7 zeroes them under ZeroInitCost (IRunsim.mod; golden
+    `CycleSimStartStatsCapacityProbe` final report shows 0.00). Also in
+    the interim cost snapshot.
+  - `run_figures.py`: Final Results ▸ Cost *Hierarchies* showed $0.00 for
+    every hierarchy (the averaged report had no hierarchy rows).
+  Follow-ups (not fixed):
+  - Code: *Cost treemap* and *Where the money goes* show only blocks and
+    spare pools; resources and the lost-flow/red costs are missing, so the
+    treemap's "Gearboxes … 53 % of the cost" is not a share of the grand
+    total (true 35 %). The chapter says so. (#651)
+  - Code: *Cost by category* needs the Interim cost record although its
+    data is in the end-of-run tables; with *Record every* equal to the run
+    length it says "Needs the interim cost report" with the option ticked. (#651)
+  - Code: an intermittent crash while the cost charts rebuild on a big
+    batch (#652).
+  - Code: the Cost page's *Pools* headers "New Spares / Per-Time (hours)"
+    and "Emer. Shipping / Per-Use (hours)" label money as hours; the
+    *Cost summary* table formats amounts inconsistently and the
+    Operating/Sparing tables show no currency.
+  - Code: `raptor run --set pool:` cannot set a spare cost, and `--set
+    system.` has no red-cost or lost-flow-cost field.
+  - Advisor: a new block holds 1 in all 14 cost fields (Raptor 7
+    behaviour); a note when Cost is on and the defaults remain would help.
+  - The 2026-12-18 note's #646 follow-ups (Sankey and waterfall captions
+    over the statistics window) were fixed by #648; `windfarm5-sankey.png`
+    is recaptured with the statistics-window caption.

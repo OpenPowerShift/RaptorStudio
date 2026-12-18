@@ -665,6 +665,80 @@ def windfarm6() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ WindFarm7
+# ch-cost: WindFarm5 with the owner's price list, and Cost analysis on.
+# Illustrative prices in $, typical in size for a 3.6 MW onshore turbine,
+# not quotes for any real product:
+#
+# * Lost energy: Cost of lost flow 0.021 $ per kWh of rated flow lost.
+#   The model offers rated output (43,200 kW) every hour; the real farm
+#   makes 35 % of it, at $60 a MWh: 0.35 x 60 / 1,000 = 0.021 (ch-capacity).
+# * System red cost 0: with k = 1 a red farm delivers nothing, so the
+#   lost flow already prices every red hour. A red cost too would count
+#   those hours twice.
+# * Parts and materials per repair (block *Hands-on maintenance, fixed
+#   cost*): pitch $4,000 (motor, battery pack or slip ring), converter
+#   $15,000 (a power module), control $1,500 (a board or sensor), yaw
+#   $8,000 (a yaw drive), generator $150,000 (an exchange unit), main
+#   bearing $120,000, gearbox 0 (the gearbox itself is the pool's spare,
+#   $500,000 since WindFarm2); Substation_TX $600,000 (repair in place or a
+#   loan unit, with transport and tests); each feeder fault $40,000 (find,
+#   dig, joint, test); Grid_Connection 0 (the network operator's cost).
+# * Resources: the crane $80,000 a use (mobilise, rig, demobilise) plus
+#   $300 an hour while it is held for the hands-on repair; the crews $150
+#   an hour while they work (two contract technicians and a van).
+# * Every other cost field is 0. A block in a new model has 1 in all 14
+#   cost fields (Raptor 7's default), which would add $1 an hour for every
+#   running block.
+#
+# Run as WindFarm5 (20 years, Statistics from 10, 1,000 trials, Weak Link
+# on, event log for run 1), with the interim cost report (Recording:
+# Interim cost, every 87,600 h): the costs count years 10 to 20, the remaining
+# life of the farm. The purchase is before the window, so it is not
+# counted. Costs do not change the random numbers: availability and flow
+# are those of WindFarm5.
+#
+# Hand check of the chapter's decision (a refurbished gearbox, $300,000,
+# Weibull 2.5 / 55,000 h, against a new one, $500,000, 85,000 h): each
+# exchange also costs the crane, $80,000 + 240 h x $300 = $152,000, and
+# about 384 h of one turbine's energy, $29,000. New: 12 x 8,760 / 75,400 h
+# = 1.39 exchanges a year x $681,000 = $949,000; refurbished: 2.15 x
+# $481,000 = $1,036,000. Break-even life 85,000 x 481 / 681 = 60,000 h.
+PRICE_LOST_KWH = 0.021        # $ per kWh of rated flow lost
+PART_PRICES = {"Pitch": 4000, "Converter": 15000, "Control": 1500,
+               "Yaw": 8000, "Generator": 150000, "Bearing": 120000,
+               "Gearbox": 0, "Substation_TX": 600000, "Feeder_A": 40000,
+               "Feeder_B": 40000, "Grid_Connection": 0}
+BLOCK_COST_KEYS = ("initial", "running_cost", "standby_cost", "idle_cost",
+                   "rep_hold", "rep_per_time", "rep_fixed", "done_per_time",
+                   "done_fixed", "pm_hold_cost", "pm_cost", "pm_fixed_cost",
+                   "per_spare", "emer_shipping")
+
+
+def windfarm7() -> dict:
+    spec = windfarm5()
+    spec["name"] = "WindFarm7"
+    spec["system"].update(cost=1, red_cost=0, lost_cost=PRICE_LOST_KWH)
+    spec["experiment"]["analyses"] = ["weak", "capacity", "cost"]
+    # The interim cost report, every 10 years: the chart Cost by category
+    # needs it (the end-of-run tables do not). Once a year would write about
+    # 500 MB for 1,000 trials; every 10 years about 50 MB. Every 20 years
+    # (the run length) records nothing, and the chart asks for the report.
+    spec["experiment"]["recording"].update(cost_plot=True,
+                                           cost_interval=10 * YEAR)
+    for block in spec["blocks"]:
+        name = block["name"]
+        part = name if name in PART_PRICES else name.rsplit("_", 1)[0]
+        block.update(dict.fromkeys(BLOCK_COST_KEYS, 0))
+        block["rep_fixed"] = PART_PRICES[part]
+    for pool in spec["resources"]:
+        if pool["name"] == "Crane":
+            pool.update(fixed_per_use=80000, per_time_unit=300)
+        else:
+            pool.update(per_time_unit=150)
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -879,6 +953,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
+          "WindFarm7": windfarm7,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:
