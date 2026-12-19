@@ -81,6 +81,7 @@ class LinkInsertMixin(_Base):
         tool_mode: str
         _block_items: dict
         _event_items: dict
+        _node_items: dict
         def _drop_target_hier(self, moves: Any) -> int | None: ...
         def insert_element_on_link(self, kind: str, link_num: int, *,
                                    existing: int | None = ...,
@@ -434,17 +435,21 @@ class LinkInsertMixin(_Base):
     # dragged element is reused instead of a new one being created (#642).
     _DRAG_CONNECT_KINDS: dict[str, tuple[str, str, str]] = {
         "block": ("block", "Block", "Block"),
+        "node": ("node", "Node", "Node"),
         "event": ("event", "Event", "Event"),
         "hier": ("hier", "Hier", "Hierarchy"),
     }
+    #: Kinds that only go in series on a link: a node is a junction, so
+    #: there is no parallel branch to make by dropping it on an element.
+    _DRAG_CONNECT_LINK_ONLY = frozenset({"node"})
     _DRAG_CONNECT_ACTION = "release to place"
 
     def _drag_connect_subject(self, drag_start: list | None = None
                               ) -> tuple[str, int, Any] | None:
         """(kind, id, item) of the element the current Select-tool drag
-        could connect: exactly one block, event or hierarchy, with no link
-        in or out. None for anything else (connected elements, multiple
-        selections, nodes, annotations, other tools)."""
+        could connect: exactly one block, node, event or hierarchy, with no
+        link in or out. None for anything else (connected elements,
+        multiple selections, annotations, other tools)."""
         if self.tool_mode != "select" or self._rbd_ref is None:
             return None
         if getattr(self, "positions_locked", False):
@@ -456,7 +461,8 @@ class LinkInsertMixin(_Base):
         kind, oid, _start = drag_start[0]
         if kind not in self._DRAG_CONNECT_KINDS:
             return None
-        table = {"block": self._block_items, "event": self._event_items,
+        table = {"block": self._block_items, "node": self._node_items,
+                 "event": self._event_items,
                  "hier": getattr(self, "_hier_items", {})}[kind]
         item = table.get(oid)
         if item is None or not isValid(item) or not item.isSelected():
@@ -487,6 +493,9 @@ class LinkInsertMixin(_Base):
         target, state, reason = self._resolve_link_insert_target(
             scene_pos, self._DRAG_CONNECT_KINDS[kind], exclude=item)
         if isinstance(target, _HierItem) and kind != "hier":
+            return (None, "none", "")
+        if kind in self._DRAG_CONNECT_LINK_ONLY \
+                and not isinstance(target, _LinkItem):
             return (None, "none", "")
         return (target, state, reason)
 

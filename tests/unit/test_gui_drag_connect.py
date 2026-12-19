@@ -80,6 +80,9 @@ def _loose(view: DiagramView, kind: str = "block"):
     if kind == "block":
         oid = view.add_block("Loose", mx, my)
         item = view._block_items[oid]
+    elif kind == "node":
+        oid = view.add_node("Loose_N", mx, my)
+        item = view._node_items[oid]
     elif kind == "event":
         oid = view.add_event("P=0.5", mx, my)
         item = view._event_items[oid]
@@ -155,6 +158,7 @@ def _link_mid(link: _LinkItem) -> QPointF:
 
 @pytest.mark.parametrize("kind,ref,table", [
     ("block", "Block", "_block_items"),
+    ("node", "Node", "_node_items"),
     ("event", "Event", "_event_items"),
     ("hier", "Hier", "_hier_items"),
 ])
@@ -401,19 +405,32 @@ def test_the_add_tool_still_creates_a_new_element(qapp):
     assert created == list(set(view.blocks) - blocks_before)
 
 
-def test_an_unconnected_node_dragged_onto_a_link_is_not_rewired(qapp):
+def test_a_free_node_dropped_on_a_block_only_moves(qapp):
+    """A node is a junction: there is no parallel branch to make, so a
+    drop on a block promises nothing and only moves the node."""
     view = _view()
-    a, b = _block(view, "A"), _block(view, "B")
-    mx, my = view.scene_to_model(_centre(a) + QPointF(0.0, 180.0))
-    node = view._node_items[view.add_node("Loose", mx, my)]
-    view._stack.clear()
+    a = _block(view, "A")
+    _oid, node = _loose(view, "node")
     links_before = _link_set(view)
-    start, end = _centre(node), _link_mid(_link_between(view, a, b))
+    start, end = _centre(node), _centre(a) + QPointF(0.0, 4.0)
     _press(view, start)
     _move_to(view, start, end)
     assert view._insert_hover_link is None
     _release(view, end)
     assert _link_set(view) == links_before
+
+
+def test_one_undo_takes_a_dropped_node_back_off_the_link(qapp):
+    view = _view()
+    a, b = _block(view, "A"), _block(view, "B")
+    oid, node = _loose(view, "node")
+    before = _snapshot(view)
+    _drag(view, node, _link_mid(_link_between(view, a, b)))
+    assert ("Node", str(oid), "Block", str(b._block_id)) in _link_set(view)
+    view._stack.undo()
+    assert _snapshot(view) == before
+    view._stack.redo()
+    assert ("Block", str(a._block_id), "Node", str(oid)) in _link_set(view)
 
 
 def test_a_block_dropped_on_a_hierarchy_still_moves_into_it(qapp):
