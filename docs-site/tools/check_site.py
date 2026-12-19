@@ -9,7 +9,8 @@ rendered HTML can show:
 * every ``#fragment`` link points at an id on the same page;
 * no page has duplicate ids;
 * every documentation page has an ``<article class="doc">`` and a title;
-* the Lunr index and search UI are present.
+* the Lunr index and search UI are present;
+* block images carry the lightbox role and their page loads its script.
 
 Run it after ``npm run build`` (``npm run check`` does both).
 """
@@ -87,6 +88,27 @@ class PageParser(HTMLParser):
                 self.urls.append((tag, value))
 
 
+_IMAGEBLOCK = re.compile(r'<div class="imageblock([^"]*)"[^>]*>(.*?)</div>', re.S)
+
+
+def lightbox_page_errors(rel: str, html: str) -> list[str]:
+    """Every block image that is not a link carries the `lightbox` role
+    (lib/lightbox-extension.js), and a page with one loads the script."""
+    errors: list[str] = []
+    marked = 0
+    for classes, body in _IMAGEBLOCK.findall(html):
+        roles = classes.split()
+        if "<img" not in body or "<a " in body or "no-lightbox" in roles:
+            continue
+        if "lightbox" not in roles:
+            errors.append(f"{rel}: a block image has no lightbox role")
+            break
+        marked += 1
+    if marked and "/js/lightbox.js" not in html:
+        errors.append(f"{rel}: has lightbox images but does not load lightbox.js")
+    return errors
+
+
 def local_path(page: Path, url: str) -> Path | None:
     if url.startswith("/RaptorStudio/"):
         return SITE / url[len(SITE_PATH):]
@@ -133,6 +155,8 @@ def main() -> int:
         if not parser.has_h1:
             errors.append(f"{rel}: no <h1>")
 
+        errors.extend(lightbox_page_errors(str(rel), html))
+
         for tag, url in parser.urls:
             if not url or url.startswith(
                 ("http://", "https://", "mailto:", "javascript:", "data:", "opsmodel:")
@@ -161,6 +185,7 @@ def main() -> int:
     for required in (
         SITE / "search-index.js",
         SITE / "_" / "js" / "search-ui.js",
+        SITE / "_" / "js" / "lightbox.js",
         SITE / "sitemap.xml",
     ):
         if not required.is_file():

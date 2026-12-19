@@ -33,6 +33,7 @@ asciidoc:
   extensions:
     - ./lib/opsmodel-extension.js
     - ./lib/mermaid-extension.js
+    - ./lib/lightbox-extension.js
 
 antora:
   extensions:
