@@ -243,6 +243,11 @@ class StepMixin(_Base):
             # stays, and Debug comes forward when it stops (#599).
             if show_debug:
                 self._show_debug_page()
+                # The breakpoints, the stop reason and the Watch values
+                # are what a debug session reads: bring the Breakpoints
+                # tab forward in its dock (without taking the keyboard).
+                # Continue brings it forward when it stops.
+                self._show_breakpoints_dock(focus=False)
         return self._step_session
 
     def _show_debug_page(self) -> None:

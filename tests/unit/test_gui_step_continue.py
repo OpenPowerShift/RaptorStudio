@@ -8,6 +8,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from raptor.core.debug.breakpoints import BreakpointMode, BreakpointSpec
@@ -359,3 +360,24 @@ def test_continue_hands_the_interpreter_back_quickly_then_restores(
     win._stop_run_action.trigger()
     _wait_for_continue(win, qapp)
     assert sys.getswitchinterval() == before
+
+
+def test_starting_a_debug_session_brings_the_breakpoints_tab_forward(
+        win, qapp):
+    """A new stepped session shows the Breakpoints tab at the front of the
+    left dock (with the Explorer), without taking the keyboard."""
+    dock = win._breakpoints_dock
+    assert dock.visibleRegion().isEmpty()
+    win._on_step()
+    qapp.processEvents()
+    assert not dock.visibleRegion().isEmpty()
+    assert win.dockWidgetArea(dock) == Qt.DockWidgetArea.LeftDockWidgetArea
+    assert win._explorer_dock in win.tabifiedDockWidgets(dock)
+    focus = QApplication.focusWidget()
+    assert focus is None or not win._breakpoints_panel.isAncestorOf(focus)
+    # Later steps in the same session leave the user's choice of tab.
+    win._explorer_dock.raise_()
+    qapp.processEvents()
+    win._on_step()
+    qapp.processEvents()
+    assert dock.visibleRegion().isEmpty()
