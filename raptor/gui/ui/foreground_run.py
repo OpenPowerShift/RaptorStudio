@@ -40,6 +40,9 @@ class ForegroundRun:
         self.runaway_asked = False
         self.live_logs: list[list[str]] = []
         self._last_paint = time.monotonic()
+        from raptor.gui.ui.partial_results import ApplyThrottle
+        #: when the Charts page may redraw the recorded rows again
+        self._lines_throttle = ApplyThrottle()
 
     # -- engine hooks ---------------------------------------------------------------
     @property
@@ -135,14 +138,17 @@ class ForegroundRun:
         if self.live_view and self.live_logs:
             self._show_results_dock()
             w._results.show_live_logs(self.live_logs, total)
-        if self.cap_lines:
-            # Capacity analysis on: stream the snapshots so far into the Charts tab.
-            w._results.update_live_capacity(self.cap_lines)
+        if (self.cap_lines or self.ao_lines) and self._lines_throttle.due():
+            # Capacity analysis on, or the live Ao plot (Raptor 7 displays
+            # it during a run): stream the rows so far into the Charts tab.
+            # Each redraw re-reads every recorded row, so it waits on the
+            # throttle rather than following every run: per run, it held
+            # the window (and the batch) up as the rows grew.
+            started = time.monotonic()
+            w._results.update_live_lines(ao_lines=self.ao_lines or None,
+                                         cap_lines=self.cap_lines or None)
             self._show_results_dock()
-        if self.ao_lines:
-            # Live Ao plot (Raptor 7 displays it during a run).
-            w._results.update_live_ao(self.ao_lines)
-            self._show_results_dock()
+            self._lines_throttle.done(started)
         QApplication.processEvents()
 
     def _show_results_dock(self) -> None:

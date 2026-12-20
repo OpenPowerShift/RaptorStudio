@@ -3329,6 +3329,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         batch end."""
         self.show_partial(None, ao_lines=ao_lines)
 
+    def update_live_lines(self, *, ao_lines=None, cap_lines=None) -> None:
+        """The recorded Ao and capacity rows so far, in one redraw (the
+        two `update_live_*` calls parsed and rebuilt the page once each)."""
+        self.show_partial(None, ao_lines=ao_lines, cap_lines=cap_lines)
+
     def _show_live_chart(self, kind: str) -> None:
         """Bring the chart a running batch is filling in to the front: the
         across-runs bands once two runs are in, one run before that."""
