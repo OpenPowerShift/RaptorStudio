@@ -9107,6 +9107,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完成</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>正在运行——首批运行完成后，结果将显示在此处。</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>大约每 {count:,} 次运行一次</translation>
     </message>

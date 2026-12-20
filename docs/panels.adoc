@@ -324,8 +324,12 @@ and each tab shows its own empty-state note.
 the results of the last run. The Results panel is tabbed at the bottom of the window
 and can be floated with *Results ▸ Float Window*.
 
-Before any run the panel says *No results yet — click Run (F5).* After a run
-the tabs appear:
+Before any run the panel says *No results yet — click Run (F5).* While a batch
+runs it says *Running — results appear here as the first runs finish.* The
+*Charts* and *Drivers* tabs then fill in from the runs finished so far, with
+*Animate* on or off, and are redrawn at most every 10 seconds. A chart keeps
+its picture on screen while it is redrawn from more runs. After a run every tab
+is filled in:
 
 [cols="2,5",options="header"]
 |===

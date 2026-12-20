@@ -139,6 +139,25 @@ class BackgroundRunMixin(_Base):
         term_counter: Any
         value: Any
 
+    def _batch_run_options(self, report_choices: dict) -> dict[str, bool]:
+        """What a batch about to start is producing (run_needs keys), for its
+        partial charts: without it a chart that reads a per-run analysis not
+        yet handed over says "turn it on and run" while the run is going."""
+        analyses = self._analysis_flags()
+        importance_mode = str(
+            (self._current_experiment() or {}).get("importance", "none")
+            or "none")
+        return {
+            "attribution": bool(report_choices.get("event_log")),
+            "availability_plot": bool(report_choices.get("ao_plot")),
+            "capacity_plot": bool(report_choices.get("capacity_plot")),
+            "cost_plot": bool(report_choices.get("cost_plot")),
+            "capacity": bool(analyses.get("capacityAnalysis")),
+            "cost": bool(analyses.get("costAnalysis")),
+            "weak_link": bool(analyses.get("weakAnalysis")),
+            "importance": importance_mode != "none",
+        }
+
     def _start_background_run(self, num_runs: int):
         if self._step_finalize_state is not None:
             self._statusbar.showMessage(
@@ -157,23 +176,7 @@ class BackgroundRunMixin(_Base):
         # Plain-data snapshots for the worker: QAction/QSettings reads
         # must stay on this thread.
         report_choices = self._report_choices()
-        # What this batch is producing, for the partial result's charts:
-        # without it a chart that reads a per-run analysis not yet handed
-        # over says "turn it on and run" while the run is still going.
-        analyses = self._analysis_flags()
-        importance_mode = str(
-            (self._current_experiment() or {}).get("importance", "none")
-            or "none")
-        run_options = {
-            "attribution": bool(report_choices.get("event_log")),
-            "availability_plot": bool(report_choices.get("ao_plot")),
-            "capacity_plot": bool(report_choices.get("capacity_plot")),
-            "cost_plot": bool(report_choices.get("cost_plot")),
-            "capacity": bool(analyses.get("capacityAnalysis")),
-            "cost": bool(analyses.get("costAnalysis")),
-            "weak_link": bool(analyses.get("weakAnalysis")),
-            "importance": importance_mode != "none",
-        }
+        run_options = self._batch_run_options(report_choices)
         event_delay = self._effective_event_delay()
         state: dict = {"done": False, "progress": (0, num_runs),
                        "snapshot": None, "paused": False,

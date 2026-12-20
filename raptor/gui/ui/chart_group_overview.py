@@ -102,6 +102,9 @@ class _Thumb(QWidget):
     def has_picture(self) -> bool:
         return self._pixmap is not None
 
+    def pixmap(self) -> QPixmap | None:
+        return self._pixmap
+
     def paintEvent(self, _event) -> None:  # noqa: N802 - Qt name
         colour = active_colour()
         painter = QPainter(self)
@@ -331,6 +334,7 @@ class ChartGroupOverview(QScrollArea):
                 self._reflow()
             self._refresh_pictures()
             return
+        held = self._held_pictures(group)
         self._generation += 1
         self._generation_shown = False
         self._timer.stop()
@@ -344,11 +348,28 @@ class ChartGroupOverview(QScrollArea):
         at = self._body_lay.indexOf(self.blurb) + 1
         for section in sections:
             at, previous = self._add_section(section, at, previous)
+        self._restore_pictures(held)
         self.restyle()
         self._columns = 0
         self._reflow()
         self._generation_shown = True
         self._refresh_pictures()
+
+    def _held_pictures(self, group: str) -> dict[str, QPixmap]:
+        """The pictures on this page, by chart, when it is about to show
+        `group` again with other charts (the final results add or drop
+        some): those charts keep their pictures until new ones are drawn,
+        rather than all going blank at once."""
+        if not self._generation_shown or group != self.group:
+            return {}
+        return {card.data.key: picture for card in self.cards
+                if (picture := card.thumb.pixmap()) is not None}
+
+    def _restore_pictures(self, held: dict[str, QPixmap]) -> None:
+        for card in self.cards:
+            picture = held.get(card.data.key)
+            if picture is not None and not card.data.missing:
+                card.thumb.set_pixmap(picture)
 
     def _same_layout(self, group: str, sections: list[Section]) -> bool:
         """The page shows `group` with these sections' headings and charts

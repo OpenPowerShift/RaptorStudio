@@ -4257,5 +4257,6 @@
   "✓ Model OK": "✓ Modelo OK",
   "✓ Model OK · %1 warning": "✓ Modelo OK · %1 aviso",
   "✓ Model OK · %1 warnings": "✓ Modelo OK · %1 avisos",
-  "✕ Failure": "✕ Falha"
+  "✕ Failure": "✕ Falha",
+  "Running — results appear here as the first runs finish.": "Executando — os resultados aparecem aqui assim que as primeiras execuções terminarem."
 }

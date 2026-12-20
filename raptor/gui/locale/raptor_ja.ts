@@ -9107,6 +9107,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完了</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>実行中 — 最初の実行が完了すると、ここに結果が表示されます。</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>約 {count:,} 回の実行に 1 回</translation>
     </message>

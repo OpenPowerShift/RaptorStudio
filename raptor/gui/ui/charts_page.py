@@ -56,6 +56,7 @@ from raptor.gui.ui.chart_group_overview import (
 from raptor.gui.ui.chart_widget import ChartWidget
 from raptor.gui.ui.flow_layout import FlowLayout
 from raptor.gui.ui.hierarchy_tree_popup import HierarchyTreePopup
+from raptor.gui.ui.partial_results import PARTIAL_REFRESH
 
 _KEY = Qt.ItemDataRole.UserRole
 _GROUP = Qt.ItemDataRole.UserRole + 1
@@ -100,7 +101,7 @@ HOPS_INTERVAL_MS = 500
 #: While a batch runs, an overview picture is redrawn from the runs so far
 #: at most this often (seconds). Redrawing every card on every partial
 #: result kept the page busy painting and made it slow to scroll or click.
-PARTIAL_THUMB_AGE = 10.0
+PARTIAL_THUMB_AGE = PARTIAL_REFRESH
 #: stands for the chart a kept partial picture was drawn from (that spec is
 #: gone once more runs land)
 _PARTIAL_HELD = object()
@@ -2519,9 +2520,21 @@ class ChartsPage(QWidget):
                                            else self._build_errors.get(
                                                entry.key, "")))
             return
-        self._set_busy(entry.title)
+        if self._showing(entry.key):
+            # The same chart from more runs (a running batch, or its final
+            # results): keep the picture on screen, at full strength, until
+            # the new one is drawn. Dimming it for every refresh made the
+            # chart seem to vanish each time runs landed (#662).
+            self._set_busy(None)
+        else:
+            self._set_busy(entry.title)
         self._jobs.request(entry.key, token, build,
                            self._inputs.get("currency"))
+
+    def _showing(self, key: str) -> bool:
+        """The chart pane shows chart `key` now."""
+        return (key == self._shown_key and self.chart.spec() is not None
+                and self.stack.currentWidget() is self.chart_scroll)
 
     def _marked(self, spec: charts.ChartSpec) -> charts.ChartSpec:
         """`spec` with the partial-results mark in its subtitle, if partial

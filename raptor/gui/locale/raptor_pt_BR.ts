@@ -9107,6 +9107,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>Executando — os resultados aparecem aqui assim que as primeiras execuções terminarem.</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>cerca de uma vez a cada {count:,} execuções</translation>
     </message>

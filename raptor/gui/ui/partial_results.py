@@ -19,6 +19,11 @@ from typing import Any
 
 log = logging.getLogger(__name__)
 
+#: Seconds between redraws of a running batch's charts, at least. The first
+#: runs to finish are drawn at once; after that a chart that changed every
+#: second was hard to read, so the page waits this long between updates.
+PARTIAL_REFRESH = 10.0
+
 
 class _BatchSnapshot:
     """The first `count` rows of a growing `RunBatch`, for one snapshot.
@@ -90,11 +95,13 @@ class PartialPublisher:
     A snapshot costs a reduction across the runs so far, which grows with
     the batch, so the next one is built no sooner than `MIN_INTERVAL`
     seconds, or `COST_FACTOR` times what the last one cost, after it: the
-    batch spends at most about a tenth of its time on them.
+    batch spends at most about a tenth of its time on them. The first is
+    built as soon as a run finishes. Built no more often than the page
+    draws them (`PARTIAL_REFRESH`), so no reduction goes unseen.
     """
 
     #: seconds between snapshots, at least
-    MIN_INTERVAL = 1.0
+    MIN_INTERVAL = PARTIAL_REFRESH
     #: and at least this many times the last snapshot's cost
     COST_FACTOR = 9.0
 
@@ -164,9 +171,9 @@ class PartialPublisher:
 class ApplyThrottle:
     """When the GUI thread may draw the next partial result: no sooner than
     `MIN_INTERVAL` seconds, or `COST_FACTOR` times what the last drawing
-    cost, after the last one."""
+    cost, after the last one. The first drawing is due at once."""
 
-    MIN_INTERVAL = 1.0
+    MIN_INTERVAL = PARTIAL_REFRESH
     COST_FACTOR = 4.0
 
     def __init__(self) -> None:
