@@ -154,6 +154,20 @@ class ChartCard(QFrame):
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             label.setSizePolicy(QSizePolicy.Policy.Preferred,
                                 QSizePolicy.Policy.Minimum)
+        self._apply(data)
+
+    def set_data(self, data: CardData) -> None:
+        """The same chart's card with fresh text (its picture is kept until
+        a new one is drawn)."""
+        was_missing = bool(self.data.missing)
+        self.data = data
+        self.title.setText(data.title)
+        self.text.setText(data.missing or data.description)
+        if was_missing and not data.missing:
+            self.thumb.set_pixmap(None)
+        self._apply(data)
+
+    def _apply(self, data: CardData) -> None:
         self.style_labels()
         reason = f"{data.title}. {data.missing or data.description}"
         self.setAccessibleName(data.title)
@@ -292,7 +306,31 @@ class ChartGroupOverview(QScrollArea):
                       sections: list[Section]) -> None:
         """One page of several groups, each under its own heading (a
         section with no title has none); the pictures fill in one per
-        turn, those in view first."""
+        turn, those in view first.
+
+        The same page again (a running batch refreshes it every second or
+        so) keeps its cards, their pictures until new ones are drawn, and
+        the scroll position: rebuilding them blanked every picture and
+        sent the page back to the top."""
+        if self._same_layout(group, sections):
+            changed = False
+            self.heading.setText(title)
+            self.blurb.setText(blurb)
+            self.blurb.setVisible(bool(blurb))
+            for view, section in zip(self._sections, sections, strict=True):
+                if view.heading is not None:
+                    view.heading.setText(section.title)
+                if view.blurb is not None:
+                    view.blurb.setText(section.blurb)
+                for card, data in zip(view.cards, section.cards, strict=True):
+                    if card.data != data:
+                        card.set_data(data)
+                        changed = True
+            if changed:
+                self._columns = 0          # new text: the card heights again
+                self._reflow()
+            self._refresh_pictures()
+            return
         self._generation += 1
         self._generation_shown = False
         self._timer.stop()
@@ -311,6 +349,21 @@ class ChartGroupOverview(QScrollArea):
         self._reflow()
         self._generation_shown = True
         self._refresh_pictures()
+
+    def _same_layout(self, group: str, sections: list[Section]) -> bool:
+        """The page shows `group` with these sections' headings and charts
+        already (the text may differ)."""
+        if not self._generation_shown or group != self.group \
+                or len(sections) != len(self._sections):
+            return False
+        for view, section in zip(self._sections, sections, strict=True):
+            if bool(view.heading) != bool(section.title) \
+                    or bool(view.blurb) != bool(section.title and section.blurb):
+                return False
+            if [card.data.key for card in view.cards] != \
+                    [data.key for data in section.cards]:
+                return False
+        return True
 
     def _clear_sections(self) -> None:
         for view in self._sections:

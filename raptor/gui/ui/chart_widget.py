@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import (
-    QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF,
+    QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
 )
 from PySide6.QtWidgets import QApplication, QMenu, QToolTip, QWidget
 
@@ -182,6 +182,15 @@ class ChartWidget(QWidget):
         self._drag_from: QPointF | None = None
         self._zoom_frame: _Frame | None = None
         self._caption_in_body = False
+        #: the chart as last painted, without the reading cursor or the drag
+        #: band, and what it was painted from (`_body_look`). Moving the
+        #: mouse only redraws the cursor over this picture: repainting every
+        #: run's line on each move made a big batch's reading cursor lag.
+        self._body: QPixmap | None = None
+        self._body_key: tuple | None = None
+        #: the last few charts painted, by spec (oldest first): going back
+        #: to one shows its picture rather than painting it again
+        self._recent: list[tuple[ChartSpec, tuple]] = []
         #: a minimap: the plot alone, no title, key or caption (the Charts
         #: page's group overview renders these small)
         self.thumbnail = False
@@ -198,12 +207,21 @@ class ChartWidget(QWidget):
     def spec(self) -> ChartSpec | None:
         return self._spec
 
-    def set_spec(self, spec: ChartSpec | None) -> None:
+    def set_spec(self, spec: ChartSpec | None, *, keep_view: bool = False) -> None:
+        """Show `spec`. `keep_view` keeps the zoomed time window and a drag
+        in progress: the same chart redrawn from more runs (a batch still
+        running) should not throw away where the reader was looking."""
+        same_shape = (keep_view and spec is not None and self._spec is not None
+                      and spec.kind == self._spec.kind)
+        self._remember()
         self._spec = spec
         self._hits, self._tips = [], []
         self._detail_hits = []
         self._probe = None
-        self._zoom = self._drag_from = self._zoom_frame = None
+        self._body = self._body_key = None
+        if not same_shape:
+            self._zoom = self._drag_from = self._zoom_frame = None
+        self._recall(spec)
         self.setAccessibleName(
             "Result chart" if spec is None else str(spec.title or "Result chart"))
         self.setAccessibleDescription(
@@ -211,11 +229,37 @@ class ChartWidget(QWidget):
                 part for part in (spec.subtitle, spec.caption) if part))
         self.update()
 
+    #: how many painted charts `_recent` keeps
+    RECENT = 4
+
+    def _remember(self) -> None:
+        """Keep the chart on screen, as painted, for a quick return."""
+        spec = self._spec
+        if spec is None or self._body is None or self.thumbnail:
+            return
+        state = (self._body, self._body_key, self._zoom, self._hits, self._tips,
+                 self._detail_hits, self._probe, self._zoom_frame,
+                 self._caption_in_body)
+        self._recent = [held for held in self._recent if held[0] is not spec]
+        self._recent.append((spec, state))
+        del self._recent[:-self.RECENT]
+
+    def _recall(self, spec: ChartSpec | None) -> None:
+        """The picture `_remember` kept for this very spec, if it was
+        painted at the zoom now asked for."""
+        held = next((state for kept, state in self._recent if kept is spec), None)
+        if held is None or held[2] != self._zoom:
+            return
+        (self._body, self._body_key, _zoom, self._hits, self._tips,
+         self._detail_hits, self._probe, self._zoom_frame,
+         self._caption_in_body) = held
+
     def zoom_to(self, start: float | None, end: float | None = None) -> None:
         """Show only `start`..`end` of the run-to-run chart's time axis
         (None: the whole run)."""
         self._zoom = None if start is None or end is None or end <= start \
             else (float(start), float(end))
+        self._body = self._body_key = None
         self.update()
 
     #: The page a saved or copied chart is drawn for (`charts_svg.PAGES`).
@@ -318,17 +362,47 @@ class ChartWidget(QWidget):
             painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
                              spec.caption)
 
+    def _body_look(self, palette: dict[str, str]) -> tuple:
+        """Everything the cached picture depends on besides the spec and the
+        zoom (both of which drop it when they change)."""
+        return (id(self._spec), self.width(), self.height(),
+                round(self.devicePixelRatioF(), 3), self.font().key(),
+                tuple(sorted(palette.items())), chart_i18n.word("No chart for this result."))
+
     def _paint_event(self, _event) -> None:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         palette = active_colour()
+        look = self._body_look(palette)
+        if self._body is None or self._body_key != look:
+            ratio = self.devicePixelRatioF()
+            body = QPixmap(max(1, round(self.width() * ratio)),
+                           max(1, round(self.height() * ratio)))
+            body.setDevicePixelRatio(ratio)
+            painter = QPainter(body)
+            painter.setFont(self.font())
+            self._paint_body(painter, palette)
+            painter.end()
+            self._body, self._body_key = body, look
+        painter = QPainter(self)
+        painter.drawPixmap(0, 0, self._body)
+        if self._spec is not None:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setFont(self.font())
+            if self._zoom_frame is not None:
+                self._paint_drag_band(painter, palette, self._zoom_frame.rect)
+            self._paint_probe(painter, palette)
+        painter.end()
+
+    def _paint_body(self, painter: QPainter, palette: dict[str, str]) -> None:
+        """The chart itself: everything but the reading cursor and the drag
+        band, which `_paint_event` draws over it."""
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.fillRect(self.rect(), QColor(palette["surface"]))
         spec = self._spec
+        self._zoom_frame = None
         if spec is None:
             painter.setPen(QColor(palette["muted"]))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
                              chart_i18n.word("No chart for this result."))
-            painter.end()
             return
         # Compact below COMPACT_H: in a 190 px Results panel (a 1280 x 720
         # screen) the title, a two-row key and the caption took all the
@@ -371,7 +445,6 @@ class ChartWidget(QWidget):
         if area.height() >= 40 and area.width() >= 120:
             draw = getattr(self, f"_paint_{spec.kind}", self._paint_none)
             draw(painter, spec, palette, area)
-            self._paint_probe(painter, palette)
         else:
             painter.setPen(QColor(palette["muted"]))
             painter.drawText(QRectF(PAD, top, self.width() - 2 * PAD,
@@ -381,7 +454,6 @@ class ChartWidget(QWidget):
                                  "Make this panel taller (or float it) to "
                                  "see the chart."))
         self._paint_caption(painter, spec, palette, caption_h, compact, fm)
-        painter.end()
 
     def _paint_thumb_event(self, spec: ChartSpec) -> None:
         """The plot alone, filling the widget."""
@@ -1546,7 +1618,6 @@ class ChartWidget(QWidget):
             self._target_line(painter, palette, frame, target, horizontal=True,
                               label=label)
         self._event_marks(painter, spec, palette, frame, t_start, t_end)
-        self._paint_drag_band(painter, palette, frame.rect)
         self._probe = (frame, _timeline_reader(
             layers, fmt, str(spec.provenance.get("time_units") or ""), frame, pt))
 
@@ -2485,7 +2556,6 @@ class ChartWidget(QWidget):
             # the reading cursor says this and more; no second tooltip
             self._hit(QRectF(r.left(), y, r.width(), max(1.0, height)), "run",
                       f"run {row.get('run', '')}", "")
-        self._paint_drag_band(painter, palette, r)
 
         def read(px: float) -> list[tuple[QPointF, str]]:
             cursor = self._cursor

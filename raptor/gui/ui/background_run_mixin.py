@@ -774,22 +774,23 @@ class BackgroundRunMixin(_Base):
             partial_drawn = True
         if (report_data and not importance_phase and not partial_drawn
                 and len(report_data) !=
-                getattr(self, "_bg_live_lines_count", -1)):
+                getattr(self, "_bg_live_lines_count", -1)
+                and self._bg_partial_throttle.due()):
+            # Live capacity and Ao (Raptor 7 shows both) in the background
+            # path too. Gated on "a run landed", not every 100 ms poll, and
+            # on the same throttle as the partial results: each update
+            # re-reads every recorded row, and doing that (twice) for every
+            # run that landed left the Charts page too busy to scroll.
             self._bg_live_lines_count = len(report_data)
-            cap_lines = state.get("cap_lines")
-            if cap_lines:
-                # Live capacity in the background path too. Gated on
-                # "a run landed", not every 100 ms poll.
-                self._results.update_live_capacity(cap_lines)
+            cap_lines = state.get("cap_lines") or None
+            ao_lines = state.get("ao_lines") or None
+            if cap_lines or ao_lines:
+                started = time.monotonic()
+                self._results.update_live_lines(ao_lines=ao_lines,
+                                                cap_lines=cap_lines)
                 if not self._results_dock.isVisible():
                     self._results_dock.show()
-            ao_lines = state.get("ao_lines")
-            if ao_lines:
-                # Live Ao too (Raptor 7 shows it; only Capacity had a
-                # live update before).
-                self._results.update_live_ao(ao_lines)
-                if not self._results_dock.isVisible():
-                    self._results_dock.show()
+                self._bg_partial_throttle.done(started)
 
         if not state.get("done"):
             return

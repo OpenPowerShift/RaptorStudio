@@ -23,6 +23,7 @@ import copy
 import itertools
 import logging
 import os
+import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
@@ -96,6 +97,13 @@ RANK_ROW_PX = 22
 RANK_PAIR_PX = 38
 #: Milliseconds a run stays up in the run-by-run hierarchy animation.
 HOPS_INTERVAL_MS = 500
+#: While a batch runs, an overview picture is redrawn from the runs so far
+#: at most this often (seconds). Redrawing every card on every partial
+#: result kept the page busy painting and made it slow to scroll or click.
+PARTIAL_THUMB_AGE = 10.0
+#: stands for the chart a kept partial picture was drawn from (that spec is
+#: gone once more runs land)
+_PARTIAL_HELD = object()
 
 #: The charts that draw a target line, where the Target button is shown.
 TARGET_CHARTS = ("trial-outcome", "ecdf", "convergence", "availability-through-run",
@@ -213,9 +221,19 @@ class ChartsPage(QWidget):
         #: run-by-run hierarchy plot: None shows the static summary, an
         #: int the run being shown. Never started on its own.
         self._hops_frame: int | None = None
-        #: overview pictures: key -> (spec drawn, look it was drawn in, picture)
-        self._thumbs: dict[str, tuple[Any, tuple, QPixmap]] = {}
+        #: overview pictures: key -> (spec drawn, look it was drawn in,
+        #: picture, monotonic time drawn)
+        self._thumbs: dict[str, tuple[Any, tuple, QPixmap, float]] = {}
         self._thumb_widget: ChartWidget | None = None
+        #: the next rebuild is only more runs of the same running batch
+        self._partial_refresh = False
+        #: the chart key last drawn in the big chart (see `_show_current`)
+        self._shown_key: str | None = None
+        #: per chart key: (spec built, view it was shown in, spec shown)
+        self._shown_specs: dict[str, tuple[Any, tuple, Any]] = {}
+        #: the chart list's shape as last built: (group, chart keys) per
+        #: group. A rebuild with the same shape updates the rows in place.
+        self._nav_shape: tuple | None = None
         self._hops_timer = QTimer(self)
         self._hops_timer.setInterval(HOPS_INTERVAL_MS)
         self._hops_timer.timeout.connect(self._hops_tick)
@@ -1200,6 +1218,8 @@ class ChartsPage(QWidget):
         # New result data: every cached spec describes the old inputs.
         self._invalidate_chart_cache()
         self._run_options = dict(run_options or {})
+        self._partial_refresh = (partial is not None and self._partial is not None
+                                 and run_id == before_run)
         self._set_partial(partial)
         self._sankey_auto = True
         if self._follow_canvas:
@@ -1258,12 +1278,16 @@ class ChartsPage(QWidget):
         self._cap_runs = list(cap_runs or [])
         self._time_cache.clear()
         self._invalidate_chart_cache()
+        if self._partial is not None:
+            self._partial_refresh = True
         self._rebuild()
 
     def set_cost_series(self, cost_runs: list[dict[str, Any]] | None) -> None:
         """The parsed interim cost report (cumulative cost snapshots)."""
         self._cost_runs = list(cost_runs or [])
         self._invalidate_chart_cache()
+        if self._partial is not None:
+            self._partial_refresh = True
         self._rebuild()
 
     def set_y_floor(self, value: float) -> None:
@@ -1326,7 +1350,7 @@ class ChartsPage(QWidget):
         self.stop_hops(reset=True, redraw=False)
         current = self.selected_key() or self._wanted
         heading_shown = self.selected_group()
-        self._thumbs.clear()
+        self._settle_thumbs()
         folded = {self._group_name(item) for item in self._groups()
                   if not item.isExpanded()}
         self._entries = {e.key: e for e in self._catalogue()}
@@ -1337,12 +1361,15 @@ class ChartsPage(QWidget):
         # screen now and the rest when their card or row needs one
         # (`_static_spec`); an unbuilt row's tooltip is just its title.
         self._specs = {}
+        self._shown_specs = {}
         palette = active_colour()
+        muted = QColor(palette["muted"])
+        if self._refresh_in_place(palette):
+            return
         self.nav.blockSignals(True)
         self.nav.clear()
         heading = QFont(self.nav.font())
         heading.setBold(True)
-        muted = QColor(palette["muted"])
         chosen: QTreeWidgetItem | None = None
         self._add_all_item(heading, muted)
         for group in GROUPS:
@@ -1380,6 +1407,40 @@ class ChartsPage(QWidget):
             self._filter_charts(self.search.text())
         self._sync_nav_combo()
         self._show_current()
+
+    def _refresh_in_place(self, palette: dict[str, str]) -> bool:
+        """With the same charts in the same groups as the list shows (a
+        batch still running sends this every second or so), restyle its
+        rows in place and show the chart again; False when the list must be
+        built afresh. Clearing it scrolled it to the top, dropped the hover
+        and the keyboard position, and drew the chart twice."""
+        # the headings' language, colour and font are part of the shape
+        shape = (i18n.current_locale(), palette["muted"], self.nav.font().key(),
+                 tuple((group, tuple(e.key for e in self._entries.values()
+                                     if e.group == group))
+                       for group in GROUPS))
+        if shape != self._nav_shape or self._all_item is None \
+                or self.nav.currentItem() is None:
+            # (nothing chosen yet: the full build picks the first chart)
+            self._nav_shape = shape
+            return False
+        self._restyle_rows(QColor(palette["muted"]))
+        if self.search.text():
+            self._filter_charts(self.search.text())
+        self._sync_nav_combo()
+        self._show_current()
+        return True
+
+    def _settle_thumbs(self) -> None:
+        """Drop the overview pictures for a rebuild, except after more runs
+        of a batch still running, which keeps them a while
+        (`PARTIAL_THUMB_AGE`, see `_thumb_cached`)."""
+        if self._partial_refresh:
+            self._thumbs = {key: (_PARTIAL_HELD, *held[1:])
+                            for key, held in self._thumbs.items()}
+        else:
+            self._thumbs.clear()
+        self._partial_refresh = False
 
     def _add_all_item(self, font: QFont, colour: QColor) -> None:
         """The All charts heading, above the groups."""
@@ -1497,6 +1558,19 @@ class ChartsPage(QWidget):
         """One chart's row: greyed, with the reason, when it cannot be drawn."""
         item = QTreeWidgetItem([i18n.tr(entry.title)])
         item.setData(0, _KEY, entry.key)
+        self._style_row(item, entry, muted)
+        return item
+
+    def _restyle_rows(self, muted: QColor) -> None:
+        """Bring every chart row up to date with `_entries`, in place."""
+        for item in self._chart_items():
+            entry = self._entries.get(str(item.data(0, _KEY) or ""))
+            if entry is not None:
+                item.setText(0, i18n.tr(entry.title))
+                self._style_row(item, entry, muted)
+
+    def _style_row(self, item: QTreeWidgetItem, entry: _Entry,
+                   muted: QColor) -> None:
         if entry.missing:
             italic = QFont(self.nav.font())
             italic.setItalic(True)
@@ -1504,13 +1578,14 @@ class ChartsPage(QWidget):
             item.setForeground(0, muted)
             item.setToolTip(0, entry.missing)
         else:
+            item.setFont(0, QFont(self.nav.font()))
+            item.setData(0, Qt.ItemDataRole.ForegroundRole, None)
             spec = self._specs.get(entry.title)
             spec = chart_i18n.translate_spec(spec)
             title = i18n.tr(entry.title)
             item.setToolTip(0, (f"{title} — {spec.subtitle}"
                                 if spec is not None and spec.subtitle
                                 else title))
-        return item
 
     @staticmethod
     def _group_name(item: QTreeWidgetItem) -> str:
@@ -2178,6 +2253,7 @@ class ChartsPage(QWidget):
         """Any input change: raw specs and in-flight builds are obsolete."""
         self._cache_epoch += 1
         self._chart_cache.clear()
+        self._shown_specs = {}
         self._chart_cache_cost = 0
         self._build_errors.clear()
         self._chart_token += 1
@@ -2273,13 +2349,30 @@ class ChartsPage(QWidget):
     def _present_spec(self, entry: _Entry, spec: charts.ChartSpec) -> None:
         """Apply the post-build UI controls and draw one raw spec."""
         self._set_busy(None)
-        # The cached raw spec is shared by later visits; annotate/fold a
-        # copy so a caption note cannot leak back into the cache.
-        spec = copy.copy(spec)
         self.fold_box.setVisible(charts.foldable(spec))
         ranked = ranking.is_ranked(spec)
         self.items_button.setVisible(ranked)
         self.all_items_action.setEnabled(ranked)
+        self._show_spec(entry.key, self._finished(entry, spec))
+
+    def _finished(self, entry: _Entry, spec: charts.ChartSpec) -> charts.ChartSpec:
+        """The built chart as shown: folded, scoped, framed, marked and
+        translated. The same chart and view as last time give back the very
+        spec shown then, which the chart widget recognises and shows without
+        painting it again."""
+        view = (entry.key, repr(self.fold_box.currentData()), self._hops_frame,
+                repr(self._scope_meta()) if self._scope_row() is not None else "",
+                bool(self._inputs.get("tags_changed")), repr(self._scope),
+                tuple(self._selected), self._capacity_axis_mode,
+                self._capacity_axis_value, self._capacity_axis_range,
+                self.partial_text(), i18n.current_locale())
+        held = self._shown_specs.get(entry.key)
+        if held is not None and held[0] is spec and held[1] == view:
+            return held[2]
+        base = spec
+        # The cached raw spec is shared by later visits; annotate/fold a
+        # copy so a caption note cannot leak back into the cache.
+        spec = copy.copy(spec)
         folding = charts.parse_fold(self.fold_box.currentData())
         if folding:
             spec = charts.fold_small(spec, **folding)
@@ -2298,8 +2391,18 @@ class ChartsPage(QWidget):
             spec = self._apply_capacity_axis(spec)
         if entry.key == "hierarchy-hops" and self._hops_frame is not None:
             spec = charts.hops_frame(spec, self._hops_frame)
+        shown = self._marked(chart_i18n.translate_spec(spec))
+        self._shown_specs[entry.key] = (base, view, shown)
+        return shown
+
+    def _show_spec(self, key: str, spec: charts.ChartSpec) -> None:
+        """Put a finished chart (marked and translated) on screen."""
         self.chart.setMinimumHeight(self._chart_height(spec))
-        self.chart.set_spec(self._marked(chart_i18n.translate_spec(spec)))
+        # The same chart again (more runs landed, the run picker moved):
+        # keep the reader's zoomed window rather than snapping back.
+        same = key == self._shown_key
+        self._shown_key = key
+        self.chart.set_spec(spec, keep_view=same)
         # The caption is already printed under the chart. Repeating it as the
         # widget tooltip made it fight the per-mark tooltips (the bubble map's
         # "Low right..." advice appeared over points whose own tooltip names
@@ -2630,9 +2733,13 @@ class ChartsPage(QWidget):
     def _thumb_cached(self, key: str, width: int) -> QPixmap | None:
         """The picture already drawn from the chart as it stands, if any."""
         held = self._thumbs.get(key)
+        if held is None or held[1] != self._thumb_look(width):
+            return None
+        if held[0] is _PARTIAL_HELD and self._partial is not None \
+                and time.monotonic() - held[3] < PARTIAL_THUMB_AGE:
+            return held[2]          # recent enough while the batch runs
         spec = self._thumb_spec(key, build=False)
-        if held is None or spec is None or held[0] is not spec \
-                or held[1] != self._thumb_look(width):
+        if spec is None or held[0] is not spec:
             return None
         return held[2]
 
@@ -2658,7 +2765,8 @@ class ChartsPage(QWidget):
         pixmap.setDevicePixelRatio(ratio)
         widget.render(pixmap)
         widget.set_spec(None)
-        self._thumbs[key] = (spec, self._thumb_look(width), pixmap)
+        self._thumbs[key] = (spec, self._thumb_look(width), pixmap,
+                             time.monotonic())
         return pixmap
 
     def _on_missing_action(self) -> None:
