@@ -18,6 +18,6 @@
     "antora": "3.2.3",
     "http-server": "14.1.1",
     "mathjax-full": "^3.2.2",
-    "mermaid": "12.4.1"
+    "mermaid": "13.0.0"
   }
 }
