@@ -19,7 +19,7 @@ from PySide6.QtCore import QSize, QStringListModel, Qt
 from PySide6.QtGui import QAction, QFontMetrics, QUndoStack
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
-    QLineEdit, QMenu, QSpinBox, QWidget,
+    QLineEdit, QMenu, QSizePolicy, QSpinBox, QWidget,
 )
 
 from raptor.gui import i18n
@@ -31,6 +31,39 @@ from raptor.gui.ui.run_experiment_mixin import _ANALYSIS_TIPS
 from raptor.gui.widgets.tidy_spin import TidySpinBox
 
 
+class _FieldLabel(QLabel):
+    """The label of a stack of ribbon inputs. The stack shares one width: the
+    one the layout asks for, or the longest label where that is wider (a
+    translation, or "Run to (cycles)")."""
+
+    def __init__(self, text: str, floor: int) -> None:
+        super().__init__(text)
+        self.setProperty("ribbonLabelFloor", floor)
+        self.setFixedWidth(floor)
+
+    def setText(self, text: str) -> None:  # noqa: N802 - Qt name
+        super().setText(text)
+        box = self.parentWidget()
+        group = box.parentWidget() if box is not None else None
+        floor = self.property("ribbonLabelFloor")
+        peers = [self] if group is None else [
+            peer for peer in group.findChildren(_FieldLabel)
+            if peer.property("ribbonLabelFloor") == floor]
+        for peer in peers:
+            peer.ensurePolished()
+            peer.setMinimumWidth(0)      # or the size hint is never narrower
+        width = max(floor, *(peer.sizeHint().width() for peer in peers))
+        for peer in peers:
+            peer.setFixedWidth(width)
+
+
+def _fit_combo(combo: QComboBox, floor: int) -> None:
+    """*floor* pixels wide, or as wide as the longest entry needs."""
+    combo.setMinimumWidth(floor)
+    combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+    combo.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+
 def _labeled_box(text: str, widget: QWidget, label_width: int = 0) -> QWidget:
     """A ribbon input with its label in front ("Trials: [10]"), sized to
     one small row. `label_width` lines up a stack of them."""
@@ -40,13 +73,11 @@ def _labeled_box(text: str, widget: QWidget, label_width: int = 0) -> QWidget:
     lay = QHBoxLayout(box)
     lay.setContentsMargins(4, 0, 2, 0)
     lay.setSpacing(4)
-    lbl = QLabel(text)
+    lbl = _FieldLabel(text, label_width) if label_width else QLabel(text)
     lbl.setObjectName("RibbonFieldLabel")
     # The control's explanation on its label as well: "Max band" and
     # "Spacing" were hovered, found silent, and read as unexplained.
     lbl.setToolTip(widget.toolTip())
-    if label_width:
-        lbl.setFixedWidth(label_width)
     lay.addWidget(lbl)
     widget.setFixedHeight(RIBBON["small_height"] - 2)
     lay.addWidget(widget)
@@ -614,7 +645,7 @@ class RibbonBuilders(_Base):
         self._link_routing_combo.setToolTip(
             "How links are drawn: straight, angled (short stubs, then a "
             "straight run) or right-angle. No block is ever moved.")
-        self._link_routing_combo.setFixedWidth(_scaled(118))
+        _fit_combo(self._link_routing_combo, _scaled(118))
         self._link_routing_combo.setIconSize(QSize(20, 20))
         self._refresh_link_routing_icons()
         self._link_routing_combo.currentIndexChanged.connect(
@@ -676,7 +707,7 @@ class RibbonBuilders(_Base):
         current = str(app_settings.get("layout/direction", "LR"))
         self._layout_direction_combo.setCurrentIndex(
             max(self._layout_direction_combo.findData(current), 0))
-        self._layout_direction_combo.setFixedWidth(_scaled(132))
+        _fit_combo(self._layout_direction_combo, _scaled(132))
         self._layout_direction_combo.currentIndexChanged.connect(
             lambda _i: app_settings.set_value(
                 "layout/direction",
@@ -735,7 +766,7 @@ class RibbonBuilders(_Base):
         current_side = str(app_settings.get("layout/label_side", "auto"))
         self._layout_label_side_combo.setCurrentIndex(max(
             self._layout_label_side_combo.findData(current_side), 0))
-        self._layout_label_side_combo.setFixedWidth(_scaled(86))
+        _fit_combo(self._layout_label_side_combo, _scaled(86))
         self._layout_label_side_combo.currentIndexChanged.connect(
             lambda _i: app_settings.set_value(
                 "layout/label_side",
@@ -761,7 +792,7 @@ class RibbonBuilders(_Base):
             "What the small lines under each block name show: the mean, "
             "the mean and standard deviation, the failure/repair rate, "
             "or nothing")
-        self._block_label_combo.setFixedWidth(_scaled(118))
+        _fit_combo(self._block_label_combo, _scaled(118))
         self._block_label_combo.currentIndexChanged.connect(
             lambda _i: self._on_block_label_mode_changed())
 

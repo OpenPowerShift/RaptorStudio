@@ -120,7 +120,7 @@ def test_status_and_template_sentences_translate(pt_window):
     pt_window._statusbar.showMessage(
         "Loaded: Plant.rbds — 12 blocks, 3 nodes, 0 events, 15 links")
     assert pt_window._statusbar.currentMessage() == (
-        "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 vínculos")
+        "Carregado: Plant.rbds — 12 blocos, 3 nós, 0 eventos, 15 ligações")
     assert i18n.translate_source("8/8 cores") == "8/8 núcleos"
     assert i18n.translate_source("Minimise Advisor") == "Minimizar Advisor"
 

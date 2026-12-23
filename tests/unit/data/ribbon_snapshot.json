@@ -2785,10 +2785,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -2796,8 +2796,8 @@
       },
       {
        "children": [
-        "QLabel",
-        "QSpinBox"
+        "QSpinBox",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -2806,7 +2806,7 @@
       {
        "children": [
         "QDoubleSpinBox",
-        "QLabel"
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -2816,10 +2816,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3206,8 +3206,8 @@
      "items": [
       {
        "children": [
-        "QLabel",
-        "QSpinBox"
+        "QSpinBox",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3215,8 +3215,8 @@
       },
       {
        "children": [
-        "QLabel",
-        "TidySpinBox"
+        "TidySpinBox",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3341,10 +3341,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3354,10 +3354,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3377,7 +3377,7 @@
       {
        "children": [
         "QDoubleSpinBox",
-        "QLabel"
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3386,7 +3386,7 @@
       {
        "children": [
         "QDoubleSpinBox",
-        "QLabel"
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3526,10 +3526,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3539,10 +3539,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",
@@ -3552,10 +3552,10 @@
        "children": [
         "QComboBox",
         "QFrame",
-        "QLabel",
         "QListView",
         "QScrollBar",
-        "QScrollBar"
+        "QScrollBar",
+        "_FieldLabel"
        ],
        "class": "QWidget",
        "kind": "widget",

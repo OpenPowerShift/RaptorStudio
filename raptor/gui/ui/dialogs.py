@@ -12,7 +12,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
+    QPushButton, QSizePolicy, QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox,
     QGroupBox, QWidget, QListWidget, QAbstractItemView, QTabWidget, QMessageBox, QScrollArea, QFrame,
 )
 from raptor.gui.resources.design_tokens import px as _scaled
@@ -409,7 +409,8 @@ def _pref_row(form, label, widget, why, scope, reset=None, builtins=()):
     if reset is not None:
         btn = QPushButton("Reset")
         btn.setToolTip(f"Restore the default ({', '.join(builtins) or 'default'})")
-        btn.setFixedWidth(_scaled(56))
+        btn.setMinimumWidth(_scaled(56))    # wider where "Reset" is longer
+        btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         btn.clicked.connect(lambda _=False, w=widget, r=reset: r(w))
         # A model setting with no model open cannot be reset either: the
         # button stayed live and did nothing. (Other rows' widgets may be
@@ -709,7 +710,7 @@ def show_preferences(win):
     tabs = _SectionPages()
     tabs.setObjectName("PreferencesSections")
     outer.addWidget(tabs, 1)
-    dlg.resize(880, 640)
+    dlg.resize(_scaled(880), _scaled(640))
 
 
     # ---- Appearance -------------------------------------------------
@@ -1286,6 +1287,7 @@ def show_system_config(win):
     for choice in DISPLAY_UNIT_CHOICES:
         display_unit_combo.addItem(
             choice.title() if choice else "(native units)", choice)
+    display_unit_combo.setProperty("raptor_i18n_ui_items", [0])  # "(native units)"
     old_display_unit = getattr(win._rbd, "display_unit", None)
     found = display_unit_combo.findData(old_display_unit)
     if found >= 0:

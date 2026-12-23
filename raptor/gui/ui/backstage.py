@@ -233,11 +233,12 @@ class Backstage(QWidget):
         name.setObjectName("BackstageCardName")
         sub = QLabel(idea)
         sub.setObjectName("BackstageCardText")
-        sub.setWordWrap(True)
         for w in (name, sub):
+            w.setWordWrap(True)
             w.setContentsMargins(10, 0, 10, 0)
-            col.addWidget(w)
-        col.addStretch(1)
+        sub.setAlignment(Qt.AlignmentFlag.AlignTop)
+        col.addWidget(name)
+        col.addWidget(sub, 1)       # it takes the slack, so the name stays put
         for w in (pic, name, sub):
             w.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         card.setProperty("example", example)
@@ -380,7 +381,8 @@ class Backstage(QWidget):
         text = i18n.translate_source(tip.text).replace(
             "{shortcut}", shortcut or i18n.tr("its shortcut"))
         self._tip_text.setText(text)
-        self._tip_count.setText(f"  {self._tip_index + 1} of {len(TIPS)}")
+        self._tip_count.setText("  " + i18n.tr("%1 of %2").replace(
+            "%1", str(self._tip_index + 1)).replace("%2", str(len(TIPS))))
         # Only when it would do something: a greyed button that "needs a
         # model open first" taught nothing on a Start page with none open.
         useful = (action is not None and action.isEnabled()
@@ -435,10 +437,37 @@ class Backstage(QWidget):
             grid.addWidget(card, n // cols, n % cols)
         grid.setColumnStretch(cols, 1)
 
+    def _level_cards(self) -> None:
+        """One height for the cards of a page: room for its longest name and
+        line. A German title or a three-line idea was drawn over the
+        picture."""
+        width = _scaled(CARD_W + 2)
+        for _grid, cards in self._grids:
+            for card in cards:
+                for label in card.findChildren(QLabel):
+                    label.ensurePolished()
+            layouts = [lay for card in cards if (lay := card.layout())]
+            height = max([_scaled(CARD_H + 66),
+                          *(lay.totalHeightForWidth(width) for lay in layouts)])
+            changed = [card for card in cards if card.height() != height]
+            for card in changed:
+                card.setFixedHeight(height)
+            page = cards[0].parentWidget() if cards else None
+            below = page.layout() if page is not None else None
+            if changed and below is not None:
+                below.activate()        # now, not under the user's next click
+        for tile in self._tiles:
+            words = tile.layout()
+            if words is not None and tile.isVisible():
+                for label in tile.findChildren(QLabel):
+                    label.ensurePolished()
+                tile.setMinimumHeight(max(72, words.totalHeightForWidth(tile.width())))
+
     def _reflow(self) -> None:
         """As many cards to a row as the page has room for: a fixed four
         (or the Home page's single row) needed sideways scrolling on a
         1024-pixel screen."""
+        self._level_cards()
         room = self._pages.width() - 80 - 24          # page margins, scrollbar
         cols = max(1, min(NEW_COLUMNS + 1, (room + 14) // (CARD_W + 2 + 14)))
         for grid, cards in self._grids:
@@ -457,7 +486,8 @@ class Backstage(QWidget):
                 w.deleteLater()
         paths = self._win._recent_list()[:HOME_RECENT]
         if not paths:
-            empty = QLabel("Files you open or save will appear here.")
+            from raptor.gui import i18n
+            empty = QLabel(i18n.tr("Files you open or save will appear here."))
             empty.setObjectName("BackstageNote")
             self._home_recent.addWidget(empty)
             return

@@ -93,6 +93,17 @@ from raptor.gui.ui.results_common import (  # noqa: F401  (names tests and calle
 )
 
 
+def _measure_label(text: str) -> str:
+    """``MDT (hours, 279 runs)`` in the GUI language: the measure's name,
+    then the unit and the run count it carries in brackets."""
+    match = re.match(r"^(.*?) \((.+)\)$", text)
+    if match is None:
+        return i18n.translate_source(text)
+    inner = ", ".join(i18n.translate_unit(i18n.translate_source(part))
+                      for part in match[2].split(", "))
+    return f"{i18n.translate_source(match[1])} ({inner})"
+
+
 def _how_often_down(per_run: float) -> str:
     """How often the system went fully down, from the mean count per run.
 
@@ -1167,6 +1178,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                                         for v, k in zip(vals, kinds)])
             full_names.append(label)
         table = self._make_table(headers, body_rows)
+        if measures:
+            for r_i in range(table.rowCount()):
+                it = table.item(r_i, 0)
+                if it is not None:      # after the glossary read the English
+                    it.setText(_measure_label(it.text()))
+            table.resizeColumnsToContents()
         if not measures:
             for r_i, full in enumerate(full_names):
                 it = table.item(r_i, 0)
@@ -2536,10 +2553,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 version=m['engine_version']))
         if m.get("seed_strategy"):
             tip.append(i18n.tr("seeds: {strategy}").format(
-                strategy=m['seed_strategy']))
+                strategy=i18n.translate_source(m['seed_strategy'])))
         if m.get("streams"):
             from raptor.api.run import streams_note
-            tip.append(streams_note(m))
+            tip.append(i18n.translate_source(streams_note(m)))
         lbl.setToolTip("\n".join(tip))
 
     def _refresh_charts(self, partial=None) -> None:

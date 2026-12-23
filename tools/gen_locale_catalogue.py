@@ -3,14 +3,16 @@
 
     python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --write
     python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --check
-    python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --coverage
+    python tools/gen_locale_catalogue.py raptor/gui/locale/raptor_pt_BR.ts --coverage --missing
 
-Two kinds of source string are collected:
+Three kinds of source string are collected:
 
 * the ribbon's data (``CommandSpec.text``, ``Page.title``, ``Group.title``),
   which ``pyside6-lupdate`` cannot see, and
 * ordinary GUI literals passed to Qt constructors/setters or wrapped in
-  ``tr()``, found by scanning ``raptor/gui`` with :mod:`ast`.
+  ``tr()``, found by scanning ``raptor/gui`` with :mod:`ast`, and
+* assembled sentences (f-strings) and literals kept in tables or variables,
+  found by :mod:`locale_extract`.
 
 The same string may appear in more than one context; Qt looks translations
 up by context, so each context keeps its own entry.  Existing translations
@@ -31,6 +33,12 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import locale_extract  # noqa: E402
+
+#: The assembled-sentence patterns the application loads beside the `.qm`.
+TEMPLATES_FILE = ROOT / "raptor" / "gui" / "locale" / "templates.json"
 
 #: GUI source only. The documentation and the MCP server keep English.
 SCAN_ROOTS = (ROOT / "raptor" / "gui",)
@@ -120,6 +128,29 @@ SEQUENCE_HELPERS: dict[str, tuple[int, ...]] = {
     "_make_table": (0,),
     "add_table": (0, 1),
 }
+
+
+def _plurals(path: Path) -> dict[tuple[str, str], list[str]]:
+    """Plural translations (`<numerusform>` children) of a `.ts` file.
+
+    They live below `<translation>`, not in its text: a regeneration that
+    read only the text would drop every one of them.
+    """
+    out: dict[tuple[str, str], list[str]] = {}
+    if not path.is_file():
+        return out
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return out
+    for context in root.findall("context"):
+        name = context.findtext("name") or ""
+        for message in context.findall("message"):
+            forms = message.findall("translation/numerusform")
+            if message.get("numerus") == "yes" and forms:
+                out[(name, message.findtext("source") or "")] = [
+                    form.text or "" for form in forms]
+    return out
 
 
 def _existing(path: Path) -> dict[tuple[str, str], str]:
@@ -588,12 +619,16 @@ def catalogue(locale: str = "pt_BR",  # noqa: C901, PLR0912
     entries.setdefault("Gui", []).extend(i18n.dynamic_sources())
     entries.setdefault("Gui", []).extend(presentation_labels())
     entries.setdefault("Gui", []).extend(report_column_labels())
+    literals, templates = locale_extract.extract()
+    entries["Gui"].extend(literals)
+    entries["Gui"].extend(templates)
     for context_name, sources in contexts.items():
         entries.setdefault(context_name, []).extend(sources)
     for key in entries:
         entries[key] = list(dict.fromkeys(entries[key]))
 
     old = _existing(path) if path is not None else {}
+    plurals = _plurals(path) if path is not None else {}
     glossary = _glossary(locale)
     root = ET.Element("TS", {"version": "2.1", "language": locale})
     for context_name in entries:
@@ -603,6 +638,13 @@ def catalogue(locale: str = "pt_BR",  # noqa: C901, PLR0912
             message = ET.SubElement(context, "message")
             ET.SubElement(message, "source").text = source
             translation = ET.SubElement(message, "translation")
+            if (forms := plurals.get((context_name, source))) is not None:
+                message.set("numerus", "yes")
+                for form in forms:
+                    ET.SubElement(translation, "numerusform").text = form
+                if not all(form.strip() for form in forms):
+                    translation.set("type", "unfinished")
+                continue
             text = old.get((context_name, source), "") or glossary.get(
                 source, "")
             # An old self-translation (English copied into the catalogue when
@@ -626,14 +668,26 @@ def render(locale: str = "pt_BR", path: Path | None = None) -> str:
             '<!DOCTYPE TS>\n' + body + "\n")
 
 
+def render_templates() -> str:
+    """`templates.json`: each assembled sentence and how its values read."""
+    from raptor.gui import i18n
+    _literals, templates = locale_extract.extract()
+    data = {text: list(codes) for text, codes in sorted(templates.items())
+            if text not in i18n.TEMPLATES}
+    return json.dumps(data, ensure_ascii=False, indent=0) + "\n"
+
+
+def i18n_done(message: ET.Element) -> bool:
+    from raptor.gui.i18n import message_is_translated
+    return message_is_translated(message)
+
+
 def _counts(tree: ET.ElementTree) -> tuple[int, int]:
     root = tree.getroot()
     total = done = 0
     for message in root.iter("message"):
         total += 1
-        translation = message.find("translation")
-        if translation is not None and translation.get("type") != "unfinished" \
-                and (translation.text or "").strip():
+        if i18n_done(message):
             done += 1
     return done, total
 
@@ -684,13 +738,24 @@ def main(argv: list[str] | None = None) -> int:
         percent = round(100 * done / total, 1) if total else 0.0
         print(f"{locale}: {done} of {total} strings translated "
               f"({percent}%)")
+        if "--missing" in args:
+            for context in catalogue(locale, path).getroot().iter("context"):
+                for message in context.findall("message"):
+                    if not i18n_done(message):
+                        print(f"  [{context.findtext('name')}] "
+                              f"{message.findtext('source')!r}")
         return 0
     if "--write" in args:
         path.write_text(text, encoding="utf-8")
+        TEMPLATES_FILE.write_text(render_templates(), encoding="utf-8")
         print(f"wrote {path}")
         return 0
     if not (path.is_file() and path.read_text(encoding="utf-8") == text):
         print(f"{path} is stale; run with --write", file=sys.stderr)
+        return 1
+    if not (TEMPLATES_FILE.is_file() and TEMPLATES_FILE.read_text(
+            encoding="utf-8") == render_templates()):
+        print(f"{TEMPLATES_FILE} is stale; run with --write", file=sys.stderr)
         return 1
     if not _qm_is_current(path):
         print(f"{path.with_suffix('.qm')} is stale; compile it with "

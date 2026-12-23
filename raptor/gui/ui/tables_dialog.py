@@ -49,6 +49,7 @@ from raptor.api.tables import (
     catalogue,
     collect,
 )
+from raptor.gui.i18n import tr
 from raptor.gui.ui import settings
 
 _KEY_ROLE = Qt.ItemDataRole.UserRole
@@ -170,14 +171,14 @@ class ExportTablesDialog(QDialog):
     def _fill_tree(self) -> None:
         self.tree.blockSignals(True)
         for group in (INPUTS, RESULTS):
-            top = QTreeWidgetItem([group, ""])
+            top = QTreeWidgetItem([tr(group), ""])
             top.setFlags(top.flags() | Qt.ItemFlag.ItemIsUserCheckable
                          | Qt.ItemFlag.ItemIsAutoTristate)
             top.setCheckState(0, Qt.CheckState.Unchecked)
             self.tree.addTopLevelItem(top)
             for info in (i for i in self._infos if i.group == group):
                 child = QTreeWidgetItem(
-                    [info.title, str(info.rows) if info.available else ""])
+                    [tr(info.title), str(info.rows) if info.available else ""])
                 child.setData(0, _KEY_ROLE, info.key)
                 child.setTextAlignment(1, Qt.AlignmentFlag.AlignRight)
                 if info.available:
@@ -188,8 +189,8 @@ class ExportTablesDialog(QDialog):
                     child.setFlags(child.flags()
                                    & ~Qt.ItemFlag.ItemIsEnabled
                                    & ~Qt.ItemFlag.ItemIsUserCheckable)
-                    child.setText(0, f"{info.title} — {info.reason}")
-                    child.setToolTip(0, info.reason.capitalize())
+                    child.setText(0, f"{tr(info.title)} — {tr(info.reason)}")
+                    child.setToolTip(0, tr(info.reason.capitalize()))
                 top.addChild(child)
             top.setExpanded(True)
         self.tree.blockSignals(False)

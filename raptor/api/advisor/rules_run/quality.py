@@ -49,20 +49,20 @@ def precision(ctx: RunContext) -> Iterable[Finding]:
     # "± 4.9 %" (points) beside "± 200 %" (of the downtime) read as one unit
     message = (f"Availability is {text.fmt_pct(mean, 5)} ± {text.fmt_num(100 * half, 2)} "
                f"points (95 %), so the downtime is known only to within "
-               f"± {text.fmt_pct(rel)} of itself. ")
+               f"± {text.fmt_pct(rel)} of itself.")
     failures = int(sum(ctx.values("num_system_failures")))
     if needed > 20 * n and failures < FEW_EVENTS:
         # 11,859 runs for a 30-run model: true, and no use on its own
-        message += (f"It rests on {text.plural(failures, 'system failure')}, so more runs "
-                    f"narrow it only slowly: about {needed:,} would give "
-                    f"± {text.fmt_pct(PRECISION)}. Quote the availability with its "
-                    "interval rather than chase that.")
+        more = (f"It rests on {text.plural(failures, 'system failure')}, so more runs "
+                f"narrow it only slowly: about {needed:,} would give "
+                f"± {text.fmt_pct(PRECISION)}. Quote the availability with its "
+                "interval rather than chase that.")
     else:
-        message += f"About {needed:,} runs would give ± {text.fmt_pct(PRECISION)}."
+        more = f"About {needed:,} runs would give ± {text.fmt_pct(PRECISION)}."
     yield Finding(
         rule="R-QUA-001", severity="advice", category="quality",
         title="Downtime is not yet known precisely",
-        message=message,
+        message=f"{message} {more}",
         why="Each run is one possible future. The spread between runs sets how far "
             "the average can be trusted; the interval narrows with the square root "
             "of the number of runs. Precision is judged on downtime because that is "

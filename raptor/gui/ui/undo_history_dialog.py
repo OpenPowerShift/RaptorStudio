@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import (
     SPACING, ThemeManager, active_colour,
 )
@@ -293,7 +294,7 @@ class UndoHistoryDialog(QDialog):
             limit = stack.undoLimit()
             if limit and count >= limit:
                 parts.append(f"history capped at {limit} steps")
-            text = " · ".join(parts) + "."
+            text = " · ".join(i18n.translate_source(p) for p in parts) + "."
         if self._refusal:
             text = f"{text} {self._refusal}" if text else self._refusal
         self._note.setText(text)

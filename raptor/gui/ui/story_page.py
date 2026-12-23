@@ -24,6 +24,7 @@ from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.dots import meets
 from raptor.api.insight.story import Story
+from raptor.gui.i18n import full_stop, tr, translate_source
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.api.insight.axes import pct, nice_range, nice_ticks, stack_dots, tick_text
 
@@ -132,13 +133,16 @@ class DotPlot(QWidget):
             p.setPen(QPen(stop, 1.5, Qt.PenStyle.DashLine))
             p.drawLine(int(x), 0, int(x), int(base))
             p.setPen(stop)
-            label = f"target {100 * target:.4g} %"
+            label = translate_source(f"target {100 * target:.4g} %")
             w = fm.horizontalAdvance(label) + 6
             p.drawText(QRectF(min(x + 4, self.width() - w), 0, w, 16),
                        Qt.AlignmentFlag.AlignLeft, label)
         p.setPen(text)
-        caption = (f"Each dot is 1 run in {len(dots)}; filled dots met the target. "
-                   f"{story.proportion[:1].upper()}{story.proportion[1:]}.")
+        share = translate_source(story.proportion)
+        caption = " ".join((
+            translate_source(f"Each dot is 1 run in {len(dots)}; filled dots "
+                             "met the target."),
+            f"{share[:1].upper()}{share[1:]}{full_stop()}"))
         p.drawText(QRectF(left, base + AXIS_H, span, CAPTION_H),
                    Qt.AlignmentFlag.AlignLeft,
                    fm.elidedText(caption, Qt.TextElideMode.ElideRight, int(span)))
@@ -237,10 +241,13 @@ class StoryPage(QWidget):
         self.target.setVisible(has_target)
         self.dots.setVisible(has_target and bool(story.dots))
         if has_target:
+            label = tr(head.label)
+            target_text = label + (head.target_text or "").removeprefix(head.label)
             self.headline.setText(
-                f"<b>{html.escape(head.label)}</b> {html.escape(head.value_text)}"
-                f" — {html.escape(head.target_text or '')}")
-            self.target.setText(f"{head.gap_text} · {story.proportion}"
+                f"<b>{html.escape(label)}</b> {html.escape(head.value_text)}"
+                f" — {html.escape(target_text)}")
+            self.target.setText(f"{translate_source(head.gap_text)} · "
+                                f"{translate_source(story.proportion)}"
                                 + (f" · {self._target_note}" if self._target_note else ""))
         self.dots.set_story(story if has_target else None)
         self.capacity_verdict.setText(story.capacity_verdict)
@@ -252,7 +259,8 @@ class StoryPage(QWidget):
         self.phases.setVisible(bool(story.phases))
         if story.findings:
             self.findings.setText("<br>".join(
-                f"<b>{html.escape(f.severity.title())}</b> · {html.escape(f.message)}"
+                f"<b>{html.escape(tr(f.severity.title()))}</b> · "
+                f"{html.escape(translate_source(f.message))}"
                 for f in story.findings))
         else:
             self.findings.setText("The Advisor has no findings for this run.")
@@ -264,16 +272,17 @@ class StoryPage(QWidget):
         parts = []
         for item in story.phases[:4]:
             if not item.entered:
-                parts.append(f"{html.escape(item.name)}: not entered")
+                parts.append(f"{html.escape(item.name)}: {tr('not entered')}")
                 continue
             availability = ("n/a" if item.availability is None
                             else _pct(item.availability))
-            mark = "" if item.mission else " (non-mission)"
+            mark = "" if item.mission else f" ({tr('non-mission')})"
             parts.append(f"{html.escape(item.name)} {availability}"
-                         f" · {_pct(item.share)} down{mark}")
+                         " · " + tr("{share} down").format(
+                             share=_pct(item.share)) + mark)
         if len(story.phases) > 4:
-            parts.append(f"+{len(story.phases) - 4} more")
-        return "<b>By phase:</b> " + " · ".join(parts)
+            parts.append(tr("+{n} more").format(n=len(story.phases) - 4))
+        return f"<b>{tr('By phase:')}</b> " + " · ".join(parts)
 
     @staticmethod
     def _hierarchy_text(story: Story) -> str:
@@ -281,17 +290,17 @@ class StoryPage(QWidget):
             return ""
         parts = []
         for item in story.hierarchies[:4]:
-            reason = CAUSE_LABELS.get(item.main_cause, item.main_cause).lower()
+            reason = tr(CAUSE_LABELS.get(item.main_cause, item.main_cause).lower())
             if item.status:
-                parts.append(f"{html.escape(item.name)}: {item.status}")
+                parts.append(f"{html.escape(item.name)}: {tr(item.status)}")
             else:
                 parts.append(f"{html.escape(item.name)} {_pct(item.share)}"
                              + (f" ({html.escape(reason)})" if reason else ""))
         if len(story.hierarchies) > 4:
-            parts.append(f"+{len(story.hierarchies) - 4} more")
-        label = ("By hierarchy (lost capacity):"
+            parts.append(tr("+{n} more").format(n=len(story.hierarchies) - 4))
+        label = (tr("By hierarchy (lost capacity):")
                  if story.hierarchies[0].measure == "lost capacity"
-                 else "By hierarchy:")
+                 else tr("By hierarchy:"))
         return f"<b>{label}</b> " + " · ".join(parts)
 
     @staticmethod
@@ -307,16 +316,19 @@ class StoryPage(QWidget):
         for driver in story.drivers:
             main = max(driver.causes.items(), key=lambda kv: kv[1])[0] \
                 if driver.causes else ""
-            reason = CAUSE_LABELS.get(main, main).lower()
+            reason = tr(CAUSE_LABELS.get(main, main).lower())
             link = (f"el:{driver.kind}:{driver.id}:"
                     f"{html.escape(driver.name, quote=True)}")
             parts.append(f'<a href="{link}">{html.escape(driver.name)}</a> '
                          f"{html.escape(_pct(driver.share))}"
                          + (f" ({html.escape(reason)})" if reason else ""))
         if story.other_drivers_share > 0:
-            parts.append(f"others {html.escape(_pct(story.other_drivers_share))}")
-        return (f"<b>What drives the {ranked}:</b> " + " · ".join(parts)
-                + ' &nbsp; <a href="drivers">Open Drivers ›</a>')
+            parts.append(tr("others {share}").format(
+                share=html.escape(_pct(story.other_drivers_share))))
+        heading = (tr("What drives the lost capacity:") if ranked == "lost capacity"
+                   else tr("What drives the downtime:"))
+        return (f"<b>{heading}</b> " + " · ".join(parts)
+                + f' &nbsp; <a href="drivers">{tr("Open Drivers ›")}</a>')
 
     def _on_link(self, link: str) -> None:
         if link == "drivers":

@@ -42,6 +42,7 @@ from raptor.core.analytical.limits import max_bdd_nodes_allowed, memory_text
 from raptor.core.analytical.errors import AnalyticalError
 from raptor.core.analytical.network import MAX_VARIABLES
 from raptor.gui.ui.table_filter_bar import FilterBar
+from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.resources.design_tokens import (
     RADIUS, SPACING, TYPE, ThemeManager, active_colour, px)
@@ -363,7 +364,8 @@ class _CurvePlot(QWidget):
         if self._unit:
             painter.drawText(
                 QRectF(area.left(), area.bottom() + 22, area.width(), 16),
-                int(Qt.AlignmentFlag.AlignHCenter), f"Time ({self._unit})")
+                int(Qt.AlignmentFlag.AlignHCenter),
+                i18n.translate_source(f"Time ({self._unit})"))
         painter.setPen(QPen(QColor(c["accent"]), 2.0))
         painter.drawPolyline(QPolygonF(
             [QPointF(to_x(t), to_y(v)) for t, v in self._points]))
@@ -486,14 +488,12 @@ class AnalyticDialog(QDialog):
         self._heading = QLabel("Analytical Analysis")
         self._heading.setObjectName("DialogHeading")
         root.addWidget(self._heading)
-        self._intro_prefix = (
+        self._intro = QLabel(
             "Exact results worked out from the diagram, without simulation, "
             "with every element failing independently. Reliability mode "
             "assumes no repairs; availability mode gives the long-run "
             "fraction of time up when every element is repaired on its "
-            "own.\n"
-        )
-        self._intro = QLabel(self._intro_prefix.rstrip())
+            "own.")
         self._intro.setObjectName("SectionNote")
         self._intro.setWordWrap(True)
         root.addWidget(self._intro)
@@ -616,7 +616,7 @@ class AnalyticDialog(QDialog):
             QDoubleSpinBox.StepType.AdaptiveDecimalStepType)
         self._at.setKeyboardTracking(False)
         if units:
-            self._at.setSuffix(f" {units}")
+            self._at.setSuffix(f" {i18n.translate_unit(units)}")
         self._at.setAccessibleName("Mission time")
         self._at.setToolTip("The time at which R(t), density and hazard are "
                             "evaluated. Defaults to the model's run length.")

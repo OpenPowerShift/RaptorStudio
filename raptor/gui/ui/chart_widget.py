@@ -35,6 +35,7 @@ from raptor.api.insight.axes import (
     period_axis, place_labels, tick_text,
 )
 from raptor.api.insight.charts import ChartSpec, bubble_tip
+from raptor.gui.i18n import translate_source
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui import chart_i18n
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, cause_ink
@@ -976,7 +977,7 @@ class ChartWidget(QWidget):
             tip = f"{row['name']}: {label}"
             if causes:
                 tip += "\n" + "\n".join(
-                    f"  {CAUSE_LABELS.get(c, c)}: {pct(float(v))}"
+                    f"  {chart_i18n.cause_label(c)}: {pct(float(v))}"
                     for c, v in causes.items())
             self._hit(QRectF(area.left(), top, gutter + max(8.0, width), bar_h),
                       str(row.get("kind") or
@@ -2676,7 +2677,8 @@ class ChartWidget(QWidget):
             self.update()
         for (rect, _kind, _name), tip in zip(self._hits, self._tips, strict=True):
             if rect.contains(point):
-                QToolTip.showText(event.globalPosition().toPoint(), tip, self)
+                QToolTip.showText(event.globalPosition().toPoint(),
+                                  translate_source(tip), self)
                 break
         else:
             QToolTip.hideText()

@@ -31,7 +31,7 @@ from shiboken6 import isValid
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 
-from raptor.gui.i18n import tr
+from raptor.gui.i18n import full_stop, tr
 
 # ---------------------------------------------------------------------------
 # State and predicates
@@ -387,7 +387,7 @@ _UNMET_MARK = "\n\nUnavailable: "
 def _sentence(text: str) -> str:
     """*text* ending in a full stop (or its own ? ! or …)."""
     text = str(text).rstrip()
-    return text if not text or text[-1] in ".?!…" else text + "."
+    return text if not text or text[-1] in ".?!…。" else text + full_stop()
 
 
 def base_tooltip(obj: Any) -> str:
@@ -700,9 +700,9 @@ class CommandRegistry:
         if prev and tip.endswith(prev):
             tip = tip[:-len(prev)]
         suffix = "" if available else f"{_UNMET_MARK}{_sentence(unmet)}"
-        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…":
+        if suffix and tip.rstrip() and tip.rstrip()[-1] not in ".!?:)…。）：":
             # The tooltip's own sentence ends before the reason starts.
-            suffix = "." + suffix
+            suffix = full_stop() + suffix
         obj.setProperty("unmetSuffix", suffix)
         obj.setToolTip(tip + suffix)
 

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from raptor.gui import cores
+from raptor.gui import cores, i18n
 from raptor.gui.ui.analysis_dialog import study_seed
 
 COLUMNS = ("Change", "Measured effect", "Availability gain", "Downtime a run", "Cost")
@@ -169,8 +169,8 @@ class RecommendDialog(QDialog):
         self._min_gain.setRange(0.0, 100.0)
         self._min_gain.setDecimals(3)
         self._min_gain.setSingleStep(0.05)
-        self._min_gain.setSuffix(" pts")
-        self._min_gain.setSpecialValueText("5 % of downtime")
+        self._min_gain.setSuffix(i18n.tr(" pts"))
+        self._min_gain.setSpecialValueText(i18n.tr("5 % of downtime"))
         self._min_gain.setToolTip(
             "Smallest availability gain called 'clearly helps'. The default is "
             "a change that removes 5 % of the model's downtime; a real gain "

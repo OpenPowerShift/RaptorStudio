@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from raptor.gui.i18n import tr
 from raptor.gui.resources import icons
 from raptor.gui.resources.design_tokens import active_colour, SPACING
 from raptor.core.fileio.typed import row_int
@@ -492,7 +493,7 @@ class PhasingDialog(QDialog):
         # fully visible, never narrower than the header.
         fm = t.fontMetrics()
         for c in range(len(headers)):
-            need = fm.horizontalAdvance(headers[c]) + 18
+            need = fm.horizontalAdvance(tr(headers[c]) if c < 2 else headers[c]) + 24
             if t.columnWidth(c) < need:
                 t.setColumnWidth(c, need)
         t.blockSignals(False)
@@ -518,25 +519,25 @@ class PhasingDialog(QDialog):
     def _cell_text(kind: str, mode: str, value: float) -> str:
         if kind == "node":
             if mode == "C":
-                return "Cut"
+                return tr("Cut")
             if mode == "L":
-                return "Linked"
+                return tr("Linked")
             return f"k={int(value)}"
         if kind == "hier":
             if mode == "C":
-                return "Cut"
+                return tr("Cut")
             if mode == "L":
-                return "Link"
-            return "Active"
+                return tr("Link", "Phase")
+            return tr("Active")
         # blocks / events
         if mode == "C":
-            return "Cut"
+            return tr("Cut")
         if mode == "L":
-            return f"Link:{value:.3f}"
+            return f"{tr('Link', 'Phase')}:{value:.3f}"
         if mode == "F":
-            return "Fire"
+            return tr("Fire")
         if mode == "P":
-            return f"Prior:{value:.3f}"
+            return f"{tr('Prior')}:{value:.3f}"
         return f"{value:.3f}"
 
     @staticmethod
@@ -591,11 +592,11 @@ class PhasingDialog(QDialog):
         menu = QMenu(self)
         modes = {"block": (("A", "Active — normal stress"), ("L", "Link — in circuit, no stress"),
                            ("C", "Cut — out of circuit")),
-                 "hier": (("A", "Active"), ("L", "Link"), ("C", "Cut")),
+                 "hier": (("A", "Active"), ("L", tr("Link", "Phase")), ("C", "Cut")),
                  "node": (("K", "k paths required"), ("L", "Linked"), ("C", "Cut")),
                  "event": (("A", "Probability (fire with p)"), ("F", "Fire — always fires"),
                            ("P", "Prior — fire with p from block"),
-                           ("L", "Link"), ("C", "Cut"))}[kind]
+                           ("L", tr("Link", "Phase")), ("C", "Cut"))}[kind]
         for code, label in modes:
             act = menu.addAction(self._mode_icon(code), label)
             act.setData(code)
@@ -828,12 +829,12 @@ class PhasingDialog(QDialog):
             f"color: {active_colour()['muted']}; font-style: italic;")
         lay.addWidget(hint_lbl)
 
-        modes = {"block": (("A", "Active"), ("L", "Link"), ("C", "Cut")),
-                 "hier": (("A", "Active"), ("L", "Link"), ("C", "Cut")),
+        modes = {"block": (("A", "Active"), ("L", tr("Link", "Phase")), ("C", "Cut")),
+                 "hier": (("A", "Active"), ("L", tr("Link", "Phase")), ("C", "Cut")),
                  "node": (("A", "Active"), ("L", "Linked"),
                           ("C", "Cut"), ("K", "k paths")),
                  "event": (("A", "Prob"), ("F", "Fire"), ("P", "Prior"),
-                           ("L", "Link"), ("C", "Cut"))}[kind]
+                           ("L", tr("Link", "Phase")), ("C", "Cut"))}[kind]
 
         buttons: dict[str, QToolButton] = {}
 

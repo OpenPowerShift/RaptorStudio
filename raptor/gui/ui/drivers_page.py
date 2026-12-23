@@ -50,6 +50,11 @@ CAPACITY_SCATTER_H = int(CAPACITY_SCATTER_SIZE) + 36
 MIN_PERIODS = 2
 
 
+def _cause(cause: str) -> str:
+    """A cause inside a line of text, in the GUI language."""
+    return i18n.tr(CAUSE_LABELS[cause].lower())
+
+
 def _pct(x: float | None, digits: int = 3) -> str:
     if x is None:
         return ""
@@ -204,7 +209,7 @@ class DriversChart(QWidget):
             _fill(p, QRectF(lx, ly + 3, 12, 12), cause)
             p.setPen(self._muted)
             p.drawText(QRectF(lx + 17, ly, col_w - 20, 18), Qt.AlignmentFlag.AlignLeft,
-                       f"{CAUSE_LABELS[cause]} {_pct(causes[cause], 2)}")
+                       f"{i18n.tr(CAUSE_LABELS[cause])} {_pct(causes[cause], 2)}")
         return y + 18 * (1 + (len(shown) - 1) // per_row if shown else 1) + 14
 
     def _paint_rows(self, p: QPainter, y: float) -> float:
@@ -445,7 +450,8 @@ class DriversChart(QWidget):
             self._cell_hit.append((rect, cell))
             if rect.height() < 15:
                 continue
-            label = f"{cell.element} · {CAUSE_LABELS[cell.cause].lower()} · {_pct(cell.height, 2)}"
+            label = (f"{cell.element} · {_cause(cell.cause)} · "
+                     f"{_pct(cell.height, 2)}")
             plate = QRectF(rect.x() + 3, rect.y() + 1,
                            min(rect.width() - 6, fm.horizontalAdvance(label) + 8), 15)
             p.fillRect(plate, self._surface)
@@ -459,7 +465,7 @@ class DriversChart(QWidget):
         pos = event.position()
         for rect, row in self._hit:
             if rect.contains(pos):
-                parts = ", ".join(f"{CAUSE_LABELS[c].lower()} {_pct(v, 2)}"
+                parts = ", ".join(f"{_cause(c)} {_pct(v, 2)}"
                                   for c, v in sorted(row["causes"].items(), key=lambda kv: -kv[1]))
                 self.setToolTip(
                     f"{row['name']}\nShare of system downtime: {_pct(row['dtci']['mean'])}\n"
@@ -470,7 +476,7 @@ class DriversChart(QWidget):
         for rect, cell in self._cell_hit:
             if rect.contains(pos):
                 self.setToolTip(
-                    f"{cell.element}: {CAUSE_LABELS[cell.cause].lower()}\n"
+                    f"{cell.element}: {_cause(cell.cause)}\n"
                     f"{_pct(cell.height)} of downtime passes through this step "
                     f"({cell.outages:,} outages)")
                 return

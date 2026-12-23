@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QComboBox, QHBoxLayout, QLabel, QLayout, QSizePolicy, QSpinBox, QWidget,
 )
 
-from raptor.gui import cores
+from raptor.gui import cores, i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.analysis_dialog import study_seed, AnalysisDialog, Work, trials_box
 
@@ -74,7 +74,7 @@ class TornadoChart(QWidget):
         if not self.rows:
             p.setPen(QColor(c["muted"]))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                       "Each input's effect appears here, widest first")
+                       i18n.tr("Each input's effect appears here, widest first"))
             p.end()
             return
         plot_w = max(40.0, self.width() - self.LEFT - self.RIGHT)
@@ -83,8 +83,8 @@ class TornadoChart(QWidget):
         scale = max(10.0, plot_w / 2 - 36) / self._scale()
         p.setPen(QColor(c["muted"]))
         p.drawText(QRectF(self.LEFT, 4, plot_w / 2 - 6, 18),
-                   Qt.AlignmentFlag.AlignRight, "◄ worse")
-        p.drawText(QRectF(mid + 6, 4, plot_w / 2, 18), Qt.AlignmentFlag.AlignLeft, "better ►")
+                   Qt.AlignmentFlag.AlignRight, i18n.tr("◄ worse"))
+        p.drawText(QRectF(mid + 6, 4, plot_w / 2, 18), Qt.AlignmentFlag.AlignLeft, i18n.tr("better ►"))
         for index, row in enumerate(self.rows):
             y = self.TOP + index * self.ROW_H
             if index == self.selected:
@@ -119,20 +119,21 @@ class TornadoChart(QWidget):
                              y, 30, self.ROW_H)
                 p.drawText(tag, (Qt.AlignmentFlag.AlignLeft if width >= 0
                                  else Qt.AlignmentFlag.AlignRight)
-                           | Qt.AlignmentFlag.AlignVCenter, end)
+                           | Qt.AlignmentFlag.AlignVCenter, i18n.tr(end))
             p.setPen(QColor(c["muted"]))
             swing = self._fmt(row["swing"]).lstrip("+")
             p.drawText(QRectF(self.width() - self.RIGHT + 8, y, self.RIGHT - 14, self.ROW_H),
                        Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                       f"swing {swing}")
+                       i18n.translate_source(f"swing {swing}"))
         p.setPen(QPen(QColor(c["border"]), 1))
         bottom = self.TOP + len(self.rows) * self.ROW_H
         p.drawLine(QPointF(mid, self.TOP - 2), QPointF(mid, bottom))
         p.setPen(QColor(c["muted"]))
         p.drawText(QRectF(8, bottom + 6, self.width() - 16, self.BOTTOM - 8),
                    Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap,
-                   "Light: the input at its low value · dark: at its high value · "
-                   "hollow: not distinguishable from no effect at this many runs")
+                   i18n.tr(
+                       "Light: the input at its low value · dark: at its high value · "
+                       "hollow: not distinguishable from no effect at this many runs"))
         p.end()
 
 
