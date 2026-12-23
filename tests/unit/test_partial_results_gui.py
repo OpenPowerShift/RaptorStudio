@@ -167,6 +167,9 @@ def test_a_parallel_batch_previews_runs_as_they_finish(qapp, no_throttle,
         assert len(win._bg_state["report_data"]) == 0      # none merged yet
         assert page.partial_text() == "Approximate preview: 2 of 6 runs so far"
         assert "availability can read slightly high" in page.partial_label.toolTip()
+        # The status bar's readouts are of the same two runs.
+        shown = [s.row.availability for s in told]
+        assert win._summary_labels["Ao"].text() == f"Ao {sum(shown) / 2:.9f}"
         page.select(TITLE)
         qapp.processEvents()
         assert _outcome_runs(page) == 2
@@ -175,6 +178,9 @@ def test_a_parallel_batch_previews_runs_as_they_finish(qapp, no_throttle,
         assert len(told) == RUNS
         assert page.partial is None and not page.partial_label.toolTip()
         assert _outcome_runs(page) == RUNS
+        rows = win._bg_state["report_data"].compact_rows()
+        mean = sum(row.availability for row in rows) / RUNS
+        assert win._summary_labels["Ao"].text() == f"Ao {mean:.9f}"
     finally:
         release.set()
         _close(win, qapp)
