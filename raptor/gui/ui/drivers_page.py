@@ -27,6 +27,7 @@ from raptor.api.insight.drivers import caption, top
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern
+from raptor.gui.ui.preview_note import PreviewNote
 
 EMPTY_TEXT = ("See what causes the downtime: which elements start the outages, and "
               "whether the time goes on repair, waiting for spares, waiting for a crew "
@@ -526,6 +527,9 @@ class DriversPage(QWidget):
         super().__init__(parent)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
+        #: while a batch runs: how many runs this is from, and what comes next
+        self.preview_note = PreviewNote()
+        lay.addWidget(self.preview_note)
         self.caption = QLabel(EMPTY_TEXT)
         self.caption.setWordWrap(True)
         self.caption.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

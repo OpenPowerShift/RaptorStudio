@@ -2827,19 +2827,16 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
     # `_mark_dirty`, finds the model equal to the results' basis again, and
     # stays quiet, so the prompt cannot loop.
 
-    def _apply_hier_status(self, report_data) -> None:
+    def _apply_hier_status(self, report_data, prepared=None) -> None:
         """Each hierarchy's status dot after a run: its share of time
         working, degraded and down over EVERY run, banded like Weak Links
         (`weak_metric.hier_time_shares`). It showed how the last trial
         ended, which after many trials is nearly always "all up". The
         per-run times come from Weak Link analysis; without it, no dot --
         rather than one that misleads."""
-        from raptor.core.engine.weak_metric import hier_time_shares
-        # One run at a time: building a list of every run's hierarchy times
-        # re-materialised a `RunBatch`'s spooled detail.
-        runs = (d.weak_hiers for d in report_data or ()
-                if getattr(d, "weak_hiers", None))
-        shares = hier_time_shares(runs)
+        from raptor.api.insight.hierarchy import hier_shares
+        shares = (prepared.hier_shares if prepared is not None
+                  else hier_shares(report_data))
         # Read the model, not the ribbon widgets: after a Project
         # Settings/undo refresh the widgets can be stale, and the dots
         # must use the same thresholds everything else does.
@@ -4507,6 +4504,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 not self._stop_run_for_close():
             event.ignore()
             return
+        if self._bg_ending is not None:
+            # End Now, then close: let it remove the batch's files.
+            self._bg_ending.join(5.0)
         if self._confirm_discard_unsaved(closing=True, on_close=True):
             # `_tooltip_keeper` is a plain QTimer poller (no app-wide
             # event filter, see its docstring), parented to this window:

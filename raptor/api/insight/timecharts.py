@@ -520,22 +520,30 @@ def _end(ends: list[float | None] | None, index: int) -> float | None:
 _CAPACITY_SHARES = (0.0, 0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99, 1.0)
 
 
-def _weighted_quantile(values: list[float], weights: list[float],
-                       share: float) -> float:
-    """The value at a cumulative weight `share` (0 to 1)."""
+def _weighted_quantiles(values: list[float], weights: list[float],
+                        shares: Sequence[float]) -> list[float]:
+    """The value at each cumulative weight in `shares` (0 to 1, ascending),
+    from one sort: a band's pooled samples run to millions."""
     pairs = sorted(zip(values, weights, strict=True))
+    if not pairs:
+        return [0.0] * len(shares)
     total = sum(weight for _value, weight in pairs)
     if total <= 0:
-        ordered = sorted(values)
-        return ordered[min(len(ordered) - 1,
-                           max(0, round(share * (len(ordered) - 1))))] if ordered else 0.0
-    target = share * total
+        last = len(pairs) - 1
+        return [pairs[min(last, max(0, round(share * last)))][0]
+                for share in shares]
+    out: list[float] = []
     seen = 0.0
+    wanted = iter(shares)
+    share = next(wanted, None)
     for value, weight in pairs:
         seen += weight
-        if seen >= target - 1e-12:
-            return value
-    return pairs[-1][0] if pairs else 0.0
+        while share is not None and seen >= share * total - 1e-12:
+            out.append(value)
+            share = next(wanted, None)
+        if share is None:
+            break
+    return out + [pairs[-1][0]] * (len(shares) - len(out))
 
 
 def _capacity_summary(values: list[float], weights: list[float] | None,
@@ -552,9 +560,11 @@ def _capacity_summary(values: list[float], weights: list[float] | None,
         "min": min(ordered), "max": max(ordered),
         "mean": sum(v * w for v, w in zip(ordered, weights, strict=True)) / total,
         "full": full,
-        **{f"p{int(100 * share):02d}":
-           _weighted_quantile(ordered, weights, share)
-           for share in _CAPACITY_SHARES},
+        **{f"p{int(100 * share):02d}": value
+           for share, value in zip(
+               _CAPACITY_SHARES,
+               _weighted_quantiles(ordered, weights, _CAPACITY_SHARES),
+               strict=True)},
     }
 
 

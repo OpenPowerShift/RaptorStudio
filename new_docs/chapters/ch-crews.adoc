@@ -172,7 +172,7 @@ tab.
 
 [[fig-windfarm3-resources]]
 .Crew and crane delays in the Resources report
-image::windfarm3-resources.png["The Final Results Resources tab after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
+image::windfarm3-resources.png["The Resources tab of Tables after 1,000 trials: Crane, Avg available 0.92, Delays 2.66; Crews, Avg available 1.95, Delays 0.61"]
 
 *Avg available* is the average number free over the 10 years of
 statistics: the crane is busy about 8 % of the time, ρ ≈ 0.08. *Delays*

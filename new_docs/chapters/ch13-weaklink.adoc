@@ -220,7 +220,7 @@ make one part better, which one buys the most?*
 Switch on **Run ▸ Analysis ▸ Importance measures** (leave it on
 **Both**) and run the same 200 trials. That costs twelve more batches,
 one per block per variant, so it takes a few minutes — set **Cores**
-above 1 first. Open **Results ▸ Final Results ▸ Importance**:
+above 1 first. Open **Results ▸ Tables ▸ Importance**:
 
 [cols="4,3,3",options="header"]
 |===

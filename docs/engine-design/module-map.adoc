@@ -52,6 +52,7 @@ flowchart TD
 | `raptor/core/engine/cascade_dependency.py` | The cascade's dependency dispatch: delivering a depended-upon object's change to its dependent blocks (`BackFlowDependencies`), with source's `IF FailWait ... ELSIF ZeroWait` delivery gate, and `ResendBackFlow`.
 | `raptor/core/engine/cascade_phase.py` | The cascade's phase change: `ConductPhaseChange`, applying a new phase's stress, Cut/Linked state and node paths to every phased block, event and node, in source's order.
 | `raptor/core/engine/cascade_status.py` | The cascade's system status: the deferred end-of-instant `AnalyzeSystem` check, the capacity-only re-analysis, and the end of the simulation (`CallEndSimulation` / `EndSimulation`).
+| `raptor/core/engine/chart_tallies.py` | Running totals of the per-element figures some charts need.
 | `raptor/core/engine/cold_standby.py` | Port of `RBDNodeObj`'s cold-standby switching group: `IdAndSortColds` (link priority sort) and `RunColdLogic` (the K-of-N group-switching engine).
 | `raptor/core/engine/conditional_life.py` | Draw a life conditional on the block having already survived to an age.
 | `raptor/core/engine/costs.py` | A run's cost tables (`Cost Analysis`).

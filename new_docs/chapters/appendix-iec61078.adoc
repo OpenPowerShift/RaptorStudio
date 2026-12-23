@@ -51,7 +51,7 @@ actually computes them:
 
 Importance measures (Annex D) can be estimated for a run: switch on
 **Run ▸ Analysis ▸ Importance measures**, then open **Results dock ▸
-Final Results ▸ Importance**. It reports Birnbaum, RAW, RRW and
+Tables ▸ Importance**. It reports Birnbaum, RAW, RRW and
 Vesely–Fussell importance for each block, with the sampling error of each,
 and ranks the blocks by Vesely–Fussell (Birnbaum cannot separate the blocks
 of a series system).

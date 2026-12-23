@@ -1129,6 +1129,16 @@ COMMANDS: tuple[CommandSpec, ...] = (
         handler="_stop_bg_run",
         enabled_when="run_active"),
     CommandSpec(
+        id="sim.end_now",
+        attr="_end_now_action",
+        text="End Now",
+        icon="end_now_icon:stop",
+        tooltip=("End the batch at once and throw its runs away. Stop keeps "
+                 "the runs already finished, but waits for the ones in "
+                 "progress and for their results"),
+        handler="_end_bg_run_now",
+        enabled_when="background_run"),
+    CommandSpec(
         id="sim.jump",
         attr="_jump_action",
         text="Skip to Next Run",
@@ -1868,7 +1878,7 @@ LAYOUT: tuple[Page, ...] = (
        Group("Run", (Btn("sim.run", True), Btn("sim.live_sim", True),
                      Custom("_build_trials_box"), Custom("_build_cores_box"),
                      Btn("sim.run_settings"), Btn("sim.precision"))),
-       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run"),
+       Group("Control", (Btn("sim.pause"), Btn("sim.stop_run", menu=("sim.end_now",)),
                          Btn("sim.jump")), priority=4),
        # Analyses are run settings and live in the Run panel's Analysis
        # box. No second set of toggles on the ribbon.

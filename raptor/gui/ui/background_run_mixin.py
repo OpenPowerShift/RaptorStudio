@@ -12,6 +12,7 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
+import math
 import threading
 import time
 from PySide6.QtCore import (QEventLoop)
@@ -20,6 +21,8 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import settings
+from raptor.core.debug.step_gate import begin_fast_handoff, end_fast_handoff
+from raptor.core.engine.errors import BatchAbandoned
 from raptor.core.engine.runner import run_simulation_with_reports
 from raptor.core.run_manifest import manifest_with_streams
 
@@ -42,6 +45,15 @@ else:
 class BackgroundRunMixin(_Base):
     """The background (threaded) run: start, poll, pause, stop and animation speed."""
 
+    #: the thread of a batch given up with End Now, while it tidies up
+    _bg_ending: Any = None
+    #: seconds between updates of the status bar's readouts, at least:
+    #: digits that change ten times a second cannot be read
+    _SUMMARY_REFRESH = 0.5
+    _bg_summary_due = 0.0
+    #: the last partial result drawn for the batch in flight
+    _bg_partial_shown: Any = None
+
     #: seconds a partial redraw may wait for charts still being built
     _REDRAW_HOLD_LIMIT = 30.0
     #: monotonic time the waiting redraw began to be held, if it is
@@ -56,7 +68,7 @@ class BackgroundRunMixin(_Base):
         _BG_POLL_INTERVAL_DEFAULT: int
         _BG_POLL_INTERVAL_FLOOR: int
         def _analysis_flags(self) -> dict[str, bool]: ...
-        def _apply_hier_status(self, report_data: Any) -> None: ...
+        def _apply_hier_status(self, report_data: Any, prepared: Any = ...) -> None: ...
         def _apply_importance_progress(self, state: Any) -> None: ...
         _bg_baseline_presented: bool
         _bg_baseline_presenting: bool
@@ -99,6 +111,7 @@ class BackgroundRunMixin(_Base):
         def _push_weak_settings(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
+        def _run_eta_short(self, done: Any, total: Any) -> str: ...
         def _reenable_run_panel(self) -> None: ...
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         def _refresh_live_step_view(self, session: Any, *, pump: bool = ...) -> Any: ...
@@ -210,7 +223,6 @@ class BackgroundRunMixin(_Base):
         self._bg_last_progress = None
         self._bg_last_bar = None
         self._bg_last_report_count = -1
-        self._bg_live_lines_count = -1
         self._bg_baseline_presented = False
         self._bg_baseline_presenting = False
         # Partial charts (#388): the last snapshot drawn, and when the next
@@ -222,6 +234,7 @@ class BackgroundRunMixin(_Base):
 
         units = self._current_units()
         live_view = self._live_sim_action.isChecked()
+        live_previews = settings.get_bool("execution/live_previews", True)
         # Parallel workers: only when the user asked for them and no live
         # stepping view (the on_event hook cannot cross process
         # boundaries). Independent stream segments make replications
@@ -241,6 +254,8 @@ class BackgroundRunMixin(_Base):
         state["workers_now"] = state["workers"]
 
         def worker():
+            #: the batch's own temporary files, removed by End Now
+            scratch: list[Any] = []
             # Held outside the try so a failure before the batch is
             # remembered can close this batch's temp streams (every batch
             # now opens an End-of-Run stream, even with no Files & Reports
@@ -255,6 +270,10 @@ class BackgroundRunMixin(_Base):
             # restore it when the worker exits. Reference-counted because
             # a Terminate finalize worker may overlap this one.
             _suppress_cyclic_gc()
+            # The window shares this process's interpreter lock: hand it over
+            # sooner than Python's 5 ms, or painting a log or a table (many
+            # small calls into Python) waits that long at each of them.
+            begin_fast_handoff()
             try:
                 from raptor.core.engine.run_figures import RunBatch
                 report_data = RunBatch()
@@ -265,6 +284,7 @@ class BackgroundRunMixin(_Base):
                 # thread — file appends are GIL-atomic, same rule as the
                 # list sinks below).
                 streams = self._open_report_streams(report_choices)
+                state["open_streams"] = streams
                 # keep the raw stream objects (fresh stream is falsy —
                 # never `or []` it, or the sink is lost)
                 ao_lines = streams.get("ao")
@@ -285,6 +305,7 @@ class BackgroundRunMixin(_Base):
                 # `list.append()` is GIL-atomic; a poll landing mid-append
                 # just reads one run behind, same as `progress` already can.
                 state["report_data"] = report_data
+                scratch.append(report_data)
                 state["cap_lines"] = cap_lines
                 state["ao_lines"] = ao_lines
                 state["cost_lines"] = cost_lines
@@ -357,6 +378,8 @@ class BackgroundRunMixin(_Base):
                         time.sleep(d)
 
                 def stop_check():
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
                     if not resume_ev.is_set():
                         state["paused"] = True
                         resume_ev.wait()
@@ -414,13 +437,64 @@ class BackgroundRunMixin(_Base):
 
                 # The runs finished so far, for the Charts page: the worker
                 # publishes a frozen snapshot now and then, the poll draws it.
+                from raptor.api.insight.live_runs import ReportSoFar
                 from raptor.gui.ui.partial_results import PartialPublisher
+                early_factory = None
+                live_fold, live_rows = fold, report_data
+                feed = "runs" if live_previews else "off"
+                if live_previews and workers > 1 and num_runs > 1:
+                    # A parallel batch is merged in chunk order, so its first
+                    # merged run can be many minutes away: the charts are fed
+                    # by each run as its worker finishes it instead.
+                    from raptor.api.insight.attribution import batch_fold
+                    from raptor.api.insight.live_runs import (
+                        SummaryFactory, points_per_run,
+                    )
+                    from raptor.core.run_manifest import stats_start
+                    start = stats_start(run_metadata.get("manifest"))
+                    with_capacity = streams.get("capacity") is not None
+                    early_factory = SummaryFactory(
+                        start_stats=start, attribution=fold is not None,
+                        capacity=with_capacity,
+                        points=points_per_run(num_runs))
+                    live_fold = (batch_fold(bg_model, start_stats=start,
+                                            capacity=with_capacity)
+                                 if fold is not None else None)
+                    live_rows = RunBatch()
+                    state["live_rows"] = live_rows
+                    feed = "early"
+                elif live_previews:
+                    # One core: each run's recorded plots are thinned as it
+                    # ends. The window used to read every recorded row again
+                    # at each update, longer as the runs added up.
+                    from raptor.api.insight.live_runs import (
+                        SummaryFactory, points_per_run,
+                    )
+                    early_factory = SummaryFactory(
+                        attribution=False, points=points_per_run(num_runs))
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
-                    total=num_runs, fold=fold, units=units, rbd=bg_model,
-                    run_options=run_options,
-                    batch=report_data, stop_check=stop_check)
-                publishers.append(publisher)
+                    total=num_runs, fold=live_fold, units=units, rbd=bg_model,
+                    run_options=run_options, batch=live_rows,
+                    workers=workers, stop_check=stop_check,
+                    report=ReportSoFar(bg_model))
+                if live_previews:
+                    publishers.append(publisher)
+                    state["publisher"] = publisher
+                state["live_feed"] = feed
+                scratch += [live_rows, *(f.extras for f in (fold, live_fold)
+                                         if f is not None)]
+                on_run: Any = publisher.on_run
+                if feed != "runs":
+                    on_run = fold.add if fold is not None else None
+                kept_run = on_run
+
+                def on_run_checked(done):
+                    # A merged chunk is many runs: do not finish it first.
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
+                    if kept_run is not None:
+                        kept_run(done)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
@@ -446,7 +520,9 @@ class BackgroundRunMixin(_Base):
                         "cost_interval"),
                     seed=run_seed or None,
                     keep_partial_logs=True,
-                    on_run=publisher.on_run,
+                    on_run=on_run_checked, early_factory=early_factory,
+                    on_early=(publisher.on_early if feed == "early"
+                              else publisher.on_series),
                     logs_store=streams.get("event_log"))
                 attribution = None
                 from raptor.core.event_log_store import has_lines
@@ -474,6 +550,19 @@ class BackgroundRunMixin(_Base):
                             f"{exc}")
                         attribution = None
                 state["attribution"] = attribution
+                from raptor.gui.ui.prepared_results import prepare
+
+                def pulse() -> None:
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
+
+                state["prepared"] = prepare(
+                    ao_lines=ao_lines, cap_lines=cap_lines,
+                    cost_lines=cost_lines,
+                    eor_lines=streams.get("end_of_run") or eor,
+                    attribution=attribution, units=units,
+                    report_data=report_data, pulse=pulse,
+                    stage=report_progress)
                 state["result"] = (logs, eor, fin, report_data,
                                    report_notes, ao_lines, cap_lines,
                                    cost_lines, units)
@@ -519,6 +608,8 @@ class BackgroundRunMixin(_Base):
                         report_notes.append(
                             f"importance measures were not calculated: {exc}")
                         state["importance"] = None
+            except BatchAbandoned:
+                pass                    # tidied up below
             except Exception as e:
                 import traceback
                 traceback.print_exc()
@@ -530,7 +621,12 @@ class BackgroundRunMixin(_Base):
                     traceback.format_exception_only(type(e), e)).strip()
                     + "\n" + traceback.format_exc(limit=8))
             finally:
+                end_fast_handoff()
                 _resume_cyclic_gc()
+                if state.get("abandoned"):
+                    self._discard_report_streams(state.get("open_streams"))
+                    for spool in scratch:
+                        spool.close()
                 state.update({"phase": "done", "done": True})
 
         self._bg_thread = threading.Thread(target=worker, daemon=True)
@@ -767,13 +863,19 @@ class BackgroundRunMixin(_Base):
         # Refreshed only when another run lands (report_data grows); no
         # point recomputing against unchanged data every 100 ms.
         report_data = state.get("report_data")
-        if (report_data and not importance_phase
-                and len(report_data) !=
-                getattr(self, "_bg_last_report_count", -1)):
-            self._bg_last_report_count = len(report_data)
-            self._update_status_summary(report_data, self._current_units())
+        # With previews on, a parallel batch's runs are counted as they
+        # finish: its merged ones come a whole chunk at a time.
+        finished = state.get("live_rows")
+        if finished is None:
+            finished = report_data
+        if (finished and not importance_phase
+                and len(finished) !=
+                getattr(self, "_bg_last_report_count", -1)
+                and time.monotonic() >= self._bg_summary_due):
+            self._bg_summary_due = time.monotonic() + self._SUMMARY_REFRESH
+            self._bg_last_report_count = len(finished)
+            self._update_status_summary(finished, self._current_units())
         snap = state.get("partial")
-        partial_drawn = False
         pending = (snap is not None and snap is not self._bg_partial_shown
                    and not importance_phase and not state.get("done"))
         hold = self._hold_redraw(pending)
@@ -788,31 +890,7 @@ class BackgroundRunMixin(_Base):
             if not self._results_dock.isVisible():
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
-            partial_drawn = True
-        # Never ahead of a partial result that is waiting: redrawing the
-        # recorded plots restarts the charts being built, so the partial
-        # result then waited for ever.
-        if (report_data and not importance_phase and not partial_drawn
-                and not pending and not hold
-                and len(report_data) !=
-                getattr(self, "_bg_live_lines_count", -1)
-                and self._bg_partial_throttle.due()):
-            # Live capacity and Ao (Raptor 7 shows both) in the background
-            # path too. Gated on "a run landed", not every 100 ms poll, and
-            # on the same throttle as the partial results: each update
-            # re-reads every recorded row, and doing that (twice) for every
-            # run that landed left the Charts page too busy to scroll.
-            self._bg_live_lines_count = len(report_data)
-            cap_lines = state.get("cap_lines") or None
-            ao_lines = state.get("ao_lines") or None
-            if cap_lines or ao_lines:
-                started = time.monotonic()
-                self._results.update_live_lines(ao_lines=ao_lines,
-                                                cap_lines=cap_lines)
-                if not self._results_dock.isVisible():
-                    self._results_dock.show()
-                self._bg_partial_throttle.done(started)
-
+        self._tell_when(state, pending=pending)
         if not state.get("done"):
             return
         self._bg_poll.stop()
@@ -885,7 +963,8 @@ class BackgroundRunMixin(_Base):
                 self._remember_report_streams(state.get("streams") or {})
                 self._results_show_action.setEnabled(bool(report_data))
                 self._results_float_action.setEnabled(bool(report_data))
-                self._apply_hier_status(report_data)
+                self._apply_hier_status(
+                    report_data, state.get("prepared"))
             else:
                 # Preserve the chosen overlay across the new result set;
                 # `_reapply_checked_overlays` restores it only when the
@@ -899,7 +978,8 @@ class BackgroundRunMixin(_Base):
                     manifest=manifest_with_streams(state.get("run_metadata") or {}),
                     importance=importance,
                     rbd=getattr(self, "_last_run_model", None),
-                    attribution=state.get("attribution"))
+                    attribution=state.get("attribution"),
+                    prepared=state.get("prepared"))
                 self._note_results_basis()
                 self._remember_report_streams(state.get("streams") or {})
                 self._results_show_action.setEnabled(bool(report_data))
@@ -911,7 +991,8 @@ class BackgroundRunMixin(_Base):
                 # the overlay the user explicitly chose). The Results
                 # ribbon offers Weak Links/Capacity/Cost/Spares once their
                 # data exists.
-                self._apply_hier_status(report_data)
+                self._apply_hier_status(
+                    report_data, state.get("prepared"))
                 # The baseline presentation already surfaced Results.
                 # Re-presenting would yank the user out of the tab they
                 # moved to while waiting; the refresh preserves it.
@@ -972,6 +1053,38 @@ class BackgroundRunMixin(_Base):
             event.set()            # resume
             self._pause_action.setText("Pause")
         self._update_readiness()
+
+    def _tell_when(self, state: dict, *, pending: bool) -> None:
+        """Say when a running batch's next results come: in the empty pane
+        before the first, beside the charts' partial note after it."""
+        if state.get("phase") != "baseline" or state.get("done"):
+            return
+        done, total = state.get("progress") or (0, 0)
+        if state.get("live_feed") == "off":
+            self._results.set_waiting(i18n.tr(
+                "Running. Live previews are off, so results appear when "
+                "every run has finished."))
+            return
+        if self._bg_partial_shown is None:
+            workers = int(state.get("workers", 1) or 1)
+            self._results.set_waiting(
+                i18n.tr("Running. The first charts appear in a few seconds.")
+                if done else
+                i18n.tr("Starting {cores} cores. The first charts appear soon "
+                   "after the first runs finish.").format(cores=workers)
+                if workers > 1 else
+                i18n.tr("Running. The first charts appear when the first run "
+                   "finishes."))
+            return
+        publisher = state.get("publisher")
+        due = max(self._bg_partial_throttle.next_at,
+                  publisher.next_at if publisher is not None else 0.0)
+        left = math.ceil(due - time.monotonic())
+        when = (i18n.tr("updating now") if pending or left <= 0 else
+                i18n.tr("next update in {seconds} s").format(
+                    seconds=str(left).rjust(2, "\u2007")))
+        eta = self._run_eta_short(done, total)
+        self._results.set_partial_when(f"{when} · {eta}" if eta else when)
 
     def _hold_redraw(self, pending: bool) -> bool:
         """A running batch's redraw waits for a chart still being built,
@@ -1035,6 +1148,39 @@ class BackgroundRunMixin(_Base):
         stop = req(bg_state).get("stop_ev")
         if stop is not None:
             stop.set()
+
+    def _end_bg_run_now(self) -> None:
+        """End Now: give the window back at once and keep nothing of the
+        batch. Its thread is left to kill the workers and remove their
+        files; it writes only to its own `state`, which nothing reads now."""
+        state = self._bg_state or {}
+        if state.get("done") or not self._bg_poll.isActive():
+            return
+        if state.get("phase") == "importance":
+            # The batch itself is finished and on screen: only the
+            # importance measures are still running.
+            self._stop_bg_run()
+            return
+        state["abandoned"] = True
+        self._bg_poll.stop()
+        state["stop_ev"].set()
+        state["resume_ev"].set()
+        self._bg_state = {"done": True}
+        self._bg_ending, self._bg_thread = self._bg_thread, None
+        self._run_progress.setVisible(False)
+        self._run_progress_label.setVisible(False)
+        self._clear_run_eta()
+        self._hide_phase_labels()
+        self._diagram_dock.view.clear_live_states()
+        self._results.end_partial()
+        self._results.clear(keep_chart_state=True)
+        self._reset_status_summary()
+        self._run_in_progress = False
+        self._refresh_commands()
+        self._reenable_run_panel()
+        self._pause_action.setText("Pause")
+        self._statusbar.showMessage(
+            "Batch ended — its runs were not kept", 10000)
 
     def _jump_bg_run(self):
         if getattr(self, "_step_session", None) is not None:

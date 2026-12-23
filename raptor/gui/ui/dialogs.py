@@ -926,6 +926,15 @@ def show_preferences(win):
         "Whether a run animates when you press Run: one core, every "
         "event shown. Off means full speed on the cores above; the speed "
         "dial only applies while animating.", "app")
+    previews = QCheckBox("Update the charts while a batch runs")
+    previews.setChecked(_settings.get_bool("execution/live_previews", True))
+    _pref_row(
+        work_form, "Live previews:", previews,
+        "On: the charts show the runs finished so far, at most every "
+        "10 seconds and less often when drawing them is slow. Off: they "
+        "wait for the final results, which leaves a slow computer more "
+        "time for the runs. The final results are the same either way.",
+        "app", reset=lambda w: w.setChecked(True), builtins=("On",))
     from raptor.gui.ui import result_change as _change
     show_change = QCheckBox("Compare with the previous run")
     show_change.setChecked(_settings.get_bool(_change.SETTING, True))
@@ -1104,6 +1113,7 @@ def show_preferences(win):
     if sync_cores is not None:
         sync_cores()
     _settings.set_value("execution/default_animate", animate.isChecked())
+    _settings.set_value("execution/live_previews", previews.isChecked())
     set_new_streams = getattr(win, "_set_own_streams_for_new_blocks", None)
     if set_new_streams is not None:
         set_new_streams(new_streams.isChecked())

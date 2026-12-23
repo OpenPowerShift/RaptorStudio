@@ -186,23 +186,52 @@ def summarise(per_run: list[list[float]], *, threshold: float | None = None,
     }
 
 
+class CapacityWindows:
+    """`from_capacity`, one run at a time: a big batch's capacity rows are
+    read once and never all held."""
+
+    def __init__(self, generated: float, outages: dict[str, Any],
+                 spec: PeriodSpec) -> None:
+        self._windows = outages.get("runs", [])
+        self._generated, self._spec = generated, spec
+        self._runs = 0
+        self.per_run: list[list[float]] = []
+        self._dropped = 0
+
+    def add(self, sink: dict[str, Any]) -> None:
+        if self._runs < len(self._windows):
+            run = self._windows[self._runs]
+            values, lost = period_capacity(
+                list(zip(sink["t"], sink["flow"], strict=False)),
+                self._generated, float(run["start"]), float(run["end"]), self._spec)
+            self.per_run.append(values)
+            self._dropped += lost
+        self._runs += 1
+
+    def finish(self, threshold: float | None = None) -> dict[str, Any] | None:
+        """The statistics, or None when the runs do not match the record."""
+        if not self._runs or self._runs != len(self._windows):
+            return None
+        return summarise(self.per_run, threshold=threshold,
+                         dropped=self._dropped, spec=self._spec)
+
+
 def from_capacity(capacity_runs: Sequence[dict[str, Any]], generated: float,
                   outages: dict[str, Any], spec: PeriodSpec,
-                  threshold: float | None = None) -> dict[str, Any] | None:
+                  threshold: float | None = None,
+                  keep: list[list[float]] | None = None) -> dict[str, Any] | None:
     """Capacity-weighted availability period by period: one parsed capacity
     sink per run (`raptor.api.series.parse_capacity_runs`), cut on the same
-    run windows as the outage record.  None when the runs do not match."""
-    windows = outages.get("runs", [])
-    if not capacity_runs or len(capacity_runs) != len(windows):
+    run windows as the outage record.  None when the runs do not match.
+    `keep` receives each run's values."""
+    if not capacity_runs or len(capacity_runs) != len(outages.get("runs", [])):
         return None
-    per_run, dropped = [], 0
-    for sink, run in zip(capacity_runs, windows, strict=True):
-        points = list(zip(sink["t"], sink["flow"], strict=False))
-        values, lost = period_capacity(points, generated, float(run["start"]),
-                                       float(run["end"]), spec)
-        per_run.append(values)
-        dropped += lost
-    return summarise(per_run, threshold=threshold, dropped=dropped, spec=spec)
+    folded = CapacityWindows(generated, outages, spec)
+    for sink in capacity_runs:
+        folded.add(sink)
+    if keep is not None:
+        keep.extend(folded.per_run)
+    return folded.finish(threshold)
 
 
 def run_rows(availability: list[list[float]],
@@ -220,9 +249,10 @@ def run_rows(availability: list[list[float]],
 
 
 def from_outages(outages: dict[str, Any], spec: PeriodSpec,
-                 threshold: float | None = None) -> dict[str, Any]:
+                 threshold: float | None = None,
+                 keep: list[list[float]] | None = None) -> dict[str, Any]:
     """Period statistics from a stored `outages` record
-    (`attribution.outage_record`): `{"runs": [{"start", "end", "red": [s, e, s, e...]}]}`."""
+    (`attribution.outage_record`): `{"runs": [{"start", "end", "red": [s, e, s, e...]}]}`. `keep` receives each run's values."""
     per_run, dropped = [], 0
     for run in outages.get("runs", []):
         flat = run.get("red", [])
@@ -230,11 +260,14 @@ def from_outages(outages: dict[str, Any], spec: PeriodSpec,
         values, lost = period_availability(red, float(run["start"]), float(run["end"]), spec)
         per_run.append(values)
         dropped += lost
+    if keep is not None:
+        keep.extend(per_run)
     return summarise(per_run, threshold=threshold, dropped=dropped, spec=spec)
 
 
 def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
                    capacity_runs: Sequence[dict[str, Any]] | None = None,
+                   capacity_windows: CapacityWindows | None = None,
                    generated: float = 0.0, threshold: float | None = None,
                    rows: bool = False, units: str = "") -> dict[str, Any]:
     """Everything the period view shows, from a run's outage record and
@@ -242,30 +275,25 @@ def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
     the table export all build it here.
 
     ``capacity`` holds the capacity-weighted availability statistics when
-    the sink matches the runs; `rows` adds one entry per (run, period)."""
-    summary = from_outages(outages, spec, threshold=threshold)
+    the sink matches the runs; `rows` adds one entry per (run, period).
+    `capacity_windows` stands in for `capacity_runs` when they were folded
+    as they were read."""
+    availability: list[list[float]] = []
+    weighted: list[list[float]] = []
+    summary = from_outages(outages, spec, threshold=threshold, keep=availability)
     sinks = capacity_runs if generated > 0 else None
     if sinks:
-        capacity = from_capacity(sinks, generated, outages, spec, threshold=threshold)
+        capacity = from_capacity(sinks, generated, outages, spec, threshold=threshold,
+                                 keep=weighted)
         if capacity is not None:
             summary["capacity"] = capacity
-        else:
-            sinks = None
+    elif capacity_windows is not None and generated > 0:
+        capacity = capacity_windows.finish(threshold)
+        if capacity is not None:
+            summary["capacity"] = capacity
+            weighted.extend(capacity_windows.per_run)
     if rows:
-        windows = outages.get("runs", [])
-        availability = []
-        for run in windows:
-            flat = run.get("red", [])
-            red = list(zip(flat[0::2], flat[1::2], strict=False))
-            availability.append(period_availability(
-                red, float(run["start"]), float(run["end"]), spec)[0])
-        weighted = None
-        if sinks:
-            weighted = [period_capacity(list(zip(sink["t"], sink["flow"], strict=False)),
-                                        generated, float(w["start"]), float(w["end"]),
-                                        spec)[0]
-                        for sink, w in zip(sinks, windows, strict=True)]
-        summary["rows"] = run_rows(availability, weighted)
+        summary["rows"] = run_rows(availability, weighted or None)
     summary["units"] = units
     summary["sentence"] = sentence(summary, units)
     return summary
