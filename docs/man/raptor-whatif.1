@@ -2,7 +2,7 @@
 .SH NAME
 raptor\-whatif \- compare one or more changes with the open model
 .SH SYNOPSIS
-\fBraptor whatif\fR [\-h] [\-\-change PATH=VALUE] [\-\-name N] [\-\-note TEXT] [\-\-change\-file FILE] [\-n N] [\-\-precision P] [\-\-requirement EXPR] [\-\-seed N|new] [\-j N] [\-\-timeout DURATION] [\-\-progress {auto,bar,json,none}] [\-\-save FILE] [\-f {text,json}] MODEL
+\fBraptor whatif\fR [\-h] [\-\-change PATH=VALUE] [\-\-name N] [\-\-note TEXT] [\-\-change\-file FILE] [\-n N] [\-\-precision P] [\-\-requirement EXPR] [\-\-seed N|new] [\-j N] [\-\-timeout DURATION] [\-\-progress {auto,bar,json,none}] [\-\-save FILE] [\-\-play PATH.html] [\-f {text,json}] MODEL
 .SH DESCRIPTION
 Run the model and each scenario with the same seed and compare them by paired trials: the same change costs far less noise than two independent batches. A scenario is the model plus a short list of PATH=VALUE changes; the model file is never modified.
 .SH OPTIONS
@@ -43,6 +43,9 @@ progress on stderr (auto: only on a terminal; json: one object per line; none, o
 .TP
 \fB\-\-save\fR \fIFILE\fR
 write the scenario definition(s) as JSON
+.TP
+\fB\-\-play\fR \fIPATH.html\fR
+also write a web page that plays the model before and after each change, and whether the gain is real
 .TP
 \fB\-f\fR, \fB\-\-format\fR \fI{text|json}\fR
 output format (default text)

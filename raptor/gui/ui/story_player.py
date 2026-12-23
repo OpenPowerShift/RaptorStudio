@@ -7,13 +7,15 @@ do not have the application.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QPushButton, QSlider,
                                QVBoxLayout, QWidget)
 
+from raptor.api.insight.change_story import Change, ChangeStory
 from raptor.api.insight.playback import Scene
 from raptor.api.insight.story import Story
 from raptor.gui import i18n
@@ -32,10 +34,12 @@ class StoryPlayer(QDialog):
 
     recommend_requested = Signal()
 
-    def __init__(self, story: Story, scenes: Sequence[Scene],
+    def __init__(self, story: Story | ChangeStory, scenes: Sequence[Scene],
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Results Story")
+        # a tested change's story is opened from What If or Recommend
+        self._of_change = isinstance(story, ChangeStory)
+        self.setWindowTitle("Before and After" if self._of_change else "Results Story")
         self.setModal(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
         self._story = story
@@ -102,6 +106,7 @@ class StoryPlayer(QDialog):
             "paired runs"))
         self.recommend_button.clicked.connect(
             lambda _c=False: self.recommend_requested.emit())
+        self.recommend_button.setVisible(not self._of_change)
         self.save_button = QPushButton(i18n.tr("Save as web page…"))
         self.save_button.setToolTip(i18n.tr(
             "One HTML file that plays this story in any web browser"))
@@ -246,7 +251,9 @@ class StoryPlayer(QDialog):
         if self._playing:
             self._set_playing(False)
         path, _filter = getSaveFileName(
-            self, i18n.tr("Save as web page"), "results-story.html", "Web page (*.html)")
+            self, i18n.tr("Save as web page"),
+            "before-and-after.html" if self._of_change else "results-story.html",
+            "Web page (*.html)")
         if not path:
             return
         if not path.lower().endswith((".html", ".htm")):
@@ -261,3 +268,34 @@ class StoryPlayer(QDialog):
         self._playing = False
         self._stop_clocks()
         super().hideEvent(event)
+
+
+def play_button(owner: QWidget, slot: Callable[[], object]) -> QPushButton:
+    """The "Play before and after" button What If and Recommend share."""
+    button = QPushButton(i18n.tr("Play before and after"))
+    button.setToolTip(i18n.tr(
+        "Show the selected change as a short story: today's runs, the runs with "
+        "the change, and whether the gain is real"))
+    button.setEnabled(False)
+    button.clicked.connect(lambda _c=False: slot())
+    return button
+
+
+def play_change(owner: QWidget, change: Change, win: object) -> StoryPlayer:
+    """Open the player on one tested change of the model open in `win`."""
+    from raptor.api.insight import change_story
+    from raptor.api.insight.axes import currency
+    from raptor.api.money import model_currency
+    path = str(getattr(win, "_current_file", None) or "")
+    with currency(model_currency(getattr(win, "_rbd", None))):
+        found = change_story.scenes([change])
+        story = change_story.story_for([change], Path(path).name)
+    old = getattr(owner, "_change_player", None)
+    if old is not None:
+        old.close()
+        old.deleteLater()
+    player = StoryPlayer(story, found, owner)
+    owner._change_player = player       # type: ignore[attr-defined]
+    player.show()
+    player.start()
+    return player

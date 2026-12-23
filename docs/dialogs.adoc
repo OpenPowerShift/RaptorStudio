@@ -1793,6 +1793,7 @@ The dialog is modeless: it stays open while you work.
 |*Mean downtime change* |read-only |Mean downtime per trial minus Base's. The heading adds the model's time unit when it has one. A negative value is less downtime.
 |*Help* |button |Opens this section. *F1* opens it too.
 |*Copy* |button |Puts the whole comparison on the clipboard as text. Disabled until a run finishes.
+|*Play before and after* |button |Plays the selected scenario as a story. See xref:reference:dialogs.adoc#dialog-before-and-after[Before and After]. Disabled for Base, for a scenario that did not run or made no difference, and for a stopped study.
 |*Run* |button |Runs Base and every scenario on a copy of the model.
 |*Stop* |button |Asks the study to stop at its next progress check. Disabled until a run starts.
 |*Apply* |button |Writes the selected scenario's changes into the model as one undo step.
@@ -2071,6 +2072,7 @@ dialog is modeless and its title reads `Recommend changes`.
 |*Cost* |read-only |The unit cost, stored in the model as `<amount> a unit`, and any change in run cost as `run cost +<amount>`. When the model has no price for the change, the cell names the missing price, for example `no spare cost in the model`.
 |*Apply* |button |Writes the selected change into the model as one undo step.
 |*Copy* |button |Puts the whole result on the clipboard as text.
+|*Play before and after* |button |Plays the selected change as a story. See xref:reference:dialogs.adoc#dialog-before-and-after[Before and After].
 |*Run* |button |Runs the drivers and every change on a copy of the model.
 |*Stop* |button |Stops the study at its next progress check.
 |*Close* |button |Closes the dialog. A running study is stopped first.
@@ -2146,6 +2148,40 @@ On the *Charts* tab, *Animate* draws the chart on screen in the same way.
 
 `raptor explain MODEL --play story.html` writes the same web page from the
 command line.
+
+
+[[dialog-before-and-after]]
+=== Before and After
+
+
+*Play before and after*, in xref:reference:dialogs.adoc#dialog-what-if[What If]
+and xref:reference:dialogs.adoc#dialog-recommend[Recommend changes], plays one
+tested change as a sequence of charts:
+
+. *Today*: runs of the model as it is, with their average marked.
+. *With the change*: runs of the changed model on the same axis, against
+today's average.
+. *The gain*: the average gain as the runs add up, with its 95 % band. A band
+clear of the *no change* line means the change made a real difference. The
+title says `The gain is real`, `It makes things worse`, or `Too close to call`.
+. *What you could promise*: the value that each share of the runs reached,
+before and after. Left out below 10 runs.
+
+The measure is the delivered fraction when the run includes capacity analysis,
+and availability otherwise. The verdict allows for the number of changes tested
+together, because the more you test, the more likely one looks good by luck.
+A cost is quoted only when the model has one.
+
+The story compares averages and spreads. It does not match one run of today's
+model with the same run of the changed model, because the two share their
+random numbers only until the change first moves an event.
+
+The controls are those of the
+xref:reference:dialogs.adoc#dialog-results-story[Results Story], without
+*Recommend changes…*. `raptor whatif MODEL --change PATH=VALUE --play
+story.html` and `raptor recommend MODEL --play story.html` write the same web
+page from the command line: `whatif` plays every scenario, `recommend` the one
+at the top of its list.
 
 
 [[dialog-precision]]

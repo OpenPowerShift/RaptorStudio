@@ -162,3 +162,32 @@ def test_saving_asks_for_a_name_pauses_and_reports_a_failure(player, tmp_path, m
     asked["path"] = str(tmp_path / "missing" / "story.html")
     player._ask_save()
     assert len(warned) == 1 and "Could not save" in warned[0]
+
+
+def test_two_curves_draw_both_and_read_both(qapp):
+    from raptor.api.insight.change_story import Change, scenes
+    change = Change("Pump: one more spare", "availability", tuple(VALUES),
+                    tuple(v + 0.005 for v in VALUES))
+    chart = next(s for s in scenes([change]) if s.key == "promise").chart
+    widget = ChartWidget()
+    widget.resize(700, 420)
+    widget.set_spec(chart)
+    both = _image(widget)
+    frame, read = widget._probe
+    texts = [text for _point, text in read(frame.x(0.5))]
+    assert [t.split(":")[0] for t in texts] == ["with the change", "today"]
+    widget.set_spec(charts.ChartSpec(**{**vars(chart), "series": chart.series[:1]}))
+    assert _image(widget) != both
+
+
+def test_the_no_change_line_is_in_view(qapp):
+    from raptor.api.insight.change_story import Change, scenes
+    change = Change("x", "availability", tuple(VALUES),
+                    tuple(v + 0.005 + 1e-5 * (i % 2) for i, v in enumerate(VALUES)))
+    chart = next(s for s in scenes([change]) if s.key == "gain").chart
+    widget = ChartWidget()
+    widget.resize(700, 420)
+    widget.set_spec(chart)
+    _image(widget)
+    frame, _read = widget._probe
+    assert frame.rect.top() <= frame.y(0.0) <= frame.rect.bottom()

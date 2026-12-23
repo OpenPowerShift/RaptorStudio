@@ -4279,5 +4279,13 @@
   "Animate this chart": "Animar este gráfico",
   "Draw this chart step by step, in the order the simulation produced it": "Desenhar este gráfico passo a passo, na ordem em que a simulação o produziu",
   "± {margin} (95 %)": "± {margin} (95 %)",
-  "Web page (*.html)": "Página da web (*.html)"
+  "Web page (*.html)": "Página da web (*.html)",
+  "Play before and after": "Reproduzir antes e depois",
+  "Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real": "Mostra a alteração selecionada como uma breve história: as execuções de hoje, as execuções com a alteração e se o ganho é real",
+  "Before and After": "Antes e depois",
+  "average gain (points)": "ganho médio (pontos)",
+  "with the change": "com a alteração",
+  "today": "hoje",
+  "today's average": "média de hoje",
+  "no change": "sem alteração"
 }

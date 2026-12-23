@@ -129,6 +129,8 @@ def _provenance(story: Any) -> str:
     parts = [f"{int(prov.get('runs') or 0):,} runs"]
     if prov.get("requested_runs"):
         parts[0] += f" of {int(prov['requested_runs']):,} asked for"
+    if prov.get("each_design"):
+        parts[0] += " of each design"
     if prov.get("run_length"):
         parts.append(f"{float(prov['run_length']):,.4g} {prov.get('units') or ''}".strip()
                      + " each" if float(prov["run_length"]) < 1000 else

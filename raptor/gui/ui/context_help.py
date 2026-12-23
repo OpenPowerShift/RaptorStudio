@@ -52,6 +52,7 @@ DIALOG_TITLES: dict[str, Target] = {
     "Recommend changes": (help_targets.DIALOGS, "dialog-recommend"),
     "Trials to Precision": (help_targets.DIALOGS, "dialog-precision"),
     "Results Story": (help_targets.DIALOGS, "dialog-results-story"),
+    "Before and After": (help_targets.DIALOGS, "dialog-before-and-after"),
     "Analytical Analysis": (help_targets.DIALOGS, "dialog-analytical"),
     "Sweep": (help_targets.DIALOGS, "dialog-sweep"),
     "Compare": (help_targets.DIALOGS, "dialog-compare"),

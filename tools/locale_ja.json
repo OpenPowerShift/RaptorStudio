@@ -3977,5 +3977,13 @@
   "Animate this chart": "このグラフをアニメーション表示",
   "Draw this chart step by step, in the order the simulation produced it": "シミュレーションで得られた順に、このグラフを少しずつ描きます",
   "± {margin} (95 %)": "± {margin}（95 %）",
-  "Web page (*.html)": "Web ページ (*.html)"
+  "Web page (*.html)": "Web ページ (*.html)",
+  "Play before and after": "変更前後を再生",
+  "Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real": "選択した変更を短いストーリーで表示します。現在の実行、変更後の実行、改善が本物かどうかを示します",
+  "Before and After": "変更前と変更後",
+  "average gain (points)": "平均改善量（ポイント）",
+  "with the change": "変更後",
+  "today": "現在",
+  "today's average": "現在の平均",
+  "no change": "変化なし"
 }

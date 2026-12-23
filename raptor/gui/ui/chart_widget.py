@@ -598,6 +598,11 @@ class ChartWidget(QWidget):
                   "ribbon": tuple(ribbon)}
         for label, key in solids.get(spec.kind, ()):
             entries.append((chart_i18n.word(label), solid(palette[key])))
+        if spec.kind == "exceedance" and len(spec.series) > 1:
+            for row, tone in zip(spec.series, ("accent", *["muted"] * len(spec.series))):
+                entries.append((chart_i18n.word(str(row.get("name") or "")),
+                                self._layer_swatch(painter, palette,
+                                                   {"role": "line", "colour": palette[tone]})))
         if spec.kind == "timeline":
             from raptor.api.insight.timecharts import in_key
             for layer in filter(in_key, spec.series):
@@ -863,6 +868,13 @@ class ChartWidget(QWidget):
                      if m.get("kind") == "target" and _number(m.get("value"))),
                     None)
 
+    @staticmethod
+    def _own_target_label(spec: ChartSpec) -> str:
+        """A reference line's own name ("no change"), or "" for a target."""
+        name = next((str(m.get("label") or "") for m in spec.marks
+                     if m.get("kind") == "target"), "")
+        return chart_i18n.word(name) if name else ""
+
     def _paint_dot_plot(self, painter, spec, palette, area) -> None:
         values: list[float] = []
         for dot in (spec.series[0].get("dots", []) if spec.series else []):
@@ -914,7 +926,8 @@ class ChartWidget(QWidget):
                       "dot", "", self._value(value, 6))
         if target is not None:
             self._target_line(painter, palette, frame, target, horizontal=False,
-                              label=chart_i18n.fmt("target %1", self._value(target, 5)))
+                              label=self._own_target_label(spec)
+                              or chart_i18n.fmt("target %1", self._value(target, 5)))
 
     def _paint_ecdf(self, painter, spec, palette, area) -> None:
         # A spec from before the chart became an exceedance curve.
@@ -929,8 +942,13 @@ class ChartWidget(QWidget):
         fmt = self._fmt()
         target = self._target(spec)
         values = [float(p["value"]) for p in points]
-        low = min(values + ([target] if target is not None else []))
-        high = max(values + ([target] if target is not None else []))
+        # a second curve is what the first is compared with: drawn under it
+        under = [[p for p in (row.get("points") or [])
+                  if _number(p.get("value")) and _number(p.get("share"))]
+                 for row in spec.series[1:]]
+        every = (values + [float(p["value"]) for row in under for p in row]
+                 + ([target] if target is not None else []))
+        low, high = min(every), max(every)
         low, high = nice_range(low, high, 5, share=self._fmt() == "percent")
         frame = self._frame(painter, spec, palette, area, x_range=(0.0, 1.0),
                             y_range=(low, high), x_fmt="percent", y_fmt=fmt,
@@ -939,17 +957,20 @@ class ChartWidget(QWidget):
         self._quartile_lines(painter, spec, palette, frame, at_share=True)
         # A step curve: the value holds until the share of runs reaching it
         # rises past the next run.
-        path = QPainterPath(QPointF(frame.x(0.0), frame.y(values[0])))
-        previous = 0.0
-        for point in points:
-            share, value = float(point["share"]), float(point["value"])
-            path.lineTo(QPointF(frame.x(previous), frame.y(value)))
-            path.lineTo(QPointF(frame.x(share), frame.y(value)))
-            previous = share
-        painter.setPen(QPen(QColor(palette["accent"]), 2.2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(path)
+        for row, tone in [*((r, "muted") for r in under if r), (points, "accent")]:
+            path = QPainterPath(QPointF(frame.x(0.0), frame.y(float(row[0]["value"]))))
+            previous = 0.0
+            for point in row:
+                share, value = float(point["share"]), float(point["value"])
+                path.lineTo(QPointF(frame.x(previous), frame.y(value)))
+                path.lineTo(QPointF(frame.x(share), frame.y(value)))
+                previous = share
+            painter.setPen(QPen(QColor(palette[tone]), 2.2))
+            painter.drawPath(path)
         word = str(spec.provenance.get("reached") or "at least")
+        names = [f"{chart_i18n.word(str(row.get('name') or ''))}: " if under else ""
+                 for row in spec.series]
         if target is not None:
             higher = bool(spec.provenance.get("higher_is_better", True))
             met = max((float(p["share"]) for p in points
@@ -963,12 +984,17 @@ class ChartWidget(QWidget):
         def read(px: float) -> list[tuple[QPointF, str]]:
             share = min(1.0, max(1.0 / len(values) if values else 0.0,
                                  frame.value_at_x(px)))
-            value = next((float(p["value"]) for p in points
-                          if float(p["share"]) >= share - 1e-12),
-                         float(points[-1]["value"]))
-            return [(QPointF(frame.x(share), frame.y(value)),
-                     f"{pct(share)} of runs reached {word} "
-                     f"{format_value(value, fmt, 5)}")]
+            found = []
+            for row, name in zip([points, *under], names, strict=True):
+                if not row:
+                    continue
+                value = next((float(p["value"]) for p in row
+                              if float(p["share"]) >= share - 1e-12),
+                             float(row[-1]["value"]))
+                found.append((QPointF(frame.x(share), frame.y(value)),
+                              f"{name}{pct(share)} of runs reached {word} "
+                              f"{format_value(value, fmt, 5)}"))
+            return found
 
         self._probe = (frame, read)
 
@@ -1410,8 +1436,9 @@ class ChartWidget(QWidget):
         means = [float(p["mean"]) for p in points]
         spreads = [2 * float(p["sem"]) if _number(p.get("sem")) else 0.0
                    for p in points]
-        low = min(m - s for m, s in zip(means, spreads, strict=True))
-        high = max(m + s for m, s in zip(means, spreads, strict=True))
+        held = [float(m["value"]) for m in spec.marks if m.get("in_range")]
+        low = min([m - s for m, s in zip(means, spreads, strict=True)] + held)
+        high = max([m + s for m, s in zip(means, spreads, strict=True)] + held)
         # a share's +/- 2 SE band stops at 0 and 100 % (it drew a 125 % tick)
         low, high = nice_range(low, high, 5,
                                share=fmt == "percent" and max(means) <= 1.0)
@@ -1422,7 +1449,8 @@ class ChartWidget(QWidget):
                             # whole runs only: one run gave ticks 1.2, 1.4
                             x_ticks=[t for t in nice_ticks(1.0, max(2.0, float(n)), 6)
                                      if float(t).is_integer()],
-                            y_label="running mean")
+                            y_label=chart_i18n.word(str(
+                                spec.provenance.get("mean_label") or "running mean")))
 
         def pt(i: int, value: float) -> QPointF:
             return QPointF(frame.x(i + 1), frame.y(min(high, max(low, value))))
@@ -1443,7 +1471,8 @@ class ChartWidget(QWidget):
         target = self._target(spec)
         if target is not None and low <= target <= high:
             self._target_line(painter, palette, frame, target, horizontal=True,
-                              label=chart_i18n.fmt("target %1", format_value(target, fmt, 5)))
+                              label=self._own_target_label(spec) or chart_i18n.fmt(
+                                  "target %1", format_value(target, fmt, 5)))
         median = next((float(m["value"]) for m in spec.marks
                        if m.get("kind") == "median" and _number(m.get("value"))),
                       None)

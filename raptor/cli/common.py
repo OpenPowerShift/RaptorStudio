@@ -350,3 +350,10 @@ def save_model_back(ws: Any, model_id: str, path: str, *,
             history.migrate_legacy(str(target))
         except Exception:  # noqa: BLE001 - the edit itself succeeded
             pass
+
+
+def check_play_path(path: str | None) -> None:
+    """Refuse a wrong name before the simulation, not after it."""
+    if path and not path.lower().endswith((".html", ".htm")):
+        raise CliError("--play writes a web page: give a PATH ending in .html",
+                       USAGE)

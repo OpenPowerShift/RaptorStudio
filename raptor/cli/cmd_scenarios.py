@@ -5,7 +5,7 @@ import json
 from typing import Any
 
 from raptor.cli import exitcodes as X
-from raptor.cli.common import emit_json, eprint, open_model, workspace_for, seed_arg, job_count
+from raptor.cli.common import check_play_path, emit_json, eprint, open_model, workspace_for, seed_arg, job_count
 from raptor.cli.cmd_run import add_study_progress, study_timeout, study_progress
 from raptor.cli.exitcodes import CliError
 
@@ -41,6 +41,9 @@ def add_parser(sub: Any) -> None:
     add_study_progress(w)
     w.add_argument("--save", metavar="FILE",
                    help="write the scenario definition(s) as JSON")
+    w.add_argument("--play", metavar="PATH.html",
+                   help="also write a web page that plays the model before and "
+                        "after each change, and whether the gain is real")
     w.add_argument("-f", "--format", choices=("text", "json"), default="text")
     w.set_defaults(func=whatif_command)
 
@@ -88,14 +91,43 @@ def add_parser(sub: Any) -> None:
     r.add_argument("--seed", type=seed_arg, default=None, metavar="N|new")
     r.add_argument("-j", "--jobs", type=job_count, default=1, metavar="N")
     add_study_progress(r)
+    r.add_argument("--play", metavar="PATH.html",
+                   help="also write a web page that plays the model before and "
+                        "after the best change, and whether the gain is real")
     r.add_argument("-f", "--format", choices=("text", "json"), default="text")
     r.set_defaults(func=recommend_command)
+
+
+def _write_play(ws: Any, mid: str, result: Any, args: Any, *,
+                best_only: bool = False) -> None:
+    """The --play page; the study's own answer is still printed without it."""
+    from pathlib import Path
+
+    from raptor.api.insight import change_story
+    from raptor.api.insight.axes import currency
+    from raptor.api.money import model_currency
+    from raptor.render import story_html
+    changes = [c for c in change_story.read_changes(ws, result) if c is not None]
+    if best_only:
+        changes = changes[:1]           # the rows are ranked, best first
+    if not changes:
+        eprint("no story written: no change made a difference to play")
+        return
+    with currency(model_currency(ws.get(mid).rbd)):
+        scenes = change_story.scenes(changes)
+        story = change_story.story_for(changes, Path(args.model).name)
+    try:
+        story_html.write(story, scenes, args.play)
+    except OSError as exc:
+        raise CliError(f"cannot write {args.play}: {exc}", X.RUNTIME) from exc
+    eprint(f"story: {args.play}")
 
 
 def recommend_command(args: Any) -> int:
     from raptor.api.insight.drivers import NoAttribution
     from raptor.api.scenarios.recommend import recommend, text_lines
 
+    check_play_path(args.play)
     if args.top < 1:
         raise CliError("--top must be at least 1", X.USAGE)
     if args.min_gain is not None and not 0 <= args.min_gain <= 100:
@@ -111,6 +143,8 @@ def recommend_command(args: Any) -> int:
             timeout_s=study_timeout(args))
         except NoAttribution as exc:
             raise CliError(str(exc), X.REFUSED) from exc
+        if args.play:
+            _write_play(ws, mid, result, args, best_only=True)
     if args.format == "json":
         emit_json(result.to_dict(), None)
         return X.OK
@@ -205,6 +239,7 @@ def whatif_command(args: Any) -> int:
     from raptor.api.scenarios import Scenario, compare
     from raptor.api.scenarios.stopping import Precision
 
+    check_play_path(args.play)
     doc = _scenario(args)
     if args.save:
         with open(args.save, "w", encoding="utf-8") as handle:
@@ -237,6 +272,8 @@ def whatif_command(args: Any) -> int:
             requirements=requirements,
             progress=study_progress(args),
             timeout_s=study_timeout(args))
+        if args.play:
+            _write_play(ws, mid, comparison, args)
     failed = [row for row in comparison.rows if row.get("error")]
     if args.format == "json":
         emit_json({**comparison.to_dict(), "schema": WHATIF_SCHEMA}, None)

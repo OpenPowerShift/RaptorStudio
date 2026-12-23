@@ -3993,5 +3993,13 @@
   "Animate this chart": "以动画演示此图表",
   "Draw this chart step by step, in the order the simulation produced it": "按仿真产生的顺序逐步绘制此图表",
   "± {margin} (95 %)": "± {margin}（95 %）",
-  "Web page (*.html)": "网页 (*.html)"
+  "Web page (*.html)": "网页 (*.html)",
+  "Play before and after": "播放更改前后对比",
+  "Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real": "以简短故事展示所选更改：当前的运行、更改后的运行，以及增益是否真实",
+  "Before and After": "更改前后",
+  "average gain (points)": "平均增益（百分点）",
+  "with the change": "更改后",
+  "today": "当前",
+  "today's average": "当前平均值",
+  "no change": "无变化"
 }

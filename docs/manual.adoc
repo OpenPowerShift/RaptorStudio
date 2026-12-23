@@ -790,7 +790,9 @@ any web browser; `raptor explain MODEL --play story.html` writes the same file.
 *Animate*, on the Charts tab, draws the chart on screen in the same way. The
 axes stay still and the last frame is the finished chart. With *Reduce motion*
 on, nothing moves. See
-xref:reference:dialogs.adoc#dialog-results-story[Results Story].
+xref:reference:dialogs.adoc#dialog-results-story[Results Story]. A change tested
+in *What If* or *Recommend* plays the same way, before and after. See
+xref:reference:dialogs.adoc#dialog-before-and-after[Before and After].
 +
 Saved and copied charts are drawn for a page, chosen under **Export ▸
 Page size**: Screen (760 × 400), Slide (16:9), A4 or A3 landscape (the

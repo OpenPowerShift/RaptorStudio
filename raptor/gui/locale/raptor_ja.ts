@@ -10645,16 +10645,20 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>Advisor にはこの実行に関する所見がありません。</translation>
     </message>
     <message>
-      <source>Results Story</source>
-      <translation>結果のストーリー</translation>
-    </message>
-    <message>
       <source>Position</source>
       <translation>位置</translation>
     </message>
     <message>
       <source>Web page (*.html)</source>
       <translation>Web ページ (*.html)</translation>
+    </message>
+    <message>
+      <source>Play before and after</source>
+      <translation>変更前後を再生</translation>
+    </message>
+    <message>
+      <source>Show the selected change as a short story: today's runs, the runs with the change, and whether the gain is real</source>
+      <translation>選択した変更を短いストーリーで表示します。現在の実行、変更後の実行、改善が本物かどうかを示します</translation>
     </message>
     <message>
       <source>Drag to move through the drawing of this chart</source>
@@ -13681,6 +13685,26 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>share of the total</source>
       <translation>合計に対する割合</translation>
+    </message>
+    <message>
+      <source>average gain (points)</source>
+      <translation>平均改善量（ポイント）</translation>
+    </message>
+    <message>
+      <source>with the change</source>
+      <translation>変更後</translation>
+    </message>
+    <message>
+      <source>today</source>
+      <translation>現在</translation>
+    </message>
+    <message>
+      <source>today's average</source>
+      <translation>現在の平均</translation>
+    </message>
+    <message>
+      <source>no change</source>
+      <translation>変化なし</translation>
     </message>
     <message>
       <source>availability (axis zoomed)</source>
