@@ -714,10 +714,13 @@ After a run (or a stepped Finish) the Results dock offers:
   system's downtime (and, with Capacity analysis, its lost capacity),
   worked out by replaying the event log (see
   xref:reference:drivers.adoc[Downtime drivers]).
-* **Final Results** — the Final_Results report: minimum, mean, maximum,
+* **Tables** — the figures of the Final_Results report as tables: minimum, mean, maximum,
   standard deviation, and standard error (SEM) for availability, mean time
   between downing events (MTBDE), mean down time (MDT), and reliability, plus the
   LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when enabled.
+  While a batch runs, this tab, Drivers, and Charts show the runs finished so
+  far and say when the next update comes. Tables and Drivers are marked
+  *Preliminary* until the batch ends.
 * **Event Log** — the per-trial story, one coloured row per event
   (xref:user-guide-modelling:ch02-redundancy.adoc[Redundancy]). Filter by text ("Failed", a block name). During a stepped
   session this tab fills line by line.
@@ -970,7 +973,7 @@ time; `--list-charts` names them; `--hierarchy NAME`, `--hierarchies A,B`,
 MCP `run_chart` tool with the same `hierarchy`, `hierarchies`, `depth` and
 `compare_to` arguments, and `scope="mission"` for the Phases control.
 * **Report Text** — the report text exactly as produced.
-* **Capacity**, **Cost**, and **Weak Link** — sub-tabs of Final Results.
+* **Capacity**, **Cost**, and **Weak Link** — sub-tabs of Tables.
   They are always present after a run; each has an explanatory empty
   state when its analysis was not enabled.
 
@@ -2108,7 +2111,7 @@ assumptions hold.
 There is no standards-specific menu or results page. The one Annex D
 feature is **Run panel ▸ Results to calculate ▸ Importance measures**, which
 estimates Birnbaum, risk achievement worth (RAW), risk reduction worth (RRW), and Vesely-Fussell importance by re-simulation and
-shows them in **Results ▸ Final Results ▸ Importance**. It costs one extra
+shows them in **Results ▸ Tables ▸ Importance**. It costs one extra
 batch per block (two with Birnbaum), so it is off unless selected. The
 definitions and equations are on the Formulas page (Help ▸ Formulas) and
 are deliberately not repeated in the tab. The User Guide appendix carries

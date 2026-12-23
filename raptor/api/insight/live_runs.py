@@ -8,6 +8,7 @@ recorded plots) is done in the worker, once.
 """
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -80,3 +81,23 @@ class RunSummariser:
                  if self._capacity is not None else None)
         return attribute_trial(logs, self.options.start_stats, track,
                                self._phases)
+
+
+class ReportSoFar:
+    """Makes the Final Results report of the runs finished so far. The model
+    is loaded once, at the first snapshot."""
+
+    def __init__(self, rbd: Any) -> None:
+        self._rbd = rbd
+        self._model: Any = None
+        self._date = time.ctime()
+
+    def __call__(self, rows: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        from raptor.core.engine.load import load_model
+        from raptor.core.engine.runner import final_report_of
+        if self._model is None:
+            self._model = load_model(self._rbd)
+        notes: list[str] = []
+        lines = final_report_of(rows, self._model, self._rbd.file_name,
+                                self._date, notes_sink=notes)
+        return tuple(lines), tuple(notes)

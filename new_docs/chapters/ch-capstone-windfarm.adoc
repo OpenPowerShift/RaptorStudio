@@ -106,7 +106,7 @@ are enough, because the crane and the spares act on different waits.
 . Select *File → Open* and open `models/WindFarm8.rbds`.
 . Select *File → Save As* and save a copy as `MyWindFarm8.rbds`.
 . Press kbd:[F5]. The run takes about 5 to 10 minutes on 8 cores.
-. In the *Results* panel, select the *Final Results* tab, then its *Cost*
+. In the *Results* panel, select the *Tables* tab, then its *Cost*
   tab. Note the *Grand total*.
 . Select the *Summary* tab. Note the *SEM* of *Total cost* and of *Mean
   flow*.

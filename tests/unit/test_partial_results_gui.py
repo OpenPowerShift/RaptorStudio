@@ -118,7 +118,7 @@ def test_partial_charts_then_final(qapp, no_throttle, gate):
         _wait(qapp, lambda: reached.is_set() and page.partial_label.isVisible()
               and "2 of 6" in page.partial_label.text(), what="2 of 6 partial")
         assert page.partial == (2, RUNS)
-        assert page.partial_label.text() == (
+        assert page.partial_label.text().startswith(
             "Partial: 2 of 6 runs, updating as runs finish")
         page.select(TITLE)
         qapp.processEvents()

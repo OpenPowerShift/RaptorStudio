@@ -67,6 +67,10 @@ class _BatchSnapshot:
         #: the batch's running totals as they stood at these runs
         self.tallies = (copy.deepcopy(kept)
                         if kept is not None and kept.count == count else None)
+        totals = getattr(batch, "totals", None)
+        #: ... and the ones the tables are made from
+        self.totals = (copy.deepcopy(totals)
+                       if totals is not None and totals.count == count else None)
 
     def __len__(self) -> int:
         return self._count
@@ -114,6 +118,12 @@ class PartialResults:
     cost_runs: tuple = ()
     #: ... and its year-by-year windows (`year_windows`).
     periods: dict | None = None
+    #: The recorded plots and windows above are filled in (a preview's, or a
+    #: one-core batch's): the recorded rows need not be read again.
+    has_series: bool = False
+    #: The Final Results report of these runs, and its notes; None without.
+    final_lines: tuple[str, ...] | None = None
+    notes: tuple[str, ...] = ()
 
     @property
     def per_run(self) -> Any:
@@ -150,7 +160,8 @@ class PartialPublisher:
                  fold: Any = None, units: str = "", rbd: Any = None,
                  run_options: dict[str, bool] | None = None,
                  batch: Any = None, workers: int = 1,
-                 stop_check: Callable[[], bool] | None = None) -> None:
+                 stop_check: Callable[[], bool] | None = None,
+                 report: Callable[[Any], tuple] | None = None) -> None:
         self._publish = publish
         self.total = int(total or 0)
         self.fold = fold
@@ -158,6 +169,7 @@ class PartialPublisher:
         self.rbd = rbd
         self.run_options = dict(run_options or {})
         self._stop_check = stop_check
+        self._report = report
         from raptor.api.run import RunBatch
         # The engine's own RunBatch already holds every finished row (the
         # same object it appends to as each run lands): share it rather than
@@ -170,6 +182,7 @@ class PartialPublisher:
         self.workers = max(1, int(workers))
         self._preview = False
         self._series: dict[str, list] = {"ao": [], "cap": [], "cost": []}
+        self._has_series = False
 
     def on_early(self, summary: Any) -> None:
         """One run of a parallel batch, as soon as its worker finished it
@@ -180,13 +193,19 @@ class PartialPublisher:
             self._next = time.monotonic() + FIRST_PREVIEW
         if self.fold is not None and summary.trial is not None:
             self.fold.add_replayed(summary.trial)
-        for name, runs in self._series.items():
-            runs.extend(getattr(summary, name))
+        self.on_series(summary)
         self._rows.append(summary.row)
         if not self._published and len(self._rows) >= min(
                 self.workers, self.total or self.workers):
             self._next = 0.0
         self.flush()
+
+    def on_series(self, summary: Any) -> None:
+        """One run's recorded plots, already thinned. On its own it is a
+        one-core batch's feed, called just before `on_run`."""
+        self._has_series = True
+        for name, runs in self._series.items():
+            runs.extend(getattr(summary, name))
 
     def on_run(self, done: Any) -> None:
         """One finished run (`raptor.core.engine.runner.RunDone`)."""
@@ -239,16 +258,26 @@ class PartialPublisher:
             except Exception:      # noqa: BLE001 - logged, see above
                 log.exception("partial downtime attribution failed")
                 self._fold_failed = True
+        rows = _BatchSnapshot(self._rows, len(self._rows))
+        final_lines, notes = None, ()
+        if self._report is not None and rows.totals is not None and not stopping:
+            try:
+                final_lines, notes = self._report(rows)
+            except Exception:      # noqa: BLE001 - logged, as above
+                log.exception("the tables so far could not be made")
+                self._report = None
         return PartialResults(
             done=len(self._rows), total=max(self.total, len(self._rows)),
-            report_data=_BatchSnapshot(self._rows, len(self._rows)),
+            report_data=rows,
             attribution=attribution, units=self.units, rbd=self.rbd,
             run_options=dict(self.run_options), preview=self._preview,
             ao_runs=tuple(self._series["ao"]),
             cap_runs=tuple(self._series["cap"]),
             cost_runs=tuple(self._series["cost"]),
             periods=(year_windows(attribution, self.units, self._series["cap"])
-                     if self._preview else None))
+                     if self._has_series else None),
+            has_series=self._has_series,
+            final_lines=final_lines, notes=notes)
 
 
 class ApplyThrottle:

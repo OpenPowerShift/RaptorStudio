@@ -334,7 +334,7 @@ many years.
 . Click *Compute*.
 
 The *Availability* card shows *0.9925*. The simulation gave about 0.992,
-with an SEM of about 0.0007 on *Final Results*. The gap is less than 1 SE:
+with an SEM of about 0.0007 on *Tables*. The gap is less than 1 SE:
 they agree. The *Elements* tab now shows each part's MTTF, MTTR and
 availability.
 
@@ -545,7 +545,7 @@ To measure the time to an outage directly, in the *Run* panel set *Stop at*
 to **System failures** after **1**. Each run then continues until the first
 outage. This is a *failure-truncated* run. A run that stops at a fixed time
 is *time-truncated*. Every measure of either kind has its own SEM in
-*Final Results*, as in <<ch-trials>>: read it before you quote the MTBDE.
+*Tables*, as in <<ch-trials>>: read it before you quote the MTBDE.
 
 ==== Block Defaults
 

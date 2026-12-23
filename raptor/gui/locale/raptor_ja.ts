@@ -4141,8 +4141,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>「ミッションのみ」はシステム全体のみを対象とします。使用するには範囲をシステムに設定してください。</translation>
     </message>
     <message>
-      <source>The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
-      <translation>グラフには、これまでに完了したすべての実行が表示されます。故障の少ない実行ほど早く終わることが多いため、バッチが終わるまで可用性がやや高めに表示されることがあります。最終結果はすべての実行を使用します。</translation>
+      <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>ここには、これまでに完了したすべての実行が表示されます。故障の少ない実行ほど早く終わることが多いため、バッチが終わるまで可用性がやや高めに表示されることがあります。最終結果はすべての実行を使用します。</translation>
     </message>
     <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
@@ -8743,6 +8743,10 @@ Continue?</source>
       <translation>相対幅</translation>
     </message>
     <message>
+      <source>Preliminary</source>
+      <translation>暫定</translation>
+    </message>
+    <message>
       <source>Include</source>
       <translation>含める</translation>
     </message>
@@ -9019,8 +9023,8 @@ Continue?</source>
       <translation>要因</translation>
     </message>
     <message>
-      <source>Final Results</source>
-      <translation>最終結果</translation>
+      <source>Tables</source>
+      <translation>表</translation>
     </message>
     <message>
       <source>Charts</source>
