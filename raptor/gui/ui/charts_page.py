@@ -317,6 +317,14 @@ class ChartsPage(QWidget):
         self.chart.locate_requested.connect(self.locate_requested)
         self._jobs = ChartJobs(self)
         self._jobs.ready.connect(self._on_chart_built)
+        #: the token of the chart being built for the pane, if one is
+        self._building: int | None = None
+        # The overview's charts are worked out on their own worker, one at a
+        # time: on the GUI thread a big batch's took seconds each, and
+        # nothing could be clicked or scrolled until they were all done.
+        self._thumb_jobs = ChartJobs(self)
+        self._thumb_jobs.ready.connect(self._on_thumb_built)
+        self._thumb_building: str | None = None
         self._chart_token = 0
         #: raw `ChartSpec` cache: key -> (spec, estimated point cost)
         self._chart_cache: OrderedDict[tuple, tuple[Any, int]] = OrderedDict()
@@ -332,7 +340,8 @@ class ChartsPage(QWidget):
         self.stack.addWidget(self.chart_scroll)
         self.stack.addWidget(self._build_missing_panel())
         self.overview = ChartGroupOverview()
-        self.overview.set_providers(self._thumb_cached, self._thumb_render)
+        self.overview.set_providers(self._thumb_cached, self._thumb_render,
+                                    self._thumb_ready)
         self.overview.chart_chosen.connect(self._open_chart)
         self.stack.addWidget(self.overview)
         rlay.addWidget(self.stack, 1)
@@ -1638,7 +1647,12 @@ class ChartsPage(QWidget):
                         if row is not None else "")
         measure = ("availability" if row is not None else
                    (i.get("measure") or "availability"))
-        scoped_per_run = hier.per_run(attribution, row) if row is not None else per_run
+        # The charts below that read one figure per run take the compact
+        # rows: walking `RunRows` decodes every run's spooled detail, and on
+        # a big batch a chart then took longer to build than the time
+        # between partial results, so it never updated.
+        scoped_per_run = (hier.per_run(attribution, row) if row is not None
+                          else scalar_rows)
         scoped_label = ("share of system downtime" if row is not None
                         else measure.replace("_", " ").capitalize())
         scoped_target = None if row is not None else target
@@ -1673,10 +1687,10 @@ class ChartsPage(QWidget):
                                 target=scoped_target, units=units,
                                 higher_is_better=row is None), no_runs)
         add("reliability-curve", "Reliability over time", "The answer",
-            lambda: charts.reliability_curve(per_run, units=units),
+            lambda: charts.reliability_curve(scalar_rows, units=units),
             no_runs or scope_reason)
         add("availability-ladder", "Availability ladder", "The answer",
-            lambda: _with_run_id(charts.availability_ladder(_ladder(per_run), a_target), i),
+            lambda: _with_run_id(charts.availability_ladder(_ladder(scalar_rows), a_target), i),
             no_runs or scope_reason)
         add("convergence", "Has the run settled?", "The answer",
             lambda: charts.convergence(scoped_per_run, measure,
@@ -1873,7 +1887,7 @@ class ChartsPage(QWidget):
                  mission_or("downtime-waterfall", lambda row=row: charts.downtime_waterfall(
                      a, None if row is not None else operational,
                      scoped_target,
-                     ladder=None if row is not None else _ladder(per_run)),
+                     ladder=None if row is not None else _ladder(scalar_rows)),
                      lambda m: charts.mission_waterfall(m, scoped_target)), ""),
                 ("downtime-treemap", "Downtime treemap",
                  mission_or("downtime-treemap", lambda row=row: charts.downtime_treemap(
@@ -2258,6 +2272,7 @@ class ChartsPage(QWidget):
         self._chart_cache_cost = 0
         self._build_errors.clear()
         self._chart_token += 1
+        self._building = None
         self._set_busy(None)
 
     def _chart_cache_key(self, entry: _Entry) -> tuple:
@@ -2445,6 +2460,7 @@ class ChartsPage(QWidget):
                         spec: charts.ChartSpec | None, error: str) -> None:
         if token != self._chart_token:
             return                      # the user moved on: drop stale work
+        self._building = None
         entry = self._entries.get(key)
         if entry is None:
             self._set_busy(None)
@@ -2466,6 +2482,7 @@ class ChartsPage(QWidget):
         key = self.selected_key()
         self._chart_token += 1
         token = self._chart_token
+        self._building = None
         entry = self._entries.get(key or "")
         self._sync_controls(entry)
         self._sync_note()
@@ -2528,6 +2545,7 @@ class ChartsPage(QWidget):
             self._set_busy(None)
         else:
             self._set_busy(entry.title)
+        self._building = token
         self._jobs.request(entry.key, token, build,
                            self._inputs.get("currency"))
 
@@ -2742,6 +2760,52 @@ class ChartsPage(QWidget):
             run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
             return self._time_cache.get((key, run, self._y_floor))
         return self._static_spec(entry) if build else self._specs.get(entry.title)
+
+    def _thumb_ready(self, key: str) -> bool:
+        """Whether `key`'s picture can be drawn without building its chart;
+        if not, start building it off the GUI thread."""
+        if os.environ.get(_SYNC_CHARTS):
+            return True
+        if self._thumb_building is not None:
+            return False
+        entry = self._entries.get(key)
+        if entry is None or entry.missing or key in self._build_errors \
+                or self._thumb_spec(key, build=False) is not None:
+            return True
+        run = self.run_box.value() if key in timecharts.PER_RUN_CHARTS else 0
+        if key in timecharts.TIME_CHARTS:
+            def build() -> charts.ChartSpec | None:
+                return self._build_time_spec(key, run)
+        else:
+            def build() -> charts.ChartSpec | None:
+                return self._safe(entry)
+        self._thumb_building = key
+        self._thumb_jobs.request(key, self._cache_epoch, build,
+                                 self._inputs.get("currency"))
+        return False
+
+    def _on_thumb_built(self, key: str, epoch: int,
+                        spec: charts.ChartSpec | None, error: str) -> None:
+        self._thumb_building = None
+        entry = self._entries.get(key)
+        # Built from data since replaced: drop it, and it is asked for again.
+        if epoch == self._cache_epoch and entry is not None:
+            if spec is None:
+                self._build_errors.setdefault(key, error)
+            elif key in timecharts.TIME_CHARTS:
+                run = self.run_box.value() \
+                    if key in timecharts.PER_RUN_CHARTS else 0
+                self._time_cache[(key, run, self._y_floor)] = spec
+            else:
+                self._specs[entry.title] = spec
+        self.overview.resume()
+
+    @property
+    def building(self) -> bool:
+        """A chart is still being worked out off the GUI thread. A running
+        batch's next refresh waits for it: replacing the data under a slow
+        chart threw it away each time, so it never appeared."""
+        return self._building is not None or self._thumb_building is not None
 
     def _thumb_cached(self, key: str, width: int) -> QPixmap | None:
         """The picture already drawn from the chart as it stands, if any."""
