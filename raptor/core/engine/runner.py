@@ -367,6 +367,11 @@ def _run_chunk_worker(payload):
     # Optional twelfth: spool this chunk's capacity rows instead of
     # returning one list per run (the sequential path already streams them).
     cap_spool = payload[11] if len(payload) > 11 else None
+    # Optional thirteenth: spool this chunk's interim cost report. It is the
+    # largest recording there is (every block, every interval: about 10 MB of
+    # Python strings a run on a 340-block model), so a chunk held in memory
+    # grew each worker by gigabytes.
+    cost_spool = payload[12] if len(payload) > 12 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -391,7 +396,12 @@ def _run_chunk_worker(payload):
     if ao_spool_dir is not None:
         from raptor.core.result_streams import ResultStream
         ao_stream = ao_lines = ResultStream("ao_part", directory=ao_spool_dir)
-    cost_lines: list[str] = []
+    cost_stream = None
+    cost_lines: Any = []
+    if cost_spool is not None:
+        from raptor.core.result_streams import ResultStream
+        cost_stream = cost_lines = ResultStream(
+            "cost_part", directory=cost_spool[0])
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
         ao_sink=ao_lines, cost_sink=cost_lines,
@@ -458,7 +468,9 @@ def _run_chunk_worker(payload):
             "reports_file": report_rows.detach() if report_spooled else None,
             "ao": [] if ao_stream is not None else ao_lines,
             "ao_path": ao_stream.detach() if ao_stream is not None else None,
-            "cost": cost_lines, "cap": cap_runs,
+            "cost": [] if cost_stream is not None else cost_lines,
+            "cost_path": cost_stream.detach() if cost_stream is not None else None,
+            "cap": cap_runs,
             "cap_path": cap_stream.detach() if cap_stream is not None else None,
             "cap_counts": cap_counts, "runaway": runaway,
             "done": done, "max_draws": max((c.draws for c in counting), default=0),
@@ -631,9 +643,13 @@ def run_simulation(
             # worker writes them beside the parent's sink (or the system temp
             # folder when the sink is a plain list) and returns line counts.
             capacity_spool = (getattr(_capacity_sink, "directory", None),)
+        cost_spool = None
+        cost_stream_sink: Any = _cost_sink
+        if hasattr(cost_stream_sink, "extend_from_file"):
+            cost_spool = (getattr(cost_stream_sink, "directory", None),)
         # Fixed positions: log spool is field 10, report spool field 11,
-        # capacity spool field 12.
-        payloads = [(*p, log_spool, report_spool, capacity_spool)
+        # capacity spool field 12, cost spool field 13.
+        payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
@@ -679,7 +695,15 @@ def run_simulation(
                 # `[0]` as a "duplicate header", which lost the first
                 # sample of every chunk and left the file with no header.
                 _ao_sink.extend(res["ao"])
-            if _cost_sink is not None and res["cost"]:
+            if res.get("cost_path"):
+                try:
+                    cost_stream_sink.extend_from_file(res["cost_path"])
+                finally:
+                    try:
+                        _os.remove(res["cost_path"])
+                    except OSError:
+                        pass
+            elif _cost_sink is not None and res["cost"]:
                 _cost_sink.extend(res["cost"])
             done_runs += res["done"]
             neg_all.extend(res["negative_draws"])
