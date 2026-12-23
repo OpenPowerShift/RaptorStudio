@@ -82,8 +82,26 @@ METRICS: tuple[tuple[str, str], ...] = (
     ("capacity_weighted_availability", "Capacity-weighted availability"),
 )
 
-#: The metric the GUI, CLI and MCP rank by unless told otherwise.
+#: The metric the GUI, CLI and MCP rank by unless told otherwise, when the
+#: run has no capacity-weighted availability (see `default_metric`).
 DEFAULT_METRIC = "Availability"
+
+#: The metric a capacity model ranks by unless told otherwise.
+CAPACITY_METRIC = "Capacity-weighted availability"
+
+
+def default_metric(metrics: dict[str, Any] | None) -> str:
+    """The metric to rank by when nobody chose one.
+
+    A run with capacity analysis ranks on capacity-weighted availability.
+    On plain availability a farm of parallel turbines says only "is anything
+    exporting", so every turbine part read an importance of about 0 and was
+    painted green, while the turbines lost most of the energy (#673 had the
+    same cause in the Story).
+    """
+    if metrics and CAPACITY_METRIC in metrics:
+        return CAPACITY_METRIC
+    return DEFAULT_METRIC
 
 _D_FIXED = 19
 _D_NONE = 18

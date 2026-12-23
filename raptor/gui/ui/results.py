@@ -1299,6 +1299,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     #: ("selection options": restrict analysis rows to selected blocks).
     _selected_block_names_fn = None
     _importance_metric: str
+    _importance_metric_chosen: bool
 
 
     _COST_HEADERS = ["Name", "Purchase", "Operating", "Sparing",
@@ -2080,6 +2081,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._report_data = []
         self._importance = None
         self._importance_metric = "Availability"
+        self._importance_metric_chosen = False
         self._final_lines = []
         self._eor_lines = []
         # Plot data belongs to the cleared result set. Leaving it behind
@@ -2218,8 +2220,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._ao_lines = ao_lines if ao_lines is not None else []
         # Keep the last chosen metric across re-populations; reset only when
         # the new run has no such metric (handled in `_build_importance_page`).
-        if not hasattr(self, "_importance_metric"):
-            self._importance_metric = "Availability" 
+        self._default_importance_metric()
         self._cap_lines = cap_lines if cap_lines is not None else []
         # Real capacity data arrived: the plot mode is available again
         # even if the model flag lookup missed it (Files & Reports).
@@ -2360,6 +2361,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         i18n.translate_widgets(self)
         self.contents_changed.emit()
 
+    def _default_importance_metric(self) -> None:
+        """Rank on the run's default metric until the reader picks one.
+
+        A capacity model opens on capacity-weighted availability (see
+        `raptor.api.importance.default_metric`); a metric the reader chose
+        stays chosen across re-populations."""
+        if getattr(self, "_importance_metric_chosen", False) and hasattr(
+                self, "_importance_metric"):
+            return
+        from raptor.api.importance import default_metric
+        self._importance_metric = default_metric(
+            (getattr(self, "_importance", None) or {}).get("metrics"))
+
     def set_importance(self, importance: dict | None) -> None:
         """Replace only the Importance page on an already-populated result set.
 
@@ -2370,8 +2384,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         have changed, so touch only that tab.
         """
         self._importance = importance
-        if not hasattr(self, "_importance_metric"):
-            self._importance_metric = "Availability"
+        self._default_importance_metric()
         idx = next((i for i in range(self._details_tabs.count())
                     if self._details_tabs.tabText(i) == "Importance"), -1)
         if idx >= 0:
