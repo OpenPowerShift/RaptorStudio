@@ -140,26 +140,6 @@ class PartialResults:
         return tuple(_rd_to_dict(row) for row in self.report_data)
 
 
-class ReportSoFar:
-    """Makes the Final Results report of the runs finished so far. The model
-    is loaded once, at the first snapshot."""
-
-    def __init__(self, rbd: Any) -> None:
-        self._rbd = rbd
-        self._model: Any = None
-        self._date = time.ctime()
-
-    def __call__(self, rows: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        from raptor.core.engine.load import load_model
-        from raptor.core.engine.runner import final_report_of
-        if self._model is None:
-            self._model = load_model(self._rbd)
-        notes: list[str] = []
-        lines = final_report_of(rows, self._model, self._rbd.file_name,
-                                self._date, notes_sink=notes)
-        return tuple(lines), tuple(notes)
-
-
 class PartialPublisher:
     """Builds `PartialResults` as runs finish, at most so often.
 

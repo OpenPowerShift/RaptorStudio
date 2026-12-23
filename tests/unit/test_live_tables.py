@@ -14,6 +14,7 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from raptor.api.insight.attribution import attribute_batch
+from raptor.api.insight.hierarchy import hier_shares
 from raptor.api.insight.live_runs import SummaryFactory
 from raptor.api.insight.periods import (
     HOURS_PER_YEAR, CapacityWindows, PeriodSpec, period_summary,
@@ -22,7 +23,7 @@ from raptor.api.series import parse_ao_lines, parse_capacity_lines
 from raptor.core.engine.run_figures import RunBatch
 from raptor.core.engine.runner import run_simulation_with_reports
 from raptor.core.fileio.rbd import load_rbd
-from raptor.gui.ui.prepared_results import hier_shares, prepare
+from raptor.gui.ui.prepared_results import prepare
 from raptor.gui.ui.results_graphs_mixin import ResultsGraphsMixin
 
 from tests.unit.test_partial_results_gui import (  # noqa: F401 - fixtures

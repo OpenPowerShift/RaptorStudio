@@ -14,6 +14,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from raptor.api.insight.hierarchy import hier_shares
+
 #: Points kept of each run for drawing (`ResultsDock._PLOT_POINTS_PER_RUN`).
 POINTS_PER_RUN = 240
 
@@ -27,16 +29,6 @@ class PreparedResults:
     periods: dict[str, Any] | None = None
     #: `weak_metric.hier_time_shares` of every run
     hier_shares: dict[int, dict[str, float]] = field(default_factory=dict)
-
-
-def hier_shares(report_data: Any) -> dict[int, dict[str, float]]:
-    """Each hierarchy's share of time in each state, over every run."""
-    from raptor.core.engine.weak_metric import hier_time_shares
-    totals = getattr(report_data, "totals", None)
-    if totals is not None and not totals.weak.get("weak_hiers"):
-        return {}          # nothing recorded: do not read every run to see it
-    return hier_time_shares(
-        d.weak_hiers for d in report_data or () if getattr(d, "weak_hiers", None))
 
 
 def prepare(*, ao_lines: Any, cap_lines: Any, cost_lines: Any, eor_lines: Any,

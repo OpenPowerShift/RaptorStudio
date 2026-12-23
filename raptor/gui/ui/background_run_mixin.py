@@ -437,9 +437,8 @@ class BackgroundRunMixin(_Base):
 
                 # The runs finished so far, for the Charts page: the worker
                 # publishes a frozen snapshot now and then, the poll draws it.
-                from raptor.gui.ui.partial_results import (
-                    PartialPublisher, ReportSoFar,
-                )
+                from raptor.api.insight.live_runs import ReportSoFar
+                from raptor.gui.ui.partial_results import PartialPublisher
                 early_factory = None
                 live_fold, live_rows = fold, report_data
                 feed = "runs" if live_previews else "off"

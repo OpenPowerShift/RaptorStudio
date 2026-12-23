@@ -2834,7 +2834,7 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
         ended, which after many trials is nearly always "all up". The
         per-run times come from Weak Link analysis; without it, no dot --
         rather than one that misleads."""
-        from raptor.gui.ui.prepared_results import hier_shares
+        from raptor.api.insight.hierarchy import hier_shares
         shares = (prepared.hier_shares if prepared is not None
                   else hier_shares(report_data))
         # Read the model, not the ribbon widgets: after a Project
