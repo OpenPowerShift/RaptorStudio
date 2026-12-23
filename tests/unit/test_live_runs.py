@@ -11,6 +11,7 @@ from raptor.api.insight.live_runs import (
 from raptor.core.engine import runner
 from raptor.core.engine.runner import run_simulation
 from raptor.core.fileio.rbd import load_rbd
+from raptor.core.fileio.rbds import render_rbds
 
 #: Each of the two workers may have one summary still on its way when the
 #: batch ends. The batch does not wait for it: the results take over.
@@ -125,3 +126,29 @@ def test_the_first_preview_waits_for_every_worker_but_not_long(monkeypatch):
     clock[0] += partial_results.FIRST_PREVIEW + 0.1
     slow.flush()
     assert [snap.done for snap in shown] == [1]
+
+
+def test_a_live_view_does_not_make_the_chunks_build_cost_rows():
+    """Cost rows take longer than the run on a long horizon, and asking for
+    them can change a phased model's draw order: only the batch asks."""
+    text = render_rbds(load_rbd(str(GOLD / "NestedHierarchyCost" / "input.rbd")))
+    head = (text, 2, 1000, 10.0, 720.0, False, 0, "", None, None, None, None, None)
+    queue = _Heard()
+    runner._EARLY_QUEUE, before = queue, runner._EARLY_QUEUE
+    try:
+        quiet = runner._run_chunk_worker((*head, False, SummaryFactory()))
+        assert quiet["cost"] is None
+        assert len(queue.heard) == 2 and not any(s.cost for s in queue.heard)
+        queue.heard.clear()
+        assert runner._run_chunk_worker((*head, True, SummaryFactory()))["cost"]
+        assert len(queue.heard) == 2 and all(s.cost for s in queue.heard)
+    finally:
+        runner._EARLY_QUEUE = before
+
+
+class _Heard:
+    def __init__(self) -> None:
+        self.heard: list = []
+
+    def put(self, summary) -> None:
+        self.heard.append(summary)
