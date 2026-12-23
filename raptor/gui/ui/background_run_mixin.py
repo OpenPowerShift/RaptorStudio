@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import settings
+from raptor.core.debug.step_gate import begin_fast_handoff, end_fast_handoff
 from raptor.core.engine.errors import BatchAbandoned
 from raptor.core.engine.runner import run_simulation_with_reports
 from raptor.core.run_manifest import manifest_with_streams
@@ -67,7 +68,7 @@ class BackgroundRunMixin(_Base):
         _BG_POLL_INTERVAL_DEFAULT: int
         _BG_POLL_INTERVAL_FLOOR: int
         def _analysis_flags(self) -> dict[str, bool]: ...
-        def _apply_hier_status(self, report_data: Any) -> None: ...
+        def _apply_hier_status(self, report_data: Any, prepared: Any = ...) -> None: ...
         def _apply_importance_progress(self, state: Any) -> None: ...
         _bg_baseline_presented: bool
         _bg_baseline_presenting: bool
@@ -222,7 +223,6 @@ class BackgroundRunMixin(_Base):
         self._bg_last_progress = None
         self._bg_last_bar = None
         self._bg_last_report_count = -1
-        self._bg_live_lines_count = -1
         self._bg_baseline_presented = False
         self._bg_baseline_presenting = False
         # Partial charts (#388): the last snapshot drawn, and when the next
@@ -270,6 +270,10 @@ class BackgroundRunMixin(_Base):
             # restore it when the worker exits. Reference-counted because
             # a Terminate finalize worker may overlap this one.
             _suppress_cyclic_gc()
+            # The window shares this process's interpreter lock: hand it over
+            # sooner than Python's 5 ms, or painting a log or a table (many
+            # small calls into Python) waits that long at each of them.
+            begin_fast_handoff()
             try:
                 from raptor.core.engine.run_figures import RunBatch
                 report_data = RunBatch()
@@ -433,7 +437,9 @@ class BackgroundRunMixin(_Base):
 
                 # The runs finished so far, for the Charts page: the worker
                 # publishes a frozen snapshot now and then, the poll draws it.
-                from raptor.gui.ui.partial_results import PartialPublisher
+                from raptor.gui.ui.partial_results import (
+                    PartialPublisher, ReportSoFar,
+                )
                 early_factory = None
                 live_fold, live_rows = fold, report_data
                 feed = "runs" if live_previews else "off"
@@ -458,11 +464,21 @@ class BackgroundRunMixin(_Base):
                     live_rows = RunBatch()
                     state["live_rows"] = live_rows
                     feed = "early"
+                elif live_previews:
+                    # One core: each run's recorded plots are thinned as it
+                    # ends. The window used to read every recorded row again
+                    # at each update, longer as the runs added up.
+                    from raptor.api.insight.live_runs import (
+                        SummaryFactory, points_per_run,
+                    )
+                    early_factory = SummaryFactory(
+                        attribution=False, points=points_per_run(num_runs))
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
                     total=num_runs, fold=live_fold, units=units, rbd=bg_model,
                     run_options=run_options, batch=live_rows,
-                    workers=workers, stop_check=stop_check)
+                    workers=workers, stop_check=stop_check,
+                    report=ReportSoFar(bg_model))
                 if live_previews:
                     publishers.append(publisher)
                     state["publisher"] = publisher
@@ -506,7 +522,8 @@ class BackgroundRunMixin(_Base):
                     seed=run_seed or None,
                     keep_partial_logs=True,
                     on_run=on_run_checked, early_factory=early_factory,
-                    on_early=publisher.on_early,
+                    on_early=(publisher.on_early if feed == "early"
+                              else publisher.on_series),
                     logs_store=streams.get("event_log"))
                 attribution = None
                 from raptor.core.event_log_store import has_lines
@@ -534,6 +551,19 @@ class BackgroundRunMixin(_Base):
                             f"{exc}")
                         attribution = None
                 state["attribution"] = attribution
+                from raptor.gui.ui.prepared_results import prepare
+
+                def pulse() -> None:
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
+
+                state["prepared"] = prepare(
+                    ao_lines=ao_lines, cap_lines=cap_lines,
+                    cost_lines=cost_lines,
+                    eor_lines=streams.get("end_of_run") or eor,
+                    attribution=attribution, units=units,
+                    report_data=report_data, pulse=pulse,
+                    stage=report_progress)
                 state["result"] = (logs, eor, fin, report_data,
                                    report_notes, ao_lines, cap_lines,
                                    cost_lines, units)
@@ -592,6 +622,7 @@ class BackgroundRunMixin(_Base):
                     traceback.format_exception_only(type(e), e)).strip()
                     + "\n" + traceback.format_exc(limit=8))
             finally:
+                end_fast_handoff()
                 _resume_cyclic_gc()
                 if state.get("abandoned"):
                     self._discard_report_streams(state.get("open_streams"))
@@ -846,7 +877,6 @@ class BackgroundRunMixin(_Base):
             self._bg_last_report_count = len(finished)
             self._update_status_summary(finished, self._current_units())
         snap = state.get("partial")
-        partial_drawn = False
         pending = (snap is not None and snap is not self._bg_partial_shown
                    and not importance_phase and not state.get("done"))
         hold = self._hold_redraw(pending)
@@ -861,33 +891,7 @@ class BackgroundRunMixin(_Base):
             if not self._results_dock.isVisible():
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
-            partial_drawn = True
         self._tell_when(state, pending=pending)
-        # Never ahead of a partial result that is waiting: redrawing the
-        # recorded plots restarts the charts being built, so the partial
-        # result then waited for ever.
-        if (report_data and not importance_phase and not partial_drawn
-                and state.get("live_feed") == "runs"
-                and not pending and not hold
-                and len(report_data) !=
-                getattr(self, "_bg_live_lines_count", -1)
-                and self._bg_partial_throttle.due()):
-            # Live capacity and Ao (Raptor 7 shows both) in the background
-            # path too. Gated on "a run landed", not every 100 ms poll, and
-            # on the same throttle as the partial results: each update
-            # re-reads every recorded row, and doing that (twice) for every
-            # run that landed left the Charts page too busy to scroll.
-            self._bg_live_lines_count = len(report_data)
-            cap_lines = state.get("cap_lines") or None
-            ao_lines = state.get("ao_lines") or None
-            if cap_lines or ao_lines:
-                started = time.monotonic()
-                self._results.update_live_lines(ao_lines=ao_lines,
-                                                cap_lines=cap_lines)
-                if not self._results_dock.isVisible():
-                    self._results_dock.show()
-                self._bg_partial_throttle.done(started)
-
         if not state.get("done"):
             return
         self._bg_poll.stop()
@@ -960,7 +964,8 @@ class BackgroundRunMixin(_Base):
                 self._remember_report_streams(state.get("streams") or {})
                 self._results_show_action.setEnabled(bool(report_data))
                 self._results_float_action.setEnabled(bool(report_data))
-                self._apply_hier_status(report_data)
+                self._apply_hier_status(
+                    report_data, state.get("prepared"))
             else:
                 # Preserve the chosen overlay across the new result set;
                 # `_reapply_checked_overlays` restores it only when the
@@ -974,7 +979,8 @@ class BackgroundRunMixin(_Base):
                     manifest=manifest_with_streams(state.get("run_metadata") or {}),
                     importance=importance,
                     rbd=getattr(self, "_last_run_model", None),
-                    attribution=state.get("attribution"))
+                    attribution=state.get("attribution"),
+                    prepared=state.get("prepared"))
                 self._note_results_basis()
                 self._remember_report_streams(state.get("streams") or {})
                 self._results_show_action.setEnabled(bool(report_data))
@@ -986,7 +992,8 @@ class BackgroundRunMixin(_Base):
                 # the overlay the user explicitly chose). The Results
                 # ribbon offers Weak Links/Capacity/Cost/Spares once their
                 # data exists.
-                self._apply_hier_status(report_data)
+                self._apply_hier_status(
+                    report_data, state.get("prepared"))
                 # The baseline presentation already surfaced Results.
                 # Re-presenting would yank the user out of the tab they
                 # moved to while waiting; the refresh preserves it.
@@ -1069,8 +1076,6 @@ class BackgroundRunMixin(_Base):
                 if workers > 1 else
                 i18n.tr("Running. The first charts appear when the first run "
                    "finishes."))
-            return
-        if state.get("live_feed") != "early":
             return
         publisher = state.get("publisher")
         due = max(self._bg_partial_throttle.next_at,

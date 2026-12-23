@@ -227,7 +227,7 @@ def u07_results_tabs():
     # raw tabs text present
     raw_tabs = w._results._raw_tabs
     rtitles = [raw_tabs.tabText(i) for i in range(raw_tabs.count())]
-    assert "Final Results" in rtitles
+    assert "Tables" in rtitles
 run_check("U07.results.tabs_domains_raw", u07_results_tabs)
 
 # ================================================ 8. stepped session + FEV

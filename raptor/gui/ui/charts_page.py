@@ -1270,11 +1270,17 @@ class ChartsPage(QWidget):
         self._partial = (int(partial[0]), int(partial[1])) if partial else None
         self.partial_label.setText(self.partial_text())
         self.partial_label.setToolTip(i18n.tr(
-            "The charts show every run finished so far. Quicker runs, often "
+            "This shows every run finished so far. Quicker runs, often "
             "the ones with fewer failures, finish first, so availability can "
             "read slightly high until the batch ends. The final results use "
             "every run.") if self._preview and self._partial else "")
         self.partial_label.setVisible(self._partial is not None)
+
+    def partial_line(self) -> tuple[str, str]:
+        """(note, tooltip) of the partial results on screen, "" when final."""
+        if self._partial is None:
+            return "", ""
+        return self.partial_label.text(), self.partial_label.toolTip()
 
     def set_partial_when(self, when: str) -> None:
         """When the next partial results come, after the partial note (on the

@@ -318,7 +318,7 @@ tab("_simulate_page_index")
 shot("simulate-cores")
 trials(1000)
 run()
-w._results._tabs.setCurrentIndex(2)        # Final Results
+w._results._tabs.setCurrentIndex(2)        # Tables
 _wait(0.3)
 # The Summary table is taller than the dock: scroll its Reliability row
 # into view, so the shot shows the Mean and SEM the chapter quotes.
@@ -683,7 +683,7 @@ w._give_canvas_room(force=True)
 # logistics delays. Gearbox_01 in T01 with the Inspector's Spares tab
 # scrolled to Logistical Constraints and Resources (the delay's Location
 # linked to the rate Crane_mobilisation); then the 20-year run (1,000
-# trials on one core, several minutes) and the Final Results tab's
+# trials on one core, several minutes) and the Tables tab's
 # Resources table (the crane's Avg available and Delays).
 w.reset_layout()
 _settle(0.3)
@@ -734,7 +734,7 @@ trials(1000)
 run(timeout=1800)
 _tabs = w._results._tabs
 _tabs.setCurrentIndex(next(i for i in range(_tabs.count())
-                           if _tabs.tabText(i) == "Final Results"))
+                           if _tabs.tabText(i) == "Tables"))
 w._results_dock.raise_()
 _det = w._results._details_tabs
 _det.setCurrentIndex(next(i for i in range(_det.count())
@@ -947,7 +947,7 @@ w._give_canvas_room(force=True)
 # in kW, the farm node Farm_Export with k = 1). Farm_Export's Capacity tab
 # (Unrestricted flow off; the 12 incoming links with Max Flow 3600),
 # cropped to the Inspector; the 1,000-trial run (one core, about 11 min)
-# and the Final Results Capacity tab; the Charts tab's Lost capacity by
+# and the Tables Capacity tab; the Charts tab's Lost capacity by
 # hierarchy and cause, as the run leaves it (every trial's drivers, worked
 # out during the batch; asking for the drivers again would replay the one
 # event log the model keeps, trial 1). WindFarm6 (the ring) as a diagram,
@@ -992,7 +992,7 @@ trials(1000)
 run(timeout=1800)
 _tabs = w._results._tabs
 _tabs.setCurrentIndex(next(i for i in range(_tabs.count())
-                           if _tabs.tabText(i) == "Final Results"))
+                           if _tabs.tabText(i) == "Tables"))
 w._results_dock.raise_()
 _det = w._results._details_tabs
 _det.setCurrentIndex(next(i for i in range(_det.count())
@@ -1083,7 +1083,7 @@ trials(1000)
 run(timeout=2400)
 _tabs = w._results._tabs
 _tabs.setCurrentIndex(next(i for i in range(_tabs.count())
-                           if _tabs.tabText(i) == "Final Results"))
+                           if _tabs.tabText(i) == "Tables"))
 w._results_dock.raise_()
 _det = w._results._details_tabs
 _det.setCurrentIndex(next(i for i in range(_det.count())

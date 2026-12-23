@@ -4133,8 +4133,8 @@ A logpoint shows Logged/Matched.</source>
       <translation>仅任务阶段只适用于整个系统：请将范围设为系统后再使用。</translation>
     </message>
     <message>
-      <source>The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
-      <translation>图表显示目前已完成的所有运行。较快的运行（通常故障较少）先完成，因此在批次结束之前，可用度可能略微偏高。最终结果使用所有运行。</translation>
+      <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>此处显示目前已完成的所有运行。较快的运行（通常故障较少）先完成，因此在批次结束之前，可用度可能略微偏高。最终结果使用所有运行。</translation>
     </message>
     <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
@@ -8735,6 +8735,10 @@ Continue?</source>
       <translation>相对宽度</translation>
     </message>
     <message>
+      <source>Preliminary</source>
+      <translation>初步</translation>
+    </message>
+    <message>
       <source>Include</source>
       <translation>包含</translation>
     </message>
@@ -9011,8 +9015,8 @@ Continue?</source>
       <translation>停机主因</translation>
     </message>
     <message>
-      <source>Final Results</source>
-      <translation>最终结果</translation>
+      <source>Tables</source>
+      <translation>表格</translation>
     </message>
     <message>
       <source>Charts</source>

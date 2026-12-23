@@ -11,7 +11,7 @@ period.*
 * Find the five places where a model keeps its prices.
 * Turn an energy price into a *Cost of lost flow*, and know when a
   *System red cost* counts the same hours twice.
-* Read the *Cost* tab of *Final Results* and the chart *Cost by
+* Read the *Cost* tab of *Tables* and the chart *Cost by
   category*.
 * Compare two options on their life-cycle cost, with the SE of the
   difference, and find the break-even by hand.
@@ -154,13 +154,13 @@ long run. Each amount in the results is the mean over the trials of one
 run's total, so it is for 10 years.
 
 . Press kbd:[F5]. The run takes about 3 to 4 minutes on 8 cores.
-. In the *Results* panel, select *Final Results*, then its *Cost* tab.
+. In the *Results* panel, select *Tables*, then its *Cost* tab.
   The top line gives the *Grand total*, about $20,250,000, and the *Lost
   flow cost*, about $2,380,000.
 +
 [[fig-windfarm7-cost]]
-.The Cost tab of Final Results
-image::windfarm7-cost.png["The Final Results Cost tab: Grand total $20,248,787.78, System down cost $0.00, Lost flow cost $2,383,022.85, averaged over 1000 runs; below, the table Blocks (88), life-cycle costs, sorted by Total, with Substation_TX first at $214,200, then the generators"]
+.The Cost tab of Tables
+image::windfarm7-cost.png["The Cost tab of Tables: Grand total $20,248,787.78, System down cost $0.00, Lost flow cost $2,383,022.85, averaged over 1000 runs; below, the table Blocks (88), life-cycle costs, sorted by Total, with Substation_TX first at $214,200, then the generators"]
 . Scroll down to the *Pools* table: *Gearboxes [Spare]*, *Crane
   [Resource]* and *Crews [Resource]*.
 . Select the *Summary* tab. The row *Total cost* gives the same total

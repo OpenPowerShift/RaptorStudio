@@ -340,7 +340,7 @@ is filled in:
 downtime (and, with capacity analysis, its lost capacity), calculated from the
 event log. It shows the cause breakdown, the outage anatomy, and year-by-year
 charts.
-|Final Results |The Final_Results report: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
+|Tables |The figures of the Final_Results report as tables, marked *Preliminary* while a batch is still running: Minimum, Mean, Maximum, St.Dev, and SEM (standard error of the mean) for Availability, MTBDE, MDT, and Reliability. Also the LOGISTICS, SPARING, RESOURCES, COST, and CAPACITY sections when they are enabled. *Extended results* adds operational, inherent, and achieved availability. It also adds MTTFF (mean time to first failure), MTBF (mean time between failures), MTBE (mean time between events), and each block's share of failures, downtime, and cost.
 |Charts |Every result chart, grouped by the question it answers. See
 <<panel-charts>>.
 |Event Log |The per-trial story, one coloured row per event. Filter by text

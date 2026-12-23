@@ -830,8 +830,8 @@ class ResultsPagesMixin(_Base):
         """Swap the Weak sub-tab for a fresh one (selection filter /
         analysis-type changes). Re-entrancy guarded so a signal echo
         during the rebuild cannot schedule another rebuild."""
-        if getattr(self, "_weak_rebuilding", False):
-            return
+        if getattr(self, "_weak_rebuilding", False) or not self._report_data:
+            return          # a running batch's tables: the next update does it
         self._weak_rebuilding = True
         try:
             self._rebuild_weak_page_inner()

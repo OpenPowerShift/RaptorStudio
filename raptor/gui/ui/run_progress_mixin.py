@@ -463,6 +463,6 @@ class RunProgressMixin(_Base):
             self._end_importance_progress(f"Importance measures failed: {exc}")
             return None
         self._end_importance_progress(
-            f"Importance measures complete — Results ▸ Final Results ▸ "
+            f"Importance measures complete — Results ▸ Tables ▸ "
             f"Importance ({batches} batches)")
         return data

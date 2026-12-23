@@ -4133,8 +4133,8 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Só missão cobre o sistema inteiro: defina Escopo como Sistema para usá-la.</translation>
     </message>
     <message>
-      <source>The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
-      <translation>Os gráficos mostram todas as execuções concluídas até agora. As execuções mais rápidas, em geral as que têm menos falhas, terminam primeiro, por isso a disponibilidade pode parecer um pouco alta até o lote terminar. Os resultados finais usam todas as execuções.</translation>
+      <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>Aqui aparecem todas as execuções concluídas até agora. As execuções mais rápidas, em geral as que têm menos falhas, terminam primeiro, por isso a disponibilidade pode parecer um pouco alta até o lote terminar. Os resultados finais usam todas as execuções.</translation>
     </message>
     <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
@@ -8735,6 +8735,10 @@ Continuar?</translation>
       <translation>Largura relativa</translation>
     </message>
     <message>
+      <source>Preliminary</source>
+      <translation>Preliminar</translation>
+    </message>
+    <message>
       <source>Include</source>
       <translation>Incluir</translation>
     </message>
@@ -9011,8 +9015,8 @@ Continuar?</translation>
       <translation>Responsáveis</translation>
     </message>
     <message>
-      <source>Final Results</source>
-      <translation>Resultados finais</translation>
+      <source>Tables</source>
+      <translation>Tabelas</translation>
     </message>
     <message>
       <source>Charts</source>
