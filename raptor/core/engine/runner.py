@@ -452,8 +452,14 @@ def _run_chunk_worker(payload):
     # Python strings a run on a 340-block model), so a chunk held in memory
     # grew each worker by gigabytes.
     cost_spool = payload[12] if len(payload) > 12 else None
-    # Optional fourteenth: how to summarise a run for `_EarlyRuns`.
-    early_factory = payload[13] if len(payload) > 13 else None
+    # Optional fourteenth: whether the parent asked for interim cost rows.
+    # A chunk builds them only then: they cost far more than the run itself
+    # on a long horizon, and asking for them can change the draw order of a
+    # phased model (see run_simulation_with_reports, `_cost_sink`), so a
+    # parallel run must ask exactly when the sequential one would.
+    want_cost = payload[13] if len(payload) > 13 else True
+    # Optional fifteenth: how to summarise a run for `_EarlyRuns`.
+    early_factory = payload[14] if len(payload) > 14 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -484,6 +490,8 @@ def _run_chunk_worker(payload):
         from raptor.core.result_streams import ResultStream
         cost_stream = cost_lines = ResultStream(
             "cost_part", directory=cost_spool[0])
+    if not want_cost and cost_stream is None:
+        cost_lines = None
     early = None
     ao_sink: Any = ao_lines
     cost_sink: Any = cost_lines
@@ -493,7 +501,10 @@ def _run_chunk_worker(payload):
         except Exception:      # noqa: BLE001 - a view must not fail the batch
             log.exception("live results are off in this worker")
         else:
-            ao_sink, cost_sink = _RowTee(ao_lines), _RowTee(cost_lines)
+            ao_sink = _RowTee(ao_lines)
+            # A view alone never asks for cost rows (`want_cost` above).
+            if cost_lines is not None:
+                cost_sink = _RowTee(cost_lines)
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
         ao_sink=ao_sink, cost_sink=cost_sink,
@@ -551,7 +562,8 @@ def _run_chunk_worker(payload):
             try:
                 early.send(report_rows[len(report_rows) - 1],
                            driver.logs if collect_logs else [], lines,
-                           ao_sink.take(), cost_sink.take())
+                           ao_sink.take(),
+                           [] if cost_sink is None else cost_sink.take())
             except Exception:      # noqa: BLE001 - a view, not a result
                 log.exception("live results stopped in this worker")
                 early = None
@@ -756,8 +768,10 @@ def run_simulation(
         if hasattr(cost_stream_sink, "extend_from_file"):
             cost_spool = (getattr(cost_stream_sink, "directory", None),)
         # Fixed positions: log spool is field 10, report spool field 11,
-        # capacity spool field 12, cost spool field 13, run summaries 14.
+        # capacity spool field 12, cost spool field 13, the interim-cost
+        # request field 14, run summaries field 15.
         payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool,
+                     _cost_sink is not None,
                      early_factory if on_early is not None else None)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
