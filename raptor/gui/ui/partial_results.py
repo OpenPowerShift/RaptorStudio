@@ -11,6 +11,7 @@ fold or the engine, and publishing it is one assignment.
 """
 from __future__ import annotations
 
+import copy
 import logging
 import time
 from collections.abc import Callable
@@ -39,6 +40,10 @@ class _BatchSnapshot:
     def __init__(self, batch: Any, count: int) -> None:
         self._batch = batch
         self._count = count
+        kept = getattr(batch, "tallies", None)
+        #: the batch's running totals as they stood at these runs
+        self.tallies = (copy.deepcopy(kept)
+                        if kept is not None and kept.count == count else None)
 
     def __len__(self) -> int:
         return self._count
