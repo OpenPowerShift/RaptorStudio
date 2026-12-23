@@ -3954,5 +3954,6 @@
   "✓ Model OK": "✓ モデル正常",
   "✓ Model OK · %1 warning": "✓ モデル正常 · %1 件の警告",
   "✓ Model OK · %1 warnings": "✓ モデル正常 · %1 件の警告",
-  "✕ Failure": "✕ 故障"
+  "✕ Failure": "✕ 故障",
+  "Running — results appear here as the first runs finish.": "実行中 — 最初の実行が完了すると、ここに結果が表示されます。"
 }

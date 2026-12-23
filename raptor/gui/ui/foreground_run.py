@@ -27,7 +27,7 @@ class ForegroundRun:
 
     def __init__(self, window: Any, *, num_runs: int, units: Any, live_view: bool,
                  report_data: Any, run_metadata: dict, ao_lines: Any,
-                 cap_lines: Any) -> None:
+                 cap_lines: Any, cost_lines: Any = None) -> None:
         self.window = window
         self.num_runs = num_runs
         self.units = units
@@ -36,13 +36,23 @@ class ForegroundRun:
         self.run_metadata = run_metadata
         self.ao_lines = ao_lines
         self.cap_lines = cap_lines
+        self.cost_lines = cost_lines
         self.runs_done = 0
         self.runaway_asked = False
         self.live_logs: list[list[str]] = []
         self._last_paint = time.monotonic()
         from raptor.gui.ui.partial_results import ApplyThrottle
-        #: when the Charts page may redraw the recorded rows again
+        #: when the Charts page may redraw the runs so far again
         self._lines_throttle = ApplyThrottle()
+        #: the latest snapshot of the runs finished so far (`publish`), and
+        #: the one last drawn
+        self.partial: Any = None
+        self._partial_shown: Any = None
+
+    def publish(self, snap: Any) -> None:
+        """`PartialPublisher`'s sink: keep the snapshot for `progress`, which
+        the engine calls straight after, to draw."""
+        self.partial = snap
 
     # -- engine hooks ---------------------------------------------------------------
     @property
@@ -138,7 +148,20 @@ class ForegroundRun:
         if self.live_view and self.live_logs:
             self._show_results_dock()
             w._results.show_live_logs(self.live_logs, total)
-        if (self.cap_lines or self.ao_lines) and self._lines_throttle.due():
+        snap = self.partial
+        if snap is not None and snap is not self._partial_shown \
+                and self._lines_throttle.due():
+            # The runs finished so far, with the recorded Ao, capacity and
+            # cost rows: the Charts and Drivers pages fill in as the batch
+            # runs, as they do for a background run, not only at its end.
+            started = time.monotonic()
+            self._partial_shown = snap
+            w._results.show_partial(snap, ao_lines=self.ao_lines or None,
+                                    cap_lines=self.cap_lines or None,
+                                    cost_lines=self.cost_lines or None)
+            self._show_results_dock()
+            self._lines_throttle.done(started)
+        elif (self.cap_lines or self.ao_lines) and self._lines_throttle.due():
             # Capacity analysis on, or the live Ao plot (Raptor 7 displays
             # it during a run): stream the rows so far into the Charts tab.
             # Each redraw re-reads every recorded row, so it waits on the

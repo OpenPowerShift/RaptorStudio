@@ -132,6 +132,8 @@ class RunMixin(_Base):
         _run_scope_return_level: int | None
         def _set_results_with_progress(self, *args: Any, follow_up: bool = ..., **kwargs: Any) -> Any: ...
         def _start_background_run(self, num_runs: int) -> Any: ...
+        def _batch_run_options(self, report_choices: dict) -> dict[str, bool]: ...
+        def _report_choices(self) -> dict[str, Any]: ...
         def _start_run_eta(self) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
@@ -666,11 +668,22 @@ class RunMixin(_Base):
                 report_notes.append(
                     f"downtime attribution was not calculated: {exc}")
                 fold = None
+        run_options = self._batch_run_options(self._report_choices())
+        self._results.set_running(run_options)
         hooks = ForegroundRun(
             self, num_runs=num_runs, units=units,
             live_view=self._live_sim_action.isChecked(),
             report_data=report_data, run_metadata=run_metadata,
-            ao_lines=ao_lines, cap_lines=cap_lines)
+            ao_lines=ao_lines, cap_lines=cap_lines,
+            cost_lines=streams.get("cost"))
+        # The runs finished so far, for the Charts and Drivers pages: built
+        # here on the GUI thread as each run lands (at most every
+        # `PARTIAL_REFRESH` seconds), drawn by the progress hook.
+        from raptor.gui.ui.partial_results import PartialPublisher
+        publisher = PartialPublisher(
+            hooks.publish, total=num_runs, fold=fold, units=units,
+            rbd=run_model, run_options=run_options, batch=report_data,
+            stop_check=lambda: bool(getattr(self, "_sync_stop", False)))
         try:
             event_logs, end_of_run_lines, final_results_lines = run_simulation_with_reports(
                 run_model, num_runs=num_runs, report_sink=report_data,
@@ -701,7 +714,8 @@ class RunMixin(_Base):
                 cumulative_time_mesh=self._dev_options().cumulative_by_time,
                 seed=run_seed or None,
                 keep_partial_logs=True,
-                on_run=fold.add if fold is not None else None,
+                # Feeds the fold as well (`PartialPublisher.on_run`).
+                on_run=publisher.on_run,
                 logs_store=streams.get("event_log"),
             )
         except RunAborted:
@@ -838,6 +852,9 @@ class RunMixin(_Base):
     def _abandon_foreground_run(self, streams) -> None:
         """A failed run is over too: restore the window and drop its report streams."""
         QApplication.restoreOverrideCursor()
+        # Its partial charts are not results: drop the "Partial" mark and
+        # the "Running" placeholder.
+        self._results.end_partial()
         self._unlock_after_run()
         self._clear_run_eta()
         self._hide_phase_labels()

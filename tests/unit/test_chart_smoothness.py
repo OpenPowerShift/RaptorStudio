@@ -194,3 +194,53 @@ def test_results_after_an_empty_list_still_choose_a_chart(qapp):
     page.set_inputs(per_run=per_run, attribution=attribution,
                     importance=importance, units="hours", run_id="r_1")
     assert page.selected_key() is not None
+
+
+def test_more_runs_keep_the_chart_on_screen_while_it_rebuilds(qapp, monkeypatch):
+    """The same chart from more runs keeps its picture at full strength
+    until the new one is drawn (#662); it used to dim with "Updating…" on
+    every refresh, so it seemed to vanish each time runs landed."""
+    page = _page(qapp)
+    assert page.select("availability-band")
+    shown = page.chart.spec()
+    assert shown is not None
+    monkeypatch.delenv("RAPTOR_CHARTS_SYNC", raising=False)
+    requests = []
+    monkeypatch.setattr(page._jobs, "request",
+                        lambda key, *_a, **_k: requests.append(key))
+    _feed(page, 2)
+    page.set_series(*_series())
+    qapp.processEvents()
+    assert requests and requests[-1] == "availability-band"
+    assert page.chart.spec() is shown           # the old picture stays up
+    assert not page.busy_label.isVisible()
+    assert page._chart_dim.opacity() == 1.0
+    page.select("ecdf")                          # another chart: say so
+    assert requests[-1] == "ecdf"
+    assert page.busy_label.isVisible()
+    assert page._chart_dim.opacity() < 1.0
+
+
+def test_a_rebuilt_overview_keeps_the_pictures_it_had(qapp):
+    """The final results can change the cards on a page: the charts it
+    showed before keep their pictures until new ones are drawn."""
+    from raptor.gui.ui.chart_group_overview import CardData, ChartGroupOverview, Section
+    from PySide6.QtGui import QPixmap
+
+    overview = ChartGroupOverview()
+    picture = QPixmap(40, 30)
+    overview.set_providers(lambda _k, _w: None, lambda _k, _w: picture)
+    overview.resize(800, 600)
+    overview.show()
+    first = [CardData("a", "A", ""), CardData("b", "B", "")]
+    overview.show_sections("g", "G", "", [Section("", "", first)])
+    overview.flush()
+    held = {card.data.key: card.thumb.pixmap() for card in overview.cards}
+    overview.set_providers(lambda _k, _w: None, lambda _k, _w: None)
+    second = [CardData("a", "A", ""), CardData("c", "C", "")]
+    overview.show_sections("g", "G", "", [Section("", "", second)])
+    by_key = {card.data.key: card for card in overview.cards}
+    assert by_key["a"].thumb.pixmap() is held["a"]
+    assert not by_key["c"].thumb.has_picture()
+    overview.show_sections("other", "O", "", [Section("", "", second)])
+    assert not any(card.thumb.has_picture() for card in overview.cards)

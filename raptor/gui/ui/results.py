@@ -2068,6 +2068,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._outages = None
         self._chart_hierarchy = 0
         self._run_options = None
+        self._show_placeholder_text()
         self._drivers_page.set_running(False)
         if hasattr(self, "_story_page"):
             self._story_page.set_story(None)
@@ -3213,11 +3214,22 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         missing option. ``None`` ends the running state.
         """
         self._run_options = dict(run_options) if run_options is not None else None
+        self._show_placeholder_text()
         page = getattr(self, "_drivers_page", None)
         if page is not None:
             page.set_running(
                 self._run_options is not None,
                 bool((self._run_options or {}).get("attribution")))
+
+    def _show_placeholder_text(self) -> None:
+        """What the empty pane says: a batch in flight is not "no results,
+        click Run", it is results on their way (#662)."""
+        if self._run_options is not None:
+            self._placeholder.setText(
+                "Running — results appear here as the first runs finish.")
+        else:
+            self._placeholder.setText("No results yet — click Run (F5).")
+        i18n.translate_widgets(self._placeholder)
 
     def _partial_periods(self, attribution, units) -> dict | None:
         """Year-by-year windows from the runs finished so far.
