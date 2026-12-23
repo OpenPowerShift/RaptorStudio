@@ -12,6 +12,7 @@ from raptor.gui.ui.qtcompat import req
 from raptor.gui import i18n
 from raptor.gui.ui import msgbox
 from raptor.gui.plural import plural
+import math
 import threading
 import time
 from PySide6.QtCore import (QEventLoop)
@@ -41,6 +42,13 @@ else:
 
 class BackgroundRunMixin(_Base):
     """The background (threaded) run: start, poll, pause, stop and animation speed."""
+
+    #: seconds between updates of the status bar's readouts, at least:
+    #: digits that change ten times a second cannot be read
+    _SUMMARY_REFRESH = 0.5
+    _bg_summary_due = 0.0
+    #: the last partial result drawn for the batch in flight
+    _bg_partial_shown: Any = None
 
     #: seconds a partial redraw may wait for charts still being built
     _REDRAW_HOLD_LIMIT = 30.0
@@ -99,6 +107,7 @@ class BackgroundRunMixin(_Base):
         def _push_weak_settings(self) -> Any: ...
         _rbd: Any  # really raptor.core.fileio.rbd.RbdFile | None
         def _reapply_checked_overlays(self, state: dict[str, bool] | None) -> None: ...
+        def _run_eta_short(self, done: Any, total: Any) -> str: ...
         def _reenable_run_panel(self) -> None: ...
         def _refresh_commands(self, state: Any = ..., only: set[str] | None = ...) -> None: ...
         def _refresh_live_step_view(self, session: Any, *, pump: bool = ...) -> Any: ...
@@ -222,6 +231,7 @@ class BackgroundRunMixin(_Base):
 
         units = self._current_units()
         live_view = self._live_sim_action.isChecked()
+        live_previews = settings.get_bool("execution/live_previews", True)
         # Parallel workers: only when the user asked for them and no live
         # stepping view (the on_event hook cannot cross process
         # boundaries). Independent stream segments make replications
@@ -415,12 +425,42 @@ class BackgroundRunMixin(_Base):
                 # The runs finished so far, for the Charts page: the worker
                 # publishes a frozen snapshot now and then, the poll draws it.
                 from raptor.gui.ui.partial_results import PartialPublisher
+                early_factory = None
+                live_fold, live_rows = fold, report_data
+                feed = "runs" if live_previews else "off"
+                if live_previews and workers > 1 and num_runs > 1:
+                    # A parallel batch is merged in chunk order, so its first
+                    # merged run can be many minutes away: the charts are fed
+                    # by each run as its worker finishes it instead.
+                    from raptor.api.insight.attribution import batch_fold
+                    from raptor.api.insight.live_runs import (
+                        SummaryFactory, points_per_run,
+                    )
+                    from raptor.core.run_manifest import stats_start
+                    start = stats_start(run_metadata.get("manifest"))
+                    with_capacity = streams.get("capacity") is not None
+                    early_factory = SummaryFactory(
+                        start_stats=start, attribution=fold is not None,
+                        capacity=with_capacity,
+                        points=points_per_run(num_runs))
+                    live_fold = (batch_fold(bg_model, start_stats=start,
+                                            capacity=with_capacity)
+                                 if fold is not None else None)
+                    live_rows = RunBatch()
+                    state["live_rows"] = live_rows
+                    feed = "early"
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
-                    total=num_runs, fold=fold, units=units, rbd=bg_model,
-                    run_options=run_options,
-                    batch=report_data, stop_check=stop_check)
-                publishers.append(publisher)
+                    total=num_runs, fold=live_fold, units=units, rbd=bg_model,
+                    run_options=run_options, batch=live_rows,
+                    workers=workers, stop_check=stop_check)
+                if live_previews:
+                    publishers.append(publisher)
+                    state["publisher"] = publisher
+                state["live_feed"] = feed
+                on_run: Any = publisher.on_run
+                if feed != "runs":
+                    on_run = fold.add if fold is not None else None
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
@@ -446,7 +486,8 @@ class BackgroundRunMixin(_Base):
                         "cost_interval"),
                     seed=run_seed or None,
                     keep_partial_logs=True,
-                    on_run=publisher.on_run,
+                    on_run=on_run, early_factory=early_factory,
+                    on_early=publisher.on_early,
                     logs_store=streams.get("event_log"))
                 attribution = None
                 from raptor.core.event_log_store import has_lines
@@ -767,11 +808,18 @@ class BackgroundRunMixin(_Base):
         # Refreshed only when another run lands (report_data grows); no
         # point recomputing against unchanged data every 100 ms.
         report_data = state.get("report_data")
-        if (report_data and not importance_phase
-                and len(report_data) !=
-                getattr(self, "_bg_last_report_count", -1)):
-            self._bg_last_report_count = len(report_data)
-            self._update_status_summary(report_data, self._current_units())
+        # With previews on, a parallel batch's runs are counted as they
+        # finish: its merged ones come a whole chunk at a time.
+        finished = state.get("live_rows")
+        if finished is None:
+            finished = report_data
+        if (finished and not importance_phase
+                and len(finished) !=
+                getattr(self, "_bg_last_report_count", -1)
+                and time.monotonic() >= self._bg_summary_due):
+            self._bg_summary_due = time.monotonic() + self._SUMMARY_REFRESH
+            self._bg_last_report_count = len(finished)
+            self._update_status_summary(finished, self._current_units())
         snap = state.get("partial")
         partial_drawn = False
         pending = (snap is not None and snap is not self._bg_partial_shown
@@ -789,10 +837,12 @@ class BackgroundRunMixin(_Base):
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
             partial_drawn = True
+        self._tell_when(state, pending=pending)
         # Never ahead of a partial result that is waiting: redrawing the
         # recorded plots restarts the charts being built, so the partial
         # result then waited for ever.
         if (report_data and not importance_phase and not partial_drawn
+                and state.get("live_feed") == "runs"
                 and not pending and not hold
                 and len(report_data) !=
                 getattr(self, "_bg_live_lines_count", -1)
@@ -972,6 +1022,40 @@ class BackgroundRunMixin(_Base):
             event.set()            # resume
             self._pause_action.setText("Pause")
         self._update_readiness()
+
+    def _tell_when(self, state: dict, *, pending: bool) -> None:
+        """Say when a running batch's next results come: in the empty pane
+        before the first, beside the charts' partial note after it."""
+        if state.get("phase") != "baseline" or state.get("done"):
+            return
+        done, total = state.get("progress") or (0, 0)
+        if state.get("live_feed") == "off":
+            self._results.set_waiting(i18n.tr(
+                "Running. Live previews are off, so results appear when "
+                "every run has finished."))
+            return
+        if self._bg_partial_shown is None:
+            workers = int(state.get("workers", 1) or 1)
+            self._results.set_waiting(
+                i18n.tr("Running. The first charts appear in a few seconds.")
+                if done else
+                i18n.tr("Starting {cores} cores. The first charts appear soon "
+                   "after the first runs finish.").format(cores=workers)
+                if workers > 1 else
+                i18n.tr("Running. The first charts appear when the first run "
+                   "finishes."))
+            return
+        if state.get("live_feed") != "early":
+            return
+        publisher = state.get("publisher")
+        due = max(self._bg_partial_throttle.next_at,
+                  publisher.next_at if publisher is not None else 0.0)
+        left = math.ceil(due - time.monotonic())
+        when = (i18n.tr("updating now") if pending or left <= 0 else
+                i18n.tr("next update in {seconds} s").format(
+                    seconds=str(left).rjust(2, "\u2007")))
+        eta = self._run_eta_short(done, total)
+        self._results.set_partial_when(f"{when} · {eta}" if eta else when)
 
     def _hold_redraw(self, pending: bool) -> bool:
         """A running batch's redraw waits for a chart still being built,

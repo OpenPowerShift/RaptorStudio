@@ -40,7 +40,10 @@ def no_throttle(monkeypatch):
 
 def _gate_at(monkeypatch, position):
     """Hold the worker at run `position`'s replay (0-based), after the runs
-    before it landed and were published."""
+    before it landed and were published. One core: a parallel batch's live
+    charts do not wait for this replay (`test_a_parallel_batch_...`)."""
+    from raptor.gui import cores
+    monkeypatch.setattr(cores, "chosen", lambda: 1)
     release = threading.Event()
     reached = threading.Event()
     original = BatchAttribution.add
@@ -129,6 +132,80 @@ def test_partial_charts_then_final(qapp, no_throttle, gate):
         assert win._bg_state["attribution"]["runs"] == RUNS
     finally:
         release.set()
+        _close(win, qapp)
+
+
+def test_a_parallel_batch_previews_runs_as_they_finish(qapp, no_throttle,
+                                                      monkeypatch):
+    """The charts of a parallel batch do not wait for its first chunk to be
+    merged: they draw each run its worker has finished, and say it is an
+    approximate preview."""
+    from raptor.core.engine import runner
+    from raptor.gui import cores
+    monkeypatch.setattr(cores, "chosen", lambda: 2)
+    # One chunk of every run, so nothing can be merged before the last one.
+    monkeypatch.setattr(runner, "_PARALLEL_CHUNKS", 1)
+    release, reached = threading.Event(), threading.Event()
+    original = partial_results.PartialPublisher.on_early
+    told = []
+
+    def on_early(self, summary):
+        original(self, summary)
+        told.append(summary)
+        if len(told) == 2:
+            reached.set()
+            release.wait(60)
+
+    monkeypatch.setattr(partial_results.PartialPublisher, "on_early", on_early)
+    win = _window(qapp)
+    page = win._results._charts_page
+    try:
+        win._results_dock.show()
+        win._start_background_run(RUNS)
+        _wait(qapp, lambda: reached.is_set() and page.partial == (2, RUNS),
+              what="a preview of 2 runs")
+        assert len(win._bg_state["report_data"]) == 0      # none merged yet
+        assert page.partial_text() == "Approximate preview: 2 of 6 runs so far"
+        assert "availability can read slightly high" in page.partial_label.toolTip()
+        # The status bar counts the same runs, with nothing merged yet.
+        shown = [s.row.availability for s in told]
+        _wait(qapp, lambda: win._summary_labels["Ao"].text()
+              == f"Ao {sum(shown) / 2:.9f}", what="the readouts of 2 runs")
+        page.select(TITLE)
+        qapp.processEvents()
+        assert _outcome_runs(page) == 2
+        release.set()
+        _finish(win, qapp)
+        assert page.partial is None and not page.partial_label.toolTip()
+        assert _outcome_runs(page) == RUNS
+        rows = win._bg_state["report_data"].compact_rows()
+        mean = sum(row.availability for row in rows) / RUNS
+        assert win._summary_labels["Ao"].text() == f"Ao {mean:.9f}"
+    finally:
+        release.set()
+        _close(win, qapp)
+
+
+def test_live_previews_can_be_switched_off(qapp, no_throttle, monkeypatch):
+    from raptor.gui import cores
+    from raptor.gui.ui import settings
+    monkeypatch.setattr(cores, "chosen", lambda: 2)
+    real = settings.get_bool
+    monkeypatch.setattr(settings, "get_bool", lambda key, default=False: (
+        False if key == "execution/live_previews" else real(key, default)))
+    win = _window(qapp)
+    page = win._results._charts_page
+    try:
+        win._start_background_run(RUNS)
+        while win._bg_poll.isActive():
+            assert page.partial is None
+            qapp.processEvents()
+            time.sleep(0.01)
+        qapp.processEvents()
+        assert win._bg_state.get("partial") is None
+        assert win._bg_state["attribution"]["runs"] == RUNS
+        assert _outcome_runs(page) in (RUNS, -1)
+    finally:
         _close(win, qapp)
 
 
@@ -237,8 +314,7 @@ def test_driver_charts_are_partial_mid_run_then_final(qapp, no_throttle, gate,
                                                      no_live_switch):
     """The partial snapshot carries the attribution of the runs so far: the
     driver charts are listed, drawn from those runs and marked partial, and
-    the final result replaces them. On the parallel path too: the runner
-    hands runs over in run order, so the gate still holds after run 2."""
+    the final result replaces them."""
     release, reached = gate
     win = _window(qapp)
     page = win._results._charts_page
@@ -361,7 +437,9 @@ def test_partial_year_windows_draw_before_the_batch_ends(qapp):
             ]},
             "capacity": {"generated": 10.0},
         }
-        periods = dock._partial_periods(attribution, "hours")
+        periods = dock._partial_periods(partial_results.PartialResults(
+            done=1, total=2, report_data=[], attribution=attribution,
+            units="hours"))
         assert periods is not None
         assert periods["periods_per_run"] == 2
         assert periods["capacity"]["by_index"]

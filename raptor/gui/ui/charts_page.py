@@ -175,6 +175,8 @@ class ChartsPage(QWidget):
         #: (runs merged, runs asked for) while a batch is still running:
         #: the charts are partial and only the one on screen is built
         self._partial: tuple[int, int] | None = None
+        #: ... and those runs came as they finished, not in run order
+        self._preview = False
         #: run_needs keys this batch is producing (event log, plots,
         #: analyses, importance); empty when not known
         self._run_options: dict[str, bool] = {}
@@ -1192,6 +1194,7 @@ class ChartsPage(QWidget):
                    tags_changed: bool = False,
                    run_options: dict[str, bool] | None = None,
                    partial: tuple[int, int] | None = None,
+                   preview: bool = False,
                    stats_start: float = 0.0) -> None:
         """Rebuild the list from whatever this result set has, money in
         `currency` (the model's; "$" when not given).
@@ -1201,6 +1204,9 @@ class ChartsPage(QWidget):
         says so too) and builds only the chart on screen, as this is called
         again and again as runs land. Results without it are final and clear
         the mark.
+
+        `preview` says those runs came in the order they finished, so the
+        charts are an approximate preview of the batch.
 
         `drivers` says where the downtime attribution stands: ``ready``
         (given here, or none possible yet), ``pending`` (it can be worked
@@ -1230,6 +1236,7 @@ class ChartsPage(QWidget):
         self._run_options = dict(run_options or {})
         self._partial_refresh = (partial is not None and self._partial is not None
                                  and run_id == before_run)
+        self._preview = bool(preview and partial)
         self._set_partial(partial)
         self._sankey_auto = True
         if self._follow_canvas:
@@ -1262,7 +1269,19 @@ class ChartsPage(QWidget):
     def _set_partial(self, partial: tuple[int, int] | None) -> None:
         self._partial = (int(partial[0]), int(partial[1])) if partial else None
         self.partial_label.setText(self.partial_text())
+        self.partial_label.setToolTip(i18n.tr(
+            "The charts show every run finished so far. Quicker runs, often "
+            "the ones with fewer failures, finish first, so availability can "
+            "read slightly high until the batch ends. The final results use "
+            "every run.") if self._preview and self._partial else "")
         self.partial_label.setVisible(self._partial is not None)
+
+    def set_partial_when(self, when: str) -> None:
+        """When the next partial results come, after the partial note (on the
+        page only: an exported chart does not carry it)."""
+        if self._partial is not None:
+            text = self.partial_text()
+            self.partial_label.setText(f"{text} · {when}" if when else text)
 
     @property
     def partial(self) -> tuple[int, int] | None:
@@ -1273,6 +1292,9 @@ class ChartsPage(QWidget):
         if self._partial is None:
             return ""
         done, total = self._partial
+        if self._preview:
+            return i18n.tr("Approximate preview: {done} of {total} runs so "
+                           "far").format(done=f"{done:,}", total=f"{total:,}")
         return i18n.tr("Partial: {done} of {total} runs, updating as runs "
                        "finish").format(done=f"{done:,}", total=f"{total:,}")
 
@@ -2223,7 +2245,8 @@ class ChartsPage(QWidget):
         """Build one recorded-plot chart without touching GUI caches."""
         i = self._inputs
         per_run = i.get("per_run") or []
-        ends = [row.get("ending_sim_time") for row in per_run]
+        ends = (per_run.ending_times() if hasattr(per_run, "ending_times")
+                else [row.get("ending_sim_time") for row in per_run])
         return timecharts.time_chart(
             key, ao_runs=self._ao_runs, cap_runs=self._cap_runs,
             run=max(1, run), units=i.get("units") or "",

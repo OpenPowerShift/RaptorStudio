@@ -188,10 +188,12 @@ def summarise(per_run: list[list[float]], *, threshold: float | None = None,
 
 def from_capacity(capacity_runs: Sequence[dict[str, Any]], generated: float,
                   outages: dict[str, Any], spec: PeriodSpec,
-                  threshold: float | None = None) -> dict[str, Any] | None:
+                  threshold: float | None = None,
+                  keep: list[list[float]] | None = None) -> dict[str, Any] | None:
     """Capacity-weighted availability period by period: one parsed capacity
     sink per run (`raptor.api.series.parse_capacity_runs`), cut on the same
-    run windows as the outage record.  None when the runs do not match."""
+    run windows as the outage record.  None when the runs do not match.
+    `keep` receives each run's values."""
     windows = outages.get("runs", [])
     if not capacity_runs or len(capacity_runs) != len(windows):
         return None
@@ -202,6 +204,8 @@ def from_capacity(capacity_runs: Sequence[dict[str, Any]], generated: float,
                                        float(run["end"]), spec)
         per_run.append(values)
         dropped += lost
+    if keep is not None:
+        keep.extend(per_run)
     return summarise(per_run, threshold=threshold, dropped=dropped, spec=spec)
 
 
@@ -220,9 +224,10 @@ def run_rows(availability: list[list[float]],
 
 
 def from_outages(outages: dict[str, Any], spec: PeriodSpec,
-                 threshold: float | None = None) -> dict[str, Any]:
+                 threshold: float | None = None,
+                 keep: list[list[float]] | None = None) -> dict[str, Any]:
     """Period statistics from a stored `outages` record
-    (`attribution.outage_record`): `{"runs": [{"start", "end", "red": [s, e, s, e...]}]}`."""
+    (`attribution.outage_record`): `{"runs": [{"start", "end", "red": [s, e, s, e...]}]}`. `keep` receives each run's values."""
     per_run, dropped = [], 0
     for run in outages.get("runs", []):
         flat = run.get("red", [])
@@ -230,6 +235,8 @@ def from_outages(outages: dict[str, Any], spec: PeriodSpec,
         values, lost = period_availability(red, float(run["start"]), float(run["end"]), spec)
         per_run.append(values)
         dropped += lost
+    if keep is not None:
+        keep.extend(per_run)
     return summarise(per_run, threshold=threshold, dropped=dropped, spec=spec)
 
 
@@ -243,29 +250,17 @@ def period_summary(outages: dict[str, Any], spec: PeriodSpec, *,
 
     ``capacity`` holds the capacity-weighted availability statistics when
     the sink matches the runs; `rows` adds one entry per (run, period)."""
-    summary = from_outages(outages, spec, threshold=threshold)
+    availability: list[list[float]] = []
+    weighted: list[list[float]] = []
+    summary = from_outages(outages, spec, threshold=threshold, keep=availability)
     sinks = capacity_runs if generated > 0 else None
     if sinks:
-        capacity = from_capacity(sinks, generated, outages, spec, threshold=threshold)
+        capacity = from_capacity(sinks, generated, outages, spec, threshold=threshold,
+                                 keep=weighted)
         if capacity is not None:
             summary["capacity"] = capacity
-        else:
-            sinks = None
     if rows:
-        windows = outages.get("runs", [])
-        availability = []
-        for run in windows:
-            flat = run.get("red", [])
-            red = list(zip(flat[0::2], flat[1::2], strict=False))
-            availability.append(period_availability(
-                red, float(run["start"]), float(run["end"]), spec)[0])
-        weighted = None
-        if sinks:
-            weighted = [period_capacity(list(zip(sink["t"], sink["flow"], strict=False)),
-                                        generated, float(w["start"]), float(w["end"]),
-                                        spec)[0]
-                        for sink, w in zip(sinks, windows, strict=True)]
-        summary["rows"] = run_rows(availability, weighted)
+        summary["rows"] = run_rows(availability, weighted or None)
     summary["units"] = units
     summary["sentence"] = sentence(summary, units)
     return summary
