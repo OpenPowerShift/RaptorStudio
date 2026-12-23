@@ -159,6 +159,26 @@ def test_finish_runs_off_the_gui_thread_with_the_same_results(window, qapp,
     assert "Completed 3 runs" in window._statusbar.currentMessage()
 
 
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_finish_tells_a_user_who_is_elsewhere_once(window, qapp, monkeypatch, fails):
+    from raptor.gui.ui import msgbox, run_beacon
+    sent: list[str] = []
+    monkeypatch.setattr(run_beacon, "WORTH_TELLING", 0.0)
+    monkeypatch.setattr(QApplication, "activeWindow", staticmethod(lambda: None))
+    monkeypatch.setattr(msgbox, "critical", lambda *_a, **_k: None)
+    monkeypatch.setattr(window._run_beacon._notifier, "send",
+                        lambda title, _body, **_k: sent.append(title))
+    window._on_step()
+    if fails:
+        def broken(*_a, **_k):
+            raise RuntimeError("no")
+        monkeypatch.setattr(window._step_session, "finish_all", broken)
+    window._on_step_finish()
+    assert window._wait_step_finalize(20.0)
+    assert len(sent) == 1
+    assert ("the run failed" if fails else f"{RUNS} runs finished") in sent[0]
+
+
 def test_progress_reaches_the_status_bar(window, qapp, monkeypatch):
     window._on_step()
     session = window._step_session

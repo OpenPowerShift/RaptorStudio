@@ -13,6 +13,7 @@
       "include": [
         "raptor/gui/ui/main_window.py",
         "raptor/gui/ui/run_beacon.py",
+        "raptor/gui/taskbar.py",
         "raptor/gui/ui/ribbon_builders.py",
         "raptor/gui/ui/zoom_chip.py",
         "raptor/gui/ui/context_help*.py",
