@@ -289,7 +289,10 @@ class StoryPage(QWidget):
                              + (f" ({html.escape(reason)})" if reason else ""))
         if len(story.hierarchies) > 4:
             parts.append(f"+{len(story.hierarchies) - 4} more")
-        return "<b>By hierarchy:</b> " + " · ".join(parts)
+        label = ("By hierarchy (lost capacity):"
+                 if story.hierarchies[0].measure == "lost capacity"
+                 else "By hierarchy:")
+        return f"<b>{label}</b> " + " · ".join(parts)
 
     @staticmethod
     def _drivers_text(story: Story) -> str:

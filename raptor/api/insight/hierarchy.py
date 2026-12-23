@@ -77,6 +77,28 @@ def top_rows(attribution: dict[str, Any] | None) -> list[dict[str, Any]]:
     return sorted(found, key=lambda row: (str(row.get("name") or "")))
 
 
+def lost_capacity(attribution: dict[str, Any] | None,
+                  row: dict[str, Any]) -> tuple[float, float, dict[str, float]]:
+    """One hierarchy's lost flow: (mean lost flow × time a run, its share of
+    the system's lost flow, cause fractions).  Zero when the run has no
+    capacity analysis.  The capacity Sankey sums its members the same way."""
+    capacity = (attribution or {}).get("capacity") or {}
+    total = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
+    by_key = {(str(item.get("kind")), int(item.get("id") or 0)): item
+              for item in capacity.get("elements") or []}
+    lost = 0.0
+    causes: dict[str, float] = {}
+    for key in member_keys(row):
+        item = by_key.get(key)
+        if item is None:
+            continue
+        amount = float((item.get("lost_energy") or {}).get("mean") or 0.0)
+        lost += amount
+        for cause, fraction in (item.get("causes") or {}).items():
+            causes[cause] = causes.get(cause, 0.0) + amount * float(fraction)
+    return lost, (lost / total if total > 0 else 0.0), causes
+
+
 def _resolve_tag(attribution: dict[str, Any] | None,
                  ref: int | str) -> dict[str, Any] | None:
     """A tag row when *ref* names one: a negative id, `Tag: pumps` or
