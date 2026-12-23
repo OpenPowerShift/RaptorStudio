@@ -1018,6 +1018,14 @@
       <translation>Den aktuellen Lauf stoppen. Während Debuggen ▸ Fortsetzen: die Schrittsitzung nach dem aktuellen Ereignis anhalten</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>Sofort beenden</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>Den Stapel sofort beenden und seine Läufe verwerfen. „Stopp“ behält die bereits fertigen Läufe, wartet aber auf die noch laufenden und deren Ergebnisse</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>Zum nächsten Lauf</translation>
     </message>
@@ -2109,16 +2117,24 @@
       <translation>Wird angehalten — der aktuelle Lauf wird beendet…</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — wait for its results</source>
-      <translation>Der schrittweise Lauf wird abgeschlossen — warten Sie auf die Ergebnisse</translation>
-    </message>
-    <message>
       <source>Pause</source>
       <translation>Pause</translation>
     </message>
     <message>
+      <source>Batch ended — its runs were not kept</source>
+      <translation>Stapel beendet — seine Läufe wurden nicht behalten</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — wait for its results</source>
+      <translation>Der schrittweise Lauf wird abgeschlossen — warten Sie auf die Ergebnisse</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>Fortsetzen</translation>
+    </message>
+    <message>
+      <source>updating now</source>
+      <translation>wird aktualisiert</translation>
     </message>
     <message>
       <source>Stop requested — pausing Continue after the current event…</source>
@@ -2151,6 +2167,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>WARNUNG: Der Lauf wurde an der Sicherheitsgrenze t=10,000,000 angehalten — die Abbruchbedingung wurde nie erfüllt</translation>
+    </message>
+    <message>
+      <source>Running. Live previews are off, so results appear when every run has finished.</source>
+      <translation>Läuft. Live-Vorschauen sind ausgeschaltet, daher erscheinen Ergebnisse erst, wenn alle Läufe fertig sind.</translation>
     </message>
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
@@ -2189,12 +2209,28 @@
       <translation>Angehalten, bevor ein Lauf abgeschlossen war — keine Ergebnisse</translation>
     </message>
     <message>
+      <source>Running. The first charts appear in a few seconds.</source>
+      <translation>Läuft. Die ersten Diagramme erscheinen in wenigen Sekunden.</translation>
+    </message>
+    <message>
+      <source>next update in {seconds} s</source>
+      <translation>nächste Aktualisierung in {seconds} s</translation>
+    </message>
+    <message>
       <source>{now} of {pool} cores</source>
       <translation>{now} von {pool} Kernen</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
       <translation>Angehalten — Teilprotokoll der Ereignisse des unterbrochenen Laufs behalten</translation>
+    </message>
+    <message>
+      <source>Running. The first charts appear when the first run finishes.</source>
+      <translation>Läuft. Die ersten Diagramme erscheinen, sobald der erste Lauf fertig ist.</translation>
+    </message>
+    <message>
+      <source>Starting {cores} cores. The first charts appear soon after the first runs finish.</source>
+      <translation>{cores} Kerne werden gestartet. Die ersten Diagramme erscheinen kurz nach dem Ende der ersten Läufe.</translation>
     </message>
     <message>
       <source>File</source>
@@ -4121,6 +4157,10 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
       <translation>„Nur Mission“ gilt für das ganze System: Stellen Sie den Bereich auf „System“, um es zu verwenden.</translation>
     </message>
     <message>
+      <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>Gezeigt werden alle bisher fertigen Läufe. Schnellere Läufe, oft die mit weniger Ausfällen, enden zuerst; deshalb kann die Verfügbarkeit bis zum Ende des Stapels etwas zu hoch erscheinen. Die Endergebnisse verwenden alle Läufe.</translation>
+    </message>
+    <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
       <translation>Zwischenstand: {done} von {total} Läufen, wird mit jedem fertigen Lauf aktualisiert</translation>
     </message>
@@ -4135,6 +4175,10 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>No chart matches the search.</source>
       <translation>Kein Diagramm entspricht der Suche.</translation>
+    </message>
+    <message>
+      <source>Approximate preview: {done} of {total} runs so far</source>
+      <translation>Ungefähre Vorschau: bisher {done} von {total} Läufen</translation>
     </message>
     <message>
       <source>Updating</source>
@@ -5047,6 +5091,18 @@ Ein Protokollpunkt zeigt Protokolliert/Treffer.</translation>
     <message>
       <source>Whether a run animates when you press Run: one core, every event shown. Off means full speed on the cores above; the speed dial only applies while animating.</source>
       <translation>Ob ein Lauf nach „Ausführen“ animiert wird: ein Kern, jedes Ereignis sichtbar. Aus bedeutet volle Geschwindigkeit auf den oben gewählten Kernen; der Geschwindigkeitsregler wirkt nur beim Animieren.</translation>
+    </message>
+    <message>
+      <source>Update the charts while a batch runs</source>
+      <translation>Diagramme während eines Stapels aktualisieren</translation>
+    </message>
+    <message>
+      <source>Live previews:</source>
+      <translation>Live-Vorschauen:</translation>
+    </message>
+    <message>
+      <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
+      <translation>Ein: Die Diagramme zeigen die bisher fertigen Läufe, höchstens alle 10 Sekunden und seltener, wenn das Zeichnen langsam ist. Aus: Sie warten auf die Endergebnisse, sodass einem langsamen Computer mehr Zeit für die Läufe bleibt. Die Endergebnisse sind in beiden Fällen gleich.</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -8735,6 +8791,10 @@ Fortfahren?</translation>
       <translation>Relative Breite</translation>
     </message>
     <message>
+      <source>Preliminary</source>
+      <translation>Vorläufig</translation>
+    </message>
+    <message>
       <source>Include</source>
       <translation>Einbeziehen</translation>
     </message>
@@ -9015,8 +9075,8 @@ Fortfahren?</translation>
       <translation>Verursacher</translation>
     </message>
     <message>
-      <source>Final Results</source>
-      <translation>Endergebnisse</translation>
+      <source>Tables</source>
+      <translation>Tabellen</translation>
     </message>
     <message>
       <source>Charts</source>
@@ -17727,6 +17787,14 @@ Dieses Modell: %1 Blöcke · %2 Knoten · %3 Ereignisse · %4 Hierarchien · Zei
       <translation>Den aktuellen Lauf stoppen. Während Debuggen ▸ Fortsetzen: die Schrittsitzung nach dem aktuellen Ereignis anhalten</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>Sofort beenden</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>Den Stapel sofort beenden und seine Läufe verwerfen. „Stopp“ behält die bereits fertigen Läufe, wartet aber auf die noch laufenden und deren Ergebnisse</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>Zum nächsten Lauf</translation>
     </message>
@@ -18731,6 +18799,10 @@ Leerzeichen = UND, | oder , = ODER.   Beispiel:  &gt;5 &lt;10 | blank</translati
     <message>
       <source>Stop requested — finishing the current run…</source>
       <translation>Stopp angefordert — der aktuelle Lauf wird abgeschlossen…</translation>
+    </message>
+    <message>
+      <source>ended by the user</source>
+      <translation>vom Benutzer beendet</translation>
     </message>
     <message>
       <source>Sweep</source>
@@ -21697,6 +21769,10 @@ Die Änderung wurde zurückgenommen, damit die angezeigten Parameter die dieses 
     <message>
       <source>End of Run</source>
       <translation>Laufende</translation>
+    </message>
+    <message>
+      <source>Final Results</source>
+      <translation>Endergebnisse</translation>
     </message>
     <message>
       <source>One file per dataset, from this run's own results.</source>
@@ -26203,8 +26279,8 @@ Importanzmaße sind eingeschaltet: %1, %2 zusätzliche(r) Stapel, %3 insgesamt. 
       <translation>Importanzmaße angehalten — Variante %1 von %2</translation>
     </message>
     <message>
-      <source>Importance measures complete — Results ▸ Final Results ▸ Importance (%1 batches)</source>
-      <translation>Importanzmaße abgeschlossen — Ergebnisse ▸ Endergebnisse ▸ Importanz (%1 Stapel)</translation>
+      <source>Importance measures complete — Results ▸ Tables ▸ Importance (%1 batches)</source>
+      <translation>Importanzmaße abgeschlossen — Ergebnisse ▸ Tabellen ▸ Importanz (%1 Stapel)</translation>
     </message>
     <message>
       <source>Importance measures running — variant 0 of %1</source>

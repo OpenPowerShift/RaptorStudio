@@ -166,7 +166,7 @@ Now compare the two methods.
 
 . Close the solver window.
 . Press kbd:[F5].
-. In the *Results* panel, select the *Final Results* tab. Read the *Mean*
+. In the *Results* panel, select the *Tables* tab. Read the *Mean*
   and the *SEM* of *Reliability*.
 
 On several cores, 1,000 trials give about 0.868, with an SEM of 0.0107.

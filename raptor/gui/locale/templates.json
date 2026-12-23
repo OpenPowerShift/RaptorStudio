@@ -895,7 +895,7 @@
 "Importance colouring on (%1, on %2) — most influential block: %3 (%4). Red means 'fix this first', not 'this is failing'.": [
 202
 ],
-"Importance measures complete — Results ▸ Final Results ▸ Importance (%1 batches)": [],
+"Importance measures complete — Results ▸ Tables ▸ Importance (%1 batches)": [],
 "Importance measures failed: %1": [],
 "Importance measures paused — variant %1 of %2": [],
 "Importance measures running — variant 0 of %1": [],

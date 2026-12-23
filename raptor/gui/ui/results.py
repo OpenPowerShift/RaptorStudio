@@ -228,7 +228,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._drivers_page.enable_requested.connect(self.enable_requested)
         self._tabs.addTab(self._drivers_page, "Drivers")
         self._tabs.currentChanged.connect(self._on_tab_shown_for_drivers)
-        self._tabs.addTab(self._details_holder, "Final Results")
+        # The figures as tables, beside the same figures as Charts. The text
+        # of Raptor 7's Final Results report is under Report Text.
+        self._tabs.addTab(self._details_holder, "Tables")
         self._charts_page.locate_requested.connect(
             lambda kind, name: self.element_clicked.emit(
                 "block" if kind == "element" else kind, name))
@@ -588,6 +590,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         hv = QVBoxLayout(holder)
         hv.setContentsMargins(0, 0, 0, 0)
         hv.setSpacing(SPACING["xs"])
+        from raptor.gui.ui.preview_note import PreviewNote
+        self._tables_note = PreviewNote()
+        note_row = QHBoxLayout()
+        note_row.setContentsMargins(SPACING["md"], SPACING["xs"], SPACING["md"], 0)
+        note_row.addWidget(self._tables_note)
+        hv.addLayout(note_row)
         hv.addLayout(bar)
         hv.addWidget(self._details_tabs, 1)
         self._details_holder = holder
@@ -598,6 +606,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if 0 <= idx < self._details_tabs.count():
             title = self._details_tabs.tabText(idx)
             self._last_details_tab = title
+            if self._live_tables is not None and title != self._details_built:
+                # Later: the tabs cannot be rebuilt inside their own signal.
+                self._live_tables_due = self._live_tables
+                QTimer.singleShot(0, self._show_live_tables)
             # Summary/Logistics are system-wide; showing the hierarchy
             # selector above them implied they were filtered.
             self._update_hier_filter_visibility()
@@ -920,8 +932,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 # display half.
                 label0 = _cell_parts(row_vals[0])[0]
                 base = label0.split("(")[0].split("_")[0].strip()
-                item.setToolTip(GLOSSARY.get(label0, "")
-                                or GLOSSARY.get(base, ""))
+                tip = GLOSSARY.get(label0, "") or GLOSSARY.get(base, "")
+                if tip:         # setting even an empty one re-measures the table
+                    item.setToolTip(tip)
                 runs_m = re.search(r"(\d+)[ -]runs", label0)
                 if runs_m:
                     n = runs_m.group(1)
@@ -981,7 +994,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     def set_status_hint_fn(self, fn):
         self._status_hint_f = fn
 
-    def _populate_details(self, lines: list[str]):
+    def _populate_details(self, lines: list[str], only: str | None = None):
+        """Rebuild every sub-tab from the report `lines` and the run rows.
+        `only` fills in just that one (the first when there is none so
+        named) and leaves the others empty: a running batch's tables are
+        rebuilt at each update, and nobody sees the rest."""
         try:
             self._details_tabs.currentChanged.disconnect(
                 self._remember_details_tab)
@@ -1044,6 +1061,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         #: tables, which the dedicated page does not show, are added to it.
         _DEDICATED_TABS = {"CAPACITY", "COST", "WEAK_LINK_ANALYSIS"}
         _COST_EXTRA = ("Operating", "Sparing", "Cost_Summary")
+        titles = [section_of(title) for title, _c, _r in sections
+                  if title.split(" - ", 1)[0] not in _DEDICATED_TABS]
+        titles += ["Capacity", "Cost", "Weak Link"]
+        if only is not None and only not in titles:
+            only = titles[0]
+        self._details_built = only
         pages: dict[str, QVBoxLayout] = {}
         order: list[tuple[str, QWidget]] = []
         self._cost_extra = []
@@ -1053,8 +1076,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 if head == "COST" and title.split(" - ")[-1] in _COST_EXTRA:
                     self._cost_extra.append((title, columns, rows))
                 continue
-            table = self._section_widget(title, columns, rows)
             group = section_of(title)
+            if only is not None and group != only:
+                if group not in [g for g, _p in order]:
+                    order.append((group, QWidget()))
+                continue
+            table = self._section_widget(title, columns, rows)
             if group not in pages:
                 page = QWidget()
                 v = QVBoxLayout(page)
@@ -1085,7 +1112,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 note.setWordWrap(True)
                 extended.addWidget(note)
         for group, page in order:
-            pages[group].addStretch(1)
+            if group in pages:
+                pages[group].addStretch(1)
             # The table shows all its rows; this scroll area handles
             # overflow when the dock is short.
             self._details_tabs.addTab(self._scroll_wrap(page), group)
@@ -1093,11 +1121,14 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # The dedicated Capacity tab, built from the engine's structured
         # per-run capacity snapshots. The Final_Results text only puts
         # three headline rows into Summary, so this surfaces the rest.
-        cap_page = self._build_capacity_page()
+        def page_of(title: str, build) -> QWidget:
+            return build() if only in (None, title) else QWidget()
+
+        cap_page = page_of("Capacity", self._build_capacity_page)
         self._details_tabs.addTab(self._scroll_wrap(cap_page), "Capacity")
-        cost_page = self._build_cost_page()
+        cost_page = page_of("Cost", self._build_cost_page)
         self._details_tabs.addTab(self._scroll_wrap(cost_page), "Cost")
-        weak_page = self._build_weak_page()
+        weak_page = page_of("Weak Link", self._build_weak_page)
         self._details_tabs.addTab(self._scroll_wrap(weak_page), "Weak Link")
         if getattr(self, "_importance", None):
             imp_page = self._build_importance_page()
@@ -1849,6 +1880,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     DRIVERS_EAGER_LINES = 200_000
 
     def _on_tab_shown_for_drivers(self, index: int) -> None:
+        self._show_live_tables()
         if self._drivers_stale and self._tabs.widget(index) is self._drivers_page:
             self._refresh_drivers()
 
@@ -1974,7 +2006,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # the run-to-run state ribbon draws from the outage timeline
         self._outages = outages
         self._drivers_page.set_attribution(attribution)
-        self._period_summary = self._yearly(outages)
+        prepared = getattr(self, "_prepared", None)
+        # Without them in `prepared`, the batch had no attribution yet.
+        self._period_summary = (
+            prepared.periods if prepared is not None and prepared.periods
+            else self._yearly(outages))
         self._drivers_page.set_periods(self._period_summary)
         self._refresh_story()
         self._refresh_charts()
@@ -2079,6 +2115,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         otherwise replacing the model calls this without it."""
         self._requested_runs = None
         self._manifest = None
+        self._live_tables_due = self._live_tables = None
         self._rbd = None
         self._period_summary = None
         self._archive_source = ""
@@ -2142,6 +2179,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 self._charts_page.set_baseline(None)
             self._charts_page.set_inputs()
             self._charts_page.set_note("")
+            self._sync_preview_notes()
         self._tabs.hide()
         self._placeholder.show()
         self._refresh_scope_banner()
@@ -2157,7 +2195,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                     rbd=None,
                     progress=None,
                     attribution: dict | None = None,
-                    run_at=None):
+                    run_at=None, prepared=None):
         # The Charts page hears of this result set several times below (the
         # attribution, the overview, the recorded plots): its chart list is
         # rebuilt once, at the end, not once per setter.
@@ -2170,7 +2208,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 report_data=report_data, units=units, notes=notes,
                 ao_lines=ao_lines, cap_lines=cap_lines, cost_lines=cost_lines,
                 manifest=manifest, importance=importance, rbd=rbd,
-                progress=progress, attribution=attribution, run_at=run_at)
+                progress=progress, attribution=attribution, run_at=run_at,
+                prepared=prepared)
+        self._sync_preview_notes()
 
     def _set_results(self, event_logs, end_of_run_lines, final_results_lines,
                      report_data=None, units: str | None = None, notes=None,
@@ -2182,7 +2222,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                      rbd=None,
                      progress=None,
                      attribution: dict | None = None,
-                     run_at=None):
+                     run_at=None, prepared=None):
         # The run manifest travels WITH the results, so a result set can
         # say what it is without trusting a model file that may since
         # have been edited. It also means changing a run setting (trial
@@ -2190,6 +2230,9 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # invalidate results already on screen -- the model hash in the
         # manifest covers engineering content only.
         self._archive_source = ""
+        self._live_tables_due = self._live_tables = None
+        #: the recorded plots, when the batch's own thread has read them
+        self._prepared = prepared
         self._manifest = dict(manifest) if manifest else None
         # The batch is no longer "running": the Drivers page may show its
         # real result (or the genuine "turn the log on" prompt) again.
@@ -2294,7 +2337,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._apply_level_filter()
         self._restore_details_view(previous_tab, previous_scroll)
         stage("graphs", 4, 6)
-        self._update_graphs()
+        self._update_graphs(prepared)
         stage("raw report", 5, 6)
         self._populate_raw(end_of_run_lines, final_results_lines)
         self._restore_raw_view(previous_raw_tab, previous_raw_scroll)
@@ -2575,7 +2618,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 # record: the runs finished so far can draw them, as the
                 # final set does (the capacity series is the live one,
                 # parsed by `_update_graphs` before this call).
-                periods = self._partial_periods(attribution, partial.units)
+                periods = self._partial_periods(partial)
                 rbd = partial.rbd
                 units = partial.units
                 manifest: dict = {}
@@ -2644,6 +2687,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 tags_changed=tags_changed,
                 run_options=run_options,
                 partial=(partial.done, partial.total) if partial is not None else None,
+                preview=bool(getattr(partial, "preview", False)),
                 stats_start=run_stats_start(manifest))
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
@@ -2657,7 +2701,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             page.highlight(kind, element_id)
 
     def _explain_table_cell(self, table: QTableWidget, column: int) -> None:
-        """Double-clicking a Final Results row label opens its definition."""
+        """Double-clicking a Tables row label opens its definition."""
         if column != 0:
             return
         item = table.item(table.currentRow(), 0)
@@ -3238,6 +3282,71 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 self._run_options is not None,
                 bool((self._run_options or {}).get("attribution")))
 
+    def set_partial_when(self, when: str) -> None:
+        page = getattr(self, "_charts_page", None)
+        if page is not None:
+            page.set_partial_when(when)
+            self._sync_preview_notes()
+
+    def _sync_preview_notes(self) -> None:
+        """Drivers and Tables carry the Charts page's note on a running
+        batch, word for word; no batch, no note."""
+        text, tip = self._charts_page.partial_line()
+        self._drivers_page.preview_note.show_text(
+            text if self._drivers_page.attribution() is not None else "", tip)
+        self._tables_note.show_text(
+            text if self._details_tabs.count() else "", tip)
+
+    #: The running batch's snapshot whose tables are still to be built.
+    _live_tables_due: Any = None
+    #: ... and the one they were last built from, None without a batch.
+    _live_tables: Any = None
+    #: The only sub-tab that has been filled in; None: every one.
+    _details_built: str | None = None
+
+    def _show_live_tables(self) -> None:
+        """Fill the tables from the runs finished so far. Built only while
+        the tab is open (or when it is next opened): nobody sees the rest."""
+        snap = self._live_tables_due
+        if snap is None or self._tabs.currentWidget() is not self._details_holder:
+            return
+        self._live_tables_due = None
+        self._live_tables = snap
+        index = self._details_tabs.currentIndex()
+        title = (self._details_tabs.tabText(index) if index >= 0
+                 else getattr(self, "_last_details_tab", None))
+        page = self._details_tabs.widget(index) if index >= 0 else None
+        scroll = (page.verticalScrollBar().value()
+                  if isinstance(page, QScrollArea) else 0)
+        # The builders read the dock's own result set, and until the batch
+        # ends there is none: every other reader must go on finding it empty.
+        held = (self._report_data, self._final_lines, self._notes,
+                self._units, getattr(self, "_importance", None))
+        self._details_holder.setUpdatesEnabled(False)
+        try:
+            self._report_data = snap.report_data
+            self._final_lines = list(snap.final_lines)
+            self._notes = list(snap.notes)
+            self._units = (snap.units or "").strip()
+            self._importance = None         # the run before's, if any
+            self._populate_details(self._final_lines, only=title or "")
+            self._apply_level_filter()
+        except Exception:  # noqa: BLE001 - a live view must not end the batch
+            import logging
+            logging.getLogger(__name__).exception("live tables failed")
+        finally:
+            (self._report_data, self._final_lines, self._notes,
+             self._units, self._importance) = held
+            self._details_holder.setUpdatesEnabled(True)
+        self._restore_details_view(title, scroll)
+        i18n.translate_widgets(self._details_holder)
+        self._sync_preview_notes()
+
+    def set_waiting(self, text: str) -> None:
+        """What a running batch with nothing to show yet is waiting for."""
+        if self._run_options is not None and self._placeholder.text() != text:
+            self._placeholder.setText(text)
+
     def _show_placeholder_text(self) -> None:
         """What the empty pane says: a batch in flight is not "no results,
         click Run", it is results on their way (#662)."""
@@ -3248,33 +3357,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._placeholder.setText("No results yet — click Run (F5).")
         i18n.translate_widgets(self._placeholder)
 
-    def _partial_periods(self, attribution, units) -> dict | None:
-        """Year-by-year windows from the runs finished so far.
+    def _partial_periods(self, snap) -> dict | None:
+        """Year-by-year windows from the runs finished so far (`snap`).
 
-        The outage record in a partial attribution is the same one the
-        final result carries, and the capacity series has already been
-        parsed from the live sink, so the year charts can draw the batch
-        while it runs instead of waiting for every run.
-        """
-        if not attribution or not str(units or "").lower().startswith("hour"):
-            return None
-        outages = attribution.get("outages")
-        if not outages:
-            return None
-        try:
-            from raptor.api.insight.periods import (
-                HOURS_PER_YEAR, PeriodSpec, period_summary,
-            )
-            generated = float(
-                (attribution.get("capacity") or {}).get("generated") or 0.0)
-            sinks = (getattr(self._charts_page, "_cap_runs", None)
-                     if generated > 0 else None)
-            return period_summary(
-                outages, PeriodSpec(HOURS_PER_YEAR),
-                capacity_runs=sinks, generated=generated, rows=True,
-                units=str(units))
-        except Exception:  # noqa: BLE001 - a live view must not fail the batch
-            return None
+        A parallel batch's preview brings its own, worked out on the
+        engine's thread. Otherwise the capacity series is the one the page
+        has already parsed from the live sink."""
+        if snap.has_series:
+            return snap.periods
+        from raptor.gui.ui.partial_results import year_windows
+        return year_windows(snap.attribution, snap.units,
+                            getattr(self._charts_page, "_cap_runs", None))
 
     @property
     def building_charts(self) -> bool:
@@ -3289,20 +3382,28 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         Ao, capacity and cost rows so far: one chart-list rebuild for all
         of it, and the Drivers page from the same attribution.
 
-        Only the Charts and Drivers pages change: the Details tables, the
-        raw report, the Event Log and Importance wait for the final
-        results, which replace these (and clear the "Partial" mark) when
-        the batch ends."""
+        The tables follow when the snapshot brings a report. The raw
+        report, the Event Log and Importance wait for the final results,
+        which replace all of these (and clear the "Partial" mark) when the
+        batch ends."""
         page = getattr(self, "_charts_page", None)
         if page is None:
             return
         drawn = snap is not None and bool(snap.report_data)
         with page.deferred_rebuild():
-            cap = self._take_live_lines("_cap_lines", cap_lines)
-            ao = self._take_live_lines("_ao_lines", ao_lines)
-            cost = self._take_live_lines("_cost_lines", cost_lines)
-            if cap or ao or cost:
-                self._update_graphs()
+            if getattr(snap, "has_series", False):
+                # Every run so far, already thinned by its worker: the
+                # recorded rows themselves are not read until the end.
+                cap, ao = bool(snap.cap_runs), bool(snap.ao_runs)
+                cost = bool(snap.cost_runs)
+                page.set_series(snap.ao_runs, snap.cap_runs)
+                page.set_cost_series(snap.cost_runs)
+            else:
+                cap = self._take_live_lines("_cap_lines", cap_lines)
+                ao = self._take_live_lines("_ao_lines", ao_lines)
+                cost = self._take_live_lines("_cost_lines", cost_lines)
+                if cap or ao or cost:
+                    self._update_graphs()
             if drawn:
                 self._refresh_charts(partial=snap)
         if snap is not None and snap.attribution is not None:
@@ -3310,10 +3411,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # while it runs rather than its "enable the event log" state.
             self._drivers_page.set_attribution(snap.attribution)
             self._drivers_page.set_periods(
-                self._partial_periods(snap.attribution, snap.units))
+                self._charts_page._inputs.get("periods") if drawn
+                else self._partial_periods(snap))
         if drawn or cap or ao or cost:
             self._placeholder.hide()
             self._tabs.show()
+        if drawn and getattr(snap, "final_lines", None):
+            self._live_tables_due = snap
+            self._show_live_tables()
+        self._sync_preview_notes()
         self._live_autoswitch(cap=cap, ao=ao)
         if drawn and not getattr(self, "_live_partial_autoswitch", False):
             # The first partial result of a batch brings the Charts page
@@ -3354,6 +3460,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         page = getattr(self, "_charts_page", None)
         if page is not None:
             page.end_partial()
+            self._sync_preview_notes()
+        self._live_tables_due = self._live_tables = None
         self.set_running(None)
 
     def update_live_ao(self, ao_lines) -> None:

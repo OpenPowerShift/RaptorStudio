@@ -40,6 +40,9 @@ def _window(qapp):
     settings.set_value("startup/show_start_page", False)
     win = MainWindow()
     win._load_into_app(load_rbd(FIXTURE), None)
+    # Remembered between windows: a test that left Animate on would hold
+    # every batch here to one core.
+    win._live_sim_action.setChecked(False)
     win.show()
     return win
 

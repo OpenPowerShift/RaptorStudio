@@ -1018,6 +1018,14 @@
       <translation>Detener la ejecución actual. Durante Depurar ▸ Continuar, pausar la sesión paso a paso tras el evento actual</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>Terminar ahora</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>Termina el lote de inmediato y descarta sus ejecuciones. Detener conserva las ejecuciones ya terminadas, pero espera a las que están en curso y a sus resultados</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>Saltar a la siguiente ejecución</translation>
     </message>
@@ -2109,16 +2117,24 @@
       <translation>Deteniendo: finalizando la ejecución actual…</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — wait for its results</source>
-      <translation>Finalizando la ejecución paso a paso; espere sus resultados</translation>
-    </message>
-    <message>
       <source>Pause</source>
       <translation>Pausar</translation>
     </message>
     <message>
+      <source>Batch ended — its runs were not kept</source>
+      <translation>Lote terminado — sus ejecuciones no se conservaron</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — wait for its results</source>
+      <translation>Finalizando la ejecución paso a paso; espere sus resultados</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>Reanudar</translation>
+    </message>
+    <message>
+      <source>updating now</source>
+      <translation>actualizando ahora</translation>
     </message>
     <message>
       <source>Stop requested — pausing Continue after the current event…</source>
@@ -2151,6 +2167,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>ADVERTENCIA: la ejecución se detuvo en el límite de seguridad t=10,000,000; la condición de terminación nunca se cumplió</translation>
+    </message>
+    <message>
+      <source>Running. Live previews are off, so results appear when every run has finished.</source>
+      <translation>En ejecución. Las vistas previas en vivo están desactivadas, así que los resultados aparecerán cuando terminen todas las ejecuciones.</translation>
     </message>
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
@@ -2189,12 +2209,28 @@
       <translation>Detenido antes de completar ninguna ejecución; no hay resultados</translation>
     </message>
     <message>
+      <source>Running. The first charts appear in a few seconds.</source>
+      <translation>En ejecución. Los primeros gráficos aparecerán en unos segundos.</translation>
+    </message>
+    <message>
+      <source>next update in {seconds} s</source>
+      <translation>próxima actualización en {seconds} s</translation>
+    </message>
+    <message>
       <source>{now} of {pool} cores</source>
       <translation>{now} de {pool} núcleos</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
       <translation>Detenido; se conserva el registro de eventos parcial de la ejecución interrumpida</translation>
+    </message>
+    <message>
+      <source>Running. The first charts appear when the first run finishes.</source>
+      <translation>En ejecución. Los primeros gráficos aparecerán cuando termine la primera ejecución.</translation>
+    </message>
+    <message>
+      <source>Starting {cores} cores. The first charts appear soon after the first runs finish.</source>
+      <translation>Iniciando {cores} núcleos. Los primeros gráficos aparecerán poco después de que terminen las primeras ejecuciones.</translation>
     </message>
     <message>
       <source>File</source>
@@ -4121,6 +4157,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
       <translation>Solo misión abarca todo el sistema: ponga Ámbito en Sistema para usarla.</translation>
     </message>
     <message>
+      <source>This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>Se muestran todas las ejecuciones terminadas hasta ahora. Las más rápidas, a menudo las que tienen menos fallos, terminan primero, por lo que la disponibilidad puede parecer algo alta hasta que acabe el lote. Los resultados finales usan todas las ejecuciones.</translation>
+    </message>
+    <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
       <translation>Parcial: {done} de {total} ejecuciones; se actualiza a medida que terminan</translation>
     </message>
@@ -4135,6 +4175,10 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>No chart matches the search.</source>
       <translation>Ningún gráfico coincide con la búsqueda.</translation>
+    </message>
+    <message>
+      <source>Approximate preview: {done} of {total} runs so far</source>
+      <translation>Vista previa aproximada: {done} de {total} ejecuciones hasta ahora</translation>
     </message>
     <message>
       <source>Updating</source>
@@ -5047,6 +5091,18 @@ Un punto de registro muestra Registrado/Coincidió.</translation>
     <message>
       <source>Whether a run animates when you press Run: one core, every event shown. Off means full speed on the cores above; the speed dial only applies while animating.</source>
       <translation>Si una ejecución se anima al pulsar Ejecutar: un núcleo, con cada evento a la vista. Desactivado significa toda velocidad en los núcleos indicados arriba; el control de velocidad solo se aplica al animar.</translation>
+    </message>
+    <message>
+      <source>Update the charts while a batch runs</source>
+      <translation>Actualizar los gráficos mientras se ejecuta un lote</translation>
+    </message>
+    <message>
+      <source>Live previews:</source>
+      <translation>Vistas previas en vivo:</translation>
+    </message>
+    <message>
+      <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
+      <translation>Activado: los gráficos muestran las ejecuciones terminadas hasta ahora, como máximo cada 10 segundos y con menor frecuencia si dibujarlos es lento. Desactivado: esperan a los resultados finales, lo que deja a un equipo lento más tiempo para las ejecuciones. Los resultados finales son los mismos en ambos casos.</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -8735,6 +8791,10 @@ Continue?</source>
       <translation>Ancho relativo</translation>
     </message>
     <message>
+      <source>Preliminary</source>
+      <translation>Preliminar</translation>
+    </message>
+    <message>
       <source>Include</source>
       <translation>Incluir</translation>
     </message>
@@ -9015,8 +9075,8 @@ Continue?</source>
       <translation>Causas</translation>
     </message>
     <message>
-      <source>Final Results</source>
-      <translation>Resultados finales</translation>
+      <source>Tables</source>
+      <translation>Tablas</translation>
     </message>
     <message>
       <source>Charts</source>
@@ -17727,6 +17787,14 @@ Este modelo: %1 bloques · %2 nodos · %3 eventos · %4 jerarquías · tiempo en
       <translation>Detener la ejecución actual. Durante Depurar ▸ Continuar, pausar la sesión paso a paso tras el evento actual</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>Terminar ahora</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>Termina el lote de inmediato y descarta sus ejecuciones. Detener conserva las ejecuciones ya terminadas, pero espera a las que están en curso y a sus resultados</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>Saltar a la siguiente ejecución</translation>
     </message>
@@ -18731,6 +18799,10 @@ Espacio = Y, | o , = O.   Ejemplo:  &gt;5 &lt;10 | blank</translation>
     <message>
       <source>Stop requested — finishing the current run…</source>
       <translation>Detención solicitada; terminando la ejecución actual…</translation>
+    </message>
+    <message>
+      <source>ended by the user</source>
+      <translation>terminado por el usuario</translation>
     </message>
     <message>
       <source>Sweep</source>
@@ -21697,6 +21769,10 @@ La edición se revirtió, para que los parámetros en pantalla sigan siendo los 
     <message>
       <source>End of Run</source>
       <translation>Fin de ejecución</translation>
+    </message>
+    <message>
+      <source>Final Results</source>
+      <translation>Resultados finales</translation>
     </message>
     <message>
       <source>One file per dataset, from this run's own results.</source>
@@ -26203,8 +26279,8 @@ Las medidas de importancia están activadas: %1, %2 lote(s) adicional(es), %3 en
       <translation>Medidas de importancia en pausa — variante %1 de %2</translation>
     </message>
     <message>
-      <source>Importance measures complete — Results ▸ Final Results ▸ Importance (%1 batches)</source>
-      <translation>Medidas de importancia completadas — Resultados ▸ Resultados finales ▸ Importancia (%1 lotes)</translation>
+      <source>Importance measures complete — Results ▸ Tables ▸ Importance (%1 batches)</source>
+      <translation>Medidas de importancia completadas — Resultados ▸ Tablas ▸ Importancia (%1 lotes)</translation>
     </message>
     <message>
       <source>Importance measures running — variant 0 of %1</source>

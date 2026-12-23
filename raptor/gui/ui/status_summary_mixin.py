@@ -32,6 +32,37 @@ else:
     _Base = object
 
 
+class RunningMeans:
+    """Means of some fields over a growing list of runs. Each call reads
+    only the runs that are new since the last, so the readouts can follow a
+    long batch run by run."""
+
+    def __init__(self, *fields: str) -> None:
+        self._fields = fields
+        self._rows: Any = None
+        self._start()
+
+    def _start(self) -> None:
+        self._read = 0
+        self._sums = dict.fromkeys(self._fields, 0.0)
+        self._counts = dict.fromkeys(self._fields, 0)
+
+    def of(self, rows: Any) -> dict[str, float | None]:
+        count = len(rows)       # the engine's thread may be appending
+        if rows is not self._rows or count < self._read:
+            self._rows = rows
+            self._start()
+        for row in rows[self._read:count]:
+            for name in self._fields:
+                value = getattr(row, name)
+                if value is not None:
+                    self._sums[name] += value
+                    self._counts[name] += 1
+        self._read = count
+        return {name: self._sums[name] / n if (n := self._counts[name])
+                else None for name in self._fields}
+
+
 class StatusSummaryMixin(_Base):
     """The status-bar readouts: run summary, phase labels and the system swatch."""
 
@@ -55,6 +86,11 @@ class StatusSummaryMixin(_Base):
         _summary_last: Any  # really tuple[list, str | None] | None
         _summary_units_cache: Any  # really Any | None
         _system_swatch: PySide6.QtWidgets.QLabel
+
+    #: this batch's running means, and the characters each padded figure has
+    #: grown to (`_steady`)
+    _summary_means: RunningMeans | None = None
+    _summary_room: dict[str, int] = {}
 
     def _ensure_summary_labels(self):
         """Create the permanent status-bar stat readouts once."""
@@ -328,6 +364,8 @@ class StatusSummaryMixin(_Base):
         # Nothing to replay for a theme switch any more: these readouts now
         # belong to the run that is finishing, not to a previous batch.
         self._summary_last = None
+        self._summary_means = None
+        self._summary_room = {}
         for key in ("Ao", "MTBDE", "MDT", "R", "G/Y/R"):
             lbl = self._summary_labels.get(key)
             if lbl is not None:
@@ -355,6 +393,15 @@ class StatusSummaryMixin(_Base):
         for key, lbl in labels.items():
             lbl.setVisible(shown.get(key, True))
 
+    def _steady(self, key: str, value: float) -> str:
+        """*value* to three places, padded with figure spaces to the most
+        digits it has had this batch: the readout is right-aligned, so its
+        name moved sideways each time a mean crossed 10, 100 or 1,000."""
+        text = f"{value:.3f}"
+        room = max(len(text), self._summary_room.get(key, 0))
+        self._summary_room = {**self._summary_room, key: room}
+        return text.rjust(room, "\u2007")
+
     def _update_status_summary(self, report_data: list, units: str | None):
         """Raptor-style cumulative key statistics, permanently visible in
         the status bar after a run (like the real Simulation view's own
@@ -371,10 +418,11 @@ class StatusSummaryMixin(_Base):
         # completed run (O(runs x elements) x O(runs)).
         rows = (report_data.compact_rows()
                 if hasattr(report_data, "compact_rows") else report_data)
-
-        def mean(getter):
-            vals = [v for v in (getter(d) for d in rows) if v is not None]
-            return sum(vals) / len(vals) if vals else None
+        if self._summary_means is None:
+            self._summary_means = RunningMeans(
+                "availability", "mtbde", "mdt", "reliability",
+                "green_percent", "yellow_percent", "red_percent")
+        means = self._summary_means.of(rows)
 
         c = active_colour()
         u = f" {i18n.translate_unit(units)}" if units else ""
@@ -382,12 +430,10 @@ class StatusSummaryMixin(_Base):
         # units change (the suffix is part of the frozen sample).
         if units != self._summary_units_cache:
             self._refresh_summary_freeze(units)
-        ao = mean(lambda d: d.availability)
-        mtbde = mean(lambda d: d.mtbde)
-        mdt = mean(lambda d: d.mdt)
-        red = mean(lambda d: d.red_percent)
-        green = mean(lambda d: d.green_percent)
-        yellow = mean(lambda d: d.yellow_percent)
+        ao, mtbde, mdt = means["availability"], means["mtbde"], means["mdt"]
+        red = means["red_percent"]
+        green = means["green_percent"]
+        yellow = means["yellow_percent"]
         self._summary_labels["Ao"].setText(
             f"Ao {ao:.9f}" if ao is not None else "Ao —")
         # Fixed decimal places (not %g's adaptive significant-digit
@@ -395,13 +441,13 @@ class StatusSummaryMixin(_Base):
         # jump between updates as the running mean shifts during a live
         # run.
         self._summary_labels["MTBDE"].setText(
-            f"MTBDE {mtbde:.3f}{u}" if mtbde is not None else "MTBDE —")
+            f"MTBDE {self._steady('MTBDE', mtbde)}{u}" if mtbde is not None else "MTBDE —")
         self._summary_labels["MDT"].setText(
-            f"MDT {mdt:.3f}{u}" if mdt is not None else "MDT —")
+            f"MDT {self._steady('MDT', mdt)}{u}" if mdt is not None else "MDT —")
         # Tracked average reliability: the mission-success fraction
         # averaged across completed runs, same number the report's
         # Reliability row averages.
-        rel = mean(lambda d: d.reliability)
+        rel = means["reliability"]
         self._summary_labels["R"].setText(
             f"R {rel:.3f}" if rel is not None else "R —")
 

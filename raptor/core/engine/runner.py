@@ -8,8 +8,13 @@ Results report at the end.
 """
 from __future__ import annotations
 
+import logging
 import os as _os
+import queue as _queue
+import shutil as _shutil
+import tempfile as _tempfile
 import time
+from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from raptor.core.engine.load import load_model, resolve_defer_trigger
@@ -22,6 +27,8 @@ from raptor.core.engine.reports import build_end_of_run_report, build_final_resu
 from raptor.core.engine.sim_details import NamedRandomGen, SimDetailsRecorder
 from raptor.core.fileio.rbd import RbdFile
 from raptor.core.scheduler import Scheduler
+
+log = logging.getLogger(__name__)
 
 #: Multiprocessing start method for parallel batches (`num_workers > 1`).
 #: "spawn" is required because the GUI starts batches from a live Qt event
@@ -66,6 +73,26 @@ class RunDone(NamedTuple):
     interrupted: bool = False
 
 
+def final_report_of(report_data: Any, model: Any, file_name: str, date: str, *,
+                    notes_sink=None, random_draws=None) -> list[str]:
+    """The Final Results report of the runs in `report_data`: the whole
+    batch's at its end, or a running one's so far for a live view."""
+    summary = getattr(report_data, "totals", None)
+    rows = (report_data.compact_rows()
+            if hasattr(report_data, "compact_rows") else report_data)
+    return build_final_results_report(
+        rows, model.blocks_by_id, file_name, model.run_length, date,
+        termination_type=model.termination_type, notes_sink=notes_sink,
+        # Source's `StatsReset` global (Raptor 7, sticky once
+        # ResetAllStatistics ever fired): a run whose StatsStartTime is
+        # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
+        # footer. `summary` folds the per-element tables as the runs land.
+        stats_reset=any(rd.stats_start_time > 0.0 for rd in rows),
+        start_stats=model.stats_start_time,
+        random_draws=random_draws, summary=summary,
+    )
+
+
 class _RunFold:
     """The End-of-Run report, built one run at a time as each run finishes.
 
@@ -103,22 +130,9 @@ class _RunFold:
 
     def finish(self, report_data: list[RunReportData], *, notes_sink=None,
                random_draws=None) -> list[str]:
-        model = self.model
-        summary = getattr(report_data, "totals", None)
-        rows = (report_data.compact_rows()
-                if hasattr(report_data, "compact_rows") else report_data)
-        return build_final_results_report(
-            rows, model.blocks_by_id, self._rbd_file.file_name, model.run_length,
-            self.report_date,
-            termination_type=model.termination_type, notes_sink=notes_sink,
-            # Source's `StatsReset` global (Raptor 7, sticky once
-            # ResetAllStatistics ever fired): a run whose StatsStartTime is
-            # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
-            # footer. `summary` folds the per-element tables as the runs land.
-            stats_reset=any(rd.stats_start_time > 0.0 for rd in rows),
-            start_stats=model.stats_start_time,
-            random_draws=random_draws, summary=summary,
-        )
+        return final_report_of(
+            report_data, self.model, self._rbd_file.file_name, self.report_date,
+            notes_sink=notes_sink, random_draws=random_draws)
 
 
 def check_chunk_draw_budget(max_draws: int, stride: int) -> None:
@@ -178,8 +192,65 @@ def _model_template(rbd, rbd_text: str, defer_trigger: str):
     return _TEMPLATE[1]
 
 
-def _init_chunk_worker(flag, runs_done=None, stop=None, permits=None) -> None:
-    global _RUNAWAY_FLAG, _RUNS_DONE, _STOP_FLAG, _PERMITS
+#: Where a worker puts each finished run's summary (`_EarlyRuns`), when the
+#: caller asked to hear of runs before their chunk is merged.
+_EARLY_QUEUE: Any = None
+
+
+class _RowTee:
+    """A plot sink that also keeps the current run's own rows, so a worker
+    can summarise a run without reading its spool back."""
+
+    def __init__(self, sink: Any) -> None:
+        self._sink = sink
+        self._rows: list[str] = []
+
+    def append(self, row: str) -> None:
+        self._sink.append(row)
+        self._rows.append(row)
+
+    def extend(self, rows) -> None:
+        rows = list(rows)
+        self._sink.extend(rows)
+        self._rows.extend(rows)
+
+    def __len__(self) -> int:
+        return len(self._sink)
+
+    def take(self) -> list[str]:
+        rows, self._rows = self._rows, []
+        return rows
+
+
+class _EarlyRuns:
+    """Hands each finished run's summary to the parent as the run ends.
+
+    Results are merged in chunk order, because the order decides the
+    numbers; on a big batch the first chunk is hundreds of runs, so a live
+    view fed from the merge had nothing to show for many minutes. This is a
+    second, unordered path for such a view only: nothing in it reaches the
+    results. `factory(rbd)` (picklable) gives the object whose
+    `summarise(row, logs, cap_lines, ao_rows, cost_rows)` makes the summary.
+    """
+
+    def __init__(self, factory: Callable[[Any], Any], rbd: Any) -> None:
+        self._maker = factory(rbd)
+
+    def send(self, *run: Any) -> None:
+        if _EARLY_QUEUE is not None:
+            _EARLY_QUEUE.put(self.summarise(*run))
+
+    def summarise(self, *run: Any) -> Any:
+        return self._maker.summarise(*run)
+
+
+def _init_chunk_worker(flag, runs_done=None, stop=None, permits=None,
+                       early=None) -> None:
+    global _RUNAWAY_FLAG, _RUNS_DONE, _STOP_FLAG, _PERMITS, _EARLY_QUEUE
+    _EARLY_QUEUE = early
+    if early is not None:
+        # A worker must be able to leave with summaries nobody will read.
+        early.cancel_join_thread()
     _RUNAWAY_FLAG = flag
     _RUNS_DONE = runs_done
     _STOP_FLAG = stop
@@ -196,6 +267,9 @@ def _init_chunk_worker(flag, runs_done=None, stop=None, permits=None) -> None:
         _os._exit(0)
     threading.Thread(target=_watch, daemon=True).start()
 
+
+#: Longest the parent reads run summaries before it looks at chunks again.
+_EARLY_SECONDS = 0.25
 
 #: How long Stop waits for in-flight chunks to hand back their finished runs
 #: (a worker answers after the run it is in the middle of).
@@ -226,7 +300,8 @@ def _set_concurrency(permits, held: int, pool_size: int, wanted) -> int:
 
 def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
                         progress=None, stop_check=None, pause_check=None,
-                        metadata_sink=None, worker_limit=None) -> None:
+                        metadata_sink=None, worker_limit=None,
+                        on_early=None) -> None:
     """Run the chunks on `workers` processes, merging results in chunk
     order (the order decides the numbers, so it never depends on which
     worker finished first).
@@ -246,8 +321,15 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     workers may be busy right now, between 1 and `workers`: a GUI that lets
     the user give cores back to the machine mid-batch passes one. See
     `_set_concurrency`.
+
+    Whatever `stop_check` or `merge` raises (`BatchAbandoned`) kills the
+    workers at once and is passed on.
+
+    `on_early(summary)` hears of each run as its worker finishes it, in no
+    particular order (`_EarlyRuns`).
     """
     flag = mp_ctx.Event()
+    early = mp_ctx.Queue() if on_early is not None else None
     # Runs finished in any worker, for progress. Results are only MERGED in
     # chunk order (that decides the numbers), so reporting merges alone
     # left a big run's progress still for minutes.
@@ -256,7 +338,7 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     permits = mp_ctx.Semaphore(workers)
     held = 0
     pool = mp_ctx.Pool(workers, initializer=_init_chunk_worker,
-                       initargs=(flag, runs_done, stop_flag, permits))
+                       initargs=(flag, runs_done, stop_flag, permits, early))
     shown = 0
     pending: dict = {}
     finished: dict = {}
@@ -264,6 +346,18 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     done = 0
     stopped = False
     flagged = False
+
+    def _hear_early() -> None:
+        # For a short while at a time: merging must not wait on a view.
+        if early is None or on_early is None:
+            return
+        until = time.monotonic() + _EARLY_SECONDS
+        while time.monotonic() < until:
+            try:
+                summary = early.get_nowait()
+            except _queue.Empty:
+                return
+            on_early(summary)
 
     def _report(n: int) -> None:
         nonlocal stopped
@@ -288,6 +382,7 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
             if worker_limit is not None:
                 held = _set_concurrency(permits, held, workers, worker_limit())
             pending[min(pending)].wait(0.1)
+            _hear_early()
             for i in [i for i, r in pending.items() if r.ready()]:
                 finished[i] = pending.pop(i).get()
             while merged in finished:
@@ -313,8 +408,10 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
         deadline = time.monotonic() + _STOP_GRACE_SECONDS
         for i in sorted(pending):
             r = pending[i]
-            if stopped:
-                r.wait(max(0.0, deadline - time.monotonic()))
+            while stopped and not r.ready() and time.monotonic() < deadline:
+                r.wait(0.1)
+                if stop_check is not None:
+                    stop_check()       # may raise: the caller gave up waiting
             if r.ready():
                 finished[i] = pending.pop(i).get()
         for i in sorted(finished):
@@ -322,7 +419,7 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     finally:
         if stopped and metadata_sink is not None:
             metadata_sink["stopped"] = True
-        if pending or stopped:
+        if pending or stopped or merged < len(payloads):
             pool.terminate()
         else:
             pool.close()
@@ -372,6 +469,14 @@ def _run_chunk_worker(payload):
     # Python strings a run on a 340-block model), so a chunk held in memory
     # grew each worker by gigabytes.
     cost_spool = payload[12] if len(payload) > 12 else None
+    # Optional fourteenth: whether the parent asked for interim cost rows.
+    # A chunk builds them only then: they cost far more than the run itself
+    # on a long horizon, and asking for them can change the draw order of a
+    # phased model (see run_simulation_with_reports, `_cost_sink`), so a
+    # parallel run must ask exactly when the sequential one would.
+    want_cost = payload[13] if len(payload) > 13 else True
+    # Optional fifteenth: how to summarise a run for `_EarlyRuns`.
+    early_factory = payload[14] if len(payload) > 14 else None
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -402,9 +507,24 @@ def _run_chunk_worker(payload):
         from raptor.core.result_streams import ResultStream
         cost_stream = cost_lines = ResultStream(
             "cost_part", directory=cost_spool[0])
+    if not want_cost and cost_stream is None:
+        cost_lines = None
+    early = None
+    ao_sink: Any = ao_lines
+    cost_sink: Any = cost_lines
+    if early_factory is not None and _EARLY_QUEUE is not None:
+        try:
+            early = _EarlyRuns(early_factory, rbd)
+        except Exception:      # noqa: BLE001 - a view must not fail the batch
+            log.exception("live results are off in this worker")
+        else:
+            ao_sink = _RowTee(ao_lines)
+            # A view alone never asks for cost rows (`want_cost` above).
+            if cost_lines is not None:
+                cost_sink = _RowTee(cost_lines)
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
-        ao_sink=ao_lines, cost_sink=cost_lines,
+        ao_sink=ao_sink, cost_sink=cost_sink,
         ao_plot_interval=ao_interval, cost_plot_interval=cost_interval,
         stream_jump=stream_jump, stream_seed=stream_seed, defer_trigger=defer_trigger,
         model_template=template)
@@ -444,6 +564,7 @@ def _run_chunk_worker(payload):
         neg_total = negative_draw_total(_streams_of(ctx).distinct_streams())
         neg_runs.append(neg_total - neg_before)
         neg_before = neg_total
+        lines = None
         if driver.capacity_state is not None:
             lines = list(driver.capacity_state.cap_file_lines)
             if cap_stream is not None:
@@ -454,6 +575,15 @@ def _run_chunk_worker(payload):
         if _RUNS_DONE is not None:
             with _RUNS_DONE.get_lock():
                 _RUNS_DONE.value += 1
+        if early is not None:
+            try:
+                early.send(report_rows[len(report_rows) - 1],
+                           driver.logs if collect_logs else [], lines,
+                           ao_sink.take(),
+                           [] if cost_sink is None else cost_sink.take())
+            except Exception:      # noqa: BLE001 - a view, not a result
+                log.exception("live results stopped in this worker")
+                early = None
         if driver.hit_safety_bound:
             runaway += 1
             if _RUNAWAY_FLAG is not None:
@@ -502,6 +632,8 @@ def run_simulation(
     setup_progress=None,
     _on_run=None,
     logs_store=None,
+    early_factory: Callable[[Any], Any] | None = None,
+    on_early: Callable[[Any], None] | None = None,
 ) -> Any:
     """Loads `rbd_file` (via `load_model`) and runs it for `num_runs`
     (defaulting to the file's own `SYSTEM_DATA.NumRuns`), returning one
@@ -540,6 +672,11 @@ def run_simulation(
     run order, as soon as it is kept (sequential: right after the run; a
     parallel batch: as each chunk is merged). A run Stop abandoned part-way
     whose log `keep_partial_logs` kept is handed over too, as `interrupted`.
+
+    `early_factory`, `on_early`: a live view's feed from a parallel batch
+    (see `_EarlyRuns`): each run's summary as its worker finishes it, on the
+    caller's thread and in no particular order. The results do not depend on
+    it. A sequential batch makes the summary itself, just before `_on_run`.
 
     `sim_details_path`: this project's own `/sd` equivalent (see
     `sim_details.py`) -- when given a path, every RNG draw across every run
@@ -647,9 +784,27 @@ def run_simulation(
         cost_stream_sink: Any = _cost_sink
         if hasattr(cost_stream_sink, "extend_from_file"):
             cost_spool = (getattr(cost_stream_sink, "directory", None),)
+        # The workers' files go in one folder of the batch's own, removed
+        # whatever ends it: a killed worker cannot tidy up after itself.
+        parts: str | None = None
+        if any(s is not None for s in (ao_spool_dir, log_spool, report_spool,
+                                       capacity_spool, cost_spool)):
+            beside = ao_spool_dir or next(
+                (s[0] for s in (cost_spool, capacity_spool, report_spool,
+                                log_spool) if s is not None and s[0]), None)
+            parts = _tempfile.mkdtemp(prefix="raptor_parts_", dir=beside)
+            if ao_spool_dir is not None:
+                payloads = [(*p[:8], parts) for p in payloads]
+            log_spool = log_spool and (parts, *log_spool[1:])
+            report_spool = report_spool and (parts,)
+            capacity_spool = capacity_spool and (parts,)
+            cost_spool = cost_spool and (parts,)
         # Fixed positions: log spool is field 10, report spool field 11,
-        # capacity spool field 12, cost spool field 13.
-        payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool)
+        # capacity spool field 12, cost spool field 13, the interim-cost
+        # request field 14, run summaries field 15.
+        payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool,
+                     _cost_sink is not None,
+                     early_factory if on_early is not None else None)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
@@ -768,11 +923,16 @@ def run_simulation(
                         pass
             return done_runs
 
-        _run_chunks_in_pool(
-            mp_ctx, payloads, min(num_workers, n_chunks), _merge, runs,
-            progress=progress, stop_check=stop_check,
-            pause_check=pause_check, metadata_sink=metadata_sink,
-            worker_limit=worker_limit)
+        try:
+            _run_chunks_in_pool(
+                mp_ctx, payloads, min(num_workers, n_chunks), _merge, runs,
+                progress=progress, stop_check=stop_check,
+                pause_check=pause_check, metadata_sink=metadata_sink,
+                worker_limit=worker_limit,
+                on_early=on_early if early_factory is not None else None)
+        finally:
+            if parts is not None:
+                _shutil.rmtree(parts, ignore_errors=True)
         if _report_sink is not None:
             # already numbered by `_merge`; kept (idempotent) for a sink
             # that held rows before the batch
@@ -868,6 +1028,20 @@ def run_simulation(
     if _ao_sink is not None and not _ao_sink:
         # -- file header, once.
         _ao_sink.append(AO_HEADER)
+    early = None
+    ao_out: Any = _ao_sink
+    cost_out: Any = _cost_sink
+    run_ao = run_cost = _RowTee([])         # nothing recorded: nothing to take
+    if early_factory is not None and on_early is not None:
+        try:
+            early = _EarlyRuns(early_factory, rbd_file)
+        except Exception:      # noqa: BLE001 - a view must not fail the batch
+            log.exception("live results are off for this batch")
+        else:
+            if _ao_sink is not None:
+                run_ao = ao_out = _RowTee(_ao_sink)
+            if _cost_sink is not None:
+                run_cost = cost_out = _RowTee(_cost_sink)
     # Cost-analysis accumulators, one per RESOURCE pool (spare pools keep a
     # zeroed entry too so lookups always succeed). Reset every run below;
     # source resets PoolAddCost/PoolESCost per run.
@@ -880,7 +1054,7 @@ def run_simulation(
         rng_repair_by_block=rng_repair_by_block, rng_by_event=rng_by_event,
         stats_by_block=stats_by_block, stats_by_event=stats_by_event,
         end_node=end_node, original_good_paths=original_good_paths,
-        ao_sink=_ao_sink, cost_sink=_cost_sink,
+        ao_sink=ao_out, cost_sink=cost_out,
         ao_plot_interval=ao_plot_interval,
         cost_plot_interval=cost_plot_interval,
         report_sink=_report_sink, runs_total=runs,
@@ -965,11 +1139,19 @@ def run_simulation(
             # marker, WriteLn, WriteLn (one blank line either side).
             _capacity_sink.extend([
                 "", "*" * 30 + f"End_of_Run_{run_index + 1}" + "*" * 30, ""])
+        cap_lines = (list(driver.capacity_state.cap_file_lines)
+                     if driver.capacity_state is not None else None)
+        if early is not None and on_early is not None:
+            try:
+                summary = early.summarise(
+                    row, logs, cap_lines, run_ao.take(), run_cost.take())
+            except Exception:      # noqa: BLE001 - a view, not a result
+                log.exception("live results stopped for this batch")
+                early = None
+            else:
+                on_early(summary)
         if _on_run is not None:
-            _on_run(RunDone(
-                run_index, row, logs,
-                list(driver.capacity_state.cap_file_lines)
-                if driver.capacity_state is not None else None))
+            _on_run(RunDone(run_index, row, logs, cap_lines))
         # Only this flag outlives the run: keeping every run's driver to read
         # it at the end held each run's whole engine state for the batch.
         hit_bound = hit_bound or bool(getattr(driver, "hit_safety_bound", False))
@@ -1046,6 +1228,8 @@ def run_simulation_with_reports(
     report_progress=None,
     on_run=None,
     logs_store=None,
+    early_factory=None,
+    on_early=None,
 ) -> tuple[Any, list[str], list[str]]:
     """Public entry point: same event logs as `run_simulation`, plus
     the `End_Of_Run`/`Final_Results_Report` text (`reports.
@@ -1081,7 +1265,9 @@ def run_simulation_with_reports(
     run kept, in run order, as it lands (see `run_simulation`'s `_on_run`).
 
     `logs_store`: where the event logs go (see `run_simulation`); returned in
-    place of the in-memory list."""
+    place of the in-memory list.
+
+    `early_factory`, `on_early`: forwarded to `run_simulation`."""
     if count_draws and metadata_sink is None:
         metadata_sink = {}
     report_data: list[RunReportData] = report_sink if report_sink is not None else []
@@ -1130,7 +1316,8 @@ def run_simulation_with_reports(
                               cumulative_time_path=cumulative_time_path,
                               cumulative_time_mesh=cumulative_time_mesh,
                               keep_partial_logs=keep_partial_logs,
-                              _on_run=_run_done)
+                              _on_run=_run_done,
+                              early_factory=early_factory, on_early=on_early)
 
     # The End-of-Run blocks were written as each run finished; only the
     # Final Results report is left, and it reads every run.

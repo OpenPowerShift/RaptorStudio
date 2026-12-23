@@ -75,7 +75,7 @@ class RunMixin(_Base):
         # `x: Any  # really T | None` marks an attribute the host sets to None first and
         # fills in later: declaring it as `T` would be wrong and `T | None` would force
         # a None check at every use, so it stays Any with its real type noted.
-        def _apply_hier_status(self, report_data: Any) -> None: ...
+        def _apply_hier_status(self, report_data: Any, prepared: Any = ...) -> None: ...
         def _begin_importance_progress(self, total: Any) -> None: ...
         def _build_run_manifest(self, rbd: Any = ..., isolation: Any = ..., seed: int = ...) -> dict: ...
         def _resolve_run_seed(self) -> int: ...
@@ -346,7 +346,8 @@ class RunMixin(_Base):
     def _present_baseline_results(self, *, logs, eor, fin, report_data,
                                   notes, ao_lines, cap_lines, cost_lines,
                                   units, manifest, importance_total=None,
-                                  rbd=None, attribution=None):
+                                  rbd=None, attribution=None,
+                                  prepared=None):
         """Put the finished baseline on screen while importance runs.
 
         Called once per run, on the GUI thread. `follow_up=True` keeps the
@@ -362,14 +363,15 @@ class RunMixin(_Base):
             logs, eor, fin, report_data=report_data, units=units,
             notes=notes, ao_lines=ao_lines, cap_lines=cap_lines,
             cost_lines=cost_lines, manifest=manifest, importance=None,
-            follow_up=True, rbd=rbd, attribution=attribution)
+            follow_up=True, rbd=rbd, attribution=attribution,
+            prepared=prepared)
         if not ok:
             return False
         self._note_results_basis()
         self._results_show_action.setEnabled(bool(report_data))
         self._results_float_action.setEnabled(bool(report_data))
         self._sync_overlay_actions(report_data)
-        self._apply_hier_status(report_data)
+        self._apply_hier_status(report_data, prepared)
         self._present_results()
         self._begin_importance_progress(importance_total or 1)
         return True
@@ -406,7 +408,9 @@ class RunMixin(_Base):
             notes=report_notes, ao_lines=ao_lines, cap_lines=cap_lines,
             cost_lines=cost_lines, units=units,
             manifest=manifest_with_streams(state.get("run_metadata") or {}),
-            importance_total=total, rbd=getattr(self, "_last_run_model", None))
+            importance_total=total, rbd=getattr(self, "_last_run_model", None),
+            attribution=state.get("attribution"),
+            prepared=state.get("prepared"))
 
     #: Ask before a run that a MEASURED previous run of this model says
     #: will take longer than this many seconds.

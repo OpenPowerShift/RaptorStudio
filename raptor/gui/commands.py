@@ -460,6 +460,8 @@ class Btn:
     """A command as a ribbon button."""
     id: str
     large: bool = False
+    #: Commands in the button's drop-down; a click still runs `id`.
+    menu: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -719,6 +721,8 @@ def build_pages(window: Any, registry: CommandRegistry,
 
     Order in `layout` is tab order.
     """
+    from PySide6.QtWidgets import QMenu, QToolButton
+
     from raptor.gui.key_tips import KEY_TIPS
     from raptor.gui.widgets.ribbon import RibbonGroup, RibbonPage
     for page_spec in layout:
@@ -733,6 +737,13 @@ def build_pages(window: Any, registry: CommandRegistry,
                                               large=item.large)
                     button.setProperty("ribbonKeyTip", KEY_TIPS.get(
                         page_spec.title, {}).get(item.id, ""))
+                    if item.menu:
+                        menu = QMenu(button)
+                        for cid in item.menu:
+                            menu.addAction(registry.action(cid))
+                        button.setMenu(menu)
+                        button.setPopupMode(
+                            QToolButton.ToolButtonPopupMode.MenuButtonPopup)
                 else:
                     getattr(window, item.builder)(group)
         page.setProperty("raptorPageTitle", page_spec.title)

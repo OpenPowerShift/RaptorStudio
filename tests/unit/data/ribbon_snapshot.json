@@ -533,6 +533,16 @@
    "text": "Duplicate in Parallel",
    "tooltip": "Copy the selected block in parallel between its neighbours (Ctrl+Alt+D)\n\nUnavailable: open or create a model first."
   },
+  "_end_now_action": {
+   "checkable": false,
+   "checked": false,
+   "context": 1,
+   "has_icon": true,
+   "has_menu": false,
+   "shortcuts": [],
+   "text": "End Now",
+   "tooltip": "End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results.\n\nUnavailable: no run is in progress \u2014 press Run (with Animate off it runs in the background, where it can be paused)."
+  },
   "_explorer_toggle_action": {
    "checkable": true,
    "checked": true,
@@ -2073,6 +2083,7 @@
    "_downtime_overlay_action": false,
    "_duplicate_action": false,
    "_duplicate_parallel_action": false,
+   "_end_now_action": false,
    "_explorer_toggle_action": true,
    "_export_action": false,
    "_export_awb_action": false,
@@ -2266,6 +2277,7 @@
    "_downtime_overlay_action": false,
    "_duplicate_action": false,
    "_duplicate_parallel_action": false,
+   "_end_now_action": false,
    "_explorer_toggle_action": true,
    "_export_action": true,
    "_export_awb_action": true,
@@ -2459,6 +2471,7 @@
    "_downtime_overlay_action": false,
    "_duplicate_action": false,
    "_duplicate_parallel_action": false,
+   "_end_now_action": false,
    "_explorer_toggle_action": true,
    "_export_action": false,
    "_export_awb_action": false,
