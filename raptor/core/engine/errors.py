@@ -29,6 +29,11 @@ class UnrunnableModel(NotImplementedError):
         super().__init__("; ".join(str(problem) for problem in self.problems))
 
 
+class BatchAbandoned(RuntimeError):
+    """Raised by a caller's `stop_check` or `on_run` hook to give a batch up
+    at once: its workers are killed and nothing of it is kept."""
+
+
 class StreamBudgetExceeded(RuntimeError):
     """A chunk of a multi-worker batch drew more from one random stream than
     its segment holds, so it ran into the next chunk's draws and the runs are

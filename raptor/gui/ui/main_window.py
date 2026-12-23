@@ -4507,6 +4507,9 @@ class MainWindow(EditGuardMixin, RunMixin, ReportStreamsMixin, StepTerminateMixi
                 not self._stop_run_for_close():
             event.ignore()
             return
+        if self._bg_ending is not None:
+            # End Now, then close: let it remove the batch's files.
+            self._bg_ending.join(5.0)
         if self._confirm_discard_unsaved(closing=True, on_close=True):
             # `_tooltip_keeper` is a plain QTimer poller (no app-wide
             # event filter, see its docstring), parented to this window:

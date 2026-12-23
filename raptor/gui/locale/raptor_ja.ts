@@ -1018,6 +1018,14 @@
       <translation>現在の実行を停止します。「デバッグ ▸ 続行」中は現在のイベントの後にステップ実行を一時停止します</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>今すぐ終了</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>バッチを直ちに終了し、その実行を破棄します。「停止」は完了済みの実行を保持しますが、進行中の実行とその結果を待ちます</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>次の実行へスキップ</translation>
     </message>
@@ -2097,12 +2105,16 @@
       <translation>停止中 — 現在の実行を完了しています…</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — wait for its results</source>
-      <translation>ステップ実行を終了処理中 — 結果を待ってください</translation>
-    </message>
-    <message>
       <source>Pause</source>
       <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Batch ended — its runs were not kept</source>
+      <translation>バッチを終了しました — 実行は保持されていません</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — wait for its results</source>
+      <translation>ステップ実行を終了処理中 — 結果を待ってください</translation>
     </message>
     <message>
       <source>Resume</source>

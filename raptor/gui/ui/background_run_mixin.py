@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.gui.ui import settings
+from raptor.core.engine.errors import BatchAbandoned
 from raptor.core.engine.runner import run_simulation_with_reports
 from raptor.core.run_manifest import manifest_with_streams
 
@@ -43,6 +44,8 @@ else:
 class BackgroundRunMixin(_Base):
     """The background (threaded) run: start, poll, pause, stop and animation speed."""
 
+    #: the thread of a batch given up with End Now, while it tidies up
+    _bg_ending: Any = None
     #: seconds between updates of the status bar's readouts, at least:
     #: digits that change ten times a second cannot be read
     _SUMMARY_REFRESH = 0.5
@@ -251,6 +254,8 @@ class BackgroundRunMixin(_Base):
         state["workers_now"] = state["workers"]
 
         def worker():
+            #: the batch's own temporary files, removed by End Now
+            scratch: list[Any] = []
             # Held outside the try so a failure before the batch is
             # remembered can close this batch's temp streams (every batch
             # now opens an End-of-Run stream, even with no Files & Reports
@@ -275,6 +280,7 @@ class BackgroundRunMixin(_Base):
                 # thread — file appends are GIL-atomic, same rule as the
                 # list sinks below).
                 streams = self._open_report_streams(report_choices)
+                state["open_streams"] = streams
                 # keep the raw stream objects (fresh stream is falsy —
                 # never `or []` it, or the sink is lost)
                 ao_lines = streams.get("ao")
@@ -295,6 +301,7 @@ class BackgroundRunMixin(_Base):
                 # `list.append()` is GIL-atomic; a poll landing mid-append
                 # just reads one run behind, same as `progress` already can.
                 state["report_data"] = report_data
+                scratch.append(report_data)
                 state["cap_lines"] = cap_lines
                 state["ao_lines"] = ao_lines
                 state["cost_lines"] = cost_lines
@@ -367,6 +374,8 @@ class BackgroundRunMixin(_Base):
                         time.sleep(d)
 
                 def stop_check():
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
                     if not resume_ev.is_set():
                         state["paused"] = True
                         resume_ev.wait()
@@ -458,9 +467,19 @@ class BackgroundRunMixin(_Base):
                     publishers.append(publisher)
                     state["publisher"] = publisher
                 state["live_feed"] = feed
+                scratch += [live_rows, *(f.extras for f in (fold, live_fold)
+                                         if f is not None)]
                 on_run: Any = publisher.on_run
                 if feed != "runs":
                     on_run = fold.add if fold is not None else None
+                kept_run = on_run
+
+                def on_run_checked(done):
+                    # A merged chunk is many runs: do not finish it first.
+                    if state.get("abandoned"):
+                        raise BatchAbandoned("ended by the user")
+                    if kept_run is not None:
+                        kept_run(done)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
@@ -486,7 +505,7 @@ class BackgroundRunMixin(_Base):
                         "cost_interval"),
                     seed=run_seed or None,
                     keep_partial_logs=True,
-                    on_run=on_run, early_factory=early_factory,
+                    on_run=on_run_checked, early_factory=early_factory,
                     on_early=publisher.on_early,
                     logs_store=streams.get("event_log"))
                 attribution = None
@@ -560,6 +579,8 @@ class BackgroundRunMixin(_Base):
                         report_notes.append(
                             f"importance measures were not calculated: {exc}")
                         state["importance"] = None
+            except BatchAbandoned:
+                pass                    # tidied up below
             except Exception as e:
                 import traceback
                 traceback.print_exc()
@@ -572,6 +593,10 @@ class BackgroundRunMixin(_Base):
                     + "\n" + traceback.format_exc(limit=8))
             finally:
                 _resume_cyclic_gc()
+                if state.get("abandoned"):
+                    self._discard_report_streams(state.get("open_streams"))
+                    for spool in scratch:
+                        spool.close()
                 state.update({"phase": "done", "done": True})
 
         self._bg_thread = threading.Thread(target=worker, daemon=True)
@@ -1119,6 +1144,39 @@ class BackgroundRunMixin(_Base):
         stop = req(bg_state).get("stop_ev")
         if stop is not None:
             stop.set()
+
+    def _end_bg_run_now(self) -> None:
+        """End Now: give the window back at once and keep nothing of the
+        batch. Its thread is left to kill the workers and remove their
+        files; it writes only to its own `state`, which nothing reads now."""
+        state = self._bg_state or {}
+        if state.get("done") or not self._bg_poll.isActive():
+            return
+        if state.get("phase") == "importance":
+            # The batch itself is finished and on screen: only the
+            # importance measures are still running.
+            self._stop_bg_run()
+            return
+        state["abandoned"] = True
+        self._bg_poll.stop()
+        state["stop_ev"].set()
+        state["resume_ev"].set()
+        self._bg_state = {"done": True}
+        self._bg_ending, self._bg_thread = self._bg_thread, None
+        self._run_progress.setVisible(False)
+        self._run_progress_label.setVisible(False)
+        self._clear_run_eta()
+        self._hide_phase_labels()
+        self._diagram_dock.view.clear_live_states()
+        self._results.end_partial()
+        self._results.clear(keep_chart_state=True)
+        self._reset_status_summary()
+        self._run_in_progress = False
+        self._refresh_commands()
+        self._reenable_run_panel()
+        self._pause_action.setText("Pause")
+        self._statusbar.showMessage(
+            "Batch ended — its runs were not kept", 10000)
 
     def _jump_bg_run(self):
         if getattr(self, "_step_session", None) is not None:
