@@ -140,8 +140,11 @@ def test_a_parallel_batch_previews_runs_as_they_finish(qapp, no_throttle,
     """The charts of a parallel batch do not wait for its first chunk to be
     merged: they draw each run its worker has finished, and say it is an
     approximate preview."""
+    from raptor.core.engine import runner
     from raptor.gui import cores
     monkeypatch.setattr(cores, "chosen", lambda: 2)
+    # One chunk of every run, so nothing can be merged before the last one.
+    monkeypatch.setattr(runner, "_PARALLEL_CHUNKS", 1)
     release, reached = threading.Event(), threading.Event()
     original = partial_results.PartialPublisher.on_early
     told = []
