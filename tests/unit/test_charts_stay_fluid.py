@@ -124,3 +124,24 @@ def test_runs_merged_in_a_burst_are_published_once_due(monkeypatch):
     publisher.flush()
     publisher.flush()
     assert [snap.done for snap in published] == [1, 8]
+
+
+def test_a_partial_redraw_is_not_held_for_ever(monkeypatch):
+    """All Charts builds one chart after another, so "something is being
+    built" can stay true for minutes: the results must still be drawn."""
+    from raptor.gui.ui import background_run_mixin as mixin
+
+    clock = [100.0]
+    monkeypatch.setattr(mixin.time, "monotonic", lambda: clock[0])
+    win = SimpleNamespace(_results=SimpleNamespace(building_charts=True),
+                          _REDRAW_HOLD_LIMIT=30.0, _bg_held_since=None)
+    hold = mixin.BackgroundRunMixin._hold_redraw
+
+    assert hold(win, True)
+    clock[0] += 29.0
+    assert hold(win, True)
+    clock[0] += 2.0
+    assert not hold(win, True)          # waited long enough: draw
+    assert hold(win, False)             # but the live plots still wait
+    win._results.building_charts = False
+    assert not hold(win, True)
