@@ -118,7 +118,7 @@ are enough, because the crane and the spares act on different waits.
 +
 [[fig-windfarm8-overview]]
 .The plan against the 97 % guarantee
-image::windfarm8-overview.png["The Overview tab after 1,000 trials of WindFarm8, scrolled down below the cards and the System health bar. The story says: Capacity delivered 97 % against the capacity target 97 %: met; 676 of 1000 runs (67.6 %) met the capacity target. The next line names what drives the lost capacity: Substation_TX 13.4 %, Grid_Connection 2.99 %, Feeder_B 2.28 %, others 81.3 %"]
+image::windfarm8-overview.png["The Overview tab after 1,000 trials of WindFarm8, scrolled down below the cards and the System health bar. The story says: Capacity delivered 97 % against the capacity target 97 %: met; 676 of 1000 runs (67.6 %) met the capacity target. The next line names what drives the lost capacity: Substation_TX 13.4 %, Grid_Connection 2.99 %, Feeder_B 2.28 %, others 81.3 %. The By hierarchy line ranks the turbines by their share of the lost capacity, each about 6.6 %: T06 6.69 %, T12 6.66 %, T03 6.64 %, T08 6.64 %, and 8 more. The advice says that Substation_TX causes 13 % of the lost capacity but 82 % of the system downtime, because the other elements lose most of the flow without taking the system down."]
 . Select the *Report Text* tab, then its *Final Results* tab.
 . Find the table *Availability_Data* by *Hierarchy*. Note the *AoMean* of
   the 12 turbines.
