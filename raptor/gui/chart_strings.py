@@ -274,6 +274,8 @@ CAPTIONS: dict[str, str] = {
     # hierarchy scorecard, Pareto, treemap, map
     "%1 holds the largest share of system downtime (%2).": "dd",
     "No hierarchy has downtime in these runs.": "",
+    "Elements still lose flow without taking the system down: see Lost "
+    "capacity by hierarchy and cause.": "",
     # added under any chart of a tag once the tags changed after the run
     "Tag results are fixed when the model runs; the tags changed since "
     "this run, so run again to update them.": "",

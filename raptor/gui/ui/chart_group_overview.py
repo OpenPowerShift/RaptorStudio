@@ -102,6 +102,9 @@ class _Thumb(QWidget):
     def has_picture(self) -> bool:
         return self._pixmap is not None
 
+    def pixmap(self) -> QPixmap | None:
+        return self._pixmap
+
     def paintEvent(self, _event) -> None:  # noqa: N802 - Qt name
         colour = active_colour()
         painter = QPainter(self)
@@ -279,10 +282,11 @@ class ChartGroupOverview(QScrollArea):
         self._queue: list[ChartCard] = []
         self._generation = 0
         self._generation_shown = False
+        self._ready: Callable[[str], bool] = lambda _k: True
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(0)
-        self._timer.timeout.connect(self._pump)
+        self._timer.timeout.connect(self._draw_next)
         # pictures in view are drawn first (All charts is a long page)
         self.verticalScrollBar().valueChanged.connect(self._visible_first)
         self.restyle()
@@ -290,12 +294,18 @@ class ChartGroupOverview(QScrollArea):
     # -- content ----------------------------------------------------------
 
     def set_providers(self, cached: Callable[[str, int], QPixmap | None],
-                      render: Callable[[str, int], QPixmap | None]) -> None:
+                      render: Callable[[str, int], QPixmap | None],
+                      ready: Callable[[str], bool] | None = None) -> None:
         """`cached(key, width)`: a picture already drawn for this result at
         that logical width (its height follows `ASPECT`), or None;
-        `render(key, width)`: draw it now (None when there is no picture)."""
+        `render(key, width)`: draw it now (None when there is no picture);
+        `ready(key)`: whether it can be drawn without working the chart out
+        first. When not, the provider starts working it out off the GUI
+        thread and calls `resume` once it has."""
         self._cached = cached
         self._render = render
+        if ready is not None:
+            self._ready = ready
 
     def show_group(self, group: str, title: str, blurb: str,
                    cards: list[CardData]) -> None:
@@ -331,6 +341,7 @@ class ChartGroupOverview(QScrollArea):
                 self._reflow()
             self._refresh_pictures()
             return
+        held = self._held_pictures(group)
         self._generation += 1
         self._generation_shown = False
         self._timer.stop()
@@ -344,11 +355,28 @@ class ChartGroupOverview(QScrollArea):
         at = self._body_lay.indexOf(self.blurb) + 1
         for section in sections:
             at, previous = self._add_section(section, at, previous)
+        self._restore_pictures(held)
         self.restyle()
         self._columns = 0
         self._reflow()
         self._generation_shown = True
         self._refresh_pictures()
+
+    def _held_pictures(self, group: str) -> dict[str, QPixmap]:
+        """The pictures on this page, by chart, when it is about to show
+        `group` again with other charts (the final results add or drop
+        some): those charts keep their pictures until new ones are drawn,
+        rather than all going blank at once."""
+        if not self._generation_shown or group != self.group:
+            return {}
+        return {card.data.key: picture for card in self.cards
+                if (picture := card.thumb.pixmap()) is not None}
+
+    def _restore_pictures(self, held: dict[str, QPixmap]) -> None:
+        for card in self.cards:
+            picture = held.get(card.data.key)
+            if picture is not None and not card.data.missing:
+                card.thumb.set_pixmap(picture)
 
     def _same_layout(self, group: str, sections: list[Section]) -> bool:
         """The page shows `group` with these sections' headings and charts
@@ -453,6 +481,24 @@ class ChartGroupOverview(QScrollArea):
             y = card.mapTo(self._body, card.rect().topLeft()).y()
             return y + card.height() < top or y > bottom
         self._queue.sort(key=off_screen)       # stable: page order kept
+
+    def resume(self) -> None:
+        """Carry on drawing the waiting pictures."""
+        if self._queue:
+            self._timer.start()
+
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt name
+        super().showEvent(event)
+        self.resume()
+
+    def _draw_next(self) -> None:
+        """One picture per turn of the event loop, and only while the page
+        is on screen: drawing on behind another tab made every click there
+        wait for it. A chart not worked out yet is left to `resume`."""
+        if not self._queue or not self.isVisible():
+            return
+        if self._ready(self._queue[0].data.key):
+            self._pump()
 
     def pending(self) -> int:
         """Cards still waiting for their picture."""

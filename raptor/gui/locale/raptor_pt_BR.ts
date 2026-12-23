@@ -9107,6 +9107,10 @@ Verde = funcionando plenamente · Amarelo = degradado, ainda funcionando parcial
       <translation>Concluído</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>Executando — os resultados aparecem aqui assim que as primeiras execuções terminarem.</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>cerca de uma vez a cada {count:,} execuções</translation>
     </message>
@@ -13869,6 +13873,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>No hierarchy has downtime in these runs.</source>
       <translation>Nenhuma hierarquia tem inatividade nestas execuções.</translation>
+    </message>
+    <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa.</translation>
     </message>
     <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>

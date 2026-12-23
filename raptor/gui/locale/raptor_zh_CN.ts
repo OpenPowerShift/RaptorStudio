@@ -9107,6 +9107,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完成</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>正在运行——首批运行完成后，结果将显示在此处。</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>大约每 {count:,} 次运行一次</translation>
     </message>
@@ -13867,6 +13871,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No hierarchy has downtime in these runs.</source>
       <translation>这些运行中没有任何层级发生停机。</translation>
+    </message>
+    <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。</translation>
     </message>
     <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>

@@ -42,6 +42,11 @@ else:
 class BackgroundRunMixin(_Base):
     """The background (threaded) run: start, poll, pause, stop and animation speed."""
 
+    #: seconds a partial redraw may wait for charts still being built
+    _REDRAW_HOLD_LIMIT = 30.0
+    #: monotonic time the waiting redraw began to be held, if it is
+    _bg_held_since: float | None = None
+
     if TYPE_CHECKING:      # pragma: no cover - typing only
         # What this mixin needs from the host (checked by mypy, so a typo or a removed
         # member is an error here rather than an AttributeError at run time).
@@ -139,6 +144,25 @@ class BackgroundRunMixin(_Base):
         term_counter: Any
         value: Any
 
+    def _batch_run_options(self, report_choices: dict) -> dict[str, bool]:
+        """What a batch about to start is producing (run_needs keys), for its
+        partial charts: without it a chart that reads a per-run analysis not
+        yet handed over says "turn it on and run" while the run is going."""
+        analyses = self._analysis_flags()
+        importance_mode = str(
+            (self._current_experiment() or {}).get("importance", "none")
+            or "none")
+        return {
+            "attribution": bool(report_choices.get("event_log")),
+            "availability_plot": bool(report_choices.get("ao_plot")),
+            "capacity_plot": bool(report_choices.get("capacity_plot")),
+            "cost_plot": bool(report_choices.get("cost_plot")),
+            "capacity": bool(analyses.get("capacityAnalysis")),
+            "cost": bool(analyses.get("costAnalysis")),
+            "weak_link": bool(analyses.get("weakAnalysis")),
+            "importance": importance_mode != "none",
+        }
+
     def _start_background_run(self, num_runs: int):
         if self._step_finalize_state is not None:
             self._statusbar.showMessage(
@@ -157,23 +181,7 @@ class BackgroundRunMixin(_Base):
         # Plain-data snapshots for the worker: QAction/QSettings reads
         # must stay on this thread.
         report_choices = self._report_choices()
-        # What this batch is producing, for the partial result's charts:
-        # without it a chart that reads a per-run analysis not yet handed
-        # over says "turn it on and run" while the run is still going.
-        analyses = self._analysis_flags()
-        importance_mode = str(
-            (self._current_experiment() or {}).get("importance", "none")
-            or "none")
-        run_options = {
-            "attribution": bool(report_choices.get("event_log")),
-            "availability_plot": bool(report_choices.get("ao_plot")),
-            "capacity_plot": bool(report_choices.get("capacity_plot")),
-            "cost_plot": bool(report_choices.get("cost_plot")),
-            "capacity": bool(analyses.get("capacityAnalysis")),
-            "cost": bool(analyses.get("costAnalysis")),
-            "weak_link": bool(analyses.get("weakAnalysis")),
-            "importance": importance_mode != "none",
-        }
+        run_options = self._batch_run_options(report_choices)
         event_delay = self._effective_event_delay()
         state: dict = {"done": False, "progress": (0, num_runs),
                        "snapshot": None, "paused": False,
@@ -281,8 +289,15 @@ class BackgroundRunMixin(_Base):
                 state["ao_lines"] = ao_lines
                 state["cost_lines"] = cost_lines
 
+                #: the partial-results publisher, once it is built (below)
+                publishers: list = []
+
                 def progress(done, total):
                     state["progress"] = (done, total)
+                    if publishers:
+                        # Runs merged in a burst since the last snapshot
+                        # (a parallel batch): publish them once due.
+                        publishers[0].flush()
                     if (run_metadata.get("runaway_runs") and done < total
                             and not state.get("runaway_asked")):
                         # Pause the worker; the poll on the GUI thread asks (a thread cannot open a modal).
@@ -405,6 +420,7 @@ class BackgroundRunMixin(_Base):
                     total=num_runs, fold=fold, units=units, rbd=bg_model,
                     run_options=run_options,
                     batch=report_data, stop_check=stop_check)
+                publishers.append(publisher)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
@@ -758,9 +774,10 @@ class BackgroundRunMixin(_Base):
             self._update_status_summary(report_data, self._current_units())
         snap = state.get("partial")
         partial_drawn = False
-        if (snap is not None and snap is not self._bg_partial_shown
-                and not importance_phase and not state.get("done")
-                and self._bg_partial_throttle.due()):
+        pending = (snap is not None and snap is not self._bg_partial_shown
+                   and not importance_phase and not state.get("done"))
+        hold = self._hold_redraw(pending)
+        if pending and not hold and self._bg_partial_throttle.due():
             # The runs finished so far, with the recorded Ao and capacity
             # rows: one chart-list rebuild for all of it.
             started = time.monotonic()
@@ -772,7 +789,11 @@ class BackgroundRunMixin(_Base):
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
             partial_drawn = True
+        # Never ahead of a partial result that is waiting: redrawing the
+        # recorded plots restarts the charts being built, so the partial
+        # result then waited for ever.
         if (report_data and not importance_phase and not partial_drawn
+                and not pending and not hold
                 and len(report_data) !=
                 getattr(self, "_bg_live_lines_count", -1)
                 and self._bg_partial_throttle.due()):
@@ -951,6 +972,23 @@ class BackgroundRunMixin(_Base):
             event.set()            # resume
             self._pause_action.setText("Pause")
         self._update_readiness()
+
+    def _hold_redraw(self, pending: bool) -> bool:
+        """A running batch's redraw waits for a chart still being built,
+        but no longer than `_REDRAW_HOLD_LIMIT`: the All Charts view builds
+        one chart after another, and on a big batch is never finished."""
+        if not self._results.building_charts:
+            self._bg_held_since = None
+            return False
+        if not pending:
+            return True
+        now = time.monotonic()
+        if self._bg_held_since is None:
+            self._bg_held_since = now
+        if now - self._bg_held_since < self._REDRAW_HOLD_LIMIT:
+            return True
+        self._bg_held_since = None
+        return False
 
     def _stop_bg_run(self):
         # Sync (in-thread) runs pump the event loop and check this flag

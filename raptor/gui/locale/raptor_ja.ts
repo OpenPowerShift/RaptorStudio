@@ -9107,6 +9107,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>完了</translation>
     </message>
     <message>
+      <source>Running — results appear here as the first runs finish.</source>
+      <translation>実行中 — 最初の実行が完了すると、ここに結果が表示されます。</translation>
+    </message>
+    <message>
       <source>about once every {count:,} runs</source>
       <translation>約 {count:,} 回の実行に 1 回</translation>
     </message>
@@ -13869,6 +13873,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No hierarchy has downtime in these runs.</source>
       <translation>これらの実行では、ダウンタイムのある階層はありません。</translation>
+    </message>
+    <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>要素はシステムを停止させずに流量を失っています。「階層と原因別の容量損失」を参照してください。</translation>
     </message>
     <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>

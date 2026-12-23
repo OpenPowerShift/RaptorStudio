@@ -4257,5 +4257,7 @@
   "✓ Model OK": "✓ Modelo OK",
   "✓ Model OK · %1 warning": "✓ Modelo OK · %1 aviso",
   "✓ Model OK · %1 warnings": "✓ Modelo OK · %1 avisos",
-  "✕ Failure": "✕ Falha"
+  "✕ Failure": "✕ Falha",
+  "Running — results appear here as the first runs finish.": "Executando — os resultados aparecem aqui assim que as primeiras execuções terminarem.",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa."
 }

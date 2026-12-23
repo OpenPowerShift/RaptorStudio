@@ -1311,6 +1311,8 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
         per[runs] = per.get(runs, 0.0) + amount
 
     runs = 0
+    #: every block's name in the cost reports, gathered in this one pass
+    blocks: set[str] = set()
     for report in report_data:
         cost = getattr(report, "cost", None)
         if cost is None:
@@ -1318,6 +1320,7 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
         runs += 1
         for block_id, row in (getattr(cost, "blocks", {}) or {}).items():
             name = str(getattr(row, "name", block_id))
+            blocks.add(name)
             split = {k: float(getattr(row, k, 0.0) or 0.0) for k in _COST_PARTS}
             if not any(split.values()):          # only a total is known
                 split["other"] = float(getattr(row, "total", 0.0) or 0.0)
@@ -1334,23 +1337,16 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
             float(getattr(cost, "system_down_cost", 0.0) or 0.0))
         add("system", "lost", LOST_FLOW_COST, "lost_flow",
             float(getattr(cost, "system_lost_flow_cost", 0.0) or 0.0))
-    # a part that is 0 in every run (no red cost, no events) is no row
+    # A part that is 0 in every run (no red cost, no events) is no row; a
+    # block is kept even at $0. (The names come from the pass above: asking
+    # again for each empty row read the whole batch back from disk each time.)
     totals = {name: parts for name, parts in totals.items()
-              if any(parts.values()) or name in _block_names(report_data)}
+              if any(parts.values()) or name in blocks}
     return [{"name": name, **{k: v / runs for k, v in parts.items()},
              "total": sum(parts.values()) / runs,
              "total_sem": _sem([each.get(name, {}).get(i, 0.0)
                                 for i in range(1, runs + 1)])}
             for name, parts in totals.items()] if runs else []
-
-
-def _block_names(report_data: list[Any]) -> set[str]:
-    """Every block's name in the cost reports: a block row is kept even
-    at $0, as before; only the extra parts drop out when they are 0."""
-    return {str(getattr(row, "name", key))
-            for report in report_data
-            if (cost := getattr(report, "cost", None)) is not None
-            for key, row in (getattr(cost, "blocks", {}) or {}).items()}
 
 
 def _named_rows(table: Any, columns: dict[str, str]) -> dict[str, dict[str, float]]:
@@ -1891,6 +1887,16 @@ def _hierarchy_context(attribution: dict[str, Any] | None,
     return hier.scoped(source, row), row, hier.scope_meta(source, row)
 
 
+def _capacity_hint(attribution: dict[str, Any] | None) -> str:
+    """A sentence for a downtime caption of a capacity run whose elements
+    lose flow without taking the system down (a parallel farm): there "no
+    downtime" alone reads as "never fails".  Empty otherwise."""
+    capacity = (attribution or {}).get("capacity") or {}
+    lost = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
+    return (" Elements still lose flow without taking the system down: see "
+            "Lost capacity by hierarchy and cause." if lost > 0 else "")
+
+
 def _zero_hierarchies(attribution: dict[str, Any] | None) -> list[str]:
     return [row["name"] for row in hier.top_rows(attribution)
             if not float((row.get("dtci") or {}).get("mean") or 0.0)]
@@ -1987,7 +1993,7 @@ def hierarchy_scorecard(attribution: dict[str, Any], top: int | None = 8,  # noq
                                 f"downtime ({pct(value)}).",
             complete=len(shown) == len(found) and not zeros)
     elif series:
-        caption = "No hierarchy has downtime in these runs."
+        caption = "No hierarchy has downtime in these runs." + _capacity_hint(attribution)
     else:
         caption = "This model has no hierarchy roll-up."
     remainder = hier.unassigned_share(attribution)
@@ -1998,6 +2004,7 @@ def hierarchy_scorecard(attribution: dict[str, Any], top: int | None = 8,  # noq
     if zeros and any(row["value"] for row in series):
         caption += (" No downtime in " + ", ".join(zeros) + "."
                     if len(zeros) > 1 else f" {zeros[0]} had no downtime.")
+        caption += _capacity_hint(attribution)
     return ChartSpec(
         "scorecard", "Hierarchy scorecard",
         "one card per hierarchy: share of system downtime, ±2 standard errors, "
@@ -2045,7 +2052,8 @@ def hierarchy_pareto(attribution: dict[str, Any],
                          lambda name, value: f"{name} causes the largest share "
                                              f"({pct(value)} of system downtime).",
                          complete=len(rows) == len(ranked))
-                   if series else "No hierarchy has downtime in these runs.")
+                   if series else "No hierarchy has downtime in these runs."
+                      + _capacity_hint(attribution))
         zeros = [item for item in hier.rows_at_depth(source, depth or 1)
                  if not float((item.get("dtci") or {}).get("mean") or 0.0)]
         remainder = hier.unassigned_share(attribution)
@@ -2056,6 +2064,7 @@ def hierarchy_pareto(attribution: dict[str, Any],
         if zeros:
             caption += " No downtime in " + ", ".join(
                 str(item["name"]) for item in zeros) + "."
+            caption += _capacity_hint(attribution)
         subtitle = (f"share of system downtime, stacked by main cause"
                     f" · {hier.depth_text(depth)}")
     else:
@@ -2129,7 +2138,7 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
         return ChartSpec("treemap", "Hierarchy treemap",
                          "area = share of system downtime; colour = main cause",
                          "width", "height", series=[],
-                         caption="No hierarchy has downtime in these runs.",
+                         caption="No hierarchy has downtime in these runs." + _capacity_hint(attribution),
                          provenance={"format": "percent"})
     tops.sort(key=lambda row: -(float((row["dtci"] or {}).get("mean") or 0.0)))
     assigned = (float((selected["dtci"] or {}).get("mean") or 0.0)
@@ -2219,6 +2228,7 @@ def hierarchy_treemap(attribution: dict[str, Any],  # noqa: C901  # noqa: C901
                     "of system downtime).")
     if zeros:
         caption += " No downtime in " + ", ".join(zeros) + "."
+        caption += _capacity_hint(attribution)
     spec = ChartSpec(
         "treemap", "Hierarchy treemap",
         "outer blocks are hierarchies, inner cells are elements; area = share "
@@ -2625,7 +2635,8 @@ def hierarchy_heatmap(attribution: dict[str, Any],
                    if any(row["cells"].get(cause, 0.0) > 0 for row in matrix)]
         caption = (_mostly(matrix[0]['name'], matrix[0]['cells'])
                    if matrix and matrix[0]["cells"] else
-                   "No hierarchy has downtime in these runs.")
+                   "No hierarchy has downtime in these runs."
+                   + _capacity_hint(attribution))
         remainder = hier.unassigned_share(attribution)
         left = hier.remainder_causes(attribution)
         if remainder > 0 and left and (depth or 1) == 1:
@@ -2707,7 +2718,7 @@ def hierarchy_phase_heatmap(attribution: dict[str, Any],
     elif row is not None:
         caption = f"No downtime inside {row['name']} is split by phase."
     else:
-        caption = "No hierarchy has downtime in these runs."
+        caption = "No hierarchy has downtime in these runs." + _capacity_hint(attribution)
     remainder = hier.unassigned_share(attribution) if row is None else 0.0
     if remainder > 0:
         caption += " " + hier.remainder_sentence(remainder)
@@ -2772,7 +2783,7 @@ def hierarchy_anatomy(attribution: dict[str, Any],
                         lambda name, value: f"{name} starts the largest share "
                                             f"({pct(value)} of system downtime).")
     elif totals:
-        caption = "No hierarchy has downtime in these runs."
+        caption = "No hierarchy has downtime in these runs." + _capacity_hint(attribution)
     else:
         caption = "No outage was recorded."
     remainder = totals.get(hier.REMAINDER, 0.0)
@@ -2992,7 +3003,7 @@ def hierarchy_sunburst(attribution: dict[str, Any],
             "inner ring: top level; each next ring is one level deeper"
         f" · {hier.depth_text(depth, nested=True)}",
             "", "", series=[],
-            caption="No hierarchy has downtime in these runs.",
+            caption="No hierarchy has downtime in these runs." + _capacity_hint(attribution),
             provenance={"runs": attribution.get("runs", 0), "format": "percent",
                         "depth": depth, "scope": meta},
             scope=meta)
