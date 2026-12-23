@@ -425,6 +425,10 @@ Put the new gearbox back:
   the cost; the lost energy causes 12 %.
 * A cheaper part can cost more in the long run.
 
+Next chapter: the capstone of Part II. The owner tenders the O&M
+contract: own a crane or call one out, how many spare gearboxes, and can
+the farm meet a 97 % energy guarantee (<<ch-capstone-windfarm>>)?
+
 === Going further: the cost treemap
 
 . Select the *Charts* tab.

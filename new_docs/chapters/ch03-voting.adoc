@@ -123,8 +123,8 @@ shared parts and four arms; its Enough_Arms needs 4 of 4, which is series.
 . Select `models/Quad1.rbds`.
 +
 opsmodel:Quad1[]
-. In the *Run* panel, check that *Run length* is **0.5** hours and *Trials*
-  is **10000**. One trial is one flight.
+. In the *Run* panel, check that *Stop at* is *Time* after **0.5** hours
+  and *Trials* is **10000**. One trial is one flight.
 . Press kbd:[F5].
 
 The *Reliability* card shows about *0.9990* (exact 0.99888). A reliability

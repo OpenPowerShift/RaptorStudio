@@ -1107,6 +1107,36 @@ _settle(3)
 shot("windfarm7-cost-treemap")
 w._give_canvas_room(force=True)
 
+# 71. ch-capstone-windfarm: WindFarm8 (WindFarm7 with the tender's 97 %
+# energy guarantee saved as the capacity target). The 1,000-trial run
+# (one core, about 25 min), Overview tab: the story under the cards
+# compares the delivered energy with the target and counts the trials
+# (ten-year windows) that met it.
+w.reset_layout()
+_settle(0.3)
+w._advisor_dock.hide()
+app.processEvents()
+load("WindFarm8")
+trials(1000)
+run(timeout=3600)
+w._advisor_dock.hide()
+w._results._tabs.setCurrentIndex(0)    # Overview
+w._results_dock.raise_()
+w.resizeDocks([w._results_dock], [620], _Qt.Orientation.Vertical)
+_settle(1)
+# The story sits under the cards: scroll the Overview down to its
+# capacity verdict.
+from PySide6.QtWidgets import QScrollArea  # noqa: E402
+_sp = w._results._story_page
+_sa = _sp.parentWidget()
+while _sa is not None and not isinstance(_sa, QScrollArea):
+    _sa = _sa.parentWidget()
+if _sa is not None:
+    _sa.ensureWidgetVisible(_sp.capacity_verdict, 0, 120)
+_settle(1)
+shot("windfarm8-overview")
+w._give_canvas_room(force=True)
+
 if CHECK:
     stale = []
     for name in sorted(os.listdir(IMG)):
