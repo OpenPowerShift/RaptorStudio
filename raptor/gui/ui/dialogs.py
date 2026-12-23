@@ -935,6 +935,16 @@ def show_preferences(win):
         "wait for the final results, which leaves a slow computer more "
         "time for the runs. The final results are the same either way.",
         "app", reset=lambda w: w.setChecked(True), builtins=("On",))
+    from raptor.gui.ui.run_beacon import SETTING as _NOTIFY
+    notify = QCheckBox("Notify me when a run ends")
+    notify.setChecked(_settings.get_bool(_NOTIFY, True))
+    _pref_row(
+        work_form, "Notifications:", notify,
+        "On: a run that took more than 10 seconds shows a desktop "
+        "notification when it ends, fails or needs an answer, if you are "
+        "using another program. The window's title and its taskbar button "
+        "show the progress either way.", "app",
+        reset=lambda w: w.setChecked(True), builtins=("On",))
     from raptor.gui.ui import result_change as _change
     show_change = QCheckBox("Compare with the previous run")
     show_change.setChecked(_settings.get_bool(_change.SETTING, True))
@@ -1114,6 +1124,7 @@ def show_preferences(win):
         sync_cores()
     _settings.set_value("execution/default_animate", animate.isChecked())
     _settings.set_value("execution/live_previews", previews.isChecked())
+    _settings.set_value(_NOTIFY, notify.isChecked())
     set_new_streams = getattr(win, "_set_own_streams_for_new_blocks", None)
     if set_new_streams is not None:
         set_new_streams(new_streams.isChecked())

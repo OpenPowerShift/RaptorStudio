@@ -731,6 +731,25 @@ A message that is passing never pushes the run's numbers off the bar: the
 readouts step aside until the message clears. On a narrow window, RAPTOR Studio
 removes the run mode first, then the *Run* and *t =* captions.
 
+[[run-progress-minimized]]
+=== Following a run with the window minimised
+
+You do not have to open RAPTOR Studio to see how a run is going:
+
+* *The window title* leads with the progress, for example *43% · ≈ 12 min left ·
+WindFarm7.rbds — RAPTOR Studio*. Most desktops show the title when you point at
+the taskbar button. After the last run it reads *Preparing results*.
+* *The taskbar button* shows the same progress. On Windows the button fills up,
+and turns yellow while the run is paused and red if it fails. On macOS the Dock
+icon carries the percentage. KDE's task manager and Ubuntu's dock draw a small
+bar when RAPTOR Studio's launcher is installed: the Linux packages install it,
+and `raptor register-file-types` does so for a pip install. Other desktops,
+plain GNOME included, show no bar.
+* *A notification* says when the run finishes, fails or needs an answer, if you
+are using another program and the run took more than 10 seconds. It gives the
+number of runs and the availability. Switch it off with
+*Preferences ▸ Working ▸ Notifications*.
+
 [[panel-file-view]]
 == File view
 

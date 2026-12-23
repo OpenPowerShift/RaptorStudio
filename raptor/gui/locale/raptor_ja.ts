@@ -2117,6 +2117,10 @@
       <translation>ステップ実行を終了処理中 — 結果を待ってください</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>正常に終了しなかった実行があります</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>再開</translation>
     </message>
@@ -5083,6 +5087,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>実行が終わったら通知する</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>通知:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>オン: 10 秒を超える実行が終了、失敗、または回答待ちになったとき、ほかのプログラムを使用中であればデスクトップ通知を表示します。ウィンドウのタイトルとタスクバーのボタンには、どちらの設定でも進行状況が表示されます。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -9929,6 +9945,38 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Not allowed</source>
       <translation>使用できません</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>実行は回答を待っています。</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}: {runs} 回の実行が完了しました</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}: 実行に失敗しました</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>停止中</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>アベイラビリティ {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>重要度 {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>結果を準備中</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>{percent} で一時停止中</translation>
     </message>
     <message>
       <source>t =</source>

@@ -135,6 +135,8 @@ class RunMixin(_Base):
         def _batch_run_options(self, report_choices: dict) -> dict[str, bool]: ...
         def _report_choices(self) -> dict[str, Any]: ...
         def _start_run_eta(self) -> None: ...
+        def _tell_beacon(self, what: str, *args: Any) -> None: ...
+        def _beacon_completed(self, runs: int) -> None: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
         def _sync_overlay_actions(self, report_data: Any) -> None: ...
@@ -860,6 +862,7 @@ class RunMixin(_Base):
         # the "Running" placeholder.
         self._results.end_partial()
         self._unlock_after_run()
+        self._tell_beacon("failed")
         self._clear_run_eta()
         self._hide_phase_labels()
         self._discard_report_streams(streams)
@@ -1031,6 +1034,8 @@ class RunMixin(_Base):
             logs=len(event_logs),
             event_log_lines=total_lines(event_logs))
         self._statusbar.showMessage(text, timeout)
+        if not stopped:
+            self._beacon_completed(completed)
 
     def _current_units(self):
         return _system_units(req(self._rbd))

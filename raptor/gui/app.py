@@ -338,6 +338,8 @@ def main(argv: list[str] | None = None, splash_delay_ms: int | None = None,
     ensure_fusion(app)
     app.setOrganizationName("OpenPowerShift")
     app.setApplicationName("RAPTOR Studio")
+    from raptor.gui.taskbar import name_the_launcher
+    name_the_launcher()
     from raptor.api.insight import palette as _palette
     from raptor.gui.ui import settings as _settings
     _palette.set_active(str(_settings.get("appearance/chart_palette", _palette.DEFAULT)))

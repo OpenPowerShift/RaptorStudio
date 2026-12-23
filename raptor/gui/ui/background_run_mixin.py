@@ -138,6 +138,8 @@ class BackgroundRunMixin(_Base):
         _speed_slower: Any
         _speed_state: Any  # really dict[str, None]
         def _start_run_eta(self) -> None: ...
+        def _tell_beacon(self, what: str, *args: Any) -> None: ...
+        def _beacon_completed(self, runs: int) -> None: ...
         def _stop_step_finalize(self) -> bool: ...
         _statusbar: PySide6.QtWidgets.QStatusBar
         _step_finalize_state: Any
@@ -659,6 +661,7 @@ class BackgroundRunMixin(_Base):
         """A run ended on the anti-runaway bound: the model's termination condition may never be met, and every
         later run will take as long. True to go on with the remaining runs."""
         from raptor.gui.ui.dialogs import question_box
+        self._tell_beacon("needs_answer", i18n.tr("a run did not finish normally"))
         # On several cores a worker reports the run-away run before the runs
         # around it are merged, so "run 0 of 40" is all `done` can say.
         which = (f"Run {done} of {total}" if done >= 1
@@ -910,6 +913,7 @@ class BackgroundRunMixin(_Base):
             err = state.get("error")
             if err:
                 self._results.end_partial()
+                self._tell_beacon("failed")
                 if state.get("error_is_disk_full"):
                     msgbox.critical(self, "Out of Disk Space", err)
                     self._statusbar.showMessage("Run failed — out of disk space")
@@ -1016,6 +1020,7 @@ class BackgroundRunMixin(_Base):
                     f"Completed {plural(len(logs), 'run')} successfully — results "
                     f"ready" + (" (importance measures included)"
                                 if importance is not None else ""))
+                self._beacon_completed(len(report_data))
         finally:
             # Unlock only now: the run is over whether it succeeded, failed
             # or was stopped. Every flag a later run could inherit is reset

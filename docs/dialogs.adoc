@@ -341,6 +341,7 @@ that do not match.
 |*Open another model in* |choice |*A new window* (the default) or *This window (closing the open model)*. A window that holds nothing, or only an untouched new model, is always reused.
 |*Cores for full-speed runs* |read-only |The cores a full-speed run uses, shown as `Automatic (N)` or a number. It is a read-out: change the value in the Run panel or the Cores box beside *Run*.
 |*Animate by default* |tick box |*Animate new runs by default*, off by default. An animated run always uses one core.
+|*Notifications* |tick box |*Notify me when a run ends*, on by default. A run that took more than 10 seconds shows a desktop notification when it finishes, fails or needs an answer, if you are using another program at the time.
 |*Results* |tick box |*Compare with the previous run*, on by default. The Overview cards then say what each number was in the previous run and whether the difference is more than chance.
 |*New blocks* |tick box |*Give each new block its own random streams*, off by default. Blocks already in the model keep their streams.
 |===
@@ -384,7 +385,7 @@ the simulation.
 |===
 
 Rows with a *Reset* button restore that setting's default without closing the
-dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
+dialog. *Reset* is offered for *Interface scale*; *Auto-save every*, *History steps*, *Unsaved changes before running*, *Open another model in*, *Cores for full-speed runs*, *Notifications*, *Results*, and *New blocks*; every *Advanced* choice; and every *Developer* row except *Event log: categories*. *Theme*, *Contrast*, *Motion*, *Canvas legend*, *Language*, *Chart palette*, *Auto-save*, *Confirmations*, and *Animate by default* have no *Reset*.
 
 *OK* saves every change. *Cancel* discards them. *Help* opens this section.
 Most settings apply at once, but *Interface scale* and *Language* need a

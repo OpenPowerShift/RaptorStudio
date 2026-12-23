@@ -118,6 +118,8 @@ DEFAULTS: dict[str, Any] = {
     "execution/default_animate": False,
     # The Charts page follows a running batch (see `partial_results`).
     "execution/live_previews": True,
+    # A run that ends while another program is in use says so.
+    "execution/notify_when_done": True,
     # confirm/ -- the confirmations a "Don't ask again" box can switch
     # off (see `raptor.gui.ui.ask_again`). True = ask.
     "confirm/results_on_screen": True,

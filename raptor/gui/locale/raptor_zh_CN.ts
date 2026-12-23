@@ -2117,6 +2117,10 @@
       <translation>正在完成单步运行 — 请等待其结果</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>有一次运行未正常结束</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>继续</translation>
     </message>
@@ -5083,6 +5087,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>运行结束时通知我</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>通知:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>开启：运行时间超过 10 秒的任务在结束、失败或需要您回答时，如果您正在使用其他程序，则显示桌面通知。无论是否开启，窗口标题和任务栏按钮都会显示进度。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -9927,6 +9943,38 @@ Cost is simulated when Cost is enabled in the Run panel's Analysis section (and 
     <message>
       <source>Not allowed</source>
       <translation>不允许</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>运行正在等待您的回答。</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}：{runs} 次运行已完成</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}：运行失败</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>正在停止</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>可用度 {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>重要度 {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>正在准备结果</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>已在 {percent} 暂停</translation>
     </message>
     <message>
       <source>t =</source>

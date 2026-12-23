@@ -3988,5 +3988,17 @@
   "Live previews:": "实时预览：",
   "Update the charts while a batch runs": "批次运行时更新图表",
   "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。",
-  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。"
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。",
+  "a run did not finish normally": "有一次运行未正常结束",
+  "Notify me when a run ends": "运行结束时通知我",
+  "Notifications:": "通知:",
+  "On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.": "开启：运行时间超过 10 秒的任务在结束、失败或需要您回答时，如果您正在使用其他程序，则显示桌面通知。无论是否开启，窗口标题和任务栏按钮都会显示进度。",
+  "The run is waiting for your answer.": "运行正在等待您的回答。",
+  "{model}: {runs} runs finished": "{model}：{runs} 次运行已完成",
+  "{model}: the run failed": "{model}：运行失败",
+  "Stopping": "正在停止",
+  "Availability {value}": "可用度 {value}",
+  "Importance {percent}": "重要度 {percent}",
+  "Preparing results": "正在准备结果",
+  "Paused at {percent}": "已在 {percent} 暂停"
 }

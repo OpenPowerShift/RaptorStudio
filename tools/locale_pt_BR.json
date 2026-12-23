@@ -4275,5 +4275,17 @@
   "Live previews:": "Prévias ao vivo:",
   "Update the charts while a batch runs": "Atualizar os gráficos enquanto um lote é executado",
   "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "Ativado: os gráficos mostram as execuções concluídas até agora, no máximo a cada 10 segundos e com menos frequência quando desenhá-los é lento. Desativado: eles esperam os resultados finais, o que deixa mais tempo para as execuções em um computador lento. Os resultados finais são os mesmos nos dois casos.",
-  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa."
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa.",
+  "a run did not finish normally": "uma execução não terminou normalmente",
+  "Notify me when a run ends": "Avisar quando uma execução terminar",
+  "Notifications:": "Notificações:",
+  "On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.": "Ligado: uma execução que levou mais de 10 segundos mostra uma notificação na área de trabalho quando termina, falha ou precisa de uma resposta, se você estiver usando outro programa. O título da janela e o botão na barra de tarefas mostram o progresso em ambos os casos.",
+  "The run is waiting for your answer.": "A execução está aguardando sua resposta.",
+  "{model}: {runs} runs finished": "{model}: {runs} execuções concluídas",
+  "{model}: the run failed": "{model}: a execução falhou",
+  "Stopping": "Parando",
+  "Availability {value}": "Disponibilidade {value}",
+  "Importance {percent}": "Importância {percent}",
+  "Preparing results": "Preparando resultados",
+  "Paused at {percent}": "Em pausa em {percent}"
 }

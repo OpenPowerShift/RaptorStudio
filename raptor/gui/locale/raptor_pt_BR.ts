@@ -2117,6 +2117,10 @@
       <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
     <message>
+      <source>a run did not finish normally</source>
+      <translation>uma execução não terminou normalmente</translation>
+    </message>
+    <message>
       <source>Resume</source>
       <translation>Retomar</translation>
     </message>
@@ -5083,6 +5087,18 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
       <translation>Ativado: os gráficos mostram as execuções concluídas até agora, no máximo a cada 10 segundos e com menos frequência quando desenhá-los é lento. Desativado: eles esperam os resultados finais, o que deixa mais tempo para as execuções em um computador lento. Os resultados finais são os mesmos nos dois casos.</translation>
+    </message>
+    <message>
+      <source>Notify me when a run ends</source>
+      <translation>Avisar quando uma execução terminar</translation>
+    </message>
+    <message>
+      <source>Notifications:</source>
+      <translation>Notificações:</translation>
+    </message>
+    <message>
+      <source>On: a run that took more than 10 seconds shows a desktop notification when it ends, fails or needs an answer, if you are using another program. The window's title and its taskbar button show the progress either way.</source>
+      <translation>Ligado: uma execução que levou mais de 10 segundos mostra uma notificação na área de trabalho quando termina, falha ou precisa de uma resposta, se você estiver usando outro programa. O título da janela e o botão na barra de tarefas mostram o progresso em ambos os casos.</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>
@@ -9929,6 +9945,38 @@ O Custo é simulado quando Custo está ativado na seção Análise do Painel de 
     <message>
       <source>Not allowed</source>
       <translation>Não permitido</translation>
+    </message>
+    <message>
+      <source>The run is waiting for your answer.</source>
+      <translation>A execução está aguardando sua resposta.</translation>
+    </message>
+    <message>
+      <source>{model}: {runs} runs finished</source>
+      <translation>{model}: {runs} execuções concluídas</translation>
+    </message>
+    <message>
+      <source>{model}: the run failed</source>
+      <translation>{model}: a execução falhou</translation>
+    </message>
+    <message>
+      <source>Stopping</source>
+      <translation>Parando</translation>
+    </message>
+    <message>
+      <source>Availability {value}</source>
+      <translation>Disponibilidade {value}</translation>
+    </message>
+    <message>
+      <source>Importance {percent}</source>
+      <translation>Importância {percent}</translation>
+    </message>
+    <message>
+      <source>Preparing results</source>
+      <translation>Preparando resultados</translation>
+    </message>
+    <message>
+      <source>Paused at {percent}</source>
+      <translation>Em pausa em {percent}</translation>
     </message>
     <message>
       <source>t =</source>

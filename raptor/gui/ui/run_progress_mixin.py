@@ -65,6 +65,22 @@ class RunProgressMixin(_Base):
         clock = getattr(self, "_run_clock", None)
         if clock is not None:
             clock.reset()
+        self._tell_beacon("begin")
+
+    def _tell_beacon(self, what: str, *args: Any) -> None:
+        """Pass news of the run to the title, taskbar and notifications."""
+        beacon = getattr(self, "_run_beacon", None)
+        if beacon is not None:
+            getattr(beacon, what)(*args)
+
+    def _beacon_completed(self, runs: int) -> None:
+        """The batch is done and its results are on screen."""
+        label = (getattr(self, "_summary_labels", None) or {}).get("Ao")
+        try:
+            value = f"{100 * float(label.text().split()[-1]):.4g} %" if label else ""
+        except (ValueError, IndexError):
+            value = ""                      # "Ao —": no run finished
+        self._tell_beacon("completed", runs, value)
 
     def _importance_extra_batches(self) -> int:
         """Batches importance measures add after the baseline (0 when off)."""
@@ -152,6 +168,9 @@ class RunProgressMixin(_Base):
         if clock is None:
             return
         done = current if done is None else done
+        short = (self._run_eta_short(done, total) if eta_short is None
+                 else eta_short)
+        self._tell_beacon("note_eta", short)
         if self._statusbar.currentMessage():
             # A message covers the bar's normal widgets; the clock is the
             # run's status line, as the run sentence was.
@@ -160,8 +179,7 @@ class RunProgressMixin(_Base):
                        horizon=self._run_horizon() if t is not None else None,
                        eta=(self._run_eta_text(done, total) if eta is None
                             else eta),
-                       eta_short=(self._run_eta_short(done, total)
-                                  if eta_short is None else eta_short))
+                       eta_short=short)
         fit = getattr(self, "_fit_status_readouts", None)
         if fit is not None:
             fit()
@@ -273,6 +291,8 @@ class RunProgressMixin(_Base):
         else:
             imp.resume()
         eta = None if paused else imp.text(variants_done, variants_total)
+        self._tell_beacon("note_eta", "" if paused else
+                          imp.short(variants_done, variants_total) or "")
         if paused:
             what = (f"Importance measures paused — variant {variants_done} "
                     f"of {variants_total}")
