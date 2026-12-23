@@ -127,6 +127,7 @@ complete -c raptor -n '__fish_seen_subcommand_from explain' -l importance
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l jobs
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l list-charts
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l no-delivered
+complete -c raptor -n '__fish_seen_subcommand_from explain' -l play
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l progress
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l report
 complete -c raptor -n '__fish_seen_subcommand_from explain' -l report-include

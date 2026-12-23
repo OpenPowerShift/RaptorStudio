@@ -32,7 +32,7 @@ from raptor.api.insight import ranking
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.axes import (
     FAN_LINE_MIN, compact, currency, fit_dots, fit_dots_shared, format_value, log_ticks, nice_range, nice_ticks, pct,
-    period_axis, place_labels, tick_text,
+    period_axis, place_labels, ribbon_coverage, tick_text,
 )
 from raptor.api.insight.charts import ChartSpec, bubble_tip
 from raptor.gui.resources.design_tokens import active_colour
@@ -60,38 +60,6 @@ _SCORECARD_FOOT = {
     (False, True): "%1 members · %2 element started outages",
     (True, True): "%1 member · %2 element started outages",
 }
-
-
-def _ribbon_coverage(intervals, n: int, t0: float, t1: float) -> list[float]:
-    """Time share of each of `n` pixel columns covered by `intervals`.
-
-    Sub-pixel outages contribute their true fraction instead of being
-    widened to a pixel, and overlapping slivers in one column add up (a
-    column can never be more than fully covered)."""
-    cov = [0.0] * n
-    span = t1 - t0
-    if span <= 0:
-        return cov
-    for pair in intervals or []:
-        try:
-            a, b = float(pair[0]), float(pair[1])
-        except (TypeError, ValueError, IndexError):
-            continue
-        a, b = max(a, t0), min(b, t1)
-        if b <= a:
-            continue
-        lo = (a - t0) / span * n
-        hi = (b - t0) / span * n
-        i0 = max(0, min(n - 1, int(lo)))
-        i1 = max(0, min(n - 1, math.ceil(hi) - 1))
-        if i0 == i1:
-            cov[i0] = min(1.0, cov[i0] + hi - lo)
-            continue
-        cov[i0] = min(1.0, cov[i0] + (i0 + 1 - lo))
-        for j in range(i0 + 1, i1):
-            cov[j] = 1.0
-        cov[i1] = min(1.0, cov[i1] + (hi - i1))
-    return cov
 
 
 @dataclass
@@ -160,6 +128,10 @@ def fit_axis_title(fm: QFontMetrics, title: str, width: float) -> str:
     return fm.elidedText(title, Qt.TextElideMode.ElideRight, width)
 
 
+class _FrameDrawn(Exception):
+    """Ends a pass that wants the empty frame only (`_paint_swept`)."""
+
+
 class ChartWidget(QWidget):
     """Paints one `ChartSpec`; click a named mark to locate the element."""
 
@@ -194,6 +166,14 @@ class ChartWidget(QWidget):
         #: a minimap: the plot alone, no title, key or caption (the Charts
         #: page's group overview renders these small)
         self.thumbnail = False
+        #: how much of the chart is drawn, 0 to 1; None is all of it
+        #: (`set_reveal`), and the last frame's plot rectangle
+        self._reveal: float | None = None
+        self._plot_rect: QRectF | None = None
+        self._frame_only = False
+        #: the empty frame under a sweep, and the look it was painted in
+        self._blank: QPixmap | None = None
+        self._blank_key: tuple | None = None
         # Small on purpose: the results dock is as tall as its tallest
         # page's minimum, and a tall floor here stops the user dragging the
         # bottom splitter (the chart repaints at whatever height it gets).
@@ -219,6 +199,8 @@ class ChartWidget(QWidget):
         self._detail_hits = []
         self._probe = None
         self._body = self._body_key = None
+        self._blank = self._blank_key = None
+        self._reveal = None
         if not same_shape:
             self._zoom = self._drag_from = self._zoom_frame = None
         self._recall(spec)
@@ -229,13 +211,38 @@ class ChartWidget(QWidget):
                 part for part in (spec.subtitle, spec.caption) if part))
         self.update()
 
+    def reveal(self) -> float | None:
+        return self._reveal
+
+    def set_reveal(self, reveal: float | None) -> None:
+        """Draw only the first part of the chart, 0 to 1; None (or 1) is the
+        finished chart. The axes stay those of the finished chart. A kind
+        with no motion (`playback.MOTION`) is always drawn finished."""
+        from raptor.api.insight import playback
+        if reveal is not None:
+            reveal = max(0.0, float(reveal))
+            if reveal >= 1.0 or not playback.motion(self._spec):
+                reveal = None
+        if reveal == self._reveal:
+            return
+        self._reveal = reveal
+        if playback.motion(self._spec) == "steps":
+            self._body = self._body_key = None      # each frame is painted
+        self.update()
+
+    def _grown(self, index: int, count: int) -> float:
+        """How much of item `index` of `count` to draw now."""
+        from raptor.api.insight.playback import grown
+        return grown(self._reveal, index, count)
+
     #: how many painted charts `_recent` keeps
     RECENT = 4
 
     def _remember(self) -> None:
         """Keep the chart on screen, as painted, for a quick return."""
         spec = self._spec
-        if spec is None or self._body is None or self.thumbnail:
+        if (spec is None or self._body is None or self.thumbnail
+                or self._reveal is not None):
             return
         state = (self._body, self._body_key, self._zoom, self._hits, self._tips,
                  self._detail_hits, self._probe, self._zoom_frame,
@@ -384,6 +391,10 @@ class ChartWidget(QWidget):
             self._body, self._body_key = body, look
         painter = QPainter(self)
         painter.drawPixmap(0, 0, self._body)
+        if self._reveal is not None:
+            self._paint_swept(painter, palette, look)
+            painter.end()
+            return
         if self._spec is not None:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             painter.setFont(self.font())
@@ -391,6 +402,45 @@ class ChartWidget(QWidget):
                 self._paint_drag_band(painter, palette, self._zoom_frame.rect)
             self._paint_probe(painter, palette)
         painter.end()
+
+    def _paint_swept(self, painter: QPainter, palette: dict[str, str],
+                     look: tuple) -> None:
+        """Cover the part of a sweep not reached yet with the empty frame.
+
+        The finished chart is painted once and uncovered: repainting 200
+        runs' rows for every frame would not keep up."""
+        from raptor.api.insight import playback
+        if playback.motion(self._spec) != "sweep" or self._plot_rect is None:
+            return
+        if self._blank is None or self._blank_key != look:
+            ratio = self.devicePixelRatioF()
+            blank = QPixmap(max(1, round(self.width() * ratio)),
+                            max(1, round(self.height() * ratio)))
+            blank.setDevicePixelRatio(ratio)
+            kept = (self._hits, self._tips, self._detail_hits, self._probe,
+                    self._zoom_frame, self._plot_rect)
+            inner = QPainter(blank)
+            inner.setFont(self.font())
+            self._frame_only = True
+            try:
+                self._paint_body(inner, palette)
+            except _FrameDrawn:
+                pass
+            finally:
+                self._frame_only = False
+                inner.end()
+                (self._hits, self._tips, self._detail_hits, self._probe,
+                 self._zoom_frame, self._plot_rect) = kept
+            self._blank, self._blank_key = blank, look
+        plot = self._plot_rect.adjusted(1.0, -8.0, 8.0, -1.0)
+        edge = plot.left() + plot.width() * float(self._reveal or 0.0)
+        painter.save()
+        painter.setClipRect(QRectF(edge, plot.top(), plot.right() - edge,
+                                   plot.height()))
+        painter.drawPixmap(0, 0, self._blank)
+        painter.restore()
+        painter.setPen(QPen(QColor(palette["muted"]), 1))
+        painter.drawLine(QPointF(edge, plot.top() + 8), QPointF(edge, plot.bottom()))
 
     def _paint_body(self, painter: QPainter, palette: dict[str, str]) -> None:
         """The chart itself: everything but the reading cursor and the drag
@@ -681,6 +731,14 @@ class ChartWidget(QWidget):
                              fm.elidedText(y_title, Qt.TextElideMode.ElideRight,
                                            int(rect.height())))
             painter.restore()
+        return self._framed(frame)
+
+    def _framed(self, frame: _Frame) -> _Frame:
+        """Note where the plot is, and stop there when only the frame is
+        wanted (`_paint_swept`)."""
+        self._plot_rect = QRectF(frame.rect)
+        if self._frame_only:
+            raise _FrameDrawn
         return frame
 
     def _target_line(self, painter, palette, frame: _Frame, value: float, *,
@@ -832,9 +890,16 @@ class ChartWidget(QWidget):
         diameter, levels = fit_dots([frame.x(v) for v in values], max(room, 8.0))
         accent, stop = QColor(palette["accent"]), QColor(palette["stop"])
         radius = diameter / 2 - 0.6
-        for value, (x, level) in zip(values, levels, strict=True):
+        if spec.provenance.get("arrival"):
+            from raptor.api.insight.playback import landing_levels
+            levels = landing_levels(levels)
+        for i, (value, (x, level)) in enumerate(zip(values, levels, strict=True)):
+            landed = self._grown(i, len(values))
+            if landed <= 0:
+                break
             x = min(max(x, r.left() + diameter), r.right() - diameter)
             y = r.bottom() - diameter / 2 - level * diameter
+            y -= (1.0 - landed) ** 2 * (y - r.top() - diameter / 2)     # falling
             higher = spec.provenance.get("higher_is_better", True)
             met = target is None or (value >= target if higher
                                      else value <= target)
@@ -940,8 +1005,11 @@ class ChartWidget(QWidget):
         band = r.height() / len(rows)
         bar_h = max(2.0, min(26.0, band * 0.64))
         for i, (row, label) in enumerate(zip(rows, labels, strict=True)):
+            part_drawn = self._grown(i, len(rows))
+            if part_drawn <= 0:
+                break
             top = r.top() + i * band + (band - bar_h) / 2
-            width = frame.x(float(row["value"])) - r.left()
+            width = (frame.x(float(row["value"])) - r.left()) * part_drawn
             causes = row.get("causes") or {}
             if causes:
                 cursor = r.left()
@@ -954,21 +1022,19 @@ class ChartWidget(QWidget):
             else:
                 painter.fillRect(QRectF(r.left(), top, width, bar_h),
                                  QColor(palette["accent"]))
-            sem = row.get("sem")
-            if _number(sem) and float(sem) > 0:
-                lo = frame.x(max(0.0, float(row["value"]) - 2 * float(sem)))
-                hi = frame.x(min(ceiling, float(row["value"]) + 2 * float(sem)))
-                mid = top + bar_h / 2
-                painter.setPen(QPen(QColor(palette["text"]), 1.2))
-                painter.drawLine(QPointF(lo, mid), QPointF(hi, mid))
-                painter.drawLine(QPointF(lo, mid - 4), QPointF(lo, mid + 4))
-                painter.drawLine(QPointF(hi, mid - 4), QPointF(hi, mid + 4))
+            sem = float(row.get("sem") or 0.0) if part_drawn >= 1.0 else 0.0
+            if sem > 0:
+                lo = frame.x(max(0.0, float(row["value"]) - 2 * sem))
+                hi = frame.x(min(ceiling, float(row["value"]) + 2 * sem))
+                self._whisker(painter, palette, lo, hi, top + bar_h / 2)
             painter.setPen(QColor(palette["text"]))
             painter.drawText(QRectF(area.left(), top - 4, gutter - 8, bar_h + 8),
                              Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                              fm.elidedText(str(row["name"]),
                                            Qt.TextElideMode.ElideMiddle,
                                            int(gutter - 8)))
+            if part_drawn < 1.0:
+                continue                # its figure waits for the whole bar
             end = max(width, frame.x(min(ceiling, float(row["value"])
                                          + 2 * float(row.get("sem") or 0))) - r.left())
             painter.drawText(QRectF(r.left() + end + 6, top - 4, value_w, bar_h + 8),
@@ -982,6 +1048,14 @@ class ChartWidget(QWidget):
                       str(row.get("kind") or
                           spec.provenance.get("row_kind") or "element"),
                       str(row["name"]), tip)
+
+    @staticmethod
+    def _whisker(painter, palette, lo: float, hi: float, y: float) -> None:
+        """A ±2 SE range across a bar's end."""
+        painter.setPen(QPen(QColor(palette["text"]), 1.2))
+        painter.drawLine(QPointF(lo, y), QPointF(hi, y))
+        painter.drawLine(QPointF(lo, y - 4), QPointF(lo, y + 4))
+        painter.drawLine(QPointF(hi, y - 4), QPointF(hi, y + 4))
 
     def _bar_label(self, row: dict, money: bool) -> str:
         if money:
@@ -1000,6 +1074,30 @@ class ChartWidget(QWidget):
         if row.get("entered") is False:
             text += " (not entered)"
         return text
+
+    def _drop_label(self, painter, palette, plot: QRectF, step: QRectF, cause: str,
+                    drop: str) -> None:
+        """What one waterfall step takes, beside or inside its bar."""
+        fm = QFontMetrics(self.font())
+        painter.setPen(QColor(palette["text"]))
+        # Under the step, where the fall ends, unless that is the axis:
+        # then just inside the top of the bar, in the bar's own ink.
+        if step.bottom() + fm.height() + 2 < plot.bottom():
+            painter.drawText(QRectF(step.left(), step.bottom() + 2, step.width(), fm.height()),
+                             Qt.AlignmentFlag.AlignHCenter, drop)
+        elif step.height() < fm.height() + 6:
+            # a sliver on the axis: the label sits above it, clear of
+            # the column name under the axis
+            painter.drawText(QRectF(step.left(), step.top() - fm.height() - 2, step.width(),
+                                    fm.height()),
+                             Qt.AlignmentFlag.AlignHCenter, drop)
+        else:
+            painter.setPen(cause_ink(cause))
+            plate = QRectF(step.left() + step.width() / 2 - fm.horizontalAdvance(drop) / 2 - 3,
+                           step.top() + 3, fm.horizontalAdvance(drop) + 6,
+                           fm.height())
+            painter.fillRect(plate, cause_colour(cause))
+            painter.drawText(plate, Qt.AlignmentFlag.AlignCenter, drop)
 
     def _paint_waterfall(self, painter, spec, palette, area) -> None:
         steps = [s for s in spec.series if _number(s.get("from")) and _number(s.get("to"))]
@@ -1032,49 +1130,39 @@ class ChartWidget(QWidget):
         r = frame.rect
         width = r.width() / columns
         for i, step in enumerate(steps):
+            part_drawn = self._grown(i, columns)
+            if part_drawn <= 0:
+                break
             x = r.left() + i * width
             y0, y1 = frame.y(float(step["from"])), frame.y(float(step["to"]))
+            y1 = y0 + (y1 - y0) * part_drawn
             cell = QRectF(x + width * 0.15, min(y0, y1), width * 0.7,
                           max(1.5, abs(y0 - y1)))
             cause = str(step.get("cause"))
             painter.fillRect(cell, cause_colour(cause))
             painter.fillRect(cell, cause_brush(cause))
+            self._column_label(painter, palette, QRectF(x, r.bottom() + 4, width,
+                                                        2 * fm.height()),
+                               str(step["name"]))
+            if part_drawn < 1.0:
+                break
             if i + 1 < len(steps):
                 painter.setPen(QPen(QColor(palette["muted"]), 1, Qt.PenStyle.DotLine))
                 painter.drawLine(QPointF(cell.right(), y1),
                                  QPointF(cell.right() + width * 0.3, y1))
             drop = (f"−{_points(float(step['value']))} pts" if _number(operational)
                     else f"{pct(float(step['value']))}")
-            painter.setPen(QColor(palette["text"]))
-            # Under the step, where the fall ends, unless that is the axis:
-            # then just inside the top of the bar, in the bar's own ink.
-            if max(y0, y1) + fm.height() + 2 < r.bottom():
-                painter.drawText(QRectF(x, max(y0, y1) + 2, width, fm.height()),
-                                 Qt.AlignmentFlag.AlignHCenter, drop)
-            elif abs(y0 - y1) < fm.height() + 6:
-                # a sliver on the axis: the label sits above it, clear of
-                # the column name under the axis
-                painter.drawText(QRectF(x, min(y0, y1) - fm.height() - 2, width,
-                                        fm.height()),
-                                 Qt.AlignmentFlag.AlignHCenter, drop)
-            else:
-                painter.setPen(cause_ink(cause))
-                plate = QRectF(x + width / 2 - fm.horizontalAdvance(drop) / 2 - 3,
-                               min(y0, y1) + 3, fm.horizontalAdvance(drop) + 6,
-                               fm.height())
-                painter.fillRect(plate, cause_colour(cause))
-                painter.drawText(plate, Qt.AlignmentFlag.AlignCenter, drop)
-            self._column_label(painter, palette, QRectF(x, r.bottom() + 4, width,
-                                                        2 * fm.height()),
-                               str(step["name"]))
+            self._drop_label(painter, palette, r, QRectF(x, min(y0, y1), width,
+                                                         abs(y0 - y1)), cause, drop)
             self._hit(cell, "cause", cause, f"{step['name']}: {drop}")
-        if not _number(operational):
+        if not _number(operational) or self._grown(len(steps), columns) <= 0:
             return
         end = float(steps[-1]["to"])
         x = r.left() + len(steps) * width
-        cell = QRectF(x + width * 0.15, frame.y(end), width * 0.7,
-                      max(1.5, r.bottom() - frame.y(end)))
-        painter.fillRect(cell, QColor(palette["accent"]))
+        # the result rises from the axis to meet the last step
+        height = max(1.5, r.bottom() - frame.y(end)) * self._grown(len(steps), columns)
+        painter.fillRect(QRectF(x + width * 0.15, r.bottom() - height, width * 0.7,
+                                height), QColor(palette["accent"]))
         painter.setPen(QColor(palette["text"]))
         painter.drawText(QRectF(x, frame.y(end) - fm.height() - 2, width, fm.height()),
                          Qt.AlignmentFlag.AlignHCenter,
@@ -1417,9 +1505,11 @@ class ChartWidget(QWidget):
             return self._paint_none(painter, spec, palette, area)
         rows, hidden = self._fit_rows(list(rows), area)
         fm = QFontMetrics(self.font())
-        peak = max(max(float(row.get("value") or 0), float(row.get("downtime") or 0))
+        peak = max(max(float(row.get("value") or 0) + 2 * float(row.get("sem") or 0),
+                       float(row.get("downtime") or 0)
+                       + 2 * float(row.get("downtime_sem") or 0))
                    for row in rows) or 1.0
-        peak = nice_range(0.0, peak, 4)[1]
+        peak = min(1.0, nice_range(0.0, peak, 4)[1])
         gutter = min(area.width() * 0.4,
                      max(fm.horizontalAdvance(str(r["name"])) for r in rows) + 10)
         value_w = fm.horizontalAdvance("100 %") + 10
@@ -1434,19 +1524,28 @@ class ChartWidget(QWidget):
         bar_h = max(2.0, min(12.0, band * 0.32))
         labels: list[tuple[QRectF, str]] = []
         for i, row in enumerate(rows):
+            part_drawn = self._grown(i, len(rows))
+            if part_drawn <= 0:
+                break
             top = r.top() + i * band + band / 2 - bar_h - 1
-            for j, (key, colour) in enumerate((("value", palette["accent"]),
-                                               ("downtime", palette["muted"]))):
+            for j, (key, sem_key, colour) in enumerate((
+                    ("value", "sem", palette["accent"]),
+                    ("downtime", "downtime_sem", palette["muted"]))):
                 value = float(row.get(key) or 0)
+                reach = 2 * float(row.get(sem_key) or 0)
                 y = top + j * (bar_h + 2)
-                painter.fillRect(QRectF(r.left(), y, frame.x(value) - r.left(), bar_h),
+                painter.fillRect(QRectF(r.left(), y,
+                                        (frame.x(value) - r.left()) * part_drawn, bar_h),
                                  QColor(colour))
                 # the values go on after every bar, so no bar covers a label;
                 # a thumbnail labels the lost-capacity bar only (two labels
                 # per row would touch)
-                if self.thumbnail and j == 1:
+                if part_drawn < 1.0 or (self.thumbnail and j == 1):
                     continue
-                labels.append((QRectF(frame.x(value) + 4, y - 3, value_w + 20, bar_h + 6),
+                if reach > 0 and not self.thumbnail:
+                    self._whisker(painter, palette, frame.x(max(0.0, value - reach)),
+                                  frame.x(min(1.0, value + reach)), y + bar_h / 2)
+                labels.append((QRectF(frame.x(min(1.0, value + reach)) + 4, y - 3, value_w + 20, bar_h + 6),
                                format_value(value, "percent", 3)))
             painter.setPen(QColor(palette["text"]))
             painter.drawText(QRectF(area.left(), top - 2, gutter - 8, 2 * bar_h + 6),
@@ -2589,8 +2688,8 @@ class ChartWidget(QWidget):
         if t1 <= t0:
             painter.fillRect(rect, up)
             return
-        cov_red = _ribbon_coverage(row.get("red"), n, t0, t1)
-        cov_yellow = _ribbon_coverage(row.get("yellow"), n, t0, t1)
+        cov_red = ribbon_coverage(row.get("red"), n, t0, t1)
+        cov_yellow = ribbon_coverage(row.get("yellow"), n, t0, t1)
         base = (up.red(), up.green(), up.blue())
         mid = (degraded.red(), degraded.green(), degraded.blue())
         low = (down.red(), down.green(), down.blue())

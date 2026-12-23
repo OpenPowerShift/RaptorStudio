@@ -4041,6 +4041,14 @@ A logpoint shows Logged/Matched.</source>
       <translation>裾を「その他 N 件」の 1 行または 1 セルにまとめます。上位 10 件か 20 件を残す、四分位を残す、または小さい項目を合計の最後の 5% になるまでまとめます。画面にも保存内容にも適用され、キャプションにまとめた項目が示されます。</translation>
     </message>
     <message>
+      <source>Animate</source>
+      <translation>アニメーション</translation>
+    </message>
+    <message>
+      <source>Animate this chart</source>
+      <translation>このグラフをアニメーション表示</translation>
+    </message>
+    <message>
       <source>Save chart data (CSV)…</source>
       <translation>グラフデータを保存 (CSV)…</translation>
     </message>
@@ -9115,6 +9123,10 @@ Green = fully working · Yellow = degraded, still partially working · Red = ful
       <translation>約 {count:,} 回の実行に 1 回</translation>
     </message>
     <message>
+      <source>± {margin} (95 %)</source>
+      <translation>± {margin}（95 %）</translation>
+    </message>
+    <message>
       <source>The archive carries the model and run settings it was made with.</source>
       <translation>アーカイブには、作成時のモデルと実行設定が含まれています。</translation>
     </message>
@@ -10621,8 +10633,76 @@ Green = fully working · Yellow = degraded · Red = fully down · Done = life ex
       <translation>モデルを実行すると、そのストーリーが表示されます。</translation>
     </message>
     <message>
+      <source>Play the story</source>
+      <translation>ストーリーを再生</translation>
+    </message>
+    <message>
+      <source>Watch the results explain themselves, one chart at a time: the runs landing, the average settling, who causes the loss. It can be saved as a web page to share.</source>
+      <translation>結果をグラフ 1 枚ずつで説明します。各試行の結果、平均が落ち着く様子、損失の原因を順に示します。Web ページとして保存して共有できます。</translation>
+    </message>
+    <message>
       <source>The Advisor has no findings for this run.</source>
       <translation>Advisor にはこの実行に関する所見がありません。</translation>
+    </message>
+    <message>
+      <source>Results Story</source>
+      <translation>結果のストーリー</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>位置</translation>
+    </message>
+    <message>
+      <source>Web page (*.html)</source>
+      <translation>Web ページ (*.html)</translation>
+    </message>
+    <message>
+      <source>Drag to move through the drawing of this chart</source>
+      <translation>ドラッグしてこのグラフの描画を前後に動かします</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>戻る</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>次へ</translation>
+    </message>
+    <message>
+      <source>Recommend changes…</source>
+      <translation>変更を提案…</translation>
+    </message>
+    <message>
+      <source>Propose a change for each of the largest causes and test it with paired runs</source>
+      <translation>大きな原因ごとに変更を提案し、対にした試行で検証します</translation>
+    </message>
+    <message>
+      <source>Save as web page…</source>
+      <translation>Web ページとして保存…</translation>
+    </message>
+    <message>
+      <source>One HTML file that plays this story in any web browser</source>
+      <translation>このストーリーを任意のブラウザーで再生できる HTML ファイル 1 つ</translation>
+    </message>
+    <message>
+      <source>Save as web page</source>
+      <translation>Web ページとして保存</translation>
+    </message>
+    <message>
+      <source>Reduce motion is on (Preferences &gt; Appearance): use Back and Next to go through the finished charts.</source>
+      <translation>「動きを減らす」がオンです（設定 &gt; 外観）。「戻る」と「次へ」で完成したグラフを切り替えてください。</translation>
+    </message>
+    <message>
+      <source>Replay</source>
+      <translation>もう一度再生</translation>
+    </message>
+    <message>
+      <source>{at} of {count}</source>
+      <translation>{at} / {count}</translation>
+    </message>
+    <message>
+      <source>Could not save the web page: {error}</source>
+      <translation>Web ページを保存できませんでした: {error}</translation>
     </message>
     <message>
       <source>Filter rows</source>

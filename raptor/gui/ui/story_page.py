@@ -19,11 +19,13 @@ import html
 
 from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QLabel, QPushButton, QSizePolicy, QStyle, QVBoxLayout,
+                               QWidget)
 
 from raptor.api.insight.attribution import CAUSE_LABELS
 from raptor.api.insight.dots import meets
 from raptor.api.insight.story import Story
+from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
 from raptor.api.insight.axes import pct, nice_range, nice_ticks, stack_dots, tick_text
 
@@ -151,12 +153,24 @@ class StoryPage(QWidget):
     element_clicked = Signal(str, int, str)
     measure_clicked = Signal(str)
     drivers_requested = Signal()
+    #: play the results as a sequence (`story_player`)
+    play_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
+        self.play = QPushButton(i18n.tr("Play the story"))
+        self.play.setIcon(self.style().standardIcon(
+            QStyle.StandardPixmap.SP_MediaPlay))
+        self.play.setToolTip(i18n.tr(
+            "Watch the results explain themselves, one chart at a time: the runs "
+            "landing, the average settling, who causes the loss. It can be saved "
+            "as a web page to share."))
+        self.play.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.play.clicked.connect(lambda _c=False: self.play_requested.emit())
+        lay.addWidget(self.play)
         self.headline = QLabel("Run the model to see its story.")
         self.headline.setWordWrap(True)
         self.headline.setObjectName("StoryHeadline")
@@ -215,6 +229,7 @@ class StoryPage(QWidget):
         self._show_story(story)
 
     def _clear_story(self) -> None:
+        self.play.setVisible(False)
         self.headline.setText("Run the model to see its story.")
         self.headline.setVisible(False)
         self.target.clear()
@@ -230,6 +245,7 @@ class StoryPage(QWidget):
     def _show_story(self, story: Story) -> None:
         head = story.headline
         assert head is not None
+        self.play.setVisible(head.value is not None)
         has_target = bool(head.target_text)
         # A verdict only means something against a target; without one the
         # cards above already show the value.

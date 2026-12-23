@@ -782,6 +782,16 @@ After a run (or a stepped Finish) the Results dock offers:
   drawn points (its highs, lows and ends are kept), and the note under
   the chart says so.
 +
+*Play the story*, on the Overview tab, plays the results as a short sequence of
+charts that draw themselves, with a sentence or two each: the runs land one by
+one, the average settles, every run passes side by side, and the largest causes
+appear. *Save as web page…* writes the sequence as one HTML file that plays in
+any web browser; `raptor explain MODEL --play story.html` writes the same file.
+*Animate*, on the Charts tab, draws the chart on screen in the same way. The
+axes stay still and the last frame is the finished chart. With *Reduce motion*
+on, nothing moves. See
+xref:reference:dialogs.adoc#dialog-results-story[Results Story].
++
 Saved and copied charts are drawn for a page, chosen under **Export ▸
 Page size**: Screen (760 × 400), Slide (16:9), A4 or A3 landscape (the
 default is A4). The PNG (300 dpi), SVG and PDF (vector) show the same

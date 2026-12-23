@@ -114,6 +114,16 @@ def _min_max_text(low: str, high: str) -> str:
     return i18n.tr("min {low} · max {high}").format(low=low, high=high)
 
 
+def _margin_text(values) -> str:
+    """"± 0.0021 (95 %) · " for a card's range line: half the 95 % interval
+    of the mean, or "" when the runs cannot say (one run, or all alike)."""
+    from raptor.gui.ui.result_change import figure
+    got = figure(values)
+    if got is None or got.runs < 2 or got.sem <= 0:
+        return ""
+    return i18n.tr("± {margin} (95 %)").format(margin=f"{2 * got.sem:.2g}") + " · "
+
+
 def _pooled_time_between_downings(data) -> float | None:
     """Working (not fully down) time over all runs / outages over all runs:
     a rate that stays meaningful when most runs never go down."""
@@ -148,6 +158,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
     #: a chart or the Drivers tab asked to switch run options on (run_needs
     #: keys) and run again
     enable_requested = Signal(list)
+    #: the story player's last scene asked for tested changes
+    recommend_requested = Signal()
     #: User switched Raptor 7 Analysis Type in the Weak Link tab.
     weak_analysis_type_changed = Signal(str)
     #: The metric the Importance tab is measured on changed. The canvas
@@ -486,6 +498,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._story_page.measure_clicked.connect(self._explain_measure)
         self._story_page.drivers_requested.connect(
             lambda: self._tabs.setCurrentWidget(self._drivers_page))
+        self._story_page.play_requested.connect(self.play_story)
         lay.addWidget(self._story_page)
 
         self._runs_table = QTreeWidget()
@@ -1194,11 +1207,11 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                      if ln.startswith("Results from")), "").strip()
         if not line:
             return
+        unit_text = f" {i18n.translate_unit(self._units)}" if self._units else ""
         m = re.match(r"Results from (\d+) runs? of sim time ([\d.]+)", line)
         if m:
             runs = int(m.group(1))
-            unit = (f" {i18n.translate_unit(self._units)}"
-                    if self._units else "")
+            unit = unit_text
             # The report line quotes the CONFIGURED term condition. A run
             # terminated early (Step ▸ Terminate) simulated less, so use
             # the per-run ending time when the run data carries it.
@@ -1228,6 +1241,15 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         hdr.setObjectName("SectionTitle")
         hdr.setWordWrap(True)
         v.addWidget(hdr)
+        from raptor.api.tables import stats_note
+        started = re.match(r"(Stats started at time) ([\d.,]+)$",
+                           stats_note(self._final_lines))
+        note = (f"{started.group(1)} {_pfmt(started.group(2).replace(',', ''), 'num')}"
+                f"{unit_text}" if started else stats_note(self._final_lines))
+        if note:
+            label = QLabel(note)
+            label.setObjectName("SectionNote")
+            v.addWidget(label)
 
     def _extended_notes(self) -> list[str]:
         """The Extended results section's own notes (an MTTFF that is a
@@ -2724,6 +2746,35 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             logging.getLogger(__name__).exception("could not build the Story")
             page.set_story(None)
 
+    def play_story(self) -> Any:
+        """Open the story player on the results on screen."""
+        from raptor.api.insight import playback
+        from raptor.api.insight.axes import currency
+        from raptor.api.run import _rd_to_dict
+        from raptor.gui.ui.story_player import StoryPlayer
+        story = self._story_page.story()
+        attribution = (self._drivers_page.attribution()
+                       if hasattr(self, "_drivers_page") else None)
+        if attribution is not None and getattr(self, "_outages", None):
+            attribution = {**attribution, "outages": self._outages}
+        if attribution is not None and self._units and not attribution.get("units"):
+            attribution = {**attribution, "units": self._units}
+        with currency(getattr(getattr(self, "_rbd", None), "currency", None)):
+            found = playback.scenes(
+                story, [_rd_to_dict(rd) for rd in self._compact_report_rows()],
+                attribution)
+        if story is None or not found:
+            return None
+        old = getattr(self, "_story_player", None)
+        if old is not None:
+            old.close()
+        player = StoryPlayer(story, found, self)
+        player.recommend_requested.connect(self.recommend_requested)
+        self._story_player = player
+        player.show()
+        player.start()
+        return player
+
     def _place_cards(self, *, capacity: bool) -> None:
         """Lay the cards out three to a row, the Delivered fraction card
         next to Availability only when the run made capacity analysis."""
@@ -2813,16 +2864,21 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         # Availability/Dependability as a decimal with at least four places
         # and up to the report's nine (0.998884325); rounding to a percent
         # would hide the digits reliability work turns on.
+        # Nine digits say nothing about how many of them the runs support,
+        # so each fraction carries its 95 % interval too.
         self._cards["Availability"].set_value(
             probability_text(avail_m),
-            _min_max_text(probability_text(avail_lo),
+            _margin_text([d.dependability if use_dependability
+                          else d.availability for d in data])
+            + _min_max_text(probability_text(avail_lo),
                           probability_text(avail_hi)))
         # Reliability card: same full-precision treatment as the
         # Availability card.
         if rel_m is not None:
             self._cards["Reliability"].set_value(
                 probability_text(rel_m),
-                _min_max_text(probability_text(rel_lo),
+                _margin_text([d.reliability for d in data])
+                + _min_max_text(probability_text(rel_lo),
                               probability_text(rel_hi)))
         # the qualifier, and why when planned maintenance took most of it
         self._cards["Reliability"].set_title(
@@ -2867,7 +2923,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if cwa_m is not None:
             self._cards["Delivered fraction"].set_value(
                 probability_text(cwa_m),
-                _min_max_text(probability_text(cwa_lo),
+                _margin_text([delivered(d) for d in data])
+                + _min_max_text(probability_text(cwa_lo),
                               probability_text(cwa_hi)))
 
         from raptor.gui.ui.result_change import figure
@@ -2919,7 +2976,10 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         sim_time = _mean([d.ending_sim_time for d in data])
         time_phrase = (
             i18n.tr("Each run simulated {time}{unit}.").format(
-                time=_fmt(sim_time), unit=time_u) if sim_time else "")
+                # a sentence for people: 175,200, not 1.752e+05
+                time=(f"{sim_time:,.0f}" if 1000 <= sim_time < 1e12
+                      else _fmt(sim_time)),
+                unit=time_u) if sim_time else "")
         runs = (i18n.tr("{count} run").format(count=len(data))
                 if len(data) == 1 else
                 i18n.tr("{count} runs").format(count=len(data)))

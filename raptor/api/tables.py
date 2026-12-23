@@ -205,12 +205,26 @@ def _emit_section(sections: list, title: str | None,
                           for lb, v in rows]))
 
 
+#: The report's note that the statistics were reset part-way. Its six words
+#: are as many as a stats row has columns, so the Summary table showed a
+#: measure called "Stats" with the values "started", "at", "time", 87,600.
+_STATS_NOTE = re.compile(r"^Stats started (at time|after) ")
+
+
+def stats_note(lines: Iterable[str]) -> str:
+    """The report's "Stats started at time 87600.0" line, or ""."""
+    return next((line.strip() for line in lines
+                 if _STATS_NOTE.match(line.strip())), "")
+
+
 def _is_rule(tokens: list[str]) -> bool:
     """A rule line ("________________________________"). The engine
     separates the Cost sub-tables with them, and one took the next
     sub-table's name with it, so the sheet grew a table literally called
     "Cost - ______________..."."""
-    return len(tokens) == 1 and set(tokens[0]) <= set("_-=~ ")
+    return ((len(tokens) == 1 and set(tokens[0]) <= set("_-=~ "))
+            # a sentence, not a row: `stats_note` reads it
+            or _STATS_NOTE.match(" ".join(tokens)) is not None)
 
 
 def _name_line(token: str, part: str | None
