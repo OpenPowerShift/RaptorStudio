@@ -1018,6 +1018,14 @@
       <translation>Parar a execução atual. Durante Depuração ▸ Continuar, pausa a sessão passo a passo após o evento atual</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>Encerrar agora</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>Encerra o lote imediatamente e descarta suas execuções. Parar mantém as execuções já concluídas, mas espera pelas que estão em andamento e pelos resultados</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>Pular para a próxima execução</translation>
     </message>
@@ -2097,12 +2105,16 @@
       <translation>Parando — concluindo a execução atual…</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — wait for its results</source>
-      <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
-    </message>
-    <message>
       <source>Pause</source>
       <translation>Pausar</translation>
+    </message>
+    <message>
+      <source>Batch ended — its runs were not kept</source>
+      <translation>Lote encerrado — suas execuções não foram mantidas</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — wait for its results</source>
+      <translation>Finalizando a execução passo a passo — aguarde os resultados</translation>
     </message>
     <message>
       <source>Resume</source>

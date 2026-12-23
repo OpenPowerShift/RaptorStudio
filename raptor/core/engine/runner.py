@@ -11,6 +11,8 @@ from __future__ import annotations
 import logging
 import os as _os
 import queue as _queue
+import shutil as _shutil
+import tempfile as _tempfile
 import time
 from collections.abc import Callable
 from typing import Any, NamedTuple
@@ -310,6 +312,9 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     the user give cores back to the machine mid-batch passes one. See
     `_set_concurrency`.
 
+    Whatever `stop_check` or `merge` raises (`BatchAbandoned`) kills the
+    workers at once and is passed on.
+
     `on_early(summary)` hears of each run as its worker finishes it, in no
     particular order (`_EarlyRuns`).
     """
@@ -393,8 +398,10 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
         deadline = time.monotonic() + _STOP_GRACE_SECONDS
         for i in sorted(pending):
             r = pending[i]
-            if stopped:
-                r.wait(max(0.0, deadline - time.monotonic()))
+            while stopped and not r.ready() and time.monotonic() < deadline:
+                r.wait(0.1)
+                if stop_check is not None:
+                    stop_check()       # may raise: the caller gave up waiting
             if r.ready():
                 finished[i] = pending.pop(i).get()
         for i in sorted(finished):
@@ -402,7 +409,7 @@ def _run_chunks_in_pool(mp_ctx, payloads, workers, merge, runs, *,
     finally:
         if stopped and metadata_sink is not None:
             metadata_sink["stopped"] = True
-        if pending or stopped:
+        if pending or stopped or merged < len(payloads):
             pool.terminate()
         else:
             pool.close()
@@ -755,6 +762,21 @@ def run_simulation(
         cost_stream_sink: Any = _cost_sink
         if hasattr(cost_stream_sink, "extend_from_file"):
             cost_spool = (getattr(cost_stream_sink, "directory", None),)
+        # The workers' files go in one folder of the batch's own, removed
+        # whatever ends it: a killed worker cannot tidy up after itself.
+        parts: str | None = None
+        if any(s is not None for s in (ao_spool_dir, log_spool, report_spool,
+                                       capacity_spool, cost_spool)):
+            beside = ao_spool_dir or next(
+                (s[0] for s in (cost_spool, capacity_spool, report_spool,
+                                log_spool) if s is not None and s[0]), None)
+            parts = _tempfile.mkdtemp(prefix="raptor_parts_", dir=beside)
+            if ao_spool_dir is not None:
+                payloads = [(*p[:8], parts) for p in payloads]
+            log_spool = log_spool and (parts, *log_spool[1:])
+            report_spool = report_spool and (parts,)
+            capacity_spool = capacity_spool and (parts,)
+            cost_spool = cost_spool and (parts,)
         # Fixed positions: log spool is field 10, report spool field 11,
         # capacity spool field 12, cost spool field 13, run summaries 14.
         payloads = [(*p, log_spool, report_spool, capacity_spool, cost_spool,
@@ -877,12 +899,16 @@ def run_simulation(
                         pass
             return done_runs
 
-        _run_chunks_in_pool(
-            mp_ctx, payloads, min(num_workers, n_chunks), _merge, runs,
-            progress=progress, stop_check=stop_check,
-            pause_check=pause_check, metadata_sink=metadata_sink,
-            worker_limit=worker_limit,
-            on_early=on_early if early_factory is not None else None)
+        try:
+            _run_chunks_in_pool(
+                mp_ctx, payloads, min(num_workers, n_chunks), _merge, runs,
+                progress=progress, stop_check=stop_check,
+                pause_check=pause_check, metadata_sink=metadata_sink,
+                worker_limit=worker_limit,
+                on_early=on_early if early_factory is not None else None)
+        finally:
+            if parts is not None:
+                _shutil.rmtree(parts, ignore_errors=True)
         if _report_sink is not None:
             # already numbered by `_merge`; kept (idempotent) for a sink
             # that held rows before the batch

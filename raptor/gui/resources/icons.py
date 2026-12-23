@@ -815,6 +815,16 @@ def _stop_sq(colour: str) -> QIcon:
     return _icon("stop", colour, draw)
 
 
+def end_now_icon(colour: str) -> QIcon:
+    """End Now: the Stop square, crossed out -- its runs are thrown away."""
+    def draw(p: QPainter, c: QColor):
+        _stroke(p, c, 4)
+        p.drawRect(QRectF(8, 8, 32, 32))
+        p.drawLine(17, 17, 31, 31)
+        p.drawLine(31, 17, 17, 31)
+    return _icon("end_now", colour, draw)
+
+
 def _skip_end(colour: str) -> QIcon:
     """Jump: chevron pointing at a stop bar."""
     def draw(p: QPainter, c: QColor):

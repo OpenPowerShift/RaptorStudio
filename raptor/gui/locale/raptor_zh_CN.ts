@@ -1018,6 +1018,14 @@
       <translation>停止当前运行。在“调试 ▸ 继续”期间，在当前事件后暂停单步会话</translation>
     </message>
     <message>
+      <source>End Now</source>
+      <translation>立即结束</translation>
+    </message>
+    <message>
+      <source>End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results</source>
+      <translation>立即结束该批次并丢弃其运行。“停止”会保留已完成的运行，但要等待正在进行的运行及其结果</translation>
+    </message>
+    <message>
       <source>Skip to Next Run</source>
       <translation>跳到下一次运行</translation>
     </message>
@@ -2097,12 +2105,16 @@
       <translation>正在停止 — 正在完成当前运行…</translation>
     </message>
     <message>
-      <source>Finalizing the stepped run — wait for its results</source>
-      <translation>正在完成单步运行 — 请等待其结果</translation>
-    </message>
-    <message>
       <source>Pause</source>
       <translation>暂停</translation>
+    </message>
+    <message>
+      <source>Batch ended — its runs were not kept</source>
+      <translation>批次已结束 — 其运行未保留</translation>
+    </message>
+    <message>
+      <source>Finalizing the stepped run — wait for its results</source>
+      <translation>正在完成单步运行 — 请等待其结果</translation>
     </message>
     <message>
       <source>Resume</source>
