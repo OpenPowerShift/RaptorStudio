@@ -305,6 +305,26 @@ def series_spec_single():
                            "term_condition": 20.0}}
 
 
+def test_an_elements_contribution_is_worked_out_once_per_batch(monkeypatch):
+    """Off the fast path each element was failed again in every run it went
+    down in, which a parallel batch's parent could not keep up with."""
+    from raptor.api.insight import capacity_attribution as ca
+
+    rbd = load_rbd(str(REPO / "tests" / "golden" / "FactoryDemo" / "input.rbd"))
+    lookup = ca._LazyStandalone(rbd, None)
+    lookup.fast_ready = False
+    passes = []
+    capacity = lookup.session.capacity
+    monkeypatch.setattr(lookup.session, "capacity",
+                        lambda: passes.append(1) or capacity())
+    keys = [("block", i) for i in list(lookup.session.model.blocks_by_id)[:6]]
+    first = [lookup(key) for key in keys]
+    assert passes
+    passes.clear()
+    assert [lookup(key) for key in keys] == first
+    assert not passes
+
+
 def test_identical_parallel_units_reuse_one_evaluation_exactly():
     """Four equal 50-unit branches against 100 demand: no single failure
     loses flow.  The grouping cache must give the full pass's answer."""
