@@ -368,11 +368,18 @@ def _sample_capacity_run(run: dict[str, Any], limit: int | None) -> dict[str, An
 
 def parse_capacity_lines(lines: Iterable[str], *,  # noqa: C901
                          max_points: int | None = None,
-                         progress: Callable[[], None] | None = None
+                         progress: Callable[[], None] | None = None,
+                         each: Callable[[dict[str, Any]], None] | None = None
                          ) -> list[dict[str, Any]]:
-    """Parse capacity rows into one run per dict, with optional sampling."""
+    """Parse capacity rows into one run per dict, with optional sampling.
+    `each` is given every run whole, before it is sampled."""
     runs: list[dict[str, list[float]]] = []
     current: dict[str, list[float]] | None = None
+
+    def ended(run: dict[str, list[float]]) -> None:
+        if each is not None:
+            each(run)
+        runs.append(_sample_capacity_run(run, max_points))
 
     for row, line in enumerate(lines):
         if progress is not None and row and row % 16_384 == 0:
@@ -384,7 +391,7 @@ def parse_capacity_lines(lines: Iterable[str], *,  # noqa: C901
         # separator line itself is the run boundary.
         if _RUN_MARKER in stripped:
             if current is not None:
-                runs.append(_sample_capacity_run(current, max_points))
+                ended(current)
                 current = None
                 if progress is not None:
                     progress()
@@ -407,7 +414,7 @@ def parse_capacity_lines(lines: Iterable[str], *,  # noqa: C901
         current["capacity"].append(capacity)
 
     if current is not None:
-        runs.append(_sample_capacity_run(current, max_points))
+        ended(current)
     return runs
 
 
@@ -432,11 +439,12 @@ def parse_capacity_runs(text: str, *,
 
 def parse_capacity_file(path: str, *,
                         max_points: int | None = None,
-                        progress: Callable[[], None] | None = None
+                        progress: Callable[[], None] | None = None,
+                        each: Callable[[dict[str, Any]], None] | None = None
                         ) -> list[dict[str, Any]]:
     """Parse a capacity plot file without joining it into one string."""
     return parse_capacity_lines(_iter_file(path), max_points=max_points,
-                                progress=progress)
+                                progress=progress, each=each)
 
 
 def parse_capacity_text(text: str) -> dict[str, Any]:

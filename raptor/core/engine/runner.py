@@ -73,6 +73,26 @@ class RunDone(NamedTuple):
     interrupted: bool = False
 
 
+def final_report_of(report_data: Any, model: Any, file_name: str, date: str, *,
+                    notes_sink=None, random_draws=None) -> list[str]:
+    """The Final Results report of the runs in `report_data`: the whole
+    batch's at its end, or a running one's so far for a live view."""
+    summary = getattr(report_data, "totals", None)
+    rows = (report_data.compact_rows()
+            if hasattr(report_data, "compact_rows") else report_data)
+    return build_final_results_report(
+        rows, model.blocks_by_id, file_name, model.run_length, date,
+        termination_type=model.termination_type, notes_sink=notes_sink,
+        # Source's `StatsReset` global (Raptor 7, sticky once
+        # ResetAllStatistics ever fired): a run whose StatsStartTime is
+        # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
+        # footer. `summary` folds the per-element tables as the runs land.
+        stats_reset=any(rd.stats_start_time > 0.0 for rd in rows),
+        start_stats=model.stats_start_time,
+        random_draws=random_draws, summary=summary,
+    )
+
+
 class _RunFold:
     """The End-of-Run report, built one run at a time as each run finishes.
 
@@ -110,22 +130,9 @@ class _RunFold:
 
     def finish(self, report_data: list[RunReportData], *, notes_sink=None,
                random_draws=None) -> list[str]:
-        model = self.model
-        summary = getattr(report_data, "totals", None)
-        rows = (report_data.compact_rows()
-                if hasattr(report_data, "compact_rows") else report_data)
-        return build_final_results_report(
-            rows, model.blocks_by_id, self._rbd_file.file_name, model.run_length,
-            self.report_date,
-            termination_type=model.termination_type, notes_sink=notes_sink,
-            # Source's `StatsReset` global (Raptor 7, sticky once
-            # ResetAllStatistics ever fired): a run whose StatsStartTime is
-            # non-zero had an in-run reset. Relabels Term1/Term2 rows and adds the
-            # footer. `summary` folds the per-element tables as the runs land.
-            stats_reset=any(rd.stats_start_time > 0.0 for rd in rows),
-            start_stats=model.stats_start_time,
-            random_draws=random_draws, summary=summary,
-        )
+        return final_report_of(
+            report_data, self.model, self._rbd_file.file_name, self.report_date,
+            notes_sink=notes_sink, random_draws=random_draws)
 
 
 def check_chunk_draw_budget(max_draws: int, stride: int) -> None:
@@ -231,7 +238,10 @@ class _EarlyRuns:
 
     def send(self, *run: Any) -> None:
         if _EARLY_QUEUE is not None:
-            _EARLY_QUEUE.put(self._maker.summarise(*run))
+            _EARLY_QUEUE.put(self.summarise(*run))
+
+    def summarise(self, *run: Any) -> Any:
+        return self._maker.summarise(*run)
 
 
 def _init_chunk_worker(flag, runs_done=None, stop=None, permits=None,
@@ -666,7 +676,7 @@ def run_simulation(
     `early_factory`, `on_early`: a live view's feed from a parallel batch
     (see `_EarlyRuns`): each run's summary as its worker finishes it, on the
     caller's thread and in no particular order. The results do not depend on
-    it. A sequential batch ignores both: `_on_run` already hears at once.
+    it. A sequential batch makes the summary itself, just before `_on_run`.
 
     `sim_details_path`: this project's own `/sd` equivalent (see
     `sim_details.py`) -- when given a path, every RNG draw across every run
@@ -1018,6 +1028,20 @@ def run_simulation(
     if _ao_sink is not None and not _ao_sink:
         # -- file header, once.
         _ao_sink.append(AO_HEADER)
+    early = None
+    ao_out: Any = _ao_sink
+    cost_out: Any = _cost_sink
+    run_ao = run_cost = _RowTee([])         # nothing recorded: nothing to take
+    if early_factory is not None and on_early is not None:
+        try:
+            early = _EarlyRuns(early_factory, rbd_file)
+        except Exception:      # noqa: BLE001 - a view must not fail the batch
+            log.exception("live results are off for this batch")
+        else:
+            if _ao_sink is not None:
+                run_ao = ao_out = _RowTee(_ao_sink)
+            if _cost_sink is not None:
+                run_cost = cost_out = _RowTee(_cost_sink)
     # Cost-analysis accumulators, one per RESOURCE pool (spare pools keep a
     # zeroed entry too so lookups always succeed). Reset every run below;
     # source resets PoolAddCost/PoolESCost per run.
@@ -1030,7 +1054,7 @@ def run_simulation(
         rng_repair_by_block=rng_repair_by_block, rng_by_event=rng_by_event,
         stats_by_block=stats_by_block, stats_by_event=stats_by_event,
         end_node=end_node, original_good_paths=original_good_paths,
-        ao_sink=_ao_sink, cost_sink=_cost_sink,
+        ao_sink=ao_out, cost_sink=cost_out,
         ao_plot_interval=ao_plot_interval,
         cost_plot_interval=cost_plot_interval,
         report_sink=_report_sink, runs_total=runs,
@@ -1115,11 +1139,19 @@ def run_simulation(
             # marker, WriteLn, WriteLn (one blank line either side).
             _capacity_sink.extend([
                 "", "*" * 30 + f"End_of_Run_{run_index + 1}" + "*" * 30, ""])
+        cap_lines = (list(driver.capacity_state.cap_file_lines)
+                     if driver.capacity_state is not None else None)
+        if early is not None and on_early is not None:
+            try:
+                summary = early.summarise(
+                    row, logs, cap_lines, run_ao.take(), run_cost.take())
+            except Exception:      # noqa: BLE001 - a view, not a result
+                log.exception("live results stopped for this batch")
+                early = None
+            else:
+                on_early(summary)
         if _on_run is not None:
-            _on_run(RunDone(
-                run_index, row, logs,
-                list(driver.capacity_state.cap_file_lines)
-                if driver.capacity_state is not None else None))
+            _on_run(RunDone(run_index, row, logs, cap_lines))
         # Only this flag outlives the run: keeping every run's driver to read
         # it at the end held each run's whole engine state for the batch.
         hit_bound = hit_bound or bool(getattr(driver, "hit_safety_bound", False))

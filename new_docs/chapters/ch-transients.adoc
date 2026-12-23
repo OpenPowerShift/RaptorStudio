@@ -136,7 +136,7 @@ To see how fast the turbine leaves its honeymoon, run it for its whole
 image::turbine-run-settings.png["The Run panel for the 20-year run: Stop at Time after 175200 hours; in the Recording group Detailed event log is unticked and Availability plot is ticked, with Sample every 8760 hours. Statistics from shows 87600 hours, the value of the next section"]
 
 The *Availability* card now shows about *0.990*: the average over the 20
-years. On one core the SEM on *Final Results* is about 0.00006.
+years. On one core the SEM on *Tables* is about 0.00006.
 
 To see the shape:
 

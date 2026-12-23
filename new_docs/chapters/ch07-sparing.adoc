@@ -164,7 +164,7 @@ The simulation gives 0.949: about 25 hours a turbine better. A turbine
 that waits for its gearbox is stopped, and a stopped gearbox does not
 wear. So the farm has about 1.6 failures a year in this run, not 1.7, and
 1.6 × 2,688 ÷ 12 = 358 hours. To see it, select the *Sparing* tab of
-*Final Results* and look at the Gearbox rows of the *Spare use* table:
+*Tables* and look at the Gearbox rows of the *Spare use* table:
 each gearbox used about 1.3 spares in the 10 years of statistics. The
 hand checks below keep 1.7.
 
