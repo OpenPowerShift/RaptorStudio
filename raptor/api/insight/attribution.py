@@ -2480,9 +2480,14 @@ class BatchAttribution:
     def add_trial(self, lines: Iterable[Any],
                   capacity: CapacityRun | None = None) -> TrialAttribution:
         """Replay one run's log with its track (raises Cancelled on Stop)."""
-        from raptor.api.progress import check, report
+        from raptor.api.progress import check
         check(self.abort)
-        trial = attribute_trial(lines, self.start_stats, capacity, self.phases)
+        return self.add_replayed(
+            attribute_trial(lines, self.start_stats, capacity, self.phases))
+
+    def add_replayed(self, trial: TrialAttribution) -> TrialAttribution:
+        """Add a run already replayed (by a batch's worker, for a live view)."""
+        from raptor.api.progress import report
         self._fold.add(trial)
         self.extras.write(trial.take_extras())
         trial.drop_maps()

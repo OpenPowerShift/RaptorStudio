@@ -24,6 +24,8 @@ OFF_RIBBON = {
     # Menu items, placed by _build_speed_controls / _build_step_menu.
     "sim.speed_slower", "sim.speed_reset_1", "sim.speed_faster",
     "sim.speed_reset_max", "sim.run_to",
+    # In Stop's drop-down (`Btn.menu`).
+    "sim.end_now",
     # Placed by _build_step_settings in the Debug Step Settings group, so
     # the View ▸ Panels grid keeps its nine controls at 1280 px.
     "view.breakpoints_toggle",
