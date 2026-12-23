@@ -64,6 +64,7 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "ch10-hierarchy",
         "ch11-capacity",
         "ch12-cost",
+        "ch-capstone-windfarm",
         "ch-capstone-line",
     ],
     "user-guide-analysis": [
