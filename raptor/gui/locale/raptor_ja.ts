@@ -2109,6 +2109,10 @@
       <translation>再開</translation>
     </message>
     <message>
+      <source>updating now</source>
+      <translation>更新中</translation>
+    </message>
+    <message>
       <source>Stop requested — pausing Continue after the current event…</source>
       <translation>停止を要求しました — 現在のイベントの後に続行を一時停止します…</translation>
     </message>
@@ -2139,6 +2143,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>警告：実行は t=10,000,000 の安全限界で停止しました — 終了条件が一度も満たされませんでした</translation>
+    </message>
+    <message>
+      <source>Running. Live previews are off, so results appear when every run has finished.</source>
+      <translation>実行中です。ライブプレビューがオフのため、すべての実行が完了すると結果が表示されます。</translation>
     </message>
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
@@ -2177,12 +2185,28 @@
       <translation>実行が 1 つも完了しないうちに停止しました — 結果はありません</translation>
     </message>
     <message>
+      <source>Running. The first charts appear in a few seconds.</source>
+      <translation>実行中です。最初のグラフは数秒後に表示されます。</translation>
+    </message>
+    <message>
+      <source>next update in {seconds} s</source>
+      <translation>次の更新まで {seconds} 秒</translation>
+    </message>
+    <message>
       <source>{now} of {pool} cores</source>
       <translation>{pool} コア中 {now} コア</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
       <translation>停止しました — 中断された実行の部分的なイベントログは保持されています</translation>
+    </message>
+    <message>
+      <source>Running. The first charts appear when the first run finishes.</source>
+      <translation>実行中です。最初の実行が完了するとグラフが表示されます。</translation>
+    </message>
+    <message>
+      <source>Starting {cores} cores. The first charts appear soon after the first runs finish.</source>
+      <translation>{cores} コアを起動しています。最初の実行が完了すると、まもなくグラフが表示されます。</translation>
     </message>
     <message>
       <source>File</source>
@@ -4097,6 +4121,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>「ミッションのみ」はシステム全体のみを対象とします。使用するには範囲をシステムに設定してください。</translation>
     </message>
     <message>
+      <source>The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>グラフには、これまでに完了したすべての実行が表示されます。故障の少ない実行ほど早く終わることが多いため、バッチが終わるまで可用性がやや高めに表示されることがあります。最終結果はすべての実行を使用します。</translation>
+    </message>
+    <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
       <translation>途中経過：{total} 回中 {done} 回の実行、実行の完了に合わせて更新</translation>
     </message>
@@ -4111,6 +4139,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>No chart matches the search.</source>
       <translation>検索に一致するグラフはありません。</translation>
+    </message>
+    <message>
+      <source>Approximate preview: {done} of {total} runs so far</source>
+      <translation>おおよそのプレビュー：現在 {total} 回中 {done} 回の実行</translation>
     </message>
     <message>
       <source>Updating</source>
@@ -5027,6 +5059,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Whether a run animates when you press Run: one core, every event shown. Off means full speed on the cores above; the speed dial only applies while animating.</source>
       <translation>実行を押したときに実行をアニメーションするかどうかです。1 コアで、すべてのイベントを表示します。オフの場合は上記のコアでフルスピード実行します。速度ダイヤルはアニメーション中のみ適用されます。</translation>
+    </message>
+    <message>
+      <source>Update the charts while a batch runs</source>
+      <translation>バッチの実行中にグラフを更新する</translation>
+    </message>
+    <message>
+      <source>Live previews:</source>
+      <translation>ライブプレビュー：</translation>
+    </message>
+    <message>
+      <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
+      <translation>オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>

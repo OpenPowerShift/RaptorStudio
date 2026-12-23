@@ -19,6 +19,10 @@ from typing import Any
 
 log = logging.getLogger(__name__)
 
+#: The first live charts of a parallel batch wait for a run from every worker,
+#: but no longer than this after the first run: one run alone says little.
+FIRST_PREVIEW = 5.0
+
 #: Seconds between redraws of a running batch's charts, at least. The first
 #: runs to finish are drawn at once; after that a chart that changed every
 #: second was hard to read, so the page waits this long between updates.
@@ -73,6 +77,13 @@ class PartialResults:
     #: analyses, importance). Absent/empty when not known, in which case a
     #: chart cannot assume an option is on.
     run_options: dict[str, bool] | None = None
+    #: The runs came as their workers finished them, not in run order: an
+    #: approximate preview of the batch (see `PartialPublisher.on_early`).
+    preview: bool = False
+    #: A preview's recorded plots, one thinned series a run.
+    ao_runs: tuple = ()
+    cap_runs: tuple = ()
+    cost_runs: tuple = ()
 
     @property
     def per_run(self) -> Any:
@@ -108,7 +119,7 @@ class PartialPublisher:
     def __init__(self, publish: Callable[[PartialResults], None], *, total: int,
                  fold: Any = None, units: str = "", rbd: Any = None,
                  run_options: dict[str, bool] | None = None,
-                 batch: Any = None,
+                 batch: Any = None, workers: int = 1,
                  stop_check: Callable[[], bool] | None = None) -> None:
         self._publish = publish
         self.total = int(total or 0)
@@ -126,6 +137,26 @@ class PartialPublisher:
         self._next = 0.0          # monotonic time the next snapshot may be built
         self._published = 0       # runs in the last snapshot
         self._fold_failed = False
+        self.workers = max(1, int(workers))
+        self._preview = False
+        self._series: dict[str, list] = {"ao": [], "cap": [], "cost": []}
+
+    def on_early(self, summary: Any) -> None:
+        """One run of a parallel batch, as soon as its worker finished it
+        (`raptor.api.insight.live_runs.RunSummary`), in any order. Added
+        once; nothing is read again when the next one lands."""
+        if not self._preview:
+            self._preview = True
+            self._next = time.monotonic() + FIRST_PREVIEW
+        if self.fold is not None and summary.trial is not None:
+            self.fold.add_replayed(summary.trial)
+        for name, runs in self._series.items():
+            runs.extend(getattr(summary, name))
+        self._rows.append(summary.row)
+        if not self._published and len(self._rows) >= min(
+                self.workers, self.total or self.workers):
+            self._next = 0.0
+        self.flush()
 
     def on_run(self, done: Any) -> None:
         """One finished run (`raptor.core.engine.runner.RunDone`)."""
@@ -156,6 +187,11 @@ class PartialPublisher:
         self._published = snap.done
         self._publish(snap)
 
+    @property
+    def next_at(self) -> float:
+        """Monotonic time before which no snapshot is built."""
+        return self._next
+
     def snapshot(self) -> PartialResults:
         attribution = None
         # Never start a full reduction once Stop is down: it would keep the
@@ -177,7 +213,10 @@ class PartialPublisher:
             done=len(self._rows), total=max(self.total, len(self._rows)),
             report_data=_BatchSnapshot(self._rows, len(self._rows)),
             attribution=attribution, units=self.units, rbd=self.rbd,
-            run_options=dict(self.run_options))
+            run_options=dict(self.run_options), preview=self._preview,
+            ao_runs=tuple(self._series["ao"]),
+            cap_runs=tuple(self._series["cap"]),
+            cost_runs=tuple(self._series["cost"]))
 
 
 class ApplyThrottle:
@@ -190,6 +229,10 @@ class ApplyThrottle:
 
     def __init__(self) -> None:
         self._next = 0.0
+
+    @property
+    def next_at(self) -> float:
+        return self._next
 
     def due(self) -> bool:
         return time.monotonic() >= self._next

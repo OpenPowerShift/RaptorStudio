@@ -2109,6 +2109,10 @@
       <translation>继续</translation>
     </message>
     <message>
+      <source>updating now</source>
+      <translation>正在更新</translation>
+    </message>
+    <message>
       <source>Stop requested — pausing Continue after the current event…</source>
       <translation>已请求停止 — 正在当前事件后暂停“继续”…</translation>
     </message>
@@ -2139,6 +2143,10 @@
     <message>
       <source>WARNING: run stopped at the t=10,000,000 safety bound — termination condition never met</source>
       <translation>警告：运行在 t=10,000,000 的安全上限处停止 — 终止条件从未满足</translation>
+    </message>
+    <message>
+      <source>Running. Live previews are off, so results appear when every run has finished.</source>
+      <translation>正在运行。实时预览已关闭，结果将在所有运行完成后显示。</translation>
     </message>
     <message>
       <source>Finalizing the stepped run — results appear when ready</source>
@@ -2177,12 +2185,28 @@
       <translation>在任何运行完成之前已停止 — 无结果</translation>
     </message>
     <message>
+      <source>Running. The first charts appear in a few seconds.</source>
+      <translation>正在运行。首批图表将在几秒后显示。</translation>
+    </message>
+    <message>
+      <source>next update in {seconds} s</source>
+      <translation>{seconds} 秒后更新</translation>
+    </message>
+    <message>
       <source>{now} of {pool} cores</source>
       <translation>{pool} 个核心中的 {now} 个</translation>
     </message>
     <message>
       <source>Stopped — partial event log kept for the interrupted run</source>
       <translation>已停止 — 已保留中断运行的部分事件日志</translation>
+    </message>
+    <message>
+      <source>Running. The first charts appear when the first run finishes.</source>
+      <translation>正在运行。第一次运行完成后将显示首批图表。</translation>
+    </message>
+    <message>
+      <source>Starting {cores} cores. The first charts appear soon after the first runs finish.</source>
+      <translation>正在启动 {cores} 个核心。首批运行完成后不久将显示图表。</translation>
     </message>
     <message>
       <source>File</source>
@@ -4097,6 +4121,10 @@ A logpoint shows Logged/Matched.</source>
       <translation>仅任务阶段只适用于整个系统：请将范围设为系统后再使用。</translation>
     </message>
     <message>
+      <source>The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.</source>
+      <translation>图表显示目前已完成的所有运行。较快的运行（通常故障较少）先完成，因此在批次结束之前，可用度可能略微偏高。最终结果使用所有运行。</translation>
+    </message>
+    <message>
       <source>Partial: {done} of {total} runs, updating as runs finish</source>
       <translation>部分：{total} 次运行中的 {done} 次，随运行完成而更新</translation>
     </message>
@@ -4111,6 +4139,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>No chart matches the search.</source>
       <translation>没有与搜索匹配的图表。</translation>
+    </message>
+    <message>
+      <source>Approximate preview: {done} of {total} runs so far</source>
+      <translation>近似预览：目前 {total} 次运行中的 {done} 次</translation>
     </message>
     <message>
       <source>Updating</source>
@@ -5027,6 +5059,18 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>Whether a run animates when you press Run: one core, every event shown. Off means full speed on the cores above; the speed dial only applies while animating.</source>
       <translation>按“运行”时运行是否播放动画：单核，显示每个事件。关闭表示在上面的核心上全速运行；速度设置仅在动画播放时生效。</translation>
+    </message>
+    <message>
+      <source>Update the charts while a batch runs</source>
+      <translation>批次运行时更新图表</translation>
+    </message>
+    <message>
+      <source>Live previews:</source>
+      <translation>实时预览：</translation>
+    </message>
+    <message>
+      <source>On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.</source>
+      <translation>开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。</translation>
     </message>
     <message>
       <source>Compare with the previous run</source>

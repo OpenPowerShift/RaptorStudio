@@ -2627,6 +2627,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 tags_changed=tags_changed,
                 run_options=run_options,
                 partial=(partial.done, partial.total) if partial is not None else None,
+                preview=bool(getattr(partial, "preview", False)),
                 stats_start=run_stats_start(manifest))
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
@@ -3221,6 +3222,16 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 self._run_options is not None,
                 bool((self._run_options or {}).get("attribution")))
 
+    def set_partial_when(self, when: str) -> None:
+        page = getattr(self, "_charts_page", None)
+        if page is not None:
+            page.set_partial_when(when)
+
+    def set_waiting(self, text: str) -> None:
+        """What a running batch with nothing to show yet is waiting for."""
+        if self._run_options is not None and self._placeholder.text() != text:
+            self._placeholder.setText(text)
+
     def _show_placeholder_text(self) -> None:
         """What the empty pane says: a batch in flight is not "no results,
         click Run", it is results on their way (#662)."""
@@ -3281,11 +3292,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return
         drawn = snap is not None and bool(snap.report_data)
         with page.deferred_rebuild():
-            cap = self._take_live_lines("_cap_lines", cap_lines)
-            ao = self._take_live_lines("_ao_lines", ao_lines)
-            cost = self._take_live_lines("_cost_lines", cost_lines)
-            if cap or ao or cost:
-                self._update_graphs()
+            if getattr(snap, "preview", False):
+                # Every run so far, already thinned by its worker: the
+                # recorded rows themselves are not read until the end.
+                cap, ao = bool(snap.cap_runs), bool(snap.ao_runs)
+                cost = bool(snap.cost_runs)
+                page.set_series(snap.ao_runs, snap.cap_runs)
+                page.set_cost_series(snap.cost_runs)
+            else:
+                cap = self._take_live_lines("_cap_lines", cap_lines)
+                ao = self._take_live_lines("_ao_lines", ao_lines)
+                cost = self._take_live_lines("_cost_lines", cost_lines)
+                if cap or ao or cost:
+                    self._update_graphs()
             if drawn:
                 self._refresh_charts(partial=snap)
         if snap is not None and snap.attribution is not None:
