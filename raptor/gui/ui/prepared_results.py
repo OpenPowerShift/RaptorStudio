@@ -50,25 +50,24 @@ def prepare(*, ao_lines: Any, cap_lines: Any, cost_lines: Any, eor_lines: Any,
     ao = graphs._parse_plot(ao_lines, "ao", points, progress=pulse)
     say(1, "capacity plot")
     outages = (attribution or {}).get("outages")
-    yearly = bool(outages) and str(units or "").lower().startswith("hour")
+    from raptor.api.insight.periods import (
+        CapacityWindows, default_spec, period_summary,
+    )
+    spec = default_spec(units, outages) if outages else None
     generated = float(((attribution or {}).get("capacity") or {}).get("generated") or 0.0)
     windows = None
-    if yearly:
-        from raptor.api.insight.periods import (
-            HOURS_PER_YEAR, CapacityWindows, PeriodSpec, period_summary,
-        )
-        if generated > 0:
-            windows = CapacityWindows(generated, outages or {}, PeriodSpec(HOURS_PER_YEAR))
+    if spec is not None and generated > 0:
+        windows = CapacityWindows(generated, outages or {}, spec)
     cap = graphs._parse_plot(cap_lines, "cap", points, progress=pulse,
                              each=windows.add if windows is not None else None)
     say(2, "cost plot")
     cost = graphs._parse_cost(cost_lines, eor_lines, progress=pulse)
-    say(3, "year by year")
+    say(3, "period by period")
     periods = None
-    if yearly:
-        periods = period_summary(outages or {}, PeriodSpec(HOURS_PER_YEAR),
+    if spec is not None:
+        periods = period_summary(outages or {}, spec,
                                  capacity_windows=windows, generated=generated,
                                  rows=True, units=units)
     shares = hier_shares(report_data)
-    say(4, "year by year")
+    say(4, "period by period")
     return PreparedResults(ao, cap, cost, periods, shares)

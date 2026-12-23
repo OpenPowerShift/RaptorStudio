@@ -104,7 +104,10 @@ def _from_parts(story: Any, per_run: list[dict],  # noqa: C901, PLR0912, PLR0915
     if not provided and per_run and cost_runs:
         specs.append(chart_data.cost_categories(cost_runs))
         specs.append(chart_data.cost_cumulative(cost_runs))
-        specs.append(chart_data.cost_annual(cost_runs))
+        from raptor.api.insight.periods import year_length
+        year = year_length(str(story_dict.get("units") or "hours"))
+        if year is not None:            # miles and cycles have no years
+            specs.append(chart_data.cost_annual(cost_runs, year=year))
     if not provided and attribution:
         capacity = attribution.get("capacity") or {}
         if capacity.get("elements"):

@@ -98,7 +98,7 @@ def add_parser(sub: Any) -> None:  # noqa: PLR0915 - one flag per statement
                    help="how many elements to list (default 10)")
     e.add_argument("--yearly", action="store_true",
                    help="also slice availability by period (a year when the model's "
-                        "unit is hours) and give percentiles: what a bad year looks like")
+                        "unit measures time) and give percentiles: what a bad year looks like")
     e.add_argument("--year-length", type=float, metavar="T",
                    help="period length in the model's time unit (implies --yearly)")
     e.add_argument("--year-offset", type=float, default=0.0, metavar="T",

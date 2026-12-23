@@ -124,7 +124,7 @@ def test_results_dock_fills_the_tab_from_its_event_logs(logs, qapp):
         dock.deleteLater()
 
 
-def test_year_by_year_chart_needs_hours_and_more_than_one_year(qapp):
+def test_the_period_chart_is_by_year_in_hours_and_by_length_in_miles(qapp):
     from raptor.gui.ui.results import ResultsDock
     spec = dict(SPEC, experiment={"trials": 10, "termination_type": "TimeSim",
                                   "term_condition": 8760 * 3})
@@ -138,7 +138,10 @@ def test_year_by_year_chart_needs_hours_and_more_than_one_year(qapp):
         assert page.years.text().startswith("A typical year has availability")
         dock._units = "miles"
         dock._refresh_drivers()
-        assert page.chart.periods() is None and page.years.text() == ""
+        # no years in miles: equal round lengths, and no whole year for Charts
+        assert page.chart.periods()["length"] == 2000.0
+        assert not page.chart.periods()["yearly"]
+        assert page.years.text().startswith("A typical 2,000-mile period")
     finally:
         dock.deleteLater()
 

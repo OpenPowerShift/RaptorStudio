@@ -356,10 +356,13 @@ TEMPLATES: dict[str, tuple[int, ...]] = {
 
 TEMPLATES.update(chart_strings.TEMPLATES)
 #: the Charts page's reasons that carry a figure
-TEMPLATES["The year charts need the model's time unit to be hours; this "
-          "model counts %1."] = (-1,)
-TEMPLATES["Needs a run at least one whole year long (8,760 hours); this run "
-          "is %1 hours."] = ()
+TEMPLATES["The year charts need a model that counts time; this model counts "
+          "%1."] = (-1,)
+TEMPLATES["The cost per year needs a model that counts time; this model "
+          "counts %1."] = (-1,)
+TEMPLATES["Needs a run at least one whole year long (%1 %2); this run is "
+          "%3 %4."] = (-2, -4)
+TEMPLATES["Needs a run at least one whole year long (%1 %2)."] = (-2,)
 
 #: The laws a block carries; the Inspector labels their fields with these.
 LAW_USES: tuple[str, ...] = ("Failure", "Repair", "Pre-LDT", "Post-LDT", "PM")
