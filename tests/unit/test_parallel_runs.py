@@ -330,3 +330,40 @@ def test_a_sequential_batch_honours_skip_stop_and_progress_abort():
         raise RunAborted()
     aborted = run_simulation(rbd, num_runs=50, progress=abort)
     assert len(aborted) == 1
+
+
+def test_a_chunk_builds_interim_cost_rows_only_when_asked():
+    """A worker used to build the interim cost tables of every run and then
+    throw them away: on a long horizon that took more time than the run
+    itself, so a parallel batch ran slower than a sequential one (#674)."""
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+
+    text = render_rbds(load_rbd(os.path.join(GOLD, "NestedHierarchyCost", "input.rbd")))
+    head = (text, 2, 1000, 10.0, 720.0, False, 0, "", None, None, None, None)
+    assert runner._run_chunk_worker((*head, False))["cost"] is None
+    assert runner._run_chunk_worker((*head, True))["cost"]
+    # An older payload, without the field, keeps the old behaviour.
+    assert runner._run_chunk_worker(head)["cost"]
+
+
+def test_a_parallel_batch_asks_its_chunks_for_cost_exactly_when_it_was_asked(monkeypatch):
+    """Asking for interim cost can change the draw order of a phased model,
+    so the chunks must ask exactly when the parent did."""
+    from raptor.core.engine import runner
+
+    seen: list[bool] = []
+    real = runner._run_chunks_in_pool
+
+    def spy(mp_ctx, payloads, *a, **k):
+        seen.extend(p[12] for p in payloads)
+        return real(mp_ctx, payloads, *a, **k)
+
+    monkeypatch.setattr(runner, "_run_chunks_in_pool", spy)
+    monkeypatch.setattr(runner, "_PARALLEL_CHUNKS", 2)
+    rbd = load_rbd(os.path.join(GOLD, "NestedHierarchyCost", "input.rbd"))
+    run_simulation(rbd, num_runs=2, num_workers=2)
+    assert seen == [False, False]
+    seen.clear()
+    run_simulation(rbd, num_runs=2, num_workers=2, _cost_sink=[])
+    assert seen == [True, True]

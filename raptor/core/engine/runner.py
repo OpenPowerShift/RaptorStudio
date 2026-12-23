@@ -367,6 +367,12 @@ def _run_chunk_worker(payload):
     # Optional twelfth: spool this chunk's capacity rows instead of
     # returning one list per run (the sequential path already streams them).
     cap_spool = payload[11] if len(payload) > 11 else None
+    # Optional thirteenth: whether the parent asked for interim cost rows.
+    # A chunk builds them only then: they cost far more than the run itself
+    # on a long horizon, and asking for them can change the draw order of a
+    # phased model (see run_simulation_with_reports, `_cost_sink`), so a
+    # parallel run must ask exactly when the sequential one would.
+    want_cost = payload[12] if len(payload) > 12 else True
     from raptor.core.fileio.rbds import parse_rbds
     rbd = parse_rbds(rbd_text)
     template = _model_template(rbd, rbd_text, defer_trigger)
@@ -391,7 +397,7 @@ def _run_chunk_worker(payload):
     if ao_spool_dir is not None:
         from raptor.core.result_streams import ResultStream
         ao_stream = ao_lines = ResultStream("ao_part", directory=ao_spool_dir)
-    cost_lines: list[str] = []
+    cost_lines: list[str] | None = [] if want_cost else None
     _model, ctx = build_engine_ctx(
         rbd, num_runs=chunk_runs, report_sink=report_rows,
         ao_sink=ao_lines, cost_sink=cost_lines,
@@ -632,8 +638,9 @@ def run_simulation(
             # folder when the sink is a plain list) and returns line counts.
             capacity_spool = (getattr(_capacity_sink, "directory", None),)
         # Fixed positions: log spool is field 10, report spool field 11,
-        # capacity spool field 12.
-        payloads = [(*p, log_spool, report_spool, capacity_spool)
+        # capacity spool field 12, the interim-cost request field 13.
+        payloads = [(*p, log_spool, report_spool, capacity_spool,
+                     _cost_sink is not None)
                     for p in payloads]
         all_logs_p: Any = logs_store if logs_store is not None else []
         neg_all: list[int] = []
