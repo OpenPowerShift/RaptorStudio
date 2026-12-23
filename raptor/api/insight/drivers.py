@@ -387,9 +387,17 @@ def compact(value: Any, top: int = 10) -> Any:
 
 def hierarchy_lines(attribution: dict[str, Any], n: int = 10) -> list[str]:
     """Each hierarchy's share of downtime: the outages started by anything
-    inside it, at any depth, pooled over the runs (so ± is its own)."""
-    lines = ["By hierarchy (everything inside it, at any depth):",
-             f"{'Hierarchy':<22}{'Downtime':>10}{'±':>11}{'In/Started':>11}  Main cause"]
+    inside it, at any depth, pooled over the runs (so ± is its own).  With
+    capacity analysis a "Lost cap." column gives its share of the lost flow:
+    in a parallel farm no turbine takes the system down, so its downtime
+    share is 0 while it loses most of the energy."""
+    from raptor.api.insight import hierarchy as hier
+    capacity = (attribution.get("capacity") or {})
+    lost_total = float((capacity.get("lost_energy") or {}).get("mean") or 0.0)
+    head = (f"{'Hierarchy':<22}{'Downtime':>10}{'±':>11}"
+            + (f"{'Lost cap.':>11}" if lost_total > 0 else "")
+            + f"{'In/Started':>11}  Main cause")
+    lines = ["By hierarchy (everything inside it, at any depth):", head]
     for row in (attribution.get("hierarchies") or [])[:n]:
         sem = row["dtci"]["sem"]
         indent = "  " * max(0, int(row.get("depth") or 1) - 1)
@@ -397,9 +405,16 @@ def hierarchy_lines(attribution: dict[str, Any], n: int = 10) -> list[str]:
         members = row.get("member_count")
         inside = (f"{int(members)}/{starters}" if members is not None
                   else str(starters))
+        lost = (f"{_pct(hier.lost_capacity(attribution, row)[1]):>11}"
+                if lost_total > 0 else "")
         lines.append(f"{(indent + row['name'])[:21]:<22}{_pct(row['dtci']['mean']):>10}"
-                     f"{(_pct(sem) if sem is not None else ''):>11}{inside:>11}  "
+                     f"{(_pct(sem) if sem is not None else ''):>11}{lost}{inside:>11}  "
                      f"{CAUSE_LABELS.get(row['main_cause'] or '', '')}")
+    if lost_total > 0 and not any(
+            float((row.get("dtci") or {}).get("mean") or 0.0)
+            for row in attribution.get("hierarchies") or []):
+        lines.append("(No hierarchy takes the system down; Lost cap. is "
+                     "each one's share of the lost flow.)")
     return lines
 
 

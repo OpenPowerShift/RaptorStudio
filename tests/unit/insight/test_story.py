@@ -227,3 +227,74 @@ def test_no_capacity_verdict_without_a_target_or_capacity_results():
              "total_time": 8760.0}] * 3
     assert build(rows).capacity_verdict == ""
     assert build(runs(3), capacity_target=0.95).capacity_verdict == ""
+
+
+def test_a_parallel_farm_ranks_hierarchies_by_lost_capacity():
+    """Twelve turbines in parallel never take the farm fully down, so each
+    one's share of system downtime is 0.  The story read "T01: no downtime
+    · … · +2 more" (six of twelve kept) although each turbine was down
+    about 2.4 % of the time and caused most of the lost energy."""
+    elems = [element("Transformer", 99, 1.0)]
+    cap = attribution({"repair": 1.0}, elems)
+    turbines = [(f"T{i:02d}", i) for i in range(1, 13)]
+    cap["hierarchies"] = [
+        {"id": i, "name": name, "parent": 0, "path": [name],
+         "members": [{"kind": "block", "id": i}],
+         "dtci": {"mean": 0.0}, "causes": {}}
+        for name, i in turbines]
+    cap["capacity"] = {
+        "lost_energy": {"mean": 120.0},
+        "elements": [{"kind": "block", "id": i, "name": name,
+                      "share": {"mean": (8.0 + i / 10) / 120.0},
+                      "lost_energy": {"mean": 8.0 + i / 10},
+                      "causes": {"repair": 0.75, "pm": 0.25}}
+                     for name, i in turbines]
+        + [{"kind": "block", "id": 99, "name": "Transformer",
+            "share": {"mean": 0.1}, "lost_energy": {"mean": 12.0},
+            "causes": {"repair": 1.0}}]}
+    story = build(runs(5, capacity_weighted_availability=0.97),
+                  attribution=cap)
+    lines = story.hierarchies
+    assert len(lines) == 12                       # "+8 more", not "+2 more"
+    assert all(line.measure == "lost capacity" for line in lines)
+    assert not any(line.status for line in lines)
+    assert lines[0].name == "T12" and lines[-1].name == "T01"
+    assert lines[0].share == pytest.approx(9.2 / 120.0)
+    assert lines[0].main_cause == "repair"
+    from raptor.api.insight.story import text_lines
+    text = text_lines(story)
+    assert "By hierarchy (share of lost capacity):" in text
+    assert "no downtime" not in "\n".join(text)
+    from raptor.api.report_html import _story_html
+
+    insight = type("_Insight", (), {"story": story.to_dict()})
+    assert "share of lost capacity" in _story_html(insight)
+
+
+def test_hierarchy_lines_without_capacity_still_say_no_downtime():
+    cap = attribution({"repair": 1.0}, [element("A", 1, 1.0)])
+    cap["hierarchies"] = [
+        {"id": 1, "name": "Pumps", "parent": 0, "members": [{"kind": "block", "id": 1}],
+         "dtci": {"mean": 1.0}, "causes": {"repair": 1.0}},
+        {"id": 2, "name": "Spare", "parent": 0, "members": [],
+         "dtci": {"mean": 0.0}, "causes": {}}]
+    lines = build(runs(5), attribution=cap).hierarchies
+    assert [(line.name, line.status, line.measure) for line in lines] == [
+        ("Pumps", "", "downtime"), ("Spare", "no downtime", "downtime")]
+
+
+def test_explain_hierarchy_table_gives_lost_capacity_in_a_parallel_farm():
+    from raptor.api.insight.drivers import hierarchy_lines
+    att = {"capacity": {"lost_energy": {"mean": 100.0},
+                        "elements": [{"kind": "block", "id": 1,
+                                      "lost_energy": {"mean": 30.0}}]},
+           "hierarchies": [{"name": "T01", "dtci": {"mean": 0.0, "sem": 0.0},
+                            "members": [{"kind": "block", "id": 1}],
+                            "member_count": 7, "starter_count": 0,
+                            "main_cause": None}]}
+    text = hierarchy_lines(att)
+    assert "Lost cap." in text[1]
+    assert "30 %" in text[2]
+    assert text[-1].startswith("(No hierarchy takes the system down")
+    plain = hierarchy_lines({"hierarchies": att["hierarchies"]})
+    assert "Lost cap." not in plain[1] and len(plain) == 3

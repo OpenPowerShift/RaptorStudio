@@ -13935,6 +13935,10 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>Nenhuma hierarquia tem inatividade nestas execuções.</translation>
     </message>
     <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa.</translation>
+    </message>
+    <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>
       <translation>Os resultados por etiqueta são fixados quando o modelo é executado; as etiquetas mudaram desde esta execução, então execute novamente para atualizá-los.</translation>
     </message>

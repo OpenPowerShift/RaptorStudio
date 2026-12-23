@@ -13933,6 +13933,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>这些运行中没有任何层级发生停机。</translation>
     </message>
     <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。</translation>
+    </message>
+    <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>
       <translation>标签结果在模型运行时固定；此次运行后标签已更改，请重新运行以更新。</translation>
     </message>
