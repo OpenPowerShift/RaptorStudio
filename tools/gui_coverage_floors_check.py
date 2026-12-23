@@ -145,7 +145,8 @@ def _membership(base: dict, current: dict, base_files: list[str],
         if len(parts) < 2 or parts[0] != "A":
             continue
         path = parts[1].replace("\\", "/")
-        if path.endswith("__init__.py"):
+        # Only code can be covered: catalogues and other data have no lines.
+        if not path.endswith(".py") or path.endswith("__init__.py"):
             continue
         if path not in seen:
             print(f"FLOOR: new GUI file {path} is not covered by any group")
@@ -173,7 +174,8 @@ def _current_only(current: dict, head: str, head_files: list[str],
         if len(parts) < 2 or parts[0] != "A":
             continue
         path = parts[1].replace("\\", "/")
-        if path.endswith("__init__.py"):
+        # Only code can be covered: catalogues and other data have no lines.
+        if not path.endswith(".py") or path.endswith("__init__.py"):
             continue
         if path not in seen:
             print(f"FLOOR: new GUI file {path} is not covered by any group")
