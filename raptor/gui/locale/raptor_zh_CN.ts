@@ -5665,8 +5665,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>停运的起因（占系统停机时间的比例）</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>逐期观察：糟糕时期的样子（线 = 典型值，带 = 80% 和 90% 区间，点 = 最差值）</translation>
+      <source>How much downtime each year has (share of runs)</source>
+      <translation>每年的停机时间有多长（占运行次数的比例）</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>年</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5681,6 +5685,30 @@ A logpoint shows Logged/Matched.</source>
       <translation>停运的形态（起始于 → 然后 → 然后；高度 = 停机时间占比）</translation>
     </message>
     <message>
+      <source>Under a day</source>
+      <translation>不到 1 天</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1 至 7 天</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1 至 4 周</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>超过 4 周</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least} 至 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>无停机</translation>
+    </message>
+    <message>
       <source>Who loses the capacity, not just the uptime</source>
       <translation>谁损失了容量，而不仅仅是运行时间</translation>
     </message>
@@ -5691,6 +5719,26 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>其中一部分通过依赖它的块损失</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>不到 {most} {unit}</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>超过 {least} {unit}</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>第 {number} 年</translation>
+    </message>
+    <message>
+      <source>How much downtime each {length} {unit} has (share of runs)</source>
+      <translation>每 {length} {unit}的停机时间有多长（占运行次数的比例）</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}：{runs} 次运行</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5707,6 +5755,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>批次仍在运行：停机因素会在每次运行完成时计算，并在运行期间填入此处。</translation>
+    </message>
+    <message>
+      <source>Below the {target} target</source>
+      <translation>低于目标 {target}</translation>
     </message>
     <message>
       <source> ({how})</source>
@@ -12757,12 +12809,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（非任务）</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>年度图表要求模型的时间单位为小时；此模型以 %1 计量。</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>年度图表需要以时间计量的模型；此模型以 %1 计量。</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>需要至少整年长度的运行（8,760 小时）；此次运行为 %1 小时。</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>年度成本需要以时间计量的模型；此模型以 %1 计量。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>需要至少整年长度的运行（%1 %2）；此次运行为 %3 %4。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>需要至少整一年的运行（%1 %2）。</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -14715,10 +14775,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>未记录到停运，因此每年都完全可用：没有可逐年绘制的内容。</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>需要至少整一年的运行 (8,760 小时)。</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>

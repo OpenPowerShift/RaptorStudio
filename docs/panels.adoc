@@ -392,8 +392,15 @@ xref:reference:manual.adoc#results[Reading results] in the Reference Manual.
 The Drivers tab ranks the elements by their share of system downtime. Each
 row can be expanded to show the causes behind that share: hands-on repair,
 waiting for a spare, waiting for people or equipment, logistics delay, planned
-maintenance, and other delays. The tab also shows the outage anatomy and the
-year-by-year build-up.
+maintenance, and other delays. The tab also shows the outage anatomy.
+
+When each run covers at least two years, one bar for each year shows the share
+of runs with that much downtime in it: under a day, 1 to 7 days, 1 to 4 weeks,
+or longer. The space above a bar is the runs that had no downtime. If the
+Charts tab has an availability target, a line shows the share of runs that
+missed it. Point at a bar to read the numbers. A model that does not count time
+(miles or cycles, for example) has no years: its runs are cut into equal round
+lengths, such as 1,000 miles, and the bars count downtime in that unit.
 
 RAPTOR Studio calculates the drivers automatically when the tab is shown, with
 a progress dialog that can be cancelled. If the run has no detailed event log,

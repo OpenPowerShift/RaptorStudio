@@ -24,9 +24,10 @@ from raptor.api import run_needs
 from raptor.api.insight.anatomy import Cell, icicle
 from raptor.api.insight.attribution import CAUSE_LABELS, CAUSES
 from raptor.api.insight.drivers import caption, top
+from raptor.api.insight.periods import singular
 from raptor.gui import i18n
 from raptor.gui.resources.design_tokens import active_colour
-from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern
+from raptor.gui.ui.chart_theme import cause_brush, cause_colour, has_pattern, is_dark
 from raptor.gui.ui.preview_note import PreviewNote
 
 EMPTY_TEXT = ("See what causes the downtime: which elements start the outages, and "
@@ -47,6 +48,13 @@ CAPACITY_ROWS = 6
 CAPACITY_SCATTER_SIZE = 240.0
 #: the scatter, its axis label and its note
 CAPACITY_SCATTER_H = int(CAPACITY_SCATTER_SIZE) + 36
+#: No band of downtime -> most, for the light and the dark theme. One hue in
+#: even steps, since the bands are an order; slate, since every stronger hue
+#: on this page is already a cause.
+BAND_COLOURS = {False: ("#9FB0BF", "#758A9C", "#4C6274", "#1F3344"),
+                True: ("#5F7689", "#879CAF", "#B3C3D1", "#E6EDF3")}
+#: Where the share axis may end: a system that is rarely down needs a close-up.
+SHARE_TOPS = (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0)
 #: The year-by-year chart needs at least this many periods per run to say anything.
 MIN_PERIODS = 2
 
@@ -79,6 +87,9 @@ class DriversChart(QWidget):
         #: year charts said "needs a run at least one whole year long" to a
         #: one-year run (this page's own trend needs two)
         self._periods_any: dict[str, Any] | None = None
+        #: the availability target, a fraction, and each period's share below it
+        self._target: float | None = None
+        self._missed: list[float] = []
         self._capacity: dict[str, Any] | None = None
         self._hit: list[tuple[QRectF, dict[str, Any]]] = []
         self._cell_hit: list[tuple[QRectF, Cell]] = []
@@ -115,11 +126,19 @@ class DriversChart(QWidget):
 
     def set_periods(self, summary: dict[str, Any] | None) -> None:
         """The period-by-period (yearly) summary, or None to hide the chart."""
-        usable = bool(summary and summary.get("periods_per_run", 0) >= MIN_PERIODS)
+        usable = bool(summary and summary.get("downtime")
+                      and summary.get("periods_per_run", 0) >= MIN_PERIODS)
         self._periods = summary if usable else None
         self._periods_any = (summary if summary and summary.get("periods_per_run", 0) >= 1
                              else None)
+        self._count_missed()
         self.setFixedHeight(self.sizeHint().height())
+        self.update()
+
+    def set_target(self, target: float | None) -> None:
+        """The availability target, or None: each period shows who misses it."""
+        self._target = target
+        self._count_missed()
         self.update()
 
     def periods(self) -> dict[str, Any] | None:
@@ -143,7 +162,7 @@ class DriversChart(QWidget):
         if self._cells:
             h += 26 + ANATOMY_H + 8
         if self._periods:
-            h += 26 + YEARS_H + 34
+            h += 22 + 2 * 18 + 26 + YEARS_H + 34
         if self._capacity:
             rows = min(CAPACITY_ROWS, len(self._capacity.get("elements") or []))
             # heading, key line, rows, gap, scatter
@@ -252,63 +271,164 @@ class DriversChart(QWidget):
             y += ROW_H
         return y + 16
 
-    def _paint_years(self, p: QPainter, y: float) -> float:
-        """Availability period by period: median line, 10-90 % and 5-95 % bands,
-        the worst value of each period as a dot, and the threshold line."""
-        from PySide6.QtCore import QPointF
-        from PySide6.QtGui import QPolygonF
+    def _band_labels(self) -> list[str]:
+        """What each downtime band is called, least first."""
         summary = self._periods or {}
-        rows = [r for r in summary["by_index"] if r.get("n")]
+        unit = i18n.translate_unit(str(summary.get("units") or ""))
+        if summary.get("yearly"):
+            return [i18n.tr("Under a day"), i18n.tr("1 to 7 days"),
+                    i18n.tr("1 to 4 weeks"), i18n.tr("Over 4 weeks")]
+        a, b, c = (f"{edge:,.4g}" for edge in summary["downtime"]["edges"])
+        one = singular(unit) if a == "1" else unit          # "Under 1 mile"
+        return [i18n.tr("Under {most} {unit}").format(most=a, unit=one),
+                i18n.tr("{least} to {most} {unit}").format(least=a, most=b, unit=unit),
+                i18n.tr("{least} to {most} {unit}").format(least=b, most=c, unit=unit),
+                i18n.tr("Over {least} {unit}").format(least=c, unit=unit)]
+
+    def period_name(self, index: int) -> str:
+        """"Year 3", or "2,000 to 3,000 miles" when the run has no years."""
+        summary = self._periods or {}
+        if summary.get("yearly"):
+            return i18n.tr("Year {number}").format(number=index)
+        length = float(summary.get("length") or 1.0)
+        return i18n.tr("{least} to {most} {unit}").format(
+            least=f"{(index - 1) * length:,.6g}", most=f"{index * length:,.6g}",
+            unit=i18n.translate_unit(str(summary.get("units") or "")))
+
+    def missed(self) -> list[float]:
+        """The share of runs below the target in each period; empty without one."""
+        return list(self._missed)
+
+    def _count_missed(self) -> None:
+        summary, target = self._periods or {}, self._target
+        self._missed = []
+        if target is None or not summary.get("rows"):
+            return
+        below = [0] * len(self._bars())
+        for row in summary["rows"]:
+            if row["period"] <= len(below) and row["availability"] < target:
+                below[row["period"] - 1] += 1
+        self._missed = [n / row["n"] for n, row in zip(below, self._bars(), strict=True)]
+
+    def _bars(self) -> list[dict[str, Any]]:
+        """The periods drawn: those that at least a tenth of the runs reached
+        (runs that stop on a count or a failure differ in length)."""
+        rows = ((self._periods or {}).get("downtime") or {}).get("by_index") or []
+        return [r for r in rows if r["n"] * 10 >= rows[0]["n"]]
+
+    def _paint_years(self, p: QPainter, y: float) -> float:
+        """One bar a period: the share of runs with that much downtime in it,
+        the longest downtime at the bottom. What is left above a bar is the
+        runs that had none."""
+        from PySide6.QtCore import QPointF
+        summary, bars = self._periods or {}, self._bars()
         x0, w = self._x0 + 52, self._w - 60
-        y = self._heading(
-            p, y, i18n.tr("Period by period: what a bad one looks like "
-                          "(line = typical, bands = 8 in 10 and 9 in 10, "
-                          "dots = worst)"))
-        threshold = summary.get("threshold")
-        lows = [r["min"] for r in rows] + ([threshold] if threshold is not None else [])
-        lo, hi = min(lows), max(r["max"] for r in rows)
-        pad = max(1e-9, (hi - lo) * 0.08)
-        lo, hi = max(0.0, lo - pad), min(1.0, hi + pad)
-
-        def px(i: int) -> float:
-            return x0 + (w * i / (len(rows) - 1) if len(rows) > 1 else w / 2)
-
-        def py(v: float) -> float:
-            return y + YEARS_H * (1 - (v - lo) / (hi - lo))
-
+        if summary.get("yearly"):
+            title = i18n.tr("How much downtime each year has (share of runs)")
+        else:
+            title = i18n.tr("How much downtime each {length} {unit} has (share of runs)").format(
+                length=f"{summary['length']:,.6g}",
+                unit=i18n.translate_unit(str(summary.get("units") or "")))
+        y = self._heading(p, y, title)
+        ramp = [QColor(c) for c in BAND_COLOURS[is_dark()]]
         accent = QColor(active_colour()["accent"])
-        for low_key, high_key, alpha in (("p5", "p95", 45), ("p10", "p90", 80)):
-            band = QPolygonF([QPointF(px(i), py(r[high_key])) for i, r in enumerate(rows)]
-                             + [QPointF(px(i), py(r[low_key]))
-                                for i, r in reversed(list(enumerate(rows)))])
-            fill = QColor(accent)
-            fill.setAlpha(alpha)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(fill)
-            p.drawPolygon(band)
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(QPen(accent, 2))
-        p.drawPolyline(QPolygonF([QPointF(px(i), py(r["p50"])) for i, r in enumerate(rows)]))
-        stop = QColor(active_colour()["stop"])
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(stop)
-        for i, r in enumerate(rows):
-            p.drawEllipse(QPointF(px(i), py(r["min"])), 2.5, 2.5)
-            self._year_hit.append((QRectF(px(i) - 8, y, 16, YEARS_H), r))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        if threshold is not None:
-            p.setPen(QPen(stop, 1, Qt.PenStyle.DashLine))
-            p.drawLine(int(x0), int(py(threshold)), int(x0 + w), int(py(threshold)))
+        y = self._paint_year_key(p, y, ramp, accent)
+
+        highest = max([1.0 - r["shares"][0] for r in bars] + self._missed)
+        top = next((t for t in SHARE_TOPS if t >= highest), 1.0)
+        slot = w / len(bars)
+        bar_w = min(28.0, max(1.0, slot - 2.0))
+        base = y + YEARS_H
         p.setPen(QPen(self._border))
-        p.drawLine(int(x0), int(y + YEARS_H), int(x0 + w), int(y + YEARS_H))
+        for share in (top, top / 2):
+            p.drawLine(int(x0), int(base - YEARS_H * share / top),
+                       int(x0 + w), int(base - YEARS_H * share / top))
+        gap = 1.0 if bar_w > 4 else 0.0
+        for i, row in enumerate(bars):
+            left, floor = x0 + slot * i + (slot - bar_w) / 2, base
+            for band in range(len(ramp) - 1, -1, -1):
+                h = YEARS_H * row["shares"][band + 1] / top
+                if h > 0:
+                    p.fillRect(QRectF(left, floor - h, bar_w, max(0.6, h - gap)), ramp[band])
+                    floor -= h
+            self._year_hit.append((QRectF(x0 + slot * i, y, slot, YEARS_H), row))
+        p.drawLine(int(x0), int(base), int(x0 + w), int(base))
+        if self._missed:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            dots = [QPointF(x0 + slot * (i + 0.5), base - YEARS_H * m / top)
+                    for i, m in enumerate(self._missed)]
+            p.setPen(QPen(accent, 2))
+            p.drawPolyline(dots)
+            p.setPen(QPen(self._surface, 1.5))
+            p.setBrush(accent)
+            for dot in dots if slot >= 10 else ():
+                p.drawEllipse(dot, 4, 4)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
         p.setPen(self._muted)
         right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        for value in (hi, (hi + lo) / 2, lo):
-            p.drawText(QRectF(self._x0, py(value) - 8, 46, 16), right, _pct(value, 4))
-        p.drawText(QRectF(x0, y + YEARS_H + 2, 80, 16), Qt.AlignmentFlag.AlignLeft, "1")
-        p.drawText(QRectF(x0 + w - 80, y + YEARS_H + 2, 80, 16),
-                   Qt.AlignmentFlag.AlignRight, str(rows[-1]["index"]))
-        return y + YEARS_H + 34
+        for share in (top, top / 2, 0.0):
+            p.drawText(QRectF(self._x0, base - YEARS_H * share / top - 8, 46, 16),
+                       right, _pct(share, 3))
+        self._paint_period_ticks(p, x0, base + 3, slot, len(bars))
+        return base + 34
+
+    def _paint_period_ticks(self, p: QPainter, x0: float, y: float,
+                            slot: float, count: int) -> None:
+        """Year numbers under the bars, or how far into the run each ends."""
+        summary = self._periods or {}
+        yearly, length = summary.get("yearly"), float(summary.get("length") or 1.0)
+
+        def text(i: int) -> str:
+            return str(i) if yearly else f"{i * length:,.6g}"
+
+        need = self._fm.horizontalAdvance(text(count)) + 12
+        step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, count)
+                    if s * slot >= need or s >= count)
+        centre = Qt.AlignmentFlag.AlignHCenter
+        for i in range(step, count + 1, step):
+            # a length is reached at the bar's right edge; a year is the bar
+            at = x0 + slot * (i - (0.5 if yearly else 0.0))
+            at = min(at, self._x0 + self._w - need / 2 + 6)     # not cut off
+            p.drawText(QRectF(at - need / 2, y, need, 16), centre, text(i))
+        name = (i18n.tr("Year") if yearly
+                else i18n.translate_unit(str(summary.get("units") or "")))
+        p.drawText(QRectF(self._x0, y, 46, 16), Qt.AlignmentFlag.AlignRight,
+                   self._fm.elidedText(name, Qt.TextElideMode.ElideRight, 46))
+
+    def _key_entries(self) -> list[str]:
+        labels = self._band_labels()
+        if self._missed:
+            labels.append(i18n.tr("Below the {target} target").format(
+                target=_pct(self._target, 5)))
+        return labels
+
+    def _paint_year_key(self, p: QPainter, y: float, ramp: list[QColor],
+                        accent: QColor) -> float:
+        x = self._x0
+        for i, label in enumerate(self._key_entries()):
+            width = 17 + self._fm.horizontalAdvance(label) + 16
+            if x > self._x0 and x + width > self._x0 + self._w:
+                x, y = self._x0, y + 18
+            if i < len(ramp):
+                p.fillRect(QRectF(x, y + 3, 12, 12), ramp[i])
+            else:
+                p.fillRect(QRectF(x, y + 8, 12, 2), accent)
+            p.setPen(self._muted)
+            p.drawText(QRectF(x + 17, y, width, 18), Qt.AlignmentFlag.AlignLeft, label)
+            x += width
+        return y + 26
+
+    def period_tip(self, row: dict[str, Any]) -> str:
+        """Every number behind one bar."""
+        lines = [i18n.tr("{period}: {runs} runs").format(
+            period=self.period_name(row["index"]), runs=f"{row['n']:,}"),
+            i18n.tr("No downtime") + f": {_pct(row['shares'][0])}"]
+        lines += [f"{label}: {_pct(share)}" for label, share
+                  in zip(self._band_labels(), row["shares"][1:], strict=True)]
+        if row["index"] <= len(self._missed):
+            lines.append(f"{self._key_entries()[-1]}: {_pct(self._missed[row['index'] - 1])}")
+        return "\n".join(lines)
 
     def _paint_capacity(self, p: QPainter, y: float) -> float:
         """Who loses the *energy* (issue #256): a Pareto, then share of
@@ -484,11 +604,7 @@ class DriversChart(QWidget):
                 return
         for rect, row in self._year_hit:
             if rect.contains(pos):
-                self.setToolTip(
-                    f"Period {row.get('index')}: median "
-                    f"{_pct(row.get('p50'))}, 5-95 % "
-                    f"{_pct(row.get('p5'))}-{_pct(row.get('p95'))}, "
-                    f"worst {_pct(row.get('min'))} in {row.get('n')} run(s)")
+                self.setToolTip(self.period_tip(row))
                 return
         for rect, row in self._capacity_hit:
             if rect.contains(pos):
@@ -634,6 +750,9 @@ class DriversPage(QWidget):
         shown = self.chart.periods() is not None
         self.years.setVisible(shown)
         self.years.setText(summary.get("sentence", "") if shown and summary else "")
+
+    def set_target(self, target: float | None) -> None:
+        self.chart.set_target(target)
 
     def attribution(self) -> dict[str, Any] | None:
         return self._attribution

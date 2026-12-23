@@ -287,7 +287,7 @@ def annual_availability(run_id: str, year_length: float | None = None, offset: f
     Needs a run made with `attribution=True`. Each run's system outages
     (exact start and end times) are cut on period boundaries, giving one
     availability per (run, period). `year_length` is in the model's time
-    unit and defaults to 8,760 when that unit is hours; `offset` moves the
+    unit and defaults to a year when that unit measures time; `offset` moves the
     first boundary; `below` (e.g. 0.97) adds the share of periods under that
     availability with a 95 % interval. The last, incomplete period of each
     run is left out and counted in `dropped_partial_periods`.

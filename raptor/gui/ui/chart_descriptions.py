@@ -118,7 +118,6 @@ def reasons() -> list[str]:
         "No capacity was lost in these runs, so there is nothing to show.",
         "No outage was recorded, so every year was fully available: there "
         "is nothing to draw year by year.",
-        "Needs a run at least one whole year long (8,760 hours).",
         "This chart cannot be drawn from this result.",
         "Work out the downtime drivers",
         "These charts are drawn from the availability plot. "

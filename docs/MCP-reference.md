@@ -3223,7 +3223,7 @@ Availability period by period, with percentiles: what a bad year looks like.
 Needs a run made with `attribution=True`. Each run's system outages
 (exact start and end times) are cut on period boundaries, giving one
 availability per (run, period). `year_length` is in the model's time
-unit and defaults to 8,760 when that unit is hours; `offset` moves the
+unit and defaults to a year when that unit measures time; `offset` moves the
 first boundary; `below` (e.g. 0.97) adds the share of periods under that
 availability with a 95 % interval. The last, incomplete period of each
 run is left out and counted in `dropped_partial_periods`.
@@ -3254,10 +3254,10 @@ period), which shows a year that stays "available" but loses output.
 
 Parameter notes:
 
-- `below` — `year_length` is in the model's time unit and defaults to 8,760 when that unit is hours; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
-- `offset` — `year_length` is in the model's time unit and defaults to 8,760 when that unit is hours; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
+- `below` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
+- `offset` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
 - `run_id` — Id of a finished run in the workspace, from simulate, start_run/run_status or get_run_results.
-- `year_length` — `year_length` is in the model's time unit and defaults to 8,760 when that unit is hours; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
+- `year_length` — `year_length` is in the model's time unit and defaults to a year when that unit measures time; `offset` moves the first boundary; `below` (e.g. 0.97) adds the share of periods under that availability with a 95 % interval.
 
 **Returns**
 

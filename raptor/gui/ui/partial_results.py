@@ -32,21 +32,24 @@ PARTIAL_REFRESH = 10.0
 
 def year_windows(attribution: dict | None, units: Any,
                  cap_runs: Any) -> dict | None:
-    """Year-by-year windows from a partial attribution's outage record, and
+    """Period-by-period windows (years, when the model counts time) from a partial attribution's outage record, and
     the runs' capacity series when there are any."""
-    if not attribution or not str(units or "").lower().startswith("hour"):
+    if not attribution:
         return None
     outages = attribution.get("outages")
     if not outages:
         return None
     try:
         from raptor.api.insight.periods import (
-            HOURS_PER_YEAR, PeriodSpec, period_summary,
+            default_spec, period_summary,
         )
+        spec = default_spec(units, outages)
+        if spec is None:
+            return None
         generated = float(
             (attribution.get("capacity") or {}).get("generated") or 0.0)
         return period_summary(
-            outages, PeriodSpec(HOURS_PER_YEAR),
+            outages, spec,
             capacity_runs=cap_runs if generated > 0 else None,
             generated=generated, rows=True, units=str(units))
     except Exception:  # noqa: BLE001 - a live view must not fail the batch

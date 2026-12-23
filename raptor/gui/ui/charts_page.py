@@ -47,6 +47,7 @@ from raptor.api.insight import (
     charts, cost_series, hierarchy as hier, ranking, timecharts,
 )
 from raptor.api.insight.axes import pct
+from raptor.api.insight.periods import year_length
 from raptor.gui.resources.design_tokens import SPACING, active_colour
 from raptor.gui.ui import chart_descriptions, chart_export, chart_i18n
 from raptor.gui.ui.chart_jobs import ChartJobs
@@ -1650,6 +1651,9 @@ class ChartsPage(QWidget):
         attribution = i.get("attribution")
         importance = i.get("importance")
         periods = i.get("periods")
+        if periods and not periods.get("yearly", True):
+            periods = None          # equal lengths of a run that has no years
+        year = year_length(str(i.get("units") or "hours"))
         report_data = i.get("report_data") or []
         # Catalogue decisions read only system-level scalars. A live batch
         # hands in `RunRows`, whose iteration decodes each run's spooled
@@ -1992,16 +1996,17 @@ class ChartsPage(QWidget):
             no_years = ""
         elif drivers_missing():
             no_years = drivers_missing()
-        elif not str(i.get("units") or "hours").lower().startswith("hour"):
-            # "this run is 480 hours" was said of a 480-minute run
-            no_years = ("The year charts need the model's time unit to be "
-                        f"hours; this model counts {str(i.get('units')).lower()}.")
-        elif length is not None and length >= 8760:
+        elif year is None:
+            no_years = ("The year charts need a model that counts time; this "
+                        f"model counts {i.get('units')}.")
+        elif length is not None and length >= year * (1 - 1e-9):
             no_years = ("No outage was recorded, so every year was fully "
                         "available: there is nothing to draw year by year.")
         else:
-            no_years = ("Needs a run at least one whole year long (8,760 hours)"
-                        + (f"; this run is {length:,.0f} hours." if length else "."))
+            # "this run is 480 hours" was said of a 480-minute run
+            unit = str(i.get("units") or "hours")
+            no_years = (f"Needs a run at least one whole year long ({year:,.6g} {unit})"
+                        + (f"; this run is {length:,.6g} {unit}." if length else "."))
         years_needs: tuple[str, ...] = (
             ("attribution",) if not attribution and not action else ())
         p = periods or {}
@@ -2072,8 +2077,11 @@ class ChartsPage(QWidget):
                 ("cost-cumulative", "Cumulative operating cost over time",
                  lambda: charts.cost_cumulative(self._cost_runs)),
                 ("cost-annual", "Operating cost per year",
-                 lambda: charts.cost_annual(self._cost_runs))):
-            add(key, title, "Cost", build, no_cost_runs,
+                 lambda: charts.cost_annual(self._cost_runs, year=year or 1.0))):
+            add(key, title, "Cost", build,
+                no_cost_runs or ("" if year is not None or key != "cost-annual" else
+                                 "The cost per year needs a model that counts "
+                                 f"time; this model counts {i.get('units')}."),
                 needs=(() if self._cost_runs else
                        ("cost_plot",) if has_cost else ("cost", "cost_plot")))
         # the quadrant plots RAW against RRW: only mode "both" has the two

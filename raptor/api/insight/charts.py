@@ -24,6 +24,7 @@ from raptor.api.insight import hierarchy as hier
 from raptor.api.insight.attribution import CAUSES, CAUSE_LABELS
 from raptor.api.insight.ranking import COMPARE_LIMITS
 from raptor.api.insight.dots import quantile_dots
+from raptor.api.insight.periods import year_length
 from raptor.api.insight import measures
 from raptor.api.insight.axes import (FAN_LINE_MIN, current_currency, format_value, pct,
                                      pct_sig, pct_sigs)
@@ -4031,21 +4032,29 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
         """The year charts' input, or the real reason there is none: "0
         run-years; no threshold was set" for a 2,000-hour run."""
         unit = str(units or "hours")
+        year = year_length(unit)
         ends = [float(r["ending_sim_time"]) for r in rows
                 if isinstance(r.get("ending_sim_time"), (int, float))]
         length = max(ends) if ends else None
-        if not unit.lower().startswith("hour"):
-            raise ValueError("the year charts need the model's time unit to be "
-                             f"hours; this model counts {unit}")
-        if length is not None and length < 8760:
+        if year is None:
+            raise ValueError("the year charts need a model that counts time; "
+                             f"this one counts {unit}, which has no years")
+        if length is not None and length < year * (1 - 1e-9):
             raise ValueError("the year charts need a run at least one whole year "
-                             f"long (8,760 hours); this run is {length:,.0f} hours")
+                             f"long ({year:,.6g} {unit}); this run is {length:,.6g} {unit}")
         if not periods or not (periods.get("by_index") or periods.get("pooled")):
             raise ValueError(needs("attribution"))
         if name == "annual-capacity-fan" and not (
                 (periods.get("capacity") or {}).get("by_index")):
             raise ValueError(needs("capacity"))
         return periods
+
+    def a_year() -> float:
+        year = year_length(str(units or "hours"))
+        if year is None:
+            raise ValueError("the operating cost per year needs a model that counts "
+                             f"time; this one counts {units}, which has no years")
+        return year
 
     def element_cost_rows() -> list[dict[str, Any]]:
         if not ran_cost and rows and costs in (None, []):
@@ -4083,7 +4092,7 @@ def _chart_named(name: str, *, per_run: list[dict] | None = None,  # noqa: C901,
             totals=(cost_totals if cost_totals is not None
                     else cost_series.report_category_totals(report_data or []))),
         "cost-cumulative": lambda: cost_cumulative(cost_runs),
-        "cost-annual": lambda: cost_annual(cost_runs),
+        "cost-annual": lambda: cost_annual(cost_runs, year=a_year()),
         "downtime-waterfall": lambda: downtime_waterfall(
             need_attribution(),
             measures.availability_ladder(per_run or [])["operational"]["value"]

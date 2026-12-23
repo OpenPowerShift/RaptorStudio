@@ -5665,8 +5665,12 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>O que inicia as interrupções (parcela da inatividade do sistema)</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>Período a período: como é um período ruim (linha = típica, faixas = 8 em 10 e 9 em 10, pontos = pior)</translation>
+      <source>How much downtime each year has (share of runs)</source>
+      <translation>Quanta inatividade há em cada ano (parcela das execuções)</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>Ano</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5681,6 +5685,30 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
       <translation>Como são as interrupções (iniciadas por → depois → depois; altura = parcela da inatividade)</translation>
     </message>
     <message>
+      <source>Under a day</source>
+      <translation>Menos de um dia</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1 a 7 dias</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1 a 4 semanas</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>Mais de 4 semanas</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least} a {most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>Sem inatividade</translation>
+    </message>
+    <message>
       <source>Who loses the capacity, not just the uptime</source>
       <translation>Quem perde capacidade, não apenas tempo de atividade</translation>
     </message>
@@ -5691,6 +5719,26 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>parte perdida por meio de blocos que dependem dele</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>Menos de {most} {unit}</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>Mais de {least} {unit}</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>Ano {number}</translation>
+    </message>
+    <message>
+      <source>How much downtime each {length} {unit} has (share of runs)</source>
+      <translation>Quanta inatividade há a cada {length} {unit} (parcela das execuções)</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}: {runs} execuções</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5707,6 +5755,10 @@ Um ponto de registo mostra Registrados/Correspondências.</translation>
     <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>O lote ainda está em execução: os causadores do tempo de inatividade são calculados à medida que cada execução termina e aparecem aqui durante a execução.</translation>
+    </message>
+    <message>
+      <source>Below the {target} target</source>
+      <translation>Abaixo da meta de {target}</translation>
     </message>
     <message>
       <source> ({how})</source>
@@ -12759,12 +12811,20 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
       <translation>%1 (fora da missão)</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>Os gráficos anuais precisam que a unidade de tempo do modelo seja horas; este modelo conta em %1.</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>Os gráficos anuais precisam de um modelo que conte tempo; este modelo conta em %1.</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>Precisa de uma execução de pelo menos um ano inteiro (8.760 horas); esta execução tem %1 horas.</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>O custo por ano precisa de um modelo que conte tempo; este modelo conta em %1.</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>Precisa de uma execução de pelo menos um ano inteiro (%1 %2); esta execução tem %3 %4.</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>Precisa de uma execução de pelo menos um ano inteiro (%1 %2).</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -14717,10 +14777,6 @@ Este modelo: %1 blocos · %2 nós · %3 eventos · %4 hierarquias · tempo em %5
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>Nenhuma parada foi registrada, então todos os anos ficaram totalmente disponíveis: não há o que desenhar ano a ano.</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>Precisa de uma execução de pelo menos um ano inteiro (8.760 horas).</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>

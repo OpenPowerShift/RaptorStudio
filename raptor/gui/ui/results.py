@@ -2002,12 +2002,13 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         i18n.translate_widgets(self._drivers_page)
 
     def _yearly(self, outages: dict | None) -> dict | None:
-        """Year-by-year availability (and, with capacity analysis,
-        capacity-weighted availability) when the model's unit is hours;
-        None otherwise.  Built by the same function the API uses."""
-        if not outages or not self._units.lower().startswith("hour"):
+        """Availability (and, with capacity analysis, capacity-weighted
+        availability) year by year, or by equal lengths of the run when the
+        model's unit is not time.  Built by the same function the API uses."""
+        from raptor.api.insight.periods import default_spec, period_summary
+        spec = default_spec(self._units, outages) if outages else None
+        if outages is None or spec is None:
             return None
-        from raptor.api.insight.periods import HOURS_PER_YEAR, PeriodSpec, period_summary
         from raptor.api.series import parse_capacity_runs
         attribution = (self._drivers_page.attribution()
                        if hasattr(self, "_drivers_page") else None) or {}
@@ -2016,7 +2017,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if generated > 0:
             lines = list(self._stream_lines(getattr(self, "_cap_lines", None)))
             sinks = parse_capacity_runs("\n".join(lines)) if lines else None
-        return period_summary(outages, PeriodSpec(HOURS_PER_YEAR),
+        return period_summary(outages, spec,
                               capacity_runs=sinks, generated=generated,
                               rows=True, units=self._units)
 
@@ -2046,6 +2047,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         self._target = value if value and 0.0 < value <= 1.0 else None
         if hasattr(self, "_charts_page"):
             self._charts_page.set_target(self._target)
+        self._drivers_page.set_target(self._target)
         self._refresh_story()
         self.targets_changed.emit(self._target, self._capacity_target)
 
@@ -2071,6 +2073,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         if hasattr(self, "_charts_page"):
             self._charts_page.set_target(self._target)
             self._charts_page.set_capacity_target(self._capacity_target)
+        self._drivers_page.set_target(self._target)
         self._refresh_story()
 
     @property

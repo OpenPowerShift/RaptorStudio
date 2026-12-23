@@ -5665,8 +5665,12 @@ A logpoint shows Logged/Matched.</source>
       <translation>停止事象の発生源（システムダウンタイム占有率）</translation>
     </message>
     <message>
-      <source>Period by period: what a bad one looks like (line = typical, bands = 8 in 10 and 9 in 10, dots = worst)</source>
-      <translation>期間ごとの推移：悪い期間の姿（線 = 典型値、帯 = 10 回中 8 回と 10 回中 9 回、点 = 最悪値）</translation>
+      <source>How much downtime each year has (share of runs)</source>
+      <translation>各年のダウンタイムの長さ（実行の割合）</translation>
+    </message>
+    <message>
+      <source>Year</source>
+      <translation>年</translation>
     </message>
     <message>
       <source>share of downtime →</source>
@@ -5681,6 +5685,30 @@ A logpoint shows Logged/Matched.</source>
       <translation>停止事象の形態（発生元 → 次 → 次。高さ = ダウンタイム占有率）</translation>
     </message>
     <message>
+      <source>Under a day</source>
+      <translation>1 日未満</translation>
+    </message>
+    <message>
+      <source>1 to 7 days</source>
+      <translation>1～7 日</translation>
+    </message>
+    <message>
+      <source>1 to 4 weeks</source>
+      <translation>1～4 週間</translation>
+    </message>
+    <message>
+      <source>Over 4 weeks</source>
+      <translation>4 週間超</translation>
+    </message>
+    <message>
+      <source>{least} to {most} {unit}</source>
+      <translation>{least}～{most} {unit}</translation>
+    </message>
+    <message>
+      <source>No downtime</source>
+      <translation>ダウンタイムなし</translation>
+    </message>
+    <message>
       <source>Who loses the capacity, not just the uptime</source>
       <translation>稼働時間だけでなく、容量を失うのは誰か</translation>
     </message>
@@ -5691,6 +5719,26 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>some of it lost through blocks that depend on it</source>
       <translation>依存するブロック経由で失われた分</translation>
+    </message>
+    <message>
+      <source>Under {most} {unit}</source>
+      <translation>{most} {unit}未満</translation>
+    </message>
+    <message>
+      <source>Over {least} {unit}</source>
+      <translation>{least} {unit}超</translation>
+    </message>
+    <message>
+      <source>Year {number}</source>
+      <translation>{number} 年目</translation>
+    </message>
+    <message>
+      <source>How much downtime each {length} {unit} has (share of runs)</source>
+      <translation>{length} {unit}ごとのダウンタイムの長さ（実行の割合）</translation>
+    </message>
+    <message>
+      <source>{period}: {runs} runs</source>
+      <translation>{period}：{runs} 回の実行</translation>
     </message>
     <message>
       <source>shared in proportion among the failed elements</source>
@@ -5707,6 +5755,10 @@ A logpoint shows Logged/Matched.</source>
     <message>
       <source>The batch is still running: the downtime drivers are worked out as each run finishes and fill in here during the run.</source>
       <translation>バッチはまだ実行中です。ダウンタイムの要因は各実行が終了するたびに計算され、実行中にここへ順次表示されます。</translation>
+    </message>
+    <message>
+      <source>Below the {target} target</source>
+      <translation>目標 {target} 未満</translation>
     </message>
     <message>
       <source> ({how})</source>
@@ -12759,12 +12811,20 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>%1（ミッション外）</translation>
     </message>
     <message>
-      <source>The year charts need the model's time unit to be hours; this model counts %1.</source>
-      <translation>年別グラフにはモデルの時間単位が時間である必要があります。このモデルの時間単位は %1 です。</translation>
+      <source>The year charts need a model that counts time; this model counts %1.</source>
+      <translation>年別グラフには時間を単位とするモデルが必要です。このモデルの単位は %1 です。</translation>
     </message>
     <message>
-      <source>Needs a run at least one whole year long (8,760 hours); this run is %1 hours.</source>
-      <translation>1 年全体（8,760 時間）以上の実行が必要です。この実行は %1 時間です。</translation>
+      <source>The cost per year needs a model that counts time; this model counts %1.</source>
+      <translation>年間コストには時間を単位とするモデルが必要です。このモデルの単位は %1 です。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2); this run is %3 %4.</source>
+      <translation>1 年全体（%1 %2）以上の実行が必要です。この実行は %3 %4 です。</translation>
+    </message>
+    <message>
+      <source>Needs a run at least one whole year long (%1 %2).</source>
+      <translation>少なくとも 1 年全体（%1 %2）の実行が必要です。</translation>
     </message>
     <message>
       <source>Mission only works on Who causes the downtime, Where availability is lost, Frequent or long outages? and the Downtime treemap: this chart reads data that is not split by phase.</source>
@@ -14717,10 +14777,6 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
     <message>
       <source>No outage was recorded, so every year was fully available: there is nothing to draw year by year.</source>
       <translation>停止事象が記録されなかったため、すべての年で可用性 100% でした。年別に描画する内容はありません。</translation>
-    </message>
-    <message>
-      <source>Needs a run at least one whole year long (8,760 hours).</source>
-      <translation>少なくとも 1 年全体（8,760 時間）の実行が必要です。</translation>
     </message>
     <message>
       <source>This chart cannot be drawn from this result.</source>
