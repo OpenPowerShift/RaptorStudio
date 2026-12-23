@@ -704,3 +704,39 @@ Phase 3 only).
   - The 2026-12-18 note's #646 follow-ups (Sankey and waterfall captions
     over the statistics window) were fixed by #648; `windfarm5-sankey.png`
     is recaptured with the statistics-window caption.
+- 2026-12-23: **C1 drafted (before reviews): "Capstone: The O&M Contract"**
+  (`ch-capstone-windfarm.adoc`), after ch-cost in Part II. New model
+  WindFarm8 (`gen_tutorial_models.py WindFarm8`): WindFarm7 with the
+  tender's 97 % guarantee saved as the capacity target and no interim cost
+  record (same random numbers). Hillside at year 10 tenders a ten-year O&M
+  contract (the statistics window). Four reader runs, one change each from
+  the plan (framework call-out, 2 spares), fixed costs by hand (fee
+  $40,000, holding $75,000 a spare, an owned crane $750,000 a year).
+  Answers (1,000 trials, 1 core, a year): plan $2,215,000, energy 0.9700
+  (SE 0.0002), 676 of 1,000 ten-year windows ≥ 97 %; own crane
+  +$227,000 (SE $8,000; hand +$232,000; pays above 5.1 crane jobs a year),
+  0.9719; 1 spare −$8,000 (SE $10,000: a tie in money) but 0.9603 and
+  171 of 1,000, so the guarantee chooses 2 spares; 3 spares +$66,000. The
+  guarantee is decided by its scope: turbines only 0.9763, 990 of 1,000
+  windows; checked each year 828 of 1,000 at 97 %, 953 at 96 % (export
+  meter 691 / 909). Recommendation: call out, 2 spares, guarantee 97 % on
+  the turbines over the contract; the transformer outside the contract.
+  ch-capstone-line stays in book.adoc and the nav, right after C1: taking
+  it out orphans `prodline-loaded.png` and `prodline1-results.png`
+  (check_links). Chapter count 28 → 29 (README, ch00, MCP reference).
+  ch-cost now ends with a "Next chapter" line to C1. Follow-ups:
+  - Decide the fate of ch-capstone-line (retire it with its two images,
+    or move it to a later part); the plan's C1 row replaces it.
+  - Code: `raptor diff` does not report a change of the result targets
+    (`targets.capacity`): WindFarm7 against WindFarm8 lists only the
+    recording fields.
+  - Code: `raptor explain` has no `--set`, so the turbines-only guarantee
+    (four blocks made perfect) cannot get the Story's target count from
+    the command line; the chapter counts the `--json` runs instead.
+  - Story wording: "met" when the mean is above the target by far less
+    than its SE (WindFarm8: 0.97001 against 0.97, SE 0.00023). A "too
+    close to call" wording when |mean − target| < 2 SE would help.
+  - Gap: no model field for a fixed cost a year (an owned crane, a
+    holding cost of spares, a contract fee); the chapter adds them by
+    hand. A pool holding rate and a resource cost a year would close it.
+  - MCP `read_doc` has no alias for the capstone (`raptor/mcp/docs.py`).

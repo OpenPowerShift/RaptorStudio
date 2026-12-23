@@ -12,7 +12,7 @@ of possible futures, and read the results like an engineer.
 You will use **RAPTOR Studio**, a free, open program for building
 reliability block diagrams and simulating them.
 
-The book has twenty-eight short chapters, from this welcome to the
+The book has twenty-nine short chapters, from this welcome to the
 last capstone. Each chapter adds
 exactly one new idea. Each chapter has a small, complete example you
 build or open yourself. The examples are everyday objects: a camping
