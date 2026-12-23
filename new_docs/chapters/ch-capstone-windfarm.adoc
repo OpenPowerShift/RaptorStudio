@@ -1,0 +1,491 @@
+[[ch-capstone-windfarm]]
+== Capstone: The O&M Contract
+
+*Time: about 75 minutes, with four runs.*
+*New ideas: none. This chapter uses Part II together: repair and the
+statistics window, spare pools, the crane and its delays, rates, energy
+and cost.*
+
+=== You will learn
+
+* Turn a tender's questions into options. Each option is one change to
+  the same model.
+* Compare the options on cost a year and energy, with the SE of each
+  difference, and add the fixed costs that the model does not hold.
+* Test a guarantee three ways: the mean and its SE, the share of trials
+  that meet it, and its scope.
+* Write a recommendation that gives each number with its uncertainty.
+
+=== You need
+
+* Part II finished, <<ch-repair>> to <<ch-cost>>. Most of all: the spare
+  pool and its holding cost (<<ch-sparing>>), the crane and the rate
+  *Crane_mobilisation* (<<ch-crews>>), the capacity-weighted availability
+  and the capacity target (<<ch-capacity>>), and the cost fields and the
+  SE of a difference (<<ch-cost>>).
+* The model `models/WindFarm8.rbds`: WindFarm7, the farm as <<ch-cost>>
+  left it, with the 97 % guarantee of this chapter saved as its
+  *capacity target*. The target does not change the simulation, so every
+  result is that of WindFarm7.
++
+opsmodel:WindFarm8[]
+
+=== The story
+
+Hillside is ten years old. The maker's service contract ends, and the
+owner tenders a new operation and maintenance (O&M) contract for the
+rest of the farm's life: years 10 to 20. This is the statistics window
+of the chapters since <<ch-transients>>. The contractor will repair the
+turbines. The network operator and the cable contractors repair the grid
+connection, the transformer and the feeders, as in <<ch-crews>>.
+
+The owner's asset manager writes:
+
+[quote]
+____
+Before the tender goes out, I need three answers.
+
+1. *The crane.* Today we call one out under the framework contract: a
+   fee of $40,000 a year, the crane rigged 3 days after the call, and
+   $80,000 a job plus $300 an hour. Or we buy a used crane and keep it on
+   the farm: rigged in 1 day, no charge a job. Finance puts the cost of
+   owning it at $750,000 a year. Which?
+2. *Spare gearboxes.* We hold 2, reordered one for one. Should we hold 1
+   or 3? A spare costs $75,000 a year to hold (15 % of $500,000).
+3. *The guarantee.* Bidders must guarantee an energy-based availability
+   of 97 %: the energy exported over the energy that the farm could have
+   exported, both counted at the export meter, over the contract. Can the
+   plan meet it, and how sure are we?
+____
+
+Finance's $750,000 is capital and interest on a used $4 million crane
+(about $470,000), an operator and riggers on call ($180,000), and
+maintenance and insurance ($100,000). Like all prices in this book, these
+are illustrative.
+
+=== Predict first
+
+. Does the owned crane pay for itself?
+. Which spare count is cheapest: 1, 2 or 3?
+. Which part of the farm puts the 97 % guarantee most at risk?
+
+=== From questions to runs
+
+In this chapter, *energy* is the capacity-weighted availability of
+<<ch-capacity>>: the guarantee's ratio, counted at the meter.
+
+Each option is one change to WindFarm8. Change one thing at a time, and
+put it back before the next. Keep the run settings of <<ch-cost>> for
+every run: 20 years, *Statistics from* 10 years, 1,000 trials. Then the
+differences come from the options, not from the settings.
+
+When you change the model after a run, the *Results on screen* window
+can open: select *Discard results & edit*. When you press kbd:[F5] after
+a change, the *Unsaved Changes* window can open: select *Run Without
+Saving*. You put each change back before *File → Save*.
+
+[cols="3,4,4",options="header"]
+|===
+|Option |Change in the model |Fixed costs a year, by hand
+|*The plan*: call out, 2 spares |None |Fee $40,000; holding $150,000
+|Own the crane |*Crane_mobilisation* 24; the crane's *Fixed cost per use*
+0 and *Cost per time unit* 0 |Owning $750,000; holding $150,000
+|1 spare |*Initial stock* 1, *Order level* 0 |Fee $40,000; holding
+$75,000
+|3 spares |*Initial stock* 3, *Order level* 2 |Fee $40,000; holding
+$225,000
+|===
+
+The model has no field for a cost paid each year whatever fails, and
+*Statistics from* leaves out the costs charged at the start
+(<<ch-cost>>). So add the fixed costs by hand; they add no SE. Four runs
+are enough, because the crane and the spares act on different waits.
+
+=== Run 1: the plan
+
+. Select *File → Open* and open `models/WindFarm8.rbds`.
+. Select *File → Save As* and save a copy as `MyWindFarm8.rbds`.
+. Press kbd:[F5]. The run takes about 5 to 10 minutes on 8 cores.
+. In the *Results* panel, select the *Final Results* tab, then its *Cost*
+  tab. Note the *Grand total*.
+. Select the *Summary* tab. Note the *SEM* of *Total cost* and of *Mean
+  flow*.
+. Select the *Overview* tab. Note the value on the *Delivered fraction*
+  card: the energy, with more digits than the *Capacity* tab shows.
+. Scroll down below the cards to the line that starts *Capacity
+  delivered*.
+. Note the number of runs that met the capacity target.
++
+[[fig-windfarm8-overview]]
+.The plan against the 97 % guarantee
+image::windfarm8-overview.png["The Overview tab after 1,000 trials of WindFarm8, scrolled down below the cards and the System health bar. The story says: Capacity delivered 97 % against the capacity target 97 %: met; 676 of 1000 runs (67.6 %) met the capacity target. The next line names what drives the lost capacity: Substation_TX 13.4 %, Grid_Connection 2.99 %, Feeder_B 2.28 %, others 81.3 %"]
+. Select the *Report Text* tab, then its *Final Results* tab.
+. Find the table *Availability_Data* by *Hierarchy*. Note the *AoMean* of
+  the 12 turbines.
+
+The book uses one core: *Grand total* about $20,250,000 (SEM about
+$64,000), energy about 0.9700, and each turbine's *AoMean* about 0.976.
+The energy's SE is the SEM of *Mean flow* ÷ 43,200 kW: 10 ÷ 43,200 =
+0.0002 (<<ch-capacity>>). On 8 cores you see about 0.97008. Compare the
+differences between runs, not the last digits.
+
+For one year, add the fixed costs:
+
+****
+Plan = $2,024,900 (simulated) + $40,000 (fee) + $150,000 (holding)
+= *$2,214,900 a year*
+****
+
+=== Decision 1: own a crane or call one out
+
+Predict: the owned crane saves every mobilisation charge and every crane
+hour. Do these savings pay $750,000 a year?
+
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*.
+. Set *Expression* to **24**.
+. Click *Apply*.
+. Click *Close*.
+. Select *Data → Resources…*.
+. Select *Crane*.
+. Set *Fixed cost per use* to **0**.
+. Set *Cost per time unit* to **0**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+. Note the *Grand total*, its *SEM*, the energy and the number of runs
+  that met the target.
+
+The *Grand total* falls to about $15,420,000 (SEM about $48,000):
+$1,542,200 a year. The crane's line is now $0, and the lost energy falls
+by about $15,000 a year. Add the fixed costs:
+
+****
+Own = $1,542,200 + $750,000 + $150,000 = $2,442,200 a year
+
+Difference from the plan = +$227,300 a year
+
+SE of the difference = √(64,000² + 48,000²) ≈ $80,000 for 10 years,
+about $8,000 a year
+****
+
+The owned crane costs about *$227,000 a year more*, about 28 SE: a real
+difference. It gives about *0.9719* of the energy (SE 0.0002), 0.0019
+more (SE of the difference 0.0003).
+
+==== Check it by hand
+
+From <<ch-cost>>, the crane does about 3.42 jobs a year and is held for
+about 640 hours:
+
+****
+Saved charges = 3.42 × $80,000 + 640 h × $300 = $274,000 + $192,000
+= $466,000
+
+Saved energy = 3.42 jobs × 48 h (72 − 24) = 164 turbine-hours × $76
+= $12,000; 164 ÷ (12 × 8,760) = 0.0016 of the energy
+
+Saved in all = $466,000 + $12,000 = $478,000
+
+Owning − calling out = $750,000 − $40,000 − $478,000 = +$232,000
+****
+
+The simulation agrees within about 1 SE. A called-out job costs about
+$140,000 more than a job for your own crane ($80,000, about 187 hours at
+$300, and 48 hours of one turbine), so owning pays only above ($750,000 −
+$40,000) ÷ $140,000 ≈ *5.1 jobs a year*. Hillside has 3.42: its own crane
+would work 7 % of the time. Answer to guess 1: no.
+
+Put the call-out back:
+
+. Select *Data → Rates…*.
+. Select *Crane_mobilisation*.
+. Set *Expression* to **72**.
+. Click *Apply*.
+. Click *Close*.
+. Select *Data → Resources…*.
+. Select *Crane*.
+. Set *Fixed cost per use* to **80000**.
+. Set *Cost per time unit* to **300**.
+. Click *Apply*.
+. Click *Close*.
+
+=== Decision 2: how many spare gearboxes
+
+Predict: a spare costs $75,000 a year. How much energy does each spare
+save?
+
+. Select *Data → Spare Pools…*.
+. Select *Gearboxes*.
+. Set *Initial stock* to **1**.
+. Set *Order level* to **0**.
+. Click *Apply*.
+. Click *Close*.
+. Press kbd:[F5].
+. Note the *Grand total*, its *SEM*, the energy and the number of runs
+  that met the target.
+. Do the first eight steps again with *Initial stock* **3** and *Order
+  level* **2**.
+. Do the first six steps again with *Initial stock* **2** and *Order
+  level* **1**.
+. Select *File → Save*.
+
+For one year, from 1,000 trials:
+
+[cols="2,2,2,2,2,2",options="header"]
+|===
+|Spares |Simulated |Holding and fee |Total |Difference (SE)
+|Energy (SE)
+|1 |$2,091,400 |$115,000 |$2,206,400 |−$8,500 ($9,700) |0.9603
+(0.0003)
+|*2 (the plan)* |$2,024,900 |$190,000 |*$2,214,900* |— |0.9700
+(0.0002)
+|3 |$2,015,800 |$265,000 |$2,280,800 |+$65,900 ($9,000) |0.9710
+(0.0002)
+|===
+
+*One spare* saves $75,000 of holding and about $10,000 of repairs that
+slip past the window, but the farm loses about $77,000 more energy,
+because turbines wait for a gearbox: −$8,500 a year in all. The SE of the
+difference is $9,700, so this is not a real difference. On several cores
+you can see up to about −$19,000, about 2 SE: at most a small saving. The
+money cannot clearly choose between one spare and two.
+
+*A third spare* costs $75,000 more to hold. It saves about $7,700 of
+energy (about 9 hours a turbine a year) and about $1,400 of repairs:
++$65,900 a year in all, about 7 SE.
+
+But with one spare the farm delivers about *0.9603* of the energy (SE
+0.0003), and only 171 of 1,000 trials meet 97 %. The guarantee chooses
+two spares. Answer to guess 2: one and two cost about the same; three
+cost the most.
+
+==== Check it by hand
+
+As in <<ch-sparing>>, the number of gearboxes on order follows the
+Poisson law. The farm changes about 1.39 gearboxes a year (<<ch-cost>>),
+and each order takes 16 weeks:
+
+****
+Mean on order = 1.39 × 2,688 h ÷ 8,760 h = 0.43
+****
+
+[cols="2,3,3",options="header"]
+|===
+|Spares |Chance that the shelf is empty |Waiting, h a turbine a year
+|1 |0.35 |58
+|2 |0.07 |8
+|3 |0.01 |1
+|===
+
+Two spares against three: 7 hours by hand, about 9 simulated. One spare
+against two: 50 hours by hand, about 85 simulated. The difference comes
+from RAPTOR Studio's rule for a stock-level order (<<ch-sparing>>). With
+one spare:
+
+. A gearbox fails. It takes the spare, and the pool orders one.
+. A second gearbox fails before that order arrives. The shelf is empty.
+  The pool orders nothing, because an order goes out only when a spare
+  is handed to a turbine.
+. The first order arrives and goes to the second turbine. Only now does
+  the pool order again.
+. A third failure in the next 16 weeks waits for this order, so its
+  wait can be longer than 16 weeks.
+
+With a supplier who ships against each failure, one spare would be
+about $30,000 a year cheaper than two, but the energy, about 0.964, would
+still be below 97 %.
+
+=== Decision 3: the 97 % guarantee
+
+Test the plan against the guarantee in three ways.
+
+*The mean and its SE.* The plan delivers 0.97001 of the energy, SE
+0.0002. The story says "met", because the mean is above 0.97, but by less
+than half of its SE. Nobody can say whether the true mean is above or
+below 97 %.
+
+*The share of trials.* Each trial is one ten-year contract. 676 of the
+1,000 trials meet 97 %: about *one contract in three fails*. The 10 %
+worst trials deliver 0.960 or less. No option changes this much (717
+with the owned crane, 708 with three spares).
+
+Answer to guess 3: the transformer. The turbines cause about 80 % of the
+mean loss (<<ch-capacity>>), in many small outages spread evenly over the
+trials. The transformer causes only about 13 % of the mean loss, so the
+story's drivers line ranks it low. But its loss comes in large pieces:
+one outage stops the farm for about 1,000 hours, 1.1 % of ten years'
+energy. Nearly all the trials below 97 % (295 of 324, <<ch-capacity>>)
+hold a transformer outage, and the O&M contractor does not repair the
+transformer.
+
+*The scope of the guarantee.* A contractor can guarantee only what it
+maintains. Leave the grid, the transformer and the feeders out of the
+scope: they are the owner's risk. Contracts usually also leave out force
+majeure, stops that the owner asks for, and weather outside the
+turbine's limits; the model has none of these. The turbines' *AoMean* of
+Run 1 gives the mean, about *0.976*. A run with the grid, the
+transformer and the feeders made perfect (see *Going further*) gives the
+spread: mean 0.9763 (SE 0.0001), and *990 of 1,000* trials meet 97 %.
+
+*Over the contract, or each year?* Many contracts check each year, and
+one year has a wider spread than ten (<<ch-big-models>>). Runs of one
+year, year 10 to 11, give (1 core; 8 cores in brackets):
+
+[cols="3,2,2",options="header"]
+|===
+|Scope |Years that meet 97 % |Years that meet 96 %
+|Export meter |691 (719) of 1,000 |909 (915) of 1,000
+|Turbines only |828 (838) of 1,000 |953 (972) of 1,000
+|===
+
+At the meter, more single years than ten-year contracts meet 97 % (the
+median year delivers about 0.975), but a year with a transformer outage
+fails by much more: the worst 1 % of years deliver only about 0.84 to
+0.85. On the turbines, 97 % fails about one year in six. If the years
+are independent, expect one or two failed years in the ten, and no failed
+year in only about one contract in six. Year 10 to 11 is near the end of
+the first wave of gearbox failures (<<ch-transients>>), so these counts
+are at the pessimistic end.
+
+=== Answer the owner
+
+[cols="3,2,2,2,2",options="header"]
+|===
+|A year, from 1,000 trials |Cost |Difference (SE) |Energy (SE)
+|Contracts that meet 97 %
+|*Plan: call out, 2 spares* |*$2,214,900* |— |0.9700 (0.0002) |676 of
+1,000
+|Own the crane |$2,442,200 |+$227,300 ($8,000) |0.9719 (0.0002) |717
+|1 spare |$2,206,400 |−$8,500 ($9,700) |0.9603 (0.0003) |171
+|3 spares |$2,280,800 |+$65,900 ($9,000) |0.9710 (0.0002) |708
+|Plan, turbines only in the scope |— |— |0.9763 (0.0001) |990
+|===
+
+. *Keep the framework call-out.* Owning a crane costs about $227,000 a
+  year more (SE $8,000) for 0.2 % more energy.
+. *Hold two spare gearboxes.* One spare costs about the same, but meets
+  97 % in only 171 of 1,000 contracts. A third spare costs $66,000 a year
+  for 0.1 %.
+. *Put only the turbines in the scope of the guarantee.* Then 97 % over
+  the contract is met in 990 of 1,000 trials. This costs the contractor
+  almost nothing, so ask for more: 97.5 %, or a bonus and a penalty
+  around 97 %. Checked each year, 97 % fails about one year in six, and
+  96 % about one year in twenty to thirty.
+. *Keep the transformer risk, and cover it.* The new scope does not
+  remove it: at the meter about one decade in three still falls below
+  97 %, and each transformer outage costs about $900,000 of energy. Use a
+  loan-unit agreement (<<ch-repair>>, <<ch-capacity>>), usually with
+  machinery breakdown and business interruption insurance.
+
+The plan costs about $2.2 million a year, about $238,000 of it in lost
+energy.
+
+.Limits of this model
+[NOTE]
+====
+* *Illustrative prices.* The crane decision changes only below an owning
+  cost of about $520,000 a year.
+* *A generous owned crane.* One day to rig and no cost a job. A real one
+  costs more a job, so the answer "no" only gets stronger.
+* *Other crane jobs.* Blade, hub and main-shaft exchanges also need the
+  crane but are not modelled. About 1.7 more jobs a year (3.42 to 5.1)
+  would change the crane decision. A crane shared with another farm has
+  more jobs, but also a queue and moves (question 2).
+* *The data.* The gearbox scale is known to about ±9 %
+  (<<ch-big-models>>). At its 90 % low end the choices stay the same: a
+  third spare saves only about $8,000 of energy, and the crane has about
+  3.6 jobs a year.
+* *Two ways to count capital.* A spare is held at 15 % a year as if it
+  keeps its value; the crane is annualised with its resale value. This
+  favours fewer spares a little. The guarantee still chooses two.
+* *Constant wind*, as in <<ch-capacity>>. IEC 61400-26-1:2019's
+  production-based availability (formerly TS 61400-26-2) weights each
+  hour by what the wind could have produced.
+* *No electrical losses or curtailment.* Both sides of the ratio are
+  counted after them.
+* *No discounting*, no change of price, and no penalty in the model.
+====
+
+=== Check your understanding
+
+. The Overview story says "met" for the plan. What do you tell the
+  owner, and why?
+. Ridgeway, the 12-turbine farm on the next hill, offers to share an
+  owned crane and pay half. Ridgeway has about as many crane jobs as
+  Hillside. By hand, does a shared crane pay? What do you model before
+  you buy it?
+. Why is the SE of the crane difference about $8,000 a year, when the
+  *Grand total* SEMs of the two runs are about $5,000 and $6,500 a year?
+. A bidder offers to guarantee 97 % at the export meter if the owner pays
+  $60,000 a year more. Is that a fair price? Use the mean shortfall below
+  97 %: about 0.28 % of the energy over the contract. The farm's energy
+  is worth about $7.9 million a year.
+
+.Answers
+[%collapsible]
+====
+. *The plan is at the target, not above it.* The mean, 0.97001, is above
+  0.97 by less than half of its SE (0.0002), so the true mean can be
+  below. And at Hillside about one ten-year contract in three fails.
+  "Met" compares only the mean with the target.
+. *In money, probably.* Two farms make about 6.8 crane jobs a year, above
+  the 5.1 at which owning pays. Two call-out contracts cost about 2 ×
+  ($40,000 + 3.42 × $140,000) = $1,040,000 a year, against $750,000:
+  about $290,000 saved. But a shared crane is busy about 15 % of the time
+  (2 × 644 h ÷ 8,760 h), so jobs queue (question 2 of "Check your
+  understanding" in <<ch-crews>>), and the crane must move between the
+  hills. Before you buy, model both farms in one model, with one crane
+  pool and a delay for the move.
+. *The runs are independent.* The crane changes the times of the
+  repairs, so the random numbers do not stay in step. The SE of the
+  difference is √(SEM₁² + SEM₂²), larger than either SEM. The difference,
+  $227,000, is still about 28 SE.
+. *Fair only if the guarantee is checked each year.* Over the contract,
+  the expected damages are about 0.28 % × $7.9 million ≈ $22,000 a year,
+  and $60,000 pays for the spread: one transformer outage (1,000 h ×
+  43,200 kW × $0.021) costs about $900,000, about 1.1 % of ten years. If
+  the guarantee is checked each year, the expected shortfall is about
+  0.5 % to 0.6 % (about $40,000 to $50,000 a year at the meter, about
+  $10,000 on the turbines), and $60,000 is close to fair. On the
+  turbines over the contract, the expected shortfall is small: about
+  $100 a year.
+====
+
+=== What you learned
+
+* Each option is one change to the same model. Compare cost a year, with
+  fixed costs added by hand, and energy. A difference within about 2 SE
+  is not a real difference.
+* When the money cannot choose, another criterion can: here the
+  guarantee chose two spares.
+* A guarantee needs three checks: the mean and its SE, the share of
+  trials, and the scope. At Hillside a mean at the target still fails
+  about one contract in three.
+* The largest risk to a guarantee can be outside the contractor's work.
+  Put in the scope only what the contractor maintains.
+
+Next chapter: one more capstone, a bottling line that pays for its
+spares (<<ch-capstone-line>>).
+
+=== Going further: the options from the command line
+
+Each `--set` line is one option (about 5 to 10 minutes each on 8 cores):
+
+[source,bash]
+----
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set rate:Crane_mobilisation=24 --set resource:Crane.fixed_per_use=0 --set resource:Crane.per_time_unit=0
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Grand_Total,Capacity_Weighted_Availability --set pool:Gearboxes.stock=1 --set pool:Gearboxes.level=0
+----
+
+For the turbines only, make the grid, the transformer and the feeders
+perfect. In the `--json` file, count the trials whose
+`capacity_weighted_availability` is 0.97 or more.
+
+[source,bash]
+----
+raptor run MyWindFarm8.rbds -n 1000 -j 8 --timeout 30m --metrics Capacity_Weighted_Availability --json turbines.json --set block:Substation_TX.fail_params=999999999 --set block:Feeder_A.fail_params=999999999 --set block:Feeder_B.fail_params=999999999 --set block:Grid_Connection.fail_params=999999999
+----
+
+For one contract year, add `-t 96360` (11 years).

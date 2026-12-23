@@ -50,6 +50,8 @@ include::chapters/ch11-capacity.adoc[]
 
 include::chapters/ch12-cost.adoc[]
 
+include::chapters/ch-capstone-windfarm.adoc[]
+
 include::chapters/ch-capstone-line.adoc[]
 
 include::chapters/ch13-weaklink.adoc[]

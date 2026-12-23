@@ -178,7 +178,7 @@ links goes in series on that link.
 
 === Run the model and read the reliability
 
-. In the *Run* panel, check that *Run length* is **2160** hours and
+. In the *Run* panel, check that *Stop at* is *Time* after **2160** hours and
   *Trials* is **1000**.
 . Press kbd:[F5], or select *Simulate → Run*.
 

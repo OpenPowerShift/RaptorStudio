@@ -224,7 +224,7 @@ command or an item, you *click* a point on the canvas and you *press* a key.
 . On the *Repair* tab, select **None**. (A new block comes with a repair
   law. No part of this gauge gets a repair during the mission.)
 . Do the last three steps again for each block.
-. In the *Run* panel, set *Run length* to **2160** hours.
+. In the *Run* panel, set *Stop at* to *Time* after **2160** hours.
 . Set *Trials* to **1000**. A *trial* is one simulated 90-day mission.
 . Select *Arrange → Auto Layout* (kbd:[Ctrl+L]).
 . Select *Issues* on the *Model* tab (kbd:[F7]). A tick means that the model
@@ -374,8 +374,8 @@ gauge-days per year*: the number of days that a gauge is silent, added over
 all 40 gauges.
 
 . Predict which proposal gives fewer silent gauge-days.
-. Run proposal A. Set *Run length* to **1440** and run.
-. Run proposal B. Set *Run length* back to **2160**. Select Cell_Modem and
+. Run proposal A. Set *Stop at* to **1440** hours and run.
+. Run proposal B. Set *Stop at* back to **2160** hours. Select Cell_Modem and
   set *Mean* to **30000** in the *Inspector*. Run again.
 . For each run, read the *Availability* card. In a model with no repair, it
   is the fraction of the mission in which the gauge worked. One minus the
