@@ -9,7 +9,7 @@
 * Explain why two runs of one model give different numbers, and repeat a
   run exactly with a seed.
 * Calculate the standard error of a reliability by hand, and read it in
-  *Final Results*.
+  *Tables*.
 * Give a result as a 95 % confidence interval, and say when a difference
   is only noise.
 * Choose how many trials a stated accuracy needs, and check the choice
@@ -134,12 +134,12 @@ measure:
 . In *More options*, set *Cores* to **1** (on the same row as *Model
   scope*), so that your numbers match the book's.
 . Press kbd:[F5].
-. In the *Results* panel, select the *Final Results* tab.
+. In the *Results* panel, select the *Tables* tab.
 . Find the *Reliability* row. Read the *Mean* and *SEM* columns.
 
 [[fig-gauge4-final-results]]
-.Gauge4 Final Results with uncertainty
-image::gauge4-final-results.png["Final Results for Gauge4 after 1,000 trials on one core: the Reliability row shows Mean 0.849 and SEM 0.0113"]
+.Gauge4 Tables with uncertainty
+image::gauge4-final-results.png["The Tables tab for Gauge4 after 1,000 trials on one core: the Reliability row shows Mean 0.849 and SEM 0.0113"]
 
 The *Mean* is 0.849, the card. The *SEM* (standard error of the mean) is
 0.0113, the hand value. Point at a column heading for its definition.
@@ -212,7 +212,7 @@ which you know here only from the exact solver. Your third guess: about
 . On the *Run* panel, set *Trials* to **16000**. Keep *Cores* at 1.
 . Press kbd:[F5].
 
-The card shows about *0.860*, and *Final Results* gives an SEM of about
+The card shows about *0.860*, and *Tables* gives an SEM of about
 0.0027. The 95 % interval is 0.860 ± 0.005: *0.855 to 0.866*. The lower
 end is above 0.85. (On several cores: about 0.862, the same conclusion.)
 
@@ -428,7 +428,7 @@ and `-j 2` or more matches any higher count. `--seed 1234` repeats *Seed*
 * A simulation result is a sample. The *seed* makes a run repeatable;
   the *Cores* setting changes the sample, not the answer.
 * The *standard error* of a reliability is √(_p_(1 − _p_) ÷ _n_):
-  four times the trials, half the error. *Final Results* shows it as
+  four times the trials, half the error. *Tables* shows it as
   *SEM*.
 * A *95 % confidence interval* is the mean ± about 2 SE. Two results
   differ only when the gap is bigger than about 2 SE of the gap.

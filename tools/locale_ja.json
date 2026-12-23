@@ -3982,7 +3982,6 @@
   "End Now": "今すぐ終了",
   "End the batch at once and throw its runs away. Stop keeps the runs already finished, but waits for the ones in progress and for their results": "バッチを直ちに終了し、その実行を破棄します。「停止」は完了済みの実行を保持しますが、進行中の実行とその結果を待ちます",
   "Approximate preview: {done} of {total} runs so far": "おおよそのプレビュー：現在 {total} 回中 {done} 回の実行",
-  "The charts show every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.": "グラフには、これまでに完了したすべての実行が表示されます。故障の少ない実行ほど早く終わることが多いため、バッチが終わるまで可用性がやや高めに表示されることがあります。最終結果はすべての実行を使用します。",
   "Running. Live previews are off, so results appear when every run has finished.": "実行中です。ライブプレビューがオフのため、すべての実行が完了すると結果が表示されます。",
   "Running. The first charts appear in a few seconds.": "実行中です。最初のグラフは数秒後に表示されます。",
   "Starting {cores} cores. The first charts appear soon after the first runs finish.": "{cores} コアを起動しています。最初の実行が完了すると、まもなくグラフが表示されます。",
@@ -3991,5 +3990,8 @@
   "next update in {seconds} s": "次の更新まで {seconds} 秒",
   "Live previews:": "ライブプレビュー：",
   "Update the charts while a batch runs": "バッチの実行中にグラフを更新する",
-  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。"
+  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。",
+  "Tables": "表",
+  "Preliminary": "暫定",
+  "This shows every run finished so far. Quicker runs, often the ones with fewer failures, finish first, so availability can read slightly high until the batch ends. The final results use every run.": "ここには、これまでに完了したすべての実行が表示されます。故障の少ない実行ほど早く終わることが多いため、バッチが終わるまで可用性がやや高めに表示されることがあります。最終結果はすべての実行を使用します。"
 }

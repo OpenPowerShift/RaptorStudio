@@ -116,14 +116,15 @@ class ResultsGraphsMixin(_Base):
 
     @staticmethod
     def _parse_plot(src, kind: str, points: int,
-                    progress=None) -> list[dict]:
+                    progress=None, each=None) -> list[dict]:
         """Every run in a plot sink, each reduced for drawing, never just
         the first slice.
 
         A disk-backed `ResultStream` is read line by line from its file; a
         plain list (tests) is streamed from memory.  `kind` chooses the
         availability or capacity columns. `progress` is called while a long
-        plot is parsed so the results window can keep painting."""
+        plot is parsed so the results window can keep painting. `each` is
+        given every capacity run whole, before it is reduced."""
         from raptor.api.series import (
             parse_ao_file, parse_ao_lines, parse_capacity_file,
             parse_capacity_lines,
@@ -136,14 +137,14 @@ class ResultsGraphsMixin(_Base):
                 return (parse_ao_file(path, max_points=points,
                                       progress=progress) if kind == "ao"
                         else parse_capacity_file(path, max_points=points,
-                                                 progress=progress))
+                                                 progress=progress, each=each))
             except FileNotFoundError:
                 return []
         lines = src if isinstance(src, list) else [str(line) for line in src]
         return (parse_ao_lines(lines, max_points=points,
                                progress=progress) if kind == "ao"
                 else parse_capacity_lines(lines, max_points=points,
-                                          progress=progress))
+                                          progress=progress, each=each))
 
     @staticmethod
     def _parse_cost(src, end_of_run=None, progress=None) -> list[dict]:
@@ -189,14 +190,15 @@ class ResultsGraphsMixin(_Base):
                 else end_of_run)
         return close_runs(runs, parse_final_lines(rows))
 
-    def _update_graphs(self) -> None:
+    def _update_graphs(self, prepared=None) -> None:
         """Re-parse `_ao_lines`/`_cap_lines` into the charts over time.
 
         The sinks may be plain lists (tests) or disk-backed ResultStreams
         (Files & Reports opt-in).  Every recorded row is read; each run is
         reduced to `_PLOT_POINTS_PER_RUN` points for drawing, with its
         extreme samples kept, so a thousand-run batch is represented by all
-        of its runs rather than by the first few million rows."""
+        of its runs rather than by the first few million rows.
+        `prepared` (`PreparedResults`) holds them already read."""
         from PySide6.QtCore import QEventLoop
         from PySide6.QtWidgets import QApplication
 
@@ -208,16 +210,20 @@ class ResultsGraphsMixin(_Base):
 
         points = getattr(self, "_PLOT_POINTS_PER_RUN", 240)
         pump()
-        ao_runs = self._parse_plot(self._ao_lines, "ao", points,
-                                   progress=pump)
-        pump()
-        cap_runs = self._parse_plot(getattr(self, "_cap_lines", None), "cap",
-                                    points, progress=pump)
-        pump()
-        cost_runs = self._parse_cost(getattr(self, "_cost_lines", None),
-                                     getattr(self, "_eor_lines", None),
-                                     progress=pump)
-        pump()
+        if prepared is not None:
+            ao_runs, cap_runs = prepared.ao_runs, prepared.cap_runs
+            cost_runs = prepared.cost_runs
+        else:
+            ao_runs = self._parse_plot(self._ao_lines, "ao", points,
+                                       progress=pump)
+            pump()
+            cap_runs = self._parse_plot(getattr(self, "_cap_lines", None),
+                                        "cap", points, progress=pump)
+            pump()
+            cost_runs = self._parse_cost(getattr(self, "_cost_lines", None),
+                                         getattr(self, "_eor_lines", None),
+                                         progress=pump)
+            pump()
         total = max(len(self._ao_lines or []),
                     len(getattr(self, "_cap_lines", None) or []))
         self._charts_page.set_series(ao_runs, cap_runs)

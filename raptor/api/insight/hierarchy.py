@@ -1056,3 +1056,13 @@ def overlaps(chosen: Sequence[dict[str, Any]]) -> list[tuple[str, str]]:
             elif len(rp) < len(lp) and lp[:len(rp)] == rp:
                 found.append((str(right.get("name")), str(left.get("name"))))
     return found
+
+
+def hier_shares(report_data: Any) -> dict[int, dict[str, float]]:
+    """Each hierarchy's share of time in each state, over every run."""
+    from raptor.core.engine.weak_metric import hier_time_shares
+    totals = getattr(report_data, "totals", None)
+    if totals is not None and not totals.weak.get("weak_hiers"):
+        return {}          # nothing recorded: do not read every run to see it
+    return hier_time_shares(
+        d.weak_hiers for d in report_data or () if getattr(d, "weak_hiers", None))
