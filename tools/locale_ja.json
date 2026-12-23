@@ -3955,5 +3955,6 @@
   "✓ Model OK · %1 warning": "✓ モデル正常 · %1 件の警告",
   "✓ Model OK · %1 warnings": "✓ モデル正常 · %1 件の警告",
   "✕ Failure": "✕ 故障",
-  "Running — results appear here as the first runs finish.": "実行中 — 最初の実行が完了すると、ここに結果が表示されます。"
+  "Running — results appear here as the first runs finish.": "実行中 — 最初の実行が完了すると、ここに結果が表示されます。",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "要素はシステムを停止させずに流量を失っています。「階層と原因別の容量損失」を参照してください。"
 }

@@ -3971,5 +3971,6 @@
   "✓ Model OK · %1 warning": "✓ 模型正常 · %1 条警告",
   "✓ Model OK · %1 warnings": "✓ 模型正常 · %1 条警告",
   "✕ Failure": "✕ 故障",
-  "Running — results appear here as the first runs finish.": "正在运行——首批运行完成后，结果将显示在此处。"
+  "Running — results appear here as the first runs finish.": "正在运行——首批运行完成后，结果将显示在此处。",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。"
 }
