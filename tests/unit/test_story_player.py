@@ -145,3 +145,20 @@ def test_the_story_saves_as_a_web_page(player, tmp_path):
     text = path.read_text(encoding="utf-8")
     assert text.startswith("<!DOCTYPE html>")
     assert text.count("<section class='scene'") == len(player._scenes)
+
+
+def test_saving_asks_for_a_name_pauses_and_reports_a_failure(player, tmp_path, monkeypatch):
+    from raptor.gui.ui import filedialogs, msgbox
+    asked = {"path": ""}
+    monkeypatch.setattr(filedialogs, "getSaveFileName", lambda *_a, **_k: (asked["path"], ""))
+    warned = []
+    monkeypatch.setattr(msgbox, "warning", lambda *a, **_k: warned.append(a[-1]))
+    player.start()
+    player._ask_save()                       # cancelled: nothing written
+    assert not player.is_playing() and not list(tmp_path.iterdir())
+    asked["path"] = str(tmp_path / "story")
+    player._ask_save()
+    assert (tmp_path / "story.html").read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
+    asked["path"] = str(tmp_path / "missing" / "story.html")
+    player._ask_save()
+    assert len(warned) == 1 and "Could not save" in warned[0]
