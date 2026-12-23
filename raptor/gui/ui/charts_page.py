@@ -2245,7 +2245,8 @@ class ChartsPage(QWidget):
         """Build one recorded-plot chart without touching GUI caches."""
         i = self._inputs
         per_run = i.get("per_run") or []
-        ends = [row.get("ending_sim_time") for row in per_run]
+        ends = (per_run.ending_times() if hasattr(per_run, "ending_times")
+                else [row.get("ending_sim_time") for row in per_run])
         return timecharts.time_chart(
             key, ao_runs=self._ao_runs, cap_runs=self._cap_runs,
             run=max(1, run), units=i.get("units") or "",

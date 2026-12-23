@@ -428,7 +428,9 @@ def test_partial_year_windows_draw_before_the_batch_ends(qapp):
             ]},
             "capacity": {"generated": 10.0},
         }
-        periods = dock._partial_periods(attribution, "hours")
+        periods = dock._partial_periods(partial_results.PartialResults(
+            done=1, total=2, report_data=[], attribution=attribution,
+            units="hours"))
         assert periods is not None
         assert periods["periods_per_run"] == 2
         assert periods["capacity"]["by_index"]

@@ -30,6 +30,29 @@ FIRST_PREVIEW = 5.0
 PARTIAL_REFRESH = 10.0
 
 
+def year_windows(attribution: dict | None, units: Any,
+                 cap_runs: Any) -> dict | None:
+    """Year-by-year windows from a partial attribution's outage record, and
+    the runs' capacity series when there are any."""
+    if not attribution or not str(units or "").lower().startswith("hour"):
+        return None
+    outages = attribution.get("outages")
+    if not outages:
+        return None
+    try:
+        from raptor.api.insight.periods import (
+            HOURS_PER_YEAR, PeriodSpec, period_summary,
+        )
+        generated = float(
+            (attribution.get("capacity") or {}).get("generated") or 0.0)
+        return period_summary(
+            outages, PeriodSpec(HOURS_PER_YEAR),
+            capacity_runs=cap_runs if generated > 0 else None,
+            generated=generated, rows=True, units=str(units))
+    except Exception:  # noqa: BLE001 - a live view must not fail the batch
+        return None
+
+
 class _BatchSnapshot:
     """The first `count` rows of a growing `RunBatch`, for one snapshot.
 
@@ -89,6 +112,8 @@ class PartialResults:
     ao_runs: tuple = ()
     cap_runs: tuple = ()
     cost_runs: tuple = ()
+    #: ... and its year-by-year windows (`year_windows`).
+    periods: dict | None = None
 
     @property
     def per_run(self) -> Any:
@@ -221,7 +246,9 @@ class PartialPublisher:
             run_options=dict(self.run_options), preview=self._preview,
             ao_runs=tuple(self._series["ao"]),
             cap_runs=tuple(self._series["cap"]),
-            cost_runs=tuple(self._series["cost"]))
+            cost_runs=tuple(self._series["cost"]),
+            periods=(year_windows(attribution, self.units, self._series["cap"])
+                     if self._preview else None))
 
 
 class ApplyThrottle:

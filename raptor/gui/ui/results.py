@@ -2558,7 +2558,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 # record: the runs finished so far can draw them, as the
                 # final set does (the capacity series is the live one,
                 # parsed by `_update_graphs` before this call).
-                periods = self._partial_periods(attribution, partial.units)
+                periods = self._partial_periods(partial)
                 rbd = partial.rbd
                 units = partial.units
                 manifest: dict = {}
@@ -3242,33 +3242,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._placeholder.setText("No results yet — click Run (F5).")
         i18n.translate_widgets(self._placeholder)
 
-    def _partial_periods(self, attribution, units) -> dict | None:
-        """Year-by-year windows from the runs finished so far.
+    def _partial_periods(self, snap) -> dict | None:
+        """Year-by-year windows from the runs finished so far (`snap`).
 
-        The outage record in a partial attribution is the same one the
-        final result carries, and the capacity series has already been
-        parsed from the live sink, so the year charts can draw the batch
-        while it runs instead of waiting for every run.
-        """
-        if not attribution or not str(units or "").lower().startswith("hour"):
-            return None
-        outages = attribution.get("outages")
-        if not outages:
-            return None
-        try:
-            from raptor.api.insight.periods import (
-                HOURS_PER_YEAR, PeriodSpec, period_summary,
-            )
-            generated = float(
-                (attribution.get("capacity") or {}).get("generated") or 0.0)
-            sinks = (getattr(self._charts_page, "_cap_runs", None)
-                     if generated > 0 else None)
-            return period_summary(
-                outages, PeriodSpec(HOURS_PER_YEAR),
-                capacity_runs=sinks, generated=generated, rows=True,
-                units=str(units))
-        except Exception:  # noqa: BLE001 - a live view must not fail the batch
-            return None
+        A parallel batch's preview brings its own, worked out on the
+        engine's thread. Otherwise the capacity series is the one the page
+        has already parsed from the live sink."""
+        if snap.preview:
+            return snap.periods
+        from raptor.gui.ui.partial_results import year_windows
+        return year_windows(snap.attribution, snap.units,
+                            getattr(self._charts_page, "_cap_runs", None))
 
     @property
     def building_charts(self) -> bool:
@@ -3312,7 +3296,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # while it runs rather than its "enable the event log" state.
             self._drivers_page.set_attribution(snap.attribution)
             self._drivers_page.set_periods(
-                self._partial_periods(snap.attribution, snap.units))
+                self._charts_page._inputs.get("periods") if drawn
+                else self._partial_periods(snap))
         if drawn or cap or ao or cost:
             self._placeholder.hide()
             self._tabs.show()

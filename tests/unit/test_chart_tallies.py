@@ -101,3 +101,21 @@ def test_the_run_ribbon_reads_only_the_runs_it_draws():
                                   per_run=Rows([None] * 50))
     assert len(read) == len(spec.series) == 10
     assert all(row["yellow"] == [[0.0, 5.0]] for row in spec.series)
+
+
+def test_when_the_runs_ended_is_known_without_reading_them(batch, monkeypatch):
+    ends = [row["ending_sim_time"] for row in RunRows(batch)]
+    _no_reading(monkeypatch)
+    assert RunRows(batch).ending_times() == ends
+
+
+def test_capacity_quantiles_need_one_pass():
+    from raptor.api.insight.timecharts import _weighted_quantiles
+    shares = (0.0, 0.25, 0.5, 1.0)
+    assert _weighted_quantiles([4.0, 1.0, 3.0, 2.0], [1.0] * 4, shares) == [
+        1.0, 1.0, 2.0, 4.0]
+    assert _weighted_quantiles([4.0, 1.0], [3.0, 1.0], shares) == [
+        1.0, 1.0, 4.0, 4.0]
+    assert _weighted_quantiles([4.0, 1.0], [0.0, 0.0], shares) == [
+        1.0, 1.0, 1.0, 4.0]
+    assert _weighted_quantiles([], [], shares) == [0.0] * 4
