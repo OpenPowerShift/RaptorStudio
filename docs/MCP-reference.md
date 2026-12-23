@@ -3233,7 +3233,9 @@ below, p_below, p_below_low, p_below_high), `by_index` (the same per
 period number: years within one life are not independent, and late life
 differs from early life when equipment ages), `worst` (the ten worst
 periods with their run), and a one-sentence `sentence`. The run's own
-average availability equals the mean of its periods.
+average availability equals the mean of its periods. `downtime` gives,
+for each period, the share of runs with no downtime and then in each
+band of downtime; `edges` are where the bands end, in the model's unit.
 
 With capacity analysis there is also `capacity`: the same statistics
 for capacity-weighted availability (energy delivered / flow generated x
@@ -3264,6 +3266,7 @@ Parameter notes:
 | Field | Type | Always present |
 | --- | --- | --- |
 | `by_index` | array<any> | yes |
+| `downtime` | object | yes |
 | `dropped_partial_periods` | integer | yes |
 | `length` | number | yes |
 | `offset` | number | yes |
@@ -3277,6 +3280,7 @@ Parameter notes:
 | `threshold` | null \| number | yes |
 | `units` | string | yes |
 | `worst` | array<any> | yes |
+| `yearly` | boolean | yes |
 
 **Example**
 
