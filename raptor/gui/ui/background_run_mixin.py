@@ -828,7 +828,10 @@ class BackgroundRunMixin(_Base):
         # Refreshed only when another run lands (report_data grows); no
         # point recomputing against unchanged data every 100 ms.
         report_data = state.get("report_data")
+        # A parallel batch's previews bring their own (below): its merged
+        # runs lag behind the charts by a whole chunk or more.
         if (report_data and not importance_phase
+                and state.get("live_feed") != "early"
                 and len(report_data) !=
                 getattr(self, "_bg_last_report_count", -1)):
             self._bg_last_report_count = len(report_data)
@@ -846,6 +849,9 @@ class BackgroundRunMixin(_Base):
             self._results.show_partial(snap, ao_lines=state.get("ao_lines"),
                                        cap_lines=state.get("cap_lines"),
                                        cost_lines=state.get("cost_lines"))
+            if snap is not None and snap.preview:
+                # The same runs, at the same moment, as the charts.
+                self._update_status_summary(snap.report_data, snap.units)
             if not self._results_dock.isVisible():
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
