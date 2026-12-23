@@ -3966,5 +3966,6 @@
   "next update in {seconds} s": "次の更新まで {seconds} 秒",
   "Live previews:": "ライブプレビュー：",
   "Update the charts while a batch runs": "バッチの実行中にグラフを更新する",
-  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。"
+  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "オン：完了した実行をグラフに表示します。更新は最短 10 秒ごとで、描画が遅い場合は間隔が長くなります。オフ：最終結果まで待つため、遅いコンピューターでは実行により多くの時間を使えます。どちらでも最終結果は同じです。",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "要素はシステムを停止させずに流量を失っています。「階層と原因別の容量損失」を参照してください。"
 }

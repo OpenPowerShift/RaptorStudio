@@ -118,7 +118,8 @@ def test_R_CAP_102_when_the_two_shares_differ_by_a_factor_of_two():
            if f.rule == "R-CAP-102"}
     assert set(out) == {"Pump", "Grid"}
     assert "removes a large share of the flow" in out["Grid"].message
-    assert "removes little flow" in out["Pump"].message
+    assert "overstates it for energy" in out["Pump"].message
+    assert "down often" not in out["Pump"].message
 
 
 def test_R_CAP_103_when_availability_overstates_the_flow():

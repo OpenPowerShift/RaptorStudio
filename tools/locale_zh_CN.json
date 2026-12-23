@@ -3982,5 +3982,6 @@
   "next update in {seconds} s": "{seconds} 秒后更新",
   "Live previews:": "实时预览：",
   "Update the charts while a batch runs": "批次运行时更新图表",
-  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。"
+  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "开启：图表显示目前已完成的运行，最多每 10 秒更新一次，绘制较慢时更新更少。关闭：图表等待最终结果，让较慢的计算机有更多时间用于运行。两种方式的最终结果相同。",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "元素仍会在不使系统停机的情况下损失流量：请参阅“按层级和原因划分的容量损失”。"
 }

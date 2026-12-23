@@ -366,10 +366,16 @@ def capacity_vs_downtime(ctx: RunContext) -> Iterable[Finding]:
             rule="R-CAP-102", severity="advice", category="capacity",
             title="Downtime share and capacity share disagree",
             message=(f"{row['name']} causes {text.fmt_pct(cap)} of the lost "
-                     f"capacity but {text.fmt_pct(time)} of the downtime: "
+                     f"capacity but {text.fmt_pct(time)} of the system "
+                     "downtime: "
                      + ("it removes a large share of the flow when it fails."
                         if more else
-                        "it is down often but removes little flow.")),
+                        # Not "down often": a single series point is rarely
+                        # down but owns the full outages, while parallel
+                        # units lose most of the flow without one.
+                        "other elements lose most of the flow without "
+                        "taking the system down, so the downtime ranking "
+                        "overstates it for energy.")),
             why="An hour down counts the same in availability whether the "
                 "element is one of a hundred parallel units or the single "
                 "point of connection. Ranking by lost capacity answers the "

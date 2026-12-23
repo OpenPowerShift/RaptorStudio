@@ -4269,5 +4269,6 @@
   "next update in {seconds} s": "próxima atualização em {seconds} s",
   "Live previews:": "Prévias ao vivo:",
   "Update the charts while a batch runs": "Atualizar os gráficos enquanto um lote é executado",
-  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "Ativado: os gráficos mostram as execuções concluídas até agora, no máximo a cada 10 segundos e com menos frequência quando desenhá-los é lento. Desativado: eles esperam os resultados finais, o que deixa mais tempo para as execuções em um computador lento. Os resultados finais são os mesmos nos dois casos."
+  "On: the charts show the runs finished so far, at most every 10 seconds and less often when drawing them is slow. Off: they wait for the final results, which leaves a slow computer more time for the runs. The final results are the same either way.": "Ativado: os gráficos mostram as execuções concluídas até agora, no máximo a cada 10 segundos e com menos frequência quando desenhá-los é lento. Desativado: eles esperam os resultados finais, o que deixa mais tempo para as execuções em um computador lento. Os resultados finais são os mesmos nos dois casos.",
+  "Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.": "Os elementos ainda perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia e causa."
 }
