@@ -46,6 +46,10 @@ class BackgroundRunMixin(_Base):
 
     #: the thread of a batch given up with End Now, while it tidies up
     _bg_ending: Any = None
+    #: seconds between updates of the status bar's readouts, at least:
+    #: digits that change ten times a second cannot be read
+    _SUMMARY_REFRESH = 0.5
+    _bg_summary_due = 0.0
     #: the last partial result drawn for the batch in flight
     _bg_partial_shown: Any = None
 
@@ -452,6 +456,7 @@ class BackgroundRunMixin(_Base):
                                             capacity=with_capacity)
                                  if fold is not None else None)
                     live_rows = RunBatch()
+                    state["live_rows"] = live_rows
                     feed = "early"
                 publisher = PartialPublisher(
                     lambda snap: state.__setitem__("partial", snap),
@@ -828,14 +833,18 @@ class BackgroundRunMixin(_Base):
         # Refreshed only when another run lands (report_data grows); no
         # point recomputing against unchanged data every 100 ms.
         report_data = state.get("report_data")
-        # A parallel batch's previews bring their own (below): its merged
-        # runs lag behind the charts by a whole chunk or more.
-        if (report_data and not importance_phase
-                and state.get("live_feed") != "early"
-                and len(report_data) !=
-                getattr(self, "_bg_last_report_count", -1)):
-            self._bg_last_report_count = len(report_data)
-            self._update_status_summary(report_data, self._current_units())
+        # With previews on, a parallel batch's runs are counted as they
+        # finish: its merged ones come a whole chunk at a time.
+        finished = state.get("live_rows")
+        if finished is None:
+            finished = report_data
+        if (finished and not importance_phase
+                and len(finished) !=
+                getattr(self, "_bg_last_report_count", -1)
+                and time.monotonic() >= self._bg_summary_due):
+            self._bg_summary_due = time.monotonic() + self._SUMMARY_REFRESH
+            self._bg_last_report_count = len(finished)
+            self._update_status_summary(finished, self._current_units())
         snap = state.get("partial")
         partial_drawn = False
         pending = (snap is not None and snap is not self._bg_partial_shown
@@ -849,9 +858,6 @@ class BackgroundRunMixin(_Base):
             self._results.show_partial(snap, ao_lines=state.get("ao_lines"),
                                        cap_lines=state.get("cap_lines"),
                                        cost_lines=state.get("cost_lines"))
-            if snap is not None and snap.preview:
-                # The same runs, at the same moment, as the charts.
-                self._update_status_summary(snap.report_data, snap.units)
             if not self._results_dock.isVisible():
                 self._results_dock.show()
             self._bg_partial_throttle.done(started)
@@ -1071,7 +1077,8 @@ class BackgroundRunMixin(_Base):
                   publisher.next_at if publisher is not None else 0.0)
         left = math.ceil(due - time.monotonic())
         when = (i18n.tr("updating now") if pending or left <= 0 else
-                i18n.tr("next update in {seconds} s").format(seconds=left))
+                i18n.tr("next update in {seconds} s").format(
+                    seconds=str(left).rjust(2, "\u2007")))
         eta = self._run_eta_short(done, total)
         self._results.set_partial_when(f"{when} · {eta}" if eta else when)
 
