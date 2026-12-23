@@ -2580,7 +2580,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 # record: the runs finished so far can draw them, as the
                 # final set does (the capacity series is the live one,
                 # parsed by `_update_graphs` before this call).
-                periods = self._partial_periods(attribution, partial.units)
+                periods = self._partial_periods(partial)
                 rbd = partial.rbd
                 units = partial.units
                 manifest: dict = {}
@@ -2649,6 +2649,7 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 tags_changed=tags_changed,
                 run_options=run_options,
                 partial=(partial.done, partial.total) if partial is not None else None,
+                preview=bool(getattr(partial, "preview", False)),
                 stats_start=run_stats_start(manifest))
             self._target_measure = "dependability" if dependability else "availability"
         except Exception:  # noqa: BLE001 - a view must never break results
@@ -3281,6 +3282,16 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
                 self._run_options is not None,
                 bool((self._run_options or {}).get("attribution")))
 
+    def set_partial_when(self, when: str) -> None:
+        page = getattr(self, "_charts_page", None)
+        if page is not None:
+            page.set_partial_when(when)
+
+    def set_waiting(self, text: str) -> None:
+        """What a running batch with nothing to show yet is waiting for."""
+        if self._run_options is not None and self._placeholder.text() != text:
+            self._placeholder.setText(text)
+
     def _show_placeholder_text(self) -> None:
         """What the empty pane says: a batch in flight is not "no results,
         click Run", it is results on their way (#662)."""
@@ -3291,33 +3302,17 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             self._placeholder.setText("No results yet — click Run (F5).")
         i18n.translate_widgets(self._placeholder)
 
-    def _partial_periods(self, attribution, units) -> dict | None:
-        """Year-by-year windows from the runs finished so far.
+    def _partial_periods(self, snap) -> dict | None:
+        """Year-by-year windows from the runs finished so far (`snap`).
 
-        The outage record in a partial attribution is the same one the
-        final result carries, and the capacity series has already been
-        parsed from the live sink, so the year charts can draw the batch
-        while it runs instead of waiting for every run.
-        """
-        if not attribution or not str(units or "").lower().startswith("hour"):
-            return None
-        outages = attribution.get("outages")
-        if not outages:
-            return None
-        try:
-            from raptor.api.insight.periods import (
-                HOURS_PER_YEAR, PeriodSpec, period_summary,
-            )
-            generated = float(
-                (attribution.get("capacity") or {}).get("generated") or 0.0)
-            sinks = (getattr(self._charts_page, "_cap_runs", None)
-                     if generated > 0 else None)
-            return period_summary(
-                outages, PeriodSpec(HOURS_PER_YEAR),
-                capacity_runs=sinks, generated=generated, rows=True,
-                units=str(units))
-        except Exception:  # noqa: BLE001 - a live view must not fail the batch
-            return None
+        A parallel batch's preview brings its own, worked out on the
+        engine's thread. Otherwise the capacity series is the one the page
+        has already parsed from the live sink."""
+        if snap.preview:
+            return snap.periods
+        from raptor.gui.ui.partial_results import year_windows
+        return year_windows(snap.attribution, snap.units,
+                            getattr(self._charts_page, "_cap_runs", None))
 
     @property
     def building_charts(self) -> bool:
@@ -3341,11 +3336,19 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             return
         drawn = snap is not None and bool(snap.report_data)
         with page.deferred_rebuild():
-            cap = self._take_live_lines("_cap_lines", cap_lines)
-            ao = self._take_live_lines("_ao_lines", ao_lines)
-            cost = self._take_live_lines("_cost_lines", cost_lines)
-            if cap or ao or cost:
-                self._update_graphs()
+            if getattr(snap, "preview", False):
+                # Every run so far, already thinned by its worker: the
+                # recorded rows themselves are not read until the end.
+                cap, ao = bool(snap.cap_runs), bool(snap.ao_runs)
+                cost = bool(snap.cost_runs)
+                page.set_series(snap.ao_runs, snap.cap_runs)
+                page.set_cost_series(snap.cost_runs)
+            else:
+                cap = self._take_live_lines("_cap_lines", cap_lines)
+                ao = self._take_live_lines("_ao_lines", ao_lines)
+                cost = self._take_live_lines("_cost_lines", cost_lines)
+                if cap or ao or cost:
+                    self._update_graphs()
             if drawn:
                 self._refresh_charts(partial=snap)
         if snap is not None and snap.attribution is not None:
@@ -3353,7 +3356,8 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
             # while it runs rather than its "enable the event log" state.
             self._drivers_page.set_attribution(snap.attribution)
             self._drivers_page.set_periods(
-                self._partial_periods(snap.attribution, snap.units))
+                self._charts_page._inputs.get("periods") if drawn
+                else self._partial_periods(snap))
         if drawn or cap or ao or cost:
             self._placeholder.hide()
             self._tabs.show()

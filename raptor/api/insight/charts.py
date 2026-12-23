@@ -28,6 +28,10 @@ from raptor.api.insight import measures
 from raptor.api.insight.axes import (FAN_LINE_MIN, current_currency, format_value, pct,
                                      pct_sig, pct_sigs)
 from raptor.api.run_needs import message
+from raptor.core.engine.chart_tallies import (
+    COST_PARTS, LOST_FLOW_COST, SYSTEM_DOWN_COST, ComponentFailures,
+    ElementCosts, _unique, tallies_of,
+)
 
 
 def _needs(key: str) -> str:
@@ -829,35 +833,30 @@ def component_failure_pareto(per_run: list[dict], top: int | None = 10) -> Chart
     the lost-capacity charts cannot show a redundant unit that fails often
     and is masked; this chart can.
     """
-    runs = [row for row in per_run
-            if _number_value(row.get("num_component_failures"))]
-    totals: dict[str, float] = {}
-    #: each component's failures in each run, for the leader's standard error
-    each: dict[str, list[float]] = {}
-    for index, row in enumerate(runs):
-        count = float(row["num_component_failures"])
-        for item in (row.get("criticality") or {}).values():
-            name = str(item.get("name") or "")
-            share = item.get("failure")
-            if name and _number_value(share):
-                totals[name] = totals.get(name, 0.0) + float(share) * count
-                each.setdefault(name, [0.0] * len(runs))[index] += float(share) * count
-    ranked = sorted(((name, total / len(runs)) for name, total in totals.items()
-                     if total > 0), key=lambda pair: -pair[1])
+    kept = tallies_of(per_run)
+    failures = kept.failures if kept is not None else ComponentFailures()
+    if kept is None:
+        for row in per_run:
+            failures.add(row.get("num_component_failures"),
+                         row.get("criticality"))
+    runs = failures.runs
+    ranked = sorted(((name, spread.total / runs)
+                     for name, spread in failures.components.items()
+                     if spread.total > 0), key=lambda pair: -pair[1])
     if not runs or not ranked:
         return ChartSpec(
             "pareto", "Which components fail most often?",
             "all component failures, including those that did not down the system",
             "element", "component failures a run",
             caption="No component failure was recorded in these runs.",
-            provenance={"runs": len(runs), "format": "count"})
+            provenance={"runs": runs, "format": "count"})
     top = len(ranked) if top is None else top    # None: every component
     shown = ranked[:top]
     total = sum(value for _name, value in ranked)
-    all_failures = sum(float(row["num_component_failures"]) for row in runs) / len(runs)
+    all_failures = failures.failures / runs
     name, value = shown[0]
     share = value / all_failures if all_failures else 0.0
-    lead = _lead([(item, amount, _sem(each.get(item) or []))
+    lead = _lead([(item, amount, failures.components[item].sem(runs))
                   for item, amount in shown],
                  lambda _n, _v: (f"{name} fails most often: {value:,.3g} failures "
                                  f"a run on average ({pct(share)} of all "
@@ -874,10 +873,10 @@ def component_failure_pareto(per_run: list[dict], top: int | None = 10) -> Chart
                    "down the system", note),
         "element", "component failures a run",
         series=[{"name": item, "value": amount,
-                 "sem": _sem(each.get(item) or [])} for item, amount in shown],
+                 "sem": failures.components[item].sem(runs)} for item, amount in shown],
         caption=(f"{lead} The runs average {all_failures:,.3g} component "
                  "failures each."),
-        provenance={"runs": len(runs), "format": "count",
+        provenance={"runs": runs, "format": "count",
                     "measure": "component failures per run",
                     "items": len(ranked),
                     "cut": [{"name": item, "value": amount}
@@ -1273,20 +1272,11 @@ def convergence(per_run: list[dict], field_name: str = "availability",
                     "format": fmt})
 
 
-_COST_PARTS = ("purchase", "operating", "sparing", "disposal")
+_COST_PARTS = COST_PARTS
 #: The parts of the Grand total that are not a block's own four terms: a
 #: spare pool, a resource (crane, crews), an event, and the system's red
 #: and lost-flow costs. With them the rows add up to the Grand total.
 _OTHER_PARTS = ("spare_pool", "resource", "event", "downtime", "lost_flow")
-#: The names of the two system-wide rows, as the Cost page's totals line
-#: says them.
-SYSTEM_DOWN_COST = "System down cost"
-LOST_FLOW_COST = "Lost flow cost"
-
-
-def _unique(name: str, taken: dict[str, Any], kind: str) -> str:
-    """`name`, or "name (kind)" when a block already uses it."""
-    return name if name not in taken else f"{name} ({kind})"
 
 
 def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
@@ -1295,58 +1285,13 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
     operating, sparing and disposal), each spare pool, resource and event,
     and the system down and lost-flow costs. The rows add up to the Grand
     total. Runs without cost analysis are skipped; [] when none has it."""
-    totals: dict[str, dict[str, float]] = {}
-    #: each name's total in each run, for the standard error of its mean
-    each: dict[str, dict[int, float]] = {}
-    #: the name each (kind, key) row was given, so a pool that shares a
-    #: block's name keeps the same suffix in every run
-    named: dict[tuple[str, Any], str] = {}
-
-    def add(kind: str, key: Any, name: str, part: str, amount: float) -> None:
-        name = named.get((kind, key)) or named.setdefault(
-            (kind, key), _unique(name, totals, kind) if kind != "block" else name)
-        parts = totals.setdefault(name, {})
-        parts[part] = parts.get(part, 0.0) + amount
-        per = each.setdefault(name, {})
-        per[runs] = per.get(runs, 0.0) + amount
-
-    runs = 0
-    #: every block's name in the cost reports, gathered in this one pass
-    blocks: set[str] = set()
+    kept = tallies_of(report_data)
+    if kept is not None:
+        return kept.costs.rows()
+    costs = ElementCosts()
     for report in report_data:
-        cost = getattr(report, "cost", None)
-        if cost is None:
-            continue
-        runs += 1
-        for block_id, row in (getattr(cost, "blocks", {}) or {}).items():
-            name = str(getattr(row, "name", block_id))
-            blocks.add(name)
-            split = {k: float(getattr(row, k, 0.0) or 0.0) for k in _COST_PARTS}
-            if not any(split.values()):          # only a total is known
-                split["other"] = float(getattr(row, "total", 0.0) or 0.0)
-            for key, value in split.items():
-                add("block", block_id, name, key, value)
-        for kind, part, rows in (
-                ("pool", "spare_pool", getattr(cost, "spare_pools", {})),
-                ("resource", "resource", getattr(cost, "resources", {})),
-                ("event", "event", getattr(cost, "events", {}))):
-            for key, row in (rows or {}).items():
-                add(kind, key, str(getattr(row, "name", key)), part,
-                    float(getattr(row, "total", 0.0) or 0.0))
-        add("system", "red", SYSTEM_DOWN_COST, "downtime",
-            float(getattr(cost, "system_down_cost", 0.0) or 0.0))
-        add("system", "lost", LOST_FLOW_COST, "lost_flow",
-            float(getattr(cost, "system_lost_flow_cost", 0.0) or 0.0))
-    # A part that is 0 in every run (no red cost, no events) is no row; a
-    # block is kept even at $0. (The names come from the pass above: asking
-    # again for each empty row read the whole batch back from disk each time.)
-    totals = {name: parts for name, parts in totals.items()
-              if any(parts.values()) or name in blocks}
-    return [{"name": name, **{k: v / runs for k, v in parts.items()},
-             "total": sum(parts.values()) / runs,
-             "total_sem": _sem([each.get(name, {}).get(i, 0.0)
-                                for i in range(1, runs + 1)])}
-            for name, parts in totals.items()] if runs else []
+        costs.add(report)
+    return costs.rows()
 
 
 def _named_rows(table: Any, columns: dict[str, str]) -> dict[str, dict[str, float]]:
@@ -3420,13 +3365,9 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200,
         start, end = float(run.get("start", 0.0)), float(run.get("end", 0.0))
         red = [float(value) for value in run.get("red") or ()]
         pairs = list(zip(red[0::2], red[1::2], strict=False))
-        timeline = None
-        if per_run is not None and index < len(per_run):
-            timeline = per_run[index].get("color_timeline")
         rows.append({"run": index + 1, "start": start, "end": end,
                      "red": [list(pair) for pair in pairs],
-                     "yellow": _colour_intervals(
-                         timeline, "Yellow", start, end),
+                     "yellow": [],
                      "downtime": sum(b - a for a, b in pairs),
                      "span": max(end - start, 1e-12)})
     rows.sort(key=lambda row: row["downtime"])
@@ -3441,6 +3382,12 @@ def ensemble_ribbon(attribution: dict[str, Any], max_runs: int = 200,
             picks = {round(i * (len(rows) - 1) / (max_runs - 1))
                      for i in range(max_runs)}
             rows = [rows[index] for index in sorted(picks)]
+    for row in rows if per_run is not None else ():
+        # Only for the rows drawn: each reads that run's detail from disk.
+        if row["run"] <= len(per_run):
+            row["yellow"] = _colour_intervals(
+                per_run[row["run"] - 1].get("color_timeline"), "Yellow",
+                row["start"], row["end"])
     units = str(attribution.get("units") or "")
     degraded = any(row.get("yellow") for row in rows)
     states = ("green = up, amber = partly down, red = fully down" if degraded

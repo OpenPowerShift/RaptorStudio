@@ -41,6 +41,7 @@ from typing import Any
 
 from raptor.core.portable_io import pread, pwrite
 
+from raptor.core.engine.chart_tallies import ChartTallies
 from raptor.core.engine.reporting import (
     BlockCostRow, CostRunReport, EventCostRow, HierCostRow, PoolCostRow,
     RunReportData, StockSnapshot,
@@ -530,6 +531,8 @@ class RunBatch(Sequence[RunReportData]):
         self._rows: list[RunReportData] = []
         self._spool = FigureSpool(directory)
         self.totals = BatchTotals()
+        #: running totals for the charts that need every run's detail
+        self.tallies = ChartTallies()
         self._collect_totals = collect_totals
 
     @property
@@ -542,7 +545,7 @@ class RunBatch(Sequence[RunReportData]):
         detail = RunDetail.of(row)
         self._spool.write(detail)
         if self._collect_totals:
-            self.totals.add(row)
+            self.fold(row)
         self._rows.append(_clear_detail(row))
 
     def extend(self, rows) -> None:
@@ -559,6 +562,7 @@ class RunBatch(Sequence[RunReportData]):
 
     def fold(self, row: RunReportData) -> None:
         self.totals.add(row)
+        self.tallies.add(row)
 
     def adopt(self, path: str, index: Sequence[tuple[int, int]]) -> None:
         self._spool.adopt(path, index)

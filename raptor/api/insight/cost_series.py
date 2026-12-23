@@ -333,36 +333,14 @@ def report_category_totals(report_data: Any) -> dict[str, float] | None:
     """The same mean totals as `category_totals`, from the engine's
     end-of-run cost reports: no interim record needed (#651). None when
     no run has cost analysis."""
-    totals = {key: 0.0 for key in CATEGORIES}
-    runs = 0
+    from raptor.core.engine.chart_tallies import CostCategories, tallies_of
+    kept = tallies_of(report_data)
+    if kept is not None:
+        return kept.categories.means()
+    categories = CostCategories()
     for report in report_data or []:
-        cost = getattr(report, "cost", None)
-        if cost is None:
-            continue
-        runs += 1
-
-        def value(row: Any, name: str) -> float:
-            return float(getattr(row, name, 0.0) or 0.0)
-
-        for row in (getattr(cost, "blocks", {}) or {}).values():
-            totals["capital"] += value(row, "purchase")
-            totals["operating"] += (value(row, "op_cost") + value(row, "idle_cost")
-                                    + value(row, "sb_cost") + value(row, "done_cost")
-                                    + value(row, "disposal"))
-            totals["repair"] += value(row, "rep_cost") + value(row, "hold_cost")
-            totals["pm"] += value(row, "pm_cost") + value(row, "pm_hold_cost")
-            totals["spares"] += value(row, "sparing")
-        for row in (getattr(cost, "events", {}) or {}).values():
-            totals["operating"] += value(row, "total")
-        for row in (getattr(cost, "spare_pools", {}) or {}).values():
-            totals["spares"] += value(row, "total")
-        for row in (getattr(cost, "resources", {}) or {}).values():
-            totals["resources"] += value(row, "total")
-        totals["downtime"] += value(cost, "system_down_cost")
-        totals["lost_flow"] += value(cost, "system_lost_flow_cost")
-    if not runs:
-        return None
-    return {key: amount / runs for key, amount in totals.items()}
+        categories.add(report)
+    return categories.means()
 
 
 def _table_number(text: Any) -> float:

@@ -149,6 +149,13 @@ class RunRows(Sequence[dict[str, Any]]):
         for i in range(len(self)):
             yield self[i]
 
+    def ending_times(self) -> list[float | None]:
+        """When each run stopped, without reading any run's detail."""
+        compact = getattr(self.batch, "compact_rows", None)
+        rows = compact() if compact is not None else self.batch
+        return [None if rd.ending_sim_time is None
+                else float(rd.ending_sim_time) for rd in rows]
+
 
 @dataclass
 class RunResult:

@@ -407,3 +407,45 @@ def test_a_theme_switch_does_not_replay_a_cleared_summary(win):
     finally:
         theme.set_dark(start)
     assert win._summary_labels["Ao"].text() == "Ao —"
+
+
+# -- the readouts while a batch runs ---------------------------------------
+
+def _row(mtbde, mdt=1.0):
+    return SimpleNamespace(availability=0.99, mtbde=mtbde, mdt=mdt,
+                           reliability=1.0, green_percent=99.0,
+                           yellow_percent=0.0, red_percent=1.0)
+
+
+def test_a_readouts_name_stays_put_as_its_number_gains_and_loses_a_digit(win):
+    win._reset_status_summary()
+    rows = [_row(101.0)]
+    label = win._summary_labels["MTBDE"]
+    seen = set()
+    for value in (101.0, 90.0, 130.0, 60.0, 120.0):    # either side of 100
+        rows.append(_row(value))
+        win._update_status_summary(rows, "hours")
+        seen.add(label.fontMetrics().horizontalAdvance(label.text()))
+        assert label.width() >= max(seen)
+    texts = label.text().replace("\u2007", "")
+    assert texts.startswith("MTBDE ") and max(seen) - min(seen) <= 1
+    win._reset_status_summary()                        # the next batch
+    win._update_status_summary([_row(5.0)], "hours")
+    assert label.text() == "MTBDE 5.000 hours"
+
+
+def test_the_running_means_read_each_run_once():
+    from raptor.gui.ui.status_summary_mixin import RunningMeans
+    read = []
+
+    class Rows(list):
+        def __getitem__(self, i):
+            read.append(len(range(*i.indices(len(self)))))
+            return super().__getitem__(i)
+
+    means, rows = RunningMeans("mtbde"), Rows([_row(2.0), _row(None)])
+    assert means.of(rows) == {"mtbde": 2.0}
+    rows.append(_row(4.0))
+    assert means.of(rows) == {"mtbde": 3.0}
+    assert read == [2, 1]
+    assert means.of([_row(None)]) == {"mtbde": None}   # another batch
