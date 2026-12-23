@@ -740,6 +740,38 @@ def windfarm7() -> dict:
     return spec
 
 
+# ------------------------------------------------------------ WindFarm8
+# ch-capstone-windfarm (Part II capstone, "The O&M Contract"): WindFarm7,
+# the farm as ch-cost left it (framework crane contract, two spare
+# gearboxes reordered one for one, the illustrative price list), with the
+# tender's guarantee saved as the capacity target (97 % of the energy),
+# so the Overview story counts the trials (ten-year windows) that meet
+# it. No interim cost record: the capstone reads end-of-run totals only,
+# and the record is about 50 MB for 1,000 trials. Neither change touches
+# the random numbers, so every result equals WindFarm7's.
+#
+# The reader's options are edits of this file: own a crane
+# (Crane_mobilisation 24 h, the crane's per-use and per-hour costs 0, a
+# fixed cost a year added by hand), one or three spares (Initial stock 1
+# / Order level 0, or 3 / 2). Hand checks are in the chapter.
+GUARANTEE = 0.97
+
+
+def _guarantee_target(rbd) -> None:
+    _tag_turbine_parts(rbd)      # WindFarm4's tags, carried by WindFarm7
+    rbd.targets = {**(getattr(rbd, "targets", None) or {}),
+                   "capacity": GUARANTEE}
+
+
+def windfarm8() -> dict:
+    spec = windfarm7()
+    spec["name"] = "WindFarm8"
+    spec["experiment"]["recording"].update(cost_plot=False)
+    spec["experiment"]["recording"].pop("cost_interval", None)
+    spec["_post"] = _guarantee_target
+    return spec
+
+
 # ---------------------------------------------- GaugeUpper, GaugeNet1
 # ch-hierarchy: the honest Gauge3 (R = 0.820 at 2,160 h) drawn as a
 # hierarchy. Inside each gauge: the sub-hierarchy Power (panel, charge
@@ -954,7 +986,7 @@ MODELS = {"Gauge2": gauge2, "Gauge3": gauge3, "Gauge3Wrong": gauge3_wrong,
           "WindFarm2": windfarm2, "WindFarm3": windfarm3,
           "Turbine2": turbine2, "WindFarm4": windfarm4,
           "WindFarm5": windfarm5, "WindFarm6": windfarm6,
-          "WindFarm7": windfarm7,
+          "WindFarm7": windfarm7, "WindFarm8": windfarm8,
           "Hospital1": hospital1, "Hospital2": hospital2}
 
 def main(names: list[str]) -> None:

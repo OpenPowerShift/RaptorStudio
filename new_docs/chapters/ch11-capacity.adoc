@@ -348,8 +348,9 @@ not.
 [NOTE]
 ====
 * *Constant wind.* The capacity-weighted availability weights each hour
-  by rated output. IEC 61400-26-2's production-based availability weights
-  it by what the wind could have produced at that time. Faults are more
+  by rated output. IEC 61400-26-1:2019's production-based availability
+  (formerly TS 61400-26-2) weights it by what the wind could have
+  produced at that time. Faults are more
   common in strong, gusty wind, and crane and climbing work waits for
   calm, so the waiting falls in windy weather. The real energy loss is
   usually somewhat larger than this estimate, not smaller.

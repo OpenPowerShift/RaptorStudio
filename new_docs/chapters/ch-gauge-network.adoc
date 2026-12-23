@@ -230,7 +230,7 @@ image::gaugenet1-upper.png[Inside Upper: the In marker, the Power oval, Level_Lo
 
 === Run the network and read the answer
 
-. In the *Run* panel, check that *Run length* is **2160** hours and
+. In the *Run* panel, check that *Stop at* is *Time* after **2160** hours and
   *Trials* is **1000**.
 . Press kbd:[F5].
 
