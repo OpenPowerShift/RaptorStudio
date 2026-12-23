@@ -13875,6 +13875,10 @@ This model: %1 blocks · %2 nodes · %3 events · %4 hierarchies · time in %5</
       <translation>これらの実行では、ダウンタイムのある階層はありません。</translation>
     </message>
     <message>
+      <source>Elements still lose flow without taking the system down: see Lost capacity by hierarchy and cause.</source>
+      <translation>要素はシステムを停止させずに流量を失っています。「階層と原因別の容量損失」を参照してください。</translation>
+    </message>
+    <message>
       <source>Tag results are fixed when the model runs; the tags changed since this run, so run again to update them.</source>
       <translation>タグの結果はモデルの実行時に固定されます。この実行以降にタグが変更されたため、更新するには再実行してください。</translation>
     </message>

@@ -83,6 +83,9 @@ class HierarchyLine:
     members: int
     starters: int
     status: str
+    #: what `share` is a share of: "downtime" (system downtime) or
+    #: "lost capacity" (the system's lost flow)
+    measure: str = "downtime"
 
 
 @dataclass(frozen=True)
@@ -567,25 +570,37 @@ def _phase_lines(attribution: dict | None) -> list[PhaseLine]:
     return out
 
 
-def _hierarchy_lines(attribution: dict | None) -> list[HierarchyLine]:
-    """Top-level hierarchy rows, largest first, zero-downtime rows kept."""
+def _hierarchy_lines(attribution: dict | None,
+                     measure: str = "downtime") -> list[HierarchyLine]:
+    """Top-level hierarchy rows, largest first, zero rows kept.
+
+    With capacity analysis (`measure` "lost capacity") the rows are shares
+    of the lost flow: in a parallel farm no unit takes the system fully
+    down, so a share of system downtime is 0 for every one of them and
+    "no downtime" would call a working-but-failing unit perfect."""
     from raptor.api.insight import hierarchy as hier
     rows = hier.top_rows(attribution)
-    rows.sort(key=lambda row: (-(float((row.get("dtci") or {}).get("mean") or 0.0)),
-                               str(row.get("name") or "")))
+    capacity = measure == "lost capacity"
     out = []
-    for row in rows[:6]:
-        causes = row.get("causes") or {}
+    for row in rows:
+        if capacity:
+            _lost, share, causes = hier.lost_capacity(attribution, row)
+            status = "" if share > 0 else "no lost capacity"
+        else:
+            share = float((row.get("dtci") or {}).get("mean") or 0.0)
+            causes = row.get("causes") or {}
+            status = "" if share else "no downtime"
         cause = max(causes, key=lambda name: causes[name]) if causes else ""
         out.append(HierarchyLine(
             name=str(row.get("name") or ""),
             path=hier.path_text(row),
-            share=float((row.get("dtci") or {}).get("mean") or 0.0),
+            share=share,
             main_cause=str(cause),
             members=int(row.get("member_count") or 0),
             starters=int(row.get("starter_count") or 0),
-            status="no downtime" if not float(
-                (row.get("dtci") or {}).get("mean") or 0.0) else ""))
+            status=status,
+            measure=measure))
+    out.sort(key=lambda line: (-line.share, line.name))
     return out
 
 
@@ -696,7 +711,7 @@ def _build(
         provenance=provenance,
         caption=_caption(headline, drivers, attribution, measure),
         units=units, drivers_measure=measure,
-        hierarchies=_hierarchy_lines(attribution),
+        hierarchies=_hierarchy_lines(attribution, measure),
         phases=_phase_lines(attribution),
         capacity_target=capacity_target,
         capacity_verdict=_capacity_verdict(per_run, units, capacity_target))
@@ -775,7 +790,9 @@ def text_lines(story: Story) -> list[str]:  # noqa: C901, PLR0912
             lines.append(f"  {item.name:<24}{availability:>9}"
                          f"  {pct(item.share):>7} of downtime{mark}")
     if story.hierarchies:
-        lines += ["", "By hierarchy:"]
+        lines += ["", "By hierarchy (share of lost capacity):"
+                  if story.hierarchies[0].measure == "lost capacity"
+                  else "By hierarchy:"]
         for hline in story.hierarchies:
             detail = (f"{hline.members} inside, {hline.starters} started an outage"
                       if hline.members or hline.starters else hline.status)

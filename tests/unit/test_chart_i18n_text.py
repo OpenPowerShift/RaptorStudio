@@ -110,6 +110,13 @@ SAMPLES = {
         "No downtime in Filtration, Pump house.",
         "Intake causa a maior parcela (85.3 % do tempo de inatividade do sistema). "
         "Sem inatividade em Filtration, Pump house."),
+    "Elements still lose flow without taking the system down: see Lost "
+    "capacity by hierarchy and cause.": (
+        "No hierarchy has downtime in these runs. Elements still lose flow "
+        "without taking the system down: see Lost capacity by hierarchy and cause.",
+        "Nenhuma hierarquia tem inatividade nestas execuções. Os elementos ainda "
+        "perdem fluxo sem parar o sistema: veja Capacidade perdida por hierarquia "
+        "e causa."),
     "%1 had no downtime.": (
         "Intake holds the largest share of system downtime (85.3 %). Filtration had no downtime.",
         "Intake concentra a maior parcela do tempo de inatividade do sistema (85.3 %). "

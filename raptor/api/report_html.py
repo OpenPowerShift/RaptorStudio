@@ -433,7 +433,9 @@ def _story_html(insight: Any) -> str:  # noqa: C901, PLR0912
         out.append("</ul>")
     hierarchies = story.get("hierarchies") or []
     if hierarchies:
-        out.append("<h3>By hierarchy</h3><ul>")
+        out.append("<h3>By hierarchy (share of lost capacity)</h3><ul>"
+                   if hierarchies[0].get("measure") == "lost capacity"
+                   else "<h3>By hierarchy</h3><ul>")
         for item in hierarchies:
             detail = (f"{int(item.get('members') or 0)} inside, "
                       f"{int(item.get('starters') or 0)} started an outage")
