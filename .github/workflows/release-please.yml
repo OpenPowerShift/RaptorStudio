@@ -82,7 +82,7 @@ jobs:
           echo "release-please run: $run"
       - id: rp
         if: steps.gate.outputs.run == 'true'
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           # A release made with the default GITHUB_TOKEN does not trigger
           # release.yml, so set RELEASE_PLEASE_TOKEN (a fine-grained PAT or
