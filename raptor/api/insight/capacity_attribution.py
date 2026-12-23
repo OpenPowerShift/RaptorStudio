@@ -715,6 +715,11 @@ class _LazyStandalone:
         self.fast = _FastCapacity(self.session)
         self.fast_ready = capacity is not None and self.fast.ready()
         self.current: Key | None = None
+        #: The model does not change during a batch, so nor does an element's
+        #: contribution: each is worked out once, not once per run it is down
+        #: in. Repeating it took longer than a parallel batch's workers left
+        #: the parent, and their finished chunks queued up in memory.
+        self._known: dict[Key, float] = {}
 
     def _restore(self) -> None:
         if self.current is None:
@@ -735,9 +740,16 @@ class _LazyStandalone:
 
     def __call__(self, key: Key) -> float:
         from raptor.api.progress import check
-        from raptor.core.model import BlockStatus
 
         check(self.abort)
+        value = self._known.get(key)
+        if value is None:
+            value = self._known[key] = self._work_out(key)
+        return value
+
+    def _work_out(self, key: Key) -> float:
+        from raptor.core.model import BlockStatus
+
         if self.fast_ready:
             value = self.fast.contribution(key)
             if value is not None:

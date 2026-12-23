@@ -249,6 +249,35 @@ def test_a_worker_spools_its_capacity_rows_instead_of_returning_them(tmp_path):
     os.remove(result["cap_path"])
 
 
+def test_a_worker_spools_its_cost_rows_and_the_batch_reads_the_same(tmp_path):
+    """The interim cost report is the largest recording: a worker hands back
+    a file, and the merged report is the one the in-memory path gives."""
+    from raptor.core.engine import runner
+    from raptor.core.fileio.rbds import render_rbds
+    from raptor.core.result_streams import ResultStream
+
+    rbd = load_rbd(os.path.join(GOLD, "FactoryDemo", "input.rbd"))
+    payload = (render_rbds(rbd), 2, 1000, 10.0, 100.0, False, 0, "",
+               None, None, None, None, (str(tmp_path),))
+    result = runner._run_chunk_worker(payload)
+    assert result["cost"] == []
+    assert os.path.getsize(result["cost_path"]) > 0
+    os.remove(result["cost_path"])
+
+    def batch(sink):
+        run_simulation(rbd, num_runs=4, num_workers=2, _cost_sink=sink,
+                       cost_plot_interval=100.0, seed=7)
+        return [row for row in sink if not row.startswith("Interim Cost Report")]
+
+    stream = ResultStream("cost", directory=str(tmp_path))
+    try:
+        rows = batch(stream)
+        assert rows and rows == batch([])
+        assert list(tmp_path.iterdir()) == [pathlib.Path(stream.path)]
+    finally:
+        stream.close()
+
+
 def test_a_worker_without_its_spool_module_returns_rows_instead_of_failing(
         monkeypatch, tmp_path):
     """A GUI can outlive the checkout it started from. A worker spawned
