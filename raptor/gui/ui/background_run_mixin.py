@@ -284,8 +284,15 @@ class BackgroundRunMixin(_Base):
                 state["ao_lines"] = ao_lines
                 state["cost_lines"] = cost_lines
 
+                #: the partial-results publisher, once it is built (below)
+                publishers: list = []
+
                 def progress(done, total):
                     state["progress"] = (done, total)
+                    if publishers:
+                        # Runs merged in a burst since the last snapshot
+                        # (a parallel batch): publish them once due.
+                        publishers[0].flush()
                     if (run_metadata.get("runaway_runs") and done < total
                             and not state.get("runaway_asked")):
                         # Pause the worker; the poll on the GUI thread asks (a thread cannot open a modal).
@@ -408,6 +415,7 @@ class BackgroundRunMixin(_Base):
                     total=num_runs, fold=fold, units=units, rbd=bg_model,
                     run_options=run_options,
                     batch=report_data, stop_check=stop_check)
+                publishers.append(publisher)
 
                 logs, eor, fin = run_simulation_with_reports(
                     bg_model, num_runs=num_runs,
@@ -763,6 +771,7 @@ class BackgroundRunMixin(_Base):
         partial_drawn = False
         if (snap is not None and snap is not self._bg_partial_shown
                 and not importance_phase and not state.get("done")
+                and not self._results.building_charts
                 and self._bg_partial_throttle.due()):
             # The runs finished so far, with the recorded Ao and capacity
             # rows: one chart-list rebuild for all of it.

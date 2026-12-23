@@ -3259,6 +3259,12 @@ class ResultsDock(ResultsRawMixin, ResultsGraphsMixin, ResultsPagesMixin,
         except Exception:  # noqa: BLE001 - a live view must not fail the batch
             return None
 
+    @property
+    def building_charts(self) -> bool:
+        """The Charts page is still working out a chart."""
+        page = getattr(self, "_charts_page", None)
+        return page is not None and page.building
+
     def show_partial(self, snap, *, ao_lines=None, cap_lines=None,
                      cost_lines=None) -> None:
         """Draw the Charts page from the runs a running batch has finished

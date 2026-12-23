@@ -1311,6 +1311,8 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
         per[runs] = per.get(runs, 0.0) + amount
 
     runs = 0
+    #: every block's name in the cost reports, gathered in this one pass
+    blocks: set[str] = set()
     for report in report_data:
         cost = getattr(report, "cost", None)
         if cost is None:
@@ -1318,6 +1320,7 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
         runs += 1
         for block_id, row in (getattr(cost, "blocks", {}) or {}).items():
             name = str(getattr(row, "name", block_id))
+            blocks.add(name)
             split = {k: float(getattr(row, k, 0.0) or 0.0) for k in _COST_PARTS}
             if not any(split.values()):          # only a total is known
                 split["other"] = float(getattr(row, "total", 0.0) or 0.0)
@@ -1334,23 +1337,16 @@ def element_costs(report_data: list[Any]) -> list[dict[str, Any]]:
             float(getattr(cost, "system_down_cost", 0.0) or 0.0))
         add("system", "lost", LOST_FLOW_COST, "lost_flow",
             float(getattr(cost, "system_lost_flow_cost", 0.0) or 0.0))
-    # a part that is 0 in every run (no red cost, no events) is no row
+    # A part that is 0 in every run (no red cost, no events) is no row; a
+    # block is kept even at $0. (The names come from the pass above: asking
+    # again for each empty row read the whole batch back from disk each time.)
     totals = {name: parts for name, parts in totals.items()
-              if any(parts.values()) or name in _block_names(report_data)}
+              if any(parts.values()) or name in blocks}
     return [{"name": name, **{k: v / runs for k, v in parts.items()},
              "total": sum(parts.values()) / runs,
              "total_sem": _sem([each.get(name, {}).get(i, 0.0)
                                 for i in range(1, runs + 1)])}
             for name, parts in totals.items()] if runs else []
-
-
-def _block_names(report_data: list[Any]) -> set[str]:
-    """Every block's name in the cost reports: a block row is kept even
-    at $0, as before; only the extra parts drop out when they are 0."""
-    return {str(getattr(row, "name", key))
-            for report in report_data
-            if (cost := getattr(report, "cost", None)) is not None
-            for key, row in (getattr(cost, "blocks", {}) or {}).items()}
 
 
 def _named_rows(table: Any, columns: dict[str, str]) -> dict[str, dict[str, float]]:
