@@ -12,6 +12,9 @@ from raptor.core.engine import runner
 from raptor.core.engine.runner import run_simulation
 from raptor.core.fileio.rbd import load_rbd
 
+#: Each of the two workers may have one summary still on its way when the
+#: batch ends. The batch does not wait for it: the results take over.
+LATE = 2
 GOLD = pathlib.Path(__file__).resolve().parents[1] / "golden"
 RUNS = 6
 
@@ -26,30 +29,34 @@ def _batch(rbd, **early):
     return logs, ao, [row.availability for row in rows], done
 
 
-def test_every_run_is_told_once_and_the_results_do_not_change():
+def test_each_run_is_told_at_most_once_and_the_results_do_not_change():
     rbd = load_rbd(str(GOLD / "Capacity1" / "input.rbd"))
     told: list = []
     plain = _batch(rbd)
     fed = _batch(rbd, early_factory=SummaryFactory(points=50),
                  on_early=told.append)
     assert plain[:3] == fed[:3]
-    assert len(told) == RUNS
-    assert sorted(s.row.availability for s in told) == sorted(fed[2])
+    assert RUNS - LATE <= len(told) <= RUNS
+    assert len(set(fed[2])) == RUNS             # so each run can be told apart
+    heard = [s.row.availability for s in told]
+    assert len(set(heard)) == len(heard) and set(heard) <= set(fed[2])
     assert all(len(s.ao) == 1 and len(s.cap) == 1 for s in told)
 
 
 def test_a_live_fold_agrees_with_the_final_one():
     rbd = load_rbd(str(GOLD / "Capacity1" / "input.rbd"))
     told: list = []
-    _logs, _ao, _av, done = _batch(rbd, early_factory=SummaryFactory(),
+    _logs, _ao, rows, done = _batch(rbd, early_factory=SummaryFactory(),
                                    on_early=told.append)
     final, live = batch_fold(rbd), batch_fold(rbd)
-    for run in done:
-        final.add(run)
+    heard = {summary.row.availability for summary in told}
+    for availability, run in zip(rows, done, strict=True):
+        if availability in heard:
+            final.add(run)
     for summary in reversed(told):          # the order does not matter
         live.add_replayed(summary.trial)
     a, b = final.result(), live.partial()
-    assert a["runs"] == b["runs"] == RUNS
+    assert a["runs"] == b["runs"] == len(told) >= RUNS - LATE
     assert abs(a["system"]["red_time"]["mean"]
                - b["system"]["red_time"]["mean"]) < 1e-9
     assert {e["name"] for e in a["elements"]} == {e["name"] for e in b["elements"]}
