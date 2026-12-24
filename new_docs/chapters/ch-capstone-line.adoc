@@ -50,10 +50,12 @@ no changes yet. This time nobody hands you a blame table the way
 <<ch-weaklink>> will. Work it out yourself, and notice *why* it is
 easier here than it will be there: this line is pure series, with no
 vote to forgive anything. On a system like that, "how often does a
-part fail" and "how much does its failure hurt" are the *same
-number* — every failure, anywhere, stops the whole line. <<ch-weaklink>>
-needs two separate tables because VanFlat's tires fail constantly but
-mean almost nothing; this line has no tires. One table is enough.
+part fail" and "how much does its failure hurt" are much closer:
+every failure, anywhere, stops the whole line, so only how often and
+how long are left. <<ch-weaklink>>
+needs two separate tables because a wind farm's pitch systems fail
+often but each stops only one turbine of twelve; this line has no such
+redundancy. One table is enough.
 
 Run 200 trials, open **Data Tables → Sparing**, and read
 `Spares_Utilization`'s `AveUsed` column — for a block still on
@@ -179,9 +181,9 @@ what moves) was never run against it here.
 
 [cols="1,4"]
 |===
-|1 |Why does "how often it fails" equal "how much it hurts" on this
-line, when <<ch-weaklink>>'s van needed two separate tables to tell
-them apart?
+|1 |Why does "how often it fails" nearly equal "how much it hurts" on this
+line, when the wind farm of <<ch-weaklink>> needs two separate tables
+to tell them apart?
 |2 |ProdLine1 has *more* system failures per run than ProdLine0, yet
 costs less and is more available. Explain why a rising failure count
 is not automatically bad news here.
@@ -198,9 +200,10 @@ before trusting Case_Packer's 600-hour interval.
 ====
 . Nothing here forgives a failure — no vote, no standby, no hierarchy
    layer absorbs anything. Every station sits on the one series chain,
-   so a station's failure count *is* its stoppage count; VanFlat needed
-   two tables only because its vote let the tires fail constantly
-   without ever being blamed.
+   so a station's failure count is also its stoppage count; only the
+   repair time can still separate two stations. The wind farm
+   needs two tables only because each turbine part stops one turbine
+   of twelve, so it can fail often and still lose little.
 . A dead line cannot fail again — ProdLine0 spends long stretches
    stuck down between Capper's fourth failure and its eventual repair,
    during which the clock simply is not running for any station. Fix
@@ -244,8 +247,9 @@ has almost nothing left to give back.
 === What you learned
 
 * On a pure series chain, the frequency table and the importance table
-  are the same table — `Spares_Utilization`'s `AveUsed` column finds
-  your weak links without any extra machinery.
+  are nearly the same table (only the repair times differ) —
+  `Spares_Utilization`'s `AveUsed` column finds your weak links without
+  any extra machinery.
 * `RSO` is the field that decides whether "has spares" means anything:
   off, a shelf is a countdown to a permanent stop; on, it is a plan.
 * A cost comparison is the honest way to ask whether a fix was worth
@@ -254,6 +258,6 @@ has almost nothing left to give back.
   moves nothing at all is money spent on a station that was never the
   problem.
 
-<<ch-weaklink>> next turns what you just did by hand — squint at
-`AveUsed`, guess, check the cost — into a repeatable two-table method,
-on a system where frequency and importance genuinely disagree.
+Next chapter: Part III starts back at Hillside. The part that fails
+most often is not the part that loses the most energy. <<ch-weaklink>>
+finds which part to blame.

@@ -59,7 +59,14 @@ MODELS = os.path.join(os.path.dirname(__file__), "..", "models")
 # AutoTime, ManTime, ...) of the one link that leaves the named block, as
 # the Standby tab's switchover table does (ch-standby). "trigger" adds
 # or changes a trigger by name (Dist, Param1, InitUsed, Repeats), as the
-# Triggers window's Add and Apply do (ch-pm).
+# Triggers window's Add and Apply do (ch-pm). "system" sets SYSTEM_DATA
+# columns (costAnalysis, weakAnalysis, ...), as the Run panel's Results to
+# calculate boxes do (ch-weaklink). "jobs" runs the copy on
+# that many worker processes, as the GUI's Cores box above 1 does: every
+# parallel run splits the trials into the same chunks, so any count above
+# 1 gives the same numbers, and the row then checks the number the reader
+# sees on a multi-core computer, not the one-core figure (ch-weaklink,
+# whose importance runs are too long for one core).
 #
 # Besides the SUMMARY metrics, the ***LOGISTICS*** means (MTBM, MMT, ...)
 # can be checked, and "AveUsed:<block>" is that block's Spares_Utilization
@@ -238,6 +245,29 @@ REGISTRY = [
     ("WindFarm8.rbds", "Mean_Flow", 42170, 20, 200, "ch-capstone-windfarm Decision 3, turbines only (Substation_TX, Feeder_A, Feeder_B and Grid_Connection with a failure mean of 999,999,999 h): 1000 runs 1 core CWA 0.976315, SE 0.00006 (quoted 0.9763, SE 0.0001, mean 0.976); 990 of 1000 runs >= 0.97, 10th percentile 0.9738 (quoted 0.974), mean shortfall 0.00001 (quoted small, about $100 a year) (per-run script, not gated); gate 200 runs 42170.4", {"block": {b: {"FParam1": 999999999} for b in ("Substation_TX", "Feeder_A", "Feeder_B", "Grid_Connection")}}),
     ("WindFarm8.rbds", "Mean_Flow", 41852, 20, 200, "ch-capstone-windfarm Decision 3, one contract year at the export meter (run 96,360 h, Statistics from 87,600 h): 1000 runs 1 core CWA 0.96939, SE 0.00076; 691 of 1000 years >= 0.97 (more than the 676 ten-year windows), 909 >= 0.96, median 0.9746 (quoted about 0.975), 1st percentile 0.838 (quoted about 0.84 to 0.85), mean shortfall 0.00598 (quoted 0.6 %, x $7.947M = $48,000 a year) (per-run script, not gated; 8 cores -j 8: 719 >= 0.97, 915 >= 0.96, 1st percentile 0.851, shortfall $41,200 a year; quoted 0.5 % to 0.6 %, $40,000 to $50,000); gate 200 runs 41851.8", {"length": 96360, "stats_start": 87600}),
     ("WindFarm8.rbds", "Mean_Flow", 42186, 20, 200, "ch-capstone-windfarm Decision 3, one contract year, turbines only: 1000 runs 1 core CWA 0.97592, SE 0.00028; 828 of 1000 years >= 0.97 (quoted about one year in six fails; 0.828^10 = 0.15, no failed year in about one contract in six), 953 >= 0.96 (one year in twenty to thirty), mean shortfall 0.00142 (1 core $11,300 a year) (per-run script, not gated; 8 cores -j 8: 838 >= 0.97, 972 >= 0.96, shortfall $7,900 a year; quoted about $10,000); gate 200 runs 42186.4", {"length": 96360, "stats_start": 87600, "block": {b: {"FParam1": 999999999} for b in ("Substation_TX", "Feeder_A", "Feeder_B", "Grid_Connection")}}),
+    # ch-weaklink: WindFarm8 with Cost cleared (costAnalysis 0) and Importance
+    # measures (Improvement) on, 200 trials on several cores (the GUI's
+    # Cores above 1 = raptor run -j N, checked for -j 2, 3, 4 and 8; one
+    # core draws other numbers: the chapter's numbers are the multi-core
+    # ones, and the GUI importance result equals the CLI's
+    # exactly). Each importance batch is the model with one block unable
+    # to fail (Fixed failure at run length + 1 = 175,201 h), so a row with
+    # that block's failure set the same way reproduces the batch's
+    # "perfect" value; VF = (perfect - baseline) / (1 - baseline), the
+    # SE of VF = the tip's SE of the difference / (1 - baseline).
+    ("WindFarm8.rbds", "Mean_Flow", 41920.2, 5, 200, "ch-weaklink baseline: CWA 0.970375 (41920.2 / 43,200), SE 0.00047 (quoted 0.9704, SE 0.0005; loss 0.0296 x 8,760 = 259 whole-farm hours a year; hand sum over 88 blocks 256); 134 of 200 runs >= 0.97 (quoted 134 of 200, about 67 %); 57 runs with a transformer failure, 56 of the 66 runs below 0.97 (per-run script, not gated); Availability 0.99522", {"system": {"costAnalysis": 0}, "jobs": 2}),
+    ("WindFarm8.rbds", "AveUsed:Pitch_05", 20.51, 0.01, 200, "ch-weaklink frequency chart: Pitch_05 20.5 failures a run (top bar; Pitch_01 19.97; pitch 19.4 to 20.5, quoted about 20); the runs average 581 component failures each", {"system": {"costAnalysis": 0}, "jobs": 2}),
+    ("WindFarm8.rbds", "AveUsed:Grid_Connection", 19.8, 0.01, 200, "ch-weaklink frequency chart: Grid_Connection 19.8 (quoted about 20, level with the pitch systems; hand 10 years x 8,760 / 4,400 = 19.9)", {"system": {"costAnalysis": 0}, "jobs": 2}),
+    ("WindFarm8.rbds", "AveUsed:Substation_TX", 0.34, 0.01, 200, "ch-weaklink frequency: Substation_TX 0.34 failures in 10 years (quoted about 0.34, last of 88; hand 0.337); a failure in 57 of 200 runs (quoted fewer than 3 runs of 10)", {"system": {"costAnalysis": 0}, "jobs": 2}),
+    ("WindFarm8.rbds", "AveUsed:Gearbox_01", 1.13, 0.01, 200, "ch-weaklink frequency: gearboxes 1.1 to 1.3, generators 0.9 to 1.1, bearings 0.55 to 0.73 (quoted about 0.6 to 1.2); controls about 15, converters about 5, yaws about 4, feeders 2.56 and 2.46", {"system": {"costAnalysis": 0}, "jobs": 2}),
+    ("WindFarm8.rbds", "Mean_Flow", 42083.7, 5, 200, "ch-weaklink importance batch Substation_TX perfect: CWA 0.974161 (tip 0.9742); VF 0.1278, SE 0.0167 (tip SE of the difference 0.00049; quoted 0.128, SE 0.017, more than 7 SE; hand 34 / 259 = 0.13); on Availability VF 0.81, SE 0.10 (exact solver 0.808)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Substation_TX": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 41963.6, 5, 200, "ch-weaklink importance batch Grid_Connection perfect: VF 0.0339, SE 0.0232 (quoted 0.034, SE 0.023; hand 8 / 259 = 0.031); on Availability 0.22, SE 0.14 (exact 0.19)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Grid_Connection": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 41952.9, 5, 200, "ch-weaklink importance batch Feeder_A perfect: VF 0.0255, SE 0.0222 (quoted 0.026, SE 0.022; hand 6 / 259 = 0.023)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Feeder_A": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 41946.6, 5, 200, "ch-weaklink importance batch Pitch_01 perfect: VF 0.0206, SE 0.0224 (quoted 0.021, SE 0.022; hand 2.0 x 24 h / 12 = 4.0 h, 4.0 / 259 = 0.015); turbine parts -0.033 to 0.050, 14 of 84 below 0 (quoted)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Pitch_01": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 41972.1, 5, 200, "ch-weaklink importance batch Gearbox_01 perfect: VF 0.0406, SE 0.0230 (quoted 0.041, SE 0.023; hand 53 / 12 = 4.4 h, 4.4 / 259 = 0.017: the gearboxes' AoMean (Weak Link) averages 0.99395, (1 - Ao) x 8,760 = 53.0 h a year each, = 0.117 changes a year x about 470 h (crane and pool waits) against 0.117 x 384 h = 45 by repair alone; the family 53 h is the largest, pitch 47.7 h, TX 33.8, control 30.4, generator 27.1, bearing 22.2, converter 15, yaw 13.6, grid 8.0, feeders 12.2 + 12.0 half-farm h; hand total 264 against 259 (some outages overlap)); Gearbox_11 0.050 second (quoted)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Gearbox_01": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 42043.4, 5, 200, "ch-weaklink the shared spare transformer (Substation_TX repair 240 h, SD 72): CWA 0.973228, SE 0.000185 (quoted 0.9732, SE 0.0002); difference +0.00285 (quoted 0.0028, 0.00285 unrounded), SE by the rule 0.00051, paired 0.00048 (quoted 0.0005, between 5 and 6 SE, 5.6); x 8,760 = 25.0 whole-farm h a year (quoted about 25, 26 by hand, 25 of the perfect transformer's 34), x $907 = $22,700 a year, SE $3,800 to $4,300 (quoted about $23,000, SE about $4,000; hand 0.034 x 760 h = 26 h, $23,000; scheme $12,000 a year); 175 of 200 runs >= 0.97 (quoted, about 88 %) (per-run script, not gated)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Substation_TX": {"RParam1": "240", "RParam2": "72"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 42083.7, 5, 200, "ch-weaklink after the spare, Substation_TX perfect: VF (0.974161 - 0.973228) / 0.026772 = 0.0349, SE 0.0087 (quoted 0.035, SE 0.009; hand 0.034 x 240 h = 8.2 h / 234 = 0.035); top eight quoted: TX 0.035, Gearbox_01 0.034, Grid 0.030, Gearbox_02 0.030, Gearbox_12 0.027, Gearbox_11 0.026, Feeder_A and Feeder_B 0.025, SE 0.009 to 0.010; gearbox and pitch families 53 and 48 h of 234 = 23 % and 21 % (quoted)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Substation_TX": {"RParam1": "240", "RParam2": "72", "FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
+    ("WindFarm8.rbds", "Mean_Flow", 42078.0, 5, 200, "ch-weaklink after the spare, Grid_Connection perfect: VF 0.0299, SE 0.0104 (quoted 0.030, SE 0.010; hand 8 / 234 = 0.034)", {"system": {"costAnalysis": 0}, "jobs": 2, "block": {"Substation_TX": {"RParam1": "240", "RParam2": "72"}, "Grid_Connection": {"FDist": "19", "#FParam": "1", "FParam1": "175201.000000"}}}),
     # ch-standby: Hospital1 (mains, two cold-standby generators, ATS), 20 years.
     # Quoted as minutes a year dark: (1 - A) x 525,600. 1 core.
     ("Hospital1.rbds", "Availability", 0.999937, 0.000002, None, "ch-standby: 1000 runs 1 core 0.9999366, SEM 0.0000017 = about 33 min a year +- 0.9 (hand: ATS 28.0 + gaps 0.7 + independent starts 0.2 = 28.8; exact Standby in service 0.999946 = 28.3 min, absent 0.999034 = 8.5 h)"),
@@ -337,6 +367,10 @@ def _apply_overrides(f, overrides):  # noqa: C901
         row["TermCondition"] = f"{float(overrides['length']):.6f}"
     if "stats_start" in overrides:
         row["StartStats"] = f"{float(overrides['stats_start']):.6f}"
+    # SYSTEM_DATA columns, as the Run panel's Results to calculate boxes
+    # write them (costAnalysis 0: Cost cleared, ch-weaklink)
+    row.update({key: str(value)
+                for key, value in overrides.get("system", {}).items()})
     pools = {row.get("PoolName"): row
              for row in getattr(f.sections.get("SPARE_POOL_DATA"), "rows", [])}
     for name, columns in overrides.get("pool", {}).items():
@@ -477,7 +511,9 @@ def _run_summary(path, runs_override=None, overrides=None):
     # tests/unit/test_docs_quality_gates.py) -- it only stops the runner
     # retaining a list of log lines nothing here looks at, which is the
     # bulk of the cost on the log-heavy models.
-    _logs, _eor, final = run_simulation_with_reports(f, runs, collect_logs=False)
+    jobs = int((overrides or {}).get("jobs", 1))
+    _logs, _eor, final = run_simulation_with_reports(
+        f, runs, collect_logs=False, num_workers=jobs)
 
     header_idx = next(i for i, ln in enumerate(final) if ln.strip().startswith("Minimum"))
     cols = final[header_idx].split()  # ["Minimum", "Mean", "Maximum", "St.Dev", "SEM"]
