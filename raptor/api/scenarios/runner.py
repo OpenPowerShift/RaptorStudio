@@ -81,6 +81,9 @@ class Comparison:
     #: Worker processes: the numbers depend on it (one core and several give
     #: different streams), so the header says it.
     workers: int = 1
+    #: The measure the caption and the GUI table lead with: the delivered
+    #: capacity fraction for a capacity model, else availability.
+    metric: str = "availability"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -95,6 +98,15 @@ def _values(rows: list[dict], key: str) -> list[float]:
             if math.isfinite(number):
                 out.append(number)
     return out
+
+
+def lead_metric(base_metrics: dict[str, Any]) -> str:
+    """The measure a comparison is judged on: a capacity model loses most
+    of its energy without stopping the system, so availability alone
+    called a 37-SE gain in delivered capacity "noise"."""
+    capacity = base_metrics.get("capacity_weighted_availability") or {}
+    return ("capacity_weighted_availability" if capacity.get("mean") is not None
+            else "availability")
 
 
 def _stat(values: list[float]) -> dict[str, Any]:
@@ -268,6 +280,7 @@ def compare(
                 variance = entry["variance_reduction"]
         rows.append(entry)
     ran = len(base_data)
+    metric = lead_metric(base_metrics)
     if seed is None:
         # The seed saved with the model is what the runs used; the caption
         # called it "the default seed".
@@ -279,7 +292,8 @@ def compare(
         base={"run_id": base_row.get("run_id"), "metrics": base_metrics},
         rows=rows, variance_reduction=variance,
         requirements=_requirements(requirements or (), base_metrics, rows),
-        caption=(short + " " if short else "") + _caption(rows),
+        caption=(short + " " if short else "") + _caption(rows, metric),
+        metric=metric,
         cut_short=short,
         note=("Each scenario is compared with Base using the same seed and "
               "paired trials. The two stay in step only until the change first "
@@ -321,7 +335,7 @@ def _requirements(requirements: Any, base_metrics: dict[str, Any],
     return out
 
 
-def _caption(rows: list[dict[str, Any]]) -> str:
+def _caption(rows: list[dict[str, Any]], metric: str = "availability") -> str:
     failed = [row for row in rows if row.get("error")]
     idle = [row for row in rows if row.get("no_effect")]
     tail = ""
@@ -333,7 +347,7 @@ def _caption(rows: list[dict[str, Any]]) -> str:
     active = [row for row in rows if not row.get("no_effect")]
     if not active and idle:
         return tail.strip()
-    return _lead(active) + tail
+    return _lead(active, metric) + tail
 
 
 def _names(rows: list[dict[str, Any]]) -> str:
@@ -341,7 +355,7 @@ def _names(rows: list[dict[str, Any]]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def _lead(rows: list[dict[str, Any]]) -> str:
+def _lead(rows: list[dict[str, Any]], metric: str = "availability") -> str:
     usable = [row for row in rows
               if not row.get("error") and row.get("metrics")]
     if not usable:
@@ -351,28 +365,29 @@ def _lead(rows: list[dict[str, Any]]) -> str:
             return (f"No scenario ran: {len(failed)} could not be applied or run "
                     f"(\"{first['name']}\": {first['error']}).")
         return "No scenario to compare: add one with a change to the model."
+    name = LABELS.get(metric, metric).lower()
     best = max(usable, key=lambda row: (
-        (row["metrics"]["availability"]["delta"] or {}).get("mean") or 0.0))
-    delta = (best["metrics"]["availability"]["delta"] or {}).get("mean")
+        (((row["metrics"].get(metric) or {}).get("delta")) or {}).get("mean") or 0.0))
+    delta = (((best["metrics"].get(metric) or {}).get("delta")) or {}).get("mean")
     if delta is None:
         return f"{len(usable)} scenario(s) compared with Base."
     note = (" With several scenarios, each is compared with Base; the "
             "largest is not a league table of noise."
             if len(usable) > 1 else "")
     if abs(delta) < 1e-12:
-        lead = ("No scenario changes availability against Base"
-                if len(usable) > 1 else f"{best['name']} does not change availability")
+        lead = (f"No scenario changes {name} against Base"
+                if len(usable) > 1 else f"{best['name']} does not change {name}")
         return lead + " at this run count." + note
-    sem = (best["metrics"]["availability"]["delta"] or {}).get("sem") or 0.0
+    sem = (((best["metrics"].get(metric) or {}).get("delta")) or {}).get("sem") or 0.0
     if delta > 0 and delta < 2 * sem:
         # "+0.00161 points" was called the largest gain at ± 0.00586
-        return (f"No scenario's change in availability is clear of the run-to-run "
+        return (f"No scenario's change in {name} is clear of the run-to-run "
                 f"noise; the largest, {best['name']}, is {100 * delta:+.3g} ± "
                 f"{200 * sem:.2g} points." + note)
     if delta > 0:
-        return (f"{best['name']} gives the largest gain in availability: "
+        return (f"{best['name']} gives the largest gain in {name}: "
                 f"{100 * delta:+.3g} points." + note)
-    return ("No scenario improves availability; the least harmful, "
+    return (f"No scenario improves {name}; the least harmful, "
             f"{best['name']}, changes it by {100 * delta:+.3g} points." + note)
 
 
