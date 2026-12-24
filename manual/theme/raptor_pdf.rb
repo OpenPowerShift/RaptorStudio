@@ -187,6 +187,16 @@ module RaptorStudioManual
       theme_margin :block, :bottom, (next_enclosed_block node)
     end
 
+    # A heading, its facts panel and the first lines of text go together.
+    def arrange_heading node, title, opts
+      first = node.context == :section && node.blocks[0]
+      if first && first.context == :dlist && first.style == 'horizontal' && (facts? first)
+        lines = first.items.size + 9
+        advance_page if !at_page_top? && cursor < lines * @font_size * @base_line_height
+      end
+      super
+    end
+
     def facts? node
       node.items.all? {|terms, _| FACT_TERMS.include? terms[0].text }
     end
