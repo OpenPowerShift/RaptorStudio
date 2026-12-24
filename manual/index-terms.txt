@@ -31,7 +31,8 @@ ch-capstone: target > designing to; data centre example
 ch-debugger: stepping > worked example; debugger > worked example
 ch-mcp: AI assistant > setting up; MCP server > setting up
 ch-advisor: Advisor > worked example; model > checking
-ch-what-if: downtime > what drives it; what-if studies > worked example
+ch-drivers: downtime > what drives it; downtime attribution
+ch-testing-fixes: what-if studies > worked example; paired trials; fixes > testing before buying
 
 # How it works
 canvas-editing: canvas > building a diagram; links > drawing; elements > adding
