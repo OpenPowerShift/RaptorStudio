@@ -26633,10 +26633,6 @@ Excluí-la substitui cada vínculo pelo valor atual; os campos mantêm seus núm
       <translation>fluxos aleatórios: %1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>%1 ao longo da execução</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>

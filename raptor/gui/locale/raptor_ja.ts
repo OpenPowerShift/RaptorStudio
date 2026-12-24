@@ -26633,10 +26633,6 @@ Deleting it replaces each link with its current value; the fields keep their num
       <translation>乱数ストリーム：%1</translation>
     </message>
     <message>
-      <source>%1-through-run</source>
-      <translation>実行全体の%1</translation>
-    </message>
-    <message>
       <source>
 
 --- Showing the first %1 of %2 line(s). Save Raw Report writes the full file. ---</source>
