@@ -3,10 +3,10 @@ windows between GUI tests, and install a watchdog that dumps all thread
 stacks if a test runs past its timeout."""
 import faulthandler
 import gc
+import hashlib
 import os
 import tempfile
 import weakref
-import zlib
 
 import pytest
 
@@ -464,8 +464,15 @@ def pytest_collection_modifyitems(config, items):
 # CI jobs run disjoint parts of a tier in parallel and together run all of it.
 # By test, not by file: the fidelity tier is a handful of files at 45-90 s a
 # test, and splitting whole files would leave one shard with nearly all of it.
-# crc32 of the node id is the same in every process, so xdist workers (which
+# md5 of the node id is the same in every process, so xdist workers (which
 # each collect) agree on the shard. Unset, nothing is deselected.
+#
+# Not crc32, which this used: its low bits follow the text, so node ids
+# that differ in a few characters (the docs number gate's
+# "test_check_numbers[WindFarm8.rbds#12:...]" family) fell together. Nine
+# of the ten slowest `long` cases, each a 1,000-trial wind-farm run, hashed
+# into shard 1 of 4: it took 18 minutes on a quiet runner and passed the
+# 30-minute limit on a busy one. md5 spreads them 4 / 2 / 2 / 2.
 def _keep_this_shard(config, items):
     spec = os.environ.get("RAPTOR_TEST_SHARD", "")
     if not spec:
@@ -475,7 +482,8 @@ def _keep_this_shard(config, items):
         raise pytest.UsageError(f"RAPTOR_TEST_SHARD={spec!r}: need 1 <= k <= N")
     keep, drop = [], []
     for item in items:
-        (keep if zlib.crc32(item.nodeid.encode()) % n == k - 1 else drop).append(item)
+        slot = int(hashlib.md5(item.nodeid.encode(), usedforsecurity=False).hexdigest(), 16) % n
+        (keep if slot == k - 1 else drop).append(item)
     if drop:
         config.hook.pytest_deselected(items=drop)
         items[:] = keep
