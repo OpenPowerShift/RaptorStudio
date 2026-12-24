@@ -177,7 +177,7 @@ def issues(rbd: RbdFile) -> list[Issue]:
 def _stored_params(row: dict, which: str) -> list[float]:
     """A block's failure (`which="F"`) or repair (`"R"`) parameters, as many
     as its count column says. A row has three parameter columns, whatever
-    the count claims (a file can hold 1e308; Empirical counts its points)."""
+    the count claims (a file can hold 1e100; Empirical counts its points)."""
     count = min(3, int(float(row.get(f"#{which}Param") or 0)))
     return [float(row.get(f"{which}Param{i}") or 0) for i in range(1, count + 1)]
 
