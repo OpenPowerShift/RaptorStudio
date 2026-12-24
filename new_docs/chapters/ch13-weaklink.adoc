@@ -166,7 +166,7 @@ image::windfarm8-failures.png["The chart Which components fail most often? Ten b
 The chart calls each trial a *run*. A trial counts years 10 to 20, so
 the values are failures in ten years. The chart shows the top 10. For
 the rest, use the *Avg used* column of the *Spare use* table, on the
-*Tables* tab ▸ *Sparing* tab:
+*Tables* tab ▸ *Sparing* (in the list on the left):
 
 [cols="3,2,2",options="header"]
 |===
@@ -188,7 +188,7 @@ fewer than 3 trials of 10.
 
 === The importance ranking
 
-When the importance batches end, the *Importance* tab opens on
+When the importance batches end, the *Importance* page of *Tables* opens on
 *Delivered capacity fraction*: the energy. First, see why another
 measure gives the wrong answer for an owner who sells energy.
 
@@ -206,7 +206,7 @@ part.
 
 [[fig-windfarm8-importance]]
 .The importance ranking, on energy
-image::windfarm8-importance.png["The Importance tab of Tables. The text says: Ranked by Vesely-Fussell importance, measured on Delivered capacity fraction. Baseline 0.9704. 88 blocks, 89 batches of 200 runs. Most influential: Substation_TX. Measured on: Delivered capacity fraction. The table has the columns Block, Birnbaum, RAW, RRW and Vesely–Fussell. Birnbaum and RAW show a dash. The rows: Substation_TX RRW 1.15, Vesely–Fussell 0.128; Gearbox_11 1.05, 0.050; Gearbox_06 1.04, 0.042; Gearbox_01 1.04, 0.041; Generator_02 1.04, 0.040; Control_04 1.04, 0.036; Gearbox_03 1.04, 0.036; Control_07 1.04, 0.035; Grid_Connection 1.04, 0.034."]
+image::windfarm8-importance.png["The Importance page of Tables. The text says: Ranked by Vesely-Fussell importance, measured on Delivered capacity fraction. Baseline 0.9704. 88 blocks, 89 batches of 200 runs. Most influential: Substation_TX. Measured on: Delivered capacity fraction. The table has the columns Block, Birnbaum, RAW, RRW and Vesely–Fussell. Birnbaum and RAW show a dash. The rows: Substation_TX RRW 1.15, Vesely–Fussell 0.128; Gearbox_11 1.05, 0.050; Gearbox_06 1.04, 0.042; Gearbox_01 1.04, 0.041; Generator_02 1.04, 0.040; Control_04 1.04, 0.036; Gearbox_03 1.04, 0.036; Control_07 1.04, 0.035; Grid_Connection 1.04, 0.034."]
 
 The baseline is the energy of the main run: 0.9704 (SE 0.0005). The
 farm loses 1 − 0.9704 = 0.0296 of its energy: 0.0296 × 8,760 = about
@@ -270,7 +270,7 @@ farm loses that energy only once.
 .The importance overlay at the top level
 image::windfarm8-importance-overlay.png["The top level of WindFarm8 with Show set to Importance. Substation_TX is red. Grid_Connection, Feeder_A and Feeder_B are green. The 12 turbine ovals have no colour. The status line says: Importance colouring on (Vesely-Fussell, on Delivered capacity fraction) — most influential block: Substation_TX (0.127782). Red means 'fix this first', not 'this is failing'."]
 
-The overlay uses the measure of the *Importance* tab. Zoom in to read
+The overlay uses the measure of the *Importance* page. Zoom in to read
 each block's rank and VF. The colours are relative to the largest
 value: *Red* is 2/3 of it or more, *Yellow* (amber on the screen) 1/3
 or more, *Green* less. This is a ranking, not a health reading: a green
@@ -281,7 +281,7 @@ T01 to see its seven parts. Their colours are noise.
 
 === Add up a family
 
-The *Importance* tab measures one block at a time. Guess 3 asks about a
+The *Importance* page measures one block at a time. Guess 3 asks about a
 family of 12 blocks. Do not add 12 VFs from the table. Each VF has an
 SE of about 0.02, and all of them use the same baseline, so the SE of
 the sum is about as large as the sum itself. Add the hand values.
@@ -304,7 +304,7 @@ for the crane and a spare gearbox = 53 |20 %
 |===
 
 A gearbox change also waits for the single crane and for a gearbox
-from the pool (<<ch-sparing>>, <<ch-crews>>): about 470 h for each
+from the pool (<<ch-sparing>>, <<ch-crews>>): about 450 h for each
 change in the simulation, not 384 h.
 
 Answer to guess 3: the 12 pitch systems together lose more energy than
@@ -342,7 +342,7 @@ While it runs, work it out by hand: 0.034 failures a year × (1,000 −
 energy, and 26 × $907 = about $23,000 a year.
 
 When the run ends, the overlay is off. Set *Show* to *Importance*
-again. The *Importance* tab opens on *Delivered capacity fraction*
+again. The *Importance* page opens on *Delivered capacity fraction*
 again.
 
 [cols="3,2,2",options="header"]
@@ -360,7 +360,7 @@ of the 34 h that a perfect transformer would give. In money, the
 scheme saves about $23,000 a year (SE about $4,000) and costs $12,000.
 The saving is more than 2 SE above the cost.
 
-The *Importance* tab now shows:
+The *Importance* page now shows:
 
 [cols="3,2,2",options="header"]
 |===
@@ -485,5 +485,6 @@ The JSON file holds every measure of *Measured on*, under
 * Change the weakest block and run again. The ranking changes, and the
   next weak link can be a family, not a block.
 
-Next chapter: an element with no life and no repair. An *event* works
-or fails at the one moment that the system needs it (<<ch-events>>).
+Next chapter: the board asks what took the farm down, and where its
+energy went. You read the answer on the Story and the *Drivers* tab, and
+send it as a report (<<ch-drivers>>).

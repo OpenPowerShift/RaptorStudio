@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from raptor.api.insight.change_story import Change
+from raptor.gui.widgets.number_columns import align_number_columns
 from raptor.gui import cores, i18n
 from raptor.gui.ui.analysis_dialog import study_seed
 
@@ -196,6 +197,7 @@ class RecommendDialog(QDialog):
     def _build_table(self) -> QTableWidget:
         table = QTableWidget(0, len(COLUMNS))
         table.setHorizontalHeaderLabels(COLUMNS)
+        align_number_columns(table, range(2, len(COLUMNS)))
         table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)

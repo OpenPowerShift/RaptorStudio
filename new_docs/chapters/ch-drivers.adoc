@@ -1,0 +1,422 @@
+[[ch-drivers]]
+== What Took It Down?
+
+*Time: about 60 minutes, with one run of about 3 minutes on 8 cores.*
+*New ideas: the Story, and downtime attribution.*
+
+=== You will learn
+
+* Read the answer first: the Story under the key-number cards.
+* Find what stopped the whole farm, and what lost the energy, on the
+  *Drivers* tab.
+* Tell what *happened* (attribution) from what a *change would do*
+  (importance, <<ch-weaklink>>).
+* Find a chart on the *Charts* tab: groups, *All charts* and search.
+* Send the answer to people who do not have RAPTOR Studio, as a report.
+
+=== You need
+
+* <<ch-weaklink>> finished. You also use whole-farm hours
+  (<<ch-capacity>>), the price of a lost whole-farm hour, $907
+  (<<ch-cost>>), and the contract window (<<ch-capstone-windfarm>>).
+* The model `models/WindFarm8.rbds`: the farm without the
+  transformer-sharing scheme of <<ch-weaklink>>.
++
+opsmodel:WindFarm8[]
+
+=== The story
+
+The owner's board meets next week. It must approve the budget for the
+contract years, with the transformer-sharing scheme of <<ch-weaklink>>
+in it. Before the meeting, the chair writes to the asset manager:
+
+[quote]
+____
+The model says that the farm keeps 97 % of its energy. So 3 % goes. What
+takes the farm down, and where does the energy go? One page for the
+board pack by Friday, please, and the full report as an attachment.
+____
+
+In this chapter, as in <<ch-weaklink>>, *energy* is the
+delivered capacity fraction: the share of the full output that the
+farm sends to the grid. The screens call the lost energy *lost capacity*
+or *lost flow*. *System downtime* is the time when the whole farm
+exports nothing (in this model, hours). The screens call a trial a
+*run*.
+
+=== Predict first
+
+Write down three guesses.
+
+. Which block starts the most system downtime?
+. What share of the lost energy do the 12 turbines lose together?
+. Of the lost energy, how much is hands-on repair, and how much is
+  delay before and after the repair?
+
+=== Run the model
+
+. Select *File → Open* and open `models/WindFarm8.rbds`.
+. Select the *Run* tab at the bottom of the window.
+. Leave *Trials* at **1,000**, the model's own value.
+. Leave *Results to calculate* as it is.
+. In *Recording*, make sure that *Detailed event log* is ticked. The
+  causes in this chapter come from the event log.
+. Press kbd:[F5]. If the *Long simulation* window opens, select *Run*.
+
+The run takes about 3 minutes on 8 cores. As in <<ch-weaklink>>, two or
+more cores give the numbers of this chapter. One core uses other random
+numbers, so its numbers differ a little.
+
+=== New idea: the Story
+
+When the run ends, select the *Overview* tab of the *Results* panel.
+Scroll down past the cards and the *System health* bar to the *Story*.
+It adds what the cards do not say:
+
+[[fig-windfarm8-story]]
+.The Story under the key-number cards
+image::windfarm8-story.png["The Overview tab of Results, scrolled down: the cards MTBDE 4.513k hours, MDT 21.28 hours, MTBM 150.4 hours, MMT 18.17 hours and System Failures 20.3; System health: Fully working 74.4 %, Degraded 25.1 %, Fully down 0.5 %. Under them the Play the story button and the Story: Capacity delivered 97.01 % against the capacity target 97 %: on the line: 0.00824 points above the target, but these runs only resolve ± 0.0453 points; 681 of 1000 runs (68.1 %) met the capacity target. What drives the lost capacity: Substation_TX 12.9 % (hands-on repair), Grid_Connection 2.98 % (hands-on repair), Feeder_B 2.34 % (hands-on repair), others 81.8 %, Open Drivers. By hierarchy (lost capacity): T12 6.69 % (logistics delay), T09 6.68 %, T07 6.67 %, T10 6.66 %, +8 more. Warning: Availability is 99.51 % but only 97 % of the capacity is delivered; Substation_TX loses the most. Advice: Substation_TX: the 344 h of system downtime it starts in an average run is all hands-on repair. Shorter repairs help most. Advice: Substation_TX causes 13 % of the lost capacity but 81 % of the system downtime: other elements lose most of the flow without taking the system down, so the downtime ranking overstates it for energy."]
+
+* *The verdict.* The energy, 97.01 %, is *on the line*: only 0.008
+  points above the target, and the 95 % interval (about 2 SE) is
+  ± 0.045 points. So the mean cannot say "met" or "missed". 681 of
+  1,000 ten-year trials (68 %) met the target.
+* *What drives the lost capacity.* The blocks that lose the most energy,
+  each with its main cause.
+* *By hierarchy.* Each turbine loses about 6.6 %. The 12 turbines are
+  the same, so their order (T12 first) is noise.
+* *The findings.* What the Advisor tells you to look at.
+
+*Play the story* shows the same results one chart at a time.
+
+The first finding says "Availability is 99.51 % but only 97 % of the
+capacity is delivered". The availability counts an hour with one
+turbine running as up, so do not give it to the board as "the
+availability" of the farm.
+
+=== New idea: downtime attribution
+
+*Attribution* replays the event log of each trial. For each outage, it
+finds the block whose failure started it, and what the time went on:
+hands-on repair, a *logistics delay* (a pre- or post-repair delay of
+<<ch-crews>>), a wait for a spare or a crew, or planned maintenance.
+There are two rankings:
+
+* *Share of system downtime.* Each whole-farm outage is charged, for its
+  whole length, to the block whose failure started it.
+* *Share of lost capacity.* RAPTOR Studio charges the energy that a
+  stopped turbine does not make to the block that stopped it. Blocks
+  that are down together share it.
+
+=== What stopped the whole farm
+
+. Click *Open Drivers ›*, or select the *Drivers* tab.
+
+[[fig-windfarm8-drivers]]
+.System downtime on the Drivers tab
+image::windfarm8-drivers.png["The Drivers tab. On the left, the list of its sections: Where the downtime goes (selected), What starts the outages, How the outages unfold, Downtime year by year, Lost capacity, Downtime against lost capacity. The text at the top: 2 elements cause 100 % of system downtime: Substation_TX 81 %, Grid_Connection 18.9 %; others 0.0377 %. All of Substation_TX's downtime is hands-on repair. A typical year has availability 99.92 %; one in twenty is below 99.66 % and the worst seen was 45.8 %. Weighted by capacity, a typical year delivers 97.48 % of the flow, one in twenty less than 94.88 %. Where the downtime goes: one bar, Hands-on repair 100 %, Logistics delay 0.05 %. What starts the outages (share of system downtime): Substation_TX 81 % ± 1.8 %, Grid_Connection 18.9 % ± 1.8 %, Feeder_A 0.0298 %, Feeder_B 0.00783 %, with error bars. How the outages unfold: Substation_TX, hands-on repair, 81 %. The footer: 1,000 runs, system down 425.1 hours a run in 20.3 outages, error bars are ± 2 standard errors."]
+
+Answer to guess 1: two blocks start almost all of the system downtime,
+Substation_TX 81 % ± 1.8 % (2 SE) and Grid_Connection 19 %. The footer
+gives about 425 h of system downtime a trial, in about 20 outages.
+
+*Where the downtime goes* shows a logistics delay of 0.05 %. It is a
+turbine part that failed during a transformer outage and was charged
+by mistake (issue #699). It does not hold the farm down.
+
+==== Check it by hand
+
+Each trial runs 20 years, and the statistics count years 10 to 20:
+87,600 h.
+
+****
+Substation_TX: 87,600 ÷ 260,000 = 0.34 failures × 1,000 h = 340 h a
+trial.
+
+Grid_Connection: 87,600 ÷ 4,400 = 20 failures × 4 h = 80 h a trial.
+
+Total 420 h. The transformer's share: 340 ÷ 420 = 81 %.
+****
+
+That agrees with the tab. The transformer fails seldom, but for long;
+the grid fails twice a year, but briefly.
+
+=== Where the energy went
+
+In the list on the left of the *Drivers* tab, select *Lost capacity*.
+
+[[fig-windfarm8-drivers-capacity]]
+.Lost energy on the Drivers tab
+image::windfarm8-drivers-capacity.png["The Drivers tab at the section Lost capacity, selected in the list on the left. The heading Lost capacity: Which elements cost the most flow, not just the most uptime. Loss is shared in proportion among the failed elements. Then the key share of the lost flow. Six bars: Substation_TX 12.9 %, Grid_Connection 2.98 %, Feeder_B 2.34 %, Feeder_A 2.25 %, Gearbox_12 1.74 % and Gearbox_10 1.71 %. Under them the heading Downtime against lost capacity and the top of its scatter, up to 81 %, with a dashed diagonal. The footer: 1,000 runs, system down 425.1 hours a run in 20.3 outages, error bars are ± 2 standard errors."]
+
+The bars give each block's share of the lost energy. The scatter under
+them puts each block at its share of the downtime (across) and of the
+lost energy (up); a block far from the diagonal is one that the
+downtime ranking misjudges. The ranking changes:
+
+[cols="3,2,2",options="header"]
+|===
+|Block |Lost energy |System downtime
+|Substation_TX |12.9 % |81 %
+|Grid_Connection |3.0 % |19 %
+|Feeder_B, Feeder_A |2.3 %, 2.2 % |less than 0.1 %
+|Each gearbox |about 1.7 % |0
+|All 84 turbine parts |about 80 % |0
+|===
+
+The feeders are the same, and so are the gearboxes, so their order is
+noise. For all 88 blocks, open *Who loses the capacity* on the *Charts*
+tab and click *All items…*.
+
+Answer to guess 2: the turbines lose about four fifths of the energy.
+No turbine stops the farm, which needs only 1 turbine of 12
+(<<ch-capacity>>), so the downtime ranking leaves them out. The third
+finding says the same. For an owner who sells energy, read the
+lost-energy ranking.
+
+But a share of the mean is not a share of the risk. A rare, long outage
+can be a small share of the mean and still cause most of the bad
+trials. The transformer loses only 13 % of the mean energy, but nearly
+all the ten-year trials below 97 % hold a transformer outage
+(<<ch-capstone-windfarm>>).
+
+==== Repair or waiting
+
+Add the 12 blocks of each family by hand, as in <<ch-weaklink>>. The
+hours are the share × the 262 whole-farm hours that the farm loses in a
+year (see *Answer the board*).
+
+[cols="3,2,2,3",options="header"]
+|===
+|Family |Lost energy |Whole-farm hours a year |Logistics delay (not hands-on)
+|Gearbox |20 % |52 |47 %
+|Pitch |18 % |47 |75 %
+|Substation_TX |13 % |34 |0
+|Control |12 % |30 |86 %
+|Generator |11 % |28 |56 %
+|Bearing, Converter, Yaw |19 % |51 |43 % to 60 %
+|Feeders, Grid_Connection |8 % |20 |0
+|===
+
+The hours agree with <<ch-weaklink>> (gearbox 53 h, pitch 48 h,
+transformer 34 h).
+
+Answer to guess 3: the *Lost capacity by cause* chart
+(<<fig-windfarm8-capacity-waterfall>>) gives hands-on repair 51.5 % and
+logistics delay 48.5 %. So about half of the lost energy is logistics
+delay, not hands-on repair: mostly waiting, plus the 24 h
+recommissioning after a crane job.
+
+Check one family by hand. A pitch fault waits about 18 h before the work
+starts (the next shift, the drive out, wind low enough to climb), and
+then takes 6 h to repair (<<ch-crews>>). The crews never queue:
+
+****
+18 h ÷ (18 h + 6 h) = 75 % logistics delay.
+****
+
+A control fault: 18 ÷ (18 + 3) = 86 %. Both agree with the table.
+
+.What happened against what a change would do
+[NOTE]
+====
+Attribution says what *happened*: the transformer lost 12.9 % of the
+energy. Importance (<<ch-weaklink>>) says what a *change would do*: a
+perfect transformer gives back 12.8 % of the lost energy (VF 0.128, SE
+0.017, from 200 trials). They agree here because, while the transformer
+is down, it causes almost all of the loss by itself. For blocks that are
+down together, the two can differ a lot. Never read an attribution
+share as the gain from a fix.
+====
+
+=== All the charts
+
+. Select the *Charts* tab.
+. In the list on the left, click the heading *All charts*.
+
+[[fig-windfarm8-all-charts]]
+.All charts, by the question that they answer
+image::windfarm8-all-charts.png["The Charts tab with All charts selected at the top of the list. The list has the search box and the groups THE ANSWER, BY HIERARCHY and OVER TIME with their charts; charts in grey italic, such as Availability through a run, need a result that this run did not record. Above the page: Scope: System and Follow canvas, and Animate and Export at the top right. The page says: All charts. Every chart this run can draw, group by group. Click one to open it. The answer: Start here: did the system meet its target, and how sure can you be? Four small charts: Run-to-run outcome, Chance of reaching a value, Reliability over time and Availability ladder, each with one line on what it answers."]
+
+Each group is a question, with its charts as small pictures: *Why it
+goes down* is about system downtime, *Lost capacity* about the energy.
+A chart in grey italic needs a result that this run did not record.
+The search box filters the list. To draw one turbine, select it in the
+*Scope* list.
+
+. In the *Lost capacity* group, select *Lost capacity by cause*.
+
+[[fig-windfarm8-capacity-waterfall]]
+.The lost energy, by cause
+image::windfarm8-capacity-waterfall.png["The chart Lost capacity by cause, with the button Capacity target: 97 % above it: each step is a cause's share of the lost energy. Hands-on repair 51.5 %, then Logistics delay 48.5 %. The caption says: The largest loss is hands-on repair (51.5 % of lost energy). Delivered 97 % of the generated flow: it is on the line against the capacity target 97 %: 0.0082 points above it, but these runs only resolve ± 0.045 points."]
+
+The caption agrees with the Story: on the line.
+
+==== Year by year
+
+An energy guarantee in a contract is usually for one year
+(<<ch-capstone-windfarm>>).
+
+. In the *Year by year* group, select *Capacity delivered year by
+  year*.
+
+[[fig-windfarm8-capacity-years]]
+.The energy of each contract year
+image::windfarm8-capacity-years.png["The chart Capacity delivered year by year, years 1 to 10 across, delivered capacity fraction 92 % to 100 % up, with the target 97 % as a dashed red line. The median line is at about 97.5 % in every year; the dark band (the middle half) is about 97 % to 98 %; the light band (9 in 10) reaches down to between about 92.5 % and 95.5 %. The caption says: 10 years; the median share of capacity delivered moves from 97.4 % to 97.5 %."]
+
+The chart has one point for each contract year: *year 1* is the
+farm's eleventh. The median is about 97.5 %. The light band holds 9
+years in 10, so one year in twenty delivers less than about 95 % (the
+*Drivers* tab gives 97.48 % and 94.88 %). The lower edge of the band
+jumps (92.4 % in year 2) by noise: the years with a transformer outage
+sit at that edge. Those bad years pull the mean, 97.0 %, below the
+median.
+
+=== Send the report
+
+The board does not have RAPTOR Studio. Send it a report.
+
+. Select *File → Print and Export → Export* (kbd:[Ctrl+E]).
+. Choose *PDF report*, type the name `Hillside-drivers.pdf` and save.
+  The *Export PDF* window opens.
+. Keep *Diagram (every hierarchy level)* and *Story, charts and model
+  checks* ticked.
+. Clear *Model data*, *Results*, *Weak link analysis* and *Chart over
+  time*. They are ticked at first.
+. *Project* shows "WindFarm8". Type **Hillside**.
+. Type a *Revision*, and check the *Date*.
+. Select *OK*.
+
+The report has a cover of key figures, then the Story with its charts
+and captions, then the diagram. The cover leads with the availability,
+not the energy (issue #699), so point the board to the Story. The
+cover's *Reliability* is 0 % because the grid trips about twice a year,
+so no ten-year trial is free of outages. Its total cost, about $20.3
+million, is for the ten contract years, without the fixed fees of
+<<ch-capstone-windfarm>>. For a web page, use the command line
+(below).
+
+=== Answer the board
+
+The loss is 1 − 0.9701 = 0.0299 of the energy: 0.0299 × 8,760 = about
+262 whole-farm hours a year, × $907 = about $238,000 a year. (In
+<<ch-weaklink>>, 200 trials gave 259 h; the difference is within the
+SE.)
+
+[quote]
+____
+On average, a contract year loses about 3 % of its energy: about 262
+whole-farm hours, or $238,000. In a median year the loss is about
+2.5 %, but one year in twenty loses more than 5 %. Four fifths of the
+loss is one turbine at a time: gearboxes 20 %, pitch systems 18 %,
+controls 12 %. About 3 contract years in 10 fall below 97 %. The
+transformer is only 13 % of the average loss, but it is behind nearly
+all the ten-year periods that miss 97 %. The
+transformer-sharing scheme gives back about 25 of its 34 hours a year.
+About half of the loss is not hands-on work: the crews' response time,
+the crane's mobilisation and lift windows, and recommissioning. The next
+studies test what shorter waits are worth.
+____
+
+.Limits of this model
+[NOTE]
+====
+* *Shared losses.* Lost energy is split in proportion among the blocks
+  that are down; `--capacity-rule` on the command line gives other
+  shares.
+* *The first failure takes the whole outage,* even when a second block
+  keeps the farm down longer. Here this moves the shares by less than
+  0.5 %.
+* *Waits after a delay.* In this model, every user of a spare or a
+  resource has a pre-repair delay, and a wait after that delay counts
+  as *logistics delay*. So *Waiting for a spare* and *Waiting for people
+  or equipment* are always empty, the waterfall has two steps, and there
+  is no advice on spares. These waits are about a sixth of the gearbox
+  downtime and 2 % to 3 % of the generator and bearing downtime; the
+  crews never queue (issue #699).
+* *Year by year needs hours.* The GUI draws year charts only for a
+  model in hours; one in days, years or cycles gets none.
+  `raptor explain --year-length T` cuts periods in the model's own
+  unit.
+* *Pooled or per trial.* The report cover's *time between outages*
+  (about 4,300 h) pools all the outages; the *MTBDE* card (about
+  4,500 h) is the mean of each trial's own value.
+* *Illustrative data.* A real transformer replacement can take months
+  without a loan unit.
+* *Constant wind,* as in <<ch-capacity>>. The delivered capacity fraction is a
+  capacity-weighted *time* availability, not the production-based
+  availability of IEC 61400-26-2.
+====
+
+=== Check your understanding
+
+. Substation_TX starts 81 % of the system downtime and loses 12.9 % of
+  the energy. Which number goes in the board pack, and why? Is the
+  transformer then a small risk?
+. A gearbox never stops the whole farm. Why does the gearbox family lose
+  the most energy?
+. The Story lists T12 as the first turbine. Does T12 need attention
+  first?
+. On the *Charts* tab, find the chart that counts how many times each
+  component fails. In which group is it? Find it with the search box.
+. A colleague says: "Logistics delay is half of the lost energy, so if
+  we halve the crews' response time, we save a quarter of the loss." By
+  hand, about how many whole-farm hours a year would halving the 18 h
+  wait of the pitch, control, converter and yaw faults save?
+
+.Answers
+[%collapsible]
+====
+. *12.9 %, for the average loss.* The owner sells energy, and the 81 %
+  counts only the 0.5 % of the time when all 12 turbines are stopped.
+  But the transformer is not a small risk: its rare, long outages cause
+  most of the ten-year trials that miss 97 %.
+. *Each change is long, and there are 12 gearboxes.* A gearbox change
+  stops one turbine for about 450 h, with the waits for the crane and
+  a spare and 24 h of recommissioning. 12 × 0.117 changes a year × 1/12
+  of the farm × 450 h ≈ 53 whole-farm hours a year: more than the pitch
+  systems' 47 h from about 24 faults.
+. *No.* The 12 turbines have the same data; their shares, 6.57 % to
+  6.69 %, differ by noise.
+. *Why it goes down*, as *Which components fail most often?* Type
+  *fail* in the search box.
+. *About 38 h, not 64 h.* The colleague halves all the logistics delay:
+  half of 48.5 % of 262 h is about 64 h. But the crews' wait is only in
+  the pitch, control, converter and yaw families: 47 + 30 + 15 + 14 =
+  106 whole-farm hours a year, of which about 77 h is delay. Half of
+  that is about 38 h. The logistics delay of the crane families
+  (gearbox, generator, bearing) is the crane's mobilisation and lift
+  window, the waits for the crane and a spare, and recommissioning; a
+  faster crew does not change it. Test the change in the model.
+====
+
+=== Going further: the same answer from the command line
+
+[source,bash]
+----
+raptor explain models/WindFarm8.rbds -j 8 --story
+raptor explain models/WindFarm8.rbds -j 8 --report Hillside-drivers.html
+raptor explain models/WindFarm8.rbds -j 8 --play Hillside-story.html
+raptor explain models/WindFarm8.rbds -j 8 --below 0.97 -f json
+----
+
+`--story` prints the Story. `--report` writes the report as one web
+page (or a PDF, for a name that ends in `.pdf`). `--play` writes the
+story that plays itself. In the JSON of the last command,
+`periods.capacity.pooled.below` counts the contract years below 97 %:
+2,827 of 10,000, about 3 in 10.
+
+=== What you learned
+
+* Read the Story first: the verdict with its uncertainty, the drivers,
+  the findings.
+* Attribution says which block started each outage, and what the time
+  went on. It says what happened; importance says what a change would
+  do.
+* Rank by the loss that the owner pays for: for a wind farm, the lost
+  energy. A share of the mean is not a share of the risk.
+* *All charts* and search on the *Charts* tab find the chart you need.
+* *File → Print and Export → Export* sends the answer as a PDF report.
+
+Next chapter: an element with no life and no repair. An *event* works
+or fails at the one moment that the system needs it (<<ch-events>>).
